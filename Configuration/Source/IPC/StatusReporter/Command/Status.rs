@@ -1,14 +1,22 @@
-//! # Mountain::IPC::StatusReporter::Command::Status
+//! # Mountain::IPC::StatusReporter::Command::Status: status report command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `mountain_get_ipc_status`: one-shot status report (basic IPC
-//! slice only) from the `Reporter` app state, serialized to JSON.
+//! - `mountain_get_ipc_status(app_handle) -> Result<serde_json::Value,
+//!   String>`: hands the `Reporter` in app state to
+//!   `Reporter::Generate::Report::Fn` and serialises the one-shot basic IPC
+//!   report to JSON.
+//! - Refuses a missing `Reporter` in app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
+//! - `MUST` propagate a report-generation error as a string.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `Reporter` state: returns the error `"StatusReporter not found in
-//!   application state"`.
+//! - A serialisation failure yields `Value::Null` instead of an error.
+//! - Report contents and the `IPC Server not set` refusal belong to
+//!   `Reporter::Generate::Report::Fn`.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -17,6 +25,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that returns the current basic IPC status report as JSON.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent from app state or the
+/// report cannot be generated.
 #[tauri::command]
 pub async fn mountain_get_ipc_status(
 	app_handle:tauri::AppHandle,

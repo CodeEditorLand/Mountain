@@ -1,15 +1,18 @@
-//! # Mountain::IPC::StatusReporter::Command::HealthStatus
+//! # Mountain::IPC::StatusReporter::Command::HealthStatus: health status
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `mountain_get_health_status`: returns the current
-//! `HealthMonitor::Struct` (score + active issues) from the `Reporter` app
-//! state.
+//! - `mountain_get_health_status(app_handle) ->` `Result<HealthMonitor,
+//!   String>`: returns the current `HealthMonitor::Struct` from
+//!   `Reporter::Read::Health::Fn`.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `Reporter` state: returns the error `"StatusReporter not found in
-//!   application state"`.
+//! - Reads the cached monitor only; it does not run a health check.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -21,6 +24,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that returns the cached health monitor.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or the monitor cannot be
+/// read.
 #[tauri::command]
 pub async fn mountain_get_health_status(
 	app_handle:tauri::AppHandle,

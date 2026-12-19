@@ -1,24 +1,32 @@
-//! # Mountain::IPC::DevLog::IsEnabled
+//! # Mountain::IPC::DevLog::IsEnabled: `Trace` tag selection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tag-resolution helper: reads `Trace` once into a static list and matches
-//! four rules per call — explicit tag match wins, `all` opens everything,
-//! `short` opens everything except the firehose-mute list
-//! (`ShortModeMutedTags`), otherwise closed.
+//! - `EnabledTags() -> &'static Vec<String>`: parses the `Trace` environment
+//!   variable once into a comma-separated, trimmed, lowercase list; an unset
+//!   variable yields an empty list.
+//! - `Fn(Tag) -> bool`: `true` when `Tag` matches an entry, when `all` is
+//!   listed, or when `short` is listed and `Tag` is not in
+//!   `ShortModeMutedTags`; otherwise `false`.
+//! - `MUST` cache the parsed tag list in `TagCache` for the process lifetime.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unset or empty `Trace`: every tag is disabled.
+//! - Changes to `Trace` after the first call are ignored.
+//! - Matching is exact lowercase string equality; there is no prefix or glob
+//!   support.
+//! - An unset or empty `Trace` disables every tag.
 
 use std::sync::OnceLock;
 
+/// Parsed lowercase `Trace` tag list, initialised on first use.
 static TagCache:OnceLock<Vec<String>> = OnceLock::new();
 
 /// The short-mode mute list lives in `Console::DevLog` so every embedder
 /// hides the same firehose tags.
 const ShortModeMutedTags:&[&str] = Console::DevLog::ShortModeMutedTags;
 
+/// Borrow the cached, lowercased `Trace` tag list.
 pub(super) fn EnabledTags() -> &'static Vec<String> {
 	TagCache.get_or_init(|| {
 		match std::env::var("Trace") {
@@ -30,6 +38,7 @@ pub(super) fn EnabledTags() -> &'static Vec<String> {
 	})
 }
 
+/// Whether `Tag` is selected by the cached `Trace` rules.
 pub fn Fn(Tag:&str) -> bool {
 	let Tags = EnabledTags();
 

@@ -1,13 +1,19 @@
-//! # mountain_perform_health_check: a health pass
+//! # Mountain::IPC::StatusReporter::Command::HealthCheck: health-check command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: run `Reporter::PerformHealthCheck::Fn`, then read the
-//! score it just wrote with `Reporter::ReadHealthStatus::Fn`.
+//! - `mountain_perform_health_check(app_handle) ->` `Result<HealthMonitor,
+//!   String>`: runs `Reporter::Check::Health::Fn`, then reads the score it just
+//!   wrote with `Reporter::Read::Health::Fn`.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
+//! - `MUST` propagate check and read errors as strings.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the scoring: the work belongs to the reporter.
+//! - Scoring semantics belong to `Reporter::Check::Health::Fn`.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -19,6 +25,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that runs a health check and returns the resulting monitor.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent, the check fails or the
+/// monitor cannot be read.
 #[tauri::command]
 pub async fn mountain_perform_health_check(
 	app_handle:tauri::AppHandle,

@@ -1,19 +1,26 @@
-//! # Reporter::Read::Registry: the service registry
+//! # Mountain::IPC::StatusReporter::Reporter::Read::Registry: service registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The full `ServiceRegistry::Struct` that `Reporter::Discover::Service` last
-//! wrote.
+//! - `Fn(&Struct) -> Result<ServiceRegistry, String>`: awaits the registry read
+//!   lock and returns a copy of the `ServiceRegistry::Struct` that
+//!   `Reporter::Discover::Service` last wrote.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A live read guard: the caller gets a copy, so no guard escapes the call.
+//! - The caller receives a clone, not a live read guard; a later discovery pass
+//!   is not reflected in the copy.
+//! - Always returns `Ok`; the `Result` matches the shared reader shape.
 
 use crate::IPC::StatusReporter::{
 	Reporter::Struct,
 	ServiceRegistry::Struct as ServiceRegistry,
 };
 
+/// Returns a copy of the discovered-service registry.
+///
+/// # Errors
+/// Never returns `Err`; the `Result` matches the shared reader shape.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<ServiceRegistry, String> {
 	let Registry = Reporter.service_registry.read().await;
 

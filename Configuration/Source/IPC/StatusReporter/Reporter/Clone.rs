@@ -1,16 +1,20 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Clone
+//! # Mountain::IPC::StatusReporter::Reporter::Clone: shared handle clone
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Second handle over the same shared state for the periodic loops running on
-//! their own task: clones every reporter field.
+//! - `Fn(&Struct) -> Struct`: returns a second handle whose `Arc`-backed fields
+//!   point at the same shared state and whose `start_time` is copied.
+//! - `MUST` preserve shared-state identity across the clone (mechanism:
+//!   `Arc::clone` for every shared field and a copy of `SystemTime`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure clone.
+//! - Not a deep copy: mutations through one handle are visible through the
+//!   other; only the `Struct` shell itself is new.
 
 use super::Struct;
 
+/// Returns a second handle over the same shared reporter state.
 pub(crate) fn Fn(Reporter:&Struct) -> Struct {
 	Struct {
 		discovered_services:Reporter.discovered_services.clone(),

@@ -1,15 +1,21 @@
-//! # Mountain::IPC::StatusReporter::Command::ComprehensiveStatus
+//! # Mountain::IPC::StatusReporter::Command::ComprehensiveStatus: status
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `mountain_get_comprehensive_status`: assembles a
-//! `ComprehensiveStatusReport` (basic status + performance metrics + health +
-//! millisecond timestamp) in one call.
+//! - `mountain_get_comprehensive_status(app_handle)` `->
+//!   Result<ComprehensiveStatusReport, String>`: builds a report from
+//!   `Reporter::Generate::Report::Fn`, `Reporter::Read::Performance::Fn` and
+//!   `Reporter::Read::Health::Fn` with a millisecond timestamp.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
+//! - `MUST` propagate report, performance and health read errors as strings.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `Reporter` state: `"StatusReporter not found in application
-//!   state"`; report read errors propagate as strings.
+//! - Does not cache or validate the assembled report; each call generates a
+//!   fresh basic status.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use std::time::SystemTime;
 
@@ -23,6 +29,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that assembles a basic, health and performance status report.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or any report read
+/// fails.
 #[tauri::command]
 pub async fn mountain_get_comprehensive_status(
 	app_handle:tauri::AppHandle,

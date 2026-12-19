@@ -1,16 +1,23 @@
-//! # Reporter::Emit::Report: send the report to Sky
+//! # Mountain::IPC::StatusReporter::Reporter::Emit::Report: report to Sky
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Refreshes performance and health, then emits `ipc-status-report` with the
-//! comprehensive payload and its two slices (`ipc-performance-metrics`,
-//! `ipc-health-status`).
+//! - `Fn(&Struct) -> Result<(), String>`: generates the basic report, refreshes
+//!   performance metrics and health, reads both snapshots, then emits
+//!   `ipc-status-report` with a `ComprehensiveStatusReport` followed by the
+//!   `ipc-performance-metrics` and `ipc-health-status` slices.
+//! - `MUST` return `Err` when generation, the performance update, the health
+//!   check or the comprehensive emit fails (mechanism: `?` and the `return Err`
+//!   in the `match` arm).
+//! - `MUST NOT` fail the call on a slice-emit error; those errors are logged
+//!   (mechanism: `match` logs the `Err` arm and continues).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent first failure: the comprehensive emit is the report, so its error
-//!   is returned; the two slice emits only log.
-//! - A stale snapshot: the emit reads the values it just refreshed.
+//! - Slice emits are best-effort; a failed slice is not retried.
+//! - Snapshot freshness and values belong to `Generate::Report`,
+//!   `Update::Performance`, `Check::Health`, `Read::Performance` and
+//!   `Read::Health`.
 
 use std::time::SystemTime;
 
@@ -24,6 +31,11 @@ use crate::{
 	dev_log,
 };
 
+/// Refreshes the snapshots and emits the comprehensive report and its slices.
+///
+/// # Errors
+/// Returns a string error when report generation, the performance update, the
+/// health check or the comprehensive emit fails.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	dev_log!("lifecycle", "Reporting IPC status to Sky");
 

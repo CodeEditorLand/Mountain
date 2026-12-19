@@ -1,16 +1,26 @@
-//! # Mountain::IPC::DevLog::WriteToFile
+//! # Mountain::IPC::DevLog::WriteToFile: session file sink
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Appends a formatted line to the session's `Mountain.dev.log`: lazy file sink
-//! (`LogFile` once-lock), flushes per line for `tail -f`, writes a startup
-//! header; enabled by `Record=1|true|yes|on` or, in debug builds, any `Trace`
-//! env var; directory under `logs/{session stamp}`.
+//! - `Fn(Line)`: appends `Line` plus a newline to `Mountain.dev.log` under
+//!   `logs/<session stamp>` and flushes the buffered writer per line.
+//! - `InitFileSink() -> &'static Mutex<Option<BufWriter<File>>>`: lazily
+//!   creates the sink, writes a startup header, and returns the shared slot.
+//! - `MUST` enable the sink when `Record` is `1`, `true`, `yes` or `on`, or
+//!   when `Record` is unset and both debug assertions and any `Trace` value
+//!   hold.
+//! - `MUST` fall back to the temp directory under `land-editor-logs` when
+//!   `AppDataPrefix::Fn()` is `None`.
+//! - Refuses a sink when `Record` disables it, directory creation fails or the
+//!   file cannot be opened (mechanism: `Option` becomes `None`; errors print to
+//!   stderr).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Record=0`, directory-create or file-open failures: sink becomes a no-op
-//!   (errors printed to stderr).
+//! - Write and flush errors are ignored after the sink opens.
+//! - The sink decision is cached in `FileSinkEnabled` on first call.
+//! - The file name `Mountain.dev.log` and the `Record`/`Trace` environment
+//!   spellings are external contracts.
 
 use std::{
 	fs::{File, OpenOptions, create_dir_all},
@@ -21,8 +31,10 @@ use std::{
 
 use crate::IPC::DevLog::{AppDataPrefix, IsEnabled, IsShort, SessionTimestamp};
 
+/// Lazy session log writer; `None` when the sink is disabled or failed to open.
 static LogFile:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
 
+/// Append `Line` to the session log if the sink is open.
 pub fn Fn(Line:&str) {
 	let Sink = InitFileSink();
 
@@ -47,6 +59,7 @@ pub fn Fn(Line:&str) {
 	}
 }
 
+/// Lazily open the session log and return the shared writer slot.
 pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 	LogFile.get_or_init(|| {
 		if !FileSinkEnabled() {
@@ -100,6 +113,7 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 	})
 }
 
+/// Whether the `Record`/`Trace` environment enables the file sink.
 fn FileSinkEnabled() -> bool {
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
@@ -111,6 +125,8 @@ fn FileSinkEnabled() -> bool {
 	})
 }
 
+/// Log directory under the app-data prefix (or temp fallback) and the session
+/// stamp.
 fn ResolveLogDirectory() -> PathBuf {
 	let Stamp = SessionTimestamp::Fn();
 

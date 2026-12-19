@@ -1,28 +1,39 @@
-//! # Mountain::IPC::StatusReporter::HealthIssue
+//! # Mountain::IPC::StatusReporter::HealthIssue: one health finding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single health-check finding: issue type, severity, description, detection
-//! time and optional resolution time; carried in
-//! `HealthMonitor::Struct::issues_detected`.
+//! - Declares one health-check finding carried in
+//!   `HealthMonitor::Struct::issues_detected`: `issue_type`, `severity`,
+//!   `description`, `detected_at` and `resolved_at`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Nothing at this level: declaration-only data struct; no field is validated
+//!   or clamped.
+//! - Timestamps are milliseconds since the Unix epoch as stamped by
+//!   `Reporter::Check::Health`; that producer always sets `resolved_at` to
+//!   `None`.
 
 use serde::{Deserialize, Serialize};
 
 use crate::IPC::StatusReporter::{HealthIssueType, SeverityLevel};
 
+/// One health-check finding attached to a health snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Kind of anomaly detected.
 	pub issue_type:HealthIssueType::Enum,
 
+	/// Severity rating assigned to the finding.
 	pub severity:SeverityLevel::Enum,
 
+	/// Human-readable description of the finding.
 	pub description:String,
 
+	/// Unix epoch timestamp in milliseconds when the issue was detected.
 	pub detected_at:u64,
 
+	/// Unix epoch timestamp in milliseconds when the issue was resolved, or
+	/// `None` while unresolved.
 	pub resolved_at:Option<u64>,
 }

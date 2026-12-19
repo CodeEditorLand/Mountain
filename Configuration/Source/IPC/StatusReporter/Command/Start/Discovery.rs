@@ -1,14 +1,19 @@
-//! # mountain_start_service_discovery: start the discovery loop
+//! # Mountain::IPC::StatusReporter::Command::Start::Discovery: start discovery
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state to
-//! `Reporter::StartPeriodicDiscovery::Fn`, which spawns the loop paced by the
-//! registry's own interval.
+//! - `mountain_start_service_discovery(app_handle) -> Result<(), String>`:
+//!   hands the `Reporter` in app state to `Reporter::Start::Discovery::Fn`,
+//!   which spawns the periodic discovery loop.
+//! - Refuses a missing `Reporter` in app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the loop: the work belongs to the reporter.
+//! - Loop pacing, cloning and error logging belong to
+//!   `Reporter::Start::Discovery::Fn`.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -17,6 +22,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that starts the periodic service-discovery loop.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent from app state or the
+/// loop cannot be started.
 #[tauri::command]
 pub async fn mountain_start_service_discovery(
 	app_handle:tauri::AppHandle,

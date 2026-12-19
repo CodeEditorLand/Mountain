@@ -1,26 +1,29 @@
-//! # Reporter::Discover::Service: one discovery pass
+//! # Mountain::IPC::StatusReporter::Reporter::Discover::Service: discovery pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Measures the five core services, writes the registry, and emits
-//! `mountain_service_discovery`.
+//! - `Fn(&Struct) -> Result<Vec<ServiceInfo>, String>`: measures the five core
+//!   services (`EditorService`, `ExtensionHostService`, `ConfigurationService`,
+//!   `FileService`, `StorageService`), writes `service_registry` and
+//!   `discovered_services`, emits `mountain_service_discovery` and returns the
+//!   measured list.
+//! - `MUST` release both write guards before the emit (mechanism: the guards
+//!   live in an inner block that ends before `emit`).
+//! - `MUST NOT` fail the pass on an emit error; the error is logged and the
+//!   list is returned (mechanism: `match` on `emit` logs the `Err` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A write guard held across an `.await` or across the emit: every service is
-//!   measured first, the registry is written in one block, and the emit runs
-//!   after the guards are gone. A tokio `RwLock` write guard held across an
-//!   await blocks every other task for the whole await, and one held at the
-//!   emit blocks a listener that re-takes it.
-//! - A failed emit that fails the pass: the registry is already written, so the
-//!   error is logged and the measured list is returned.
+//! - `response_time`, `error_rate` and `throughput` are fixed per-service
+//!   estimates; `memory_usage` and `cpu_usage` are process-wide samples.
+//! - Always returns `Ok`; the `Result` matches the loop caller's call shape.
 //!
-//! The `for` over the core services stays a `for`: it pushes into the list it
-//! is also measuring the length of, which a combinator would obscure.
+//! Because: the `for` over the five core services pushes into the list whose
+//! length also assigns each port, which a combinator would obscure.
 //!
-//! Implementation detail: `Dependencies`, `Response`, `Errors`, `Throughput`,
-//! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
-//! than taking an address of their own.
+//! Implementation detail: `Now`, `Dependencies`, `Response`, `Errors`,
+//! `Throughput`, `Memory` and `Processor` are read by `Fn` alone, so they stay
+//! here rather than taking an address of their own.
 
 use std::time::SystemTime;
 
@@ -36,6 +39,10 @@ use crate::{
 	dev_log,
 };
 
+/// Runs one discovery pass and returns the services it recorded.
+///
+/// # Errors
+/// Never returns `Err`; the `Result` matches the periodic-loop call shape.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 	dev_log!("lifecycle", "Starting service discovery");
 

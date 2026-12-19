@@ -1,15 +1,17 @@
 //! # Mountain::IPC::DevLog::InitEager: eager dev-log sink init
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forces the file sink to initialise before the first `dev_log!` so a panic
-//! on the boot path still produces a header line and opt-in path; harmless to
-//! call repeatedly.
+//! - `Fn()`: calls `WriteToFile::InitFileSink()` and discards the result,
+//!   forcing lazy sink creation before the first log line.
+//! - `MUST` be safe to call repeatedly (`WriteToFile::InitFileSink` is backed
+//!   by `OnceLock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: initialization errors are ignored.
+//! - Initialisation errors are ignored; this does not guarantee a sink exists.
 
 use crate::IPC::DevLog::WriteToFile;
 
+/// Initialise the dev-log file sink eagerly; errors are ignored.
 pub fn Fn() { let _ = WriteToFile::InitFileSink(); }

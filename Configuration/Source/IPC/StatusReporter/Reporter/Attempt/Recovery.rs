@@ -1,17 +1,30 @@
-//! # Reporter::Attempt::Recovery: restart the bridge
+//! # Mountain::IPC::StatusReporter::Reporter::Attempt::Recovery: restart bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disposes and reinitialises the IPC server, zeroes the error counter, and
-//! records the attempt on `HealthMonitor::Struct`.
+//! - `Fn(&Struct) -> Result<(), String>`: increments `recovery_attempts`,
+//!   disposes and reinitialises the attached IPC server when one is present,
+//!   then zeroes `error_count` and returns `Ok(())`.
+//! - `MUST NOT` hold the health-monitor guard across the server awaits
+//!   (mechanism: the lock is released at the end of the inner block before
+//!   `dispose` and `initialize`).
+//! - Refuses to clear `error_count` on a failed restart: a poisoned
+//!   health-monitor lock, a failed `dispose` or a failed `initialize` returns
+//!   `Err` before the counter is cleared (mechanism: early `return Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A half restart: a failed dispose or initialise returns before the error
-//!   counter is cleared, so the counter still shows the failures.
+//! - A missing IPC server skips dispose and initialise but still zeroes
+//!   `error_count`.
+//! - A poisoned `error_count` lock is ignored, leaving the counter unchanged.
 
 use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
 
+/// Runs one recovery attempt against the attached IPC server.
+///
+/// # Errors
+/// Returns a string error when the health-monitor lock is poisoned, `dispose`
+/// fails or `initialize` fails.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	// The guard is released before the awaits below: a std MutexGuard is not
 	// Send, and holding it across `Server.initialize().await` made the

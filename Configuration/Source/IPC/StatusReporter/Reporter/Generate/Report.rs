@@ -1,14 +1,26 @@
-//! # Reporter::Generate::Report: build one status report
+//! # Mountain::IPC::StatusReporter::Reporter::Generate::Report: status report
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the IPC server handle and the shared counters, builds one
-//! `IPCStatusReport::Struct`, and appends it to the last-100 ring.
+//! - `Fn(&Struct) -> Result<IPCStatusReport, String>`: reads the attached IPC
+//!   server and shared counters, builds one `IPCStatusReport::Struct`, appends
+//!   it to the `status_history` ring (oldest entry dropped past 100) and
+//!   returns the report.
+//! - Refuses a report without an attached IPC server (mechanism: `ok_or`
+//!   returns `Err("IPC Server not set")`).
+//! - Refuses a poisoned `error_count` or `status_history` lock (mechanism:
+//!   `match` returns `Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A report without a server: no handle is an error, not a zeroed report.
-//! - An unbounded ring: the oldest entry is dropped past 100.
+//! - `active_listeners` and `recent_messages` are fixed sample values, not live
+//!   listener or counter data; only `is_connected`, `message_queue_size`,
+//!   `error_count` and the uptimes come from state.
+//! - `timestamp` is milliseconds since the Unix epoch; `last_heartbeat`,
+//!   `last_message_time`, `connection_duration` and `uptime_seconds` are
+//!   seconds.
+//! - Server status errors from `GetConnectionStatus` and `GetQueueSize`
+//!   propagate through `?`.
 
 use std::time::SystemTime;
 
@@ -22,6 +34,11 @@ use crate::{
 	dev_log,
 };
 
+/// Builds one basic IPC status report and appends it to the history ring.
+///
+/// # Errors
+/// Returns a string error when the IPC server is not attached, a server status
+/// call fails or a shared lock is poisoned.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 	dev_log!("lifecycle", "Generating IPC status report");
 

@@ -1,14 +1,18 @@
-//! # mountain_attempt_recovery: dispose and reinitialise
+//! # Mountain::IPC::StatusReporter::Command::AttemptRecovery: recovery command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state to
-//! `Reporter::Attempt::Recovery::Fn`, which disposes and reinitialises the IPC
-//! server and zeroes the error counter.
+//! - `mountain_attempt_recovery(app_handle) -> Result<(), String>`: hands the
+//!   `Reporter` in app state to `Reporter::Attempt::Recovery::Fn`.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the recovery: the work belongs to the reporter.
+//! - Recovery semantics (dispose/reinitialise, counter reset) belong to
+//!   `Reporter::Attempt::Recovery::Fn`.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -17,6 +21,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that runs one reporter recovery attempt.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent from app state or the
+/// recovery itself fails.
 #[tauri::command]
 pub async fn mountain_attempt_recovery(
 	app_handle:tauri::AppHandle,

@@ -1,13 +1,16 @@
-//! # Reporter::Alert::Threshold: the alert score
+//! # Mountain::IPC::StatusReporter::Reporter::Alert::Threshold: alert score
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The health score below which `Reporter::Emit::Alert` raises
-//! `ipc-health-alert`. Two readers (`Reporter::Check::Health` and
-//! `Reporter::Emit::Alert`) share it, so the value has its own address.
+//! - `Const: f64 = 70.0`: health score below which `Reporter::Emit::Alert`
+//!   raises `ipc-health-alert`.
+//! - `MUST` remain the single threshold shared by `Reporter::Check::Health` and
+//!   `Reporter::Emit::Alert` (mechanism: `pub(crate) const` imported by both).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the number beside either reader.
+//! - Nothing at this level: one constant; scoring and emission belong to its
+//!   two readers.
 
+/// Health score below which an `ipc-health-alert` is raised.
 pub(crate) const Const:f64 = 70.0;

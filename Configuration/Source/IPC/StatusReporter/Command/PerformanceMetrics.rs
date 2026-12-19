@@ -1,13 +1,18 @@
-//! # mountain_get_performance_metrics: the cached metrics
+//! # Mountain::IPC::StatusReporter::Command::PerformanceMetrics: metrics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state to
-//! `Reporter::ReadPerformanceMetrics::Fn` and return its snapshot.
+//! - `mountain_get_performance_metrics(app_handle) ->`
+//!   `Result<PerformanceMetrics, String>`: hands the `Reporter` in app state to
+//!   `Reporter::Read::Performance::Fn` and returns its snapshot.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the read: the work belongs to the reporter.
+//! - Returns the cached metrics only; it does not sample host resources.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -19,6 +24,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that returns the cached IPC performance metrics.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or the metrics cannot be
+/// read.
 #[tauri::command]
 pub async fn mountain_get_performance_metrics(
 	app_handle:tauri::AppHandle,

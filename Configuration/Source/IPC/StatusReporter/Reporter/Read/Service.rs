@@ -1,19 +1,26 @@
-//! # Reporter::Read::Service: one discovered service
+//! # Mountain::IPC::StatusReporter::Reporter::Read::Service: one service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `ServiceInfo::Struct` by name, if `Reporter::Discover::Service` has
-//! recorded it.
+//! - `Fn(&Struct, &str) -> Result<Option<ServiceInfo>, String>`: looks up one
+//!   `ServiceInfo::Struct` by name in `service_registry` and returns a copy, or
+//!   `None` when discovery has not recorded that name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A live read guard: the caller gets a copy, so no guard escapes the call.
+//! - The caller receives a clone, not a live read guard; a later discovery pass
+//!   is not reflected in the copy.
+//! - Always returns `Ok`; the `Result` matches the shared reader shape.
 
 use crate::IPC::StatusReporter::{
 	Reporter::Struct,
 	ServiceInfo::Struct as ServiceInfo,
 };
 
+/// Returns a copy of one discovered service record by name.
+///
+/// # Errors
+/// Never returns `Err`; the `Result` matches the shared reader shape.
 pub(crate) async fn Fn(
 	Reporter:&Struct,
 

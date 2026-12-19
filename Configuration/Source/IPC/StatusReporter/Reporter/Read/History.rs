@@ -1,18 +1,26 @@
-//! # Reporter::Read::History: the report ring
+//! # Mountain::IPC::StatusReporter::Reporter::Read::History: report ring
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The last-100 generated reports, oldest first.
+//! - `Fn(&Struct) -> Result<Vec<IPCStatusReport>, String>`: returns a copy of
+//!   the `status_history` ring, oldest first.
+//! - Refuses a poisoned `status_history` lock (mechanism: `map_err` returns
+//!   `Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A live handle to the ring: the caller gets a copy, so no guard escapes.
+//! - The caller receives a clone, not a live handle; ring size and ordering are
+//!   owned by `Reporter::Generate::Report`.
 
 use crate::IPC::StatusReporter::{
 	IPCStatusReport::Struct as IPCStatusReport,
 	Reporter::Struct,
 };
 
+/// Returns a copy of the last-100 status report ring, oldest first.
+///
+/// # Errors
+/// Returns a string error when the status-history lock is poisoned.
 pub(crate) fn Fn(Reporter:&Struct) -> Result<Vec<IPCStatusReport>, String> {
 	let History = Reporter.status_history.lock().map_err(|Error| {
 		format!("Failed to access status history: {}", Error)

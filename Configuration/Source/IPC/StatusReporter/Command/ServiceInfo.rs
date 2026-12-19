@@ -1,13 +1,19 @@
-//! # mountain_get_service_info: one discovered service
+//! # Mountain::IPC::StatusReporter::Command::ServiceInfo: lookup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state and the requested name
-//! to `Reporter::ReadServiceInfo::Fn`.
+//! - `mountain_get_service_info(app_handle, service_name) ->`
+//!   `Result<Option<ServiceInfo>, String>`: hands the `Reporter` in app state
+//!   and the requested name to `Reporter::Read::Service::Fn`.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the lookup: the work belongs to the reporter.
+//! - Lookup semantics belong to `Reporter::Read::Service::Fn`; `None` means the
+//!   service is not known.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -19,6 +25,10 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that looks up one discovered service by name.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or the lookup fails.
 #[tauri::command]
 pub async fn mountain_get_service_info(
 	app_handle:tauri::AppHandle,

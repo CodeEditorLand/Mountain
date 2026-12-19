@@ -1,14 +1,19 @@
-//! # InitializeStatusReporter: construct and manage the reporter
+//! # Mountain::IPC::StatusReporter::InitializeStatusReporter: reporter setup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bootstrap helper: build the `Reporter::Struct`, then manage a second
-//! handle over the same shared state so the `mountain_*` commands can
-//! `try_state::<ReporterState>()`.
+//! - `InitializeStatusReporter(&AppHandle, Arc<ApplicationRunTime>) ->
+//!   Result<(), String>`: builds `Reporter::Struct::Fn(runtime)` and registers
+//!   a cloned handle in app state so the `mountain_*` commands can
+//!   `try_state::<Reporter::Struct>()`.
+//! - `MUST` share one set of `Arc`-backed fields between both handles
+//!   (mechanism: `Reporter::Clone::Fn` clones each `Arc`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second reporter: both handles share one set of `Arc`s.
+//! - Always returns `Ok(())`; the `Result` matches the startup call shape.
+//! - Does not attach the IPC server (`Reporter::Set::Server`), start either
+//!   loop or verify that state was previously absent.
 
 use std::sync::Arc;
 
@@ -20,6 +25,10 @@ use crate::{
 	dev_log,
 };
 
+/// Builds the status reporter and manages a cloned handle in Tauri app state.
+///
+/// # Errors
+/// Never returns `Err`; the `Result` matches the startup call shape.
 pub fn InitializeStatusReporter(
 	app_handle:&tauri::AppHandle,
 

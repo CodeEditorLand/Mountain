@@ -1,27 +1,42 @@
-//! # Mountain::IPC::DevLog::AppDataPrefix
+//! # Mountain::IPC::DevLog::AppDataPrefix: app-data prefix resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the Tauri app-data prefix for this profile (`land.editor.*mountain`
-//! under `~/Library/Application Support`): strict suffix match against the
-//! binary signature built from `CARGO_PKG_NAME`, else the first `*.mountain`
-//! candidate; two-phase `Resolved`/`Retry` so a miss retries later.
+//! - `Fn() -> Option<&'static str>`: resolves entries under
+//!   `~/Library/Application Support` whose name starts with `land.editor.` and
+//!   contains `mountain`.
+//! - `MUST` prefer an entry ending with the binary signature built from
+//!   `CARGO_PKG_NAME`, else return the first matching entry.
+//! - `MUST` cache the first resolved prefix in `Resolved` and stop retrying
+//!   once found; a failed lookup leaves `Retry` true so later calls try again.
+//! - Refuses a lookup while another thread holds `Retry` (mechanism: `try_lock`
+//!   returns `None`), and refuses when `HOME` is unset or the base directory
+//!   cannot be read (mechanism: `?` / `match` -> `None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching directory or a locked retry guard: `None`.
+//! - The base path is macOS-specific (`~/Library/Application Support`); other
+//!   platforms return `None` unless that directory exists.
+//! - A miss is retried on every call until a prefix resolves; there is no
+//!   backoff or attempt cap.
+//! - `Resolved` is never cleared; a wrong first match is permanent for the
+//!   process.
 
 use std::sync::{Mutex, OnceLock};
 
 // Two-phase resolution:
 // • `Resolved` is set permanently once we find a real prefix.
-// • `FAILED_ONCE` records whether the first attempt returned None so
-//   subsequent writes can retry after Tauri has created the directory,
+// • `Retry` records whether resolution may still be attempted; a miss leaves
+//   it true so later writes retry after Tauri has created the directory,
 //   rather than caching None forever and routing all logs to /tmp.
+/// Cached resolved app-data prefix; set once a matching directory is found.
 static Resolved:OnceLock<String> = OnceLock::new();
 
+/// Guard allowing retries until the first successful resolution.
 static Retry:Mutex<bool> = Mutex::new(true);
 
+/// Resolve and cache the Mountain app-data directory under
+/// `~/Library/Application Support`, or return `None` when unavailable.
 pub fn Fn() -> Option<&'static str> {
 	match Resolved.get() {
 		Some(S) => {
@@ -31,7 +46,7 @@ pub fn Fn() -> Option<&'static str> {
 		None => {},
 	}
 
-	// Fast-path: guard without taking the mutex if we already have a result.
+	// Skip this attempt when another caller holds the retry guard.
 	let Ok(mut Guard) = Retry.try_lock() else {
 		return None;
 	};
@@ -56,6 +71,8 @@ pub fn Fn() -> Option<&'static str> {
 	None
 }
 
+/// Build the lowercase dot-joined signature from the last up-to-four
+/// underscore-separated segments of `CARGO_PKG_NAME`.
 fn BinarySignature() -> String {
 	let PackageName = env!("CARGO_PKG_NAME");
 
@@ -73,6 +90,7 @@ fn BinarySignature() -> String {
 		.to_ascii_lowercase()
 }
 
+/// Split a PascalCase/digit segment into words at case and digit boundaries.
 fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 	let mut Words:Vec<String> = Vec::new();
 
@@ -109,6 +127,8 @@ fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 	Words.into_iter().filter(|Word| !Word.is_empty()).collect()
 }
 
+/// Scan the app-data base directory for a `land.editor.*mountain` entry,
+/// preferring one that ends with the binary signature.
 fn DetectAppDataPrefix() -> Option<String> {
 	let Home = std::env::var("HOME").ok()?;
 

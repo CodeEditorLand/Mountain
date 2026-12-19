@@ -1,18 +1,21 @@
 //! # Mountain::IPC::DevLog::SessionTimestamp: cached session stamp
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Local-time session timestamp (`%Y%m%dT%H%M%S`) cached once per process; must
-//! agree with `WindServiceHandlers::nativeHost:getEnvironmentPaths` so the
-//! Mountain dev log and VS Code's `window<N>/output_*` log land in the same
-//! session directory.
+//! - `Fn() -> String`: returns the local-time `%Y%m%dT%H%M%S` stamp, computed
+//!   once per process and cloned on each call.
+//! - `MUST` use the same stamp format as
+//!   `WindServiceHandlers::nativeHost:getEnvironmentPaths` so the Mountain dev
+//!   log and VS Code's `window<N>/output_*` log share a session directory.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Recomputing per call: the `OnceLock` freezes the first value.
+//! - Frozen on first call; it does not refresh or advance.
+//! - Uses local time, so a timezone change mid-process is not reflected.
 
 use std::sync::OnceLock;
 
+/// Cached local-time `%Y%m%dT%H%M%S` session stamp.
 pub fn Fn() -> String {
 	static Stamp:OnceLock<String> = OnceLock::new();
 

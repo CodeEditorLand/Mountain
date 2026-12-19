@@ -1,16 +1,20 @@
-//! # Reporter::Start::Discovery: spawn the discovery loop
+//! # Mountain::IPC::StatusReporter::Reporter::Start::Discovery: discovery loop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns the task that calls `Reporter::Discover::Service` once per
-//! `ServiceRegistry::Struct`'s own `discovery_interval`.
+//! - `Fn(&Struct) -> Result<(), String>`: copies `discovery_interval` from
+//!   `service_registry`, clones the reporter and spawns a task that calls
+//!   `Reporter::Discover::Service::Fn` every interval; a failed pass is logged
+//!   and the loop continues.
+//! - `MUST` drop the registry read guard before spawning (mechanism: explicit
+//!   `drop(Registry)` before `Clone::Fn` and `tokio::spawn`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A read guard held across the spawn: the interval is copied out and the
-//!   guard dropped before the task starts.
-//! - A loop that dies on one failed pass: the error is logged and the next tick
-//!   runs.
+//! - Returns `Ok(())` immediately and keeps no join handle; the spawned task
+//!   runs until the process exits.
+//! - The first tick of `tokio::time::interval` fires immediately.
+//! - Interval units are milliseconds (`Duration::from_millis`).
 
 use std::time::Duration;
 
@@ -19,6 +23,10 @@ use crate::{
 	dev_log,
 };
 
+/// Spawns the periodic service-discovery loop and returns immediately.
+///
+/// # Errors
+/// Never returns `Err`; the `Result` matches the Tauri command call shape.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	dev_log!("lifecycle", "Starting periodic service discovery");
 

@@ -1,20 +1,23 @@
-//! # Reporter::Emit::Alert: raise the health alert
+//! # Mountain::IPC::StatusReporter::Reporter::Emit::Alert: health alert emit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `ipc-health-alert` with a snapshot of `HealthMonitor::Struct` when
-//! `Score` is below `Reporter::Alert::Threshold::Const`.
+//! - `Fn<F>(&Mutex<HealthMonitor>, f64, F) -> Result<(), String>` where `F:
+//!   Fn(&str, &HealthMonitor) -> Result<(), String>`: returns `Ok(())` without
+//!   calling `Emit` when `Score >= Threshold`; otherwise clones the monitor
+//!   under the lock, drops the guard and calls `Emit("ipc-health-alert",
+//!   &Alert)`.
+//! - `MUST` drop the health-monitor guard before `Emit` runs (mechanism: the
+//!   clone is produced by a `match` arm and the guard is dropped before the
+//!   call).
+//! - Refuses a poisoned health-monitor lock (mechanism: `match` returns `Err`).
 //!
-//! `Emit` is the sink, `(event, payload) -> result`; `Reporter::Check::Health`
-//! passes the Tauri handle's `emit`, the tests pass a listener that re-enters
-//! the state.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A guard held across the emit: Tauri delivers an event to Rust listeners on
-//!   the emitting thread, so a listener that re-enters `health_monitor` would
-//!   deadlock against this function's own guard. The snapshot is cloned under
-//!   the guard, and the guard is dropped before `Emit` runs.
+//! - No alert is emitted at or above the threshold.
+//! - `Emit` errors are returned unchanged; this function does not log or retry.
+//! - The payload is the whole `HealthMonitor` snapshot, not a filtered issue
+//!   list.
 
 use std::sync::Mutex;
 
@@ -23,6 +26,12 @@ use crate::IPC::StatusReporter::{
 	Reporter::Alert::Threshold::Const as Threshold,
 };
 
+/// Emits `ipc-health-alert` with a snapshot when `Score` is below the
+/// threshold.
+///
+/// # Errors
+/// Returns a string error when the health-monitor lock is poisoned or `Emit`
+/// returns an error.
 pub(crate) fn Fn<F>(
 	Monitor:&Mutex<HealthMonitor>,
 
@@ -49,6 +58,9 @@ where
 
 #[cfg(test)]
 mod Test {
+	//! Proves the alert drops the health-monitor guard before calling the
+	//! emit sink; a re-entrant listener must finish within `Bound`.
+
 	use std::{
 		sync::{Arc, Mutex},
 		time::Duration,
@@ -60,6 +72,7 @@ mod Test {
 	/// bound is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Builds a monitor with `health_score` set to `Score` and no issues.
 	fn Monitor(Score:f64) -> Arc<Mutex<HealthMonitor>> {
 		Arc::new(Mutex::new(HealthMonitor {
 			health_score:Score,
@@ -69,10 +82,9 @@ mod Test {
 		}))
 	}
 
-	/// `ipc-health-alert` reaches the status reporter, which reads
-	/// `health_monitor` to answer. Tauri delivers the event to listeners on the
-	/// emitting thread, so the listener below runs inside `emit`; if the alert
-	/// still holds that guard, both wait forever.
+	/// Proves a listener that re-enters `health_monitor` inside the emit sink
+	/// finishes within `Bound` with the emitted score, so the alert guard is
+	/// not held across `Emit`.
 	#[tokio::test]
 	async fn health_alert_survives_a_listener_that_reenters_the_guard() {
 		let Monitor = Monitor(40.0);

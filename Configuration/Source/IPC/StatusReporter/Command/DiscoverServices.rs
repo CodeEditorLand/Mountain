@@ -1,14 +1,19 @@
-//! # mountain_discover_services: one discovery pass
+//! # Mountain::IPC::StatusReporter::Command::DiscoverServices: discovery
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state to
-//! `Reporter::Discover::Service::Fn` and return the `ServiceInfo::Struct` list
-//! it measured.
+//! - `mountain_discover_services(app_handle) ->` `Result<Vec<ServiceInfo>,
+//!   String>`: hands the `Reporter` in app state to
+//!   `Reporter::Discover::Service::Fn` and returns the measured
+//!   `ServiceInfo::Struct` list.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the pass: the work belongs to the reporter.
+//! - Discovery semantics belong to `Reporter::Discover::Service::Fn`.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -20,6 +25,10 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that runs one service discovery pass.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or discovery fails.
 #[tauri::command]
 pub async fn mountain_discover_services(
 	app_handle:tauri::AppHandle,

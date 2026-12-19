@@ -1,17 +1,21 @@
-//! # Mountain::IPC::DevLog::FlushDedup
+//! # Mountain::IPC::DevLog::FlushDedup: flush the duplicate counter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Flushes the consecutive-duplicate buffer: emits a `(xN)` tail line when the
-//! pending count exceeds 1, then clears; uses `try_lock` so a contended flush
-//! skips the tail rather than parking the worker thread.
+//! - `Fn()`: when `DedupState::Const` has `Count > 1`, prints and mirrors a `
+//!   (xN)` tail line; then clears `LastKey` and resets `Count` to `0`.
+//! - Refuses to block on a contended dedup lock (mechanism: `try_lock` early
+//!   return), skipping the cosmetic tail.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Blocking on a held lock: skips the cosmetic dedup tail.
+//! - A contended flush drops the pending tail rather than retrying; no log line
+//!   is lost, only the `(xN)` suffix.
+//! - Does not print anything when `Count` is `0` or `1`.
 
 use crate::IPC::DevLog::{DedupState, WriteToFile};
 
+/// Emit the pending `(xN)` tail if needed and clear the dedup slot.
 pub fn Fn() {
 	// Use `try_lock` instead of `lock` so a contended flush (another
 	// dev_log! call holding the mutex) simply skips the dedup tail rather

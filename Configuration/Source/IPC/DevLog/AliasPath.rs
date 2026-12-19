@@ -1,16 +1,19 @@
 //! # Mountain::IPC::DevLog::AliasPath: `$APP` path compression
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Replaces the long Tauri app-data prefix with `$APP` so `Trace=short` lines
-//! stay readable; passes input through unchanged when no prefix is known.
+//! - `Fn(Input) -> String`: replaces every occurrence of `AppDataPrefix::Fn()`
+//!   in `Input` with `$APP`.
+//! - `MUST` return `Input` unchanged when `AppDataPrefix::Fn()` is `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure string substitution.
+//! - Pure string substitution: it does not verify that `Input` is a path and
+//!   does not resolve or normalise it.
 
 use crate::IPC::DevLog::AppDataPrefix;
 
+/// Rewrite the known app-data prefix to `$APP`; pass through when unknown.
 pub fn Fn(Input:&str) -> String {
 	match AppDataPrefix::Fn() {
 		Some(Prefix) => Input.replace(Prefix, "$APP"),

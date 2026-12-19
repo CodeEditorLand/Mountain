@@ -1,20 +1,56 @@
-//! # Mountain::IPC::ConfigurationBridge
+//! # Mountain::IPC::ConfigurationBridge: Wind/Mountain configuration sync
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bidirectional configuration sync between Mountain and Wind: translates
-//! Mountain's internal config to `WindDesktopConfiguration` via
-//! `WindServiceAdapter::ConvertToWindConfiguration`, accepts Wind updates
-//! (last-write-wins with validation), generates machine/session ids and backs
-//! the `mountain_get_wind_desktop_configuration`,
-//! `mountain_update_configuration_from_wind`,
-//! `mountain_synchronize_configuration` and `mountain_get_configuration_status`
-//! commands plus `get_configuration_data`/`save_configuration_data`.
+//! - `ConfigurationBridge::new(runtime) -> Self`: wraps the runtime handle.
+//! - `GetWindDesktopConfiguration() ->` `Result<WindDesktopConfiguration,
+//!   String>`: reads Mountain's configuration and converts it through
+//!   `WindServiceAdapter::ConvertToWindConfiguration`.
+//! - `UpdateConfigurationFromWind(wind_config) -> Result<(), String>`: converts
+//!   the Wind payload to a Mountain JSON object and writes every top-level key
+//!   to the user target.
+//! - `SynchronizeConfiguration() -> Result<(), String>`: reads Mountain's
+//!   configuration, converts it and sends it to Wind through the IPC server.
+//! - `WindConfigurationChange(new_config) -> Result<(), String>`: parses a Wind
+//!   configuration value and applies it as an update.
+//! - `GetConfigurationStatus() -> Result<ConfigurationStatus, String>`: reports
+//!   key names, non-null validity and the current millisecond timestamp.
+//! - `MUST` reject a configuration that is not a JSON object, has an empty key,
+//!   or fails per-key type/range validation (`ValidateConfiguration`), and
+//!   `MUST NOT` write any key before validation passes.
+//! - Refuses a configuration write when `ValidateConfiguration` returns `false`
+//!   (mechanism: `Result` via `M!(Guard(...))`).
+//! - Refuses a Wind configuration whose `zoom_level` is outside `-8.0..=9.0` or
+//!   `font_size` outside `6.0..=100.0`, whose `is_packaged`/`enable_feature` is
+//!   not a boolean, whose `theme`/`platform`/`arch` is not a non-empty string,
+//!   or whose other value is `null` (mechanism: `ValidateConfiguration` match).
+//! - Refuses synchronization when no Tauri IPC server is registered in state
+//!   (mechanism: `Result` error `"IPC Server not found"`).
+//! - Tauri commands `mountain_get_wind_desktop_configuration`,
+//!   `mountain_update_configuration_from_wind`,
+//!   `mountain_synchronize_configuration`, `mountain_get_configuration_status`,
+//!   `get_configuration_data` and `save_configuration_data` each return
+//!   `Err("ApplicationRunTime not found")` when the runtime is absent
+//!   (mechanism: `match` on `try_state`).
+//! - `MUST` fall back to `"wind-machine-fallback"` / `"wind-session-fallback"`
+//!   when machine or session ID generation fails.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid configuration (empty keys, bad types/ranges): rejected entirely
-//!   with validation errors; conversion failures fall back to defaults.
+//! - Conversion failures in `GetWindDesktopConfiguration` and
+//!   `SynchronizeConfiguration` propagate as errors; they do not fall back to
+//!   defaults.
+//! - Machine ID generation reads `system_profiler` on macOS, `wmic` on Windows
+//!   and `/etc/machine-id` or `/var/lib/dbus/machine-id` on Linux, falling back
+//!   to hostname plus millisecond timestamp; other targets use the fallback
+//!   only.
+//! - Session IDs are the first 16 lowercase hex characters of a SHA-256 hash
+//!   prefixed with `session-`; they are not a security boundary.
+//! - `GetConfigurationStatus` sets `is_valid` from non-null only; it does not
+//!   run `ValidateConfiguration`.
+//! - The Tauri command names are wire names pinned by Sky and are not renamed.
+//! - `Cohesive mechanism:` the bridge methods and the `mountain_*` commands
+//!   share the runtime handle and the Wind/Mountain conversion path.
 
 use std::sync::Arc;
 
@@ -41,6 +77,7 @@ use crate::{
 
 /// Configuration bridge that handles Wind's desktop configuration needs
 pub struct ConfigurationBridge {
+	/// Runtime handle used to reach the configuration provider and IPC server.
 	runtime:Arc<ApplicationRunTime>,
 }
 
@@ -56,6 +93,10 @@ impl ConfigurationBridge {
 	}
 
 	/// Get Wind-compatible desktop configuration
+	///
+	/// # Errors
+	/// Returns a string error when reading Mountain's configuration or
+	/// converting it to the Wind shape fails.
 	pub async fn GetWindDesktopConfiguration(
 		&self,
 	) -> Result<WindDesktopConfiguration, String> {
@@ -79,6 +120,10 @@ impl ConfigurationBridge {
 	}
 
 	/// Update configuration from Wind frontend
+	///
+	/// # Errors
+	/// Returns a string error when conversion, validation or a provider write
+	/// fails.
 	pub async fn UpdateConfigurationFromWind(
 		&self,
 
@@ -173,6 +218,9 @@ impl ConfigurationBridge {
 	}
 
 	/// Validate configuration data
+	///
+	/// Returns `false` unless `config` is a JSON object with non-empty keys and
+	/// values that satisfy the per-key type and range checks.
 	fn ValidateConfiguration(&self, config:&serde_json::Value) -> bool {
 		// Basic validation: config must be an object
 		if !config.is_object() {
@@ -295,6 +343,10 @@ impl ConfigurationBridge {
 	}
 
 	/// Synchronize configuration between Mountain and Wind
+	///
+	/// # Errors
+	/// Returns a string error when reading, converting or sending the
+	/// configuration fails.
 	pub async fn SynchronizeConfiguration(&self) -> Result<(), String> {
 		dev_log!("config", "[ConfigurationBridge] Synchronizing configuration");
 
@@ -350,6 +402,10 @@ impl ConfigurationBridge {
 	}
 
 	/// Handle configuration changes from Wind
+	///
+	/// # Errors
+	/// Returns a string error when the payload does not parse as a Wind
+	/// configuration or the update fails.
 	pub async fn WindConfigurationChange(
 		&self,
 
@@ -376,6 +432,9 @@ impl ConfigurationBridge {
 	}
 
 	/// Get configuration status
+	///
+	/// # Errors
+	/// Returns a string error when reading Mountain's configuration fails.
 	pub async fn GetConfigurationStatus(
 		&self,
 	) -> Result<ConfigurationStatus, String> {
@@ -406,9 +465,10 @@ impl ConfigurationBridge {
 		Ok(status)
 	}
 
-	/// Generate unique machine ID using advanced Microsoft-inspired patterns
+	/// Generate a machine ID from the platform serial or UUID, falling back to
+	/// hostname plus millisecond timestamp.
 	async fn GenerateMachineID(&self) -> Result<String, String> {
-		// IMPLEMENTATION: Multi-platform machine ID generation
+		// Platform-specific probes, then a hostname/timestamp fallback.
 		#[cfg(target_os = "macos")]
 		{
 			use std::process::Command;
@@ -511,11 +571,12 @@ impl ConfigurationBridge {
 		Ok(format!("fallback-{}-{}", hostname, timestamp))
 	}
 
-	/// Generate unique session ID with Microsoft-inspired security patterns
+	/// Generate a session ID from a SHA-256 hash of timestamp, random sample
+	/// and process id, truncated to 16 hex characters.
 	async fn GenerateSessionID(&self) -> Result<String, String> {
 		use std::time::{SystemTime, UNIX_EPOCH};
 
-		// IMPLEMENTATION: Secure session ID generation
+		// Hash timestamp, random sample and process id, then keep 16 hex chars.
 		let random_part:u64 = rand::random();
 
 		let timestamp = M!(SystemTime::now()
@@ -557,14 +618,21 @@ impl ConfigurationBridge {
 /// Configuration status structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationStatus {
+	/// Whether the configuration value is non-null.
 	pub is_valid:bool,
 
+	/// Current UNIX timestamp in milliseconds.
 	pub last_sync:u64,
 
+	/// Top-level configuration key names.
 	pub configuration_keys:Vec<String>,
 }
 
 /// Tauri command to get Wind desktop configuration
+///
+/// # Errors
+/// Returns a string error when the runtime is absent or the bridge cannot read
+/// or convert the configuration.
 #[tauri::command]
 pub async fn mountain_get_wind_desktop_configuration(
 	app_handle:tauri::AppHandle,
@@ -586,6 +654,10 @@ pub async fn mountain_get_wind_desktop_configuration(
 }
 
 /// Tauri command to get configuration data for Wind frontend
+///
+/// # Errors
+/// Returns a string error when the runtime is absent or reading Mountain's
+/// configuration fails.
 #[tauri::command]
 pub async fn get_configuration_data(
 	app_handle:tauri::AppHandle,
@@ -602,7 +674,7 @@ pub async fn get_configuration_data(
 			// Get Mountain's current configuration
 			let mountain_config = bridge.GetMountainConfiguration().await?;
 
-			// Convert to Wind format
+			// Shape the configuration for the Wind frontend
 			let config_data = serde_json::json!({
 				"application": mountain_config.clone(),
 				"profile": mountain_config.clone(),
@@ -623,6 +695,10 @@ pub async fn get_configuration_data(
 }
 
 /// Tauri command to save configuration data from Wind frontend
+///
+/// # Errors
+/// Returns a string error when the runtime is absent, validation rejects the
+/// payload or a provider write fails.
 #[tauri::command]
 pub async fn save_configuration_data(
 	app_handle:tauri::AppHandle,
@@ -654,6 +730,10 @@ pub async fn save_configuration_data(
 }
 
 /// Tauri command to update configuration from Wind
+///
+/// # Errors
+/// Returns a string error when the runtime is absent, the payload does not
+/// parse or the update fails.
 #[tauri::command]
 pub async fn mountain_update_configuration_from_wind(
 	app_handle:tauri::AppHandle,
@@ -677,6 +757,9 @@ pub async fn mountain_update_configuration_from_wind(
 }
 
 /// Tauri command to synchronize configuration
+///
+/// # Errors
+/// Returns a string error when the runtime is absent or synchronization fails.
 #[tauri::command]
 pub async fn mountain_synchronize_configuration(
 	app_handle:tauri::AppHandle,
@@ -701,6 +784,10 @@ pub async fn mountain_synchronize_configuration(
 }
 
 /// Tauri command to get configuration status
+///
+/// # Errors
+/// Returns a string error when the runtime is absent or reading the
+/// configuration fails.
 #[tauri::command]
 pub async fn mountain_get_configuration_status(
 	app_handle:tauri::AppHandle,

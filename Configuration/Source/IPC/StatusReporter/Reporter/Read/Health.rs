@@ -1,20 +1,26 @@
-//! # Reporter::Read::Health: the health snapshot
+//! # Mountain::IPC::StatusReporter::Reporter::Read::Health: health snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `HealthMonitor::Struct` score and issues that
-//! `Reporter::Check::Health` last wrote.
+//! - `Fn(&Struct) -> Result<HealthMonitor, String>`: returns a copy of the
+//!   `HealthMonitor::Struct` that `Reporter::Check::Health` last wrote.
+//! - Refuses a poisoned `health_monitor` lock (mechanism: `map_err` returns
+//!   `Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A live handle to the monitor: the caller gets a copy, so a listener that
-//!   re-enters the state cannot deadlock against this read.
+//! - The caller receives a clone, not a live handle; no guard escapes the call
+//!   and later writes are not reflected in the copy.
 
 use crate::IPC::StatusReporter::{
 	HealthMonitor::Struct as HealthMonitor,
 	Reporter::Struct,
 };
 
+/// Returns a copy of the cached health snapshot.
+///
+/// # Errors
+/// Returns a string error when the health-monitor lock is poisoned.
 pub(crate) fn Fn(Reporter:&Struct) -> Result<HealthMonitor, String> {
 	let Monitor = Reporter.health_monitor.lock().map_err(|Error| {
 		format!("Failed to access health monitor: {}", Error)

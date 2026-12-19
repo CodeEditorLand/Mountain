@@ -1,23 +1,32 @@
-//! # Mountain::IPC::StatusReporter::MessageStats
+//! # Mountain::IPC::StatusReporter::MessageStats: channel counters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-channel message counters used to compute throughput and average
-//! processing time inside `IPCStatusReport::Struct`.
+//! - Declares per-channel message counters inside `IPCStatusReport::Struct`:
+//!   `channel`, `message_count`, `last_message_time` and
+//!   `average_processing_time_ms`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Nothing at this level: declaration-only data struct; no field is validated
+//!   or clamped.
+//! - `Reporter::Generate::Report` currently fills fixed sample values rather
+//!   than live counters.
 
 use serde::{Deserialize, Serialize};
 
+/// Per-channel message counters used for throughput and latency figures.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Channel name the counters describe.
 	pub channel:String,
 
+	/// Messages observed on the channel.
 	pub message_count:u32,
 
+	/// Seconds since the Unix epoch of the last message on the channel.
 	pub last_message_time:u64,
 
+	/// Mean processing time in milliseconds.
 	pub average_processing_time_ms:f64,
 }

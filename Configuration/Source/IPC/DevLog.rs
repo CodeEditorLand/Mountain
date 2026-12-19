@@ -1,22 +1,27 @@
 //! # Mountain::IPC::DevLog: tag-filtered dev logging
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tag-gated logging used across Mountain (`Trace=vfs,ipc` selective,
-//! `Trace=all` everything, `Trace=short` everything-but-firehose with path
-//! aliasing + dedupe; mirror to a session log when `Record=1` or `Trace` in a
-//! debug build): declares the sibling modules (`AliasPath`, `AppDataPrefix`,
-//! `DebugOnce`, `DedupState`, `EmitOTLPSpan`, `FlushDedup`, `InitEager`,
-//! `IsBenignEnoent`, `IsEnabled`, `IsShort`, `NowNano`, `SessionTimestamp`,
-//! `WriteToFile`) and exports the `dev_log!` (compiled out in release) and
-//! `otel_span!` macros.
+//! - Declares the helper modules `AliasPath`, `AppDataPrefix`, `DebugOnce`,
+//!   `DedupState`, `EmitOTLPSpan`, `FlushDedup`, `InitEager`, `IsBenignEnoent`,
+//!   `IsEnabled`, `IsShort`, `NowNano`, `SessionTimestamp` and `WriteToFile`.
+//! - `dev_log!(Tag, Format, Args...)`: prints `[DEV:<TAG>] <message>` to stderr
+//!   and mirrors it to the session file sink when `cfg!(debug_assertions)` and
+//!   `IsEnabled::Fn(Tag)` hold.
+//! - `MUST` under `Trace=short` alias the app-data prefix and suppress
+//!   consecutive duplicate keys with a `(xN)` tail emitted on key change or
+//!   `FlushDedup::Fn`.
+//! - `otel_span!(Name, Start, Attrs...)`: forwards start/end nanoseconds and
+//!   attributes to `EmitOTLPSpan::Fn`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   helper.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; each helper owns its own
+//!   behaviour.
+//! - In release builds the macro body is still compiled but gated on
+//!   `cfg!(debug_assertions)`; it performs no formatting or I/O at runtime.
+//! Schema index: this file declares its children and owns only the exported
+//! `dev_log!` and `otel_span!` macros.
 
 pub mod AliasPath;
 
@@ -44,14 +49,12 @@ pub mod SessionTimestamp;
 
 pub mod WriteToFile;
 
-/// Tag-gated dev log. Compiled out in release builds.
+/// Tag-gated dev log; the body is gated on `cfg!(debug_assertions)` so release
+/// builds do no runtime work (LLVM dead-codes the format, `IsEnabled` and
+/// file-sink path).
 ///
-/// Under `Trace=short` aliases the long Tauri app-data prefix
-/// to `$APP` and collapses consecutive duplicates with a
-/// `(xN)` tail. The body is fully gated on
-/// `cfg!(debug_assertions)` so release builds get zero runtime
-/// cost (LLVM dead-codes the format / IsEnabled / file-sink
-/// path).
+/// Under `Trace=short` it aliases the long Tauri app-data prefix to `$APP` and
+/// collapses consecutive duplicates with a `(xN)` tail.
 #[macro_export]
 macro_rules! dev_log {
 
@@ -131,7 +134,10 @@ macro_rules! dev_log {
 }
 
 /// Convenience macro: emit an OTLP span for an IPC handler.
-/// Usage: `otel_span!("file:readFile", StartNano, &[("path", &Path)]);`
+///
+/// The three-argument form passes attributes; the two-argument form passes an
+/// empty slice. Usage:
+/// `otel_span!("file:readFile", StartNano, &[("path", &Path)]);`
 #[macro_export]
 macro_rules! otel_span {
 	($Name:expr, $Start:expr, $Attrs:expr) => {

@@ -1,19 +1,27 @@
-//! # Reporter::Read::Performance: the cached metrics
+//! # Mountain::IPC::StatusReporter::Reporter::Read::Performance: cached metrics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `PerformanceMetrics::Struct` snapshot `Reporter::Update::Performance`
-//! last wrote.
+//! - `Fn(&Struct) -> Result<PerformanceMetrics, String>`: returns a copy of the
+//!   `PerformanceMetrics::Struct` that `Reporter::Update::Performance` last
+//!   wrote.
+//! - Refuses a poisoned `performance_metrics` lock (mechanism: `map_err`
+//!   returns `Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A live handle to the metrics: the caller gets a copy.
+//! - The caller receives a clone, not a live handle; later updates are not
+//!   reflected in the copy.
 
 use crate::IPC::StatusReporter::{
 	PerformanceMetrics::Struct as PerformanceMetrics,
 	Reporter::Struct,
 };
 
+/// Returns a copy of the cached performance snapshot.
+///
+/// # Errors
+/// Returns a string error when the performance-metrics lock is poisoned.
 pub(crate) fn Fn(Reporter:&Struct) -> Result<PerformanceMetrics, String> {
 	let Metrics = Reporter.performance_metrics.lock().map_err(|Error| {
 		format!("Failed to access performance metrics: {}", Error)

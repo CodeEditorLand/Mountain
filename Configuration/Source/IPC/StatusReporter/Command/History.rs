@@ -1,13 +1,19 @@
-//! # mountain_get_ipc_status_history: the report ring
+//! # Mountain::IPC::StatusReporter::Command::History: status history command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state to
-//! `Reporter::ReadReportHistory::Fn` and serialise the last-100 ring.
+//! - `mountain_get_ipc_status_history(app_handle) ->`
+//!   `Result<serde_json::Value, String>`: hands the `Reporter` in app state to
+//!   `Reporter::Read::History::Fn` and serialises the last-100 report ring.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the read: the work belongs to the reporter.
+//! - A serialisation failure yields `Value::Null` instead of an error.
+//! - Ring size and ordering belong to `Reporter::Read::History::Fn`.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -16,6 +22,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that returns the IPC status report ring as JSON.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or the history cannot be
+/// read.
 #[tauri::command]
 pub async fn mountain_get_ipc_status_history(
 	app_handle:tauri::AppHandle,

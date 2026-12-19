@@ -1,23 +1,24 @@
-//! # IPC::DevLog::IsShort: the short-trace switch
+//! # Mountain::IPC::DevLog::IsShort: the short-trace switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether `Trace=short` is set, which enables path aliasing and
-//! consecutive-duplicate compression in `dev_log!`.
+//! - `Fn() -> bool`: `true` when the parsed `Trace` list contains `short`.
+//! - `MUST` cache the answer in `Const` on first call.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A re-read per call: the tag list is parsed once and cached, so a logging
-//!   call does not pay for an environment read.
-//!
+//! - A re-read per call is not performed: the first call freezes the answer and
+//!   later environment changes are ignored.
 //! Implementation detail: `Const` is the cached answer, read by `Fn` alone.
 
 use std::sync::OnceLock;
 
 use crate::IPC::DevLog::IsEnabled;
 
+/// Cached result of the `short` trace check.
 static Const:OnceLock<bool> = OnceLock::new();
 
+/// Whether `Trace` includes the `short` mode.
 pub fn Fn() -> bool {
 	*Const.get_or_init(|| IsEnabled::EnabledTags().iter().any(|T| T == "short"))
 }

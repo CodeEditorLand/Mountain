@@ -1,18 +1,24 @@
-//! # Reporter::Set::Server: attach the IPC server handle
+//! # Mountain::IPC::StatusReporter::Reporter::Set::Server: attach server
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Stores the `TauriIPCServer` the reports and health checks read from. Until
-//! it is set, `Reporter::Generate::Report` answers `IPC Server not set`.
+//! - `Fn(&mut Struct, Arc<TauriIPCServer>)`: stores the server handle in
+//!   `ipc_server` as `Some(Server)`.
+//! - `MUST` keep one server handle in the `ipc_server` field (mechanism:
+//!   `Option<Arc<TauriIPCServer>>`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second handle: one field holds it, one setter writes it.
+//! - A later call replaces the earlier handle; it does not dispose the old
+//!   server or initialise the new one.
+//! - Until it is called, `Reporter::Generate::Report` answers `IPC Server not
+//!   set`.
 
 use std::sync::Arc;
 
 use crate::IPC::StatusReporter::Reporter::Struct;
 
+/// Attaches the IPC server handle the reporter reads from.
 pub(crate) fn Fn(
 	Reporter:&mut Struct,
 

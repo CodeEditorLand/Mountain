@@ -1,21 +1,29 @@
-//! # Mountain::IPC::StatusReporter::ConnectionStatus
+//! # Mountain::IPC::StatusReporter::ConnectionStatus: connection status slice
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Connectivity slice of `IPCStatusReport::Struct`: whether the IPC server is
-//! reachable, last heartbeat and current connection duration.
+//! - Declares the connectivity slice of `IPCStatusReport::Struct`:
+//!   `is_connected`, `last_heartbeat` and `connection_duration`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Nothing at this level: declaration-only data struct; no field is validated
+//!   or clamped.
+//! - Units belong to the producer (`Reporter::Generate::Report`):
+//!   `connection_duration` and `last_heartbeat` are seconds, the latter since
+//!   the Unix epoch.
 
 use serde::{Deserialize, Serialize};
 
+/// Connectivity slice of the IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Whether the IPC server reports an active connection.
 	pub is_connected:bool,
 
+	/// Seconds since the Unix epoch of the last heartbeat.
 	pub last_heartbeat:u64,
 
+	/// Seconds the connection has been open since reporter start.
 	pub connection_duration:u64,
 }

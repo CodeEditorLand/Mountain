@@ -1,14 +1,18 @@
-//! # Mountain::IPC::StatusReporter::ComprehensiveStatusReport
+//! # Mountain::IPC::StatusReporter::ComprehensiveStatusReport: combined status
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Combined status report (basic IPC slice + performance metrics + health
-//! monitor + timestamp) emitted to Sky periodically and returned by
-//! `mountain_get_comprehensive_status`.
+//! - Declares the combined status record emitted to Sky as `ipc-status-report`
+//!   and returned by `mountain_get_comprehensive_status`: `basic_status`,
+//!   `performance_metrics`, `health_status` and `timestamp`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Nothing at this level: declaration-only data struct; no field is validated
+//!   or clamped.
+//! - Snapshot freshness belongs to its producers (`Reporter::Emit::Report` and
+//!   `Command::ComprehensiveStatus`); `timestamp` is milliseconds since the
+//!   Unix epoch.
 
 use serde::{Deserialize, Serialize};
 
@@ -18,13 +22,19 @@ use crate::IPC::StatusReporter::{
 	PerformanceMetrics,
 };
 
+/// Combined status report: basic IPC slice, performance metrics, health
+/// snapshot and assembly timestamp.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Basic IPC status slice (`IPCStatusReport::Struct`).
 	pub basic_status:IPCStatusReport::Struct,
 
+	/// Cached performance snapshot (`PerformanceMetrics::Struct`).
 	pub performance_metrics:PerformanceMetrics::Struct,
 
+	/// Last health snapshot (`HealthMonitor::Struct`).
 	pub health_status:HealthMonitor::Struct,
 
+	/// Unix epoch timestamp in milliseconds when the report was assembled.
 	pub timestamp:u64,
 }

@@ -1,21 +1,20 @@
 //! # Mountain::IPC::StatusReporter: IPC status observability
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mountain-side observability for the Wind ↔ Mountain bridge: per-channel
-//! message counters, latency, queue depth and host resource samples aggregated
-//! into a health score and discovery snapshot emitted to Sky on an interval.
-//! It declares the wire shapes (`IPCStatusReport`, `HealthMonitor`,
-//! `ServiceRegistry`, `ComprehensiveStatusReport`, `ConnectionStatus`,
-//! `HealthIssue`, `HealthIssueType`, `MessageStats`, `PerformanceMetrics`,
-//! `ServiceInfo`, `ServiceMetrics`, `ServiceStatus`, `SeverityLevel`), the
-//! shared `Reporter` state, `InitializeStatusReporter` and `Command` (one Tauri
-//! command per file, item names kept as `mountain_*` because Sky invokes them).
+//! - Declares the `Command` namespace (one Tauri command per child file,
+//!   including nested `Start::{Discovery, Report}` and `Status`) and the wire
+//!   and state modules `ComprehensiveStatusReport`, `ConnectionStatus`,
+//!   `HealthIssue`, `HealthIssueType`, `HealthMonitor`,
+//!   `InitializeStatusReporter`, `IPCStatusReport`, `MessageStats`,
+//!   `PerformanceMetrics`, `Reporter`, `ServiceInfo`, `ServiceMetrics`,
+//!   `ServiceRegistry`, `ServiceStatus` and `SeverityLevel`.
+//! - `MUST` keep the `mountain_*` command names because Sky invokes them by
+//!   that wire name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   surface.
+//! - Nothing at this level: declaration file; each child owns its surface.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

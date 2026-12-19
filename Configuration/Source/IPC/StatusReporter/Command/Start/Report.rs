@@ -1,13 +1,21 @@
-//! # mountain_start_ipc_status_reporting: start the emit loop
+//! # Mountain::IPC::StatusReporter::Command::Start::Report: start emit loop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the interval to
-//! `Reporter::StartPeriodicReport::Fn`, which spawns the Sky-emit loop.
+//! - `mountain_start_ipc_status_reporting(app_handle, interval_seconds) ->`
+//!   `Result<serde_json::Value, String>`: hands the reporter in app state and
+//!   `interval_seconds` to `Reporter::Start::Report::Fn`, which spawns the
+//!   Sky-emit loop, and answers `{"interval_seconds": <interval_seconds>,
+//!   "status": "started"}`.
+//! - Refuses a missing `Reporter` in app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the loop: the work belongs to the reporter.
+//! - Loop pacing and error logging belong to `Reporter::Start::Report::Fn`.
+//! - `interval_seconds` and `status` are the JSON response keys.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -16,6 +24,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that starts the periodic IPC status-report loop.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent from app state or the
+/// loop cannot be started.
 #[tauri::command]
 pub async fn mountain_start_ipc_status_reporting(
 	app_handle:tauri::AppHandle,

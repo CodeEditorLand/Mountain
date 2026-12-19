@@ -1,17 +1,21 @@
-//! # Mountain::IPC::DevLog::IsBenignEnoent
+//! # Mountain::IPC::DevLog::IsBenignEnoent: optional-probe path classifier
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Recognises known-optional probe paths (VS Code/Copilot/Claude/vim probes,
-//! extension storage, first-run config files, schema-association and
-//! external-editor detection paths) so their `stat ENOENT` lines downgrade to
-//! debug-once; `BenignEnoentSubstrings` lives here because `Fn` alone reads
-//! it.
+//! - `Fn(Path) -> bool`: `true` when `Path` contains any substring in
+//!   `BenignEnoentSubstrings`.
+//! - `MUST` treat the listed editor, extension, storage, config and
+//!   external-editor probe paths as benign `ENOENT` noise.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Paths not containing any listed substring: `false` (normal error noise).
+//! - Substring match only: no filesystem access, path normalisation or platform
+//!   awareness.
+//! - The list is static; paths outside it return `false`.
+//! Implementation detail: `BenignEnoentSubstrings` is read by `Fn` alone, so it
+//! lives here rather than at its own address.
 
+/// Path substrings recognised as optional probes.
 const BenignEnoentSubstrings:&[&str] = &[
 	"/.claude",
 	"/.vscode",
@@ -79,6 +83,7 @@ const BenignEnoentSubstrings:&[&str] = &[
 	"/Rest/Target/product.json",
 ];
 
+/// Whether `Path` contains any substring listed as an optional probe.
 pub fn Fn(Path:&str) -> bool {
 	BenignEnoentSubstrings.iter().any(|Needle| Path.contains(Needle))
 }

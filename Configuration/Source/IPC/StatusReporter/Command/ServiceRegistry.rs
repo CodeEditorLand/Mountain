@@ -1,13 +1,18 @@
-//! # mountain_get_service_registry: the whole registry
+//! # Mountain::IPC::StatusReporter::Command::ServiceRegistry: registry command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Tauri command: hand the reporter in app state to
-//! `Reporter::ReadServiceRegistry::Fn` and return the snapshot.
+//! - `mountain_get_service_registry(app_handle) ->` `Result<ServiceRegistry,
+//!   String>`: hands the `Reporter` in app state to
+//!   `Reporter::Read::Registry::Fn` and returns the snapshot.
+//! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
+//!   `try_state` returns `Err("StatusReporter not found in application
+//!   state")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second copy of the read: the work belongs to the reporter.
+//! - Returns the cached registry only; it does not trigger discovery.
+//! - The function name is a Tauri wire command pinned by Sky.
 
 use tauri::Manager;
 
@@ -19,6 +24,11 @@ use crate::{
 	dev_log,
 };
 
+/// Tauri command that returns the whole discovered service registry.
+///
+/// # Errors
+/// Returns a string error when the reporter is absent or the registry cannot be
+/// read.
 #[tauri::command]
 pub async fn mountain_get_service_registry(
 	app_handle:tauri::AppHandle,

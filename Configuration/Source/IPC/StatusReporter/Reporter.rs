@@ -1,17 +1,23 @@
-//! # Mountain::IPC::StatusReporter::Reporter
+//! # Mountain::IPC::StatusReporter::Reporter: shared reporter state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shared state behind the `mountain_*` status commands: the optional IPC
-//! server handle, last-100 status-history ring, error counter, start time and
-//! the performance / health / service-registry snapshots; `Struct::Fn` builds
-//! it with a 100 health score and a 30 s discovery interval, and declares the
-//! relation modules (`Alert`, `Attempt`, `Check`, `Clone`, `Discover`, `Emit`,
-//! `Generate`, `Read`, `Record`, `Set`, `Start`, `Update`).
+//! - Declares the relation modules under `Reporter` (`Alert`, `Attempt`,
+//!   `Check`, `Clone`, `Discover`, `Emit`, `Generate`, `Read`, `Record`, `Set`,
+//!   `Start`, `Update`) and the shared state `Struct`.
+//! - `Struct::Fn(runtime) -> Struct`: builds the reporter with empty history,
+//!   counters and discovered-service set, `health_score` 100.0,
+//!   `compression_ratio` 1.0, `discovery_interval` 30000 ms and all three
+//!   timestamps set to now; `ipc_server` starts as `None`.
+//! - `MUST` share mutable state through the `Arc<Mutex<_>>` / `Arc<RwLock<_>>`
+//!   fields so cloned handles observe the same reporter.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file plus constructor.
+//! - The constructor does not attach an IPC server (`Reporter::Set::Server`
+//!   does), spawn loops or register app state.
+//! - Relation modules own every operation; this file only declares them and
+//!   holds the fields.
 
 use std::{
 	collections::{HashMap, HashSet},
@@ -92,25 +98,36 @@ pub mod Update {
 	pub mod Performance;
 }
 
-/// `IPC` status aggregator handed to the `mountain_*` status commands.
+/// Shared `IPC` status aggregator handed to the `mountain_*` status commands.
 pub struct Struct {
+	/// Application runtime used to reach the Tauri application handle.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
+	/// Attached IPC server handle; `None` until `Reporter::Set::Server`
+	/// writes it.
 	pub(super) ipc_server:
 		Option<Arc<crate::IPC::TauriIPCServer::TauriIPCServer>>,
 
+	/// Generated reports, oldest first, capped at 100 by
+	/// `Reporter::Generate::Report`.
 	pub(super) status_history:Arc<Mutex<Vec<IPCStatusReport>>>,
 
+	/// Process-relative instant every uptime is measured from.
 	pub(super) start_time:SystemTime,
 
+	/// Cumulative failed-operation counter.
 	pub(super) error_count:Arc<Mutex<u32>>,
 
+	/// Cached performance snapshot.
 	pub(super) performance_metrics:Arc<Mutex<PerformanceMetrics>>,
 
+	/// Cached health snapshot.
 	pub(super) health_monitor:Arc<Mutex<HealthMonitor>>,
 
+	/// Discovered service registry and discovery schedule.
 	pub(super) service_registry:Arc<RwLock<ServiceRegistry>>,
 
+	/// Names of services found by discovery.
 	pub(super) discovered_services:Arc<RwLock<HashSet<String>>>,
 }
 

@@ -1,13 +1,15 @@
 //! # Mountain::IPC::DevLog::NowNano: wall-clock nanoseconds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wall-clock nanoseconds since the UNIX epoch, used as the start tick for OTLP
-//! spans and per-IPC latency measurements; delegates to the shared
-//! `Console::Telemetry::Timestamp`.
+//! - `Fn() -> u64`: returns the shared `Console::Telemetry::Timestamp()` value,
+//!   the wall-clock nanoseconds used as a start tick for OTLP spans and per-IPC
+//!   latency.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: returns `0` if the clock is before the epoch.
+//! - Resolution, epoch handling and monotonicity are owned by
+//!   `Console::Telemetry::Timestamp`; this wrapper adds no guarantees.
 
+/// Current wall-clock nanoseconds from the shared telemetry timestamp.
 pub fn Fn() -> u64 { Console::Telemetry::Timestamp() }

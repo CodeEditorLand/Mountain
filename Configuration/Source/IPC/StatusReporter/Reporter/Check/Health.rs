@@ -1,34 +1,44 @@
-//! # Reporter::Check::Health: score the connection
+//! # Mountain::IPC::StatusReporter::Reporter::Check::Health: health scoring
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scores connection state, queue depth and average latency into
-//! `HealthMonitor::Struct`, then raises `ipc-health-alert` below
-//! `Reporter::Alert::Threshold::Const`.
+//! - `Fn(&Struct) -> Result<(), String>`: scores connection state (25 points),
+//!   queue depth above 100 (15 points) and average latency above 100 ms (20
+//!   points) into `HealthMonitor::Struct`, clamps the stored score at zero, and
+//!   raises `ipc-health-alert` when the unclamped score is below
+//!   `Reporter::Alert::Threshold::Const`.
+//! - `MUST` release the health-monitor guard before calling
+//!   `Reporter::Emit::Alert::Fn` (mechanism: `drop(Monitor)` before the emit).
+//! - Refuses a silent connection error: `GetConnectionStatus` and
+//!   `GetQueueSize` errors propagate through `?` (mechanism: `Result`).
+//! - Refuses a poisoned health-monitor or performance-metrics lock (mechanism:
+//!   `match` returns `Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A guard held across the emit: the snapshot is written, the guard dropped,
-//!   and only then is the alert emitted - a listener that re-enters the state
-//!   would otherwise deadlock.
-//! - A silent connection error: `get_connection_status` and `get_queue_size`
-//!   propagate, because a check that cannot read the server is not a score.
+//! - When `ipc_server` is `None`, the connection and queue deductions are
+//!   skipped; only the latency check still applies.
+//! - The performance-metrics guard remains alive through the emit; only the
+//!   health-monitor guard is dropped first.
+//! - Alert emit errors are logged, not returned.
 
 pub mod Now {
-	//! # Check::Health::Now: the millisecond clock
+	//! # Mountain::IPC::StatusReporter::Reporter::Check::Health::Now: clock
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Unix time in milliseconds, for `detected_at` stamps and the
-	//! last-health-check marker.
+	//! - `Fn() -> u64`: Unix time in milliseconds, used for `detected_at`
+	//!   stamps and the `last_health_check` marker.
 	//!
-	//! ## What it refuses
+	//! ## Limits
 	//!
-	//! - A panic on a pre-epoch clock: an out-of-range duration reads as zero
-	//!   rather than aborting a health check.
+	//! - A pre-epoch or out-of-range clock reads as zero rather than panicking
+	//!   (mechanism: `Default` on the failed duration).
 
 	use std::time::SystemTime;
 
+	/// Returns Unix time in milliseconds, or `0` when the clock is before the
+	/// Unix epoch.
 	pub(crate) fn Fn() -> u64 {
 		M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
@@ -49,6 +59,11 @@ use crate::{
 	dev_log,
 };
 
+/// Recomputes the health snapshot and emits an alert below the threshold.
+///
+/// # Errors
+/// Returns a string error when a lock is poisoned or the IPC server status
+/// calls fail.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let mut Monitor =
 		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
