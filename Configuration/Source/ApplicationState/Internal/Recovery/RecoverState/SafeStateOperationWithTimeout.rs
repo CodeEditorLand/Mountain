@@ -3,17 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(<Operation>, <TimeoutMs>, <OperationName>) -> Result<T,
-//!   Common::Enum>`: runs `<Operation>` on a spawned thread and waits at most
-//!   `<TimeoutMs>`.
-//! - Refuses a timeout with `Common::Enum::Unknown` naming `<OperationName>`
-//!   (mechanism: `recv_timeout` mapped through `M!`/`Take_Ok_Or`).
+//!   Error_Common::Enum>`: runs `<Operation>` on a spawned thread and waits at
+//!   most `<TimeoutMs>`.
+//! - Refuses a timeout with `Error_Common::Enum::Unknown` naming
+//!   `<OperationName>` (mechanism: `recv_timeout` mapped through
+//!   `M!`/`Take_Ok_Or`).
 //!
 //! ## Limits
 //!
 //! - Does not stop the spawned thread; it may keep running after the timeout.
 //! - A panicked operation thread drops the sender and is reported as a timeout.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::dev_log;
 
@@ -22,17 +23,18 @@ use crate::dev_log;
 ///
 /// # Errors
 ///
-/// Returns the operation's own error unchanged, or `Common::Enum::Unknown` when
-/// the timeout expires or the worker thread drops the sender.
+/// Returns the operation's own error unchanged, or
+/// `Error_Common::Enum::Unknown` when the timeout expires or the worker thread
+/// drops the sender.
 pub fn Fn<T, F>(
 	Operation:F,
 
 	TimeoutMs:u64,
 
 	OperationName:&str,
-) -> Result<T, Common::Enum>
+) -> Result<T, Error_Common::Enum>
 where
-	F: FnOnce() -> Result<T, Common::Enum> + Send + 'static,
+	F: FnOnce() -> Result<T, Error_Common::Enum> + Send + 'static,
 	T: Send + 'static, {
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
@@ -52,7 +54,7 @@ where
 				TimeoutMs
 			);
 
-			Err(Common::Enum::Unknown {
+			Err(Error_Common::Enum::Unknown {
 				Description:format!("Operation '{}' timed out", OperationName),
 			})
 		}

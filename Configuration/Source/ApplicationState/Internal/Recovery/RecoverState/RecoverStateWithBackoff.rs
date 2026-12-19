@@ -3,12 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<Operation>, <MaxAttempts>, <OperationName>) -> Result<T,
-//!   Common::Enum>`: calls `<Operation>` up to `<MaxAttempts>` times, sleeping
-//!   100 ms before the second attempt and doubling the delay after each retry.
+//!   Error_Common::Enum>`: calls `<Operation>` up to `<MaxAttempts>` times,
+//!   sleeping 100 ms before the second attempt and doubling the delay after
+//!   each retry.
 //! - Refuses exhausted attempts with the last error verbatim (mechanism:
 //!   `Result`).
-//! - Refuses zero attempts with `Common::Enum::Unknown` naming the operation
-//!   and count (mechanism: loop exit `Result`).
+//! - Refuses zero attempts with `Error_Common::Enum::Unknown` naming the
+//!   operation and count (mechanism: loop exit `Result`).
 //!
 //! ## Limits
 //!
@@ -16,7 +17,7 @@
 //! - `<Operation>` is synchronous and runs on the calling task; only the sleep
 //!   yields.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::dev_log;
 
@@ -26,16 +27,16 @@ use crate::dev_log;
 /// # Errors
 ///
 /// Returns the last error from `<Operation>` when every attempt fails, or
-/// `Common::Enum::Unknown` when `<MaxAttempts>` is zero.
+/// `Error_Common::Enum::Unknown` when `<MaxAttempts>` is zero.
 pub async fn Fn<F, T>(
 	Operation:F,
 
 	MaxAttempts:u32,
 
 	OperationName:&str,
-) -> Result<T, Common::Enum>
+) -> Result<T, Error_Common::Enum>
 where
-	F: Fn() -> Result<T, Common::Enum> + Send, {
+	F: Fn() -> Result<T, Error_Common::Enum> + Send, {
 	let mut Attempt = 0;
 
 	let mut DelayMs:u64 = 100;
@@ -69,7 +70,7 @@ where
 		}
 	}
 
-	Err(Common::Enum::Unknown {
+	Err(Error_Common::Enum::Unknown {
 		Description:format!(
 			"Failed to recover state for '{}' after {} attempts",
 			OperationName, MaxAttempts
