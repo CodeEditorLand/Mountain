@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {
@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 	));
 
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
-		environment,
+		Environment,
 		&document_uri,
 		ProviderType::Enum::TypeHierarchy,
 	)
@@ -40,7 +40,7 @@ pub(crate) async fn Fn(
 	match provider {
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
-				environment,
+				Environment,
 				&registration,
 				vec![json!(registration.Handle), item_dto],
 			)

@@ -48,7 +48,7 @@ struct Rule {
 
 	action:SwallowAction,
 
-	target:RedirectTarget,
+	Target:RedirectTarget,
 }
 
 /// Built-in rule table. Rules are checked in order; first match wins.
@@ -60,14 +60,14 @@ static Rules:&[Rule] = &[
 
 		pattern:"statusbar:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"$setStatusBarMessage",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	// ── 🔵 SCM ──
 	Rule {
@@ -75,14 +75,14 @@ static Rules:&[Rule] = &[
 
 		pattern:"scm:",
 
-		target:RedirectTarget::Cocoon,
+		Target:RedirectTarget::Cocoon,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"$scm:",
 
-		target:RedirectTarget::Cocoon,
+		Target:RedirectTarget::Cocoon,
 	},
 	// ── 🔵 Search ──
 	Rule {
@@ -90,7 +90,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"search:",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Terminal ──
 	Rule {
@@ -98,7 +98,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"terminal:",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Output ──
 	Rule {
@@ -106,7 +106,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"output:",
 
-		target:RedirectTarget::Output,
+		Target:RedirectTarget::Output,
 	},
 	// ── 🔵 File System ──
 	Rule {
@@ -114,42 +114,42 @@ static Rules:&[Rule] = &[
 
 		pattern:"file:read",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"file:write",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"file:stat",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"file:delete",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"file:mkdir",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	Rule {
 		action:SwallowAction::Swallow,
 
 		pattern:"file:readdir",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Notifications ──
 	Rule {
@@ -157,7 +157,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"notification:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Dialogs ──
 	Rule {
@@ -165,7 +165,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"dialog:",
 
-		target:RedirectTarget::Mountain,
+		Target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Quick Input ──
 	Rule {
@@ -173,7 +173,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"quickInput:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Keybindings ──
 	Rule {
@@ -181,7 +181,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"keybinding:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Themes ──
 	Rule {
@@ -189,7 +189,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"theme:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Configuration ──
 	Rule {
@@ -197,7 +197,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"configuration:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Telemetry — DISCARD ──
 	Rule {
@@ -205,7 +205,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"telemetry:",
 
-		target:RedirectTarget::None,
+		Target:RedirectTarget::None,
 	},
 	// ── 🔵 Extension Gallery ──
 	Rule {
@@ -213,7 +213,7 @@ static Rules:&[Rule] = &[
 
 		pattern:"extensionsGallery:",
 
-		target:RedirectTarget::Wind,
+		Target:RedirectTarget::Wind,
 	},
 ];
 
@@ -221,7 +221,7 @@ static Rules:&[Rule] = &[
 pub fn decide(method:&str) -> (SwallowAction, RedirectTarget) {
 	for rule in Rules {
 		if method.starts_with(rule.pattern) {
-			return (rule.action, rule.target);
+			return (rule.action, rule.Target);
 		}
 	}
 
@@ -242,10 +242,10 @@ pub fn ShouldPassthrough(method:&str) -> bool {
 
 /// Get the redirect target for a method.
 pub fn GetRedirectTarget(method:&str) -> RedirectTarget {
-	let (action, target) = decide(method);
+	let (action, Target) = decide(method);
 
 	if matches!(action, SwallowAction::Swallow | SwallowAction::Mixed) {
-		target
+		Target
 	} else {
 		RedirectTarget::None
 	}

@@ -54,7 +54,7 @@ pub async fn Fn(
 	});
 
 	let Results = Service
-		.environment
+		.Environment
 		.TextSearch(QueryValue, OptionsValue)
 		.await
 		.map_err(|Error| {

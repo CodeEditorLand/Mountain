@@ -26,7 +26,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn ProxyCocoon(
 	run_time:&Arc<ApplicationRunTime>,
 
-	target:Target::Enum,
+	Target:Target::Enum,
 
 	method_suffix:&str,
 
@@ -36,7 +36,7 @@ pub async fn ProxyCocoon(
 ) -> Result<Value, String> {
 	let ipc:Arc<dyn IPC::Provider::Trait> = run_time.Environment.Require();
 
-	let method = format!("{}${}", target.GetTargetPrefix(), method_suffix);
+	let method = format!("{}${}", Target.GetTargetPrefix(), method_suffix);
 
 	M!(ipc.SendRequestToSideCar(
 		"cocoon-main".to_string(),

@@ -27,7 +27,7 @@ pub async fn Fn(
 	);
 
 	let _ = Service
-		.environment
+		.Environment
 		.ApplicationHandle
 		.emit("sky://terminal/exit", json!({ "id": Request.terminal_id }));
 

@@ -15,12 +15,12 @@ use serde_json::{Value, json};
 use url::Url;
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	resource_uri:Url,
 ) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
-		environment,
+		Environment,
 		&resource_uri,
 		ProviderType::Enum::FileDecoration,
 	)
@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 	match provider {
 		Some(registration) => {
 			let response = super::InvokeProviderMethod::Fn(
-				environment,
+				Environment,
 				&registration,
 				"$provideFileDecoration",
 				vec![

@@ -25,7 +25,7 @@ pub async fn Fn(
 	);
 
 	match Service
-		.environment
+		.Environment
 		.UnregisterCommand(String::new(), Request.command_id.clone())
 		.await
 	{

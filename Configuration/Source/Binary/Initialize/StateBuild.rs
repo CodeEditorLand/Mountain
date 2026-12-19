@@ -79,9 +79,9 @@ impl Default for StateBuildConfig {
 ///
 /// Returns error if required capabilities are not available
 pub fn Build(
-	environment:MountainEnvironment,
+	Environment:MountainEnvironment,
 ) -> Result<ApplicationState, String> {
-	BuildWithConfig(environment, StateBuildConfig::default())
+	BuildWithConfig(Environment, StateBuildConfig::default())
 }
 
 /// Build application state with custom configuration
@@ -95,7 +95,7 @@ pub fn Build(
 ///
 /// Configured application state
 pub fn BuildWithConfig(
-	environment:MountainEnvironment,
+	Environment:MountainEnvironment,
 
 	config:StateBuildConfig,
 ) -> Result<ApplicationState, String> {
@@ -113,7 +113,7 @@ pub fn BuildWithConfig(
 		#[cfg(feature = "Telemetry")]
 		span.set_attribute(KeyValue::new("validation", "strict"));
 
-		match ValidateCapabilities(&environment) {
+		match ValidateCapabilities(&Environment) {
 			Err(err) => {
 				dev_log!(
 					"lifecycle",
@@ -160,10 +160,10 @@ pub fn BuildWithConfig(
 /// error to the caller, so a restricted sandbox or a permissions issue
 /// does not prevent the application from starting.
 fn ValidateCapabilities(
-	environment:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Result<(), String> {
 	// Verify the app data directory is accessible.
-	let DataDir = environment.ApplicationHandle.path().app_data_dir();
+	let DataDir = Environment.ApplicationHandle.path().app_data_dir();
 
 	let DataPath = match DataDir {
 		Ok(P) => {

@@ -32,7 +32,7 @@ pub async fn Fn(
 	};
 
 	let _ = Service
-		.environment
+		.Environment
 		.ShowMessage(Severity::Enum::Info, Request.message, Item)
 		.await;
 

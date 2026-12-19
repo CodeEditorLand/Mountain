@@ -38,7 +38,7 @@ pub async fn Fn(
 		.compile_matcher();
 
 	let Roots:Vec<std::path::PathBuf> = Service
-		.environment
+		.Environment
 		.ApplicationState
 		.Workspace
 		.WorkSpaceFolders

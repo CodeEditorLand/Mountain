@@ -18,14 +18,14 @@ use serde_json::{Value, json};
 use url::Url;
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
-		environment,
+		Environment,
 		&document_uri,
 		ProviderType::Enum::TypeHierarchy,
 	)
@@ -39,7 +39,7 @@ pub(crate) async fn Fn(
 			let pos_json = json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber });
 
 			let response = super::InvokeProviderMethod::Fn(
-				environment,
+				Environment,
 				&registration,
 				"$prepareTypeHierarchyItems",
 				vec![json!(registration.Handle), uri_json, pos_json],

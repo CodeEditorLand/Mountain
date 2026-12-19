@@ -19,7 +19,7 @@ use crate::{
 };
 
 pub(super) async fn RegisterProvider(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	side_car_identifier:String,
 
@@ -31,7 +31,7 @@ pub(super) async fn RegisterProvider(
 
 	options_dto:Option<Value>,
 ) -> Result<u32, Common::Enum> {
-	let handle = environment.ApplicationState.GetNextProviderHandle();
+	let handle = Environment.ApplicationState.GetNextProviderHandle();
 
 	let new_registration = ProviderRegistrationDTO {
 		ExtensionIdentifier:extension_identifier_dto,
@@ -47,7 +47,7 @@ pub(super) async fn RegisterProvider(
 		SideCarIdentifier:side_car_identifier,
 	};
 
-	let _ = environment
+	let _ = Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
@@ -58,11 +58,11 @@ pub(super) async fn RegisterProvider(
 }
 
 pub(super) async fn UnregisterProvider(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	handle:u32,
 ) -> Result<(), Common::Enum> {
-	if environment
+	if Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration

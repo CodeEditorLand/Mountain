@@ -411,12 +411,12 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			Map.remove(&Key);
 		}
 
-		for extension in extensions {
+		for Extension in extensions {
 			// The scanner returns camelCase JSON (serde rename_all =
 			// "camelCase"). Deserialize directly into
 			// ExtensionDescriptionStateDTO.
 			match serde_json::from_value::<ExtensionDescriptionStateDTO>(
-				extension.clone(),
+				Extension.clone(),
 			) {
 				Ok(Dto) => {
 					// Use identifier.value or fall back to name
@@ -433,7 +433,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 				Err(Error) => {
 					let Name =
-						M!(extension |> Key("name") |> Texted |> Or("?"));
+						M!(Extension |> Key("name") |> Texted |> Or("?"));
 
 					dev_log!(
 						"lifecycle",

@@ -505,10 +505,10 @@ pub async fn mountain_ipc_invoke(
 		true => {
 			match crate::Shim::SwallowMap::ShouldSwallow(&command) {
 				true => {
-					let target =
+					let Target =
 						crate::Shim::SwallowMap::GetRedirectTarget(&command);
 
-					match target {
+					match Target {
 						crate::Shim::SwallowMap::RedirectTarget::Mountain => {
 							// Handle directly in Rust - bypass Cocoon gRPC
 							match crate::Shim::NativeBus::handle(
@@ -1929,6 +1929,26 @@ pub async fn mountain_ipc_invoke(
 				)
 				.await
 				.unwrap_or_else(|| Ok(Value::Null))
+			},
+
+			// Extension lock commands - one exclusive lock per extension id
+			// across every window (`IExtensionLockService`).
+			command if command.starts_with("extensionLock:") => {
+				ExtensionLock::Router::route(&command, Arguments)
+					.await
+					.unwrap_or_else(|| Ok(Value::Null))
+			},
+
+			// Managed settings channels - the desktop workbench reads the
+			// well-known managed-settings.json file and the OS-native policy
+			// store through these.
+			command
+				if command.starts_with("nativeManagedSettings:")
+					|| command.starts_with("fileManagedSettings:") =>
+			{
+				ManagedSettings::Router::route(&command, Arguments)
+					.await
+					.unwrap_or_else(|| Ok(Value::Null))
 			},
 
 			// Configuration commands - routed through ConfigurationRouter

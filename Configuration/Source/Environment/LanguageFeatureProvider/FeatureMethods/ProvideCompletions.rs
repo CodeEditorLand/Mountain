@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
 
@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionList::Struct>, Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
-		environment,
+		Environment,
 		&document_uri,
 		ProviderType::Enum::Completion,
 	)
@@ -44,7 +44,7 @@ pub(crate) async fn Fn(
 	match provider {
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
-				environment,
+				Environment,
 				&registration,
 				vec![
 					json!(registration.Handle),

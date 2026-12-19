@@ -23,7 +23,7 @@ pub async fn Fn(
 	dev_log!("cocoon", "[CocoonService] open_external: {}", Request.uri);
 
 	let _ = Service
-		.environment
+		.Environment
 		.ApplicationHandle
 		.emit("sky://native/openExternal", json!({ "url": Request.uri }));
 

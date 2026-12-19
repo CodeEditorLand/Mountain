@@ -113,11 +113,11 @@ impl Writer::Trait for MountainEnvironment {
 
 		source:&PathBuf,
 
-		target:&PathBuf,
+		Target:&PathBuf,
 
 		overwrite:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::RenameImpl(self, source, target, overwrite).await
+		WriteOperations::RenameImpl(self, source, Target, overwrite).await
 	}
 
 	/// Copies a file from source to target, optionally overwriting the
@@ -127,11 +127,11 @@ impl Writer::Trait for MountainEnvironment {
 
 		source:&PathBuf,
 
-		target:&PathBuf,
+		Target:&PathBuf,
 
 		overwrite:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::CopyImpl(self, source, target, overwrite).await
+		WriteOperations::CopyImpl(self, source, Target, overwrite).await
 	}
 
 	/// Creates an empty file at the given path.

@@ -37,7 +37,7 @@ pub async fn Fn(
 	let OptionsDTO = json!({ "insertSpaces": true, "tabSize": 4 });
 
 	let Forward = Service
-		.environment
+		.Environment
 		.ProvideDocumentFormattingEdits(DocumentURI, OptionsDTO);
 
 	let Outcome = match Service

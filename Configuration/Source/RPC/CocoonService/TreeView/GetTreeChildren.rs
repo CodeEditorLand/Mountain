@@ -35,7 +35,7 @@ pub async fn Fn(
 	let Handle = ViewIDHandle::Fn(&Request.view_id);
 
 	let Provider = Service
-		.environment
+		.Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration

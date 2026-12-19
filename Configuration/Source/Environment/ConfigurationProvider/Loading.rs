@@ -81,7 +81,7 @@ pub(crate) fn ClearSettingsFileCache() {
 
 /// An internal helper to read and parse a single JSON configuration file.
 pub(super) async fn ReadAndParseConfigurationFile(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	path:&Option<PathBuf>,
 ) -> Result<Value, Common::Enum> {
@@ -106,7 +106,7 @@ pub(super) async fn ReadAndParseConfigurationFile(
 				None => {},
 			}
 
-			let runtime = environment
+			let runtime = Environment
 				.ApplicationHandle
 				.state::<Arc<ApplicationRunTime>>()
 				.inner()
@@ -141,7 +141,7 @@ pub(super) async fn ReadAndParseConfigurationFile(
 /// Logic to load and merge all configuration files into the effective
 /// configuration stored in `ApplicationState`.
 pub async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<(), Common::Enum> {
 	dev_log!(
 		"config",
@@ -150,16 +150,16 @@ pub async fn Fn(
 	);
 
 	let default_config =
-		CollectDefaultConfigurations(&environment.ApplicationState)?;
+		CollectDefaultConfigurations(&Environment.ApplicationState)?;
 
-	let user_settings_path = environment
+	let user_settings_path = Environment
 		.ApplicationHandle
 		.path()
 		.app_config_dir()
 		.map(|p| p.join("settings.json"))
 		.ok();
 
-	let workspace_settings_path = environment
+	let workspace_settings_path = Environment
 		.ApplicationState
 		.Workspace
 		.WorkSpaceConfigurationPath
@@ -167,10 +167,10 @@ pub async fn Fn(
 		.clone();
 
 	let user_config =
-		ReadAndParseConfigurationFile(environment, &user_settings_path).await?;
+		ReadAndParseConfigurationFile(Environment, &user_settings_path).await?;
 
 	let workspace_config =
-		ReadAndParseConfigurationFile(environment, &workspace_settings_path)
+		ReadAndParseConfigurationFile(Environment, &workspace_settings_path)
 			.await?;
 
 	// A true deep merge is required here. The merge order matches the cascade:
@@ -253,7 +253,7 @@ pub async fn Fn(
 	let final_config =
 		MergedConfigurationStateDTO::Create(Value::Object(merged));
 
-	*environment.ApplicationState.Configuration.GlobalConfiguration.lock() =
+	*Environment.ApplicationState.Configuration.GlobalConfiguration.lock() =
 		final_config.Data;
 
 	dev_log!(
@@ -312,8 +312,8 @@ pub(super) fn CollectDefaultConfigurations(
 		.range_cloned::<String, _>(..)
 		.collect();
 
-	for extension in Extensions.values() {
-		let contributes = M!(Let_Some(&extension.Contributes, contributes, {
+	for Extension in Extensions.values() {
+		let contributes = M!(Let_Some(&Extension.Contributes, contributes, {
 			continue;
 		}));
 
@@ -366,7 +366,7 @@ pub(super) fn CollectDefaultConfigurations(
 /// `InspectConfigurationValue`'s `try_fold` traversal so a lookup
 /// for `git.enabled` finds `target["git"]["enabled"]`.
 fn InsertDottedDefault(
-	target:&mut Map<String, Value>,
+	Target:&mut Map<String, Value>,
 
 	dotted:&str,
 
@@ -379,14 +379,14 @@ fn InsertDottedDefault(
 	}
 
 	if parts.len() == 1 {
-		target.insert(parts[0].to_string(), value);
+		Target.insert(parts[0].to_string(), value);
 
 		return;
 	}
 
 	let head = parts[0];
 
-	let entry = target
+	let entry = Target
 		.entry(head.to_string())
 		.or_insert_with(|| Value::Object(Map::new()));
 

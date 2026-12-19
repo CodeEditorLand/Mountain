@@ -30,7 +30,7 @@ pub async fn Fn(
 	);
 
 	match Service
-		.environment
+		.Environment
 		.SetWebviewHTML(Request.handle.to_string(), Request.html.clone())
 		.await
 	{

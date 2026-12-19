@@ -21,7 +21,7 @@ pub async fn Fn(
 	Request:ShowOutputRequest,
 ) -> Result<Response<Empty>, Status> {
 	let _ = Service
-		.environment
+		.Environment
 		.ApplicationHandle
 		.emit("sky://output/show", json!({ "channel": Request.channel_id }));
 

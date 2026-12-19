@@ -197,20 +197,20 @@ pub(super) async fn RenameImpl(
 
 	source:&PathBuf,
 
-	target:&PathBuf,
+	Target:&PathBuf,
 
 	overwrite:bool,
 ) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, source)?;
 
-	Utility::PathSecurity::Fn(&env.ApplicationState, target)?;
+	Utility::PathSecurity::Fn(&env.ApplicationState, Target)?;
 
 	M!(Guard(
-		overwrite || !fs::try_exists(target).await.unwrap_or(false),
-		Common::Enum::FileSystemFileExists(target.clone())
+		overwrite || !fs::try_exists(Target).await.unwrap_or(false),
+		Common::Enum::FileSystemFileExists(Target.clone())
 	));
 
-	fs::rename(source, target).await.map_err(|error| {
+	fs::rename(source, Target).await.map_err(|error| {
 		Common::Enum::FromStandardIOError(error, source.clone(), "Rename")
 	})
 }
@@ -221,13 +221,13 @@ pub(super) async fn CopyImpl(
 
 	source:&PathBuf,
 
-	target:&PathBuf,
+	Target:&PathBuf,
 
 	overwrite:bool,
 ) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, source)?;
 
-	Utility::PathSecurity::Fn(&env.ApplicationState, target)?;
+	Utility::PathSecurity::Fn(&env.ApplicationState, Target)?;
 
 	// Validate that source exists
 	M!(Guard(
@@ -245,7 +245,7 @@ pub(super) async fn CopyImpl(
 	// Prevent copying file/dir to itself (which would truncate or
 	// recursively explode).
 	if fs::canonicalize(source).await.ok().as_ref()
-		== fs::canonicalize(target).await.ok().as_ref()
+		== fs::canonicalize(Target).await.ok().as_ref()
 	{
 		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Target".to_string(),
@@ -254,14 +254,14 @@ pub(super) async fn CopyImpl(
 	}
 
 	M!(Guard(
-		overwrite || !fs::try_exists(target).await.unwrap_or(false),
-		Common::Enum::FileSystemFileExists(target.clone())
+		overwrite || !fs::try_exists(Target).await.unwrap_or(false),
+		Common::Enum::FileSystemFileExists(Target.clone())
 	));
 
 	// Create target parent directory if needed (works for both file
 	// and directory copies; the directory copy below also creates
 	// the target itself).
-	match target.parent() {
+	match Target.parent() {
 		Some(target_parent) => {
 			if !fs::try_exists(target_parent).await.unwrap_or(false) {
 				fs::create_dir_all(target_parent).await.map_err(|error| {
@@ -285,10 +285,10 @@ pub(super) async fn CopyImpl(
 		// with VS Code's `IFileService.copy` - if you want preserve-
 		// symlinks semantics, use `clone_native` instead which does a
 		// COW reflink on supported filesystems.
-		return CopyDirectoryRecursive(source, target, overwrite).await;
+		return CopyDirectoryRecursive(source, Target, overwrite).await;
 	}
 
-	fs::copy(source, target).await.map(|_| ()).map_err(|error| {
+	fs::copy(source, Target).await.map(|_| ()).map_err(|error| {
 		Common::Enum::FromStandardIOError(error, source.clone(), "Copy")
 	})
 }
@@ -301,23 +301,23 @@ pub(super) async fn CopyImpl(
 async fn CopyDirectoryRecursive(
 	source:&PathBuf,
 
-	target:&PathBuf,
+	Target:&PathBuf,
 
 	overwrite:bool,
 ) -> Result<(), Common::Enum> {
 	// Pre-create the top-level target dir.
-	if !fs::try_exists(target).await.unwrap_or(false) {
-		fs::create_dir(target).await.map_err(|error| {
+	if !fs::try_exists(Target).await.unwrap_or(false) {
+		fs::create_dir(Target).await.map_err(|error| {
 			Common::Enum::FromStandardIOError(
 				error,
-				target.clone(),
+				Target.clone(),
 				"Copy.CreateTargetRoot",
 			)
 		})?;
 	}
 
 	let mut Stack:Vec<(PathBuf, PathBuf)> =
-		vec![(source.clone(), target.clone())];
+		vec![(source.clone(), Target.clone())];
 
 	while let Some((SrcDir, DstDir)) = Stack.pop() {
 		let mut Entries = fs::read_dir(&SrcDir).await.map_err(|error| {

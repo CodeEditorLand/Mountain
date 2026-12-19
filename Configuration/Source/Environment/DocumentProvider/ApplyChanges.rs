@@ -20,7 +20,7 @@ use crate::{Environment::Utility, dev_log};
 
 /// Applies a collection of content changes to a document.
 pub(super) async fn ApplyDocumentChanges(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
 
@@ -43,7 +43,7 @@ pub(super) async fn ApplyDocumentChanges(
 	let Outcome = {
 		let mut Outcome = None;
 
-		environment.ApplicationState.Feature.Documents.OpenDocuments.update(
+		Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 			uri.as_str(),
 			|_, document| {
 				Outcome = Some(document.ApplyChanges(
@@ -87,7 +87,7 @@ pub(super) async fn ApplyDocumentChanges(
 	}
 
 	super::Notifications::NotifyModelChanged(
-		environment,
+		Environment,
 		&uri,
 		new_version_identifier,
 		changes_dto_collection,

@@ -101,7 +101,7 @@ pub fn CreateEffect<R:Runtime>(
 							});
 
 						let merge_array =
-							|target:&mut serde_json::Map<String, Value>,
+							|Target:&mut serde_json::Map<String, Value>,
 							 key:&str,
 							 incoming:&Value| {
 								let incoming_arr = M!(Let_Some(
@@ -112,7 +112,7 @@ pub fn CreateEffect<R:Runtime>(
 									}
 								));
 
-								let bucket = target
+								let bucket = Target
 									.entry(key.to_string())
 									.or_insert_with(|| json!([]));
 

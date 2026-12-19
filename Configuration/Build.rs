@@ -119,7 +119,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			println!("cargo:warning=Core Emit: {}", Error);
 		}
 
-		println!("cargo:rerun-if-changed={}", WaterDir.join("maps").display());
+		println!("cargo:rerun-if-changed={}", WaterDir.join("Map").display());
 	}
 
 	let mut Directives = Build::New();

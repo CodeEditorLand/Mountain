@@ -38,13 +38,13 @@ use crate::{
 
 /// Updates a configuration value in the appropriate `settings.json` file.
 pub(super) async fn UpdateConfigurationValue(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:String,
 
 	value:Value,
 
-	target:Target::Enum,
+	Target:Target::Enum,
 
 	overrides:Overrides::Struct,
 
@@ -54,22 +54,22 @@ pub(super) async fn UpdateConfigurationValue(
 		"config",
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
 		key,
-		target
+		Target
 	);
 
-	let runtime = environment
+	let runtime = Environment
 		.ApplicationHandle
 		.state::<Arc<ApplicationRunTime>>()
 		.inner()
 		.clone();
 
-	let config_path:PathBuf = match target {
+	let config_path:PathBuf = match Target {
 		// Land treats `UserLocal` and `User` as the same `settings.json`
 		// at the app-config dir. Stock VS Code differentiates them when
 		// settings sync is on (UserLocal stays per-machine, User syncs);
 		// Land has no sync backend, so the distinction is moot.
 		Target::Enum::UserLocal | Target::Enum::User => {
-			environment
+			Environment
 				.ApplicationHandle
 				.path()
 				.app_config_dir()
@@ -85,7 +85,7 @@ pub(super) async fn UpdateConfigurationValue(
 		},
 
 		Target::Enum::Workspace => {
-			environment
+			Environment
 				.ApplicationState
 				.Workspace
 				.WorkSpaceConfigurationPath
@@ -106,7 +106,7 @@ pub(super) async fn UpdateConfigurationValue(
 		// trait the first folder is the closest stable approximation.
 		Target::Enum::WorkspaceFolder => {
 			let FoldersGuard =
-				environment.ApplicationState.Workspace.WorkSpaceFolders.lock();
+				Environment.ApplicationState.Workspace.WorkSpaceFolders.lock();
 
 			let First = FoldersGuard.first().ok_or_else(|| {
 				Common::Enum::ConfigurationLoad {
@@ -134,7 +134,7 @@ pub(super) async fn UpdateConfigurationValue(
 		// DTO is the same map `GetValue` reads from, so subsequent
 		// `Inspect` / `Get` calls reflect the override immediately.
 		Target::Enum::Memory => {
-			environment
+			Environment
 				.ApplicationState
 				.Configuration
 				.SetGlobalValue(&key, value.clone());
@@ -155,7 +155,7 @@ pub(super) async fn UpdateConfigurationValue(
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
-					target
+					Target
 				),
 			});
 		},
@@ -262,7 +262,7 @@ pub(super) async fn UpdateConfigurationValue(
 	);
 
 	// Re-merge all configurations to update the live state.
-	crate::Environment::ConfigurationProvider::Loading::Fn(environment).await?;
+	crate::Environment::ConfigurationProvider::Loading::Fn(Environment).await?;
 
 	// Notify Sky (the VS Code workbench) so its ConfigurationService rebuilds
 	// its cached model. Without this the Settings UI and workspace inspectors
@@ -270,7 +270,7 @@ pub(super) async fn UpdateConfigurationValue(
 	let EmitPayload = serde_json::json!({ "keys": [key] });
 
 	match LogSkyEmit(
-		&environment.ApplicationHandle,
+		&Environment.ApplicationHandle,
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
 		EmitPayload,
 	) {

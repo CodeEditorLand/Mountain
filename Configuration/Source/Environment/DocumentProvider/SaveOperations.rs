@@ -36,7 +36,7 @@ use crate::{
 
 /// Saves the document at the given URI.
 pub(super) async fn SaveDocument(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
 ) -> Result<bool, Common::Enum> {
@@ -44,7 +44,7 @@ pub(super) async fn SaveDocument(
 
 	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Common::Enum>> = None;
 
-	environment.ApplicationState.Feature.Documents.OpenDocuments.update(
+	Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 		uri.as_str(),
 		|_, document| {
 			// For non-file URIs, use temporary file location
@@ -84,7 +84,7 @@ pub(super) async fn SaveDocument(
 		},
 	};
 
-	let runtime = environment
+	let runtime = Environment
 		.ApplicationHandle
 		.state::<Arc<ApplicationRunTime>>()
 		.inner()
@@ -92,7 +92,7 @@ pub(super) async fn SaveDocument(
 
 	runtime.Run(WriteFileBytes(file_path, content_bytes, true, true)).await?;
 
-	match environment.ApplicationHandle.emit(
+	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),
 		json!({ "uri": uri.to_string() }),
 	) {
@@ -109,7 +109,7 @@ pub(super) async fn SaveDocument(
 	}
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelSaved(
-		environment,
+		Environment,
 		&uri,
 	)
 	.await;
@@ -119,7 +119,7 @@ pub(super) async fn SaveDocument(
 
 /// Saves a document to a new location.
 pub(super) async fn SaveDocumentAs(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	original_uri:Url,
 
@@ -131,7 +131,7 @@ pub(super) async fn SaveDocumentAs(
 		original_uri
 	);
 
-	let runtime = environment
+	let runtime = Environment
 		.ApplicationHandle
 		.state::<Arc<ApplicationRunTime>>()
 		.inner()
@@ -158,7 +158,7 @@ pub(super) async fn SaveDocumentAs(
 		}
 	})?;
 
-	let original_content = environment
+	let original_content = Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -177,7 +177,7 @@ pub(super) async fn SaveDocumentAs(
 		))
 		.await?;
 
-	let old_document = environment
+	let old_document = Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -192,7 +192,7 @@ pub(super) async fn SaveDocumentAs(
 
 	let new_document_state = new_document.ToDTO()?;
 
-	let _ = environment
+	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -200,18 +200,18 @@ pub(super) async fn SaveDocumentAs(
 		.insert(new_uri.to_string(), new_document);
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelRemoved(
-		environment,
+		Environment,
 		&original_uri,
 	)
 	.await;
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded(
-		environment,
+		Environment,
 		&new_document_state,
 	)
 	.await;
 
-	match environment.ApplicationHandle.emit(
+	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsRenamed.AsStr(),
 		json!({ "newUri": new_uri.to_string(), "oldUri": original_uri.to_string() }),
 	) {
@@ -232,7 +232,7 @@ pub(super) async fn SaveDocumentAs(
 
 /// Saves all currently dirty documents.
 pub(super) async fn SaveAllDocuments(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	include_untitled:bool,
 ) -> Result<Vec<bool>, Common::Enum> {
@@ -245,7 +245,7 @@ pub(super) async fn SaveAllDocuments(
 	let uris_to_save:Vec<Url> = {
 		let mut Uris = Vec::new();
 
-		let _ = environment
+		let _ = Environment
 			.ApplicationState
 			.Feature
 			.Documents
@@ -279,7 +279,7 @@ pub(super) async fn SaveAllDocuments(
 	);
 
 	for uri in uris_to_save {
-		let result = SaveDocument(environment, uri.clone()).await;
+		let result = SaveDocument(Environment, uri.clone()).await;
 
 		match &result {
 			Ok(_) => {

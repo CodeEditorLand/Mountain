@@ -58,7 +58,7 @@ async fn UpdateConfigurationValueAndNotify(
 
 	value:Value,
 
-	target:Target::Enum,
+	Target:Target::Enum,
 
 	log_prefix:&str,
 ) -> Result<Value, String> {
@@ -70,7 +70,7 @@ async fn UpdateConfigurationValueAndNotify(
 	let KeyForEvents = key.clone();
 
 	let result = provider
-		.UpdateConfigurationValue(key, value, target, Default::default(), None)
+		.UpdateConfigurationValue(key, value, Target, Default::default(), None)
 		.await;
 
 	if result.is_ok() {
@@ -216,7 +216,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let value = ValAt(&Parameters, 1);
 
-				let target = match U64At(&Parameters, 2) {
+				let Target = match U64At(&Parameters, 2) {
 					0 => Target::Enum::User,
 					1 => Target::Enum::Workspace,
 					_ => Target::Enum::User,
@@ -226,7 +226,7 @@ pub fn CreateEffect<R:Runtime>(
 					run_time,
 					key,
 					value,
-					target,
+					Target,
 					"Configuration.Update",
 				)
 				.await

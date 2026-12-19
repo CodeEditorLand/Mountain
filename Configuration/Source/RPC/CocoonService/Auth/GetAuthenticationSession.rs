@@ -43,7 +43,7 @@ pub async fn Fn(
 	// RegisterAuthenticationProvider). Iterate all registered providers rather
 	// than reconstructing the hash so the lookup is hash-algorithm-independent.
 	let ProviderFound = Service
-		.environment
+		.Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration

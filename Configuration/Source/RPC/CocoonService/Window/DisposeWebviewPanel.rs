@@ -28,7 +28,7 @@ pub async fn Fn(
 	);
 
 	let _ = Service
-		.environment
+		.Environment
 		.ApplicationHandle
 		.emit("sky://webview/dispose", json!({ "panelId": Request.handle }));
 

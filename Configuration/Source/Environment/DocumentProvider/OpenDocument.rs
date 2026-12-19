@@ -56,7 +56,7 @@ fn AlreadyOpenEvent(uri:&Url) -> (&'static str, Value) {
 /// resolve the content from a registered sidecar provider
 /// (`TextDocumentContentProvider`).
 pub(super) async fn OpenDocument(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri_components_dto:Value,
 
@@ -69,7 +69,7 @@ pub(super) async fn OpenDocument(
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
 
 	// First, check if the document is already open.
-	match environment
+	match Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -87,7 +87,7 @@ pub(super) async fn OpenDocument(
 			// announcing it as newly opened.
 			let (Channel, Payload) = AlreadyOpenEvent(&uri);
 
-			match LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
+			match LogSkyEmit(&Environment.ApplicationHandle, Channel, Payload) {
 				Err(error) => {
 					dev_log!(
 						"model",
@@ -119,7 +119,7 @@ pub(super) async fn OpenDocument(
 					}
 				})?;
 
-				let runtime = environment
+				let runtime = Environment
 					.ApplicationHandle
 					.state::<Arc<ApplicationRunTime>>()
 					.inner()
@@ -144,7 +144,7 @@ pub(super) async fn OpenDocument(
 				);
 
 				let ipc_provider:Arc<dyn IPC::Provider::Trait> =
-					environment.Require();
+					Environment.Require();
 
 				let rpc_result = ipc_provider
 					.SendRequestToSideCar(
@@ -178,7 +178,7 @@ pub(super) async fn OpenDocument(
 
 	let dto_for_notification = new_document.ToDTO()?;
 
-	let _ = environment
+	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -186,7 +186,7 @@ pub(super) async fn OpenDocument(
 		.insert(uri.to_string(), new_document);
 
 	match LogSkyEmit(
-		&environment.ApplicationHandle,
+		&Environment.ApplicationHandle,
 		SkyEvent::Enum::DocumentsOpen.AsStr(),
 		dto_for_notification.clone(),
 	) {
@@ -203,7 +203,7 @@ pub(super) async fn OpenDocument(
 	}
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded(
-		environment,
+		Environment,
 		&dto_for_notification,
 	)
 	.await;

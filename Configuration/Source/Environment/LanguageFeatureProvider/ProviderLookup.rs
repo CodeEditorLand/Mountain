@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub(super) async fn GetMatchingProvider(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:&Url,
 
@@ -28,7 +28,7 @@ pub(super) async fn GetMatchingProvider(
 ) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
 	let mut Providers = Vec::new();
 
-	let _ = environment
+	let _ = Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
@@ -40,7 +40,7 @@ pub(super) async fn GetMatchingProvider(
 		});
 
 	// Derive language: prefer DocumentState record, fall back to URI extension.
-	let LanguageID:String = environment
+	let LanguageID:String = Environment
 		.ApplicationState
 		.Feature
 		.Documents

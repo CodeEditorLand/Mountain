@@ -61,7 +61,7 @@ pub async fn Fn(
 
 	if !Folders.is_empty() {
 		Service
-			.environment
+			.Environment
 			.ApplicationState
 			.Workspace
 			.SetWorkSpaceFolders(Folders);

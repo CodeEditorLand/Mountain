@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
 
@@ -25,7 +25,7 @@ pub(crate) async fn Fn(
 	context_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
-		environment,
+		Environment,
 		&document_uri,
 		ProviderType::Enum::InlineCompletion,
 	)
@@ -36,7 +36,7 @@ pub(crate) async fn Fn(
 			// `$provideInlineCompletionItems` method name follows the
 			// extHostTypes pattern used by Copilot / Roo Code.
 			let response = super::InvokeProviderMethod::Fn(
-				environment,
+				Environment,
 
 				&registration,
 

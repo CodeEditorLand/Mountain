@@ -20,7 +20,7 @@ pub async fn Fn(
 	Request:ClearOutputRequest,
 ) -> Result<Response<Empty>, Status> {
 	let _ = Service
-		.environment
+		.Environment
 		.ApplicationHandle
 		.emit("sky://output/clear", json!({ "channel": Request.channel_id }));
 

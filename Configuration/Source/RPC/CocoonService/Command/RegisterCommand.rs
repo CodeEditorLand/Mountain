@@ -28,7 +28,7 @@ pub async fn Fn(
 	);
 
 	match Service
-		.environment
+		.Environment
 		.RegisterCommand(
 			Request.extension_id.clone(),
 			Request.command_id.clone(),

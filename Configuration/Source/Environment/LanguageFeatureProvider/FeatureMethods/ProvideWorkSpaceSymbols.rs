@@ -14,7 +14,7 @@ use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
 ) -> Result<Option<Value>, Common::Enum> {
@@ -24,7 +24,7 @@ pub(crate) async fn Fn(
 	let MatchingRegistration = {
 		let mut Found = None;
 
-		let _ = environment
+		let _ = Environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
@@ -46,7 +46,7 @@ pub(crate) async fn Fn(
 	match MatchingRegistration {
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
-				environment,
+				Environment,
 				&registration,
 				vec![json!(registration.Handle), json!(query)],
 			)

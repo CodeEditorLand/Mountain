@@ -41,7 +41,7 @@ pub async fn Fn(
 	};
 
 	let Forward = Service
-		.environment
+		.Environment
 		.ProvideDocumentHighlights(DocumentURI, PositionDTO_);
 
 	let Outcome = match Service

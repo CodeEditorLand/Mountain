@@ -35,7 +35,7 @@ pub async fn Fn(
 	dev_log!("cocoon", "[CocoonService] get_configuration: key={:?}", Key);
 
 	match Service
-		.environment
+		.Environment
 		.GetConfigurationValue(Key, Overrides::Struct::default())
 		.await
 	{

@@ -22,7 +22,7 @@ pub async fn Fn(
 	dev_log!("cocoon", "[CocoonService] store_secret: key={}", Request.key);
 
 	match Service
-		.environment
+		.Environment
 		.StoreSecret(String::new(), Request.key.clone(), Request.value)
 		.await
 	{

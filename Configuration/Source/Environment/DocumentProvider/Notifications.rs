@@ -27,7 +27,7 @@ use crate::dev_log;
 
 /// Notifies Cocoon that a new document model has been added.
 pub(super) async fn NotifyModelAdded(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_state_dto:&serde_json::Value,
 ) {
@@ -42,7 +42,7 @@ pub(super) async fn NotifyModelAdded(
 
 	let payload = json!([document_state_dto]);
 
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	match ipc_provider
 		.SendNotificationToSideCar(
@@ -92,7 +92,7 @@ fn ModelChangedEventData(
 
 /// Notifies Cocoon that a document's content has changed.
 pub(super) async fn NotifyModelChanged(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
 
@@ -120,7 +120,7 @@ pub(super) async fn NotifyModelChanged(
 
 	let payload = json!([uri_components, event_data]);
 
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	match ipc_provider
 		.SendNotificationToSideCar(
@@ -146,7 +146,7 @@ pub(super) async fn NotifyModelChanged(
 
 /// Notifies Cocoon that a document has been saved to disk.
 pub(super) async fn NotifyModelSaved(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
 ) {
@@ -156,7 +156,7 @@ pub(super) async fn NotifyModelSaved(
 
 	let payload = json!([uri_components]);
 
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	match ipc_provider
 		.SendNotificationToSideCar(
@@ -182,7 +182,7 @@ pub(super) async fn NotifyModelSaved(
 
 /// Notifies Cocoon that a document has been closed or renamed.
 pub(super) async fn NotifyModelRemoved(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
 ) {
@@ -192,7 +192,7 @@ pub(super) async fn NotifyModelRemoved(
 
 	let payload = json!([uri_components]);
 
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	match ipc_provider
 		.SendNotificationToSideCar(

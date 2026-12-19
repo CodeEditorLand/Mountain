@@ -2,15 +2,16 @@
 //!
 //! ## What this is
 //!
-//! Dispatcher and sub-module aggregator for Wind service handlers: 29 domain
+//! Dispatcher and sub-module aggregator for Wind service handlers: 31 domain
 //! modules (`Cocoon`, `Commands`, `Configuration`, `Debug`, `Encryption`,
-//! `Extension`, `ExtensionHost`, `Extensions`, `FileSystem`, `Git`, `History`,
-//! `Keybinding`, `Label`, `Lifecycle`, `Model`, `NativeDialog`, `NativeHost`,
-//! `Navigation`, `Notification`, `Output`, `Search`, `Sky`, `Storage`,
-//! `Terminal`, `Themes`, `UI`, `TreeView`, `Update`, `Workspaces`) plus
-//! `DispatchMatch` and `Utilities`, with thin forwarding wrappers
-//! `mountain_ipc_invoke`, `mountain_ipc_invoke_correlated` and
-//! `register_wind_ipc_handlers` all delegating to `DispatchMatch`.
+//! `Extension`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `FileSystem`,
+//! `Git`, `History`, `Keybinding`, `Label`, `Lifecycle`, `ManagedSettings`,
+//! `Model`, `NativeDialog`, `NativeHost`, `Navigation`, `Notification`,
+//! `Output`, `Search`, `Sky`, `Storage`, `Terminal`, `Themes`, `UI`,
+//! `TreeView`, `Update`, `Workspaces`) plus `DispatchMatch` and `Utilities`,
+//! with thin forwarding wrappers `mountain_ipc_invoke`,
+//! `mountain_ipc_invoke_correlated` and `register_wind_ipc_handlers` all
+//! delegating to `DispatchMatch`.
 //!
 //! ## What it refuses
 //!
@@ -39,6 +40,8 @@ pub mod Extension;
 
 pub mod ExtensionHost;
 
+pub mod ExtensionLock;
+
 pub mod Extensions;
 
 pub mod FileSystem;
@@ -52,6 +55,8 @@ pub mod Keybinding;
 pub mod Label;
 
 pub mod Lifecycle;
+
+pub mod ManagedSettings;
 
 pub mod Model;
 

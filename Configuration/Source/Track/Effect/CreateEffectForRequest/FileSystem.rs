@@ -227,13 +227,13 @@ pub fn CreateEffect<R:Runtime>(
 
 				let source = StrAt(&Parameters, 0);
 
-				let target = StrAt(&Parameters, 1);
+				let Target = StrAt(&Parameters, 1);
 
 				M!(fs_writer
 					.Rename(
 						&std::path::PathBuf::from(StripFileURI(source)),
 
-						&std::path::PathBuf::from(StripFileURI(target)),
+						&std::path::PathBuf::from(StripFileURI(Target)),
 
 						true,
 					)
@@ -250,13 +250,13 @@ pub fn CreateEffect<R:Runtime>(
 
 				let source = StrAt(&Parameters, 0);
 
-				let target = StrAt(&Parameters, 1);
+				let Target = StrAt(&Parameters, 1);
 
 				M!(fs_writer
 					.Copy(
 						&std::path::PathBuf::from(StripFileURI(source)),
 
-						&std::path::PathBuf::from(StripFileURI(target)),
+						&std::path::PathBuf::from(StripFileURI(Target)),
 
 						true,
 					)

@@ -25,7 +25,7 @@ use crate::dev_log;
 /// from `[<language>]` blocks in settings.json take precedence over base
 /// values.
 pub(super) async fn GetConfigurationValue(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	section:Option<String>,
 
@@ -40,7 +40,7 @@ pub(super) async fn GetConfigurationValue(
 	);
 
 	let configuration_guard =
-		environment.ApplicationState.Configuration.GlobalConfiguration.lock();
+		Environment.ApplicationState.Configuration.GlobalConfiguration.lock();
 
 	// Base value from merged config.
 	let base_value = match section.as_deref() {

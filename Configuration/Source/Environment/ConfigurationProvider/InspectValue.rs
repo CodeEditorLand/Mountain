@@ -23,7 +23,7 @@ use crate::{Environment::Utility, dev_log};
 
 /// Inspects a configuration key to get its value from all relevant scopes.
 pub(super) async fn InspectConfigurationValue(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:String,
 
@@ -31,14 +31,14 @@ pub(super) async fn InspectConfigurationValue(
 ) -> Result<Option<InspectResult::Struct>, Common::Enum> {
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
-	let user_settings_path = environment
+	let user_settings_path = Environment
 		.ApplicationHandle
 		.path()
 		.app_config_dir()
 		.map(|p| p.join("settings.json"))
 		.ok();
 
-	let workspace_settings_path = environment
+	let workspace_settings_path = Environment
 		.ApplicationState
 		.Workspace
 		.WorkSpaceConfigurationPath
@@ -47,17 +47,17 @@ pub(super) async fn InspectConfigurationValue(
 
 	// Read each configuration layer individually.
 	let default_config = super::Loading::CollectDefaultConfigurations(
-		&environment.ApplicationState,
+		&Environment.ApplicationState,
 	)?;
 
 	let user_config = super::Loading::ReadAndParseConfigurationFile(
-		environment,
+		Environment,
 		&user_settings_path,
 	)
 	.await?;
 
 	let workspace_config = super::Loading::ReadAndParseConfigurationFile(
-		environment,
+		Environment,
 		&workspace_settings_path,
 	)
 	.await?;

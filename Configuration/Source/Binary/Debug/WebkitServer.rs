@@ -328,9 +328,9 @@ fn HandleConnection(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing js field")
 			})?;
 
-			let target = parsed_body["target"].as_str().unwrap_or("renderer");
+			let Target = parsed_body["target"].as_str().unwrap_or("renderer");
 
-			match target {
+			match Target {
 				"extension-host" | "eh" | "cocoon" => {
 					ProxyToCocoon("POST", "/execute", &body)
 				},

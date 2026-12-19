@@ -92,9 +92,9 @@ impl ScannedExtensionCollection {
 
 		identifier:String,
 
-		extension:ExtensionDescriptionStateDTO,
+		Extension:ExtensionDescriptionStateDTO,
 	) {
-		let _ = self.ScannedExtensions.insert(identifier, extension);
+		let _ = self.ScannedExtensions.insert(identifier, Extension);
 
 		dev_log!("extensions", "[ScannedExtensions] Extension added/updated");
 	}

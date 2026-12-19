@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 pub(crate) async fn Fn(
-	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
 
@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
-		environment,
+		Environment,
 		&document_uri,
 		ProviderType::Enum::OnTypeFormatting,
 	)
@@ -40,7 +40,7 @@ pub(crate) async fn Fn(
 	match provider {
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
-				environment,
+				Environment,
 				&registration,
 				vec![
 					json!(registration.Handle),

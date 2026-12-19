@@ -53,7 +53,7 @@ pub async fn Fn(
 
 	{
 		let mut Folders = Service
-			.environment
+			.Environment
 			.ApplicationState
 			.Workspace
 			.GetWorkSpaceFolders();

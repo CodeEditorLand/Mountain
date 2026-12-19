@@ -135,7 +135,7 @@ pub struct DocumentSynchronization {
 /// Real-time update
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct RealTimeUpdate {
-	pub target:String,
+	pub Target:String,
 
 	pub data:String,
 }
@@ -415,21 +415,21 @@ impl WindAdvancedSync {
 	pub async fn SubscribeToUpdates(
 		&self,
 
-		target:String,
+		Target:String,
 
 		subscriber:String,
 	) -> Result<(), String> {
 		let mut updates = M!(Locked(self.real_time_updates));
 
-		let target_clone = target.clone();
+		let TargetClone = Target.clone();
 
 		updates
 			.Subscribers
-			.entry(target_clone.clone())
+			.entry(TargetClone.clone())
 			.or_insert_with(Vec::new)
 			.push(subscriber);
 
-		dev_log!("lifecycle", "Subscriber added for target: {}", target_clone);
+		dev_log!("lifecycle", "Subscriber added for target: {}", TargetClone);
 
 		Ok(())
 	}
@@ -521,14 +521,14 @@ pub async fn mountain_get_sync_status(
 pub async fn mountain_subscribe_to_updates(
 	app_handle:tauri::AppHandle,
 
-	target:String,
+	Target:String,
 
 	subscriber:String,
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: subscribe_to_updates");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
-		Some(sync) => sync.SubscribeToUpdates(target, subscriber).await,
+		Some(sync) => sync.SubscribeToUpdates(Target, subscriber).await,
 
 		None => {
 			Err("WindAdvancedSync not found in application state".to_string())

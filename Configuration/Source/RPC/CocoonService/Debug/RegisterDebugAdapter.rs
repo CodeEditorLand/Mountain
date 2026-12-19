@@ -53,7 +53,7 @@ pub async fn Fn(
 	};
 
 	Service
-		.environment
+		.Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration

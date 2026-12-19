@@ -54,7 +54,7 @@ pub async fn Fn(
 
 	// Store so `tasks:getTaskExecution` can find it by ID.
 	Service
-		.environment
+		.Environment
 		.ApplicationState
 		.Feature
 		.Tasks

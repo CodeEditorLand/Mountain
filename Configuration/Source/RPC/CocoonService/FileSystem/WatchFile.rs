@@ -60,7 +60,7 @@ pub async fn Fn(
 	// Register recursive with no pattern filter - Cocoon's FileSystemWatcher
 	// subscribers apply their own glob matching on the extension side.
 	Service
-		.environment
+		.Environment
 		.RegisterWatcher(Handle, Root, true, None)
 		.await
 		.map_err(|E| Status::internal(format!("watch_file: {E}")))?;
