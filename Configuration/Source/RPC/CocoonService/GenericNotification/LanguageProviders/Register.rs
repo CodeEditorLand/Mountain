@@ -1,18 +1,24 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Register
+//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Register: register provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a language feature provider by `handle`, `language_selector`
-//! (default `"*"`) and `extension_id` (default empty) with the Cocoon service.
+//! - `Fn(Params, Service, ProvType)`: reads `handle` (default `0`),
+//!   `language_selector` (default `"*"`) and `extension_id` (default empty)
+//!   from `Params` and calls `Service.RegisterProvider(Handle, ProvType,
+//!   Selector, ExtID)`.
+//! - `MUST` default missing or mistyped fields to `0`, `"*"` and the empty
+//!   string (mechanism: `Numbered`/`Texted` + `Or(...)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing params fall back to defaults.
+//! - Does not report registration failures:
+//!   `CocoonServiceImpl::RegisterProvider` returns `()`.
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
+/// Registers a language feature provider with the Cocoon service.
 pub fn Fn(
 	Params:Value,
 

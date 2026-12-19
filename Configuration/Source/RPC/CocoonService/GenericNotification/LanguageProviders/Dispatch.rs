@@ -1,18 +1,26 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch
+//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch: map methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatches a `register_*_provider` method string (29 variants) to the
-//! correct `ProviderType` and registers it via `super::Register::Fn`.
+//! - `Fn(Method, Params, Service) -> bool`: maps a `register_*_provider` method
+//!   string to its `ProviderType` variant, registers it via
+//!   `super::Register::Fn`, and returns `true`.
+//! - `MUST` support the 29 provider method names in the `Connective::Lookup!`
+//!   table.
+//! - Refuses an unrecognised method by returning `false` without registering
+//!   (mechanism: `Connective::Lookup!` `Fallback: return false`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unrecognised method: returns `false` without registering.
+//! - Does not validate `Params`; `Register::Fn` defaults missing fields.
+//! - Does not report registration failures: `Register::Fn` returns `()`.
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
+/// Maps a `register_*_provider` method name to its `ProviderType` and
+/// registers it, returning whether the method was recognised.
 pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 	let ProvType = Connective::Lookup! {
 		Match: Method,
