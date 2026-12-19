@@ -18,7 +18,8 @@ use std::{
 	collections::HashSet,
 	io::{Read, Write},
 	sync::{
-		Arc, Mutex,
+		Arc,
+		Mutex,
 		atomic::{AtomicU64, Ordering},
 	},
 	time::Duration,
@@ -166,9 +167,11 @@ impl MessageCompressor {
 			.write_all(&SerializedMessages)
 			|> Context("Failed to compress messages"))?;
 
-		let Compressed = M!(encoder.finish() |> Context("Failed to finish compression"))?;
+		let Compressed =
+			M!(encoder.finish() |> Context("Failed to finish compression"))?;
 
-		UNCOMPRESSED_BYTES.fetch_add(SerializedMessages.len() as u64, Ordering::Relaxed);
+		UNCOMPRESSED_BYTES
+			.fetch_add(SerializedMessages.len() as u64, Ordering::Relaxed);
 
 		COMPRESSED_BYTES.fetch_add(Compressed.len() as u64, Ordering::Relaxed);
 

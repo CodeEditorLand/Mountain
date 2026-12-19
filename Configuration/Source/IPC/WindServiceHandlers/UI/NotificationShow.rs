@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Wire method `notification:show`: mints a sequential `notification-N` id
-//! (via `Utilities::NewID::Fn("notification")`) and emits Sky `NotificationShow`
-//! with `{id, message, severity (default "info"), actions}`.
+//! (via `Utilities::NewID::Fn("notification")`) and emits Sky
+//! `NotificationShow` with `{id, message, severity (default "info"), actions}`.
 //!
 //! ## What it refuses
 //!

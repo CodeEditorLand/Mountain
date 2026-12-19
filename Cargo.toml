@@ -241,6 +241,9 @@ targets = [
 	"aarch64-apple-darwin",
 ]
 
+[lints]
+workspace = true
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = [
 	"cfg(no_node_host)",

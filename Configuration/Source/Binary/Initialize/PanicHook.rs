@@ -4,9 +4,10 @@
 //!
 //! Process-wide panic hook installed before the Tokio runtime and the Tauri
 //! event loop start: `Install` writes the panic message, source location and
-//! thread name to stderr and to the Mountain dev log (`IPC::DevLog::WriteToFile`),
-//! appends a captured backtrace when `RUST_BACKTRACE` is set, then delegates to
-//! the previous hook so default abort/unwind behaviour is preserved.
+//! thread name to stderr and to the Mountain dev log
+//! (`IPC::DevLog::WriteToFile`), appends a captured backtrace when
+//! `RUST_BACKTRACE` is set, then delegates to the previous hook so default
+//! abort/unwind behaviour is preserved.
 //!
 //! ## Why it exists
 //!
@@ -21,12 +22,7 @@
 //!   results, no unwrap), so the hook never recurses or masks the original
 //!   panic.
 
-use std::{
-	backtrace::Backtrace,
-	env,
-	panic,
-	thread,
-};
+use std::{backtrace::Backtrace, env, panic, thread};
 
 /// Installs the panic hook once. Calling it again replaces the hook with a new
 /// one chained to the current hook, so it is meant to be called once at boot.
@@ -37,10 +33,12 @@ pub fn Install() {
 		let Message = match Info.payload().downcast_ref::<&str>() {
 			Some(Text) => (*Text).to_string(),
 
-			None => match Info.payload().downcast_ref::<String>() {
-				Some(Text) => Text.clone(),
+			None => {
+				match Info.payload().downcast_ref::<String>() {
+					Some(Text) => Text.clone(),
 
-				None => "non-string panic payload".to_string(),
+					None => "non-string panic payload".to_string(),
+				}
 			},
 		};
 
@@ -52,10 +50,8 @@ pub fn Install() {
 			None => "unknown location".to_string(),
 		};
 
-		let Thread = thread::current()
-			.name()
-			.unwrap_or("<unnamed>")
-			.to_string();
+		let Thread =
+			thread::current().name().unwrap_or("<unnamed>").to_string();
 
 		let Line = format!(
 			"[PANIC] at {} (thread '{}'): {}",
