@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<StorageFilePath>) -> Result<HashMap<String, Value>, Common::Enum>`:
-//!   missing file yields `Ok` with an empty map.
+//! - `Fn(<StorageFilePath>) -> Result<HashMap<String, Value>,
+//!   Error_Common::Enum>`: missing file yields `Ok` with an empty map.
 //! - Refuses a read failure as `FileSystemIO` and a parse failure as
 //!   `SerializationError`, each carrying the path and description (mechanism:
 //!   `Result`).
@@ -17,7 +17,7 @@
 
 use std::{collections::HashMap, fs, path::Path};
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::Value;
 
 use crate::{
@@ -29,7 +29,7 @@ use crate::{
 /// read or parse failure.
 pub fn Fn(
 	StorageFilePath:&Path,
-) -> Result<HashMap<String, Value>, Common::Enum> {
+) -> Result<HashMap<String, Value>, Error_Common::Enum> {
 	if !StorageFilePath.exists() {
 		dev_log!(
 			"storage",
@@ -41,7 +41,7 @@ pub fn Fn(
 	}
 
 	let Content = fs::read_to_string(StorageFilePath).map_err(|E| {
-		Common::Enum::FileSystemIO {
+		Error_Common::Enum::FileSystemIO {
 			Description:format!("Failed to read memento file: {}", E),
 			Path:StorageFilePath.to_path_buf(),
 		}
@@ -50,7 +50,7 @@ pub fn Fn(
 	serde_json::from_str(&Content).map_err(|E| {
 		CreateCorruptedBackup::Fn(StorageFilePath, &Content);
 
-		Common::Enum::SerializationError {
+		Error_Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to parse memento JSON from '{}': {}",
 				StorageFilePath.display(),
