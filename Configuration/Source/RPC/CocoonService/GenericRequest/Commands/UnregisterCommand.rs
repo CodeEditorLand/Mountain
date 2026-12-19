@@ -3,16 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   unregisters `commandId` for `extensionId` and returns
-//!   `{"success": true}` on success.
-//! - Refuses a provider error: returns `FileSystem::Err::Fn` with code
-//!   `-32000` and the error text (mechanism: `match`).
+//!   unregisters `commandId` for `extensionId` and returns `{"success": true}`
+//!   on success.
+//! - Refuses a provider error: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Does not verify that the command existed:
-//!   `Environment::UnregisterCommand` removes the id and reports success even
-//!   when absent.
+//! - Does not verify that the command existed: `Environment::UnregisterCommand`
+//!   removes the id and reports success even when absent.
 //! - The provider currently ignores `extensionId`.
 //! - Missing ids default to `""` (mechanism: `Or`).
 

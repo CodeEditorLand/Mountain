@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   runs the command named by `id` with `arg` (default `null`) and returns
-//!   its value through `FileSystem::Ok::Fn`.
+//!   runs the command named by `id` with `arg` (default `null`) and returns its
+//!   value through `FileSystem::Ok::Fn`.
 //! - `MUST` pass the command's return value through unchanged (mechanism:
 //!   `Ok::Fn(RequestID, &V)`).
 //! - Refuses a command failure: returns `FileSystem::Err::Fn` with code
