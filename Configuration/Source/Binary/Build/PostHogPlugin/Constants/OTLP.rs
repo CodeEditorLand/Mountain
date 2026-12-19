@@ -1,4 +1,4 @@
-//! # PostHogPlugin::Constants::Otlp: the per-tier OTLP switch
+//! # PostHogPlugin::Constants::OTLP: the per-tier OTLP switch
 //!
 //! ## What this is
 //!

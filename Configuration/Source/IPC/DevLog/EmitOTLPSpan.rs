@@ -58,7 +58,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		return;
 	}
 
-	if matches!(Constants::Otlp::Const, "false" | "0" | "off") {
+	if matches!(Constants::OTLP::Const, "false" | "0" | "off") {
 		return;
 	}
 

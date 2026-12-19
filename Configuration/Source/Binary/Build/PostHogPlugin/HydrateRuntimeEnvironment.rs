@@ -25,7 +25,7 @@ pub fn Fn() {
 		("Report", Constants::Enabled::Const),
 		("Brand", Constants::Seed::Const),
 		("Pipe", Constants::Endpoint::Const),
-		("Emit", Constants::Otlp::Const),
+		("Emit", Constants::OTLP::Const),
 		("Capture", Constants::Capture::Const),
 	] {
 		if Value.is_empty() {
@@ -52,6 +52,6 @@ pub fn Fn() {
 		if Constants::APIKey::Const.is_empty() { "<unset>" } else { "<set>" },
 		Constants::Host::Const,
 		Constants::Capture::Const,
-		Constants::Otlp::Const,
+		Constants::OTLP::Const,
 	);
 }

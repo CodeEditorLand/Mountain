@@ -126,8 +126,8 @@ pub fn Plan(Text:&str) -> Result<String, String> {
 /// and writes the result into `OUT_DIR`, so the plan is parsed once per build
 /// rather than once per expansion, and the output is inspectable before rustc
 /// sees it.
-pub fn Expand(Json:&str) -> Result<String, String> {
-	let Tokens = Lower(Json)?;
+pub fn Expand(JSON:&str) -> Result<String, String> {
+	let Tokens = Lower(JSON)?;
 
 	// Formatting is not cosmetic here: the generated file is the artefact a
 	// reader inspects and a reviewer diffs. Parsing it first also turns a
@@ -141,8 +141,8 @@ pub fn Expand(Json:&str) -> Result<String, String> {
 }
 
 /// Deserialise one projection and lower it.
-fn Lower(Json:&str) -> Result<Token, String> {
-	let Projection:Projection = serde_json::from_str(Json)
+fn Lower(JSON:&str) -> Result<Token, String> {
+	let Projection:Projection = serde_json::from_str(JSON)
 		.map_err(|Error| format!("projection is not valid JSON: {Error}"))?;
 
 	match Projection.Schema.as_str() {

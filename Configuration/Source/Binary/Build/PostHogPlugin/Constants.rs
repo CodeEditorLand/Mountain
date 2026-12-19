@@ -24,7 +24,7 @@ pub mod Endpoint;
 
 pub mod Host;
 
-pub mod Otlp;
+pub mod OTLP;
 
 pub mod Seed;
 
