@@ -12,7 +12,7 @@
 
 use std::{path::PathBuf, sync::Arc};
 
-use ::Common::{
+use Common::{
 	Error::Common,
 	FileSystem::{Reader, Writer},
 };

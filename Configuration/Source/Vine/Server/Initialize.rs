@@ -16,7 +16,7 @@ use std::{net::SocketAddr, sync::Arc};
 
 use tauri::{AppHandle, Manager};
 use tonic::transport::Server;
-use ::Vine::{
+use Vine::{
 	Error::VineError,
 	Generated::{
 		cocoon_service_server::CocoonServiceServer,
@@ -48,8 +48,8 @@ mod ServerConfig {
 	pub const ConnectionTimeout:Duration = Duration::from_secs(30);
 
 	/// Default message size limit, kept in lockstep with the Vine client's
-	/// [`::Vine::Client::Shared::Message::Const`] (4MB)
-	pub const MaxMessageSize:usize = ::Vine::Client::Shared::Message::Const;
+	/// [`Vine::Client::Shared::Message::Const`] (4MB)
+	pub const MaxMessageSize:usize = Vine::Client::Shared::Message::Const;
 }
 
 /// Validates a socket address string before parsing.

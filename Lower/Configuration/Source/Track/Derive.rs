@@ -121,7 +121,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 				Subject:Each.clone(),
 
 				Detail:format!(
-					"`{0}::Matches` claims `{1}` but `{0}::CreateEffect` has \
+					"`{0}Matches` claims `{1}` but `{0}CreateEffect` has \
 					 no arm for it, so the dispatcher returns its \
 					 matched-without-handler error",
 					Step.Name, Each
@@ -138,8 +138,8 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 				Subject:Each.clone(),
 
 				Detail:format!(
-					"`{0}::CreateEffect` implements `{1}` but no form of \
-					 `{0}::Matches` accepts it, so the arm is unreachable",
+					"`{0}CreateEffect` implements `{1}` but no form of \
+					 `{0}Matches` accepts it, so the arm is unreachable",
 					Step.Name, Each
 				),
 			});

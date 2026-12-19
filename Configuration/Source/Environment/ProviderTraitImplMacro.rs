@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Declarative macro `impl_provider!` generating
-//! `Requires<dyn T>::Require` for `MountainEnvironment` by cloning self into an
+//! `Requires<dyn T>Require` for `MountainEnvironment` by cloning self into an
 //! `Arc`, removing the boilerplate of 25+ identical provider impls with zero
 //! runtime overhead.
 //!

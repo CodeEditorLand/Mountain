@@ -11,7 +11,7 @@
 //!   with `"close_terminal: …"`.
 use tonic::{Response, Status};
 use Common::{Terminal, Terminal::Provider::Trait as _};
-use ::Vine::Generated::{CloseTerminalRequest, Empty};
+use Vine::Generated::{CloseTerminalRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

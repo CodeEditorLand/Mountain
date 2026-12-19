@@ -14,7 +14,7 @@
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use Common::{Search, Search::Trait as _};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	FindTextInFilesRequest,
 	FindTextInFilesResponse,
 	Position,

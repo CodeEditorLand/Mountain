@@ -14,7 +14,7 @@
 
 use std::time::Duration;
 
-use ::Common::Error::Common;
+use Common::Error::Common;
 use tokio::{process::Child, time::sleep};
 
 pub(crate) async fn Fn(
@@ -67,7 +67,7 @@ pub(crate) async fn Fn(
 			ConnectStart.elapsed().as_millis()
 		);
 
-		match ::Vine::Client::ConnectToSideCar::Fn(
+		match Vine::Client::ConnectToSideCar::Fn(
 			SideCarIdentifier.to_string(),
 			gRPCAddress.clone(),
 		)

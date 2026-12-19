@@ -12,7 +12,7 @@
 //!
 //! - A key absent from every scope: `None`; layer load failures propagate.
 
-use ::Common::{
+use Common::{
 	Configuration::DTO::{InspectResult, Overrides},
 	Error::Common,
 };

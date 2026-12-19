@@ -9,7 +9,7 @@
 //!
 //! The service implementation is a hundred and nineteen methods and almost all
 //! of them are the same six lines: take the request, unwrap it, hand it to a
-//! `::Fn`, await. The split between "the same six lines", "the streaming
+//! `Fn`, await. The split between "the same six lines", "the streaming
 //! dispatchers" and "the one that does something else" is the whole of what a
 //! generator would need, and nothing in the tree states it.
 //!

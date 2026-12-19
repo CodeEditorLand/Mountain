@@ -11,7 +11,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{SaveAllRequest, SaveAllResponse};
+use Vine::Generated::{SaveAllRequest, SaveAllResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

@@ -9,7 +9,7 @@
 //! - Missing source/target URI: `Status::invalid_argument`; directory or rename
 //!   failures: `Status::internal` with `"rename_file: …"`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, RenameFileRequest};
+use Vine::Generated::{Empty, RenameFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

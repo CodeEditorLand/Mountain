@@ -13,7 +13,7 @@
 //! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
 use serde_json::Value;
-use ::Vine::Error::VineError;
+use Vine::Error::VineError;
 
 /// Public entry point for this module.
 pub async fn Fn(
@@ -25,7 +25,7 @@ pub async fn Fn(
 
 	TimeoutMilliseconds:u64,
 ) -> Result<Value, VineError> {
-	::Vine::Client::SendRequest::Fn(
+	Vine::Client::SendRequest::Fn(
 		SideCarIdentifier,
 		Method,
 		Parameters,

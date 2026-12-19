@@ -10,7 +10,7 @@
 //!   with `"terminal_input: …"`.
 use tonic::{Response, Status};
 use Common::{Terminal, Terminal::Provider::Trait as _};
-use ::Vine::Generated::{Empty, TerminalInputRequest};
+use Vine::Generated::{Empty, TerminalInputRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

@@ -17,7 +17,7 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	SourceControlManagement::Provider::Trait,
 };
-use ::Vine::Generated::{Empty, RegisterScmProviderRequest};
+use Vine::Generated::{Empty, RegisterScmProviderRequest};
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,

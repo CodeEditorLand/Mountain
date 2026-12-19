@@ -16,10 +16,10 @@
 //! - Vine errors: `Common::Enum::IPCError` with the error text; a request to a
 //!   disconnected sidecar fails immediately (only notifications queue).
 
-use ::Common::{Error::Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
-use ::Vine::Client;
+use Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;

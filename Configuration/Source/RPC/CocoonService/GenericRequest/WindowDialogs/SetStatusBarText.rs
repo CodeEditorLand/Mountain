@@ -13,7 +13,7 @@
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tonic::Response;
-use ::Vine::Generated::GenericResponse;
+use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 

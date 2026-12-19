@@ -23,7 +23,7 @@ use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	UserInterface::DTO::Severity,
 };
-use ::Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
+use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 
 use super::{Commands, FileSystem, Secrets, WindowDialogs};
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

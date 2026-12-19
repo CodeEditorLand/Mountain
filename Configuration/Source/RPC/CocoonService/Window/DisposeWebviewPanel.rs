@@ -12,7 +12,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{DisposeWebviewPanelRequest, Empty};
+use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

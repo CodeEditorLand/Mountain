@@ -12,7 +12,7 @@
 //! - Invalid options: `InvalidArgument`; emit failures:
 //!   `UserInterfaceInteraction`.
 
-use ::Common::{Error::Common, IPC::SkyEvent, TreeView::DTO::Options::Struct};
+use Common::{Error::Common, IPC::SkyEvent, TreeView::DTO::Options::Struct};
 use serde_json::json;
 use tauri::Emitter;
 

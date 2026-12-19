@@ -17,7 +17,7 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-use ::Vine::Generated::{Empty, ResizeTerminalRequest};
+use Vine::Generated::{Empty, ResizeTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

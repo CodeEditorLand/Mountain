@@ -10,7 +10,7 @@
 //!
 //! - Spawn failure: `Status::internal` `"git_exec: failed to spawn git: …"`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{GitExecRequest, GitExecResponse};
+use Vine::Generated::{GitExecRequest, GitExecResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

@@ -22,7 +22,7 @@
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use ::Common::{
+use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Configuration::{
 		DTO::{Overrides, Target},
@@ -1004,7 +1004,7 @@ pub async fn mountain_ipc_invoke(
 				let Key = ArgString(&Arguments, 0);
 
 				let Inspector:Arc<
-					dyn ::Common::Configuration::Inspector::Trait,
+					dyn Common::Configuration::Inspector::Trait,
 
 				> = RunTime.Environment.Require();
 
@@ -3466,7 +3466,7 @@ pub async fn mountain_ipc_invoke(
 						},
 					}
 				} else {
-					match ::Common::IPC::Channel::Enum::from_str(&command)
+					match Common::IPC::Channel::Enum::from_str(&command)
 
 					{
 						Ok(KnownChannel) => {

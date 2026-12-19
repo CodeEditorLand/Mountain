@@ -11,7 +11,7 @@
 //!
 //! - No matching provider or a null response: returns `Ok(None)`.
 
-use ::Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -20,7 +20,7 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto: ::Common::LanguageFeature::DTO::Position::Struct,
+	position_dto: Common::LanguageFeature::DTO::Position::Struct,
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {

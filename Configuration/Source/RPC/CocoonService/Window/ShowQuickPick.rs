@@ -14,7 +14,7 @@ use Common::UserInterface::{
 	DTO::{QuickPick, QuickPickItem},
 	Provider::Trait as _,
 };
-use ::Vine::Generated::{ShowQuickPickRequest, ShowQuickPickResponse};
+use Vine::Generated::{ShowQuickPickRequest, ShowQuickPickResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

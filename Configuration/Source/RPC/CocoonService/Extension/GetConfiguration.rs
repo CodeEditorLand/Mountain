@@ -15,7 +15,7 @@ use Common::Configuration::{
 	Provider::Trait as _,
 };
 use tonic::{Response, Status};
-use ::Vine::Generated::{GetConfigurationRequest, GetConfigurationResponse};
+use Vine::Generated::{GetConfigurationRequest, GetConfigurationResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

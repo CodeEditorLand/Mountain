@@ -188,7 +188,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		// `Accept-Encoding: br`. The open itself is the existence
 		// probe - `NotFound` is the miss path, so no separate
 		// `exists()` / `is_file()` stat() pair runs per request.
-		match ::Cache::AssetMemoryMap::LoadOrInsert::Fn(FilesystemPath) {
+		match Cache::AssetMemoryMap::LoadOrInsert::Fn(FilesystemPath) {
 			Ok(Entry) => {
 				let CacheControl = CacheControlFor(&CleanPath);
 
@@ -352,7 +352,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			// existence probe - `NotFound` falls through to the 404
 			// below without the former `exists()` / `is_file()`
 			// double-stat.
-			match ::Cache::AssetMemoryMap::LoadOrInsert::Fn(&FilesystemPath) {
+			match Cache::AssetMemoryMap::LoadOrInsert::Fn(&FilesystemPath) {
 				Ok(Entry) => {
 					let CacheControl = CacheControlFor(&CleanPath);
 

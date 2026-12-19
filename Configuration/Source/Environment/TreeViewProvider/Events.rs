@@ -11,7 +11,7 @@
 //!
 //! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
 
-use ::Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 

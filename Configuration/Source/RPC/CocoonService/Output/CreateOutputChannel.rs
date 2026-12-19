@@ -13,7 +13,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	CreateOutputChannelRequest,
 	CreateOutputChannelResponse,
 };

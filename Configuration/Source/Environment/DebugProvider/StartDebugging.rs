@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use ::Common::{
+use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common,
 	IPC,

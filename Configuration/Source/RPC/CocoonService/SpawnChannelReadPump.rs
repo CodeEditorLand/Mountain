@@ -21,11 +21,11 @@ pub(crate) fn Fn(
 
 	ChannelID:u64,
 
-	mut Inbound:tonic::Streaming<::Vine::Generated::Envelope>,
+	mut Inbound:tonic::Streaming<Vine::Generated::Envelope>,
 
-	OutTx:mpsc::Sender<::Vine::Generated::Envelope>,
+	OutTx:mpsc::Sender<Vine::Generated::Envelope>,
 ) {
-	use ::Vine::Generated::{
+	use Vine::Generated::{
 		Envelope,
 		GenericResponse,
 		RpcError,

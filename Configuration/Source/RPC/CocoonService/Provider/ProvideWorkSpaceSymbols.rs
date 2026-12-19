@@ -11,7 +11,7 @@
 //!   cancellation returns an empty response.
 use tonic::{Response, Status};
 use Common::LanguageFeature::Registry::Trait as _;
-use ::Vine::Generated::{
+use Vine::Generated::{
 	ProvideWorkSpaceSymbolsRequest,
 	ProvideWorkSpaceSymbolsResponse,
 };

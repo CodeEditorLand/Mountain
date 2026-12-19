@@ -10,7 +10,7 @@
 //!   with `"delete_secret: …"`.
 use tonic::{Response, Status};
 use Common::{Secret, Secret::Provider::Trait as _};
-use ::Vine::Generated::{DeleteSecretRequest, Empty};
+use Vine::Generated::{DeleteSecretRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

@@ -12,6 +12,6 @@
 
 /// Public entry point for this module.
 pub fn Fn()
--> tokio::sync::broadcast::Receiver<::Vine::Client::NotificationFrame::Struct> {
-	::Vine::Client::SubscribeNotifications::Fn()
+-> tokio::sync::broadcast::Receiver<Vine::Client::NotificationFrame::Struct> {
+	Vine::Client::SubscribeNotifications::Fn()
 }

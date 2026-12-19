@@ -12,7 +12,7 @@
 //! - Nothing locally: unparseable folder URIs are skipped; always replies
 //!   `Empty`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, InitExtensionHostRequest};
+use Vine::Generated::{Empty, InitExtensionHostRequest};
 
 use crate::{
 	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,

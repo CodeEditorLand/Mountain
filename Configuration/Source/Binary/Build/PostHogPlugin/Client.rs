@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Module-private `OnceLock` holding the PostHog ingestion client, populated
-//! once by `Initialize::Fn` and read by every `Capture*::Fn`.
+//! once by `Initialize::Fn` and read by every `Capture*Fn`.
 //!
 //! ## What it refuses
 //!

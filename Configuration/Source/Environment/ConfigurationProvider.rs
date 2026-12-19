@@ -14,7 +14,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-use ::Common::{
+use Common::{
 	Configuration,
 	Configuration::{
 		DTO::{InspectResult, Overrides, Target},

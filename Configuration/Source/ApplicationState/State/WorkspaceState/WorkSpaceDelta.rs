@@ -15,7 +15,7 @@
 
 use Common::IPC::SkyEvent;
 use serde_json::json;
-use ::Vine::Client;
+use Vine::Client;
 
 use crate::{
 	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,

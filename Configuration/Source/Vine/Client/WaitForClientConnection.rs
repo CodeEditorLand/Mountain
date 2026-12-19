@@ -13,7 +13,7 @@
 
 /// Public entry point for this module.
 pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
-	::Vine::Client::WaitForClientConnection::Fn(
+	Vine::Client::WaitForClientConnection::Fn(
 		SideCarIdentifier,
 		BudgetMilliseconds,
 	)

@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `TauriRendererEmitter` satisfies `::Vine::Host::RendererEmitter` by
+//! `TauriRendererEmitter` satisfies `Vine::Host::RendererEmitter` by
 //! forwarding each event to a Tauri `AppHandle`; the file also carries
 //! `UpdateSCMGroupMarkers`.
 //!
@@ -20,7 +20,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-/// Satisfies `::Vine::Host::RendererEmitter` by forwarding events to a
+/// Satisfies `Vine::Host::RendererEmitter` by forwarding events to a
 /// Tauri `AppHandle`.
 pub struct TauriRendererEmitter {
 	Handle:AppHandle,
@@ -31,7 +31,7 @@ impl TauriRendererEmitter {
 	pub fn New(Handle:AppHandle) -> Self { Self { Handle } }
 }
 
-impl ::Vine::Host::RendererEmitter for TauriRendererEmitter {
+impl Vine::Host::RendererEmitter for TauriRendererEmitter {
 	/// Emits an event on the given Tauri channel with the provided payload.
 	fn Emit(&self, Channel:&str, Payload:Value) {
 		let _ = self.Handle.emit(Channel, Payload);

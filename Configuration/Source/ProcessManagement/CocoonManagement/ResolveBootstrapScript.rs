@@ -14,7 +14,7 @@
 
 use std::path::PathBuf;
 
-use ::Common::Error::Common;
+use Common::Error::Common;
 use tauri::{
 	AppHandle,
 	Manager,

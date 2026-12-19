@@ -19,7 +19,7 @@
 //! Nothing: an absent or malformed field maps to the proto default.
 
 use serde_json::Value;
-use ::Vine::Generated::{Position, Range, Uri};
+use Vine::Generated::{Position, Range, Uri};
 
 /// Maps a serialized `vscode.URI` (object with `external`/`scheme`/`path`
 /// fields, or a plain string) into the proto `URI`.

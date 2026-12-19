@@ -36,7 +36,7 @@ pub mod TestRunStatus;
 
 use std::sync::Arc;
 
-use ::Common::{
+use Common::{
 	Error::Common,
 	IPC::{DTO::Target, SkyEvent},
 	Testing,

@@ -12,7 +12,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{ApplyEditRequest, ApplyEditResponse};
+use Vine::Generated::{ApplyEditRequest, ApplyEditResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

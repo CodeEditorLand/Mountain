@@ -13,7 +13,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
-use ::Vine::Generated::{Empty, RegisterDebugAdapterRequest};
+use Vine::Generated::{Empty, RegisterDebugAdapterRequest};
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,

@@ -9,7 +9,7 @@
 //! - Missing source/target URI: `Status::invalid_argument`; directory or copy
 //!   failures: `Status::internal` with `"copy_file: …"`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{CopyFileRequest, Empty};
+use Vine::Generated::{CopyFileRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

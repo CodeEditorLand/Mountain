@@ -15,7 +15,7 @@ use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::Registry::Trait as _;
-use ::Vine::Generated::{
+use Vine::Generated::{
 	ProvideTypeHierarchyRequest,
 	ProvideTypeHierarchyResponse,
 	TypeHierarchyItem,

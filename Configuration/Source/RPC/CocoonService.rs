@@ -75,8 +75,8 @@ use serde_json::json;
 use tokio::sync::mpsc;
 use tonic::{Request, Response, Status};
 use url::Url;
-use ::Vine::Generated::cocoon_service_server::CocoonService;
-use ::Vine::Generated::{
+use Vine::Generated::cocoon_service_server::CocoonService;
+use Vine::Generated::{
 	// Service trait
 	// Extended Language + Window + FS + Output + Task + Auth + Debug +
 	// Extension types
@@ -307,7 +307,7 @@ lazy_static! {
 	/// peer over the bidirectional stream without touching the original
 	/// `open_channel_from_mountain` future.
 	pub(crate) static ref CHANNEL_REGISTRY:
-		BBTreeMap<u64, mpsc::Sender<::Vine::Generated::Envelope>> =
+		BBTreeMap<u64, mpsc::Sender<Vine::Generated::Envelope>> =
 		BBTreeMap::new();
 }
 
@@ -586,7 +586,7 @@ impl CocoonService for CocoonServiceImpl {
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
-					Item = Result<::Vine::Generated::Envelope, tonic::Status>,
+					Item = Result<Vine::Generated::Envelope, tonic::Status>,
 				> + Send
 				+ 'static,
 		>,
@@ -595,7 +595,7 @@ impl CocoonService for CocoonServiceImpl {
 	async fn open_channel_from_mountain(
 		&self,
 
-		request:tonic::Request<tonic::Streaming<::Vine::Generated::Envelope>>,
+		request:tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
 	) -> Result<
 		tonic::Response<Self::OpenChannelFromMountainStream>,
 		tonic::Status,
@@ -604,7 +604,7 @@ impl CocoonService for CocoonServiceImpl {
 
 		let ChannelID = NextChannelID.fetch_add(1, Ordering::Relaxed);
 
-		let (OutTx, OutRx) = mpsc::channel::<::Vine::Generated::Envelope>(1024);
+		let (OutTx, OutRx) = mpsc::channel::<Vine::Generated::Envelope>(1024);
 
 		// A new open supersedes every existing channel for the Cocoon peer
 		// (there is exactly one Cocoon sidecar): a restarted Cocoon leaves

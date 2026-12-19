@@ -13,7 +13,7 @@
 //! - Secrets are never logged; invalid identifiers are rejected; keyring
 //!   failures surface as typed errors without exposing values.
 
-use ::Common::{Error::Common, Secret, Secret::Provider::Trait as _};
+use Common::{Error::Common, Secret, Secret::Provider::Trait as _};
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
 // Import Air client types when Air is available in the workspace

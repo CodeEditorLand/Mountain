@@ -12,7 +12,7 @@
 //!
 //! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
-use ::Vine::Error::VineError;
+use Vine::Error::VineError;
 
 /// Public entry point for this module.
 pub async fn Fn(
@@ -20,5 +20,5 @@ pub async fn Fn(
 
 	Endpoint:&str,
 ) -> Result<(), VineError> {
-	::Vine::Client::TryConnectSingle::Fn(SideCarIdentifier, Endpoint).await
+	Vine::Client::TryConnectSingle::Fn(SideCarIdentifier, Endpoint).await
 }

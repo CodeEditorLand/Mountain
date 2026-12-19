@@ -16,7 +16,7 @@
 
 use std::{future::Future, pin::Pin, sync::Arc};
 
-use ::Common::{
+use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Error::Common,
 	IPC::DTO::Target,
@@ -24,7 +24,7 @@ use ::Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
-use ::Vine::Client;
+use Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};

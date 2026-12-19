@@ -10,7 +10,7 @@
 //!
 //! - Nothing at this level: send failures on dropped receivers are ignored.
 
-use ::Common::Error::Common;
+use Common::Error::Common;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 

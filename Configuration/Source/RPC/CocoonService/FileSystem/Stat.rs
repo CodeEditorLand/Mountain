@@ -12,7 +12,7 @@
 use std::time::UNIX_EPOCH;
 
 use tonic::{Response, Status};
-use ::Vine::Generated::{StatRequest, StatResponse};
+use Vine::Generated::{StatRequest, StatResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

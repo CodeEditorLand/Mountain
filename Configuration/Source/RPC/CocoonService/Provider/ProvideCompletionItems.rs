@@ -17,7 +17,7 @@ use Common::LanguageFeature::{
 	DTO::{CompletionContext, Position},
 	Registry::Trait as _,
 };
-use ::Vine::Generated::{
+use Vine::Generated::{
 	CompletionItem,
 	ProvideCompletionItemsRequest,
 	ProvideCompletionItemsResponse,

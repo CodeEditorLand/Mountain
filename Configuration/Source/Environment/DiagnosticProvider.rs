@@ -13,7 +13,7 @@
 //! - Unparseable entries: `InvalidArgument`; a bad URI is skipped with a
 //!   warning (rest of the batch kept); emit failures are logged.
 
-use ::Common::{
+use Common::{
 	Diagnostic,
 	Diagnostic::Manager::Trait as _,
 	Error::Common,

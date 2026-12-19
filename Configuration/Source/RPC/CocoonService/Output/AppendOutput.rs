@@ -11,7 +11,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{AppendOutputRequest, Empty};
+use Vine::Generated::{AppendOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 

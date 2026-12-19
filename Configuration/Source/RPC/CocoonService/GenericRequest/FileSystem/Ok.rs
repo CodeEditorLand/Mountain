@@ -13,7 +13,7 @@
 
 use serde_json::Value;
 use tonic::Response;
-use ::Vine::Generated::GenericResponse;
+use Vine::Generated::GenericResponse;
 
 pub(crate) fn Fn(
 	RequestID:u64,

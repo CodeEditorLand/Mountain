@@ -12,7 +12,7 @@
 //! - Missing intermediate/leaf keys: `Value::Null` (not an error), matching VS
 //!   Code's `undefined`.
 
-use ::Common::{
+use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
 	Error::Common,
 };

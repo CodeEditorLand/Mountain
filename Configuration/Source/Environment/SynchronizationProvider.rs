@@ -22,7 +22,7 @@
 
 use std::path::PathBuf;
 
-use ::Common::{Error::Common, Synchronization, Synchronization::Trait as _};
+use Common::{Error::Common, Synchronization, Synchronization::Trait as _};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 

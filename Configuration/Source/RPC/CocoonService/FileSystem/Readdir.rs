@@ -9,7 +9,7 @@
 //! - Missing/empty URI: `Status::invalid_argument`; read failure:
 //!   `Status::not_found` with `"readdir: <path>: <error>"`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{ReaddirRequest, ReaddirResponse};
+use Vine::Generated::{ReaddirRequest, ReaddirResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

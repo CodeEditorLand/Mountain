@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use ::Common::{
+use Common::{
 	Effect::{Action, RunTime::Trait},
 	Environment::Requires::{self, Trait as _},
 	Error::Common,
@@ -32,7 +32,7 @@ impl Trait for ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-		<Self as ::Common::Environment::Has::Trait>::EnvironmentType:
+		<Self as Common::Environment::Has::Trait>EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
 		TError: From<Common::Enum> + Send + Sync + 'static,
 		TOutput: Send + Sync + 'static, {

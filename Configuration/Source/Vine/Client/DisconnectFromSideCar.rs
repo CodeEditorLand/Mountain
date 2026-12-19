@@ -9,9 +9,9 @@
 //!
 //! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
-use ::Vine::Error::VineError;
+use Vine::Error::VineError;
 
 /// Public entry point for this module.
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
-	::Vine::Client::DisconnectFromSideCar::Fn(SideCarIdentifier)
+	Vine::Client::DisconnectFromSideCar::Fn(SideCarIdentifier)
 }

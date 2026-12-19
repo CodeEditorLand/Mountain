@@ -11,7 +11,7 @@
 //! - Unknown id or lookup failure: returns no `extension` (`.ok().flatten()`).
 use tonic::{Response, Status};
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	ExtensionInfo,
 	GetExtensionRequest,
 	GetExtensionResponse,

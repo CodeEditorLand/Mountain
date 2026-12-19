@@ -11,7 +11,7 @@
 //! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
-use ::Vine::Generated::{Empty, RegisterOnTypeFormattingProviderRequest};
+use Vine::Generated::{Empty, RegisterOnTypeFormattingProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

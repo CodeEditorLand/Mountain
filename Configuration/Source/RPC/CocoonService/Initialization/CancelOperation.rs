@@ -9,7 +9,7 @@
 //!
 //! - An unknown request id: logged as a warning; still returns `Empty`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{CancelOperationRequest, Empty};
+use Vine::Generated::{CancelOperationRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

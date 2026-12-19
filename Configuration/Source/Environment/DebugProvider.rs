@@ -40,7 +40,7 @@ pub mod StartDebugging;
 /// Gracefully disconnects and tears down a running debug session.
 pub mod StopDebugging;
 
-use ::Common::{Debug, Debug::Trait as _, Error::Common};
+use Common::{Debug, Debug::Trait as _, Error::Common};
 use async_trait::async_trait;
 use serde_json::Value;
 use url::Url;

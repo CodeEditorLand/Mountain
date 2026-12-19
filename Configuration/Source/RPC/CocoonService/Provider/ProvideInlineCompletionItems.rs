@@ -16,7 +16,7 @@ use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
 use serde_json::json;
-use ::Vine::Generated::{
+use Vine::Generated::{
 	InlineCompletionItem,
 	ProvideInlineCompletionRequest,
 	ProvideInlineCompletionResponse,

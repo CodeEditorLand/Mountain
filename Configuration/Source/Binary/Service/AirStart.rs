@@ -214,7 +214,7 @@ async fn LaunchAndConnectAir(
 
 	let Address = format!("http://{}", AirGRPCAddress);
 
-	match ::Vine::Client::ConnectToSideCar::Fn(
+	match Vine::Client::ConnectToSideCar::Fn(
 		SideCarIdentifier.clone(),
 		Address.clone(),
 	)

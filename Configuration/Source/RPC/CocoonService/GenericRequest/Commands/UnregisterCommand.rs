@@ -14,7 +14,7 @@
 use serde_json::{Value, json};
 use tonic::Response;
 use Common::Command::{Executor, Executor::Trait as _};
-use ::Vine::Generated::GenericResponse;
+use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 

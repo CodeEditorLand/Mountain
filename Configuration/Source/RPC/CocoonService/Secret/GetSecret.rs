@@ -11,7 +11,7 @@
 //!   warnings and returned as `Status::internal` with `"get_secret: …"`.
 use tonic::{Response, Status};
 use Common::{Secret, Secret::Provider::Trait as _};
-use ::Vine::Generated::{GetSecretRequest, GetSecretResponse};
+use Vine::Generated::{GetSecretRequest, GetSecretResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

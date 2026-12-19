@@ -11,4 +11,4 @@
 //! - Nothing at this level: pass-through to the canonical Vine crate.
 
 /// Public entry point for this module.
-pub fn Fn() { ::Vine::Client::MarkShutdown::Fn() }
+pub fn Fn() { Vine::Client::MarkShutdown::Fn() }

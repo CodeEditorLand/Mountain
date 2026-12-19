@@ -13,7 +13,7 @@
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::Registry::Trait as _;
-use ::Vine::Generated::{
+use Vine::Generated::{
 	ProvideDocumentSymbolsRequest,
 	ProvideDocumentSymbolsResponse,
 };

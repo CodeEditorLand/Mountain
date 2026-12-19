@@ -13,7 +13,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	Empty,
 	PostWebviewMessageRequest,
 	post_webview_message_request,

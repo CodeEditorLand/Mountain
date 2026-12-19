@@ -17,7 +17,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{Webview, Webview::Provider::Trait as _};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	CreateWebviewPanelRequest,
 	CreateWebviewPanelResponse,
 };

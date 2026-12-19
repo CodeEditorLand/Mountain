@@ -14,7 +14,7 @@
 
 use std::path::{Path, PathBuf};
 
-use ::Common::Error::Common;
+use Common::Error::Common;
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
@@ -112,7 +112,7 @@ pub fn Fn(
 	// submodule trees rejects every read that walks past the first level
 	// even though the path is a literal descendant of the open folder.
 	let CanonicalPathToCheck =
-		::Cache::PathCanon::Canonicalize::Fn(PathToCheck)
+		Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 			.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	let IsAllowed = FoldersGuard.iter().any(|Folder| {
@@ -120,7 +120,7 @@ pub fn Fn(
 			M!(Take_Ok_Or(Folder.URI.to_file_path(), P, _, return false));
 
 		let CanonicalFolderPath =
-			::Cache::PathCanon::Canonicalize::Fn(&FolderPath)
+			Cache::PathCanon::Canonicalize::Fn(&FolderPath)
 				.unwrap_or_else(|_| FolderPath.clone());
 
 		// Try both canonical-canonical AND raw-raw - either match wins.
@@ -199,7 +199,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// Canonicalising is best-effort - when the path doesn't exist yet
 	// (e.g. first-boot probes for `globalStorage/<extension>/state.json`)
 	// `canonicalize` returns Err and we compare against the raw path.
-	let Candidate = ::Cache::PathCanon::Canonicalize::Fn(PathToCheck)
+	let Candidate = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	match std::env::var("Lodge") {
@@ -301,7 +301,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 
 					for Root in BundleRoots {
 						let Normalised =
-							::Cache::PathCanon::Canonicalize::Fn(&Root)
+							Cache::PathCanon::Canonicalize::Fn(&Root)
 								.unwrap_or(Root.clone());
 
 						if Candidate.starts_with(&Normalised)

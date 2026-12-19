@@ -13,7 +13,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{Webview, Webview::Provider::Trait as _};
-use ::Vine::Generated::{Empty, SetWebviewHtmlRequest};
+use Vine::Generated::{Empty, SetWebviewHtmlRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

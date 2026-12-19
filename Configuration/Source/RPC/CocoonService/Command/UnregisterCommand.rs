@@ -9,7 +9,7 @@
 //! - Unregister failures: logged as warnings; the response is still `Empty`.
 use Common::Command::{Executor, Executor::Trait as _};
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, UnregisterCommandRequest};
+use Vine::Generated::{Empty, UnregisterCommandRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

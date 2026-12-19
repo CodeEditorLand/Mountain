@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Vine client atoms called directly as `::Vine::Client::X::Fn(...)`:
+//! Vine client atoms called directly as `Vine::Client::X::Fn(...)`:
 //! `CheckSideCarHealth`, `ConnectToSideCar`, `DisconnectFromSideCar`,
 //! `IsClientConnected`, `IsShuttingDown`, `MarkShutdown`,
 //! `PublishNotification`, `PublishNotificationFromMux`, `SendNotification`,

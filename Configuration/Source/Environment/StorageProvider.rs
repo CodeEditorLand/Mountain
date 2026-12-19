@@ -26,7 +26,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-use ::Common::{
+use Common::{
 	Error::Common,
 	IPC::SkyEvent,
 	Storage,

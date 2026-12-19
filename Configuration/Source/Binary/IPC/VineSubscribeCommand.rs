@@ -16,7 +16,7 @@
 use serde::Serialize;
 use serde_json::Value;
 use tauri::ipc::Channel;
-use ::Vine::Client::SubscribeNotifications::Fn as SubscribeNotifications;
+use Vine::Client::SubscribeNotifications::Fn as SubscribeNotifications;
 
 use crate::dev_log;
 
@@ -50,7 +50,7 @@ pub async fn vine_subscribe_notifications(
 ) -> Result<usize, String> {
 	let mut Receiver = SubscribeNotifications();
 
-	let SubscriberCount = ::Vine::Client::SubscriberCount::Fn();
+	let SubscriberCount = Vine::Client::SubscriberCount::Fn();
 
 	dev_log!(
 		"grpc",
@@ -89,7 +89,7 @@ pub async fn vine_subscribe_notifications(
 					// Subscriber fell behind; drop-oldest semantics.
 					// Surface the gap count so the consumer can decide
 					// whether to refresh state.
-					::Vine::Client::Shared::ReportNotificationLag(
+					Vine::Client::Shared::ReportNotificationLag(
 						"VineSubscribeCommand(webview)",
 						N,
 					);
@@ -110,5 +110,5 @@ pub async fn vine_subscribe_notifications(
 /// haven't leaked across reloads.
 #[tauri::command]
 pub async fn vine_subscriber_count() -> Result<usize, String> {
-	Ok(::Vine::Client::SubscriberCount::Fn())
+	Ok(Vine::Client::SubscriberCount::Fn())
 }

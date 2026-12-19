@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use ::Common::{Error::Common, Storage, Storage::Provider::Trait as _};
+use Common::{Error::Common, Storage, Storage::Provider::Trait as _};
 
 pub struct Struct {
 	pub(super) provider:Arc<dyn Storage::Provider::Trait>,

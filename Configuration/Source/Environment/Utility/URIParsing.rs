@@ -11,7 +11,7 @@
 //! - Unparseable URIs or unrecognised shapes: `Common::Enum::InvalidArgument`.
 
 use url::Url;
-use ::Common::Error::Common;
+use Common::Error::Common;
 
 /// Parses a `serde_json::Value` into a `Url`, accepting three wire formats:
 /// - A plain URI string (e.g., `"file:///path/to/file"`)

@@ -11,7 +11,7 @@
 //! - No registered provider or a sidecar error/timeout: empty item list.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
-use ::Vine::{
+use Vine::{
 	Client::SendRequest::Fn as SendRequest,
 	Generated::{GetTreeChildrenRequest, GetTreeChildrenResponse, TreeItem},
 };

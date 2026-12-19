@@ -10,4 +10,4 @@
 //! - Nothing at this level: it is a pass-through to the canonical Vine crate.
 
 /// Public entry point for this module.
-pub fn Fn() -> bool { ::Vine::Client::IsShuttingDown::Fn() }
+pub fn Fn() -> bool { Vine::Client::IsShuttingDown::Fn() }

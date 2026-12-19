@@ -13,7 +13,7 @@
 
 use serde_json::{Value, json};
 use tonic::Response;
-use ::Vine::Generated::GenericResponse;
+use Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Path = M!(Path_Value(Params));

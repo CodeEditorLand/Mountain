@@ -11,7 +11,7 @@
 //! - Unparseable addition URIs or DTO construction errors: that folder is
 //!   skipped; still returns `Empty`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
+use Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 
 use crate::{
 	ApplicationState::{

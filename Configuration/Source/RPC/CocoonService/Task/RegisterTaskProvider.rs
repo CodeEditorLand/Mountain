@@ -12,7 +12,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
-use ::Vine::Generated::{Empty, RegisterTaskProviderRequest};
+use Vine::Generated::{Empty, RegisterTaskProviderRequest};
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,

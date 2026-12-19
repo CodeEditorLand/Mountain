@@ -14,7 +14,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::StatusBar::{DTO::Struct, Provider::Trait as _};
-use ::Vine::Generated::{Empty, SetStatusBarTextRequest};
+use Vine::Generated::{Empty, SetStatusBarTextRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

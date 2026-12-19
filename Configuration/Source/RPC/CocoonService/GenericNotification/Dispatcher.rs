@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use once_cell::sync::Lazy;
 use serde_json::Value;
 use tonic::{Request, Response, Status};
-use ::Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
+use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SkyEmit};
 use crate::{

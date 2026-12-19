@@ -12,7 +12,7 @@
 //!   `SerializationError` from `MementoSaver`; a non-atomic overwrite (a crash
 //!   mid-write must leave the previous memento intact).
 
-use ::Common::Error::Common;
+use Common::Error::Common;
 
 use crate::{
 	ApplicationState::Internal::Persistence::MementoSaver,

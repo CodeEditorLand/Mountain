@@ -11,7 +11,7 @@
 //!
 //! - No fabricated readiness: a disconnected Cocoon answers `false`.
 
-use ::Vine::Client;
+use Vine::Client;
 
 #[tauri::command]
 pub async fn cocoon_extension_host_health() -> Result<bool, String> {

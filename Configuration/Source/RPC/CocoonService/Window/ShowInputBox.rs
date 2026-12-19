@@ -11,7 +11,7 @@
 //! - Provider failures: logged as warnings and returned as cancelled.
 use tonic::{Response, Status};
 use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
-use ::Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};
+use Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

@@ -12,7 +12,7 @@
 use Common::Command::{Executor, Executor::Trait as _};
 use serde_json::json;
 use tonic::{Response, Status};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	ExecuteCommandRequest,
 	ExecuteCommandResponse,
 	RpcError,

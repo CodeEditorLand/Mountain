@@ -13,7 +13,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::{Terminal, Terminal::Provider::Trait as _};
-use ::Vine::Generated::{Empty, OpenTerminalRequest};
+use Vine::Generated::{Empty, OpenTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

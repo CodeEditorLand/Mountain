@@ -10,7 +10,7 @@
 //!
 //! - Nothing locally: extension-computed edits are not applied yet.
 use tonic::{Response, Status};
-use ::Vine::Generated::{ParticipateInSaveRequest, ParticipateInSaveResponse};
+use Vine::Generated::{ParticipateInSaveRequest, ParticipateInSaveResponse};
 
 use super::CocoonServiceImpl;
 use crate::dev_log;

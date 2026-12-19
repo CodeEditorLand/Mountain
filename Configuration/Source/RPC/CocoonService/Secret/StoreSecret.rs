@@ -10,7 +10,7 @@
 //!   with `"store_secret: …"`.
 use tonic::{Response, Status};
 use Common::{Secret, Secret::Provider::Trait as _};
-use ::Vine::Generated::{Empty, StoreSecretRequest};
+use Vine::Generated::{Empty, StoreSecretRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

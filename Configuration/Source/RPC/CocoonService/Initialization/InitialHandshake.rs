@@ -9,7 +9,7 @@
 //!
 //! - Nothing locally: always replies with `Empty`.
 use tonic::{Response, Status};
-use ::Vine::Generated::Empty;
+use Vine::Generated::Empty;
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

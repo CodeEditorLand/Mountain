@@ -9,7 +9,7 @@
 //! - Missing/empty URI: `Status::invalid_argument`; directory or write
 //!   failures: `Status::internal` with `"write_file: …"`.
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, WriteFileRequest};
+use Vine::Generated::{Empty, WriteFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

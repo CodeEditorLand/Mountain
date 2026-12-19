@@ -10,7 +10,7 @@
 //!
 //! - Unregistering an unknown handle: logged as a warning; returns `Ok(())`.
 
-use ::Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::Value;
 
 use crate::{

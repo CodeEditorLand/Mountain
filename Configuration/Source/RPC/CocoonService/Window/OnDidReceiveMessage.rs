@@ -12,7 +12,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	Empty,
 	OnDidReceiveMessageRequest,
 	on_did_receive_message_request,

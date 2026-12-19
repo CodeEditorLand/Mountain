@@ -14,7 +14,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::StatusBar::{DTO::Struct, Provider::Trait as _};
-use ::Vine::Generated::{
+use Vine::Generated::{
 	CreateStatusBarItemRequest,
 	CreateStatusBarItemResponse,
 };

@@ -12,5 +12,5 @@
 
 /// Public entry point for this module.
 pub fn Fn(SideCarIdentifier:&str) -> bool {
-	::Vine::Client::IsClientConnected::Fn(SideCarIdentifier)
+	Vine::Client::IsClientConnected::Fn(SideCarIdentifier)
 }

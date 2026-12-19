@@ -13,7 +13,7 @@
 //!   pattern …"`; walker errors: skipped.
 use globset::Glob;
 use tonic::{Response, Status};
-use ::Vine::Generated::{FindFilesRequest, FindFilesResponse};
+use Vine::Generated::{FindFilesRequest, FindFilesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

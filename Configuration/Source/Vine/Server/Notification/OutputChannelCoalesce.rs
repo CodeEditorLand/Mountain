@@ -20,7 +20,7 @@ use crate::Vine::Server::VineHostImpl::TauriRendererEmitter;
 pub fn Fn(Handle:&AppHandle, Channel:String, Value:String) -> bool {
 	let Emitter = Arc::new(TauriRendererEmitter::New(Handle.clone()));
 
-	::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+	Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		Emitter, Channel, Value,
 	)
 }

@@ -10,7 +10,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{ClearOutputRequest, Empty};
+use Vine::Generated::{ClearOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 

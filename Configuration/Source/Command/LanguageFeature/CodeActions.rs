@@ -10,7 +10,7 @@
 //!
 //! - Invalid requests or URI parse failures: error strings.
 
-use ::Common::{Error::Common, LanguageFeature::Registry::Trait as _};
+use Common::{Error::Common, LanguageFeature::Registry::Trait as _};
 use serde_json::Value;
 use tauri::{AppHandle, Wry};
 use url::Url;

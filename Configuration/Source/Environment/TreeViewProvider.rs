@@ -16,7 +16,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-use ::Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)

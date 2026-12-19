@@ -14,7 +14,7 @@
 use std::{collections::HashMap, fs, path::Path};
 
 use serde_json::Value;
-use ::Common::Error::Common;
+use Common::Error::Common;
 
 use crate::dev_log;
 

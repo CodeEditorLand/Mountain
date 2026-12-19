@@ -19,7 +19,7 @@ use std::{
 
 use Common::FileSystem::Watcher::Trait;
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, WatchFileRequest};
+use Vine::Generated::{Empty, WatchFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 

@@ -10,7 +10,7 @@
 //! - A missing URI: `Status::invalid_argument`; filesystem failures:
 //!   `Status::internal` with the path and error.
 use tonic::{Response, Status};
-use ::Vine::Generated::{CreateDirectoryRequest, Empty};
+use Vine::Generated::{CreateDirectoryRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
