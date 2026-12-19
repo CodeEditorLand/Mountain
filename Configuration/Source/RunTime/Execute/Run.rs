@@ -18,16 +18,13 @@ use Common::{
 	Environment::Requires::{self, Trait as _},
 	Error::Common,
 };
-
 use Echo::Task::Priority::Enum as Priority;
-
 use async_trait::async_trait;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 #[async_trait]
 impl Trait for ApplicationRunTime {
-
 	async fn Run<TCapabilityProvider, TError, TOutput>(
 		&self,
 
@@ -35,12 +32,9 @@ impl Trait for ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-
 		<Self as Common::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
-
 		TError: From<Common::Enum> + Send + Sync + 'static,
-
 		TOutput: Send + Sync + 'static, {
 		let (ResultSender, ResultReceiver) =
 			tokio::sync::oneshot::channel::<Result<TOutput, TError>>();
@@ -61,7 +55,6 @@ impl Trait for ApplicationRunTime {
 			if ResultSender.send(Result).is_err() {
 				dev_log!(
 					"lifecycle",
-
 					"error: [ApplicationRunTime] Failed to send effect \
 					 result; receiver was dropped."
 				);

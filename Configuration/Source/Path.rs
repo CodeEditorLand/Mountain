@@ -123,7 +123,11 @@ pub fn FromTile(Tile:&str) -> Option<&str> {
 	(!Surface.is_empty()).then_some(Surface)
 }
 
-fn FromTree<'a>(Prefix:&str, File:&'a str, RefuseIndex:bool) -> Option<&'a str> {
+fn FromTree<'a>(
+	Prefix:&str,
+	File:&'a str,
+	RefuseIndex:bool,
+) -> Option<&'a str> {
 	let Relative = File.strip_prefix(Prefix)?.strip_prefix('/')?;
 
 	let Surface = Relative.strip_suffix(".rs")?;

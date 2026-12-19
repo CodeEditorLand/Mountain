@@ -22,7 +22,6 @@ use Common::{
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 impl ApplicationRunTime {
-
 	/// Runs with timeout.
 	pub async fn RunWithTimeout<TCapabilityProvider, TError, TOutput>(
 		&self,
@@ -33,19 +32,15 @@ impl ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-
 		<Self as Common::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
-
 		TError: From<Common::Enum> + Send + Sync + 'static,
-
 		TOutput: Send + Sync + 'static, {
 		tokio::time::timeout(Timeout, Trait::Run(self, Effect)).await.map_err(
 			|_| {
 				Common::Enum::Unknown {
 					Description:format!(
 						"Effect execution timed out after {:?}",
-
 						Timeout
 					),
 				}
