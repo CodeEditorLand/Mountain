@@ -3,6 +3,7 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
+Common = { workspace = true }
 Connective = { workspace = true }
 Constructive = { workspace = true }
 Lexeme = { workspace = true }

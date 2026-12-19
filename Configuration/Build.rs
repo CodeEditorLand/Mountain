@@ -102,8 +102,8 @@ fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		let Mountain = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-		let WaterDir = Mountain.join("../Water/Target");
-		let Common = Mountain.join("../Common");
+		let WaterDir = WaterCore::Home::Target();
+		let Common = Common::Home::Root();
 
 		if let Err(Error) = WaterCore::Map::Fn(Mountain, &WaterDir) {
 			println!("cargo:warning=WaterCore Map: {}", Error);
