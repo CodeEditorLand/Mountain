@@ -5,31 +5,43 @@
 /// One emitted surface row.
 pub struct Row {
 	/// Surface name.
-	pub Surface: &'static str,
+	pub Surface:&'static str,
+
 	/// Tile id.
-	pub Tile: &'static str,
+	pub Tile:&'static str,
+
 	/// Match kind.
-	pub Match: &'static str,
+	pub Match:&'static str,
+
 	/// Provider kind.
-	pub Provider: &'static str,
+	pub Provider:&'static str,
+
 	/// Emission state.
-	pub State: &'static str,
+	pub State:&'static str,
 }
 
 /// Emitted surface rows, sorted by surface.
-pub const SURFACES: &[Row] = &[
+pub const SURFACES:&[Row] = &[
 	Row {
-		Surface: "VSCodeAPI/languages/registerDefinitionProvider",
-		Tile: "Mountain/VSCodeAPI/languages/registerDefinitionProvider",
-		Match: "exact",
-		Provider: "Passthrough",
-		State: "Override",
+		Surface:"VSCodeAPI/languages/registerDefinitionProvider",
+
+		Tile:"Mountain/VSCodeAPI/languages/registerDefinitionProvider",
+
+		Match:"exact",
+
+		Provider:"Passthrough",
+
+		State:"Override",
 	},
 	Row {
-		Surface: "VSCodeAPI/languages/registerHoverProvider",
-		Tile: "Mountain/VSCodeAPI/languages/registerHoverProvider",
-		Match: "exact",
-		Provider: "Passthrough",
-		State: "Override",
+		Surface:"VSCodeAPI/languages/registerHoverProvider",
+
+		Tile:"Mountain/VSCodeAPI/languages/registerHoverProvider",
+
+		Match:"exact",
+
+		Provider:"Passthrough",
+
+		State:"Override",
 	},
 ];
