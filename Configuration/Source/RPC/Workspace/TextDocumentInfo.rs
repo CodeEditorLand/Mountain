@@ -1,21 +1,27 @@
 //! # Mountain::RPC::Workspace::TextDocumentInfo: document metadata DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Open-document metadata DTO carrying `uri`, `version` and `language_id`.
+//! - `Struct`: serializable open-document metadata carrying `uri`, `version`
+//!   and `language_id`.
+//! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not validate the URI or the language identifier.
+//! - Does not track document contents or changes.
 use serde::{Deserialize, Serialize};
 
 /// Open document metadata: carries URI, version, and language ID for an open
 /// document.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Document URI.
 	pub uri:String,
 
+	/// Document version number.
 	pub version:i32,
 
+	/// Language identifier of the document.
 	pub language_id:String,
 }

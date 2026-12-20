@@ -1,18 +1,21 @@
 //! # Mountain::RPC::Workspace::WorkspaceFolder: workspace folder DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single workspace folder DTO identifying a folder by URI and display name.
+//! - `Struct`: serializable workspace folder DTO carrying `uri` and `name`.
+//! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not validate the URI or resolve the folder on disk.
 use serde::{Deserialize, Serialize};
 
 /// Workspace folder: identifies a workspace folder by URI and display name.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Folder URI.
 	pub uri:String,
 
+	/// Folder display name.
 	pub name:String,
 }
