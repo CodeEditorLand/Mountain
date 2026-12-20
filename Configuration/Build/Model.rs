@@ -29,6 +29,14 @@
 
 use super::*;
 
+/// The documented header of the generated `EditorModel.rs`; prose lives in the
+/// sibling `EditorModel.md` asset.
+const EditorModel_Header_Text:&str = include_str!("EditorModel.md");
+
+/// The documented header of the generated `TrackModel.rs`; prose lives in the
+/// sibling `TrackModel.md` asset.
+const TrackModel_Header_Text:&str = include_str!("TrackModel.md");
+
 // ===========================================================================
 // Editor model: the `Editor` plan is a record in `Knowledge.redb` (no JSON
 // file). This script validates it and emits the macro invocation into
@@ -70,7 +78,9 @@ pub(super) fn EmitEditorModel(
 	let Model = Lower::Plan(&Plan.Text)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Out("EditorModel.rs", &format!("{Model}\n"))?;
+	let Header = Store::Emit::Header_Asset(EditorModel_Header_Text);
+
+	Out("EditorModel.rs", &format!("{Header}{Model}\n"))?;
 
 	Ok(())
 }
@@ -139,7 +149,9 @@ pub(super) fn EmitTrackModel(
 
 	// Rewrite only when the bytes change: touching the file forces every
 	// consumer to rebuild for a model that is identical.
-	Out("TrackModel.rs", &format!("{}\n", Model.Text))?;
+	let Header = Store::Emit::Header_Asset(TrackModel_Header_Text);
+
+	Out("TrackModel.rs", &format!("{Header}{}\n", Model.Text))?;
 
 	Ok(())
 }
