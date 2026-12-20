@@ -43,11 +43,9 @@
 	unused_mut
 )]
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use Mountain::{
 	Generated::{
@@ -103,7 +101,7 @@ fn Fixture_Input<'a>(
 	Dispatch:&'a [Dispatch_Row],
 	Gaps:&'a [Gap],
 	Surfaces:&'a [Surface_Row],
-	Classified:&'a BTreeSet<String>,
+	Classified:&'a BBTreeSet<String>,
 ) -> Input<'a> {
 	Input {
 		Dispatch,
@@ -154,7 +152,7 @@ fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Cl
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
-	let mut Classified = BTreeSet::new();
+	let mut Classified = BBTreeSet::new();
 
 	Classified.insert("VSCodeAPI/beta".to_string());
 
@@ -199,7 +197,7 @@ fn Route_Gate_Fails_On_Unresolved_Dispatch() {
 
 	let Surfaces = [Surface_Fn("VSCodeAPI/alpha", "Native")];
 
-	let Classified = BTreeSet::new();
+	let Classified = BBTreeSet::new();
 
 	let Input = Fixture_Input(&Dispatch, &Gaps, &Surfaces, &Classified);
 
@@ -239,7 +237,7 @@ fn Route_Gate_Fails_On_Missing_Gap_Shape() {
 
 	let Surfaces = [Surface_Fn("VSCodeAPI/alpha", "Native")];
 
-	let Classified = BTreeSet::new();
+	let Classified = BBTreeSet::new();
 
 	let Input = Fixture_Input(&Dispatch, &Gaps, &Surfaces, &Classified);
 
@@ -275,7 +273,7 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
-	let mut Classified = BTreeSet::new();
+	let mut Classified = BBTreeSet::new();
 
 	Classified.insert("VSCodeAPI/alpha".to_string());
 
@@ -318,7 +316,7 @@ fn Route_Gate_Fails_On_Silent_Null() {
 
 	let Surfaces = [Surface_Fn("VSCodeAPI/alpha", "Native")];
 
-	let Classified = BTreeSet::new();
+	let Classified = BBTreeSet::new();
 
 	let Input = Input {
 		Dispatch:&Dispatch,
@@ -451,7 +449,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	let Route = Coverage.get("route").expect("route partition");
 
-	let mut Classified:BTreeSet<String> = BTreeSet::new();
+	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
 
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		for Item in

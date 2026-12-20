@@ -214,7 +214,9 @@ pub fn AppLifecycleSetup(
 		);
 
 		let Started = tauri::async_runtime::block_on(
-			crate::ProcessManagement::ServerManagement::Fn(&app_handle_for_setup),
+			crate::ProcessManagement::ServerManagement::Fn(
+				&app_handle_for_setup,
+			),
 		)?;
 
 		dev_log!(
@@ -351,8 +353,8 @@ pub fn AppLifecycleSetup(
 					tauri::WindowEvent::CloseRequested { api, .. } => {
 						api.prevent_close();
 
-						let _ =
-							CloseEmitter.emit("sky://window/close-requested", ());
+						let _ = CloseEmitter
+							.emit("sky://window/close-requested", ());
 
 						dev_log!(
 							"window",

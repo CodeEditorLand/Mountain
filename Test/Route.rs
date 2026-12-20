@@ -19,8 +19,8 @@
 //!   values are refused naming the key.
 //! - `Branches_Select_The_Route_Actions`: `Server_Branch`, `Embedded_Branch`,
 //!   `Spawns_Cocoon`, `Uses_Shims`, `Uses_Localhost` and `Initial_URL` pick the
-//!   right boot action per route (Server launches the server + URL, Static skips
-//!   Cocoon, Embedded uses the asset protocol, etc.).
+//!   right boot action per route (Server launches the server + URL, Static
+//!   skips Cocoon, Embedded uses the asset protocol, etc.).
 //! - `Server_Args_And_URL`: the vanilla server flags and URL are exact.
 //!
 //! ## Limits
@@ -40,8 +40,17 @@
 )]
 
 use Mountain::Route::{
-	self, ExtensionHost, From_Pairs, Initial_URL, Overlay_Route, Preset, Profile_Route,
-	Shell, Transport, Validate, Workbench,
+	self,
+	ExtensionHost,
+	From_Pairs,
+	Initial_URL,
+	Overlay_Route,
+	Preset,
+	Profile_Route,
+	Shell,
+	Transport,
+	Validate,
+	Workbench,
 };
 
 fn Find<'a>(Pairs:&'a [(&str, &str)], Key:&str) -> Option<&'a str> {
@@ -192,7 +201,8 @@ fn From_Pairs_Applies_Field_Overrides() {
 
 	assert_eq!(Validate(&Route), Ok(()));
 
-	let By_Profile = From_Pairs(&[("LandProfile", "debug-server")]).expect("profile");
+	let By_Profile =
+		From_Pairs(&[("LandProfile", "debug-server")]).expect("profile");
 
 	assert_eq!(By_Profile.Route, "Server");
 
@@ -281,8 +291,8 @@ fn Invalid_Combinations_Name_The_Field() {
 			panic!("{Label}: parse should succeed, got {Error}")
 		});
 
-		let Refusal = Validate(&Route)
-			.expect_err(&format!("{Label}: must be refused"));
+		let Refusal =
+			Validate(&Route).expect_err(&format!("{Label}: must be refused"));
 
 		assert!(
 			Refusal.starts_with(Expected),
@@ -413,7 +423,12 @@ fn Initial_URL_Follows_The_Route() {
 	let Server = Preset("Server").expect("server");
 
 	assert_eq!(
-		Initial_URL(&Server, "http://localhost:4000", "http://127.0.0.1:8129/", ""),
+		Initial_URL(
+			&Server,
+			"http://localhost:4000",
+			"http://127.0.0.1:8129/",
+			""
+		),
 		"http://127.0.0.1:8129/"
 	);
 

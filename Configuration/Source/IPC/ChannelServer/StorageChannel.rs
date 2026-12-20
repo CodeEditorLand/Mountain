@@ -10,17 +10,17 @@
 //!   commands over Mountain's `Storage::Provider::Trait`:
 //!   - `getValue` `{ key }` -> stored value or `null`;
 //!   - `getItems` -> `[[key, value], ...]` tuples of the scope;
-//!   - `updateItems` `{ insert?: [[key, value], ...], delete?: [key, ...] }`
-//!     -> writes/deletes each entry, returns `null`;
-//!   - `compareAndSwap` `{ key, expectedValue, newValue }` ->
-//!     `{ swapped, currentValue }`;
+//!   - `updateItems` `{ insert?: [[key, value], ...], delete?: [key, ...] }` ->
+//!     writes/deletes each entry, returns `null`;
+//!   - `compareAndSwap` `{ key, expectedValue, newValue }` -> `{ swapped,
+//!     currentValue }`;
 //!   - `optimize` -> delegates to `mountain_ipc_invoke("storage:optimize")`;
 //!   - `isUsed` -> `false` (Mountain keeps JSON mementos, no sqlite path);
 //!   - `getFallbackApplicationStorageItems` -> `[]`.
-//! - Scope: a non-null `Arg.workspace` selects workspace storage
-//!   (`IsGlobal = false`); every other scope (application, profile,
-//!   applicationShared) maps to global storage (`IsGlobal = true`), matching
-//!   Mountain's two-scope provider model.
+//! - Scope: a non-null `Arg.workspace` selects workspace storage (`IsGlobal =
+//!   false`); every other scope (application, profile, applicationShared) maps
+//!   to global storage (`IsGlobal = true`), matching Mountain's two-scope
+//!   provider model.
 //! - Refuses an unknown command with `Method not found: storage.<command>`, a
 //!   missing/non-string `key` with an explicit message, and provider failures
 //!   with `Context("...")` error text (mechanism: `Result`).
@@ -61,9 +61,7 @@ fn Is_Workspace(Arg:&Value) -> bool {
 }
 
 /// Provider scope flag for `Arg` (`true` = global, `false` = workspace).
-fn Global_Scope(Arg:&Value) -> bool {
-	!Is_Workspace(Arg)
-}
+fn Global_Scope(Arg:&Value) -> bool { !Is_Workspace(Arg) }
 
 /// Resolves the storage provider from the managed runtime.
 fn Provider_Of(
@@ -95,7 +93,9 @@ fn Key_Of(Arg:&Value) -> Result<String, String> {
 /// provider failure.
 pub async fn Call(
 	ApplicationHandle:&AppHandle,
+
 	Command:&str,
+
 	Arg:&Value,
 ) -> Result<Outcome, String> {
 	match Command {
@@ -107,18 +107,23 @@ pub async fn Call(
 			let Stored = Provider
 				.GetStorageValue(Global_Scope(Arg), &Key)
 				.await
-				.map_err(|Error| format!("Failed to get storage item: {Error}"))?;
+				.map_err(|Error| {
+					format!("Failed to get storage item: {Error}")
+				})?;
 
-			Ok(Outcome { Value:Stored.unwrap_or(Value::Null), Changes:Vec::new() })
+			Ok(Outcome {
+				Value:Stored.unwrap_or(Value::Null),
+				Changes:Vec::new(),
+			})
 		},
 
 		"getItems" => {
 			let Provider = Provider_Of(ApplicationHandle)?;
 
-			let State = Provider
-				.GetAllStorage(Global_Scope(Arg))
-				.await
-				.map_err(|Error| format!("Failed to read storage items: {Error}"))?;
+			let State =
+				Provider.GetAllStorage(Global_Scope(Arg)).await.map_err(
+					|Error| format!("Failed to read storage items: {Error}"),
+				)?;
 
 			let Tuples:Vec<Value> = State
 				.as_object()
@@ -153,14 +158,19 @@ pub async fn Call(
 					let Key = Pair[0]
 						.as_str()
 						.ok_or_else(|| {
-							"storage.updateItems insert key must be a string".to_string()
+							"storage.updateItems insert key must be a string"
+								.to_string()
 						})?
 						.to_string();
 
 					let Value = Pair[1].clone();
 
 					Provider
-						.UpdateStorageValue(Is_Global, Key.clone(), Some(Value.clone()))
+						.UpdateStorageValue(
+							Is_Global,
+							Key.clone(),
+							Some(Value.clone()),
+						)
 						.await
 						.map_err(|Error| {
 							format!("Failed to set storage item: {Error}")
@@ -175,7 +185,8 @@ pub async fn Call(
 					let Key = Entry
 						.as_str()
 						.ok_or_else(|| {
-							"storage.updateItems delete key must be a string".to_string()
+							"storage.updateItems delete key must be a string"
+								.to_string()
 						})?
 						.to_string();
 
@@ -203,14 +214,17 @@ pub async fn Call(
 			let Current = Provider
 				.GetStorageValue(Is_Global, &Key)
 				.await
-				.map_err(|Error| format!("Failed to get storage item: {Error}"))?
+				.map_err(|Error| {
+					format!("Failed to get storage item: {Error}")
+				})?
 				.unwrap_or(Value::Null);
 
-			let Expected = Arg.get("expectedValue").cloned().unwrap_or(Value::Null);
+			let Expected =
+				Arg.get("expectedValue").cloned().unwrap_or(Value::Null);
 
 			if Current != Expected {
 				return Ok(Outcome {
-					Value:json!({ "swapped": false, "currentValue": Current }),
+					Value:json!({ "currentValue": Current, "swapped": false }),
 
 					Changes:Vec::new(),
 				});
@@ -229,7 +243,9 @@ pub async fn Call(
 					},
 				)
 				.await
-				.map_err(|Error| format!("Failed to set storage item: {Error}"))?;
+				.map_err(|Error| {
+					format!("Failed to set storage item: {Error}")
+				})?;
 
 			let Changes = match New_Value.clone() {
 				Value::Null => vec![(Key, None)],
@@ -238,7 +254,7 @@ pub async fn Call(
 			};
 
 			Ok(Outcome {
-				Value:json!({ "swapped": true, "currentValue": New_Value }),
+				Value:json!({ "currentValue": New_Value, "swapped": true }),
 
 				Changes,
 			})

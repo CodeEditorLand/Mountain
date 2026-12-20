@@ -272,7 +272,8 @@ pub fn WindowBuild(
 /// The returned string is already URL-encoded and safe to feed to
 /// `Route::Initial_URL`.
 fn FolderQuery() -> String {
-	let Recent = M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
+	let Recent =
+		M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
 
 	let Workspaces = match M!(Recent |> Key("workspaces") |> Listed) {
 		Some(Array) if !Array.is_empty() => Array,
@@ -312,8 +313,11 @@ fn FolderQuery() -> String {
 				|> Map(str::to_string))))
 	};
 
-	let FolderPath =
-		M!(Take_Some_Or(Workspaces.iter().find_map(Probe), Path, return String::new()));
+	let FolderPath = M!(Take_Some_Or(
+		Workspaces.iter().find_map(Probe),
+		Path,
+		return String::new()
+	));
 
 	// Strip any `file://` scheme so the query param is a plain path
 	// the workbench will stringify into a `file:` URI itself; leaving

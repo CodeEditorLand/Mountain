@@ -8,11 +8,11 @@
 //!   for health, asserts `GET /` is HTTP 200 and references `workbench.js` and
 //!   `workbench.css`, asserts both assets are HTTP 200, and asserts the server
 //!   log contains `Extension host agent started`; kills the server afterwards.
-//! - `Static_No_Extension_Host_Smoke_R4`: the `Static` route (and the
-//!   `Sidecar` + `ExtensionHost=None` + `Compile=Static` variant) validates,
-//!   skips Cocoon (`Spawns_Cocoon == false`), uses the localhost plugin and
-//!   shims, opens a window, uses the channel server, and builds the
-//!   `index.html` / `?folder=` URLs.
+//! - `Static_No_Extension_Host_Smoke_R4`: the `Static` route (and the `Sidecar`
+//!   + `ExtensionHost=None` + `Compile=Static` variant) validates, skips Cocoon
+//!   (`Spawns_Cocoon == false`), uses the localhost plugin and shims, opens a
+//!   window, uses the channel server, and builds the `index.html` / `?folder=`
+//!   URLs.
 //! - `Headless_Smoke_R33`: the `Headless` route validates as
 //!   `Node`/`None`/`CocoonNode`/`WebSocketDirect`/`[ExtensionHost]`, spawns
 //!   Cocoon, skips shims, localhost, window and channel server, and neither
@@ -50,7 +50,13 @@ use std::{
 use Mountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
-		self, ExtensionHost, From_Pairs, Shell, Transport, Validate, Workbench,
+		self,
+		ExtensionHost,
+		From_Pairs,
+		Shell,
+		Transport,
+		Validate,
+		Workbench,
 	},
 };
 
@@ -70,7 +76,8 @@ impl Drop for Child_Guard {
 #[test]
 fn Server_Smoke_R1_R2() {
 	for Name in ["Server", "ServerBrowser", "ServerNode"] {
-		let Route = Route::Preset(Name).unwrap_or_else(|| panic!("preset {Name}"));
+		let Route =
+			Route::Preset(Name).unwrap_or_else(|| panic!("preset {Name}"));
 
 		assert_eq!(Validate(&Route), Ok(()), "{Name} must validate");
 
@@ -147,11 +154,7 @@ fn Server_Smoke_R1_R2() {
 	Runtime.block_on(async {
 		let Client = reqwest::Client::new();
 
-		let Root = Client
-			.get(&Url)
-			.send()
-			.await
-			.expect("GET / must answer");
+		let Root = Client.get(&Url).send().await.expect("GET / must answer");
 
 		assert_eq!(Root.status().as_u16(), 200, "GET / status");
 
@@ -248,7 +251,12 @@ fn Static_No_Extension_Host_Smoke_R4() {
 	);
 
 	assert_eq!(
-		Route::Initial_URL(&Route, "http://localhost:4000", "", "folder=%2Ftmp"),
+		Route::Initial_URL(
+			&Route,
+			"http://localhost:4000",
+			"",
+			"folder=%2Ftmp"
+		),
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 
@@ -269,7 +277,8 @@ fn Static_No_Extension_Host_Smoke_R4() {
 
 #[test]
 fn Headless_Smoke_R33() {
-	let Route = From_Pairs(&[("LandRoute", "Headless")]).expect("headless route");
+	let Route =
+		From_Pairs(&[("LandRoute", "Headless")]).expect("headless route");
 
 	assert_eq!(Validate(&Route), Ok(()));
 

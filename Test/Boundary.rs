@@ -32,8 +32,9 @@
 	unused_mut
 )]
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Mountain::{
 	Boundary::{self, Deps_Of, Facades_Of, Scan_Text},
@@ -90,7 +91,7 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	let Route = Coverage.get("route").expect("route partition");
 
-	let mut Classified:BTreeSet<String> = BTreeSet::new();
+	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
 
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		for Item in
@@ -135,7 +136,7 @@ fn Current_Tree_Reports_Boundary_State() {
 	)
 	.expect("parse RouteState.json");
 
-	let Product_Tiles:BTreeSet<String> = RouteState
+	let Product_Tiles:BBTreeSet<String> = RouteState
 		.pointer("/states/ProductTile")
 		.and_then(Value::as_array)
 		.expect("states.ProductTile")
@@ -144,7 +145,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		.map(str::to_string)
 		.collect();
 
-	let Classified_States:BTreeSet<String> = RouteState
+	let Classified_States:BBTreeSet<String> = RouteState
 		.pointer("/states/Classified")
 		.and_then(Value::as_array)
 		.expect("states.Classified")
@@ -161,7 +162,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		})
 		.count();
 
-	let Corroborated:BTreeSet<String> = RouteState
+	let Corroborated:BBTreeSet<String> = RouteState
 		.pointer("/states/Corroborated")
 		.and_then(Value::as_array)
 		.expect("states.Corroborated")
@@ -170,7 +171,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		.map(str::to_string)
 		.collect();
 
-	let Promoted:BTreeSet<String> = RouteState
+	let Promoted:BBTreeSet<String> = RouteState
 		.get("promotions")
 		.and_then(Value::as_array)
 		.expect("promotions")

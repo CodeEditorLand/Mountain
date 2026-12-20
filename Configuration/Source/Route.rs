@@ -17,16 +17,16 @@
 //!   preserved as a mapping onto a preset (tier-only overlays return `None` and
 //!   keep the route unchanged); no configuration is discarded.
 //! - `From_Pairs(Values) -> Result<Struct, String>` / `From_Env()`: start from
-//!   `LandRoute` (preset) or `LandProfile` (profile mapping), default `Sidecar`,
-//!   then apply `LandShell`, `LandWorkbench`, `LandExtensionHost`,
+//!   `LandRoute` (preset) or `LandProfile` (profile mapping), default
+//!   `Sidecar`, then apply `LandShell`, `LandWorkbench`, `LandExtensionHost`,
 //!   `LandTransport`, `LandCompile` (comma separated) overrides; an unknown
 //!   value refuses with `Invalid_Route: <Field>=<value>: ...` naming the field.
-//! - `Validate(Route) -> Result<(), String>`: checks the Route-Matrix invariants
-//!   and refuses an invalid combination naming the field.
+//! - `Validate(Route) -> Result<(), String>`: checks the Route-Matrix
+//!   invariants and refuses an invalid combination naming the field.
 //! - `Resolve() -> Result<Struct, String>`: `From_Env` + `Validate`.
 //! - Branches: `Server_Branch` (`Workbench=Server`), `Embedded_Branch`
-//!   (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost` is `CocoonNode` or
-//!   `CocoonInProcess`), `Uses_Shims` (`Workbench` is `Static`, `Sky`,
+//!   (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost` is `CocoonNode`
+//!   or `CocoonInProcess`), `Uses_Shims` (`Workbench` is `Static`, `Sky`,
 //!   `Bundled` or `Embedded`; `Server`/`RemoteWeb`/`None` skip the Wind/Sky
 //!   shims), `Uses_Localhost` (`Workbench` is not `Embedded`), and
 //!   `Initial_URL(Route, LocalhostURL, ServerURL, Query)`.
@@ -41,7 +41,7 @@
 //! - `From_Env` reads only the `Land*` route keys; tier knobs stay in their own
 //!   env surface.
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 /// Who owns the window.
 pub mod Shell {
@@ -95,16 +95,19 @@ pub mod Workbench {
 	/// Workbench values.
 	#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 	pub enum Enum {
-		/// Vanilla `server-main.js` + `webClientServer.js` serves the workbench.
+		/// Vanilla `server-main.js` + `webClientServer.js` serves the
+		/// workbench.
 		Server,
 
-		/// Compiled tree served by Mountain's localhost plugin (or static server).
+		/// Compiled tree served by Mountain's localhost plugin (or static
+		/// server).
 		Static,
 
 		/// Vite/Astro bundles the workbench into the webview.
 		Bundled,
 
-		/// The Astro shell (`Workbench/Mountain.astro` + Sky bridge + Wind shims).
+		/// The Astro shell (`Workbench/Mountain.astro` + Sky bridge + Wind
+		/// shims).
 		Sky,
 
 		/// Tauri asset/embed protocol (no HTTP server).
@@ -237,7 +240,8 @@ pub mod Transport {
 		/// Tauri IPC + `MainContext` bridge (current Sky/Wind path).
 		TauriIPC,
 
-		/// Vanilla `IMainProcessService`/`ChannelClient` over Tauri IPC framing.
+		/// Vanilla `IMainProcessService`/`ChannelClient` over Tauri IPC
+		/// framing.
 		TauriChannel,
 
 		/// Legacy `sky://` event bridge only.
@@ -326,14 +330,7 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 		"TauriIPC",
 		"Static,ExtensionHost",
 	),
-	(
-		"Electron",
-		"Electron",
-		"Desktop",
-		"ServerNode",
-		"ElectronIPC",
-		"Desktop",
-	),
+	("Electron", "Electron", "Desktop", "ServerNode", "ElectronIPC", "Desktop"),
 	(
 		"Embedded",
 		"Tauri",
@@ -350,54 +347,12 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 		"WebSocketDirect",
 		"ExtensionHost",
 	),
-	(
-		"Ipc",
-		"Tauri",
-		"Bundled",
-		"CocoonNode",
-		"TauriChannel",
-		"IPC",
-	),
-	(
-		"Minimal",
-		"Tauri",
-		"Embedded",
-		"None",
-		"TauriIPC",
-		"Static",
-	),
-	(
-		"Remote",
-		"Tauri",
-		"RemoteWeb",
-		"ServerNode",
-		"ServerWS",
-		"Static",
-	),
-	(
-		"Server",
-		"Tauri",
-		"Server",
-		"ServerNode",
-		"ServerWS",
-		"Server",
-	),
-	(
-		"ServerBrowser",
-		"Browser",
-		"Server",
-		"ServerNode",
-		"ServerWS",
-		"Server",
-	),
-	(
-		"ServerNode",
-		"Node",
-		"Server",
-		"ServerNode",
-		"ServerWS",
-		"Server",
-	),
+	("Ipc", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
+	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
+	("Remote", "Tauri", "RemoteWeb", "ServerNode", "ServerWS", "Static"),
+	("Server", "Tauri", "Server", "ServerNode", "ServerWS", "Server"),
+	("ServerBrowser", "Browser", "Server", "ServerNode", "ServerWS", "Server"),
+	("ServerNode", "Node", "Server", "ServerNode", "ServerWS", "Server"),
 	(
 		"Sidecar",
 		"Tauri",
@@ -406,22 +361,8 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 		"TauriIPC",
 		"Static,ExtensionHost",
 	),
-	(
-		"Sky",
-		"Tauri",
-		"Sky",
-		"CocoonNode",
-		"TauriIPC",
-		"Static,ExtensionHost",
-	),
-	(
-		"Static",
-		"Tauri",
-		"Static",
-		"None",
-		"TauriIPC",
-		"Static",
-	),
+	("Sky", "Tauri", "Sky", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
+	("Static", "Tauri", "Static", "None", "TauriIPC", "Static"),
 	(
 		"Worker",
 		"Tauri",
@@ -443,10 +384,15 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 /// Builds a route record from its parts.
 fn Build(
 	Name:&str,
+
 	Shell_Text:&str,
+
 	Workbench_Text:&str,
+
 	ExtensionHost_Text:&str,
+
 	Transport_Text:&str,
+
 	Compile_Text:&str,
 ) -> Struct {
 	Struct {
@@ -454,12 +400,14 @@ fn Build(
 
 		Shell:Shell::From_Str(Shell_Text).expect("preset shell"),
 
-		Workbench:Workbench::From_Str(Workbench_Text).expect("preset workbench"),
+		Workbench:Workbench::From_Str(Workbench_Text)
+			.expect("preset workbench"),
 
 		ExtensionHost:ExtensionHost::From_Str(ExtensionHost_Text)
 			.expect("preset extension host"),
 
-		Transport:Transport::From_Str(Transport_Text).expect("preset transport"),
+		Transport:Transport::From_Str(Transport_Text)
+			.expect("preset transport"),
 
 		Compile:Compile_Text
 			.split(',')
@@ -520,10 +468,7 @@ pub const PROFILES:[(&str, &str); 35] = [
 
 /// Maps a build profile name onto its preset; `None` for an unknown profile.
 pub fn Profile_Route(Profile:&str) -> Option<Struct> {
-	PROFILES
-		.iter()
-		.find(|Row| Row.0 == Profile)
-		.and_then(|Row| Preset(Row.1))
+	PROFILES.iter().find(|Row| Row.0 == Profile).and_then(|Row| Preset(Row.1))
 }
 
 /// Existing `.env.Land.*` overlays: route implication (`Some` preset) or
@@ -566,39 +511,42 @@ pub const DEFAULT_ROUTE:&str = "Sidecar";
 /// profile or dimension value.
 pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 	let Lookup = |Key:&str| -> Option<&str> {
-		Values
-			.iter()
-			.find(|Row| Row.0 == Key)
-			.map(|Row| Row.1)
+		Values.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
 	};
 
 	let mut Route = match Lookup("LandRoute") {
-		Some(Name) => Preset(Name).ok_or_else(|| {
-			format!(
-				"Invalid_Route: LandRoute={}: unknown route preset (known: {})",
-				Name,
-				PRESETS
-					.iter()
-					.map(|Row| Row.0)
-					.collect::<Vec<_>>()
-					.join(", ")
-			)
-		})?,
-
-		None => match Lookup("LandProfile") {
-			Some(Profile) => Profile_Route(Profile).ok_or_else(|| {
+		Some(Name) => {
+			Preset(Name).ok_or_else(|| {
 				format!(
-					"Invalid_Route: LandProfile={}: unknown profile (known: {})",
-					Profile,
-					PROFILES
+					"Invalid_Route: LandRoute={}: unknown route preset (known: {})",
+					Name,
+					PRESETS
 						.iter()
 						.map(|Row| Row.0)
 						.collect::<Vec<_>>()
 						.join(", ")
 				)
-			})?,
+			})?
+		},
 
-			None => Preset(DEFAULT_ROUTE).expect("default preset"),
+		None => {
+			match Lookup("LandProfile") {
+				Some(Profile) => {
+					Profile_Route(Profile).ok_or_else(|| {
+						format!(
+							"Invalid_Route: LandProfile={}: unknown profile (known: {})",
+							Profile,
+							PROFILES
+								.iter()
+								.map(|Row| Row.0)
+								.collect::<Vec<_>>()
+								.join(", ")
+						)
+					})?
+				},
+
+				None => Preset(DEFAULT_ROUTE).expect("default preset"),
+			}
 		},
 	};
 
@@ -606,6 +554,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 		Route.Shell = Shell::From_Str(Text).ok_or_else(|| {
 			format!(
 				"Invalid_Route: LandShell={}: unknown shell (allowed: Tauri, Browser, Node, Electron)",
+
 				Text
 			)
 		})?;
@@ -615,6 +564,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 		Route.Workbench = Workbench::From_Str(Text).ok_or_else(|| {
 			format!(
 				"Invalid_Route: LandWorkbench={}: unknown workbench (allowed: Server, Static, Bundled, Sky, Embedded, RemoteWeb, Desktop, None)",
+
 				Text
 			)
 		})?;
@@ -624,6 +574,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 		Route.ExtensionHost = ExtensionHost::From_Str(Text).ok_or_else(|| {
 			format!(
 				"Invalid_Route: LandExtensionHost={}: unknown extension host (allowed: ServerNode, CocoonNode, CocoonInProcess, GroveWasm, WebWorker, None)",
+
 				Text
 			)
 		})?;
@@ -633,6 +584,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 		Route.Transport = Transport::From_Str(Text).ok_or_else(|| {
 			format!(
 				"Invalid_Route: LandTransport={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, ElectronIPC, None)",
+
 				Text
 			)
 		})?;
@@ -666,7 +618,7 @@ pub fn From_Env() -> Result<Struct, String> {
 		"LandCompile",
 	];
 
-	let mut Owned:BTreeMap<&str, String> = BTreeMap::new();
+	let mut Owned:BBTreeMap<&str, String> = BBTreeMap::new();
 
 	for Key in Keys {
 		if let Ok(Value) = std::env::var(Key) {
@@ -676,10 +628,8 @@ pub fn From_Env() -> Result<Struct, String> {
 		}
 	}
 
-	let Pairs:Vec<(&str, &str)> = Owned
-		.iter()
-		.map(|(Key, Value)| (*Key, Value.as_str()))
-		.collect();
+	let Pairs:Vec<(&str, &str)> =
+		Owned.iter().map(|(Key, Value)| (*Key, Value.as_str())).collect();
 
 	From_Pairs(&Pairs)
 }
@@ -724,7 +674,8 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 			));
 		}
 
-		if !Has("Server") || Has("Static") || Has("IPC") || Has("ExtensionHost") {
+		if !Has("Server") || Has("Static") || Has("IPC") || Has("ExtensionHost")
+		{
 			return Err(format!(
 				"Invalid_Route: Compile={}: Workbench=Server requires Compile=Server",
 				Compile_Text
@@ -844,8 +795,7 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 				Transport::Enum::TauriIPC
 					| Transport::Enum::TauriChannel
 					| Transport::Enum::TauriEvents
-			)
-		{
+			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel or TauriEvents",
 				Transport_Text
@@ -856,8 +806,7 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 			&& !matches!(
 				Route.Transport,
 				Transport::Enum::WebSocketDirect | Transport::Enum::None
-			)
-		{
+			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell={} requires Transport=WebSocketDirect or None",
 				Transport_Text, Shell_Text
@@ -918,8 +867,7 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		&& !matches!(
 			Route.Workbench,
 			Workbench::Enum::Server | Workbench::Enum::RemoteWeb
-		)
-	{
+		) {
 		return Err(format!(
 			"Invalid_Route: Transport=ServerWS: requires Workbench=Server or RemoteWeb (got Workbench={})",
 			Workbench_Text
@@ -948,7 +896,9 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if Route.Workbench == Workbench::Enum::None && Route.Shell != Shell::Enum::Node {
+	if Route.Workbench == Workbench::Enum::None
+		&& Route.Shell != Shell::Enum::Node
+	{
 		return Err(format!(
 			"Invalid_Route: Shell={}: Workbench=None requires Shell=Node",
 			Shell_Text
@@ -1041,8 +991,11 @@ pub fn Uses_Channel_Server(Route:&Struct) -> bool {
 ///   `<LocalhostURL>/index.html` (current behaviour).
 pub fn Initial_URL(
 	Route:&Struct,
+
 	LocalhostURL:&str,
+
 	ServerURL:&str,
+
 	Query:&str,
 ) -> String {
 	match Route.Workbench {

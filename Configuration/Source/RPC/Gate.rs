@@ -39,8 +39,9 @@
 //!   (Water-owned) or `Configuration/Build.rs`.
 //! - Only compiled with `Water_Generated`; the module is absent otherwise.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
 use crate::{
@@ -166,7 +167,7 @@ pub struct Input<'a> {
 	pub Surfaces:&'a [Surface_Row],
 
 	/// Explicitly classified surface names.
-	pub Classified:&'a BTreeSet<String>,
+	pub Classified:&'a BBTreeSet<String>,
 
 	/// Silent-null scan count.
 	pub Silent:usize,
@@ -325,7 +326,7 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 /// ledger.
 pub(crate) fn Route_Classified(
 	WaterDir:&Path,
-) -> Result<BTreeSet<String>, String> {
+) -> Result<BBTreeSet<String>, String> {
 	let Path = WaterDir.join("Coverage.json");
 
 	let Text = std::fs::read_to_string(&Path).map_err(|Error| {
@@ -344,7 +345,7 @@ pub(crate) fn Route_Classified(
 			)
 		})?;
 
-	let mut Classified = BTreeSet::new();
+	let mut Classified = BBTreeSet::new();
 
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		let Items =

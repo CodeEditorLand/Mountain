@@ -623,21 +623,20 @@ Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
 `Compile` (`Server`, `Static`, `IPC`, `ExtensionHost`, `ExtensionHostWorker`,
 `Desktop`).
 
-| Env key               | Meaning                                                       |
-| --------------------- | ------------------------------------------------------------- |
-| `LandRoute`           | Preset name: `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Bundled`, `Static`, `Ipc`, `Embedded`, `Minimal`, `Worker`, `WorkerBrowser`, `Remote`, `Headless`, `Electron` |
-| `LandProfile`         | Existing build profile mapped onto a preset (`debug`, `debug-mountain`, `debug-electron`, `production`, `release`, `web-browser`, `bundler-preparation`, `debug-*-bundled`, `debug-server`, `debug-static`, `debug-ipc`, `debug-embedded`, `debug-minimal`, `debug-remote`, `debug-worker`, `debug-headless`, `production-*`, `release-*`); every profile and `.env.Land.*` overlay is preserved as a mapping |
-| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | Per-dimension overrides applied after the preset/profile |
+| Env key                                                                           | Meaning                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LandRoute`                                                                       | Preset name: `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Bundled`, `Static`, `Ipc`, `Embedded`, `Minimal`, `Worker`, `WorkerBrowser`, `Remote`, `Headless`, `Electron`                                                                                                                                                                                                                        |
+| `LandProfile`                                                                     | Existing build profile mapped onto a preset (`debug`, `debug-mountain`, `debug-electron`, `production`, `release`, `web-browser`, `bundler-preparation`, `debug-*-bundled`, `debug-server`, `debug-static`, `debug-ipc`, `debug-embedded`, `debug-minimal`, `debug-remote`, `debug-worker`, `debug-headless`, `production-*`, `release-*`); every profile and `.env.Land.*` overlay is preserved as a mapping |
+| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | Per-dimension overrides applied after the preset/profile                                                                                                                                                                                                                                                                                                                                                      |
 
 Route branches in the boot path:
 
 - `Workbench=Server` (R2): launches the vanilla Node server
-  (`Element/Rest/Target/Microsoft/VSCode/serve.js --start-server --host 127.0.0.1
-  --port <LandServerPort|free> --without-connection-token
-  --accept-server-license-terms --server-data-dir <dir>`), waits for health, sets
-  the webview URL to the server URL (`http://127.0.0.1:<port>/?folder=...`), skips
-  Cocoon, the `land://` DNS shim, the Mist WebSocket and Wind sync, and kills the
-  server on exit (`ProcessManagement::ServerManagement`).
+  (`Element/Rest/Target/Microsoft/VSCode/serve.js --start-server --host 127.0.0.1 --port <LandServerPort|free> --without-connection-token --accept-server-license-terms --server-data-dir <dir>`),
+  waits for health, sets the webview URL to the server URL
+  (`http://127.0.0.1:<port>/?folder=...`), skips Cocoon, the `land://` DNS shim,
+  the Mist WebSocket and Wind sync, and kills the server on exit
+  (`ProcessManagement::ServerManagement`).
 - `Workbench=Static`/`Bundled`/`Sky` (R4/R3/R3b): current behaviour - localhost
   plugin, static/bundled workbench, Cocoon unless `ExtensionHost=None` or
   `Disable=true`, Wind shims when `Workbench` is `Static`/`Sky`/`Bundled`/
@@ -654,8 +653,8 @@ Route branches in the boot path:
   Tauri command/event (`{ frame: number[] }` request/reply, server-pushed frames
   on the `MountainChannelFrame` event). The server decodes vanilla
   `ChannelClient`/`ChannelServer` VQL frames (`VQL`, `Protocol`, `Server`),
-  routes channels through `Registry` (`localFilesystem` → `file`,
-  `diagnostics` → `diagnostic`, storage via `StorageChannel` with
+  routes channels through `Registry` (`localFilesystem` → `file`, `diagnostics`
+  → `diagnostic`, storage via `StorageChannel` with
   `getValue`/`getItems`/`updateItems`/`compareAndSwap`/`optimize`/`isUsed`), and
   refuses unknown channels/methods as `PromiseError` frames.
 - Route smoke gates: `Test/RouteSmoke.rs` - R1/R2 (`Server`, `ServerBrowser`,

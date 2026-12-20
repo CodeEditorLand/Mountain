@@ -11,19 +11,18 @@
 //!   loopback port from `portpicker::pick_unused_port()`.
 //! - `Data_Dir(ApplicationHandle: &AppHandle) -> PathBuf`: `LandServerDataDir`
 //!   when set, else `<app data dir>/Server`.
-//! - `Args(Port: u16, DataDir: &Path) -> Vec<String>`: the vanilla server
-//!   flags `--start-server --host 127.0.0.1 --port <p>
-//!   --without-connection-token --accept-server-license-terms
-//!   --server-data-dir <dir>`.
+//! - `Args(Port: u16, DataDir: &Path) -> Vec<String>`: the vanilla server flags
+//!   `--start-server --host 127.0.0.1 --port <p> --without-connection-token
+//!   --accept-server-license-terms --server-data-dir <dir>`.
 //! - `URL(Port: u16) -> String`: `http://127.0.0.1:<p>/`.
 //! - `Wait_Healthy(Url: &str, Timeout: Duration) -> Result<(), String>`: polls
 //!   HTTP GET until a 2xx/3xx response or the timeout; refuses with the last
 //!   error text.
 //! - `Fn(ApplicationHandle: &AppHandle) -> Result<String, Error_Common::Enum>`:
-//!   resolves script, Node binary, port and data dir, spawns
-//!   `node serve.js --start-server ...` with `cwd` = the script directory and
-//!   piped IO, forwards stdout/stderr to `dev_log!`, stores the child in the
-//!   process state, waits for health and returns the server URL.
+//!   resolves script, Node binary, port and data dir, spawns `node serve.js
+//!   --start-server ...` with `cwd` = the script directory and piped IO,
+//!   forwards stdout/stderr to `dev_log!`, stores the child in the process
+//!   state, waits for health and returns the server URL.
 //! - `Stop()`: kills the stored child (shutdown lifecycle).
 //! - `MUST` refuse a missing bundle or a failed spawn naming the resolved Node
 //!   path and source (mechanism: `Result`/`map_err`).
@@ -100,19 +99,21 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 
 	// 2) Dev tree relative to the executable:
 	//    Element/Mountain/Target/<profile>/<bin> ->
-	//    Element/Rest/Target/Microsoft/VSCode/serve.js
-	//    (test binaries live under Land/Target/<profile>/deps)
+	//    Element/Rest/Target/Microsoft/VSCode/serve.js (test binaries live
+	//    under Land/Target/<profile>/deps)
 	if let Ok(Exe) = std::env::current_exe() {
 		if let Some(Dir) = Exe.parent() {
 			Candidates.push(
 				Dir.join("../../../Rest/Target/Microsoft/VSCode/serve.js"),
 			);
 
-			Candidates
-				.push(Dir.join("../../../../Element/Rest/Target/Microsoft/VSCode/serve.js"));
+			Candidates.push(Dir.join(
+				"../../../../Element/Rest/Target/Microsoft/VSCode/serve.js",
+			));
 
-			Candidates
-				.push(Dir.join("../Resources/Rest/Target/Microsoft/VSCode/serve.js"));
+			Candidates.push(
+				Dir.join("../Resources/Rest/Target/Microsoft/VSCode/serve.js"),
+			);
 		}
 	}
 
@@ -140,21 +141,23 @@ pub(crate) fn Resolve_Serve_Script(
 	let Candidates = Candidates(Some(ApplicationHandle));
 
 	let ScriptPath =
-		Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(|| {
-			Error_Common::Enum::FileSystemNotFound(
-				format!(
-					"Vanilla server entry not found. Tried: {}. Build the Rest tree \
+		Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(
+			|| {
+				Error_Common::Enum::FileSystemNotFound(
+					format!(
+						"Vanilla server entry not found. Tried: {}. Build the Rest tree \
 					 (Element/Rest/Target/Microsoft/VSCode/serve.js) before launching \
 					 the Server route.",
-					Candidates
-						.iter()
-						.map(|Path| Path.display().to_string())
-						.collect::<Vec<_>>()
-						.join(", ")
+						Candidates
+							.iter()
+							.map(|Path| Path.display().to_string())
+							.collect::<Vec<_>>()
+							.join(", ")
+					)
+					.into(),
 				)
-				.into(),
-			)
-		})?;
+			},
+		)?;
 
 	dev_log!(
 		"lifecycle",
@@ -231,9 +234,7 @@ pub fn Args(Port:u16, DataDir:&Path) -> Vec<String> {
 }
 
 /// Server URL for `Port`.
-pub fn URL(Port:u16) -> String {
-	format!("http://127.0.0.1:{}/", Port)
-}
+pub fn URL(Port:u16) -> String { format!("http://127.0.0.1:{}/", Port) }
 
 /// Polls `Url` until a 2xx/3xx response or the timeout.
 ///
@@ -268,7 +269,8 @@ pub async fn Wait_Healthy(Url:&str, Timeout:Duration) -> Result<(), String> {
 			},
 		}
 
-		tokio::time::sleep(Duration::from_millis(HealthIntervalMilliseconds)).await;
+		tokio::time::sleep(Duration::from_millis(HealthIntervalMilliseconds))
+			.await;
 	}
 
 	Err(format!(
@@ -387,12 +389,16 @@ pub(crate) async fn Fn(
 	);
 
 	if let Err(Cause) =
-		Wait_Healthy(&ServerUrl, Duration::from_secs(HealthTimeoutSeconds)).await
+		Wait_Healthy(&ServerUrl, Duration::from_secs(HealthTimeoutSeconds))
+			.await
 	{
 		Stop();
 
 		return Err(Error_Common::Enum::IPCError {
-			Description:format!("Vanilla server failed health check: {}", Cause),
+			Description:format!(
+				"Vanilla server failed health check: {}",
+				Cause
+			),
 		});
 	}
 

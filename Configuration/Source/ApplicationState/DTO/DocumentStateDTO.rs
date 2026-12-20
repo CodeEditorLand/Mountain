@@ -35,8 +35,7 @@
 //! `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private
 //! helpers used only by `ApplyChanges`.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -446,8 +445,8 @@ fn ApplyLineLocalChanges(
 ) -> Vec<String> {
 	let mut Result = Lines.to_vec();
 
-	let mut ByLine:BTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
-		BTreeMap::new();
+	let mut ByLine:BBTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
+		BBTreeMap::new();
 
 	for Change in RPCChange {
 		ByLine.entry(Change.Range.StartLineNumber).or_default().push(Change);

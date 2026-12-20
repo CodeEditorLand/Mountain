@@ -50,8 +50,7 @@ pub async fn Fn(
 	let Args_JSON =
 		serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
-	let Instruction =
-		crate::Tile::Dispatch(
+	let Instruction = crate::Tile::Dispatch(
 		crate::VSCodeAPI::workspace::getConfiguration::SURFACE,
 		&Args_JSON,
 	)?;

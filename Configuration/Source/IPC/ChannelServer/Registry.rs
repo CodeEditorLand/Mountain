@@ -118,9 +118,7 @@ pub struct Reply {
 
 impl Reply {
 	/// A reply with no events.
-	pub fn Plain(Value:Value) -> Self {
-		Self { Value, Events:Vec::new() }
-	}
+	pub fn Plain(Value:Value) -> Self { Self { Value, Events:Vec::new() } }
 }
 
 /// Looks up the Mountain prefix for a vanilla channel.
@@ -132,9 +130,7 @@ pub fn Prefix(Channel:&str) -> Option<&'static str> {
 }
 
 /// Whether a vanilla channel is registered.
-pub fn Has_Channel(Channel:&str) -> bool {
-	Prefix(Channel).is_some()
-}
+pub fn Has_Channel(Channel:&str) -> bool { Prefix(Channel).is_some() }
 
 /// Mountain IPC method for a vanilla channel command.
 pub fn Method(Channel:&str, Command:&str) -> Option<String> {
@@ -160,12 +156,16 @@ fn Arguments_Of(Arg:&Value) -> Vec<Value> {
 /// storage/handler error text (e.g. `Unhandled IPC command: ...`).
 pub async fn Call(
 	ApplicationHandle:&AppHandle,
+
 	Channel:&str,
+
 	Command:&str,
+
 	Arg:&Value,
 ) -> Result<Reply, String> {
 	if Channel == "storage" {
-		let Outcome = StorageChannel::Call(ApplicationHandle, Command, Arg).await?;
+		let Outcome =
+			StorageChannel::Call(ApplicationHandle, Command, Arg).await?;
 
 		let Events = match Outcome.Changes.is_empty() {
 			true => Vec::new(),
@@ -175,7 +175,9 @@ pub async fn Call(
 					.Changes
 					.iter()
 					.filter_map(|(Key, Value)| {
-						Value.as_ref().map(|Value| serde_json::json!([Key, Value]))
+						Value
+							.as_ref()
+							.map(|Value| serde_json::json!([Key, Value]))
 					})
 					.collect();
 

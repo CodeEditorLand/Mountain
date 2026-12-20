@@ -18,21 +18,23 @@
 //! - `Server_EventListen_Refuses_Unknown_Channel`: an unregistered channel is
 //!   refused with a `PromiseError` frame.
 //! - `Server_Client_Request_Round_Trip`: server-initiated requests encode a
-//!   `Promise` frame and consume the client's `PromiseSuccess` answer;
-//!   the client's `Initialize` response marks `Client_Ready`.
+//!   `Promise` frame and consume the client's `PromiseSuccess` answer; the
+//!   client's `Initialize` response marks `Client_Ready`.
 //! - `Registry_Maps_Vanilla_Channels`: `CHANNELS` is sorted, maps
 //!   `localFilesystem` -> `file`, `diagnostics` -> `diagnostic`, and refuses an
 //!   unknown channel with `Unknown channel: <name>`.
 //! - `Vanilla_IpcClient_Round_Trip`: drives Rest's real `IPCClient`/
 //!   `ChannelClient` (Node fixture `Test/Fixtures/ChannelClientRoundTrip.mjs`)
 //!   through the Rust `Server`: echo call resolves, unknown method and unknown
-//!   channel reject, and a published `storage.onDidChangeStorage` event arrives.
+//!   channel reject, and a published `storage.onDidChangeStorage` event
+//!   arrives.
 //!
 //! ## Limits
 //!
 //! - `Vanilla_IpcClient_Round_Trip` requires `node` on PATH and the Rest tree
-//!   (`Element/Rest/Target/Microsoft/VSCode/out/vs/base/parts/ipc/common/ipc.js`);
-//!   it fails with the tried paths when the tree is missing (no silent skip).
+//!   (`Element/Rest/Target/Microsoft/VSCode/out/vs/base/parts/ipc/common/ipc.
+//!   js`); it fails with the tried paths when the tree is missing (no silent
+//!   skip).
 //! - Pure tests never construct a Tauri `AppHandle`; `Registry::Call`'s storage
 //!   and handler paths are covered by the live app, not here.
 
@@ -55,7 +57,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use Mountain::IPC::ChannelServer::{
 	Protocol::{self, Frame, RequestType, ResponseType},
 	Registry,
@@ -93,22 +94,28 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 
 	assert_eq!(
 		Protocol::Decode(&Init, false).expect("init frame"),
-		Frame::Response { Type:ResponseType::Initialize, ID:0, Data:Value::Undefined }
+		Frame::Response {
+			Type:ResponseType::Initialize,
+			ID:0,
+			Data:Value::Undefined
+		}
 	);
 
 	// Promise request: [100, 0, "storage", "getValue"] + object body.
-	let Promise_GetValue = Hex_Bytes("040406640600010773746f72616765010867657456616c756505587b226b6579223a22776f726b62656e63682e636f6c6f725468656d65222c2270726f66696c65223a6e756c6c2c22776f726b7370616365223a6e756c6c2c226170706c69636174696f6e536861726564223a66616c73657d");
+	let Promise_GetValue = Hex_Bytes(
+		"040406640600010773746f72616765010867657456616c756505587b226b6579223a22776f726b62656e63682e636f6c6f725468656d65222c2270726f66696c65223a6e756c6c2c22776f726b7370616365223a6e756c6c2c226170706c69636174696f6e536861726564223a66616c73657d",
+	);
 
 	let GetValue_Arg = json!({
+		"applicationShared": false,
 		"key": "workbench.colorTheme",
 		"profile": null,
 		"workspace": null,
-		"applicationShared": false,
 	});
 
 	// serde_json's default BTreeMap orders object keys alphabetically, so the
-	// encoded bytes are compared through a decode round-trip (the vanilla fixture
-	// bytes keep JS insertion order).
+	// encoded bytes are compared through a decode round-trip (the vanilla
+	// fixture bytes keep JS insertion order).
 	let Encoded = Protocol::Encode_Request(
 		RequestType::Promise,
 		0,
@@ -150,7 +157,9 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 	}
 
 	// EventListen: [102, 1, "storage", "onDidChangeStorage"] + object body.
-	let Event_Listen = Hex_Bytes("040406660601010773746f7261676501126f6e4469644368616e676553746f72616765053b7b2270726f66696c65223a6e756c6c2c22776f726b7370616365223a6e756c6c2c226170706c69636174696f6e536861726564223a66616c73657d");
+	let Event_Listen = Hex_Bytes(
+		"040406660601010773746f7261676501126f6e4469644368616e676553746f72616765053b7b2270726f66696c65223a6e756c6c2c22776f726b7370616365223a6e756c6c2c226170706c69636174696f6e536861726564223a66616c73657d",
+	);
 
 	match Protocol::Decode(&Event_Listen, false).expect("listen frame") {
 		Frame::Request { Type, ID, Channel, Name, .. } => {
@@ -167,10 +176,15 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 	}
 
 	// PromiseSuccess: [201, 0] + {"value":"Default Dark Modern"}.
-	let Success = Hex_Bytes("040206c9010600051f7b2276616c7565223a2244656661756c74204461726b204d6f6465726e227d");
+	let Success = Hex_Bytes(
+		"040206c9010600051f7b2276616c7565223a2244656661756c74204461726b204d6f6465726e227d",
+	);
 
 	assert_eq!(
-		Protocol::Encode_Promise_Success(0, &json!({ "value": "Default Dark Modern" })),
+		Protocol::Encode_Promise_Success(
+			0,
+			&json!({ "value": "Default Dark Modern" })
+		),
 		Success
 	);
 
@@ -190,7 +204,9 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 	}
 
 	// PromiseError: [202, 0] + {name, message, stack}.
-	let Error = Hex_Bytes("040206ca01060005487b226e616d65223a224572726f72222c226d657373616765223a224d6574686f64206e6f7420666f756e643a2078222c22737461636b223a5b2261742061222c2261742062225d7d");
+	let Error = Hex_Bytes(
+		"040206ca01060005487b226e616d65223a224572726f72222c226d657373616765223a224d6574686f64206e6f7420666f756e643a2078222c22737461636b223a5b2261742061222c2261742062225d7d",
+	);
 
 	match Protocol::Decode(&Error, false).expect("error frame") {
 		Frame::Response { Type, ID, Data } => {
@@ -209,7 +225,9 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 	}
 
 	// EventFire: [204, 1] + {"key":"a","value":"b"}.
-	let Event_Fire = Hex_Bytes("040206cc01060105177b226b6579223a2261222c2276616c7565223a2262227d");
+	let Event_Fire = Hex_Bytes(
+		"040206cc01060105177b226b6579223a2261222c2276616c7565223a2262227d",
+	);
 
 	assert_eq!(
 		Protocol::Encode_Event_Fire(1, &json!({ "key": "a", "value": "b" })),
@@ -222,7 +240,10 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 
 			assert_eq!(ID, 1);
 
-			assert_eq!(VQL::To_JSON(&Data), json!({ "key": "a", "value": "b" }));
+			assert_eq!(
+				VQL::To_JSON(&Data),
+				json!({ "key": "a", "value": "b" })
+			);
 		},
 
 		Other => panic!("expected event fire, got {Other:?}"),
@@ -248,8 +269,11 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 		Frame::Cancel { Type:RequestType::EventDispose, ID:1 }
 	);
 
-	// Mixed body: [100, 7, "chan", "cmd"] + [1, "two", 300, null, true, {a:[1,2]}, "x"].
-	let Mixed = Hex_Bytes("04040664060701046368616e0103636d6404070601010374776f06ac0205046e756c6c050474727565050b7b2261223a5b312c325d7d010178");
+	// Mixed body: [100, 7, "chan", "cmd"] + [1, "two", 300, null, true,
+	// {a:[1,2]}, "x"].
+	let Mixed = Hex_Bytes(
+		"04040664060701046368616e0103636d6404070601010374776f06ac0205046e756c6c050474727565050b7b2261223a5b312c325d7d010178",
+	);
 
 	match Protocol::Decode(&Mixed, false).expect("mixed frame") {
 		Frame::Request { Type, ID, Channel, Name, Arg } => {
@@ -298,10 +322,7 @@ fn Server_Context_Then_Initialize() {
 
 	assert!(Server.Initialized());
 
-	assert_eq!(
-		Server.Context(),
-		Some(&Value::String("renderer".to_string()))
-	);
+	assert_eq!(Server.Context(), Some(&Value::String("renderer".to_string())));
 }
 
 #[test]
@@ -318,14 +339,14 @@ fn Server_Promise_Round_Trip() {
 		&json!({ "key": "k" }),
 	);
 
-	let (ID, Kind, Channel, Command, Arg) = match Server.Begin(&Request).expect("begin")
-	{
-		Begin::Call { ID, Kind, Channel, Command, Arg } => {
-			(ID, Kind, Channel, Command, Arg)
-		},
+	let (ID, Kind, Channel, Command, Arg) =
+		match Server.Begin(&Request).expect("begin") {
+			Begin::Call { ID, Kind, Channel, Command, Arg } => {
+				(ID, Kind, Channel, Command, Arg)
+			},
 
-		Other => panic!("expected call, got {Other:?}"),
-	};
+			Other => panic!("expected call, got {Other:?}"),
+		};
 
 	assert_eq!(ID, 5);
 
@@ -355,7 +376,8 @@ fn Server_Promise_Round_Trip() {
 		Other => panic!("expected success, got {Other:?}"),
 	}
 
-	let Error_Reply = Server.Finish_Promise(6, Err("Method not found: x".to_string()));
+	let Error_Reply =
+		Server.Finish_Promise(6, Err("Method not found: x".to_string()));
 
 	match Protocol::Decode(&Error_Reply, false).expect("error reply") {
 		Frame::Response { Type, ID, Data } => {
@@ -380,7 +402,8 @@ fn Server_Promise_Error_Names_Unknown_Channel() {
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
 
-	let Reply = Server.Finish_Promise(3, Err("Unknown channel: nope".to_string()));
+	let Reply =
+		Server.Finish_Promise(3, Err("Unknown channel: nope".to_string()));
 
 	match Protocol::Decode(&Reply, false).expect("reply") {
 		Frame::Response { Type, Data, .. } => {
@@ -411,8 +434,11 @@ fn Server_EventListen_And_Publish() {
 		&json!({ "profile": null, "workspace": null }),
 	);
 
-	let (ID, Kind, Channel, Event) = match Server.Begin(&Listen).expect("begin") {
-		Begin::Call { ID, Kind, Channel, Command, .. } => (ID, Kind, Channel, Command),
+	let (ID, Kind, Channel, Event) = match Server.Begin(&Listen).expect("begin")
+	{
+		Begin::Call { ID, Kind, Channel, Command, .. } => {
+			(ID, Kind, Channel, Command)
+		},
 
 		Other => panic!("expected listen call, got {Other:?}"),
 	};
@@ -452,11 +478,7 @@ fn Server_EventListen_And_Publish() {
 		Other => panic!("expected event fire, got {Other:?}"),
 	}
 
-	assert!(
-		Server
-			.Publish("storage", "onOtherEvent", &json!({}))
-			.is_empty()
-	);
+	assert!(Server.Publish("storage", "onOtherEvent", &json!({})).is_empty());
 
 	let Dispose = Protocol::Encode_Cancel(RequestType::EventDispose, 1);
 
@@ -465,9 +487,7 @@ fn Server_EventListen_And_Publish() {
 	assert_eq!(Server.Listener_Count(), 0);
 
 	assert!(
-		Server
-			.Publish("storage", "onDidChangeStorage", &json!({}))
-			.is_empty()
+		Server.Publish("storage", "onDidChangeStorage", &json!({})).is_empty()
 	);
 }
 
@@ -510,13 +530,12 @@ fn Server_Client_Request_Round_Trip() {
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
 
 	// Client ChannelServer Initialize: [200] + undefined.
-	Server
-		.Begin(&Protocol::Encode_Initialize())
-		.expect("client init");
+	Server.Begin(&Protocol::Encode_Initialize()).expect("client init");
 
 	assert!(Server.Client_Ready());
 
-	let (ID, Request) = Server.Request_Client("urlHandler", "open", &json!({ "url": "x" }));
+	let (ID, Request) =
+		Server.Request_Client("urlHandler", "open", &json!({ "url": "x" }));
 
 	assert_eq!(ID, 0);
 
@@ -593,14 +612,15 @@ fn Rest_Ipc_Paths() -> Option<(PathBuf, PathBuf)> {
 	if let Ok(Cwd) = std::env::current_dir() {
 		Roots.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out/vs/base"));
 
-		Roots.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out/vs/base"));
+		Roots
+			.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out/vs/base"));
 	}
 
 	if let Ok(Exe) = std::env::current_exe() {
 		if let Some(Dir) = Exe.parent() {
-			Roots.push(
-				Dir.join("../../../../Element/Rest/Target/Microsoft/VSCode/out/vs/base"),
-			);
+			Roots.push(Dir.join(
+				"../../../../Element/Rest/Target/Microsoft/VSCode/out/vs/base",
+			));
 		}
 	}
 
@@ -708,51 +728,63 @@ fn Vanilla_IpcClient_Round_Trip() {
 
 			match Server.Begin(&Bytes).expect("server begin") {
 				Begin::Reply(Frame) => {
-					writeln!(Stdin, "RECV {}", Bytes_Hex(&Frame)).expect("write");
+					writeln!(Stdin, "RECV {}", Bytes_Hex(&Frame))
+						.expect("write");
 				},
 
 				Begin::None => {},
 
-				Begin::Call { ID, Kind, Channel, Command, Arg } => match Kind {
-					CallKind::Promise => {
-						let Result = match (Channel.as_str(), Command.as_str()) {
-							("test", "echo") => Ok(Arg),
+				Begin::Call { ID, Kind, Channel, Command, Arg } => {
+					match Kind {
+						CallKind::Promise => {
+							let Result =
+								match (Channel.as_str(), Command.as_str()) {
+									("test", "echo") => Ok(Arg),
 
-							("test", "missing") => {
-								Err("Method not found: test.missing".to_string())
-							},
+									("test", "missing") => {
+										Err("Method not found: test.missing"
+											.to_string())
+									},
 
-							(Other_Channel, _) => {
-								Err(format!("Unknown channel: {}", Other_Channel))
-							},
-						};
+									(Other_Channel, _) => {
+										Err(format!(
+											"Unknown channel: {}",
+											Other_Channel
+										))
+									},
+								};
 
-						let Frame = Server.Finish_Promise(ID, Result);
+							let Frame = Server.Finish_Promise(ID, Result);
 
-						writeln!(Stdin, "RECV {}", Bytes_Hex(&Frame))
-							.expect("write");
-					},
-
-					CallKind::EventListen => {
-						let Refusal =
-							Server.Finish_EventListen(ID, &Channel, &Command);
-
-						if let Some(Frame) = Refusal {
 							writeln!(Stdin, "RECV {}", Bytes_Hex(&Frame))
 								.expect("write");
-						} else if !Published {
-							Published = true;
+						},
 
-							for Frame in Server.Publish(
-								"storage",
-								"onDidChangeStorage",
-								&json!({ "changed": [], "deleted": ["k"] }),
-							) {
+						CallKind::EventListen => {
+							let Refusal = Server
+								.Finish_EventListen(ID, &Channel, &Command);
+
+							if let Some(Frame) = Refusal {
 								writeln!(Stdin, "RECV {}", Bytes_Hex(&Frame))
 									.expect("write");
+							} else if !Published {
+								Published = true;
+
+								for Frame in Server.Publish(
+									"storage",
+									"onDidChangeStorage",
+									&json!({ "changed": [], "deleted": ["k"] }),
+								) {
+									writeln!(
+										Stdin,
+										"RECV {}",
+										Bytes_Hex(&Frame)
+									)
+									.expect("write");
+								}
 							}
-						}
-					},
+						},
+					}
 				},
 			}
 		} else if let Some(Rest) = Line.strip_prefix("RESULT ") {

@@ -51,10 +51,10 @@
 //! - Only compiled with `Water_Generated` (generated row table and route gate).
 
 #[cfg(feature = "Water_Generated")]
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+#[cfg(feature = "Water_Generated")]
+use bbtree::unsync::BBTreeSet;
 
 /// Research/driver artifacts the product plane must never reference.
 #[cfg(feature = "Water_Generated")]
@@ -438,13 +438,13 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	Summary.Generated_Candidate_Rows =
 		Surfaces.matches("State: \"Generated\"").count();
 
-	let mut Product_Tiles:BTreeSet<String> = BTreeSet::new();
+	let mut Product_Tiles:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Corroborated:BTreeSet<String> = BTreeSet::new();
+	let mut Corroborated:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Promoted:BTreeSet<String> = BTreeSet::new();
+	let mut Promoted:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Classified_States:BTreeSet<String> = BTreeSet::new();
+	let mut Classified_States:BBTreeSet<String> = BBTreeSet::new();
 
 	let RouteState_Path = WaterDir.join("RouteState.json");
 

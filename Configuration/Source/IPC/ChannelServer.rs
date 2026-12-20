@@ -3,23 +3,23 @@
 //! ## Contract
 //!
 //! - Wire contract (Wind `Source/Service/TauriChannelClient.ts`): the renderer
-//!   invokes `MountainChannelFrame` with `{ frame: number[] }`; Mountain replies
-//!   with `{ frame?: number[] }` and pushes server-initiated frames through the
-//!   `MountainChannelFrame` Tauri event `{ frame: number[] }`.
-//! - `MountainChannelFrame(App, Frame: Vec<u8>) -> Result<ChannelReply, String>`:
-//!   feeds one raw frame into the managed `Server` state machine (`Server.rs`),
-//!   executes the matching handler (`Registry.rs` / `StorageChannel.rs`) and
-//!   returns the reply frame (`Initialize`, `PromiseSuccess`, `PromiseError`)
-//!   when the frame produces one.
+//!   invokes `MountainChannelFrame` with `{ frame: number[] }`; Mountain
+//!   replies with `{ frame?: number[] }` and pushes server-initiated frames
+//!   through the `MountainChannelFrame` Tauri event `{ frame: number[] }`.
+//! - `MountainChannelFrame(App, Frame: Vec<u8>) -> Result<ChannelReply,
+//!   String>`: feeds one raw frame into the managed `Server` state machine
+//!   (`Server.rs`), executes the matching handler (`Registry.rs` /
+//!   `StorageChannel.rs`) and returns the reply frame (`Initialize`,
+//!   `PromiseSuccess`, `PromiseError`) when the frame produces one.
 //! - `Publish(App, Channel, Event, Data)`: emits one `MountainChannelFrame`
 //!   event frame per subscribed listener.
 //! - `New_State() -> Shared`: the managed `Arc<Mutex<Server>>` state; `Entry`
 //!   manages it at boot when the route uses the channel server
 //!   (`Route::Uses_Channel_Server`).
-//! - `MUST` refuse unknown channels (`Unknown channel: <name>`), unknown storage
-//!   commands (`Method not found: storage.<command>`) and unhandled Mountain
-//!   methods (`Unhandled IPC command: ...`) as `PromiseError` frames - never a
-//!   silent `null`.
+//! - `MUST` refuse unknown channels (`Unknown channel: <name>`), unknown
+//!   storage commands (`Method not found: storage.<command>`) and unhandled
+//!   Mountain methods (`Unhandled IPC command: ...`) as `PromiseError` frames -
+//!   never a silent `null`.
 //! - Child modules: `VQL` (frame codec), `Protocol` (frame shapes), `Server`
 //!   (state machine), `Registry` (channel table), `StorageChannel` (vanilla
 //!   `storage` channel).
@@ -78,14 +78,12 @@ pub struct ChannelReply {
 pub type Shared = Arc<Mutex<State>>;
 
 /// Builds a fresh shared channel server state.
-pub fn New_State() -> Shared {
-	Arc::new(Mutex::new(State::new()))
-}
+pub fn New_State() -> Shared { Arc::new(Mutex::new(State::new())) }
 
 /// Emits one server-pushed frame on the `MountainChannelFrame` event.
 fn Emit_Frame(ApplicationHandle:&AppHandle, Frame:Vec<u8>) {
-	if let Err(Error) = ApplicationHandle
-		.emit(Frame_Event, ChannelFrame { frame:Frame })
+	if let Err(Error) =
+		ApplicationHandle.emit(Frame_Event, ChannelFrame { frame:Frame })
 	{
 		dev_log!(
 			"channel",
@@ -99,8 +97,11 @@ fn Emit_Frame(ApplicationHandle:&AppHandle, Frame:Vec<u8>) {
 /// Publishes one channel event to every subscribed listener.
 pub async fn Publish(
 	ApplicationHandle:&AppHandle,
+
 	Channel:&str,
+
 	Event:&str,
+
 	Data:&serde_json::Value,
 ) {
 	let Some(Shared) = ApplicationHandle.try_state::<Shared>() else {
@@ -145,7 +146,7 @@ pub async fn MountainChannelFrame(
 
 		Begin::None => Ok(ChannelReply { frame:None }),
 
-		Begin::Call { ID, Kind:CallKind::Promise, Channel, Command, Arg } => {
+		Begin::Call { ID, Kind: CallKind::Promise, Channel, Command, Arg } => {
 			let Outcome = Registry::Call(&App, &Channel, &Command, &Arg).await;
 
 			let (Reply_Frame, Events) = {
@@ -166,14 +167,25 @@ pub async fn MountainChannelFrame(
 			};
 
 			for Published in Events {
-				Publish(&App, &Published.Channel, &Published.Event, &Published.Data)
-					.await;
+				Publish(
+					&App,
+					&Published.Channel,
+					&Published.Event,
+					&Published.Data,
+				)
+				.await;
 			}
 
 			Ok(ChannelReply { frame:Some(Reply_Frame) })
 		},
 
-		Begin::Call { ID, Kind:CallKind::EventListen, Channel, Command, .. } => {
+		Begin::Call {
+			ID,
+			Kind: CallKind::EventListen,
+			Channel,
+			Command,
+			..
+		} => {
 			let Reply = {
 				let mut Guard = Shared.lock().await;
 

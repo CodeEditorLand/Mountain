@@ -16,8 +16,8 @@
 //!   - client responses (`Initialize`, `PromiseSuccess`, `PromiseError`,
 //!     `PromiseErrorObj`) update `Client_Ready` / `Client_Responses` and return
 //!     `Begin::None`.
-//! - `Finish_Promise(ID, Result) -> Vec<u8>`: encodes `PromiseSuccess` (201)
-//!   or `PromiseError` (202, `Unknown channel` name for an unknown channel).
+//! - `Finish_Promise(ID, Result) -> Vec<u8>`: encodes `PromiseSuccess` (201) or
+//!   `PromiseError` (202, `Unknown channel` name for an unknown channel).
 //! - `Finish_EventListen(ID, Channel, Event) -> Option<Vec<u8>>`: registers the
 //!   listener for a known channel (returns `None`) or returns a `PromiseError`
 //!   frame `{ name: "Unknown channel", message: "Channel name '<x>' is not
@@ -30,20 +30,20 @@
 //!   answer once it arrives.
 //! - `Dispose()`: clears listeners, in-flight promises and pending client
 //!   responses.
-//! - `MUST` keep the protocol shapes byte-exact (`Protocol.rs`); no Wind-private
-//!   framing.
+//! - `MUST` keep the protocol shapes byte-exact (`Protocol.rs`); no
+//!   Wind-private framing.
 //!
 //! ## Limits
 //!
 //! - Does not run the vanilla 1s unknown-channel timeout: an unknown channel is
-//!   refused immediately by `Finish_EventListen` / the caller's `Finish_Promise`.
+//!   refused immediately by `Finish_EventListen` / the caller's
+//!   `Finish_Promise`.
 //! - Server-initiated `EventListen` on renderer channels is not exposed; only
 //!   `Request_Client` (Promise) is.
 //! - Holds no `AppHandle`: callers execute handlers and emit the returned
 //!   frames through `MountainChannelFrame`.
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 
 use super::{
@@ -110,52 +110,38 @@ pub struct Server {
 
 	Client_Ready:bool,
 
-	Listeners:BTreeMap<i64, Listener>,
+	Listeners:BBTreeMap<i64, Listener>,
 
-	Active_Promises:BTreeSet<i64>,
+	Active_Promises:BBTreeSet<i64>,
 
 	Next_Client_ID:i64,
 
-	Client_Responses:BTreeMap<i64, Result<Value, String>>,
+	Client_Responses:BBTreeMap<i64, Result<Value, String>>,
 
 	Ignored_Client_Events:usize,
 }
 
 impl Server {
 	/// Creates a fresh connection state.
-	pub fn new() -> Self {
-		Self::default()
-	}
+	pub fn new() -> Self { Self::default() }
 
 	/// Stored client context, once the first frame arrived.
-	pub fn Context(&self) -> Option<&VQL::Value> {
-		self.Context.as_ref()
-	}
+	pub fn Context(&self) -> Option<&VQL::Value> { self.Context.as_ref() }
 
 	/// Whether the `Initialize` response has been sent.
-	pub fn Initialized(&self) -> bool {
-		self.Initialized
-	}
+	pub fn Initialized(&self) -> bool { self.Initialized }
 
 	/// Whether the renderer's `ChannelServer` sent its `Initialize`.
-	pub fn Client_Ready(&self) -> bool {
-		self.Client_Ready
-	}
+	pub fn Client_Ready(&self) -> bool { self.Client_Ready }
 
 	/// Number of active event listeners.
-	pub fn Listener_Count(&self) -> usize {
-		self.Listeners.len()
-	}
+	pub fn Listener_Count(&self) -> usize { self.Listeners.len() }
 
 	/// Number of in-flight `Promise` requests.
-	pub fn Active_Promise_Count(&self) -> usize {
-		self.Active_Promises.len()
-	}
+	pub fn Active_Promise_Count(&self) -> usize { self.Active_Promises.len() }
 
 	/// Number of client `EventFire` frames received (not subscribed yet).
-	pub fn Ignored_Client_Events(&self) -> usize {
-		self.Ignored_Client_Events
-	}
+	pub fn Ignored_Client_Events(&self) -> usize { self.Ignored_Client_Events }
 
 	/// Clears listeners, in-flight promises and pending client responses.
 	pub fn Dispose(&mut self) {
@@ -227,7 +213,8 @@ impl Server {
 					},
 
 					ResponseType::PromiseSuccess => {
-						self.Client_Responses.insert(ID, Ok(VQL::To_JSON(&Data)));
+						self.Client_Responses
+							.insert(ID, Ok(VQL::To_JSON(&Data)));
 					},
 
 					ResponseType::PromiseError => {
@@ -243,8 +230,7 @@ impl Server {
 					},
 
 					ResponseType::PromiseErrorObj => {
-						self
-							.Client_Responses
+						self.Client_Responses
 							.insert(ID, Err(VQL::To_JSON(&Data).to_string()));
 					},
 
@@ -263,7 +249,9 @@ impl Server {
 	/// Encodes the reply frame for a finished `Promise` request.
 	pub fn Finish_Promise(
 		&mut self,
+
 		ID:i64,
+
 		Result:Result<Value, String>,
 	) -> Vec<u8> {
 		self.Active_Promises.remove(&ID);
@@ -286,8 +274,11 @@ impl Server {
 	/// Registers an `EventListen` listener or refuses an unknown channel.
 	pub fn Finish_EventListen(
 		&mut self,
+
 		ID:i64,
+
 		Channel:&str,
+
 		Event:&str,
 	) -> Option<Vec<u8>> {
 		if !Registry::Has_Channel(Channel) {
@@ -309,12 +300,14 @@ impl Server {
 	/// Builds one `EventFire` frame per listener subscribed to `Channel.Event`.
 	pub fn Publish(
 		&mut self,
+
 		Channel:&str,
+
 		Event:&str,
+
 		Data:&Value,
 	) -> Vec<Vec<u8>> {
-		self
-			.Listeners
+		self.Listeners
 			.iter()
 			.filter(|(_, Listener)| {
 				Listener.Channel == Channel && Listener.Event == Event
@@ -326,8 +319,11 @@ impl Server {
 	/// Encodes a server-initiated `Promise` request to a renderer channel.
 	pub fn Request_Client(
 		&mut self,
+
 		Channel:&str,
+
 		Command:&str,
+
 		Arg:&Value,
 	) -> (i64, Vec<u8>) {
 		let ID = self.Next_Client_ID;
@@ -347,7 +343,10 @@ impl Server {
 	}
 
 	/// Takes the answer to a server-initiated request, once it arrived.
-	pub fn Take_Client_Response(&mut self, ID:i64) -> Option<Result<Value, String>> {
+	pub fn Take_Client_Response(
+		&mut self,
+		ID:i64,
+	) -> Option<Result<Value, String>> {
 		self.Client_Responses.remove(&ID)
 	}
 }

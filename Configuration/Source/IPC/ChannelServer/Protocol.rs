@@ -4,8 +4,8 @@
 //!
 //! - `RequestType`: `Promise` 100, `PromiseCancel` 101, `EventListen` 102,
 //!   `EventDispose` 103 (from `vs/base/parts/ipc/common/ipc.js`).
-//! - `ResponseType`: `Initialize` 200, `PromiseSuccess` 201, `PromiseError` 202,
-//!   `PromiseErrorObj` 203, `EventFire` 204.
+//! - `ResponseType`: `Initialize` 200, `PromiseSuccess` 201, `PromiseError`
+//!   202, `PromiseErrorObj` 203, `EventFire` 204.
 //! - `Frame` classification of one raw frame:
 //!   - `Frame::Context(Value)`: the first frame of a connection (the client
 //!     `ctx`, serialized directly, e.g. `"renderer"`).
@@ -117,10 +117,12 @@ pub enum Frame {
 /// Extracts an int from a header element.
 fn Header_Int(Header:&Value, Index:usize) -> Result<i64, String> {
 	match Header {
-		Value::Array(Items) => match Items.get(Index) {
-			Some(Value::Int(Number)) => Ok(*Number),
+		Value::Array(Items) => {
+			match Items.get(Index) {
+				Some(Value::Int(Number)) => Ok(*Number),
 
-			_ => Err(format!("protocol: header[{Index}] must be an int")),
+				_ => Err(format!("protocol: header[{Index}] must be an int")),
+			}
 		},
 
 		_ => Err("protocol: header must be an array".to_string()),
@@ -130,10 +132,12 @@ fn Header_Int(Header:&Value, Index:usize) -> Result<i64, String> {
 /// Extracts a string from a header element.
 fn Header_String(Header:&Value, Index:usize) -> Result<String, String> {
 	match Header {
-		Value::Array(Items) => match Items.get(Index) {
-			Some(Value::String(Text)) => Ok(Text.clone()),
+		Value::Array(Items) => {
+			match Items.get(Index) {
+				Some(Value::String(Text)) => Ok(Text.clone()),
 
-			_ => Err(format!("protocol: header[{Index}] must be a string")),
+				_ => Err(format!("protocol: header[{Index}] must be a string")),
+			}
 		},
 
 		_ => Err("protocol: header must be an array".to_string()),
@@ -180,24 +184,16 @@ pub fn Decode(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 			Ok(Frame::Cancel { Type, ID:Header_Int(&Header, 1)? })
 		},
 
-		ResponseType::Initialize => Ok(Frame::Response {
-			Type,
-
-			ID:0,
-
-			Data:Value::Undefined,
-		}),
+		ResponseType::Initialize => {
+			Ok(Frame::Response { Type, ID:0, Data:Value::Undefined })
+		},
 
 		ResponseType::PromiseSuccess
 		| ResponseType::PromiseError
 		| ResponseType::PromiseErrorObj
-		| ResponseType::EventFire => Ok(Frame::Response {
-			Type,
-
-			ID:Header_Int(&Header, 1)?,
-
-			Data:Body,
-		}),
+		| ResponseType::EventFire => {
+			Ok(Frame::Response { Type, ID:Header_Int(&Header, 1)?, Data:Body })
+		},
 
 		Other => Err(format!("protocol: unknown frame type {Other}")),
 	}
@@ -205,7 +201,10 @@ pub fn Decode(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 
 /// `ResponseType::Initialize` frame `[200]` + `undefined`.
 pub fn Encode_Initialize() -> Vec<u8> {
-	VQL::Write_Frame(&VQL::Header(vec![VQL::Int(ResponseType::Initialize)]), &Value::Undefined)
+	VQL::Write_Frame(
+		&VQL::Header(vec![VQL::Int(ResponseType::Initialize)]),
+		&Value::Undefined,
+	)
 }
 
 /// `ResponseType::PromiseSuccess` frame `[201, ID]` + JSON body.
@@ -213,10 +212,8 @@ pub fn Encode_Promise_Success(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 	VQL::Write_Frame(
 		&VQL::Header(vec![
 			VQL::Int(ResponseType::PromiseSuccess),
-
 			VQL::Int(ID),
 		]),
-
 		&VQL::From_JSON(Data),
 	)
 }
@@ -229,12 +226,7 @@ pub fn Encode_Promise_Error(ID:i64, Name:&str, Message:&str) -> Vec<u8> {
 	});
 
 	VQL::Write_Frame(
-		&VQL::Header(vec![
-			VQL::Int(ResponseType::PromiseError),
-
-			VQL::Int(ID),
-		]),
-
+		&VQL::Header(vec![VQL::Int(ResponseType::PromiseError), VQL::Int(ID)]),
 		&VQL::From_JSON(&Data),
 	)
 }
@@ -244,10 +236,8 @@ pub fn Encode_Promise_Error_Obj(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 	VQL::Write_Frame(
 		&VQL::Header(vec![
 			VQL::Int(ResponseType::PromiseErrorObj),
-
 			VQL::Int(ID),
 		]),
-
 		&VQL::From_JSON(Data),
 	)
 }
@@ -255,12 +245,7 @@ pub fn Encode_Promise_Error_Obj(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 /// `ResponseType::EventFire` frame `[204, ID]` + JSON body.
 pub fn Encode_Event_Fire(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 	VQL::Write_Frame(
-		&VQL::Header(vec![
-			VQL::Int(ResponseType::EventFire),
-
-			VQL::Int(ID),
-		]),
-
+		&VQL::Header(vec![VQL::Int(ResponseType::EventFire), VQL::Int(ID)]),
 		&VQL::From_JSON(Data),
 	)
 }
@@ -268,22 +253,22 @@ pub fn Encode_Event_Fire(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 /// Client-bound request frame `[Type, ID, Channel, Name]` + JSON body.
 pub fn Encode_Request(
 	Type:i64,
+
 	ID:i64,
+
 	Channel:&str,
+
 	Name:&str,
+
 	Arg:&serde_json::Value,
 ) -> Vec<u8> {
 	VQL::Write_Frame(
 		&VQL::Header(vec![
 			VQL::Int(Type),
-
 			VQL::Int(ID),
-
 			VQL::Text(Channel),
-
 			VQL::Text(Name),
 		]),
-
 		&VQL::From_JSON(Arg),
 	)
 }
@@ -292,7 +277,6 @@ pub fn Encode_Request(
 pub fn Encode_Cancel(Type:i64, ID:i64) -> Vec<u8> {
 	VQL::Write_Frame(
 		&VQL::Header(vec![VQL::Int(Type), VQL::Int(ID)]),
-
 		&Value::Undefined,
 	)
 }

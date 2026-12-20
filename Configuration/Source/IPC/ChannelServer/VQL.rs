@@ -24,8 +24,8 @@
 //!
 //! - `Int` encodes through `u32` (JS `writeInt32VQL` uses `>>> 7`); negative
 //!   integers round-trip as their unsigned 32-bit value, matching `ipc.js`.
-//! - `Buffer` and `VSBuffer` decode to distinct variants but both convert to
-//!   a JSON number array in `To_JSON` (no zero-copy sharing).
+//! - `Buffer` and `VSBuffer` decode to distinct variants but both convert to a
+//!   JSON number array in `To_JSON` (no zero-copy sharing).
 //! - No size cap on frames; the caller bounds the Tauri payload.
 
 /// One VQL value.
@@ -262,11 +262,14 @@ pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 			*Pos += Length;
 
-			let Text = std::str::from_utf8(Slice)
-				.map_err(|Error| format!("vql: invalid object utf8: {Error}"))?;
+			let Text = std::str::from_utf8(Slice).map_err(|Error| {
+				format!("vql: invalid object utf8: {Error}")
+			})?;
 
-			let Json:serde_json::Value = serde_json::from_str(Text)
-				.map_err(|Error| format!("vql: invalid object json: {Error}"))?;
+			let Json:serde_json::Value =
+				serde_json::from_str(Text).map_err(|Error| {
+					format!("vql: invalid object json: {Error}")
+				})?;
 
 			Ok(Value::Object(Json))
 		},
@@ -362,16 +365,10 @@ pub fn To_JSON(Vql:&Value) -> serde_json::Value {
 }
 
 /// Convenience constructor for an array header of ints/strings.
-pub fn Header(Items:Vec<Value>) -> Value {
-	Value::Array(Items)
-}
+pub fn Header(Items:Vec<Value>) -> Value { Value::Array(Items) }
 
 /// Convenience constructor for a VQL string.
-pub fn Text(Text:&str) -> Value {
-	Value::String(Text.to_string())
-}
+pub fn Text(Text:&str) -> Value { Value::String(Text.to_string()) }
 
 /// Convenience constructor for a VQL int.
-pub fn Int(Number:i64) -> Value {
-	Value::Int(Number)
-}
+pub fn Int(Number:i64) -> Value { Value::Int(Number) }

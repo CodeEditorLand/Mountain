@@ -221,15 +221,21 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::window::showInformationMessage::SURFACE {
-		return Some(crate::VSCodeAPI::window::showInformationMessage::Resolve(Args));
+		return Some(
+			crate::VSCodeAPI::window::showInformationMessage::Resolve(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::getConfiguration::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::getConfiguration::Resolve(Args));
+		return Some(crate::VSCodeAPI::workspace::getConfiguration::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::openTextDocument::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::openTextDocument::Relay(Args));
+		return Some(crate::VSCodeAPI::workspace::openTextDocument::Relay(
+			Args,
+		));
 	}
 
 	#[cfg(feature = "Water_Generated")]

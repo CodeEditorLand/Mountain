@@ -438,7 +438,9 @@ pub fn Fn() {
 
 		dev_log!(
 			"lifecycle",
+
 			"[Boot] [Route] {}",
+
 			crate::Route::Describe(&Route)
 		);
 
@@ -589,8 +591,11 @@ pub fn Fn() {
 		} else {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
+
 				Route.Route,
+
 				crate::Route::Workbench::As_Str(Route.Workbench)
 			);
 		}
@@ -657,7 +662,9 @@ pub fn Fn() {
 
 						dev_log!(
 							"lifecycle",
+
 							"[Boot] [R5] ChannelServer active (Transport={})",
+
 							crate::Route::Transport::As_Str(
 								RouteForClosure.Transport
 							)
@@ -665,11 +672,13 @@ pub fn Fn() {
 					} else {
 						dev_log!(
 							"lifecycle",
+
 							"[Boot] [Route] ChannelServer inactive \
 							 (Transport={}, Workbench={})",
 							crate::Route::Transport::As_Str(
 								RouteForClosure.Transport
 							),
+
 							crate::Route::Workbench::As_Str(
 								RouteForClosure.Workbench
 							)
@@ -754,8 +763,11 @@ pub fn Fn() {
 					} else {
 						dev_log!(
 							"lifecycle",
+
 							"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
+
 							RouteForClosure.Route,
+
 							crate::Route::Workbench::As_Str(RouteForClosure.Workbench)
 						);
 					}
@@ -779,6 +791,7 @@ pub fn Fn() {
 
 					if TierWebSocketSetting == "Mist"
 						&& crate::Route::Uses_Shims(&RouteForClosure)
+
 					{
 						dev_log!(
 							"lifecycle",

@@ -38,12 +38,11 @@ pub async fn Fn(
 		Environment::Requires::Trait as _,
 	};
 
-	let Instruction =
-		crate::Tile::Dispatch(
+	let Instruction = crate::Tile::Dispatch(
 		crate::VSCodeAPI::workspace::getConfiguration::SURFACE,
 		"[]",
 	)
-			.unwrap_or_else(|_| "{}".to_string());
+	.unwrap_or_else(|_| "{}".to_string());
 
 	let Parsed:Value =
 		serde_json::from_str(&Instruction).unwrap_or(Value::Null);

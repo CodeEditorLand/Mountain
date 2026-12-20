@@ -45,12 +45,11 @@ pub async fn Fn(
 	})
 	.to_string();
 
-	let Instruction =
-		crate::Tile::Dispatch(
+	let Instruction = crate::Tile::Dispatch(
 		crate::VSCodeAPI::window::showInformationMessage::SURFACE,
 		&Params_JSON,
 	)
-			.unwrap_or_else(|_| "{}".to_string());
+	.unwrap_or_else(|_| "{}".to_string());
 
 	let Parsed:serde_json::Value =
 		serde_json::from_str(&Instruction).unwrap_or(serde_json::Value::Null);

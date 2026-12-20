@@ -1,8 +1,8 @@
 // Drives Rest's compiled vanilla `IPCClient`/`ChannelClient` over stdio against
 // the Rust `ChannelServer` (Test/ChannelServer.rs). Frame lines are hex:
 // `SEND <hex>` from the client, `RECV <hex>` from the Rust server.
-import { pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
+import { pathToFileURL } from "node:url";
 
 const [IpcPath, BufferPath] = process.argv.slice(2);
 
@@ -74,13 +74,13 @@ try {
 
 const events = [];
 
-const subscription = client
-	.getChannel("storage")
-	.listen("onDidChangeStorage")((data) => {
+const subscription = client.getChannel("storage").listen("onDidChangeStorage")(
+	(data) => {
 		events.push(data);
 
 		console.log("EVENT " + JSON.stringify(data));
-	});
+	},
+);
 
 await new Promise((resolve) => setTimeout(resolve, 600));
 
