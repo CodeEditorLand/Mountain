@@ -16,7 +16,7 @@
 // - A route naming an unknown or uncompiled capability fails the build.
 //
 
-pub const ROUTE_DIGEST: &str = "91ddfc9f6f760f5006c3147ba7093c0977f1720b89c648c89f5e3fcf8f5807dc";
+pub const ROUTE_DIGEST: &str = "2b9cb333263bdaf8c262daddf281bd7aa7671186aeabb701cd05e599421a47a4";
 pub const ROUTES_BASE: &[(&str, &str, &str, &str)] = &[
     ("editor.action.formatDocument", "FormatDocument", "", "Routed"),
     ("setContext", "SetContext", "", "Routed"),

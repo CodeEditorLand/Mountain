@@ -325,7 +325,7 @@ pub struct Struct {
 }
 
 /// Named route presets, sorted by name.
-pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 17] = [
+pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 	(
 		"Bundled",
 		"Tauri",
@@ -366,6 +366,14 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 17] = [
 		"CocoonNode",
 		"WebSocketDirect",
 		"ExtensionHost",
+	),
+	(
+		"HeadlessWorker",
+		"Node",
+		"None",
+		"WebWorker",
+		"WebSocketDirect",
+		"Static,ExtensionHostWorker",
 	),
 	("Ipc", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),

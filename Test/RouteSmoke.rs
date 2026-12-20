@@ -45,6 +45,15 @@
 //!   `ServerNode`/`ServerWS`/`[Static]` (no local Cocoon, no shims/localhost/
 //!   channel server, window on), `Initial_URL_With` prefers `LandRemoteURL`
 //!   then the server URL then the localhost fallback, and `serve.js` exists.
+//! - `WorkerBrowser_Smoke_R23_R40`: `WorkerBrowser` validates as `Browser`/
+//!   `Bundled`/`WebWorker`/`WebSocketDirect`/`Static,ExtensionHostWorker` (no
+//!   Cocoon, no localhost, no Tauri window, no channel server).
+//! - `HeadlessWorker_Smoke_R34`: `HeadlessWorker` validates as `Node`/`None`/
+//!   `WebWorker`/`WebSocketDirect`/`Static,ExtensionHostWorker` (no Cocoon,
+//!   shims, localhost, window, channel server, server or embedded branch).
+//! - `Electron_Smoke_R7`: `Electron` validates as `Electron`/`Desktop`/
+//!   `ServerNode`/`ElectronIPC`/`[Desktop]` (legacy shell: no Cocoon, shims,
+//!   localhost, Tauri window or channel server).
 //! - `Embedded_Minimal_Smoke_R30_R31` also checks `tauri.conf.prod.json`
 //!   `frontendDist == "../Sky/Target"` and the dev config stays `null`.
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
@@ -795,4 +804,116 @@ fn Remote_Smoke_R12_R20() {
 		Rest_File("serve.js").is_some(),
 		"Rest tree is missing serve.js (R12/R20 remote server)"
 	);
+}
+
+#[test]
+fn WorkerBrowser_Smoke_R23_R40() {
+	let R23 = From_Pairs(&[("LandRoute", "WorkerBrowser")])
+		.expect("worker browser route");
+
+	assert_eq!(Validate(&R23), Ok(()));
+
+	assert_eq!(R23.Shell, Shell::Enum::Browser);
+
+	assert_eq!(R23.Workbench, Workbench::Enum::Bundled);
+
+	assert_eq!(R23.ExtensionHost, ExtensionHost::Enum::WebWorker);
+
+	assert_eq!(R23.Transport, Transport::Enum::WebSocketDirect);
+
+	assert_eq!(
+		R23.Compile,
+		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
+	);
+
+	assert!(
+		!Route::Spawns_Cocoon(&R23),
+		"R23/R40 has no Node sidecar (offline/PWA browser workbench)"
+	);
+
+	assert!(!Route::Uses_Localhost(&R23));
+
+	assert!(
+		!Route::Opens_Window(&R23),
+		"Browser shell never builds a Tauri window"
+	);
+
+	assert!(!Route::Uses_Channel_Server(&R23));
+
+	assert_eq!(
+		Route::Initial_URL(&R23, "http://localhost:4000", "", ""),
+		"http://localhost:4000/index.html"
+	);
+}
+
+#[test]
+fn HeadlessWorker_Smoke_R34() {
+	let R34 = From_Pairs(&[("LandRoute", "HeadlessWorker")])
+		.expect("headless worker route");
+
+	assert_eq!(Validate(&R34), Ok(()));
+
+	assert_eq!(R34.Shell, Shell::Enum::Node);
+
+	assert_eq!(R34.Workbench, Workbench::Enum::None);
+
+	assert_eq!(R34.ExtensionHost, ExtensionHost::Enum::WebWorker);
+
+	assert_eq!(R34.Transport, Transport::Enum::WebSocketDirect);
+
+	assert_eq!(
+		R34.Compile,
+		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
+	);
+
+	assert!(
+		!Route::Spawns_Cocoon(&R34),
+		"R34 runs the WebWorker extension host, not Cocoon"
+	);
+
+	assert!(!Route::Uses_Shims(&R34));
+
+	assert!(!Route::Uses_Localhost(&R34));
+
+	assert!(!Route::Opens_Window(&R34));
+
+	assert!(!Route::Uses_Channel_Server(&R34));
+
+	assert!(!Route::Server_Branch(&R34));
+
+	assert!(!Route::Embedded_Branch(&R34));
+}
+
+#[test]
+fn Electron_Smoke_R7() {
+	let R7 = From_Pairs(&[("LandRoute", "Electron")]).expect("electron route");
+
+	assert_eq!(Validate(&R7), Ok(()));
+
+	assert_eq!(R7.Shell, Shell::Enum::Electron);
+
+	assert_eq!(R7.Workbench, Workbench::Enum::Desktop);
+
+	assert_eq!(R7.ExtensionHost, ExtensionHost::Enum::ServerNode);
+
+	assert_eq!(R7.Transport, Transport::Enum::ElectronIPC);
+
+	assert_eq!(R7.Compile, vec!["Desktop".to_string()]);
+
+	assert!(!Route::Spawns_Cocoon(&R7));
+
+	assert!(!Route::Uses_Shims(&R7));
+
+	assert!(!Route::Uses_Localhost(&R7));
+
+	assert!(
+		!Route::Opens_Window(&R7),
+		"legacy Electron shell is not a Tauri window"
+	);
+
+	assert!(!Route::Uses_Channel_Server(&R7));
+
+	assert!(!Route::Server_Branch(&R7));
+
+	assert!(!Route::Embedded_Branch(&R7));
 }
