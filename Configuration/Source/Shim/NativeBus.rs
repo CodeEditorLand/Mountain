@@ -1,17 +1,24 @@
-//! # Mountain::Shim::NativeBus
+//! # Mountain::Shim::NativeBus: direct handlers for swallowed IPC methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Direct Rust handlers for IPC methods swallowed by `SwallowMap` and
-//! redirected to `Mountain`: `handle` routes `file:{read,write,stat,delete,
-//! mkdir,readdir}` to `tokio::fs`, `terminal:*` to the native PTY,
-//! `search:*` to native search, `dialog:*` to Mountain dialogs, `statusbar:*`
-//! to Sky emits and discards `telemetry:*`.
+//! - `handle(&AppHandle, &str, &[Value]) -> Result<Value, String>`: routes a
+//!   swallowed IPC method to a direct native handler.
+//! - `file:{read,write,stat,delete,mkdir,readdir}` MUST use `tokio::fs`;
+//!   `terminal:write` and `terminal:resize` MUST use the runtime terminal
+//!   provider; `statusbar:set` MUST emit `sky:statusbar:set`; `telemetry:*`
+//!   MUST return `null` and be discarded.
+//! - `search:*` MUST return an empty result set and `dialog:*` MUST acknowledge
+//!   with `null`; neither performs native work here.
+//! - Refuses an unknown method with `Err` (mechanism: `match` fallthrough);
+//!   refuses missing parameters and handler failures with `Err(String)`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other method: returned as an error; handler failures propagate as
-//!   strings.
+//! - Does not implement search or dialog behaviour; those arms return an empty
+//!   or `null` response.
+//! - Does not convert handler failures into structured errors; every error is a
+//!   `String`.
 
 use std::sync::Arc;
 
@@ -26,7 +33,14 @@ use crate::{
 };
 
 /// Route a swallowed IPC method to a direct native handler.
+///
 /// Returns the JSON response to send back to Wind/Sky.
+///
+/// # Errors
+///
+/// Returns `Err` for an unknown method, missing parameters (`terminal:*`,
+/// `search:*` and `statusbar:*` require a first argument), or a failed file,
+/// terminal or open operation.
 pub async fn handle(
 	_app_handle:&AppHandle,
 
@@ -99,6 +113,11 @@ pub async fn handle(
 
 // ── File System Handlers ────────────────────────────────────────
 
+/// Reads the file at arg 0 and returns `{ "buffer": [bytes] }`.
+///
+/// # Errors
+///
+/// Returns `Err` when the path is missing or invalid, or the read fails.
 async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:read missing path")?)?;
 
@@ -113,6 +132,11 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 	Ok(json!({ "buffer": byte_array }))
 }
 
+/// Writes the string at arg 1 to the path at arg 0 and returns `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the path or contents are missing, or the write fails.
 async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
@@ -130,6 +154,12 @@ async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 	Ok(json!(null))
 }
 
+/// Returns metadata for the path at arg 0: timestamps, size, type flags,
+/// `readonly`, and Unix `permissions`.
+///
+/// # Errors
+///
+/// Returns `Err` when the path is missing or invalid, or metadata fails.
 async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:stat missing path")?)?;
 
@@ -205,6 +235,12 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 	Ok(result)
 }
 
+/// Deletes the file or directory tree at arg 0; a missing path succeeds
+/// silently.
+///
+/// # Errors
+///
+/// Returns `Err` when the path is missing or invalid, or removal fails.
 async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:delete missing path")?)?;
 
@@ -233,6 +269,11 @@ async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 	Ok(json!(null))
 }
 
+/// Creates the directory at arg 0 and any missing parents.
+///
+/// # Errors
+///
+/// Returns `Err` when the path is missing or invalid, or creation fails.
 async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:mkdir missing path")?)?;
 
@@ -245,6 +286,13 @@ async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
 	Ok(json!(null))
 }
 
+/// Lists the directory at arg 0 with `name`, `isDirectory` and `isSymlink`
+/// per entry.
+///
+/// # Errors
+///
+/// Returns `Err` when the path is missing or invalid, or the directory cannot
+/// be read.
 async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:readdir missing path")?)?;
 
@@ -287,6 +335,13 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 
 // ── Terminal Handler ────────────────────────────────────────────
 
+/// Handles `terminal:write` and `terminal:resize` against the runtime
+/// terminal provider.
+///
+/// # Errors
+///
+/// Returns `Err` for an unknown terminal method, a missing id, or a failed
+/// write; resize failures are logged and swallowed.
 async fn HandleTerminal(
 	app_handle:&AppHandle,
 
@@ -367,11 +422,15 @@ async fn HandleTerminal(
 
 // ── Search Handler ──────────────────────────────────────────────
 
+/// Acknowledges a search request with an empty result set.
+///
+/// # Errors
+///
+/// Never returns `Err`; the signature matches the other handlers.
 async fn HandleSearch(params:&Value) -> Result<Value, String> {
-	// Search operations are forwarded to the native ripgrep backend.
-	// For now, return empty results - the native rg integration
-	// lives in the Search subsystem and will be wired in a follow-up.
-	let _ = params; // params reserved for future use (query, include, exclude, etc.)
+	// Search operations are not handled here; this returns an empty result
+	// set.
+	let _ = params; // Parameters are accepted but not read.
 
 	dev_log!("nativebus", "search: ack (empty results)");
 
@@ -383,9 +442,14 @@ async fn HandleSearch(params:&Value) -> Result<Value, String> {
 
 // ── Dialog Handler ──────────────────────────────────────────────
 
+/// Acknowledges a dialog request with `null`.
+///
+/// # Errors
+///
+/// Never returns `Err`; no dialog is opened here.
 async fn HandleDialog(_args:&[Value]) -> Result<Value, String> {
-	// Dialog operations (open, save, message) are forwarded to the
-	// Mountain native dialog subsystem.
+	// Dialog operations are acknowledged with a null result; no dialog is
+	// opened here.
 	dev_log!("nativebus", "dialog: ack");
 
 	Ok(json!(null))
@@ -393,6 +457,12 @@ async fn HandleDialog(_args:&[Value]) -> Result<Value, String> {
 
 // ── Status Bar Handler ──────────────────────────────────────────
 
+/// Emits `sky:statusbar:set` for `statusbar:set` and acknowledges other
+/// statusbar methods.
+///
+/// # Errors
+///
+/// Returns `Err` when the emit fails.
 fn HandleStatusBar(
 	app_handle:&AppHandle,
 

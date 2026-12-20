@@ -1,53 +1,70 @@
-//! # Mountain::Shim::SwallowMap
+//! # Mountain::Shim::SwallowMap: pattern-matching decision engine
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pattern-matching decision engine for the Shim: `SwallowAction`
-//! (`Swallow`/`Passthrough`/`Mixed`/`Discard`), `RedirectTarget`
-//! (`Wind`/`Cocoon`/`Mountain`/`Output`/`Sky`/`None`) and an ordered `Rules`
-//! table (status bar, SCM, search, terminal, output, file ops, notifications,
-//! dialogs, quick input, keybindings, themes, configuration, telemetry
-//! discard, gallery) with `decide`, `ShouldSwallow`, `ShouldPassthrough` and
-//! `GetRedirectTarget`.
+//! - `decide(&str) -> (SwallowAction, RedirectTarget)`: checks `Rules` in
+//!   order; the first prefix match wins.
+//! - `ShouldSwallow(&str) -> bool`: true for `Swallow` and `Discard`.
+//! - `ShouldPassthrough(&str) -> bool`: true only for `Passthrough`.
+//! - `GetRedirectTarget(&str) -> RedirectTarget`: returns the rule's target
+//!   only for `Swallow` and `Mixed`; otherwise `None`.
+//! - `MUST` default an unmatched method to `(Passthrough, None)`.
+//! - Refuses to report a redirect for a passthrough or discard method
+//!   (mechanism: `match` in `GetRedirectTarget`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No rule match: `(Passthrough, None)`; `RedirectTarget` is `None` for
-//!   passthrough/discard actions.
+//! - Does not evaluate rules beyond prefix matching and does not expose the
+//!   rule table; `Rules` is private.
 
 /// What to do with an intercepted method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SwallowAction {
+	/// Let the shim handle the method and return its own response.
 	Swallow,
 
+	/// Let the method continue to VS Code.
 	Passthrough,
 
+	/// Handle part of the method and pass part through.
 	Mixed,
 
+	/// Drop the method without a response.
 	Discard,
 }
 
 /// Where to route a swallowed method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RedirectTarget {
+	/// Route to the Wind frontend.
 	Wind,
 
+	/// Route to the Cocoon sidecar.
 	Cocoon,
 
+	/// Route to Mountain's native handlers.
 	Mountain,
 
+	/// Route to the output channel sink.
 	Output,
 
+	/// Route to the Sky workbench.
 	Sky,
 
+	/// No redirect target.
 	None,
 }
 
+/// One prefix rule: the pattern to match, the action to take and the redirect
+/// target.
 struct Rule {
+	/// Method-name prefix this rule matches.
 	pattern:&'static str,
 
+	/// Action to take when `pattern` matches.
 	action:SwallowAction,
 
+	/// Redirect target to report with `action`.
 	Target:RedirectTarget,
 }
 
