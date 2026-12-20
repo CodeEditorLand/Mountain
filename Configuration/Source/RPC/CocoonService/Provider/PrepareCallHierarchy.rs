@@ -1,16 +1,23 @@
-//! # Mountain::RPC::CocoonService::Provider::PrepareCallHierarchy
+//! # Mountain::RPC::CocoonService::Provider::PrepareCallHierarchy: call-hierarchy root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `PrepareCallHierarchy` gRPC handler: resolves the root `CallHierarchyItem`
-//! at a position (array or single object) and wraps each in a
-//! `CallHierarchyCall` with empty `from_ranges`.
+//! - `Fn(&CocoonServiceImpl, ProvideCallHierarchyRequest) ->
+//!   Result<Response<ProvideCallHierarchyResponse>, Status>`: runs the
+//!   registered `PrepareCallHierarchy` provider at `uri`/`position` and wraps
+//!   each returned object in a `CallHierarchyCall` with empty `from_ranges`.
+//! - `MUST` accept either an array of items or a single object.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"prepare call
+//!   hierarchy failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"prepare call hierarchy failed: …"`; cancellation
-//!   and `None` yield the default empty response.
+//! - Cancellation and `Ok(None)` return the default empty response.
+//! - Non-object entries in an item array are skipped.
+//!
+//! Implementation detail: `JSONToItem` maps one item for `Fn`.
 use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;
@@ -27,6 +34,7 @@ use crate::{
 	dev_log,
 };
 
+/// Maps one extension-host hierarchy item object into a `CallHierarchyItem`.
 fn JSONToItem(ItemValue:&Value) -> CallHierarchyItem {
 	let Field = JSONMap::Item(ItemValue);
 
@@ -45,6 +53,12 @@ fn JSONToItem(ItemValue:&Value) -> CallHierarchyItem {
 	}
 }
 
+/// Resolves the call-hierarchy root items and returns one call per object.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

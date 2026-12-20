@@ -1,15 +1,19 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideDefinition
+//! # Mountain::RPC::CocoonService::Provider::ProvideDefinition: go to definition
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves "go to definition" via the registered provider and maps each result
-//! location into the gRPC `Location` shape (`uri`, `range`).
+//! - `Fn(&CocoonServiceImpl, ProvideDefinitionRequest) ->
+//!   Result<Response<ProvideDefinitionResponse>, Status>`: runs the registered
+//!   `ProvideDefinition` provider at `uri`/`position` and maps each result
+//!   location into a proto `Location` (`uri`, `range`).
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Definition
+//!   failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Definition failed: …"`; cancellation and `None`
-//!   yield an empty location list.
+//! - Cancellation and `Ok(None)` return an empty location list.
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::Registry::Trait as _;
@@ -24,6 +28,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Resolves go-to-definition locations and maps them to proto `Location`s.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

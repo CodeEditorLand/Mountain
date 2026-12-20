@@ -1,17 +1,23 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideInlineCompletionItems
+//! # Mountain::RPC::CocoonService::Provider::ProvideInlineCompletionItems: inline completions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `ProvideInlineCompletionItems` gRPC handler: forwards the request (URI,
-//! position, `{triggerKind, selectedCompletionInfo}`) to Cocoon and maps the
-//! `{items}` or array reply into proto `InlineCompletionItem`s
-//! (`insert_text`/`text` alias, `command`, `is_snippet`); empty text is
-//! skipped.
+//! - `Fn(&CocoonServiceImpl, ProvideInlineCompletionRequest) ->
+//!   Result<Response<ProvideInlineCompletionResponse>, Status>`: runs
+//!   `ProvideInlineCompletionItems` with `uri`, `position` and `{ triggerKind,
+//!   selectedCompletionInfo }`, then maps `{ items }` or a top-level array into
+//!   `InlineCompletionItem`s using `insertText` or `text`, `isSnippet`, and
+//!   `command`.
+//! - `MUST` skip entries whose text is empty.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; cancellation and provider errors:
-//!   the default empty response.
+//! - Cancellation and `Ok(None)` return the default empty response.
+//! - Provider errors are logged and turned into the default empty response, not
+//!   a `Status`.
+//! - `range` is always `None`.
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
@@ -24,6 +30,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests inline completions and maps the returned items.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI; provider errors
+/// are logged and returned as an empty response.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -115,8 +127,8 @@ pub async fn Fn(
 					// PascalCase.
 					Some(InlineCompletionItem {
 						command:Command,
-						insert_text:InsertText.to_string(), /* Range hydration deferred to Mountain's
-						                                     * provider impl */
+						insert_text:InsertText.to_string(), /* Range is not
+						                                     * hydrated here */
 						is_snippet:IsSnippet,
 						range:None,
 					})

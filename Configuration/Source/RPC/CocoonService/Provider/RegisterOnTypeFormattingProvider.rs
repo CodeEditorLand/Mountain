@@ -1,20 +1,30 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterOnTypeFormattingProvider
+//! # Mountain::RPC::CocoonService::Provider::RegisterOnTypeFormattingProvider: on-type-formatting provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-side on-type-formatting provider using the
-//! type-formatting-specific request shape (carries trigger characters) and
-//! `ProviderType::Enum::OnTypeFormatting`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: stores a
+//!   provider registration for `Request.handle` with type
+//!   `ProviderType::Enum::OnTypeFormatting`, selector `[{"language":
+//!   <language_selector>}]`, no options and sidecar `"cocoon-main"`, then
+//!   replies `Empty`. `Request` is `RegisterOnTypeFormattingProviderRequest`,
+//!   which also carries trigger characters.
+//! - Refuses nothing: always returns `Ok(Empty)` (mechanism: no error path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not store the request's trigger characters; only handle, selector and
+//!   extension id reach the provider registry.
+//! - Does not validate `Request.handle`, `Request.language_selector` or
+//!   `Request.extension_id`.
+//! - Does not deduplicate providers.
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
 use Vine::Generated::{Empty, RegisterOnTypeFormattingProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Registers an on-type-formatting provider in the extension provider registry
+/// and replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

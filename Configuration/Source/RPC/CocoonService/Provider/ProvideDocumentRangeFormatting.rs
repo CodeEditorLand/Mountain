@@ -1,16 +1,22 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentRangeFormatting
+//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentRangeFormatting: range formatting
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a document-range-formatting request to the registered provider via
-//! the cancellable `ProvideDocumentRangeFormatting` run with range and fixed
-//! `{tabSize: 4, insertSpaces: true}` options.
+//! - `Fn(&CocoonServiceImpl, ProvideDocumentRangeFormattingRequest) ->
+//!   Result<Response<ProvideDocumentRangeFormattingResponse>, Status>`: runs
+//!   `ProvideDocumentRangeFormattingEdits` for `uri`, the request range and
+//!   fixed `{ insertSpaces: true, tabSize: 4 }` options, returning the default
+//!   empty response on success.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Document range
+//!   formatting failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Document range formatting failed: …"`;
-//!   cancellation returns an empty response.
+//! - The provider result is discarded; cancellation and success both return the
+//!   default empty response.
+//! - Formatting options are fixed and ignore any client-provided options.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
@@ -22,6 +28,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests range-formatting edits and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

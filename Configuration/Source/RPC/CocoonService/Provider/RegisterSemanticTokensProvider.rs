@@ -1,20 +1,30 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterSemanticTokensProvider
+//! # Mountain::RPC::CocoonService::Provider::RegisterSemanticTokensProvider: semantic-tokens provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-side semantic-tokens provider using the
-//! semantic-tokens-specific request shape (which carries the legend) and
-//! `ProviderType::Enum::SemanticTokens`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: stores a
+//!   provider registration for `Request.handle` with type
+//!   `ProviderType::Enum::SemanticTokens`, selector `[{"language":
+//!   <language_selector>}]`, no options and sidecar `"cocoon-main"`, then
+//!   replies `Empty`. `Request` is `RegisterSemanticTokensProviderRequest`,
+//!   which also carries the legend.
+//! - Refuses nothing: always returns `Ok(Empty)` (mechanism: no error path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not store the request's legend; only handle, selector and extension
+//!   id reach the provider registry.
+//! - Does not validate `Request.handle`, `Request.language_selector` or
+//!   `Request.extension_id`.
+//! - Does not deduplicate providers.
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
 use Vine::Generated::{Empty, RegisterSemanticTokensProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Registers a semantic-tokens provider in the extension provider registry and
+/// replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

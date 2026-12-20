@@ -1,16 +1,22 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideInlayHints
+//! # Mountain::RPC::CocoonService::Provider::ProvideInlayHints: inlay hints
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards an inlay-hints request to the registered provider via the
-//! cancellable `ProvideInlayHints` run, converting the protobuf range into the
-//! `{StartLineNumber, StartColumn, EndLineNumber, EndColumn}` JSON shape.
+//! - `Fn(&CocoonServiceImpl, ProvideInlayHintsRequest) ->
+//!   Result<Response<ProvideInlayHintsResponse>, Status>`: runs the registered
+//!   `ProvideInlayHints` provider for `uri` and the range converted to `{
+//!   StartLineNumber, StartColumn, EndLineNumber, EndColumn }`, returning the
+//!   default empty response on success.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Inlay hints
+//!   failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Inlay hints failed: …"`; cancellation returns an
-//!   empty response.
+//! - The provider result is discarded; cancellation and success both return the
+//!   default empty response.
+//! - Missing range bounds default to line and column `0`.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
@@ -19,6 +25,12 @@ use Vine::Generated::{ProvideInlayHintsRequest, ProvideInlayHintsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests inlay hints for a range and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

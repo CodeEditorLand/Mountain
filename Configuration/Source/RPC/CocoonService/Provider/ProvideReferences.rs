@@ -1,16 +1,20 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideReferences
+//! # Mountain::RPC::CocoonService::Provider::ProvideReferences: find references
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves "find references" via the registered provider (with
-//! `includeDeclaration: true`) and maps each result into the gRPC `Location`
-//! shape (`uri`, `range`).
+//! - `Fn(&CocoonServiceImpl, ProvideReferencesRequest) ->
+//!   Result<Response<ProvideReferencesResponse>, Status>`: runs the registered
+//!   `ProvideReferences` provider at `uri`/`position` with `includeDeclaration:
+//!   true` and maps each result into a proto `Location`.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"References
+//!   failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"References failed: …"`; cancellation and `None`
-//!   yield an empty location list.
+//! - Cancellation and `Ok(None)` return an empty location list.
+//! - The declaration is always included; there is no flag to exclude it.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
@@ -26,6 +30,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Resolves references and maps them to proto `Location`s.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

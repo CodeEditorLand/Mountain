@@ -1,16 +1,24 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCompletionItems
+//! # Mountain::RPC::CocoonService::Provider::ProvideCompletionItems: completion items
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a completion request to the registered provider and projects the
-//! suggestions into the gRPC `CompletionItem` shape (`label`, `kind`, `detail`,
-//! `insert_text`).
+//! - `Fn(&CocoonServiceImpl, ProvideCompletionItemsRequest) ->
+//!   Result<Response<ProvideCompletionItemsResponse>, Status>`: runs
+//!   `ProvideCompletions` with `uri`, `position` and a `CompletionContext`
+//!   whose trigger kind is `Invoke`, then maps each suggestion to a
+//!   `CompletionItem` (`label`, `kind`, `detail`, `insert_text`).
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Completions
+//!   failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Completions failed: …"`; cancellation and `None`
-//!   yield an empty item list.
+//! - Cancellation and `Ok(None)` return an empty item list.
+//! - `documentation` is always empty; text edits, commands and additional text
+//!   edits are not mapped.
+//! - The trigger kind is always `Invoke`; only `trigger_character` is
+//!   forwarded.
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::{
@@ -25,6 +33,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests completions and maps the suggestions into `CompletionItem`s.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

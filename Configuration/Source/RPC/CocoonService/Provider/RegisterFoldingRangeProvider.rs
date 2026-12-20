@@ -1,19 +1,27 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterFoldingRangeProvider
+//! # Mountain::RPC::CocoonService::Provider::RegisterFoldingRangeProvider: folding-range provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-side folding-range provider
-//! (`ProviderType::Enum::FoldingRange`).
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: stores a
+//!   provider registration for `Request.handle` with type
+//!   `ProviderType::Enum::FoldingRange`, selector `[{"language":
+//!   <language_selector>}]`, no options and sidecar `"cocoon-main"`, then
+//!   replies `Empty`.
+//! - Refuses nothing: always returns `Ok(Empty)` (mechanism: no error path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not validate `Request.handle`, `Request.language_selector` or
+//!   `Request.extension_id`.
+//! - Does not deduplicate providers.
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
 use Vine::Generated::{Empty, RegisterProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Registers a folding-range provider in the extension provider registry and
+/// replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

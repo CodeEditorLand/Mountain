@@ -1,16 +1,22 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideOnTypeFormatting
+//! # Mountain::RPC::CocoonService::Provider::ProvideOnTypeFormatting: on-type formatting
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards an on-type-formatting request to the registered provider via the
-//! cancellable `ProvideOnTypeFormatting` run with the typed character and fixed
-//! `{tabSize: 4, insertSpaces: true}` options.
+//! - `Fn(&CocoonServiceImpl, ProvideOnTypeFormattingRequest) ->
+//!   Result<Response<ProvideOnTypeFormattingResponse>, Status>`: runs
+//!   `ProvideOnTypeFormattingEdits` for `uri`, `position`, the typed
+//!   `character` and fixed `{ insertSpaces: true, tabSize: 4 }` options,
+//!   returning the default empty response on success.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"On-type
+//!   formatting failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"On-type formatting failed: …"`; cancellation
-//!   returns an empty response.
+//! - The provider result is discarded; cancellation and success both return the
+//!   default empty response.
+//! - Formatting options are fixed and ignore any client-provided options.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
@@ -22,6 +28,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests on-type formatting edits and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

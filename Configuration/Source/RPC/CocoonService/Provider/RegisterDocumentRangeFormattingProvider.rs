@@ -1,19 +1,27 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentRangeFormattingProvider
+//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentRangeFormattingProvider: range-formatting provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-side document-range-formatting provider
-//! (`ProviderType::Enum::DocumentRangeFormatting`).
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: stores a
+//!   provider registration for `Request.handle` with type
+//!   `ProviderType::Enum::DocumentRangeFormatting`, selector `[{"language":
+//!   <language_selector>}]`, no options and sidecar `"cocoon-main"`, then
+//!   replies `Empty`.
+//! - Refuses nothing: always returns `Ok(Empty)` (mechanism: no error path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not validate `Request.handle`, `Request.language_selector` or
+//!   `Request.extension_id`.
+//! - Does not deduplicate providers.
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
 use Vine::Generated::{Empty, RegisterProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Registers a document-range-formatting provider in the extension provider
+/// registry and replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

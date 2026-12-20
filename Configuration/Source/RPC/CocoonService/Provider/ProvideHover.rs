@@ -1,16 +1,19 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideHover
+//! # Mountain::RPC::CocoonService::Provider::ProvideHover: hover content
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Looks up a hover from the registered provider and joins multiple content
-//! pieces with a Markdown horizontal-rule separator (`\n---\n`), mapping the
-//! optional range to the gRPC shape.
+//! - `Fn(&CocoonServiceImpl, ProvideHoverRequest) ->
+//!   Result<Response<ProvideHoverResponse>, Status>`: runs the registered
+//!   `ProvideHover` provider at `uri`/`position`, joins content values with
+//!   `\n---\n` into `markdown` and maps the optional range.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Hover failed:
+//!   "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Hover failed: …"`; cancellation and `None` yield
-//!   an empty markdown response.
+//! - Cancellation and `Ok(None)` return an empty markdown string and no range.
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::Registry::Trait as _;
@@ -23,6 +26,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Returns hover markdown joined from the provider's content values.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

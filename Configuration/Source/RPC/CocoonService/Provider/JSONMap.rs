@@ -1,28 +1,33 @@
-//! # Provider::JSONMap: shared vscode JSON to proto mappers
+//! # Mountain::RPC::CocoonService::Provider::JSONMap: shared vscode JSON to proto mappers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maps the JSON shapes VS Code's extension host sends for hierarchy items
-//! (`vscode.URI`, `vscode.Position`, `vscode.Range` and the shared item
-//! fields) into the proto `Uri`, `Position`, `Range` and `Item` values.
+//! - `URI(Option<&Value>) -> Option<Uri>`, `Position(&Value) -> Position`,
+//!   `Range(Option<&Value>) -> Option<Range>` and `Item(&Value) -> Item`: map
+//!   the JSON shapes VS Code's extension host sends for hierarchy items into
+//!   proto values.
+//! - `MUST` accept both `line`/`Line` and `character`/`Character` spellings,
+//!   and both `[start, end]` and `{ start, end }` ranges.
+//! - `MUST` resolve a URI from a plain string, an `external` field, or
+//!   `scheme://authority/path`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `PrepareCallHierarchy` and `PrepareTypeHierarchy` read the same
-//! extension-host JSON and differ only in the proto item type they build. One
-//! mapper keeps the fallback rules in one place: `line`/`Line`,
-//! `character`/`Character`, a `[start, end]` pair or `{ start, end }`, and
-//! `external` or `scheme://authority/path`.
+//! - Absent or malformed fields map to a proto default or `None`; nothing is
+//!   validated beyond the presence checks.
 //!
-//! ## What it refuses
+//! Because: `PrepareCallHierarchy` and `PrepareTypeHierarchy` read the same
+//! extension-host JSON and differ only in the proto item type they build.
 //!
-//! Nothing: an absent or malformed field maps to the proto default.
+//! Cohesive mechanism: `URI`, `Position`, `Range` and `Item` share the
+//! hierarchy-item fallback rules; splitting would duplicate them.
 
 use serde_json::Value;
 use Vine::Generated::{Position, Range, Uri};
 
 /// Maps a serialized `vscode.URI` (object with `external`/`scheme`/`path`
-/// fields, or a plain string) into the proto `URI`.
+/// fields, or a plain string) into the proto `Uri`, or `None` when no form
+/// matches.
 pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
 	let V = URIValue?;
 

@@ -1,14 +1,21 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideWorkSpaceSymbols
+//! # Mountain::RPC::CocoonService::Provider::ProvideWorkSpaceSymbols: workspace-symbol request handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a workspace-symbols query to the registered provider via the
-//! cancellable `ProvideWorkSpaceSymbols` run.
+//! - `Fn(<Service>, <Request>) ->
+//!   Result<Response<ProvideWorkSpaceSymbolsResponse>, Status>`: forwards
+//!   `Request.query` to `Environment.ProvideWorkSpaceSymbols` under a
+//!   cancellable `"ProvideWorkSpaceSymbols"` run and replies with a default
+//!   (empty) response on completion or cancellation.
+//! - Refuses provider failures with `Status::internal` `"Workspace symbols
+//!   failed: ..."` (mechanism: `Result`/`match` on the `Err` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider errors: `Status::internal` with `"Workspace symbols failed: …"`;
-//!   cancellation returns an empty response.
+//! - Does not return provider symbols; both the `Ok` and cancelled paths reply
+//!   with `ProvideWorkSpaceSymbolsResponse::default()`.
+//! - Does not guarantee end-to-end cancellation; `RunCancellable` registers a
+//!   Mountain-local operation id because the typed request carries no id.
 use tonic::{Response, Status};
 use Common::LanguageFeature::Registry::Trait as _;
 use Vine::Generated::{
@@ -18,6 +25,8 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Forwards the workspace-symbol query to the environment and replies with an
+/// empty response.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

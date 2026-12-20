@@ -1,15 +1,21 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCodeActions
+//! # Mountain::RPC::CocoonService::Provider::ProvideCodeActions: code actions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a code-actions request to the registered provider via the
-//! cancellable `ProvideCodeActions` run with range and an empty-diagnostics
-//! context; currently always returns an empty list pending action-DTO mapping.
+//! - `Fn(&CocoonServiceImpl, ProvideCodeActionsRequest) ->
+//!   Result<Response<ProvideCodeActionsResponse>, Status>`: runs the registered
+//!   `ProvideCodeActions` provider with the request range and an
+//!   empty-diagnostics context, returning an empty `actions` list.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Code actions
+//!   failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Code actions failed: …"`.
+//! - The provider result is discarded: no action DTO mapping exists, and
+//!   cancellation or success both return an empty list.
+//! - `context.diagnostics` is always empty and `context.only` is always `null`.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
@@ -18,6 +24,12 @@ use Vine::Generated::{ProvideCodeActionsRequest, ProvideCodeActionsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests code actions and returns an empty `actions` list.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

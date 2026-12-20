@@ -1,15 +1,20 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideFoldingRanges
+//! # Mountain::RPC::CocoonService::Provider::ProvideFoldingRanges: folding ranges
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a folding-ranges request to the registered provider via the
-//! cancellable `ProvideFoldingRanges` run.
+//! - `Fn(&CocoonServiceImpl, ProvideFoldingRangesRequest) ->
+//!   Result<Response<ProvideFoldingRangesResponse>, Status>`: runs the
+//!   registered `ProvideFoldingRanges` provider for `uri` and returns the
+//!   default empty response on success.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"Folding ranges
+//!   failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Folding ranges failed: …"`; cancellation returns
-//!   an empty response.
+//! - The provider result is discarded; cancellation and success both return the
+//!   default empty response.
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::Registry::Trait as _;
@@ -20,6 +25,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Requests folding ranges for the document and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

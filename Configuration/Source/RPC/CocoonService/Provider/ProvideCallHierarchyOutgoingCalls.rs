@@ -1,14 +1,18 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCallHierarchyOutgoingCalls
+//! # Mountain::RPC::CocoonService::Provider::ProvideCallHierarchyOutgoingCalls: outgoing calls
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a call-hierarchy outgoing request to the registered provider via
-//! the cancellable `ProvideCallHierarchyOutgoingCalls` run with `{name, uri}`.
+//! - `Fn(&CocoonServiceImpl, ProvideCallHierarchyRequest) ->
+//!   Result<Response<ProvideCallHierarchyResponse>, Status>`: runs the
+//!   registered `ProvideCallHierarchyOutgoingCalls` provider with `{ name, uri
+//!   }` and returns the default empty response on success.
+//! - Refuses provider errors with `Status::internal` prefixed `"call hierarchy
+//!   outgoing failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider errors: `Status::internal` with `"call hierarchy outgoing failed:
-//!   …"`; cancellation returns an empty response.
+//! - The provider result is discarded; cancellation and success both return the
+//!   default empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::LanguageFeature::Registry::Trait as _;
@@ -19,6 +23,11 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Forwards an outgoing-call request to the provider.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

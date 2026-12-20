@@ -1,14 +1,18 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideTypeHierarchySubtypes
+//! # Mountain::RPC::CocoonService::Provider::ProvideTypeHierarchySubtypes: type subtypes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a type-hierarchy subtypes request to the registered provider via
-//! the cancellable `ProvideTypeHierarchySubtypes` run with `{name, uri}`.
+//! - `Fn(&CocoonServiceImpl, ProvideTypeHierarchyRequest) ->
+//!   Result<Response<ProvideTypeHierarchyResponse>, Status>`: runs the
+//!   registered `ProvideTypeHierarchySubtypes` provider with `{ name, uri }`
+//!   and returns the default empty response on success.
+//! - Refuses provider errors with `Status::internal` prefixed `"type hierarchy
+//!   subtypes failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider errors: `Status::internal` with `"type hierarchy subtypes failed:
-//!   …"`; cancellation returns an empty response.
+//! - The provider result is discarded; cancellation and success both return the
+//!   default empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::LanguageFeature::Registry::Trait as _;
@@ -19,6 +23,11 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Forwards a type-hierarchy subtypes request to the provider.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

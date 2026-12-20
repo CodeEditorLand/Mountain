@@ -1,16 +1,23 @@
-//! # Mountain::RPC::CocoonService::Provider::PrepareTypeHierarchy
+//! # Mountain::RPC::CocoonService::Provider::PrepareTypeHierarchy: type-hierarchy root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `PrepareTypeHierarchy` gRPC handler: resolves the root `TypeHierarchyItem`
-//! at a position (accepting an array or single object) and maps JSON fields
-//! into the gRPC `TypeHierarchyItem` shape.
+//! - `Fn(&CocoonServiceImpl, ProvideTypeHierarchyRequest) ->
+//!   Result<Response<ProvideTypeHierarchyResponse>, Status>`: runs the
+//!   registered `PrepareTypeHierarchy` provider at `uri`/`position` and maps
+//!   each returned object into a `TypeHierarchyItem`.
+//! - `MUST` accept either an array of items or a single object.
+//! - Refuses `Request` ... `uri` when `Url::parse` fails (mechanism: `Result`
+//!   returning `Status::invalid_argument`).
+//! - Refuses provider errors with `Status::internal` prefixed `"prepare type
+//!   hierarchy failed: "` (mechanism: `match` on the outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"prepare type hierarchy failed: …"`; cancellation
-//!   and `None` yield the default empty response.
+//! - Cancellation and `Ok(None)` return the default empty response.
+//! - Non-object entries in an item array are skipped.
+//!
+//! Implementation detail: `JSONToItem` maps one item for `Fn`.
 use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;
@@ -26,6 +33,7 @@ use crate::{
 	dev_log,
 };
 
+/// Maps one extension-host hierarchy item object into a `TypeHierarchyItem`.
 fn JSONToItem(ItemValue:&Value) -> TypeHierarchyItem {
 	let Field = JSONMap::Item(ItemValue);
 
@@ -44,6 +52,12 @@ fn JSONToItem(ItemValue:&Value) -> TypeHierarchyItem {
 	}
 }
 
+/// Resolves the type-hierarchy root items and returns the mapped items.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for an unparseable URI and
+/// `Status::internal` when the provider run fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
