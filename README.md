@@ -597,12 +597,16 @@ cargo test -p Mountain --features Test
 cargo test -p Mountain \
   --test Discard --test OpenTextDocument --test TileCohort \
   --test Boundary --test RPC_Route_Gate --test ProviderLookup --test RPC_Dispatch
+
+# Full Mountain gate chain (all 12 gate targets + minimal-feature build)
+bash Test/Gate.sh
 ```
 
-The full `cargo test -p Mountain` suite has an unrelated pre-existing
-`ManagedSettings` `Normalize` failure at
-`Configuration/Source/IPC/WindServiceHandlers/ManagedSettings/Normalize.rs:375,395,404`;
-the gate targets above pass.
+The full `cargo test -p Mountain` suite is green (lib 82, 12 gate targets
+including `Route`, `RouteGenerated`, `RouteSmoke`, `ChannelServer`, inline
+13/1 ignored). `Test/Gate.sh` runs the same gate targets plus
+`cargo check -p Mountain --no-default-features --features MistNative --offline`
+and prints one receipt line per gate.
 
 ### Run 🚀
 
