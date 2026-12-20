@@ -24,17 +24,27 @@ use crate::dev_log;
 
 /// Drains queued messages, stopping at the first emit failure.
 pub(crate) async fn Fn(Server:&TauriIPCServer) {
-	let mut queue = M!(Take_Ok(Server.message_queue.lock(), queue, e, {
-		dev_log!(
-			"ipc",
-			"error: [TauriIPCServer] Failed to access Message queue: {}",
-			e
-		);
+	loop {
+		let Message = {
+			let mut queue =
+				M!(Take_Ok(Server.message_queue.lock(), queue, e, {
+					dev_log!(
+						"ipc",
+						"error: [TauriIPCServer] Failed to access Message \
+						 queue: {}",
+						e
+					);
 
-		return;
-	}));
+					return;
+				}));
 
-	while let Some(Message) = queue.pop() {
+			queue.pop()
+		};
+
+		let Some(Message) = Message else {
+			break;
+		};
+
 		match Server.EmitMessage(&Message).await {
 			Err(e) => {
 				dev_log!(
@@ -44,7 +54,9 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 				);
 
 				// Put the Message back in the queue
-				queue.insert(0, Message);
+				if let Ok(mut queue) = Server.message_queue.lock() {
+					queue.insert(0, Message);
+				}
 
 				break;
 			},
@@ -53,9 +65,12 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 		}
 	}
 
+	let Remaining =
+		Server.message_queue.lock().map(|queue| queue.len()).unwrap_or(0);
+
 	dev_log!(
 		"ipc",
 		"[TauriIPCServer] Message queue processed, {} messages remaining",
-		queue.len()
+		Remaining
 	);
 }
