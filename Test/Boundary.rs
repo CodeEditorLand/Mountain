@@ -9,16 +9,16 @@
 //!   product crates.
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Mountain tree has
 //!   no forbidden references, research files, forbidden dependencies or local
-//!   classification ledgers, `Silent == 0`, 401 generated rows (401 candidate
-//!   rows today), the unclassified set equals the passthrough rows the Water
-//!   route partition does not classify, and `Passed()` is true iff no candidate
-//!   row and no unclassified row remain.
+//!   classification ledgers, `Silent == 0`, 402 generated rows (0 candidate
+//!   rows today; all rows `ProductTile`), the unclassified set equals the
+//!   passthrough rows the Water route partition does not classify, and
+//!   `Passed()` is true iff no candidate row and no unclassified row remain.
 //!
 //! ## Limits
 //!
-//! - The live test asserts the documented current state (candidate rows 401)
-//!   and flips to `Passed()` automatically once Water Emit emits only
-//!   observed/classified ProductTile rows and the route gaps close.
+//! - The live test asserts the documented current state (402 generated rows,
+//!   0 candidate rows) and keeps `Passed()` tied to the route partition and
+//!   `RouteState.json` corroboration evidence.
 //! - Requires `Water_Generated`; compiled out of the default feature set.
 
 #![cfg(feature = "Water_Generated")]
@@ -123,9 +123,9 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert_eq!(Summary.Silent, 0, "silent nulls");
 
-	assert_eq!(Summary.Generated_Rows, 401, "generated rows");
+	assert_eq!(Summary.Generated_Rows, 402, "generated rows");
 
-	assert_eq!(Summary.Generated_Candidate_Rows, 401, "candidate rows");
+	assert_eq!(Summary.Generated_Candidate_Rows, 0, "candidate rows");
 
 	assert_eq!(Summary.Unclassified, Expected, "unclassified passthrough rows");
 
@@ -236,7 +236,7 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
-	assert!(Detail.contains("candidate 401"), "{Detail}");
+	assert!(Detail.contains("candidate 0"), "{Detail}");
 
 	assert!(
 		Detail.contains(&format!(

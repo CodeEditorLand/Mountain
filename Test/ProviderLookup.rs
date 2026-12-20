@@ -6,20 +6,22 @@
 //!   `Generated::Index::Surfaces::SURFACES`, `Generated::Matrix::TILE` and
 //!   `Generated::Index::Surfaces::NATIVE` match
 //!   `../Water/Target/Map/Mountain.json` and the unique surface set of
-//!   `../Water/Target/Dictionary.json` (401 rows, 28 Native).
+//!   `../Water/Target/Dictionary.json` (402 generated product rows: 28 Native /
+//!   374 Passthrough; map and dictionary carry 403 rows).
 //! - `ParityReceiptCounts`: asserts `../Water/Target/Parity.json` and
-//!   `../Water/Target/receipts/Parity.json` report declared 402, observed 398,
-//!   unexercised 4 and mismatch 0.
+//!   `../Water/Target/receipts/Parity.json` report declared 404, observed +
+//!   unexercised == declared, and mismatch 0.
 //! - `OverrideAndNativeResolution`: asserts `ProviderLookup::ResolveFeature`
 //!   maps a `ProviderType` through the generated feature map, prefers the
 //!   authored `Override::Surfaces` row under `Water_Override`, and that
 //!   `Generated::Index::Contract::Registry::Native`/`Handle` replay a Native
 //!   row.
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
-//!   schema language-feature symbol, the 401 map/dictionary/generated rows, the
-//!   29 `ProviderType` mappings, the 28 Native handlers and the 2 authored
-//!   overrides resolve to the same surface identity; records the 4 unmapped
-//!   schema interface symbols as explicit absence (no invented mapping).
+//!   schema language-feature symbol, the 402 generated rows, the 403
+//!   map/dictionary rows, the 29 `ProviderType` mappings, the 28
+//!   Native handlers and the 2 authored overrides resolve to the same surface
+//!   identity; records the 4 unmapped schema interface symbols as explicit
+//!   absence (no invented mapping).
 //! - `MountainParityReceiptIsWrittenAndDeterministic`: writes
 //!   `../Water/Target/receipts/Mountain.json` with parity counts and input
 //!   digests, and asserts the bytes are deterministic.
@@ -90,7 +92,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		.and_then(Value::as_array)
 		.expect("Map/Mountain.json files array");
 
-	assert_eq!(Files.len(), 401, "map row count");
+	assert_eq!(Files.len(), 403, "map row count");
 
 	let MapSurfaces:BBTreeSet<String> = Files
 		.iter()
@@ -102,7 +104,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		})
 		.collect();
 
-	assert_eq!(MapSurfaces.len(), 401, "map unique surface count");
+	assert_eq!(MapSurfaces.len(), 403, "map unique surface count");
 
 	let Dictionary = JSON("Dictionary.json");
 
@@ -116,37 +118,52 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		})
 		.collect();
 
-	assert_eq!(DictionarySurfaces.len(), 401, "dictionary unique count");
+	assert_eq!(DictionarySurfaces.len(), 403, "dictionary unique count");
 	assert_eq!(MapSurfaces, DictionarySurfaces, "map equals dictionary");
 
 	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
 
-	assert_eq!(GeneratedRows.len(), 401, "generated row count");
+	assert_eq!(GeneratedRows.len(), 402, "generated row count");
 
 	let GeneratedSurfaces:BBTreeSet<&str> =
 		GeneratedRows.iter().map(|Row| Row.Surface).collect();
 
-	assert_eq!(GeneratedSurfaces.len(), 401, "generated unique count");
-	assert_eq!(
-		GeneratedSurfaces,
-		MapSurfaces.iter().map(String::as_str).collect::<BBTreeSet<_>>(),
-		"generated equals map"
+	assert_eq!(GeneratedSurfaces.len(), 402, "generated unique count");
+	assert!(
+		GeneratedSurfaces
+			.iter()
+			.all(|Surface| MapSurfaces.contains(*Surface)),
+		"generated product rows are a subset of the augmented map candidates"
 	);
 
-	for File in Files {
-		let Surface = File.get("surface").and_then(Value::as_str).unwrap();
+	for Row in GeneratedRows {
+		let File = Files
+			.iter()
+			.find(|File| {
+				File.get("surface").and_then(Value::as_str)
+					== Some(Row.Surface)
+			})
+			.unwrap_or_else(|| panic!("missing map row for {}", Row.Surface));
+
 		let Tile = File.get("tile").and_then(Value::as_str).unwrap();
 		let Match = File.get("match").and_then(Value::as_str).unwrap();
 
-		let Row = Generated::Index::Contract::Registry::Find(Surface)
-			.unwrap_or_else(|| panic!("missing generated row for {Surface}"));
+		let RegistryRow =
+			Generated::Index::Contract::Registry::Find(Row.Surface)
+				.unwrap_or_else(|| {
+					panic!("missing generated row for {}", Row.Surface)
+				});
 
-		assert_eq!(Row.Tile, Tile, "tile for {Surface}");
-		assert_eq!(Row.Match, Match, "match for {Surface}");
-		assert_eq!(Row.State, "Generated", "state for {Surface}");
+		assert_eq!(RegistryRow.Tile, Tile, "tile for {}", Row.Surface);
+		assert_eq!(RegistryRow.Match, Match, "match for {}", Row.Surface);
+		assert_eq!(
+			RegistryRow.State, "ProductTile",
+			"state for {}",
+			Row.Surface
+		);
 	}
 
-	assert_eq!(Generated::Matrix::TILE.len(), 401, "matrix row count");
+	assert_eq!(Generated::Matrix::TILE.len(), 402, "matrix row count");
 
 	for (Tile, Surface, Match) in Generated::Matrix::TILE.iter() {
 		let Row = Generated::Index::Contract::Registry::Find(Surface)
@@ -165,7 +182,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		.count();
 
 	assert_eq!(NativeRows, 28, "Native row count");
-	assert_eq!(PassthroughRows, 373, "Passthrough row count");
+	assert_eq!(PassthroughRows, 374, "Passthrough row count");
 	assert_eq!(
 		Generated::Index::Surfaces::NATIVE.len(),
 		28,
@@ -208,7 +225,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 /// Asserts the Water parity receipt partition stays consistent.
 ///
-/// The declared set is pinned (402); `observed`/`unexercised` move as probe
+/// The declared set is pinned (404); `observed`/`unexercised` move as probe
 /// coverage grows, so the test checks the partition arithmetic
 /// (`observed + unexercised == declared`) and zero mismatches instead of a
 /// stale snapshot.
@@ -225,7 +242,7 @@ fn ParityReceiptCounts() {
 
 		let Unexercised = Counts.get("unexercised").and_then(Value::as_u64);
 
-		assert_eq!(Declared, Some(402), "{Relative} declared");
+		assert_eq!(Declared, Some(404), "{Relative} declared");
 
 		assert_eq!(
 			Observed.and_then(|Item| Unexercised.map(|Other| Item + Other)),
@@ -290,7 +307,7 @@ fn OverrideAndNativeResolution() {
 	);
 
 	#[cfg(not(feature = "Water_Override"))]
-	assert_eq!(Resolution.State, "Generated", "generated row without override");
+	assert_eq!(Resolution.State, "ProductTile", "generated row without override");
 
 	assert_eq!(
 		ProviderLookup::ResolveFeature(ProviderType::Enum::WorkspaceSymbol),
@@ -620,7 +637,8 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(API.len(), 156, "schema api count");
 
-	// Dictionary, map and generated table are the same 401 unique surfaces.
+	// Dictionary and map carry the same 403 surfaces;
+	// the generated product table holds the 402 ProductTile subset.
 	let DictionarySurfaces:BBTreeSet<String> = Dictionary
 		.get("surfaces")
 		.and_then(Value::as_array)
@@ -631,12 +649,12 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		})
 		.collect();
 
-	assert_eq!(DictionarySurfaces.len(), 401, "dictionary unique count");
+	assert_eq!(DictionarySurfaces.len(), 403, "dictionary unique count");
 
 	let Files =
 		Map.get("files").and_then(Value::as_array).expect("map files array");
 
-	assert_eq!(Files.len(), 401, "map row count");
+	assert_eq!(Files.len(), 403, "map row count");
 
 	assert_eq!(
 		Map.get("route").and_then(Value::as_str),
@@ -680,7 +698,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		);
 	}
 
-	assert_eq!(MapRows.len(), 401, "map unique surface count");
+	assert_eq!(MapRows.len(), 403, "map unique surface count");
 
 	let MapSurfaces:BBTreeSet<String> = MapRows.keys().cloned().collect();
 
@@ -688,7 +706,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
 
-	assert_eq!(GeneratedRows.len(), 401, "generated row count");
+	assert_eq!(GeneratedRows.len(), 402, "generated row count");
 
 	let mut GeneratedSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
@@ -709,7 +727,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			Row.Surface
 		);
 
-		assert_eq!(Row.State, "Generated", "state for {}", Row.Surface);
+		assert_eq!(Row.State, "ProductTile", "state for {}", Row.Surface);
 
 		assert_eq!(Row.Match, "exact", "match for {}", Row.Surface);
 
@@ -761,11 +779,11 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		{
 			"Override"
 		} else {
-			"Generated"
+			"ProductTile"
 		};
 
 		#[cfg(not(feature = "Water_Override"))]
-		let ExpectedState = "Generated";
+		let ExpectedState = "ProductTile";
 
 		assert_eq!(
 			Resolution.State, ExpectedState,
@@ -774,11 +792,18 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		);
 	}
 
-	assert_eq!(GeneratedSurfaces, MapSurfaces, "generated equals map");
+	assert!(
+		GeneratedSurfaces
+			.iter()
+			.all(|Surface| MapSurfaces.contains(Surface)),
+		"generated equals map product subset"
+	);
 
-	assert_eq!(
-		GeneratedSurfaces, DictionarySurfaces,
-		"generated equals dictionary"
+	assert!(
+		GeneratedSurfaces
+			.iter()
+			.all(|Surface| DictionarySurfaces.contains(Surface)),
+		"generated equals dictionary product subset"
 	);
 
 	let NativeRows =
@@ -791,7 +816,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(NativeRows, 28, "Native row count");
 
-	assert_eq!(PassthroughRows, 373, "Passthrough row count");
+	assert_eq!(PassthroughRows, 374, "Passthrough row count");
 
 	// Every schema language method surface resolves through map, dictionary
 	// and generated tables with the same identity.
@@ -1228,7 +1253,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		#[cfg(not(feature = "Water_Override"))]
 		assert_eq!(
-			Resolution.State, "Generated",
+			Resolution.State, "ProductTile",
 			"generated row without override for {}",
 			Override.Surface
 		);
@@ -1331,22 +1356,22 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 
 	assert_eq!(Written["counts"]["schemaApi"].as_u64(), Some(156));
 
-	assert_eq!(Written["counts"]["dictionaryUnique"].as_u64(), Some(401));
+	assert_eq!(Written["counts"]["dictionaryUnique"].as_u64(), Some(403));
 
-	assert_eq!(Written["counts"]["mapRows"].as_u64(), Some(401));
+	assert_eq!(Written["counts"]["mapRows"].as_u64(), Some(403));
 
-	assert_eq!(Written["counts"]["generatedRows"].as_u64(), Some(401));
+	assert_eq!(Written["counts"]["generatedRows"].as_u64(), Some(402));
 
 	assert_eq!(Written["counts"]["generatedNativeRows"].as_u64(), Some(28));
 
 	assert_eq!(
 		Written["counts"]["generatedPassthroughRows"].as_u64(),
-		Some(373)
+		Some(374)
 	);
 
-	assert_eq!(Written["counts"]["generatedFiles"].as_u64(), Some(409));
+	assert_eq!(Written["counts"]["generatedFiles"].as_u64(), Some(410));
 
-	assert_eq!(Written["counts"]["generatedRsFiles"].as_u64(), Some(407));
+	assert_eq!(Written["counts"]["generatedRsFiles"].as_u64(), Some(408));
 
 	assert_eq!(Written["counts"]["featureMapEntries"].as_u64(), Some(29));
 

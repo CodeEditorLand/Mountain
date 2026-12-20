@@ -64,7 +64,7 @@ use crate::{
 };
 
 /// Expected dispatch row count from the generated RPC table.
-pub const EXPECTED_DISPATCH:usize = 545;
+pub const EXPECTED_DISPATCH:usize = 565;
 
 /// Expected explicit gap shapes as `(surface, shape)` pairs.
 pub const EXPECTED_GAPS:[(&str, &str); 3] = [

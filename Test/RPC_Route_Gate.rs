@@ -15,9 +15,9 @@
 //! - `Route_Gate_Fails_On_Silent_Null`: proves `Silent != 0` fails.
 //! - `Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified`: proves the
 //!   production gate passes over the real generated tables when a temporary
-//!   Water route partition classifies all 373 `Passthrough` rows.
+//!   Water route partition classifies all 374 `Passthrough` rows.
 //! - `Current_Generated_Artifacts_Track_The_Route_Partition`: proves the
-//!   checked-in artifacts report 545/545 dispatch rows resolved, 3/3 explicit
+//!   checked-in artifacts report 565/565 dispatch rows resolved, 3/3 explicit
 //!   gap shapes and `Silent == 0`, and that the gate's unclassified
 //!   `Passthrough` set equals the rows the Water route partition does not
 //!   classify (`Passed()` iff that set is empty).
@@ -410,9 +410,9 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 
 	assert!(Summary.Passed(), "{}", Summary.Detail());
 
-	assert_eq!(Summary.Dispatch_Total, 545);
+	assert_eq!(Summary.Dispatch_Total, 565);
 
-	assert_eq!(Summary.Dispatch_Resolved, 545);
+	assert_eq!(Summary.Dispatch_Resolved, 565);
 
 	assert_eq!(Summary.Gap_Total, 3);
 
@@ -424,7 +424,7 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 
 	let Detail = Gate::Check(&Root, &Water).expect("gate passes");
 
-	assert!(Detail.contains("dispatch 545/545 resolved"), "{Detail}");
+	assert!(Detail.contains("dispatch 565/565 resolved"), "{Detail}");
 
 	assert!(Detail.contains("gaps 3/3 explicit"), "{Detail}");
 
@@ -472,9 +472,9 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	let Summary:Summary = Gate::Report(Root, &Water).expect("report");
 
-	assert_eq!(Summary.Dispatch_Total, 545, "dispatch rows");
+	assert_eq!(Summary.Dispatch_Total, 565, "dispatch rows");
 
-	assert_eq!(Summary.Dispatch_Resolved, 545, "resolved dispatch rows");
+	assert_eq!(Summary.Dispatch_Resolved, 565, "resolved dispatch rows");
 
 	assert!(Summary.Dispatch_Unresolved.is_empty(), "{Summary:?}");
 
@@ -484,7 +484,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	assert!(Summary.Gap_Missing.is_empty(), "{Summary:?}");
 
-	assert_eq!(Summary.Passthrough_Total, 373, "Passthrough rows");
+	assert_eq!(Summary.Passthrough_Total, 374, "Passthrough rows");
 
 	assert_eq!(
 		Summary.Passthrough_Unclassified, Expected,
@@ -493,7 +493,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	assert_eq!(
 		Summary.Passthrough_Classified,
-		373 - Expected.len(),
+		374 - Expected.len(),
 		"classified Passthrough rows"
 	);
 
@@ -501,7 +501,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	let Detail = Summary.Detail();
 
-	assert!(Detail.contains("dispatch 545/545 resolved"), "{Detail}");
+	assert!(Detail.contains("dispatch 565/565 resolved"), "{Detail}");
 
 	assert!(Detail.contains("gaps 3/3 explicit"), "{Detail}");
 

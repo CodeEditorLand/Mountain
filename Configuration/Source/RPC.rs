@@ -9,7 +9,7 @@
 //!   `Windows` (`grove`/`cocoon`) and `Workspace`.
 //! - Under `Water_Generated`, declares `Dispatch`: the adapter classifying
 //!   surfaces against `Generated::RPC` into `Handler`, `Gap` and `Discard`
-//!   outcomes, and `Gate`: the route gate checking all 545 dispatch rows, the 3
+//!   outcomes, and `Gate`: the route gate checking all 565 dispatch rows, the 3
 //!   explicit gap shapes, `Passthrough` classification and silent nulls.
 //! - `MUST NOT` hold any executable definition in this file.
 //!

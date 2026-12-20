@@ -415,6 +415,11 @@ pub const TILE: &[(&str, &str, &str)] = &[
         "exact",
     ),
     (
+        "Mountain/ExtHostRPC/MainThreadChatAgentsShape2",
+        "ExtHostRPC/MainThreadChatAgentsShape2",
+        "exact",
+    ),
+    (
         "Mountain/ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
         "ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
         "exact",
@@ -864,6 +869,11 @@ pub const TILE: &[(&str, &str, &str)] = &[
         "exact",
     ),
     (
+        "Mountain/VSCodeAPI/comments/createCommentController",
+        "VSCodeAPI/comments/createCommentController",
+        "exact",
+    ),
+    (
         "Mountain/VSCodeAPI/debug/activeDebugConsole",
         "VSCodeAPI/debug/activeDebugConsole",
         "exact",
@@ -980,7 +990,6 @@ pub const TILE: &[(&str, &str, &str)] = &[
         "VSCodeAPI/env/onDidChangeTelemetryEnabled",
         "exact",
     ),
-    ("Mountain/VSCodeAPI/env/openExternal", "VSCodeAPI/env/openExternal", "exact"),
     ("Mountain/VSCodeAPI/env/remoteName", "VSCodeAPI/env/remoteName", "exact"),
     ("Mountain/VSCodeAPI/env/sessionId", "VSCodeAPI/env/sessionId", "exact"),
     ("Mountain/VSCodeAPI/env/shell", "VSCodeAPI/env/shell", "exact"),

@@ -210,12 +210,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::{
-	Configuration::{
-		EnvironmentGet::Fn as EnvironmentGet,
-		Get::Fn as ConfigurationGet,
-		Update::Fn as ConfigurationUpdate,
-		Workbench::Fn as WorkbenchConfiguration,
-	},
+	Configuration::EnvironmentGet::Fn as EnvironmentGet,
 	Keybinding::route as KeybindingRoute,
 	Model::ModelUpdateContent::{
 		ContentDeltaEventData,
@@ -1092,140 +1087,11 @@ pub async fn mountain_ipc_invoke(
 				forward_to_cocoon!("scm", command, Arguments)
 			},
 
-			// Configuration commands. VS Code's stock
-			// `ConfigurationService` channel calls `getValue` /
-			// `updateValue`; Mountain's native Effect-TS layer calls
-			// `get` / `update`. Alias both to the same handler so
-			// traffic from either rail lands in the same place.
-			Store::Vocabulary::IPC::Configuration_Get | Store::Vocabulary::IPC::Configuration_Get_Value => {
-				call!(rt, "config", ConfigurationGet, Arguments)
-			},
-
-			Store::Vocabulary::IPC::Configuration_Update | Store::Vocabulary::IPC::Configuration_Update_Value => {
-				let UpdateResult =
-					call!(rt, "config", ConfigurationUpdate, Arguments);
-
-				// On successful update, broadcast the change to Sky so
-				// the workbench theme/settings UI reflects the new value
-				// without a full reload.
-				match UpdateResult.is_ok() {
-					true => {
-						let _ = ApplicationHandle.emit(
-							"sky://configuration/changed",
-
-							serde_json::json!({}),
-						);
-					},
-
-					false => {},
-				}
-
-				UpdateResult
-			},
-
-			// `ConfigurationService` listens for `onDidChange` from
-			// the channel on the binary IPC rail. Mountain broadcasts
-			// config changes via a Tauri event directly; ack the
-			// channel-listen with Null so the ChannelClient doesn't
-			// leak a pending promise.
-			Store::Vocabulary::IPC::Configuration_On_Did_Change => Discard::Ack(Reason::New("Configuration:EventAck")),
-
-			// `configuration:lookup` is VS Code's
-			// `IConfigurationService.getValue(key)` called from the
-			// workbench's `ConfigurationService` singleton. Wire shape is
-			// identical to `configuration:get`; alias so both rails resolve
-			// the same underlying value.
-			Store::Vocabulary::IPC::Configuration_Lookup => {
-				call!(
-					rt,
-
-					"config",
-
-					"configuration:lookup (→ get)",
-
-					ConfigurationGet,
-
-					Arguments
-				)
-			},
-
-			// `configuration:inspect` is `IConfigurationService.inspect(key)`.
-			// VS Code destructures `{ value, defaultValue, userValue,
-			// workspaceValue, workspaceFolderValue, memoryValue }` from
-			// the result. `InspectConfigurationValue` reads each scope
-			// individually (default extensions, user settings.json,
-			// workspace settings.json) so the Settings UI can show which
-			// scope is overriding a given key.
-			Store::Vocabulary::IPC::Configuration_Inspect => {
-				dev_log!("config", "{}", Store::Vocabulary::IPC::Configuration_Inspect);
-
-				let Key = ArgString(&Arguments, 0);
-
-				let Inspector:Arc<
-					dyn Common::Configuration::Inspector::Trait,
-
-				> = RunTime.Environment.Require();
-
-				match Inspector
-					.InspectConfigurationValue(
-						Key.clone(),
-
-						Overrides::Struct::default(),
-					)
-					.await
-				{
-					Ok(Some(Result)) => {
-						Ok(json!({
-							"value": Result.EffectiveValue,
-							"defaultValue": Result.DefaultValue,
-							"userValue": Result.UserValue,
-							"workspaceValue": Result.WorkSpaceValue,
-							"workspaceFolderValue": Result.WorkSpaceFolderValue,
-							"memoryValue": Result.MemoryValue,
-						}))
-					},
-
-					Ok(None) => {
-						// Key not found in any scope - fall back to merged
-						// value so the Settings
-						// UI gets `undefined` rather than crashing.
-						let Fallback =
-							ConfigurationGet(RunTime.clone(), Arguments)
-								.await
-								.unwrap_or(Value::Null);
-
-						Ok(json!({
-							"value": Fallback,
-							"defaultValue": Fallback,
-							"userValue": Value::Null,
-							"workspaceValue": Value::Null,
-							"workspaceFolderValue": Value::Null,
-							"memoryValue": Value::Null,
-						}))
-					},
-
-					Err(Error) => {
-						dev_log!(
-							"config",
-
-							"warn: configuration:inspect error for '{}': {}",
-
-							Key,
-
-							Error
-						);
-
-						Ok(json!({
-							"value": Value::Null,
-							"defaultValue": Value::Null,
-							"userValue": Value::Null,
-							"workspaceValue": Value::Null,
-							"workspaceFolderValue": Value::Null,
-							"memoryValue": Value::Null,
-						}))
-					},
-				}
-			},
+			// Configuration commands (`configuration:*` and
+			// `workbench:getConfiguration`) are routed by the single
+			// `Configuration::Router::route` guard arm below; the
+			// `VSCodeAPI/workspace/getConfiguration` tile owns the key
+			// decision inside `Configuration/Get` and `Configuration/Workbench`.
 
 			// Logger commands - all logger:* are high-frequency and handled in
 			// the fast-path short-circuit above. These Echo arms are only
@@ -1597,11 +1463,6 @@ pub async fn mountain_ipc_invoke(
 
 			Store::Vocabulary::IPC::Native_Open_External => {
 				OpenExternal(RunTime.clone(), Arguments).await
-			},
-
-			// Workbench commands
-			Store::Vocabulary::IPC::Workbench_Get_Configuration => {
-				WorkbenchConfiguration(RunTime.clone(), Arguments).await
 			},
 
 			// Diagnostic: webview -> Mountain dev-log bridge.

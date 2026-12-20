@@ -546,7 +546,7 @@ fn Every_Generated_Surface_Has_An_Owner() {
 		Count += 1;
 	}
 
-	assert_eq!(Count, 401, "generated surface rows");
+	assert_eq!(Count, 402, "generated surface rows");
 }
 
 #[test]

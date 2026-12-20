@@ -190,10 +190,15 @@ passes with `Error::Common as Error_Common`, and
 `OverrideAndNativeResolution`,
 `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`,
 `MountainParityReceiptIsWrittenAndDeterministic`), writing
-`Element/Water/Target/receipts/Mountain.json` (`status: verified`: map 401 exact
-rows, generated 401 rows = 28 Native / 373 Passthrough across 409 files / 407
-`.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides, 3
-unmapped schema fields / 4 unmapped symbols, 12 input digests).
+`Element/Water/Target/receipts/Mountain.json` (`status: verified`: dictionary
+403 surfaces / 403 unique, map 403 exact rows, generated 402 rows = 28 Native /
+374 Passthrough across 410 files / 408 `.rs`, 29 feature-map entries, 28 Native
+handlers, 28 shortcuts, 2 overrides, 3 unmapped schema fields / 4 unmapped
+symbols, 12 input digests). The generated `Surfaces.rs` has 402 rows, all
+`State: ProductTile`, 0 candidate rows; generated `RPC.rs` has `COUNT` 172
+handlers, `METHOD_COUNT` 1037, `DISPATCH_COUNT` 565 and `GAP_COUNT` 3, matching
+`Vine`'s generated `RPC.rs`. Mountain gates pass 20/20: `RPC_Route_Gate` 7/7,
+`RPC_Dispatch` 4/4, `ProviderLookup` 5/5 and `Boundary` 4/4.
 
 **Path Scheme and Surface Walker** - `Configuration/Source/Path.rs` is the
 single owner of the mapping between a surface id and the three files that can
@@ -591,6 +596,11 @@ cargo test -p Mountain --features Water_Generated,Water_Override \
   --test Discard --test OpenTextDocument --test TileCohort \
   --test Boundary --test RPC_Route_Gate --test ProviderLookup --test RPC_Dispatch
 ```
+
+The full `cargo test -p Mountain` suite has an unrelated pre-existing
+`ManagedSettings` `Normalize` failure at
+`Configuration/Source/IPC/WindServiceHandlers/ManagedSettings/Normalize.rs:375,395,404`;
+the gate targets above pass.
 
 ### Run 🚀
 

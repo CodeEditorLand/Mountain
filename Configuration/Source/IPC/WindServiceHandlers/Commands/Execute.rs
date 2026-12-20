@@ -3,14 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
-//!   Result<Value, String>`: executes the command named in slot 0 with slot 1
-//!   as its argument, emits `sky://commands/executed` to the renderer, notifies
-//!   Cocoon `$acceptCommandExecuted`, and returns the command result.
+//!   Result<Value, String>`: delegates the command id to the
+//!   `VSCodeAPI/commands/executeCommand` tile
+//!   (`VSCodeAPI::commands::executeCommand::Resolve(&args_json)`), executes it
+//!   with slot 1 as its argument, emits `sky://commands/executed` to the
+//!   renderer, notifies Cocoon `$acceptCommandExecuted`, and returns the
+//!   command result.
 //! - `MUST` emit and notify after a successful execution with `{ "arguments":
 //!   <remaining args>, "command": <id> }` (mechanism: `?` early return on
 //!   execution error).
 //! - Refuses a missing or non-string command id with `"commands:execute
-//!   requires string command_id as first argument"` (mechanism: `Require`).
+//!   requires string command_id as first argument"` (mechanism: explicit
+//!   refusal before the tile call).
 //! - Refuses execution failures with `"commands:execute failed: <error>"`
 //!   (mechanism: `Result` / `Context`).
 //!
@@ -41,13 +45,32 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use Common::Command::{Executor, Executor::Trait as _};
 
-	let CommandID = M!(
-		Arguments
-			|> First
-			|> Texted
-			|> Require("commands:execute requires string command_id as first argument")
-	)?
-	.to_string();
+	let CommandID = match Arguments.first().and_then(Value::as_str) {
+		Some(Text) => {
+			let Args_JSON =
+				serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
+
+			let Instruction =
+				crate::VSCodeAPI::commands::executeCommand::Resolve(&Args_JSON)
+					.unwrap_or_else(|_| "{}".to_string());
+
+			let Parsed:Value =
+				serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+
+			Parsed
+				.get("command")
+				.and_then(Value::as_str)
+				.unwrap_or(Text)
+				.to_string()
+		},
+
+		None => {
+			return Err(
+				"commands:execute requires string command_id as first argument"
+					.to_string(),
+			);
+		},
+	};
 
 	let CommandArgs:Vec<Value> = Arguments.into_iter().skip(1).collect();
 

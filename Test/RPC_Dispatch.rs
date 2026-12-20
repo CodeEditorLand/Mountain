@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `All_Dispatch_Rows_Resolve`: asserts the generated `Generated::RPC` tables
-//!   hold 171 handlers, 1017 methods, 545 dispatch rows and 3 gaps, and that
+//!   hold 172 handlers, 1037 methods, 565 dispatch rows and 3 gaps, and that
 //!   every dispatch row resolves through `Find_Dispatch`, `Dispatch_Method`,
 //!   `Dispatch::Resolve` and `Dispatch::Resolve_Method` to a `Handler` outcome
 //!   carrying the matching dispatch row.
@@ -73,12 +73,12 @@ fn Assert_Handler(Outcome:Dispatch::Outcome, Shape:&str, Method:Option<&str>) {
 /// Asserts every generated dispatch row resolves through both entry points.
 #[test]
 fn All_Dispatch_Rows_Resolve() {
-	assert_eq!(Generated::RPC::COUNT, 171, "handler count");
-	assert_eq!(Generated::RPC::HANDLERS.len(), 171, "handler rows");
-	assert_eq!(Generated::RPC::METHOD_COUNT, 1017, "method count");
-	assert_eq!(Generated::RPC::METHODS.len(), 1017, "method rows");
-	assert_eq!(Generated::RPC::DISPATCH_COUNT, 545, "dispatch count");
-	assert_eq!(Generated::RPC::DISPATCH.len(), 545, "dispatch rows");
+	assert_eq!(Generated::RPC::COUNT, 172, "handler count");
+	assert_eq!(Generated::RPC::HANDLERS.len(), 172, "handler rows");
+	assert_eq!(Generated::RPC::METHOD_COUNT, 1037, "method count");
+	assert_eq!(Generated::RPC::METHODS.len(), 1037, "method rows");
+	assert_eq!(Generated::RPC::DISPATCH_COUNT, 565, "dispatch count");
+	assert_eq!(Generated::RPC::DISPATCH.len(), 565, "dispatch rows");
 	assert_eq!(Generated::RPC::GAP_COUNT, 3, "gap count");
 	assert_eq!(Generated::RPC::GAPS.len(), 3, "gap rows");
 

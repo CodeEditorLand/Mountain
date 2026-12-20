@@ -64,9 +64,9 @@ pub struct Handler {
     pub State: &'static str,
 }
 /// Deterministic digest over the handler rows.
-pub const DIGEST: &str = "ed22648c1d87ccca8e54d680548f325d7eea1c63d034942dc959f745abaed5f6";
+pub const DIGEST: &str = "3c58d22b5029c3b1c625766f40fc1558a5d82d1425742641f33034e3d69cd5f2";
 /// Number of generated RPC handler rows.
-pub const COUNT: usize = 171usize;
+pub const COUNT: usize = 172usize;
 /// Generated RPC handler rows, sorted by `Surface`.
 pub const HANDLERS: &[Handler] = &[
     Handler {
@@ -76,7 +76,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostAiEmbeddingVectorShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostAiRelatedInformationShape",
@@ -85,7 +85,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostAiRelatedInformationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostAiSettingsSearchShape",
@@ -94,7 +94,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostAiSettingsSearchShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostAuthenticationShape",
@@ -103,7 +103,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostAuthenticationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostBrowserTunnelProxyShape",
@@ -112,7 +112,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostBrowserTunnelProxyShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostBrowsersShape",
@@ -121,7 +121,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostBrowsersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostChatArtifactIntegrationsShape",
@@ -130,7 +130,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostChatArtifactIntegrationsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostChatContextShape",
@@ -139,7 +139,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostChatContextShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostChatDebugShape",
@@ -148,7 +148,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostChatDebugShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostChatOutputRendererShape",
@@ -157,7 +157,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostChatOutputRendererShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostChatQuotaShape",
@@ -166,7 +166,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostChatQuotaShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostChatSessionsShape",
@@ -175,7 +175,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostChatSessionsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostCodeMapperShape",
@@ -184,7 +184,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostCodeMapperShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostCommandsShape",
@@ -193,7 +193,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostCommandsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostCommentThreadsViewShape",
@@ -202,7 +202,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostCommentThreadsViewShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostCommentsShape",
@@ -211,7 +211,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostCommentsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostConfigurationShape",
@@ -220,7 +220,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostConfigurationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostCustomEditorsShape",
@@ -229,7 +229,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostCustomEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDataChannelsShape",
@@ -238,7 +238,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDataChannelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDebugServiceShape",
@@ -247,7 +247,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDebugServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDecorationsShape",
@@ -256,7 +256,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDecorationsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDiagnosticsShape",
@@ -265,7 +265,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDiagnosticsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDocumentContentProvidersShape",
@@ -274,7 +274,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDocumentContentProvidersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDocumentSaveParticipantShape",
@@ -283,7 +283,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDocumentSaveParticipantShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDocumentsAndEditorsShape",
@@ -292,7 +292,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDocumentsAndEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostDocumentsShape",
@@ -301,7 +301,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostDocumentsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostEditorInsetsShape",
@@ -310,7 +310,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostEditorInsetsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostEditorsShape",
@@ -319,7 +319,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostEmbeddingsShape",
@@ -328,7 +328,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostEmbeddingsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostExtensionServiceShape",
@@ -337,7 +337,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostExtensionServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostFileSystemEventServiceShape",
@@ -346,7 +346,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostFileSystemEventServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostFileSystemInfoShape",
@@ -355,7 +355,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostFileSystemInfoShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostFileSystemShape",
@@ -364,7 +364,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostFileSystemShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostHeapServiceShape",
@@ -373,7 +373,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostHeapServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostInteractiveShape",
@@ -382,7 +382,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostInteractiveShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLabelServiceShape",
@@ -391,7 +391,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLabelServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
@@ -400,7 +400,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLanguageFeaturesShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLanguageModelToolsShape",
@@ -409,7 +409,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLanguageModelToolsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLanguageModelsShape",
@@ -418,7 +418,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLanguageModelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLanguagesShape",
@@ -427,7 +427,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLanguagesShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLocalizationShape",
@@ -436,7 +436,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLocalizationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostLogLevelServiceShape",
@@ -445,7 +445,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostLogLevelServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostManagedSocketsShape",
@@ -454,7 +454,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostManagedSocketsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostMcpShape",
@@ -463,7 +463,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostMcpShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostMeteredConnectionShape",
@@ -472,7 +472,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostMeteredConnectionShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape",
@@ -481,7 +481,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape",
@@ -490,7 +490,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookDocumentsShape",
@@ -499,7 +499,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookDocumentsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookEditorsShape",
@@ -508,7 +508,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookKernelsShape",
@@ -517,7 +517,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookKernelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookRenderersShape",
@@ -526,7 +526,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookRenderersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostNotebookShape",
@@ -535,7 +535,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostNotebookShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostOutputServiceShape",
@@ -544,7 +544,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostOutputServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostPowerShape",
@@ -553,7 +553,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostPowerShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostProfileContentHandlersShape",
@@ -562,7 +562,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostProfileContentHandlersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostProgressShape",
@@ -571,7 +571,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostProgressShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostQuickDiffShape",
@@ -580,7 +580,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostQuickDiffShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostQuickOpenShape",
@@ -589,7 +589,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostQuickOpenShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostSCMShape",
@@ -598,7 +598,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostSCMShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostSearchShape",
@@ -607,7 +607,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostSearchShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostSecretStateShape",
@@ -616,7 +616,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostSecretStateShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostShareShape",
@@ -625,7 +625,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostShareShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostSpeechShape",
@@ -634,7 +634,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostSpeechShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostStatusBarShape",
@@ -643,7 +643,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostStatusBarShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostStorageShape",
@@ -652,7 +652,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostStorageShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTaskShape",
@@ -661,7 +661,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTaskShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTelemetryShape",
@@ -670,7 +670,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTelemetryShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTerminalServiceShape",
@@ -679,7 +679,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTerminalServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTerminalShellIntegrationShape",
@@ -688,7 +688,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTerminalShellIntegrationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTestingShape",
@@ -697,7 +697,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTestingShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostThemingShape",
@@ -706,7 +706,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostThemingShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTimelineShape",
@@ -715,7 +715,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTimelineShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTreeViewsShape",
@@ -724,7 +724,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTreeViewsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostTunnelServiceShape",
@@ -733,7 +733,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostTunnelServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostUriOpenersShape",
@@ -742,7 +742,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostUriOpenersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostUrlsShape",
@@ -751,7 +751,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostUrlsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostWebviewPanelsShape",
@@ -760,7 +760,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostWebviewPanelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostWebviewViewsShape",
@@ -769,7 +769,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostWebviewViewsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostWebviewsShape",
@@ -778,7 +778,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostWebviewsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostWindowShape",
@@ -787,7 +787,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostWindowShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/ExtHostWorkspaceShape",
@@ -796,7 +796,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/ExtHostWorkspaceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/IChatAgentProgressShape",
@@ -805,7 +805,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/IChatAgentProgressShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/IExtHostEditorTabsShape",
@@ -814,7 +814,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/IExtHostEditorTabsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadAiEmbeddingVectorShape",
@@ -823,7 +823,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadAiEmbeddingVectorShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadAiRelatedInformationShape",
@@ -832,7 +832,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadAiRelatedInformationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadAiSettingsSearchShape",
@@ -841,7 +841,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadAiSettingsSearchShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadAuthenticationShape",
@@ -850,7 +850,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadAuthenticationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadBrowserTunnelProxyShape",
@@ -859,7 +859,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadBrowserTunnelProxyShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadBrowsersShape",
@@ -868,7 +868,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadBrowsersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadBulkEditsShape",
@@ -877,7 +877,16 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadBulkEditsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
+    },
+    Handler {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2",
+        Shape: "MainThreadChatAgentsShape2",
+        Side: "MainThread",
+        Tile: "Mountain/ExtHostRPC/MainThreadChatAgentsShape2",
+        Match: "exact",
+        Provider: "Passthrough",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
@@ -886,7 +895,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatContextShape",
@@ -895,7 +904,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatContextShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatDebugShape",
@@ -904,7 +913,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatDebugShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatInputNotificationShape",
@@ -913,7 +922,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatInputNotificationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatOutputRendererShape",
@@ -922,7 +931,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatOutputRendererShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatQuotaShape",
@@ -931,7 +940,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatQuotaShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatSessionsShape",
@@ -940,7 +949,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatSessionsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadChatStatusShape",
@@ -949,7 +958,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadChatStatusShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadClipboardShape",
@@ -958,7 +967,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadClipboardShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadCodeMapperShape",
@@ -967,7 +976,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadCodeMapperShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadCommandsShape",
@@ -976,7 +985,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadCommandsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadCommentThreadsViewShape",
@@ -985,7 +994,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadCommentThreadsViewShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadCommentsShape",
@@ -994,7 +1003,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadCommentsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadConfigurationShape",
@@ -1003,7 +1012,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadConfigurationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadConsoleShape",
@@ -1012,7 +1021,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadConsoleShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadCustomEditorsShape",
@@ -1021,7 +1030,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadCustomEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDataChannelsShape",
@@ -1030,7 +1039,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDataChannelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDebugServiceShape",
@@ -1039,7 +1048,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDebugServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDecorationsShape",
@@ -1048,7 +1057,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDecorationsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDiaglogsShape",
@@ -1057,7 +1066,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDiaglogsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDiagnosticsShape",
@@ -1066,7 +1075,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDiagnosticsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDocumentContentProvidersShape",
@@ -1075,7 +1084,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDocumentContentProvidersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDocumentDiffShape",
@@ -1084,7 +1093,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDocumentDiffShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDocumentsShape",
@@ -1093,7 +1102,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDocumentsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadDownloadServiceShape",
@@ -1102,7 +1111,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadDownloadServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadEditorInsetsShape",
@@ -1111,7 +1120,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadEditorInsetsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadEditorTabsShape",
@@ -1120,7 +1129,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadEditorTabsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadEmbeddingsShape",
@@ -1129,7 +1138,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadEmbeddingsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadErrorsShape",
@@ -1138,7 +1147,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadErrorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadExtensionServiceShape",
@@ -1147,7 +1156,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadExtensionServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadFileSystemEventServiceShape",
@@ -1156,7 +1165,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadFileSystemEventServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadFileSystemShape",
@@ -1165,7 +1174,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadFileSystemShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadGitHubShape",
@@ -1174,7 +1183,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadGitHubShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadInteractiveShape",
@@ -1183,7 +1192,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadInteractiveShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLabelServiceShape",
@@ -1192,7 +1201,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLabelServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLanguageFeaturesShape",
@@ -1201,7 +1210,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLanguageFeaturesShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLanguageModelToolsShape",
@@ -1210,7 +1219,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLanguageModelToolsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLanguageModelsShape",
@@ -1219,7 +1228,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLanguageModelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLanguagesShape",
@@ -1228,7 +1237,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLanguagesShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLocalizationShape",
@@ -1237,7 +1246,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLocalizationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadLoggerShape",
@@ -1246,7 +1255,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadLoggerShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadManagedSocketsShape",
@@ -1255,7 +1264,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadManagedSocketsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadMcpShape",
@@ -1264,7 +1273,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadMcpShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadMessageServiceShape",
@@ -1273,7 +1282,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadMessageServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadMeteredConnectionShape",
@@ -1282,7 +1291,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadMeteredConnectionShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadNotebookDocumentsShape",
@@ -1291,7 +1300,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadNotebookDocumentsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadNotebookEditorsShape",
@@ -1300,7 +1309,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadNotebookEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadNotebookKernelsShape",
@@ -1309,7 +1318,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadNotebookKernelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadNotebookRenderersShape",
@@ -1318,7 +1327,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadNotebookRenderersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadNotebookShape",
@@ -1327,7 +1336,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadNotebookShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadOutputServiceShape",
@@ -1336,7 +1345,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadOutputServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadPowerShape",
@@ -1345,7 +1354,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadPowerShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadProfileContentHandlersShape",
@@ -1354,7 +1363,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadProfileContentHandlersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadProgressShape",
@@ -1363,7 +1372,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadProgressShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadQuickDiffShape",
@@ -1372,7 +1381,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadQuickDiffShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadQuickOpenShape",
@@ -1381,7 +1390,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadQuickOpenShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadRemoteAgentHostsShape",
@@ -1390,7 +1399,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadRemoteAgentHostsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadSCMShape",
@@ -1399,7 +1408,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadSCMShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadSearchShape",
@@ -1408,7 +1417,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadSearchShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadSecretStateShape",
@@ -1417,7 +1426,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadSecretStateShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadShareShape",
@@ -1426,7 +1435,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadShareShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadSpeechShape",
@@ -1435,7 +1444,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadSpeechShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadStatusBarShape",
@@ -1444,7 +1453,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadStatusBarShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadStorageShape",
@@ -1453,7 +1462,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadStorageShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTaskShape",
@@ -1462,7 +1471,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTaskShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTelemetryShape",
@@ -1471,7 +1480,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTelemetryShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTerminalServiceShape",
@@ -1480,7 +1489,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTerminalServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTerminalShellIntegrationShape",
@@ -1489,7 +1498,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTerminalShellIntegrationShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTestingShape",
@@ -1498,7 +1507,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTestingShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTextEditorsShape",
@@ -1507,7 +1516,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTextEditorsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadThemingShape",
@@ -1516,7 +1525,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadThemingShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTimelineShape",
@@ -1525,7 +1534,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTimelineShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTreeViewsShape",
@@ -1534,7 +1543,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTreeViewsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadTunnelServiceShape",
@@ -1543,7 +1552,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadTunnelServiceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadUriOpenersShape",
@@ -1552,7 +1561,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadUriOpenersShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadUrlsShape",
@@ -1561,7 +1570,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadUrlsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadWebviewPanelsShape",
@@ -1570,7 +1579,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadWebviewPanelsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadWebviewViewsShape",
@@ -1579,7 +1588,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadWebviewViewsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadWebviewsShape",
@@ -1588,7 +1597,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadWebviewsShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadWindowShape",
@@ -1597,7 +1606,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadWindowShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
     Handler {
         Surface: "ExtHostRPC/MainThreadWorkspaceShape",
@@ -1606,7 +1615,7 @@ pub const HANDLERS: &[Handler] = &[
         Tile: "Mountain/ExtHostRPC/MainThreadWorkspaceShape",
         Match: "exact",
         Provider: "Passthrough",
-        State: "Generated",
+        State: "ProductTile",
     },
 ];
 /// Find the row for an exact `ExtHostRPC/<Shape>` surface.
@@ -1632,9 +1641,9 @@ pub struct Method {
     pub Side: &'static str,
 }
 /// Deterministic digest over the method rows.
-pub const METHOD_DIGEST: &str = "b94233afb62f413e4f303d766d68cd8089f1b7de6687517f21df35d90e56fa0f";
+pub const METHOD_DIGEST: &str = "e6da8724d18a6c9f3760b05f3eaa18f13376ae9394fa20a153d5e8d3627cc8ba";
 /// Number of generated RPC method rows.
-pub const METHOD_COUNT: usize = 1017usize;
+pub const METHOD_COUNT: usize = 1037usize;
 /// Generated RPC method rows, sorted by `Surface`.
 pub const METHODS: &[Method] = &[
     Method {
@@ -4683,6 +4692,126 @@ pub const METHODS: &[Method] = &[
         Surface: "ExtHostRPC/MainThreadBulkEditsShape/$tryApplyWorkspaceEditSequence",
         Shape: "MainThreadBulkEditsShape",
         Method: "$tryApplyWorkspaceEditSequence",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangeCustomizations",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$onDidChangeCustomizations",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangePromptFiles",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$onDidChangePromptFiles",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideCustomAgents",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideCustomAgents",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideHooks",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideHooks",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideInstructions",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideInstructions",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$providePlugins",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$providePlugins",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideSkills",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideSkills",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideSlashCommands",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideSlashCommands",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerAgent",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerAgent",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerAgentCompletionsProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerAgentCompletionsProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerChatParticipantDetectionProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerChatSessionCustomizationProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerPromptFileProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerPromptFileProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$transferActiveChatSession",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$transferActiveChatSession",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgent",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterAgent",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgentCompletionsProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterAgentCompletionsProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatParticipantDetectionProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterChatParticipantDetectionProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatSessionCustomizationProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterChatSessionCustomizationProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterPromptFileProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterPromptFileProvider",
+        Side: "MainThread",
+    },
+    Method {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$updateAgent",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$updateAgent",
         Side: "MainThread",
     },
     Method {
@@ -7761,9 +7890,9 @@ pub struct Dispatch {
     pub Method: &'static str,
 }
 /// Deterministic digest over the dispatch rows.
-pub const DISPATCH_DIGEST: &str = "07f6285725d5b8deb90152618dc6c6bfee35e1b840bbfaa5404a792fc8655af1";
+pub const DISPATCH_DIGEST: &str = "3d525372849c93a536a9d5a60492105eaa610469cac46affba11afdea3299f8a";
 /// Number of generated `MainThread*Shape` dispatch rows.
-pub const DISPATCH_COUNT: usize = 545usize;
+pub const DISPATCH_COUNT: usize = 565usize;
 /// Generated `MainThread*Shape` dispatch rows, sorted by `Surface`.
 pub const DISPATCH: &[Dispatch] = &[
     Dispatch {
@@ -7945,6 +8074,106 @@ pub const DISPATCH: &[Dispatch] = &[
         Surface: "ExtHostRPC/MainThreadBulkEditsShape/$tryApplyWorkspaceEditSequence",
         Shape: "MainThreadBulkEditsShape",
         Method: "$tryApplyWorkspaceEditSequence",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangeCustomizations",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$onDidChangeCustomizations",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangePromptFiles",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$onDidChangePromptFiles",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideCustomAgents",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideCustomAgents",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideHooks",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideHooks",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideInstructions",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideInstructions",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$providePlugins",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$providePlugins",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideSkills",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideSkills",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$provideSlashCommands",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$provideSlashCommands",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerAgent",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerAgent",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerAgentCompletionsProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerAgentCompletionsProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerChatParticipantDetectionProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerChatSessionCustomizationProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$registerPromptFileProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$registerPromptFileProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$transferActiveChatSession",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$transferActiveChatSession",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgent",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterAgent",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgentCompletionsProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterAgentCompletionsProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatParticipantDetectionProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterChatParticipantDetectionProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatSessionCustomizationProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterChatSessionCustomizationProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterPromptFileProvider",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$unregisterPromptFileProvider",
+    },
+    Dispatch {
+        Surface: "ExtHostRPC/MainThreadChatAgentsShape2/$updateAgent",
+        Shape: "MainThreadChatAgentsShape2",
+        Method: "$updateAgent",
     },
     Dispatch {
         Surface: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$disableAutomation",

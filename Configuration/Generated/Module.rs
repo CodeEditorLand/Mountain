@@ -290,6 +290,9 @@ pub mod ExtHostRPC_MainThreadBrowsersShape;
 #[path = "ExtHostRPC/MainThreadBulkEditsShape.rs"]
 pub mod ExtHostRPC_MainThreadBulkEditsShape;
 /// Emitted tile module for `#Surface`.
+#[path = "ExtHostRPC/MainThreadChatAgentsShape2.rs"]
+pub mod ExtHostRPC_MainThreadChatAgentsShape2;
+/// Emitted tile module for `#Surface`.
 #[path = "ExtHostRPC/MainThreadChatArtifactIntegrationsShape.rs"]
 pub mod ExtHostRPC_MainThreadChatArtifactIntegrationsShape;
 /// Emitted tile module for `#Surface`.
@@ -581,6 +584,9 @@ pub mod VSCodeAPI_commands_registerCommand;
 #[path = "VSCodeAPI/commands/registerTextEditorCommand.rs"]
 pub mod VSCodeAPI_commands_registerTextEditorCommand;
 /// Emitted tile module for `#Surface`.
+#[path = "VSCodeAPI/comments/createCommentController.rs"]
+pub mod VSCodeAPI_comments_createCommentController;
+/// Emitted tile module for `#Surface`.
 #[path = "VSCodeAPI/debug/activeDebugConsole.rs"]
 pub mod VSCodeAPI_debug_activeDebugConsole;
 /// Emitted tile module for `#Surface`.
@@ -679,9 +685,6 @@ pub mod VSCodeAPI_env_onDidChangeShell;
 /// Emitted tile module for `#Surface`.
 #[path = "VSCodeAPI/env/onDidChangeTelemetryEnabled.rs"]
 pub mod VSCodeAPI_env_onDidChangeTelemetryEnabled;
-/// Emitted tile module for `#Surface`.
-#[path = "VSCodeAPI/env/openExternal.rs"]
-pub mod VSCodeAPI_env_openExternal;
 /// Emitted tile module for `#Surface`.
 #[path = "VSCodeAPI/env/remoteName.rs"]
 pub mod VSCodeAPI_env_remoteName;

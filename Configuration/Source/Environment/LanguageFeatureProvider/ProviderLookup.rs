@@ -56,7 +56,7 @@ pub struct Resolution {
 	/// Dispatch provider (`Native`, `Relay`, `Discard` or `Passthrough`).
 	pub Provider:&'static str,
 
-	/// Row state (`Generated` or `Override`).
+	/// Row state (`ProductTile` or `Override`).
 	pub State:&'static str,
 }
 

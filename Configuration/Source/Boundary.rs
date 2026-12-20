@@ -41,10 +41,11 @@
 //! ## Limits
 //!
 //! - `Generated_Candidate_Rows` counts every `State: "Generated"` row in
-//!   `Configuration/Generated/Surfaces.rs`; `Unpromoted_Generated_Rows` counts
-//!   every generated surface row whose surface is not in `states.ProductTile`
-//!   of `RouteState.json` (missing ledger = zero product tiles). Both refuse
-//!   until Water Emit emits only `ProductTile` rows.
+//!   `Configuration/Generated/Surfaces.rs`; after product-only `Emit` every
+//!   row is `State: "ProductTile"`, so the count is 0. `Unpromoted_Generated_Rows`
+//!   counts every generated surface row whose surface is not in
+//!   `states.ProductTile` of `RouteState.json` (missing ledger = zero product
+//!   tiles). Both refuse until `Emit` emits only `ProductTile` rows.
 //! - Scans text, not a Rust AST; only `//` comments are stripped.
 //! - Only compiled with `Water_Generated` (generated row table and route gate).
 
@@ -114,7 +115,8 @@ pub struct Summary {
 	/// Generated surface rows in `Configuration/Generated/Surfaces.rs`.
 	pub Generated_Rows:usize,
 
-	/// Generated rows whose `State` is `Generated` (candidate-derived).
+	/// Generated rows whose `State` is `Generated` (legacy candidate-derived;
+	/// 0 when every row is `ProductTile`).
 	pub Generated_Candidate_Rows:usize,
 
 	/// `states.ProductTile` count in the Water switch ledger.
