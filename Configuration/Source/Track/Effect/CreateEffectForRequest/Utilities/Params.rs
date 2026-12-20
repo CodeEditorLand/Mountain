@@ -1,79 +1,109 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Params
+//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Params: extractors
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Positional and named scalar extractors for `Parameters: Value` arguments in
-//! `CreateEffectForRequest` handlers: `StrAt`, `StringAt[_or]`, `ValAt`,
-//! `U64At[_or]`, `I64At[_or]`, `BoolAt[_true]`, `obj_*`,
-//! `StrObjOrPos` (accepts array or object shapes), `ArrayUnwrap`,
-//! `URIFromParams`, `EnsureArray` and `StripFileURI`.
+//! - `StrAt(&Value, usize) -> &str`, `StringAt(&Value, usize) -> String` and
+//!   `StringAtOr(&Value, usize, &str) -> String`: positional string extractors
+//!   with `""` or the supplied default fallback.
+//! - `ValAt(&Value, usize) -> Value`: positional clone with `Null` fallback.
+//! - `U64At`, `U64AtOr`, `I64At`, `I64AtOr`: positional integer extractors with
+//!   `0` or the supplied default fallback.
+//! - `BoolAt` / `BoolAtTrue`: positional boolean extractors with `false` /
+//!   `true` fallback.
+//! - `ObjStr`, `ObjVal`, `ObjBool`, `ObjF64`: object-field extractors with
+//!   `""`, `Null`, `false` or `None` fallback.
+//! - `StrObjOrPos(&Value, &str, usize) -> &str`: reads an object key when the
+//!   input is an object, otherwise the positional index.
+//! - `ArrayUnwrap`, `URIFromParams`, `EnsureArray`: shape adapters for
+//!   array-or-bare parameters.
+//! - `StripFileURI(&str) -> &str`: strips a leading `file://` scheme and any
+//!   host segment.
+//! - Refuses to fail on a missing or mistyped value: every extractor returns
+//!   its documented default (mechanism: `Option`/`Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: missing or mistyped values fall back to the
-//!   documented default.
+//! - Does not distinguish a missing value from an empty string, zero, `false`
+//!   or `None`.
+//! - Does not coerce between shapes except where `StrObjOrPos`, `ArrayUnwrap`,
+//!   `URIFromParams` and `EnsureArray` say so.
+//!
+//! Cohesive mechanism: the extractors form one parameter vocabulary read by
+//! `CreateEffectForRequest` handlers.
 
 use serde_json::{Value, json};
 
-/// str at.
+/// Returns the string at positional index `n`, or `""` when missing or not a
+/// string.
 pub fn StrAt(p:&Value, n:usize) -> &str { M!(p |> Key(n) |> Texted |> Or("")) }
 
-/// string at.
+/// Returns an owned string at positional index `n`, or `""` when missing or
+/// not a string.
 pub fn StringAt(p:&Value, n:usize) -> String {
 	M!(p |> Key(n) |> Texted |> Or("") |> Genic)
 }
 
-/// string at or.
+/// Returns the string at positional index `n`, or `default` when missing or
+/// not a string.
 pub fn StringAtOr(p:&Value, n:usize, default:&str) -> String {
 	M!(p |> Key(n) |> Texted |> Or(default) |> Genic)
 }
 
-/// val at.
+/// Returns a clone of the value at positional index `n`, or `Null` when
+/// missing.
 pub fn ValAt(p:&Value, n:usize) -> Value { M!(p |> Key(n) |> Clone |> Null) }
 
-/// u64 at.
+/// Returns the unsigned integer at positional index `n`, or `0` when missing
+/// or not a number.
 pub fn U64At(p:&Value, n:usize) -> u64 { M!(p |> Key(n) |> Numbered |> Or(0)) }
 
-/// bool at.
+/// Returns the boolean at positional index `n`, or `false` when missing or
+/// not a boolean.
 pub fn BoolAt(p:&Value, n:usize) -> bool {
 	M!(p |> Key(n) |> Flagged |> Or(false))
 }
 
-/// bool at true.
+/// Returns the boolean at positional index `n`, or `true` when missing or not
+/// a boolean.
 pub fn BoolAtTrue(p:&Value, n:usize) -> bool {
 	M!(p |> Key(n) |> Flagged |> Or(true))
 }
 
-/// i64 at.
+/// Returns the signed integer at positional index `n`, or `0` when missing or
+/// not a number.
 pub fn I64At(p:&Value, n:usize) -> i64 { M!(Int(p, n, 0)) }
 
-/// i64 at or.
+/// Returns the signed integer at positional index `n`, or `default` when
+/// missing or not a number.
 pub fn I64AtOr(p:&Value, n:usize, default:i64) -> i64 { M!(Int(p, n, default)) }
 
-/// u64 at or.
+/// Returns the unsigned integer at positional index `n`, or `default` when
+/// missing or not a number.
 pub fn U64AtOr(p:&Value, n:usize, default:u64) -> u64 {
 	M!(p |> Key(n) |> Numbered |> Or(default))
 }
 
-/// obj str.
+/// Returns the string field `key`, or `""` when missing or not a string.
 pub fn ObjStr<'a>(p:&'a Value, key:&str) -> &'a str {
 	M!(p |> Key(key) |> Texted |> Or(""))
 }
 
-/// obj val.
+/// Returns a clone of the field `key`, or `Null` when missing.
 pub fn ObjVal(p:&Value, key:&str) -> Value {
 	M!(p |> Key(key) |> Clone |> Null)
 }
 
-/// obj bool.
+/// Returns the boolean field `key`, or `false` when missing or not a boolean.
 pub fn ObjBool(p:&Value, key:&str) -> bool {
 	M!(p |> Key(key) |> Flagged |> Or(false))
 }
 
-/// obj f64.
+/// Returns the floating-point field `key` when present and numeric, otherwise
+/// `None`.
 pub fn ObjF64(p:&Value, key:&str) -> Option<f64> { M!(Option_Float(p, key)) }
 
-/// str obj or pos.
+/// Returns the string at object field `key` when the input is an object,
+/// otherwise at positional index `n`; `""` when missing.
 pub fn StrObjOrPos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	match p.as_object() {
 		Some(obj) => {
@@ -84,14 +114,17 @@ pub fn StrObjOrPos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	}
 }
 
-/// Unwrap one level of outer array: `[payload]` → `payload`, else identity.
-/// Handles callers that always wrap in an array vs those that send the value
-/// directly.
+/// Unwraps one level of outer array (`[payload]` becomes `payload`); returns
+/// the input unchanged otherwise.
+///
+/// Handles callers that always wrap in an array versus those that send the
+/// value directly.
 pub fn ArrayUnwrap(p:&Value) -> Value {
 	if p.is_array() { M!(p |> Key(0) |> Clone |> Null) } else { p.clone() }
 }
 
-/// Extract a URI parameter that may arrive as `[uri]`, `{uri:...}`, or bare.
+/// Extracts a URI parameter that may arrive as `[uri]`, `{uri: ...}`, or
+/// bare; returns the input when no `uri` key is present.
 pub fn URIFromParams(p:&Value) -> Value {
 	if p.is_array() {
 		M!(p |> Key(0) |> Clone |> Null)
@@ -100,13 +133,16 @@ pub fn URIFromParams(p:&Value) -> Value {
 	}
 }
 
-/// Ensure the value is a JSON array; wraps non-arrays in `[value]`.
+/// Returns the value unchanged when it is a JSON array; wraps any other value
+/// in a one-element array.
 pub fn EnsureArray(p:&Value) -> Value {
 	if p.is_array() { p.clone() } else { json!([p.clone()]) }
 }
 
-/// Strip a leading `file://` or `file:///` scheme. Handles the
-/// `file://localhost/...` form by removing the host segment.
+/// Strips a leading `file://` scheme and any host segment, returning the path.
+///
+/// Leaves the input unchanged when it has no `file://` scheme or no `/` after
+/// the host.
 pub fn StripFileURI(input:&str) -> &str {
 	match input.strip_prefix("file://") {
 		Some(rest) => {

@@ -1,15 +1,19 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Proxy
+//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Proxy: Cocoon proxy
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cocoon-proxy helper for `CreateEffectForRequest` handlers: collapses the
-//! repeated `Require()` / `format!` / `SendRequestToSideCar` boilerplate for
-//! the 17 proxy handlers into `ProxyCocoon`, building `"<prefix>$<suffix>"`
-//! against `cocoon-main`.
+//! - `ProxyCocoon(&Arc<ApplicationRunTime>, Target::Enum, &str, Value, u64) ->
+//!   Result<Value, String>`: builds `"<target prefix>$<method suffix>"` and
+//!   sends it to `cocoon-main` through the IPC provider with `timeout_ms`.
+//! - Refuses a sidecar error by returning `Err(String)` (mechanism: `Result`
+//!   mapped through `Text`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Sidecar errors: converted to strings for the caller's fallback choice.
+//! - Does not retry or fall back; the caller chooses how to handle `Err`.
+//! - Does not validate `params` or the timeout.
+//!
+//! Cohesive mechanism: this single helper owns the Cocoon proxy request path.
 
 use std::sync::Arc;
 
@@ -22,7 +26,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-/// proxy cocoon.
+/// Sends a request to `cocoon-main` for `Target` and `method_suffix` and
+/// awaits the reply within `timeout_ms`.
+///
+/// # Errors
+///
+/// Returns the sidecar error as a string when the request fails.
 pub async fn ProxyCocoon(
 	run_time:&Arc<ApplicationRunTime>,
 
