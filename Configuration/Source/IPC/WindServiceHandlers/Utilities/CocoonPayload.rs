@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments: Vec<Value>) -> Value`: returns `Value::Null` for zero
-//!   arguments, the single argument for one, and `Value::Array(Arguments)`
-//!   for several.
+//!   arguments, the single argument for one, and `Value::Array(Arguments)` for
+//!   several.
 //! - `MUST` keep the relayed payload shape identical for every forwarded
 //!   command.
 //!

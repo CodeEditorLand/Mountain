@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&std::fs::Metadata) -> Value`: returns VS Code's `IStat` shape
-//!   `{ type, size, mtime, ctime }` with `type` `1` (file), `2` (directory) or
+//! - `Fn(&std::fs::Metadata) -> Value`: returns VS Code's `IStat` shape `{
+//!   type, size, mtime, ctime }` with `type` `1` (file), `2` (directory) or
 //!   `64` (symlink), tested symlink-first.
-//! - `MUST` emit `type` from the symlink/directory/file test so it matches
-//!   what the readdir atoms emit.
+//! - `MUST` emit `type` from the symlink/directory/file test so it matches what
+//!   the readdir atoms emit.
 //! - `MUST` fall back to `mtime` when `created()` is unavailable.
 //!
 //! ## Limits

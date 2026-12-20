@@ -1,16 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::PathExtraction
+//! # Mountain::IPC::WindServiceHandlers::Utilities::PathExtraction: path decode
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Converts VS Code `URI`-shaped arguments (plain string, `fsPath`, `path`,
-//! `file://` `external`) to platform-native paths: percent-decodes UTF-8,
-//! remaps `/User/` to the userdata base, rewrites `/Static/Application/` to the
-//! Sky target root and normalises Windows drive paths.
+//! - `Fn(Argument: &Value) -> Result<String, String>`: extracts a path from a
+//!   plain string, else a non-empty `fsPath`, else a non-empty `path`, else a
+//!   `file://` `external`; `fsPath` is returned as sent, the other forms go
+//!   through `NormalizeURIPath`.
+//! - `PercentDecode(Input: &str) -> String`: delegates to
+//!   `crate::Environment::Utility::PercentDecode::Fn`.
+//! - `MUST` remap `/User/` (and `/User`) onto `UserdataDir::Get::Fn` and
+//!   `/Static/Application/` (or the slash-less form) onto
+//!   `ApplicationRoot::Get::Fn` (mechanism: `ResolveUserdataPath` /
+//!   `ResolveStaticApplicationPath`).
+//! - `MUST` strip the leading `/` from `/C:/...` and replace `/` with `\` on
+//!   Windows (mechanism: `#[cfg(target_os = "windows")]` branch).
+//! - Refuses a non-string/non-URI argument with `"File path must be a string or
+//!   URI object with path/fsPath field"` (mechanism: `match` + `Err(String)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-string/non-URI arguments: `"File path must be a string or URI object
-//!   with path/fsPath field"`.
+//! - An `external` value without the `file://` scheme is not accepted.
+//! - `fsPath` is not percent-decoded, remapped or Windows-normalised; it is
+//!   returned verbatim when non-empty.
+//! - An empty `fsPath` or `path` is skipped and the next shape is tried.
 
 use serde_json::Value;
 
@@ -20,12 +32,18 @@ use super::{
 };
 use crate::dev_log;
 
-/// Extract a filesystem path from a VS Code argument.
+/// Extracts a filesystem path from a VS Code argument.
+///
 /// VS Code sends URI objects `{ scheme: "file", path: "/C:/foo", fsPath:
 /// "C:\\foo" }` but Mountain handlers expect platform-native path strings.
-///
-/// Windows URI paths have a leading slash: `/C:/Users/...` → strip it.
+/// Windows URI paths have a leading slash: `/C:/Users/...` -> strip it.
 /// Unix paths start with `/` normally.
+///
+/// # Errors
+///
+/// Returns `"File path must be a string or URI object with path/fsPath field"`
+/// when no accepted string, `fsPath`, `path` or `file://` `external` is
+/// present.
 pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match M!(Argument |> Str) {
 		Some(Path) => {
@@ -71,6 +89,8 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 		.to_string())
 }
 
+/// Percent-decodes, remaps userdata/static prefixes and normalises Windows
+/// drive paths.
 fn NormalizeURIPath(Path:&str) -> String {
 	let Decoded = PercentDecode(Path);
 
@@ -98,6 +118,7 @@ fn NormalizeURIPath(Path:&str) -> String {
 	}
 }
 
+/// Joins a `/User/...` or `/User` path onto the userdata base directory.
 fn ResolveUserdataPath(Path:&str) -> String {
 	if !Path.starts_with("/User/") && Path != "/User" {
 		return Path.to_string();
@@ -112,13 +133,12 @@ fn ResolveUserdataPath(Path:&str) -> String {
 	Resolved
 }
 
-/// Map paths starting with /Static/Application/ to the real Sky Target
-/// directory. Also accepts the leading-slash-less form - the WASM loader
-/// (`vscode-oniguruma` → `onig.wasm`) resolves asset URLs relative to the
-/// current document, which strips the leading slash before the path
-/// reaches `file:read`. Without this branch, `tokio::fs::read` would be
-/// called with a relative path and fail with ENOENT, breaking TextMate
-/// syntax highlighting.
+/// Maps paths starting with `/Static/Application/` to the real Sky Target
+/// directory. Also accepts the leading-slash-less form: the WASM loader
+/// (`vscode-oniguruma` -> `onig.wasm`) resolves asset URLs relative to the
+/// current document, which strips the leading slash before the path reaches
+/// `file:read`; without this branch `tokio::fs::read` would receive a relative
+/// path and fail with ENOENT.
 fn ResolveStaticApplicationPath(Path:&str) -> String {
 	let Normalized = if Path.starts_with("/Static/Application/")
 		|| Path == "/Static/Application"
@@ -148,23 +168,28 @@ fn ResolveStaticApplicationPath(Path:&str) -> String {
 	}
 }
 
-/// Decode percent-encoded characters in URI paths. Single owner:
+/// Decodes percent-encoded characters in URI paths. Single owner:
 /// `crate::Environment::Utility::PercentDecode::Fn`.
 pub fn PercentDecode(Input:&str) -> String {
 	crate::Environment::Utility::PercentDecode::Fn(Input)
 }
 
+/// Proves path extraction prefers `fsPath` over `path`, percent-decodes
+/// `path`, strips `file://` from `external`, and refuses non-string or empty
+/// arguments.
 #[cfg(test)]
 mod Test {
 	use serde_json::json;
 
 	use super::*;
 
+	/// A plain string argument is returned unchanged.
 	#[test]
 	fn test_plain_string_passthrough() {
 		assert_eq!(Fn(&json!("/tmp/plain.txt")).unwrap(), "/tmp/plain.txt");
 	}
 
+	/// `fsPath` wins over `path` when both are present.
 	#[test]
 	fn test_fspath_preferred_over_path() {
 		let Argument = json!({ "fsPath": "/tmp/from-fspath.txt", "path": "/tmp/from-path.txt" });
@@ -172,6 +197,7 @@ mod Test {
 		assert_eq!(Fn(&Argument).unwrap(), "/tmp/from-fspath.txt");
 	}
 
+	/// A percent-encoded `path` is decoded as UTF-8.
 	#[test]
 	fn test_path_percent_decoding() {
 		let Argument = json!({ "path": "/tmp/caf%C3%A9%20menu.txt" });
@@ -179,6 +205,7 @@ mod Test {
 		assert_eq!(Fn(&Argument).unwrap(), "/tmp/café menu.txt");
 	}
 
+	/// A `file://` `external` has the scheme stripped.
 	#[test]
 	fn test_external_strips_file_scheme() {
 		let Argument = json!({ "external": "file:///x" });
@@ -186,6 +213,7 @@ mod Test {
 		assert_eq!(Fn(&Argument).unwrap(), "/x");
 	}
 
+	/// A numeric argument is refused with the path error message.
 	#[test]
 	fn test_numeric_input_errors() {
 		assert_eq!(
@@ -194,6 +222,7 @@ mod Test {
 		);
 	}
 
+	/// An object with no path field is refused with the path error message.
 	#[test]
 	fn test_empty_object_errors() {
 		assert_eq!(

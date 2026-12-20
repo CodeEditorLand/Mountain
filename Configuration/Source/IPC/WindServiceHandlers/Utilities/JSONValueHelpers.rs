@@ -2,21 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> Option<String>`: reads a string, else the `external`
-//!   field, else the `path` field.
+//! - `Fn(&Value) -> Option<String>`: reads a string, else the `external` field,
+//!   else the `path` field.
 //! - `ArgStr(&[Value], usize) -> &str`, `ArgString`, `ArgStringOr`: read a
 //!   string at the index, defaulting to `""` or the given default.
 //! - `ArgVal(&[Value], usize) -> Value`: clones the value at the index, or
 //!   `Value::Null`.
-//! - `ArgU64`, `ArgU64Or`, `ArgI64`, `ArgF64`, `ArgBool`, `ArgBoolTrue`:
-//!   read a typed scalar at the index, defaulting to `0`, the given default,
-//!   `false` or `true`.
+//! - `ArgU64`, `ArgU64Or`, `ArgI64`, `ArgF64`, `ArgBool`, `ArgBoolTrue`: read a
+//!   typed scalar at the index, defaulting to `0`, the given default, `false`
+//!   or `true`.
 //! - `ReqStr(&[Value], usize, &str) -> Result<&str, String>` and `ReqString`:
 //!   read a required string at the index, or `Err(msg)`.
 //! - `MUST` treat a missing or mistyped value as the default; the `Arg*`
 //!   helpers never fail.
-//! - Refuses a missing or non-string required value with `Err(msg)`
-//!   (mechanism: `Option::ok_or_else` via `Require`).
+//! - Refuses a missing or non-string required value with `Err(msg)` (mechanism:
+//!   `Option::ok_or_else` via `Require`).
 //!
 //! ## Limits
 //!

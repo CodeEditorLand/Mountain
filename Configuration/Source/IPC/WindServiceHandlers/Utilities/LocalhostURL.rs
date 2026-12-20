@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `URL` is a `OnceLock<String>` holding the localhost plugin base URL
-//!   (`http://localhost:<port>`); `Get::Fn() -> Option<String>` reads it and
-//!   `Set::Fn(String)` writes it once.
+//! - `URL` is a `OnceLock<String>` holding the localhost plugin base URL (`http://localhost:<port>`);
+//!   `Get::Fn() -> Option<String>` reads it and `Set::Fn(String)` writes it
+//!   once.
 //! - `MUST` keep the first write: a later `Set` is ignored (mechanism:
 //!   `OnceLock::set`).
 //!

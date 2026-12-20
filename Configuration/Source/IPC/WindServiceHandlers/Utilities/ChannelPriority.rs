@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Command: &str) -> EchoPriority`: parses `Command` with
-//!   `Common::IPC::Channel::Enum::from_str` and maps the channel's
-//!   `Priority()` (`High`/`Normal`/`Low`) to the matching Echo priority.
-//! - Refuses an unknown command by returning `EchoPriority::Normal`
-//!   (mechanism: `match` on `Result::Err`).
+//!   `Common::IPC::Channel::Enum::from_str` and maps the channel's `Priority()`
+//!   (`High`/`Normal`/`Low`) to the matching Echo priority.
+//! - Refuses an unknown command by returning `EchoPriority::Normal` (mechanism:
+//!   `match` on `Result::Err`).
 //!
 //! ## Limits
 //!
