@@ -1,20 +1,32 @@
-//! # Mountain::RPC::CocoonService::Extension::GetAllExtensions
+//! # Mountain::RPC::CocoonService::Extension::GetAllExtensions: list extensions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns every scanned extension projected into the gRPC `ExtensionInfo`
-//! shape (`id`, `display_name`, `version`, `is_active: true`,
-//! `extension_path`).
+//! - `Fn(Service, Request) -> Result<Response<GetAllExtensionsResponse>,
+//!   Status>`: returns every scanned extension projected into the gRPC
+//!   `ExtensionInfo` shape (`id`, `display_name`, `version`, `is_active: true`,
+//!   `extension_path`).
+//! - `MUST` read `Identifier`, `Name`, `Version` and `ExtensionLocation` from
+//!   each scanned extension value and default missing fields to the empty
+//!   string.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing fields default to empty strings.
+//! - Does not report a `GetExtensions` failure: `unwrap_or_default()` turns it
+//!   into an empty list.
+//! - Does not drop null or malformed entries: each becomes an `ExtensionInfo`
+//!   with empty strings and `is_active: true`.
 use tonic::{Response, Status};
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
 use Vine::Generated::{Empty, ExtensionInfo, GetAllExtensionsResponse};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
+/// Returns every scanned extension as `ExtensionInfo` entries.
+///
+/// # Errors
+///
+/// Never returns `Err`: provider failures are replaced by an empty list.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

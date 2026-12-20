@@ -1,14 +1,25 @@
-//! # Mountain::RPC::CocoonService::Extension::GetConfiguration
+//! # Mountain::RPC::CocoonService::Extension::GetConfiguration: read configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Looks up a workspace configuration value for the requesting extension:
-//! composes `section.key` when both are present, otherwise falls back to
-//! whichever side is non-empty, and returns the JSON-encoded value.
+//! - `Fn(Service, Request) -> Result<Response<GetConfigurationResponse>,
+//!   Status>`: composes `section.key` when both `section` and `key` are
+//!   present, falls back to the non-empty side when only one is present, reads
+//!   the value via `GetConfigurationValue(Key, Overrides::Struct::default())`,
+//!   and returns its JSON encoding in `value`.
+//! - `MUST` pass `None` as the key when both `section` and `key` are empty.
+//! - Refuses a provider failure by logging a warning and returning
+//!   `GetConfigurationResponse::default()` (mechanism: `match` on the awaited
+//!   provider call).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged as a warning and an empty response returned.
+//! - Does not propagate provider failures as gRPC errors: the call still
+//!   returns `Ok` with empty `value`.
+//! - Does not report JSON serialization failures: `unwrap_or_default()` turns
+//!   them into empty `value` bytes.
+//! - Does not use an extension identifier: only `section` and `key` select the
+//!   value.
 
 use Common::Configuration::{
 	DTO::{Overrides, Overrides::Struct},
@@ -19,6 +30,13 @@ use Vine::Generated::{GetConfigurationRequest, GetConfigurationResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Reads a configuration value by `section` and `key` and returns its JSON
+/// bytes.
+///
+/// # Errors
+///
+/// Never returns `Err`: provider and serialization failures return an empty
+/// response.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
