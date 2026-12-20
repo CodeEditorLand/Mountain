@@ -269,3 +269,15 @@ path = "Test/RPC_Route_Gate.rs"
 [[test]]
 name = "Discard"
 path = "Test/Discard.rs"
+
+[[test]]
+name = "OpenTextDocument"
+path = "Test/OpenTextDocument.rs"
+
+[[test]]
+name = "TileCohort"
+path = "Test/TileCohort.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"

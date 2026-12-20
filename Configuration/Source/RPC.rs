@@ -34,6 +34,11 @@ pub mod Configuration;
 #[cfg(feature = "Water_Generated")]
 pub mod Dispatch;
 
+/// Generic `ExtHostRPC/<Shape>/$method` tile over the generated dispatch tables
+/// (gated behind `Water_Generated`).
+#[cfg(feature = "Water_Generated")]
+pub mod Family;
+
 /// Generated RPC route gate over dispatch rows, gap shapes, `Passthrough`
 /// classification and silent nulls (gated behind `Water_Generated`).
 #[cfg(feature = "Water_Generated")]

@@ -1,5 +1,7 @@
 # **Mountain**
 
+**Plane / Owner** - Product plane, owner `Mountain`: consumes observed/classified `RouteState` rows and generated contracts; never reads `Research/Keys`, driver crates or `Research/` artifacts; boundary audited by `Maintain::Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
+
 <table>
 	<tr>
 		<td>
@@ -344,6 +346,9 @@ graph LR
 | Template            | `Configuration/Source/Template.rs`                    | Mountain's local `M!` lexeme shapes (numeric and float parameter extraction).                                                                                                                       |
 | Path                | `Configuration/Source/Path.rs`                        | The single owner of the surface id → `Source` / `Override` / `Generated` mapping.                                                                                                                   |
 | Surface             | `Configuration/Source/Surface.rs`                     | Derived-table store and walker over `Generated/<Name>.rs`.                                                                                                                                          |
+| Tile                | `Configuration/Source/Tile.rs`                        | Manual tile registry (`TILES`, `Known`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`) over the manual tiles in `VSCodeAPI/` and `ExtHostRPC/`; `RPC::Family` serves every `ExtHostRPC/...` surface. |
+| Relay               | `Configuration/Source/Relay.rs`                       | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to Cocoon over Vine, applied after Override and Generated `Native` replay.                                                |
+| Boundary            | `Configuration/Source/Boundary.rs`                    | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, candidate rows and unpromoted generated rows (`RouteState.json` `ProductTile`).                              |
 | Editor              | `Configuration/Source/Editor.rs`                      | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                     |
 | LandFixTier         | `Configuration/Source/LandFixTier.rs`                 | Boot tier banner listing every tier key the build discovered (`Generated/Environment.rs`).                                                                                                          |
 | Build Pipeline      | `Maintain::Build::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook.                              |
@@ -358,7 +363,7 @@ graph LR
 | FileSystem          | `Configuration/Source/FileSystem.rs`                  | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                  |
 | IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (308 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`. |
 | ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement`, `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                                                                               |
-| RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`.                                        |
+| RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`; under `Water_Generated` also `Dispatch`, `Gate` and `Family`. |
 | RunTime             | `Configuration/Source/RunTime/`                       | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                   |
 | Shim                | `Configuration/Source/Shim/`                          | Deep-hook interception layer, gated behind `TierShim` (default `None`, zero overhead): `Gate`, `NativeBus`, `SwallowMap`.                                                                           |
 | Track               | `Configuration/Source/Track/`                         | Central request dispatcher: `Effect`, `Evaluate`, `FrontendCommand`, `Predicate`, `Projection`, `SideCarRequest`, `UIRequest`, `Webview`.                                                           |
@@ -367,7 +372,7 @@ graph LR
 | Lower               | `Lower/`                                              | `Model!` projection → Rust tokens; refuses what it has no lowering for.                                                                                                                             |
 | Model               | `Model/`                                              | `Capabilities.md`, `Changes.md`, `Commands.md`, `Manifest.md`, `Rails.md`.                                                                                                                          |
 | Proto               | `Proto/Vine.proto`                                    | `MountainService` and `CocoonService` gRPC contract.                                                                                                                                                |
-| Test                | `Test/Assembly.rs`                                    | The `Assembly` test target.                                                                                                                                                                         |
+| Test                | `Test/`                                               | Eight test targets: `Assembly`, `ProviderLookup`, `RPC_Dispatch`, `RPC_Route_Gate`, `Discard`, `OpenTextDocument`, `TileCohort`, `Boundary`.                                                       |
 | Entitlements        | `Entitlements.plist`                                  | macOS hardened-runtime entitlements referenced by `tauri.conf.json`.                                                                                                                                |
 
 ---
@@ -426,7 +431,14 @@ Element/Mountain/
 ├── Documentation/
 │   └── GitHub/                     # Architecture.md, DeepDive.md, NamingConventions.md
 ├── Test/
-│   └── Assembly.rs                 # Element assembly tests
+│   ├── Assembly.rs                 # Element assembly tests
+│   ├── ProviderLookup.rs           # Generated table, override and Native replay parity
+│   ├── RPC_Dispatch.rs             # Generated RPC dispatch adapter
+│   ├── RPC_Route_Gate.rs           # Route gate over dispatch, gaps, Passthrough, silent null
+│   ├── Discard.rs                  # Silent-null scan over Configuration/Source
+│   ├── OpenTextDocument.rs         # First manual tile
+│   ├── TileCohort.rs               # First tile cohort, registry, RPC family, Relay, evidence, path
+│   └── Boundary.rs                 # Product-plane boundary gate
 ├── Entitlements.plist              # macOS hardened-runtime entitlements
 ├── Info.plist
 ├── tauri.conf.json                 # Tauri v2 config: CSP, bundle, resources, tray
@@ -570,6 +582,11 @@ cargo test -p Mountain
 
 # With the Test feature
 cargo test -p Mountain --features Test
+
+# Tile, boundary and route gates (Water_Generated + Water_Override)
+cargo test -p Mountain --features Water_Generated,Water_Override \
+  --test Discard --test OpenTextDocument --test TileCohort \
+  --test Boundary --test RPC_Route_Gate --test ProviderLookup --test RPC_Dispatch
 ```
 
 ### Run 🚀

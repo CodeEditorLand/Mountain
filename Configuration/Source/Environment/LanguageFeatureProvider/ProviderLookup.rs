@@ -108,10 +108,16 @@ pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
 	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
 }
 
-/// Dispatches a surface through the generated registry, honouring an override
-/// row first when `Water_Override` is enabled.
+/// Dispatches a surface through the manual tile registry, the authored
+/// override table (under `Water_Override`), the generated registry (`Native`
+/// replay), and finally the generic `Relay` tile for a generated `Passthrough`
+/// row.
 #[cfg(feature = "Water_Generated")]
 pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
+	if let Some(Result) = crate::Tile::Handle(Surface, Args) {
+		return Result;
+	}
+
 	#[cfg(feature = "Water_Override")]
 	if crate::Override::Surfaces::SURFACES
 		.iter()
@@ -128,11 +134,27 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 
 			"Discard" => Ok(String::new()),
 
-			_ => Err(format!("Passthrough:{}", Surface)),
+			_ => match crate::Relay::Handle(Surface, Args) {
+				Some(Result) => Result,
+
+				None => Err(format!("Passthrough:{}", Surface)),
+			},
 		};
 	}
 
-	crate::Generated::Index::Contract::Registry::Handle(Surface, Args)
+	let Outcome = crate::Generated::Index::Contract::Registry::Handle(Surface, Args);
+
+	match Outcome {
+		Err(Error) if Error.starts_with("Passthrough:") => {
+			match crate::Relay::Handle(Surface, Args) {
+				Some(Result) => Result,
+
+				None => Err(Error),
+			}
+		},
+
+		Other => Other,
+	}
 }
 
 /// Resolves a `ProviderType` and replays its `Native` handler when the

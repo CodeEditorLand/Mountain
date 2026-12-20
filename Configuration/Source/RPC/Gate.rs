@@ -323,7 +323,7 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 /// it (`observed`, `policySkipped`, `unobservable` or `control`); the route
 /// partition is the single owner of that decision and Mountain keeps no local
 /// ledger.
-fn Route_Classified(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
+pub(crate) fn Route_Classified(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("Coverage.json");
 
 	let Text = std::fs::read_to_string(&Path).map_err(|Error| {
@@ -384,7 +384,7 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<std::path::PathBuf>) {
 }
 
 /// Sums the silent-null scan over every `*.rs` under `Source`.
-fn Scan_Tree(Source:&Path) -> Result<Store::Discard::Scan, String> {
+pub(crate) fn Scan_Tree(Source:&Path) -> Result<Store::Discard::Scan, String> {
 	let mut Files = Vec::new();
 
 	Rust_Files(Source, &mut Files);

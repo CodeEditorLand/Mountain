@@ -117,6 +117,59 @@ pub mod Surface;
 /// generated file, override file and tile id derived in one place.
 pub mod Path;
 
+/// The manual tile registry: dispatches a surface to its manual tile before
+/// Override and Generated (`Water_Generated`).
+pub mod Tile;
+
+/// The product-plane boundary gate: no research keys, driver crates or local
+/// classification ledgers in the product build (`Water_Generated`).
+pub mod Boundary;
+
+/// The generic `Passthrough` relay tile: forwards any generated `Passthrough`
+/// row to Cocoon over Vine (`Water_Generated`).
+pub mod Relay;
+
+/// Manual `VSCodeAPI` tiles: one file per surface under
+/// `Configuration/Source/VSCodeAPI/<namespace>/<member>.rs`, implementing the
+/// generated `Surface` contract by borrowing the existing Mountain handler.
+pub mod VSCodeAPI {
+	/// `commands` namespace tiles.
+	pub mod commands {
+		/// `VSCodeAPI/commands/executeCommand` tile.
+		#[path = "executeCommand.rs"]
+		pub mod executeCommand;
+	}
+
+	/// `window` namespace tiles.
+	pub mod window {
+		/// `VSCodeAPI/window/showInformationMessage` tile.
+		#[path = "showInformationMessage.rs"]
+		pub mod showInformationMessage;
+	}
+
+	/// `workspace` namespace tiles.
+	pub mod workspace {
+		/// `VSCodeAPI/workspace/getConfiguration` tile.
+		#[path = "getConfiguration.rs"]
+		pub mod getConfiguration;
+
+		/// `VSCodeAPI/workspace/openTextDocument` tile.
+		#[path = "openTextDocument.rs"]
+		pub mod openTextDocument;
+	}
+}
+
+/// Manual `ExtHostRPC` tiles: one file per shape/method surface under
+/// `Configuration/Source/ExtHostRPC/<Shape>/<method>.rs`.
+pub mod ExtHostRPC {
+	/// `MainThreadCommandsShape` RPC tiles.
+	pub mod MainThreadCommandsShape {
+		/// `ExtHostRPC/MainThreadCommandsShape/$executeCommand` tile.
+		#[path = "$executeCommand.rs"]
+		pub mod executeCommand;
+	}
+}
+
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`

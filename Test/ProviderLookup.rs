@@ -1065,6 +1065,21 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			Ok(Handler.Result.to_string())
 		);
 
+		if Mountain::Tile::Known(Handler.Surface) {
+			let Tile = Mountain::Tile::Handle(Handler.Surface, Handler.Args)
+				.expect("manual tile")
+				.expect("tile result");
+
+			assert_eq!(
+				ProviderLookup::Handle(Handler.Surface, Handler.Args),
+				Ok(Tile),
+				"manual tile owns {}",
+				Handler.Surface
+			);
+
+			continue;
+		}
+
 		assert_eq!(
 			ProviderLookup::Handle(Handler.Surface, Handler.Args),
 			Ok(Handler.Result.to_string())
@@ -1245,10 +1260,21 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			"override ResolveFeature state for {Variant:?}"
 		);
 
+		let Body = ProviderLookup::Handle(Resolution.Surface, "[]")
+			.unwrap_or_else(|Error| {
+				panic!("override Handle for {Variant:?}: {Error}")
+			});
+
+		let Parsed:Value = serde_json::from_str(&Body).expect("relay instruction");
+
 		assert_eq!(
-			ProviderLookup::Handle(Resolution.Surface, "[]"),
-			Err(format!("Passthrough:{}", Resolution.Surface)),
-			"override Handle for {Variant:?}"
+			Parsed["surface"], Resolution.Surface,
+			"override Handle surface for {Variant:?}"
+		);
+
+		assert_eq!(
+			Parsed["provider"], "Cocoon",
+			"override Handle relay provider for {Variant:?}"
 		);
 	}
 }
