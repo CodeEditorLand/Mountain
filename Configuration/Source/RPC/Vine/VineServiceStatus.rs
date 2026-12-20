@@ -1,21 +1,25 @@
 //! # Mountain::RPC::Vine::VineServiceStatus: service health enum
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Vine gRPC service connection status: `Connected`, `Disconnected` or
-//! `Error`.
+//! - `Enum`: serializable connection status with `Connected`, `Disconnected`
+//!   and `Error` variants.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain serializable enum.
+//! - Does not carry an error message or timestamp for the `Error` variant.
+//! - Does not track transitions or perform health checks.
 use serde::{Deserialize, Serialize};
 
 /// Vine gRPC service connection status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+	/// The service is connected.
 	Connected,
 
+	/// The service is disconnected.
 	Disconnected,
 
+	/// The service reported an error.
 	Error,
 }

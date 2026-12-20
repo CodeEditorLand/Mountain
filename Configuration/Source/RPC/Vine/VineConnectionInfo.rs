@@ -1,20 +1,24 @@
 //! # Mountain::RPC::Vine::VineConnectionInfo: gRPC connection DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Vine gRPC connection info DTO identifying a remote gRPC service by name
-//! (`service_name`) and `endpoint`.
+//! - `Struct`: serializable Vine gRPC connection info carrying `service_name`
+//!   and `endpoint`.
+//! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not validate the endpoint or resolve the service.
+//! - Does not connect to the remote service.
 use serde::{Deserialize, Serialize};
 
 /// Vine gRPC connection info: identifies a remote gRPC service by name and
 /// endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Name of the remote gRPC service.
 	pub service_name:String,
 
+	/// Endpoint address of the remote gRPC service.
 	pub endpoint:String,
 }
