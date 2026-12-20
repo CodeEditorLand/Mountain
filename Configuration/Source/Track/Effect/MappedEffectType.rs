@@ -1,16 +1,23 @@
-//! # Mountain::Track::Effect::MappedEffectType
+//! # Mountain::Track::Effect::MappedEffectType: boxed effect type and macro
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Type-erased unit of work for the dispatch layer: `MappedEffect` is a boxed
-//! `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn Future<Output =
-//! Result<Value, String>> + Send>>` and `effect!` wraps an async body into that
-//! boilerplate.
-//!
-//! ## What it refuses
-//!
-//! - Nothing at this level: all effects return `Result<Value, String>` for IPC
+//! - `MappedEffect`: boxed `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn
+//!   Future<Output = Result<Value, String>> + Send>> + Send`.
+//! - `effect!(<run_time>, { <body> })`: wraps an async body into
+//!   `Some(Ok(Box::new(effect) as MappedEffect))`, binding `$run_time` to the
+//!   `Arc<ApplicationRunTime>`.
+//! - `MUST` keep every effect's output `Result<Value, String>` for IPC
 //!   compatibility.
+//!
+//! ## Limits
+//!
+//! - Does not catch panics or convert errors; each body chooses its own
+//!   `Result`.
+//! - Does not clone `run_time`; the closure consumes the `Arc`.
+//!
+//! Cohesive mechanism: `MappedEffect` and `effect!` define the one closure
+//! shape every domain constructor returns.
 
 use std::{future::Future, pin::Pin, sync::Arc};
 
@@ -18,8 +25,8 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-/// A type alias for a boxed, runnable effect. This is the "type-erased" unit of
-/// work that the dispatch logic can execute.
+/// A boxed, runnable effect: the type-erased unit of work that the dispatch
+/// logic can execute.
 pub type MappedEffect = Box<
 	dyn FnOnce(
 			Arc<ApplicationRunTime>,

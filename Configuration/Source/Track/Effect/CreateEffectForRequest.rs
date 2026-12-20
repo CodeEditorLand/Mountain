@@ -1,20 +1,24 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest
+//! # Mountain::Track::Effect::CreateEffectForRequest: domain effect router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Domain-specific effect constructors, one module per domain (27 modules incl.
-//! `Shim` and `Utilities`): `Fn` delegates in priority order — `Shim` first as
-//! the only declining domain (`TryDeclining!`), then `Try!` arms
-//! `FileSystem` → `Configuration` → `TreeView` → `Commands` → `Terminal` →
-//! `Diagnostics` → `Documents` → `FileWatcher` → `Keybinding` →
-//! `LanguageFeatures` → `Languages` → `Search` → `Storage` → `StatusBar` →
-//! `UserInterface` → `WindowUI` → `Webview` → `Debug` → `SCM` → `Workspace` →
-//! `Secrets` → `Clipboard` → `NativeHost` → `Git` → `Task` → `Authentication`.
+//! - `Fn<R:Runtime>(&AppHandle<R>, &str, Value) -> Result<MappedEffect,
+//!   String>`: delegates to the 28 domain modules in priority order.
+//! - `Shim` MUST be tried first as the only declining domain; the remaining
+//!   order is `FileSystem`, `Configuration`, `TreeView`, `Commands`,
+//!   `Terminal`, `Diagnostics`, `Documents`, `FileWatcher`, `Keybinding`,
+//!   `LanguageFeatures`, `Languages`, `Search`, `Storage`, `StatusBar`,
+//!   `UserInterface`, `WindowUI`, `Webview`, `Debug`, `SCM`, `Workspace`,
+//!   `Secrets`, `Clipboard`, `NativeHost`, `Git`, `Task`, `Authentication`.
+//! - `MUST` treat `Try!` `None` as "matched method but did not return a
+//!   handler" and `TryDeclining!` `None` as "not mine", continuing the chain.
+//! - Refuses a claimed method with no handler with `Err` naming the method and
+//!   domain, and an unknown method with `Err("Unknown method: ...")`
+//!   (mechanism: `match` fallthrough).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A claimed method with no handler: `"… matched method but did not return a
-//!   handler"`; unknown methods: `"Unknown method: …"`.
+//! - Does not construct effects itself; the domain modules own each effect.
 
 /// Shared utilities (param parsing, proxy helpers).
 pub mod Utilities;
@@ -105,11 +109,12 @@ use tauri::{AppHandle, Runtime};
 
 use crate::Track::Effect::MappedEffectType::MappedEffect;
 
-/// Maps a string-based method name (command or RPC) to its corresponding effect
-/// constructor, returning a boxed closure ([`MappedEffect`]) that can be
-/// executed by the ApplicationRunTime.
-/// Delegates to domain modules in priority order. The first module that returns
-/// `Some(result)` wins; unknown methods fall through to an error.
+/// Maps a string-based method name (command or RPC) to its corresponding
+/// effect constructor, returning a boxed closure ([`MappedEffect`]) that can
+/// be executed by the ApplicationRunTime.
+///
+/// Delegates to domain modules in priority order. The first module that
+/// returns `Some(result)` wins.
 ///
 /// Two conventions, one per macro:
 ///
@@ -122,6 +127,11 @@ use crate::Track::Effect::MappedEffectType::MappedEffect;
 /// intentionally declining interceptor must not share a state. The shim is the
 /// only declining domain, and it declares `DECLINING` so the convention is
 /// visible where it is used.
+///
+/// # Errors
+///
+/// Returns `Err` when a claimed method's domain returns `None` (with the
+/// method and domain named) or when no domain claims the method.
 pub fn Fn<R:Runtime>(
 	_ApplicationHandle:&AppHandle<R>,
 
@@ -191,10 +201,6 @@ pub fn Fn<R:Runtime>(
 	Try!(Diagnostics);
 
 	Try!(Documents);
-
-	// NOTE: FileReadAlias folded into FileSystem; keep this line only if the
-	// alias module is restored and updated to call into FileSystem for
-	// `openDocument`/`readFile`/`stat`.
 
 	Try!(FileWatcher);
 
