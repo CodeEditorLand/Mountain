@@ -1,14 +1,23 @@
-//! # Mountain::RPC::CocoonService::TreeView::GetTreeChildren
+//! # Mountain::RPC::CocoonService::TreeView::GetTreeChildren: fetches tree children
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Round-trips a `getChildren` request to Cocoon's `$provideTreeChildren`
-//! (15 s timeout) after resolving the view handle, mapping `{items}` into proto
-//! `TreeItem`s (`handle`, `label`, `is_collapsed`, `icon`).
+//! - `Fn(<Service>, <Request>) -> Result<Response<GetTreeChildrenResponse>,
+//!   Status>`: resolves the provider by `ViewIDHandle::Fn(&Request.view_id)`,
+//!   sends `$provideTreeChildren` to `"cocoon-main"` with `{handle,
+//!   treeItemHandle, viewId}` and a 15 s timeout, maps `{items}` into proto
+//!   `TreeItem`s (`handle`, `label`, `is_collapsed`, `icon`) and returns them.
+//! - `MUST` return an empty item list when no provider is registered or the
+//!   sidecar request fails or times out (mechanism: `match` returns `Ok` with
+//!   empty `items`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No registered provider or a sidecar error/timeout: empty item list.
+//! - Never returns `Err`: lookup, transport and timeout failures become empty
+//!   item lists.
+//! - Does not distinguish a timeout from a sidecar error or an empty tree.
+//! - Drops non-string `handle`/`label`/`icon` values and non-boolean
+//!   `isCollapsed` values to defaults (`""`, `false`).
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use Vine::{
@@ -21,6 +30,7 @@ use crate::{
 	dev_log,
 };
 
+/// Fetches children for `Request.tree_item_handle` from the view's provider.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,14 +1,24 @@
-//! # Mountain::RPC::CocoonService::TreeView::EnqueueTreeViewEmit
+//! # Mountain::RPC::CocoonService::TreeView::EnqueueTreeViewEmit: batches tree-view emits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Coalesces 30+ Mountain → Sky `tree-view/create` emits at boot into one
-//! `{views: [...]}` batch per frame via a long-lived flusher: drains, sleeps
-//! 16 ms, drains stragglers, emits; zero spawns per call.
+//! - `Fn(<AppHandle>, <Payload>) -> ()`: sends `(AppHandle, Payload)` to a
+//!   lazily spawned flusher; the flusher drains, waits 16 ms, drains stragglers
+//!   and emits one `sky://tree-view/create` event with `{views: [...]}` per
+//!   batch.
+//! - `MUST` spawn the flusher at most once (mechanism: `OnceLock`).
+//! - `MUST NOT` spawn a task per call (mechanism: one unbounded channel).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emit failures are logged; a closed channel ends the task.
+//! - Does not report send or emit failures: send errors are discarded and emit
+//!   errors are logged.
+//! - Does not preserve ordering beyond channel FIFO order across the 16 ms
+//!   window.
+//! - Uses the `AppHandle` of the first item in a batch for the emit.
+//!
+//! Implementation detail: `TreeViewChannel`, `Channel` and
+//! `GetOrInitChannel` are private state and setup used only by `Fn`.
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
@@ -18,12 +28,16 @@ use Common::IPC::SkyEvent;
 
 use crate::dev_log;
 
+/// State of the tree-view emit batcher: the sender to the flusher task.
 struct TreeViewChannel {
+	/// Channel carrying each `(AppHandle, Value)` emit request.
 	Sender:UnboundedSender<(AppHandle, Value)>,
 }
 
+/// Process-wide lazy batcher state, initialized on the first emit.
 static Channel:OnceLock<TreeViewChannel> = OnceLock::new();
 
+/// Returns the batched sender, spawning the flusher task on first call.
 fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 	Channel.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<(AppHandle, Value)>();
@@ -83,6 +97,7 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 	})
 }
 
+/// Enqueues one tree-view create payload for the next batched emit.
 pub fn Fn(Handle:&AppHandle, Payload:Value) {
 	let Ch = GetOrInitChannel(Handle);
 

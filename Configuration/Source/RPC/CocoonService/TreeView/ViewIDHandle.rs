@@ -1,15 +1,18 @@
-//! # Mountain::RPC::CocoonService::TreeView::ViewIDHandle
+//! # Mountain::RPC::CocoonService::TreeView::ViewIDHandle: hashes a view ID
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Hashes a `viewID` string into the same `u32` that
-//! `RegisterTreeViewProvider::Fn` uses as a registration handle (FNV-style
-//! ×31 fold), so `GetTreeChildren::Fn` can look up the provider without the
-//! handle crossing the wire.
+//! - `Fn(<ViewIdentifier>) -> u32`: returns the wrapping x31 fold of the UTF-8
+//!   bytes, the same handle `RegisterTreeViewProvider::Fn` registers.
+//! - `MUST` compute the same value for the same input as
+//!   `RegisterTreeViewProvider` (mechanism: identical fold expression).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure hash; collisions are the caller's concern.
+//! - Does not guard against hash collisions: distinct view IDs may map to the
+//!   same handle.
+//! - Is not cryptographic and does not persist anything.
+/// Returns the x31 hash of `ViewIdentifier` used as the provider handle.
 pub fn Fn(ViewIdentifier:&str) -> u32 {
 	ViewIdentifier
 		.as_bytes()

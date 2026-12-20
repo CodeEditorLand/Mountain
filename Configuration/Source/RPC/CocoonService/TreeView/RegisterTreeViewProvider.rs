@@ -1,14 +1,20 @@
-//! # Mountain::RPC::CocoonService::TreeView::RegisterTreeViewProvider
+//! # Mountain::RPC::CocoonService::TreeView::RegisterTreeViewProvider: registers a tree-view provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-contributed tree-view provider in `ApplicationState`
-//! (×31 hash of `view_id`, selector `{viewId}`, type `TreeView`) and notifies
-//! Sky via the coalesced `EnqueueTreeViewEmit` batcher.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: derives a
+//!   handle from `Request.view_id` with a wrapping x31 byte fold, registers a
+//!   `ProviderRegistrationDTO` of type `TreeView` with selector `{viewId}` and
+//!   sidecar `"cocoon-main"`, enqueues a `sky://tree-view/create` emit through
+//!   `EnqueueTreeViewEmit` and returns `Empty`.
+//! - `MUST` send `{extensionId, viewId}` in the enqueued emit (mechanism:
+//!   `json!` payload).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not check for an existing registration or handle collision.
+//! - Does not validate `Request.extension_id` or `Request.view_id`.
+//! - Does not wait for the coalesced emit to flush.
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
@@ -20,6 +26,7 @@ use crate::{
 	dev_log,
 };
 
+/// Registers a tree-view provider keyed by the x31 hash of `Request.view_id`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
