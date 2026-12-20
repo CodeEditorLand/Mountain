@@ -1,12 +1,15 @@
-//! # Mountain::RPC::CocoonService::Output::DisposeOutput
+//! # Mountain::RPC::CocoonService::Output::DisposeOutput: output channel disposal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disposes an output channel via `sky://output/dispose` with `{channel}`.
+//! - `Fn(&CocoonServiceImpl, DisposeOutputRequest) -> Result<Response<Empty>,
+//!   Status>`: emits `sky://output/dispose` with `{ channel: Request.channel_id
+//!   }` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failure: the `emit` error is discarded with `let
+//!   _ =` and `Ok` is always returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -14,6 +17,11 @@ use Vine::Generated::{DisposeOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
+/// Emits `sky://output/dispose` for the requested channel and returns `Empty`.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Status` type is kept for the service signature.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

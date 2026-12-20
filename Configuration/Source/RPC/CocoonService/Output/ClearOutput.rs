@@ -1,12 +1,18 @@
-//! # Mountain::RPC::CocoonService::Output::ClearOutput
+//! # Mountain::RPC::CocoonService::Output::ClearOutput: clear an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Clears an output channel via `sky://output/clear` with `{channel}`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://output/clear` with `{channel: Request.channel_id}` and replies
+//!   `Empty`.
+//! - `MUST` reply `Ok(Empty)` even when the emit fails (mechanism: `let _ =`
+//!   discards the emit result).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Emission errors are discarded silently; the caller cannot tell whether Sky
+//!   received the clear.
+//! - Never returns `Err`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -14,6 +20,7 @@ use Vine::Generated::{ClearOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
+/// Emit `sky://output/clear` and reply `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

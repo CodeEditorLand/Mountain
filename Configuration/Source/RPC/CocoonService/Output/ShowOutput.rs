@@ -1,13 +1,15 @@
-//! # Mountain::RPC::CocoonService::Output::ShowOutput
+//! # Mountain::RPC::CocoonService::Output::ShowOutput: output channel display
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shows an output channel in the workbench panel via `sky://output/show` with
-//! `{channel}`.
+//! - `Fn(&CocoonServiceImpl, ShowOutputRequest) -> Result<Response<Empty>,
+//!   Status>`: emits `sky://output/show` with `{ channel: Request.channel_id }`
+//!   and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failure: the `emit` error is discarded with `let
+//!   _ =` and `Ok` is always returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -15,6 +17,11 @@ use Vine::Generated::{Empty, ShowOutputRequest};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
+/// Emits `sky://output/show` for the requested channel and returns `Empty`.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Status` type is kept for the service signature.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

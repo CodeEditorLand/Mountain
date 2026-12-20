@@ -1,15 +1,20 @@
-//! # Mountain::RPC::CocoonService::Output::CreateOutputChannel
+//! # Mountain::RPC::CocoonService::Output::CreateOutputChannel: output channel creation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Creates a new output channel and notifies Sky over `sky://output/create`
-//! with `{ id, name }` (Sky's `InstallEditorAndOutput.ts` destructures both);
-//! returns the channel id.
+//! - `Fn(&CocoonServiceImpl, CreateOutputChannelRequest) ->
+//!   Result<Response<CreateOutputChannelResponse>, Status>`: emits
+//!   `sky://output/create` with `{ id, name }` both set to `Request.name` and
+//!   returns `channel_id` equal to `Request.name`.
+//! - `MUST` send `{ id, name }` rather than `{ channel }` so Sky can key its
+//!   output map.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and the response is still
-//!   returned.
+//! - Does not report emission failure: the `emit` error is discarded with `let
+//!   _ =` and `Ok` is always returned.
+//!
+//! Because: Sky's `InstallEditorAndOutput.ts` destructures `{ id, name }`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -20,6 +25,11 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://output/create` and returns the new channel id.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Status` type is kept for the service signature.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -32,8 +42,6 @@ pub async fn Fn(
 	);
 
 	// Sky's InstallEditorAndOutput.ts destructures { id, name }.
-	// The old `{ channel }` key made both fields undefined, keying the
-	// output channel on the string "undefined" in Sky's map.
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://output/create",
 		json!({ "id": Request.name, "name": Request.name }),
