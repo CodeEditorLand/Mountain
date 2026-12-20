@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <State>) -> Result<(), Common::Enum>`: tries the
-//!   pre-baked extension manifest cache, supplements it with a background scan
-//!   of user-writable paths, and otherwise scans all extension paths into
-//!   `ScannedExtensions`.
+//! - `Fn(<ApplicationHandle>, <State>) -> Result<(), Error_Common::Enum>`:
+//!   tries the pre-baked extension manifest cache, supplements it with a
+//!   background scan of user-writable paths, and otherwise scans all extension
+//!   paths into `ScannedExtensions`.
 //! - `ScanExtensionsWithRecovery(<ApplicationHandle>, <State>) -> Result<(),
-//!   Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
+//!   Error_Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
 //! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters
 //!   after the map is installed.
 //! - `MUST` bump the getInstalled cache generation after the background
@@ -26,7 +26,7 @@
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -46,13 +46,13 @@ use crate::{
 ///
 /// # Errors
 ///
-/// The signature allows `Common::Enum`, but the current body logs and counts
-/// per-path failures and always returns `Ok(())`.
+/// The signature allows `Error_Common::Enum`, but the current body logs and
+/// counts per-path failures and always returns `Ok(())`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	_State:&crate::ApplicationState::State::ExtensionState::State::State,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache ---
@@ -501,7 +501,7 @@ pub(crate) async fn ScanExtensionsWithRecovery(
 	ApplicationHandle:AppHandle,
 
 	State:&crate::ApplicationState::State::ExtensionState::State::State,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[ExtensionScanner] Starting robust extension scan..."

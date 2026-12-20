@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<HashMap<String,
-//!   ExtensionDescriptionStateDTO>>, Common::Enum>`: loads
+//!   ExtensionDescriptionStateDTO>>, Error_Common::Enum>`: loads
 //!   `extensions.manifest.json` from `BinaryDir` or `BinaryDir/../Resources`
 //!   and hydrates the DTOs into a map keyed by extension id.
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
@@ -11,7 +11,7 @@
 //! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty
 //!   cache as `Ok(None)` so the caller falls back to the live scan (mechanism:
 //!   `Result` / `match`).
-//! - Refuses a failed freshness stat with `Err(Common::Enum::Unknown)`
+//! - Refuses a failed freshness stat with `Err(Error_Common::Enum::Unknown)`
 //!   (mechanism: `Result`).
 //!
 //! ## Limits
@@ -25,7 +25,7 @@
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -79,15 +79,17 @@ const MaxCacheAge:Duration = Duration::from_secs(86_400);
 ///
 /// # Errors
 ///
-/// Returns `Err(Common::Enum::Unknown)` when the freshness stat of a
+/// Returns `Err(Error_Common::Enum::Unknown)` when the freshness stat of a
 /// non-bundled cache fails. A missing, stale, unreadable, unparseable,
 /// wrong-version or empty cache returns `Ok(None)` instead.
 pub async fn Fn(
 	BinaryDir:&PathBuf,
 
 	ScanPaths:&[PathBuf],
-) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, Common::Enum>
-{
+) -> Result<
+	Option<HashMap<String, ExtensionDescriptionStateDTO>>,
+	Error_Common::Enum,
+> {
 	// Probe 1: alongside the binary (dev / repo run).
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
 
@@ -116,7 +118,9 @@ pub async fn Fn(
 		Duration::ZERO
 	} else {
 		let Metadata = tokio::fs::metadata(&CachePath).await.map_err(|_| {
-			Common::Enum::Unknown { Description:"cache stat failed".into() }
+			Error_Common::Enum::Unknown {
+				Description:"cache stat failed".into(),
+			}
 		})?;
 
 		Metadata
