@@ -22,6 +22,15 @@
 //!   `Static,ExtensionHost`, spawn Cocoon, use shims, localhost, window and the
 //!   channel server, build the `index.html` URL, and the Cocoon bootstrap entry
 //!   (`Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`) exists.
+//! - `Ipc_Smoke_R5`: the `Ipc` route validates as `Tauri`/`Bundled`/
+//!   `CocoonNode`/`TauriChannel`/`[IPC]`, spawns Cocoon, uses shims, localhost,
+//!   window and the R5 channel server, and builds the `index.html` URL.
+//! - `Embedded_Minimal_Smoke_R30_R31`: `Embedded` (R30) validates as
+//!   `Tauri`/`Embedded`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost` with the
+//!   embedded asset protocol, no localhost plugin, Cocoon, window and channel
+//!   server; `Minimal` (R31/R43) validates as `Tauri`/`Embedded`/`None`/
+//!   `TauriIPC`/`[Static]` with the embedded asset protocol, no Cocoon, no
+//!   localhost plugin and an empty initial URL (Tauri asset target).
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
 //!   bootstrap bundle is missing.
 //!
@@ -400,5 +409,110 @@ fn Sidecar_Smoke_R3() {
 			.map(|Path| Path.display().to_string())
 			.collect::<Vec<_>>()
 			.join(", ")
+	);
+}
+
+#[test]
+fn Ipc_Smoke_R5() {
+	let Route = From_Pairs(&[("LandRoute", "Ipc")]).expect("ipc route");
+
+	assert_eq!(Validate(&Route), Ok(()));
+
+	assert_eq!(Route.Shell, Shell::Enum::Tauri);
+
+	assert_eq!(Route.Workbench, Workbench::Enum::Bundled);
+
+	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::CocoonNode);
+
+	assert_eq!(Route.Transport, Transport::Enum::TauriChannel);
+
+	assert_eq!(Route.Compile, vec!["IPC".to_string()]);
+
+	assert!(Route::Spawns_Cocoon(&Route));
+
+	assert!(Route::Uses_Shims(&Route));
+
+	assert!(Route::Uses_Localhost(&Route));
+
+	assert!(Route::Opens_Window(&Route));
+
+	assert!(Route::Uses_Channel_Server(&Route));
+
+	assert!(!Route::Server_Branch(&Route));
+
+	assert!(!Route::Embedded_Branch(&Route));
+
+	assert_eq!(
+		Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
+		"http://localhost:4000/index.html"
+	);
+}
+
+#[test]
+fn Embedded_Minimal_Smoke_R30_R31() {
+	let Embedded = From_Pairs(&[("LandRoute", "Embedded")]).expect("embedded route");
+
+	assert_eq!(Validate(&Embedded), Ok(()));
+
+	assert_eq!(Embedded.Shell, Shell::Enum::Tauri);
+
+	assert_eq!(Embedded.Workbench, Workbench::Enum::Embedded);
+
+	assert_eq!(Embedded.ExtensionHost, ExtensionHost::Enum::CocoonNode);
+
+	assert_eq!(Embedded.Transport, Transport::Enum::TauriIPC);
+
+	assert_eq!(
+		Embedded.Compile,
+		vec!["Static".to_string(), "ExtensionHost".to_string()]
+	);
+
+	assert!(Route::Embedded_Branch(&Embedded));
+
+	assert!(Route::Spawns_Cocoon(&Embedded));
+
+	assert!(Route::Opens_Window(&Embedded));
+
+	assert!(Route::Uses_Channel_Server(&Embedded));
+
+	assert!(!Route::Uses_Localhost(&Embedded), "R30 loads Tauri assets");
+
+	assert!(!Route::Server_Branch(&Embedded));
+
+	assert_eq!(
+		Route::Initial_URL(&Embedded, "http://localhost:4000", "", ""),
+		"",
+		"R30 uses WebviewUrl::App"
+	);
+
+	let Minimal = From_Pairs(&[("LandRoute", "Minimal")]).expect("minimal route");
+
+	assert_eq!(Validate(&Minimal), Ok(()));
+
+	assert_eq!(Minimal.Shell, Shell::Enum::Tauri);
+
+	assert_eq!(Minimal.Workbench, Workbench::Enum::Embedded);
+
+	assert_eq!(Minimal.ExtensionHost, ExtensionHost::Enum::None);
+
+	assert_eq!(Minimal.Transport, Transport::Enum::TauriIPC);
+
+	assert_eq!(Minimal.Compile, vec!["Static".to_string()]);
+
+	assert!(Route::Embedded_Branch(&Minimal));
+
+	assert!(!Route::Spawns_Cocoon(&Minimal), "R31 has no extension host");
+
+	assert!(Route::Opens_Window(&Minimal));
+
+	assert!(Route::Uses_Channel_Server(&Minimal));
+
+	assert!(!Route::Uses_Localhost(&Minimal));
+
+	assert!(!Route::Server_Branch(&Minimal));
+
+	assert_eq!(
+		Route::Initial_URL(&Minimal, "http://localhost:4000", "", ""),
+		""
 	);
 }
