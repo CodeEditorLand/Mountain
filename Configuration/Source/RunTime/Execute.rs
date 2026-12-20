@@ -1,16 +1,14 @@
 //! # Mountain::RunTime::Execute: effect-to-scheduler bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bridge between the declarative `Action::Struct` system and the Echo
-//! work-stealing scheduler: bare `Run` (trait method), `RunWithTimeout` and
-//! `RunWithRetry`; it declares all three children and holds no definition of
-//! its own.
+//! - Schema index: declares `Run`, `RunWithRetry` and `RunWithTimeout`; holds
+//!   no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   execution.
+//! - Nothing at this level: declaration file; the children own execution.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

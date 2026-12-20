@@ -1,15 +1,21 @@
-//! # Mountain::RunTime::ApplicationRunTime
+//! # Mountain::RunTime::ApplicationRunTime: Echo-backed runtime
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Echo-scheduler-powered runtime executing `Action::Struct` pipelines through
-//! the work-stealing scheduler; holds `Scheduler` and `Environment` handles and
-//! implements `Has::Trait` / `Environment::Trait`. Method-per-file impls live
-//! as siblings under `RunTime/Execute/` and `RunTime/Shutdown/`.
+//! - `ApplicationRunTime`: Echo-scheduler-backed runtime holding a shared
+//!   `Scheduler` and a shared `MountainEnvironment`.
+//! - `Create(Scheduler, Environment) -> Self`: constructs the runtime from both
+//!   handles.
+//! - `MUST` expose the same `MountainEnvironment` through `Has::Trait`: the
+//!   handle is shared, not copied (mechanism: `Arc::clone` in
+//!   `GetEnvironment`).
+//! - `Environment::Trait` is implemented as an empty marker impl.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: construction is infallible.
+//! - Construction is infallible: neither handle is validated.
+//! - Does not execute or shut down anything itself: `Execute` and `Shutdown`
+//!   own the method-per-file impls.
 
 use std::sync::Arc;
 
@@ -43,8 +49,10 @@ impl ApplicationRunTime {
 }
 
 impl Has::Trait for ApplicationRunTime {
+	/// Capability provider exposed by the runtime.
 	type EnvironmentType = MountainEnvironment;
 
+	/// Returns a shared clone of the runtime's environment handle.
 	fn GetEnvironment(&self) -> Arc<Self::EnvironmentType> {
 		self.Environment.clone()
 	}

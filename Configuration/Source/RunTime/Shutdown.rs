@@ -1,33 +1,33 @@
 //! # Mountain::RunTime::Shutdown: graceful service shutdown
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Graceful shutdown of every Mountain service: `Shutdown` orchestrates,
-//! `ShutdownWithRecovery` continues across per-service failures, alongside
-//! `DisposeTerminalsSafely`, `FlushPendingOperations`, `SaveApplicationState`
-//! and `ShutdownCocoonWithRetry`.
+//! - Schema index: declares `DisposeTerminalsSafely`, `FlushPendingOperations`,
+//!   `SaveApplicationState`, `Shutdown`, `ShutdownCocoonWithRetry` and
+//!   `ShutdownWithRecovery`; holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
+//! - Nothing at this level: declaration file; the children own each shutdown
 //!   step.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Disposeterminalssafely module.
+/// Disposes active terminals, collecting per-terminal errors.
 pub mod DisposeTerminalsSafely;
 
-/// Flushpendingoperations module.
+/// Replies to pending UI requests with a shutdown error.
 pub mod FlushPendingOperations;
 
-/// Saveapplicationstate module.
+/// Persists the global memento before teardown.
 pub mod SaveApplicationState;
 
-/// Shutdown module.
+/// Emits the shutdown event and runs `ShutdownWithRecovery`.
 pub mod Shutdown;
 
-/// Shutdowncocoonwithretry module.
+/// Sends `$shutdown` to Cocoon with retries, then hard-kills the child.
 pub mod ShutdownCocoonWithRetry;
 
-/// Shutdownwithrecovery module.
+/// Runs every shutdown step, collecting errors into one summary.
 pub mod ShutdownWithRecovery;
