@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `ScanDirectoryForExtensions(<ApplicationHandle>, <DirectoryPath>) ->
-//!   Result<Vec<ExtensionDescriptionStateDTO>, Common::Enum>`: scans
+//!   Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum>`: scans
 //!   subdirectories for `package.json`, resolves NLS placeholders from
 //!   `package.nls.json`, stamps `ExtensionLocation` and `Identifier`, sets
 //!   `IsBuiltin = !IsUserExtensionScanPath`, heals user-path executable bits on
@@ -11,13 +11,14 @@
 //! - `IsUserExtensionScanPath(<DirectoryPath>) -> bool`: true only for a
 //!   `Lodge` override, `<FiddeeRoot>/extensions` or legacy
 //!   `~/.land/extensions`.
-//! - `CollectDefaultConfigurations(<State>) -> Result<Value, Common::Enum>`:
-//!   merges every scanned extension's `contributes.configuration.properties`
-//!   defaults into one map, flattening nested `properties` to dotted paths.
+//! - `CollectDefaultConfigurations(<State>) -> Result<Value,
+//!   Error_Common::Enum>`: merges every scanned extension's
+//!   `contributes.configuration.properties` defaults into one map, flattening
+//!   nested `properties` to dotted paths.
 //! - Refuses a missing directory, stat/read failure or invalid manifest by
 //!   skipping with a warning (mechanism: `Result`/`match`), and a circular
-//!   configuration reference with `Common::Enum::Unknown` (mechanism: `Result`
-//!   from `ProcessConfigurationProperties`).
+//!   configuration reference with `Error_Common::Enum::Unknown` (mechanism:
+//!   `Result` from `ProcessConfigurationProperties`).
 //!
 //! ## Limits
 //!
@@ -32,7 +33,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Effect::RunTime::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::{
 		DTO::Type,
 		ReadDirectory::Fn as ReadDirectory,
@@ -175,7 +176,7 @@ pub async fn ScanDirectoryForExtensions(
 	ApplicationHandle:tauri::AppHandle,
 
 	DirectoryPath:PathBuf,
-) -> Result<Vec<ExtensionDescriptionStateDTO>, Common::Enum> {
+) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
 	// bundle; the `~/.fcd/extensions` root is user-space.
@@ -656,11 +657,11 @@ fn ResolveNLSPlaceholdersInner(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::Unknown` when a circular configuration reference is
-/// detected.
+/// Returns `Error_Common::Enum::Unknown` when a circular configuration
+/// reference is detected.
 pub fn CollectDefaultConfigurations(
 	State:&ApplicationState,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	let mut MergedDefaults = Map::new();
 
 	let mut ScanError = None;
@@ -732,7 +733,7 @@ fn ProcessConfigurationProperties(
 	properties:&serde_json::Map<String, Value>,
 
 	visited_keys:&mut Vec<String>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	for (key, value) in properties {
 		// Build the full path for this property
 		let full_path = if current_path.is_empty() {
@@ -743,7 +744,7 @@ fn ProcessConfigurationProperties(
 
 		// Check for circular references
 		if visited_keys.contains(&full_path) {
-			return Err(Common::Enum::Unknown {
+			return Err(Error_Common::Enum::Unknown {
 				Description:format!(
 					"Circular reference detected in configuration properties: \
 					 {}",
