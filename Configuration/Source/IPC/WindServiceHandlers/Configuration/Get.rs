@@ -5,9 +5,10 @@
 //! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
 //!   Result<Value, String>`: delegates the key decision to the
 //!   `VSCodeAPI/workspace/getConfiguration` tile
-//!   (`VSCodeAPI::workspace::getConfiguration::Resolve(&args_json)`), then reads
-//!   the configuration through the runtime's `Configuration::Provider::Trait`
-//!   with `Overrides::Struct::default()` and returns its JSON value.
+//!   (`VSCodeAPI::workspace::getConfiguration::Resolve(&args_json)`), then
+//!   reads the configuration through the runtime's
+//!   `Configuration::Provider::Trait` with `Overrides::Struct::default()` and
+//!   returns its JSON value.
 //! - An absent or `null` key reads the whole configuration (`Section: None`),
 //!   matching the recorded observation `[] -> {}`.
 //! - Refuses a non-string key with `"Configuration key must be a string"`,

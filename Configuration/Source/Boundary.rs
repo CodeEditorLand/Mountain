@@ -13,18 +13,19 @@
 //!   forbidden token in code lines; `//` comments are not facts.
 //! - `Deps_Of(Manifest) -> Vec<String>`: forbidden dependency names declared
 //!   under `[dependencies]`, `[build-dependencies]` or `[dev-dependencies]`.
-//! - `Facades_Of(Text) -> Vec<(usize, String)>`: `pub use` facade lines found in
-//!   product source (borrowed from `Maintain::Boundary`); a facade crossing a
-//!   plane is refused.
+//! - `Facades_Of(Text) -> Vec<(usize, String)>`: `pub use` facade lines found
+//!   in product source (borrowed from `Maintain::Boundary`); a facade crossing
+//!   a plane is refused.
 //! - `Report(MountainRoot, WaterDir) -> Result<Summary, String>`: scans
-//!   `Configuration/Source`, `Configuration/Override`, `Configuration/Generated`
-//!   and `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
-//!   files, forbidden dependencies, local classification ledgers
-//!   (`Configuration/Classification.json`, `Configuration/RouteState.json`),
-//!   `pub use` facades, the generated row counts, the passthrough rows the
-//!   Water route partition does not classify, the `RouteState.json` switch
-//!   (`schema`, `states.ProductTile`, `states.Corroborated`) and the silent-null
-//!   scan, and checks that `README.md` declares the Product plane.
+//!   `Configuration/Source`, `Configuration/Override`,
+//!   `Configuration/Generated` and `Configuration/Build.rs` for forbidden
+//!   references, `Keys`/`Research` files, forbidden dependencies, local
+//!   classification ledgers (`Configuration/Classification.json`,
+//!   `Configuration/RouteState.json`), `pub use` facades, the generated row
+//!   counts, the passthrough rows the Water route partition does not classify,
+//!   the `RouteState.json` switch (`schema`, `states.ProductTile`,
+//!   `states.Corroborated`) and the silent-null scan, and checks that
+//!   `README.md` declares the Product plane.
 //! - `Summary::Passed`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, `Silent == 0`, `Unclassified` empty,
 //!   `Generated_Candidate_Rows == 0`, `Unpromoted_Generated_Rows == 0` (every
@@ -385,7 +386,9 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 				.to_string();
 
 			for (Line, Text) in Facades_Of(&Text) {
-				Summary.Facades.push(format!("{}:{}: {}", Relative, Line, Text));
+				Summary
+					.Facades
+					.push(format!("{}:{}: {}", Relative, Line, Text));
 			}
 		}
 	}

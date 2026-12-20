@@ -188,10 +188,7 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(Summary.Facades.is_empty(), "{:?}", Summary.Facades);
 
-	assert!(
-		Summary.Plane_Declared,
-		"README must declare the Product plane"
-	);
+	assert!(Summary.Plane_Declared, "README must declare the Product plane");
 
 	let Detail = Summary.Detail();
 

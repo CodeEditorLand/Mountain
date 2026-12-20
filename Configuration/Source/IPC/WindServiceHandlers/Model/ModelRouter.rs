@@ -98,10 +98,12 @@ pub(crate) async fn route(
 					serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
 				if let Ok(Text) = crate::VSCodeAPI::workspace::openTextDocument::Relay(&Args_JSON)
+
 				{
 					if let Ok(Value::Object(Fields)) = serde_json::from_str::<Value>(&Text) {
 						if let (Some(Event), Some(Payload)) = (
 							Fields.get("event").and_then(Value::as_str),
+
 							Fields.get("payload").cloned(),
 						) {
 							let _ = ApplicationHandle.emit(Event, Payload);

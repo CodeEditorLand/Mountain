@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<ShowMessageResponse>, Status>`:
-//!   forwards `Request.message` and the optional `Request.items` to
+//!   delegates `message`/`items` extraction to the
+//!   `VSCodeAPI/window/showInformationMessage` tile
+//!   (`VSCodeAPI::window::showInformationMessage::Resolve(&params_json)`),
+//!   forwards the message and optional items to
 //!   `Service.Environment.ShowMessage` with `Severity::Enum::Info` and returns
 //!   `success: true`.
 //! - `MUST NOT` fail on a provider error: the `ShowMessage` result is discarded
@@ -34,15 +37,35 @@ pub async fn Fn(
 		Request.message
 	);
 
-	let Item:Option<serde_json::Value> = match Request.items.is_empty() {
-		true => None,
+	// The `VSCodeAPI/window/showInformationMessage` tile owns message/items
+	// extraction; this handler keeps the gRPC response shape.
+	let Params_JSON = serde_json::json!({
+		"message":Request.message,
+		"items":Request.items,
+	})
+	.to_string();
 
-		false => Some(serde_json::json!(Request.items)),
-	};
+	let Instruction =
+		crate::VSCodeAPI::window::showInformationMessage::Resolve(&Params_JSON)
+			.unwrap_or_else(|_| "{}".to_string());
+
+	let Parsed:serde_json::Value =
+		serde_json::from_str(&Instruction).unwrap_or(serde_json::Value::Null);
+
+	let Message = Parsed
+		.get("message")
+		.and_then(serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string();
+
+	let Item:Option<serde_json::Value> = Parsed
+		.get("items")
+		.cloned()
+		.filter(|Value| Value.as_array().is_some_and(|Item| !Item.is_empty()));
 
 	let _ = Service
 		.Environment
-		.ShowMessage(Severity::Enum::Info, Request.message, Item)
+		.ShowMessage(Severity::Enum::Info, Message, Item)
 		.await;
 
 	Ok(Response::new(ShowMessageResponse { success:true }))
