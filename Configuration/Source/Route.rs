@@ -40,6 +40,10 @@
 //! - Does not validate that the Rest tree or Cocoon bundle exists.
 //! - `From_Env` reads only the `Land*` route keys; tier knobs stay in their own
 //!   env surface.
+//! - Legacy route values (`Electron` shell, `Desktop` workbench,
+//!   `ElectronIPC`, `TauriEvents`) are preserved for profile/overlay mapping
+//!   and refused unless their matching dimensions hold (`TauriEvents` only
+//!   with `Workbench=Sky`, `Desktop` only with `Shell=Electron`).
 
 use bbtree::unsync::BBTreeMap;
 
@@ -1005,28 +1009,52 @@ pub fn Uses_Channel_Server(Route:&Struct) -> bool {
 	) && Route.Workbench != Workbench::Enum::Sky
 }
 
+/// Remote workbench URL from `LandRemoteURL` (trimmed; empty when unset).
+pub fn Remote_URL() -> String {
+	std::env::var("LandRemoteURL")
+		.ok()
+		.map(|Value| Value.trim().to_string())
+		.filter(|Value| !Value.is_empty())
+		.unwrap_or_default()
+}
+
 /// Builds the webview URL for `Route`; `Query` is `""` or `"folder=..."`.
 ///
 /// - `Workbench=Server`: the vanilla server URL (`<ServerURL>/?<Query>` or
 ///   `<ServerURL>/`).
+/// - `Workbench=RemoteWeb`: `<RemoteURL>/?<Query>` when `RemoteURL` is set,
+///   else `<ServerURL>/...` when `ServerURL` is set, else the localhost
+///   `index.html` fallback.
 /// - `Workbench=Embedded`: empty (the caller uses `WebviewUrl::App`).
 /// - otherwise: `<LocalhostURL>/?<Query>` when `Query` is non-empty, else
 ///   `<LocalhostURL>/index.html` (current behaviour).
-pub fn Initial_URL(
+pub fn Initial_URL_With(
 	Route:&Struct,
-
 	LocalhostURL:&str,
-
 	ServerURL:&str,
-
+	RemoteURL:&str,
 	Query:&str,
 ) -> String {
+	let With_Query = |Base:&str| {
+		if Query.is_empty() {
+			format!("{}/", Base.trim_end_matches('/'))
+		} else {
+			format!("{}/?{}", Base.trim_end_matches('/'), Query)
+		}
+	};
+
 	match Route.Workbench {
-		Workbench::Enum::Server => {
-			if Query.is_empty() {
-				format!("{}/", ServerURL.trim_end_matches('/'))
+		Workbench::Enum::Server => With_Query(ServerURL),
+
+		Workbench::Enum::RemoteWeb => {
+			if !RemoteURL.trim().is_empty() {
+				With_Query(RemoteURL.trim())
+			} else if !ServerURL.trim().is_empty() {
+				With_Query(ServerURL.trim())
+			} else if Query.is_empty() {
+				format!("{}/index.html", LocalhostURL.trim_end_matches('/'))
 			} else {
-				format!("{}/?{}", ServerURL.trim_end_matches('/'), Query)
+				format!("{}/?{}", LocalhostURL.trim_end_matches('/'), Query)
 			}
 		},
 
@@ -1040,6 +1068,16 @@ pub fn Initial_URL(
 			}
 		},
 	}
+}
+
+/// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`.
+pub fn Initial_URL(
+	Route:&Struct,
+	LocalhostURL:&str,
+	ServerURL:&str,
+	Query:&str,
+) -> String {
+	Initial_URL_With(Route, LocalhostURL, ServerURL, &Remote_URL(), Query)
 }
 
 /// One-line route description for boot logs.

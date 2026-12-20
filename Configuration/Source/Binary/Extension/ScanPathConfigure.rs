@@ -23,8 +23,8 @@
 //! ## Limits
 //!
 //! - Does not create or validate the paths it pushes unconditionally: only
-//!   `Ship`, `Static/Application`, Sky Target, VS Code dependency and legacy
-//!   `~/.land/extensions` are existence-checked.
+//!   `Ship`, `Static/Application`, legacy flat resources, Sky Target, VS Code
+//!   dependency and legacy `~/.land/extensions` are existence-checked.
 //! - Does not return `Err` in any current path.
 //!
 //! Implementation detail: `ExpandUserPath` is a private helper used only by
@@ -57,8 +57,7 @@ pub fn ScanPathConfigure(
 	// Skip all built-in extensions when `Skip` is `1` or `true`. User scan
 	// paths still run so VSIX-installed extensions remain visible.
 	let SkipBuiltins =
-		matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"))
-			|| matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"));
+		matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"));
 
 	if SkipBuiltins {
 		dev_log!(
@@ -160,17 +159,21 @@ pub fn ScanPathConfigure(
 
 						// Legacy flat path: ../Resources/extensions (kept for
 						// backward compat while the tauri.conf.json resources
-						// remap takes effect).
+						// remap takes effect). Only added when it exists so a
+						// stale path is not scanned or logged as configured.
 						let ResourcesPath =
 							Normalize(Parent.join("../Resources/extensions"));
 
-						dev_log!(
-							"extensions",
-							"[Extensions] [ScanPaths] + {}",
-							ResourcesPath.display()
-						);
+						if ResourcesPath.exists() {
+							dev_log!(
+								"extensions",
+								"[Extensions] [ScanPaths] + {} (legacy flat \
+								 resources)",
+								ResourcesPath.display()
+							);
 
-						ScanPathsGuard.push(ResourcesPath);
+							ScanPathsGuard.push(ResourcesPath);
+						}
 
 						// VS Code-style bundle layout:
 						// `.app/Contents/Resources/app/extensions`.

@@ -35,8 +35,18 @@
 //!   `GroveWasm`/`TauriIPC`/`Static,ExtensionHost` (no Cocoon node sidecar,
 //!   shims/localhost/window/channel server on, `index.html` URL); `GroveWeb`
 //!   (R18) validates as `Browser`/`Bundled`/`GroveWasm`/`WebSocketDirect`/
-//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window, no
-//!   channel server).
+//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window,
+//!   no channel server).
+//! - `Worker_Smoke_R10`: `Worker` validates as `Tauri`/`Static`/`WebWorker`/
+//!   `TauriIPC`/`Static,ExtensionHostWorker` (no Cocoon, shims/localhost/window/
+//!   channel server on, `index.html` URL) and the Rest tree carries
+//!   `out/vs/workbench/api/worker/extensionHostWorker.js`.
+//! - `Remote_Smoke_R12_R20`: `Remote` validates as `Tauri`/`RemoteWeb`/
+//!   `ServerNode`/`ServerWS`/`[Static]` (no local Cocoon, no shims/localhost/
+//!   channel server, window on), `Initial_URL_With` prefers `LandRemoteURL`
+//!   then the server URL then the localhost fallback, and `serve.js` exists.
+//! - `Embedded_Minimal_Smoke_R30_R31` also checks `tauri.conf.prod.json`
+//!   `frontendDist == "../Sky/Target"` and the dev config stays `null`.
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
 //!   bootstrap bundle is missing.
 //!
@@ -74,6 +84,7 @@ use Mountain::{
 		self,
 		ExtensionHost,
 		From_Pairs,
+		Initial_URL_With,
 		Shell,
 		Transport,
 		Validate,
@@ -532,6 +543,43 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 		Route::Initial_URL(&Minimal, "http://localhost:4000", "", ""),
 		""
 	);
+
+	// R30/R31 load the workbench through the Tauri asset protocol; the
+	// embedded host config must carry the Sky Target frontendDist while the
+	// default dev config stays null (Static/Server hosts use their own URL).
+	// Tauri configs are JSON5: strip `//` comment lines before parsing.
+	let Parse_Config = |Text:&str| -> serde_json::Value {
+		let Stripped:String = Text
+			.lines()
+			.filter(|Line| !Line.trim_start().starts_with("//"))
+			.collect::<Vec<_>>()
+			.join("\n");
+
+		serde_json::from_str(&Stripped).expect("tauri config json")
+	};
+
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Prod = Parse_Config(
+		&std::fs::read_to_string(Root.join("tauri.conf.prod.json"))
+			.expect("tauri.conf.prod.json"),
+	);
+
+	assert_eq!(
+		Prod["build"]["frontendDist"],
+		serde_json::json!("../Sky/Target"),
+		"embedded host must point frontendDist at ../Sky/Target"
+	);
+
+	let Dev = Parse_Config(
+		&std::fs::read_to_string(Root.join("tauri.conf.json")).expect("tauri.conf.json"),
+	);
+
+	assert_eq!(
+		Dev["build"]["frontendDist"],
+		serde_json::Value::Null,
+		"dev config keeps frontendDist null (Maintain patches it per host)"
+	);
 }
 
 #[test]
@@ -599,4 +647,150 @@ fn Grove_Smoke_R6_R18() {
 	);
 
 	assert!(!Route::Uses_Channel_Server(&R18));
+}
+
+/// Finds a file under Rest's compiled tree (`Rest/Target/Microsoft/VSCode`).
+fn Rest_File(Relative:&str) -> Option<std::path::PathBuf> {
+	let mut Roots:Vec<std::path::PathBuf> = Vec::new();
+
+	if let Ok(Cwd) = std::env::current_dir() {
+		Roots.push(Cwd.join("../Rest/Target/Microsoft/VSCode"));
+
+		Roots.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode"));
+	}
+
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Roots.push(Dir.join(
+				"../../../../Element/Rest/Target/Microsoft/VSCode",
+			));
+		}
+	}
+
+	Roots.into_iter().map(|Root| Root.join(Relative)).find(|Path| Path.exists())
+}
+
+#[test]
+fn Worker_Smoke_R10() {
+	let R10 = From_Pairs(&[("LandRoute", "Worker")]).expect("worker route");
+
+	assert_eq!(Validate(&R10), Ok(()));
+
+	assert_eq!(R10.Shell, Shell::Enum::Tauri);
+
+	assert_eq!(R10.Workbench, Workbench::Enum::Static);
+
+	assert_eq!(R10.ExtensionHost, ExtensionHost::Enum::WebWorker);
+
+	assert_eq!(R10.Transport, Transport::Enum::TauriIPC);
+
+	assert_eq!(
+		R10.Compile,
+		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
+	);
+
+	assert!(
+		!Route::Spawns_Cocoon(&R10),
+		"R10 has no Node sidecar; the WebWorker extension host runs in \
+		 extensionHostWorker.js"
+	);
+
+	assert!(Route::Uses_Shims(&R10));
+
+	assert!(Route::Uses_Localhost(&R10));
+
+	assert!(Route::Opens_Window(&R10));
+
+	assert!(Route::Uses_Channel_Server(&R10));
+
+	assert_eq!(
+		Route::Initial_URL(&R10, "http://localhost:4000", "", ""),
+		"http://localhost:4000/index.html"
+	);
+
+	// The WebWorker extension-host entry the route loads must exist in the
+	// Rest tree.
+	assert!(
+		Rest_File("out/vs/workbench/api/worker/extensionHostWorker.js").is_some(),
+		"Rest compiled tree is missing \
+		 out/vs/workbench/api/worker/extensionHostWorker.js (R10 WebWorker host)"
+	);
+}
+
+#[test]
+fn Remote_Smoke_R12_R20() {
+	let Remote = From_Pairs(&[("LandRoute", "Remote")]).expect("remote route");
+
+	assert_eq!(Validate(&Remote), Ok(()));
+
+	assert_eq!(Remote.Shell, Shell::Enum::Tauri);
+
+	assert_eq!(Remote.Workbench, Workbench::Enum::RemoteWeb);
+
+	assert_eq!(Remote.ExtensionHost, ExtensionHost::Enum::ServerNode);
+
+	assert_eq!(Remote.Transport, Transport::Enum::ServerWS);
+
+	assert_eq!(Remote.Compile, vec!["Static".to_string()]);
+
+	assert!(
+		!Route::Spawns_Cocoon(&Remote),
+		"R12/R20 uses the remote server extension host, not local Cocoon"
+	);
+
+	assert!(!Route::Server_Branch(&Remote));
+
+	assert!(!Route::Uses_Shims(&Remote));
+
+	assert!(!Route::Uses_Localhost(&Remote));
+
+	assert!(Route::Opens_Window(&Remote));
+
+	assert!(!Route::Uses_Channel_Server(&Remote));
+
+	// Remote workbench URL wiring: LandRemoteURL wins, then the server URL,
+	// then the localhost fallback.
+	assert_eq!(
+		Initial_URL_With(
+			&Remote,
+			"http://localhost:4000",
+			"",
+			"https://remote.example/",
+			""
+		),
+		"https://remote.example/"
+	);
+
+	assert_eq!(
+		Initial_URL_With(
+			&Remote,
+			"http://localhost:4000",
+			"",
+			"https://remote.example/",
+			"folder=%2Fw"
+		),
+		"https://remote.example/?folder=%2Fw"
+	);
+
+	assert_eq!(
+		Initial_URL_With(
+			&Remote,
+			"http://localhost:4000",
+			"http://127.0.0.1:9000/",
+			"",
+			""
+		),
+		"http://127.0.0.1:9000/"
+	);
+
+	assert_eq!(
+		Initial_URL_With(&Remote, "http://localhost:4000", "", "", ""),
+		"http://localhost:4000/index.html"
+	);
+
+	// The remote server entry (`serve.js`) must exist in the Rest tree.
+	assert!(
+		Rest_File("serve.js").is_some(),
+		"Rest tree is missing serve.js (R12/R20 remote server)"
+	);
 }
