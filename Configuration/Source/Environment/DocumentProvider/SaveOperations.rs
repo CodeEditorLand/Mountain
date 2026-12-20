@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `SaveDocument(<Environment>, <URI>) -> Result<bool, Common::Enum>`: clears
-//!   `IsDirty`, writes the text, emits `sky://documents/saved` and notifies
-//!   Cocoon.
+//! - `SaveDocument(<Environment>, <URI>) -> Result<bool, Error_Common::Enum>`:
+//!   clears `IsDirty`, writes the text, emits `sky://documents/saved` and
+//!   notifies Cocoon.
 //! - `SaveDocumentAs(<Environment>, <OriginalURI>, <NewTargetURI>) ->
-//!   Result<Option<Url>, Common::Enum>`: shows a native save dialog when no
-//!   target is given, writes, re-keys `OpenDocuments`, notifies removed/added
-//!   and emits `sky://documents/renamed`.
+//!   Result<Option<Url>, Error_Common::Enum>`: shows a native save dialog when
+//!   no target is given, writes, re-keys `OpenDocuments`, notifies
+//!   removed/added and emits `sky://documents/renamed`.
 //! - `SaveAllDocuments(<Environment>, <IncludeUntitled>) -> Result<Vec<bool>,
-//!   Common::Enum>`: saves each dirty document (including non-file URIs only
-//!   when `IncludeUntitled`), returning one `bool` per attempt.
+//!   Error_Common::Enum>`: saves each dirty document (including non-file URIs
+//!   only when `IncludeUntitled`), returning one `bool` per attempt.
 //! - Refuses a URI not in `OpenDocuments` or not a file path (mechanism:
 //!   `Result` returning `FileSystemNotFound`/`InvalidArgument`); per-document
 //!   save-all failures are logged and reported as `false`.
@@ -28,7 +28,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Effect::RunTime::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
 	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
@@ -53,10 +53,11 @@ pub(super) async fn SaveDocument(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
-) -> Result<bool, Common::Enum> {
+) -> Result<bool, Error_Common::Enum> {
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
-	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Common::Enum>> = None;
+	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::Enum>> =
+		None;
 
 	Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 		uri.as_str(),
@@ -76,7 +77,7 @@ pub(super) async fn SaveDocument(
 			let Content = document.GetText().into_bytes();
 
 			let Path = uri.to_file_path().map_err(|_| {
-				Common::Enum::InvalidArgument {
+				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"URI".into(),
 					Reason:"Cannot convert file URI to path".into(),
 				}
@@ -92,7 +93,7 @@ pub(super) async fn SaveDocument(
 		Some(Err(Error)) => return Err(Error),
 
 		None => {
-			return Err(Common::Enum::FileSystemNotFound(
+			return Err(Error_Common::Enum::FileSystemNotFound(
 				M!(uri.to_file_path() |> Default),
 			));
 		},
@@ -143,7 +144,7 @@ pub(super) async fn SaveDocumentAs(
 	original_uri:Url,
 
 	new_target_uri:Option<Url>,
-) -> Result<Option<Url>, Common::Enum> {
+) -> Result<Option<Url>, Error_Common::Enum> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Saving document as: {}",
@@ -171,7 +172,7 @@ pub(super) async fn SaveDocumentAs(
 	}));
 
 	let new_uri = Url::from_file_path(&new_path).map_err(|_| {
-		Common::Enum::InvalidArgument {
+		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"NewPath".into(),
 			Reason:"Could not convert new path to URI".into(),
 		}
@@ -184,7 +185,9 @@ pub(super) async fn SaveDocumentAs(
 		.OpenDocuments
 		.read(original_uri.as_str(), |_, doc| doc.GetText())
 		.ok_or_else(|| {
-			Common::Enum::FileSystemNotFound(PathBuf::from(original_uri.path()))
+			Error_Common::Enum::FileSystemNotFound(PathBuf::from(
+				original_uri.path(),
+			))
 		})?;
 
 	runtime
@@ -258,7 +261,7 @@ pub(super) async fn SaveAllDocuments(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	include_untitled:bool,
-) -> Result<Vec<bool>, Common::Enum> {
+) -> Result<Vec<bool>, Error_Common::Enum> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] SaveAllDocuments called (IncludeUntitled: {})",

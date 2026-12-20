@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `OpenDocument(<Environment>, <URIComponentsDTO>, <LanguageIdentifier>, <Content>) -> Result<Url, Common::Enum>`:
+//! - `OpenDocument(<Environment>, <URIComponentsDTO>, <LanguageIdentifier>, <Content>) -> Result<Url, Error_Common::Enum>`:
 //!   focuses an already-open URI via `sky://window/showTextDocument`;
 //!   otherwise resolves content from the caller, from disk for `file://`, or
 //!   from Cocoon `$provideTextDocumentContent` (10 s) for custom schemes, then
@@ -23,7 +23,7 @@ use std::sync::Arc;
 use Common::{
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
@@ -69,7 +69,7 @@ pub(super) async fn OpenDocument(
 	language_identifier:Option<String>,
 
 	content:Option<String>,
-) -> Result<Url, Common::Enum> {
+) -> Result<Url, Error_Common::Enum> {
 	let uri = Utility::URIParsing::Fn(&uri_components_dto)?;
 
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
@@ -119,7 +119,7 @@ pub(super) async fn OpenDocument(
 		_ => {
 			if uri.scheme() == "file" {
 				let file_path = uri.to_file_path().map_err(|_| {
-					Common::Enum::InvalidArgument {
+					Error_Common::Enum::InvalidArgument {
 						ArgumentName:"URI".into(),
 						Reason:"Cannot convert non-file URI to path".into(),
 					}
@@ -135,7 +135,7 @@ pub(super) async fn OpenDocument(
 					runtime.Run(ReadFile(file_path.clone())).await?;
 
 				String::from_utf8(file_content_bytes).map_err(|error| {
-					Common::Enum::FileSystemIO {
+					Error_Common::Enum::FileSystemIO {
 						Description:error.to_string(),
 						Path:file_path,
 					}
@@ -163,7 +163,7 @@ pub(super) async fn OpenDocument(
 					.await?;
 
 				rpc_result.as_str().map(String::from).ok_or_else(|| {
-					Common::Enum::IPCError {
+					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to get valid string content for custom \
 							 URI scheme '{}'",

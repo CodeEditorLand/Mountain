@@ -4,8 +4,8 @@
 //!
 //! - `ApplyDocumentChanges(<Environment>, <URI>, <NewVersionIdentifier>,
 //!   <ChangesDTOCollection>, <IsDirtyAfterChange>, <IsUndoing>, <IsRedoing>) ->
-//!   Result<(), Common::Enum>`: applies an LSP-style change payload to the
-//!   in-memory `DocumentStateDTO` in `OpenDocuments`, then forwards it to
+//!   Result<(), Error_Common::Enum>`: applies an LSP-style change payload to
+//!   the in-memory `DocumentStateDTO` in `OpenDocuments`, then forwards it to
 //!   Cocoon via `NotifyModelChanged` unless the change is stale
 //!   (`ShouldNotify`).
 //! - Refuses model errors (mechanism: `Result`); unknown URIs and stale changes
@@ -18,7 +18,7 @@
 //! - Notification send failures are handled by `Notifications` (logged, not
 //!   propagated).
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::Value;
 use url::Url;
 
@@ -43,7 +43,7 @@ pub(super) async fn ApplyDocumentChanges(
 	is_undoing:bool,
 
 	is_redoing:bool,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Applying changes to document: {}",
