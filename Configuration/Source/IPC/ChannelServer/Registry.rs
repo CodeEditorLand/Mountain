@@ -37,7 +37,7 @@ use tauri::AppHandle;
 use super::StorageChannel;
 
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
-pub const CHANNELS:[(&str, &str); 53] = [
+pub const CHANNELS:[(&str, &str); 54] = [
 	("auth", "auth"),
 	("configuration", "configuration"),
 	("debug", "debug"),
@@ -91,6 +91,38 @@ pub const CHANNELS:[(&str, &str); 53] = [
 	("userDataAutoSync", "userDataAutoSync"),
 	("userDataProfiles", "userDataProfiles"),
 	("watcher", "watcher"),
+	("workspaces", "workspaces"),
+];
+
+/// Channels the vanilla workbench requests from `IMainProcessService` that
+/// Mountain does not serve yet (each entry documents why). Kept explicit so
+/// the requested-channel gate fails only on an undocumented channel.
+pub const KNOWN_UNSERVED:[(&str, &str); 5] = [
+	(
+		"extensionRecommendationNotification",
+		"shared-process extension recommendation channel; Mountain has no \
+		 recommendation service yet",
+	),
+	(
+		"profileStorageListener",
+		"shared-process profile-storage change listener; Mountain has no profile \
+		 storage change broadcast yet",
+	),
+	(
+		"urlHandler",
+		"renderer-registered url handler channel (Mountain -> renderer); \
+		 Mountain's ChannelClient does not call it yet",
+	),
+	(
+		"userDataSyncUtil",
+		"shared-process user-data sync formatting helper; Mountain has no \
+		 settings sync yet",
+	),
+	(
+		"webview",
+		"main-process WebviewChannel; Mountain has no main-process webview \
+		 management yet",
+	),
 ];
 
 /// One server-pushed channel event to publish after the reply.

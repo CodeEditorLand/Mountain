@@ -23,6 +23,10 @@
 //! - `Registry_Maps_Vanilla_Channels`: `CHANNELS` is sorted, maps
 //!   `localFilesystem` -> `file`, `diagnostics` -> `diagnostic`, and refuses an
 //!   unknown channel with `Unknown channel: <name>`.
+//! - `Workbench_Requested_Channels_Are_Registered`: every channel Rest's
+//!   compiled workbench requests via `getChannel("<name>")` is registered in
+//!   `Registry::CHANNELS` or documented in `Registry::KNOWN_UNSERVED` (no
+//!   undocumented gap).
 //! - `Vanilla_IpcClient_Round_Trip`: drives Rest's real `IPCClient`/
 //!   `ChannelClient` (Node fixture `Test/Fixtures/ChannelClientRoundTrip.mjs`)
 //!   through the Rust `Server`: echo call resolves, unknown method and unknown
@@ -849,4 +853,118 @@ fn Vanilla_IpcClient_Round_Trip() {
 	);
 
 	assert!(Status.success(), "fixture exit; stderr: {Stderr_Log}");
+}
+
+/// Recursively collects every `getChannel("<name>")` channel name under `Dir`.
+fn Collect_Requested_Channels(
+	Dir:&std::path::Path,
+	Names:&mut std::collections::BTreeSet<String>,
+) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Collect_Requested_Channels(&Path, Names);
+
+			continue;
+		}
+
+		if Path.extension().and_then(|Ext| Ext.to_str()) != Some("js") {
+			continue;
+		}
+
+		let Ok(Text) = std::fs::read_to_string(&Path) else {
+			continue;
+		};
+
+		let Needle = "getChannel(\"";
+
+		let mut Rest = Text.as_str();
+
+		while let Some(At) = Rest.find(Needle) {
+			Rest = &Rest[At + Needle.len()..];
+
+			if let Some(End) = Rest.find('"') {
+				Names.insert(Rest[..End].to_string());
+
+				Rest = &Rest[End + 1..];
+			}
+		}
+	}
+}
+
+/// Finds Rest's compiled `out/vs` tree (cwd or exe relative).
+fn Rest_Vs_Out() -> Option<PathBuf> {
+	let mut Roots:Vec<PathBuf> = Vec::new();
+
+	if let Ok(Cwd) = std::env::current_dir() {
+		Roots.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out/vs"));
+
+		Roots.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out/vs"));
+	}
+
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Roots.push(Dir.join(
+				"../../../../Element/Rest/Target/Microsoft/VSCode/out/vs",
+			));
+		}
+	}
+
+	Roots.into_iter().find(|Path| Path.is_dir())
+}
+
+#[test]
+fn Workbench_Requested_Channels_Are_Registered() {
+	let Some(Out_Vs) = Rest_Vs_Out() else {
+		panic!(
+			"Rest compiled out/vs not found (build the Rest tree before running \
+			 the R5 requested-channel gate)"
+		);
+	};
+
+	let mut Requested = std::collections::BTreeSet::new();
+
+	for Sub in ["workbench", "platform", "code", "sessions"] {
+		Collect_Requested_Channels(&Out_Vs.join(Sub), &mut Requested);
+	}
+
+	assert!(
+		Requested.len() >= 15,
+		"expected the workbench to request its main-process channels, found \
+		 {:?}",
+		Requested
+	);
+
+	let Mut_Unserved:Vec<&str> = Registry::KNOWN_UNSERVED
+		.iter()
+		.map(|Row| Row.0)
+		.collect();
+
+	let Mut_Gaps:Vec<&str> = Requested
+		.iter()
+		.map(String::as_str)
+		.filter(|Name| {
+			!Registry::Has_Channel(Name) && !Mut_Unserved.contains(Name)
+		})
+		.collect();
+
+	assert!(
+		Mut_Gaps.is_empty(),
+		"undocumented workbench channels requested but not in Registry::CHANNELS \
+		 or Registry::KNOWN_UNSERVED: {:?}",
+		Mut_Gaps
+	);
+
+	for (Name, _) in Registry::KNOWN_UNSERVED {
+		assert!(
+			!Registry::Has_Channel(Name),
+			"KNOWN_UNSERVED channel {} must not be registered",
+			Name
+		);
+	}
 }
