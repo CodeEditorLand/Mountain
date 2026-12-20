@@ -426,7 +426,7 @@ pub fn Preset(Name:&str) -> Option<Struct> {
 }
 
 /// Every existing build profile mapped onto a preset (never discarded).
-pub const PROFILES:[(&str, &str); 35] = [
+pub const PROFILES:[(&str, &str); 37] = [
 	// Existing profiles.
 	("bundler-preparation", "Bundled"),
 	("debug", "Sidecar"),
@@ -440,6 +440,10 @@ pub const PROFILES:[(&str, &str); 35] = [
 	("production", "Sidecar"),
 	("release", "Sidecar"),
 	("web-browser", "ServerBrowser"),
+	// Profiles from `Land/.vscode/land-config.json` not listed above
+	// (Maintain `Build/Route` lifts them here so none is discarded).
+	("oxc-bundle", "Bundled"),
+	("swc-bundle", "Bundled"),
 	// Proposed route profiles (Variants note).
 	("debug-bundled", "Bundled"),
 	("debug-embedded", "Embedded"),

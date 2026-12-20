@@ -103,6 +103,8 @@ fn Every_Existing_Profile_Maps_To_A_Valid_Preset() {
 		"debug-sessions-bundled",
 		"debug-workbench-bundled",
 		"debug-bundled-all",
+		"oxc-bundle",
+		"swc-bundle",
 	] {
 		assert!(
 			Profile_Route(Existing).is_some(),
