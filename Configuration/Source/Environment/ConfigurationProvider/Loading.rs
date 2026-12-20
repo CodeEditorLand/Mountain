@@ -35,7 +35,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
@@ -66,28 +66,22 @@ struct CachedSettingsValue {
 }
 
 /// Returns the process-wide settings parse cache.
-fn SettingsFileCache() -> &'static BBTreeMap<PathBuf, CachedSettingsValue> {
-	static Cache:OnceLock<BBTreeMap<PathBuf, CachedSettingsValue>> =
+///
+/// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
+/// keys (`PathBuf`), so the map lives behind a `std::sync::Mutex` (the same
+/// class fixed in Grove/Cache/Air). The lock is never held across an `.await`.
+fn SettingsFileCache() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>> {
+	static Cache:OnceLock<Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>> =
 		OnceLock::new();
 
-	Cache.get_or_init(BBTreeMap::new)
+	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 /// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
 /// writing settings.
 pub(crate) fn ClearSettingsFileCache() {
-	let Cache = SettingsFileCache();
-
-	let mut Keys:Vec<PathBuf> = Vec::new();
-
-	let _ = Cache.scan::<PathBuf, ()>(.., |Key, _| {
-		Keys.push(Key.clone());
-
-		std::ops::ControlFlow::Continue(())
-	});
-
-	for Key in Keys {
-		Cache.remove(&Key);
+	if let Ok(mut Cache) = SettingsFileCache().lock() {
+		Cache.clear();
 	}
 }
 
@@ -103,21 +97,16 @@ pub(super) async fn ReadAndParseConfigurationFile(
 		Some(p) => {
 			// Cache check: return a clone of the parsed value if the same
 			// file was read within the TTL window.
-			match SettingsFileCache()
-				.read(p, |_, Entry| {
-					(Entry.StoredAt.elapsed()
+			if let Ok(Cache) = SettingsFileCache().lock() {
+				if let Some(Entry) = Cache.get(p) {
+					if Entry.StoredAt.elapsed()
 						< Duration::from_millis(
 							SettingsFileCacheTTLMilliseconds,
-						))
-					.then(|| Entry.Parsed.clone())
-				})
-				.flatten()
-			{
-				Some(Parsed) => {
-					return Ok(Parsed);
-				},
-
-				None => {},
+						)
+					{
+						return Ok(Entry.Parsed.clone());
+					}
+				}
 			}
 
 			match Environment
@@ -132,13 +121,15 @@ pub(super) async fn ReadAndParseConfigurationFile(
 					let Parsed = serde_json::from_slice(&bytes)
 						.unwrap_or_else(|_| Value::Object(Map::new()));
 
-					let _ = SettingsFileCache().insert(
-						p.clone(),
-						CachedSettingsValue {
-							Parsed:Parsed.clone(),
-							StoredAt:Instant::now(),
-						},
-					);
+					if let Ok(mut Cache) = SettingsFileCache().lock() {
+						let _ = Cache.insert(
+							p.clone(),
+							CachedSettingsValue {
+								Parsed:Parsed.clone(),
+								StoredAt:Instant::now(),
+							},
+						);
+					}
 
 					return Ok(Parsed);
 				},
@@ -420,5 +411,41 @@ fn InsertDottedDefault(
 		},
 
 		None => {},
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn Settings_File_Cache_Accepts_Heap_Keys() {
+		ClearSettingsFileCache();
+
+		let Key = PathBuf::from("/tmp/land-settings-cache-test.json");
+
+		{
+			let mut Cache = SettingsFileCache().lock().expect("cache lock");
+
+			let _ = Cache.insert(
+				Key.clone(),
+				CachedSettingsValue {
+					Parsed:Value::String("value".to_string()),
+					StoredAt:Instant::now(),
+				},
+			);
+
+			assert_eq!(
+				Cache.get(&Key).map(|Entry| Entry.Parsed.clone()),
+				Some(Value::String("value".to_string()))
+			);
+		}
+
+		ClearSettingsFileCache();
+
+		assert!(
+			SettingsFileCache().lock().expect("cache lock").is_empty(),
+			"ClearSettingsFileCache must empty the heap-keyed map"
+		);
 	}
 }

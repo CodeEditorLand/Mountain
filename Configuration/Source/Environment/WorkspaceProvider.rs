@@ -32,7 +32,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use Common::{
 	DTO::Struct,
 	Error::Common as Error_Common,
@@ -104,12 +104,17 @@ struct FindFilesCacheEntry {
 }
 
 /// Returns the process-wide find-files cache map.
-fn FindFilesCache() -> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>
+///
+/// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
+/// keys (`FindFilesCacheKey` holds `Vec<PathBuf>`/`String`), so the map lives
+/// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
+/// lock is never held across an `.await`.
+fn FindFilesCache() -> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>
 {
-	static Cache:OnceLock<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> =
+	static Cache:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>> =
 		OnceLock::new();
 
-	Cache.get_or_init(BBTreeMap::new)
+	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 /// Insert into the cache with simple bounded-size eviction. When the
@@ -118,53 +123,20 @@ fn FindFilesCache() -> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry
 /// tracking access order per entry while keeping memory bounded under
 /// sustained workbench traffic.
 fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
-	let Cache = FindFilesCache();
+	let Ok(mut Cache) = FindFilesCache().lock() else {
+		return;
+	};
 
-	let mut Count = 0usize;
-
-	let _ = Cache.scan::<FindFilesCacheKey, ()>(.., |_, _| {
-		Count += 1;
-
-		std::ops::ControlFlow::Continue(())
-	});
-
-	if Count >= FindFilesCacheCapacity {
+	if Cache.len() >= FindFilesCacheCapacity {
 		let Cutoff = Instant::now() - FindFilesCacheTTL;
 
-		let mut Stale:Vec<FindFilesCacheKey> = Vec::new();
+		Cache.retain(|_, V| V.StoredAt > Cutoff);
 
-		let _ = Cache.scan::<FindFilesCacheKey, ()>(.., |K, V| {
-			if V.StoredAt <= Cutoff {
-				Stale.push(K.clone());
-			}
+		if Cache.len() >= FindFilesCacheCapacity {
+			let DropCount = Cache.len() / 2;
 
-			std::ops::ControlFlow::Continue(())
-		});
-
-		for K in Stale {
-			Cache.remove(&K);
-		}
-
-		let mut Remaining = 0usize;
-
-		let _ = Cache.scan::<FindFilesCacheKey, ()>(.., |_, _| {
-			Remaining += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		if Remaining >= FindFilesCacheCapacity {
-			let DropCount = Remaining / 2;
-
-			let mut DropKeys:Vec<FindFilesCacheKey> = Vec::new();
-
-			let _ = Cache.scan::<FindFilesCacheKey, ()>(.., |K, _| {
-				if DropKeys.len() < DropCount {
-					DropKeys.push(K.clone());
-				}
-
-				std::ops::ControlFlow::Continue(())
-			});
+			let DropKeys:Vec<FindFilesCacheKey> =
+				Cache.keys().take(DropCount).cloned().collect();
 
 			for K in DropKeys {
 				Cache.remove(&K);
@@ -179,12 +151,11 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
-	FindFilesCache()
-		.read(Key, |_, Entry| {
-			(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
-				.then(|| Entry.Result.clone())
-		})
-		.flatten()
+	let Cache = FindFilesCache().lock().ok()?;
+
+	Cache.get(Key).and_then(|Entry| {
+		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL).then(|| Entry.Result.clone())
+	})
 }
 
 /// Drop every cached find-files result. Callers: workspace folder
@@ -193,18 +164,8 @@ fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 /// Cache holds for at most `FindFilesCacheTTL` anyway, so missing
 /// an invalidation point here is bounded latency, not correctness.
 pub fn ClearFindFilesCache() {
-	let Cache = FindFilesCache();
-
-	let mut Keys:Vec<FindFilesCacheKey> = Vec::new();
-
-	let _ = Cache.scan::<FindFilesCacheKey, ()>(.., |K, _| {
-		Keys.push(K.clone());
-
-		std::ops::ControlFlow::Continue(())
-	});
-
-	for K in Keys {
-		Cache.remove(&K);
+	if let Ok(mut Cache) = FindFilesCache().lock() {
+		Cache.clear();
 	}
 }
 
@@ -217,11 +178,11 @@ pub fn ClearFindFilesCache() {
 /// extension boot with a ~67% cache hit rate; the misses fired before the
 /// first walker for a given key populated the cache, so each re-walked the
 /// same tree. The leader walks once, followers await and read the cache.
-fn FindFilesInFlight() -> &'static BBTreeMap<FindFilesCacheKey, Arc<Notify>> {
-	static InFlight:OnceLock<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> =
+fn FindFilesInFlight() -> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
+	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
 		OnceLock::new();
 
-	InFlight.get_or_init(BBTreeMap::new)
+	InFlight.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 #[async_trait]
@@ -548,14 +509,20 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let LeaderNotify:Arc<Notify> = match {
 			let Eliminated:SingleFlightRole = {
-				let Existing = FindFilesInFlight()
-					.update_or_insert(
-						CacheKey.clone(),
-						LeaderNotify.clone(),
-						|_, Existing, _| Existing.clone(),
-					)
-					.ok()
-					.flatten();
+				let Existing = match FindFilesInFlight().lock() {
+					Ok(mut Guard) => match Guard.get(&CacheKey) {
+						Some(Existing) => Some(Existing.clone()),
+
+						None => {
+							let _ = Guard
+								.insert(CacheKey.clone(), LeaderNotify.clone());
+
+							None
+						},
+					},
+
+					Err(_) => None,
+				};
 
 				match Existing {
 					Some(Existing) => SingleFlightRole::Follower(Existing),
@@ -596,7 +563,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		impl Drop for LeaderGuard {
 			fn drop(&mut self) {
 				if !self.Completed {
-					FindFilesInFlight().remove(&self.Key);
+					if let Ok(mut Guard) = FindFilesInFlight().lock() {
+						let _ = Guard.remove(&self.Key);
+					}
 
 					self.Notify.notify_waiters();
 				}
@@ -747,7 +716,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// followers see `Completed=true` and skip the drop-time
 		// fallback path.
 		{
-			FindFilesInFlight().remove(&CacheKey);
+			if let Ok(mut Guard) = FindFilesInFlight().lock() {
+				let _ = Guard.remove(&CacheKey);
+			}
 
 			Leader.Notify.notify_waiters();
 
@@ -1078,4 +1049,52 @@ fn LinePosToOffset(
 	}
 
 	LineStart + LineText.len()
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn FindFiles_Cache_Accepts_Heap_Keys() {
+		let Key = FindFilesCacheKey {
+			Cap:10,
+
+			Exclude:None,
+
+			Folders:vec![PathBuf::from("/tmp/land-find-files-cache-test")],
+
+			FollowSymlinks:false,
+
+			Include:"**/*.rs".to_string(),
+
+			RestrictBase:None,
+
+			UseIgnoreFiles:false,
+		};
+
+		let File = Url::parse("file:///tmp/land-a.rs").expect("url");
+
+		FindFilesCachePut(Key.clone(), vec![File]);
+
+		assert_eq!(
+			FindFilesCacheGet(&Key).map(|Results| Results.len()),
+			Some(1),
+			"heap-keyed find-files cache must store and read"
+		);
+
+		{
+			let mut Guard = FindFilesInFlight().lock().expect("inflight lock");
+
+			let _ = Guard.insert(Key.clone(), Arc::new(Notify::new()));
+
+			assert!(Guard.contains_key(&Key));
+
+			let _ = Guard.remove(&Key);
+		}
+
+		ClearFindFilesCache();
+
+		assert!(FindFilesCacheGet(&Key).is_none());
+	}
 }

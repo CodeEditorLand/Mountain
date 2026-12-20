@@ -27,11 +27,11 @@
 use std::{
 	collections::HashMap,
 	path::PathBuf,
-	sync::Arc,
+	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -76,7 +76,7 @@ type DedupKey = (PathBuf, bool, Option<String>);
 /// handle. Access through `WatcherState::Get`.
 pub struct WatcherState {
 	/// Registered watcher entries keyed by handle.
-	pub Entries:Arc<BBTreeMap<String, WatcherEntry>>,
+	pub Entries:Arc<Mutex<BBTreeMap<String, WatcherEntry>>>,
 
 	/// Bounded channel feeding the single event-forwarder task.
 	pub EventSender:
@@ -86,18 +86,18 @@ pub struct WatcherState {
 	/// the live OS watcher. Subsequent registrations matching the same
 	/// triple are aliased to the primary; only the primary creates a
 	/// notify::Watcher.
-	pub DedupIndex:Arc<BBTreeMap<DedupKey, String>>,
+	pub DedupIndex:Arc<Mutex<BBTreeMap<DedupKey, String>>>,
 
 	/// Reverse index: primary handle → all aliased handles. When the
 	/// forwarder task gets an event for a primary, it fans the same
 	/// event out to every aliased handle so each extension's
 	/// `vscode.workspace.createFileSystemWatcher` callback fires once.
-	pub Aliases:Arc<BBTreeMap<String, Vec<String>>>,
+	pub Aliases:Arc<Mutex<BBTreeMap<String, Vec<String>>>>,
 
 	/// Reverse lookup for unregister: any handle (primary or alias) →
 	/// its primary. Lets `UnregisterWatcher` clean up alias entries
 	/// without scanning the entire `Aliases` map.
-	pub HandleToPrimary:Arc<BBTreeMap<String, String>>,
+	pub HandleToPrimary:Arc<Mutex<BBTreeMap<String, String>>>,
 }
 
 impl WatcherState {
@@ -119,11 +119,11 @@ impl WatcherState {
 				>(4096);
 
 				let state = Arc::new(WatcherState {
-					Aliases:Arc::new(BBTreeMap::new()),
-					DedupIndex:Arc::new(BBTreeMap::new()),
-					Entries:Arc::new(BBTreeMap::new()),
+					Aliases:Arc::new(Mutex::new(BBTreeMap::new())),
+					DedupIndex:Arc::new(Mutex::new(BBTreeMap::new())),
+					Entries:Arc::new(Mutex::new(BBTreeMap::new())),
 					EventSender:tx,
-					HandleToPrimary:Arc::new(BBTreeMap::new()),
+					HandleToPrimary:Arc::new(Mutex::new(BBTreeMap::new())),
 				});
 
 				// The forwarder task holds a clone of the environment; state
@@ -152,15 +152,14 @@ impl WatcherState {
 						// silently miss every event.
 						let mut Recipients:Vec<String> = vec![Handle.clone()];
 
-						match state_clone
+						let AliasList = state_clone
 							.Aliases
-							.read(&Handle, |_, AliasList| AliasList.clone())
-						{
-							Some(AliasList) => {
-								Recipients.extend(AliasList);
-							},
+							.lock()
+							.ok()
+							.and_then(|Guard| Guard.get(&Handle).cloned());
 
-							None => {},
+						if let Some(AliasList) = AliasList {
+							Recipients.extend(AliasList);
 						}
 
 						// Shared fields computed once per event rather than
@@ -391,7 +390,13 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
 		{
-			if state.Entries.contains_key(&Handle) {
+			let Already_Registered = state
+				.Entries
+				.lock()
+				.map(|Guard| Guard.contains_key(&Handle))
+				.unwrap_or(false);
+
+			if Already_Registered {
 				dev_log!(
 					"filewatcher",
 					"[FileWatcherProvider] handle={} already registered; \
@@ -414,37 +419,39 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			(Root.clone(), IsRecursive, Pattern.clone());
 
 		{
-			match state
+			let PrimaryHandle = state
 				.DedupIndex
-				.read(&DedupKeyValue, |_, PrimaryHandle| PrimaryHandle.clone())
-			{
-				Some(PrimaryHandle) => {
-					let _ = state.Aliases.update_or_insert(
-						PrimaryHandle.clone(),
-						Vec::new(),
-						|_, List, _| {
-							List.push(Handle.clone());
+				.lock()
+				.ok()
+				.and_then(|Guard| Guard.get(&DedupKeyValue).cloned());
+
+			if let Some(PrimaryHandle) = PrimaryHandle {
+				if let Ok(mut Guard) = state.Aliases.lock() {
+					match Guard.get_mut(&PrimaryHandle) {
+						Some(List) => List.push(Handle.clone()),
+
+						None => {
+							let _ = Guard
+								.insert(PrimaryHandle.clone(), vec![Handle.clone()]);
 						},
-					);
+					}
+				}
 
-					let _ = state
-						.HandleToPrimary
-						.insert(Handle.clone(), PrimaryHandle.clone());
+				if let Ok(mut Guard) = state.HandleToPrimary.lock() {
+					let _ = Guard.insert(Handle.clone(), PrimaryHandle.clone());
+				}
 
-					dev_log!(
-						"filewatcher",
-						"[FileWatcherProvider] dedup hit; handle={} aliased \
-						 to primary={} root={} pattern={:?}",
-						Handle,
-						PrimaryHandle,
-						Root.display(),
-						Pattern
-					);
+				dev_log!(
+					"filewatcher",
+					"[FileWatcherProvider] dedup hit; handle={} aliased \
+					 to primary={} root={} pattern={:?}",
+					Handle,
+					PrimaryHandle,
+					Root.display(),
+					Pattern
+				);
 
-					return Ok(());
-				},
-
-				None => {},
+				return Ok(());
 			}
 		}
 
@@ -509,40 +516,41 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				let mut final_paths:Vec<PathBuf> =
 					Vec::with_capacity(matched_paths.len());
 
-				if entries
-					.update(&handle_for_callback, |_, entry| {
-						let now = Instant::now();
-
-						entry.LastSeen.retain(|_, instant| {
-							now.duration_since(*instant)
-								< Duration::from_secs(10)
-						});
-
-						for path in matched_paths {
-							let key = (path.clone(), kind_tag);
-
-							if match entry.LastSeen.get(&key) {
-								Some(previous)
-									if now.duration_since(*previous)
-										< DebounceWindow =>
-								{
-									false
-								},
-
-								_ => {
-									entry.LastSeen.insert(key, now);
-
-									true
-								},
-							} {
-								final_paths.push(path);
-							}
-						}
-					})
-					.is_none()
-				{
+				let Ok(mut Guard) = entries.lock() else {
 					return;
+				};
+
+				let Some(entry) = Guard.get_mut(&handle_for_callback) else {
+					return;
+				};
+
+				let now = Instant::now();
+
+				entry.LastSeen.retain(|_, instant| {
+					now.duration_since(*instant) < Duration::from_secs(10)
+				});
+
+				for path in matched_paths {
+					let key = (path.clone(), kind_tag);
+
+					if match entry.LastSeen.get(&key) {
+						Some(previous)
+							if now.duration_since(*previous) < DebounceWindow =>
+						{
+							false
+						},
+
+						_ => {
+							entry.LastSeen.insert(key, now);
+
+							true
+						},
+					} {
+						final_paths.push(path);
+					}
 				}
+
+				drop(Guard);
 
 				for path in final_paths {
 					let _ = sender.try_send(
@@ -584,16 +592,18 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		match WatchResult {
 			Ok(()) => {
-				let _ = state.Entries.insert(
-					Handle.clone(),
-					WatcherEntry { LastSeen:HashMap::new(), Watcher:watcher },
-				);
+				if let Ok(mut Guard) = state.Entries.lock() {
+					let _ = Guard.insert(
+						Handle.clone(),
+						WatcherEntry { LastSeen:HashMap::new(), Watcher:watcher },
+					);
+				}
 
-				let _ = state.DedupIndex.update_or_insert(
-					DedupKeyValue.clone(),
-					Handle.clone(),
-					|_, _, _| {},
-				);
+				if let Ok(mut Guard) = state.DedupIndex.lock() {
+					if !Guard.contains_key(&DedupKeyValue) {
+						let _ = Guard.insert(DedupKeyValue.clone(), Handle.clone());
+					}
+				}
 
 				dev_log!(
 					"filewatcher",
@@ -667,15 +677,28 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// just remove it from the alias list and the lookup map. The OS
 		// watcher stays alive because the primary still owns it.
 
-		match state.HandleToPrimary.remove(&Handle) {
+		match state
+			.HandleToPrimary
+			.lock()
+			.ok()
+			.and_then(|mut Guard| Guard.remove(&Handle))
+		{
 			Some(PrimaryHandle) => {
-				if state.Aliases.update(&PrimaryHandle, |_, AliasList| {
-					AliasList.retain(|EntryHandle| EntryHandle != &Handle);
+				if let Ok(mut Guard) = state.Aliases.lock() {
+					let Remove = match Guard.get_mut(&PrimaryHandle) {
+						Some(AliasList) => {
+							AliasList
+								.retain(|EntryHandle| EntryHandle != &Handle);
 
-					AliasList.is_empty()
-				}) == Some(true)
-				{
-					state.Aliases.remove(&PrimaryHandle);
+							AliasList.is_empty()
+						},
+
+						None => false,
+					};
+
+					if Remove {
+						let _ = Guard.remove(&PrimaryHandle);
+					}
 				}
 
 				dev_log!(
@@ -698,7 +721,13 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// exist is unusual but not fatal; the alias entries simply
 		// stop receiving events.
 
-		if state.Entries.remove(&Handle).is_some() {
+		if state
+			.Entries
+			.lock()
+			.ok()
+			.and_then(|mut Guard| Guard.remove(&Handle))
+			.is_some()
+		{
 			dev_log!(
 				"filewatcher",
 				"[FileWatcherProvider] Unregistered watcher handle={}",
@@ -709,21 +738,63 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// Clear the dedup-index entry pointing at this primary so a
 		// future registration for the same triple opens a fresh OS
 		// watcher rather than aliasing to a removed handle.
-		let mut Keys = Vec::new();
+		if let Ok(mut Guard) = state.DedupIndex.lock() {
+			let Keys:Vec<DedupKey> = Guard
+				.iter()
+				.filter(|(_, PrimaryHandle)| *PrimaryHandle == &Handle)
+				.map(|(Key, _)| Key.clone())
+				.collect();
 
-		let _ =
-			state.DedupIndex.scan::<DedupKey, ()>(.., |Key, PrimaryHandle| {
-				if PrimaryHandle == &Handle {
-					Keys.push(Key.clone());
-				}
-
-				std::ops::ControlFlow::Continue(())
-			});
-
-		for Key in Keys {
-			state.DedupIndex.remove(&Key);
+			for Key in Keys {
+				let _ = Guard.remove(&Key);
+			}
 		}
 
 		Ok(())
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn Watcher_Maps_Accept_Heap_Keys() {
+		let Dedup:Arc<Mutex<BBTreeMap<DedupKey, String>>> =
+			Arc::new(Mutex::new(BBTreeMap::new()));
+
+		let Key:DedupKey =
+			(PathBuf::from("/tmp/land-watcher-test"), true, Some("**/*.rs".to_string()));
+
+		{
+			let mut Guard = Dedup.lock().expect("dedup lock");
+
+			let _ = Guard.insert(Key.clone(), "primary".to_string());
+
+			assert_eq!(Guard.get(&Key).map(String::as_str), Some("primary"));
+
+			assert_eq!(
+				Guard.remove(&Key).as_deref(),
+				Some("primary"),
+				"heap-keyed dedup index must remove"
+			);
+
+			assert!(Guard.is_empty());
+		}
+
+		let Aliases:Arc<Mutex<BBTreeMap<String, Vec<String>>>> =
+			Arc::new(Mutex::new(BBTreeMap::new()));
+
+		{
+			let mut Guard = Aliases.lock().expect("aliases lock");
+
+			let _ = Guard.insert("primary".to_string(), vec!["alias".to_string()]);
+
+			assert_eq!(
+				Guard.get("primary").map(Vec::len),
+				Some(1),
+				"string-keyed aliases map must store and read"
+			);
+		}
 	}
 }
