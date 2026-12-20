@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <SessionID>) -> Result<(), Common::Enum>`: sends a
-//!   graceful DAP `disconnect` frame when the session has a live stdin sender,
-//!   unregisters the session (closing its stdin pipe), notifies Cocoon
+//! - `Fn(<Environment>, <SessionID>) -> Result<(), Error_Common::Enum>`: sends
+//!   a graceful DAP `disconnect` frame when the session has a live stdin
+//!   sender, unregisters the session (closing its stdin pipe), notifies Cocoon
 //!   `$onDidTerminateDebugSession` and emits `sky://debug/sessionEnd`.
 //! - `MUST` tolerate unknown sessions and serialize/send/notify failures and
 //!   always return `Ok(())`.
@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
@@ -34,7 +34,7 @@ pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	SessionID:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"exthost",
 		"[DebugProvider] StopDebugging request for session '{}'",

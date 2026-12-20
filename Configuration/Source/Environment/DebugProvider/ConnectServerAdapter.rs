@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) ->
-//!   Result<UnboundedSender<Vec<u8>>, Common::Enum>`: connects to `{ type:
-//!   "server", port, host? }` (host defaults to `127.0.0.1`) over TCP, spawns
-//!   an mpsc-fed writer task and a DAP-frame reader that emits
+//!   Result<UnboundedSender<Vec<u8>>, Error_Common::Enum>`: connects to `{
+//!   type: "server", port, host? }` (host defaults to `127.0.0.1`) over TCP,
+//!   spawns an mpsc-fed writer task and a DAP-frame reader that emits
 //!   `sky://debug/dap-message` per message, and returns the sender.
 //! - `MUST` reject a missing `port` with `InvalidArgument` (mechanism:
 //!   `Result`) and map connect failures to `IPCError`.
@@ -15,7 +15,7 @@
 //! - Write and read errors only log and end the corresponding task.
 //! - Malformed JSON bodies are emitted as `null`.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -35,13 +35,13 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Common::Enum> {
+) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::Enum> {
 	// Connect to an already-running debug adapter over TCP. The
 	// descriptor shape is `{ type: "server", port, host? }` where
 	// `host` defaults to 127.0.0.1. Python debugpy, Go dlv, and
 	// most language-server-driven adapters ship in this mode.
 	let Port = M!(Descriptor |> Key("port") |> Numbered).ok_or_else(|| {
-		Common::Enum::InvalidArgument {
+		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Descriptor.port".into(),
 			Reason:"server adapter descriptor missing 'port'".into(),
 		}
@@ -62,7 +62,7 @@ pub(crate) async fn Fn(
 
 	let TCPStream =
 		tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to connect to debug adapter server at {} for \
 					 session {}: {}",

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) ->
-//!   Result<(UnboundedSender<Vec<u8>>, Option<u32>), Common::Enum>`: spawns an
-//!   `executable` adapter (command, args, optional cwd/env), wires stdin
-//!   through an mpsc writer, reads DAP frames from stdout emitting
+//!   Result<(UnboundedSender<Vec<u8>>, Option<u32>), Error_Common::Enum>`:
+//!   spawns an `executable` adapter (command, args, optional cwd/env), wires
+//!   stdin through an mpsc writer, reads DAP frames from stdout emitting
 //!   `sky://debug/dap-message`, drains stderr into the dev log, and returns
 //!   `(sender, pid)`.
 //! - Refuses a missing `command` (mechanism: `Result` returning
@@ -18,7 +18,7 @@
 //! - Malformed JSON bodies are emitted as `null`.
 //! - Does not wait on or reap the child process.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -40,11 +40,11 @@ pub(crate) async fn Fn(
 	TargetSideCar:&str,
 ) -> Result<
 	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
-	Common::Enum,
+	Error_Common::Enum,
 > {
 	let Command = M!(Descriptor |> Key("command") |> Texted)
 		.ok_or_else(|| {
-			Common::Enum::InvalidArgument {
+			Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.command".into(),
 				Reason:"executable adapter descriptor missing 'command'".into(),
 			}
@@ -96,7 +96,7 @@ pub(crate) async fn Fn(
 	}
 
 	let mut Child = Builder.spawn().map_err(|Error| {
-		Common::Enum::IPCError {
+		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to spawn debug adapter '{}' for session {}: {}",
 				Command, SessionID, Error
@@ -107,7 +107,7 @@ pub(crate) async fn Fn(
 	let PID = Child.id();
 
 	let Stdin = Child.stdin.take().ok_or_else(|| {
-		Common::Enum::IPCError {
+		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stdin pipe",
 				SessionID
@@ -116,7 +116,7 @@ pub(crate) async fn Fn(
 	})?;
 
 	let Stdout = Child.stdout.take().ok_or_else(|| {
-		Common::Enum::IPCError {
+		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stdout pipe",
 				SessionID
@@ -125,7 +125,7 @@ pub(crate) async fn Fn(
 	})?;
 
 	let Stderr = Child.stderr.take().ok_or_else(|| {
-		Common::Enum::IPCError {
+		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stderr pipe",
 				SessionID

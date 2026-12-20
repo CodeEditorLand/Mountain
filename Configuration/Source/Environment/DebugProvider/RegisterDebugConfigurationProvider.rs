@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DebugType>, <ProviderHandle>, <SideCarIdentifier>) ->
-//!   Result<(), Common::Enum>`: records the debug configuration provider handle
-//!   and owning sidecar for `DebugType` in `ApplicationState`.
+//!   Result<(), Error_Common::Enum>`: records the debug configuration provider
+//!   handle and owning sidecar for `DebugType` in `ApplicationState`.
 //! - Refuses empty `DebugType` (mechanism: `Result` returning
 //!   `InvalidArgument`) and store failures (mechanism: `map_err` returning
 //!   `Unknown`).
@@ -13,7 +13,7 @@
 //!
 //! - Does not validate that the sidecar exists or is connected.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
@@ -31,10 +31,10 @@ pub(crate) async fn Fn(
 	ProviderHandle:u32,
 
 	SideCarIdentifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	// Validate debug type is non-empty
 	if DebugType.is_empty() {
-		return Err(Common::Enum::InvalidArgument {
+		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"DebugType".to_string(),
 			Reason:"DebugType cannot be empty".to_string(),
 		});
@@ -59,7 +59,7 @@ pub(crate) async fn Fn(
 			ProviderHandle,
 			SideCarIdentifier,
 		)
-		.map_err(|e| Common::Enum::Unknown { Description:e })?;
+		.map_err(|e| Error_Common::Enum::Unknown { Description:e })?;
 
 	Ok(())
 }

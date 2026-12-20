@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) ->
-//!   Result<UnboundedSender<Vec<u8>>, Common::Enum>`: connects to `{ type:
-//!   "pipeServer", path }` over a Unix domain socket or Windows named pipe,
-//!   spawns an mpsc-fed writer task and a DAP-frame reader that emits
+//!   Result<UnboundedSender<Vec<u8>>, Error_Common::Enum>`: connects to `{
+//!   type: "pipeServer", path }` over a Unix domain socket or Windows named
+//!   pipe, spawns an mpsc-fed writer task and a DAP-frame reader that emits
 //!   `sky://debug/dap-message` per message, and returns the sender.
 //! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism:
 //!   `Result`) and map connect failures to `IPCError`.
@@ -16,7 +16,7 @@
 //!   returned sender does not report them.
 //! - Malformed JSON bodies are emitted as `null`.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -36,13 +36,13 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Common::Enum> {
+) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::Enum> {
 	// Connect to an already-running debug adapter over a Unix
 	// domain socket (macOS/Linux) or named pipe (Windows). The
 	// descriptor shape is `{ type: "pipeServer", path }`.
 	let PipePath = M!(Descriptor |> Key("path") |> Texted)
 		.ok_or_else(|| {
-			Common::Enum::InvalidArgument {
+			Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.path".into(),
 				Reason:"pipeServer adapter descriptor missing 'path'".into(),
 			}
@@ -61,7 +61,7 @@ pub(crate) async fn Fn(
 	let (ReadHalf, WriteHalf) = {
 		let Stream = tokio::net::UnixStream::connect(&PipePath).await.map_err(
 			|Error| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to connect to debug adapter pipe '{}' for \
 						 session {}: {}",
@@ -81,7 +81,7 @@ pub(crate) async fn Fn(
 		let Stream = tokio::net::windows::named_pipe::ClientOptions::new()
 			.open(&PipePath)
 			.map_err(|Error| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to open named pipe '{}' for session {}: {}",
 						PipePath, SessionID, Error

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value,
-//!   Common::Enum>`: builds a DAP request `{seq, type: "request", command,
-//!   arguments}`; when the session has a live stdin sender, frames it with
-//!   `Content-Length` and returns a stdio ack; otherwise sends
+//!   Error_Common::Enum>`: builds a DAP request `{seq, type: "request",
+//!   command, arguments}`; when the session has a live stdin sender, frames it
+//!   with `Content-Length` and returns a stdio ack; otherwise sends
 //!   `$sendDAPRequest` reverse-RPC to the owning sidecar (default
 //!   `cocoon-main`, 15 s timeout).
 //! - Refuses serialization failures and closed stdin channels (mechanism:
@@ -23,7 +23,7 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
@@ -45,7 +45,7 @@ pub(crate) async fn Fn(
 	Command:String,
 
 	Arguments:Value,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	dev_log!(
 		"exthost",
 		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 				Some(Sender) => {
 					let Body =
 						serde_json::to_vec(&DapRequest).map_err(|Error| {
-							Common::Enum::IPCError {
+							Error_Common::Enum::IPCError {
 								Description:format!(
 									"Failed to serialize DAP request for \
 									 session {}: {}",
@@ -106,7 +106,7 @@ pub(crate) async fn Fn(
 					Frame.extend_from_slice(&Body);
 
 					Sender.send(Frame).map_err(|Error| {
-						Common::Enum::IPCError {
+						Error_Common::Enum::IPCError {
 							Description:format!(
 								"Adapter stdin channel for session {} closed: \
 								 {}",

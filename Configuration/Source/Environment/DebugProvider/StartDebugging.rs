@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <FolderURI>, <Configuration>) -> Result<String,
-//!   Common::Enum>`: mints a UUID session id, resolves configuration and
+//!   Error_Common::Enum>`: mints a UUID session id, resolves configuration and
 //!   adapter descriptor via Cocoon reverse-RPC (`$resolveDebugConfiguration`,
 //!   `$createDebugAdapterDescriptor`, 5 s each), spawns or connects by
 //!   descriptor type (`executable`, `server`, `pipeServer`, `implementation`),
@@ -26,7 +26,7 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
@@ -48,7 +48,7 @@ pub(crate) async fn Fn(
 	_FolderURI:Option<Url>,
 
 	Configuration:Value,
-) -> Result<String, Common::Enum> {
+) -> Result<String, Error_Common::Enum> {
 	let SessionID = uuid::Uuid::new_v4().to_string();
 
 	dev_log!(
@@ -62,7 +62,7 @@ pub(crate) async fn Fn(
 
 	let DebugType = M!(Configuration |> Key("type") |> Texted)
 		.ok_or_else(|| {
-			Common::Enum::InvalidArgument {
+			Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Configuration".into(),
 
 				Reason:"Missing 'type' field in debug configuration.".into(),
