@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Env>, <MessageId>, <Text>) -> Result<(), Common::Enum>`: logs and
-//!   emits `StatusBarSetMessage` with `{ id, text }`.
-//! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`
+//! - `Fn(<Env>, <MessageId>, <Text>) -> Result<(), Error_Common::Enum>`: logs
+//!   and emits `StatusBarSetMessage` with `{ id, text }`.
+//! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 //! - Does not touch `ApplicationState`; the renderer owns the visible message.
 //! - Does not validate `message_identifier` or deduplicate repeated ids.
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 	message_identifier:String,
 
 	text:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Setting status message '{}': {}",
@@ -43,6 +43,8 @@ pub(crate) async fn Fn(
 			json!({ "id": message_identifier, "text": text }),
 		)
 		.map_err(|error| {
-			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
 		})
 }

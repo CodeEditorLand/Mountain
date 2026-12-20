@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Env>, <MessageId>) -> Result<(), Common::Enum>`: logs and emits
+//! - `Fn(<Env>, <MessageId>) -> Result<(), Error_Common::Enum>`: logs and emits
 //!   `StatusBarDisposeMessage` with `{ id }`.
-//! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`
+//! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 //! - Does not touch `ApplicationState`; the renderer retires the message.
 //! - Does not report whether a message with that id was shown.
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -27,7 +27,7 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	message_identifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Disposing status message '{}'",
@@ -40,6 +40,8 @@ pub(crate) async fn Fn(
 			json!({ "id": message_identifier }),
 		)
 		.map_err(|error| {
-			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
 		})
 }
