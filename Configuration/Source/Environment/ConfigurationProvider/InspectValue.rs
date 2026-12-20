@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) ->
-//!   Result<Option<InspectResult::Struct>, Common::Enum>`: re-reads extension
-//!   defaults, user `settings.json` and workspace `settings.json` individually,
-//!   walks dot-notation keys and resolves `EffectiveValue` as Workspace -> User
-//!   -> Default.
+//!   Result<Option<InspectResult::Struct>, Error_Common::Enum>`: re-reads
+//!   extension defaults, user `settings.json` and workspace `settings.json`
+//!   individually, walks dot-notation keys and resolves `EffectiveValue` as
+//!   Workspace -> User -> Default.
 //! - `MUST` return `None` when the key is absent from every scope.
-//! - Layer load errors propagate as `Common::Enum` (mechanism: `?`).
+//! - Layer load errors propagate as `Error_Common::Enum` (mechanism: `?`).
 //!
 //! ## Limits
 //!
@@ -19,7 +19,7 @@
 
 use Common::{
 	Configuration::DTO::{InspectResult, Overrides},
-	Error::Common,
+	Error::Common as Error_Common,
 };
 use serde_json::Value;
 use tauri::Manager;
@@ -37,7 +37,7 @@ pub(super) async fn InspectConfigurationValue(
 	key:String,
 
 	_overrides:Overrides::Struct,
-) -> Result<Option<InspectResult::Struct>, Common::Enum> {
+) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = Environment

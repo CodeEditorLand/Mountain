@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `ReadAndParseConfigurationFile(<Environment>, <Path>) -> Result<Value,
-//!   Common::Enum>`: reads and parses one settings file, caching the parsed
-//!   value for 250 ms; missing, unreadable or malformed files yield an empty
-//!   object.
-//! - `Fn(<Environment>) -> Result<(), Common::Enum>`: re-reads Default -> User
-//!   -> Workspace and stores the merged object in `GlobalConfiguration`,
+//!   Error_Common::Enum>`: reads and parses one settings file, caching the
+//!   parsed value for 250 ms; missing, unreadable or malformed files yield an
+//!   empty object.
+//! - `Fn(<Environment>) -> Result<(), Error_Common::Enum>`: re-reads Default ->
+//!   User -> Workspace and stores the merged object in `GlobalConfiguration`,
 //!   merging one level of nested objects per top-level key.
 //! - `CollectDefaultConfigurations(<ApplicationState>) -> Result<Value,
-//!   Common::Enum>`: collects extension `contributes.configuration` defaults in
-//!   both object and array shapes.
+//!   Error_Common::Enum>`: collects extension `contributes.configuration`
+//!   defaults in both object and array shapes.
 //! - `ClearSettingsFileCache()`: drops every cached parse.
 //! - `MUST` never propagate read or parse failures from
 //!   `ReadAndParseConfigurationFile`; those return an empty object.
@@ -38,7 +38,7 @@ use std::{
 use bbtree::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
 use serde_json::{Map, Value};
@@ -98,7 +98,7 @@ pub(super) async fn ReadAndParseConfigurationFile(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	path:&Option<PathBuf>,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	match path {
 		Some(p) => {
 			// Cache check: return a clone of the parsed value if the same
@@ -160,7 +160,7 @@ pub(super) async fn ReadAndParseConfigurationFile(
 /// Returns `Err` when configuration loading fails.
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Re-initializing and merging all \
@@ -311,7 +311,7 @@ pub async fn Fn(
 /// `path.split('.').try_fold(...)` land on the right node.
 pub(super) fn CollectDefaultConfigurations(
 	application_state:&crate::ApplicationState::State::ApplicationState::ApplicationState,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	let mut default_config = Map::new();
 
 	let Extensions:std::collections::HashMap<String, crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO> = application_state

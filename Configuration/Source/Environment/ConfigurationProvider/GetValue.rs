@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `GetConfigurationValue(<Environment>, <Section>, <Overrides>) ->
-//!   Result<Value, Common::Enum>`: reads the pre-merged `GlobalConfiguration`
-//!   cache with no disk I/O; `None` returns the whole object, `Some("a.b.c")`
-//!   walks nested keys.
+//!   Result<Value, Error_Common::Enum>`: reads the pre-merged
+//!   `GlobalConfiguration` cache with no disk I/O; `None` returns the whole
+//!   object, `Some("a.b.c")` walks nested keys.
 //! - `MUST` overlay matching `[<language>]` block values when
 //!   `OverrideIdentifier` is set.
 //! - Missing intermediate or leaf keys yield `Value::Null` and log a warning
@@ -19,7 +19,7 @@
 
 use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
-	Error::Common,
+	Error::Common as Error_Common,
 };
 use serde_json::Value;
 
@@ -35,7 +35,7 @@ pub(super) async fn GetConfigurationValue(
 	section:Option<String>,
 
 	overrides:Overrides::Struct,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Getting configuration for section: {:?} \

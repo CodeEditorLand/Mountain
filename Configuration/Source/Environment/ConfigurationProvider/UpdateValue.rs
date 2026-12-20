@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `UpdateConfigurationValue(<Environment>, <Key>, <Value>, <Target>,
-//!   <Overrides>, <ScopeToLanguage>) -> Result<(), Common::Enum>`: resolves the
-//!   target file, read-modify-writes it (supporting `[<lang>]` blocks; `null`
-//!   removes a key), clears the parse cache, re-merges, emits
+//!   <Overrides>, <ScopeToLanguage>) -> Result<(), Error_Common::Enum>`:
+//!   resolves the target file, read-modify-writes it (supporting `[<lang>]`
+//!   blocks; `null` removes a key), clears the parse cache, re-merges, emits
 //!   `sky://configuration/changed` and notifies Cocoon `configuration.change`.
 //! - `MUST` map `User`/`UserLocal` to the app-config `settings.json`,
 //!   `Workspace` to the workspace settings path, `WorkspaceFolder` to the first
@@ -30,7 +30,7 @@ use std::{path::PathBuf, sync::Arc};
 use Common::{
 	Configuration::DTO::{Overrides, Target},
 	Effect::RunTime::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::{
 		ReadFile::Fn as ReadFile,
 		WriteFileBytes::Fn as WriteFileBytes,
@@ -67,7 +67,7 @@ pub(super) async fn UpdateConfigurationValue(
 	overrides:Overrides::Struct,
 
 	_scope_to_language:Option<bool>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
@@ -93,7 +93,7 @@ pub(super) async fn UpdateConfigurationValue(
 				.app_config_dir()
 				.map(|p| p.join("settings.json"))
 				.map_err(|error| {
-					Common::Enum::ConfigurationLoad {
+					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Could not resolve user config path: {}",
 							error
@@ -110,7 +110,7 @@ pub(super) async fn UpdateConfigurationValue(
 				.lock()
 				.clone()
 				.ok_or_else(|| {
-					Common::Enum::ConfigurationLoad {
+					Error_Common::Enum::ConfigurationLoad {
 						Description:"No workspace configuration path set"
 							.into(),
 					}
@@ -127,7 +127,7 @@ pub(super) async fn UpdateConfigurationValue(
 				Environment.ApplicationState.Workspace.WorkSpaceFolders.lock();
 
 			let First = FoldersGuard.first().ok_or_else(|| {
-				Common::Enum::ConfigurationLoad {
+				Error_Common::Enum::ConfigurationLoad {
 					Description:"No workspace folders open for \
 					             WorkspaceFolder target"
 						.into(),
@@ -135,7 +135,7 @@ pub(super) async fn UpdateConfigurationValue(
 			})?;
 
 			let FolderPath = First.URI.to_file_path().map_err(|_| {
-				Common::Enum::ConfigurationLoad {
+				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Workspace folder URI is not a local path: {}",
 						First.URI
@@ -169,7 +169,7 @@ pub(super) async fn UpdateConfigurationValue(
 
 		// `Default` and `Policy` are read-only by spec.
 		Target::Enum::Default | Target::Enum::Policy => {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
