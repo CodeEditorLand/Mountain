@@ -18,11 +18,7 @@
 //!   call `ReportNotificationLag` for that.
 
 use serde_json::Value;
-
-use Vine::{
-	Client::NotificationFrame,
-	DevLog,
-};
+use Vine::{Client::NotificationFrame, DevLog};
 
 use super::Shared;
 
@@ -47,8 +43,9 @@ pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn PublishNotification_Fans_Out_On_Shared_Broadcast() {

@@ -38,7 +38,8 @@ pub mod MarkShutdown;
 /// Fans out one outgoing notification frame on Vine's broadcast channel.
 pub mod PublishNotification;
 
-/// Fans out a multiplexer notification frame (delegates to PublishNotification).
+/// Fans out a multiplexer notification frame (delegates to
+/// PublishNotification).
 pub mod PublishNotificationFromMux;
 
 /// Sends a fire-and-forget notification to the sidecar.
