@@ -139,12 +139,16 @@ fn Explicit_Gaps_Are_Reported() {
 			.unwrap_or_else(|| panic!("gap row for {Surface}"));
 
 		assert_eq!(Row.Shape, Shape, "gap shape for {Surface}");
+
 		assert_eq!(Row.Reason, "EmptyShapeMethods", "gap reason for {Surface}");
+
 		assert!(Generated::RPC::Gap_Known(Surface), "gap known {Surface}");
+
 		assert!(
 			Generated::RPC::Find_Gap(Surface).is_some(),
 			"find gap {Surface}"
 		);
+
 		assert_eq!(
 			Generated::RPC::Gap_Shape(Shape).map(|Row| Row.Surface),
 			Some(Surface),
@@ -154,7 +158,9 @@ fn Explicit_Gaps_Are_Reported() {
 		match Dispatch::Resolve(Surface) {
 			Dispatch::Outcome::Gap(Gap) => {
 				assert_eq!(Gap.Surface, Surface, "resolved gap surface");
+
 				assert_eq!(Gap.Shape, Shape, "resolved gap shape");
+
 				assert_eq!(
 					Gap.Reason, "EmptyShapeMethods",
 					"resolved gap reason"
@@ -167,7 +173,9 @@ fn Explicit_Gaps_Are_Reported() {
 		match Dispatch::Resolve_Method(Shape, "$missing") {
 			Dispatch::Outcome::Gap(Gap) => {
 				assert_eq!(Gap.Surface, Surface, "pair gap surface");
+
 				assert_eq!(Gap.Shape, Shape, "pair gap shape");
+
 				assert_eq!(Gap.Reason, "EmptyShapeMethods", "pair gap reason");
 			},
 
@@ -178,6 +186,7 @@ fn Explicit_Gaps_Are_Reported() {
 			Generated::RPC::DISPATCH.iter().all(|Row| Row.Shape != Shape),
 			"gap shape has no dispatch rows: {Shape}"
 		);
+
 		assert!(
 			Generated::RPC::METHODS.iter().all(|Row| Row.Shape != Shape),
 			"gap shape has no method rows: {Shape}"
@@ -210,6 +219,7 @@ fn Handler_And_Method_Rows_Resolve() {
 		match Outcome {
 			Dispatch::Outcome::Handler { Handler, Dispatch: None } => {
 				assert_eq!(Handler.Surface, Row.Surface, "handler surface");
+
 				assert_eq!(Handler.Shape, Row.Shape, "handler shape");
 			},
 
@@ -223,6 +233,7 @@ fn Handler_And_Method_Rows_Resolve() {
 		match Dispatch::Resolve(Row.Surface) {
 			Dispatch::Outcome::Handler { Handler, Dispatch: Dispatch } => {
 				assert_eq!(Handler.Shape, Row.Shape, "method handler shape");
+
 				assert_eq!(
 					Dispatch.is_some(),
 					Expected_Dispatch,
@@ -237,6 +248,7 @@ fn Handler_And_Method_Rows_Resolve() {
 		match Dispatch::Resolve_Method(Row.Shape, Row.Method) {
 			Dispatch::Outcome::Handler { Handler, Dispatch: Dispatch } => {
 				assert_eq!(Handler.Shape, Row.Shape, "pair handler shape");
+
 				assert_eq!(
 					Dispatch.is_some(),
 					Expected_Dispatch,

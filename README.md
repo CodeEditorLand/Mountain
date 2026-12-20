@@ -81,10 +81,11 @@ protocol. The result: dialogs open in 2 ms instead of 200, and memory usage is a
 fraction of `Electron`'s.
 
 The whole crate now lives under `Configuration/`: `Configuration/Source/` is the
-crate root, `Maintain::Build::Mountain` (`Element/Maintain/Configuration/Source/Build/Mountain.rs`)
-is the ordered build pipeline, `Configuration/Build.rs` is the thin Tauri hook,
-`Configuration/Generated/` is the tile tree **Water** 💧 emits,
-and `Configuration/Override/` is Mountain's authored overlay that wins over it.
+crate root, `Maintain::Build::Mountain`
+(`Element/Maintain/Configuration/Source/Build/Mountain.rs`) is the ordered build
+pipeline, `Configuration/Build.rs` is the thin Tauri hook,
+`Configuration/Generated/` is the tile tree **Water** 💧 emits, and
+`Configuration/Override/` is Mountain's authored overlay that wins over it.
 `Configuration/Source/Path.rs` owns that three-tree mapping, and
 `Configuration/Source/Surface.rs` walks the derived tables the build script
 writes into `Configuration/Source/Generated/`.
@@ -203,9 +204,12 @@ settles.
 prewarm the environment from every `.env.Land*` overlay, emit tier defaults and
 tier features, ensure the extension manifest, emit the derived tables, then hand
 the Tauri configuration to `tauri_build::build()`. The emitters live beside it:
-`Maintain/Configuration/Source/Build/Mountain/Model.rs` (editor model, track model, protocol authority, notice),
-`Maintain/Configuration/Source/Build/Mountain/Registry.rs` (commands, routes, terminals), `Maintain/Configuration/Source/Build/Mountain/Cfg.rs` (cfg flags),
-`Maintain/Configuration/Source/Build/Mountain/Environment.rs` (env prewarm) and `Maintain/Configuration/Source/Build/Mountain/Tauri.rs`. Tables are written to
+`Maintain/Configuration/Source/Build/Mountain/Model.rs` (editor model, track
+model, protocol authority, notice),
+`Maintain/Configuration/Source/Build/Mountain/Registry.rs` (commands, routes,
+terminals), `Maintain/Configuration/Source/Build/Mountain/Cfg.rs` (cfg flags),
+`Maintain/Configuration/Source/Build/Mountain/Environment.rs` (env prewarm) and
+`Maintain/Configuration/Source/Build/Mountain/Tauri.rs`. Tables are written to
 `Configuration/Source/Generated/` - the source tree, beside the `include!`
 sites - never to Cargo's `OUT_DIR`.
 
@@ -223,7 +227,8 @@ of `Maintain`.
 listing every tier key the build discovered, and the `Shim` layer (`Gate`,
 `NativeBus`, `SwallowMap`) is gated behind the `TierShim` environment variable
 (default `None`, zero overhead). Tier features are declared in `Cargo.toml` and
-mirrored in `Maintain::Build::Mountain` (`Configuration/Source/Build/Mountain.rs`).
+mirrored in `Maintain::Build::Mountain`
+(`Configuration/Source/Build/Mountain.rs`).
 
 ---
 
@@ -331,39 +336,39 @@ graph LR
 
 ## Key Components 🧩
 
-| Component           | Path                                        | Description                                                                                                                                                                                         |
-| ------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library Entry       | `Configuration/Source/Library.rs`           | Module index, `lib` + `staticlib` crate types, `pub fn main` for embedders.                                                                                                                         |
-| Binary Root         | `Configuration/Source/Main.rs`              | The `[[bin]]` target's own root: one call into the library, so the two targets never share a file.                                                                                                  |
-| Assembly            | `Configuration/Source/Assembly.rs`          | Element assembly wiring.                                                                                                                                                                            |
-| Template            | `Configuration/Source/Template.rs`          | Mountain's local `M!` lexeme shapes (numeric and float parameter extraction).                                                                                                                       |
-| Path                | `Configuration/Source/Path.rs`              | The single owner of the surface id → `Source` / `Override` / `Generated` mapping.                                                                                                                   |
-| Surface             | `Configuration/Source/Surface.rs`           | Derived-table store and walker over `Generated/<Name>.rs`.                                                                                                                                          |
-| Editor              | `Configuration/Source/Editor.rs`            | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                     |
-| LandFixTier         | `Configuration/Source/LandFixTier.rs`       | Boot tier banner listing every tier key the build discovered (`Generated/Environment.rs`).                                                                                                          |
-| Build Pipeline      | `Maintain::Build::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook. |
-| Generated (Water)   | `Configuration/Generated/`                  | `Contract.rs`, `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/` - emitted by Water, never edited by hand.                                                                                      |
-| Override            | `Configuration/Override/`                   | Authored overlay: `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/languages/`; wins over Generated.                                                                                             |
-| Generated (Source)  | `Configuration/Source/Generated/`           | Build-derived tables (`Boundaries` ... `Views`, `Environment`, `Commands`, `Routes`, `Terminals`); store + walker per file.                                                                         |
-| ApplicationState    | `Configuration/Source/ApplicationState/`    | Thread-safe state machine with `DTO`, `Internal` and `State`, persistence and recovery.                                                                                                             |
-| Binary              | `Configuration/Source/Binary/`              | Application lifecycle: `Build`, `Debug`, `DebugREPL`, `Extension`, `Initialize`, `IPC`, `Main`, `Register`, `Service`, `Shutdown`, `Tray`.                                                          |
-| Command             | `Configuration/Source/Command/`             | `Bootstrap`, `Composition`, `Registry`, `Relay` plus `Keybinding`, `LanguageFeature`, `SourceControlManagement`, `TreeView`.                                                                        |
-| Environment         | `Configuration/Source/Environment/`         | Concrete provider traits: `FileSystemProvider`, `DocumentProvider`, `TerminalProvider`, `WebviewProvider`, `DebugProvider`, `TestProvider`, ... plus `MountainEnvironment` and `Utility`.           |
-| ExtensionManagement | `Configuration/Source/ExtensionManagement/` | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                              |
-| FileSystem          | `Configuration/Source/FileSystem.rs`        | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                  |
-| IPC                 | `Configuration/Source/IPC/`                 | `TauriIPCServer`, `WindServiceHandlers` (308 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`. |
-| ProcessManagement   | `Configuration/Source/ProcessManagement/`   | `CocoonManagement`, `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                                                                               |
-| RPC                 | `Configuration/Source/RPC/`                 | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`.                                        |
-| RunTime             | `Configuration/Source/RunTime/`             | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                   |
-| Shim                | `Configuration/Source/Shim/`                | Deep-hook interception layer, gated behind `TierShim` (default `None`, zero overhead): `Gate`, `NativeBus`, `SwallowMap`.                                                                           |
-| Track               | `Configuration/Source/Track/`               | Central request dispatcher: `Effect`, `Evaluate`, `FrontendCommand`, `Predicate`, `Projection`, `SideCarRequest`, `UIRequest`, `Webview`.                                                           |
-| Vine                | `Configuration/Source/Vine/`                | gRPC layer: `Server`, `Client`; `Proto/Vine.proto` is the contract.                                                                                                                                 |
-| Workspace           | `Configuration/Source/Workspace.rs`         | Workspace file (`.code-workspace`) parsing and multi-root folder resolution.                                                                                                                        |
-| Lower               | `Lower/`                                    | `Model!` projection → Rust tokens; refuses what it has no lowering for.                                                                                                                             |
-| Model               | `Model/`                                    | `Capabilities.md`, `Changes.md`, `Commands.md`, `Manifest.md`, `Rails.md`.                                                                                                                          |
-| Proto               | `Proto/Vine.proto`                          | `MountainService` and `CocoonService` gRPC contract.                                                                                                                                                |
-| Test                | `Test/Assembly.rs`                          | The `Assembly` test target.                                                                                                                                                                         |
-| Entitlements        | `Entitlements.plist`                        | macOS hardened-runtime entitlements referenced by `tauri.conf.json`.                                                                                                                                |
+| Component           | Path                                                  | Description                                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry       | `Configuration/Source/Library.rs`                     | Module index, `lib` + `staticlib` crate types, `pub fn main` for embedders.                                                                                                                         |
+| Binary Root         | `Configuration/Source/Main.rs`                        | The `[[bin]]` target's own root: one call into the library, so the two targets never share a file.                                                                                                  |
+| Assembly            | `Configuration/Source/Assembly.rs`                    | Element assembly wiring.                                                                                                                                                                            |
+| Template            | `Configuration/Source/Template.rs`                    | Mountain's local `M!` lexeme shapes (numeric and float parameter extraction).                                                                                                                       |
+| Path                | `Configuration/Source/Path.rs`                        | The single owner of the surface id → `Source` / `Override` / `Generated` mapping.                                                                                                                   |
+| Surface             | `Configuration/Source/Surface.rs`                     | Derived-table store and walker over `Generated/<Name>.rs`.                                                                                                                                          |
+| Editor              | `Configuration/Source/Editor.rs`                      | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                     |
+| LandFixTier         | `Configuration/Source/LandFixTier.rs`                 | Boot tier banner listing every tier key the build discovered (`Generated/Environment.rs`).                                                                                                          |
+| Build Pipeline      | `Maintain::Build::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook.                              |
+| Generated (Water)   | `Configuration/Generated/`                            | `Contract.rs`, `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/` - emitted by Water, never edited by hand.                                                                                      |
+| Override            | `Configuration/Override/`                             | Authored overlay: `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/languages/`; wins over Generated.                                                                                             |
+| Generated (Source)  | `Configuration/Source/Generated/`                     | Build-derived tables (`Boundaries` ... `Views`, `Environment`, `Commands`, `Routes`, `Terminals`); store + walker per file.                                                                         |
+| ApplicationState    | `Configuration/Source/ApplicationState/`              | Thread-safe state machine with `DTO`, `Internal` and `State`, persistence and recovery.                                                                                                             |
+| Binary              | `Configuration/Source/Binary/`                        | Application lifecycle: `Build`, `Debug`, `DebugREPL`, `Extension`, `Initialize`, `IPC`, `Main`, `Register`, `Service`, `Shutdown`, `Tray`.                                                          |
+| Command             | `Configuration/Source/Command/`                       | `Bootstrap`, `Composition`, `Registry`, `Relay` plus `Keybinding`, `LanguageFeature`, `SourceControlManagement`, `TreeView`.                                                                        |
+| Environment         | `Configuration/Source/Environment/`                   | Concrete provider traits: `FileSystemProvider`, `DocumentProvider`, `TerminalProvider`, `WebviewProvider`, `DebugProvider`, `TestProvider`, ... plus `MountainEnvironment` and `Utility`.           |
+| ExtensionManagement | `Configuration/Source/ExtensionManagement/`           | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                              |
+| FileSystem          | `Configuration/Source/FileSystem.rs`                  | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                  |
+| IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (308 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`. |
+| ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement`, `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                                                                               |
+| RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`.                                        |
+| RunTime             | `Configuration/Source/RunTime/`                       | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                   |
+| Shim                | `Configuration/Source/Shim/`                          | Deep-hook interception layer, gated behind `TierShim` (default `None`, zero overhead): `Gate`, `NativeBus`, `SwallowMap`.                                                                           |
+| Track               | `Configuration/Source/Track/`                         | Central request dispatcher: `Effect`, `Evaluate`, `FrontendCommand`, `Predicate`, `Projection`, `SideCarRequest`, `UIRequest`, `Webview`.                                                           |
+| Vine                | `Configuration/Source/Vine/`                          | gRPC layer: `Server`, `Client`; `Proto/Vine.proto` is the contract.                                                                                                                                 |
+| Workspace           | `Configuration/Source/Workspace.rs`                   | Workspace file (`.code-workspace`) parsing and multi-root folder resolution.                                                                                                                        |
+| Lower               | `Lower/`                                              | `Model!` projection → Rust tokens; refuses what it has no lowering for.                                                                                                                             |
+| Model               | `Model/`                                              | `Capabilities.md`, `Changes.md`, `Commands.md`, `Manifest.md`, `Rails.md`.                                                                                                                          |
+| Proto               | `Proto/Vine.proto`                                    | `MountainService` and `CocoonService` gRPC contract.                                                                                                                                                |
+| Test                | `Test/Assembly.rs`                                    | The `Assembly` test target.                                                                                                                                                                         |
+| Entitlements        | `Entitlements.plist`                                  | macOS hardened-runtime entitlements referenced by `tauri.conf.json`.                                                                                                                                |
 
 ---
 
@@ -499,8 +504,8 @@ slash-separated relative path of a hand-authored file under
 
 ### The Build Rule 📏
 
-`Maintain::Build::Mountain` is the only writer of derived tables. It declares every
-input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`,
+`Maintain::Build::Mountain` is the only writer of derived tables. It declares
+every input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`,
 `tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`), prewarms the
 environment from every `.env.Land*` overlay, emits the tier defaults and tier
 features gated on the features the crate actually declares, ensures the

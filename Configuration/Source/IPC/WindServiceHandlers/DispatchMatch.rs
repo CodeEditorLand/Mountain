@@ -720,9 +720,9 @@ pub async fn mountain_ipc_invoke(
 
 	// Short-circuit known no-op commands BEFORE Echo scheduler submission
 	// to avoid oneshot channel allocation, String clone, and scheduler
-	// overhead for calls that return an intentional null acknowledgement unconditionally.
-	// These account for the bulk of high-frequency IPC traffic (logger,
-	// file watch, storage events, command registration).
+	// overhead for calls that return an intentional null acknowledgement
+	// unconditionally. These account for the bulk of high-frequency IPC traffic
+	// (logger, file watch, storage events, command registration).
 	if IsHighFrequencyCommand {
 		Compositional::Trigger! {
 			Match: command.as_str(),
