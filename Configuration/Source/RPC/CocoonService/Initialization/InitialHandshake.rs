@@ -1,18 +1,23 @@
-//! # Mountain::RPC::CocoonService::Initialization::InitialHandshake
+//! # Mountain::RPC::CocoonService::Initialization::InitialHandshake: ready ping
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cocoon → Mountain ready ping with no payload; Mountain replies with the
-//! init-extension-host data via `InitExtensionHost::Fn`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: logs the
+//!   handshake ping and replies `Empty`.
+//! - `MUST` reply `Ok(Empty)` without reading the request or service
+//!   (mechanism: no error path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies with `Empty`.
+//! - Does not send init-extension-host data or call `InitExtensionHost`; that
+//!   handler owns the init payload.
+//! - Never returns `Err`.
 use tonic::{Response, Status};
 use Vine::Generated::Empty;
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Log the handshake ping and reply `Empty`.
 pub async fn Fn(
 	_Service:&CocoonServiceImpl,
 

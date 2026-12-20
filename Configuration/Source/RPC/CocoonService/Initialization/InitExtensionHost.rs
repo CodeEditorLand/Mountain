@@ -1,16 +1,21 @@
-//! # Mountain::RPC::CocoonService::Initialization::InitExtensionHost
+//! # Mountain::RPC::CocoonService::Initialization::InitExtensionHost: ingest workspace folders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mountain → Cocoon initialisation payload (workspace folders +
-//! configuration): parses the requested folders into `WorkSpaceFolderStateDTO`s
-//! and stores them in `ApplicationState.Workspace` so the rest of the boot path
-//! sees them.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: parses each
+//!   requested workspace folder URI into a `WorkSpaceFolderStateDTO` and
+//!   replaces the `ApplicationState.Workspace` folders when at least one
+//!   parses.
+//! - `MUST` reply `Ok(Empty)` (mechanism: no error path).
+//! - Refuses a folder that does not parse: skipped (mechanism: `filter_map`
+//!   over `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: unparseable folder URIs are skipped; always replies
-//!   `Empty`.
+//! - `Request.configuration` is only logged (key count); it is not stored.
+//! - When no folder parses, the existing workspace folders are left unchanged.
+//! - A folder's index is its position in the request list.
+//! - Never returns `Err`.
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, InitExtensionHostRequest};
 
@@ -20,6 +25,7 @@ use crate::{
 	dev_log,
 };
 
+/// Parse the request's workspace folders and store them when any parse.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
