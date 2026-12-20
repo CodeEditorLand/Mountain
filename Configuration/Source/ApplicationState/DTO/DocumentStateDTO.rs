@@ -3,15 +3,17 @@
 //! ## Contract
 //!
 //! - `Create(<URI>, <LanguageIdentifier>, <Content>) ->
-//!   Result<DocumentStateDTO, Common::Enum>`: splits content into lines,
+//!   Result<DocumentStateDTO, Error_Common::Enum>`: splits content into lines,
 //!   detects EOL, and starts at version 1.
 //! - `CreateUnsafe(...) -> DocumentStateDTO`: builds the DTO without validation
 //!   from trusted fields.
 //! - `GetText() -> String`: joins `Lines` with `EOL`.
 //! - `ApplyChanges(<NewVersion>, <ChangesValue>, <IsDirtyAfterChange>) ->
-//!   Result<ApplyOutcome, Common::Enum>`: applies delta changes or a full-text
-//!   string when `NewVersion` is newer, updating version and dirty state.
-//! - `ToDTO() -> Result<Value, Common::Enum>`: serialises the DTO to JSON.
+//!   Result<ApplyOutcome, Error_Common::Enum>`: applies delta changes or a
+//!   full-text string when `NewVersion` is newer, updating version and dirty
+//!   state.
+//! - `ToDTO() -> Result<Value, Error_Common::Enum>`: serialises the DTO to
+//!   JSON.
 //! - `ApplyOutcome::ShouldNotify() -> bool`: true only for `Applied`.
 //! - `MUST` ignore changes with `NewVersion <= Version` as `Stale` without
 //!   modifying the document.
@@ -19,7 +21,7 @@
 //!   language identifiers at 128 bytes.
 //! - Refuses an empty URI, overlong language identifier, over-limit content and
 //!   a `ChangesValue` that is neither a change array nor a string (mechanism:
-//!   `Result` with `Common::Enum`).
+//!   `Result` with `Error_Common::Enum`).
 //!
 //! ## Limits
 //!
@@ -32,7 +34,7 @@
 //! `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private
 //! helpers used only by `ApplyChanges`.
 
-use Common::{Error::Common, Utility::URLSerializationHelper};
+use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use url::Url;
@@ -118,10 +120,10 @@ impl DocumentStateDTO {
 		LanguageIdentifier:Option<String>,
 
 		Content:String,
-	) -> Result<Self, Common::Enum> {
+	) -> Result<Self, Error_Common::Enum> {
 		// Validate URI is not empty
 		if URI.as_str().is_empty() {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"URI".into(),
 				Reason:"URI cannot be empty".into(),
 			});
@@ -132,7 +134,7 @@ impl DocumentStateDTO {
 
 		// Validate language identifier length
 		if LanguageID.len() > MaxLanguageIDLength {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:format!(
 					"Language identifier exceeds maximum length of {} bytes",
@@ -145,7 +147,7 @@ impl DocumentStateDTO {
 
 		// Validate document line count
 		if Lines.len() > MaxDocumentLines {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Content".into(),
 				Reason:format!(
 					"Document exceeds maximum line count of {}",
@@ -157,7 +159,7 @@ impl DocumentStateDTO {
 		// Validate individual line lengths
 		for (Index, Line) in Lines.iter().enumerate() {
 			if Line.len() > MaxLineLength {
-				return Err(Common::Enum::InvalidArgument {
+				return Err(Error_Common::Enum::InvalidArgument {
 					ArgumentName:"Content".into(),
 					Reason:format!(
 						"Line {} exceeds maximum length of {} bytes",
@@ -234,10 +236,13 @@ impl DocumentStateDTO {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::SerializationError` when serialisation fails.
-	pub fn ToDTO(&self) -> Result<Value, Common::Enum> {
+	/// Returns `Error_Common::Enum::SerializationError` when serialisation
+	/// fails.
+	pub fn ToDTO(&self) -> Result<Value, Error_Common::Enum> {
 		serde_json::to_value(self).map_err(|Error| {
-			Common::Enum::SerializationError { Description:Error.to_string() }
+			Error_Common::Enum::SerializationError {
+				Description:Error.to_string(),
+			}
 		})
 	}
 
@@ -246,8 +251,8 @@ impl DocumentStateDTO {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::InvalidArgument` when `ChangesValue` is neither a
-	/// change array nor a string.
+	/// Returns `Error_Common::Enum::InvalidArgument` when `ChangesValue` is
+	/// neither a change array nor a string.
 	pub fn ApplyChanges(
 		&mut self,
 
@@ -256,7 +261,7 @@ impl DocumentStateDTO {
 		ChangesValue:&Value,
 
 		IsDirtyAfterChange:bool,
-	) -> Result<ApplyOutcome, Common::Enum> {
+	) -> Result<ApplyOutcome, Error_Common::Enum> {
 		// Ignore stale changes: the caller must not forward them.
 		if NewVersion <= self.Version {
 			return Ok(ApplyOutcome::Stale);
@@ -291,7 +296,7 @@ impl DocumentStateDTO {
 					},
 
 					_ => {
-						return Err(Common::Enum::InvalidArgument {
+						return Err(Error_Common::Enum::InvalidArgument {
 							ArgumentName:"ChangesValue".into(),
 
 							Reason:format!(
