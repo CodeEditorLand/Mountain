@@ -1,20 +1,27 @@
 //! # Mountain::RPC::Configuration::ConfigurationScope: config scope enum
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scope of a configuration entry: `Global`, `Workspace` or `Folder`.
+//! - `Enum`: configuration scope with variants `Global`, `Workspace` and
+//!   `Folder`.
+//! - `MUST` serialize variant names verbatim as `Global`, `Workspace` and
+//!   `Folder` (mechanism: derived `Serialize`/`Deserialize`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain serializable enum.
+//! - Does not define precedence or resolution between scopes; it only names
+//!   them.
 use serde::{Deserialize, Serialize};
 
 /// Configuration scope: Global, Workspace, or Folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
+	/// Global configuration scope.
 	Global,
 
+	/// Workspace configuration scope.
 	Workspace,
 
+	/// Folder configuration scope.
 	Folder,
 }
