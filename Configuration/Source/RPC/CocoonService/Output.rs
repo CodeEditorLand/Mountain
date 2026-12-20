@@ -1,15 +1,15 @@
 //! # Mountain::RPC::CocoonService::Output: output-channel handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output-channel domain handlers for `CocoonService`: `AppendOutput`,
-//! `ClearOutput`, `CreateOutputChannel`, `DisposeOutput` and `ShowOutput`,
-//! each forwarding a `sky://output/<verb>` event to Sky.
+//! - Declares `AppendOutput`, `ClearOutput`, `CreateOutputChannel`,
+//!   `DisposeOutput` and `ShowOutput`, one module per output-channel RPC.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   forwarding.
+//! - Nothing at this level: declaration file; `AppendOutput`, `ClearOutput`,
+//!   `CreateOutputChannel`, `DisposeOutput` and `ShowOutput` own the handlers.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// AppendOutput handler: appends text to an output channel.

@@ -1,23 +1,21 @@
-//! # Mountain::RPC::CocoonService::Debug: debug handlers
+//! # Mountain::RPC::CocoonService::Debug: debug-session handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Debug-domain handlers for `CocoonService`: `RegisterDebugAdapter::Fn`,
-//! `StartDebugging::Fn` and `StopDebugging::Fn`; it declares all three
-//! children and holds no definition of its own.
+//! - Declares `RegisterDebugAdapter`, `StartDebugging` and `StopDebugging`, the
+//!   three debug-domain `CocoonService` handler modules.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own debug
-//!   sessions.
+//! - Nothing at this level: declaration file; the children own debug sessions.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-/// RegisterDebugAdapter handler: registers a debug adapter with the
-/// environment.
+/// Registers a Cocoon debug adapter and announces it on `sky://debug/register`.
 pub mod RegisterDebugAdapter;
 
-/// StartDebugging handler: starts a debugging session.
+/// Starts a debug session and emits `sky://debug/start`.
 pub mod StartDebugging;
 
-/// StopDebugging handler: stops an active debugging session.
+/// Ends a debug session and emits `sky://debug/sessionEnd`.
 pub mod StopDebugging;

@@ -1,19 +1,20 @@
 //! # Mountain::RPC::CocoonService::Window: window handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Window-domain handlers for `CocoonService`: `CreateStatusBarItem`,
-//! `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
-//! `OpenExternal`, `PostWebviewMessage`, `ReportProgress`, `SetStatusBarText`,
-//! `SetWebviewHTML`, `ShowErrorMessage`, `ShowInformationMessage`,
-//! `ShowInputBox`, `ShowProgress`, `ShowQuickPick`, `ShowTextDocument` and
-//! `ShowWarningMessage` covering messages, status-bar items, webview panels and
-//! the prompt family.
+//! - Declares the sixteen window-domain handler modules: `CreateStatusBarItem`,
+//!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
+//!   `OpenExternal`, `PostWebviewMessage`, `ReportProgress`,
+//!   `SetStatusBarText`, `SetWebviewHTML`, `ShowErrorMessage`,
+//!   `ShowInformationMessage`, `ShowInputBox`, `ShowProgress`, `ShowQuickPick`,
+//!   `ShowTextDocument` and `ShowWarningMessage`.
+//! - `MUST` expose each handler only through its child module (mechanism: `pub
+//!   mod` declarations).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
+//! - Nothing at this level: declaration file; the children own each handler.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// CreateStatusBarItem handler: creates a status-bar item for an extension.

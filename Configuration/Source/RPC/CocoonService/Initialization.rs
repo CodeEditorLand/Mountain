@@ -1,24 +1,23 @@
-//! # Mountain::RPC::CocoonService::Initialization: init handlers
+//! # Mountain::RPC::CocoonService::Initialization: extension-host init handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialization-domain handlers for `CocoonService`: `CancelOperation::Fn`,
-//! `InitialHandshake::Fn` and `InitExtensionHost::Fn`; it declares all three
-//! children and holds no definition of its own.
+//! - Declares `CancelOperation`, `InitExtensionHost` and `InitialHandshake`,
+//!   one module per initialization RPC.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   handshake and init.
+//! - Nothing at this level: declaration file; `CancelOperation`,
+//!   `InitExtensionHost` and `InitialHandshake` own the handlers.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// CancelOperation handler: cancels a pending operation by its cancellation
 /// token.
 pub mod CancelOperation;
 
-/// InitExtensionHost handler: initializes a new extension host connection.
+/// InitExtensionHost handler: ingests workspace folders from the init payload.
 pub mod InitExtensionHost;
 
-/// InitialHandshake handler: performs the initial handshake with an extension
-/// host.
+/// InitialHandshake handler: acknowledges the extension-host ready ping.
 pub mod InitialHandshake;

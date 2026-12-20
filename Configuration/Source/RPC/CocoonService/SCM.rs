@@ -1,15 +1,14 @@
 //! # Mountain::RPC::CocoonService::SCM: source-control handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Source-control-management domain handlers for `CocoonService`:
-//! `GitExec::Fn`, `RegisterSCMProvider::Fn` and `UpdateSCMGroup::Fn`; it
-//! declares all three children and holds no definition of its own.
+//! - `MUST` delegate each source-control RPC entry to its child module.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own SCM
-//!   operations.
+//! - Nothing at this level: declaration file; `GitExec`, `RegisterSCMProvider`
+//!   and `UpdateSCMGroup` own the SCM operations.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// GitExec handler: executes a git command on behalf of an extension.

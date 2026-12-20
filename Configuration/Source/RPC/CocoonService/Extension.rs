@@ -1,22 +1,22 @@
 //! # Mountain::RPC::CocoonService::Extension: extension handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension-domain handlers for `CocoonService`: `GetAllExtensions::Fn`,
-//! `GetConfiguration::Fn` and `GetExtension::Fn`; it declares all three
-//! children and holds no definition of its own.
+//! - Declares `GetAllExtensions`, `GetConfiguration` and `GetExtension`, the
+//!   three extension-domain `CocoonService` handler modules.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   extension lookup.
+//! - Nothing at this level: declaration file; the children own extension lookup
+//!   and configuration reads.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-/// GetAllExtensions handler: retrieves all installed extensions.
+/// Lists all scanned extensions.
 pub mod GetAllExtensions;
 
-/// GetConfiguration handler: retrieves extension-specific configuration.
+/// Reads a workspace configuration value by section and key.
 pub mod GetConfiguration;
 
-/// GetExtension handler: retrieves a single extension by identifier.
+/// Retrieves a single scanned extension by identifier.
 pub mod GetExtension;

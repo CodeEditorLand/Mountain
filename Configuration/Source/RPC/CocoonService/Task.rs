@@ -1,15 +1,18 @@
 //! # Mountain::RPC::CocoonService::Task: task handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Task-domain handlers for `CocoonService`: `ExecuteTask::Fn`,
-//! `RegisterTaskProvider::Fn` and `TerminateTask::Fn`; it declares all three
-//! children and holds no definition of its own.
+//! - Declares the three task-domain handler modules: `ExecuteTask`,
+//!   `RegisterTaskProvider` and `TerminateTask`.
+//! - `MUST` expose each handler only through its child module (mechanism: `pub
+//!   mod` declarations).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own task
-//!   execution.
+//! - Nothing at this level: declaration file; `ExecuteTask`,
+//!   `RegisterTaskProvider` and `TerminateTask` own task execution, provider
+//!   registration and termination.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// ExecuteTask handler: executes a registered task.

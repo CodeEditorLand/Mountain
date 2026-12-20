@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the authentication domain children:
-//!   `GetAuthenticationSession` (session lookup) and
-//!   `RegisterAuthenticationProvider` (provider registration).
+//! - Declares the authentication domain children: `GetAuthenticationSession`
+//!   (session lookup) and `RegisterAuthenticationProvider` (provider
+//!   registration).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits

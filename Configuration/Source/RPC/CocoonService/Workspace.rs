@@ -1,18 +1,19 @@
 //! # Mountain::RPC::CocoonService::Workspace: workspace handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace-domain handlers for `CocoonService`: `ApplyEdit`, `OpenDocument`,
-//! `SaveAll`, `UpdateConfiguration` and `UpdateWorkSpaceFolders` covering
-//! document open/save, edit application, configuration changes and
-//! workspace-folder updates.
+//! - Declares the workspace handlers of `CocoonService`: `ApplyEdit`,
+//!   `OpenDocument`, `SaveAll`, `UpdateConfiguration` and
+//!   `UpdateWorkSpaceFolders`.
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own document
-//!   operations.
+//! - Nothing at this level: declaration file; each child owns one workspace
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
 /// ApplyEdit handler: applies a text edit to an open document.
 pub mod ApplyEdit;
 

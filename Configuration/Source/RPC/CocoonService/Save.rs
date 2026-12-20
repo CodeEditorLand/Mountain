@@ -1,20 +1,25 @@
-//! # Mountain::RPC::CocoonService::Save
+//! # Mountain::RPC::CocoonService::Save: save-participant handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Save-participants handler for `CocoonService`: `participate_in_save` logs
-//! the URI and reason and returns no edits while extension activation is not
-//! yet complete.
+//! - `Fn(<Service>, <Request>) -> Result<Response<ParticipateInSaveResponse>,
+//!   Status>`: logs `Request.uri` and `Request.reason` and replies with an
+//!   empty `edits` list.
+//! - Refuses nothing: always returns `Ok` with no edits (mechanism: no error
+//!   path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: extension-computed edits are not applied yet.
+//! - Does not run extension save participants or apply edits;
+//!   `ParticipateInSaveResponse.edits` is always empty.
+//! - Does not inspect `Request` fields other than `uri` and `reason`.
 use tonic::{Response, Status};
 use Vine::Generated::{ParticipateInSaveRequest, ParticipateInSaveResponse};
 
 use super::CocoonServiceImpl;
 use crate::dev_log;
 
+/// Logs the save-participation request and replies with no edits.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -27,10 +32,7 @@ pub async fn Fn(
 	);
 
 	// Save participants are extension-registered onWillSaveTextDocument
-	// handlers. Cocoon invokes this when an extension wants to participate
-	// in a save. The extension has already computed its edits - they arrive
-	// via gRPC from the Cocoon extension host. For now, pass through with
-	// no edits since extension activation is not yet complete.
+	// handlers; this handler currently returns no edits.
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Save reason: {:?}, uri: {:?}",

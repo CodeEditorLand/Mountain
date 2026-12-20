@@ -1,21 +1,29 @@
-//! # Mountain::RPC::CocoonService::SpawnChannelReadPump
+//! # Mountain::RPC::CocoonService::SpawnChannelReadPump: detached channel read pump
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Detached read pump for the Mountain↔Cocoon bidirectional `Envelope` stream:
-//! Notification → `GenericNotification::Dispatcher`; Request →
-//! `GenericRequest::Dispatcher` with the response pushed back through `OutTx`
-//! (errors become `RpcError` responses); removes the `CHANNEL_REGISTRY` entry
-//! when the stream closes.
+//! - `Fn(<Service>, <ChannelId>, <Inbound>, <OutTx>) -> ()`: spawns a task that
+//!   reads `Envelope` frames from `Inbound`; notifications go to
+//!   `GenericNotification::Dispatcher::Fn`, requests go to
+//!   `GenericRequest::Dispatcher::Fn` and their responses are pushed through
+//!   `OutTx`; dispatcher errors become `RpcError` responses.
+//! - `MUST` remove the `CHANNEL_REGISTRY` entry when the pump exits (mechanism:
+//!   unconditional `CHANNEL_REGISTRY.remove` after the loop).
+//! - Refuses unexpected `Response` frames by logging and dropping them; treats
+//!   `Cancel` as a deliberate no-op (mechanism: `match`).
+//! - Ends the pump on a stream error or a closed `OutTx` receiver.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unexpected Response frames: logged and dropped; Cancel: deliberate no-op;
-//!   stream error or closed peer: pump ends.
+//! - Does not await the spawned task or propagate its errors to the caller.
+//! - Does not support cancellation of an in-flight request (`Cancel` is
+//!   ignored).
+//! - Error responses carry the status code and message with empty `data`.
 use tokio::sync::mpsc;
 
 use crate::dev_log;
 
+/// Spawns the read pump that dispatches inbound envelopes for one channel.
 pub(crate) fn Fn(
 	Service:super::CocoonServiceImpl,
 

@@ -1,48 +1,47 @@
 //! # Mountain::RPC::CocoonService::FileSystem: file-system handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! File-system-domain handlers for `CocoonService`: `CopyFile`,
-//! `CreateDirectory`, `DeleteFile`, `FindFiles`, `FindTextInFiles`, `ReadFile`,
-//! `Readdir`, `RenameFile`, `Stat`, `WatchFile` and `WriteFile` covering
-//! read/write/stat, directory ops, watch, glob/text search and
-//! delete/rename/copy/create-directory.
+//! - Declares the eleven file-system `CocoonService` handler modules:
+//!   `CopyFile`, `CreateDirectory`, `DeleteFile`, `FindFiles`,
+//!   `FindTextInFiles`, `ReadFile`, `Readdir`, `RenameFile`, `Stat`,
+//!   `WatchFile` and `WriteFile`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   operation.
+//! - Nothing at this level: declaration file; the children own each operation.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-/// CopyFile handler: copies a file from source to destination.
+/// Copies a file to a target URI, creating missing parents.
 pub mod CopyFile;
 
-/// CreateDirectory handler: creates a new directory.
+/// Creates a directory and its missing parents.
 pub mod CreateDirectory;
 
-/// DeleteFile handler: deletes a file.
+/// Deletes a file or directory recursively.
 pub mod DeleteFile;
 
-/// FindFiles handler: searches for files matching a glob pattern.
+/// Searches workspace roots for files matching a glob pattern.
 pub mod FindFiles;
 
-/// FindTextInFiles handler: searches for text content across files.
+/// Searches workspace text through the search provider.
 pub mod FindTextInFiles;
 
-/// ReadFile handler: reads the contents of a file.
+/// Reads a file's bytes with a `utf-8` tag.
 pub mod ReadFile;
 
-/// Readdir handler: lists entries in a directory.
+/// Lists a directory's UTF-8 entry names.
 pub mod Readdir;
 
-/// RenameFile handler: renames a file or directory.
+/// Renames a file or directory, creating missing target parents.
 pub mod RenameFile;
 
-/// Stat handler: retrieves file metadata.
+/// Reports path metadata (`is_file`, `is_directory`, `size`, `mtime`).
 pub mod Stat;
 
-/// WatchFile handler: watches a file for changes.
+/// Registers a recursive watcher for a URI path.
 pub mod WatchFile;
 
-/// WriteFile handler: writes data to a file.
+/// Writes bytes to a file, creating missing parents.
 pub mod WriteFile;
