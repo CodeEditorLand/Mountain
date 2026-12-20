@@ -1,17 +1,38 @@
-//! # CreateEffectForRequest::Webview: the webview methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::Webview: webview methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `$resolveCustomEditor`, every method under the `$webview:` prefix, and every
-//! method under the `webview.` prefix.
+//! - `Matches(&str) -> bool`: returns true for `$resolveCustomEditor`, the
+//!   `$webview:` prefix and the `webview.` prefix.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: handles `$webview:create`, `webview.create`, `webview.setHtml`,
+//!   `webview.setOptions`, `webview.postMessage`, `webview.reveal`,
+//!   `webview.dispose`, `webview.registerView`, `webview.unregisterView`,
+//!   `webview.registerCustomEditor`, `webview.unregisterCustomEditor` and
+//!   `$resolveCustomEditor`; returns `None` otherwise.
+//! - The `webview.*` arms emit `sky://webview/<suffix>` and return `null`;
+//!   `$resolveCustomEditor` calls the custom-editor provider and returns
+//!   `null`.
+//! - Refuses a method matched by prefix but without an arm by returning `None`
+//!   (mechanism: `match`; the dispatcher reports matched-without-handler).
+//! - Refuses an empty resource URI, an invalid URI or an empty webview handle
+//!   in `$resolveCustomEditor` by returning `Err(String)` (mechanism: early
+//!   `return Err` and `Url::parse`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A webview that resolves to nothing: custom-editor resolution is a distinct
-//!   matched method rather than a fallback, so an unresolved editor is not
-//!   mistaken for an empty one.
+//! - Does not cover every method under the claimed prefixes; an unlisted
+//!   `$webview:*` or `webview.*` method fails in the dispatcher.
+//! - Does not report `LogSkyEmit` failures to the caller; the webview arm logs
+//!   a warning and returns `null`.
+//! - Does not validate `view_type` in `$resolveCustomEditor`.
+//! - Does not interpret `Parameters` beyond object passthrough, first object
+//!   argument, or a synthesized `{ method, handle, args, ... }` payload.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a webview method.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName == "$resolveCustomEditor"
 		|| MethodName.starts_with("$webview:")
@@ -39,7 +60,10 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a webview method, or returns `None` when `MethodName`
+/// is not matched.
+///
+/// The returned effect resolves to `null` or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -185,16 +209,12 @@ pub fn CreateEffect<R:Runtime>(
 
 				let resource_uri_str = StrAt(&Parameters, 1);
 
-				// Do not substitute a fallback path for a missing
-				// or malformed URI. A silent swap to
-				// `file:///tmp/test.txt` would:
-				//   - create that file on disk on every bad call,
-				//   - return success to Cocoon so the extension never receives
-				//     an error,
-				//   - make the log undiagnosable (every failure shows the same
-				//     sentinel path).
-				// Return Err instead so the grpc layer logs the
-				// real caller input.
+				// Do not substitute a fallback path for a missing or
+				// malformed URI: a silent swap would create a file on
+				// every bad call, return success to Cocoon so the
+				// extension never sees an error, and make every failure
+				// show the same sentinel path in the log. Return `Err` so
+				// the gRPC layer logs the real caller input.
 				if resource_uri_str.is_empty() {
 					dev_log!(
 						"grpc",

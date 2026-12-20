@@ -1,15 +1,15 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities
+//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities: shared helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shared utilities for `CreateEffectForRequest` domain handlers: parameter
-//! parsing (`Params`) and proxy/redirect helpers (`Proxy`); it declares both
-//! children and holds no definition of its own.
+//! - Declares the `CreateEffectForRequest` helper children: `Params` and
+//!   `Proxy`.
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   helpers.
+//! - Nothing at this level: declaration file; `Params` owns parameter
+//!   extraction and `Proxy` owns the Cocoon proxy helper.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

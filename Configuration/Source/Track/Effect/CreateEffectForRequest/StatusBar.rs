@@ -1,17 +1,30 @@
-//! # CreateEffectForRequest::StatusBar: the status-bar methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::StatusBar: status-bar methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every method under the `$statusBar:` prefix, plus `$setStatusBarMessage` and
-//! `$disposeStatusBarMessage`.
+//! - `Matches(&str) -> bool`: returns true for the `$statusBar:` prefix,
+//!   `$setStatusBarMessage` and `$disposeStatusBarMessage`.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: handles `$statusBar:set`, `$statusBar:dispose`,
+//!   `$setStatusBarMessage` and `$disposeStatusBarMessage`; returns `None`
+//!   otherwise.
+//! - `$statusBar:set` refuses a missing `id` and `$statusBar:dispose`,
+//!   `$setStatusBarMessage` and `$disposeStatusBarMessage` refuse a missing or
+//!   empty id (mechanism: `Require`/`filter` mapped into `Err(String)`).
+//! - `MUST` treat disposal as an explicit request: `$disposeStatusBarMessage`
+//!   is a separate matched method, not inferred from the next message.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A status item that outlives its message: `$disposeStatusBarMessage` is a
-//!   separate matched method, so disposal is an explicit request rather than
-//!   something inferred from the next message.
+//! - Does not claim `setStatusBarText`: `Matches` rejects it, so its
+//!   `CreateEffect` arm is unreachable through the `Try!` dispatcher.
+//! - Does not validate `text` or optional fields; missing values become empty
+//!   strings, `false` or `None`.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a status-bar method.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$statusBar:")
 		|| MethodName == "$setStatusBarMessage"
@@ -37,7 +50,10 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the effect for a status-bar method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to `null` or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -109,9 +125,8 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				// Require a non-empty id - a missing id would silently target
-				// the wrong entry (previously fell back to the
-				// literal string "id").
+				// Require a non-empty id so a missing id cannot silently
+				// target the wrong entry.
 				let id = M!(Parameters
 					|> Key(0)
 					|> Texted
@@ -126,13 +141,13 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// Cocoon's `Window/Status/Bar.ts` sends `setStatusBarText` as a
-		// fire-and-forget notification when an extension's StatusBarItem
-		// text mutates (`set text(...)`). It carries `{ itemID, text }`
-		// only - the rest of the entry (id, alignment, priority, etc.)
-		// was set when the item was first created. Forward to the
-		// StatusBarProvider's text-only mutation path. Without this arm,
-		// status bar text never updates after the initial create.
+		// Cocoon's `Window/Status/Bar.ts` sends `setStatusBarText` when an
+		// extension's StatusBarItem text mutates (`set text(...)`). It carries
+		// `{ itemID, text }` only - the rest of the entry (id, alignment,
+		// priority, etc.) was set when the item was first created. Forward to
+		// the StatusBarProvider's text-only mutation path. `Matches` does not
+		// claim `setStatusBarText`, so this arm is unreachable through the
+		// `Try!` dispatcher.
 		"setStatusBarText" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();

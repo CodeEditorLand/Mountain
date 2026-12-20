@@ -1,15 +1,33 @@
-//! # CreateEffectForRequest::TreeView: the tree-view methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::TreeView: tree-view methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every method under the `$tree:` prefix or the `tree.` prefix.
+//! - `Matches(&str) -> bool`: returns true for the `$tree:` prefix and the
+//!   `tree.` prefix.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: handles `$tree:register`/`tree.register`,
+//!   `tree.unregister`/`tree.dispose` and `tree.reveal`; returns `None`
+//!   otherwise.
+//! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
+//!   spelling for register and unregister/dispose so neither falls through.
+//! - Refuses a method matched by prefix but without an arm by returning `None`
+//!   (mechanism: `match`; the dispatcher reports matched-without-handler).
+//! - Refuses a provider error by returning `Err(String)` (mechanism: `Result`
+//!   mapped through `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A half-matched family: both the `$`-prefixed internal spelling and the
-//!   dotted public one are claimed, so neither spelling falls through.
+//! - Does not cover every method under the claimed prefixes; an unlisted
+//!   `$tree:*` or `tree.*` method fails in the dispatcher.
+//! - Does not report `LogSkyEmit` failures to the caller; `tree.reveal` returns
+//!   `null` and register/unregister log a warning.
+//! - Does not call the provider for an empty `ViewID` in unregister; it returns
+//!   `null`.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a tree-view method.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$tree:") || MethodName.starts_with("tree.")
 }
@@ -35,7 +53,10 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a tree-view method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to `null` or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -146,9 +167,8 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// `treeView.reveal(element, options)` - extension asks Mountain to
-		// scroll the native panel to a specific tree item. Previously only
-		// existed in the Tauri IPC path (mod.rs), so Cocoon's gRPC
-		// sendRequest("tree.reveal", ...) fell through to "Unknown method".
+		// scroll the native panel to a specific tree item. Emits
+		// `sky://tree-view/reveal` with the payload.
 		"tree.reveal" => {
 			effect!(run_time, {
 				let Payload = if Parameters.is_object() {

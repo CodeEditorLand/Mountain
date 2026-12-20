@@ -1,17 +1,19 @@
 //! # CreateEffectForRequest::Keybinding: the keybinding method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Keybinding.GetResolved`, building the effect that carries out
-//! each one. `Matches` decides whether a method belongs here; `CreateEffect`
-//! returns `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `Keybinding.GetResolved`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect that reads the resolved keybinding.
+//! - Refuses any other method with `Matches == false` and `CreateEffect ==
+//!   None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not read or mutate keybindings; it only returns the provider's
+//!   resolved set.
 
-/// matches.
+/// Returns `true` when `MethodName` is `Keybinding.GetResolved`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Keybinding.GetResolved" => true,
@@ -32,7 +34,12 @@ use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect;
 
-/// Creates effect.
+/// Builds the keybinding effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when `GetResolvedKeybinding` fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

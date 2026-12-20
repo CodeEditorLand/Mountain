@@ -1,17 +1,24 @@
 //! # CreateEffectForRequest::Clipboard: the clipboard methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Clipboard.Read` and `Clipboard.Write`, building the effect that
-//! performs the read or the write.
+//! - `Matches(&str) -> bool`: true only for `Clipboard.Read` and
+//!   `Clipboard.Write`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the read or write effect.
+//! - Both directions MUST run `arboard` inside `spawn_blocking` so a
+//!   synchronous platform clipboard call does not stall the runtime.
+//! - `Clipboard.Read` MUST return `""` for an empty-clipboard error and `Err`
+//!   for other read failures; `Clipboard.Write` MUST return `null` on success.
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A blocking call on the async runtime: both directions go through
-//!   `spawn_blocking`, so a synchronous platform clipboard call does not stall
-//!   the runtime.
+//! - Does not read or write non-text clipboard formats.
 
-/// matches.
+/// Returns `true` when `MethodName` is `Clipboard.Read` or
+/// `Clipboard.Write`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Clipboard.Read" | "Clipboard.Write" => true,
@@ -31,7 +38,13 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the clipboard effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the blocking task fails to join, the clipboard
+/// cannot be opened, a non-empty read fails, or a write fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

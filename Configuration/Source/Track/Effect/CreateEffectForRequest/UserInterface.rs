@@ -1,19 +1,33 @@
-//! # CreateEffectForRequest::UserInterface: the user-interface methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::UserInterface: UI methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every method under the `UserInterface.` prefix -
-//! `UserInterface.ShowMessage`, `UserInterface.ShowQuickPick` and their
-//! siblings.
+//! - `Matches(&str) -> bool`: returns true for the `UserInterface.` prefix.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: handles `UserInterface.ShowMessage`, `ShowQuickPick`,
+//!   `ShowInputBox`, `ShowOpenDialog` and `ShowSaveDialog`; returns `None`
+//!   otherwise.
+//! - Refuses `Window.*` methods by not claiming them: `Matches` checks only the
+//!   `UserInterface.` prefix (mechanism: `starts_with`), so they reach
+//!   `WindowUI`.
+//! - Refuses a method matched by prefix but without an arm by returning `None`
+//!   (mechanism: `match`; the dispatcher reports matched-without-handler).
+//! - Refuses an unparseable dialog or quick-pick object by logging a warning
+//!   and using the DTO default (mechanism: `match` on
+//!   `serde_json::from_value`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A `Window.` claim: this module answers only its own namespace, so
-//!   `Window.*` methods fall through to `WindowUI` instead of being claimed
-//!   here and dropped. Claiming the prefix without an arm for the method
-//!   silently swallowed every `Window.*` call.
+//! - Does not cover every method under the `UserInterface.` prefix; an unlisted
+//!   method fails in the dispatcher.
+//! - Drops quick-pick items that fail to deserialize instead of rejecting the
+//!   request.
+//! - Does not report deserialization fallbacks to the caller.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a user-interface method.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("UserInterface.")
 }
@@ -36,7 +50,10 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a user-interface method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to the provider result or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

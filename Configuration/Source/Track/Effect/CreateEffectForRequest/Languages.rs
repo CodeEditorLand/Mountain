@@ -1,17 +1,25 @@
 //! # CreateEffectForRequest::Languages: the language-list method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Languages.GetAll`, building the effect that carries out each
-//! one. `Matches` decides whether a method belongs here; `CreateEffect` returns
-//! `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `Languages.GetAll`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect that merges contributed languages from all
+//!   scanned extensions into one list.
+//! - `MUST` merge `aliases`, `extensions`, `filenames`, `filenamePatterns` and
+//!   `mimetypes` as de-duplicated arrays and keep the first non-null
+//!   `configuration`.
+//! - Refuses any other method with `Matches == false` and `CreateEffect ==
+//!   None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not write the merged list back or cache it; each call re-scans the
+//!   extension snapshot.
+//! - Skips entries with a missing or empty `id` or a non-array `languages`
+//!   contribution.
 
-/// matches.
+/// Returns `true` when `MethodName` is `Languages.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Languages.GetAll" => true,
@@ -27,7 +35,13 @@ use tauri::Runtime;
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
 
-/// Creates effect.
+/// Builds the `Languages.GetAll` effect, or returns `None` for a method this
+/// module does not handle.
+///
+/// # Errors
+///
+/// The effect currently resolves to `Ok`; an unknown method returns `None`
+/// before an effect is built.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

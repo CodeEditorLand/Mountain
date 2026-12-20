@@ -1,18 +1,24 @@
 //! # CreateEffectForRequest::Diagnostics: the diagnostics methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Diagnostic.Set` and `Diagnostic.Clear`, building the effect
-//! that carries out each one. `Matches` decides whether a method belongs here;
-//! `CreateEffect` returns `None` when it does not and the built effect when it
-//! does.
+//! - `Matches(&str) -> bool`: true only for `Diagnostic.Set` and
+//!   `Diagnostic.Clear`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those methods.
+//! - `Diagnostic.Set` MUST forward changed URIs extracted from `entries` to
+//!   Cocoon on `$acceptDiagnosticsChanged`; `Diagnostic.Clear` MUST send an
+//!   empty URI list.
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not wait for the Cocoon notification; its result is ignored.
+//! - `Diagnostic.Clear` does not know the prior URI set, so it reports none.
 
-/// matches.
+/// Returns `true` when `MethodName` is `Diagnostic.Set` or
+/// `Diagnostic.Clear`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Diagnostic.Set" | "Diagnostic.Clear" => true,
@@ -36,7 +42,12 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the diagnostics effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when `SetDiagnostics` or `ClearDiagnostics` fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

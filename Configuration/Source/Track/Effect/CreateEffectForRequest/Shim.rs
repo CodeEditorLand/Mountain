@@ -1,16 +1,24 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Shim
+//! # Mountain::Track::Effect::CreateEffectForRequest::Shim: shim interceptor
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shim domain module getting first crack at every gRPC method before other
-//! domains, gated behind `TierShim` (default `None`); when active and
-//! `SwallowMap` matches it returns a null-ack effect, and it declares
-//! `DECLINING = true` so `None` means "not mine" rather than a missing handler.
+//! - `DECLINING: bool`: `true`, declaring that `None` from `CreateEffect` means
+//!   "not mine" so the dispatcher's `TryDeclining!` continues the chain.
+//! - `Matches(&str) -> bool`: returns true whenever the shim gate is enabled.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: returns a null-ack effect when `SwallowMap::ShouldSwallow`
+//!   matches, otherwise `None`.
+//! - Refuses a method not in the swallow map by returning `None` (mechanism:
+//!   `match`/`if` in `CreateEffect`; the `TryDeclining!` chain continues).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Methods not in the swallow map: returns `None` and falls through the
-//!   `Try!` chain.
+//! - Does not run any handler logic; a swallowed method always resolves to JSON
+//!   `null`.
+//! - Ignores `Parameters`.
+//!
+//! Cohesive mechanism: `DECLINING`, `Matches` and `CreateEffect` are the
+//! shim domain contract read by the dispatcher macros.
 
 use serde_json::Value;
 use tauri::Runtime;
@@ -31,13 +39,14 @@ use crate::{
 /// follows; `Lower::Track` refuses a tree where the two disagree.
 pub const DECLINING:bool = true;
 
-/// Always true when the shim gate is active - gives this module
-/// priority over every other domain module in the Try! chain.
+/// Returns whether the shim gate is enabled.
+///
+/// True gives this module priority over every other domain module in the
+/// dispatcher chain.
 pub fn Matches(_method:&str) -> bool { Gate::Enabled::Fn() }
 
-/// If SwallowMap decides this method should be swallowed,
-/// return a Null-ack effect. Otherwise return `None` so the
-/// rest of the Try! chain can handle it.
+/// Returns a null-ack effect when `SwallowMap` swallows `method`, otherwise
+/// `None` so the rest of the dispatcher chain can handle it.
 pub fn CreateEffect<R:Runtime>(
 	method:&str,
 

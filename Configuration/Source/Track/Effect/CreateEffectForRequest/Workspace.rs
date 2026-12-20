@@ -1,18 +1,41 @@
-//! # CreateEffectForRequest::Workspace: the workspace methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::Workspace: workspace methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Workspace.RequestResourceTrust`, `IsResourceTrusted`, `Save`,
-//! `SaveAs` and `SaveAll`, building the effect that carries out each one.
-//! `Matches` decides whether a method belongs here; `CreateEffect` returns
-//! `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: returns true for `applyEdit`, `showTextDocument`,
+//!   `$updateWorkspaceFolders`, `Workspace.RequestResourceTrust`,
+//!   `Workspace.IsResourceTrusted`, `Workspace.Save`, `Workspace.SaveAs`,
+//!   `saveAll` and `Workspace.SaveAll`.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for a matched method and returns `None`
+//!   otherwise.
+//! - `applyEdit` round-trips through `sky://workspace/applyEdit` and refuses a
+//!   Sky error by returning `Err(String)` (mechanism: `map_err`).
+//! - `showTextDocument`, `Workspace.Save`, `Workspace.SaveAs` and `saveAll`
+//!   return `null` or the input URI when Sky does not answer; they do not
+//!   propagate Sky errors.
+//! - `Workspace.RequestResourceTrust` and `Workspace.IsResourceTrusted` always
+//!   return `{ "trusted": true }`.
+//! - `Workspace.Save` fires `document.willSave` (1.5 s timeout) before
+//!   `sky://workspace/save` and `$acceptModelSaved` afterwards.
+//! - Refuses a method outside the list by returning `None` (mechanism: `match`
+//!   in `Matches` and `CreateEffect`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not query OS resource trust; the trust methods are unconditional.
+//! - Does not reach `window.revealRange`: `Matches` does not include it, so its
+//!   `CreateEffect` arm is unreachable through the dispatcher.
+//! - Does not fire `document.willSave` or `$acceptModelSaved` for
+//!   `Workspace.SaveAs`.
+//! - Does not return a full `TextEditor` from `showTextDocument`; Sky resolves
+//!   with a `{ uri, viewColumn }` stub.
+//! - Skips workspace folder additions with an unparseable URI or invalid DTO.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a workspace method.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"applyEdit"
@@ -46,7 +69,11 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a workspace method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to the Sky reply, a fallback value or an
+/// error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -55,13 +82,9 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"applyEdit" => {
 			effect!(run_time, {
-				// Atom T1: round-trip via Mountain's request/reply plumbing so
-				// the extension's `await
-				// workspace.applyEdit(...)` resolves when Sky has
-				// actually applied the edit (or refused). Previously a
-				// synthetic `true` returned before the edit
-				// ran, racing listeners that
-				// expected post-apply state.
+				// Round-trip via Mountain's request/reply plumbing so the
+				// extension's `await workspace.applyEdit(...)` resolves
+				// after Sky applies or refuses the edit.
 				let Payload = if Parameters.is_array() {
 					M!(Parameters |> Key(0) |> Clone |> Null)
 				} else {
@@ -93,11 +116,10 @@ pub fn CreateEffect<R:Runtime>(
 			};
 
 			effect!(run_time, {
-				// Atom T1: same round-trip as applyEdit. The canonical vscode
-				// return shape is a `TextEditor` - today Sky resolves with a
-				// thin `{ uri, viewColumn }` stub. Extensions that chain
-				// editor ops may still see undefined properties; that's a
-				// Sky-side enrichment task (T2 follow-up).
+				// Same round-trip as applyEdit. Sky resolves with a thin
+				// `{ uri, viewColumn }` stub rather than a full `TextEditor`;
+				// extensions that chain editor ops may see undefined
+				// properties.
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
 
@@ -147,16 +169,8 @@ pub fn CreateEffect<R:Runtime>(
 		// Workspace-trust family. vscode.git's `Model.openRepository` calls
 		// `await workspace.requestResourceTrust({uri, message})` and
 		// `await workspace.isResourceTrusted(uri)` before constructing the
-		// Repository. The Cocoon `WrapWorkSpaceNamespace` Proxy fallback
-		// already returns a permissive `true` heuristic so vscode.git
-		// proceeds; routing the same method names through Mountain here
-		// gives the canonical handler a place to live (and makes
-		// `MountainMethods` see them via `GenerateRouteManifest.sh`'s grep,
-		// which switches the Cocoon shim from heuristic-default to
-		// gRPC-routed automatically on the next manifest regeneration). A
-		// future round can replace the unconditional `true` with a real
-		// per-OS trust query (Gatekeeper / SmartScreen / xattrs); single-
-		// window dev runtime stays trust-by-default.
+		// Repository. Returns an unconditional `true`; no per-OS trust query
+		// is performed.
 		"Workspace.RequestResourceTrust" | "Workspace.IsResourceTrusted" => {
 			effect!(_run_time, { Ok(json!({ "trusted": true })) })
 		},
@@ -318,9 +332,10 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// `workspace.saveAs(uri)` - same as Save but opens a Save-As dialog.
-		// Currently delegates to the same Save path; a future Sky-side handler
-		// can drive the dialog independently.
+		// `workspace.saveAs(uri)` - sends `sky://workspace/saveAs` and returns
+		// the Sky result, or the input URI when Sky returns null or errors.
+		// Unlike `Workspace.Save`, it does not fire `document.willSave` or
+		// `$acceptModelSaved`.
 		"Workspace.SaveAs" => {
 			effect!(run_time, {
 				let URIVal = URIFromParams(&Parameters);

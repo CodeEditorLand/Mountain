@@ -1,18 +1,30 @@
-//! # CreateEffectForRequest::Storage: the extension-storage methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::Storage: storage methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Storage.Get`, `Storage.Set` and `Storage.GetItems`, building
-//! the effect that carries out each one. `Matches` decides whether a method
-//! belongs here; `CreateEffect` returns `None` when it does not and the built
-//! effect when it does.
+//! - `Matches(&str) -> bool`: returns true only for `Storage.Get`,
+//!   `Storage.Set` and `Storage.GetItems`.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for a matched method and returns `None`
+//!   otherwise.
+//! - `Storage.Get` returns the stored value (`null` when absent) and
+//!   `Storage.Set` returns `null`; `Storage.GetItems` returns `[[key, value]]`
+//!   tuples.
+//! - Refuses a method outside those three by returning `None` (mechanism:
+//!   `match` in `Matches` and `CreateEffect`).
+//! - Refuses a failed bulk read by returning `[]` (mechanism: `match` on
+//!   `GetAllStorage` and on the object shape).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not propagate `GetAllStorage` errors or non-object state;
+//!   `Storage.GetItems` reports both as an empty array.
+//! - Does not validate keys; a missing key becomes `""`.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is one of the extension-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Storage.Get" | "Storage.Set" | "Storage.GetItems" => true,
@@ -36,7 +48,10 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the effect for a storage method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to the storage result or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -77,8 +92,6 @@ pub fn CreateEffect<R:Runtime>(
 
 		// Bulk-read all key/value pairs as `[[key, value]]` tuples.
 		// Cocoon's Memento calls this once at boot to hydrate its cache.
-		// Without this arm the call fell through to "Unknown method" and
-		// every extension's persisted state was lost on each session.
 		"Storage.GetItems" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =

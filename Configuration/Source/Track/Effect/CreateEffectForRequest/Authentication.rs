@@ -1,18 +1,26 @@
 //! # CreateEffectForRequest::Authentication: the authentication methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Authentication.GetSession`, `Authentication.GetAccounts` and
-//! `Authentication.OnSessionsChange`, building the effect that carries out each
-//! one. `Matches` decides whether a method belongs here; `CreateEffect` returns
-//! `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `Authentication.GetSession`,
+//!   `Authentication.GetAccounts` and `Authentication.OnSessionsChange`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those three methods.
+//! - `GetSession` and `GetAccounts` MUST proxy to Cocoon's
+//!   `ExtHostAuthentication` target with a 5000 ms timeout; a failed proxy logs
+//!   and returns `null` or `[]`.
+//! - `OnSessionsChange` MUST send `$onDidChangeAuthenticationSessions` to
+//!   `cocoon-main`; a failed notification is non-fatal and returns `null`.
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not surface Cocoon failures as errors; the two `Get*` methods
+//!   substitute `null` or `[]` and `OnSessionsChange` returns `null`.
 
-/// matches.
+/// Returns `true` when `MethodName` is one of the three authentication
+/// methods.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Authentication.GetSession"
@@ -38,7 +46,13 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for `MethodName`, or returns `None` for a method this
+/// module does not handle.
+///
+/// # Errors
+///
+/// The returned effect currently resolves to `Ok` in all three arms; proxy
+/// and notification failures are logged and replaced by `null` or `[]`.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

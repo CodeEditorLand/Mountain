@@ -1,18 +1,23 @@
 //! # CreateEffectForRequest::Documents: the document methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Document.Save` and `Document.SaveAs`, building the effect that
-//! carries out each one. `Matches` decides whether a method belongs here;
-//! `CreateEffect` returns `None` when it does not and the built effect when it
-//! does.
+//! - `Matches(&str) -> bool`: true only for `Document.Save` and
+//!   `Document.SaveAs`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those methods.
+//! - `MUST` reject an empty original URI and an unparsable original URI with
+//!   `Err` (mechanism: early `return Err` and `Spanned`).
+//! - `Document.SaveAs` MUST treat a missing or unparsable target URI as `None`
+//!   (mechanism: `transpose().unwrap_or(None)`).
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not resolve or create target documents; the provider owns saving.
 
-/// matches.
+/// Returns `true` when `MethodName` is `Document.Save` or `Document.SaveAs`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Document.Save" | "Document.SaveAs" => true,
@@ -37,7 +42,13 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the document effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the URI is empty or invalid, or when the
+/// provider save call fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

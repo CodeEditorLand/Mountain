@@ -1,18 +1,30 @@
-//! # CreateEffectForRequest::Task: the task methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::Task: task methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Task.Fetch`, `Task.Execute` and `Task.Terminate`, building the
-//! effect that carries out each one. `Matches` decides whether a method belongs
-//! here; `CreateEffect` returns `None` when it does not and the built effect
-//! when it does.
+//! - `Matches(&str) -> bool`: returns true for `Task.Fetch`, `Task.Execute`,
+//!   `Task.Terminate` and `terminate_task`.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for a matched method and returns `None`
+//!   otherwise.
+//! - `Task.Fetch` proxies `fetchTasks` (5000 ms), `Task.Execute` proxies
+//!   `executeTask` (30000 ms) and `Task.Terminate`/`terminate_task` proxy
+//!   `terminateTask` (5000 ms) to `ExtHostTaskService`.
+//! - Refuses a method outside that set by returning `None` (mechanism: `match`
+//!   in `Matches` and `CreateEffect`).
+//! - Refuses an extension-host error by logging a warning and returning `[]`
+//!   for `Task.Fetch` or `null` for the other methods (mechanism: `or_else` on
+//!   the proxy `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not surface proxy timeouts or sidecar errors to the caller.
+//! - Does not validate the filter, task or execution payloads.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is one of the task methods.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Task.Fetch" | "Task.Execute" | "terminate_task" | "Task.Terminate" => {
@@ -38,7 +50,10 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a task method, or returns `None` when `MethodName`
+/// is not matched.
+///
+/// The returned effect resolves to the proxied result or a fallback value.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

@@ -1,17 +1,24 @@
 //! # CreateEffectForRequest::NativeHost: the native-host method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `NativeHost.OpenExternal`, building the effect that carries out
-//! each one. `Matches` decides whether a method belongs here; `CreateEffect`
-//! returns `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `NativeHost.OpenExternal`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect that opens the URI with the platform handler.
+//! - `MUST NOT` open `javascript:`, `data:`, `vbscript:` or `file:` URIs and
+//!   MUST reject an empty URI (mechanism: prefix `match` and early `return
+//!   Err`).
+//! - `MUST` run the open call inside `spawn_blocking` and return `true` on
+//!   success.
+//! - Refuses any other method with `Matches == false` and `CreateEffect ==
+//!   None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not validate other URI schemes or the target handler; it delegates to
+//!   the OS opener.
 
-/// matches.
+/// Returns `true` when `MethodName` is `NativeHost.OpenExternal`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"NativeHost.OpenExternal" => true,
@@ -31,7 +38,13 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the `NativeHost.OpenExternal` effect, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the URI is empty or uses a blocked scheme, the
+/// blocking task fails to join, or the opener fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

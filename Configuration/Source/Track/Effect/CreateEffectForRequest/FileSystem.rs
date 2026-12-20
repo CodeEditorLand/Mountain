@@ -1,19 +1,30 @@
 //! # CreateEffectForRequest::FileSystem: the filesystem methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `FileSystem.ReadFile`, `WriteFile`, `ReadDirectory`, `Stat`,
-//! `CreateDirectory`, `Delete`, `Rename` and `Copy`, building the effect that
-//! carries out each one. `Matches` decides whether a method belongs here;
-//! `CreateEffect` returns `None` when it does not and the built effect when it
-//! does.
+//! - `Matches(&str) -> bool`: true for `FileSystem.ReadFile`, `WriteFile`,
+//!   `ReadDirectory`, `Stat`, `CreateDirectory`, `Delete`, `Rename`, `Copy` and
+//!   the aliases `openDocument`, `readFile` and `stat`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for the eight `FileSystem.*` methods.
+//! - `MUST` reject an empty path in `ReadFile`, `WriteFile`, `ReadDirectory`
+//!   and `Stat` before requiring the environment.
+//! - `ReadFile` MUST return an empty schema list for
+//!   `vscode://schemas-associations/`; `WriteFile` MUST accept only a
+//!   base64-encoded string and MUST refuse a byte array.
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not build effects for the `openDocument`, `readFile` or `stat`
+//!   aliases even though `Matches` accepts them; `CreateEffect` returns `None`
+//!   for those names.
+//! - `WriteFile` writes empty bytes when the content argument is missing or
+//!   neither a string nor an array.
 
-/// matches.
+/// Returns `true` when `MethodName` is a `FileSystem.*` method or one of the
+/// folded aliases `openDocument`, `readFile` and `stat`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"FileSystem.ReadFile"
@@ -60,7 +71,14 @@ fn RequireNonEmptyPath(method:&str, path:&str) -> Result<(), String> {
 	}
 }
 
-/// Creates effect.
+/// Builds the filesystem effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when a path is empty, base64 decoding fails, a
+/// byte-array content is passed to `WriteFile`, or a reader/writer call
+/// fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

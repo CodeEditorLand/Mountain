@@ -1,19 +1,26 @@
 //! # CreateEffectForRequest::Configuration: the configuration methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `config.get`, `config.update`, `Configuration.Inspect` and
-//! `Configuration.Update` - both the lowercase extension-facing spellings and
-//! the PascalCase RPC ones, building the effect that carries out each one.
-//! `Matches` decides whether a method belongs here; `CreateEffect` returns
-//! `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `config.get`, `config.update`,
+//!   `Configuration.Inspect` and `Configuration.Update`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those methods.
+//! - A successful update MUST emit `sky://configuration/changed` and notify
+//!   Cocoon on `configuration.change`; notification failures are logged and not
+//!   returned.
+//! - A target number other than `1` MUST default to `Target::Enum::User`
+//!   (mechanism: `match`).
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not roll back or report notification failures; only the provider
+//!   update error is returned.
 
-/// matches.
+/// Returns `true` when `MethodName` is `config.get`, `config.update`,
+/// `Configuration.Inspect` or `Configuration.Update`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"config.get"
@@ -51,6 +58,13 @@ use crate::{
 	dev_log,
 };
 
+/// Updates a configuration value through the provider and, on success, emits
+/// `sky://configuration/changed` and notifies Cocoon.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the provider update fails; emit and
+/// notification failures are logged and do not change the result.
 async fn UpdateConfigurationValueAndNotify(
 	run_time:Arc<ApplicationRunTime>,
 
@@ -122,7 +136,13 @@ async fn UpdateConfigurationValueAndNotify(
 	M!(result.map(|_| json!(null)) |> Text)
 }
 
-/// Creates effect.
+/// Builds the configuration effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// The effect resolves to `Err(String)` when inspection or update fails; emit
+/// and notification failures are logged and ignored.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

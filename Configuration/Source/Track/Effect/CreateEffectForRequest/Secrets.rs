@@ -1,18 +1,32 @@
-//! # CreateEffectForRequest::Secrets: the secret-storage methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::Secrets: secret methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `secrets.get`, `secrets.store` and `secrets.delete` - the
-//! lowercase extension-facing spellings, building the effect that carries out
-//! each one. `Matches` decides whether a method belongs here; `CreateEffect`
-//! returns `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: returns true only for `secrets.get`,
+//!   `secrets.store` and `secrets.delete`.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for a matched method and returns `None`
+//!   otherwise.
+//! - `secrets.get` returns the stored value or `null` when absent;
+//!   `secrets.store` and `secrets.delete` return `null`.
+//! - Refuses a method outside those three by returning `None` (mechanism:
+//!   `match` in `Matches` and `CreateEffect`).
+//! - Refuses a provider error by resolving the effect to `Err(String)`
+//!   (mechanism: `Result` mapped through `match`/`Text`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not validate the key or extension identifier; missing fields fall
+//!   back to `""` and `"unknown"` respectively.
+//! - Does not distinguish a missing extension identifier from the literal
+//!   `"unknown"`.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
+//! Implementation detail: `ExtractSecretKey` is a private helper used only by
+//! `CreateEffect`.
 
-/// matches.
+/// Returns whether `MethodName` is one of the secret-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"secrets.get" | "secrets.store" | "secrets.delete" => true,
@@ -36,9 +50,11 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Helper: Accept either positional `[key, value?]` or an object
-/// `{ key, extension_id?, extensionID? }`, returning `(Key,
-/// ExtensionIdentifier)`.
+/// Extracts `(Key, ExtensionIdentifier)` from an object (`key`,
+/// `extension_id` or `extensionId`) or from positional parameters (index 0
+/// key, index 2 extension identifier).
+///
+/// Missing fields fall back to `""` and `"unknown"`.
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	match Parameters.as_object() {
 		Some(Object) => {
@@ -62,7 +78,10 @@ fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	}
 }
 
-/// Creates effect.
+/// Builds the effect for a secret-storage method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to the provider result or its error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

@@ -1,18 +1,24 @@
 //! # CreateEffectForRequest::Debug: the debugger methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Debug.Start`, `Debug.Stop` and
-//! `Debug.RegisterConfigurationProvider`, building the effect that carries out
-//! each one. `Matches` decides whether a method belongs here; `CreateEffect`
-//! returns `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `debug.dap-response`,
+//!   `Debug.Start`, `Debug.Stop` and `Debug.RegisterConfigurationProvider`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those methods.
+//! - `debug.dap-response` MUST require a non-empty `sessionId` and emit
+//!   `sky://debug/dap-message` to the renderer; the emit result is ignored.
+//! - `Debug.Start` MUST treat an empty folder URI as `None` and default the
+//!   configuration to `{ "type": "node" }`.
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not track debug sessions or adapters; the provider owns that state.
+//! - Does not report `debug.dap-response` emit failures.
 
-/// matches.
+/// Returns `true` when `MethodName` is one of the four debug methods.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"debug.dap-response"
@@ -41,7 +47,13 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the debug effect for `MethodName`, or returns `None` for a method
+/// this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when `debug.dap-response` has no `sessionId`, or
+/// when the debug provider's start, register or stop call fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

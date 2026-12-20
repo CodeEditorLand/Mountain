@@ -1,18 +1,24 @@
 //! # CreateEffectForRequest::FileWatcher: the file-watcher methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `FileWatcher.Watch`, `Unwatch`, `WatchStatus`, `Register` and
-//! `Unregister`, building the effect that carries out each one. `Matches`
-//! decides whether a method belongs here; `CreateEffect` returns `None` when it
-//! does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true for `FileWatcher.Watch`, `Unwatch`,
+//!   `WatchStatus`, `Register` and `Unregister`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for `FileWatcher.Register` and
+//!   `FileWatcher.Unregister`.
+//! - `Register` MUST accept a string or number handle, a recursive flag
+//!   defaulting true and a non-empty pattern filter; `Unregister` MUST accept
+//!   the same handle shapes.
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not build effects for `Watch`, `Unwatch` or `WatchStatus` even though
+//!   `Matches` accepts them; `CreateEffect` returns `None` for those names.
 
-/// matches.
+/// Returns `true` when `MethodName` is one of the five file-watcher methods.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"FileWatcher.Watch"
@@ -36,7 +42,12 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the file-watcher effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when `RegisterWatcher` or `UnregisterWatcher` fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

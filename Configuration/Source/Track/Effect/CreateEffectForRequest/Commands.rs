@@ -1,18 +1,27 @@
 //! # CreateEffectForRequest::Commands: the command methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Command.Execute` and `Command.GetAll`, building the effect that
-//! carries out each one. `Matches` decides whether a method belongs here;
-//! `CreateEffect` returns `None` when it does not and the built effect when it
-//! does.
+//! - `Matches(&str) -> bool`: true only for `executeCommand`, `Command.Execute`
+//!   and `Command.GetAll`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those methods.
+//! - `MUST` forward to Cocoon's `ExtHostCommands` `ExecuteContributedCommand`
+//!   only when the executor reports `CommandNotFound`; other execution errors
+//!   pass through unchanged.
+//! - `Command.Execute` MUST send `$acceptCommandExecuted` to `cocoon-main` only
+//!   when `TierCommandEventBroadcast` is `"On"` (default `"Off"`).
+//! - Refuses a method outside the list with `Matches == false` and
+//!   `CreateEffect == None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not register commands; it only executes and lists them.
+//! - The `$acceptCommandExecuted` broadcast is best-effort: its notification
+//!   result is discarded.
 
-/// matches.
+/// Returns `true` when `MethodName` is `executeCommand`, `Command.Execute` or
+/// `Command.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"executeCommand" | "Command.Execute" | "Command.GetAll" => true,
@@ -44,13 +53,20 @@ use crate::{
 
 /// True when the stringified `Error::Common::Enum::CommandNotFound` shape is
 /// seen - the registry dead-end where the command id is unknown to Mountain.
-/// Other execution errors (handler threw, IPC failure) must NOT trigger the
+/// Other execution errors (handler threw, IPC failure) MUST NOT trigger the
 /// Cocoon fallback: the command was found and already ran.
 fn IsCommandNotFound(Error:&str) -> bool {
 	Error.starts_with("Command '") && Error.ends_with("' not found")
 }
 
-/// Creates effect.
+/// Builds the command effect for `MethodName`, or returns `None` for a method
+/// this module does not handle.
+///
+/// # Errors
+///
+/// The effect resolves to `Err(String)` when execution fails with an error
+/// other than `CommandNotFound`, when the Cocoon forward fails, or when
+/// `GetAllCommands` fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

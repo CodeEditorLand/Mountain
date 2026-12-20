@@ -1,17 +1,28 @@
-//! # CreateEffectForRequest::SCM: the source-control method
+//! # CreateEffectForRequest::SCM: the source-control methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `vscode.diff`, building the effect that carries out each one.
-//! `Matches` decides whether a method belongs here; `CreateEffect` returns
-//! `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true for `vscode.diff`, `$scm:openDiff` and any
+//!   name starting with `$scm:`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for `$scm:createSourceControl`,
+//!   `$scm:updateSourceControl`, `$scm:updateGroup`, `$scm:registerInputBox`
+//!   and the diff aliases `vscode.diff`, `$scm:openDiff`, `git.openChange` and
+//!   `git.openFile`.
+//! - The diff aliases MUST forward the parameters to `sky://editor/diff` and
+//!   return `null` when the request fails.
+//! - Refuses any other method with `Matches == false` and `CreateEffect ==
+//!   None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not claim `git.openChange` or `git.openFile` in `Matches`; those
+//!   names never reach the `CreateEffect` diff arm through the dispatcher.
+//! - Other `$scm:*` names match `Matches` but have no `CreateEffect` arm and
+//!   return `None`.
 
-/// matches.
+/// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
+/// starts with `$scm:`.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName == "vscode.diff"
 		|| MethodName == "$scm:openDiff"
@@ -32,7 +43,13 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the source-control effect for `MethodName`, or returns `None` for a
+/// method this module does not handle.
+///
+/// # Errors
+///
+/// The effect resolves to `Err(String)` when a source-control provider call
+/// fails; the diff arm logs and returns `null` on a failed request.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -131,6 +148,9 @@ pub fn CreateEffect<R:Runtime>(
 		// on its resource state entries - clicking a changed file in the
 		// SCM sidebar dispatches one of these. We alias them onto the
 		// same diff-forward path so the diff editor opens.
+		//
+		// `Matches` accepts only `vscode.diff`, `$scm:openDiff` and the
+		// `$scm:` prefix; the two `git.*` names are not claimed by it.
 		"vscode.diff" | "$scm:openDiff" | "git.openChange" | "git.openFile" => {
 			effect!(run_time, {
 				dev_log!(

@@ -1,16 +1,24 @@
 //! # CreateEffectForRequest::Git: the git exec method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The single method `$gitExec`, which runs a git command and returns its
-//! output.
+//! - `Matches(&str) -> bool`: true only for `$gitExec`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect that runs `git` with the supplied args and
+//!   working directory.
+//! - `MUST` time out the git process after 30 seconds and return `exitCode`,
+//!   `stdout` and `stderr` as JSON.
+//! - Refuses any other method with `Matches == false` and `CreateEffect ==
+//!   None` (mechanism: exact equality and `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second git entry point: the match is one exact name, so no other
-//!   git-shaped RPC is absorbed by this module.
+//! - Does not treat a non-zero exit code as an error; it is reported in
+//!   `exitCode`.
+//! - Decodes stdout and stderr lossily as UTF-8 and does not accept binary
+//!   output.
 
-/// matches.
+/// Returns `true` when `MethodName` is `$gitExec`.
 pub fn Matches(MethodName:&str) -> bool { MethodName == "$gitExec" }
 
 use std::time::Duration;
@@ -20,7 +28,13 @@ use tauri::Runtime;
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
 
-/// Creates effect.
+/// Builds the `$gitExec` effect, or returns `None` for a method this module
+/// does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when git times out after 30 seconds or fails to
+/// spawn; a non-zero exit status is returned as JSON.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

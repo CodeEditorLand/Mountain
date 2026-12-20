@@ -1,17 +1,27 @@
-//! # CreateEffectForRequest::Search: the search method
+//! # CreateEffectForRequest::Search: the search methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers for `Search.TextSearch`, building the effect that carries out each
-//! one. `Matches` decides whether a method belongs here; `CreateEffect` returns
-//! `None` when it does not and the built effect when it does.
+//! - `Matches(&str) -> bool`: true only for `findFiles`, `findTextInFiles` and
+//!   `Search.TextSearch`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: builds the effect for each of those methods.
+//! - `findTextInFiles` and `Search.TextSearch` MUST call the search provider's
+//!   `TextSearch`; `findFiles` MUST call
+//!   `WorkspaceProvider::FindFilesInWorkSpace` and return an empty array for a
+//!   null pattern.
+//! - `findFiles` MUST default `useIgnoreFiles` to `true` and `followSymlinks`
+//!   to `false`.
+//! - Refuses any other method with `Matches == false` and `CreateEffect ==
+//!   None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method outside that list: `Matches` compares against literal names, so
-//!   no neighbouring RPC method is silently absorbed by this module.
+//! - Does not implement a search engine; it delegates to the providers.
+//! - `findFiles` accepts only the object, array or bare-pattern call shapes.
 
-/// matches.
+/// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
+/// `Search.TextSearch`.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"findFiles" | "findTextInFiles" | "Search.TextSearch" => true,
@@ -37,7 +47,12 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
-/// Creates effect.
+/// Builds the search effect for `MethodName`, or returns `None` for a method
+/// this module does not handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when `TextSearch` or `FindFilesInWorkSpace` fails.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

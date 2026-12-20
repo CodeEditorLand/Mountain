@@ -1,28 +1,26 @@
 //! # CreateEffectForRequest::LanguageFeatures: the provider registration methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every method matching `register_*_provider` - the language-feature
-//! registrations, matched by prefix and suffix together - and the one table
-//! where a wire name and a provider kind meet.
+//! - `Matches(&str) -> bool`: true when `MethodName` starts with `register_`
+//!   and ends with `_provider`.
+//! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: resolves the provider kind from `REGISTRATION` through
+//!   `Track::Projection::Provider` and builds the registration effect.
+//! - `REGISTRATION` MUST be the single declaration mapping wire names to
+//!   `ProviderType::Enum`; `Lower::Track` derives `Track::Projection` from it.
+//! - Refuses a wire with no row with `None` (mechanism: `?` on
+//!   `Projection::Provider`); refuses an unregistration by requiring the
+//!   `register_` prefix.
 //!
-//! The table is the declaration. `Lower::Track` reads it at build time and
-//! emits the lookup into `Track::Projection`, so the dispatch is generated from
-//! the declaration instead of restating it. Adding a provider is one row; there
-//! is no second place to keep in sync, and a row whose wire the predicate does
-//! not accept fails the build.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - An unregistration: the match requires the `register_` prefix, so
-//!   `unregister_*_provider` is not claimed here and disposal is handled
-//!   elsewhere.
-//! - A wire with no row: `Projection::Provider` answers `None`, which is the
-//!   same answer the old tail arm gave.
-//! - A duplicate wire: the derivation refuses a table with two rows for one
-//!   method.
+//! - Does not handle `unregister_*_provider`; disposal lives elsewhere.
+//! - Does not validate duplicate wires here; the build-time derivation owns
+//!   that check.
 
-/// matches.
+/// Returns `true` when `MethodName` starts with `register_` and ends with
+/// `_provider`.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")
 }
@@ -116,6 +114,12 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	),
 ];
 
+/// Builds the registration effect for `ProviderKind` from the handle,
+/// language selector, extension id and options fields.
+///
+/// # Errors
+///
+/// The effect resolves to `Err(String)` when `RegisterProvider` fails.
 fn CreateProviderEffect(
 	Parameters:&Value,
 
@@ -151,10 +155,16 @@ fn CreateProviderEffect(
 	})
 }
 
-/// Creates effect.
+/// Builds the registration effect for `MethodName`, or returns `None` when
+/// `MethodName` has no row in `REGISTRATION`.
 ///
 /// The lookup is generated from `REGISTRATION`, so the table above is the only
 /// declaration of the mapping. A wire with no row is not registered.
+///
+/// # Errors
+///
+/// The effect resolves to `Err(String)` when the provider registry call
+/// fails; a wire with no row returns `None` before an effect is built.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

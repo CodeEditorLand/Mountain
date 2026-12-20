@@ -1,19 +1,38 @@
-//! # CreateEffectForRequest::WindowUI: the window methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::WindowUI: window methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every method under the `Window.` prefix - `Window.ShowMessage`,
-//! `Window.ShowQuickPick` and their siblings.
+//! - `Matches(&str) -> bool`: returns true for the `Window.` prefix.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: handles `Window.ShowMessage`, `Window.ShowQuickPick`,
+//!   `Window.ShowInputBox`, `Window.ShowOpenDialog` and
+//!   `Window.ShowSaveDialog`; returns `None` otherwise.
+//! - `Window.ShowMessage` with no items emits `sky://notification/show` and
+//!   returns `null`; with items it registers a pending request, emits
+//!   `sky://ui/show-message-request` and awaits the reply, returning its value
+//!   or `null`.
+//! - The dialog methods register a pending request, emit the matching `sky://`
+//!   channel with `{ nonce, args }` and await the reply; a dropped sender
+//!   resolves to `null`.
+//! - Refuses a method matched by prefix but without an arm by returning `None`
+//!   (mechanism: `match`; the dispatcher reports matched-without-handler).
+//! - Refuses an emit failure by removing the pending request and returning
+//!   `Err(String)` for dialogs or `null` for `Window.ShowMessage` (mechanism:
+//!   `match` on the emit `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A swallowed method: this module owns the `Window.` prefix outright, so a
-//!   `Window.*` method reaches an arm that handles it rather than stopping at
-//!   an earlier module that matched the prefix and had nothing to do with it.
+//! - Does not cover every `Window.*` method; an unlisted method fails in the
+//!   dispatcher.
+//! - Does not time out the wait for the frontend reply.
+//! - Does not report `Window.ShowMessage` emit failures to the caller.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a window method.
 pub fn Matches(MethodName:&str) -> bool {
-	// WindowUI handles Window.ShowMessage, Window.ShowQuickPick, etc.
+	// Matches every Window.* method; only the arms in CreateEffect handle it.
 	MethodName.starts_with("Window.")
 }
 
@@ -32,7 +51,10 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a window method, or returns `None` when `MethodName`
+/// is not matched.
+///
+/// The returned effect resolves to the frontend reply or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 

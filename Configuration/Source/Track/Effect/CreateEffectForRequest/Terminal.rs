@@ -1,16 +1,33 @@
-//! # CreateEffectForRequest::Terminal: the terminal methods
+//! # Mountain::Track::Effect::CreateEffectForRequest::Terminal: terminal methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every method under the `$terminal:` prefix or the `Terminal.` prefix.
+//! - `Matches(&str) -> bool`: returns true for the `$terminal:` prefix and the
+//!   `Terminal.` prefix.
+//! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
+//!   String>>`: handles `$terminal:create`, `$terminal:sendText`,
+//!   `$terminal:dispose`, `Terminal.Resize`/`$terminal:resize`,
+//!   `Terminal.GetProcessId`, `$terminal:show`/`Terminal.Show` and
+//!   `$terminal:hide`/`Terminal.Hide`; returns `None` otherwise.
+//! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
+//!   spelling for resize, show and hide so neither falls through.
+//! - Refuses a method matched by prefix but without an arm by returning `None`
+//!   (mechanism: `match`; the dispatcher reports matched-without-handler).
+//! - Refuses a provider error by returning `Err(String)` (mechanism: `Result`
+//!   mapped through `Text`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A half-matched family: both the `$`-prefixed internal spelling and the
-//!   dotted public one are claimed, so neither spelling falls through to a
-//!   generic handler.
+//! - Does not cover every method under the claimed prefixes; an unlisted
+//!   `$terminal:*` or `Terminal.*` method fails in the dispatcher.
+//! - Does not reject an unparseable terminal id; it falls back to `0`.
+//! - Does not reject missing resize dimensions; they default to 80 columns and
+//!   24 rows.
+//!
+//! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
+//! arm.
 
-/// matches.
+/// Returns whether `MethodName` is a terminal method.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$terminal:") || MethodName.starts_with("Terminal.")
 }
@@ -40,7 +57,10 @@ use crate::{
 	dev_log,
 };
 
-/// Creates effect.
+/// Builds the effect for a terminal method, or returns `None` when
+/// `MethodName` is not matched.
+///
+/// The returned effect resolves to the provider result or an error string.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
