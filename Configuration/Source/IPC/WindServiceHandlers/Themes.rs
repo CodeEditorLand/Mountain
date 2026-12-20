@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) -> Option<Result<Value, String>>`:
-//!   dispatches `themes:getActive`, `themes:list`, `themes:set` and
-//!   `themes:getColorTheme` (alias of `getActive`) to the `UI` theme handlers.
+//! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
+//!   Option<Result<Value, String>>`: dispatches `themes:getActive`,
+//!   `themes:list`, `themes:set` and `themes:getColorTheme` (alias of
+//!   `getActive`) to the `UI` theme handlers.
 //! - `MUST` return `None` for an unhandled command (mechanism: `Fallback: None`
 //!   in `Connective::Lookup!`).
 //!

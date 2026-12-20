@@ -46,7 +46,7 @@ use Common::{
 		Provider::Trait as _,
 	},
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	ExtensionManagement,
 	ExtensionManagement::Trait as _,
 	FileSystem::{Reader, Writer},

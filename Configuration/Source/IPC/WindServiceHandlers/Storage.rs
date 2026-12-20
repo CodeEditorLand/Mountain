@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the storage handler modules `StorageDelete`, `StorageGet`,
-//!   `StorageGetItems`, `StorageKeys`, `StorageSet`, `StorageUpdateItems`
-//!   and the `Router` dispatcher.
+//!   `StorageGetItems`, `StorageKeys`, `StorageSet`, `StorageUpdateItems` and
+//!   the `Router` dispatcher.
 //! - `MUST` keep the scope split: `StorageGet`/`StorageSet` use workspace
 //!   storage (`false`); `StorageDelete`/`StorageKeys`/`StorageGetItems`/
 //!   `StorageUpdateItems` use global storage (`true`).

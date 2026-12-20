@@ -2,21 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(AppHandle, Arc<ApplicationRunTime>) -> Result<Value, String>`:
-//!   replays retained state as `sky://*` Tauri events and returns per-category
-//!   counts as JSON.
-//! - `MUST` replay tree views, SCM providers/groups/resource updates,
-//!   extension commands, active terminals and buffered stdout, output
-//!   channels (last 200 lines each), diagnostics per owner and status bar
-//!   entries.
+//! - `Fn(AppHandle, Arc<ApplicationRunTime>) -> Result<Value, String>`: replays
+//!   retained state as `sky://*` Tauri events and returns per-category counts
+//!   as JSON.
+//! - `MUST` replay tree views, SCM providers/groups/resource updates, extension
+//!   commands, active terminals and buffered stdout, output channels (last 200
+//!   lines each), diagnostics per owner and status bar entries.
 //! - `MUST NOT` emit while holding a state map guard; payloads are collected
 //!   under the guard and emitted after it is released.
 //!
 //! ## Limits
 //!
 //! - Ignores emit failures; most counts include only accepted emits, but
-//!   `terminalDataBytes` and `outputReplayBytes` count payload bytes
-//!   regardless of emit success.
+//!   `terminalDataBytes` and `outputReplayBytes` count payload bytes regardless
+//!   of emit success.
 //! - Skips empty collections, empty output buffers and Native/Relay commands.
 //! - `Fn` is `#[Rail::gated]`; gating is enforced by the attribute, not this
 //!   file's body.

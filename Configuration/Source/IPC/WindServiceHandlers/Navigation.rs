@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the navigation-history handlers `HistoryCanGoBack`,
-//!   `HistoryCanGoForward`, `HistoryClear`, `HistoryGetStack`,
-//!   `HistoryGoBack`, `HistoryGoForward` and `HistoryPush`.
+//!   `HistoryCanGoForward`, `HistoryClear`, `HistoryGetStack`, `HistoryGoBack`,
+//!   `HistoryGoForward` and `HistoryPush`.
 //! - Declares the URI-label handlers `LabelGetBase`, `LabelGetURI` and
 //!   `LabelGetWorkSpace`.
 //!

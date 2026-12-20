@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the shared-state modules `ApplicationRoot`,
-//!   `LocalhostURL`, `UserdataDir` and `RecentlyOpened`, plus
-//!   `ChannelPriority`, `CocoonPayload`, `FiddeeRoot`, `JSONValueHelpers`,
-//!   `MetadataEncoding`, `NewID` and `PathExtraction`.
+//! - `MUST` declare the shared-state modules `ApplicationRoot`, `LocalhostURL`,
+//!   `UserdataDir` and `RecentlyOpened`, plus `ChannelPriority`,
+//!   `CocoonPayload`, `FiddeeRoot`, `JSONValueHelpers`, `MetadataEncoding`,
+//!   `NewID` and `PathExtraction`.
 //! - Each child owns one helper or one shared-state slot and its operations.
 //!
 //! ## Limits

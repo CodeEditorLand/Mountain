@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <RunTime>, <Arguments>) -> Result<Value, String>`:
-//!   reads `viewId` and `treeItemHandle`, waits up to 5 s for the `cocoon-main`
-//!   connection, sends `$provideTreeChildren` with a 15 s timeout, and returns
-//!   the response.
-//! - `MUST` coerce non-object/non-array responses and send errors to
-//!   `{ "items": [] }`.
-//! - Refuses an empty `viewId` when no view id is present (mechanism:
-//!   `Result` via `Err`).
+//! - `Fn(<ApplicationHandle>, <RunTime>, <Arguments>) -> Result<Value,
+//!   String>`: reads `viewId` and `treeItemHandle`, waits up to 5 s for the
+//!   `cocoon-main` connection, sends `$provideTreeChildren` with a 15 s
+//!   timeout, and returns the response.
+//! - `MUST` coerce non-object/non-array responses and send errors to `{
+//!   "items": [] }`.
+//! - Refuses an empty `viewId` when no view id is present (mechanism: `Result`
+//!   via `Err`).
 //! - Refuses send errors by logging once per view and returning an empty item
 //!   list (mechanism: `match` + `DebugOnce`).
 //!
