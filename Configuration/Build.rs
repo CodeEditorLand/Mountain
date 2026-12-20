@@ -2,177 +2,33 @@
 //!
 //! ## Contract
 //!
-//! - `main() -> Result<(), Box<dyn std::error::Error>>`: runs the ordered build
-//!   pipeline and emits the generated tables into
-//!   `Configuration/Source/Generated/`. The Water-generated tree in
-//!   `Configuration/Generated/` is checked in and compiled as-is under
-//!   `Water_Generated`; regenerate it with `Water Emit`, never from this build
-//!   script.
-//! - `Generated() -> PathBuf`: returns `Configuration/Source/Generated`, the
-//!   source-tree directory the generated tables are written to.
-//! - `Out(<File>, <Text>) -> Result<(), Box<dyn std::error::Error>>`: writes
-//!   one generated file into `Generated()` only when its bytes change.
-//! - `MUST` declare every build input with `rerun-if-changed`
-//!   (`Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`,
-//!   `Proto/Vine.proto`) so a changed input re-runs the script.
-//! - `MUST` ensure `extensions.manifest.json` exists before
-//!   `tauri_build::build()` validates resource paths.
-//! - Refuses an undeclared tier feature:
-//!   `Compositional::Environment::Emit_Tiers` receives the feature set declared
-//!   in `Cargo.toml` (mechanism: `Declared_Features`).
+//! - `main()`: run the Maintain-owned Mountain build composition
+//!   (`Maintain::Build::Mountain::Fn`) and then `tauri_build::build()` unless
+//!   this is a doc build or a Tauri dev run.
+//! - `MUST` keep only the Tauri build hook here; generation and Tauri config
+//!   composition live in `Maintain::Build::Mountain` (mechanism: one call).
+//! - `MUST` skip `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or
+//!   `tauri_build::is_dev()` holds, so resource paths are not validated then.
 //!
 //! ## Limits
 //!
-//! - Does not write into Cargo's `OUT_DIR`; generated files live beside the
-//!   `include!` sites.
-//! - Skips `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or
-//!   `tauri_build::is_dev()` holds, so resource paths are not validated then.
-//!
-//! Crate root: declares the `Template`, `Cfg`, `Environment`, `Model`,
-//! `Registry` and `Tauri` modules and owns `Generated`, `Out` and `main`.
+//! - Does not emit generated files or Tauri config itself; `Maintain` owns the
+//!   composition (mechanism: `Maintain::Build::Mountain::Fn`).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	unused_mut,
-	clippy::single_match,
-	clippy::collapsible_match,
-	clippy::match_like_matches_macro,
-	clippy::needless_match,
-	clippy::question_mark,
-	clippy::tabs_in_doc_comments,
-	clippy::unnecessary_lazy_evaluations
-)]
 
-use Compositional::Build::Build;
+use std::path::Path;
 
-#[macro_use]
-#[path = "Source/Template.rs"]
-mod Template;
-
-#[path = "Source/Path.rs"]
-mod Path;
-
-#[path = "Build/Cfg.rs"]
-mod Cfg;
-
-#[path = "Build/Environment.rs"]
-mod Environment;
-
-#[path = "Build/Model.rs"]
-mod Model;
-
-#[path = "Build/Registry.rs"]
-mod Registry;
-
-#[path = "Build/Tauri.rs"]
-mod Tauri;
-
-use Cfg::EmitCfgFlags;
-use Environment::PrewarmEnvironment;
-use Model::{
-	EmitEditorModel,
-	EmitTrackModel,
-	VerifyClaims,
-	VerifyProtocolAuthority,
-};
-use Registry::{
-	EmitRouteRegistration,
-	SettleExpandedRegistries,
-	SettleRegistries,
-};
-use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
-
-/// The source-tree directory the generated tables are written to
-/// (`Configuration/Source/Generated`): the files are committed beside the
-/// sources that `include!` them, not hidden in Cargo's `OUT_DIR`.
-pub(crate) fn Generated() -> std::path::PathBuf {
-	std::path::Path::new(Path::SourceGeneratedRoot).to_path_buf()
-}
-
-/// Writes one generated file into `Generated()` when its bytes differ.
-///
-/// # Errors
-///
-/// Returns an error when the file cannot be written.
-fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
-	Eliminate::Emit::Write(&Generated().join(File), Text, "Mountain Build")
-		.map(|_| ())
-		.map_err(|Each| -> Box<dyn std::error::Error> {
-			Each.to_string().into()
-		})
-}
-
-/// Runs the ordered build pipeline.
-///
-/// # Errors
-///
-/// Returns an error when any emitter, directive emission or manifest check
-/// fails.
+/// Run the Maintain-owned Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
-		let Generated = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("Configuration")
-			.join("Generated");
-		println!("cargo:rerun-if-changed={}", Generated.display());
-	}
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let mut Directives = Build::New();
+	let IsDev = tauri_build::is_dev();
 
-	let (Environment, Discovered) =
-		Compositional::Environment::Resolve(&mut Directives)?;
+	Maintain::Build::Mountain::Fn(Root, IsDev)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	PrewarmEnvironment(&mut Directives, &Environment, &Discovered)?;
-
-	EmitEditorModel(&mut Directives)?;
-
-	EmitTrackModel(&mut Directives)?;
-
-	EmitCfgFlags(&mut Directives)?;
-
-	SettleExpandedRegistries(&mut Directives)?;
-
-	EmitRouteRegistration(&mut Directives)?;
-
-	SettleRegistries(&mut Directives)?;
-
-	VerifyProtocolAuthority(&mut Directives)?;
-
-	VerifyClaims()?;
-
-	Configure_Tauri(&mut Directives, &Environment)?;
-
-	Directives.Watch("Proto/Vine.proto");
-
-	Compositional::Environment::Emit_Tiers(
-		&mut Directives,
-		&Environment,
-		&Compositional::Environment::Declared_Features(std::path::Path::new(
-			"Cargo.toml",
-		)),
-	);
-
-	Compositional::Environment::Emit_Profile(&mut Directives, &Environment);
-
-	Compositional::Environment::Emit_Telemetry(&mut Directives, &Environment);
-
-	Directives.Emit()?;
-
-	Ensure_Extensions_Manifest();
-
-	// Skip resource-path validation when generating docs or in dev mode.
-	// tauri_build::build() checks that every [[bundle.resources]] path exists,
-	// but Sky assets (vs/, bootstrap-meta.js etc.) are only present after a
-	// full Astro build (run by beforeDevCommand / beforeBuildCommand).
-	// Package.sh sets CARGO_BUILDING_DOCS=1 for doc builds; dev mode also
-	// skips because the Sky build hasn't executed yet.
-	if std::env::var("CARGO_BUILDING_DOCS").is_err() && !tauri_build::is_dev() {
+	if std::env::var("CARGO_BUILDING_DOCS").is_err() && !IsDev {
 		tauri_build::build();
 	}
 

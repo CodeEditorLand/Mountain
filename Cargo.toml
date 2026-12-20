@@ -3,20 +3,8 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
-Eliminate = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Constructive = { workspace = true }
-Lexeme = { workspace = true }
-Lower = { workspace = true }
-Store = { workspace = true, features = ["Query"] }
-
-bbtree = { workspace = true }
-json5 = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+Maintain = { workspace = true }
 tauri-build = { workspace = true, features = [] }
-toml = { workspace = true }
 
 [dev-dependencies]
 tokio-test = { workspace = true }
