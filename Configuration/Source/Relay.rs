@@ -8,10 +8,10 @@
 //! - `Handle(Surface, Args) -> Option<Result<String, String>>`: when the
 //!   generated row for `Surface` has `Provider == "Passthrough"`, returns
 //!   `Some(Ok(relay instruction))`:
-//!   `{"provider":"Cocoon","via":"Vine","target":"cocoon-main","surface":Surface,"args":<parsed Args>}`;
-//!   `None` when no generated row matches or the row is not `Passthrough`
-//!   (manual tiles, the RPC family, `Native`, `Relay` and `Discard` rows keep
-//!   their own owner).
+//!   `{"provider":"Cocoon","via":"Vine","target":"cocoon-main","surface":
+//!   Surface,"args":<parsed Args>}`; `None` when no generated row matches or
+//!   the row is not `Passthrough` (manual tiles, the RPC family, `Native`,
+//!   `Relay` and `Discard` rows keep their own owner).
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //! - `MUST` read the provider from `Generated::Index::Surfaces::SURFACES`,
 //!   never a hand list.
@@ -38,15 +38,15 @@ pub const EVIDENCE:[&str; 2] = [
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Relay(Surface:&str, Args:&str) -> Result<String, String> {
-	let Parsed:serde_json::Value =
-		serde_json::from_str(Args).map_err(|Error| format!("Invalid_Args:{}", Error))?;
+	let Parsed:serde_json::Value = serde_json::from_str(Args)
+		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	Ok(serde_json::json!({
-		"provider":"Cocoon",
-		"via":"Vine",
-		"target":TARGET,
-		"surface":Surface,
 		"args":Parsed,
+		"provider":"Cocoon",
+		"surface":Surface,
+		"target":TARGET,
+		"via":"Vine",
 	})
 	.to_string())
 }

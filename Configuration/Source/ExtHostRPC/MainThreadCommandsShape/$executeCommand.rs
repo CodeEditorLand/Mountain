@@ -29,7 +29,8 @@
 //! (`ExtHostRPC/MainThreadCommandsShape/$executeCommand`).
 
 /// Tile id.
-pub const TILE:&str = "Mountain/ExtHostRPC/MainThreadCommandsShape/$executeCommand";
+pub const TILE:&str =
+	"Mountain/ExtHostRPC/MainThreadCommandsShape/$executeCommand";
 
 /// Matched VS Code surface.
 pub const SURFACE:&str = "ExtHostRPC/MainThreadCommandsShape/$executeCommand";

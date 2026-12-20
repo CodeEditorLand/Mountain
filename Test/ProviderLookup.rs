@@ -1265,7 +1265,8 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 				panic!("override Handle for {Variant:?}: {Error}")
 			});
 
-		let Parsed:Value = serde_json::from_str(&Body).expect("relay instruction");
+		let Parsed:Value =
+			serde_json::from_str(&Body).expect("relay instruction");
 
 		assert_eq!(
 			Parsed["surface"], Resolution.Surface,

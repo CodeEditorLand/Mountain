@@ -134,15 +134,18 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 
 			"Discard" => Ok(String::new()),
 
-			_ => match crate::Relay::Handle(Surface, Args) {
-				Some(Result) => Result,
+			_ => {
+				match crate::Relay::Handle(Surface, Args) {
+					Some(Result) => Result,
 
-				None => Err(format!("Passthrough:{}", Surface)),
+					None => Err(format!("Passthrough:{}", Surface)),
+				}
 			},
 		};
 	}
 
-	let Outcome = crate::Generated::Index::Contract::Registry::Handle(Surface, Args);
+	let Outcome =
+		crate::Generated::Index::Contract::Registry::Handle(Surface, Args);
 
 	match Outcome {
 		Err(Error) if Error.starts_with("Passthrough:") => {

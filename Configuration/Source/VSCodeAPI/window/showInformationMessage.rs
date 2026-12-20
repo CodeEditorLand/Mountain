@@ -6,9 +6,10 @@
 //! - `SURFACE`: `VSCodeAPI/window/showInformationMessage`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
 //! - `Resolve(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`[message, ...items]`, `{"message": message, "items": [...]}` or
-//!   `{"0": message}`) and returns the message instruction
-//!   `{"provider":"UserInterface:ShowMessage","severity":"info","message":message,"items":itemsOrNull,"success":true}`.
+//!   (`[message, ...items]`, `{"message": message, "items": [...]}` or `{"0":
+//!   message}`) and returns the message instruction
+//!   `{"provider":"UserInterface:ShowMessage","severity":"info","message":
+//!   message,"items":itemsOrNull,"success":true}`.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -22,11 +23,11 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/RPC/CocoonService/Window/ShowInformationMessage.rs:31-60`
-//! (`Fn` forwards `Request.message` and optional `Request.items` to
+//! `Configuration/Source/RPC/CocoonService/Window/ShowInformationMessage.rs:
+//! 31-60` (`Fn` forwards `Request.message` and optional `Request.items` to
 //! `Environment.ShowMessage(Severity::Info, ...)` and returns `success: true`),
-//! `Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:185,317`
-//! (`showInformation` route) and
+//! `Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:185,
+//! 317` (`showInformation` route) and
 //! `Configuration/Source/IPC/WindServiceHandlers/UI/NotificationShow.rs:42`
 //! (`notification:show` emits `sky://notification/show`).
 
@@ -58,11 +59,13 @@ pub const SEVERITY:&str = "info";
 fn Parts_Of(Args:&Value) -> (String, Value) {
 	match Args {
 		Value::Array(Items) => {
-			let Message = Items.first().and_then(Value::as_str).unwrap_or("").to_string();
+			let Message =
+				Items.first().and_then(Value::as_str).unwrap_or("").to_string();
 
 			let Rest:Vec<Value> = Items.iter().skip(1).cloned().collect();
 
-			let Items = if Rest.is_empty() { Value::Null } else { Value::Array(Rest) };
+			let Items =
+				if Rest.is_empty() { Value::Null } else { Value::Array(Rest) };
 
 			(Message, Items)
 		},
@@ -90,16 +93,16 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-	let Parsed:Value =
-		serde_json::from_str(Args).map_err(|Error| format!("Invalid_Args:{}", Error))?;
+	let Parsed:Value = serde_json::from_str(Args)
+		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (Message, Items) = Parts_Of(&Parsed);
 
 	Ok(json!({
+		"items":Items,
+		"message":Message,
 		"provider":PROVIDER,
 		"severity":SEVERITY,
-		"message":Message,
-		"items":Items,
 		"success":true,
 	})
 	.to_string())

@@ -13,7 +13,8 @@
 //!   file and a non-empty symbol description; empty when every row resolves.
 //! - `Path_Errors(MountainRoot) -> Vec<String>`: checks every manual tile's
 //!   `Path::SourceFile(Surface)` exists and `Path::FromSource` round-trips the
-//!   surface id; empty when the manual tree matches `Configuration/Source/<Surface>.rs`.
+//!   surface id; empty when the manual tree matches
+//!   `Configuration/Source/<Surface>.rs`.
 //! - `Handle(Surface, Args) -> Option<Result<String, String>>`: returns
 //!   `Some(Tile.Handle(Args))` when `Surface` has a manual tile,
 //!   `Some(RPC::Family::Handle(Surface, Args))` for any `ExtHostRPC/...`
@@ -49,7 +50,9 @@ pub fn Known(Surface:&str) -> bool { TILES.contains(&Surface) }
 /// The borrowed `file:line` evidence rows for `Surface`.
 #[cfg(feature = "Water_Generated")]
 pub fn Evidence_Of(Surface:&str) -> &'static [&'static str] {
-	if Surface == crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE {
+	if Surface
+		== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE
+	{
 		return &crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::EVIDENCE;
 	}
 
@@ -100,8 +103,11 @@ pub fn Evidence_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 #[cfg(feature = "Water_Generated")]
 fn Check_Rows(
 	Label:&str,
+
 	Rows:&[&'static str],
+
 	MountainRoot:&std::path::Path,
+
 	Out:&mut Vec<String>,
 ) {
 	if Rows.is_empty() {
@@ -117,9 +123,13 @@ fn Check_Rows(
 
 		let Rest = Parts.next().unwrap_or("");
 
-		let Line_Text:String = Rest.chars().take_while(|Item| Item.is_ascii_digit()).collect();
+		let Line_Text:String =
+			Rest.chars().take_while(|Item| Item.is_ascii_digit()).collect();
 
-		if Path_Text.is_empty() || !Path_Text.ends_with(".rs") || Line_Text.is_empty() {
+		if Path_Text.is_empty()
+			|| !Path_Text.ends_with(".rs")
+			|| Line_Text.is_empty()
+		{
 			Out.push(format!("{}: malformed evidence row: {}", Label, Row));
 
 			continue;
@@ -128,7 +138,10 @@ fn Check_Rows(
 		let Path = MountainRoot.join(Path_Text);
 
 		let Ok(Text) = std::fs::read_to_string(&Path) else {
-			Out.push(format!("{}: missing evidence file: {}", Label, Path_Text));
+			Out.push(format!(
+				"{}: missing evidence file: {}",
+				Label, Path_Text
+			));
 
 			continue;
 		};
@@ -168,7 +181,10 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 		let Path = MountainRoot.join(&Relative);
 
 		if !Path.is_file() {
-			Out.push(format!("{}: missing manual tile file: {}", Surface, Relative));
+			Out.push(format!(
+				"{}: missing manual tile file: {}",
+				Surface, Relative
+			));
 
 			continue;
 		}
@@ -176,10 +192,12 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 		match crate::Path::FromSource(&Relative) {
 			Some(Round) if Round == Surface => {},
 
-			_ => Out.push(format!(
-				"{}: {} does not round-trip through Path::FromSource",
-				Surface, Relative
-			)),
+			_ => {
+				Out.push(format!(
+					"{}: {} does not round-trip through Path::FromSource",
+					Surface, Relative
+				))
+			},
 		}
 	}
 
@@ -193,7 +211,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	use crate::Generated::Index::Contract::Surface as Trait;
 
 	if Surface == crate::VSCodeAPI::commands::executeCommand::SURFACE {
-		return Some(crate::VSCodeAPI::commands::executeCommand::Tile.Handle(Args));
+		return Some(
+			crate::VSCodeAPI::commands::executeCommand::Tile.Handle(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::window::showInformationMessage::SURFACE {
@@ -203,16 +223,23 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::getConfiguration::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::getConfiguration::Tile.Handle(Args));
+		return Some(
+			crate::VSCodeAPI::workspace::getConfiguration::Tile.Handle(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::openTextDocument::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::openTextDocument::Tile.Handle(Args));
+		return Some(
+			crate::VSCodeAPI::workspace::openTextDocument::Tile.Handle(Args),
+		);
 	}
 
-	if Surface == crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE {
+	if Surface
+		== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE
+	{
 		return Some(
-			crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::Tile.Handle(Args),
+			crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::Tile
+				.Handle(Args),
 		);
 	}
 

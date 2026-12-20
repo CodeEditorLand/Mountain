@@ -7,10 +7,10 @@
 //!   `ExtHostRPC/<Shape>/$<method>` into `(<Shape>, "$<method>")`; `None` for
 //!   any other surface shape.
 //! - `Resolve(Shape, Method) -> String`: classifies the pair through
-//!   `RPC::Dispatch::Resolve_Method` and renders the outcome as JSON
-//!   (`surface` = `ExtHostRPC/<Shape>/<Method>`, `handlerSurface` = shape
-//!   handler surface, `tile`, `match`, `provider`, `state`, `dispatch`,
-//!   `dispatchSurface`, or `Gap`/`Discard` with their reason).
+//!   `RPC::Dispatch::Resolve_Method` and renders the outcome as JSON (`surface`
+//!   = `ExtHostRPC/<Shape>/<Method>`, `handlerSurface` = shape handler surface,
+//!   `tile`, `match`, `provider`, `state`, `dispatch`, `dispatchSurface`, or
+//!   `Gap`/`Discard` with their reason).
 //! - `Resolve_Surface(Surface) -> String`: classifies a shape-level
 //!   `ExtHostRPC/<Shape>` surface through `RPC::Dispatch::Resolve` and renders
 //!   the same JSON shape (`method` empty).
@@ -25,9 +25,14 @@
 //! ## Limits
 //!
 //! - Pure classification only: executes no handler and builds no payload.
-//! - Only compiled with `Water_Generated` (generated tables and `RPC::Dispatch`).
+//! - Only compiled with `Water_Generated` (generated tables and
+//!   `RPC::Dispatch`).
 
-use crate::RPC::Dispatch::{Outcome, Resolve as Dispatch_Resolve, Resolve_Method};
+use crate::RPC::Dispatch::{
+	Outcome,
+	Resolve as Dispatch_Resolve,
+	Resolve_Method,
+};
 
 /// Surface family prefix.
 pub const PREFIX:&str = "ExtHostRPC/";
@@ -56,32 +61,38 @@ pub fn Resolve(Shape:&str, Method:&str) -> String {
 	let Surface = format!("{}{}/{}", PREFIX, Shape, Method);
 
 	let Body = match Resolve_Method(Shape, Method) {
-		Outcome::Handler { Handler, Dispatch } => serde_json::json!({
-			"outcome":"Handler",
-			"surface":Surface,
-			"handlerSurface":Handler.Surface,
-			"shape":Handler.Shape,
-			"method":Method,
-			"tile":Handler.Tile,
-			"match":Handler.Match,
-			"provider":Handler.Provider,
-			"state":Handler.State,
-			"dispatch":Dispatch.is_some(),
-			"dispatchSurface":Dispatch.map(|Row| Row.Surface).unwrap_or(""),
-		}),
+		Outcome::Handler { Handler, Dispatch } => {
+			serde_json::json!({
+				"dispatch":Dispatch.is_some(),
+				"dispatchSurface":Dispatch.map(|Row| Row.Surface).unwrap_or(""),
+				"handlerSurface":Handler.Surface,
+				"match":Handler.Match,
+				"method":Method,
+				"outcome":"Handler",
+				"provider":Handler.Provider,
+				"shape":Handler.Shape,
+				"state":Handler.State,
+				"surface":Surface,
+				"tile":Handler.Tile,
+			})
+		},
 
-		Outcome::Gap(Gap) => serde_json::json!({
-			"outcome":"Gap",
-			"surface":Surface,
-			"shape":Gap.Shape,
-			"reason":Gap.Reason,
-		}),
+		Outcome::Gap(Gap) => {
+			serde_json::json!({
+				"outcome":"Gap",
+				"reason":Gap.Reason,
+				"shape":Gap.Shape,
+				"surface":Surface,
+			})
+		},
 
-		Outcome::Discard(Reason) => serde_json::json!({
-			"outcome":"Discard",
-			"surface":Surface,
-			"reason":Reason,
-		}),
+		Outcome::Discard(Reason) => {
+			serde_json::json!({
+				"outcome":"Discard",
+				"reason":Reason,
+				"surface":Surface,
+			})
+		},
 	};
 
 	Body.to_string()
@@ -90,32 +101,38 @@ pub fn Resolve(Shape:&str, Method:&str) -> String {
 /// Classifies a shape-level `ExtHostRPC/<Shape>` surface and renders JSON.
 pub fn Resolve_Surface(Surface:&str) -> String {
 	let Body = match Dispatch_Resolve(Surface) {
-		Outcome::Handler { Handler, Dispatch } => serde_json::json!({
-			"outcome":"Handler",
-			"surface":Surface,
-			"handlerSurface":Handler.Surface,
-			"shape":Handler.Shape,
-			"method":Dispatch.map(|Row| Row.Method).unwrap_or(""),
-			"tile":Handler.Tile,
-			"match":Handler.Match,
-			"provider":Handler.Provider,
-			"state":Handler.State,
-			"dispatch":Dispatch.is_some(),
-			"dispatchSurface":Dispatch.map(|Row| Row.Surface).unwrap_or(""),
-		}),
+		Outcome::Handler { Handler, Dispatch } => {
+			serde_json::json!({
+				"dispatch":Dispatch.is_some(),
+				"dispatchSurface":Dispatch.map(|Row| Row.Surface).unwrap_or(""),
+				"handlerSurface":Handler.Surface,
+				"match":Handler.Match,
+				"method":Dispatch.map(|Row| Row.Method).unwrap_or(""),
+				"outcome":"Handler",
+				"provider":Handler.Provider,
+				"shape":Handler.Shape,
+				"state":Handler.State,
+				"surface":Surface,
+				"tile":Handler.Tile,
+			})
+		},
 
-		Outcome::Gap(Gap) => serde_json::json!({
-			"outcome":"Gap",
-			"surface":Surface,
-			"shape":Gap.Shape,
-			"reason":Gap.Reason,
-		}),
+		Outcome::Gap(Gap) => {
+			serde_json::json!({
+				"outcome":"Gap",
+				"reason":Gap.Reason,
+				"shape":Gap.Shape,
+				"surface":Surface,
+			})
+		},
 
-		Outcome::Discard(Reason) => serde_json::json!({
-			"outcome":"Discard",
-			"surface":Surface,
-			"reason":Reason,
-		}),
+		Outcome::Discard(Reason) => {
+			serde_json::json!({
+				"outcome":"Discard",
+				"reason":Reason,
+				"surface":Surface,
+			})
+		},
 	};
 
 	Body.to_string()

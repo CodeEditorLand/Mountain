@@ -7,11 +7,11 @@
 //!   and refuses a missing key and a non-string key with the Mountain errors.
 //! - `ExecuteCommand_Resolves_Id_Args_And_Fallback`: proves `executeCommand`
 //!   parses `{"command","args"}`, `{"commandId","arguments"}` and `[id, args]`
-//!   and emits the Cocoon fallback (`ExtHostCommands.ExecuteContributedCommand`,
-//!   30 s).
+//!   and emits the Cocoon fallback
+//!   (`ExtHostCommands.ExecuteContributedCommand`, 30 s).
 //! - `ShowInformationMessage_Resolves_Message_And_Items`: proves
-//!   `showInformationMessage` returns the `info` message instruction with
-//!   items or `null` and a `success: true`.
+//!   `showInformationMessage` returns the `info` message instruction with items
+//!   or `null` and a `success: true`.
 //! - `MainThreadCommandsExecuteCommand_Resolves_Through_Generated_Dispatch`:
 //!   proves the RPC tile classifies the surface through
 //!   `RPC::Dispatch::Resolve_Method` to a `Handler` with a dispatch row.
@@ -36,24 +36,26 @@
 )]
 
 use serde_json::{Value, json};
-
 use Mountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::executeCommand as Command_Tile, window::showInformationMessage as Info_Tile,
+		commands::executeCommand as Command_Tile,
+		window::showInformationMessage as Info_Tile,
 		workspace::getConfiguration as Config_Tile,
 	},
 };
 
-fn Parsed(Text:&str) -> Value { serde_json::from_str(Text).expect("JSON output") }
+fn Parsed(Text:&str) -> Value {
+	serde_json::from_str(Text).expect("JSON output")
+}
 
 #[test]
 fn GetConfiguration_Resolves_Key_Or_Refuses() {
 	let Expected = json!({
-		"provider":Config_Tile::PROVIDER,
 		"key":"editor.fontSize",
 		"overrides":{},
+		"provider":Config_Tile::PROVIDER,
 	});
 
 	assert_eq!(
@@ -62,12 +64,18 @@ fn GetConfiguration_Resolves_Key_Or_Refuses() {
 	);
 
 	assert_eq!(
-		Parsed(&Config_Tile::Resolve(r#"{"key":"editor.fontSize"}"#).expect("object key")),
+		Parsed(
+			&Config_Tile::Resolve(r#"{"key":"editor.fontSize"}"#)
+				.expect("object key")
+		),
 		Expected
 	);
 
 	assert_eq!(
-		Parsed(&Config_Tile::Resolve(r#"{"0":"editor.fontSize"}"#).expect("object index")),
+		Parsed(
+			&Config_Tile::Resolve(r#"{"0":"editor.fontSize"}"#)
+				.expect("object index")
+		),
 		Expected
 	);
 
@@ -100,7 +108,10 @@ fn GetConfiguration_Resolves_Key_Or_Refuses() {
 			.starts_with("Invalid_Args:")
 	);
 
-	assert_eq!(Config_Tile::Tile::SURFACE, "VSCodeAPI/workspace/getConfiguration");
+	assert_eq!(
+		Config_Tile::Tile::SURFACE,
+		"VSCodeAPI/workspace/getConfiguration"
+	);
 
 	assert!(!Config_Tile::EVIDENCE.is_empty());
 }
@@ -108,15 +119,15 @@ fn GetConfiguration_Resolves_Key_Or_Refuses() {
 #[test]
 fn ExecuteCommand_Resolves_Id_Args_And_Fallback() {
 	let Expected = json!({
-		"provider":Command_Tile::PROVIDER,
-		"command":"workbench.action.files.save",
 		"args":{"path":"a.ts"},
+		"command":"workbench.action.files.save",
 		"fallback":{
-			"target":Command_Tile::FALLBACK_TARGET,
 			"method":Command_Tile::FALLBACK_METHOD,
 			"params":["workbench.action.files.save", {"path":"a.ts"}],
+			"target":Command_Tile::FALLBACK_TARGET,
 			"timeoutMs":Command_Tile::FALLBACK_TIMEOUT_MS,
 		},
+		"provider":Command_Tile::PROVIDER,
 	});
 
 	assert_eq!(
@@ -155,7 +166,10 @@ fn ExecuteCommand_Resolves_Id_Args_And_Fallback() {
 			.starts_with("Invalid_Args:")
 	);
 
-	assert_eq!(Command_Tile::Tile::SURFACE, "VSCodeAPI/commands/executeCommand");
+	assert_eq!(
+		Command_Tile::Tile::SURFACE,
+		"VSCodeAPI/commands/executeCommand"
+	);
 
 	assert!(!Command_Tile::EVIDENCE.is_empty());
 }
@@ -163,22 +177,27 @@ fn ExecuteCommand_Resolves_Id_Args_And_Fallback() {
 #[test]
 fn ShowInformationMessage_Resolves_Message_And_Items() {
 	let Expected = json!({
+		"items":["Open", "Close"],
+		"message":"Saved",
 		"provider":Info_Tile::PROVIDER,
 		"severity":Info_Tile::SEVERITY,
-		"message":"Saved",
-		"items":["Open", "Close"],
 		"success":true,
 	});
 
 	assert_eq!(
-		Parsed(&Info_Tile::Resolve(r#"["Saved", "Open", "Close"]"#).expect("array")),
+		Parsed(
+			&Info_Tile::Resolve(r#"["Saved", "Open", "Close"]"#)
+				.expect("array")
+		),
 		Expected
 	);
 
 	assert_eq!(
 		Parsed(
-			&Info_Tile::Resolve(r#"{"message":"Saved","items":["Open","Close"]}"#)
-				.expect("object")
+			&Info_Tile::Resolve(
+				r#"{"message":"Saved","items":["Open","Close"]}"#
+			)
+			.expect("object")
 		),
 		Expected
 	);
@@ -211,7 +230,10 @@ fn ShowInformationMessage_Resolves_Message_And_Items() {
 			.starts_with("Invalid_Args:")
 	);
 
-	assert_eq!(Info_Tile::Tile::SURFACE, "VSCodeAPI/window/showInformationMessage");
+	assert_eq!(
+		Info_Tile::Tile::SURFACE,
+		"VSCodeAPI/window/showInformationMessage"
+	);
 
 	assert!(!Info_Tile::EVIDENCE.is_empty());
 }
@@ -288,11 +310,12 @@ fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 
 	assert!(Mountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
 
-	let Out = Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-		"VSCodeAPI/workspace/openTextDocument",
-		r#"["file:///a.ts"]"#,
-	)
-	.expect("manual tile dispatched");
+	let Out =
+		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"VSCodeAPI/workspace/openTextDocument",
+			r#"["file:///a.ts"]"#,
+		)
+		.expect("manual tile dispatched");
 
 	assert!(Out.contains("sky://window/showTextDocument"), "{Out}");
 }
@@ -325,9 +348,12 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 	assert_eq!(Body["method"], json!("$checkExists"));
 
 	let Missing = Parsed(
-		&Mountain::Tile::Handle("ExtHostRPC/MainThreadWorkspaceShape/$missing", "[]")
-			.expect("family tile")
-			.expect("family result"),
+		&Mountain::Tile::Handle(
+			"ExtHostRPC/MainThreadWorkspaceShape/$missing",
+			"[]",
+		)
+		.expect("family tile")
+		.expect("family result"),
 	);
 
 	assert_eq!(Missing["outcome"], json!("Discard"));
@@ -335,9 +361,12 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 	assert_eq!(Missing["reason"], json!("Unknown_Method"));
 
 	let Gap = Parsed(
-		&Mountain::Tile::Handle("ExtHostRPC/MainThreadThemingShape/$anything", "[]")
-			.expect("family tile")
-			.expect("family result"),
+		&Mountain::Tile::Handle(
+			"ExtHostRPC/MainThreadThemingShape/$anything",
+			"[]",
+		)
+		.expect("family tile")
+		.expect("family result"),
 	);
 
 	assert_eq!(Gap["outcome"], json!("Gap"));
@@ -430,34 +459,42 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 
 	assert_eq!(Node["provider"], json!("Cocoon"));
 
-	assert!(Mountain::Relay::Handle("VSCodeAPI/debug/addBreakpoints", "[]").is_none());
+	assert!(
+		Mountain::Relay::Handle("VSCodeAPI/debug/addBreakpoints", "[]")
+			.is_none()
+	);
 
 	let Handler = Mountain::Generated::Index::Surfaces::NATIVE
 		.iter()
 		.find(|Item| Item.Surface == "VSCodeAPI/debug/addBreakpoints")
 		.expect("native handler");
 
-	let Native = Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-		Handler.Surface,
-		Handler.Args,
-	)
-	.expect("native replay");
+	let Native =
+		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			Handler.Surface,
+			Handler.Args,
+		)
+		.expect("native replay");
 
-	assert_eq!(Native, Handler.Result, "native replay must keep precedence over Relay");
+	assert_eq!(
+		Native, Handler.Result,
+		"native replay must keep precedence over Relay"
+	);
 
-	let Error = Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-		"Node/fs",
-		"not json",
-	)
-	.expect_err("invalid args must refuse");
+	let Error =
+		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"Node/fs", "not json",
+		)
+		.expect_err("invalid args must refuse");
 
 	assert!(Error.starts_with("Invalid_Args:"), "{Error}");
 
-	let Unknown = Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-		"VSCodeAPI/unknown/x",
-		"[]",
-	)
-	.expect_err("unknown surface must refuse");
+	let Unknown =
+		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"VSCodeAPI/unknown/x",
+			"[]",
+		)
+		.expect_err("unknown surface must refuse");
 
 	assert!(Unknown.starts_with("Unknown_Surface:"), "{Unknown}");
 
@@ -469,10 +506,7 @@ fn Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	for Surface in Mountain::Tile::TILES {
-		assert!(
-			!Mountain::Tile::Evidence_Of(Surface).is_empty(),
-			"{Surface}"
-		);
+		assert!(!Mountain::Tile::Evidence_Of(Surface).is_empty(), "{Surface}");
 	}
 
 	assert!(Mountain::Tile::Evidence_Of("VSCodeAPI/unknown/x").is_empty());

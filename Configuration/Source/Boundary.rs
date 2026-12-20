@@ -14,13 +14,13 @@
 //! - `Deps_Of(Manifest) -> Vec<String>`: forbidden dependency names declared
 //!   under `[dependencies]`, `[build-dependencies]` or `[dev-dependencies]`.
 //! - `Report(MountainRoot, WaterDir) -> Result<Summary, String>`: scans
-//!   `Configuration/Source`, `Configuration/Override`, `Configuration/Generated`
-//!   and `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
-//!   files, forbidden dependencies, local classification ledgers
-//!   (`Configuration/Classification.json`, `Configuration/RouteState.json`),
-//!   the generated row counts, the passthrough rows the Water route partition
-//!   does not classify, the `RouteState.json` switch (`states.ProductTile`) and
-//!   the silent-null scan.
+//!   `Configuration/Source`, `Configuration/Override`,
+//!   `Configuration/Generated` and `Configuration/Build.rs` for forbidden
+//!   references, `Keys`/`Research` files, forbidden dependencies, local
+//!   classification ledgers (`Configuration/Classification.json`,
+//!   `Configuration/RouteState.json`), the generated row counts, the
+//!   passthrough rows the Water route partition does not classify, the
+//!   `RouteState.json` switch (`states.ProductTile`) and the silent-null scan.
 //! - `Summary::Passed`: no forbidden references, files, dependencies or local
 //!   ledgers, `Silent == 0`, `Unclassified` empty, `Generated_Candidate_Rows ==
 //!   0` and `Unpromoted_Generated_Rows == 0` (every generated surface row is a
@@ -261,7 +261,8 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 		if Path.is_dir() {
 			Rust_Files(&Path, Out);
-		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs") {
+		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs")
+		{
 			Out.push(Path);
 		}
 	}
@@ -276,10 +277,7 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 /// unreadable.
 #[cfg(feature = "Water_Generated")]
 pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
-	use crate::{
-		Generated::Index::Surfaces::SURFACES,
-		RPC::Gate,
-	};
+	use crate::{Generated::Index::Surfaces::SURFACES, RPC::Gate};
 
 	let Configuration = MountainRoot.join("Configuration");
 
@@ -299,15 +297,21 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Files.sort();
 
-	let Own = std::fs::canonicalize(Configuration.join("Source").join("Boundary.rs")).ok();
+	let Own =
+		std::fs::canonicalize(Configuration.join("Source").join("Boundary.rs"))
+			.ok();
 
 	for Path in Files.iter() {
-		if std::fs::canonicalize(Path).ok().is_some_and(|Item| Some(&Item) == Own.as_ref()) {
+		if std::fs::canonicalize(Path)
+			.ok()
+			.is_some_and(|Item| Some(&Item) == Own.as_ref())
+		{
 			continue;
 		}
 
-		let Text = std::fs::read_to_string(Path)
-			.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
+		let Text = std::fs::read_to_string(Path).map_err(|Error| {
+			format!("boundary: {}: {Error}", Path.display())
+		})?;
 
 		Summary.Files_Scanned += 1;
 
@@ -347,23 +351,30 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		}
 	}
 
-	let Surfaces = std::fs::read_to_string(Configuration.join("Generated").join("Surfaces.rs"))
-		.map_err(|Error| format!("boundary: Surfaces.rs: {Error}"))?;
+	let Surfaces = std::fs::read_to_string(
+		Configuration.join("Generated").join("Surfaces.rs"),
+	)
+	.map_err(|Error| format!("boundary: Surfaces.rs: {Error}"))?;
 
 	Summary.Generated_Rows = Surfaces.matches("Provider: \"").count();
 
-	Summary.Generated_Candidate_Rows = Surfaces.matches("State: \"Generated\"").count();
+	Summary.Generated_Candidate_Rows =
+		Surfaces.matches("State: \"Generated\"").count();
 
 	let mut Product_Tiles:BTreeSet<String> = BTreeSet::new();
 
 	let RouteState_Path = WaterDir.join("RouteState.json");
 
 	if RouteState_Path.is_file() {
-		let Text = std::fs::read_to_string(&RouteState_Path)
-			.map_err(|Error| format!("boundary: {}: {Error}", RouteState_Path.display()))?;
+		let Text =
+			std::fs::read_to_string(&RouteState_Path).map_err(|Error| {
+				format!("boundary: {}: {Error}", RouteState_Path.display())
+			})?;
 
-		let Value:serde_json::Value = serde_json::from_str(&Text)
-			.map_err(|Error| format!("boundary: {}: {Error}", RouteState_Path.display()))?;
+		let Value:serde_json::Value =
+			serde_json::from_str(&Text).map_err(|Error| {
+				format!("boundary: {}: {Error}", RouteState_Path.display())
+			})?;
 
 		if let Some(Items) = Value
 			.pointer("/states/ProductTile")

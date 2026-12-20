@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Scan_Text_Ignores_Comments_And_Names_Code_Hits`: proves `//` comments
-//!   are not facts and code hits are line-numbered.
-//! - `Deps_Of_Reports_Only_Forbidden_Product_Dependencies`: proves the
-//!   manifest scan reports forbidden crates in the three dependency sections
-//!   and ignores product crates.
+//! - `Scan_Text_Ignores_Comments_And_Names_Code_Hits`: proves `//` comments are
+//!   not facts and code hits are line-numbered.
+//! - `Deps_Of_Reports_Only_Forbidden_Product_Dependencies`: proves the manifest
+//!   scan reports forbidden crates in the three dependency sections and ignores
+//!   product crates.
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Mountain tree has
 //!   no forbidden references, research files, forbidden dependencies or local
 //!   classification ledgers, `Silent == 0`, 401 generated rows (401 candidate
@@ -35,7 +35,6 @@
 use std::{collections::BTreeSet, path::Path};
 
 use serde_json::Value;
-
 use Mountain::{
 	Boundary::{self, Deps_Of, Scan_Text},
 	Generated::Index::Surfaces::SURFACES,
@@ -47,11 +46,7 @@ fn Scan_Text_Ignores_Comments_And_Names_Code_Hits() {
 
 	assert_eq!(
 		Scan_Text(Text),
-		vec![
-			(2, "Schema.json"),
-			(3, "Keys.json"),
-			(4, "Protocol.json"),
-		]
+		vec![(2, "Schema.json"), (3, "Keys.json"), (4, "Protocol.json"),]
 	);
 }
 
@@ -75,7 +70,8 @@ fn Current_Tree_Reports_Boundary_State() {
 	let Water = Root.join("..").join("Water").join("Target");
 
 	let Coverage:Value = serde_json::from_str(
-		&std::fs::read_to_string(Water.join("Coverage.json")).expect("read Coverage.json"),
+		&std::fs::read_to_string(Water.join("Coverage.json"))
+			.expect("read Coverage.json"),
 	)
 	.expect("parse Coverage.json");
 
@@ -84,10 +80,8 @@ fn Current_Tree_Reports_Boundary_State() {
 	let mut Classified:BTreeSet<String> = BTreeSet::new();
 
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
-		for Item in Route
-			.get(Key)
-			.and_then(Value::as_array)
-			.expect("route array")
+		for Item in
+			Route.get(Key).and_then(Value::as_array).expect("route array")
 		{
 			if let Some(Name) = Item.as_str() {
 				Classified.insert(Name.to_string());
@@ -123,7 +117,8 @@ fn Current_Tree_Reports_Boundary_State() {
 	assert_eq!(Summary.Unclassified, Expected, "unclassified passthrough rows");
 
 	let RouteState:Value = serde_json::from_str(
-		&std::fs::read_to_string(Water.join("RouteState.json")).expect("read RouteState.json"),
+		&std::fs::read_to_string(Water.join("RouteState.json"))
+			.expect("read RouteState.json"),
 	)
 	.expect("parse RouteState.json");
 
@@ -141,7 +136,11 @@ fn Current_Tree_Reports_Boundary_State() {
 		.filter(|Row| !Product_Tiles.contains(Row.Surface))
 		.count();
 
-	assert_eq!(Summary.Switch_ProductTiles, Product_Tiles.len(), "product tiles");
+	assert_eq!(
+		Summary.Switch_ProductTiles,
+		Product_Tiles.len(),
+		"product tiles"
+	);
 
 	assert_eq!(
 		Summary.Unpromoted_Generated_Rows, Expected_Unpromoted,
@@ -155,7 +154,11 @@ fn Current_Tree_Reports_Boundary_State() {
 	assert!(Detail.contains("candidate 401"), "{Detail}");
 
 	assert!(
-		Detail.contains(&format!("productTiles {} unpromoted {}", Product_Tiles.len(), Expected_Unpromoted)),
+		Detail.contains(&format!(
+			"productTiles {} unpromoted {}",
+			Product_Tiles.len(),
+			Expected_Unpromoted
+		)),
 		"{Detail}"
 	);
 
@@ -164,15 +167,17 @@ fn Current_Tree_Reports_Boundary_State() {
 		"{Detail}"
 	);
 
-	let Passed =
-		Summary.Generated_Candidate_Rows == 0 && Expected.is_empty() && Expected_Unpromoted == 0;
+	let Passed = Summary.Generated_Candidate_Rows == 0
+		&& Expected.is_empty()
+		&& Expected_Unpromoted == 0;
 
 	assert_eq!(Summary.Passed(), Passed, "{Detail}");
 
 	if Passed {
 		assert!(Boundary::Check(Root, &Water).is_ok(), "{Detail}");
 	} else {
-		let Refusal = Boundary::Check(Root, &Water).expect_err("boundary refuses");
+		let Refusal =
+			Boundary::Check(Root, &Water).expect_err("boundary refuses");
 
 		assert!(Refusal.contains("mountain_boundary refused"), "{Refusal}");
 	}

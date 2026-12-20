@@ -323,7 +323,9 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 /// it (`observed`, `policySkipped`, `unobservable` or `control`); the route
 /// partition is the single owner of that decision and Mountain keeps no local
 /// ledger.
-pub(crate) fn Route_Classified(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
+pub(crate) fn Route_Classified(
+	WaterDir:&Path,
+) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("Coverage.json");
 
 	let Text = std::fs::read_to_string(&Path).map_err(|Error| {

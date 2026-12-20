@@ -32,7 +32,14 @@
 
 use Mountain::{
 	Generated::Index::Contract::Surface,
-	VSCodeAPI::workspace::openTextDocument::{EVIDENCE, EVENT, Relay, SURFACE, TILE, Tile},
+	VSCodeAPI::workspace::openTextDocument::{
+		EVENT,
+		EVIDENCE,
+		Relay,
+		SURFACE,
+		TILE,
+		Tile,
+	},
 };
 
 /// The expected relay instruction for `Uri`.
@@ -92,16 +99,12 @@ fn Tile_Implements_Surface_Contract_And_Names_Its_Evidence() {
 	);
 
 	assert!(
-		EVIDENCE
-			.iter()
-			.any(|Row| Row.contains("Model/ModelRouter.rs:93")),
+		EVIDENCE.iter().any(|Row| Row.contains("Model/ModelRouter.rs:93")),
 		"{EVIDENCE:?}"
 	);
 
 	assert!(
-		EVIDENCE
-			.iter()
-			.any(|Row| Row.contains("DispatchMatch.rs:1756")),
+		EVIDENCE.iter().any(|Row| Row.contains("DispatchMatch.rs:1756")),
 		"{EVIDENCE:?}"
 	);
 }

@@ -6,9 +6,9 @@
 //! - `SURFACE`: `VSCodeAPI/workspace/getConfiguration`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
 //! - `Resolve(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`[key]`, `{"key": key}` or `{"0": key}`) and returns the read
-//!   instruction `{"provider":"Configuration:GetConfigurationValue","key":key,"overrides":{}}`;
-//!   an absent or `null` key returns the whole-configuration read
+//!   (`[key]`, `{"key": key}` or `{"0": key}`) and returns the read instruction
+//!   `{"provider":"Configuration:GetConfigurationValue","key":key,"overrides":
+//!   {}}`; an absent or `null` key returns the whole-configuration read
 //!   (`"key":null`), matching the recorded observation `[] -> {}` for
 //!   `workspace.getConfiguration()` with no section.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
@@ -25,8 +25,9 @@
 //! Because: borrowed from
 //! `Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:44-59`
 //! (`Fn`, slot-0 key read through `Configuration::Provider::Trait`) and routed
-//! at `Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs:64-65`
-//! plus `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:1100`.
+//! at `Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs:
+//! 64-65` plus `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:
+//! 1100`.
 
 use serde_json::{Value, json};
 
@@ -67,18 +68,23 @@ fn Key_Of(Args:&Value) -> Option<&Value> {
 /// Returns `Invalid_Args:` for non-JSON `Args` and `Configuration key must be a
 /// string` when a key is supplied but is not a string.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-	let Parsed:Value =
-		serde_json::from_str(Args).map_err(|Error| format!("Invalid_Args:{}", Error))?;
+	let Parsed:Value = serde_json::from_str(Args)
+		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	match Key_Of(&Parsed) {
-		None => Ok(json!({ "provider":PROVIDER, "key":Value::Null, "overrides":{} }).to_string()),
+		None => Ok(
+			json!({ "key":Value::Null, "overrides":{}, "provider":PROVIDER })
+				.to_string(),
+		),
 
-		Some(Value::Null) => {
-			Ok(json!({ "provider":PROVIDER, "key":Value::Null, "overrides":{} }).to_string())
-		},
+		Some(Value::Null) => Ok(
+			json!({ "key":Value::Null, "overrides":{}, "provider":PROVIDER })
+				.to_string(),
+		),
 
 		Some(Value::String(Key)) => {
-			Ok(json!({ "provider":PROVIDER, "key":Key, "overrides":{} }).to_string())
+			Ok(json!({ "key":Key, "overrides":{}, "provider":PROVIDER })
+				.to_string())
 		},
 
 		Some(_) => Err("Configuration key must be a string".to_string()),
