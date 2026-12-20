@@ -4,22 +4,25 @@
 //!
 //! - `CreateWebviewPanelImpl(<Environment>, <ExtensionData>, <ViewType>,
 //!   <Title>, <ShowOptions>, <PanelOptions>, <ContentOptions>) ->
-//!   Result<String, Common::Enum>`: mints a UUID handle, validates content
-//!   options, stores a `WebviewStateDTO` (`SideCarIdentifier = "cocoon-main"`),
-//!   builds a Tauri window at the localhost `WebviewHost` URL with an
-//!   initial-state script, installs the message listener, emits
+//!   Result<String, Error_Common::Enum>`: mints a UUID handle, validates
+//!   content options, stores a `WebviewStateDTO` (`SideCarIdentifier =
+//!   "cocoon-main"`), builds a Tauri window at the localhost `WebviewHost` URL
+//!   with an initial-state script, installs the message listener, emits
 //!   `WebviewCreated` and returns the handle.
 //! - `DisposeWebviewPanelImpl(<Environment>, <Handle>) -> Result<(),
-//!   Common::Enum>`: removes the message listener, closes the window (warning
-//!   on failure), removes `ActiveWebviews` state and emits `WebviewDisposed`.
+//!   Error_Common::Enum>`: removes the message listener, closes the window
+//!   (warning on failure), removes `ActiveWebviews` state and emits
+//!   `WebviewDisposed`.
 //! - `RevealWebviewPanelImpl(<Environment>, <Handle>, <ShowOptions>) ->
-//!   Result<(), Common::Enum>`: shows and focuses the window, sets `IsVisible`,
-//!   emits `WebviewRevealed` and re-emits stored HTML when non-empty.
-//! - Refuses unparseable content options with `Common::Enum::InvalidArgument`
-//!   (mechanism: `serde_json::from_value` `Result`), window create/show/focus
-//!   failure with `UserInterfaceInteraction`, and an emit failure with
-//!   `IPCError` (mechanism: `map_err`); a missing window on dispose or reveal
-//!   is skipped (mechanism: `match`).
+//!   Result<(), Error_Common::Enum>`: shows and focuses the window, sets
+//!   `IsVisible`, emits `WebviewRevealed` and re-emits stored HTML when
+//!   non-empty.
+//! - Refuses unparseable content options with
+//!   `Error_Common::Enum::InvalidArgument` (mechanism: `serde_json::from_value`
+//!   `Result`), window create/show/focus failure with
+//!   `UserInterfaceInteraction`, and an emit failure with `IPCError`
+//!   (mechanism: `map_err`); a missing window on dispose or reveal is skipped
+//!   (mechanism: `match`).
 //!
 //! ## Limits
 //!
@@ -29,7 +32,7 @@
 //! - Dispose does not fail when closing the window fails; it only logs.
 //! - The localhost port fallback is hard-coded.
 
-use Common::{Error::Common, IPC::SkyEvent, Webview};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;
@@ -53,7 +56,7 @@ pub(super) async fn CreateWebviewPanelImpl(
 	panel_options_value:Value,
 
 	content_options_value:Value,
-) -> Result<String, Common::Enum> {
+) -> Result<String, Error_Common::Enum> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = CreateWebviewPanelInner(
@@ -98,7 +101,7 @@ async fn CreateWebviewPanelInner(
 	panel_options_value:Value,
 
 	content_options_value:Value,
-) -> Result<String, Common::Enum> {
+) -> Result<String, Error_Common::Enum> {
 	let handle = Uuid::new_v4().to_string();
 
 	dev_log!(
@@ -113,7 +116,7 @@ async fn CreateWebviewPanelInner(
 		content_options_value.clone(),
 	)
 	.map_err(|error| {
-		Common::Enum::InvalidArgument {
+		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"ContentOptions".into(),
 			Reason:error.to_string(),
 		}
@@ -198,7 +201,9 @@ async fn CreateWebviewPanelInner(
 			error
 		);
 
-		Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
+		Error_Common::Enum::UserInterfaceInteraction {
+			Reason:error.to_string(),
+		}
 	})?;
 
 	// Setup message listener for this Webview
@@ -212,7 +217,7 @@ async fn CreateWebviewPanelInner(
 			json!({ "Handle": handle.clone(), "Title": title_clone, "ViewType": view_type.clone() }),
 		)
 		.map_err(|error| {
-			Common::Enum::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }
+			Error_Common::Enum::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }
 		})?;
 
 	Ok(handle)
@@ -224,7 +229,7 @@ pub(super) async fn DisposeWebviewPanelImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = DisposeWebviewPanelInner(env, handle.clone()).await;
@@ -249,7 +254,7 @@ async fn DisposeWebviewPanelInner(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Disposing WebviewPanel: {}",
@@ -289,7 +294,7 @@ async fn DisposeWebviewPanelInner(
 			json!({ "Handle": handle }),
 		)
 		.map_err(|error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit Webview disposal event: {}",
 					error
@@ -308,7 +313,7 @@ pub(super) async fn RevealWebviewPanelImpl(
 	handle:String,
 
 	show_options_value:Value,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -336,7 +341,7 @@ async fn RevealWebviewPanelInner(
 	handle:String,
 
 	_show_options_value:Value,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Revealing WebviewPanel: {}",
@@ -346,13 +351,13 @@ async fn RevealWebviewPanelInner(
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {
 			webview_window.show().map_err(|error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to show Webview window: {}", error),
 				}
 			})?;
 
 			webview_window.set_focus().map_err(|error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to focus Webview window: {}", error),
 				}
 			})?;
@@ -372,7 +377,7 @@ async fn RevealWebviewPanelInner(
 					json!({ "Handle": handle }),
 				)
 				.map_err(|error| {
-					Common::Enum::IPCError {
+					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to emit Webview revealed event: {}",
 							error

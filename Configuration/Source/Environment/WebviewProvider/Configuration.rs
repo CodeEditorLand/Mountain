@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `SetWebviewOptionsImpl(<Environment>, <Handle>, <Options>) -> Result<(),
-//!   Common::Enum>`: applies the `title` option to the webview window and
+//!   Error_Common::Enum>`: applies the `title` option to the webview window and
 //!   `ActiveWebviews` state, emits `WebviewOptionsChanged` with `{Handle,
 //!   Options}` and records a `webview.setOptions` span.
 //! - `SetWebviewHTMLImpl(<Environment>, <Handle>, <Html>) -> Result<(),
-//!   Common::Enum>`: stores `Html` via `Webviews.SetHtml`, emits
+//!   Error_Common::Enum>`: stores `Html` via `Webviews.SetHtml`, emits
 //!   `WebviewSetHTML` with `{handle, html}` on the window and records a
 //!   `webview.setHtml` span.
 //! - `MUST` emit `WebviewOptionsChanged` even when the window is missing.
-//! - Refuses unparseable options with `Common::Enum::SerializationError`
+//! - Refuses unparseable options with `Error_Common::Enum::SerializationError`
 //!   (mechanism: `serde_json::from_value` `Result`), a title set failure with
 //!   `UserInterfaceInteraction`, a missing window for HTML with
 //!   `WebviewNotFound`, and an emit failure with `IPCError` (mechanism:
@@ -27,7 +27,7 @@
 
 use std::collections::HashMap;
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
@@ -42,7 +42,7 @@ pub(super) async fn SetWebviewOptionsImpl(
 	handle:String,
 
 	options_value:Value,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -70,7 +70,7 @@ async fn SetWebviewOptionsInner(
 	handle:String,
 
 	options_value:Value,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting options for Webview: {}",
@@ -83,7 +83,7 @@ async fn SetWebviewOptionsInner(
 				options_value.clone(),
 			)
 			.map_err(|error| {
-				Common::Enum::SerializationError {
+				Error_Common::Enum::SerializationError {
 					Description:format!(
 						"Failed to parse Webview options: {}",
 						error
@@ -95,7 +95,7 @@ async fn SetWebviewOptionsInner(
 			match M!(options_map |> Key("title") |> Texted) {
 				Some(title) => {
 					webview_window.set_title(title).map_err(|error| {
-						Common::Enum::UserInterfaceInteraction {
+						Error_Common::Enum::UserInterfaceInteraction {
 							Reason:format!(
 								"Failed to set Webview title: {}",
 								error
@@ -130,7 +130,7 @@ async fn SetWebviewOptionsInner(
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit Webview options changed event: {}",
 					error
@@ -148,7 +148,7 @@ pub(super) async fn SetWebviewHTMLImpl(
 	handle:String,
 
 	html:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = SetWebviewHTMLInner(env, handle.clone(), html).await;
@@ -175,7 +175,7 @@ async fn SetWebviewHTMLInner(
 	handle:String,
 
 	html:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
@@ -194,7 +194,7 @@ async fn SetWebviewHTMLInner(
 					json!({ "handle": handle, "html": html }),
 				)
 				.map_err(|error| {
-					Common::Enum::IPCError {
+					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to set Webview HTML: {}",
 							error
@@ -205,6 +205,6 @@ async fn SetWebviewHTMLInner(
 			Ok(())
 		},
 
-		None => Err(Common::Enum::WebviewNotFound { Handle:handle }),
+		None => Err(Error_Common::Enum::WebviewNotFound { Handle:handle }),
 	}
 }

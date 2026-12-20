@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `PostMessageToWebviewImpl(<Environment>, <Handle>, <Message>) ->
-//!   Result<bool, Common::Enum>`: emits a `WebviewMessage` (`MessageType =
-//!   "request"`, `Source = Some("host")`) on `WebviewPostMessage`; returns
+//!   Result<bool, Error_Common::Enum>`: emits a `WebviewMessage` (`MessageType
+//!   = "request"`, `Source = Some("host")`) on `WebviewPostMessage`; returns
 //!   `true` when sent and `false` when the window is missing.
 //! - `SetupWebviewMessageListenerImpl(<Environment>, <Handle>) -> Result<(),
-//!   Common::Enum>`: listens for `webview-message` on the window and forwards
-//!   `{handle, message}` to Cocoon as `webview.message`; non-JSON payloads are
-//!   wrapped as a JSON string.
+//!   Error_Common::Enum>`: listens for `webview-message` on the window and
+//!   forwards `{handle, message}` to Cocoon as `webview.message`; non-JSON
+//!   payloads are wrapped as a JSON string.
 //! - `RemoveWebviewMessageListenerImpl(<Environment>, <Handle>)`: logs only.
 //! - Refuses a missing window with `Ok(false)` (post) or a skipped listener; an
-//!   emit failure with `Common::Enum::IPCError` (mechanism: `map_err`); a
+//!   emit failure with `Error_Common::Enum::IPCError` (mechanism: `map_err`); a
 //!   notify failure is logged (mechanism: `match` on the `Result`).
 //!
 //! ## Limits
@@ -26,7 +26,7 @@
 
 use std::collections::HashMap;
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Emitter, Listener, Manager};
@@ -71,7 +71,7 @@ pub(super) async fn PostMessageToWebviewImpl(
 	handle:String,
 
 	message:Value,
-) -> Result<bool, Common::Enum> {
+) -> Result<bool, Error_Common::Enum> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = PostMessageToWebviewInner(env, handle.clone(), message).await;
@@ -100,7 +100,7 @@ async fn PostMessageToWebviewInner(
 	handle:String,
 
 	message:Value,
-) -> Result<bool, Common::Enum> {
+) -> Result<bool, Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Posting message to Webview: {}",
@@ -125,7 +125,7 @@ async fn PostMessageToWebviewInner(
 					webview_message,
 				)
 				.map_err(|error| {
-					Common::Enum::IPCError {
+					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to post message to Webview: {}",
 							error
@@ -165,7 +165,7 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting up message listener for Webview: {}",
