@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads a terminal
-//!   id from `Arguments[0]` (number or `{id}`) and returns `{id, pid}` from
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads a terminal id
+//!   from `Arguments[0]` (number or `{id}`) and returns `{id, pid}` from
 //!   `GetTerminalProcessID` when the terminal exists.
 //! - `MUST` treat id `0` as absent and return `null`.
 //! - Refuses an unknown terminal id when `GetTerminalProcessID` returns

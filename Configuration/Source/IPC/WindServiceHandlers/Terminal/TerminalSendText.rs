@@ -5,8 +5,8 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: writes the string
 //!   in `Arguments[1]` to the stdin of terminal id `Arguments[0]` and returns
 //!   `null`.
-//! - Refuses a missing or non-integer id when `Arguments[0]` is absent or not
-//!   a `u64` (mechanism: `Result` via `ok_or_else`).
+//! - Refuses a missing or non-integer id when `Arguments[0]` is absent or not a
+//!   `u64` (mechanism: `Result` via `ok_or_else`).
 //! - Refuses send failures when `SendTextToTerminal` returns `Err` (mechanism:
 //!   `Result` via `Context("terminal:sendText failed")`).
 //!

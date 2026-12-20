@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: respawns each
-//!   `{id, shellLaunchConfig, processDetails}` entry in the `Arguments[0]`
-//!   array through `CreateTerminal` and records old-to-new id mappings in
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: respawns each `{id,
+//!   shellLaunchConfig, processDetails}` entry in the `Arguments[0]` array
+//!   through `CreateTerminal` and records old-to-new id mappings in
 //!   `RevivedIDMap` when both ids are non-zero.
 //! - `MUST` skip entries with an empty `shellLaunchConfig.executable`.
 //! - Refuses non-array, missing or empty arguments by returning `null`
 //!   (mechanism: `match`/early return).
-//! - Refuses per-terminal create failures by logging and continuing
-//!   (mechanism: `match`).
+//! - Refuses per-terminal create failures by logging and continuing (mechanism:
+//!   `match`).
 //!
 //! ## Limits
 //!

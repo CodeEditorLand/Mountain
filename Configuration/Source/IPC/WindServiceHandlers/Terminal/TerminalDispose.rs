@@ -5,8 +5,8 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: disposes the
 //!   terminal id in `Arguments[0]` and returns `null`.
 //! - `MUST` be idempotent: unknown ids succeed without error.
-//! - Refuses a missing or non-integer id when `Arguments[0]` is absent or not
-//!   a `u64` (mechanism: `Result` via `ok_or_else`).
+//! - Refuses a missing or non-integer id when `Arguments[0]` is absent or not a
+//!   `u64` (mechanism: `Result` via `ok_or_else`).
 //! - Refuses dispose failures when `DisposeTerminal` returns `Err` (mechanism:
 //!   `Result` via `Context("terminal:dispose failed")`).
 //!

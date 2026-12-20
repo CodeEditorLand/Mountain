@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<RunTime>) -> Result<Value, String>`: returns one
 //!   `ISerializedTerminalState` object per active terminal with `id`,
-//!   `shellLaunchConfig`, `processDetails`, `orphanQuestionReply: false`,
-//!   empty `replayEvent` and a shared `timestamp`.
+//!   `shellLaunchConfig`, `processDetails`, `orphanQuestionReply: false`, empty
+//!   `replayEvent` and a shared `timestamp`.
 //! - `MUST` return an empty array when no terminals are active.
 //!
 //! ## Limits

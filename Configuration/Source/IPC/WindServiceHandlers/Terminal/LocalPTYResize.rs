@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads
-//!   `[id, cols, rows]` or `{id, cols, rows}` (defaults `80`x`24`) and calls
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads `[id, cols,
+//!   rows]` or `{id, cols, rows}` (defaults `80`x`24`) and calls
 //!   `ResizeTerminal`.
 //! - `MUST` clamp `cols` and `rows` to at least `1`.
 //! - `MUST` return `null` without calling the provider when the id is `0`.

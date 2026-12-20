@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: hides the terminal
 //!   id in `Arguments[0]` and returns `null`.
-//! - `MUST NOT` dispose the underlying PTY; `TerminalShow` can reopen the
-//!   same session.
+//! - `MUST NOT` dispose the underlying PTY; `TerminalShow` can reopen the same
+//!   session.
 //! - Refuses hide failures when `HideTerminal` returns `Err` (mechanism:
 //!   `Result` via `Context("terminal:hide failed")`).
 //!

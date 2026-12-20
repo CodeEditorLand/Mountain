@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `route(<RunTime>, <ApplicationHandle>, <Command>, <Arguments>) -> Option<Result<Value, String>>`:
-//!   dispatches `terminal:*` and `localPty:*` commands to sibling handlers or
-//!   inline handlers and returns `Some(result)` for a handled command.
+//! - `route(<RunTime>, <ApplicationHandle>, <Command>, <Arguments>) ->
+//!   Option<Result<Value, String>>`: dispatches `terminal:*` and `localPty:*`
+//!   commands to sibling handlers or inline handlers and returns `Some(result)`
+//!   for a handled command.
 //! - `MUST` return `None` for an unhandled command (mechanism: `Fallback: None`
 //!   in `Connective::Lookup!`).
 //! - `MUST` keep `localPty:createProcess` as a bare integer id and
@@ -16,8 +17,8 @@
 //!
 //! - Does not validate payload shapes beyond the coercers it calls.
 //! - Does not implement terminal host features Mountain lacks (detached
-//!   pty-host, WSL path translation); those commands acknowledge with `null`
-//!   or an empty array.
+//!   pty-host, WSL path translation); those commands acknowledge with `null` or
+//!   an empty array.
 //! - `route` returns `Option`, so an unknown command is not an error here.
 
 use std::sync::Arc;

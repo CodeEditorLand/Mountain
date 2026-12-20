@@ -8,8 +8,8 @@
 //! - `MUST` skip non-existent shells and deduplicate paths already added.
 //! - `MUST` ignore a missing or unreadable `/etc/shells`.
 //! - On Unix `MUST` mark a profile default when its path equals `$SHELL`
-//!   (fallback `/bin/sh`); on Windows `MUST` mark only the first existing
-//!   shell default.
+//!   (fallback `/bin/sh`); on Windows `MUST` mark only the first existing shell
+//!   default.
 //!
 //! ## Limits
 //!

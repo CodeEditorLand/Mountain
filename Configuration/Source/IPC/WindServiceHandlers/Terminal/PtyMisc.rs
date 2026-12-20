@@ -11,8 +11,8 @@
 //! - `Clear_Buffer(<Arguments>) -> Result<Value, String>`: drops the replay
 //!   buffer for a positive id and returns `null`.
 //! - `Send_Signal(<RunTime>, <Arguments>) -> Result<Value, String>`: sends
-//!   `kill -s <Signal>` to the terminal's pid on Unix, or does nothing when
-//!   the id or signal is missing.
+//!   `kill -s <Signal>` to the terminal's pid on Unix, or does nothing when the
+//!   id or signal is missing.
 //! - `Shutdown_All(<RunTime>) -> Result<Value, String>`: disposes every active
 //!   terminal and returns `null`.
 //! - `Acknowledge() -> Result<Value, String>`: returns `null` for detached-pty
