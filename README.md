@@ -276,7 +276,7 @@ graph LR
         end
         subgraph RUNTIME["RunTime/ - Effect Engine"]
             AppRunTime["ApplicationRunTime ⚙️"]:::mountain
-            EnvProviders["Environment/ Providers\n(FS · Terminal · SCM · UI · Storage...)"]:::mountain
+            EnvProviders["Environment/ Providers\n(FS \ Terminal \ SCM \ UI \ Storage...)"]:::mountain
         end
         subgraph IPC_LAYER["IPC/ - Tauri IPC Server"]
             WindHandlers["WindServiceHandlers 🔌"]:::ipc
@@ -289,7 +289,7 @@ graph LR
             CocoonRPC["CocoonService handlers"]:::mountain
         end
         subgraph BUILD["Maintain::Build::Mountain - Build Pipeline"]
-            Emitters["Maintain/.../Build/Mountain/ - Cfg · Environment · Model · Registry · Tauri"]:::water
+            Emitters["Maintain/.../Build/Mountain/ - Cfg \ Environment \ Model \ Registry \ Tauri"]:::water
         end
         CommonCrate["Common 🧑🏻‍🏭 - Traits & DTOs 📐"]:::common
 

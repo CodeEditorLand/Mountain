@@ -78,31 +78,47 @@ pub fn CreateEffect<R:Runtime>(
 				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				let (command_id, args) = match Parameters.as_object() {
-					Some(Object) => {
-						let ID =
-							M!(Alias_Owned(Object, "command", "commandId", ""));
+				// The `VSCodeAPI/commands/executeCommand` tile owns id/args
+				// extraction and the Cocoon fallback shape; this effect keeps
+				// the executor call and the proxy.
+				let Params_JSON =
+					serde_json::to_string(&Parameters).unwrap_or_else(|_| "{}".to_string());
 
-						let A = M!(Object
-							|> Key("args")
-							|> Clone
-							|> Or(M!(Object |> Key("arguments") |> Clone |> Null)));
+				let Instruction =
+					crate::VSCodeAPI::commands::executeCommand::Resolve(&Params_JSON)
+						.unwrap_or_else(|_| "{}".to_string());
 
-						(ID, A)
-					},
+				let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
-					None => {
-						let ID = StringAt(&Parameters, 0);
+				let command_id = Parsed
+					.get("command")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
 
-						let A = ValAt(&Parameters, 1);
-
-						(ID, A)
-					},
-				};
+				let args = Parsed.get("args").cloned().unwrap_or(Value::Null);
 
 				let FallbackID = command_id.clone();
 
 				let FallbackArgs = args.clone();
+
+				let Fallback = Parsed.get("fallback").cloned().unwrap_or(Value::Null);
+
+				let Fallback_Method = Fallback
+					.get("method")
+					.and_then(Value::as_str)
+					.unwrap_or("ExecuteContributedCommand")
+					.to_string();
+
+				let Fallback_Params = Fallback
+					.get("params")
+					.cloned()
+					.unwrap_or_else(|| json!([FallbackID, FallbackArgs]));
+
+				let Fallback_Timeout = Fallback
+					.get("timeoutMs")
+					.and_then(Value::as_u64)
+					.unwrap_or(30_000);
 
 				match M!(command_executor.ExecuteCommand(command_id, args).await |> Text)
 				{
@@ -117,9 +133,9 @@ pub fn CreateEffect<R:Runtime>(
 						ProxyCocoon(
 							&run_time,
 							Target::Enum::ExtHostCommands,
-							"ExecuteContributedCommand",
-							json!([FallbackID, FallbackArgs]),
-							30_000,
+							&Fallback_Method,
+							Fallback_Params,
+							Fallback_Timeout,
 						)
 						.await
 					},
@@ -134,9 +150,37 @@ pub fn CreateEffect<R:Runtime>(
 				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				let command_id = StringAt(&Parameters, 0);
+				// The `VSCodeAPI/commands/executeCommand` tile owns id/args
+				// extraction and the Cocoon fallback shape.
+				let Params_JSON =
+					serde_json::to_string(&Parameters).unwrap_or_else(|_| "{}".to_string());
 
-				let args = ValAt(&Parameters, 1);
+				let Instruction =
+					crate::VSCodeAPI::commands::executeCommand::Resolve(&Params_JSON)
+						.unwrap_or_else(|_| "{}".to_string());
+
+				let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+
+				let command_id = Parsed
+					.get("command")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let args = Parsed.get("args").cloned().unwrap_or(Value::Null);
+
+				let Fallback = Parsed.get("fallback").cloned().unwrap_or(Value::Null);
+
+				let Fallback_Method = Fallback
+					.get("method")
+					.and_then(Value::as_str)
+					.unwrap_or("ExecuteContributedCommand")
+					.to_string();
+
+				let Fallback_Timeout = Fallback
+					.get("timeoutMs")
+					.and_then(Value::as_u64)
+					.unwrap_or(30_000);
 
 				// Capture before the move so the tier-gated dual-emit can
 				// reuse them. The executor consumes both by value.
@@ -164,9 +208,14 @@ pub fn CreateEffect<R:Runtime>(
 						ProxyCocoon(
 							&run_time,
 							Target::Enum::ExtHostCommands,
-							"ExecuteContributedCommand",
-							json!([BroadcastID.clone(), BroadcastArgs.clone()]),
-							30_000,
+							&Fallback_Method,
+							Fallback
+								.get("params")
+								.cloned()
+								.unwrap_or_else(|| {
+									json!([BroadcastID.clone(), BroadcastArgs.clone()])
+								}),
+							Fallback_Timeout,
 						)
 						.await
 					},

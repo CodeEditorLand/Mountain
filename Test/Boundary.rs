@@ -144,9 +144,21 @@ fn Current_Tree_Reports_Boundary_State() {
 		.map(str::to_string)
 		.collect();
 
+	let Classified_States:BTreeSet<String> = RouteState
+		.pointer("/states/Classified")
+		.and_then(Value::as_array)
+		.expect("states.Classified")
+		.iter()
+		.filter_map(Value::as_str)
+		.map(str::to_string)
+		.collect();
+
 	let Expected_Unpromoted = SURFACES
 		.iter()
-		.filter(|Row| !Product_Tiles.contains(Row.Surface))
+		.filter(|Row| {
+			!Product_Tiles.contains(Row.Surface)
+				&& !Classified_States.contains(Row.Surface)
+		})
 		.count();
 
 	let Corroborated:BTreeSet<String> = RouteState
@@ -158,9 +170,25 @@ fn Current_Tree_Reports_Boundary_State() {
 		.map(str::to_string)
 		.collect();
 
+	let Promoted:BTreeSet<String> = RouteState
+		.get("promotions")
+		.and_then(Value::as_array)
+		.expect("promotions")
+		.iter()
+		.filter(|Item| {
+			Item.get("Corroborated").and_then(Value::as_bool) == Some(true)
+				&& Item.get("Gate").and_then(Value::as_bool) == Some(true)
+				&& Item.get("To").and_then(Value::as_str) == Some("ProductTile")
+		})
+		.filter_map(|Item| Item.get("Surface").and_then(Value::as_str))
+		.map(str::to_string)
+		.collect();
+
 	let Expected_Uncorroborated:Vec<String> = Product_Tiles
 		.iter()
-		.filter(|Surface| !Corroborated.contains(*Surface))
+		.filter(|Surface| {
+			!Corroborated.contains(*Surface) && !Promoted.contains(*Surface)
+		})
 		.cloned()
 		.collect();
 
@@ -174,6 +202,18 @@ fn Current_Tree_Reports_Boundary_State() {
 		Summary.Switch_Corroborated,
 		Corroborated.len(),
 		"corroborated rows"
+	);
+
+	assert_eq!(
+		Summary.Switch_Classified,
+		Classified_States.len(),
+		"classified rows"
+	);
+
+	assert_eq!(
+		Summary.Switch_Promoted,
+		Promoted.len(),
+		"promoted rows"
 	);
 
 	assert_eq!(
@@ -200,10 +240,12 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(
 		Detail.contains(&format!(
-			"productTiles {} unpromoted {} corroborated {} uncorroborated {}",
+			"productTiles {} classified {} unpromoted {} corroborated {} promoted {} uncorroborated {}",
 			Product_Tiles.len(),
+			Classified_States.len(),
 			Expected_Unpromoted,
 			Corroborated.len(),
+			Promoted.len(),
 			Expected_Uncorroborated.len()
 		)),
 		"{Detail}"

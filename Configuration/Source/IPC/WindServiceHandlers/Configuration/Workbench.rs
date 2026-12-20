@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(RunTime, _Arguments) -> Result<Value, String>`: returns the merged
+//! - `Fn(RunTime, _Arguments) -> Result<Value, String>`: asks the
+//!   `VSCodeAPI/workspace/getConfiguration` tile for the whole-configuration
+//!   instruction (`Resolve("[]")` -> `key: null`) and returns the merged
 //!   workbench configuration from the configuration provider with default
 //!   overrides.
 //! - `MUST` ignore `_Arguments`.
@@ -36,13 +38,24 @@ pub async fn Fn(
 		Environment::Requires::Trait as _,
 	};
 
+	let Instruction = crate::VSCodeAPI::workspace::getConfiguration::Resolve("[]")
+		.unwrap_or_else(|_| "{}".to_string());
+
+	let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+
+	let Key:Option<String> = match Parsed.get("key") {
+		Some(Value::String(Text)) => Some(Text.clone()),
+
+		_ => None,
+	};
+
 	let provider:Arc<dyn Configuration::Provider::Trait> =
 		RunTime.Environment.Require();
 
 	dev_log!("config", "workbench config retrieved");
 
 	Ok(provider
-		.GetConfigurationValue(None, Overrides::Struct::default())
+		.GetConfigurationValue(Key, Overrides::Struct::default())
 		.await
 		.map_err(|Error| {
 			format!("Failed to get workbench configuration: {}", Error)

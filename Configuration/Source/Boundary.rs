@@ -29,9 +29,10 @@
 //! - `Summary::Passed`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, `Silent == 0`, `Unclassified` empty,
 //!   `Generated_Candidate_Rows == 0`, `Unpromoted_Generated_Rows == 0` (every
-//!   generated surface row is a `ProductTile`), `Uncorroborated_ProductTiles`
-//!   empty (no `ProductTile` without `Corroborated`, the switch no-jump rule)
-//!   and `Plane_Declared`.
+//!   generated surface row is a `ProductTile` or `Classified`), `Uncorroborated_ProductTiles`
+//!   empty (every `ProductTile` is in `states.Corroborated` or carries a
+//!   `promotions` entry with `Corroborated && Gate && To == "ProductTile"`, the
+//!   switch no-jump rule) and `Plane_Declared`.
 //! - `Check(MountainRoot, WaterDir) -> Result<String, String>`: hard gate.
 //! - `MUST NOT` read a source key to decide: the only external inputs are the
 //!   Water route partition (`Coverage.json` `route`) and the switch ledger
@@ -122,6 +123,12 @@ pub struct Summary {
 	/// `states.Corroborated` count in the Water switch ledger.
 	pub Switch_Corroborated:usize,
 
+	/// `states.Classified` count in the Water switch ledger.
+	pub Switch_Classified:usize,
+
+	/// Promotions with `Corroborated && Gate` to `ProductTile`.
+	pub Switch_Promoted:usize,
+
 	/// Generated surface rows whose surface is not a `ProductTile`.
 	pub Unpromoted_Generated_Rows:usize,
 
@@ -160,8 +167,8 @@ impl Summary {
 		format!(
 			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
 			 {} facades {}; generated rows {} candidate {}; productTiles {} \
-			 unpromoted {} corroborated {} uncorroborated {}; unclassified {}; \
-			 silent {}; plane {}",
+			 classified {} unpromoted {} corroborated {} promoted {} \
+			 uncorroborated {}; unclassified {}; silent {}; plane {}",
 			self.Files_Scanned,
 			self.Forbidden_Refs.len(),
 			self.Research_Files.len(),
@@ -171,8 +178,10 @@ impl Summary {
 			self.Generated_Rows,
 			self.Generated_Candidate_Rows,
 			self.Switch_ProductTiles,
+			self.Switch_Classified,
 			self.Unpromoted_Generated_Rows,
 			self.Switch_Corroborated,
+			self.Switch_Promoted,
 			self.Uncorroborated_ProductTiles.len(),
 			self.Unclassified.len(),
 			self.Silent,
@@ -430,6 +439,10 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	let mut Corroborated:BTreeSet<String> = BTreeSet::new();
 
+	let mut Promoted:BTreeSet<String> = BTreeSet::new();
+
+	let mut Classified_States:BTreeSet<String> = BTreeSet::new();
+
 	let RouteState_Path = WaterDir.join("RouteState.json");
 
 	if RouteState_Path.is_file() {
@@ -458,6 +471,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		for (Key, Set) in [
 			("ProductTile", &mut Product_Tiles),
 			("Corroborated", &mut Corroborated),
+			("Classified", &mut Classified_States),
 		] {
 			if let Some(Items) = Value
 				.pointer(&format!("/states/{}", Key))
@@ -470,21 +484,68 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 				}
 			}
 		}
+
+		// A `ProductTile` that left `Corroborated` through a promotion keeps
+		// its corroboration evidence: `Corroborated && Gate && To ==
+		// "ProductTile"` is the switch's only legal promotion.
+		if let Some(Items) = Value
+			.get("promotions")
+			.and_then(serde_json::Value::as_array)
+		{
+			for Item in Items {
+				let Surface = Item
+					.get("Surface")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("");
+
+				let Corroborated_Flag = Item
+					.get("Corroborated")
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(false);
+
+				let Gate = Item
+					.get("Gate")
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(false);
+
+				let To = Item
+					.get("To")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("");
+
+				if !Surface.is_empty()
+					&& Corroborated_Flag
+					&& Gate
+					&& To == "ProductTile"
+				{
+					Promoted.insert(Surface.to_string());
+				}
+			}
+		}
 	}
 
 	Summary.Switch_ProductTiles = Product_Tiles.len();
 
 	Summary.Switch_Corroborated = Corroborated.len();
 
+	Summary.Switch_Classified = Classified_States.len();
+
+	Summary.Switch_Promoted = Promoted.len();
+
 	Summary.Uncorroborated_ProductTiles = Product_Tiles
 		.iter()
-		.filter(|Surface| !Corroborated.contains(*Surface))
+		.filter(|Surface| {
+			!Corroborated.contains(*Surface) && !Promoted.contains(*Surface)
+		})
 		.cloned()
 		.collect();
 
 	Summary.Unpromoted_Generated_Rows = SURFACES
 		.iter()
-		.filter(|Row| !Product_Tiles.contains(Row.Surface))
+		.filter(|Row| {
+			!Product_Tiles.contains(Row.Surface)
+				&& !Classified_States.contains(Row.Surface)
+		})
 		.count();
 
 	let Readme = std::fs::read_to_string(MountainRoot.join("README.md"))
