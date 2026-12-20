@@ -374,10 +374,12 @@ mod Test {
 	/// strings.
 	#[test]
 	fn scalar_leaves_flatten_and_structured_keys_encode() {
+		// `vscode.allowedHarnesses` is nested upstream (`readNestedManagedKey`
+		// splits on `.`); a flat literal key with a dot is not a structured key.
 		let Raw = json!({
 			"permissions": { "allow": ["Bash(ls)"], "defaultMode": "assisted" },
 			"telemetry": { "enabled": true },
-			"vscode.allowedHarnesses": ["local"],
+			"vscode": { "allowedHarnesses": ["local"] },
 		});
 
 		let Bag = Managed(&Raw);

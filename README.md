@@ -562,17 +562,19 @@ cargo build --release -p Mountain
 
 ```bash
 # Default: ExtensionHostCocoon, MistNative, AirIntegration, terminals,
-# debug-protocol, scm-support, child-processes, Development, ExtensionHost
+# debug-protocol, scm-support, child-processes, Development,
+# Water_Generated, Water_Override, ExtensionHost
 cargo build --release
 
-# Compile Water's generated tile tree; ProviderLookup consults
-# Generated::Matrix::TILE between the manual match and Passthrough
+# Water_Generated and Water_Override are part of `default`: the product build
+# compiles the ProductTile generated tree (`Contract`/`Surfaces`/`RPC`/
+# `Matrix`) and the override overlay, and `Tile::Dispatch` routes IPC/RPC
+# handlers through `ProviderLookup::Handle`. Passing them explicitly is a no-op.
 cargo build --release --features Water_Generated
-
-# Mountain's authored override tree (implies Water_Generated; overrides win)
 cargo build --release --features Water_Override
 
-# Minimal build (no extension host, no terminals)
+# Minimal build (no extension host, no terminals, no generated tree; the
+# unconditional manual tiles + Relay fallback still compile)
 cargo build --release --no-default-features --features "MistNative"
 
 # Research-preview in-process debugger (started only when DebugREPL=1)
@@ -585,14 +587,14 @@ cargo build --features trace
 ### Test 🧪
 
 ```bash
-# The Assembly test target (Test/Assembly.rs)
+# All test targets (the ProductTile tree is compiled by default)
 cargo test -p Mountain
 
 # With the Test feature
 cargo test -p Mountain --features Test
 
-# Tile, boundary and route gates (Water_Generated + Water_Override)
-cargo test -p Mountain --features Water_Generated,Water_Override \
+# Tile, boundary and route gates
+cargo test -p Mountain \
   --test Discard --test OpenTextDocument --test TileCohort \
   --test Boundary --test RPC_Route_Gate --test ProviderLookup --test RPC_Dispatch
 ```

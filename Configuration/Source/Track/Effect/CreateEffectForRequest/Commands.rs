@@ -84,11 +84,11 @@ pub fn CreateEffect<R:Runtime>(
 				let Params_JSON = serde_json::to_string(&Parameters)
 					.unwrap_or_else(|_| "{}".to_string());
 
-				let Instruction =
-					crate::VSCodeAPI::commands::executeCommand::Resolve(
-						&Params_JSON,
-					)
-					.unwrap_or_else(|_| "{}".to_string());
+				let Instruction = crate::Tile::Dispatch(
+					crate::VSCodeAPI::commands::executeCommand::SURFACE,
+					&Params_JSON,
+				)
+				.unwrap_or_else(|_| "{}".to_string());
 
 				let Parsed:Value =
 					serde_json::from_str(&Instruction).unwrap_or(Value::Null);
@@ -159,11 +159,11 @@ pub fn CreateEffect<R:Runtime>(
 				let Params_JSON = serde_json::to_string(&Parameters)
 					.unwrap_or_else(|_| "{}".to_string());
 
-				let Instruction =
-					crate::VSCodeAPI::commands::executeCommand::Resolve(
-						&Params_JSON,
-					)
-					.unwrap_or_else(|_| "{}".to_string());
+				let Instruction = crate::Tile::Dispatch(
+					crate::VSCodeAPI::commands::executeCommand::SURFACE,
+					&Params_JSON,
+				)
+				.unwrap_or_else(|_| "{}".to_string());
 
 				let Parsed:Value =
 					serde_json::from_str(&Instruction).unwrap_or(Value::Null);

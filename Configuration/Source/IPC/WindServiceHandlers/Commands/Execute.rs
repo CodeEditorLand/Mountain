@@ -51,7 +51,10 @@ pub async fn Fn(
 				.unwrap_or_else(|_| "[]".to_string());
 
 			let Instruction =
-				crate::VSCodeAPI::commands::executeCommand::Resolve(&Args_JSON)
+				crate::Tile::Dispatch(
+				crate::VSCodeAPI::commands::executeCommand::SURFACE,
+				&Args_JSON,
+			)
 					.unwrap_or_else(|_| "{}".to_string());
 
 			let Parsed:Value =

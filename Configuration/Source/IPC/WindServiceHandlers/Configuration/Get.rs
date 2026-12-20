@@ -51,7 +51,10 @@ pub async fn Fn(
 		serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
 	let Instruction =
-		crate::VSCodeAPI::workspace::getConfiguration::Resolve(&Args_JSON)?;
+		crate::Tile::Dispatch(
+		crate::VSCodeAPI::workspace::getConfiguration::SURFACE,
+		&Args_JSON,
+	)?;
 
 	let Parsed:Value = serde_json::from_str(&Instruction)
 		.map_err(|Error| format!("Invalid_Tile_Instruction:{}", Error))?;

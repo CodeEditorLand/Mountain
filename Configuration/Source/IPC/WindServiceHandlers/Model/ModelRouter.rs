@@ -97,7 +97,10 @@ pub(crate) async fn route(
 				let Args_JSON =
 					serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
-				if let Ok(Text) = crate::VSCodeAPI::workspace::openTextDocument::Relay(&Args_JSON)
+				if let Ok(Text) = crate::Tile::Dispatch(
+					crate::VSCodeAPI::workspace::openTextDocument::SURFACE,
+					&Args_JSON,
+				)
 
 				{
 					if let Ok(Value::Object(Fields)) = serde_json::from_str::<Value>(&Text) {

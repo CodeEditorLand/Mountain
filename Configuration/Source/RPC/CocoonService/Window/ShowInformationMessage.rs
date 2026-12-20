@@ -46,7 +46,10 @@ pub async fn Fn(
 	.to_string();
 
 	let Instruction =
-		crate::VSCodeAPI::window::showInformationMessage::Resolve(&Params_JSON)
+		crate::Tile::Dispatch(
+		crate::VSCodeAPI::window::showInformationMessage::SURFACE,
+		&Params_JSON,
+	)
 			.unwrap_or_else(|_| "{}".to_string());
 
 	let Parsed:serde_json::Value =

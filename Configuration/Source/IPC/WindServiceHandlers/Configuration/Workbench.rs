@@ -39,7 +39,10 @@ pub async fn Fn(
 	};
 
 	let Instruction =
-		crate::VSCodeAPI::workspace::getConfiguration::Resolve("[]")
+		crate::Tile::Dispatch(
+		crate::VSCodeAPI::workspace::getConfiguration::SURFACE,
+		"[]",
+	)
 			.unwrap_or_else(|_| "{}".to_string());
 
 	let Parsed:Value =

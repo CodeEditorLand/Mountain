@@ -550,6 +550,31 @@ fn Every_Generated_Surface_Has_An_Owner() {
 }
 
 #[test]
+fn Tile_Dispatch_Is_The_Runtime_Boundary() {
+	assert_eq!(
+		Mountain::Tile::Dispatch(
+			"VSCodeAPI/workspace/openTextDocument",
+			r#"["file:///a.ts"]"#
+		)
+		.expect("dispatch"),
+		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"VSCodeAPI/workspace/openTextDocument",
+			r#"["file:///a.ts"]"#,
+		)
+		.expect("registry")
+	);
+
+	let Relay = Parsed(
+		&Mountain::Tile::Dispatch("VSCodeAPI/workspace/applyEdit", "[]")
+			.expect("relay fallback"),
+	);
+
+	assert_eq!(Relay["provider"], json!("Cocoon"));
+
+	assert_eq!(Relay["surface"], json!("VSCodeAPI/workspace/applyEdit"));
+}
+
+#[test]
 fn Tile_Path_Scheme_Round_Trips_Manual_Files() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 

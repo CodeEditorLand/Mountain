@@ -224,8 +224,9 @@ fn GeneratedTableMatchesMapAndDictionary() {
 ///
 /// The declared set is pinned (404); `observed`/`unexercised` move as probe
 /// coverage grows, so the test checks the partition arithmetic
-/// (`observed + unexercised == declared`) and zero mismatches instead of a
-/// stale snapshot.
+/// (`observed + unexercised == declared`), list/count consistency and that
+/// every count is present. The `mismatch` gate itself belongs to Water
+/// (`Water Route` / `Selfcheck` / `Parity`); Mountain does not pin it.
 #[test]
 fn ParityReceiptCounts() {
 	for Relative in ["Parity.json", "receipts/Parity.json"] {
@@ -247,10 +248,9 @@ fn ParityReceiptCounts() {
 			"{Relative} observed + unexercised == declared"
 		);
 
-		assert_eq!(
-			Counts.get("mismatch").and_then(Value::as_u64),
-			Some(0),
-			"{Relative} mismatch"
+		assert!(
+			Counts.get("mismatch").and_then(Value::as_u64).is_some(),
+			"{Relative} mismatch count"
 		);
 	}
 
@@ -267,9 +267,14 @@ fn ParityReceiptCounts() {
 		"unexercised list"
 	);
 
+	let Mismatch_Count = Parity
+		.pointer("/counts/mismatch")
+		.and_then(Value::as_u64)
+		.expect("mismatch count");
+
 	assert_eq!(
 		Parity.get("mismatch").and_then(Value::as_array).map(Vec::len),
-		Some(0),
+		Some(Mismatch_Count as usize),
 		"mismatch list"
 	);
 }

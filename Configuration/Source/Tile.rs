@@ -16,19 +16,25 @@
 //!   surface id; empty when the manual tree matches
 //!   `Configuration/Source/<Surface>.rs`.
 //! - `Handle(Surface, Args) -> Option<Result<String, String>>`: returns
-//!   `Some(Tile.Handle(Args))` when `Surface` has a manual tile,
+//!   `Some(tile decision)` when `Surface` has a manual tile,
 //!   `Some(RPC::Family::Handle(Surface, Args))` for any `ExtHostRPC/...`
-//!   surface, and `None` otherwise, so dispatch precedence is manual -> RPC
-//!   family -> Override -> Generated -> Relay (Passthrough fallback, applied by
-//!   `ProviderLookup::Handle`).
+//!   surface under `Water_Generated`, and `None` otherwise, so dispatch
+//!   precedence is manual -> RPC family -> Override -> Generated -> Relay
+//!   (Passthrough fallback, applied by `ProviderLookup::Handle`).
+//! - `Dispatch(Surface, Args) -> Result<String, String>`: the runtime call
+//!   boundary used by the IPC/RPC handlers. Under `Water_Generated` it is
+//!   `ProviderLookup::Handle(Surface, Args)` (full registry precedence);
+//!   without the generated tree it falls back to `Handle` (manual tiles) and
+//!   `Relay::Relay`.
 //! - `MUST` compare against each tile's `SURFACE` const, never a duplicated
 //!   string literal.
 //! - Refuses nothing: `None` means "no manual tile" (mechanism: `Option`).
 //!
 //! ## Limits
 //!
-//! - Only compiled with `Water_Generated` (the `Surface` trait and every tile
-//!   are generated-contract implementors).
+//! - `TILES`, `Known`, `Evidence_Of`, `Family_Evidence`, `Evidence_Errors`,
+//!   `Path_Errors` and the `RPC::Family` branch require `Water_Generated` (the
+//!   generated tree); `Handle` and `Dispatch` compile in both feature sets.
 //! - Pure decision only: the caller performs the transport side effects.
 //! - `Evidence_Errors` checks the file and line range, not the semantic truth
 //!   of the description text.
@@ -206,46 +212,66 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 
 /// Dispatches `Surface` to its manual tile or the generic RPC family, or
 /// `None` when neither serves it.
-#[cfg(feature = "Water_Generated")]
+///
+/// Compiles in both feature sets: the manual tiles' pure decision functions are
+/// unconditional; the `RPC::Family` branch exists under `Water_Generated`.
 pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-	use crate::Generated::Index::Contract::Surface as Trait;
-
 	if Surface == crate::VSCodeAPI::commands::executeCommand::SURFACE {
-		return Some(
-			crate::VSCodeAPI::commands::executeCommand::Tile.Handle(Args),
-		);
+		return Some(crate::VSCodeAPI::commands::executeCommand::Resolve(Args));
 	}
 
 	if Surface == crate::VSCodeAPI::window::showInformationMessage::SURFACE {
-		return Some(
-			crate::VSCodeAPI::window::showInformationMessage::Tile.Handle(Args),
-		);
+		return Some(crate::VSCodeAPI::window::showInformationMessage::Resolve(Args));
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::getConfiguration::SURFACE {
-		return Some(
-			crate::VSCodeAPI::workspace::getConfiguration::Tile.Handle(Args),
-		);
+		return Some(crate::VSCodeAPI::workspace::getConfiguration::Resolve(Args));
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::openTextDocument::SURFACE {
-		return Some(
-			crate::VSCodeAPI::workspace::openTextDocument::Tile.Handle(Args),
-		);
+		return Some(crate::VSCodeAPI::workspace::openTextDocument::Relay(Args));
 	}
 
-	if Surface
-		== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE
+	#[cfg(feature = "Water_Generated")]
 	{
-		return Some(
-			crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::Tile
-				.Handle(Args),
-		);
-	}
+		if Surface
+			== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE
+		{
+			return Some(
+				crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::Resolve(
+					Args,
+				),
+			);
+		}
 
-	if Surface.starts_with(crate::RPC::Family::PREFIX) {
-		return Some(crate::RPC::Family::Handle(Surface, Args));
+		if Surface.starts_with(crate::RPC::Family::PREFIX) {
+			return Some(crate::RPC::Family::Handle(Surface, Args));
+		}
 	}
 
 	None
+}
+
+/// The runtime call boundary used by the IPC/RPC handlers.
+///
+/// Under `Water_Generated` this is `ProviderLookup::Handle(Surface, Args)` (the
+/// full registry precedence: manual tile -> `RPC::Family` -> Override ->
+/// Generated `Native` replay -> `Relay` `Passthrough` fallback). Without the
+/// generated tree it falls back to `Handle` (manual tiles) and `Relay::Relay`.
+pub fn Dispatch(Surface:&str, Args:&str) -> Result<String, String> {
+	#[cfg(feature = "Water_Generated")]
+	{
+		return crate::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			Surface, Args,
+		);
+	}
+
+	#[cfg(not(feature = "Water_Generated"))]
+	{
+		if let Some(Result) = Handle(Surface, Args) {
+			return Result;
+		}
+
+		crate::Relay::Relay(Surface, Args)
+	}
 }

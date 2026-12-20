@@ -116,6 +116,13 @@ default = [
 	"scm-support",
 	"child-processes",
 	"Development",
+	# Product build compiles the Water ProductTile generated tree and the
+	# authored Override overlay: the generated `Contract`/`Surfaces`/`RPC`
+	# tables are the product contract (`Tile::Dispatch` -> `ProviderLookup::
+	# Handle`). `--no-default-features` builds omit them and fall back to the
+	# unconditional manual tiles + `Relay`.
+	"Water_Generated",
+	"Water_Override",
 	# Tier flags and subsystem features are emitted by Build.rs from the
 	# resolved `.env.Land*` values; keeping them out of `default` makes the
 	# build script the single authority for what compiles in.
@@ -125,10 +132,10 @@ default = [
 ExtensionHostCocoon = []
 
 # Water's generated tile tree (`Configuration/Generated/`, written by
-# `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): `Module.rs` plus `Matrix.rs`.
-# Off by default so a missing or stale tree never breaks the build; turn it on
-# to compile the tree and let ProviderLookup consult `Generated::Matrix::TILE`
-# between the manual provider match and the wildcard Passthrough fallback.
+# `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): `Module.rs`,
+# `Surfaces.rs` (ProductTile rows), `RPC.rs`, `Contract.rs`, `Matrix.rs` and the
+# per-surface modules. Part of `default` so the product build compiles the
+# ProductTile contract; `--no-default-features` builds skip it.
 Water_Generated = []
 
 # Mountain's authored override tree (`Configuration/Override/`, indexed by
