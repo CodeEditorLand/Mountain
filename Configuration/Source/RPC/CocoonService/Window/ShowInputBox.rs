@@ -1,20 +1,32 @@
-//! # Mountain::RPC::CocoonService::Window::ShowInputBox
+//! # Mountain::RPC::CocoonService::Window::ShowInputBox: input box prompt
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Displays an input-box UI from the request's title, placeholder, value,
-//! prompt and password flag (empty fields become `None`); returns the entered
-//! value or `cancelled: true` with an empty value.
+//! - `Fn(Service, Request) -> Result<Response<ShowInputBoxResponse>, Status>`:
+//!   builds an `InputBox::Struct` from the request's title, placeholder, value,
+//!   prompt and password flag (empty strings and `password: false` become
+//!   `None`) and returns the entered value with `cancelled: false`.
+//! - `MUST` return `cancelled: true` with an empty `value` when the provider
+//!   yields `Ok(None)` or `Err` (mechanism: `match`).
+//! - Refuses a provider failure as cancellation: logs a warning and returns
+//!   `cancelled: true` with an empty `value` (mechanism: `match` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged as warnings and returned as cancelled.
+//! - Does not return provider errors to the caller: every failure is reported
+//!   as a cancellation.
+//! - Does not distinguish user cancellation from a provider failure.
+//! - Does not pass `IgnoreFocusOut`: it is always `None`.
 use tonic::{Response, Status};
 use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
 use Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Prompts for a single input value through the UI provider.
+///
+/// Returns `cancelled: true` with an empty value when the provider returns
+/// `Ok(None)` or fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

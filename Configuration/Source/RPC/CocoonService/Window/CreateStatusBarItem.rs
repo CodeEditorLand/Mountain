@@ -1,15 +1,20 @@
-//! # Mountain::RPC::CocoonService::Window::CreateStatusBarItem
+//! # Mountain::RPC::CocoonService::Window::CreateStatusBarItem: creates a status-bar item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a status-bar entry through the `StatusBarProvider` trait so it
-//! lives in `ActiveStatusBarItems` (without it the first `SetStatusBarText`
-//! rebroadcasts a fresh entry), returning the item id.
+//! - `Fn(<Service>, <Request>) -> Result<Response<CreateStatusBarItemResponse>,
+//!   Status>`: builds a `StatusBar::DTO::Struct` from `Request.id`, `text` and
+//!   `tooltip` (empty tooltip becomes `None`), calls `SetStatusBarEntry` and
+//!   returns `item_id: Request.id`.
+//! - Refuses a trait failure by logging a warning and emitting
+//!   `sky://statusbar/create` with `{id, text, tooltip}` instead of failing
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Trait failures: logged as a warning and fall back to emitting
-//!   `sky://statusbar/create`; still returns the response.
+//! - Does not report trait or emit failures to the caller: always returns `Ok`.
+//! - Sets `IsAlignedLeft` true and leaves colour, command, priority and
+//!   accessibility fields `None`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -21,6 +26,7 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Registers a status-bar entry and returns its ID as `item_id`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

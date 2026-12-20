@@ -1,16 +1,24 @@
-//! # Mountain::RPC::CocoonService::Window::CreateWebviewPanel
+//! # Mountain::RPC::CocoonService::Window::CreateWebviewPanel: creates a webview panel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a webview panel through the `WebviewProvider` trait so it is
-//! tracked in `WebviewState` (otherwise `DisposeWebviewPanel` fails with
-//! "unknown handle" and DOM leaks), returning the handle as `u32` (parsed, or
-//! char-sum fallback).
+//! - `Fn(<Service>, <Request>) -> Result<Response<CreateWebviewPanelResponse>,
+//!   Status>`: calls `CreateWebviewPanel` with empty extension, panel and
+//!   content options, `Request.view_type`, `Request.title` and `{preserveFocus,
+//!   viewColumn}`, then parses the returned handle as `u32` (falling back to a
+//!   wrapping char-sum) and returns it.
+//! - Refuses a trait failure by logging a warning, using a millisecond
+//!   pseudo-handle, emitting `sky://webview/create` and returning that handle
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Trait failures: logged, falling back to a millisecond pseudo-handle plus a
-//!   direct `sky://webview/create` emit.
+//! - Never returns `Err`: trait and emit failures are absorbed into a fallback
+//!   handle.
+//! - Does not guarantee the fallback handle is unique or matches the trait's
+//!   handle format.
+//! - Does not pass `Request.icon_path` to the trait; it is only sent in the
+//!   fallback emit.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
@@ -21,6 +29,7 @@ use Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Creates a webview panel and returns its numeric handle.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

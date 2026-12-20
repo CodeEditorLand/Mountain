@@ -1,13 +1,14 @@
-//! # Mountain::RPC::CocoonService::Window::OpenExternal
+//! # Mountain::RPC::CocoonService::Window::OpenExternal: forwards external URI open
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards an `OpenExternal` request to Sky on `sky://native/openExternal`
-//! with `{url}` so the webview launches the URI in the system browser/handler.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://native/openExternal` with `{url: Request.uri}` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not validate or allow-list the URI scheme.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -15,6 +16,7 @@ use Vine::Generated::{Empty, OpenExternalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://native/openExternal` with `Request.uri` and returns `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

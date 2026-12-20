@@ -1,15 +1,17 @@
-//! # Mountain::RPC::CocoonService::Window::PostWebviewMessage
+//! # Mountain::RPC::CocoonService::Window::PostWebviewMessage: posts a webview message
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pushes a message from the extension into the webview via the canonical
-//! kebab-case channel `sky://webview/post-message` (the camelCase
-//! `sky://webview/postMessage` channel is retired); payload `oneof` becomes a
-//! JSON string, byte array or `null`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: normalises
+//!   the message `oneof` to a JSON string, byte array or `null`, emits
+//!   `sky://webview/post-message` with `{handle, message}` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not call the `WebviewProvider` `PostMessageToWebview` trait; it only
+//!   emits the event.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not validate the handle or message size.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -21,6 +23,7 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits an extension-to-webview message on `sky://webview/post-message`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

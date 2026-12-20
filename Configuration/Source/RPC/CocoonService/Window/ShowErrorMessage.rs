@@ -1,19 +1,28 @@
-//! # Mountain::RPC::CocoonService::Window::ShowErrorMessage
+//! # Mountain::RPC::CocoonService::Window::ShowErrorMessage: show an error message
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Displays an error-severity message via the `UserInterfaceProvider`
-//! (`Severity::Enum::Error`) with optional items.
+//! - `Fn(Service, Request) -> Result<Response<ShowMessageResponse>, Status>`:
+//!   forwards `Request.message` and the optional `Request.items` to
+//!   `Service.Environment.ShowMessage` with `Severity::Enum::Error` and returns
+//!   `success: true`.
+//! - `MUST NOT` fail on a provider error: the `ShowMessage` result is discarded
+//!   with `let _ =` (mechanism: ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: show errors are ignored and `success: true` returned.
+//! - Does not guarantee the message was shown: provider errors are ignored and
+//!   `success: true` is returned unconditionally.
+//! - Does not report the user's choice: items are forwarded but no selected
+//!   index is returned.
 use tonic::{Response, Status};
 use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
 use Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Shows an error-severity message with optional items and reports
+/// `success: true`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

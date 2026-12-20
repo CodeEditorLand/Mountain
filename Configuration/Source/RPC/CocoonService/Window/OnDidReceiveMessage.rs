@@ -1,14 +1,15 @@
-//! # Mountain::RPC::CocoonService::Window::OnDidReceiveMessage
+//! # Mountain::RPC::CocoonService::Window::OnDidReceiveMessage: forwards webview messages
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a webview→extension message to Sky on `sky://webview/post-message`
-//! with `{handle, message}`; the protobuf `oneof` is normalised to a JSON
-//! string, byte array or `null`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: normalises
+//!   the message `oneof` to a JSON string, byte array or `null`, emits
+//!   `sky://webview/post-message` with `{handle, message}` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not validate the handle or message size.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -20,6 +21,7 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits a webview-to-extension message on `sky://webview/post-message`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,14 +1,18 @@
-//! # Mountain::RPC::CocoonService::Window::SetWebviewHTML
+//! # Mountain::RPC::CocoonService::Window::SetWebviewHTML: sets webview HTML
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Updates a webview panel's HTML through the trait so content is captured in
-//! `WebviewStateDTO` and re-servable on reveal/restore.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: calls
+//!   `SetWebviewHTML(Request.handle.to_string(), Request.html.clone())` and
+//!   returns `Empty`.
+//! - Refuses a trait failure by logging a warning and emitting
+//!   `sky://webview/set-html` with `{handle, html}` instead of failing
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Trait failures: logged as a warning and fall back to emitting
-//!   `sky://webview/set-html`; still returns `Empty`.
+//! - Does not report trait or emit failures to the caller: always returns `Ok`.
+//! - Does not validate the HTML or check that the handle exists.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -17,6 +21,7 @@ use Vine::Generated::{Empty, SetWebviewHtmlRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Sets the HTML content of the webview panel identified by `Request.handle`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

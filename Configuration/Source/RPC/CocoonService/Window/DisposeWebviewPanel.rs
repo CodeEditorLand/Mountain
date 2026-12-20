@@ -1,14 +1,17 @@
-//! # Mountain::RPC::CocoonService::Window::DisposeWebviewPanel
+//! # Mountain::RPC::CocoonService::Window::DisposeWebviewPanel: emits webview disposal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disposes a webview panel: emits `sky://webview/dispose` with `{panelId}` so
-//! the Sky listener at `SkyBridge.ts:2344` (destructuring `{panelID}`) lands
-//! in the same DOM `cel:webview:dispose` CustomEvent as the sibling emitter.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://webview/dispose` with `{panelId: Request.handle}` and returns
+//!   `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not call the `WebviewProvider` dispose trait; it only emits the
+//!   event.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not verify that the panel exists.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +19,7 @@ use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://webview/dispose` for `Request.handle` and returns `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

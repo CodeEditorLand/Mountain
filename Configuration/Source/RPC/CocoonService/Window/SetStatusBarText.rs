@@ -1,15 +1,23 @@
-//! # Mountain::RPC::CocoonService::Window::SetStatusBarText
+//! # Mountain::RPC::CocoonService::Window::SetStatusBarText: updates status-bar text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Updates the text of a status-bar entry by re-issuing `SetStatusBarEntry`
-//! (HashMap insert acts as create-or-update) so `Text` is refreshed in
-//! `ActiveStatusBarItems`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: re-issues
+//!   `SetStatusBarEntry` with a `StatusBar::DTO::Struct` carrying
+//!   `Request.item_id` and `Request.text` (other optional fields `None`), so
+//!   the entry is created or updated in `ActiveStatusBarItems`, and returns
+//!   `Empty`.
+//! - Refuses a trait failure by logging a warning and emitting
+//!   `sky://statusbar/update` with `{id, text}` instead of failing (mechanism:
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Trait failures: logged as a warning and fall back to emitting
-//!   `sky://statusbar/update`; still returns `Empty`.
+//! - Does not preserve fields set by `CreateStatusBarItem`: tooltip, command,
+//!   colour, priority and accessibility fields are reset to `None`, alignment
+//!   to left and extension ID to empty.
+//! - Does not report trait or emit failures to the caller: always returns `Ok`.
+//! - Does not verify that the item was created first.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -18,6 +26,7 @@ use Vine::Generated::{Empty, SetStatusBarTextRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Re-issues the status-bar entry for `Request.item_id` with new text.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

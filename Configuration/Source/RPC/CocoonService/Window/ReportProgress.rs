@@ -1,13 +1,15 @@
-//! # Mountain::RPC::CocoonService::Window::ReportProgress
+//! # Mountain::RPC::CocoonService::Window::ReportProgress: updates progress
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Updates a progress notification: emits `sky://progress/update` with
-//! `{handle, message, increment}`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://progress/update` with `{handle, increment, message}` and returns
+//!   `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not track progress state or validate the increment.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -15,6 +17,7 @@ use Vine::Generated::{Empty, ReportProgressRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://progress/update` with the handle, increment and message.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

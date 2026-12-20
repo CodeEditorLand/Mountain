@@ -1,15 +1,21 @@
-//! # Mountain::RPC::CocoonService::Window::ShowTextDocument
+//! # Mountain::RPC::CocoonService::Window::ShowTextDocument: open a document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Opens a document in the workbench via `sky://editor/openDocument` (same
-//! channel as `Workspace::OpenDocument::Fn`; this is the window-namespace
-//! alias) with `{uri, viewColumn}`.
+//! - `Fn(Service, Request) -> Result<Response<ShowTextDocumentResponse>,
+//!   Status>`: emits `sky://editor/openDocument` with `{uri, viewColumn}` and
+//!   returns `success: true` when the event is emitted.
+//! - `MUST` render an absent URI as the empty string (mechanism: `M!` with
+//!   `Default`).
+//! - Refuses an emission failure with `Status::internal` prefixed
+//!   `editor.openDocument:` (mechanism: `match` + `Status::internal`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failure: returns `Status::internal` with `"editor.openDocument:
-//!   …"`.
+//! - Does not guarantee the workbench opened the document: it only emits the
+//!   event.
+//! - Duplicates `Workspace::OpenDocument`: both emit
+//!   `sky://editor/openDocument` with `{uri, viewColumn}`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -17,6 +23,12 @@ use Vine::Generated::{ShowTextDocumentRequest, ShowTextDocumentResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://editor/openDocument` for the requested URI and view column.
+///
+/// # Errors
+///
+/// Returns `Status::internal` prefixed `editor.openDocument:` when the event
+/// cannot be emitted.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

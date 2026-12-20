@@ -1,14 +1,22 @@
-//! # Mountain::RPC::CocoonService::Window::ShowProgress
+//! # Mountain::RPC::CocoonService::Window::ShowProgress: start progress
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Begins a progress notification: mints a millisecond handle and emits
-//! `sky://progress/start` with `{handle, title, cancellable, location}`.
+//! - `Fn(Service, Request) -> Result<Response<ShowProgressResponse>, Status>`:
+//!   mints a handle from the current Unix time in milliseconds and emits
+//!   `sky://progress/start` with `{handle, title, cancellable, location}`.
+//! - `MUST` return the minted handle even when emission fails: the `emit`
+//!   result is discarded with `let _ =`.
+//! - `MUST` truncate the millisecond clock to `u32` and fall back to `0` when
+//!   the clock is before the Unix epoch (mechanism: `as u32` and
+//!   `unwrap_or(0)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and the handle is still
-//!   returned (clock skew yields `0`).
+//! - Does not guarantee the notification reached the frontend: emission errors
+//!   are ignored.
+//! - Does not guarantee handle uniqueness: calls in the same millisecond return
+//!   the same handle.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
@@ -18,6 +26,7 @@ use Vine::Generated::{ShowProgressRequest, ShowProgressResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Starts a progress notification and returns its millisecond handle.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
