@@ -1,16 +1,19 @@
-//! # Mountain::Track::UIRequest
+//! # Mountain::Track::UIRequest: UI request result handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `ResolveUIRequest`: looks up a pending UI request by id,
-//! removes it from `PendingUserInterfaceRequest` and completes its oneshot with
-//! the result.
+//! - `ResolveUIRequest(State<Arc<ApplicationState>>, String, Value) ->
+//!   Result<(), String>`: removes the pending request for `RequestID` and sends
+//!   `Ok(Result)` on its oneshot.
+//! - Refuses a dropped receiver by returning `Err(String)` (mechanism:
+//!   `Sender::send` error mapped into `Err`).
+//! - Accepts an unknown or timed-out id: logs a warning and returns `Ok(())`
+//!   (mechanism: `match` on `None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped receiver: `"Failed to send result for UI request '…': receiver
-//!   was dropped."`; unknown or timed-out ids are logged as warnings and
-//!   accepted.
+//! - Does not check whether a request id was already resolved beyond the
+//!   `remove` result; a second call logs a warning and succeeds.
 
 use std::sync::Arc;
 
@@ -24,6 +27,11 @@ use crate::{
 
 /// A specific Tauri command handler for the UI to send back the result of a
 /// request-response interaction (like a dialog or message box).
+///
+/// # Errors
+///
+/// Returns an error string when the pending request's receiver has been
+/// dropped.
 #[command]
 pub async fn ResolveUIRequest(
 	State:State<'_, Arc<ApplicationState>>,

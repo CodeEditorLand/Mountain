@@ -1,14 +1,17 @@
-//! # Mountain::Track::Webview
+//! # Mountain::Track::Webview: guest webview message forwarding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainWebviewPostMessageFromGuest`: forwards a guest
-//! webview message to Cocoon as `$onDidReceiveMessage` with `[handle,
-//! message]`.
+//! - `MountainWebviewPostMessageFromGuest(AppHandle, String, Value) ->
+//!   Result<(), String>`: sends `$onDidReceiveMessage` with `[Handle, Message]`
+//!   to `cocoon-main` through the IPC provider.
+//! - Refuses a provider or IPC error by logging it and returning `Err(String)`
+//!   (mechanism: `match` on the notification `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider or IPC errors: logged and returned as strings.
+//! - Sends a fire-and-forget notification; it does not await a reply.
+//! - Does not validate `Handle` or `Message`.
 
 use std::sync::Arc;
 
@@ -28,6 +31,10 @@ use crate::{
 
 /// A specific Tauri command handler for a Webview guest to post a message back
 /// to the extension host.
+///
+/// # Errors
+///
+/// Returns the IPC error string when forwarding to Cocoon fails.
 #[command]
 pub async fn MountainWebviewPostMessageFromGuest(
 	ApplicationHandle:AppHandle,

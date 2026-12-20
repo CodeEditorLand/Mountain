@@ -1,15 +1,20 @@
-//! # Mountain::Track::SideCarRequest
+//! # Mountain::Track::SideCarRequest: sidecar request dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatcher for requests originating from Cocoon sidecars via gRPC: routes
-//! RPC calls to the effect creation system and executes them through
-//! `ApplicationRunTime`; the per-request line logs on `grpc-verbose` only.
+//! - `DispatchSideCarRequest<R: Runtime>(AppHandle<R>, Arc<ApplicationRunTime>,
+//!   &str, String, Value) -> Result<Value, String>`: logs at `grpc-verbose`,
+//!   creates the effect via `CreateEffectForRequest` and runs it with the
+//!   runtime.
+//! - Refuses a creation failure by logging it and returning `Err(String)`
+//!   (mechanism: `match`/`Result`).
+//! - Refuses an effect failure by propagating its `Err(String)` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Effect creation failures: logged and returned as the error string; effect
-//!   errors propagate.
+//! - Does not validate `SideCarIdentifier`; it is used only in the verbose log.
+//! - Does not filter or rewrite `MethodName`.
 
 use std::sync::Arc;
 
@@ -24,6 +29,10 @@ use crate::{
 
 /// The primary dispatcher for requests originating from a `Cocoon` sidecar via
 /// gRPC. This routes RPC calls to the correct effect-based implementation.
+///
+/// # Errors
+///
+/// Returns the effect creation error or the executed effect's error string.
 pub async fn DispatchSideCarRequest<R:Runtime>(
 	ApplicationHandle:AppHandle<R>,
 

@@ -1,26 +1,21 @@
-//! # Track::Predicate: the closed grammar a domain's `Matches` can state
+//! # Mountain::Track::Predicate: the closed grammar a domain's `Matches` can state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The recursive form of one Track domain's claim: an exact method, a prefix, a
-//! suffix, a conjunction, a disjunction, a negation, or a condition this
-//! vocabulary does not classify. The values are emitted by `Lower::Track` from
-//! the dispatcher's own source.
+//! - `Enum`: recursive predicate form with `Exact`, `Prefix`, `Suffix`, `All`,
+//!   `Any`, `Not` and `Unsupported`; emitted by `Lower::Track` from the
+//!   dispatcher's own source.
+//! - `MUST` keep `All` and `Any` structure; they accept different sets.
+//! - `MUST NOT` add a default accepting variant; an unreadable condition is
+//!   represented as `Unsupported`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `LanguageFeatures` claims every method that starts with `register_` *and*
-//! ends with `_provider`. A flat list of exact names cannot state that, and a
-//! reader that records it as "other" and then treats "other" as "accepts
-//! nothing" manufactures a false finding. A recursive form states the claim and
-//! lets the evaluation refuse to answer for a condition it could not read.
+//! - Does not classify arbitrary conditions; they stay `Unsupported` with their
+//!   source text.
 //!
-//! ## What it refuses
-//!
-//! - A flattened conjunction: `All` and `Any` keep their structure, because `(A
-//!   && B)` and `(A || B)` accept different sets.
-//! - A default form: there is no "empty" variant, so a reader cannot record a
-//!   predicate it did not understand as an accepting one.
+//! Because: `LanguageFeatures` claims methods that start with `register_` and
+//! end with `_provider`, which a flat list of exact names cannot state.
 
 /// One form a domain's `Matches` accepts.
 #[derive(Debug, Clone, PartialEq, Eq)]

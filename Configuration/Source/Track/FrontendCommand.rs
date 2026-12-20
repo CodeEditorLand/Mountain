@@ -1,15 +1,19 @@
-//! # Mountain::Track::FrontendCommand
+//! # Mountain::Track::FrontendCommand: frontend command dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `DispatchFrontendCommand`: the general-purpose entry point for
-//! Sky-originated commands, creating an effect via `CreateEffectForRequest` and
-//! executing it through `ApplicationRunTime`.
+//! - `DispatchFrontendCommand<R: Runtime>(AppHandle<R>,
+//!   State<Arc<ApplicationRunTime>>, String, Value) -> Result<Value, String>`:
+//!   logs `Command`, creates the effect via `CreateEffectForRequest` and runs
+//!   it with a cloned runtime.
+//! - Refuses a creation failure by logging it and returning `Err(String)`
+//!   (mechanism: `match`/`Result`).
+//! - Refuses an effect failure by propagating its `Err(String)` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Effect creation failures: logged and returned as the error string; effect
-//!   errors propagate.
+//! - Does not validate `Command` or `Argument` beyond effect creation.
 
 use std::sync::Arc;
 
@@ -25,6 +29,10 @@ use crate::{
 /// The primary Tauri command handler for requests originating from the `Sky`
 /// frontend. This is the general-purpose entry point for commands that are
 /// defined abstractly in the `Common` crate.
+///
+/// # Errors
+///
+/// Returns the effect creation error or the executed effect's error string.
 #[command]
 pub async fn DispatchFrontendCommand<R:Runtime>(
 	ApplicationHandle:AppHandle<R>,

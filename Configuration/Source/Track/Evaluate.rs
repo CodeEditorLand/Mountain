@@ -1,23 +1,25 @@
-//! # Track::Evaluate: one derived predicate against one method name
+//! # Mountain::Track::Evaluate: one derived predicate against one method name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks a recursive predicate and returns `True`, `False` or `Unknown`.
+//! - `Fn(&Predicate::Enum, &str) -> Evaluation::Enum`: evaluates `Exact`,
+//!   `Prefix` and `Suffix` directly; `All` is `False` on the first `False` and
+//!   `Unknown` if any part is `Unknown`; `Any` is `True` on the first `True`
+//!   and `Unknown` if any part is `Unknown`; `Not` flips `True`/`False` and
+//!   preserves `Unknown`.
+//! - `MUST` answer `Unknown` for `Unsupported` for every method.
+//! - Refuses to hide an unknown: `All` and `Any` return a definite answer only
+//!   when every part they depend on was read (mechanism: `match` with the
+//!   `Unknown` flag).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The derived model is evidence only if it can be asked a question. This is
-//! the question: does this domain claim this method? A conjunction is `False`
-//! as soon as one part is `False` even when another part is unreadable; a
-//! disjunction is `True` as soon as one part is `True`; anything else that
-//! touches an unreadable part is `Unknown`.
+//! - Does not interpret `Unsupported`; it is never a prefix and never a
+//!   rejection.
 //!
-//! ## What it refuses
-//!
-//! - A short-circuit that hides the unknown: `All` and `Any` answer
-//!   `True`/`False` only when every part they depend on was read.
-//! - An interpretation of `Unsupported`: it is `Unknown` for every method,
-//!   never a prefix and never a rejection.
+//! Because: the derived model is evidence only if it can be asked a question,
+//! and a two-valued answer would turn an unreadable condition into a false
+//! finding.
 
 use super::{Evaluation, Predicate};
 

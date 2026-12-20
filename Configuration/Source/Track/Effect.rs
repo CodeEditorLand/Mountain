@@ -1,16 +1,14 @@
 //! # Mountain::Track::Effect: effect creation and routing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Effect creation for Track with two siblings: `CreateEffectForRequest::Fn`
-//! (central router, one domain sub-module per file) and
-//! `MappedEffectType::MappedEffect` (typed result alias); no `pub use`
-//! re-exports, callers spell the full path.
+//! - Declares `MappedEffectType` (typed effect result alias) and
+//!   `CreateEffectForRequest` (central router).
+//! - `MUST NOT` re-export child items: callers spell the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own effect
-//!   routing.
+//! - Nothing at this level: declaration file; the children own effect routing.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

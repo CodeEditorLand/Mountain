@@ -1,25 +1,23 @@
-//! # Track::Projection: the derived dispatch model, expanded
+//! # Mountain::Track::Projection: the derived dispatch model, expanded
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Generated Rust: the dispatch order, each domain's decline convention and
-//! predicate, the language provider registration table, and the findings the
-//! derivation could prove. `Build.rs` writes the file into `OUT_DIR`; this file
-//! includes it and declares nothing of its own.
+//! - Includes the build-generated `Generated/TrackModel.rs` with `include!`;
+//!   this file declares nothing of its own.
+//! - `Build.rs` writes `TrackModel.rs` into `Configuration/Source/Generated/`
+//!   only when its bytes change.
+//! - `MUST NOT` add handwritten definitions here; they would be a second source
+//!   of truth for the generated table.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The registration table is the first thing this replaces: thirty-four
-//! hand-maintained match arms become one generated lookup. Everything else here
-//! is evidence - a query a test can make instead of reading four files.
-//!
-//! ## What it refuses
-//!
-//! - A handwritten definition: anything added here would be a second source of
-//!   truth for the same table.
-//! - A runtime file read: the model is emitted at build time, so nothing is
-//!   opened when the binary runs.
+//! - Does not read a file at runtime; the model is emitted at build time.
+//! - Nothing at this level: generated include; the generated file owns the
+//!   dispatch order, decline conventions, predicates, registration table and
+//!   findings.
 //!
 //! Generated: the body is `TrackModel.rs` from `Generated/TrackModel.rs`.
+//! Because: the model is emitted at build time so the registration table has
+//! one source of truth and nothing is opened when the binary runs.
 
 include!("../Generated/TrackModel.rs");
