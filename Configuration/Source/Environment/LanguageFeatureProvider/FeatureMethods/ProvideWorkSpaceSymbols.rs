@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Query>) -> Result<Option<Value>, Common::Enum>`: scans
-//!   `LanguageProviders` for the first `WorkspaceSymbol` provider and invokes
-//!   `InvokeProvider::Fn` with `[handle, query]`.
+//! - `Fn(<Environment>, <Query>) -> Result<Option<Value>, Error_Common::Enum>`:
+//!   scans `LanguageProviders` for the first `WorkspaceSymbol` provider and
+//!   invokes `InvokeProvider::Fn` with `[handle, query]`.
 //! - Refuses a missing registered provider or a `null` reply by returning
 //!   `Ok(None)` (mechanism: `match` on `Option` and `Value::is_null`).
-//! - Refuses a forward error as `Err(Common::Enum)` (mechanism: `?`).
+//! - Refuses a forward error as `Err(Error_Common::Enum)` (mechanism: `?`).
 //!
 //! ## Limits
 //!
@@ -16,7 +16,10 @@
 //! - Does not validate the query or the reply; the sidecar JSON value is
 //!   returned as-is.
 
-use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
 use serde_json::{Value, json};
 
 /// Provides workspace symbols for the query through the first registered
@@ -24,12 +27,12 @@ use serde_json::{Value, json};
 ///
 /// # Errors
 ///
-/// Propagates forward failures as `Common::Enum`.
+/// Propagates forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
-) -> Result<Option<Value>, Common::Enum> {
+) -> Result<Option<Value>, Error_Common::Enum> {
 	// Workspace symbols have no document URI; pick the first registered
 	// WorkspaceSymbol provider from the global registry.
 	let MatchingRegistration = {

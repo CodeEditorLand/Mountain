@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>,
 //!   <CancellationToken>) -> Result<Option<CompletionList::Struct>,
-//!   Common::Enum>`: finds the matching `Completion` provider and invokes
+//!   Error_Common::Enum>`: finds the matching `Completion` provider and invokes
 //!   `InvokeProvider::Fn` with `[handle, tagged URI, position, context,
 //!   cancellation token]`, then deserialises a non-null reply into
 //!   `CompletionList::Struct`.
@@ -12,9 +12,10 @@
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `CompletionList::Struct`
-//!   with `Common::Enum::SerializationError` (mechanism:
+//!   with `Error_Common::Enum::SerializationError` (mechanism:
 //!   `serde_json::from_value` `Result` mapped with `map_err`).
-//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
+//! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
+//!   `?`).
 //!
 //! ## Limits
 //!
@@ -23,7 +24,7 @@
 //! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	LanguageFeature::DTO::{
 		CompletionContext,
 		CompletionList,
@@ -39,9 +40,9 @@ use url::Url;
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::SerializationError` when a non-null reply does not
-/// deserialise into `CompletionList::Struct`; propagates provider-lookup and
-/// forward failures as `Common::Enum`.
+/// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
+/// not deserialise into `CompletionList::Struct`; propagates provider-lookup
+/// and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -52,7 +53,7 @@ pub(crate) async fn Fn(
 	context_dto:CompletionContext::Struct,
 
 	cancellation_token_value:Option<Value>,
-) -> Result<Option<CompletionList::Struct>, Common::Enum> {
+) -> Result<Option<CompletionList::Struct>, Error_Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
 		&document_uri,
@@ -79,7 +80,7 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				serde_json::from_value(response).map_err(|error| {
-					Common::Enum::SerializationError {
+					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"Failed to deserialize CompletionList::Struct: {}",
 							error

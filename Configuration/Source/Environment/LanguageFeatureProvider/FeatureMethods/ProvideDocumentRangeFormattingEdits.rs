@@ -3,16 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Range>, <Options>) ->
-//!   Result<Option<Vec<TextEdit::Struct>>, Common::Enum>`: finds the matching
-//!   `DocumentRangeFormatting` provider and invokes `InvokeProvider::Fn` with
-//!   `[handle, tagged URI, range, options]`, then deserialises a non-null reply
-//!   into `Vec<TextEdit::Struct>`.
+//!   Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum>`: finds the
+//!   matching `DocumentRangeFormatting` provider and invokes
+//!   `InvokeProvider::Fn` with `[handle, tagged URI, range, options]`, then
+//!   deserialises a non-null reply into `Vec<TextEdit::Struct>`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`
-//!   with `Common::Enum::SerializationError` (mechanism:
+//!   with `Error_Common::Enum::SerializationError` (mechanism:
 //!   `serde_json::from_value` `Result` mapped with `map_err`).
-//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
+//! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
+//!   `?`).
 //!
 //! ## Limits
 //!
@@ -21,7 +22,7 @@
 //! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	LanguageFeature::DTO::{ProviderType, TextEdit},
 };
 use serde_json::{Value, json};
@@ -32,9 +33,9 @@ use url::Url;
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::SerializationError` when a non-null reply does not
-/// deserialise into `Vec<TextEdit::Struct>`; propagates provider-lookup and
-/// forward failures as `Common::Enum`.
+/// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
+/// not deserialise into `Vec<TextEdit::Struct>`; propagates provider-lookup and
+/// forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -43,7 +44,7 @@ pub(crate) async fn Fn(
 	range_dto:Value,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
+) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
 		&document_uri,
@@ -69,7 +70,7 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				serde_json::from_value(response).map_err(|error| {
-					Common::Enum::SerializationError {
+					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"Failed to deserialize Vec<TextEdit::Struct>: {}",
 							error

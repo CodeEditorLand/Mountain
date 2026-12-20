@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Item>) -> Result<Option<Value>, Common::Enum>`: reads the
+//! - `Fn(<Environment>, <Item>) -> Result<Option<Value>, Error_Common::Enum>`: reads the
 //!   item's `uri` string, resolves it as a `Url` (falling back to
 //!   `file:///unknown`), finds the matching `CallHierarchy` provider for that
 //!   URI and invokes `InvokeProvider::Fn` with `[handle, item]`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
-//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
+//! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
+//!   `?`).
 //!
 //! ## Limits
 //!
@@ -17,7 +18,10 @@
 //!   fallback always parses.
 //! - Does not validate the reply; the sidecar JSON value is returned as-is.
 
-use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -26,12 +30,12 @@ use url::Url;
 ///
 /// # Errors
 ///
-/// Propagates provider-lookup and forward failures as `Common::Enum`.
+/// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, Common::Enum> {
+) -> Result<Option<Value>, Error_Common::Enum> {
 	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Or(""));
 
 	let document_uri = M!(Let_Some(

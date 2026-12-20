@@ -3,11 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Range>) -> Result<Option<Value>,
-//!   Common::Enum>`: finds the matching `InlayHint` provider and invokes
+//!   Error_Common::Enum>`: finds the matching `InlayHint` provider and invokes
 //!   `InvokeProvider::Fn` with `[handle, tagged URI, range]`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
-//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
+//! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
+//!   `?`).
 //!
 //! ## Limits
 //!
@@ -15,7 +16,10 @@
 //!   as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -24,14 +28,14 @@ use url::Url;
 ///
 /// # Errors
 ///
-/// Propagates provider-lookup and forward failures as `Common::Enum`.
+/// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
 
 	range_dto:Value,
-) -> Result<Option<Value>, Common::Enum> {
+) -> Result<Option<Value>, Error_Common::Enum> {
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
 		&document_uri,

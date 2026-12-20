@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <Registration>, <Method>, <Arguments>) -> Result<Value,
-//!   Common::Enum>`: forwards `json!(<Arguments>)` to `<Method>` on the
+//!   Error_Common::Enum>`: forwards `json!(<Arguments>)` to `<Method>` on the
 //!   registration's sidecar through `InvokeProvider::ForwardCancellable`; a
 //!   non-empty string at argument index 3 becomes the renderer request id.
 //! - `MUST NOT` derive the RPC name from `ProviderType`; the caller supplies
 //!   the exact method (for example `$prepareCallHierarchyItems`).
 //! - Refuses a cancelled request, a Vine error or a task join error as
-//!   `Common::Enum::IPCError` (mechanism: `Result` returned by
+//!   `Error_Common::Enum::IPCError` (mechanism: `Result` returned by
 //!   `ForwardCancellable`, propagated with `?`).
 //!
 //! ## Limits
@@ -18,7 +18,7 @@
 //!   returned as-is.
 //! - Does not inspect `<Arguments>` beyond the request-id string at index 3.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
@@ -28,7 +28,7 @@ use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationD
 ///
 /// # Errors
 ///
-/// Propagates `Common::Enum::IPCError` from
+/// Propagates `Error_Common::Enum::IPCError` from
 /// `InvokeProvider::ForwardCancellable`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -38,7 +38,7 @@ pub(crate) async fn Fn(
 	method:&str,
 
 	arguments:Vec<Value>,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	// Extract renderer-supplied requestID from the fourth argument if present.
 	let RequestIdentifier = arguments
 		.get(3)

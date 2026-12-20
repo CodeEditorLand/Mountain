@@ -3,17 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <Registration>, <Arguments>) -> Result<Value,
-//!   Common::Enum>`: builds `$provide{ProviderType}` and forwards `Arguments`
-//!   to the registration's sidecar through `ForwardCancellable`; a non-empty
-//!   string at argument index 3 becomes the renderer request id.
+//!   Error_Common::Enum>`: builds `$provide{ProviderType}` and forwards
+//!   `Arguments` to the registration's sidecar through `ForwardCancellable`; a
+//!   non-empty string at argument index 3 becomes the renderer request id.
 //! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>,
-//!   <Cancellations>, <RequestIdentifier>) -> Result<Value, Common::Enum>`:
-//!   spawns the cancellable send with a 5 s timeout, registers the cancel
-//!   sender under the request id when present and removes it when the forward
-//!   finishes; dropping the future flips the watch signal through
-//!   `CancelOnDrop`.
+//!   <Cancellations>, <RequestIdentifier>) -> Result<Value,
+//!   Error_Common::Enum>`: spawns the cancellable send with a 5 s timeout,
+//!   registers the cancel sender under the request id when present and removes
+//!   it when the forward finishes; dropping the future flips the watch signal
+//!   through `CancelOnDrop`.
 //! - Refuses a cancelled request, a Vine error and a task join error with
-//!   `Common::Enum::IPCError` (mechanism: `match` on the task outcome).
+//!   `Error_Common::Enum::IPCError` (mechanism: `match` on the task outcome).
 //!
 //! ## Limits
 //!
@@ -24,7 +24,7 @@
 
 use std::sync::Arc;
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{Client::SendRequest::Cancellable, Error::VineError};
@@ -42,14 +42,14 @@ const ForwardTimeoutMilliseconds:u64 = 5000;
 ///
 /// # Errors
 ///
-/// Propagates the `ForwardCancellable` error as `Common::Enum`.
+/// Propagates the `ForwardCancellable` error as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	registration:&ProviderRegistrationDTO,
 
 	arguments:Vec<Value>,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	let rpc_method =
 		format!("$provide{}", registration.ProviderType.to_string());
 
@@ -105,7 +105,7 @@ impl Drop for CancelOnDrop {
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::IPCError` when the request is cancelled, Vine
+/// Returns `Error_Common::Enum::IPCError` when the request is cancelled, Vine
 /// returns an error or the spawned task cannot be joined.
 pub(crate) async fn ForwardCancellable(
 	SideCarIdentifier:String,
@@ -117,7 +117,7 @@ pub(crate) async fn ForwardCancellable(
 	Cancellations:Arc<BBTreeMap<String, watch::Sender<bool>>>,
 
 	RequestIdentifier:Option<String>,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	let (CancelSender, CancelReceiver) = watch::channel(false);
 
 	// If the renderer provided a request identifier, register the sender
@@ -167,7 +167,7 @@ pub(crate) async fn ForwardCancellable(
 			SideCarIdentifier,
 			MethodName,
 		})) => {
-			Err(Common::Enum::IPCError {
+			Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"request canceled: {}::{}",
 					SideCarIdentifier, MethodName
@@ -176,7 +176,7 @@ pub(crate) async fn ForwardCancellable(
 		},
 
 		Ok(Err(Error)) => {
-			Err(Common::Enum::IPCError { Description:Error.to_string() })
+			Err(Error_Common::Enum::IPCError { Description:Error.to_string() })
 		},
 
 		Err(JoinError) => {
@@ -189,7 +189,7 @@ pub(crate) async fn ForwardCancellable(
 				JoinError
 			);
 
-			Err(Common::Enum::IPCError {
+			Err(Error_Common::Enum::IPCError {
 				Description:format!("forward task join error: {}", JoinError),
 			})
 		},
