@@ -5,9 +5,9 @@
 //! - `ApplicationState`: container holding workspace, configuration, extension,
 //!   feature and UI state, test provider state and global/workspace memento
 //!   paths.
-//! - `GetWorkSpaceIdentifier() -> Result<String, Common::Enum>`: hashes the
-//!   configuration path or first workspace folder URI to a 16-hex-digit id, or
-//!   returns `"NO_WORKSPACE"` when neither exists.
+//! - `GetWorkSpaceIdentifier() -> Result<String, Error_Common::Enum>`: hashes
+//!   the configuration path or first workspace folder URI to a 16-hex-digit id,
+//!   or returns `"NO_WORKSPACE"` when neither exists.
 //! - `GetNextProviderHandle`/`GetNextTerminalIdentifier`/
 //!   `GetNextSourceControlManagementProviderHandle`: delegate to the extension
 //!   or feature state.
@@ -21,7 +21,7 @@
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use super::{
 	ConfigurationState::State as ConfigurationState,
@@ -116,7 +116,7 @@ impl ApplicationState {
 	/// workspace folder URI so it remains constant across callers for
 	/// the same workspace, enabling deduplication in recently-opened
 	/// lists, per-workspace storage paths, and window-title derivation.
-	pub fn GetWorkSpaceIdentifier(&self) -> Result<String, Common::Enum> {
+	pub fn GetWorkSpaceIdentifier(&self) -> Result<String, Error_Common::Enum> {
 		// Prefer the configuration file path when present; otherwise hash
 		// the first workspace folder URI. Falling back to a fixed sentinel
 		// keeps the result deterministic across restarts with no workspace.

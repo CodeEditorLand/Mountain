@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `State`: holds `PendingUserInterfaceRequest`, a `Mutex<HashMap<String,
-//!   oneshot::Sender<Result<Value, Common::Enum>>>>` of dialogs and prompts
-//!   keyed by request id behind `Arc`.
+//!   oneshot::Sender<Result<Value, Error_Common::Enum>>>>` of dialogs and
+//!   prompts keyed by request id behind `Arc`.
 //! - `GetPendingRequests() -> Vec<String>`: the ids currently awaiting a
 //!   response.
 //! - `AddPendingRequest(<Id>, <Sender>) -> ()`: stores `<Sender>` under `<Id>`,
@@ -26,7 +26,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::dev_log;
 
@@ -40,7 +40,7 @@ pub struct State {
 			HashMap<
 				String,
 				tokio::sync::oneshot::Sender<
-					Result<serde_json::Value, Common::Enum>,
+					Result<serde_json::Value, Error_Common::Enum>,
 				>,
 			>,
 		>,
@@ -71,7 +71,7 @@ impl State {
 		id:String,
 
 		sender:tokio::sync::oneshot::Sender<
-			Result<serde_json::Value, Common::Enum>,
+			Result<serde_json::Value, Error_Common::Enum>,
 		>,
 	) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -87,7 +87,9 @@ impl State {
 
 		id:&str,
 	) -> Option<
-		tokio::sync::oneshot::Sender<Result<serde_json::Value, Common::Enum>>,
+		tokio::sync::oneshot::Sender<
+			Result<serde_json::Value, Error_Common::Enum>,
+		>,
 	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 
