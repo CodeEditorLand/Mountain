@@ -20,7 +20,7 @@
 //! - Notification delivery is best effort: queued notifications are dropped
 //!   when the queue overflows or the sidecar does not connect in time.
 
-use Common::{Error::Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use Vine::Client;
@@ -45,7 +45,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		Method:String,
 
 		Parameters:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let (Outcome, Answer) =
@@ -63,7 +63,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 						Err(Error) => {
 							(
 								"error",
-								Err(Common::Enum::IPCError {
+								Err(Error_Common::Enum::IPCError {
 									Description:Error.to_string(),
 								}),
 							)
@@ -114,7 +114,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		Parameters:Value,
 
 		TimeoutMilliseconds:u64,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = Client::SendRequest::Fn(
@@ -155,7 +155,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		}
 
 		Answer.map_err(|Error| {
-			Common::Enum::IPCError { Description:Error.to_string() }
+			Error_Common::Enum::IPCError { Description:Error.to_string() }
 		})
 	}
 }

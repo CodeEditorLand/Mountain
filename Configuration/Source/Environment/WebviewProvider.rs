@@ -7,7 +7,7 @@
 //!   `SetWebviewOptions`, `SetWebviewHTML` and `PostMessageToWebview` to the
 //!   private `Configuration`, `Lifecycle` and `Messaging` submodules.
 //! - `MUST NOT` implement webview behaviour in this file; child errors
-//!   propagate as `Common::Enum`.
+//!   propagate as `Error_Common::Enum`.
 //!
 //! ## Limits
 //!
@@ -18,7 +18,11 @@
 
 use std::collections::HashMap;
 
-use Common::{Error::Common, Webview, Webview::Provider::Trait as _};
+use Common::{
+	Error::Common as Error_Common,
+	Webview,
+	Webview::Provider::Trait as _,
+};
 use async_trait::async_trait;
 use serde_json::Value;
 
@@ -78,7 +82,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		panel_options_value:Value,
 
 		content_options_value:Value,
-	) -> Result<String, Common::Enum> {
+	) -> Result<String, Error_Common::Enum> {
 		Lifecycle::CreateWebviewPanelImpl(
 			self,
 			extension_data_value,
@@ -96,7 +100,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		&self,
 
 		handle:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Lifecycle::DisposeWebviewPanelImpl(self, handle).await
 	}
 
@@ -107,7 +111,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		_show_options_value:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Lifecycle::RevealWebviewPanelImpl(self, handle, _show_options_value)
 			.await
 	}
@@ -119,7 +123,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		options_value:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Configuration::SetWebviewOptionsImpl(self, handle, options_value).await
 	}
 
@@ -130,7 +134,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		html:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Configuration::SetWebviewHTMLImpl(self, handle, html).await
 	}
 
@@ -141,7 +145,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		message:Value,
-	) -> Result<bool, Common::Enum> {
+	) -> Result<bool, Error_Common::Enum> {
 		Messaging::PostMessageToWebviewImpl(self, handle, message).await
 	}
 }

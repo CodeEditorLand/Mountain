@@ -12,17 +12,18 @@
 //! - `IsAirAvailable() -> bool`: runs the Air `HealthCheck` RPC on a cloned
 //!   client with a 2 s timeout; `false` when no client is attached, the RPC
 //!   fails, or it times out; always `false` without `AirIntegration`.
-//! - `ScanForExtensions() -> Result<(), Common::Enum>`: scans every
+//! - `ScanForExtensions() -> Result<(), Error_Common::Enum>`: scans every
 //!   `ExtensionScanPaths` entry for direct child `<dir>/package.json` files,
 //!   replaces `ScannedExtensions` with the parsed DTOs keyed by
 //!   `Identifier.value` (falling back to `Name`), and skips empty keys.
-//! - `GetExtensions() -> Result<Vec<Value>, Common::Enum>` /
-//!   `GetExtension(<Id>) -> Result<Option<Value>, Common::Enum>`: read the
-//!   scanned map; `GetExtension` rebuilds the JSON object field by field.
+//! - `GetExtensions() -> Result<Vec<Value>, Error_Common::Enum>` /
+//!   `GetExtension(<Id>) -> Result<Option<Value>, Error_Common::Enum>`: read
+//!   the scanned map; `GetExtension` rebuilds the JSON object field by field.
 //! - `MUST` treat unreadable or unparseable `package.json` files as skips: they
 //!   are logged and do not abort the scan (mechanism: `match` arms).
 //! - Refuses a missing scan directory by returning an empty list; a directory
-//!   read failure returns `Common::Enum::FileSystemIO` (mechanism: `Result`).
+//!   read failure returns `Error_Common::Enum::FileSystemIO` (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -54,7 +55,7 @@ use Common::{
 	Document,
 	Document::Provider::Trait as _,
 	Environment::{self, Requires},
-	Error::Common,
+	Error::Common as Error_Common,
 	ExtensionManagement,
 	ExtensionManagement::Trait as _,
 	FileSystem::{Reader, Watcher, Writer},
@@ -267,13 +268,13 @@ impl MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::FileSystemIO` when the directory or one of its
-	/// entries cannot be read.
+	/// Returns `Error_Common::Enum::FileSystemIO` when the directory or one of
+	/// its entries cannot be read.
 	async fn ScanExtensionDirectory(
 		&self,
 
 		path:&std::path::PathBuf,
-	) -> Result<Vec<serde_json::Value>, Common::Enum> {
+	) -> Result<Vec<serde_json::Value>, Error_Common::Enum> {
 		use std::fs;
 
 		let mut extensions = Vec::new();
@@ -292,7 +293,7 @@ impl MountainEnvironment {
 
 		// Read directory contents
 		let entries = fs::read_dir(path).map_err(|error| {
-			Common::Enum::FileSystemIO {
+			Error_Common::Enum::FileSystemIO {
 				Description:format!(
 					"Failed to read extension directory: {}",
 					error
@@ -303,7 +304,7 @@ impl MountainEnvironment {
 
 		for entry in entries {
 			let entry = entry.map_err(|error| {
-				Common::Enum::FileSystemIO {
+				Error_Common::Enum::FileSystemIO {
 					Description:format!(
 						"Failed to read directory entry: {}",
 						error
@@ -389,7 +390,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 	/// and populates `ApplicationState.Extension.ScannedExtensions`.
 	/// Errors during individual extension parsing are logged but do not
 	/// abort the scan.
-	async fn ScanForExtensions(&self) -> Result<(), Common::Enum> {
+	async fn ScanForExtensions(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
 			"[ExtensionManagementService] Scanning for extensions..."
@@ -496,7 +497,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 	/// Null values in the result indicate extensions that failed to
 	/// serialize (these are logged and skipped rather than causing
 	/// an error).
-	async fn GetExtensions(&self) -> Result<Vec<Value>, Common::Enum> {
+	async fn GetExtensions(&self) -> Result<Vec<Value>, Error_Common::Enum> {
 		let mut GuardLen = 0usize;
 
 		let mut Extensions:Vec<Value> = Vec::new();
@@ -537,7 +538,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		id:String,
-	) -> Result<Option<Value>, Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::Enum> {
 		let ScannedExtension = self
 			.ApplicationState
 			.Extension

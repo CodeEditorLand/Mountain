@@ -22,7 +22,7 @@
 use Common::{
 	Diagnostic,
 	Diagnostic::Manager::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC::SkyEvent,
 };
 use async_trait::async_trait;
@@ -50,7 +50,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		Owner:String,
 
 		EntriesDTOValue:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Setting diagnostics for owner: {}",
@@ -59,7 +59,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let DeserializedEntries:Vec<(Value, Option<Vec<MarkerDataDTO>>)> =
 			serde_json::from_value(EntriesDTOValue).map_err(|Error| {
-				Common::Enum::InvalidArgument {
+				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"EntriesDTOValue".to_string(),
 					Reason:format!(
 						"Failed to deserialize diagnostic entries: {}",
@@ -206,7 +206,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	}
 
 	/// Clears all diagnostics from a specific owner.
-	async fn ClearDiagnostics(&self, Owner:String) -> Result<(), Common::Enum> {
+	async fn ClearDiagnostics(
+		&self,
+
+		Owner:String,
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Clearing all diagnostics for owner: {}",
@@ -278,7 +282,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		ResourceURIFilterOption:Option<Value>,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Getting all diagnostics with filter: {:?}",
@@ -388,6 +392,6 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		);
 
 		serde_json::to_value(ResultList)
-			.map_err(|Error| Common::Enum::from(Error))
+			.map_err(|Error| Error_Common::Enum::from(Error))
 	}
 }

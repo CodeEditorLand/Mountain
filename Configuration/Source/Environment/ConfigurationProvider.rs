@@ -9,7 +9,7 @@
 //!   (parse/cache/merge).
 //! - `MUST` expose `Loading` publicly for external callers such as
 //!   `ConfigurationInitialize`; the other helpers stay private.
-//! - `MUST` propagate helper errors as `Common::Enum`.
+//! - `MUST` propagate helper errors as `Error_Common::Enum`.
 //!
 //! ## Limits
 //!
@@ -27,7 +27,7 @@ use Common::{
 		Inspector::Trait as _,
 		Provider::Trait as _,
 	},
-	Error::Common,
+	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
 
@@ -55,7 +55,7 @@ impl Configuration::Provider::Trait
 		Section:Option<String>,
 
 		Overrides:Overrides::Struct,
-	) -> Result<serde_json::Value, Common::Enum> {
+	) -> Result<serde_json::Value, Error_Common::Enum> {
 		GetValue::GetConfigurationValue(self, Section, Overrides).await
 	}
 
@@ -72,7 +72,7 @@ impl Configuration::Provider::Trait
 		Overrides:Overrides::Struct,
 
 		ScopeToLanguage:Option<bool>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		UpdateValue::UpdateConfigurationValue(
 			self,
 			Key,
@@ -96,7 +96,7 @@ impl Configuration::Inspector::Trait
 		Key:String,
 
 		Overrides:Overrides::Struct,
-	) -> Result<Option<InspectResult::Struct>, Common::Enum> {
+	) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
 		InspectValue::InspectConfigurationValue(self, Key, Overrides).await
 	}
 }

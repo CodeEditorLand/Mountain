@@ -6,13 +6,13 @@
 //!   `TestResult`, `TestRun` and `TestRunStatus`, and implements
 //!   `Testing::Trait` for `MountainEnvironment`.
 //! - `RegisterTestController(<ControllerId>, <Label>) -> Result<(),
-//!   Common::Enum>`: stores a controller with sidecar `cocoon-main`, `IsActive:
-//!   true` and supported types `unit`/`integration`, then emits
+//!   Error_Common::Enum>`: stores a controller with sidecar `cocoon-main`,
+//!   `IsActive: true` and supported types `unit`/`integration`, then emits
 //!   `TestRegistered`.
-//! - `RunTests(<ControllerId>, <Request>) -> Result<(), Common::Enum>`: looks
-//!   up the controller, mints a UUID run id, records a `Queued` run, emits
-//!   `TestRunStarted`, and either runs it through `RunProxiedTests` or marks it
-//!   `Skipped` when no sidecar is attached.
+//! - `RunTests(<ControllerId>, <Request>) -> Result<(), Error_Common::Enum>`:
+//!   looks up the controller, mints a UUID run id, records a `Queued` run,
+//!   emits `TestRunStarted`, and either runs it through `RunProxiedTests` or
+//!   marks it `Skipped` when no sidecar is attached.
 //! - `RunProxiedTests`: marks the run `Running`, reverse-calls Cocoon
 //!   `ExtHostTesting$runTests` with a 300 s timeout, stores the parsed
 //!   `Vec<TestResult>`, computes the final status and emits
@@ -57,7 +57,7 @@ pub mod TestRunStatus;
 use std::sync::Arc;
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC::{DTO::Target, SkyEvent},
 	Testing,
 	Testing::Trait as _,
@@ -88,7 +88,7 @@ impl Testing::Trait for MountainEnvironment {
 		ControllerID:String,
 
 		Label:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Registering test controller '{}' with label '{}'",
@@ -125,7 +125,7 @@ impl Testing::Trait for MountainEnvironment {
 				json!({ "ControllerIdentifier": ControllerID }),
 			)
 			.map_err(|Error| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit test registration event: {}",
 						Error
@@ -157,7 +157,7 @@ impl Testing::Trait for MountainEnvironment {
 		ControllerIdentifier:String,
 
 		TestRunRequest:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Running tests for controller '{}': {:?}",
@@ -173,7 +173,7 @@ impl Testing::Trait for MountainEnvironment {
 				.get(&ControllerIdentifier)
 				.cloned()
 				.ok_or_else(|| {
-					Common::Enum::TestControllerNotFound {
+					Error_Common::Enum::TestControllerNotFound {
 						ControllerIdentifier:ControllerIdentifier.clone(),
 					}
 				})?
@@ -207,7 +207,7 @@ impl Testing::Trait for MountainEnvironment {
 				json!({ "ControllerIdentifier": ControllerIdentifier, "RunIdentifier": RunIdentifier }),
 			)
 			.map_err(|Error| {
-				Common::Enum::IPCError { Description:format!("Failed to emit test run started event: {}", Error) }
+				Error_Common::Enum::IPCError { Description:format!("Failed to emit test run started event: {}", Error) }
 			})?;
 
 		match &ControllerState.SideCarIdentifier {
@@ -257,7 +257,7 @@ impl MountainEnvironment {
 		RunIdentifier:&str,
 
 		TestRunRequest:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Running proxied tests for run '{}' on sidecar '{}'",
@@ -354,7 +354,7 @@ impl MountainEnvironment {
 				)
 				.await;
 
-				Err(Common::Enum::IPCError { Description:Error })
+				Err(Error_Common::Enum::IPCError { Description:Error })
 			},
 		}
 	}
@@ -371,7 +371,7 @@ impl MountainEnvironment {
 		RunIdentifier:&str,
 
 		Status:TestRunStatus::Enum,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
 		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
@@ -386,7 +386,7 @@ impl MountainEnvironment {
 						json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 					)
 					.map_err(|Error| {
-						Common::Enum::IPCError {
+						Error_Common::Enum::IPCError {
 							Description:format!(
 								"Failed to emit test status change event: {}",
 								Error
@@ -398,7 +398,7 @@ impl MountainEnvironment {
 			},
 
 			None => {
-				Err(Common::Enum::TestRunNotFound {
+				Err(Error_Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				})
 			},
@@ -416,7 +416,7 @@ impl MountainEnvironment {
 		RunIdentifier:&str,
 
 		Results:Vec<TestResult::Struct>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
 		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
@@ -431,7 +431,7 @@ impl MountainEnvironment {
 			},
 
 			None => {
-				Err(Common::Enum::TestRunNotFound {
+				Err(Error_Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				})
 			},

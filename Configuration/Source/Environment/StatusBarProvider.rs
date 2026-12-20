@@ -7,7 +7,8 @@
 //!   `EntryManagement`, `SetStatusBarMessage` and `DisposeStatusBarMessage` to
 //!   `MessageManagement::Set::Fn` / `MessageManagement::Dispose::Fn`, and
 //!   `ProvideTooltip` to `Tooltip`.
-//! - Errors from the helpers propagate as `Common::Enum` (mechanism: `Result`).
+//! - Errors from the helpers propagate as `Error_Common::Enum` (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -15,7 +16,7 @@
 //!   private child modules.
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	StatusBar::{DTO::Struct, Provider::Trait},
 };
 use async_trait::async_trait;
@@ -37,7 +38,7 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		entry:Struct,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		EntryManagement::SetStatusBarEntryImpl(self, entry).await
 	}
 
@@ -46,7 +47,7 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		entry_identifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		EntryManagement::DisposeStatusBarEntryImpl(self, entry_identifier).await
 	}
 
@@ -57,7 +58,7 @@ impl Trait for MountainEnvironment {
 		message_identifier:String,
 
 		text:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		MessageManagement::Set::Fn(self, message_identifier, text).await
 	}
 
@@ -66,7 +67,7 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		message_identifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		MessageManagement::Dispose::Fn(self, message_identifier).await
 	}
 
@@ -76,7 +77,7 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		entry_identifier:String,
-	) -> Result<Option<Value>, Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::Enum> {
 		Tooltip::ProvideTooltipImpl(self, entry_identifier).await
 	}
 }

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `CreateSourceControl(<Data>) -> Result<u32, Common::Enum>`: honours a
-//!   caller-supplied `Handle` (else allocates one), stores the provider and an
-//!   empty group map, emits `SCMProviderAdded`, and returns the handle.
+//! - `CreateSourceControl(<Data>) -> Result<u32, Error_Common::Enum>`: honours
+//!   a caller-supplied `Handle` (else allocates one), stores the provider and
+//!   an empty group map, emits `SCMProviderAdded`, and returns the handle.
 //! - `UpdateSourceControl(<Handle>, <Data>)`: patches count, input-box value
 //!   and placeholder (only when an input box exists), commit template and
 //!   accept-input command, then emits `SCMProviderChanged` if the provider
@@ -28,7 +28,7 @@
 //!   handle.
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	SourceControlManagement,
 	SourceControlManagement::{
@@ -61,7 +61,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ProviderDataValue:Value,
-	) -> Result<u32, Common::Enum> {
+	) -> Result<u32, Error_Common::Enum> {
 		let ProviderData:Create::Struct =
 			serde_json::from_value(ProviderDataValue)?;
 
@@ -123,7 +123,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(SkyEvent::Enum::SCMProviderAdded.AsStr(), ProviderState)
 			.map_err(|Error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to emit scm event: {}", Error),
 				}
 			})?;
@@ -141,7 +141,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ProviderHandle:u32,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[SourceControlManagementProvider] Disposing SCM provider with \
@@ -164,7 +164,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(SkyEvent::Enum::SCMProviderRemoved.AsStr(), ProviderHandle)
 			.map_err(|Error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
@@ -186,7 +186,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		UpdateDataValue:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let UpdateData:Update::Struct =
 			serde_json::from_value(UpdateDataValue)?;
 
@@ -268,7 +268,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 						}),
 					)
 					.map_err(|Error| {
-						Common::Enum::UserInterfaceInteraction {
+						Error_Common::Enum::UserInterfaceInteraction {
 							Reason:Error.to_string(),
 						}
 					})?;
@@ -293,7 +293,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		GroupDataValue:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let GroupData:GroupUpdate::Struct =
 			serde_json::from_value(GroupDataValue)?;
 
@@ -334,7 +334,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 						json!({ "group": GroupClone, "providerHandle": ProviderHandle }),
 					)
 					.map_err(|Error| {
-						Common::Enum::UserInterfaceInteraction {
+						Error_Common::Enum::UserInterfaceInteraction {
 							Reason:Error.to_string(),
 						}
 					})?;
@@ -366,7 +366,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		InputBoxDataValue:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let InputBoxData:InputBox::Struct =
 			serde_json::from_value(InputBoxDataValue)?;
 
@@ -399,7 +399,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 						}),
 					)
 					.map_err(|Error| {
-						Common::Enum::UserInterfaceInteraction {
+						Error_Common::Enum::UserInterfaceInteraction {
 							Reason:Error.to_string(),
 						}
 					})?;

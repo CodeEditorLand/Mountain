@@ -6,9 +6,9 @@
 //!   up in the registry and dispatches to a native Rust handler, a sidecar
 //!   proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
 //!   `Capability/CommandRelay` is composed.
-//! - `ExecuteCommand(<Id>, <Argument>) -> Result<Value, Common::Enum>`: returns
-//!   the handler result, a `{"success": true}` ack for relay commands, or
-//!   `Value::Null` for recognized no-op commands.
+//! - `ExecuteCommand(<Id>, <Argument>) -> Result<Value, Error_Common::Enum>`:
+//!   returns the handler result, a `{"success": true}` ack for relay commands,
+//!   or `Value::Null` for recognized no-op commands.
 //! - `MUST` treat view-action auto-commands, workbench-internal no-ops and
 //!   activation-race commands as silent no-ops.
 //! - `MUST` retry once after lazy activation: send `$activateByEvent`
@@ -33,7 +33,7 @@ use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
 	Command::{Executor, Executor::Trait as _},
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
 use async_trait::async_trait;
@@ -117,7 +117,7 @@ impl Executor::Trait for MountainEnvironment {
 		CommandIdentifier:String,
 
 		Argument:Value,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		let HandlerInfoOption = self
 			.ApplicationState
 			.Extension
@@ -134,7 +134,7 @@ impl Executor::Trait for MountainEnvironment {
 			Some(CommandHandler::Relay(Relay)) => {
 				Relay.Execute(&CommandIdentifier, Argument).map_err(
 					|Error| {
-						Common::Enum::CommandExecution {
+						Error_Common::Enum::CommandExecution {
 							CommandIdentifier,
 							Reason:Error,
 						}
@@ -166,7 +166,7 @@ impl Executor::Trait for MountainEnvironment {
 					.ApplicationHandle
 					.get_webview_window("main")
 					.ok_or_else(|| {
-						Common::Enum::UserInterfaceInteraction {
+						Error_Common::Enum::UserInterfaceInteraction {
 							Reason:"Main window not found for command \
 							        execution"
 								.into(),
@@ -181,7 +181,7 @@ impl Executor::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(|Error| {
-					Common::Enum::CommandExecution {
+					Error_Common::Enum::CommandExecution {
 						CommandIdentifier,
 						Reason:Error,
 					}
@@ -215,7 +215,9 @@ impl Executor::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(|Error| {
-					Common::Enum::IPCError { Description:Error.to_string() }
+					Error_Common::Enum::IPCError {
+						Description:Error.to_string(),
+					}
 				})
 			},
 
@@ -457,7 +459,7 @@ impl Executor::Trait for MountainEnvironment {
 									Relay
 										.Execute(&CommandIdentifier, Argument)
 										.map_err(|Error| {
-											Common::Enum::CommandExecution {
+											Error_Common::Enum::CommandExecution {
 												CommandIdentifier,
 												Reason:Error,
 											}
@@ -471,7 +473,7 @@ impl Executor::Trait for MountainEnvironment {
 										.ApplicationHandle
 										.get_webview_window("main")
 										.ok_or_else(|| {
-											Common::Enum::IPCError {
+											Error_Common::Enum::IPCError {
 												Description:"Could not find \
 												             main window for \
 												             lazy-activated \
@@ -484,7 +486,7 @@ impl Executor::Trait for MountainEnvironment {
 										.ApplicationHandle
 										.try_state::<Arc<ApplicationRunTime>>()
 										.ok_or_else(|| {
-											Common::Enum::IPCError {
+											Error_Common::Enum::IPCError {
 												Description:
 													"ApplicationRunTime \
 													 unavailable for \
@@ -502,7 +504,7 @@ impl Executor::Trait for MountainEnvironment {
 									)
 									.await
 									.map_err(|Error| {
-										Common::Enum::CommandExecution {
+										Error_Common::Enum::CommandExecution {
 											CommandIdentifier,
 											Reason:Error,
 										}
@@ -531,7 +533,7 @@ impl Executor::Trait for MountainEnvironment {
 									)
 									.await
 									.map_err(|Error| {
-										Common::Enum::IPCError {
+										Error_Common::Enum::IPCError {
 											Description:Error.to_string(),
 										}
 									});
@@ -550,7 +552,7 @@ impl Executor::Trait for MountainEnvironment {
 					CommandIdentifier
 				);
 
-				Err(Common::Enum::CommandNotFound {
+				Err(Error_Common::Enum::CommandNotFound {
 					Identifier:CommandIdentifier,
 				})
 			},
@@ -564,7 +566,7 @@ impl Executor::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		CommandIdentifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Registering PROXY command '{}' from sidecar \
@@ -592,7 +594,7 @@ impl Executor::Trait for MountainEnvironment {
 		_SideCarIdentifier:String,
 
 		CommandIdentifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Unregistering command '{}'",
@@ -609,7 +611,7 @@ impl Executor::Trait for MountainEnvironment {
 	}
 
 	/// Gets a list of all currently registered command IDs.
-	async fn GetAllCommands(&self) -> Result<Vec<String>, Common::Enum> {
+	async fn GetAllCommands(&self) -> Result<Vec<String>, Error_Common::Enum> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Getting all command identifiers."

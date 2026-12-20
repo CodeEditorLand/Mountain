@@ -6,7 +6,7 @@
 //!   `RegisterDebugConfigurationProvider`,
 //!   `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand`
 //!   and `StopDebugging` to the child modules.
-//! - `MUST` propagate child errors as `Common::Enum`.
+//! - `MUST` propagate child errors as `Error_Common::Enum`.
 //!
 //! ## Limits
 //!
@@ -39,7 +39,7 @@ pub mod StartDebugging;
 /// Gracefully disconnects and tears down a running debug session.
 pub mod StopDebugging;
 
-use Common::{Debug, Debug::Trait as _, Error::Common};
+use Common::{Debug, Debug::Trait as _, Error::Common as Error_Common};
 use async_trait::async_trait;
 use serde_json::Value;
 use url::Url;
@@ -57,7 +57,7 @@ impl Debug::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		RegisterDebugConfigurationProvider::Fn(
 			self,
 			DebugType,
@@ -76,7 +76,7 @@ impl Debug::Trait for MountainEnvironment {
 		FactoryHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
 			DebugType,
@@ -93,7 +93,7 @@ impl Debug::Trait for MountainEnvironment {
 		FolderURI:Option<Url>,
 
 		Configuration:Value,
-	) -> Result<String, Common::Enum> {
+	) -> Result<String, Error_Common::Enum> {
 		StartDebugging::Fn(self, FolderURI, Configuration).await
 	}
 
@@ -106,7 +106,7 @@ impl Debug::Trait for MountainEnvironment {
 		Command:String,
 
 		Arguments:Value,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
 
@@ -115,7 +115,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		StopDebugging::Fn(self, SessionID).await
 	}
 }

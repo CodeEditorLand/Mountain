@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GetResolvedKeybinding(&self) -> Result<Value, Common::Enum>`: merges
-//!   extension `contributes.keybindings`, dynamic registrations and user
+//! - `GetResolvedKeybinding(&self) -> Result<Value, Error_Common::Enum>`:
+//!   merges extension `contributes.keybindings`, dynamic registrations and user
 //!   `keybindings.json` into a JSON array of `KeybindingRule`, each tagged with
 //!   `source`, sorted by `(key, command)`.
 //! - `MUST` merge entries by `key + when` (with `when` kept as source text) and
@@ -23,7 +23,7 @@ use std::{collections::HashMap, sync::Arc};
 
 use Common::{
 	Effect::RunTime::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	Keybinding,
 	Keybinding::Trait as _,
@@ -67,7 +67,7 @@ impl Keybinding::Trait for MountainEnvironment {
 	///
 	/// Returns `ConfigurationLoad` when the app config directory is
 	/// unavailable.
-	async fn GetResolvedKeybinding(&self) -> Result<Value, Common::Enum> {
+	async fn GetResolvedKeybinding(&self) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"keybinding",
 			"[KeybindingProvider] Resolving all keybindings..."
@@ -165,7 +165,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			.path()
 			.app_config_dir()
 			.map_err(|Error| {
-				Common::Enum::ConfigurationLoad {
+				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
 						Error

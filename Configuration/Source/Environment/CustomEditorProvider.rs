@@ -8,11 +8,11 @@
 //!   `sidecarId` from options (default `cocoon-main`);
 //!   `UnregisterCustomEditorProvider` removes the entry.
 //! - `OnSaveCustomDocument(<ViewType>, <ResourceURI>) -> Result<(),
-//!   Common::Enum>`: proxies `$onSaveCustomDocument` to Cocoon (30 s) and emits
-//!   `sky://customEditor/saved` on success.
+//!   Error_Common::Enum>`: proxies `$onSaveCustomDocument` to Cocoon (30 s) and
+//!   emits `sky://customEditor/saved` on success.
 //! - `ResolveCustomEditor(<ViewType>, <ResourceURI>, <WebviewPanelHandle>) ->
-//!   Result<(), Common::Enum>`: sends a fire-and-forget `$resolveCustomEditor`
-//!   notification to `cocoon-main`.
+//!   Result<(), Error_Common::Enum>`: sends a fire-and-forget
+//!   `$resolveCustomEditor` notification to `cocoon-main`.
 //! - `LookupSidecarForViewType(<ViewType>) -> String`: returns the registered
 //!   sidecar or `cocoon-main`.
 //! - Refuses empty `ViewType` (mechanism: `Result` returning
@@ -35,7 +35,7 @@ use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
@@ -81,7 +81,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		ViewType:String,
 
 		_Options:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Registering provider for view type: {}",
@@ -90,7 +90,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		// Validate ViewType is non-empty
 		if ViewType.is_empty() {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"ViewType".to_string(),
 				Reason:"ViewType cannot be empty".to_string(),
 			});
@@ -121,7 +121,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		&self,
 
 		ViewType:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
@@ -148,7 +148,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		ViewType:String,
 
 		ResourceURI:Url,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
@@ -200,7 +200,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 			30_000,
 		)
 		.await
-		.map_err(|e| Common::Enum::IPCError { Description:e })
+		.map_err(|e| Error_Common::Enum::IPCError { Description:e })
 		{
 			Ok(_) => {
 				dev_log!(
@@ -246,7 +246,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		ResourceURI:Url,
 
 		WebviewPanelHandle:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Resolving custom editor for '{}' on \

@@ -12,7 +12,7 @@
 //! - `MUST NOT` hold a `std::sync::MutexGuard` across an `.await` in
 //!   `FindFilesInWorkSpace` (single-flight role is resolved before awaiting).
 //! - Refuses an empty include pattern or no workspace folders with
-//!   `Ok(vec![])`, an invalid glob with `Common::Enum::InvalidArgument`
+//!   `Ok(vec![])`, an invalid glob with `Error_Common::Enum::InvalidArgument`
 //!   (mechanism: `GlobBuilder` `Result`/`map_err`), and an `OpenFile` emit
 //!   failure with `UserInterfaceInteraction`.
 //!
@@ -35,7 +35,7 @@ use std::{
 use bbtree::BBTreeMap;
 use Common::{
 	DTO::Struct,
-	Error::Common,
+	Error::Common as Error_Common,
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
@@ -233,7 +233,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Currently never returns `Err`.
 	async fn GetWorkSpaceFoldersInfo(
 		&self,
-	) -> Result<Vec<(Url, String, usize)>, Common::Enum> {
+	) -> Result<Vec<(Url, String, usize)>, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
 			"[WorkspaceProvider] Getting workspace folders info."
@@ -258,7 +258,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		&self,
 
 		URIToMatch:Url,
-	) -> Result<Option<(Url, String, usize)>, Common::Enum> {
+	) -> Result<Option<(Url, String, usize)>, Error_Common::Enum> {
 		let FoldersGuard =
 			self.ApplicationState.Workspace.WorkSpaceFolders.lock();
 
@@ -280,7 +280,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// # Errors
 	///
 	/// Currently never returns `Err`.
-	async fn GetWorkSpaceName(&self) -> Result<Option<String>, Common::Enum> {
+	async fn GetWorkSpaceName(
+		&self,
+	) -> Result<Option<String>, Error_Common::Enum> {
 		self.ApplicationState.GetWorkSpaceIdentifier().map(Some)
 	}
 
@@ -291,7 +293,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Currently never returns `Err`.
 	async fn GetWorkSpaceConfigurationPath(
 		&self,
-	) -> Result<Option<PathBuf>, Common::Enum> {
+	) -> Result<Option<PathBuf>, Error_Common::Enum> {
 		Ok(self
 			.ApplicationState
 			.Workspace
@@ -305,7 +307,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// # Errors
 	///
 	/// Currently never returns `Err`.
-	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Common::Enum> {
+	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Error_Common::Enum> {
 		Ok(self
 			.ApplicationState
 			.Workspace
@@ -322,7 +324,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		&self,
 
 		_Options:Option<Value>,
-	) -> Result<bool, Common::Enum> {
+	) -> Result<bool, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
 			"warn: [WorkspaceProvider] RequestWorkSpaceTrust is not \
@@ -355,8 +357,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::InvalidArgument` for an invalid include or
-	/// exclude glob, and `Common::Enum::Unknown` if the result buffer has
+	/// Returns `Error_Common::Enum::InvalidArgument` for an invalid include or
+	/// exclude glob, and `Error_Common::Enum::Unknown` if the result buffer has
 	/// outstanding references.
 	async fn FindFilesInWorkSpace(
 		&self,
@@ -370,7 +372,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		UseIgnoreFiles:bool,
 
 		FollowSymlinks:bool,
-	) -> Result<Vec<Url>, Common::Enum> {
+	) -> Result<Vec<Url>, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
 			"[WorkspaceProvider] FindFilesInWorkSpace called"
@@ -428,7 +430,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.build()
 			.map(|G| G.compile_matcher())
 			.map_err(|Error| {
-				Common::Enum::InvalidArgument {
+				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"IncludePattern".into(),
 					Reason:Error.to_string(),
 				}
@@ -442,7 +444,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						.build()
 						.map(|G| G.compile_matcher())
 						.map_err(|Error| {
-							Common::Enum::InvalidArgument {
+							Error_Common::Enum::InvalidArgument {
 								ArgumentName:"ExcludePattern".into(),
 								Reason:Error.to_string(),
 							}
@@ -719,7 +721,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let Final = Arc::try_unwrap(Results)
 			.map_err(|_| {
-				Common::Enum::Unknown {
+				Error_Common::Enum::Unknown {
 					Description:"FindFilesInWorkSpace: result Arc had \
 					             outstanding refs"
 						.into(),
@@ -771,8 +773,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
-	async fn OpenFile(&self, path:PathBuf) -> Result<(), Common::Enum> {
+	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit
+	/// fails.
+	async fn OpenFile(&self, path:PathBuf) -> Result<(), Error_Common::Enum> {
 		use tauri::Emitter;
 
 		dev_log!(
@@ -796,7 +799,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
@@ -831,7 +834,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 		&self,
 
 		Edit:Struct,
-	) -> Result<bool, Common::Enum> {
+	) -> Result<bool, Error_Common::Enum> {
 		use tauri::Emitter;
 
 		dev_log!(
@@ -914,7 +917,7 @@ async fn ApplyEditsToDisk(
 	URIString:&str,
 
 	TextEdits:&[Value],
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	use std::path::Path;
 
 	let RawPath = match URIString.strip_prefix("file://") {
@@ -926,7 +929,7 @@ async fn ApplyEditsToDisk(
 			if URIString.starts_with('/') {
 				URIString.to_string()
 			} else {
-				return Err(Common::Enum::InvalidArgument {
+				return Err(Error_Common::Enum::InvalidArgument {
 					ArgumentName:"uri".into(),
 					Reason:format!(
 						"ApplyWorkSpaceEdit: unsupported scheme in {}",
@@ -940,7 +943,7 @@ async fn ApplyEditsToDisk(
 	let Path = Path::new(&RawPath);
 
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
-		Common::Enum::FromStandardIOError(
+		Error_Common::Enum::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
 			"ApplyWorkSpaceEdit.Read",
@@ -1009,7 +1012,7 @@ async fn ApplyEditsToDisk(
 	));
 
 	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
-		Common::Enum::FromStandardIOError(
+		Error_Common::Enum::FromStandardIOError(
 			Error,
 			TempPath.clone(),
 			"ApplyWorkSpaceEdit.Write",
@@ -1017,7 +1020,7 @@ async fn ApplyEditsToDisk(
 	})?;
 
 	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
-		Common::Enum::FromStandardIOError(
+		Error_Common::Enum::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
 			"ApplyWorkSpaceEdit.Rename",

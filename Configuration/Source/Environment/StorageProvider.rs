@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `GetStorageValue(<IsGlobal>, <Key>) -> Result<Option<Value>,
-//!   Common::Enum>`: reads the in-memory memento map; an empty key returns
-//!   `Ok(None)` and a key over 1024 bytes returns `InvalidArgument`.
+//!   Error_Common::Enum>`: reads the in-memory memento map; an empty key
+//!   returns `Ok(None)` and a key over 1024 bytes returns `InvalidArgument`.
 //! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(),
-//!   Common::Enum>`: validates the key (non-empty, at most 1024 bytes) and the
-//!   encoded value (at most 10 MB), updates the map, queues a debounced write,
-//!   and emits `sky://storage/changed` with `{ scope, key, deleted }`.
-//! - `GetAllStorage(<IsGlobal>) -> Result<Value, Common::Enum>` /
-//!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Common::Enum>`: read or
-//!   replace the whole map; `SetAllStorage` queues a debounced write and emits
-//!   `sky://storage/changed` with `key: null, deleted: false`.
+//!   Error_Common::Enum>`: validates the key (non-empty, at most 1024 bytes)
+//!   and the encoded value (at most 10 MB), updates the map, queues a debounced
+//!   write, and emits `sky://storage/changed` with `{ scope, key, deleted }`.
+//! - `GetAllStorage(<IsGlobal>) -> Result<Value, Error_Common::Enum>` /
+//!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Error_Common::Enum>`:
+//!   read or replace the whole map; `SetAllStorage` queues a debounced write
+//!   and emits `sky://storage/changed` with `key: null, deleted: false`.
 //! - `FlushPendingWrites(<GlobalPath>, <WorkspacePath>, <GlobalData>,
 //!   <WorkspaceData>)`: writes each supplied non-empty map to disk immediately.
 //! - `MUST` persist atomically: write `<path>.tmp`, then rename it over the
@@ -46,7 +46,7 @@ use std::{
 
 use bbtree::BBTreeMap;
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
@@ -253,7 +253,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Key:&str,
-	) -> Result<Option<Value>, Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -269,7 +269,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		}
 
 		if Key.len() > 1024 {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -304,7 +304,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		Key:String,
 
 		ValueToSet:Option<Value>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		// Per-key updates fire at every workbench state change (sidebar
@@ -325,14 +325,14 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		// Validate key to prevent injection or invalid storage paths
 		if Key.is_empty() {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key cannot be empty".into(),
 			});
 		}
 
 		if Key.len() > 1024 {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -351,7 +351,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					&& Counter.0 > 10 * 1024 * 1024
 				{
 					// 10MB limit per value
-					return Err(Common::Enum::InvalidArgument {
+					return Err(Error_Common::Enum::InvalidArgument {
 						ArgumentName:"ValueToSet".into(),
 						Reason:"Value size exceeds maximum allowed size of \
 						        10MB"
@@ -429,7 +429,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -468,7 +468,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		FullState:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(

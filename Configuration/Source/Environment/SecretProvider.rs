@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `GetSecret(<ExtensionId>, <Key>) -> Result<Option<String>, Common::Enum>`:
-//!   reads the keyring entry under service `<app>.<ExtensionId>` and key
-//!   `<Key>`; `NoEntry` returns `Ok(None)`.
-//! - `StoreSecret(<ExtensionId>, <Key>, <Value>) -> Result<(), Common::Enum>`:
-//!   writes the password to that entry.
-//! - `DeleteSecret(<ExtensionId>, <Key>) -> Result<(), Common::Enum>`: deletes
-//!   the credential; `NoEntry` is treated as success.
+//! - `GetSecret(<ExtensionId>, <Key>) -> Result<Option<String>,
+//!   Error_Common::Enum>`: reads the keyring entry under service
+//!   `<app>.<ExtensionId>` and key `<Key>`; `NoEntry` returns `Ok(None)`.
+//! - `StoreSecret(<ExtensionId>, <Key>, <Value>) -> Result<(),
+//!   Error_Common::Enum>`: writes the password to that entry.
+//! - `DeleteSecret(<ExtensionId>, <Key>) -> Result<(), Error_Common::Enum>`:
+//!   deletes the credential; `NoEntry` is treated as success.
 //! - `MUST NOT` log secret values: only the extension identifier and key are
 //!   logged (mechanism: the `dev_log!` call sites).
 //! - Refuses keyring read/write failures with `SecretsAccess { Key, Reason }`
@@ -29,7 +29,11 @@
 //! - The service name uses the Tauri package name, so entries are scoped to
 //!   that package name.
 
-use Common::{Error::Common, Secret, Secret::Provider::Trait as _};
+use Common::{
+	Error::Common as Error_Common,
+	Secret,
+	Secret::Provider::Trait as _,
+};
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
 // Air client type, compiled only with the `AirIntegration` feature.
@@ -89,7 +93,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		ExtensionIdentifier:String,
 
 		Key:String,
-	) -> Result<Option<String>, Common::Enum> {
+	) -> Result<Option<String>, Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Getting secret for ext: '{}', key: '{}'",
@@ -152,7 +156,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 			Err(KeyringError::NoEntry) => Ok(None),
 
 			Err(Error) => {
-				Err(Common::Enum::SecretsAccess {
+				Err(Error_Common::Enum::SecretsAccess {
 					Key,
 					Reason:Error.to_string(),
 				})
@@ -178,7 +182,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		Key:String,
 
 		Value:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Storing secret for ext: '{}', key: '{}'",
@@ -237,7 +241,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		));
 
 		Entry.set_password(&Value).map_err(|Error| {
-			Common::Enum::SecretsAccess { Key, Reason:Error.to_string() }
+			Error_Common::Enum::SecretsAccess { Key, Reason:Error.to_string() }
 		})
 	}
 
@@ -258,7 +262,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		ExtensionIdentifier:String,
 
 		Key:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Deleting secret for ext: '{}', key: '{}'",
@@ -319,7 +323,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 			Ok(_) | Err(KeyringError::NoEntry) => Ok(()),
 
 			Err(Error) => {
-				Err(Common::Enum::SecretsAccess {
+				Err(Error_Common::Enum::SecretsAccess {
 					Key,
 					Reason:Error.to_string(),
 				})
@@ -349,7 +353,7 @@ async fn GetSecretFromAir(
 	ExtensionIdentifier:String,
 
 	Key:String,
-) -> Result<Option<String>, Common::Enum> {
+) -> Result<Option<String>, Error_Common::Enum> {
 	dev_log!(
 		"storage",
 		"[SecretProvider] Fetching secret from Air: ext='{}', key='{}'",
@@ -363,7 +367,7 @@ async fn GetSecretFromAir(
 		 no GetSecret RPC; using the local keyring"
 	);
 
-	Err(Common::Enum::FeatureNotAvailable {
+	Err(Error_Common::Enum::FeatureNotAvailable {
 		FeatureName:"AirService.GetSecret".to_string(),
 	})
 }
@@ -387,7 +391,7 @@ async fn StoreSecretToAir(
 	Key:String,
 
 	_Value:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"storage",
 		"[SecretProvider] Storing secret in Air: ext='{}', key='{}'",
@@ -401,7 +405,7 @@ async fn StoreSecretToAir(
 		 no StoreSecret RPC; using the local keyring"
 	);
 
-	Err(Common::Enum::FeatureNotAvailable {
+	Err(Error_Common::Enum::FeatureNotAvailable {
 		FeatureName:"AirService.StoreSecret".to_string(),
 	})
 }
@@ -423,7 +427,7 @@ async fn DeleteSecretFromAir(
 	ExtensionIdentifier:String,
 
 	Key:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"storage",
 		"[SecretProvider] Deleting secret from Air: ext='{}', key='{}'",
@@ -437,7 +441,7 @@ async fn DeleteSecretFromAir(
 		 has no DeleteSecret RPC; using the local keyring"
 	);
 
-	Err(Common::Enum::FeatureNotAvailable {
+	Err(Error_Common::Enum::FeatureNotAvailable {
 		FeatureName:"AirService.DeleteSecret".to_string(),
 	})
 }

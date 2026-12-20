@@ -10,14 +10,14 @@
 //! - `ShowOpenDialog` and `ShowSaveDialog` drive `tauri-plugin-dialog` in
 //!   `tokio::task::spawn_blocking`; `MUST NOT` block the UI thread.
 //! - `SendUserInterfaceRequest(<Environment>, <EventName>, <Payload>) ->
-//!   Result<Value, Common::Enum>`: the shared request/response primitive for
-//!   effect creators.
+//!   Result<Value, Error_Common::Enum>`: the shared request/response primitive
+//!   for effect creators.
 //! - Refuses emit failure, a closed response channel and timeout with
-//!   `Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`/`match` on
-//!   `timeout`), a dialog task failure with `UserInterfaceInteraction`, and
-//!   malformed quick-pick/input-box JSON with
-//!   `Common::Enum::SerializationError` (mechanism: `serde_json::from_value`
-//!   `Result`).
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
+//!   `map_err`/`match` on `timeout`), a dialog task failure with
+//!   `UserInterfaceInteraction`, and malformed quick-pick/input-box JSON with
+//!   `Error_Common::Enum::SerializationError` (mechanism:
+//!   `serde_json::from_value` `Result`).
 //!
 //! ## Limits
 //!
@@ -33,7 +33,7 @@
 use std::path::PathBuf;
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	UserInterface::{
 		DTO::{
@@ -75,8 +75,8 @@ impl Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::UserInterfaceInteraction` when the request fails
-	/// or times out.
+	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the request
+	/// fails or times out.
 	async fn ShowMessage(
 		&self,
 
@@ -85,7 +85,7 @@ impl Provider::Trait for MountainEnvironment {
 		Message:String,
 
 		Options:Option<Value>,
-	) -> Result<Option<String>, Common::Enum> {
+	) -> Result<Option<String>, Error_Common::Enum> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing interactive message: {}",
@@ -111,13 +111,13 @@ impl Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::UserInterfaceInteraction` when the dialog task
-	/// fails.
+	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the dialog
+	/// task fails.
 	async fn ShowOpenDialog(
 		&self,
 
 		Options:Option<OpenDialog::Struct>,
-	) -> Result<Option<Vec<PathBuf>>, Common::Enum> {
+	) -> Result<Option<Vec<PathBuf>>, Error_Common::Enum> {
 		dev_log!("window", "[UserInterfaceProvider] Showing open dialog.");
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
@@ -188,7 +188,7 @@ impl Provider::Trait for MountainEnvironment {
 			})
 			.await
 			.map_err(|Error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Dialog task failed: {}", Error),
 				}
 			})?;
@@ -202,13 +202,13 @@ impl Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::UserInterfaceInteraction` when the dialog task
-	/// fails.
+	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the dialog
+	/// task fails.
 	async fn ShowSaveDialog(
 		&self,
 
 		Options:Option<SaveDialog::Struct>,
-	) -> Result<Option<PathBuf>, Common::Enum> {
+	) -> Result<Option<PathBuf>, Error_Common::Enum> {
 		dev_log!("window", "[UserInterfaceProvider] Showing save dialog.");
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
@@ -272,7 +272,7 @@ impl Provider::Trait for MountainEnvironment {
 			tokio::task::spawn_blocking(move || Builder.blocking_save_file())
 				.await
 				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction {
+					Error_Common::Enum::UserInterfaceInteraction {
 						Reason:format!("Dialog task failed: {}", Error),
 					}
 				})?;
@@ -284,16 +284,16 @@ impl Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::UserInterfaceInteraction` when the request fails
-	/// or times out, and `Common::Enum::SerializationError` when the response
-	/// is not a JSON string list.
+	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the request
+	/// fails or times out, and `Error_Common::Enum::SerializationError` when
+	/// the response is not a JSON string list.
 	async fn ShowQuickPick(
 		&self,
 
 		Item:Vec<QuickPickItem::Struct>,
 
 		Options:Option<QuickPick::Struct>,
-	) -> Result<Option<Vec<String>>, Common::Enum> {
+	) -> Result<Option<Vec<String>>, Error_Common::Enum> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing quick pick with {} items.",
@@ -315,7 +315,7 @@ impl Provider::Trait for MountainEnvironment {
 		.await?;
 
 		serde_json::from_value(ResponseValue).map_err(|Error| {
-			Common::Enum::SerializationError {
+			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize quick pick response: {}",
 					Error
@@ -328,14 +328,14 @@ impl Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::UserInterfaceInteraction` when the request fails
-	/// or times out, and `Common::Enum::SerializationError` when the response
-	/// is not a JSON string.
+	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the request
+	/// fails or times out, and `Error_Common::Enum::SerializationError` when
+	/// the response is not a JSON string.
 	async fn ShowInputBox(
 		&self,
 
 		Options:Option<InputBox::Struct>,
-	) -> Result<Option<String>, Common::Enum> {
+	) -> Result<Option<String>, Error_Common::Enum> {
 		dev_log!("window", "[UserInterfaceProvider] Showing input box.");
 
 		// Use the Sky-listener-aligned channel (`sky://input-box/show`).
@@ -349,7 +349,7 @@ impl Provider::Trait for MountainEnvironment {
 		.await?;
 
 		serde_json::from_value(ResponseValue).map_err(|Error| {
-			Common::Enum::SerializationError {
+			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize input box response: {}",
 					Error
@@ -375,8 +375,8 @@ impl Provider::Trait for MountainEnvironment {
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails, the
-/// response channel closes, or the timeout elapses (which also removes the
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails,
+/// the response channel closes, or the timeout elapses (which also removes the
 /// pending entry). An error delivered on the channel is returned unchanged.
 pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	Environment:&MountainEnvironment,
@@ -384,7 +384,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	EventName:&str,
 
 	Payload:TPayload,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	let RequestIdentifier = Uuid::new_v4().to_string();
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
@@ -404,7 +404,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 
 	Environment.ApplicationHandle.emit(EventName, EventPayload).map_err(
 		|Error| {
-			Common::Enum::UserInterfaceInteraction {
+			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit UI request '{}': {}",
 					EventName,
@@ -420,7 +420,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 		Ok(Ok(Err(Error))) => Err(Error),
 
 		Ok(Err(_)) => {
-			Err(Common::Enum::UserInterfaceInteraction {
+			Err(Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"UI response channel closed for request ID: {}",
 					RequestIdentifier
@@ -445,7 +445,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 
 			Guard.remove(&RequestIdentifier);
 
-			Err(Common::Enum::UserInterfaceInteraction {
+			Err(Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"UI request timed out for request ID: {}",
 					RequestIdentifier

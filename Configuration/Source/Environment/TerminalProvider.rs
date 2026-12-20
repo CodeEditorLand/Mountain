@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `CreateTerminal(<Options>) -> Result<Value, Common::Enum>`: allocates a
-//!   terminal id, resolves the shell (`powershell.exe` on Windows; `$SHELL` or
-//!   `sh` elsewhere), opens a PTY with `portable-pty`, spawns the shell with
-//!   the inherited environment minus `VSCODE_*`/`ELECTRON_*`, applies the
-//!   `TerminalEnvironmentCollection` mutations and shell integration, stores
-//!   the state in `ActiveTerminals`, and returns `{ id, name, pid }`.
+//! - `CreateTerminal(<Options>) -> Result<Value, Error_Common::Enum>`:
+//!   allocates a terminal id, resolves the shell (`powershell.exe` on Windows;
+//!   `$SHELL` or `sh` elsewhere), opens a PTY with `portable-pty`, spawns the
+//!   shell with the inherited environment minus `VSCODE_*`/`ELECTRON_*`,
+//!   applies the `TerminalEnvironmentCollection` mutations and shell
+//!   integration, stores the state in `ActiveTerminals`, and returns `{ id,
+//!   name, pid }`.
 //! - `CreateTerminal` starts input, output (blocking read, coalesced chunks
 //!   fanned out to Cocoon `$acceptTerminalProcessData` and Sky
 //!   `sky://terminal/data`, kept in a 64 KB replay buffer) and exit tasks;
@@ -50,7 +51,7 @@ use std::{
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 	Terminal,
@@ -143,7 +144,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		&self,
 
 		OptionsValue:Value,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		let TerminalIdentifier =
 			self.ApplicationState.GetNextTerminalIdentifier();
 
@@ -169,7 +170,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			DefaultShell,
 		)
 		.map_err(|e| {
-			Common::Enum::ConfigurationLoad {
+			Error_Common::Enum::ConfigurationLoad {
 				Description:format!("Failed to create terminal state: {}", e),
 			}
 		})?;
@@ -178,7 +179,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let PtyPair =
 			PtySystem.openpty(PtySize::default()).map_err(|Error| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:format!("Failed to open PTY: {}", Error),
 				}
 			})?;
@@ -260,7 +261,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let mut ChildProcess =
 			PtyPair.slave.spawn_command(Command).map_err(|Error| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to spawn shell process: {}",
 						Error
@@ -271,7 +272,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		TerminalState.OSProcessIdentifier = ChildProcess.process_id();
 
 		let mut PTYWriter = PtyPair.master.take_writer().map_err(|Error| {
-			Common::Enum::FileSystemIO {
+			Error_Common::Enum::FileSystemIO {
 				Description:format!("Failed to take PTY writer: {}", Error),
 
 				Path:"pty master".into(),
@@ -311,7 +312,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let mut PTYReader =
 			PtyPair.master.try_clone_reader().map_err(|Error| {
-				Common::Enum::FileSystemIO {
+				Error_Common::Enum::FileSystemIO {
 					Description:format!(
 						"Failed to clone PTY reader: {}",
 						Error
@@ -722,7 +723,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		TerminalID:u64,
 
 		Text:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Sending text to terminal ID: {}",
@@ -744,12 +745,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		match SenderOption {
 			Some(Sender) => {
 				Sender.send(Text).await.map_err(|Error| {
-					Common::Enum::IPCError { Description:Error.to_string() }
+					Error_Common::Enum::IPCError {
+						Description:Error.to_string(),
+					}
 				})
 			},
 
 			None => {
-				Err(Common::Enum::IPCError {
+				Err(Error_Common::Enum::IPCError {
 					Description:format!(
 						"Terminal with ID {} not found or has no input \
 						 channel.",
@@ -767,7 +770,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Disposing terminal ID: {}",
@@ -805,7 +808,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		TerminalID:u64,
 
 		PreserveFocus:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Showing terminal ID: {}",
@@ -818,7 +821,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				json!({ "id": TerminalID, "preserveFocus": PreserveFocus }),
 			)
 			.map_err(|Error| {
-				Common::Enum::UserInterfaceInteraction {
+				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})
@@ -829,7 +832,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 	/// # Errors
 	///
 	/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
-	async fn HideTerminal(&self, TerminalID:u64) -> Result<(), Common::Enum> {
+	async fn HideTerminal(
+		&self,
+
+		TerminalID:u64,
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Hiding terminal ID: {}",
@@ -844,7 +851,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			json!({ "id": TerminalID }),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:Error.to_string(),
+			}
 		})
 	}
 
@@ -854,7 +863,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<Option<u32>, Common::Enum> {
+	) -> Result<Option<u32>, Error_Common::Enum> {
 		let ProcessID = self
 			.ApplicationState
 			.Feature
@@ -885,9 +894,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		Columns:u16,
 
 		Rows:u16,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		if Columns == 0 || Rows == 0 {
-			return Err(Common::Enum::InvalidArgument {
+			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Columns/Rows".to_string(),
 				Reason:format!(
 					"Columns and Rows must be ≥ 1 (got {}×{})",
@@ -912,7 +921,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.flatten();
 
 		let Master = MasterOption.ok_or_else(|| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Terminal with ID {} not found or has no PTY master \
 					 handle.",
@@ -936,12 +945,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		})
 		.await
 		.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!("resize join error: {}", Error),
 			}
 		})?
 		.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!("PTY resize failed: {}", Error),
 			}
 		})?;

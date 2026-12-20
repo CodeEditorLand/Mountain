@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `TextSearch(<Query>, <Options>) -> Result<Value, Common::Enum>`: compiles
-//!   the pattern (plain text escaped unless `isRegExp`; case/word/multiline
-//!   flags), walks workspace folders in parallel via `WalkBuilder`
-//!   (`.gitignore`/`.ignore` aware), searches each file with a sink, and
-//!   returns `FileMatch` objects (`resource`, 1-based `lineNumber`, `preview`
-//!   capped at 512 bytes, `columns` as 0-based character ranges).
+//! - `TextSearch(<Query>, <Options>) -> Result<Value, Error_Common::Enum>`:
+//!   compiles the pattern (plain text escaped unless `isRegExp`;
+//!   case/word/multiline flags), walks workspace folders in parallel via
+//!   `WalkBuilder` (`.gitignore`/`.ignore` aware), searches each file with a
+//!   sink, and returns `FileMatch` objects (`resource`, 1-based `lineNumber`,
+//!   `preview` capped at 512 bytes, `columns` as 0-based character ranges).
 //! - `MUST` honour cancellation flags from `Feature::SearchCancellationFlags`,
 //!   include/exclude globs, hidden files, symlinks, context lines, max file
 //!   size, timeout, `max_results`, `offset` and progressive
@@ -36,7 +36,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
@@ -538,7 +538,7 @@ impl Search::Trait for MountainEnvironment {
 		QueryValue:Value,
 
 		OptionsValue:Value,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
 		let Options:TextSearchOptions =
@@ -569,7 +569,7 @@ impl Search::Trait for MountainEnvironment {
 		};
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
-			Common::Enum::InvalidArgument {
+			Error_Common::Enum::InvalidArgument {
 				ArgumentName:"pattern".into(),
 				Reason:Error.to_string(),
 			}

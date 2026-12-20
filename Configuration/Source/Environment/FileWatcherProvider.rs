@@ -34,7 +34,7 @@ use std::{
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::Watcher::Trait as _,
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
@@ -346,7 +346,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		IsRecursive:bool,
 
 		Pattern:Option<String>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let state = WatcherState::Get(self);
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
@@ -519,7 +519,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			},
 		)
 		.map_err(|error| {
-			Common::Enum::Unknown {
+			Error_Common::Enum::Unknown {
 				Description:format!("FileWatcher create failed: {}", error),
 			}
 		})?;
@@ -594,7 +594,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					// is recorded. Unregister remains a no-op for this handle.
 					drop(watcher);
 				} else {
-					return Err(Common::Enum::Unknown {
+					return Err(Error_Common::Enum::Unknown {
 						Description:format!(
 							"FileWatcher watch failed for {}: {}",
 							Root.display(),
@@ -623,7 +623,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		&self,
 
 		Handle:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		let state = WatcherState::Get(self);
 
 		// Step 1: alias removal. If the handle was aliased to a primary,

@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `PushUserData(<UserData>) -> Result<(), Common::Enum>`: requires a JSON
-//!   object, writes `{ data, updatedAt }` to `<FiddeeRoot>/sync/userdata.json`,
-//!   and stages through `userdata.json.tmp` before renaming over the target.
-//! - `PullUserData() -> Result<Value, Common::Enum>`: reads the envelope and
-//!   returns its `data` field; returns `Ok(Value::Null)` when the file does not
-//!   exist.
+//! - `PushUserData(<UserData>) -> Result<(), Error_Common::Enum>`: requires a
+//!   JSON object, writes `{ data, updatedAt }` to
+//!   `<FiddeeRoot>/sync/userdata.json`, and stages through `userdata.json.tmp`
+//!   before renaming over the target.
+//! - `PullUserData() -> Result<Value, Error_Common::Enum>`: reads the envelope
+//!   and returns its `data` field; returns `Ok(Value::Null)` when the file does
+//!   not exist.
 //! - `MUST` write the snapshot atomically via a staging file and rename
 //!   (mechanism: `tokio::fs::rename`).
 //! - Refuses a non-object payload, an unreadable sync file, invalid JSON or a
-//!   missing `data` field with `Common::Enum::IPCError` naming the path
+//!   missing `data` field with `Error_Common::Enum::IPCError` naming the path
 //!   (mechanism: `Result`).
 //!
 //! ## Limits
@@ -27,7 +28,11 @@
 
 use std::path::PathBuf;
 
-use Common::{Error::Common, Synchronization, Synchronization::Trait as _};
+use Common::{
+	Error::Common as Error_Common,
+	Synchronization,
+	Synchronization::Trait as _,
+};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
@@ -49,9 +54,13 @@ impl Synchronization::Trait for MountainEnvironment {
 	///
 	/// Returns `IPCError` when `UserData` is not an object, or when the sync
 	/// directory, staging write or rename fails.
-	async fn PushUserData(&self, UserData:Value) -> Result<(), Common::Enum> {
+	async fn PushUserData(
+		&self,
+
+		UserData:Value,
+	) -> Result<(), Error_Common::Enum> {
 		if !UserData.is_object() {
-			return Err(Common::Enum::IPCError {
+			return Err(Error_Common::Enum::IPCError {
 				Description:String::from(
 					"PushUserData expects a JSON object payload",
 				),
@@ -62,7 +71,7 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		let Directory =
 			Target.parent().map(PathBuf::from).ok_or_else(|| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:String::from(
 						"sync snapshot path has no parent directory",
 					),
@@ -70,7 +79,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			})?;
 
 		tokio::fs::create_dir_all(&Directory).await.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync directory {} unavailable: {Error}",
 					Directory.display()
@@ -84,7 +93,7 @@ impl Synchronization::Trait for MountainEnvironment {
 		});
 
 		let Body = serde_json::to_vec_pretty(&Envelope).map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot serialisation failed: {Error}"
 				),
@@ -94,7 +103,7 @@ impl Synchronization::Trait for MountainEnvironment {
 		let Staging = Target.with_extension("json.tmp");
 
 		tokio::fs::write(&Staging, &Body).await.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync staging file {} unwritable: {Error}",
 					Staging.display()
@@ -103,7 +112,7 @@ impl Synchronization::Trait for MountainEnvironment {
 		})?;
 
 		tokio::fs::rename(&Staging, &Target).await.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} not replaced: {Error}",
 					Target.display()
@@ -128,7 +137,7 @@ impl Synchronization::Trait for MountainEnvironment {
 	///
 	/// Returns `IPCError` when the sync file is unreadable, is not JSON, or has
 	/// no `data` field.
-	async fn PullUserData(&self) -> Result<Value, Common::Enum> {
+	async fn PullUserData(&self) -> Result<Value, Error_Common::Enum> {
 		let Target = SnapshotPath();
 
 		let Body = match tokio::fs::read(&Target).await {
@@ -145,7 +154,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			},
 
 			Err(Error) => {
-				return Err(Common::Enum::IPCError {
+				return Err(Error_Common::Enum::IPCError {
 					Description:format!(
 						"sync snapshot {} unreadable: {Error}",
 						Target.display()
@@ -156,7 +165,7 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		let Envelope:Value =
 			serde_json::from_slice(&Body).map_err(|Error| {
-				Common::Enum::IPCError {
+				Error_Common::Enum::IPCError {
 					Description:format!(
 						"sync snapshot {} is not JSON: {Error}",
 						Target.display()
@@ -165,7 +174,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			})?;
 
 		let Data = Envelope.get("data").cloned().ok_or_else(|| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} has no data field",
 					Target.display()

@@ -7,7 +7,7 @@
 //!   `CreateDirectory`, `Delete`, `Rename`, `Copy` and `CreateFile` to
 //!   `ReadOperations`/`WriteOperations`, which enforce
 //!   `Utility::PathSecurity::Fn` before disk access.
-//! - `MUST` propagate path security and IO errors as `Common::Enum`.
+//! - `MUST` propagate path security and IO errors as `Error_Common::Enum`.
 //!
 //! ## Limits
 //!
@@ -21,7 +21,7 @@
 use std::path::PathBuf;
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::{
 		DTO::{Stat, Type},
 		Reader,
@@ -41,7 +41,11 @@ mod WriteOperations;
 #[async_trait]
 impl Reader::Trait for MountainEnvironment {
 	/// Reads the full contents of a file at the given path.
-	async fn ReadFile(&self, path:&PathBuf) -> Result<Vec<u8>, Common::Enum> {
+	async fn ReadFile(
+		&self,
+
+		path:&PathBuf,
+	) -> Result<Vec<u8>, Error_Common::Enum> {
 		ReadOperations::ReadFileImpl(self, path).await
 	}
 
@@ -51,7 +55,7 @@ impl Reader::Trait for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<Stat::Struct, Common::Enum> {
+	) -> Result<Stat::Struct, Error_Common::Enum> {
 		ReadOperations::StatFileImpl(self, path).await
 	}
 
@@ -61,7 +65,7 @@ impl Reader::Trait for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<Vec<(String, Type::Enum)>, Common::Enum> {
+	) -> Result<Vec<(String, Type::Enum)>, Error_Common::Enum> {
 		ReadOperations::ReadDirectoryImpl(self, path).await
 	}
 }
@@ -79,7 +83,7 @@ impl Writer::Trait for MountainEnvironment {
 		create:bool,
 
 		overwrite:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		WriteOperations::WriteFileImpl(self, path, content, create, overwrite)
 			.await
 	}
@@ -92,7 +96,7 @@ impl Writer::Trait for MountainEnvironment {
 		path:&PathBuf,
 
 		recursive:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		WriteOperations::CreateDirectoryImpl(self, path, recursive).await
 	}
 
@@ -106,7 +110,7 @@ impl Writer::Trait for MountainEnvironment {
 		recursive:bool,
 
 		use_trash:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		WriteOperations::DeleteImpl(self, path, recursive, use_trash).await
 	}
 
@@ -120,7 +124,7 @@ impl Writer::Trait for MountainEnvironment {
 		Target:&PathBuf,
 
 		overwrite:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		WriteOperations::RenameImpl(self, source, Target, overwrite).await
 	}
 
@@ -134,12 +138,16 @@ impl Writer::Trait for MountainEnvironment {
 		Target:&PathBuf,
 
 		overwrite:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		WriteOperations::CopyImpl(self, source, Target, overwrite).await
 	}
 
 	/// Creates an empty file at the given path.
-	async fn CreateFile(&self, path:&PathBuf) -> Result<(), Common::Enum> {
+	async fn CreateFile(
+		&self,
+
+		path:&PathBuf,
+	) -> Result<(), Error_Common::Enum> {
 		WriteOperations::CreateFileImpl(self, path).await
 	}
 }
