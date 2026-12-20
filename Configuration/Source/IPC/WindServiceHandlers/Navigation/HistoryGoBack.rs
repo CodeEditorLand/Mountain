@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: moves the
-//!   history cursor back one entry and returns the URI now active as a JSON
-//!   string.
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: moves the history
+//!   cursor back one entry and returns the URI now active as a JSON string.
 //! - Refuses a step at the start or on an empty stack: returns `null`
 //!   (mechanism: `Option` mapped to `Value::Null`).
 //!
 //! ## Limits
 //!
-//! - Never returns `Err`; does not pop entries and does not return the URI
-//!   that was left.
+//! - Never returns `Err`; does not pop entries and does not return the URI that
+//!   was left.
 
 use std::sync::Arc;
 

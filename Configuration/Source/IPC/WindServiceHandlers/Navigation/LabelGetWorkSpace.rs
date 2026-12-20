@@ -5,13 +5,13 @@
 //! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: returns the
 //!   display label for the first workspace folder; a non-empty `Name` wins,
 //!   otherwise the URI's last path segment, otherwise the full URI.
-//! - Refuses no folder by returning the empty string (mechanism: `M!`
-//!   `|> Default`).
+//! - Refuses no folder by returning the empty string (mechanism: `M!` `|>
+//!   Default`).
 //!
 //! ## Limits
 //!
-//! - Considers only the first workspace folder; never returns `Err`; does
-//!   not decode percent escapes.
+//! - Considers only the first workspace folder; never returns `Err`; does not
+//!   decode percent escapes.
 
 use std::sync::Arc;
 

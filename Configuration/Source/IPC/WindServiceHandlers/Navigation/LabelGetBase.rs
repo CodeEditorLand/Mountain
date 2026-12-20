@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Vec<Value>) -> Result<Value, String>`: returns the last
-//!   `/`-separated segment of the URI in slot 0 as a JSON string.
+//! - `Fn(Vec<Value>) -> Result<Value, String>`: returns the last `/`-separated
+//!   segment of the URI in slot 0 as a JSON string.
 //! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
 //!   `Err("label:getBase requires uri")` (mechanism: `Option::ok_or` on
 //!   `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not strip `file://` or decode percent escapes; a trailing `/`
-//!   yields an empty string.
+//! - Does not strip `file://` or decode percent escapes; a trailing `/` yields
+//!   an empty string.
 
 use serde_json::Value;
 

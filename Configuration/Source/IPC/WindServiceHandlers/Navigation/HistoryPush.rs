@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
-//!   reads slot 0 as a string, truncates the forward tail at `Index + 1`,
-//!   appends the URI as the active entry and returns `null`.
+//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`: reads
+//!   slot 0 as a string, truncates the forward tail at `Index + 1`, appends the
+//!   URI as the active entry and returns `null`.
 //! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
 //!   `Err("history:push requires uri")` (mechanism: `Option::ok_or` on
 //!   `Result`).

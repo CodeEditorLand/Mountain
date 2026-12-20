@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: returns every
-//!   URI in the navigation-history stack as a JSON array of strings, oldest
-//!   first.
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: returns every URI
+//!   in the navigation-history stack as a JSON array of strings, oldest first.
 //! - `MUST NOT` mutate the navigation history.
 //!
 //! ## Limits
