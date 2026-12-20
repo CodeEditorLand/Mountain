@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not emit a location field; the progress item is identified only by
-//!   id and title.
+//! - Does not emit a location field; the progress item is identified only by id
+//!   and title.
 //! - A missing or non-string title becomes the empty string.
 //! - The numeric suffix is shared with every other `NewID` caller, so it is
 //!   unique but not contiguous per prefix.

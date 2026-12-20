@@ -4,9 +4,8 @@
 //!
 //! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
 //!   wire method `progress:begin`; derives an id from the current millisecond,
-//!   emits Sky `ProgressBegin` (`sky://progress/begin`) with
-//!   `{ id, location, title, cancellable }` and returns the id as a JSON
-//!   string.
+//!   emits Sky `ProgressBegin` (`sky://progress/begin`) with `{ id, location,
+//!   title, cancellable }` and returns the id as a JSON string.
 //! - `MUST` read location from argument 0 (default `"notification"`), title
 //!   from argument 1 and `cancellable` from argument 2 (default `false`)
 //!   (mechanism: `ArgStringOr`/`ArgString`/`ArgBool`).
@@ -15,11 +14,10 @@
 //!
 //! ## Limits
 //!
-//! - Two calls in the same millisecond mint the same id (`NewProgressID`
-//!   stamps the wall clock); ids are not checked for uniqueness.
+//! - Two calls in the same millisecond mint the same id (`NewProgressID` stamps
+//!   the wall clock); ids are not checked for uniqueness.
 //! - A missing or non-string title becomes the empty string.
-//! - Does not verify that an earlier progress item with the same id has
-//!   ended.
+//! - Does not verify that an earlier progress item with the same id has ended.
 //!
 //! Implementation detail: `NewProgressID` is read by `Fn` alone, so it lives
 //! here rather than at its own address.

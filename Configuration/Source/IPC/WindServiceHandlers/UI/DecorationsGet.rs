@@ -6,8 +6,9 @@
 //!   decoration for the URI string in `Arguments[0]`, or asks the registered
 //!   `FileDecoration` provider through Cocoon, caches a found result, and
 //!   returns it.
-//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not
-//!   a string (mechanism: `Result` via `Require("decorations:get requires uri")`).
+//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not a
+//!   string (mechanism: `Result` via `Require("decorations:get requires
+//!   uri")`).
 //! - Refuses an unparsable URI by returning `null` without querying the
 //!   provider (mechanism: `match` on `Url::parse`).
 //! - Refuses provider errors by logging a warning and returning `null`

@@ -10,8 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - Reads in-memory state only; the phase starts at 1 on every process
-//!   start.
+//! - Reads in-memory state only; the phase starts at 1 on every process start.
 
 use std::sync::Arc;
 

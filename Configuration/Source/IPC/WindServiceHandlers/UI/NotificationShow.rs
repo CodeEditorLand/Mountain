@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
 //!   wire method `notification:show`; mints a `notification-N` id with `NewID`,
-//!   emits Sky `NotificationShow` (`sky://notification/show`) with
-//!   `{ id, message, severity, actions }` and returns the id as a JSON string.
+//!   emits Sky `NotificationShow` (`sky://notification/show`) with `{ id,
+//!   message, severity, actions }` and returns the id as a JSON string.
 //! - `MUST` read message from argument 0, severity from argument 1 (default
 //!   `"info"`) and actions from argument 2 (default `[]`) (mechanism:
 //!   `ArgString`/`ArgStringOr`/`ArgVal` plus the `null` check).
@@ -17,8 +17,8 @@
 //! - A missing or non-string message becomes the empty string.
 //! - A non-array actions value is passed through unchanged; only `null` or a
 //!   missing argument becomes `[]`.
-//! - The numeric suffix comes from the process-wide `NewID` counter, so ids
-//!   are unique but not contiguous per prefix.
+//! - The numeric suffix comes from the process-wide `NewID` counter, so ids are
+//!   unique but not contiguous per prefix.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not await pending work or run shutdown hooks beyond the exit
-//!   funnel's log line.
+//! - Does not await pending work or run shutdown hooks beyond the exit funnel's
+//!   log line.
 //! - The exit code is fixed at `0`; no caller-supplied code or reason is
 //!   accepted.
 

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
-//!   wire method `notification:endProgress`; emits Sky `NotificationProgressEnd`
-//!   (`sky://notification/progress-end`) with `{ id }` from argument 0 and
-//!   returns `null`.
+//!   wire method `notification:endProgress`; emits Sky
+//!   `NotificationProgressEnd` (`sky://notification/progress-end`) with `{ id
+//!   }` from argument 0 and returns `null`.
 //! - `MUST` return `null` even when the emit fails (mechanism: emit result
 //!   discarded with `let _`).
 //!

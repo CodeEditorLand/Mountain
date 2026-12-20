@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
 //!   wire method `progress:report`; emits Sky `ProgressReport`
-//!   (`sky://progress/report`) with `{ id, increment, message }` from
-//!   arguments 0-2 and returns `null`.
+//!   (`sky://progress/report`) with `{ id, increment, message }` from arguments
+//!   0-2 and returns `null`.
 //! - `MUST` return `null` even when the emit fails (mechanism: emit result
 //!   discarded with `let _`).
 //!

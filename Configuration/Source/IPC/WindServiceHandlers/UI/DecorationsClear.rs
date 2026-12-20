@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: clears the
 //!   decoration for the URI string in `Arguments[0]` and returns `null`.
-//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not
-//!   a string (mechanism: `Result` via `ok_or`).
+//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not a
+//!   string (mechanism: `Result` via `ok_or`).
 //!
 //! ## Limits
 //!
