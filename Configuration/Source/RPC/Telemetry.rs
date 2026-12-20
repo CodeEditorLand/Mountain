@@ -1,22 +1,23 @@
 //! # Mountain::RPC::Telemetry: OTEL telemetry RPC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! OTEL telemetry RPC: `TelemetryService::Struct` is the impl handle, with
-//! `TraceSpan::Struct` and `ServiceMetrics::Struct` as the wire DTOs.
+//! - Declares the telemetry children: `ServiceMetrics` (metric snapshot DTO),
+//!   `TelemetryService` (service handle) and `TraceSpan` (span DTO).
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   submission.
+//! - Nothing at this level: declaration file; each child owns one telemetry
+//!   concern.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
 /// Service metrics DTO: captures name, count, and sum for a single metric
 /// snapshot.
 pub mod ServiceMetrics;
 
-/// Telemetry service: routes OTEL trace and metric submission from the
-/// extension host.
+/// Telemetry service: OTEL telemetry service handle (placeholder).
 pub mod TelemetryService;
 
 /// Trace span DTO: models a single OTEL span with ID, parent, timing, and name.

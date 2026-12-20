@@ -1251,6 +1251,7 @@ impl CocoonService for CocoonServiceImpl {
 		Secret::DeleteSecret::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a document highlight provider.
 	async fn register_document_highlight_provider(
 		&self,
 
@@ -1263,6 +1264,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests document highlights.
 	async fn provide_document_highlights(
 		&self,
 
@@ -1272,6 +1274,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Registers a document symbol provider.
 	async fn register_document_symbol_provider(
 		&self,
 
@@ -1281,6 +1284,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests document symbols.
 	async fn provide_document_symbols(
 		&self,
 
@@ -1289,6 +1293,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideDocumentSymbols::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a workspace symbol provider.
 	async fn register_work_space_symbol_provider(
 		&self,
 
@@ -1301,6 +1306,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests workspace symbols.
 	async fn provide_work_space_symbols(
 		&self,
 
@@ -1309,6 +1315,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideWorkSpaceSymbols::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a rename provider.
 	async fn register_rename_provider(
 		&self,
 
@@ -1317,6 +1324,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::RegisterRenameProvider::Fn(self, request.into_inner()).await
 	}
 
+	/// Requests rename edits.
 	async fn provide_rename_edits(
 		&self,
 
@@ -1325,6 +1333,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideRenameEdits::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a document formatting provider.
 	async fn register_document_formatting_provider(
 		&self,
 
@@ -1337,6 +1346,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests document formatting edits.
 	async fn provide_document_formatting(
 		&self,
 
@@ -1346,6 +1356,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Registers a document range formatting provider.
 	async fn register_document_range_formatting_provider(
 		&self,
 
@@ -1358,6 +1369,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests document range formatting edits.
 	async fn provide_document_range_formatting(
 		&self,
 
@@ -1367,6 +1379,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Registers an on-type formatting provider.
 	async fn register_on_type_formatting_provider(
 		&self,
 
@@ -1379,6 +1392,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests on-type formatting edits.
 	async fn provide_on_type_formatting(
 		&self,
 
@@ -1387,6 +1401,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideOnTypeFormatting::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a signature help provider.
 	async fn register_signature_help_provider(
 		&self,
 
@@ -1396,6 +1411,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests signature help.
 	async fn provide_signature_help(
 		&self,
 
@@ -1404,6 +1420,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideSignatureHelp::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a code lens provider.
 	async fn register_code_lens_provider(
 		&self,
 
@@ -1412,6 +1429,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::RegisterCodeLensProvider::Fn(self, request.into_inner()).await
 	}
 
+	/// Requests code lenses.
 	async fn provide_code_lenses(
 		&self,
 
@@ -1420,6 +1438,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideCodeLenses::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a folding range provider.
 	async fn register_folding_range_provider(
 		&self,
 
@@ -1429,6 +1448,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests folding ranges.
 	async fn provide_folding_ranges(
 		&self,
 
@@ -1437,6 +1457,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideFoldingRanges::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a selection range provider.
 	async fn register_selection_range_provider(
 		&self,
 
@@ -1446,6 +1467,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests selection ranges.
 	async fn provide_selection_ranges(
 		&self,
 
@@ -1454,6 +1476,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideSelectionRanges::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a semantic tokens provider.
 	async fn register_semantic_tokens_provider(
 		&self,
 
@@ -1463,6 +1486,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests full semantic tokens.
 	async fn provide_semantic_tokens_full(
 		&self,
 
@@ -1472,6 +1496,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Registers an inlay hints provider.
 	async fn register_inlay_hints_provider(
 		&self,
 
@@ -1481,6 +1506,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests inlay hints.
 	async fn provide_inlay_hints(
 		&self,
 
@@ -1489,6 +1515,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideInlayHints::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a type hierarchy provider.
 	async fn register_type_hierarchy_provider(
 		&self,
 
@@ -1498,6 +1525,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests type hierarchy supertypes.
 	async fn provide_type_hierarchy_supertypes(
 		&self,
 
@@ -1507,6 +1535,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests type hierarchy subtypes.
 	async fn provide_type_hierarchy_subtypes(
 		&self,
 
@@ -1516,6 +1545,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Registers a call hierarchy provider.
 	async fn register_call_hierarchy_provider(
 		&self,
 
@@ -1525,6 +1555,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests incoming call hierarchy calls.
 	async fn provide_call_hierarchy_incoming_calls(
 		&self,
 
@@ -1537,6 +1568,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests outgoing call hierarchy calls.
 	async fn provide_call_hierarchy_outgoing_calls(
 		&self,
 
@@ -1549,6 +1581,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Registers a linked editing range provider.
 	async fn register_linked_editing_range_provider(
 		&self,
 
@@ -1561,6 +1594,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
+	/// Requests linked editing ranges.
 	async fn provide_linked_editing_ranges(
 		&self,
 
@@ -1570,14 +1604,15 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Registers an inline completion item provider.
 	async fn register_inline_completion_item_provider(
 		&self,
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		// Registration: store handle + selector in the
-		// LanguageFeatureProviderRegistry. The generic
-		// NotificationDispatcher already handles
+		// Registration: store handle + selector via `RegisterProvider` in
+		// `ApplicationState.Extension.ProviderRegistration`. The generic
+		// notification dispatcher already handles
 		// `register_inline_completion_item_provider` coming via
 		// SendCocoonNotification; this typed path is the proto-generated entry
 		// point. NOTE: prost generates snake_case fields from the proto
@@ -1598,6 +1633,7 @@ impl CocoonService for CocoonServiceImpl {
 		Ok(Response::new(Empty {}))
 	}
 
+	/// Requests inline completion items.
 	async fn provide_inline_completion_items(
 		&self,
 
@@ -1607,6 +1643,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Shows a quick pick.
 	async fn show_quick_pick(
 		&self,
 
@@ -1615,6 +1652,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowQuickPick::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows an input box.
 	async fn show_input_box(
 		&self,
 
@@ -1623,6 +1661,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowInputBox::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows a progress notification.
 	async fn show_progress(
 		&self,
 
@@ -1631,6 +1670,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowProgress::Fn(self, request.into_inner()).await
 	}
 
+	/// Reports progress for an operation.
 	async fn report_progress(
 		&self,
 
@@ -1639,6 +1679,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ReportProgress::Fn(self, request.into_inner()).await
 	}
 
+	/// Opens a URI with the system handler.
 	async fn open_external(
 		&self,
 
@@ -1647,6 +1688,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::OpenExternal::Fn(self, request.into_inner()).await
 	}
 
+	/// Creates an output channel.
 	async fn create_output_channel(
 		&self,
 
@@ -1655,6 +1697,7 @@ impl CocoonService for CocoonServiceImpl {
 		Output::CreateOutputChannel::Fn(self, request.into_inner()).await
 	}
 
+	/// Appends text to an output channel.
 	async fn append_output(
 		&self,
 
@@ -1663,6 +1706,7 @@ impl CocoonService for CocoonServiceImpl {
 		Output::AppendOutput::Fn(self, request.into_inner()).await
 	}
 
+	/// Clears an output channel.
 	async fn clear_output(
 		&self,
 
@@ -1671,6 +1715,7 @@ impl CocoonService for CocoonServiceImpl {
 		Output::ClearOutput::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows an output channel.
 	async fn show_output(
 		&self,
 
@@ -1679,6 +1724,7 @@ impl CocoonService for CocoonServiceImpl {
 		Output::ShowOutput::Fn(self, request.into_inner()).await
 	}
 
+	/// Disposes an output channel.
 	async fn dispose_output(
 		&self,
 
@@ -1687,6 +1733,7 @@ impl CocoonService for CocoonServiceImpl {
 		Output::DisposeOutput::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a task provider.
 	async fn register_task_provider(
 		&self,
 
@@ -1695,6 +1742,7 @@ impl CocoonService for CocoonServiceImpl {
 		Task::RegisterTaskProvider::Fn(self, request.into_inner()).await
 	}
 
+	/// Executes a task.
 	async fn execute_task(
 		&self,
 
@@ -1703,6 +1751,7 @@ impl CocoonService for CocoonServiceImpl {
 		Task::ExecuteTask::Fn(self, request.into_inner()).await
 	}
 
+	/// Terminates a running task.
 	async fn terminate_task(
 		&self,
 
@@ -1711,6 +1760,7 @@ impl CocoonService for CocoonServiceImpl {
 		Task::TerminateTask::Fn(self, request.into_inner()).await
 	}
 
+	/// Returns an authentication session for a provider.
 	async fn get_authentication_session(
 		&self,
 
@@ -1719,6 +1769,7 @@ impl CocoonService for CocoonServiceImpl {
 		Auth::GetAuthenticationSession::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers an authentication provider.
 	async fn register_authentication_provider(
 		&self,
 
@@ -1728,6 +1779,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Returns a single extension descriptor.
 	async fn get_extension(
 		&self,
 
@@ -1736,6 +1788,7 @@ impl CocoonService for CocoonServiceImpl {
 		Extension::GetExtension::Fn(self, request.into_inner()).await
 	}
 
+	/// Returns all extension descriptors.
 	async fn get_all_extensions(
 		&self,
 
@@ -1744,6 +1797,7 @@ impl CocoonService for CocoonServiceImpl {
 		Extension::GetAllExtensions::Fn(self, request.into_inner()).await
 	}
 
+	/// Returns configuration for an extension scope.
 	async fn get_configuration(
 		&self,
 

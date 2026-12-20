@@ -1,13 +1,15 @@
-//! # Mountain::RPC::Workspace: workspace RPC service
+//! # Mountain::RPC::Workspace: workspace RPC declarations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace RPC service: `WorkspaceService::Struct` is the impl handle, with
-//! `WorkspaceFolder::Struct` and `TextDocumentInfo::Struct` as the wire DTOs.
+//! - Schema index: declares `TextDocumentInfo`, `WorkspaceFolder` and
+//!   `WorkspaceService`; holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own routing.
+//! - Nothing at this level: declaration file; the children own the DTOs and the
+//!   service handle.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// Text document info DTO: models an open document's URI, version, and language
@@ -17,6 +19,5 @@ pub mod TextDocumentInfo;
 /// Workspace folder DTO: models a single workspace folder with URI and name.
 pub mod WorkspaceFolder;
 
-/// Workspace RPC service: routes file-and-workspace requests from the extension
-/// host.
+/// Workspace RPC service handle: holds an optional workspace root.
 pub mod WorkspaceService;

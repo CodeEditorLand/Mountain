@@ -1,15 +1,14 @@
-//! # Mountain::RPC::Vine: Vine gRPC type re-exports
+//! # Mountain::RPC::Vine: Vine gRPC DTO declarations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Placeholder for future cross-service Vine wiring in the RPC layer; it
-//! declares two DTOs for now (`VineConnectionInfo` and `VineServiceStatus`)
-//! and holds no definition of its own.
+//! - Schema index: declares `VineConnectionInfo` and `VineServiceStatus`; holds
+//!   no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own the
-//!   DTOs.
+//! - Nothing at this level: declaration file; the children own the DTOs.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// Vine connection info DTO: carries service name and endpoint for a gRPC

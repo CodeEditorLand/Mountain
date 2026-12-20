@@ -1,23 +1,25 @@
 //! # Mountain::RPC::Commands: command-registration RPC service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Command-registration RPC service with three children: `CommandService` (impl
-//! handle), `CommandValidation` (input checks) and `Command` (the DTO).
+//! - Declares the command-registration children: `Command` (the definition
+//!   DTO), `CommandService` (the registry handle) and `CommandValidation` (the
+//!   input-check handle).
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   registration.
+//! - Nothing at this level: declaration file; each child owns one command
+//!   concern.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
 /// Command DTO: describes a registered command with id, title, and optional
 /// description.
 pub mod Command;
 
-/// Command service: registers, finds, and executes commands on behalf of the
-/// extension host.
+/// Command service: holds the command registry.
 pub mod CommandService;
 
-/// Command validation: checks command input before dispatch.
+/// Command validation: command-input validation handle.
 pub mod CommandValidation;

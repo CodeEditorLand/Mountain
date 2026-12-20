@@ -1,24 +1,28 @@
 //! # Mountain::RPC::Processes: child-process RPC placeholder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Placeholder for child-process RPC (spawn, stdio, signals); not yet wired
-//! and all exports are `cfg`-gated behind the `child-processes` feature.
+//! - `Struct`: child-process service handle; compiled only when the
+//!   `child-processes` feature is enabled (mechanism: `#[cfg]` feature gate).
+//! - `new() -> Self` and `Default`: construct the unit handle.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Process operations without `child-processes`: the type is absent.
+//! - Does not implement spawn, stdio or signal operations: the handle has no
+//!   methods beyond `new`.
+//! - Nothing is exported without the `child-processes` feature.
 /// Child-process management service handle.
 #[cfg(feature = "child-processes")]
 pub struct Struct;
 
-/// Creates a new `Struct`.
 #[cfg(feature = "child-processes")]
 impl Struct {
+	/// Creates a new child-process handle.
 	pub fn new() -> Self { Struct }
 }
 
 #[cfg(feature = "child-processes")]
 impl Default for Struct {
+	/// Returns a child-process handle.
 	fn default() -> Self { Self::new() }
 }

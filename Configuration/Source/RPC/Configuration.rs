@@ -1,22 +1,24 @@
 //! # Mountain::RPC::Configuration: configuration RPC service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration RPC service: `ConfigurationService::Struct` owns the
-//! key/value store, while `ConfigurationScope::Enum` and
-//! `ConfigurationUpdate::Struct` are the wire DTOs.
+//! - Declares the configuration children: `ConfigurationScope` (the scope
+//!   enum), `ConfigurationService` (the key/value store) and
+//!   `ConfigurationUpdate` (the update DTO).
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   settings.
+//! - Nothing at this level: declaration file; each child owns one configuration
+//!   concern.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// Configuration scope: where a setting applies (`Global`, `Workspace` or
+/// `Folder`).
 pub mod ConfigurationScope;
 
-/// Configuration service: reads and writes key/value settings on behalf of the
-/// extension host.
+/// Configuration service: in-memory key/value setting store.
 pub mod ConfigurationService;
 
 /// Configuration update DTO: carries a key, value, and scope for a single
