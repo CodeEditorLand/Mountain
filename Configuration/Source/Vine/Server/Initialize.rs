@@ -194,12 +194,18 @@ pub fn Initialize(
 
 	dev_log!("grpc", "[VineServer] Service implementations created");
 
-	// Per-session shared-secret authentication and optional TLS. The token is
-	// generated once per session (or read from VINE_AUTH_TOKEN) and never
-	// logged.
+	// Per-session shared-secret authentication, route policy and optional TLS.
+	// The token is generated once per session (or read from VINE_AUTH_TOKEN)
+	// and never logged; the route policy refuses non-loopback binds on
+	// loopback-only routes and requires TLS on remote routes.
 	let _SessionToken = Vine::Security::SessionToken();
 
-	let Interceptor = Vine::Server::Security::SessionInterceptor::FromSession();
+	let RoutePolicy = Vine::Route::Policy_From_Env();
+
+	Vine::Route::Assert_Bind(MountainAddress, "MountainService", &RoutePolicy)?;
+
+	let Interceptor =
+		Vine::Server::Security::SessionInterceptor::FromPolicy(&RoutePolicy);
 
 	let mut Builder = match Vine::Security::ServerTLSFromEnv()? {
 		Some(TLS) => {
