@@ -1,15 +1,29 @@
-//! # Mountain::RPC::EchoAction::EchoActionServer
+//! # Mountain::RPC::EchoAction::EchoActionServer: submission gate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Singleton submission gate for every extension-host → Mountain request: wraps
-//! the Echo scheduler with the per-method priority lane from
-//! `ResolveMethodPriority`, submits the task and awaits a oneshot reply.
+//! - `Struct`: clonable submission gate holding an
+//!   `Arc<ExtensionHostRegistry::Struct>`.
+//! - `new() -> Self` and `Default`: create a gate with an empty registry.
+//! - `Registry(&self) -> Arc<ExtensionHostRegistry::Struct>`: returns a clone
+//!   of the shared registry handle.
+//! - `Dispatch<F, T>(&self, Scheduler, Method, Task) -> Result<T, String>`:
+//!   resolves the lane for `Method` through `ResolveMethodPriority::Fn`,
+//!   submits `Task` to the Echo scheduler, and awaits its output through a
+//!   oneshot channel.
+//! - `MUST` tag each submission with the lane resolved from `Method`
+//!   (mechanism: `Scheduler.Submit(..., Priority)`).
+//! - Refuses a dropped reply channel with `Err("EchoAction task cancelled
+//!   before completion")` (mechanism: oneshot receiver `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A task cancelled before completion: `"EchoAction task cancelled before
-//!   completion"`.
+//! - Does not cancel the submitted task or impose a timeout: `Dispatch` waits
+//!   until the reply channel closes.
+//! - Does not distinguish a task panic from a dropped sender: both surface as
+//!   the cancellation error.
+//! - Does not read `Registry`: `Dispatch` never consults it.
+//! - `_Priority` is unused and only keeps the `EchoPriority` import referenced.
 use std::sync::Arc;
 
 use Echo::{
@@ -20,31 +34,38 @@ use tokio::sync::oneshot;
 
 use crate::RPC::EchoAction::{ExtensionHostRegistry, ResolveMethodPriority};
 
-/// Echo action server: singleton submission gate that schedules extension host
-/// requests on an Echo work-stealing scheduler.
+/// Echo action server: submission gate that schedules extension host requests
+/// on an Echo work-stealing scheduler.
 #[derive(Clone)]
 pub struct Struct {
+	/// Shared extension-to-host registry.
 	Registry:Arc<ExtensionHostRegistry::Struct>,
 }
 
 impl Default for Struct {
+	/// Returns a gate with an empty registry.
 	fn default() -> Self { Self::new() }
 }
 
-/// Creates a new `EchoActionServer` with an empty registry.
 impl Struct {
+	/// Creates a gate with an empty extension-host registry.
 	pub fn new() -> Self {
 		Self { Registry:Arc::new(ExtensionHostRegistry::Struct::new()) }
 	}
 
-	/// Registry accessor so tonic handlers can pass it into per-extension
-	/// logic without threading it through the scheduler.
+	/// Returns a clone of the shared registry so tonic handlers can pass it
+	/// into per-extension logic without threading it through the scheduler.
 	pub fn Registry(&self) -> Arc<ExtensionHostRegistry::Struct> {
 		self.Registry.clone()
 	}
 
-	/// Dispatch `Task` to the Echo scheduler on the lane chosen for `Method`,
-	/// wait for completion, and return the result.
+	/// Dispatches `Task` to the Echo scheduler on the lane chosen for `Method`,
+	/// waits for completion, and returns the result.
+	///
+	/// # Errors
+	///
+	/// Returns `Err("EchoAction task cancelled before completion")` when the
+	/// task's reply channel is dropped before it sends a value.
 	pub async fn Dispatch<F, T>(
 		&self,
 
@@ -76,6 +97,5 @@ impl Struct {
 	}
 }
 
-// Allow `EchoPriority` import below to satisfy clippy unused warning when
-// the inner Scheduler import is feature-gated in future revisions.
+// Keeps the `EchoPriority` import referenced; the function is otherwise unused.
 fn _Priority(P:EchoPriority) -> EchoPriority { P }
