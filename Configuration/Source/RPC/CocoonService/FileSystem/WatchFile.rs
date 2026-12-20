@@ -1,16 +1,25 @@
-//! # Mountain::RPC::CocoonService::FileSystem::WatchFile
+//! # Mountain::RPC::CocoonService::FileSystem::WatchFile: register a watcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! gRPC endpoint `watch_file`: registers a recursive watcher for the URI's path
-//! (handle `grpc-watch-<seq>`, no pattern filter — Cocoon applies its own glob
-//! matching) via `FileWatcherProvider::RegisterWatcher`; `WatchSequence` lives
-//! here because `Fn` alone reads it.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: registers a
+//!   recursive watcher with handle `grpc-watch-<n>` for the request URI path
+//!   via `FileWatcherProvider::RegisterWatcher`, with no pattern filter.
+//! - `MUST` treat a missing or empty URI as a no-op returning `Empty`.
+//! - `MUST` allocate a distinct handle per call from `WatchSequence`.
+//! - Refuses a registration failure with `Status::internal("watch_file: ...")`
+//!   (mechanism: `map_err` on the awaited registration).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty URI: `Empty`; registration failures: `Status::internal` with
-//!   `"watch_file: …"`.
+//! - Does not apply pattern filtering: Cocoon's subscribers match globs on the
+//!   extension side.
+//! - Does not reject a malformed URI: a parse or `to_file_path` failure falls
+//!   back to `PathBuf::from(&URI)`.
+//! - Does not return the generated handle or a way to cancel the watcher.
+//!
+//! Implementation detail: `WatchSequence` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
 use std::{
 	path::PathBuf,
@@ -23,8 +32,14 @@ use Vine::Generated::{Empty, WatchFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Monotonic counter for `grpc-watch-<n>` watcher handles.
 static WatchSequence:AtomicU64 = AtomicU64::new(1);
 
+/// Registers a recursive watcher for a URI path and returns `Empty`.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when watcher registration fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,18 +1,33 @@
-//! # Mountain::RPC::CocoonService::FileSystem::CopyFile
+//! # Mountain::RPC::CocoonService::FileSystem::CopyFile: copy a file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Copies a file, creating any missing target parents first.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: resolves the
+//!   source and target URIs to paths, creates the target's parent directories
+//!   when missing, and copies the file with `tokio::fs::copy`.
+//! - `MUST` create non-empty target parent directories before copying.
+//! - Refuses an absent, empty or pathless source/target URI with
+//!   `Status::invalid_argument` (mechanism: `URIToPath` returns `None` and
+//!   `ok_or_else` maps it).
+//! - Refuses a directory-creation or copy failure with `Status::internal`
+//!   prefixed `copy_file:` (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing source/target URI: `Status::invalid_argument`; directory or copy
-//!   failures: `Status::internal` with `"copy_file: …"`.
+//! - Does not verify the source exists before creating target parents.
+//! - Does not remove created parent directories when the copy fails or copy
+//!   across filesystems atomically.
 use tonic::{Response, Status};
 use Vine::Generated::{CopyFileRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Copies a file to a target URI, creating missing target parent directories.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for a missing or pathless URI and
+/// `Status::internal` for directory-creation or copy failures.
 pub async fn Fn(
 	_Service:&CocoonServiceImpl,
 

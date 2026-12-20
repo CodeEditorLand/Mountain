@@ -1,22 +1,40 @@
-//! # Mountain::RPC::CocoonService::FileSystem::FindFiles
+//! # Mountain::RPC::CocoonService::FileSystem::FindFiles: glob workspace files
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks every workspace root (cwd when none are open) collecting `file://` URIs
-//! whose relative path matches the globset pattern, on a blocking thread with a
-//! parallel ignore-walker; hidden files are walked and no ignore rule is
-//! consulted.
+//! - `Fn(Service, Request) -> Result<Response<FindFilesResponse>, Status>`:
+//!   walks every open workspace root (the current directory when none is
+//!   open) on a blocking thread with a parallel ignore-walker and returns
+//!   `file://` URIs whose path relative to its root matches the globset
+//!   pattern.
+//! - `MUST` compile the request `pattern` with `globset::Glob` and match
+//!   relative paths against it.
+//! - `MUST` walk hidden files, consult no ignore rules
+//!   (`standard_filters(false).hidden(false)`) and not follow symlinks
+//!   (`follow_links(false)`).
+//! - Refuses an invalid pattern with `Status::invalid_argument("find_files:
+//!   invalid pattern ...")` (mechanism: `Glob::new` error mapped with
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An invalid pattern: `Status::invalid_argument` `"find_files: invalid
-//!   pattern …"`; walker errors: skipped.
+//! - Does not report walker errors: unreadable entries and strip-prefix
+//!   failures are skipped (`Take_Ok_Or` returns `WalkState::Continue`).
+//! - Does not report a `spawn_blocking` join failure or a `current_dir`
+//!   failure: `unwrap_or_default()` yields an empty result list or empty root.
+//! - Does not guarantee result order or deduplicate matches across overlapping
+//!   roots.
 use globset::Glob;
 use tonic::{Response, Status};
 use Vine::Generated::{FindFilesRequest, FindFilesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Finds files matching a glob pattern under every workspace root.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` when the pattern does not compile.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -56,7 +74,7 @@ pub async fn Fn(
 	// Every root is its own parallel walk: the ignore walker fans entries out
 	// across its own worker threads, and the matches are collected behind one
 	// mutex only when a file matches. Hidden files are walked and no ignore
-	// rule is consulted, matching the plain recursive walk this replaces.
+	// rule is consulted.
 	let URIs = M!(tokio::task::spawn_blocking(move || {
 		let Matches =
 			std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));

@@ -1,18 +1,33 @@
-//! # Mountain::RPC::CocoonService::FileSystem::DeleteFile
+//! # Mountain::RPC::CocoonService::FileSystem::DeleteFile: delete a path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Removes a file or recursively removes a directory from the request URI.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: removes the
+//!   request URI path with `remove_dir_all` when `Path::is_dir()` is true and
+//!   `remove_file` otherwise.
+//! - Refuses an absent, empty or pathless URI with
+//!   `Status::invalid_argument("delete_file: missing URI")` (mechanism:
+//!   `URIToPath` + `ok_or_else`).
+//! - Refuses a filesystem failure with `Status::internal` carrying the path and
+//!   error (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing URI: `Status::invalid_argument`; filesystem failures:
-//!   `Status::internal` with the path and error.
+//! - Does not distinguish a missing path from a permission or type error: both
+//!   become `Status::internal`.
+//! - Does not verify the path is inside a workspace; any resolvable path is
+//!   removed.
 use tonic::{Response, Status};
 use Vine::Generated::{DeleteFileRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Deletes the file or directory at the request URI.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for a missing or pathless URI and
+/// `Status::internal` for filesystem failures.
 pub async fn Fn(
 	_Service:&CocoonServiceImpl,
 

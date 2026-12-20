@@ -1,18 +1,32 @@
-//! # Mountain::RPC::CocoonService::FileSystem::RenameFile
+//! # Mountain::RPC::CocoonService::FileSystem::RenameFile: rename a path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Renames a file or directory, creating any missing target parents first.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: resolves the
+//!   source and target URIs to paths, creates the target's parent directories
+//!   when missing, and renames with `tokio::fs::rename`.
+//! - `MUST` create non-empty target parent directories before renaming.
+//! - Refuses an absent, empty or pathless source/target URI with
+//!   `Status::invalid_argument` (mechanism: `URIToPath` + `ok_or_else`).
+//! - Refuses a directory-creation or rename failure with `Status::internal`
+//!   prefixed `rename_file:` (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing source/target URI: `Status::invalid_argument`; directory or rename
-//!   failures: `Status::internal` with `"rename_file: …"`.
+//! - Does not verify the source exists before creating target parents.
+//! - Does not remove created parent directories when the rename fails, and does
+//!   not guarantee a rename across filesystems.
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, RenameFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Renames a file or directory, creating missing target parent directories.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for a missing or pathless URI and
+/// `Status::internal` for directory-creation or rename failures.
 pub async fn Fn(
 	_Service:&CocoonServiceImpl,
 

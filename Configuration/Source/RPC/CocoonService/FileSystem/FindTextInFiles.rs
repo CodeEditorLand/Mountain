@@ -1,16 +1,28 @@
-//! # Mountain::RPC::CocoonService::FileSystem::FindTextInFiles
+//! # Mountain::RPC::CocoonService::FileSystem::FindTextInFiles: search text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace text search delegated to `Search::Trait::TextSearch`
-//! (ripgrep-backed, literal pattern, `maxResults` 1000) mapping each
-//! `FileMatch` into proto `TextMatch` entries; 1-based provider line numbers
-//! become 0-based, and empty `columns` highlights the whole preview line.
+//! - `Fn(Service, Request) -> Result<Response<FindTextInFilesResponse>,
+//!   Status>`: runs a case-insensitive, non-regex, non-whole-word literal
+//!   search through `Search::Trait::TextSearch` with `maxResults: 1000` and
+//!   include/exclude options, and maps each `FileMatch` into proto `TextMatch`
+//!   entries.
+//! - `MUST` convert the provider's 1-based `lineNumber` to a 0-based `Line`
+//!   with `saturating_sub(1)`.
+//! - `MUST` highlight the whole preview line (`0..preview.chars().count()`)
+//!   when the provider reports empty `columns`.
+//! - Refuses an empty `pattern` with an empty response without calling the
+//!   provider (mechanism: early `return` on `Request.pattern.is_empty()`).
+//! - Refuses a provider failure with `Status::internal("find_text_in_files:
+//!   ...")` (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty pattern: empty response; provider errors: `Status::internal`
-//!   `"find_text_in_files: …"`.
+//! - Does not report malformed `FileMatch` entries: missing fields default to
+//!   empty strings, zero line/column values and empty lists.
+//! - Does not report a file entry with an empty `resource`: it is skipped.
+//! - Does not cap the returned matches itself; it passes `maxResults: 1000` to
+//!   the provider.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use Common::{Search, Search::Trait as _};
@@ -25,6 +37,12 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Searches workspace files for a literal pattern and maps matches to
+/// proto `TextMatch` entries.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when the search provider fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -91,8 +109,9 @@ pub async fn Fn(
 				|> Map(|A| A.as_slice())
 				|> Default);
 
-			// Empty `columns` means match-position lookup failed in the
-			// provider; highlight the whole preview line instead.
+			// Empty `columns` means the provider could not map a match into
+			// the preview (for example a match beyond the preview cap);
+			// highlight the whole preview line instead.
 			let Ranges:Vec<(u32, u32)> = if Columns.is_empty() {
 				vec![(0, Preview.chars().count() as u32)]
 			} else {

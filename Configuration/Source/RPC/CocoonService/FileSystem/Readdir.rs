@@ -1,18 +1,33 @@
-//! # Mountain::RPC::CocoonService::FileSystem::Readdir
+//! # Mountain::RPC::CocoonService::FileSystem::Readdir: list a directory
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Enumerates the entries of a directory by name, skipping non-UTF-8 names.
+//! - `Fn(Service, Request) -> Result<Response<ReaddirResponse>, Status>`: opens
+//!   the request URI as a directory and returns each entry's file name as a
+//!   string.
+//! - `MUST` skip entries whose file name is not valid UTF-8 (mechanism: `match
+//!   Entry.file_name().to_str()`).
+//! - Refuses an absent, empty or pathless URI with `Status::invalid_argument`
+//!   (mechanism: `URIToPath` + `ok_or_else`).
+//! - Refuses a directory-open failure with `Status::not_found` carrying the
+//!   path and error, after logging a warning (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/empty URI: `Status::invalid_argument`; read failure:
-//!   `Status::not_found` with `"readdir: <path>: <error>"`.
+//! - Does not report errors while iterating entries: `while let Ok(Some(...))`
+//!   stops at the first error and returns the entries collected so far.
+//! - Does not return entry metadata, only names, and does not sort them.
 use tonic::{Response, Status};
 use Vine::Generated::{ReaddirRequest, ReaddirResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Lists the UTF-8 entry names of a directory.
+///
+/// # Errors
+///
+/// Returns `Status::invalid_argument` for a missing or pathless URI and
+/// `Status::not_found` when the directory cannot be opened.
 pub async fn Fn(
 	_Service:&CocoonServiceImpl,
 
