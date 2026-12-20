@@ -1,15 +1,22 @@
-//! # Debug::StartDebugging: open a debug session
+//! # Mountain::RPC::CocoonService::Debug::StartDebugging: open a debug session
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mints a session id, emits `sky://debug/start` so the workbench can render
-//! the debug toolbar and console, and acknowledges the gRPC call.
+//! - `Fn(Service, Request) -> Result<Response<StartDebuggingResponse>,
+//!   Status>`: logs the debug type, mints a `debug-<n>` session id, emits
+//!   `sky://debug/start` with the optional configuration (`name`, `request`,
+//!   `type`), debug type and session id, and returns `success: true`.
+//! - `MUST` allocate each session id from the atomic monotonic counter
+//!   `NextDebugSessionID` (`fetch_add(1, Relaxed)`), so two calls never share
+//!   an id.
+//! - Refuses an emit failure with `Status::internal("debug.start: ...")`
+//!   (mechanism: `match` on `emit`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A repeated session id: the counter is atomic and monotonic, so two
-//!   sessions started in the same millisecond still differ.
-//! - A silent start: the call logs the debug type before it emits.
+//! - Does not persist, track or stop the session; the emitted event is the only
+//!   record.
+//! - Does not roll back the session id when the emit fails.
 //!
 //! Implementation detail: `NextDebugSessionID` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
@@ -26,6 +33,11 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 /// when multiple sessions start within the same millisecond.
 static NextDebugSessionID:AtomicU64 = AtomicU64::new(1);
 
+/// Starts a debug session, logging its type and emitting `sky://debug/start`.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when the Tauri event cannot be emitted.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

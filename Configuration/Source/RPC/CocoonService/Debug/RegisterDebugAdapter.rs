@@ -1,14 +1,23 @@
-//! # Mountain::RPC::CocoonService::Debug::RegisterDebugAdapter
+//! # Mountain::RPC::CocoonService::Debug::RegisterDebugAdapter: register a debug adapter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-contributed debug adapter in `ApplicationState` (×31 hash
-//! of `debug_type`, selector `{debugType}`, type `DebugAdapter`) and emits
-//! `sky://debug/register` so the debug-launcher UI lights up.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: registers a
+//!   `DebugAdapter` provider in `ApplicationState` keyed by the wrapping
+//!   31-hash of `debug_type`, with selector `[{ "debugType": <debugType> }]`,
+//!   type `DebugAdapter` and sidecar `cocoon-main`, then emits
+//!   `sky://debug/register`.
+//! - `MUST` derive `Handle` by folding the `debug_type` bytes with
+//!   `Acc.wrapping_mul(31).wrapping_add(byte)`.
+//! - `MUST NOT` fail on an emit error: the result is discarded (`let _ =`) and
+//!   `Ok(Empty)` is returned.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report registration or emission failures: `RegisterProvider`
+//!   returns `()` and the emit error is ignored.
+//! - Does not validate `debug_type` or `extension_id`; empty values are
+//!   registered as given.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -21,6 +30,12 @@ use crate::{
 	dev_log,
 };
 
+/// Registers a debug adapter provider and emits `sky://debug/register`.
+///
+/// # Errors
+///
+/// Never returns `Err`: the handler returns `Ok(Response<Empty>)` on every
+/// path.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
