@@ -1,17 +1,26 @@
-//! # Mountain::Vine::Server::Initialize
+//! # Mountain::Vine::Server::Initialize: start the gRPC servers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starts the Vine gRPC servers: validates both socket addresses (non-empty,
-//! ≤256 chars, port <1024 warned), pulls `ApplicationRunTime` from Tauri state,
-//! builds `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both on
-//! the Mountain port (default 50051, 4 MB message limit) as a detached task;
-//! Cocoon's own 50052 is never bound here.
+//! - `Initialize(<ApplicationHandle>, <MountainAddressString>,
+//!   <CocoonAddressString>) -> Result<(), VineError>`: validates both socket
+//!   addresses, retrieves `Arc<ApplicationRunTime>` from Tauri state, builds
+//!   `MountainVinegRPCService` and `CocoonServiceImpl`, and spawns a detached
+//!   tonic task serving both on `<MountainAddressString>` with a 4 MB message
+//!   limit.
+//! - `MUST` validate both addresses before spawning: non-empty, at most 256
+//!   characters, parseable; a port below 1024 only logs a warning.
+//! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
+//!   remote Cocoon endpoint only.
+//! - Refuses an empty, overlong or unparseable address with `VineError`
+//!   (`InvalidMessageFormat` / `AddressParseError`) and a missing runtime with
+//!   `VineError::InternalLockError` (mechanism: `Result` + `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty/overlong/unparseable addresses: `VineError`; missing runtime:
-//!   `InternalLockError`.
+//! - Does not await server startup or report a later bind failure: the detached
+//!   task logs errors independently.
+//! - Does not check that Cocoon is reachable on the validated Cocoon address.
 use std::{net::SocketAddr, sync::Arc};
 
 use tauri::{AppHandle, Manager};
@@ -52,13 +61,13 @@ mod ServerConfig {
 	pub const MaxMessageSize:usize = Vine::Client::Shared::Message::Const;
 }
 
-/// Validates a socket address string before parsing.
-/// # Parameters
-/// - `AddressString`: The address string to validate
-/// - `ServerName`: Name of the server for error messages
-/// # Returns
-/// - `Ok(SocketAddr)`: Validated and parsed socket address
-/// - `Err(VineError)`: Invalid address format
+/// Validates a socket address string and parses it into a `SocketAddr`.
+///
+/// # Errors
+///
+/// Returns `VineError::InvalidMessageFormat` when the address is empty or
+/// longer than 256 characters, and `VineError::AddressParseError` when it
+/// cannot be parsed.
 fn ValidateSocketAddress(
 	AddressString:&str,
 
@@ -98,40 +107,18 @@ fn ValidateSocketAddress(
 	}
 }
 
-/// Initializes and starts the gRPC servers on background tasks.
-/// Retrieves the core `ApplicationRunTime` from Tauri's managed
-/// state, instantiates the gRPC service implementations
-/// (`MountainVinegRPCService` and `CocoonServiceServer`), and uses `tonic` to
-/// serve them at the specified addresses.
-/// # Parameters
-/// - `ApplicationHandle`: The Tauri application handle
-/// - `MountainAddressString`: The address and port to bind the Mountain server
-///   to (e.g., `"[::1]:50051"`)
-/// - `CocoonAddressString`: The address and port to bind the Cocoon server to
-///   (e.g., `"[::1]:50052"`)
-/// # Returns
-/// - `Ok(())`: Successfully initialized and started both servers
-/// - `Err(VineError)`: Initialization failed (invalid address, missing runtime,
-///   etc.)
+/// Initializes and starts the gRPC servers on detached tasks.
+///
+/// Validates both addresses, retrieves `ApplicationRunTime` from Tauri state,
+/// builds `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both
+/// on the Mountain address. The Cocoon address is validated and logged only;
+/// Cocoon's own server is started by Cocoon.
+///
 /// # Errors
-/// Returns an error if:
-/// - Either socket address string is invalid or unparseable
-/// - ApplicationRunTime is not available in Tauri state
-/// - Server task spawning fails (rare)
-/// # Example
-/// ```rust,no_run
-/// # use Mountain::Vine::Server::Initialize::Initialize;
-/// # use tauri::AppHandle;
-/// # async fn example(handle: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-/// Initialize(handle, "[::1]:50051".to_string(), "[::1]:50052".to_string())?;
-/// # Ok(())
-/// # }
-/// ```
-/// # Notes
-/// - Servers run as detached tokio tasks
-/// - Initialization is async-safe but the function is synchronous
-/// - Servers log errors independently after startup
-/// - Uses `Default` addresses for development (localhost with default ports)
+///
+/// Returns a `VineError` when either address is empty, longer than 256
+/// characters or unparseable, or when `ApplicationRunTime` is not in Tauri
+/// state.
 pub fn Initialize(
 	ApplicationHandle:AppHandle,
 

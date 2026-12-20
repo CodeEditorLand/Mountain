@@ -1,16 +1,22 @@
-//! # Vine::Server::VineHostImpl: the renderer emitter
+//! # Mountain::Vine::Server::VineHostImpl: renderer emitter and SCM markers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `TauriRendererEmitter` satisfies `Vine::Host::RendererEmitter` by
-//! forwarding each event to a Tauri `AppHandle`; the file also carries
-//! `UpdateSCMGroupMarkers`.
+//! - `TauriRendererEmitter::New(<Handle>) -> Self`: wraps a Tauri `AppHandle`;
+//!   `Emit(<Channel>, <Payload>)` forwards the event through `AppHandle::emit`.
+//! - `UpdateSCMGroupMarkers(<RunTime>, <SCMHandle>, <GroupID>,
+//!   <ResourceStates>)`: reads resource objects from an array payload
+//!   (`resourceUri`, else `sourceUri`, else `uri`), skips entries with no URI,
+//!   and replaces the provider group's marker list.
+//! - `MUST NOT` panic on a non-array payload: the `match` on `as_array` treats
+//!   `None` as an empty list.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery failure: the `Emit` trait method returns nothing, so the result
-//!   of the underlying Tauri emit is discarded and this emitter cannot tell its
-//!   caller that the renderer never received the event.
+//! - `Emit` discards the Tauri emit result because the `RendererEmitter` trait
+//!   returns `()`; a delivery failure is invisible to the caller.
+//! - `UpdateSCMGroupMarkers` discards the registry update result and does not
+//!   report malformed entries beyond skipping a missing URI.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -23,6 +29,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// Satisfies `Vine::Host::RendererEmitter` by forwarding events to a
 /// Tauri `AppHandle`.
 pub struct TauriRendererEmitter {
+	/// The Tauri handle used for every emitted event.
 	Handle:AppHandle,
 }
 
@@ -38,7 +45,7 @@ impl Vine::Host::RendererEmitter for TauriRendererEmitter {
 	}
 }
 
-/// Updates scm group markers.
+/// Replaces the SCM group's marker resources from a JSON array payload.
 pub fn UpdateSCMGroupMarkers(
 	RunTime:&Arc<ApplicationRunTime>,
 

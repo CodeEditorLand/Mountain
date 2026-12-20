@@ -1,27 +1,25 @@
 //! # Mountain::Vine::Server::Notification: Mountain-local atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mountain-local Vine notification atoms, called by the dispatcher in
-//! `MountainVinegRPCService::send_cocoon_notification` only where
-//! Mountain-specific logic exists: `Support` (`UnregisterByHandle` for the six
-//! provider-unregistration arms), `TerminalEnvironmentCollection`
-//! (`OnceLock<Mutex<HashMap<...>>>` registry) and `OutputChannelCoalesce`
-//! (`TauriRendererEmitter` shim); everything else calls canonical Vine atoms
-//! directly.
+//! - Declares the Mountain-local notification children: `Support` (an empty
+//!   path-preserving placeholder), `OutputChannelCoalesce` (renderer-emitter
+//!   shim) and `TerminalEnvironmentCollection` (in-memory registry dispatcher).
+//! - `MUST NOT` hold a definition of its own: this is a schema index.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   logic.
+//! - Nothing at this level: declaration file; the children own their logic, and
+//!   other notification methods call canonical Vine atoms directly.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Support helpers (unregister by handle).
+/// Path-preserving placeholder for canonical Vine support helpers.
 pub mod Support;
 
-/// Output channel coalescing shim.
+/// Output channel coalescing shim over `TauriRendererEmitter`.
 pub mod OutputChannelCoalesce;
 
-/// Terminal environment collection registry.
+/// Terminal environment collection registry dispatcher.
 pub mod TerminalEnvironmentCollection;

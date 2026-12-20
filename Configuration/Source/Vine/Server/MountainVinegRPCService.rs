@@ -1,17 +1,35 @@
-//! # Mountain::Vine::Server::MountainVinegRPCService
+//! # Mountain::Vine::Server::MountainVinegRPCService: incoming Cocoon calls
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! gRPC service for incoming Cocoon calls: `process_cocoon_request`
-//! (request-response, JSON params dispatched to `Track::DispatchLogic`),
-//! `send_cocoon_notification` (fire-and-forget) and `cancel_operation`;
-//! converts failures to JSON-RPC codes (-32700 parse, -32000 server, -32601
-//! method not found, -32602 invalid params) and enforces message size limits.
+//! - `MountainVinegRPCService` implements the `MountainService` gRPC trait:
+//!   `process_cocoon_request` (request-response, JSON parameters dispatched
+//!   through `Track::SideCarRequest::DispatchSideCarRequest`),
+//!   `send_cocoon_notification` (fire-and-forget, dispatches by method name)
+//!   and `cancel_operation`; `open_channel_from_cocoon` carries bidirectional
+//!   `Envelope` frames over the same paths.
+//! - `Create(<ApplicationHandle>, <RunTime>) -> Self` builds the service and
+//!   installs its request handler on `Vine::Multiplexer::Multiplexer`.
+//! - `MUST` validate each request before dispatch: non-empty method name of at
+//!   most 128 bytes and parameter payload of at most 4 MB (`ValidateRequest`).
+//! - `MUST` register every validated request in `ActiveOperations` and
+//!   unregister it on cancellation, completion and error paths so the map stays
+//!   bounded by in-flight requests.
+//! - `MUST` map failures to JSON-RPC error responses: `-32700` parse, `-32602`
+//!   invalid params, `-32000` server failure, `-32004` not-found-like
+//!   filesystem failure, `-32800` cancelled and `-32603` result serialization
+//!   failure (mechanism: `match` on validation, parse and dispatch results).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid method/params: JSON-RPC error payloads; safe error messages with
-//!   no sensitive data.
+//! - Does not authenticate or authorize callers; transport limits are set by
+//!   the tonic server in `Initialize`.
+//! - `send_cocoon_notification` returns `Ok(Empty)` for unhandled methods after
+//!   logging and emitting `cocoon:<method>`; the caller gets no rejection for
+//!   an unknown method name.
+//! - Does not guarantee every notification method has a dedicated Mountain
+//!   atom: only the Mountain-specific ones do; others are relayed or handled in
+//!   the dispatcher.
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -56,8 +74,9 @@ pub struct MountainVinegRPCService {
 
 	/// Registry of active operations with their cancellation tokens, keyed
 	/// by the wire `RequestIdentifier`. `process_cocoon_request` registers
-	/// every request and unregisters it on all exit paths, so the map stays
-	/// bounded by in-flight requests; `cancel_operation` fires the token.
+	/// every validated request that reaches dispatch and unregisters it on
+	/// all exit paths, so the map stays bounded by in-flight requests;
+	/// `cancel_operation` fires the token.
 	ActiveOperations:Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
 }
 
@@ -77,12 +96,8 @@ impl MountainVinegRPCService {
 }
 
 impl MountainVinegRPCService {
-	/// Creates a new `MountainVinegRPCService` instance.
-	/// # Parameters
-	/// - `ApplicationHandle`: Tauri app handle for framework integration
-	/// - `RunTime`: Application runtime with core dependencies
-	/// # Returns
-	/// New MountainVinegRPCService instance
+	/// Creates a new service and installs its reverse-RPC request handler on
+	/// the Vine multiplexer.
 	pub fn Create(
 		ApplicationHandle:AppHandle,
 
@@ -176,11 +191,11 @@ impl MountainVinegRPCService {
 	}
 
 	/// Validates a generic request before processing.
-	/// # Parameters
-	/// - `request`: The request to validate
-	/// # Returns
-	/// - `Ok(())`: Request is valid
-	/// - `Err(Status)`: Validation failed with appropriate gRPC status
+	///
+	/// # Errors
+	///
+	/// Returns `Status::invalid_argument` for an empty or overlong method name
+	/// and `Status::resource_exhausted` for a parameter payload over 4 MB.
 	fn ValidateRequest(&self, request:&GenericRequest) -> Result<(), Status> {
 		if request.method.is_empty() {
 			return Err(Status::invalid_argument(
@@ -625,15 +640,15 @@ impl MountainService for MountainVinegRPCService {
 		>,
 	>;
 
-	// Bidirectional streaming channel opened by Cocoon. Each inbound
-	// `Envelope` routes the same way as its unary counterpart:
-	//   Notification → send_cocoon_notification
-	//   Request      → process_cocoon_request; Response pushed back via OutTx
-	//   Response     → log and ignore (not expected on this direction)
-	//   Cancel       → cancel_operation
-	// The outbound sender registers in `RPC::CocoonService::CHANNEL_REGISTRY`
-	// under a process-unique channel_id so other subsystems can push frames
-	// to the Cocoon peer over this stream.
+	/// Opens a bidirectional streaming channel from Cocoon.
+	///
+	/// Each inbound `Envelope` routes the same way as its unary counterpart:
+	/// `Notification` to `send_cocoon_notification`; `Request` to
+	/// `process_cocoon_request` with the response pushed back via `OutTx`;
+	/// `Response` logged and ignored; `Cancel` to `cancel_operation`. The
+	/// outbound sender registers in `RPC::CocoonService::CHANNEL_REGISTRY`
+	/// under a process-unique channel id so other subsystems can push frames
+	/// to the Cocoon peer over this stream.
 	async fn open_channel_from_cocoon(
 		&self,
 
@@ -918,6 +933,7 @@ impl MountainService for MountainVinegRPCService {
 		}
 	}
 
+	/// Handles fire-and-forget notifications from Cocoon by method name.
 	async fn send_cocoon_notification(
 		&self,
 
@@ -1934,6 +1950,7 @@ impl MountainService for MountainVinegRPCService {
 		Ok(Response::new(Empty {}))
 	}
 
+	/// Cancels an in-flight operation by firing its registered token.
 	async fn cancel_operation(
 		&self,
 
