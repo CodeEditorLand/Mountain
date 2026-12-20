@@ -300,3 +300,7 @@ path = "Test/ChannelServer.rs"
 [[test]]
 name = "RouteSmoke"
 path = "Test/RouteSmoke.rs"
+
+[[test]]
+name = "RouteGenerated"
+path = "Test/RouteGenerated.rs"
