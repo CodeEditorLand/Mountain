@@ -1,23 +1,18 @@
 //! # Protocol::Delegate: one method of the Cocoon service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A method's name, the request and response types it is declared with, and
-//! which of the three delegation shapes its body is.
+//! - `Struct`: one Cocoon service method record: `Name`, `Request`, `Response`,
+//!   `Kind` (`Uniform`, `Dispatcher` or `Special`) and `Call`.
+//! - `MUST` carry the call expression as written, with token spacing
+//!   normalised, so a generator can read which handler it delegates to.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The service implementation is a hundred and nineteen methods and almost all
-//! of them are the same six lines: take the request, unwrap it, hand it to a
-//! `Fn`, await. The split between "the same six lines", "the streaming
-//! dispatchers" and "the one that does something else" is the whole of what a
-//! generator would need, and nothing in the tree states it.
-//!
-//! ## What it refuses
-//!
-//! - A guessed shape: a body that is not one of the two known forms is
-//!   `Special`, never assumed to be uniform.
-//! - A hidden method: every method of the impl is recorded.
+//! - Holds only the record type: it does not parse or classify service methods,
+//!   and `Kind` is a plain `String`, so invalid values are not rejected here.
+//! - The closed set of `Kind` values is documented by `Protocol::Service`, not
+//!   enforced by the type.
 
 /// One method of the Cocoon service.
 #[derive(Debug, Clone, PartialEq, Eq)]

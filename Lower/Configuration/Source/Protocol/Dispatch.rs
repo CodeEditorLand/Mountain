@@ -1,25 +1,22 @@
 //! # Protocol::Dispatch: the channels Mountain's IPC table actually matches
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The string patterns of the largest `match` in the IPC dispatch table, read
-//! from syntax rather than from a text scan.
+//! - `Fn(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: parses
+//!   `DispatchMatch.rs` through `Track::Read`, visits every match, keeps the
+//!   `namespace:name` literal patterns, and returns the set from the match with
+//!   the most such patterns.
+//! - `MUST` choose the largest match by literal-pattern count; the caller can
+//!   compare its size with `Protocol::Channel::Scanned`.
+//! - Refuses an unreadable or unparseable file (`Track::Read` `Result`) and no
+//!   channel-shaped literal arm (mechanism: `match` on the empty set).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A lexical scan of the dispatch file reports every quoted `namespace:name`,
-//! including strings in comments and error messages, so its difference against
-//! Common's channel table is a candidate set. Reading the arms of the dispatch
-//! match is what turns that into a fact - and the two counts differing is
-//! itself the evidence that the scan was over-reporting.
-//!
-//! ## What it refuses
-//!
-//! - A guess about which match is the dispatch: the largest by literal-pattern
-//!   count is taken, and the caller can compare its size against the lexical
-//!   scan to see whether the choice was plausible.
-//! - A non-channel pattern: only `namespace:name` shapes are kept.
-//! - A silent empty answer: no match with literal arms is an error.
+//! - Only `namespace:name` shapes without spaces are kept; other patterns are
+//!   ignored.
+//! - Does not validate the chosen match against Common's channel table and does
+//!   not prove which match is the dispatch beyond its size.
 
 use std::{collections::BTreeSet, path::Path};
 
@@ -28,6 +25,11 @@ pub const SOURCE:&str =
 	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
 /// The channels the dispatch match arms name.
+///
+/// # Errors
+///
+/// Returns the error from `Track::Read` when the file cannot be read or
+/// parsed, or a message when no match with literal arms is found.
 pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
@@ -44,6 +46,7 @@ pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 /// The largest set of literal patterns one match declares.
 struct Collector {
+	/// Channel-shaped literal patterns from the largest match seen.
 	Names:BTreeSet<String>,
 }
 

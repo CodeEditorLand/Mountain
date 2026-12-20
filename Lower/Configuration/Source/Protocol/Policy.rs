@@ -1,27 +1,22 @@
 //! # Protocol::Policy: the numeric values that govern runtime behaviour
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every call that sets a duration, a capacity or a bound, with the literal it
-//! passes and the declaration that owns it.
+//! - `CALL`: the call names whose numeric first argument is a runtime policy.
+//! - `Fn(Root) -> Result<Vec<Struct>, Vec<String>>`: walks every `.rs` file
+//!   under `Configuration/Source` and records each call named in `CALL` whose
+//!   first argument is a bare decimal literal.
+//! - `MUST` record only a literal first argument: an argument whose token text
+//!   is not all digits and underscores is skipped (mechanism: `match`).
+//! - Refuses an empty inventory by returning `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A timeout or a queue capacity is a policy, not a fact: the audit says it
-//! must be selected and validated, never inferred from upstream source. The
-//! first step is therefore the inventory - where the numbers are, and who owns
-//! them - so the choice can be made once instead of being scattered as
-//! literals. This produces the candidates; it does not claim the values are
-//! correct.
+//! - States the call and the literal; it does not say what the value should be.
+//! - Records the first argument only, and only when it is a decimal integer.
+//! - Files that cannot be read or parsed are skipped silently.
 //!
-//! ## What it refuses
-//!
-//! - An inferred policy: the record states the call and the literal; it does
-//!   not say what the value should be.
-//! - A computed bound: only a literal argument is recorded, so a `const` or an
-//!   expression stays outside the inventory rather than being guessed.
-//! - A silent empty answer: no call in the list is an error, because a tree
-//!   with no timeout at all is a mistake rather than a clean result.
+//! Implementation detail: `Collector` is private and used by `Fn` alone.
 
 use std::path::Path;
 
@@ -30,8 +25,7 @@ use quote::ToTokens;
 /// The calls whose numeric argument is a runtime policy.
 ///
 /// `take` is deliberately absent: `iter().take(6)` bounds a collection, not a
-/// runtime policy, and including it produced five false positives and zero
-/// timeouts in the first pass.
+/// runtime policy.
 pub const CALL:&[&str] = &[
 	"from_millis",
 	"from_secs",
@@ -52,7 +46,8 @@ pub struct Struct {
 	/// The line, from one.
 	pub Line:usize,
 
-	/// The function that contains it.
+	/// The enclosing free function, or the file itself for an impl method or a
+	/// value outside any function.
 	pub Owner:String,
 
 	/// The call, as written.

@@ -1,30 +1,28 @@
 //! # Protocol::Capability: what a registration actually represents upstream
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! For each language-provider registration Mountain implements, the upstream
-//! extension-API method it stands for - derived from the pinned Editor
-//! checkout's ext-host surface, with the line it was found on.
+//! - `Fn(<Editor>, <Provider>) -> Result<Vec<Struct>, Vec<String>>`: reads
+//!   `SURFACE` under `<Editor>` and returns one row per registration with its
+//!   wire name, kind, upstream method and `path:line` evidence.
+//! - `Parameter(<Editor>, <Method>) -> Result<Vec<String>, Vec<String>>`: reads
+//!   the parameter names one surface method declares.
+//! - `MUST` report `API` and `Evidence` only when one exact candidate or one
+//!   candidate match is found; ambiguity leaves both `None`.
+//! - Refuses an unreadable surface or a method not on it with `Err` (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `register_hover_provider` is a wire name: it locates Mountain's handler. It
-//! is not the capability. The capability is
-//! `vscode.languages.registerHoverProvider`, declared and implemented in the
-//! Editor tree, and a wire name that no longer corresponds to one is a binding
-//! nobody can qualify. Deriving the upstream name and its locator turns a
-//! static string into a referential fact - and makes the failure mode visible:
-//! an unmatched wire is reported, not assumed.
+//! - Does not resolve an ambiguous provider kind by naming convention; it
+//!   leaves the answer unresolved.
+//! - Does not verify that the upstream method is actually called by the
+//!   provider or that its types match.
+//! - `Parameter` reads a single line up to the first `)` and does not parse a
+//!   multi-line signature.
 //!
-//! ## What it refuses
-//!
-//! - A naming convention: `Completion` maps to
-//!   `registerCompletionItemProvider`, not to `registerCompletionProvider`, so
-//!   the method is read from the source rather than assembled from the kind.
-//! - A guess on ambiguity: two candidate methods for one kind leave the answer
-//!   unresolved.
-//! - A silent miss: an unresolved wire is an empty answer for that wire, and
-//!   the caller reports it as a demand.
+//! Because: a wire name locates Mountain's handler, not the upstream
+//! capability; the capability has to be read from the pinned Editor source.
 
 use std::path::Path;
 
@@ -49,7 +47,11 @@ pub struct Struct {
 	pub Evidence:Option<String>,
 }
 
-/// Derive the upstream identity of every registration.
+/// Derives the upstream identity of every registration.
+///
+/// # Errors
+///
+/// Returns a message naming the surface path when it cannot be read.
 pub fn Fn(
 	Editor:&Path,
 
@@ -125,6 +127,11 @@ pub fn Fn(
 /// bag. A method that declares more than the first two therefore depends on the
 /// extras travelling inside `options`, which is the extension host's business
 /// and not something this derivation can establish.
+///
+/// # Errors
+///
+/// Returns a message naming the surface path when it cannot be read, or when
+/// `Method` is not found on the surface.
 pub fn Parameter(
 	Editor:&Path,
 

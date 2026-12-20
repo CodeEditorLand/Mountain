@@ -1,26 +1,22 @@
 //! # Protocol::FileType: the `IStat` type bits, from their declaration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variants and values of VS Code's `FileType` enum, read from the pinned
-//! `vscode.d.ts` by block rather than by name.
+//! - `Fn(Editor) -> Result<Vec<Struct>, Vec<String>>`: reads the `export enum
+//!   FileType` block of `vscode.d.ts` under `Editor` and returns each `Name =
+//!   <u32>` member in source order.
+//! - `MUST` locate the enum by its declaration and read to its closing brace,
+//!   not by matching a member name: the same file declares `File = 0` in one
+//!   enum and `File = 16` in another.
+//! - Refuses an enum with no readable member, and an unreadable declaration
+//!   file, by returning `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Mountain emits `IStat.type` as bare numbers (`64` for a symlink, `2` for a
-//! directory, `1` otherwise). Those numbers are an external contract, so they
-//! must match the declaration the consumer reads - and the declaration has to
-//! be found by its enum, not by matching `File =`. The same file declares
-//! `File = 0` in one enum and `File = 16` in another; a name-matching scan
-//! would silently take the wrong number.
-//!
-//! ## What it refuses
-//!
-//! - A name match: the enum is located by its declaration and read to its
-//!   closing brace.
-//! - A partial read: an enum with no readable member is an error.
-//! - A value claim: the record states the declared numbers; whether Mountain's
-//!   encoder uses them is a separate comparison.
+//! - States the declared numbers only; whether Mountain's encoder emits them is
+//!   a separate comparison.
+//! - A member whose value does not parse as `u32`, or whose name contains a
+//!   space, is skipped rather than reported.
 
 use std::path::Path;
 

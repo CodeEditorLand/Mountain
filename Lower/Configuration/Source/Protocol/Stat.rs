@@ -1,29 +1,28 @@
 //! # Protocol::Stat: the four realisations of `FileSystem.Stat`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads each of the four files that answer a stat request and records the
-//! calls each one makes: `symlink_metadata` (inspect the link), `metadata`
-//! (follow it), `PathSecurity` (check authority), `StatFile` (delegate to the
-//! provider).
+//! - `SOURCES`: the four files, by realisation name.
+//! - `SUBJECT`: the function each realisation's policy is read from.
+//! - `Fn(Root) -> Result<Vec<Realization::Struct>, Vec<String>>`: reads each
+//!   file in `SOURCES`, collects the path segments named in its `SUBJECT`
+//!   function (or the whole file when `SUBJECT` names none), and classifies its
+//!   link policy, authority check and representation.
+//! - `MUST` classify from observed segment names only; `CheckObserved` states
+//!   that `PathSecurity` appears in the body, not that it dominates every path
+//!   to the metadata call (mechanism: `match` on a `BTreeSet`).
+//! - Refuses an unreadable file, or a named subject function that is absent, by
+//!   returning `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The differences are behavioural, not stylistic. The native IPC path does not
-//! follow a link and does not check authority; the Cocoon RPC path follows it
-//! and does not check authority; the Common reader does both; the legacy
-//! managed IPC delegates to the Common reader. A caller that swaps one for
-//! another changes what the file system is asked and what the caller is allowed
-//! to ask for. Recording the matrix makes the swap a visible decision.
+//! - A syntactic observation, not control-flow proof: presence of a call is the
+//!   whole evidence.
+//! - `Link` is `Unknown` when neither `metadata` nor `symlink_metadata` nor
+//!   `StatFile` is named, and `Authority` is `Unknown` whenever `Link` is.
 //!
-//! ## What it refuses
-//!
-//! - A text search: the calls are read from the parsed body, so a mention in a
-//!   doc comment is not a call.
-//! - A whole-file verdict where a function is the subject: the Common reader's
-//!   policy is read from `StatFile` alone, because the same file implements
-//!   reads with a different policy.
-//! - An invented policy: a body whose calls are not classified is `Unknown`.
+//! Implementation detail: `Subject`, `Body`, `Method`, `Everything`, `Names`
+//! and `Found` are private and used by `Fn` alone.
 
 use std::{collections::BTreeSet, path::Path};
 
@@ -148,10 +147,11 @@ fn Body(Source:&syn::File, Name:&str) -> Result<BTreeSet<String>, Vec<String>> {
 	}
 }
 
-/// Every path segment named in one method body.
+/// Every path segment named in one function or method body.
 ///
-/// The Common reader's `StatFile` is an impl method, not a free function, and a
-/// reader that only looks at items would report the file as having no subject.
+/// The subject may be a free function or an impl method, so both are searched;
+/// a reader that only looked at items would report the file as having no
+/// subject.
 fn Method(
 	Source:&syn::File,
 

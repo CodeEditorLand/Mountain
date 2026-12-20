@@ -1,24 +1,24 @@
 //! # Protocol::Contract: Mountain's wires against the caller's
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The wire names Cocoon's extension-API surface declares, compared with the
-//! names Mountain's registration table declares.
+//! - `Declared(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: reads
+//!   Cocoon's `Namespace.ts` and returns quoted `register_*_provider` names.
+//! - `Fn(<Root>, <Provider>) -> Result<(Vec<String>, Vec<String>),
+//!   Vec<String>>`: returns the Mountain-only wires and the caller-only wires.
+//! - `MUST NOT` derive a wire name: the caller's spelling is read from quoted
+//!   literals.
+//! - Refuses an unreadable declaration file and an empty declaration set with
+//!   `Err` naming the source (mechanism: `Result` + `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An alias is not something to invent from a provider kind: it is whatever the
-//! caller actually sends. Cocoon states the names in one table, Mountain states
-//! them in another, and the only trustworthy statement about the pair is the
-//! difference between the two sets. A name one side declares and the other does
-//! not is a contract drift, and it is invisible from either file alone.
+//! - Matches only `register_` prefix and `_provider` suffix; other names are
+//!   ignored.
+//! - Reports the difference only; it does not decide which side is wrong.
+//! - Does not verify that a shared wire name means the same behaviour.
 //!
-//! ## What it refuses
-//!
-//! - A derived name: the caller's spelling is read, never assembled.
-//! - A silent empty answer: a contract file with no wire name is an error.
-//! - A claim of equivalence: the result is the difference, not a verdict about
-//!   which side is wrong.
+//! Because: contract drift is invisible from either file alone.
 
 use std::{collections::BTreeSet, path::Path};
 
@@ -29,6 +29,11 @@ pub const SOURCE:&str =
 	"../Cocoon/Source/Services/Handler/VSCodeAPI/Languages/Namespace.ts";
 
 /// The wire names the caller declares.
+///
+/// # Errors
+///
+/// Returns a message naming the declaration path when it cannot be read, or
+/// when it declares no provider wire.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Path = Root.join(SOURCE);
 
@@ -62,6 +67,11 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 }
 
 /// The two sides' difference, by wire name.
+///
+/// # Errors
+///
+/// Returns the error from `Declared` when the caller's declaration cannot be
+/// read or declares no provider wire.
 pub fn Fn(
 	Root:&Path,
 

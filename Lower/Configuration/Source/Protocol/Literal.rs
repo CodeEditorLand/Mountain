@@ -1,27 +1,29 @@
 //! # Protocol::Literal: every static value in one file, with its owner
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One record per literal occurrence in a source file: where it is, which
-//! declaration contains it, what kind of literal it is, and its value.
+//! - `Fn(Root, Relative) -> Result<Vec<Struct>, Vec<String>>`: parses
+//!   `<Root>/<Relative>` and returns every literal token in source order with
+//!   its file, line, owning function, kind and value.
+//! - `Kind` MUST be one of `Str`, `Int`, `Float`, `Bool`, `Char` or `Byte`; a
+//!   byte string and a byte are both `Byte` (mechanism: `match` on `syn::Lit`).
+//! - `MUST` attribute a literal to its enclosing `fn` or impl `fn`; a literal
+//!   outside any function is attributed to the file (mechanism: the `Owner`
+//!   field's initial value).
+//! - Refuses an unreadable or unparseable file by returning `Err` (mechanism:
+//!   `Result` from `Track::Read`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The programme's first instruction is that a static value is not a defect by
-//! itself - a JavaScript keyword and a VS Code filename are different problems.
-//! What is needed first is the inventory: every literal, with the declaration
-//! that owns it, so a value can be classified by authority instead of guessed
-//! at. This produces the candidates; the classification is a separate judgement
-//! and is not claimed here.
+//! - Records literal tokens only; a `concat!` or a constant fold is not a
+//!   literal and stays outside the inventory.
+//! - A literal kind outside the six above is skipped.
+//! - Reads only the named file, so an empty result means "nothing found here",
+//!   never that the tree is clean.
+//! - Does not classify a literal by authority; the inventory is the whole
+//!   output.
 //!
-//! ## What it refuses
-//!
-//! - A claim of coverage: only the files named are read, so an empty result for
-//!   a file means "nothing found here", never "the tree is clean".
-//! - A value without its owner: a literal outside any function is attributed to
-//!   the file, not to an invented scope.
-//! - A computed value: only literal tokens are recorded; a `concat!` or a
-//!   constant fold is not a literal and stays outside the inventory.
+//! Implementation detail: `Collector` is private and used by `Fn` alone.
 
 use std::path::Path;
 
@@ -40,7 +42,8 @@ pub struct Struct {
 	/// `Str`, `Int`, `Float`, `Bool`, `Char` or `Byte`.
 	pub Kind:String,
 
-	/// The literal as written, without its quotes where it has them.
+	/// The value: an unescaped string or char, the base-10 digits of an
+	/// integer or float, or the decimal text of a boolean or byte.
 	pub Value:String,
 }
 

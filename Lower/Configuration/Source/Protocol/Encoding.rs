@@ -1,24 +1,21 @@
 //! # Protocol::Encoding: the keys one wire representation emits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The object keys of the VS Code `IStat` encoder, read from its source.
+//! - `Fn(<Root>) -> Result<Vec<String>, Vec<String>>`: parses
+//!   `MetadataEncoding.rs` through `Track::Read`, walks every macro invocation
+//!   token tree at any depth, and returns string-literal keys followed by `:`
+//!   in source order.
+//! - `MUST` count only a string literal token followed by `:`; nested groups
+//!   are descended into.
+//! - Refuses an unreadable or unparseable file (`Track::Read` `Result`) and no
+//!   key found (mechanism: `match` on the empty list).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A consumer that decodes `IStat` depends on the key set, and the key set is
-//! only stated inside the encoder. Reading it makes the shape a derived fact
-//! rather than something a reader of the JavaScript side has to assume - and it
-//! separates a key mismatch from a value mismatch, which are different defects
-//! with different repairs.
-//!
-//! ## What it refuses
-//!
-//! - An assumed key set: only the keys the source states are reported.
-//! - A silent empty answer: an encoder with no readable keys is an error, not
-//!   an empty list.
-//! - A depth limit: the body of a `json!` invocation nests its object inside a
-//!   group, so the scan descends into groups rather than reading one flat list.
+//! - Token scan, not a full parser: it reads every macro invocation, not only
+//!   `json!`, and may include keys that are not part of an object literal.
+//! - Does not verify that the keys match a decoder or that values match.
 
 use std::path::Path;
 
@@ -27,6 +24,11 @@ pub const SOURCE:&str = "Configuration/Source/IPC/WindServiceHandlers/\
                          Utilities/MetadataEncoding.rs";
 
 /// The keys the encoder emits, in source order.
+///
+/// # Errors
+///
+/// Returns the error from `Track::Read` when the file cannot be read or
+/// parsed, or a message when no key is found.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
@@ -43,6 +45,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 /// The keys a walk collects.
 struct Found<'a> {
+	/// Keys collected in source order.
 	Keys:&'a mut Vec<String>,
 }
 

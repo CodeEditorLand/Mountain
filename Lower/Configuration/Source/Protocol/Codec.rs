@@ -1,25 +1,22 @@
 //! # Protocol::Codec: the keys a handler reads off the wire
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Parameters.get("<key>")` calls one handler makes, in source order,
-//! without repeats.
+//! - `Fn(<Root>) -> Result<Vec<String>, Vec<String>>`: parses the handler file
+//!   through `Track::Read` and returns, in first-seen order without repeats,
+//!   the literal keys of `Parameters.get("<key>")` calls and the field names of
+//!   `Parameters.<field>` accesses.
+//! - `MUST` count only a literal first argument to `.get` and a receiver named
+//!   `Parameters`.
+//! - Refuses an unreadable or unparseable file (mechanism: `Result` from
+//!   `Track::Read`) and a handler that reads no key (mechanism: `match` on the
+//!   empty list).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A registration's binding has two halves: what it represents upstream, and
-//! what it accepts on the wire. The second half is the codec, and it is stated
-//! only inside the handler. Reading it turns "the wire carries an options bag"
-//! from a claim into a fact with a list - and it is what decides whether an
-//! upstream parameter that the selector/provider pair does not cover can travel
-//! at all.
-//!
-//! ## What it refuses
-//!
-//! - A guessed key: only a literal argument to `Parameters.get` is a key.
-//! - A different receiver: `Other.get("x")` is not this handler's codec.
-//! - A silent empty answer: a handler that reads no key is an error, not an
-//!   empty codec.
+//! - Does not include dynamic keys or reads through another receiver.
+//! - Does not check that the keys match an upstream parameter list.
+//! - Records field-access names as written, without type or value checks.
 
 use std::path::Path;
 
@@ -30,6 +27,11 @@ pub const SOURCE:&str = "Configuration/Source/Track/Effect/\
                          CreateEffectForRequest/LanguageFeatures.rs";
 
 /// The keys the handler reads.
+///
+/// # Errors
+///
+/// Returns the error from `Track::Read` when the file cannot be read or
+/// parsed, or a message when the handler reads no parameter key.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
@@ -46,6 +48,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 /// The keys a walk collects.
 struct Found<'a> {
+	/// Keys collected in first-seen order.
 	Keys:&'a mut Vec<String>,
 }
 

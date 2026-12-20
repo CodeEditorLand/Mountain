@@ -1,26 +1,27 @@
 //! # Protocol::Service: the Cocoon service delegation surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the `impl CocoonService for CocoonServiceImpl` block and records every
-//! method with its request and response types and its delegation shape.
+//! - `Fn(Root) -> Result<Vec<Delegate::Struct>, Vec<String>>`: reads
+//!   `RPC/CocoonService.rs`, finds the `impl CocoonService` block, and returns
+//!   one row per method with its request type, response type, delegation shape
+//!   and written call.
+//! - `Shape` MUST be `Uniform` when the body is one `.await` call passing
+//!   `self` first and `request.into_inner()` last, `Dispatcher` when it passes
+//!   `request` whole, and `Special` otherwise (mechanism: `match`).
+//! - `MUST` read the impl from parsed syntax, not from text.
+//! - Refuses a method without a readable request or response type, a file with
+//!   no `impl CocoonService`, and an impl with no method, by returning `Err`
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Generation of the delegation is blocked at the language level: a
-//! `macro_rules!` cannot be defined inside an impl (measured - the compiler
-//! answers "macro definition is not supported in `trait`s or `impl`s"), and a
-//! macro invocation inside a `#[async_trait]` impl is not rewritten by the
-//! attribute, so a generated `async fn` would not match the trait. The viable
-//! route is an emitted impl block, and that needs the shapes to be known first.
-//! This is the shape inventory: 116 uniform, 2 dispatchers, 1 special.
+//! - Does not check that the called handler exists or accepts those types.
+//! - `Request` unwraps at most one generic wrapper and `Response` at most two;
+//!   any other nesting is not normalised.
 //!
-//! ## What it refuses
-//!
-//! - A text scan: the methods are read from the parsed impl.
-//! - An assumed shape: a body matching neither known form is `Special`.
-//! - A silent skip: a method without a readable request or response type is an
-//!   error, because a generator could not emit it.
+//! Implementation detail: `Impl`, `Request`, `Response`, `Argument`, `Deep`,
+//! `Text`, `Name`, `Shape` and `Written` are private and used by `Fn` alone.
 
 use std::path::Path;
 
@@ -167,10 +168,11 @@ fn Name(Type:&syn::Type) -> Option<String> {
 
 /// Which delegation shape a body is, and the call it makes.
 ///
-/// The uniform body is exactly one expression: an `.await` of a call whose last
-/// argument is `request.into_inner()`. The two dispatchers pass the `Request`
-/// wrapper itself. Anything else - an extra statement, a different call shape -
-/// is `Special`, because a generator cannot assume it.
+/// The uniform body is one expression, optionally wrapped in `return`: an
+/// `.await` of a call whose first argument is `self` and whose last argument
+/// is `request.into_inner()`. The two dispatchers pass the `Request` wrapper
+/// itself. Anything else - an extra statement, a different call shape - is
+/// `Special`, because a generator cannot assume it.
 fn Shape(Body:&syn::Block) -> (String, String) {
 	let Special = (String::from("Special"), Written(Body));
 
@@ -258,6 +260,8 @@ fn Written<T:quote::ToTokens>(Value:&T) -> String {
 		.replace(" . ", ".")
 }
 
+/// Proves `Shape` classifies the uniform and dispatcher bodies and refuses a
+/// lookalike or a multi-statement body.
 #[cfg(test)]
 mod Test {
 	use super::Shape;
@@ -270,6 +274,7 @@ mod Test {
 		Shape(&Block).0
 	}
 
+	/// Asserts a `self` call consuming `request.into_inner()` is `Uniform`.
 	#[test]
 	fn reads_the_uniform_delegation() {
 		assert_eq!(
@@ -278,6 +283,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts a `self` call passing `request` whole is `Dispatcher`.
 	#[test]
 	fn reads_the_dispatcher() {
 		assert_eq!(
@@ -286,6 +292,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts `into_inner` on a binding other than `request` is `Special`.
 	#[test]
 	fn refuses_a_lookalike_that_consumes_another_value() {
 		// `into_inner` on something that is not the request binding.
@@ -295,6 +302,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts a call whose first argument is not `self` is `Special`.
 	#[test]
 	fn refuses_a_lookalike_that_does_not_pass_self() {
 		assert_eq!(
@@ -303,6 +311,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts a body with a statement before the call is `Special`.
 	#[test]
 	fn refuses_a_body_with_more_than_one_statement() {
 		assert_eq!(

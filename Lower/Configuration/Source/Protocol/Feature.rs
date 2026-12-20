@@ -1,25 +1,32 @@
 //! # Protocol::Feature: declared flags against the ones the source tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The feature names `Cargo.toml` declares, and the feature names the source
-//! tests with `#[cfg(feature = "...")]`.
+//! - `Declared(Root) -> Result<BTreeSet<String>, Vec<String>>`: the keys of the
+//!   `[features]` table in `Cargo.toml` under `Root`.
+//! - `Referenced(Root) -> Result<BTreeSet<String>, Vec<String>>`: every feature
+//!   name a parsed attribute under `Configuration/Source` tests.
+//! - `Undeclared(Root) -> Result<Vec<String>, Vec<String>>`: the referenced
+//!   names the manifest does not declare.
+//! - `UndeclaredAt(Root) -> Result<Vec<Struct>, Vec<String>>`: every test of an
+//!   undeclared feature, with its file and line.
+//! - `Files(Directory) -> Vec<PathBuf>`: every `.rs` file under a directory,
+//!   through `Hosted::Walk`.
+//! - `MUST` read feature names from parsed `syn` attributes, so a comment
+//!   mentioning `feature = "x"` contributes nothing.
+//! - Refuses a manifest that declares no feature, or a source tree that tests
+//!   none, by returning `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A `cfg` naming a feature the manifest does not declare is a gate that can
-//! never open: the code behind it is compiled out on every build, and rustc
-//! says so only as a warning. The two lists live in different files, so the
-//! discrepancy is invisible from either. `Telemetry` is exactly this case in
-//! the current tree.
+//! - Reports the difference only; whether the flag should be declared or the
+//!   gate removed is a product decision.
+//! - `Declared` reads `[features]` line by line rather than as TOML: only `key
+//!   = ...` lines before the next `[section]` are read.
+//! - A file `Referenced` or `UndeclaredAt` cannot read or parse is skipped.
 //!
-//! ## What it refuses
-//!
-//! - A text scan: the references are read from parsed attributes, so a comment
-//!   mentioning `feature = "x"` cannot contribute.
-//! - A silent empty answer: a manifest with no declared feature is an error.
-//! - A verdict: the difference is reported; whether the flag should be declared
-//!   or the gate removed is a product decision.
+//! Implementation detail: `Located` and `Collector` are private and used by
+//! `Referenced` and `UndeclaredAt` alone.
 
 use std::{collections::BTreeSet, path::Path};
 

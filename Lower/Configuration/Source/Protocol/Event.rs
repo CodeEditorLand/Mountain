@@ -1,24 +1,25 @@
 //! # Protocol::Event: emitted names against the declared registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The event names Common's registry declares, and the names Mountain actually
-//! emits through `.emit("...")`.
+//! - `Declared(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: reads
+//!   `SkyEvent.rs` and returns the quoted values after `=> "`.
+//! - `Emitted(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: walks every
+//!   file under `Configuration/Source` and collects the literal first argument
+//!   of each `.emit(...)` call.
+//! - `Missing(<Root>) -> Result<(Vec<String>, Vec<String>), Vec<String>>`:
+//!   returns emitted-not-declared and declared-not-emitted names.
+//! - `MUST NOT` count a name mentioned in a comment: emissions are read from
+//!   parsed method calls.
+//! - Refuses an unreadable registry, an empty registry or no emitted name with
+//!   `Err` (mechanism: `Result` + `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An event is a wire name the renderer subscribes to. A name Mountain emits
-//! that the registry does not declare is one the renderer cannot know about
-//! from the contract; a name declared and never emitted is a promise nothing
-//! keeps. Neither is visible from one file.
-//!
-//! ## What it refuses
-//!
-//! - A text scan of the emitter: the emission is read from a method call with a
-//!   literal first argument, so a name in a comment cannot count.
-//! - A silent empty answer on either side.
-//! - A verdict: the difference is reported; which side is wrong is a product
-//!   decision.
+//! - `Emitted` skips files that cannot be read or parsed, so a missing file is
+//!   not reported.
+//! - Only a literal first argument to `.emit` is recorded.
+//! - Reports the difference only; it does not decide which side is wrong.
 
 use std::{collections::BTreeSet, path::Path};
 
@@ -26,6 +27,11 @@ use std::{collections::BTreeSet, path::Path};
 pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
 
 /// The names the registry declares.
+///
+/// # Errors
+///
+/// Returns a message naming the registry path when it cannot be read, or when
+/// it declares no event.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Path = Root.join(REGISTRY);
 
@@ -57,6 +63,11 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 }
 
 /// The names Mountain emits, read from the calls.
+///
+/// # Errors
+///
+/// Returns a message when no emitted event name is found under
+/// `Configuration/Source`.
 pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Files =
 		crate::Protocol::Feature::Files(&Root.join("Configuration/Source"));
@@ -82,6 +93,11 @@ pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 }
 
 /// The emitted names the registry does not declare, and the reverse.
+///
+/// # Errors
+///
+/// Returns the error from `Declared` or `Emitted` when either side yields no
+/// names.
 pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 	let Declared = Declared(Root)?;
 
@@ -96,6 +112,7 @@ pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 
 /// The emitted names a walk collects.
 struct Collector<'a> {
+	/// Emitted event names collected from literal `.emit` calls.
 	Names:&'a mut BTreeSet<String>,
 }
 

@@ -1,22 +1,21 @@
 //! # Protocol::Realization: one implementation of one operation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A name, the file that implements it, its symbolic-link policy, whether it
-//! checks path authority, and the representation it answers with.
+//! - `Struct`: one realisation of one operation - its name, the file that
+//!   implements it, its link policy, the authority check observed in it, and
+//!   the representation it answers with.
+//! - `MUST NOT` be read as a boolean "same or not": the differences are named
+//!   fields, because each one has a caller that depends on it.
+//! - `Authority` MUST NOT be read as proof that a check dominates the metadata
+//!   call; `CheckObserved` states only that a check appears in the source.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two functions that both "stat a file" can differ in whether they follow a
-//! link, whether they consult the access policy, and what they return. Those
-//! three differences are the whole of the compatibility question, so they are
-//! the record.
-//!
-//! ## What it refuses
-//!
-//! - A boolean "same or not": the differences are named, because they are
-//!   deliberate and each one has a caller that depends on it.
-//! - A path: the record names the file relative to Mountain's root.
+//! - Nothing at this level: declaration file; `Protocol::Stat` fills the fields
+//!   and owns the classification.
+//! - No constructor or validation: the closed sets on `Link`, `Authority` and
+//!   `Representation` are documented, not enforced by the type.
 
 /// One realisation of one operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
