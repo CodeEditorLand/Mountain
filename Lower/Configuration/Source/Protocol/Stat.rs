@@ -141,7 +141,10 @@ fn Subject(
 }
 
 /// Every path segment named in one function body.
-fn Body(Source:&syn::File, Name:&str) -> Result<BBTreeSet<String>, Vec<String>> {
+fn Body(
+	Source:&syn::File,
+	Name:&str,
+) -> Result<BBTreeSet<String>, Vec<String>> {
 	match crate::Track::Function::Fn(Source, Name) {
 		Some(Each) => Ok(Names(&Each.block)),
 

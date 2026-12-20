@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Declared(Root) -> Result<BBTreeSet<String>, Vec<String>>`: the keys of the
-//!   `[features]` table in `Cargo.toml` under `Root`.
-//! - `Referenced(Root) -> Result<BBTreeSet<String>, Vec<String>>`: every feature
-//!   name a parsed attribute under `Configuration/Source` tests.
+//! - `Declared(Root) -> Result<BBTreeSet<String>, Vec<String>>`: the keys of
+//!   the `[features]` table in `Cargo.toml` under `Root`.
+//! - `Referenced(Root) -> Result<BBTreeSet<String>, Vec<String>>`: every
+//!   feature name a parsed attribute under `Configuration/Source` tests.
 //! - `Undeclared(Root) -> Result<Vec<String>, Vec<String>>`: the referenced
 //!   names the manifest does not declare.
 //! - `UndeclaredAt(Root) -> Result<Vec<Struct>, Vec<String>>`: every test of an
@@ -31,7 +31,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use quote::ToTokens;
 
 /// The manifest, relative to Mountain's root.

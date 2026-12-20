@@ -22,7 +22,6 @@
 use std::{path::PathBuf, sync::Arc};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
 use tauri::{State, command};
 
