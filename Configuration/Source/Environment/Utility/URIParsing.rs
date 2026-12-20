@@ -87,20 +87,9 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 
 			let Fragment = M!(URIDTO |> Key("fragment") |> Texted |> Or(""));
 
-			let mut Reconstructed =
-				format!("{}://{}{}", Scheme, Authority, Path);
-
-			if !Query.is_empty() {
-				Reconstructed.push('?');
-
-				Reconstructed.push_str(Query);
-			}
-
-			if !Fragment.is_empty() {
-				Reconstructed.push('#');
-
-				Reconstructed.push_str(Fragment);
-			}
+			let Reconstructed = Hosted::URL::Build(
+				&Scheme, &Authority, &Path, &Query, &Fragment,
+			);
 
 			return Url::parse(&Reconstructed).map_err(|Error| {
 				Error_Common::Enum::InvalidArgument {

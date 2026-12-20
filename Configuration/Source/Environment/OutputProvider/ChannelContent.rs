@@ -154,7 +154,13 @@ where
 			}
 		}
 
-		ChannelState.Buffer.push_str(Value);
+		let mut Out = Hosted::Text::Builder::New();
+
+		Out.Text(&ChannelState.Buffer);
+
+		Out.Text(Value);
+
+		ChannelState.Buffer = Out.Finish();
 	}) {
 		Some(()) => {
 			// Build the payload after the latch is released: copying the

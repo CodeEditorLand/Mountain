@@ -255,17 +255,17 @@ fn MapEventKind(
 /// `{...,...}` alternation) - exactly what TypeScript-language-features and
 /// the other ship-time extensions rely on.
 fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
-	let mut Regex = String::with_capacity(Pattern.len() * 2 + 4);
+	let mut Regex = Hosted::Text::Builder::New();
 
 	// Case-insensitive on macOS + Windows where the OS is typically
 	// case-insensitive; on case-sensitive Linux filesystems extensions commonly
 	// still use lowercase patterns, so the flag is safe across all three
 	// targets.
 	if cfg!(any(target_os = "macos", target_os = "windows")) {
-		Regex.push_str("(?i)");
+		Regex.Text("(?i)");
 	}
 
-	Regex.push('^');
+	Regex.Char('^');
 
 	let mut Chars = Pattern.chars().peekable();
 
@@ -277,7 +277,7 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 				InClass = false;
 			}
 
-			Regex.push(C);
+			Regex.Char(C);
 
 			continue;
 		}
@@ -290,40 +290,44 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 					if Chars.peek() == Some(&'/') {
 						Chars.next();
 
-						Regex.push_str("(?:.*/)?");
+						Regex.Text("(?:.*/)?");
 					} else {
-						Regex.push_str(".*");
+						Regex.Text(".*");
 					}
 				} else {
-					Regex.push_str("[^/]*");
+					Regex.Text("[^/]*");
 				}
 			},
 
-			'?' => Regex.push_str("[^/]"),
+			'?' => {
+				Regex.Text("[^/]");
+			},
 
 			'[' => {
-				Regex.push('[');
+				Regex.Char('[');
 
 				InClass = true;
 			},
 
-			'{' => Regex.push_str("(?:"),
+			'{' => Regex.Text("(?:"),
 
-			'}' => Regex.push(')'),
+			'}' => Regex.Char(')'),
 
-			',' => Regex.push('|'),
+			',' => Regex.Char('|'),
 
 			'.' | '+' | '(' | ')' | '^' | '$' | '|' | '\\' => {
-				Regex.push('\\');
+				Regex.Char('\\');
 
-				Regex.push(C);
+				Regex.Char(C);
 			},
 
-			_ => Regex.push(C),
+			_ => Regex.Char(C),
 		}
 	}
 
-	Regex.push('$');
+	Regex.Char('$');
+
+	let Regex = Regex.Finish();
 
 	regex::Regex::new(&Regex).ok()
 }

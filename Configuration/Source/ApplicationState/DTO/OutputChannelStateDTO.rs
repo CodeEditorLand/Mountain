@@ -109,7 +109,13 @@ impl OutputChannelStateDTO {
 			));
 		}
 
-		self.Buffer.push_str(Content);
+		let mut Out = Hosted::Text::Builder::New();
+
+		Out.Text(&self.Buffer);
+
+		Out.Text(Content);
+
+		self.Buffer = Out.Finish();
 
 		Ok(())
 	}

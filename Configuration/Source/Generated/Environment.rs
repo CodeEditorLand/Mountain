@@ -134,7 +134,9 @@ fn Expand(Value: &str, Depth: u8) -> String {
             continue;
         }
         match Resolve_Depth(&Name, Depth + 1) {
-            Some(Resolved) => Out.Text(&Resolved),
+            Some(Resolved) => {
+                Out.Text(&Resolved);
+            }
             None => {
                 Out.Char('$');
                 Out.Text(&Name);

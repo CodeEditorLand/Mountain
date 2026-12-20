@@ -124,10 +124,15 @@ pub mod Path;
 pub mod Generated {
 	use Common::LanguageFeature::DTO::ProviderType;
 
-	include!("../Generated/Module.rs");
+	// Included as a module file because Water emits inner doc comments at its
+	// top; `include!` rejects those after the module opening brace.
+	#[path = "../Generated/Module.rs"]
+	mod Index;
 
-	/// Generated `ProviderType` -> VS Code surface map
-	/// (`Configuration/Generated/ILanguageFeaturesService.rs`).
+	pub use Index::*;
+
+	// Generated `ProviderType` -> VS Code surface map
+	// (`Configuration/Generated/ILanguageFeaturesService.rs`).
 	include!("../Generated/ILanguageFeaturesService.rs");
 
 	/// Active tile table emitted by Water
