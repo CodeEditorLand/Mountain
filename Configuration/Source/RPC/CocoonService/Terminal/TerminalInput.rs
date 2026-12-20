@@ -1,19 +1,30 @@
-//! # Mountain::RPC::CocoonService::Terminal::TerminalInput
+//! # Mountain::RPC::CocoonService::Terminal::TerminalInput: sends terminal input
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards bytes received from Cocoon to the PTY master writer as lossy UTF-8.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: lossily
+//!   decodes `Request.data` as UTF-8, calls
+//!   `SendTextToTerminal(Request.terminal_id as u64, <Text>)` and returns
+//!   `Empty`.
+//! - Refuses a send failure with `Status::not_found` prefixed `"terminal_input:
+//!   "` after logging a warning (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Send failures: logged as a warning and returned as `Status::not_found`
-//!   with `"terminal_input: …"`.
+//! - Invalid UTF-8 is replaced with U+FFFD, not rejected.
+//! - Does not distinguish a missing terminal from another send failure: all map
+//!   to `Status::not_found`.
 use tonic::{Response, Status};
 use Common::{Terminal, Terminal::Provider::Trait as _};
 use Vine::Generated::{Empty, TerminalInputRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Sends lossy-decoded input to the PTY for `Request.terminal_id`.
+///
+/// # Errors
+///
+/// Returns `Status::not_found` when `SendTextToTerminal` fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

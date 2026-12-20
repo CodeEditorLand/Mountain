@@ -1,15 +1,20 @@
-//! # Mountain::RPC::CocoonService::Terminal::OpenTerminal
+//! # Mountain::RPC::CocoonService::Terminal::OpenTerminal: creates a terminal PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns a new PTY via `Terminal::Provider::Trait::CreateTerminal`, building
-//! the options JSON `TerminalStateDTO::Create` expects (`name`, `shellPath`,
-//! `shellArgs`, `cwd`; empty `shellPath`/`cwd` become `null`).
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: builds
+//!   options JSON with `name`, `shellPath`, `shellArgs` and `cwd` (empty
+//!   `shellPath` and `cwd` become `null`), calls `CreateTerminal` and returns
+//!   `Empty`.
+//! - Refuses a create failure with `Status::internal` prefixed `"open_terminal:
+//!   "` after logging (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Create failures: logged and returned as `Status::internal` with
-//!   `"open_terminal: …"`.
+//! - Does not return the created terminal's ID, PID or handle.
+//! - Does not forward fields other than `name`, `shellPath`, `shellArgs` and
+//!   `cwd`.
+//! - Does not validate the name or shell path locally; `CreateTerminal` does.
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::{Terminal, Terminal::Provider::Trait as _};
@@ -17,6 +22,11 @@ use Vine::Generated::{Empty, OpenTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Creates a PTY from the request options and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when `CreateTerminal` fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

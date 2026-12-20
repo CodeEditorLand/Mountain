@@ -1,15 +1,16 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalOpened
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalOpened: forwards terminal open
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a terminal-opened notification to Sky on `sky://terminal/create`
-//! (not `/opened` — `SkyBridge.ts:1736` listens on `create` and destructures
-//! `{id, name, pid}`; `pid` is best-effort 0 until `AcceptTerminalProcessID`
-//! delivers the real one).
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://terminal/create` with `{id, name, pid: 0}` and returns `Empty`.
+//! - `MUST` send `pid: 0` as a placeholder until `AcceptTerminalProcessID`
+//!   delivers the resolved PID.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not include a working directory or other terminal metadata.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -17,6 +18,7 @@ use Vine::Generated::{Empty, TerminalOpenedNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://terminal/create` with the terminal ID, name and a zero PID.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

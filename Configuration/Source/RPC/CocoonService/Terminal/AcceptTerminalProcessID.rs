@@ -1,13 +1,14 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessID
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessID: forwards terminal PID
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards the resolved PID for a terminal to Sky on
-//! `sky://terminal/processID` with `{id, pid}`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://terminal/processId` with `{id, pid}` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not validate the PID against a live process.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -15,6 +16,7 @@ use Vine::Generated::{Empty, TerminalProcessIdNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://terminal/processId` with the terminal ID and resolved PID.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,13 +1,15 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalClosed
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalClosed: forwards terminal close
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a terminal-closed notification to Sky on `sky://terminal/exit`
-//! with `{id}` (`/closed` had no consumer).
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://terminal/exit` with `{id: Request.terminal_id}` and returns
+//!   `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not track terminal state.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -15,6 +17,7 @@ use Vine::Generated::{Empty, TerminalClosedNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://terminal/exit` for `Request.terminal_id` and returns `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

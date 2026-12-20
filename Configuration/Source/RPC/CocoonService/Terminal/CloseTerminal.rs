@@ -1,20 +1,27 @@
-//! # Mountain::RPC::CocoonService::Terminal::CloseTerminal
+//! # Mountain::RPC::CocoonService::Terminal::CloseTerminal: disposes a terminal PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disposes a PTY via `Terminal::Provider::Trait::DisposeTerminal` for the
-//! requested `terminal_id`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: calls
+//!   `DisposeTerminal(Request.terminal_id as u64)` and returns `Empty`.
+//! - Refuses a dispose failure with `Status::internal` prefixed
+//!   `"close_terminal: "` after logging a warning (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Dispose failures: logged as a warning and returned as `Status::internal`
-//!   with `"close_terminal: …"`.
+//! - Does not check that the terminal exists before disposing.
+//! - Does not emit a terminal-exit event itself.
 use tonic::{Response, Status};
 use Common::{Terminal, Terminal::Provider::Trait as _};
 use Vine::Generated::{CloseTerminalRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Disposes the PTY for `Request.terminal_id` and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when `DisposeTerminal` fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,14 +1,16 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessData
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessData: forwards terminal output
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards terminal stdout bytes to Sky on `sky://terminal/data` as
-//! lossy-decoded UTF-8.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: lossily
+//!   decodes `Request.data` as UTF-8, emits `sky://terminal/data` with `{data,
+//!   id}` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: invalid UTF-8 is replaced, emission errors ignored, and
-//!   `Empty` returned.
+//! - Invalid UTF-8 is replaced with U+FFFD, not rejected.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not preserve raw bytes or chunk boundaries.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +18,7 @@ use Vine::Generated::{Empty, TerminalDataNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits lossy-decoded terminal output on `sky://terminal/data`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
