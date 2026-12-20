@@ -141,6 +141,12 @@ pub mod Generated {
 	pub mod Matrix {
 		include!("../Generated/Matrix.rs");
 	}
+
+	/// Generated RPC handler, method, dispatch and gap rows
+	/// (`Configuration/Generated/RPC.rs`). Declared directly so dispatch
+	/// consumers reach `Generated::RPC` without a `pub use` re-export.
+	#[path = "../../Generated/RPC.rs"]
+	pub mod RPC;
 }
 
 /// Authored override tree (`Configuration/Override/`): each `<Surface>.rs`

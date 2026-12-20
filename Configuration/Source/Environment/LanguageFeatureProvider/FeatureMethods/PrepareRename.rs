@@ -4,8 +4,9 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: finds the matching `Rename` provider and invokes it
-//!   via `InvokeProvider::Fn` with `[handle, tagged URI, position]` to obtain
-//!   its prepare-rename reply.
+//!   via `InvokeProviderMethod::Fn` with the exact
+//!   `ExtHostLanguageFeaturesShape` method `$resolveRenameLocation` and
+//!   `[handle, tagged URI, position]` to obtain its prepare-rename reply.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -46,9 +47,10 @@ pub(crate) async fn Fn(
 
 	match provider {
 		Some(registration) => {
-			let response = super::InvokeProvider::Fn(
+			let response = super::InvokeProviderMethod::Fn(
 				Environment,
 				&registration,
+				"$resolveRenameLocation",
 				vec![
 					json!(registration.Handle),
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),

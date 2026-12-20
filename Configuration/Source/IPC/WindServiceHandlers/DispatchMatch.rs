@@ -205,6 +205,7 @@ use Utilities::{
 	},
 };
 use Echo::Task::Priority::Enum as EchoPriority;
+use Store::Discard::{self, Reason};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -421,7 +422,7 @@ macro_rules! forward_to_cocoon {
 				$tag
 			);
 
-			Ok(Value::Null)
+			Discard::Ack(Reason::New("CocoonDisconnected"))
 		}
 	}};
 }
@@ -694,14 +695,14 @@ pub async fn mountain_ipc_invoke(
 										e
 									);
 
-									return Ok(Value::Null);
+									return Err(e);
 								},
 							}
 						},
 
 						crate::Shim::SwallowMap::RedirectTarget::None => {
 							// Discard silently
-							return Ok(Value::Null);
+							return Discard::Ack(Reason::New("ShimSwallowed"));
 						},
 
 						_ => {
@@ -719,7 +720,7 @@ pub async fn mountain_ipc_invoke(
 
 	// Short-circuit known no-op commands BEFORE Echo scheduler submission
 	// to avoid oneshot channel allocation, String clone, and scheduler
-	// overhead for calls that return Ok(Value::Null) unconditionally.
+	// overhead for calls that return an intentional null acknowledgement unconditionally.
 	// These account for the bulk of high-frequency IPC traffic (logger,
 	// file watch, storage events, command registration).
 	if IsHighFrequencyCommand {
@@ -744,7 +745,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				return Ok(Value::Null);
+				return Discard::Ack(Reason::New("Logger:Forwarded"));
 				},
 
 				Store::Vocabulary::IPC::Logger_Warn => {
@@ -759,7 +760,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				return Ok(Value::Null);
+				return Discard::Ack(Reason::New("Logger:Forwarded"));
 			},
 
 			Store::Vocabulary::IPC::Logger_Log | Store::Vocabulary::IPC::Logger_Info | Store::Vocabulary::IPC::Logger_Debug | Store::Vocabulary::IPC::Logger_Trace
@@ -782,7 +783,7 @@ pub async fn mountain_ipc_invoke(
 			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
 			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
 
-				return Ok(Value::Null);
+				return Discard::Ack(Reason::New("Stub:FastPathAck"));
 			},
 
 			// Storage event + lifecycle Null-acks (storage:optimize
@@ -801,7 +802,7 @@ pub async fn mountain_ipc_invoke(
 
 				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
-				return Ok(Value::Null);
+				return Discard::Ack(Reason::New("Storage:EventAck"));
 			},
 
 			// Menubar: acknowledged with atomic counter in the Echo path,
@@ -820,7 +821,7 @@ pub async fn mountain_ipc_invoke(
 					false => {},
 				}
 
-				return Ok(Value::Null);
+				return Discard::Ack(Reason::New("Menubar:Ack"));
 			},
 
 			},
@@ -1127,7 +1128,7 @@ pub async fn mountain_ipc_invoke(
 			// config changes via a Tauri event directly; ack the
 			// channel-listen with Null so the ChannelClient doesn't
 			// leak a pending promise.
-			Store::Vocabulary::IPC::Configuration_On_Did_Change => Ok(Value::Null),
+			Store::Vocabulary::IPC::Configuration_On_Did_Change => Discard::Ack(Reason::New("Configuration:EventAck")),
 
 			// `configuration:lookup` is VS Code's
 			// `IConfigurationService.getValue(key)` called from the
@@ -1275,7 +1276,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Logger:Forwarded"))
 			},
 
 			Store::Vocabulary::IPC::Logger_Flush
@@ -1283,7 +1284,7 @@ pub async fn mountain_ipc_invoke(
 			| Store::Vocabulary::IPC::Logger_Create_Logger
 			| Store::Vocabulary::IPC::Logger_Register_Logger
 			| Store::Vocabulary::IPC::Logger_Deregister_Logger
-			| Store::Vocabulary::IPC::Logger_Set_Visibility => Ok(Value::Null),
+			| Store::Vocabulary::IPC::Logger_Set_Visibility => Discard::Ack(Reason::New("Logger:StubAck")),
 
 			// `logger:getLevel` - VS Code expects its LogLevel enum:
 			// Off=0, Trace=1, Debug=2, Info=3, Warning=4, Error=5 (the
@@ -1329,7 +1330,7 @@ pub async fn mountain_ipc_invoke(
 
 				log::set_max_level(Filter);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Logger:LevelApplied"))
 			},
 
 			// Return an empty array so the VS Code Output view can
@@ -1515,19 +1516,19 @@ pub async fn mountain_ipc_invoke(
 				)
 				.await;
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Storage:Flushed"))
 			},
 
 			Store::Vocabulary::IPC::Storage_Is_Used => {
 				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Is_Used);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Storage:IsUsedAck"))
 			},
 
 			Store::Vocabulary::IPC::Storage_Close => {
 				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Close);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Storage:Closed"))
 			},
 
 			// Stock VS Code exposes `onDidChangeItem` as a channel
@@ -1536,7 +1537,7 @@ pub async fn mountain_ipc_invoke(
 			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
 				dev_log!("storage-verbose", "{} (stub-ack)", command);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Storage:EventAck"))
 			},
 
 			// Environment commands
@@ -1654,7 +1655,7 @@ pub async fn mountain_ipc_invoke(
 
 				dev_log!("diagnostic", "[{}] {}{}", Tag, Message, Extras);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Diagnostic:Logged"))
 			},
 
 			// `diagnostic:getBootMarks` - webview performance-mark round-trip:
@@ -1688,7 +1689,7 @@ pub async fn mountain_ipc_invoke(
 			Store::Vocabulary::IPC::Commands_Register_Command
 			| Store::Vocabulary::IPC::Commands_Unregister_Command
 			| Store::Vocabulary::IPC::Commands_On_Did_Register_Command
-			| Store::Vocabulary::IPC::Commands_On_Did_Execute_Command => Ok(Value::Null),
+			| Store::Vocabulary::IPC::Commands_On_Did_Execute_Command => Discard::Ack(Reason::New("Commands:RegistryAck")),
 
 			// Extension host commands - routed through ExtensionsRouter
 			command if command.starts_with("extensions:") => {
@@ -1702,14 +1703,14 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Download channel - routed through Download
 			command if command.starts_with("download:") => {
 				Download::route(&command, Arguments)
 					.await
-					.unwrap_or_else(|| Ok(Value::Null))
+					.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Terminal commands - routed through TerminalRouter
@@ -1728,7 +1729,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Output channel commands - routed through OutputRouter
@@ -1741,7 +1742,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Text model + textFile commands - routed through ModelRouter
@@ -1764,7 +1765,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Storage commands (additional)
@@ -1852,7 +1853,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Extension host commands - routed through ExtensionHostRouter
@@ -1873,7 +1874,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Themes commands - routed through ThemesRouter
@@ -1888,7 +1889,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Search commands. Stock VS Code `SearchService` channel
@@ -1903,7 +1904,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Decorations commands
@@ -2008,14 +2009,14 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("keybinding:") => {
 				KeybindingRoute(RunTime.clone(), &command, Arguments)
 					.await
-					.unwrap_or_else(|| Ok(Value::Null))
+					.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Label commands - routed through LabelRouter
 			command if command.starts_with("label:") => {
 				Label::route(RunTime.clone(), &command, Arguments)
 					.await
-					.unwrap_or_else(|| Ok(Value::Null))
+					.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Navigation history commands - routed through HistoryRouter
@@ -2028,7 +2029,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Notification commands - routed through NotificationRouter
@@ -2041,7 +2042,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Lifecycle commands - routed through LifecycleRouter
@@ -2056,7 +2057,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Git commands - routed through GitRouter
@@ -2071,7 +2072,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// NativeHost commands - routed through NativeHostRouter
@@ -2086,7 +2087,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Extension lock commands - one exclusive lock per extension id
@@ -2094,7 +2095,7 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("extensionLock:") => {
 				ExtensionLock::Router::route(&command, Arguments)
 					.await
-					.unwrap_or_else(|| Ok(Value::Null))
+					.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Managed settings channels - the desktop workbench reads the
@@ -2107,7 +2108,7 @@ pub async fn mountain_ipc_invoke(
 			{
 				ManagedSettings::Router::route(&command, Arguments)
 					.await
-					.unwrap_or_else(|| Ok(Value::Null))
+					.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// Configuration commands - routed through ConfigurationRouter
@@ -2128,7 +2129,7 @@ pub async fn mountain_ipc_invoke(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Ok(Value::Null))
+				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
 			// IPC status commands
@@ -2254,7 +2255,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Window:TitleSet"))
 			},
 
 			// Electron BrowserView management - not applicable under Tauri.
@@ -2269,7 +2270,7 @@ pub async fn mountain_ipc_invoke(
 				let _ = ApplicationHandle
 					.emit("sky://webview/keybindings-update", &Payload);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("BrowserView:KeybindingsForwarded"))
 			},
 
 			Store::Vocabulary::IPC::Browser_View_Update_Theme => {
@@ -2280,7 +2281,7 @@ pub async fn mountain_ipc_invoke(
 				let _ = ApplicationHandle
 					.emit("sky://webview/theme-update", &Payload);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("BrowserView:ThemeForwarded"))
 			},
 
 			Store::Vocabulary::IPC::Browser_View_Update_Configuration => {
@@ -2291,11 +2292,11 @@ pub async fn mountain_ipc_invoke(
 				let _ = ApplicationHandle
 					.emit("sky://webview/configuration-update", &Payload);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("BrowserView:ConfigurationForwarded"))
 			},
 
 			Store::Vocabulary::IPC::Browser_View_Open_Dev_Tools | Store::Vocabulary::IPC::Browser_View_Close_Dev_Tools => {
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("BrowserView:DevToolsNoOp"))
 			},
 
 			Store::Vocabulary::IPC::Browser_View_Get_Browser_Views => Ok(serde_json::json!([])),
@@ -2317,7 +2318,7 @@ pub async fn mountain_ipc_invoke(
 
 			"update:_applySpecificUpdate"
 			| "update:setEarlyStagingDefault"
-			| "update:setInternalOrg" => Ok(Value::Null),
+			| "update:setInternalOrg" => Discard::Ack(Reason::New("Update:StubAck")),
 
 			// =====================================================================
 			// Menubar
@@ -2392,7 +2393,7 @@ pub async fn mountain_ipc_invoke(
 					}
 				}
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("URL:OpenerRegistered"))
 			},
 
 			// =====================================================================
@@ -2528,7 +2529,7 @@ pub async fn mountain_ipc_invoke(
 					}),
 				);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Tree:RevealForwarded"))
 			},
 
 			// Tree view UI interaction events forwarded from Sky -> Mountain ->
@@ -2602,7 +2603,7 @@ pub async fn mountain_ipc_invoke(
 					}
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Tree:EventForwarded"))
 			},
 
 			// SkyBridge event replay - delegated to atomic handler.
@@ -2623,7 +2624,7 @@ pub async fn mountain_ipc_invoke(
 				let _ = ApplicationHandle
 					.emit("sky://editor/revealRange", &Payload);
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Editor:RevealRangeForwarded"))
 			},
 
 			// =====================================================================
@@ -2687,7 +2688,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:SelectionForwarded"))
 			},
 
 			// Sky sends model content changes (debounced) so Cocoon's
@@ -2898,7 +2899,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:ModelContentForwarded"))
 			},
 
 			"sky:editor:activeChanged" => {
@@ -2996,7 +2997,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:ActiveEditorForwarded"))
 			},
 
 			// Sky-detected visible-editors change. Forwarded by
@@ -3025,7 +3026,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:VisibleEditorsForwarded"))
 			},
 
 			// Sky-detected tab-model snapshot. Forwarded whenever any
@@ -3054,7 +3055,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:TabsForwarded"))
 			},
 
 			// Monaco scroll-driven visible-range change. Sky debounces
@@ -3081,7 +3082,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:VisibleRangesForwarded"))
 			},
 
 			// Monaco config-driven editor-option change (tab size,
@@ -3108,7 +3109,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:OptionsForwarded"))
 			},
 
 			// `sky:editor:diffInformationChanged` - Sky detects when the
@@ -3135,7 +3136,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:DiffInformationForwarded"))
 			},
 
 			// `sky:editor:viewColumnChanged` - Sky detects when an editor
@@ -3161,7 +3162,7 @@ pub async fn mountain_ipc_invoke(
 					});
 				});
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Sky:ViewColumnForwarded"))
 			},
 
 			// =====================================================================
@@ -3316,7 +3317,7 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				Ok(Value::Null)
+				Discard::Ack(Reason::New("Language:CancellationAcknowledged"))
 			},
 
 			Store::Vocabulary::IPC::Language_Get_Languages | Store::Vocabulary::IPC::Languages_Get_Languages => {
@@ -3502,7 +3503,7 @@ pub async fn mountain_ipc_invoke(
 
 				dev_log!("scm", "scm:setActiveProvider handle={}", Handle);
 
-				Ok(json!(null))
+				Discard::Ack(Reason::New("SCM:ActiveProviderSet"))
 			},
 
 			Store::Vocabulary::IPC::Scm_Create_Source_Control => {
@@ -3771,7 +3772,7 @@ pub async fn mountain_ipc_invoke(
 								CocoonError
 							);
 
-							Ok(Value::Null)
+							Discard::Ack(Reason::New("CocoonDeferredRejected"))
 						},
 					}
 				} else {

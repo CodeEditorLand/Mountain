@@ -257,3 +257,7 @@ path = "Test/Assembly.rs"
 [[test]]
 name = "ProviderLookup"
 path = "Test/ProviderLookup.rs"
+
+[[test]]
+name = "RPC_Dispatch"
+path = "Test/RPC_Dispatch.rs"

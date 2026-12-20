@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <Registration>, <Arguments>) -> Result<Value,
-//!   Error_Common::Enum>`: builds `$provide{ProviderType}` and forwards
+//!   Error_Common::Enum>`: resolves the exact `ExtHostLanguageFeaturesShape`
+//!   method from the generated `Provide_Method` table (falling back to
+//!   `$provide{ProviderType}` only when the table has no row) and forwards
 //!   `Arguments` to the registration's sidecar through `ForwardCancellable`; a
 //!   non-empty string at argument index 3 becomes the renderer request id.
 //! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>,
@@ -38,7 +40,7 @@ use crate::{
 /// Per-forward timeout in milliseconds.
 const ForwardTimeoutMilliseconds:u64 = 5000;
 
-/// Invokes the registration's provider with `$provide{ProviderType}`.
+/// Invokes the registration's provider with its exact protocol method.
 ///
 /// # Errors
 ///
@@ -50,6 +52,15 @@ pub(crate) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, Error_Common::Enum> {
+	#[cfg(feature = "Water_Generated")]
+	let rpc_method =
+		crate::Generated::Provide_Method(registration.ProviderType)
+			.map(str::to_string)
+			.unwrap_or_else(|| {
+				format!("$provide{}", registration.ProviderType.to_string())
+			});
+
+	#[cfg(not(feature = "Water_Generated"))]
 	let rpc_method =
 		format!("$provide{}", registration.ProviderType.to_string());
 

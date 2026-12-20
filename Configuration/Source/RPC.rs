@@ -7,6 +7,9 @@
 //!   (`debug-protocol`), `EchoAction`, `Processes` (`child-processes`), `SCM`
 //!   (`scm-support`), `Telemetry`, `Terminals` (`terminals`), `Types`, `Vine`,
 //!   `Windows` (`grove`/`cocoon`) and `Workspace`.
+//! - Under `Water_Generated`, declares `Dispatch`: the adapter classifying
+//!   surfaces against `Generated::RPC` into `Handler`, `Gap` and `Discard`
+//!   outcomes.
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits
@@ -24,6 +27,11 @@ pub mod Commands;
 
 /// Configuration service and its scope/update DTOs.
 pub mod Configuration;
+
+/// Generated RPC surface classification adapter (gated behind
+/// `Water_Generated`).
+#[cfg(feature = "Water_Generated")]
+pub mod Dispatch;
 
 /// Debug-Adapter-Protocol handle (gated behind `debug-protocol`).
 pub mod Debug;
