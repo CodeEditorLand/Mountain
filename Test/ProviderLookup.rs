@@ -206,7 +206,12 @@ fn GeneratedTableMatchesMapAndDictionary() {
 	}
 }
 
-/// Asserts the Water parity receipt counts stay pinned.
+/// Asserts the Water parity receipt partition stays consistent.
+///
+/// The declared set is pinned (402); `observed`/`unexercised` move as probe
+/// coverage grows, so the test checks the partition arithmetic
+/// (`observed + unexercised == declared`) and zero mismatches instead of a
+/// stale snapshot.
 #[test]
 fn ParityReceiptCounts() {
 	for Relative in ["Parity.json", "receipts/Parity.json"] {
@@ -214,22 +219,18 @@ fn ParityReceiptCounts() {
 
 		let Counts = Value.get("counts").expect("parity counts");
 
-		assert_eq!(
-			Counts.get("declared").and_then(Value::as_u64),
-			Some(402),
-			"{Relative} declared"
-		);
+		let Declared = Counts.get("declared").and_then(Value::as_u64);
+
+		let Observed = Counts.get("observed").and_then(Value::as_u64);
+
+		let Unexercised = Counts.get("unexercised").and_then(Value::as_u64);
+
+		assert_eq!(Declared, Some(402), "{Relative} declared");
 
 		assert_eq!(
-			Counts.get("observed").and_then(Value::as_u64),
-			Some(398),
-			"{Relative} observed"
-		);
-
-		assert_eq!(
-			Counts.get("unexercised").and_then(Value::as_u64),
-			Some(4),
-			"{Relative} unexercised"
+			Observed.and_then(|Item| Unexercised.map(|Other| Item + Other)),
+			Declared,
+			"{Relative} observed + unexercised == declared"
 		);
 
 		assert_eq!(
@@ -241,9 +242,14 @@ fn ParityReceiptCounts() {
 
 	let Parity = JSON("Parity.json");
 
+	let Unexercised_Count = Parity
+		.pointer("/counts/unexercised")
+		.and_then(Value::as_u64)
+		.expect("unexercised count");
+
 	assert_eq!(
 		Parity.get("unexercised").and_then(Value::as_array).map(Vec::len),
-		Some(4),
+		Some(Unexercised_Count as usize),
 		"unexercised list"
 	);
 

@@ -19,7 +19,7 @@
 
 use std::sync::Arc;
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Emitter;
 
 use crate::{
@@ -89,19 +89,27 @@ pub(crate) async fn route(
 				Some(ModelGetAll(RunTime.clone()).await)
 			},
 
-			// relay open intent to Sky so Monaco loads the document
+			// Relay open intent to Sky so Monaco loads the document. The pure
+			// decision (URI extraction, event and payload) is owned by the
+			// `VSCodeAPI/workspace/openTextDocument` tile; this arm only
+			// performs the emit.
 			Store::Vocabulary::IPC::Text_Open | Store::Vocabulary::IPC::Workspace_Open_Text_Document => {
-				let URIStr = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
+				let Args_JSON =
+					serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
-				if !URIStr.is_empty() {
-					let _ = ApplicationHandle.emit(
-						"sky://window/showTextDocument",
-
-						json!({ "uri": URIStr }),
-					);
+				if let Ok(Text) = crate::VSCodeAPI::workspace::openTextDocument::Relay(&Args_JSON)
+				{
+					if let Ok(Value::Object(Fields)) = serde_json::from_str::<Value>(&Text) {
+						if let (Some(Event), Some(Payload)) = (
+							Fields.get("event").and_then(Value::as_str),
+							Fields.get("payload").cloned(),
+						) {
+							let _ = ApplicationHandle.emit(Event, Payload);
+						}
+					}
 				}
 
-				Some(Store::Discard::Ack(Store::Discard::Reason::New("Model:ModelRouter")))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("OpenTextDocument:Relayed")))
 			},
 
 			Store::Vocabulary::IPC::Model_Update_Content => {

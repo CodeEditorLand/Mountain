@@ -13,18 +13,24 @@
 //!   forbidden token in code lines; `//` comments are not facts.
 //! - `Deps_Of(Manifest) -> Vec<String>`: forbidden dependency names declared
 //!   under `[dependencies]`, `[build-dependencies]` or `[dev-dependencies]`.
+//! - `Facades_Of(Text) -> Vec<(usize, String)>`: `pub use` facade lines found in
+//!   product source (borrowed from `Maintain::Boundary`); a facade crossing a
+//!   plane is refused.
 //! - `Report(MountainRoot, WaterDir) -> Result<Summary, String>`: scans
-//!   `Configuration/Source`, `Configuration/Override`,
-//!   `Configuration/Generated` and `Configuration/Build.rs` for forbidden
-//!   references, `Keys`/`Research` files, forbidden dependencies, local
-//!   classification ledgers (`Configuration/Classification.json`,
-//!   `Configuration/RouteState.json`), the generated row counts, the
-//!   passthrough rows the Water route partition does not classify, the
-//!   `RouteState.json` switch (`states.ProductTile`) and the silent-null scan.
-//! - `Summary::Passed`: no forbidden references, files, dependencies or local
-//!   ledgers, `Silent == 0`, `Unclassified` empty, `Generated_Candidate_Rows ==
-//!   0` and `Unpromoted_Generated_Rows == 0` (every generated surface row is a
-//!   `ProductTile` in the Water switch ledger).
+//!   `Configuration/Source`, `Configuration/Override`, `Configuration/Generated`
+//!   and `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
+//!   files, forbidden dependencies, local classification ledgers
+//!   (`Configuration/Classification.json`, `Configuration/RouteState.json`),
+//!   `pub use` facades, the generated row counts, the passthrough rows the
+//!   Water route partition does not classify, the `RouteState.json` switch
+//!   (`schema`, `states.ProductTile`, `states.Corroborated`) and the silent-null
+//!   scan, and checks that `README.md` declares the Product plane.
+//! - `Summary::Passed`: no forbidden references, files, dependencies, local
+//!   ledgers or facades, `Silent == 0`, `Unclassified` empty,
+//!   `Generated_Candidate_Rows == 0`, `Unpromoted_Generated_Rows == 0` (every
+//!   generated surface row is a `ProductTile`), `Uncorroborated_ProductTiles`
+//!   empty (no `ProductTile` without `Corroborated`, the switch no-jump rule)
+//!   and `Plane_Declared`.
 //! - `Check(MountainRoot, WaterDir) -> Result<String, String>`: hard gate.
 //! - `MUST NOT` read a source key to decide: the only external inputs are the
 //!   Water route partition (`Coverage.json` `route`) and the switch ledger
@@ -100,6 +106,9 @@ pub struct Summary {
 	/// Local classification ledgers that must live in Water instead.
 	pub Local_Ledgers:Vec<String>,
 
+	/// `pub use` facade lines under `Configuration/Source` (must be none).
+	pub Facades:Vec<String>,
+
 	/// Generated surface rows in `Configuration/Generated/Surfaces.rs`.
 	pub Generated_Rows:usize,
 
@@ -109,8 +118,17 @@ pub struct Summary {
 	/// `states.ProductTile` count in the Water switch ledger.
 	pub Switch_ProductTiles:usize,
 
+	/// `states.Corroborated` count in the Water switch ledger.
+	pub Switch_Corroborated:usize,
+
 	/// Generated surface rows whose surface is not a `ProductTile`.
 	pub Unpromoted_Generated_Rows:usize,
+
+	/// `ProductTile` surfaces that are not `Corroborated` (no-jump rule).
+	pub Uncorroborated_ProductTiles:Vec<String>,
+
+	/// Whether `README.md` declares the Product plane.
+	pub Plane_Declared:bool,
 
 	/// `Passthrough` rows the Water route partition does not classify.
 	pub Unclassified:Vec<String>,
@@ -127,29 +145,37 @@ impl Summary {
 			&& self.Research_Files.is_empty()
 			&& self.Research_Deps.is_empty()
 			&& self.Local_Ledgers.is_empty()
+			&& self.Facades.is_empty()
 			&& self.Silent == 0
 			&& self.Unclassified.is_empty()
 			&& self.Generated_Candidate_Rows == 0
 			&& self.Unpromoted_Generated_Rows == 0
+			&& self.Uncorroborated_ProductTiles.is_empty()
+			&& self.Plane_Declared
 	}
 
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(
 			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
-			 {}; generated rows {} candidate {}; productTiles {} unpromoted {}; \
-			 unclassified {}; silent {}",
+			 {} facades {}; generated rows {} candidate {}; productTiles {} \
+			 unpromoted {} corroborated {} uncorroborated {}; unclassified {}; \
+			 silent {}; plane {}",
 			self.Files_Scanned,
 			self.Forbidden_Refs.len(),
 			self.Research_Files.len(),
 			self.Research_Deps.len(),
 			self.Local_Ledgers.len(),
+			self.Facades.len(),
 			self.Generated_Rows,
 			self.Generated_Candidate_Rows,
 			self.Switch_ProductTiles,
 			self.Unpromoted_Generated_Rows,
+			self.Switch_Corroborated,
+			self.Uncorroborated_ProductTiles.len(),
 			self.Unclassified.len(),
 			self.Silent,
+			self.Plane_Declared,
 		)
 	}
 }
@@ -215,6 +241,25 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 
 		if FORBIDDEN_DEPS.contains(&Name) {
 			Out.push(format!("{}:{}", Section, Name));
+		}
+	}
+
+	Out
+}
+
+/// `pub use` facade lines found in product source, line-numbered.
+///
+/// Borrowed rule from `Maintain::Boundary`: a `pub use` line is a facade and
+/// must not exist under `Configuration/Source`.
+#[cfg(feature = "Water_Generated")]
+pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
+	let mut Out:Vec<(usize, String)> = Vec::new();
+
+	for (Index, Line) in Text.lines().enumerate() {
+		let Trimmed = Line.trim_start();
+
+		if Trimmed.starts_with("pub use ") {
+			Out.push((Index + 1, Trimmed.to_string()));
 		}
 	}
 
@@ -326,6 +371,23 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 				.Forbidden_Refs
 				.push(format!("{}:{}: {}", Relative, Line, Token));
 		}
+
+		if Path
+			.strip_prefix(&Configuration)
+			.ok()
+			.and_then(|Rest| Rest.to_str())
+			.is_some_and(|Rest| Rest.starts_with("Source"))
+		{
+			let Relative = Path
+				.strip_prefix(MountainRoot)
+				.unwrap_or(Path)
+				.display()
+				.to_string();
+
+			for (Line, Text) in Facades_Of(&Text) {
+				Summary.Facades.push(format!("{}:{}: {}", Relative, Line, Text));
+			}
+		}
 	}
 
 	let mut Research:Vec<String> = Vec::new();
@@ -363,6 +425,8 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	let mut Product_Tiles:BTreeSet<String> = BTreeSet::new();
 
+	let mut Corroborated:BTreeSet<String> = BTreeSet::new();
+
 	let RouteState_Path = WaterDir.join("RouteState.json");
 
 	if RouteState_Path.is_file() {
@@ -376,13 +440,30 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 				format!("boundary: {}: {Error}", RouteState_Path.display())
 			})?;
 
-		if let Some(Items) = Value
-			.pointer("/states/ProductTile")
-			.and_then(serde_json::Value::as_array)
-		{
-			for Item in Items {
-				if let Some(Name) = Item.as_str() {
-					Product_Tiles.insert(Name.to_string());
+		match Value.get("schema").and_then(serde_json::Value::as_str) {
+			Some("RouteState/0.1.0") => {},
+
+			Other => {
+				return Err(format!(
+					"boundary: {}: unsupported schema {:?}",
+					RouteState_Path.display(),
+					Other
+				));
+			},
+		}
+
+		for (Key, Set) in [
+			("ProductTile", &mut Product_Tiles),
+			("Corroborated", &mut Corroborated),
+		] {
+			if let Some(Items) = Value
+				.pointer(&format!("/states/{}", Key))
+				.and_then(serde_json::Value::as_array)
+			{
+				for Item in Items {
+					if let Some(Name) = Item.as_str() {
+						Set.insert(Name.to_string());
+					}
 				}
 			}
 		}
@@ -390,10 +471,23 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Summary.Switch_ProductTiles = Product_Tiles.len();
 
+	Summary.Switch_Corroborated = Corroborated.len();
+
+	Summary.Uncorroborated_ProductTiles = Product_Tiles
+		.iter()
+		.filter(|Surface| !Corroborated.contains(*Surface))
+		.cloned()
+		.collect();
+
 	Summary.Unpromoted_Generated_Rows = SURFACES
 		.iter()
 		.filter(|Row| !Product_Tiles.contains(Row.Surface))
 		.count();
+
+	let Readme = std::fs::read_to_string(MountainRoot.join("README.md"))
+		.map_err(|Error| format!("boundary: README.md: {Error}"))?;
+
+	Summary.Plane_Declared = Readme.contains("Product plane");
 
 	let Classified = Gate::Route_Classified(WaterDir)?;
 

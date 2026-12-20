@@ -36,9 +36,22 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::Value;
 use Mountain::{
-	Boundary::{self, Deps_Of, Scan_Text},
+	Boundary::{self, Deps_Of, Facades_Of, Scan_Text},
 	Generated::Index::Surfaces::SURFACES,
 };
+
+#[test]
+fn Facades_Of_Reports_Pub_Use_Lines() {
+	let Text = "pub use crate::X;\n	pub use Other::Y as Z;\nuse crate::Q;\n// pub use in comment\n";
+
+	let Hits = Facades_Of(Text);
+
+	assert_eq!(Hits.len(), 2, "{Hits:?}");
+
+	assert_eq!(Hits[0].0, 1);
+
+	assert_eq!(Hits[1].0, 2);
+}
 
 #[test]
 fn Scan_Text_Ignores_Comments_And_Names_Code_Hits() {
@@ -136,6 +149,21 @@ fn Current_Tree_Reports_Boundary_State() {
 		.filter(|Row| !Product_Tiles.contains(Row.Surface))
 		.count();
 
+	let Corroborated:BTreeSet<String> = RouteState
+		.pointer("/states/Corroborated")
+		.and_then(Value::as_array)
+		.expect("states.Corroborated")
+		.iter()
+		.filter_map(Value::as_str)
+		.map(str::to_string)
+		.collect();
+
+	let Expected_Uncorroborated:Vec<String> = Product_Tiles
+		.iter()
+		.filter(|Surface| !Corroborated.contains(*Surface))
+		.cloned()
+		.collect();
+
 	assert_eq!(
 		Summary.Switch_ProductTiles,
 		Product_Tiles.len(),
@@ -143,24 +171,48 @@ fn Current_Tree_Reports_Boundary_State() {
 	);
 
 	assert_eq!(
+		Summary.Switch_Corroborated,
+		Corroborated.len(),
+		"corroborated rows"
+	);
+
+	assert_eq!(
 		Summary.Unpromoted_Generated_Rows, Expected_Unpromoted,
 		"unpromoted generated rows"
+	);
+
+	assert_eq!(
+		Summary.Uncorroborated_ProductTiles, Expected_Uncorroborated,
+		"uncorroborated product tiles"
+	);
+
+	assert!(Summary.Facades.is_empty(), "{:?}", Summary.Facades);
+
+	assert!(
+		Summary.Plane_Declared,
+		"README must declare the Product plane"
 	);
 
 	let Detail = Summary.Detail();
 
 	assert!(Detail.contains("forbidden refs 0 files 0 deps 0"), "{Detail}");
 
+	assert!(Detail.contains("facades 0"), "{Detail}");
+
 	assert!(Detail.contains("candidate 401"), "{Detail}");
 
 	assert!(
 		Detail.contains(&format!(
-			"productTiles {} unpromoted {}",
+			"productTiles {} unpromoted {} corroborated {} uncorroborated {}",
 			Product_Tiles.len(),
-			Expected_Unpromoted
+			Expected_Unpromoted,
+			Corroborated.len(),
+			Expected_Uncorroborated.len()
 		)),
 		"{Detail}"
 	);
+
+	assert!(Detail.contains("plane true"), "{Detail}");
 
 	assert!(
 		Detail.contains(&format!("unclassified {}", Expected.len())),
@@ -169,7 +221,10 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	let Passed = Summary.Generated_Candidate_Rows == 0
 		&& Expected.is_empty()
-		&& Expected_Unpromoted == 0;
+		&& Expected_Unpromoted == 0
+		&& Expected_Uncorroborated.is_empty()
+		&& Summary.Facades.is_empty()
+		&& Summary.Plane_Declared;
 
 	assert_eq!(Summary.Passed(), Passed, "{Detail}");
 
