@@ -1,14 +1,19 @@
-//! # Mountain::RPC::CocoonService::Task::RegisterTaskProvider
+//! # Mountain::RPC::CocoonService::Task::RegisterTaskProvider: registers a task provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon-contributed task provider in `ApplicationState`; the gRPC
-//! proto carries no handle, so the task `type` string is hashed (×31 fold) for
-//! the registration handle.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: derives a
+//!   handle from `Request.r#type` with a wrapping x31 byte fold, registers a
+//!   `ProviderRegistrationDTO` of type `Task` under that handle and returns
+//!   `Empty`.
+//! - `MUST` use `"cocoon-main"` as `SideCarIdentifier` and the wildcard
+//!   language selector.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not check for an existing registration or handle collision.
+//! - Does not validate `Request.extension_id` or `Request.r#type`.
+//! - Always returns `Ok`.
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
@@ -20,6 +25,7 @@ use crate::{
 	dev_log,
 };
 
+/// Registers a task provider keyed by the x31 hash of `Request.r#type`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

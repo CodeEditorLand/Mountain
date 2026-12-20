@@ -1,14 +1,19 @@
-//! # Mountain::RPC::CocoonService::Task::ExecuteTask
+//! # Mountain::RPC::CocoonService::Task::ExecuteTask: forwards task execution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a task-execution request to Sky over `sky://task/execute`:
-//! allocates a run-ID from the task registry, stores the task definition JSON
-//! for `tasks:getTaskExecution`, emits the event and returns the real id.
+//! - `Fn(<Service>, <Request>) -> Result<Response<ExecuteTaskResponse>,
+//!   Status>`: allocates a run-ID, stores the task definition JSON under that
+//!   ID, emits `sky://task/execute` with `{definition, id, name, source}` and
+//!   returns the ID as `task_id` with `success: true`.
+//! - Refuses an emit failure with `Status::internal` prefixed `"task.execute:
+//!   "` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failure: `Status::internal` with `"task.execute: …"`.
+//! - Does not start or await the task: only emits the request to Sky.
+//! - Does not roll back the stored definition when emission fails.
+//! - Casts `TaskID` to `u32` in the response.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +21,11 @@ use Vine::Generated::{ExecuteTaskRequest, ExecuteTaskResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Allocates a task ID, records the definition and emits `sky://task/execute`.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when the `sky://task/execute` emit fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

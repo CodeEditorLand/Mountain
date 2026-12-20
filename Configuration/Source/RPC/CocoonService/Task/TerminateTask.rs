@@ -1,13 +1,14 @@
-//! # Mountain::RPC::CocoonService::Task::TerminateTask
+//! # Mountain::RPC::CocoonService::Task::TerminateTask: forwards task termination
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a task-termination request to Sky over `sky://task/terminate` with
-//! `{id}`.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://task/terminate` with `{id: Request.task_id}` and returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not report emission failures: the result is discarded.
+//! - Does not confirm that the task existed or stopped.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -15,6 +16,7 @@ use Vine::Generated::{Empty, TerminateTaskRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://task/terminate` for `Request.task_id` and returns `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
