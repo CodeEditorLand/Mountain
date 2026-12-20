@@ -81,8 +81,9 @@ protocol. The result: dialogs open in 2 ms instead of 200, and memory usage is a
 fraction of `Electron`'s.
 
 The whole crate now lives under `Configuration/`: `Configuration/Source/` is the
-crate root, `Configuration/Build.rs` and `Configuration/Build/` are the ordered
-build pipeline, `Configuration/Generated/` is the tile tree **Water** 💧 emits,
+crate root, `Maintain::Build::Mountain` (`Element/Maintain/Configuration/Source/Build/Mountain.rs`)
+is the ordered build pipeline, `Configuration/Build.rs` is the thin Tauri hook,
+`Configuration/Generated/` is the tile tree **Water** 💧 emits,
 and `Configuration/Override/` is Mountain's authored overlay that wins over it.
 `Configuration/Source/Path.rs` owns that three-tree mapping, and
 `Configuration/Source/Surface.rs` walks the derived tables the build script
@@ -198,13 +199,13 @@ forward pass over `Generated/<Name>.rs`: each file is a store (an unexpanded
 form is written to `OUT_DIR/Expanded/<Name>.rs` and folded back until the set
 settles.
 
-**Build-Time Generation** - `Configuration/Build.rs` is one ordered pipeline:
+**Build-Time Generation** - `Maintain::Build::Mountain` is one ordered pipeline:
 prewarm the environment from every `.env.Land*` overlay, emit tier defaults and
 tier features, ensure the extension manifest, emit the derived tables, then hand
 the Tauri configuration to `tauri_build::build()`. The emitters live beside it:
-`Build/Model.rs` (editor model, track model, protocol authority, notice),
-`Build/Registry.rs` (commands, routes, terminals), `Build/Cfg.rs` (cfg flags),
-`Build/Environment.rs` (env prewarm) and `Build/Tauri.rs`. Tables are written to
+`Maintain/Configuration/Source/Build/Mountain/Model.rs` (editor model, track model, protocol authority, notice),
+`Maintain/Configuration/Source/Build/Mountain/Registry.rs` (commands, routes, terminals), `Maintain/Configuration/Source/Build/Mountain/Cfg.rs` (cfg flags),
+`Maintain/Configuration/Source/Build/Mountain/Environment.rs` (env prewarm) and `Maintain/Configuration/Source/Build/Mountain/Tauri.rs`. Tables are written to
 `Configuration/Source/Generated/` - the source tree, beside the `include!`
 sites - never to Cargo's `OUT_DIR`.
 
@@ -222,7 +223,7 @@ of `Maintain`.
 listing every tier key the build discovered, and the `Shim` layer (`Gate`,
 `NativeBus`, `SwallowMap`) is gated behind the `TierShim` environment variable
 (default `None`, zero overhead). Tier features are declared in `Cargo.toml` and
-mirrored in `Configuration/Build.rs::IsDeclaredTierFeature`.
+mirrored in `Maintain::Build::Mountain` (`Configuration/Source/Build/Mountain.rs`).
 
 ---
 
@@ -340,7 +341,7 @@ graph LR
 | Surface             | `Configuration/Source/Surface.rs`           | Derived-table store and walker over `Generated/<Name>.rs`.                                                                                                                                          |
 | Editor              | `Configuration/Source/Editor.rs`            | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                     |
 | LandFixTier         | `Configuration/Source/LandFixTier.rs`       | Boot tier banner listing every tier key the build discovered (`Generated/Environment.rs`).                                                                                                          |
-| Build Pipeline      | `Configuration/Build.rs`, `Build/`          | Ordered pipeline; emitters `Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`.                                                                                                       |
+| Build Pipeline      | `Maintain::Build::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook. |
 | Generated (Water)   | `Configuration/Generated/`                  | `Contract.rs`, `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/` - emitted by Water, never edited by hand.                                                                                      |
 | Override            | `Configuration/Override/`                   | Authored overlay: `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/languages/`; wins over Generated.                                                                                             |
 | Generated (Source)  | `Configuration/Source/Generated/`           | Build-derived tables (`Boundaries` ... `Views`, `Environment`, `Commands`, `Routes`, `Terminals`); store + walker per file.                                                                         |
@@ -498,7 +499,7 @@ slash-separated relative path of a hand-authored file under
 
 ### The Build Rule 📏
 
-`Configuration/Build.rs` is the only writer of derived tables. It declares every
+`Maintain::Build::Mountain` is the only writer of derived tables. It declares every
 input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`,
 `tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`), prewarms the
 environment from every `.env.Land*` overlay, emits the tier defaults and tier
