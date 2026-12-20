@@ -46,22 +46,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			let Cwd = M!(Obj |> Key("cwd") |> Texted |> Or("") |> Genic);
 
-			let OperationID =
-				M!(Obj |> Key("operationId") |> Texted |> Or("") |> Genic);
-
-			(Argv, Cwd, OperationID)
+			(
+				Argv,
+				Cwd,
+				M!(Obj |> Key("operationId") |> Texted |> Or("") |> Genic),
+			)
 		},
 
 		Some(First) if First.is_array() => {
-			let Argv = AsStringArray(First);
-
-			let Cwd = M!(Arguments
+			(
+				AsStringArray(First),
+				M!(Arguments
 				|> Key(1)
 				|> Texted
 				|> Map(str::to_string)
-				|> Default);
-
-			(Argv, Cwd, String::new())
+				|> Default),
+				String::new(),
+			)
 		},
 
 		_ => (Vec::new(), String::new(), String::new()),
@@ -77,10 +78,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		OperationID
 	};
 
-	let CwdOpt = if Cwd.is_empty() { None } else { Some(Cwd.as_str()) };
-
-	let (ExitCode, Stdout, Stderr) =
-		RunGit(&OperationIDRef, &Argv, CwdOpt).await?;
+	let (ExitCode, Stdout, Stderr) = RunGit(
+		&OperationIDRef,
+		&Argv,
+		if Cwd.is_empty() { None } else { Some(Cwd.as_str()) },
+	)
+	.await?;
 
 	Ok(json!({
 		"exitCode": ExitCode,

@@ -65,21 +65,21 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	//      webview asset (icons, scripts, stylesheets, fonts) returned 404
 	//      because the strip yielded `""` and the asset_resolver lookup ran
 	//      with an empty key.
-	let FilePath = URI
-		.strip_prefix("vscode-file://vscode-app/")
-		.or_else(|| URI.strip_prefix("vscode-file://vscode-app"))
-		.or_else(|| {
-			// Generic `vscode-file://<authority>/<path>` - skip past the
-			// `vscode-file://` scheme + the authority's first `/`.
-			let After = URI.strip_prefix("vscode-file://")?;
 
-			let SlashIdx = After.find('/')?;
+	let CleanPath = NormalizePath(
+		URI.strip_prefix("vscode-file://vscode-app/")
+			.or_else(|| URI.strip_prefix("vscode-file://vscode-app"))
+			.or_else(|| {
+				// Generic `vscode-file://<authority>/<path>` - skip past the
+				// `vscode-file://` scheme + the authority's first `/`.
+				let After = URI.strip_prefix("vscode-file://")?;
 
-			Some(&After[SlashIdx + 1..])
-		})
-		.unwrap_or("");
+				let SlashIdx = After.find('/')?;
 
-	let CleanPath = NormalizePath(FilePath);
+				Some(&After[SlashIdx + 1..])
+			})
+			.unwrap_or(""),
+	);
 
 	// DevTools fetches `*.js.map` for every bundled script it loads
 	// to render pretty stack traces. Our `Static/Application/` tree ships the
@@ -219,14 +219,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					return BuildNotModified(&Entry.ETag, CacheControl);
 				}
 
-				let AcceptsBrotli = Request
+				let (Body, Encoding):(Vec<u8>, Option<&str>) = if Request
 					.headers()
 					.get("accept-encoding")
 					.and_then(|V| V.to_str().ok())
 					.map(|S| S.contains("br"))
-					.unwrap_or(false);
-
-				let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli
+					.unwrap_or(false)
 				{
 					match Entry.AsBrotliSlice() {
 						Some(Slice) => (Slice.to_vec(), Some("br")),
@@ -356,10 +354,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	}
 
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)
-	let StaticRoot =
-		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
-	match StaticRoot {
+	match crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()
+	{
 		Some(Root) => {
 			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
 
@@ -383,23 +380,21 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						return BuildNotModified(&Entry.ETag, CacheControl);
 					}
 
-					let AcceptsBrotli = Request
+					let (Body, Encoding):(Vec<u8>, Option<&str>) = if Request
 						.headers()
 						.get("accept-encoding")
 						.and_then(|V| V.to_str().ok())
 						.map(|S| S.contains("br"))
-						.unwrap_or(false);
+						.unwrap_or(false)
+					{
+						match Entry.AsBrotliSlice() {
+							Some(Slice) => (Slice.to_vec(), Some("br")),
 
-					let (Body, Encoding):(Vec<u8>, Option<&str>) =
-						if AcceptsBrotli {
-							match Entry.AsBrotliSlice() {
-								Some(Slice) => (Slice.to_vec(), Some("br")),
-
-								None => (Entry.AsSlice().to_vec(), None),
-							}
-						} else {
-							(Entry.AsSlice().to_vec(), None)
-						};
+							None => (Entry.AsSlice().to_vec(), None),
+						}
+					} else {
+						(Entry.AsSlice().to_vec(), None)
+					};
 
 					dev_log!(
 						"lifecycle",

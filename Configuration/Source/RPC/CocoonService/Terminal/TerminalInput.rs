@@ -39,9 +39,13 @@ pub async fn Fn(
 		Request.data.len()
 	);
 
-	let Text = String::from_utf8_lossy(&Request.data).into_owned();
-
-	match Service.Environment.SendTextToTerminal(TerminalIdentifier, Text).await
+	match Service
+		.Environment
+		.SendTextToTerminal(
+			TerminalIdentifier,
+			String::from_utf8_lossy(&Request.data).into_owned(),
+		)
+		.await
 	{
 		Ok(()) => Ok(Response::new(Empty {})),
 

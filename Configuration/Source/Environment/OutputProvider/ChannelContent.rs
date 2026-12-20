@@ -329,12 +329,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("append held OutputChannels across emit")
-			.expect("append thread panicked");
-
-		assert!(Emitted);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("append held OutputChannels across emit")
+				.expect("append thread panicked")
+		);
 
 		assert_eq!(
 			Observer.read("build", |_, State| State.Buffer.clone()),
@@ -368,12 +368,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("replace held OutputChannels across emit")
-			.expect("replace thread panicked");
-
-		assert!(Emitted);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("replace held OutputChannels across emit")
+				.expect("replace thread panicked")
+		);
 
 		assert_eq!(
 			Observer.read("build", |_, State| State.Buffer.clone()),
@@ -406,12 +406,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("clear held OutputChannels across emit")
-			.expect("clear thread panicked");
-
-		assert!(Emitted);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("clear held OutputChannels across emit")
+				.expect("clear thread panicked")
+		);
 
 		assert!(
 			Observer

@@ -46,16 +46,14 @@ pub(crate) async fn Fn(
 
 	match provider {
 		Some(registration) => {
-			let uri_json =
-				json!({ "$mid": 1, "external": document_uri.to_string() });
-
-			let pos_json = json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber });
-
 			let response = super::InvokeProviderMethod::Fn(
 				Environment,
+
 				&registration,
+
 				"$prepareTypeHierarchyItems",
-				vec![json!(registration.Handle), uri_json, pos_json],
+
+				vec![json!(registration.Handle), json!({ "$mid": 1, "external": document_uri.to_string() }), json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber })],
 			)
 			.await?;
 

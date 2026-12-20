@@ -66,17 +66,20 @@ pub async fn Fn(
 		FollowSymlinks
 	);
 
-	let URLs = RunTime
-		.Environment
-		.FindFilesInWorkSpace(
-			IncludePattern,
-			ExcludePattern,
-			MaxResults,
-			UseIgnoreFiles,
-			FollowSymlinks,
-		)
-		.await
-		.map_err(|Error| Error.to_string())?;
-
-	Ok(json!(URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()))
+	Ok(json!(
+		RunTime
+			.Environment
+			.FindFilesInWorkSpace(
+				IncludePattern,
+				ExcludePattern,
+				MaxResults,
+				UseIgnoreFiles,
+				FollowSymlinks,
+			)
+			.await
+			.map_err(|Error| Error.to_string())?
+			.into_iter()
+			.map(|U| U.to_string())
+			.collect::<Vec<_>>()
+	))
 }

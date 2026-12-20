@@ -30,7 +30,10 @@ pub fn Fn(
 
 	let Selector = M!(Params |> Key("language_selector") |> Texted |> Or("*"));
 
-	let ExtID = M!(Params |> Key("extension_id") |> Texted |> Or(""));
-
-	Service.RegisterProvider(Handle, ProvType, Selector, ExtID);
+	Service.RegisterProvider(
+		Handle,
+		ProvType,
+		Selector,
+		M!(Params |> Key("extension_id") |> Texted |> Or("")),
+	);
 }

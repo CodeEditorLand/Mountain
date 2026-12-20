@@ -172,22 +172,26 @@ mod Test {
 	/// A folder name longer than 256 bytes is refused.
 	#[test]
 	fn test_invalid_name_length() {
-		let URI = Url::parse("file:///workspace/project").unwrap();
-
-		let LongName = "a".repeat(257);
-
-		let dto = WorkSpaceFolderStateDTO::New(URI, LongName, 0);
-
-		assert!(dto.is_err());
+		assert!(
+			WorkSpaceFolderStateDTO::New(
+				Url::parse("file:///workspace/project").unwrap(),
+				"a".repeat(257),
+				0
+			)
+			.is_err()
+		);
 	}
 
 	/// A folder index of 100 is refused.
 	#[test]
 	fn test_invalid_index() {
-		let URI = Url::parse("file:///workspace/project").unwrap();
-
-		let dto = WorkSpaceFolderStateDTO::New(URI, "project".to_string(), 100);
-
-		assert!(dto.is_err());
+		assert!(
+			WorkSpaceFolderStateDTO::New(
+				Url::parse("file:///workspace/project").unwrap(),
+				"project".to_string(),
+				100
+			)
+			.is_err()
+		);
 	}
 }

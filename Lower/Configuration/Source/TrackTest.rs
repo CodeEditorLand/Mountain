@@ -702,10 +702,13 @@ fn a_negated_comparison_claims_nothing() {
 fn a_contradiction_accepts_nothing() {
 	// `MethodName == "a" && MethodName == "b"` accepts no name, so neither
 	// literal may be reported as claimed.
-	let Form =
-		Forms::Fn(&Expression(r#"MethodName == "a" && MethodName == "b""#));
 
-	assert!(Exact::Fn(&Form).is_empty());
+	assert!(
+		Exact::Fn(&Forms::Fn(&Expression(
+			r#"MethodName == "a" && MethodName == "b""#
+		)))
+		.is_empty()
+	);
 }
 
 /// Asserts a prefix rejects `dispose`, is extractable and is not enumerable.
@@ -794,12 +797,13 @@ fn a_later_arm_is_shadowed_by_an_earlier_claim() {
 /// Asserts a declining earlier domain leaves reachability empty.
 #[test]
 fn a_declining_domain_never_shadows() {
-	let Domains = vec![
-		Fixture("First", 0, true, "shared", "shared"),
-		Fixture("Second", 1, false, "other", "shared"),
-	];
-
-	assert!(crate::Track::Reachability::Fn(&Domains).is_empty());
+	assert!(
+		crate::Track::Reachability::Fn(&vec![
+			Fixture("First", 0, true, "shared", "shared"),
+			Fixture("Second", 1, false, "other", "shared"),
+		])
+		.is_empty()
+	);
 }
 
 /// Asserts an unreadable earlier claim yields `Unresolved`.
@@ -1120,15 +1124,16 @@ fn inventories_the_static_values_of_a_file() {
 
 	// The registration table's wire names are literals with an external
 	// contract; the inventory finds them, with the declaration that owns them.
-	let Wires = Rows
-		.iter()
-		.filter(|Each| {
-			Each.Value.starts_with("register_")
-				&& Each.Value.ends_with("_provider")
-		})
-		.count();
 
-	assert_eq!(Wires, 34);
+	assert_eq!(
+		Rows.iter()
+			.filter(|Each| {
+				Each.Value.starts_with("register_")
+					&& Each.Value.ends_with("_provider")
+			})
+			.count(),
+		34
+	);
 
 	assert!(
 		Rows.iter().any(|Each| Each.Kind == "Str" && Each.Value == "options")
@@ -1214,12 +1219,13 @@ fn locates_every_undeclared_feature() {
 	));
 
 	// A name without a location is a rumour; the audit asks for the occurrence.
-	let Windows = Rows
-		.iter()
-		.filter(|Each| Each.Source.ends_with("RPC/Windows.rs"))
-		.count();
 
-	assert_eq!(Windows, 6);
+	assert_eq!(
+		Rows.iter()
+			.filter(|Each| Each.Source.ends_with("RPC/Windows.rs"))
+			.count(),
+		6
+	);
 
 	assert!(Rows.iter().all(|Each| Each.Line > 0));
 }
@@ -1275,9 +1281,11 @@ fn reconciles_emitted_events_with_the_registry() {
 
 	// The two differences must reconcile against both sets, or the comparison
 	// is reading different populations.
-	let Shared = Emitted.len() - Undeclared.len();
 
-	assert_eq!(Shared + Unemitted.len(), Declared.len());
+	assert_eq!(
+		(Emitted.len() - Undeclared.len()) + Unemitted.len(),
+		Declared.len()
+	);
 }
 
 /// Asserts 12 lanes: 8 High, 4 Low, and no Normal row.

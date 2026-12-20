@@ -70,14 +70,12 @@ pub async fn vine_subscribe_notifications(
 		loop {
 			match Receiver.recv().await {
 				Ok(Frame) => {
-					let Payload = NotificationFramePayload {
+					match channel.send(NotificationFramePayload {
 						method:Frame.Method,
 						parameters:Frame.Parameters,
 						side_car_identifier:Frame.SideCarIdentifier,
 						timestamp_nanos:Frame.TimestampNanos,
-					};
-
-					match channel.send(Payload) {
+					}) {
 						Ok(()) => {},
 						Err(Error) => {
 							// Channel closed - the webview disposed its

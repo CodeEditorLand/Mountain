@@ -52,9 +52,7 @@ pub(crate) async fn Fn(
 		context.permissions.iter().cloned().collect();
 
 	for role in context.roles.iter() {
-		let role_perms = Manager.GetRolePermissions(role).await;
-
-		user_permissions.extend(role_perms);
+		user_permissions.extend(Manager.GetRolePermissions(role).await);
 	}
 
 	for required in required_permissions {

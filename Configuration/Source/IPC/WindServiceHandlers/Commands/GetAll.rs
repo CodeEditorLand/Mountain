@@ -25,11 +25,9 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	use Common::Command::{Executor, Executor::Trait as _};
 
-	let Commands = M!(RunTime
+	Ok(json!(M!(RunTime
 		.Environment
 		.GetAllCommands()
 		.await
-		|> Context("commands:getAll failed"))?;
-
-	Ok(json!(Commands))
+		|> Context("commands:getAll failed"))?))
 }

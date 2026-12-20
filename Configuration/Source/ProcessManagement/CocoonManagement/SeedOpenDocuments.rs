@@ -30,17 +30,15 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		);
 
 		for Document in OpenDocs.values() {
-			let Payload = serde_json::json!({
-				"languageId": Document.LanguageIdentifier,
-				"lines": Document.Lines,
-				"uri": Document.URI.to_string(),
-				"version": Document.Version,
-			});
-
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				SideCarID.to_string(),
 				"$acceptModelAdded".to_string(),
-				Payload,
+				serde_json::json!({
+					"languageId": Document.LanguageIdentifier,
+					"lines": Document.Lines,
+					"uri": Document.URI.to_string(),
+					"version": Document.Version,
+				}),
 			)
 			.await;
 		}

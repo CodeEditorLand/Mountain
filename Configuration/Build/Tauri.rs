@@ -265,9 +265,9 @@ fn Resource_Key(From:&str) -> String {
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(super) fn Ensure_Extensions_Manifest() {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Entries = match Store::Host::Entry::Read(Knowledge) {
+	let Entries = match Store::Host::Entry::Read(std::path::Path::new(
+		"../../Target/Knowledge.redb",
+	)) {
 		Ok(Rows) if !Rows.is_empty() => Rows,
 
 		_ => Store::Host::Entry::Defaults(),

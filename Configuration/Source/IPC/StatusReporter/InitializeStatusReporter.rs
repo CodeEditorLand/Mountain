@@ -36,9 +36,7 @@ pub fn InitializeStatusReporter(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Initializing status reporter");
 
-	let StatusReporter = ReporterState::Fn(runtime);
-
-	app_handle.manage(Reporter::Clone::Fn(&StatusReporter));
+	app_handle.manage(Reporter::Clone::Fn(&ReporterState::Fn(runtime)));
 
 	Ok(())
 }

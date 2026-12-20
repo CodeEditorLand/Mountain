@@ -74,9 +74,13 @@ pub fn Get_Cwd(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-	let ID = Id_From_Args(Arguments);
-
-	match RunTime.Environment.ApplicationState.Feature.Terminals.Get(ID) {
+	match RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Terminals
+		.Get(Id_From_Args(Arguments))
+	{
 		Some(State) => {
 			let Fallback = State.GetWorkingDirectory();
 
@@ -98,9 +102,13 @@ pub fn Get_Initial_Cwd(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-	let ID = Id_From_Args(Arguments);
-
-	match RunTime.Environment.ApplicationState.Feature.Terminals.Get(ID) {
+	match RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Terminals
+		.Get(Id_From_Args(Arguments))
+	{
 		Some(State) => Ok(json!(State.GetWorkingDirectory())),
 
 		None => Ok(Value::Null),

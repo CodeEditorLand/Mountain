@@ -117,13 +117,13 @@ pub async fn Fn(
 	let Age = if IsBundled {
 		Duration::ZERO
 	} else {
-		let Metadata = tokio::fs::metadata(&CachePath).await.map_err(|_| {
-			Error_Common::Enum::Unknown {
-				Description:"cache stat failed".into(),
-			}
-		})?;
-
-		Metadata
+		tokio::fs::metadata(&CachePath)
+			.await
+			.map_err(|_| {
+				Error_Common::Enum::Unknown {
+					Description:"cache stat failed".into(),
+				}
+			})?
 			.modified()
 			.ok()
 			.and_then(|T| T.elapsed().ok())

@@ -240,9 +240,7 @@ fn HandleConnection(
 				Some(idx) => {
 					let name = line[..idx].trim().to_uppercase();
 
-					let value = line[idx + 1..].trim().to_string();
-
-					headers.insert(name, value);
+					headers.insert(name, line[idx + 1..].trim().to_string());
 				},
 
 				None => {},
@@ -250,21 +248,24 @@ fn HandleConnection(
 		}
 
 		// Read body if Content-Length present
-		let body = match headers.get("CONTENT-LENGTH") {
-			Some(len_str) => {
-				let len:usize = len_str.parse().unwrap_or(0);
 
-				let mut body_bytes = vec![0; len];
+		(
+			method,
+			path_and_query,
+			match headers.get("CONTENT-LENGTH") {
+				Some(len_str) => {
+					let len:usize = len_str.parse().unwrap_or(0);
 
-				reader.read_exact(&mut body_bytes)?;
+					let mut body_bytes = vec![0; len];
 
-				String::from_utf8_lossy(&body_bytes).to_string()
+					reader.read_exact(&mut body_bytes)?;
+
+					String::from_utf8_lossy(&body_bytes).to_string()
+				},
+
+				None => String::new(),
 			},
-
-			None => String::new(),
-		};
-
-		(method, path_and_query, body)
+		)
 	};
 
 	// Parse URL to get path and query
@@ -360,9 +361,6 @@ fn HandleConnection(
 				},
 
 				"iframe" => {
-					let iframe_id =
-						parsed_body["iframeId"].as_str().unwrap_or("");
-
 					let wrapped = format!(
 						r#"(function() {{
                             const ifr = document.querySelector({0});
@@ -371,7 +369,10 @@ fn HandleConnection(
                                 return JSON.stringify(ifr.contentWindow.eval({1}));
                             }} catch (e) {{ return JSON.stringify({{ error: String(e) }}); }}
                         }})()"#,
-						json!(format!("iframe#{}", iframe_id)),
+						json!(format!(
+							"iframe#{}",
+							parsed_body["iframeId"].as_str().unwrap_or("")
+						)),
 						json!(js)
 					);
 
@@ -492,8 +493,6 @@ fn HandleConnection(
 
 			let right = parsed_body["right"].as_str().unwrap_or("");
 
-			let title = parsed_body["title"].as_str().unwrap_or("Diff");
-
 			if left.is_empty() || right.is_empty() {
 				(400, json!({"error":"left and right required"}))
 			} else {
@@ -513,7 +512,7 @@ fn HandleConnection(
                     }})()"#,
 					json!(left),
 					json!(right),
-					json!(title)
+					json!(parsed_body["title"].as_str().unwrap_or("Diff"))
 				);
 
 				match EvalJS(window_opt, &js) {
@@ -588,16 +587,21 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 
 	let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
 
-	let req = format!(
-		"{} {} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: \
-		 application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-		method,
-		path,
-		body.len(),
-		body
-	);
-
-	if stream.write_all(req.as_bytes()).is_err() {
+	if stream
+		.write_all(
+			format!(
+				"{} {} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: \
+				 application/json\r\nContent-Length: {}\r\nConnection: \
+				 close\r\n\r\n{}",
+				method,
+				path,
+				body.len(),
+				body
+			)
+			.as_bytes(),
+		)
+		.is_err()
+	{
 		return (502, json!({"error":"cocoon write failed"}));
 	}
 
@@ -612,10 +616,11 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 
 	let body_str = &buf[body_idx..];
 
-	let parsed:Value = serde_json::from_str(body_str)
-		.unwrap_or_else(|_| json!({"raw": body_str}));
-
-	(200, parsed)
+	(200, {
+		let Eliminated:Value = serde_json::from_str(body_str)
+			.unwrap_or_else(|_| json!({"raw": body_str}));
+		Eliminated
+	})
 }
 
 /// Sends a JSON response with the given status code.
@@ -646,15 +651,17 @@ fn SendJSON(
 		_ => "OK",
 	};
 
-	let headers = format!(
-		"HTTP/1.1 {} {}\r\nContent-Type: application/json\r\nContent-Length: \
-		 {}\r\nConnection: close\r\n\r\n",
-		status,
-		status_text,
-		body.len()
-	);
-
-	stream.write_all(headers.as_bytes())?;
+	stream.write_all(
+		format!(
+			"HTTP/1.1 {} {}\r\nContent-Type: \
+			 application/json\r\nContent-Length: {}\r\nConnection: \
+			 close\r\n\r\n",
+			status,
+			status_text,
+			body.len()
+		)
+		.as_bytes(),
+	)?;
 
 	stream.write_all(body.as_bytes())?;
 

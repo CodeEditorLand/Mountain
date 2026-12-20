@@ -35,16 +35,18 @@ static DarkModeCache:OnceLock<bool> = OnceLock::new();
 
 /// Returns the cached dark-mode flag and the current high-contrast flag.
 pub async fn Fn() -> Result<Value, String> {
-	let Dark = *DarkModeCache.get_or_init(DetectDarkMode);
-
-	let HighContrast = {
+	Ok(
+		json!({ "dark": (*DarkModeCache.get_or_init(DetectDarkMode)), "highContrast": ({
 		#[cfg(target_os = "windows")]
 		{
 			std::process::Command::new("reg")
 				.args([
 					"query",
+
 					"HKCU\\Control Panel\\Accessibility\\HighContrast",
+
 					"/v",
+
 					"Flags",
 				])
 				.output()
@@ -64,7 +66,9 @@ pub async fn Fn() -> Result<Value, String> {
 				std::process::Command::new("gsettings")
 					.args([
 						"get",
+
 						"org.gnome.desktop.a11y.interface",
+
 						"high-contrast",
 					])
 					.output()
@@ -80,9 +84,8 @@ pub async fn Fn() -> Result<Value, String> {
 				false
 			}
 		}
-	};
-
-	Ok(json!({ "dark": Dark, "highContrast": HighContrast }))
+	}) }),
+	)
 }
 
 /// Detects the platform dark-mode preference; runs once per process.
@@ -125,18 +128,17 @@ fn DetectDarkMode() -> bool {
 
 	#[cfg(target_os = "linux")]
 	{
-		let GtkDark = std::process::Command::new("gsettings")
+		if std::process::Command::new("gsettings")
 			.args(["get", "org.gnome.desktop.interface", "color-scheme"])
 			.output()
 			.ok()
 			.map(|O| String::from_utf8_lossy(&O.stdout).contains("dark"))
-			.unwrap_or(false);
-
-		if GtkDark {
+			.unwrap_or(false)
+		{
 			return true;
 		}
 
-		let GtkTheme = std::process::Command::new("gsettings")
+		if std::process::Command::new("gsettings")
 			.args(["get", "org.gnome.desktop.interface", "gtk-theme"])
 			.output()
 			.ok()
@@ -145,22 +147,20 @@ fn DetectDarkMode() -> bool {
 					.to_lowercase()
 					.contains("dark")
 			})
-			.unwrap_or(false);
-
-		if GtkTheme {
+			.unwrap_or(false)
+		{
 			return true;
 		}
 
-		let KdeDark = std::env::var("KDE_COLOR_SCHEME")
+		if std::env::var("KDE_COLOR_SCHEME")
 			.ok()
 			.map(|V| V.to_lowercase().contains("dark"))
-			.unwrap_or(false);
-
-		if KdeDark {
+			.unwrap_or(false)
+		{
 			return true;
 		}
 
-		let XfceDark = std::process::Command::new("xfconf-query")
+		std::process::Command::new("xfconf-query")
 			.args(["-c", "xsettings", "-p", "/Net/ThemeName"])
 			.output()
 			.ok()
@@ -169,9 +169,7 @@ fn DetectDarkMode() -> bool {
 					.to_lowercase()
 					.contains("dark")
 			})
-			.unwrap_or(false);
-
-		XfceDark
+			.unwrap_or(false)
 	}
 
 	#[cfg(not(any(

@@ -31,9 +31,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let ChannelName = ArgString(&Arguments, 0);
 
-	let Text = ArgString(&Arguments, 1);
-
-	let Line = format!("{}\n", Text);
+	let Line = format!("{}\n", ArgString(&Arguments, 1));
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputAppend.AsStr(),

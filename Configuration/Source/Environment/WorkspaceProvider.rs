@@ -378,9 +378,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			"[WorkspaceProvider] FindFilesInWorkSpace called"
 		);
 
-		let IncludePattern = ExtractGlobPattern(&IncludePatternDTO);
-
-		let IncludePattern = match IncludePattern {
+		let IncludePattern = match ExtractGlobPattern(&IncludePatternDTO) {
 			Some(P) if !P.is_empty() => P,
 
 			_ => {
@@ -784,19 +782,17 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			path
 		);
 
-		let URIString = match Url::from_file_path(&path) {
-			Ok(U) => U.to_string(),
-
-			Err(_) => format!("file://{}", path.to_string_lossy()),
-		};
-
 		self.ApplicationHandle
 			.emit(
 				"sky://editor/openDocument",
 				serde_json::json!({
-					"uri": URIString,
-					"viewColumn": null,
+							"uri": (match Url::from_file_path(&path) {
+					Ok(U) => U.to_string(),
+
+					Err(_) => format!("file://{}", path.to_string_lossy()),
 				}),
+							"viewColumn": null,
+						}),
 			)
 			.map_err(|Error| {
 				Error_Common::Enum::UserInterfaceInteraction {
@@ -985,10 +981,11 @@ async fn ApplyEditsToDisk(
 		let StartOffset =
 			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar);
 
-		let EndOffset =
-			LinePosToOffset(&LineOffsets, &Original, EndLine, EndChar);
-
-		WithOffsets.push((StartOffset, EndOffset, NewText));
+		WithOffsets.push((
+			StartOffset,
+			LinePosToOffset(&LineOffsets, &Original, EndLine, EndChar),
+			NewText,
+		));
 	}
 
 	WithOffsets.sort_by(|A, B| B.0.cmp(&A.0));

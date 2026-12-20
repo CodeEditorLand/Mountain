@@ -76,16 +76,17 @@ pub async fn handle(
 
 		// ── Terminal - direct PTY ──
 		m if m.starts_with("terminal:") => {
-			let params = args.first().ok_or("terminal: missing params")?;
-
-			HandleTerminal(_app_handle, method, params).await
+			HandleTerminal(
+				_app_handle,
+				method,
+				args.first().ok_or("terminal: missing params")?,
+			)
+			.await
 		},
 
 		// ── Search - direct ripgrep ──
 		m if m.starts_with("search:") => {
-			let params = args.first().ok_or("search: missing params")?;
-
-			HandleSearch(params).await
+			HandleSearch(args.first().ok_or("search: missing params")?).await
 		},
 
 		// ── Dialog - Mountain native ──
@@ -93,9 +94,11 @@ pub async fn handle(
 
 		// ── Status bar - emit to Sky directly ──
 		m if m.starts_with("statusbar:") => {
-			let params = args.first().ok_or("statusbar: missing params")?;
-
-			HandleStatusBar(_app_handle, method, params)
+			HandleStatusBar(
+				_app_handle,
+				method,
+				args.first().ok_or("statusbar: missing params")?,
+			)
 		},
 
 		// ── Telemetry - discard ──
@@ -396,11 +399,18 @@ async fn HandleTerminal(
 				rows
 			);
 
-			let runtime:Arc<ApplicationRunTime> =
-				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
-
 			// Resize on a disposed terminal is a common race; log and swallow
-			match runtime.Environment.ResizeTerminal(pty_id, cols, rows).await {
+			match {
+				let Eliminated:Arc<ApplicationRunTime> = app_handle
+					.state::<Arc<ApplicationRunTime>>()
+					.inner()
+					.clone();
+				Eliminated
+			}
+			.Environment
+			.ResizeTerminal(pty_id, cols, rows)
+			.await
+			{
 				Err(e) => {
 					dev_log!(
 						"nativebus",

@@ -105,9 +105,7 @@ pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 
 	let Undeclared = Emitted.difference(&Declared).cloned().collect();
 
-	let Unemitted = Declared.difference(&Emitted).cloned().collect();
-
-	Ok((Undeclared, Unemitted))
+	Ok((Undeclared, Declared.difference(&Emitted).cloned().collect()))
 }
 
 /// The emitted names a walk collects.

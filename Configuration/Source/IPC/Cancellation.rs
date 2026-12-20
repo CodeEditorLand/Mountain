@@ -366,16 +366,16 @@ pub async fn Consume(
 		// A cancel scoped to another session must not stop this request.
 		// Both sides derive the channel the same way; an empty channel on
 		// either side degrades to matching on the id alone.
-		let Belongs = Server
+
+		if Server
 			.inflight_registry
 			.read(ID, |_, Entry| {
 				!Channel.is_empty()
 					&& !Entry.Channel.is_empty()
 					&& Entry.Channel != Channel
 			})
-			.unwrap_or(false);
-
-		if Belongs {
+			.unwrap_or(false)
+		{
 			return false;
 		}
 

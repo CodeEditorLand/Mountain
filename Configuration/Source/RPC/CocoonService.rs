@@ -506,7 +506,8 @@ impl CocoonServiceImpl {
 		}
 
 		// Strip file:// prefix if present
-		let path_str = match value.strip_prefix("file://") {
+
+		Some(std::path::PathBuf::from(match value.strip_prefix("file://") {
 			Some(Stripped) => Stripped,
 
 			_ => {
@@ -574,9 +575,7 @@ impl CocoonServiceImpl {
 					}
 				}
 			},
-		};
-
-		Some(std::path::PathBuf::from(path_str))
+		}))
 	}
 }
 
@@ -654,9 +653,9 @@ impl CocoonService for CocoonServiceImpl {
 			OutTx,
 		);
 
-		let OutboundStream = ReceiverStream::new(OutRx).map(|E| Ok(E));
-
-		Ok(tonic::Response::new(Box::pin(OutboundStream)))
+		Ok(tonic::Response::new(Box::pin(
+			ReceiverStream::new(OutRx).map(|E| Ok(E)),
+		)))
 	}
 
 	/// Process Mountain requests from Cocoon (generic request-response).

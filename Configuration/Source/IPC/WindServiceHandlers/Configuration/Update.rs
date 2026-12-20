@@ -56,21 +56,20 @@ pub async fn Fn(
 		.ok_or("Missing configuration value".to_string())?
 		.clone();
 
-	let provider:Arc<dyn Configuration::Provider::Trait> =
-		RunTime.Environment.Require();
-
-	provider
-		.UpdateConfigurationValue(
-			key.to_string(),
-			value,
-			Target::Enum::User,
-			Overrides::Struct::default(),
-			None,
-		)
-		.await
-		.map_err(|Error| {
-			format!("Failed to update configuration: {}", Error)
-		})?;
+	{
+		let Eliminated:Arc<dyn Configuration::Provider::Trait> =
+			RunTime.Environment.Require();
+		Eliminated
+	}
+	.UpdateConfigurationValue(
+		key.to_string(),
+		value,
+		Target::Enum::User,
+		Overrides::Struct::default(),
+		None,
+	)
+	.await
+	.map_err(|Error| format!("Failed to update configuration: {}", Error))?;
 
 	dev_log!("config", "updated: {}", key);
 

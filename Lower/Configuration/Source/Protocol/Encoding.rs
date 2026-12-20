@@ -51,10 +51,14 @@ struct Found<'a> {
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
-		let Tokens:Vec<proc_macro2::TokenTree> =
-			Node.mac.tokens.clone().into_iter().collect();
-
-		Keys(&Tokens, self.Keys);
+		Keys(
+			&{
+				let Eliminated:Vec<proc_macro2::TokenTree> =
+					Node.mac.tokens.clone().into_iter().collect();
+				Eliminated
+			},
+			self.Keys,
+		);
 
 		syn::visit::visit_expr_macro(self, Node);
 	}
@@ -67,23 +71,25 @@ fn Keys(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
 	while Index < Tokens.len() {
 		match &Tokens[Index] {
 			proc_macro2::TokenTree::Group(Group) => {
-				let Inner:Vec<proc_macro2::TokenTree> =
-					Group.stream().into_iter().collect();
-
-				Keys(&Inner, Out);
+				Keys(
+					&{
+						let Eliminated:Vec<proc_macro2::TokenTree> =
+							Group.stream().into_iter().collect();
+						Eliminated
+					},
+					Out,
+				);
 			},
 
 			proc_macro2::TokenTree::Literal(Literal) => {
 				let Text = Literal.to_string();
 
-				let Colon = matches!(
-					Tokens.get(Index + 1),
-
-					Some(proc_macro2::TokenTree::Punct(Punct)) if Punct.as_char() == ':'
-				);
-
 				match (
-					Colon,
+					matches!(
+						Tokens.get(Index + 1),
+
+						Some(proc_macro2::TokenTree::Punct(Punct)) if Punct.as_char() == ':'
+					),
 					Text.len() > 1,
 					Text.starts_with('"'),
 					Text.ends_with('"'),

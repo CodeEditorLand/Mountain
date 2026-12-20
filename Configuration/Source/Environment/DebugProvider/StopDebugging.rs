@@ -95,20 +95,19 @@ pub(crate) async fn Fn(
 		.Debug
 		.UnregisterDebugSession(&SessionID);
 
-	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	let TerminateMethod = format!(
-		"{}$onDidTerminateDebugSession",
-		Target::Enum::ExtHostDebug.GetTargetPrefix()
-	);
-
-	match IPCProvider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			TerminateMethod,
-			json!([{ "id": SessionID.clone() }]),
-		)
-		.await
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		format!(
+			"{}$onDidTerminateDebugSession",
+			Target::Enum::ExtHostDebug.GetTargetPrefix()
+		),
+		json!([{ "id": SessionID.clone() }]),
+	)
+	.await
 	{
 		Err(error) => {
 			dev_log!(

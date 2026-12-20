@@ -33,23 +33,22 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	use Common::UserInterface::DTO::SaveDialog;
 
-	let Title = M!(
-		Params
-			|> Key(0)
-			|> Child("title")
-			|> Texted
-			|> Map(|S| S.to_string())
-	);
-
-	let Options = SaveDialog::Struct {
-		Base:Common::UserInterface::DTO::Dialog::Struct {
-			Title,
-			..Default::default()
-		},
-		..SaveDialog::Struct::default()
-	};
-
-	match Environment.ShowSaveDialog(Some(Options)).await {
+	match Environment
+		.ShowSaveDialog(Some(SaveDialog::Struct {
+			Base:Common::UserInterface::DTO::Dialog::Struct {
+				Title:M!(
+					Params
+						|> Key(0)
+						|> Child("title")
+						|> Texted
+						|> Map(|S| S.to_string())
+				),
+				..Default::default()
+			},
+			..SaveDialog::Struct::default()
+		}))
+		.await
+	{
 		Ok(Some(Path)) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,

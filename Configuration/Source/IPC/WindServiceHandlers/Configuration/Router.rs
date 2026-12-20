@@ -110,63 +110,65 @@ pub(crate) async fn route(
 			let Inspector:Arc<dyn Configuration::Inspector::Trait> =
 				RunTime.Environment.Require();
 
-			let result = match Inspector
-				.InspectConfigurationValue(
-					Key.to_string(),
-					Overrides::Struct::default(),
-				)
-				.await
-			{
-				Ok(Some(Result)) => {
-					Ok(json!({
-						"defaultValue": Result.DefaultValue,
-						"memoryValue": Result.MemoryValue,
-						"userValue": Result.UserValue,
-						"value": Result.EffectiveValue,
-						"workspaceFolderValue": Result.WorkSpaceFolderValue,
-						"workspaceValue": Result.WorkSpaceValue,
-					}))
+			Some(
+				match Inspector
+					.InspectConfigurationValue(
+						Key.to_string(),
+						Overrides::Struct::default(),
+					)
+					.await
+				{
+					Ok(Some(Result)) => {
+						Ok(json!({
+							"defaultValue": Result.DefaultValue,
+							"memoryValue": Result.MemoryValue,
+							"userValue": Result.UserValue,
+							"value": Result.EffectiveValue,
+							"workspaceFolderValue": Result.WorkSpaceFolderValue,
+							"workspaceValue": Result.WorkSpaceValue,
+						}))
+					},
+
+					Ok(None) => {
+						// Key not found in any scope - fall back to the merged
+						// value (or Null when that lookup fails) so the
+						// Settings UI still gets a scope object.
+						let Fallback = ConfigurationGet(
+							RunTime.clone(),
+							Arguments.clone(),
+						)
+						.await
+						.unwrap_or(Value::Null);
+
+						Ok(json!({
+							"defaultValue": Fallback,
+							"memoryValue": Value::Null,
+							"userValue": Value::Null,
+							"value": Fallback,
+							"workspaceFolderValue": Value::Null,
+							"workspaceValue": Value::Null,
+						}))
+					},
+
+					Err(Error) => {
+						dev_log!(
+							"config",
+							"warn: configuration:inspect error for '{}': {}",
+							Key,
+							Error
+						);
+
+						Ok(json!({
+							"defaultValue": Value::Null,
+							"memoryValue": Value::Null,
+							"userValue": Value::Null,
+							"value": Value::Null,
+							"workspaceFolderValue": Value::Null,
+							"workspaceValue": Value::Null,
+						}))
+					},
 				},
-
-				Ok(None) => {
-					// Key not found in any scope - fall back to the merged
-					// value (or Null when that lookup fails) so the Settings
-					// UI still gets a scope object.
-					let Fallback =
-						ConfigurationGet(RunTime.clone(), Arguments.clone())
-							.await
-							.unwrap_or(Value::Null);
-
-					Ok(json!({
-						"defaultValue": Fallback,
-						"memoryValue": Value::Null,
-						"userValue": Value::Null,
-						"value": Fallback,
-						"workspaceFolderValue": Value::Null,
-						"workspaceValue": Value::Null,
-					}))
-				},
-
-				Err(Error) => {
-					dev_log!(
-						"config",
-						"warn: configuration:inspect error for '{}': {}",
-						Key,
-						Error
-					);
-
-					Ok(json!({
-						"defaultValue": Value::Null,
-						"memoryValue": Value::Null,
-						"userValue": Value::Null,
-						"value": Value::Null,
-						"workspaceFolderValue": Value::Null,
-						"workspaceValue": Value::Null,
-					}))
-				},
-			};
-
-			Some(result)
+			)
 		},
 
 		// --- environment:get ---

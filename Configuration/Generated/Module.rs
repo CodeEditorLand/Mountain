@@ -5,7 +5,7 @@
 // - Declares `Contract`, `Surfaces` and one module per emitted surface file
 //   under `VSCodeAPI/languages/`.
 // - `MUST NOT` be edited by hand: Water writes this index; the next
-//   `Water emit` overwrites it (mechanism: generated output).
+//   `Water Emit` overwrites it (mechanism: generated output).
 //
 // ## Limits
 //

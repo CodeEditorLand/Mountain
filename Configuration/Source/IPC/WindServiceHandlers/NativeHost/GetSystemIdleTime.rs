@@ -46,12 +46,10 @@ pub fn Fn() -> Result<Value, String> {
 				kCGEventKeyDown,
 			);
 
-			let Mouse = CGEventSourceSecondsSinceLastEventType(
+			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
 				kCGEventLeftMouseDown,
-			);
-
-			Key.min(Mouse)
+			))
 		};
 
 		Ok(json!((Idle * 1000.0) as u64))

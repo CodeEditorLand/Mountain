@@ -27,8 +27,9 @@ use super::*;
 pub(super) fn EmitCfgFlags(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	Constructive::Emit::Emit_Cfg_Flags(Directives, Knowledge)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+	Constructive::Emit::Emit_Cfg_Flags(
+		Directives,
+		std::path::Path::new("../../Target/Knowledge.redb"),
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

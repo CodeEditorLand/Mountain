@@ -259,7 +259,7 @@ pub async fn Fn(
 
 	let Environment = &Service.Environment;
 
-	let Reply = match Route {
+	Ok(match Route {
 		Route::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
 		Route::FsWriteFile => {
@@ -435,16 +435,13 @@ pub async fn Fn(
 			let UseIgnoreFiles =
 				M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true));
 
-			let FollowSymlinks =
-				M!(Params |> Key("followSymlinks") |> Flagged |> Or(false));
-
 			match Environment
 				.FindFilesInWorkSpace(
 					Include,
 					Exclude,
 					MaxResults,
 					UseIgnoreFiles,
-					FollowSymlinks,
+					M!(Params |> Key("followSymlinks") |> Flagged |> Or(false)),
 				)
 				.await
 			{
@@ -486,9 +483,13 @@ pub async fn Fn(
 				_ => Params.clone(),
 			};
 
-			let OptionsValue = M!(Params |> Key("options") |> Clone |> Null);
-
-			match Environment.TextSearch(QueryValue, OptionsValue).await {
+			match Environment
+				.TextSearch(
+					QueryValue,
+					M!(Params |> Key("options") |> Clone |> Null),
+				)
+				.await
+			{
 				Ok(Matches) => {
 					FileSystem::Ok::Fn(
 						RequestID,
@@ -532,14 +533,15 @@ pub async fn Fn(
 
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
-					let Position = Position::Struct {
-						Column:Char as u32,
-
-						LineNumber:Line as u32,
-					};
-
 					match Environment
-						.PrepareCallHierarchy(DocURI, Position)
+						.PrepareCallHierarchy(
+							DocURI,
+							Position::Struct {
+								Column:Char as u32,
+
+								LineNumber:Line as u32,
+							},
+						)
 						.await
 					{
 						Ok(Result) => FileSystem::Ok::Fn(RequestID, &Result),
@@ -584,14 +586,15 @@ pub async fn Fn(
 
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
-					let Position = Position::Struct {
-						Column:Char as u32,
-
-						LineNumber:Line as u32,
-					};
-
 					match Environment
-						.PrepareTypeHierarchy(DocURI, Position)
+						.PrepareTypeHierarchy(
+							DocURI,
+							Position::Struct {
+								Column:Char as u32,
+
+								LineNumber:Line as u32,
+							},
+						)
 						.await
 					{
 						Ok(Result) => FileSystem::Ok::Fn(RequestID, &Result),
@@ -614,7 +617,5 @@ pub async fn Fn(
 				},
 			}
 		},
-	};
-
-	Ok(Reply)
+	})
 }

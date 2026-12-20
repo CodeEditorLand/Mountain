@@ -58,9 +58,9 @@ pub async fn Fn(
 		.await
 	{
 		Ok(Value) => {
-			let Bytes = M!(serde_json::to_vec(&Value) |> Default);
-
-			Ok(Response::new(GetConfigurationResponse { value:Bytes }))
+			Ok(Response::new(GetConfigurationResponse {
+				value:M!(serde_json::to_vec(&Value) |> Default),
+			}))
 		},
 
 		Err(Error) => {

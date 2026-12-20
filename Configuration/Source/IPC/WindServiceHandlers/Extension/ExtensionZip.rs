@@ -54,13 +54,14 @@ fn Add_Directory(
 
 		let Path = Entry.path();
 
-		let Relative = Path.strip_prefix(Prefix).map_err(|Error| {
-			format!("extensions:zip: strip prefix failed: {Error}")
-		})?;
-
 		let Name = format!(
 			"{Name_Prefix}{}",
-			Relative.to_string_lossy().replace('\\', "/")
+			Path.strip_prefix(Prefix)
+				.map_err(|Error| {
+					format!("extensions:zip: strip prefix failed: {Error}")
+				})?
+				.to_string_lossy()
+				.replace('\\', "/")
 		);
 
 		match Entry.file_type() {
@@ -69,12 +70,17 @@ fn Add_Directory(
 			},
 
 			Ok(Kind) if Kind.is_file() => {
-				let Options = zip::write::SimpleFileOptions::default()
-					.compression_method(zip::CompressionMethod::Deflated);
-
-				Writer.start_file(&Name, Options).map_err(|Error| {
-					format!("extensions:zip: start_file failed: {Error}")
-				})?;
+				Writer
+					.start_file(
+						&Name,
+						zip::write::SimpleFileOptions::default()
+							.compression_method(
+								zip::CompressionMethod::Deflated,
+							),
+					)
+					.map_err(|Error| {
+						format!("extensions:zip: start_file failed: {Error}")
+					})?;
 
 				let Bytes = std::fs::read(&Path).map_err(|Error| {
 					format!(
@@ -151,11 +157,14 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 
 	let Target = Directory.join(format!("{Name}.zip"));
 
-	let File = std::fs::File::create(&Target).map_err(|Error| {
-		format!("extensions:zip: creating {} failed: {Error}", Target.display())
-	})?;
-
-	let mut Writer = zip::ZipWriter::new(File);
+	let mut Writer = zip::ZipWriter::new(
+		std::fs::File::create(&Target).map_err(|Error| {
+			format!(
+				"extensions:zip: creating {} failed: {Error}",
+				Target.display()
+			)
+		})?,
+	);
 
 	Add_Directory(&mut Writer, &Source, &Source, "")?;
 
@@ -214,14 +223,14 @@ pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
 
 	let Target = Directory.join(format!("{Name}.vsix"));
 
-	let File = std::fs::File::create(&Target).map_err(|Error| {
-		format!(
-			"extensions:installFromLocation: creating {} failed: {Error}",
-			Target.display()
-		)
-	})?;
-
-	let mut Writer = zip::ZipWriter::new(File);
+	let mut Writer = zip::ZipWriter::new(
+		std::fs::File::create(&Target).map_err(|Error| {
+			format!(
+				"extensions:installFromLocation: creating {} failed: {Error}",
+				Target.display()
+			)
+		})?,
+	);
 
 	Add_Directory(&mut Writer, Source, Source, "extension/")?;
 

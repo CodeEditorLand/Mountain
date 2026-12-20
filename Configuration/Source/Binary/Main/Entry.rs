@@ -116,12 +116,13 @@ pub fn Fn() {
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including keyring init and env loading.
 	{
-		let NowMs = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|D| D.as_millis() as u64)
-			.unwrap_or(0);
-
-		StartupTimeMilliseconds.store(NowMs, Ordering::Relaxed);
+		StartupTimeMilliseconds.store(
+			std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|D| D.as_millis() as u64)
+				.unwrap_or(0),
+			Ordering::Relaxed,
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -756,20 +757,19 @@ pub fn Fn() {
 									let HandleForCall = MistAppHandle.clone();
 
 									Box::pin(async move {
-										let Arguments:Vec<serde_json::Value> = match Params {
-											serde_json::Value::Array(Item) => Item,
-
-											serde_json::Value::Null => vec![],
-
-											Other => vec![Other],
-										};
 
 										crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
 											HandleForCall,
 
 											Method,
 
-											Arguments,
+											{ let Eliminated: Vec<serde_json::Value> = match Params {
+											serde_json::Value::Array(Item) => Item,
+
+											serde_json::Value::Null => vec![],
+
+											Other => vec![Other],
+										}; Eliminated },
 										)
 										.await
 									})
@@ -810,9 +810,9 @@ pub fn Fn() {
 					// ---------------------------------------------------------
 					// Setup application lifecycle through AppLifecycle module
 					// ---------------------------------------------------------
-					let AppStateArcFromClosure = AppStateArcForClosure.clone();
 
-					let Setup = AppLifecycleSetup(
+
+					match AppLifecycleSetup(
 						app,
 
 						AppHandle.clone(),
@@ -821,10 +821,8 @@ pub fn Fn() {
 
 						SchedulerForClosure.clone(),
 
-						AppStateArcFromClosure,
-					);
-
-					match Setup {
+						AppStateArcForClosure.clone(),
+					) {
 	Err(e) => {
 							dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
 
@@ -837,9 +835,8 @@ pub fn Fn() {
 			})
 			.register_asynchronous_uri_scheme_protocol("fcd", |_ctx, request, responder| {
 				// Implemented: delegate to synchronous scheme handler
-				let response = crate::Binary::Build::Scheme::LandSchemeHandler(&request);
 
-				responder.respond(response);
+				responder.respond(crate::Binary::Build::Scheme::LandSchemeHandler(&request));
 			})
 			.register_asynchronous_uri_scheme_protocol("vscode-file", |ctx, request, responder| {
 				// VS Code Electron workbench uses vscode-file:// to load assets.
@@ -852,9 +849,8 @@ pub fn Fn() {
 				// dedicated blocking pool is the right home. Saves the
 				// ~100µs thread-spawn cost × 800+ requests at boot.
 				tauri::async_runtime::spawn_blocking(move || {
-					let response = crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &request);
 
-					responder.respond(response);
+					responder.respond(crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &request));
 				});
 			})
 			.register_asynchronous_uri_scheme_protocol("vscode-webview", |ctx, request, responder| {
@@ -873,9 +869,8 @@ pub fn Fn() {
 				// Blocking pool (sync body, disk IO on miss) - see the
 				// vscode-file handler above.
 				tauri::async_runtime::spawn_blocking(move || {
-					let response = crate::Binary::Build::Scheme::VSCodeWebviewSchemeHandler(&AppHandle, &request);
 
-					responder.respond(response);
+					responder.respond(crate::Binary::Build::Scheme::VSCodeWebviewSchemeHandler(&AppHandle, &request));
 				});
 			})
 			.register_asynchronous_uri_scheme_protocol("vscode-webview-resource", |ctx, request, responder| {
@@ -899,9 +894,8 @@ pub fn Fn() {
 
 					let RewrittenURI = match Original.strip_prefix("vscode-webview-resource://") {
 						Some(After) => {
-							let Rest = After.find('/').map(|I| &After[I..]).unwrap_or("/");
 
-							format!("vscode-file://vscode-app{}", Rest)
+							format!("vscode-file://vscode-app{}", After.find('/').map(|I| &After[I..]).unwrap_or("/"))
 						},
 						None => "vscode-file://vscode-app/".to_string(),
 					};
@@ -922,14 +916,12 @@ pub fn Fn() {
 						Builder = Builder.header(Name, Value);
 					}
 
-					let Forwarded = Builder
+
+
+					responder.respond(crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &Builder
 						.method(request.method().clone())
 						.body(request.body().clone())
-						.unwrap_or_else(|_| request.clone());
-
-					let response = crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &Forwarded);
-
-					responder.respond(response);
+						.unwrap_or_else(|_| request.clone())));
 				});
 			})
 			.register_asynchronous_uri_scheme_protocol("vscode-resource", |ctx, request, responder| {
@@ -945,9 +937,8 @@ pub fn Fn() {
 
 					let RewrittenURI = match Original.strip_prefix("vscode-resource://") {
 						Some(After) => {
-							let Rest = After.find('/').map(|I| &After[I..]).unwrap_or("/");
 
-							format!("vscode-file://vscode-app{}", Rest)
+							format!("vscode-file://vscode-app{}", After.find('/').map(|I| &After[I..]).unwrap_or("/"))
 						},
 						None => "vscode-file://vscode-app/".to_string(),
 					};
@@ -960,14 +951,12 @@ pub fn Fn() {
 						Builder = Builder.header(Name, Value);
 					}
 
-					let Forwarded = Builder
+
+
+					responder.respond(crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &Builder
 						.method(request.method().clone())
 						.body(request.body().clone())
-						.unwrap_or_else(|_| request.clone());
-
-					let response = crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &Forwarded);
-
-					responder.respond(response);
+						.unwrap_or_else(|_| request.clone())));
 				});
 			})
 			.plugin(tauri_plugin_dialog::init())

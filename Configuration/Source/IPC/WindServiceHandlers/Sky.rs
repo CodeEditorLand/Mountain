@@ -179,13 +179,14 @@ pub async fn Fn(
 			.Markers
 			.SourceControlManagementProviders
 			.scan::<u64, ()>(.., |Handle, Dto| {
-				let ID = if Dto.Identifier.is_empty() {
-					"git".to_string()
-				} else {
-					Dto.Identifier.clone()
-				};
-
-				Map.insert(*Handle, ID);
+				Map.insert(
+					*Handle,
+					if Dto.Identifier.is_empty() {
+						"git".to_string()
+					} else {
+						Dto.Identifier.clone()
+					},
+				);
 
 				std::ops::ControlFlow::Continue(())
 			});
@@ -268,7 +269,10 @@ pub async fn Fn(
 		.scan::<String, ()>(.., |CommandID, Handler| {
 			use crate::Environment::CommandProvider::CommandHandler;
 
-			let Kind = match Handler {
+			Batch.push(serde_json::json!({
+				"commandId": CommandID,
+				"id": CommandID,
+				"kind": (match Handler {
 				CommandHandler::Native(_) => {
 					return std::ops::ControlFlow::Continue(());
 				},
@@ -283,12 +287,7 @@ pub async fn Fn(
 				},
 
 				CommandHandler::Proxied { .. } => "extension",
-			};
-
-			Batch.push(serde_json::json!({
-				"commandId": CommandID,
-				"id": CommandID,
-				"kind": Kind,
+			}),
 			}));
 
 			std::ops::ControlFlow::Continue(())
@@ -419,14 +418,17 @@ pub async fn Fn(
 			)
 			.collect();
 
-		let Payload = serde_json::json!({
-			"Owner": Owner,
-			"Uris": Uris,
-			"changedURIs": ChangedEntries,
-			"owner": Owner,
-		});
-
-		if ApplicationHandle.emit("sky://diagnostics/changed", Payload).is_ok()
+		if ApplicationHandle
+			.emit(
+				"sky://diagnostics/changed",
+				serde_json::json!({
+					"Owner": Owner,
+					"Uris": Uris,
+					"changedURIs": ChangedEntries,
+					"owner": Owner,
+				}),
+			)
+			.is_ok()
 		{
 			DiagnosticsOwnerCount += 1;
 
@@ -449,22 +451,25 @@ pub async fn Fn(
 		.GetStatusBarItems();
 
 	for (EntryID, Entry) in StatusBarItems.iter() {
-		let Payload = serde_json::json!({
-			"accessibilityInformation": Entry.AccessibilityInformation,
-			"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
-			"backgroundColor": Entry.BackgroundColor,
-			"color": Entry.Color,
-			"command": Entry.Command,
-			"extensionId": Entry.ExtensionIdentifier,
-			"id": EntryID,
-			"itemId": Entry.ItemIdentifier,
-			"name": Entry.Name,
-			"priority": Entry.Priority,
-			"text": Entry.Text,
-			"tooltip": Entry.Tooltip,
-		});
-
-		if ApplicationHandle.emit("sky://statusbar/set-entry", Payload).is_ok()
+		if ApplicationHandle
+			.emit(
+				"sky://statusbar/set-entry",
+				serde_json::json!({
+					"accessibilityInformation": Entry.AccessibilityInformation,
+					"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
+					"backgroundColor": Entry.BackgroundColor,
+					"color": Entry.Color,
+					"command": Entry.Command,
+					"extensionId": Entry.ExtensionIdentifier,
+					"id": EntryID,
+					"itemId": Entry.ItemIdentifier,
+					"name": Entry.Name,
+					"priority": Entry.Priority,
+					"text": Entry.Text,
+					"tooltip": Entry.Tooltip,
+				}),
+			)
+			.is_ok()
 		{
 			StatusBarCount += 1;
 		}
@@ -649,7 +654,7 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerGroups = Arc::clone(&Groups);
 
-			let Count = ReplaySCMGroups(
+			let _ = Sender.send(ReplaySCMGroups(
 				&Groups,
 				&IdentifierByHandle,
 				|_Event, _Payload| {
@@ -657,17 +662,16 @@ mod Test {
 
 					true
 				},
-			);
-
-			let _ = Sender.send(Count);
+			));
 		});
 
-		let Count = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("replay held SourceControlManagementGroups across emit")
-			.expect("replay thread panicked");
-
-		assert_eq!(Count, 1);
+		assert_eq!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("replay held SourceControlManagementGroups across emit")
+				.expect("replay thread panicked"),
+			1
+		);
 	}
 
 	/// The same shape for `ActiveTerminals`: `sky://terminal/create` reaches
@@ -676,35 +680,38 @@ mod Test {
 	async fn replay_terminals_survives_a_listener_that_reenters_the_guard() {
 		let Terminals:TerminalsState = Arc::new(BBTreeMap::new());
 
-		let Dto = TerminalStateDTO::Create(
+		let _ = Terminals.insert(
 			1,
-			"zsh".to_string(),
-			&json!({}),
-			"/bin/zsh".to_string(),
-		)
-		.expect("terminal DTO");
-
-		let _ = Terminals.insert(1, Arc::new(Mutex::new(Dto)));
+			Arc::new(Mutex::new(
+				TerminalStateDTO::Create(
+					1,
+					"zsh".to_string(),
+					&json!({}),
+					"/bin/zsh".to_string(),
+				)
+				.expect("terminal DTO"),
+			)),
+		);
 
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
 		std::thread::spawn(move || {
 			let ListenerTerminals = Arc::clone(&Terminals);
 
-			let Count = ReplayTerminals(&Terminals, |_Event, _Payload| {
-				let _ = ListenerTerminals.contains_key(&1);
+			let _ =
+				Sender.send(ReplayTerminals(&Terminals, |_Event, _Payload| {
+					let _ = ListenerTerminals.contains_key(&1);
 
-				true
-			});
-
-			let _ = Sender.send(Count);
+					true
+				}));
 		});
 
-		let Count = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("replay held ActiveTerminals across emit")
-			.expect("replay thread panicked");
-
-		assert_eq!(Count, 1);
+		assert_eq!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("replay held ActiveTerminals across emit")
+				.expect("replay thread panicked"),
+			1
+		);
 	}
 }

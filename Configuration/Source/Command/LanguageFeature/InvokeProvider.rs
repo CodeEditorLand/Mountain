@@ -53,9 +53,13 @@ where
 		.inner()
 		.clone();
 
-	let provider:Arc<dyn Registry::Trait> = run_time.Environment.Require();
-
-	let result = handler(provider).await.map_err(|error| error.to_string())?;
+	let result = handler({
+		let Eliminated:Arc<dyn Registry::Trait> =
+			run_time.Environment.Require();
+		Eliminated
+	})
+	.await
+	.map_err(|error| error.to_string())?;
 
 	serde_json::to_value(result).map_err(|error| error.to_string())
 }

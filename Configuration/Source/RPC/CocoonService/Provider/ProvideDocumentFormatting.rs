@@ -41,16 +41,13 @@ pub async fn Fn(
 ) -> Result<Response<ProvideDocumentFormattingResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing document formatting");
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
-	let OptionsDTO = json!({ "insertSpaces": true, "tabSize": 4 });
-
-	let Forward = Service
-		.Environment
-		.ProvideDocumentFormattingEdits(DocumentURI, OptionsDTO);
+	let Forward = Service.Environment.ProvideDocumentFormattingEdits(
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+		json!({ "insertSpaces": true, "tabSize": 4 }),
+	);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideDocumentFormatting", Forward)

@@ -123,10 +123,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// `Binary/Main/AppLifecycle.rs` to the resolved `Sky/Target/`
 	// directory at startup so we can read the same `pre/` files the
 	// embedded resolver would have served.
-	let StaticRoot =
-		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
-	match StaticRoot {
+	match crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()
+	{
 		Some(Root) => {
 			let FilesystemPath =
 				std::path::Path::new(&Root).join(&ResolvedPath);

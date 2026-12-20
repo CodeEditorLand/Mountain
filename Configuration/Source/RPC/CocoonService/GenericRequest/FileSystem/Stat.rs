@@ -24,9 +24,7 @@ use Vine::Generated::GenericResponse;
 
 /// Describe the path named by the request.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = M!(Path_Value(Params));
-
-	match tokio::fs::metadata(Path).await {
+	match tokio::fs::metadata(M!(Path_Value(Params))).await {
 		Ok(Meta) => {
 			let Mtime = M!(Meta.modified().ok()
 				.and_then(|T| T.duration_since(UNIX_EPOCH).ok())

@@ -60,7 +60,10 @@ pub async fn ExecuteSCMCommand(
 
 	let GitArgs:Vec<String> = match CommandName.as_str() {
 		"git.commit" | "commit" => {
-			let Message = M!(Arguments
+			vec![
+				"commit".into(),
+				"-m".into(),
+				M!(Arguments
 				|> Str
 				|> Map(str::to_owned)
 				|> Or_Else(|| M!(Arguments
@@ -68,9 +71,8 @@ pub async fn ExecuteSCMCommand(
 					|> Texted
 					|> Map(str::to_owned)))
 				|> Filtered(|M| !M.is_empty())
-				|> Require("commit requires a non-empty message"))?;
-
-			vec!["commit".into(), "-m".into(), Message]
+				|> Require("commit requires a non-empty message"))?,
+			]
 		},
 
 		"git.push" | "push" => vec!["push".into()],

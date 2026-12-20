@@ -115,10 +115,11 @@ pub mod Surface;
 pub mod Path;
 
 /// Water-generated tile tree (`Configuration/Generated/`, written by
-/// `Water emit <MountainRoot> <water-dir>`): one module per mapped surface
-/// with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE` (the active
-/// `(tile, candidate, match)` table). Gated behind `Water_Generated`: Water
-/// owns the tree, and the default build compiles without it.
+/// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
+/// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`
+/// (the active `(tile, candidate, match)` table). Gated behind
+/// `Water_Generated`: Water owns the tree, and the default build compiles
+/// without it.
 #[cfg(feature = "Water_Generated")]
 pub mod Generated {
 	include!("../Generated/Module.rs");

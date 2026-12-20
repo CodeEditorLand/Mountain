@@ -86,12 +86,12 @@ pub async fn Fn(
 		},
 	};
 
-	let HandleU32 = Handle.parse::<u32>().unwrap_or_else(|_| {
-		Handle
-			.chars()
-			.map(|C| C as u32)
-			.fold(0u32, |Acc, Char| Acc.wrapping_add(Char))
-	});
-
-	Ok(Response::new(CreateWebviewPanelResponse { handle:HandleU32 }))
+	Ok(Response::new(CreateWebviewPanelResponse {
+		handle:Handle.parse::<u32>().unwrap_or_else(|_| {
+			Handle
+				.chars()
+				.map(|C| C as u32)
+				.fold(0u32, |Acc, Char| Acc.wrapping_add(Char))
+		}),
+	}))
 }

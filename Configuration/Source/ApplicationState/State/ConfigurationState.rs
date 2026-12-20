@@ -109,9 +109,8 @@ impl State {
 	pub fn SetGlobalValue(&self, path:&str, value:serde_json::Value) {
 		let mut config_guard = self.GlobalConfiguration.lock();
 
-		let current_config = (*config_guard).clone();
-
-		let mut dto = MergedConfigurationStateDTO { Data:current_config };
+		let mut dto =
+			MergedConfigurationStateDTO { Data:(*config_guard).clone() };
 
 		match dto.SetValue(path, value) {
 			Ok(()) => {},

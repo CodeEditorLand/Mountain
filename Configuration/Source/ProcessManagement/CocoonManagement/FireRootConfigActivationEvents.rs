@@ -65,7 +65,8 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 				// C#/.NET solution files match `**/*.sln` - a glob that
 				// cannot be resolved with a simple path join. Probe the
 				// workspace root for any `.sln` entry directly instead.
-				let HasSln = First
+
+				if First
 					.read_dir()
 					.ok()
 					.map(|Entries| {
@@ -74,9 +75,8 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 								== Some("sln")
 						})
 					})
-					.unwrap_or(false);
-
-				if HasSln {
+					.unwrap_or(false)
+				{
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$activateByEvent".to_string(),

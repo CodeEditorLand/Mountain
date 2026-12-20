@@ -431,9 +431,7 @@ impl ServiceRegistry {
 
 		name:&str,
 	) -> Option<std::sync::Arc<rustls::ServerConfig>> {
-		let service = self.lookup(name)?;
-
-		if !service.use_tls {
+		if !self.lookup(name)?.use_tls {
 			return None;
 		}
 
@@ -496,11 +494,9 @@ mod Test {
 
 	#[test]
 	fn test_lookup_nonexistent() {
-		let registry = ServiceRegistry::new();
-
-		let service = registry.lookup("nonexistent.service.land");
-
-		assert!(service.is_none());
+		assert!(
+			ServiceRegistry::new().lookup("nonexistent.service.land").is_none()
+		);
 	}
 
 	#[test]
@@ -511,9 +507,7 @@ mod Test {
 
 		registry.register("service2.land".to_string(), 8081, None);
 
-		let services = registry.AllServices();
-
-		assert_eq!(services.len(), 2);
+		assert_eq!(registry.AllServices().len(), 2);
 	}
 
 	#[test]
@@ -537,9 +531,7 @@ mod Test {
 
 		registry.register("test.service.land".to_string(), 9090, None);
 
-		let service = registry.lookup("test.service.land").unwrap();
-
-		assert_eq!(service.port, 9090);
+		assert_eq!(registry.lookup("test.service.land").unwrap().port, 9090);
 	}
 
 	#[test]

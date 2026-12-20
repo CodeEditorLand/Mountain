@@ -60,10 +60,9 @@ pub(super) async fn ProvideHoverImpl(
 
 	InvokeProvider(application_handle, |provider| {
 		async move {
-			let result =
-				provider.ProvideHover(document_uri, position_dto).await?;
-
-			Ok(serde_json::to_value(result)?)
+			Ok(serde_json::to_value(
+				provider.ProvideHover(document_uri, position_dto).await?,
+			)?)
 		}
 	})
 	.await

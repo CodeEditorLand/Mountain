@@ -48,7 +48,7 @@ pub async fn Fn(
 		.ok()
 		.flatten();
 
-	let Info = Found.map(|Value| {
+	Ok(Response::new(GetExtensionResponse { extension:Found.map(|Value| {
 		ExtensionInfo {
 			display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
 			extension_path:M!(Value |> Key("ExtensionLocation") |> Texted |> Or("") |> Genic),
@@ -56,7 +56,5 @@ pub async fn Fn(
 			is_active:true,
 			version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
 		}
-	});
-
-	Ok(Response::new(GetExtensionResponse { extension:Info }))
+	}) }))
 }

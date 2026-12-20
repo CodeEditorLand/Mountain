@@ -84,15 +84,13 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 		Added.first().map(|F| F.URI.as_str()).unwrap_or("<none>")
 	);
 
-	let Payload = json!({
-		"added": AddedWire,
-		"removed": RemovedWire,
-	});
-
 	match Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$deltaWorkSpaceFolders".to_string(),
-		Payload,
+		json!({
+			"added": AddedWire,
+			"removed": RemovedWire,
+		}),
 	)
 	.await
 	{

@@ -42,14 +42,12 @@ pub async fn UnregisterExtensionKeybindings(
 		ExtensionIdentifier
 	);
 
-	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
-
-	let Removed = RunTime
+	Ok(
+		json!({ "removed": ApplicationHandle.state::<Arc<Runtime>>().inner().clone()
 		.Environment
 		.ApplicationState
 		.Feature
 		.Keybindings
-		.RemoveKeybindingsBySource(&ExtensionIdentifier);
-
-	Ok(json!({ "removed": Removed, "success": true }))
+		.RemoveKeybindingsBySource(&ExtensionIdentifier), "success": true }),
+	)
 }

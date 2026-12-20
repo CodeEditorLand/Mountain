@@ -214,11 +214,14 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 		let _ = std::fs::create_dir_all(Parent);
 	}
 
-	let Handle = std::fs::File::create(&Target).map_err(|Error| {
-		format!("createZipFile: creating {} failed: {Error}", Target.display())
-	})?;
-
-	let mut Writer = zip::ZipWriter::new(Handle);
+	let mut Writer = zip::ZipWriter::new(
+		std::fs::File::create(&Target).map_err(|Error| {
+			format!(
+				"createZipFile: creating {} failed: {Error}",
+				Target.display()
+			)
+		})?,
+	);
 
 	let Options = zip::write::SimpleFileOptions::default()
 		.compression_method(zip::CompressionMethod::Deflated);

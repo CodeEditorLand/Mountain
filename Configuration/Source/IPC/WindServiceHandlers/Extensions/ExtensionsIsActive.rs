@@ -34,19 +34,24 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ID = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or_else(|| {
-			"extensions:isActive requires string id as first argument"
-				.to_string()
-		})?
-		.to_string();
-
-	let Extension =
-		RunTime.Environment.GetExtension(ID).await.map_err(|Error| {
-			format!("extensions:isActive failed: {}", Error)
-		})?;
-
-	Ok(json!(Extension.is_some()))
+	Ok(json!(
+		RunTime
+			.Environment
+			.GetExtension(
+				Arguments
+					.first()
+					.and_then(|V| V.as_str())
+					.ok_or_else(|| {
+						"extensions:isActive requires string id as first \
+						 argument"
+							.to_string()
+					})?
+					.to_string()
+			)
+			.await
+			.map_err(|Error| {
+				format!("extensions:isActive failed: {}", Error)
+			})?
+			.is_some()
+	))
 }

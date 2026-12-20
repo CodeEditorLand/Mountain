@@ -76,14 +76,16 @@ pub(super) async fn SaveDocument(
 
 			let Content = document.GetText().into_bytes();
 
-			let Path = uri.to_file_path().map_err(|_| {
-				Error_Common::Enum::InvalidArgument {
-					ArgumentName:"URI".into(),
-					Reason:"Cannot convert file URI to path".into(),
-				}
-			});
-
-			SaveOutcome = Some(Path.map(|Path| (Content, Path)));
+			SaveOutcome = Some(
+				uri.to_file_path()
+					.map_err(|_| {
+						Error_Common::Enum::InvalidArgument {
+							ArgumentName:"URI".into(),
+							Reason:"Cannot convert file URI to path".into(),
+						}
+					})
+					.map(|Path| (Content, Path)),
+			);
 		},
 	);
 
@@ -99,13 +101,13 @@ pub(super) async fn SaveDocument(
 		},
 	};
 
-	let runtime = Environment
+	Environment
 		.ApplicationHandle
 		.state::<Arc<ApplicationRunTime>>()
 		.inner()
-		.clone();
-
-	runtime.Run(WriteFileBytes(file_path, content_bytes, true, true)).await?;
+		.clone()
+		.Run(WriteFileBytes(file_path, content_bytes, true, true))
+		.await?;
 
 	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),

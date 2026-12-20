@@ -64,7 +64,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 			{
 				// Pass path via env var; use AppleScript's `quoted form of` for
 				// safe shell quoting - no interpolation into script source.
-				let Status = tokio::process::Command::new("osascript")
+
+				if tokio::process::Command::new("osascript")
 					.env("SH_TARGET", Target.as_os_str())
 					.args([
 						"-e",
@@ -76,9 +77,9 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.await
 					.map_err(|E| {
 						format!("uninstallShellCommand: osascript failed: {E}")
-					})?;
-
-				if Status.success() {
+					})?
+					.success()
+				{
 					return Ok(Value::Bool(true));
 				}
 			}

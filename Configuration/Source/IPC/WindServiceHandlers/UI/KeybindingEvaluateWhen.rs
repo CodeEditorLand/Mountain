@@ -40,10 +40,8 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Clause = Arguments.first().and_then(|V| V.as_str());
 
-	let EmptyContext = json!({});
-
-	let Context =
-		Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&EmptyContext);
-
-	Ok(json!(WhenClause::EvaluateClause(Clause, Context)))
+	Ok(json!(WhenClause::EvaluateClause(
+		Clause,
+		Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&json!({}))
+	)))
 }

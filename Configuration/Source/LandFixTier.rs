@@ -43,10 +43,10 @@ mod Test {
 	/// `Resolve` for `TierAuth` returns the generated table value.
 	#[test]
 	fn a_tier_key_resolves_from_the_generated_table() {
-		let Value =
-			Get("TierAuth").expect("TierAuth is in the generated table");
-
-		assert_eq!(Resolve("TierAuth").as_deref(), Some(Value));
+		assert_eq!(
+			Resolve("TierAuth").as_deref(),
+			Some(Get("TierAuth").expect("TierAuth is in the generated table"))
+		);
 	}
 
 	/// `Expand` substitutes `$TierAuth` and `${TierAuth}` with the resolved

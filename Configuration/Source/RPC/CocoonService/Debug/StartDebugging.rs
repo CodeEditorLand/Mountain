@@ -49,11 +49,9 @@ pub async fn Fn(
 		Request.debug_type
 	);
 
-	let SessionIdentifier =
-		format!("debug-{}", NextDebugSessionID.fetch_add(1, Ordering::Relaxed));
-
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://debug/start",
+
 		json!({
 			"configuration": Request.configuration.as_ref().map(|C| json!({
 				"name": C.name,
@@ -61,7 +59,7 @@ pub async fn Fn(
 				"type": C.r#type,
 			})),
 			"debugType": Request.debug_type,
-			"sessionId": SessionIdentifier,
+			"sessionId": format!("debug-{}", NextDebugSessionID.fetch_add(1, Ordering::Relaxed)),
 		}),
 	) {
 		Ok(()) => Ok(Response::new(StartDebuggingResponse { success:true })),

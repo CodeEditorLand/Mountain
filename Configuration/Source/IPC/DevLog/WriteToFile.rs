@@ -130,11 +130,10 @@ fn FileSinkEnabled() -> bool {
 fn ResolveLogDirectory() -> PathBuf {
 	let Stamp = SessionTimestamp::Fn();
 
-	let Base = match AppDataPrefix::Fn() {
+	(match AppDataPrefix::Fn() {
 		Some(Prefix) => PathBuf::from(Prefix).join("logs"),
 
 		None => std::env::temp_dir().join("land-editor-logs"),
-	};
-
-	Base.join(Stamp)
+	})
+	.join(Stamp)
 }

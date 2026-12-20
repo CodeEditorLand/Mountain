@@ -133,12 +133,12 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 						Ok(Some(Line)) => {
 							let T = Line.trim_start();
 
-							let IsFrame = T.starts_with("at ")
-								|| T.starts_with("code: '")
-								|| T == "}"
-								|| T.is_empty();
-
-							if SuppressStack && IsFrame {
+							if SuppressStack
+								&& (T.starts_with("at ")
+									|| T.starts_with("code: '")
+									|| T == "}"
+									|| T.is_empty())
+							{
 								dev_log!(
 									"cocoon-stderr-verbose",
 									"[Cocoon stderr] {}",

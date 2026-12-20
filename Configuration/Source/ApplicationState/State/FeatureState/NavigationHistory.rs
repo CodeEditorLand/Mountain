@@ -61,18 +61,14 @@ impl NavigationHistoryState {
 	pub fn CanGoBack(&self) -> bool {
 		let Stack = self.Stack.lock().len();
 
-		let Index = *self.Index.lock();
-
-		Stack > 0 && Index > 0
+		Stack > 0 && (*self.Index.lock()) > 0
 	}
 
 	/// Returns `true` if there is a next location to navigate to.
 	pub fn CanGoForward(&self) -> bool {
 		let Stack = self.Stack.lock().len();
 
-		let Index = *self.Index.lock();
-
-		Stack > 0 && Index + 1 < Stack
+		Stack > 0 && (*self.Index.lock()) + 1 < Stack
 	}
 
 	/// Decrement the history index (go back). Returns the URI now active, or

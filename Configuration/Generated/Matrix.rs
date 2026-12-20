@@ -4,7 +4,7 @@
 //
 // - `TILE`: rows of `(tile, surface, match)` for the emitted surfaces.
 // - `MUST NOT` be edited by hand: Water writes this file; the next
-//   `Water emit` overwrites it (mechanism: generated output).
+//   `Water Emit` overwrites it (mechanism: generated output).
 //
 // ## Limits
 //

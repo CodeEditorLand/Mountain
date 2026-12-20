@@ -41,26 +41,22 @@ pub async fn Fn(
 ) -> Result<Response<ProvideOnTypeFormattingResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing on-type formatting");
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(
+		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+	)
+	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = Position::Struct {
-		Column:Position_.map(|P| P.character).unwrap_or(0),
-
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-	};
-
-	let OptionsDTO = json!({ "insertSpaces": true, "tabSize": 4 });
-
 	let Forward = Service.Environment.ProvideOnTypeFormattingEdits(
 		DocumentURI,
-		PositionDTO_,
+		Position::Struct {
+			Column:Position_.map(|P| P.character).unwrap_or(0),
+
+			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
+		},
 		Request.character,
-		OptionsDTO,
+		json!({ "insertSpaces": true, "tabSize": 4 }),
 	);
 
 	let Outcome = match Service

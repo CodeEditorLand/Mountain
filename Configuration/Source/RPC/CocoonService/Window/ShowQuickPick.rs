@@ -74,19 +74,20 @@ pub async fn Fn(
 
 	match Service.Environment.ShowQuickPick(Items, Options).await {
 		Ok(Some(Selected)) => {
-			let SelectedIndices:Vec<u32> = Selected
-				.iter()
-				.filter_map(|Label| {
-					Request
-						.items
-						.iter()
-						.position(|Item| &Item.label == Label)
-						.map(|Index| Index as u32)
-				})
-				.collect();
-
 			Ok(Response::new(ShowQuickPickResponse {
-				selected_indices:SelectedIndices,
+				selected_indices:{
+					let Eliminated:Vec<u32> = Selected
+						.iter()
+						.filter_map(|Label| {
+							Request
+								.items
+								.iter()
+								.position(|Item| &Item.label == Label)
+								.map(|Index| Index as u32)
+						})
+						.collect();
+					Eliminated
+				},
 			}))
 		},
 

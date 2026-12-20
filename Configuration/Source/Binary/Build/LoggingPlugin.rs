@@ -121,15 +121,11 @@ pub fn LoggingPlugin<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 			if DevLog::IsShort::Fn() {
 				let ShortTarget = CompressTarget(record.target());
 
-				let RawMessage = format!("{}", message);
-
-				let Aliased = DevLog::AliasPath::Fn(&RawMessage);
-
 				out.finish(format_args!(
 					"[{:<5}] [{}] {}",
 					record.level(),
 					ShortTarget,
-					Aliased
+					DevLog::AliasPath::Fn(&format!("{}", message))
 				))
 			} else {
 				out.finish(format_args!(

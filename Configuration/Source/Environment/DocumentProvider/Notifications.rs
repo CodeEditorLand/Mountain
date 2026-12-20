@@ -48,15 +48,16 @@ pub(super) async fn NotifyModelAdded(
 
 	let payload = json!([document_state_dto]);
 
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	match ipc_provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			"$acceptModelAdded".to_string(),
-			payload,
-		)
-		.await
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		"$acceptModelAdded".to_string(),
+		payload,
+	)
+	.await
 	{
 		Err(error) => {
 			dev_log!(
@@ -114,27 +115,27 @@ pub(super) async fn NotifyModelChanged(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelChanged for: {}", uri);
 
-	let uri_components = json!({ "$mid": 1, "external": uri.to_string() });
-
-	let event_data = ModelChangedEventData(
-		new_version,
-		changes,
-		is_dirty,
-		is_undoing,
-		is_redoing,
-	);
-
-	let payload = json!([uri_components, event_data]);
-
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	match ipc_provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			"$acceptModelChanged".to_string(),
-			payload,
+	let payload = json!([
+		json!({ "$mid": 1, "external": uri.to_string() }),
+		ModelChangedEventData(
+			new_version,
+			changes,
+			is_dirty,
+			is_undoing,
+			is_redoing,
 		)
-		.await
+	]);
+
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		"$acceptModelChanged".to_string(),
+		payload,
+	)
+	.await
 	{
 		Err(error) => {
 			dev_log!(
@@ -158,19 +159,18 @@ pub(super) async fn NotifyModelSaved(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelSaved for: {}", uri);
 
-	let uri_components = json!({ "$mid": 1, "external": uri.to_string() });
+	let payload = json!([json!({ "$mid": 1, "external": uri.to_string() })]);
 
-	let payload = json!([uri_components]);
-
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	match ipc_provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			"$acceptModelSaved".to_string(),
-			payload,
-		)
-		.await
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		"$acceptModelSaved".to_string(),
+		payload,
+	)
+	.await
 	{
 		Err(error) => {
 			dev_log!(
@@ -194,19 +194,18 @@ pub(super) async fn NotifyModelRemoved(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelRemoved for: {}", uri);
 
-	let uri_components = json!({ "$mid": 1, "external": uri.to_string() });
+	let payload = json!([json!({ "$mid": 1, "external": uri.to_string() })]);
 
-	let payload = json!([uri_components]);
-
-	let ipc_provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	match ipc_provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			"$acceptModelRemoved".to_string(),
-			payload,
-		)
-		.await
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		"$acceptModelRemoved".to_string(),
+		payload,
+	)
+	.await
 	{
 		Err(error) => {
 			dev_log!(
@@ -248,8 +247,9 @@ mod Test {
 
 		assert_eq!(UndoToSaved["isUndoing"], json!(true));
 
-		let Redo = ModelChangedEventData(4, json!([]), true, false, true);
-
-		assert_eq!(Redo["isRedoing"], json!(true));
+		assert_eq!(
+			ModelChangedEventData(4, json!([]), true, false, true)["isRedoing"],
+			json!(true)
+		);
 	}
 }

@@ -113,20 +113,14 @@ pub async fn Fn(
 
 	let ContentForCocoon = NewContent.clone();
 
-	let VersionForCocoon = NewVersion;
-
-	let IsDirtyForCocoon = IsDirty;
-
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptModelChanged".to_string(),
-
 			serde_json::json!([
 				{ "$mid": 1, "external": URIForCocoon },
 
-				ContentReplacedEventData(&ContentForCocoon, VersionForCocoon, IsDirtyForCocoon)
+				ContentReplacedEventData(&ContentForCocoon, NewVersion, IsDirty)
 			]),
 		)
 		.await;
@@ -151,11 +145,12 @@ mod Test {
 	/// A content replace reports the supplied dirty flag rather than a literal.
 	#[test]
 	fn content_replaced_event_carries_the_document_dirty_state() {
-		let Uri = Url::parse("file:///tmp/content-replace.rs").expect("uri");
-
-		let mut Document =
-			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string())
-				.expect("document");
+		let mut Document = DocumentStateDTO::Create(
+			Url::parse("file:///tmp/content-replace.rs").expect("uri"),
+			None,
+			"let A = 1;\n".to_string(),
+		)
+		.expect("document");
 
 		assert!(!Document.IsDirty, "a freshly created document is clean");
 
@@ -173,12 +168,13 @@ mod Test {
 
 		Document.IsDirty = true;
 
-		let Dirty = ContentReplacedEventData(
-			"let A = 2;\n",
-			Document.Version,
-			Document.IsDirty,
+		assert_eq!(
+			ContentReplacedEventData(
+				"let A = 2;\n",
+				Document.Version,
+				Document.IsDirty,
+			)["isDirty"],
+			json!(true)
 		);
-
-		assert_eq!(Dirty["isDirty"], json!(true));
 	}
 }

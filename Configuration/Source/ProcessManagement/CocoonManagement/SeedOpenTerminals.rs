@@ -31,16 +31,14 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		);
 
 		for (ID, Terminal) in &ActiveTerminals {
-			let Payload = serde_json::json!({
-				"id": ID,
-				"name": Terminal.Name,
-				"pid": Terminal.OSProcessIdentifier,
-			});
-
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				SideCarID.to_string(),
 				"$acceptTerminalOpened".to_string(),
-				Payload,
+				serde_json::json!({
+					"id": ID,
+					"name": Terminal.Name,
+					"pid": Terminal.OSProcessIdentifier,
+				}),
 			)
 			.await;
 		}

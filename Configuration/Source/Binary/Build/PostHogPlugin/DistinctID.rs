@@ -22,9 +22,10 @@ pub fn Fn() -> String {
 		return Constants::Seed::Const.to_string();
 	}
 
-	let User = std::env::var("USER")
-		.or_else(|_| std::env::var("USERNAME"))
-		.unwrap_or_else(|_| "unknown".to_string());
-
-	format!("land-dev-{}", User)
+	format!(
+		"land-dev-{}",
+		std::env::var("USER")
+			.or_else(|_| std::env::var("USERNAME"))
+			.unwrap_or_else(|_| "unknown".to_string())
+	)
 }

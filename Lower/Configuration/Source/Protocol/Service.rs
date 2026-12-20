@@ -101,9 +101,7 @@ fn Impl<'a>(Source:&'a syn::File) -> Result<&'a syn::ItemImpl, Vec<String>> {
 
 /// The request type a method is declared with.
 fn Request(Signature:&syn::Signature) -> Option<String> {
-	let Arg = Signature.inputs.iter().nth(1)?;
-
-	let syn::FnArg::Typed(Typed) = Arg else {
+	let syn::FnArg::Typed(Typed) = Signature.inputs.iter().nth(1)? else {
 		return None;
 	};
 
@@ -134,9 +132,7 @@ fn Argument(Type:&syn::Type) -> Option<&syn::Type> {
 		return None;
 	};
 
-	let First = Args.args.first()?;
-
-	let syn::GenericArgument::Type(Type) = First else {
+	let syn::GenericArgument::Type(Type) = Args.args.first()? else {
 		return None;
 	};
 

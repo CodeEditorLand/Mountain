@@ -53,12 +53,10 @@ pub async fn Fn(
 	)?
 	.to_owned();
 
-	let When = M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned));
-
 	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
 		CommandID,
 		KeyExpression,
-		When,
+		M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned)),
 	);
 
 	Ok(Value::Null)

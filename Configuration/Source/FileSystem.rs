@@ -269,20 +269,22 @@ impl TreeView::Provider::Trait for Struct {
 			},
 
 			None => {
-				let Folders = AppState.Workspace.WorkSpaceFolders.lock();
-
-				let RootItems:Vec<Value> = Folders
-					.iter()
-					.map(|Folder| {
-						self.CreateTreeItemDTO(
-							&Folder.Name,
-							&Folder.URI,
-							Type::Enum::Directory,
-						)
-					})
-					.collect();
-
-				return Ok(RootItems);
+				return Ok({
+					let Eliminated:Vec<Value> = AppState
+						.Workspace
+						.WorkSpaceFolders
+						.lock()
+						.iter()
+						.map(|Folder| {
+							self.CreateTreeItemDTO(
+								&Folder.Name,
+								&Folder.URI,
+								Type::Enum::Directory,
+							)
+						})
+						.collect();
+					Eliminated
+				});
 			},
 		};
 
@@ -294,9 +296,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(Entries
 			.into_iter()
 			.filter_map(|(Name, FileType)| {
-				let FullPath = PathToRead.join(&Name);
-
-				let URI = Url::from_file_path(FullPath).ok()?;
+				let URI = Url::from_file_path(PathToRead.join(&Name)).ok()?;
 
 				Some(self.CreateTreeItemDTO(&Name, &URI, FileType))
 			})
@@ -329,11 +329,13 @@ impl TreeView::Provider::Trait for Struct {
 			.unwrap_or("")
 			.to_string();
 
-		let IsDirectory = URI.as_str().ends_with('/')
-			|| URI.to_file_path().map_or(false, |P| P.is_dir());
-
-		let FileType =
-			if IsDirectory { Type::Enum::Directory } else { Type::Enum::File };
+		let FileType = if URI.as_str().ends_with('/')
+			|| URI.to_file_path().map_or(false, |P| P.is_dir())
+		{
+			Type::Enum::Directory
+		} else {
+			Type::Enum::File
+		};
 
 		Ok(self.CreateTreeItemDTO(&Name, &URI, FileType))
 	}

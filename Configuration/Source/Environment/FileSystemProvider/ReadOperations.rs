@@ -95,15 +95,18 @@ pub(super) async fn StatFileImpl(
 	}
 
 	// Check for symbolic link separately using symlink_metadata()
-	let file_type_raw = fs::symlink_metadata(path).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(
-			error,
-			path.clone(),
-			"StatFile.FileType",
-		)
-	})?;
 
-	if file_type_raw.is_symlink() {
+	if fs::symlink_metadata(path)
+		.await
+		.map_err(|error| {
+			Error_Common::Enum::FromStandardIOError(
+				error,
+				path.clone(),
+				"StatFile.FileType",
+			)
+		})?
+		.is_symlink()
+	{
 		file_type |= Type::Enum::SymbolicLink as u8;
 	}
 
@@ -188,23 +191,25 @@ pub(super) async fn ReadDirectoryImpl(
 		let file_name = entry_result.file_name().to_string_lossy().into_owned();
 
 		// Determine file type including symbolic link detection
-		let file_type = match entry_result.file_type().await {
-			Ok(ft) => {
-				if ft.is_symlink() {
-					Type::Enum::SymbolicLink
-				} else if ft.is_dir() {
-					Type::Enum::Directory
-				} else if ft.is_file() {
-					Type::Enum::File
-				} else {
-					Type::Enum::Unknown
-				}
+
+		entries.push((
+			file_name,
+			match entry_result.file_type().await {
+				Ok(ft) => {
+					if ft.is_symlink() {
+						Type::Enum::SymbolicLink
+					} else if ft.is_dir() {
+						Type::Enum::Directory
+					} else if ft.is_file() {
+						Type::Enum::File
+					} else {
+						Type::Enum::Unknown
+					}
+				},
+
+				Err(_) => Type::Enum::Unknown,
 			},
-
-			Err(_) => Type::Enum::Unknown,
-		};
-
-		entries.push((file_name, file_type));
+		));
 	}
 
 	Ok(entries)

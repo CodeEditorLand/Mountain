@@ -470,8 +470,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				let mut final_paths:Vec<PathBuf> =
 					Vec::with_capacity(matched_paths.len());
 
-				let Matched =
-					entries.update(&handle_for_callback, |_, entry| {
+				if entries
+					.update(&handle_for_callback, |_, entry| {
 						let now = Instant::now();
 
 						entry.LastSeen.retain(|_, instant| {
@@ -482,7 +482,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 						for path in matched_paths {
 							let key = (path.clone(), kind_tag);
 
-							let keep = match entry.LastSeen.get(&key) {
+							if match entry.LastSeen.get(&key) {
 								Some(previous)
 									if now.duration_since(*previous)
 										< DebounceWindow =>
@@ -495,15 +495,13 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 									true
 								},
-							};
-
-							if keep {
+							} {
 								final_paths.push(path);
 							}
 						}
-					});
-
-				if Matched.is_none() {
+					})
+					.is_none()
+				{
 					return;
 				}
 
@@ -524,12 +522,6 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			}
 		})?;
 
-		let mode = if IsRecursive {
-			RecursiveMode::Recursive
-		} else {
-			RecursiveMode::NonRecursive
-		};
-
 		// Watching a non-existent path is a common pattern: extensions
 		// register watchers on optional config dirs (`~/.roo/skills-*`,
 		// `.vscode/settings.json` in fresh workspaces, ...) that may appear
@@ -540,7 +532,14 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// Ok without recording a handle entry; future events for that path
 		// won't fire, but the extension can re-register once the directory
 		// appears, just like in stock VS Code.
-		let WatchResult = watcher.watch(&Root, mode);
+		let WatchResult = watcher.watch(
+			&Root,
+			if IsRecursive {
+				RecursiveMode::Recursive
+			} else {
+				RecursiveMode::NonRecursive
+			},
+		);
 
 		let _ = CompiledPattern;
 

@@ -47,11 +47,15 @@ pub async fn Fn(
 		.and_then(::serde_json::Value::as_bool)
 		.unwrap_or(true);
 
-	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
-
-	provider.CreateDirectory(&PathBuf::from(path), recursive).await.map_err(
-		|e:Error_Common::Enum| format!("Failed to create directory: {}", e),
-	)?;
+	{
+		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		Eliminated
+	}
+	.CreateDirectory(&PathBuf::from(path), recursive)
+	.await
+	.map_err(|e:Error_Common::Enum| {
+		format!("Failed to create directory: {}", e)
+	})?;
 
 	dev_log!("vfs-verbose", "mkdir: {} (recursive: {})", path, recursive);
 

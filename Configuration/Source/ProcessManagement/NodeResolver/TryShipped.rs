@@ -59,10 +59,9 @@ pub fn Fn<R:Runtime>(
 	// Tauri externalBin sidecar layout: the binary is placed directly next to
 	// the main executable as `node` (not in a `Node/bin/` subdirectory).
 	// Matches `externalBin: ["Binary/node"]` in tauri.conf.json.
-	let SidecarName =
-		if cfg!(target_os = "windows") { "node.exe" } else { "node" };
 
-	let SidecarNode = ExecutableDirectory.join(SidecarName);
+	let SidecarNode = ExecutableDirectory
+		.join(if cfg!(target_os = "windows") { "node.exe" } else { "node" });
 
 	if SidecarNode.exists() {
 		return Some(ResolvedNode::Struct {

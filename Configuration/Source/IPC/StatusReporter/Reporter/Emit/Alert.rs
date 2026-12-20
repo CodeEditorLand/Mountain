@@ -110,12 +110,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("health alert held health_monitor across emit")
-			.expect("health alert thread panicked");
-
-		assert!(Emitted);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("health alert held health_monitor across emit")
+				.expect("health alert thread panicked")
+		);
 
 		assert_eq!(Observer.lock().expect("health monitor").health_score, 40.0);
 	}

@@ -29,12 +29,13 @@ use std::path::{Path, PathBuf};
 /// Looks for a `.code-workspace` file argument in the command-line arguments
 /// and returns the first match, or `None` when no argument has that suffix.
 pub fn Parse() -> Option<PathBuf> {
-	let CLIArgs:Vec<String> = std::env::args().collect();
-
-	let WorkSpacePathArgument =
-		CLIArgs.iter().find(|Argument| Argument.ends_with(".code-workspace"));
-
-	WorkSpacePathArgument.map(|PathString| PathBuf::from(PathString))
+	{
+		let Eliminated:Vec<String> = std::env::args().collect();
+		Eliminated
+	}
+	.iter()
+	.find(|Argument| Argument.ends_with(".code-workspace"))
+	.map(|PathString| PathBuf::from(PathString))
 }
 
 /// Check if a workspace argument was provided.
@@ -140,11 +141,12 @@ pub fn ParseWorkSpaceFolders() -> Vec<PathBuf> {
 		// when launched via `open` from Finder/Dock), the walk-up
 		// returns `/` itself which would scan the entire disk. Skip
 		// that and fall through to the HOME fallback below.
-		let AutoloadCwd = std::env::var("Walk")
-			.map(|Value| matches!(Value.as_str(), "1" | "true" | "yes" | "on"))
-			.unwrap_or(true);
 
-		if AutoloadCwd && let Ok(Cwd) = std::env::current_dir() {
+		if std::env::var("Walk")
+			.map(|Value| matches!(Value.as_str(), "1" | "true" | "yes" | "on"))
+			.unwrap_or(true)
+			&& let Ok(Cwd) = std::env::current_dir()
+		{
 			let IsFilesystemRoot = Cwd.parent().is_none();
 
 			if !IsFilesystemRoot {
@@ -201,8 +203,10 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 
 	// Same priority order as BuildInitialURL: own writer's `uri`,
 	// VS Code's `folderUri`/`folderUri.path`, then `workspace.configPath.path`.
-	let Probe = |Entry:&serde_json::Value| -> Option<String> {
-		M!(Entry
+
+	let Raw = Workspaces.iter().find_map(
+		|Entry:&serde_json::Value| -> Option<String> {
+			M!(Entry
 			|> Key("uri")
 			|> Texted
 			|> Map(str::to_string)
@@ -221,9 +225,8 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 				|> Child("path")
 				|> Texted
 				|> Map(str::to_string))))
-	};
-
-	let Raw = Workspaces.iter().find_map(Probe)?;
+		},
+	)?;
 
 	let Normalised =
 		Raw.strip_prefix("file://").unwrap_or(Raw.as_str()).to_string();

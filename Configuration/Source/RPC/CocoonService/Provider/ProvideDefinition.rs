@@ -45,21 +45,21 @@ pub async fn Fn(
 		Request.provider_handle
 	);
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(
+		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+	)
+	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
-		Column:Position_.map(|P| P.character).unwrap_or(0),
+	let Forward = Service.Environment.ProvideDefinition(
+		DocumentURI,
+		Common::LanguageFeature::DTO::Position::Struct {
+			Column:Position_.map(|P| P.character).unwrap_or(0),
 
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-	};
-
-	let Forward =
-		Service.Environment.ProvideDefinition(DocumentURI, PositionDTO_);
+			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
+		},
+	);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideDefinition", Forward).await,
@@ -73,26 +73,26 @@ pub async fn Fn(
 
 	match Outcome {
 		Ok(Some(Locations)) => {
-			let Mapped = Locations
-				.iter()
-				.map(|Loc| {
-					Location {
-						range:Some(Range {
-							end:Some(Position {
-								character:Loc.Range.EndColumn,
-								line:Loc.Range.EndLineNumber,
+			Ok(Response::new(ProvideDefinitionResponse {
+				locations:Locations
+					.iter()
+					.map(|Loc| {
+						Location {
+							range:Some(Range {
+								end:Some(Position {
+									character:Loc.Range.EndColumn,
+									line:Loc.Range.EndLineNumber,
+								}),
+								start:Some(Position {
+									character:Loc.Range.StartColumn,
+									line:Loc.Range.StartLineNumber,
+								}),
 							}),
-							start:Some(Position {
-								character:Loc.Range.StartColumn,
-								line:Loc.Range.StartLineNumber,
-							}),
-						}),
-						uri:Some(Uri { value:Loc.URI.to_string() }),
-					}
-				})
-				.collect();
-
-			Ok(Response::new(ProvideDefinitionResponse { locations:Mapped }))
+							uri:Some(Uri { value:Loc.URI.to_string() }),
+						}
+					})
+					.collect(),
+			}))
 		},
 
 		Ok(None) => {

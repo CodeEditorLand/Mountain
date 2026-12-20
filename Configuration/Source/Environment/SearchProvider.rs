@@ -107,9 +107,7 @@ where
 	use serde::de::Error as _;
 	use serde_json::Value;
 
-	let V = Option::<Value>::deserialize(Deserializer)?;
-
-	match V {
+	match Option::<Value>::deserialize(Deserializer)? {
 		None | Some(Value::Null) => Ok(None),
 
 		Some(Value::String(S)) if !S.is_empty() => Ok(Some(vec![S])),
@@ -797,11 +795,12 @@ impl Search::Trait for MountainEnvironment {
 								// Bail early if we've already hit the result
 								// cap.
 								{
-									let Guard = AllMatches
+									if AllMatches
 										.lock()
-										.unwrap_or_else(|e| e.into_inner());
-
-									if Guard.len() >= WalkCap {
+										.unwrap_or_else(|e| e.into_inner())
+										.len()
+										>= WalkCap
+									{
 										return ignore::WalkState::Quit;
 									}
 								}
@@ -827,23 +826,18 @@ impl Search::Trait for MountainEnvironment {
 
 											// Exclude takes priority over
 											// include.
-											let Excluded = !ExcludePatterns
-												.is_empty()
+
+											if !ExcludePatterns.is_empty()
 												&& ExcludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
-												);
-
-											if Excluded {
+												) {
 												return ignore::WalkState::Continue;
 											}
 
-											let Included = IncludePatterns
-												.is_empty()
+											if !(IncludePatterns.is_empty()
 												|| IncludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
-												);
-
-											if !Included {
+												)) {
 												return ignore::WalkState::Continue;
 											}
 

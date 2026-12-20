@@ -46,17 +46,15 @@ pub(crate) async fn Fn(
 		.filter(|s| !s.is_empty())
 		.map(String::from);
 
-	let Cancellations = Environment
-		.ApplicationState
-		.Feature
-		.LanguageProviderCancellations
-		.clone();
-
 	super::InvokeProvider::ForwardCancellable(
 		registration.SideCarIdentifier.clone(),
 		method.to_string(),
 		json!(arguments),
-		Cancellations,
+		Environment
+			.ApplicationState
+			.Feature
+			.LanguageProviderCancellations
+			.clone(),
 		RequestIdentifier,
 	)
 	.await

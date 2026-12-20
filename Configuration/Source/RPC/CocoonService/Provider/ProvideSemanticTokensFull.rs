@@ -38,12 +38,12 @@ pub async fn Fn(
 ) -> Result<Response<ProvideSemanticTokensResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing semantic tokens");
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
-	let Forward = Service.Environment.ProvideSemanticTokensFull(DocumentURI);
+	let Forward = Service.Environment.ProvideSemanticTokensFull(
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+	);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideSemanticTokensFull", Forward)

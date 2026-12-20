@@ -18,9 +18,7 @@ use Vine::Generated::GenericResponse;
 
 /// Read a file by path and return its bytes.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = M!(Path_Value(Params));
-
-	match tokio::fs::read(Path).await {
+	match tokio::fs::read(M!(Path_Value(Params))).await {
 		Ok(Content) => super::Ok::Fn(RequestID, &Content),
 
 		Err(Error) => {

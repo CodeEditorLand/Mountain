@@ -105,11 +105,9 @@ pub fn Fn(
 	let HandlerSource = {
 		let Path = Root.join(crate::Protocol::Codec::SOURCE);
 
-		let Bytes = std::fs::read(&Path)
-			.map_err(|Each| format!("{}: {Each}", Path.display()))?;
-
 		json!({
-			"Digest": Digest(&Bytes),
+			"Digest": Digest(&std::fs::read(&Path)
+			.map_err(|Each| format!("{}: {Each}", Path.display()))?),
 			"Path": crate::Protocol::Codec::SOURCE,
 		})
 	};
@@ -537,7 +535,7 @@ pub fn Fn(
 		None => {},
 	}
 
-	let Value = json!({
+	serde_json::to_string_pretty(&json!({
 		"Binding": Binding,
 		"Channel": Channel,
 		"Contract": Contract,
@@ -556,10 +554,8 @@ pub fn Fn(
 		"Producer": format!("Mountain+Lower/{}", env!("CARGO_PKG_VERSION")),
 		"Representation": Representation,
 		"Schema": SCHEMA,
-	});
-
-	serde_json::to_string_pretty(&Value)
-		.map_err(|Each| format!("the observation is not serialisable: {Each}"))
+	}))
+	.map_err(|Each| format!("the observation is not serialisable: {Each}"))
 }
 
 /// The SHA-256 of one file's contents, lowercase hex.

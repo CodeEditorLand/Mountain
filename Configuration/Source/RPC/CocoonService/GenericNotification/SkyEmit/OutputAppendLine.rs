@@ -24,9 +24,10 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
-	let Line = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
-
-	let Text = format!("{}\n", Line);
+	let Text = format!(
+		"{}\n",
+		M!(Params |> Key("value") |> Texted |> Or("") |> Genic)
+	);
 
 	super::OutputAppend::RecordAppend(Environment, &Channel, &Text);
 

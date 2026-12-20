@@ -142,9 +142,7 @@ pub(super) async fn SetTreeViewBadge(
 			// Store the badge as its JSON string form.
 			match &badge {
 				Some(badge_value) => {
-					let badge_str = badge_value.to_string();
-
-					match view_state.SetBadge(badge_str) {
+					match view_state.SetBadge(badge_value.to_string()) {
 						Err(e) => {
 							dev_log!(
 								"extensions",

@@ -21,17 +21,14 @@ use log::LevelFilter;
 /// Resolves the log level from the `RUST_LOG` environment variable, falling
 /// back to the build-type default (`Debug` in debug, `Info` in release).
 pub fn Resolve() -> LevelFilter {
-	let EnvironmentLogLevel = std::env::var("RUST_LOG")
+	std::env::var("RUST_LOG")
 		.ok()
-		.and_then(|s| s.parse::<LevelFilter>().ok());
-
-	let DefaultLogLevel = if cfg!(debug_assertions) {
-		LevelFilter::Debug
-	} else {
-		LevelFilter::Info
-	};
-
-	EnvironmentLogLevel.unwrap_or(DefaultLogLevel)
+		.and_then(|s| s.parse::<LevelFilter>().ok())
+		.unwrap_or(if cfg!(debug_assertions) {
+			LevelFilter::Debug
+		} else {
+			LevelFilter::Info
+		})
 }
 
 /// Get the default log level for the current build type.

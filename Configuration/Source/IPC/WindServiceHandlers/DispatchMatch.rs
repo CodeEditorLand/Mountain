@@ -736,7 +736,12 @@ pub async fn mountain_ipc_invoke(
 
 	// Bound to a name so the cancellation scope can wrap it without
 	// re-indenting the match below.
-	let DispatchFuture = async move {
+
+	Scheduler.Submit(
+		crate::IPC::Cancellation::Scoped(
+			Cancellation.Scope.clone(),
+
+			async move {
 		let ApplicationHandle = DispatchAppHandle;
 
 		let RunTime = DispatchRuntime;
@@ -753,8 +758,11 @@ pub async fn mountain_ipc_invoke(
 		if crate::IPC::Cancellation::IsCancelled(&DispatchToken) {
 			dev_log!(
 				"ipc",
+
 				"invoke: {} cancelled before the handler started (id={:?})",
+
 				command,
+
 				DispatchLogCorrelation
 			);
 
@@ -811,7 +819,8 @@ pub async fn mountain_ipc_invoke(
 			}};
 		}
 
-		let MatchResult = Connective::Trigger! {
+
+		if ResultSender.send(Connective::Trigger! {
 			Match: command.as_str(),
 
 			Rows: {
@@ -3522,22 +3531,17 @@ pub async fn mountain_ipc_invoke(
 					}
 				}
 			},
-		};
-
-		if ResultSender.send(MatchResult).is_err() {
+		}).is_err() {
 			dev_log!(
 				"ipc",
+
 				"warn: [WindServiceHandlers] IPC result receiver dropped \
 				 before dispatch completed"
 			);
 		}
-	};
-
-	Scheduler.Submit(
-		crate::IPC::Cancellation::Scoped(
-			Cancellation.Scope.clone(),
-			DispatchFuture,
+	},
 		),
+
 		CommandPriority,
 	);
 
@@ -3590,14 +3594,11 @@ pub async fn mountain_ipc_invoke(
 		// IPC. Pairs with `land:cocoon:handler:complete` to populate
 		// the Feature Parity dashboard's Node-vs-Rust handler-latency
 		// comparison.
-		let HandlerElapsedNanos =
-			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart);
-
-		let HandlerDurationMs = HandlerElapsedNanos / 1_000_000;
 
 		crate::Binary::Build::PostHogPlugin::CaptureHandler::Fn(
 			&command,
-			HandlerDurationMs,
+			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart)
+				/ 1_000_000,
 			!IsErr,
 		);
 	}
@@ -3655,11 +3656,12 @@ mod Test {
 			"an untracked document is not known to be dirty"
 		);
 
-		let Uri = Url::parse("file:///tmp/content-changed.rs").expect("uri");
-
-		let mut Document =
-			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string())
-				.expect("document");
+		let mut Document = DocumentStateDTO::Create(
+			Url::parse("file:///tmp/content-changed.rs").expect("uri"),
+			None,
+			"let A = 1;\n".to_string(),
+		)
+		.expect("document");
 
 		assert!(!ContentChangedIsDirty(Some(&Document)), "clean document");
 

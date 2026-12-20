@@ -41,26 +41,24 @@ pub async fn Fn(
 ) -> Result<Response<ProvideDocumentRangeFormattingResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing document range formatting");
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(
+		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+	)
+	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let R = Request.range.as_ref();
 
-	let Range = json!({
+	let Forward = Service.Environment.ProvideDocumentRangeFormattingEdits(
+		DocumentURI,
+
+		json!({
 		"EndColumn": R.and_then(|R| R.end.as_ref()).map(|P| P.character).unwrap_or(0),
 		"EndLineNumber": R.and_then(|R| R.end.as_ref()).map(|P| P.line).unwrap_or(0),
 		"StartColumn": R.and_then(|R| R.start.as_ref()).map(|P| P.character).unwrap_or(0),
 		"StartLineNumber": R.and_then(|R| R.start.as_ref()).map(|P| P.line).unwrap_or(0),
-	});
+	}),
 
-	let OptionsDTO = json!({ "insertSpaces": true, "tabSize": 4 });
-
-	let Forward = Service.Environment.ProvideDocumentRangeFormattingEdits(
-		DocumentURI,
-		Range,
-		OptionsDTO,
+		json!({ "insertSpaces": true, "tabSize": 4 }),
 	);
 
 	let Outcome = match Service

@@ -69,16 +69,17 @@ pub(super) async fn ProvideCompletionsImpl(
 	InvokeProvider(application_handle, |provider| {
 		async move {
 			// Cancellation token currently not used, pass None
-			let result = provider
-				.ProvideCompletions(
-					document_uri,
-					position_dto,
-					context_dto,
-					None,
-				)
-				.await?;
 
-			Ok(serde_json::to_value(result)?)
+			Ok(serde_json::to_value(
+				provider
+					.ProvideCompletions(
+						document_uri,
+						position_dto,
+						context_dto,
+						None,
+					)
+					.await?,
+			)?)
 		}
 	})
 	.await

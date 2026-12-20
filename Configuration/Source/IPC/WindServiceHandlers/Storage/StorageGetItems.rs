@@ -45,12 +45,13 @@ pub async fn Fn(
 					let Tuples:Vec<Value> = Obj
 						.iter()
 						.map(|(K, V)| {
-							let ValStr = match V {
-								Value::String(S) => S.clone(),
-								_ => V.to_string(),
-							};
-
-							json!([K, ValStr])
+							json!([
+								K,
+								(match V {
+									Value::String(S) => S.clone(),
+									_ => V.to_string(),
+								})
+							])
 						})
 						.collect();
 

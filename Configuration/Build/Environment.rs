@@ -30,10 +30,10 @@ pub(super) fn PrewarmEnvironment(
 
 	Discovered:&BTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Text =
-		Connective::Environment::Prewarm(Directives, Environment, Discovered);
-
-	Out("Environment.rs", &Text)?;
+	Out(
+		"Environment.rs",
+		&Connective::Environment::Prewarm(Directives, Environment, Discovered),
+	)?;
 
 	Ok(())
 }

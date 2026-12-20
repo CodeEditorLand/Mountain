@@ -44,20 +44,21 @@ pub async fn MountainSubscribeToUpdates(
 		})?
 		.to_string();
 
-	let Subscriber = subscription_data["subscriber"]
-		.as_str()
-		.ok_or_else(|| {
-			dev_log!(
-				"ipc",
-				"error: [IPC] [Sync] Missing subscriber in subscription_data"
-			);
-
-			"Missing subscriber"
-		})?
-		.to_string();
-
 	crate::IPC::WindAdvancedSync::mountain_subscribe_to_updates(
-		app_handle, Target, Subscriber,
+		app_handle,
+		Target,
+		subscription_data["subscriber"]
+			.as_str()
+			.ok_or_else(|| {
+				dev_log!(
+					"ipc",
+					"error: [IPC] [Sync] Missing subscriber in \
+					 subscription_data"
+				);
+
+				"Missing subscriber"
+			})?
+			.to_string(),
 	)
 	.await
 	.map_err(|Error| {

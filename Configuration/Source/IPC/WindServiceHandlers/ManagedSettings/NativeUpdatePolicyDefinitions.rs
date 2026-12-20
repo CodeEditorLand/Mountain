@@ -43,15 +43,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		};
 
 		for (Key, Definition) in ManagedSettings {
-			let Kind = match Definition.get("type").and_then(Value::as_str) {
-				Some("boolean") => State::Kind::Boolean,
+			Collected.insert(
+				Key.clone(),
+				match Definition.get("type").and_then(Value::as_str) {
+					Some("boolean") => State::Kind::Boolean,
 
-				Some("number") => State::Kind::Number,
+					Some("number") => State::Kind::Number,
 
-				_ => State::Kind::String,
-			};
-
-			Collected.insert(Key.clone(), Kind);
+					_ => State::Kind::String,
+				},
+			);
 		}
 	}
 

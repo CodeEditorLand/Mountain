@@ -97,17 +97,14 @@ fn CommandOpenFile(
 				match Paths.first() {
 					Some(Path) => {
 						// We have a path, now open the document.
-						let URI = Url::from_file_path(Path)
-							.map_err(|_| "Invalid file path".to_string())?;
-
-						let OpenDocumentEffect = Open::Fn(
-							json!({ "external": URI.to_string() }),
-							None,
-							None,
-						);
 
 						RunTime
-							.Run(OpenDocumentEffect)
+							.Run(Open::Fn(
+								json!({ "external": Url::from_file_path(Path)
+							.map_err(|_| "Invalid file path".to_string())?.to_string() }),
+								None,
+								None,
+							))
 							.await
 							.map_err(|Error| Error.to_string())?;
 					},
@@ -245,7 +242,7 @@ fn CommandSaveDocument(
 			_ => None,
 		};
 
-		let URIString = M!(Take_Some_Or(ArgumentURI, URI, {
+		let URIVal = json!(M!(Take_Some_Or(ArgumentURI, URI, {
 			RunTime
 				.Environment
 				.ApplicationState
@@ -254,9 +251,7 @@ fn CommandSaveDocument(
 				.lock()
 				.clone()
 				.ok_or("No active document URI found in state".to_string())?
-		}));
-
-		let URIVal = json!(URIString);
+		})));
 
 		// Give extensions their onWillSaveTextDocument window, bounded so a
 		// hung extension host can't block the user's save gesture.
@@ -420,10 +415,12 @@ fn CommandVSCodeOpen(
 
 								let Query = M!(Object |> Key("query") |> Texted |> Or(""));
 
-								let Fragment = M!(Object |> Key("fragment") |> Texted |> Or(""));
-
 								Hosted::URL::Build(
-									Scheme, Authority, Path, Query, Fragment,
+									Scheme,
+									Authority,
+									Path,
+									Query,
+									M!(Object |> Key("fragment") |> Texted |> Or("")),
 								)
 							},
 
@@ -484,24 +481,26 @@ fn CommandVSCodeOpen(
 			Ok(json!(true))
 		} else {
 			// Fall through to platform open. Mirrors `NativeHost.OpenExternal`.
-			let Command:Option<(&str, Vec<String>)> =
-				if cfg!(target_os = "macos") {
-					Some(("open", vec![URIString.clone()]))
-				} else if cfg!(target_os = "windows") {
-					Some((
-						"cmd.exe",
-						vec![
-							"/c".into(),
-							"start".into(),
-							String::new(),
-							URIString.clone(),
-						],
-					))
-				} else {
-					Some(("xdg-open", vec![URIString.clone()]))
-				};
 
-			match Command {
+			match {
+				let Eliminated:Option<(&str, Vec<String>)> =
+					if cfg!(target_os = "macos") {
+						Some(("open", vec![URIString.clone()]))
+					} else if cfg!(target_os = "windows") {
+						Some((
+							"cmd.exe",
+							vec![
+								"/c".into(),
+								"start".into(),
+								String::new(),
+								URIString.clone(),
+							],
+						))
+					} else {
+						Some(("xdg-open", vec![URIString.clone()]))
+					};
+				Eliminated
+			} {
 				Some((Bin, Args)) => {
 					let _ =
 						tokio::process::Command::new(Bin).args(&Args).spawn();
@@ -587,7 +586,7 @@ pub fn RegisterNativeCommands(
 			continue;
 		}
 
-		let Capability_Present = match Capability {
+		if !(match Capability {
 			"" => true,
 
 			#[Rail::when("Capability/CommandRelay")]
@@ -603,9 +602,7 @@ pub fn RegisterNativeCommands(
 
 				false
 			},
-		};
-
-		if !Capability_Present {
+		}) {
 			continue;
 		}
 
@@ -682,9 +679,6 @@ pub fn RegisterNativeCommands(
 
 	let ExplorerViewID = "workbench.view.explorer".to_string();
 
-	let ExplorerProvider =
-		Arc::new(FileExplorerViewProvider::New(AppHandle.clone()));
-
 	let _ = ApplicationState.Feature.TreeViews.ActiveTreeViews.insert(
 		ExplorerViewID.clone(),
 		TreeViewStateDTO {
@@ -703,7 +697,9 @@ pub fn RegisterNativeCommands(
 
 			Message:None,
 
-			Provider:Some(ExplorerProvider),
+			Provider:Some(Arc::new(FileExplorerViewProvider::New(
+				AppHandle.clone(),
+			))),
 
 			SideCarIdentifier:None,
 

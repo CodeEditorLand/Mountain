@@ -111,14 +111,19 @@ fn ProxyToOTLP(Body:&[u8]) -> bool {
 
 	let _ = Stream.set_read_timeout(Some(Duration::from_millis(500)));
 
-	let Request = format!(
-		"POST /v1/traces HTTP/1.1\r\nHost: {}\r\nContent-Type: \
-		 application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-		OTLPHost,
-		Body.len(),
-	);
-
-	if Stream.write_all(Request.as_bytes()).is_err() {
+	if Stream
+		.write_all(
+			format!(
+				"POST /v1/traces HTTP/1.1\r\nHost: {}\r\nContent-Type: \
+				 application/json\r\nContent-Length: {}\r\nConnection: \
+				 close\r\n\r\n",
+				OTLPHost,
+				Body.len(),
+			)
+			.as_bytes(),
+		)
+		.is_err()
+	{
 		return false;
 	}
 
@@ -233,8 +238,6 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 				"Content-Type, Authorization, Origin, Accept",
 			);
 
-			let URL = Request.url();
-
 			// The upstream tauri-plugin-localhost `Response` only exposes
 			// `add_header` - no `set_handled` or `set_status` - and
 			// `Request` exposes only `url()`, no `body()`. The OTLP proxy
@@ -248,7 +251,7 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`
 			// before invoking the on_request callback, but the user-set
 			// value via `add_header` overrides it (HashMap insert).
-			match MimeFromURL(URL) {
+			match MimeFromURL(Request.url()) {
 				Some(Mime) => {
 					Response.add_header("Content-Type", Mime);
 				},

@@ -43,11 +43,13 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
-
-	provider.Delete(&PathBuf::from(path), false, false).await.map_err(
-		|e:Error_Common::Enum| format!("Failed to delete file: {}", e),
-	)?;
+	{
+		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		Eliminated
+	}
+	.Delete(&PathBuf::from(path), false, false)
+	.await
+	.map_err(|e:Error_Common::Enum| format!("Failed to delete file: {}", e))?;
 
 	dev_log!("vfs-verbose", "deleted: {}", path);
 

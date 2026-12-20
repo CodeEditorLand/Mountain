@@ -209,15 +209,18 @@ async fn Install_From_Gallery(
 		)
 	})?;
 
-	let Version =
-		Extension.get("version").and_then(Value::as_str).unwrap_or("");
-
-	let Uri =
-		crate::ExtensionManagement::Gallery::Download(&Identifier, Version)
-			.await?;
-
-	ExtensionInstall::Fn(ApplicationHandle.clone(), RunTime.clone(), vec![Uri])
-		.await
+	ExtensionInstall::Fn(
+		ApplicationHandle.clone(),
+		RunTime.clone(),
+		vec![
+			crate::ExtensionManagement::Gallery::Download(
+				&Identifier,
+				Extension.get("version").and_then(Value::as_str).unwrap_or(""),
+			)
+			.await?,
+		],
+	)
+	.await
 }
 
 /// Routes extensions commands. Returns Some(result) for handled commands,

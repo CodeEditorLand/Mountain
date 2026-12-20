@@ -50,14 +50,15 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Destination path must be a string".to_string())?;
 
-	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
-
-	provider
-		.Copy(&PathBuf::from(source), &PathBuf::from(destination), false)
-		.await
-		.map_err(|e:Error_Common::Enum| {
-			format!("Failed to copy file: {} -> {}", source, destination)
-		})?;
+	{
+		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		Eliminated
+	}
+	.Copy(&PathBuf::from(source), &PathBuf::from(destination), false)
+	.await
+	.map_err(|e:Error_Common::Enum| {
+		format!("Failed to copy file: {} -> {}", source, destination)
+	})?;
 
 	dev_log!("vfs-verbose", "copied: {} -> {}", source, destination);
 

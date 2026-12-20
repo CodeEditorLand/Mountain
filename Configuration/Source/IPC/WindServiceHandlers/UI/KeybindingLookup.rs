@@ -34,17 +34,17 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let CommandID = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("keybinding:lookup requires commandId".to_string())?;
-
 	let Binding = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Keybindings
-		.LookupKeybinding(CommandID);
+		.LookupKeybinding(
+			Arguments
+				.first()
+				.and_then(|V| V.as_str())
+				.ok_or("keybinding:lookup requires commandId".to_string())?,
+		);
 
 	Ok(Binding.map(|B| json!(B)).unwrap_or(Value::Null))
 }

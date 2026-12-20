@@ -225,11 +225,10 @@ pub fn AppLifecycleSetup(
 	// work when needed.
 	#[cfg(debug_assertions)]
 	{
-		let WantDevTools = std::env::var("Inspect")
+		if std::env::var("Inspect")
 			.map(|Value| !Value.is_empty() && Value != "0")
-			.unwrap_or(false);
-
-		if WantDevTools {
+			.unwrap_or(false)
+		{
 			dev_log!(
 				"lifecycle",
 				"[UI] [Window] Inspect=1 set: opening DevTools."
@@ -247,11 +246,10 @@ pub fn AppLifecycleSetup(
 
 	#[cfg(debug_assertions)]
 	{
-		let enable_debug_server = std::env::var("DebugServer")
+		if std::env::var("DebugServer")
 			.map(|v| v != "0" && !v.is_empty())
-			.unwrap_or(false);
-
-		if enable_debug_server {
+			.unwrap_or(false)
+		{
 			// DebugServer values: mountain | cocoon | both | 1 (= mountain,
 			// legacy). Mountain port: DebugServerPort or
 			// DebugServerPortMountain (default 9933). Cocoon port:

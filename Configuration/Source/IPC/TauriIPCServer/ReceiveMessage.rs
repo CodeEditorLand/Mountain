@@ -411,10 +411,12 @@ pub(crate) async fn Fn(
 				None => {},
 			}
 
-			let duration = start_time.elapsed();
-
 			ipc_server
-				.RecordPerformanceMetrics(Channel, duration, result.is_ok())
+				.RecordPerformanceMetrics(
+					Channel,
+					start_time.elapsed(),
+					result.is_ok(),
+				)
 				.await;
 
 			result

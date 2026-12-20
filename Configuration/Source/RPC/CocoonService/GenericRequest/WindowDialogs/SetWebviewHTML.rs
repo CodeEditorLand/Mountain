@@ -32,15 +32,15 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
 
-	let HTMLString = M!(Params |> Key("html") |> Texted |> Or("") |> Genic);
-
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
-		json!({ "handle": Handle, "html": HTMLString }),
+
+		json!({ "handle": Handle, "html": M!(Params |> Key("html") |> Texted |> Or("") |> Genic) }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -48,7 +48,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("webview.setHtml: {}", Error),
 			)
 		},

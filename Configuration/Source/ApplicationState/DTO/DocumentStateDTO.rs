@@ -170,12 +170,10 @@ impl DocumentStateDTO {
 			}
 		}
 
-		let Encoding = "utf8".to_string();
-
 		Ok(Self {
 			EOL,
 
-			Encoding,
+			Encoding:"utf8".to_string(),
 
 			IsDirty:false,
 
@@ -448,12 +446,10 @@ fn PositionToOffset(
 		// Column is in character positions, convert to byte offset
 		let CurrentLine = Lines[*LineNumber];
 
-		let CharOffset = CurrentLine
+		Offset += CurrentLine
 			.char_indices()
 			.nth(*Column)
 			.map_or(CurrentLine.len(), |(offset, _)| offset);
-
-		Offset += CharOffset;
 	}
 
 	Offset
@@ -478,11 +474,12 @@ mod Test {
 	/// document untouched, and must not be forwarded to Cocoon.
 	#[test]
 	fn stale_change_is_stale_and_not_notified() {
-		let URI = Url::parse("file:///test/stale.txt").unwrap();
-
-		let mut Document =
-			DocumentStateDTO::Create(URI, None, "alpha\nbeta".to_string())
-				.unwrap();
+		let mut Document = DocumentStateDTO::Create(
+			Url::parse("file:///test/stale.txt").unwrap(),
+			None,
+			"alpha\nbeta".to_string(),
+		)
+		.unwrap();
 
 		let Outcome = Document
 			.ApplyChanges(Document.Version, &json!("gamma"), true)
@@ -502,31 +499,33 @@ mod Test {
 	/// clean again.
 	#[test]
 	fn document_state_tracks_dirty_state_from_change_flags() {
-		let URI = Url::parse("file:///test/dirty.txt").unwrap();
-
-		let mut Document =
-			DocumentStateDTO::Create(URI, None, "alpha".to_string()).unwrap();
-
-		assert!(!Document.IsDirty);
-
-		let CleanOutcome =
-			Document.ApplyChanges(2, &json!("alpha"), false).unwrap();
-
-		assert_eq!(CleanOutcome, ApplyOutcome::Applied);
+		let mut Document = DocumentStateDTO::Create(
+			Url::parse("file:///test/dirty.txt").unwrap(),
+			None,
+			"alpha".to_string(),
+		)
+		.unwrap();
 
 		assert!(!Document.IsDirty);
 
-		let DirtyOutcome =
-			Document.ApplyChanges(3, &json!("alpha beta"), true).unwrap();
+		assert_eq!(
+			Document.ApplyChanges(2, &json!("alpha"), false).unwrap(),
+			ApplyOutcome::Applied
+		);
 
-		assert_eq!(DirtyOutcome, ApplyOutcome::Applied);
+		assert!(!Document.IsDirty);
+
+		assert_eq!(
+			Document.ApplyChanges(3, &json!("alpha beta"), true).unwrap(),
+			ApplyOutcome::Applied
+		);
 
 		assert!(Document.IsDirty);
 
-		let UndoOutcome =
-			Document.ApplyChanges(4, &json!("alpha"), false).unwrap();
-
-		assert_eq!(UndoOutcome, ApplyOutcome::Applied);
+		assert_eq!(
+			Document.ApplyChanges(4, &json!("alpha"), false).unwrap(),
+			ApplyOutcome::Applied
+		);
 
 		assert!(!Document.IsDirty);
 	}

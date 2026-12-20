@@ -76,9 +76,9 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match M!(Argument |> Key("external") |> Texted) {
 		Some(External) => {
 			if External.starts_with("file://") {
-				let Stripped = External.trim_start_matches("file://");
-
-				return Ok(NormalizeURIPath(Stripped));
+				return Ok(NormalizeURIPath(
+					External.trim_start_matches("file://"),
+				));
 			}
 		},
 
@@ -124,9 +124,7 @@ fn ResolveUserdataPath(Path:&str) -> String {
 		return Path.to_string();
 	}
 
-	let UserDataBase = get_userdata_base_dir();
-
-	let Resolved = format!("{}{}", UserDataBase, Path);
+	let Resolved = format!("{}{}", get_userdata_base_dir(), Path);
 
 	dev_log!("vfs", "resolve_userdata: {} -> {}", Path, Resolved);
 
@@ -154,10 +152,11 @@ fn ResolveStaticApplicationPath(Path:&str) -> String {
 
 	match get_static_application_root() {
 		Some(Root) => {
-			let Relative =
-				Normalized.strip_prefix("/Static/Application").unwrap_or("");
-
-			let Resolved = format!("{}/Static/Application{}", Root, Relative);
+			let Resolved = format!(
+				"{}/Static/Application{}",
+				Root,
+				Normalized.strip_prefix("/Static/Application").unwrap_or("")
+			);
 
 			dev_log!("vfs", "resolve_static: {} -> {}", Path, Resolved);
 
@@ -192,25 +191,28 @@ mod Test {
 	/// `fsPath` wins over `path` when both are present.
 	#[test]
 	fn test_fspath_preferred_over_path() {
-		let Argument = json!({ "fsPath": "/tmp/from-fspath.txt", "path": "/tmp/from-path.txt" });
-
-		assert_eq!(Fn(&Argument).unwrap(), "/tmp/from-fspath.txt");
+		assert_eq!(
+			Fn(
+				&json!({ "fsPath": "/tmp/from-fspath.txt", "path": "/tmp/from-path.txt" })
+			)
+			.unwrap(),
+			"/tmp/from-fspath.txt"
+		);
 	}
 
 	/// A percent-encoded `path` is decoded as UTF-8.
 	#[test]
 	fn test_path_percent_decoding() {
-		let Argument = json!({ "path": "/tmp/caf%C3%A9%20menu.txt" });
-
-		assert_eq!(Fn(&Argument).unwrap(), "/tmp/café menu.txt");
+		assert_eq!(
+			Fn(&json!({ "path": "/tmp/caf%C3%A9%20menu.txt" })).unwrap(),
+			"/tmp/café menu.txt"
+		);
 	}
 
 	/// A `file://` `external` has the scheme stripped.
 	#[test]
 	fn test_external_strips_file_scheme() {
-		let Argument = json!({ "external": "file:///x" });
-
-		assert_eq!(Fn(&Argument).unwrap(), "/x");
+		assert_eq!(Fn(&json!({ "external": "file:///x" })).unwrap(), "/x");
 	}
 
 	/// A numeric argument is refused with the path error message.

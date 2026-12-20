@@ -46,12 +46,10 @@ pub fn Fn() -> Result<Value, String> {
 				kCGEventKeyDown,
 			);
 
-			let Mouse = CGEventSourceSecondsSinceLastEventType(
+			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
 				kCGEventLeftMouseDown,
-			);
-
-			Key.min(Mouse)
+			))
 		};
 
 		if Idle > 60.0 { Ok(json!("idle")) } else { Ok(json!("active")) }

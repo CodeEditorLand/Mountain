@@ -161,12 +161,10 @@ impl ConfigurationBridge {
 		let config_provider:Arc<dyn Configuration::Provider::Trait> =
 			self.runtime.Environment.Require();
 
-		let config = M!(config_provider
+		Ok(M!(config_provider
 			.GetConfigurationValue(None, Overrides::Struct::default())
 			.await
-			|> Context("Failed to get Mountain configuration"))?;
-
-		Ok(config)
+			|> Context("Failed to get Mountain configuration"))?)
 	}
 
 	/// Update Mountain's configuration
@@ -313,17 +311,7 @@ impl ConfigurationBridge {
 			"wind-machine-fallback".to_string()
 		});
 
-		let session_id = self.GenerateSessionID().await.unwrap_or_else(|e| {
-			dev_log!(
-				"config",
-				"warn: [ConfigurationBridge] Failed to generate session ID: {}",
-				e
-			);
-
-			"wind-session-fallback".to_string()
-		});
-
-		let mountain_config = serde_json::json!({
+		Ok(serde_json::json!({
 			"app_root": wind_config.app_root,
 			"arch": wind_config.arch,
 			"backup_path": M!(wind_config.backup_path |> Default),
@@ -332,14 +320,22 @@ impl ConfigurationBridge {
 			"log_level": wind_config.log_level,
 			"machine_id": machine_id,
 			"platform": wind_config.platform,
-			"session_id": session_id,
+			"session_id": self.GenerateSessionID().await.unwrap_or_else(|e| {
+			dev_log!(
+				"config",
+
+				"warn: [ConfigurationBridge] Failed to generate session ID: {}",
+
+				e
+			);
+
+			"wind-session-fallback".to_string()
+		}),
 			"tmp_dir": wind_config.temp_path,
 			"user_data_dir": wind_config.user_data_path,
 			"window_id": wind_config.window_id.to_string(),
 			"zoom_level": wind_config.zoom_level.unwrap_or(0.0),
-		});
-
-		Ok(mountain_config)
+		}))
 	}
 
 	/// Synchronize configuration between Mountain and Wind
@@ -356,11 +352,11 @@ impl ConfigurationBridge {
 		// Convert to Wind format
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
-		let wind_config =
-			service_adapter.ConvertToWindConfiguration(mountain_config).await?;
-
 		// Send configuration to Wind via IPC
-		self.SendConfigurationToWind(wind_config).await?;
+		self.SendConfigurationToWind(
+			service_adapter.ConvertToWindConfiguration(mountain_config).await?,
+		)
+		.await?;
 
 		dev_log!("config", "[ConfigurationBridge] Configuration synchronized");
 
@@ -417,11 +413,11 @@ impl ConfigurationBridge {
 		);
 
 		// Parse Wind configuration
-		let wind_config:WindDesktopConfiguration = M!(serde_json::from_value(new_config)
-				|> Context("Failed to parse Wind configuration"))?;
 
 		// Update Mountain configuration
-		self.UpdateConfigurationFromWind(wind_config).await?;
+		self.UpdateConfigurationFromWind({ let Eliminated: WindDesktopConfiguration = M!(serde_json::from_value(new_config)
+
+				|> Context("Failed to parse Wind configuration"))?; Eliminated }).await?;
 
 		dev_log!(
 			"config",
@@ -447,7 +443,7 @@ impl ConfigurationBridge {
 
 		let is_valid = !mountain_config.is_null();
 
-		let status = ConfigurationStatus {
+		Ok(ConfigurationStatus {
 			configuration_keys:match mountain_config.as_object() {
 				Some(obj) => obj.keys().map(|k| k.clone()).collect(),
 
@@ -460,9 +456,7 @@ impl ConfigurationBridge {
 				.duration_since(std::time::UNIX_EPOCH)
 				|> Map(|Each| Each.as_millis() as u64)
 				|> Default),
-		};
-
-		Ok(status)
+		})
 	}
 
 	/// Generate a machine ID from the platform serial or UUID, falling back to
@@ -481,9 +475,9 @@ impl ConfigurationBridge {
 				|> Context("Failed to execute system_profiler"))?;
 
 			if result.status.success() {
-				let output_str = String::from_utf8_lossy(&result.stdout);
-
-				match serde_json::from_str::<serde_json::Value>(&output_str) {
+				match serde_json::from_str::<serde_json::Value>(
+					&String::from_utf8_lossy(&result.stdout),
+				) {
 					Ok(json) => {
 						match json["SPHardwareDataType"][0]["serial_number"]
 							.as_str()
@@ -563,12 +557,14 @@ impl ConfigurationBridge {
 		let hostname = M!(M!(hostname::get() |> Context("Failed to get hostname"))?
 				|> Lossy);
 
-		let timestamp = M!(std::time::SystemTime::now()
+		Ok(format!(
+			"fallback-{}-{}",
+			hostname,
+			M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
-			|> Default);
-
-		Ok(format!("fallback-{}-{}", hostname, timestamp))
+			|> Default)
+		))
 	}
 
 	/// Generate a session ID from a SHA-256 hash of timestamp, random sample
@@ -579,29 +575,28 @@ impl ConfigurationBridge {
 		// Hash timestamp, random sample and process id, then keep 16 hex chars.
 		let random_part:u64 = rand::random();
 
-		let timestamp = M!(SystemTime::now()
-			.duration_since(UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis())
-			|> Default);
-
 		// Get process ID for additional uniqueness
-		let process_id = std::process::id();
 
 		// Create a hash-based session ID
-		let session_data =
-			format!("{}:{}:{}", timestamp, random_part, process_id);
+		let session_data = format!(
+			"{}:{}:{}",
+			M!(SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			|> Map(|Each| Each.as_millis())
+			|> Default),
+			random_part,
+			std::process::id()
+		);
 
 		let mut hasher = sha2::Sha256::new();
 
 		hasher.update(session_data.as_bytes());
 
-		let result = hasher.finalize();
-
 		// Convert to hex string and take first 16 characters. sha2 0.11
 		// dropped the `LowerHex` impl from `Digest::finalize()`'s output
 		// (now `hybrid_array::Array`); `hex::encode` produces the same
 		// lowercase-hex string the old `format!("{:x}", ...)` emitted.
-		let hex_string = hex::encode(result);
+		let hex_string = hex::encode(hasher.finalize());
 
 		let session_id = hex_string.chars().take(16).collect::<String>();
 
@@ -712,10 +707,10 @@ pub async fn save_configuration_data(
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		Some(runtime) => {
-			let bridge = ConfigurationBridge::new(runtime.inner().clone());
-
 			// Update Mountain configuration with the new data
-			bridge.UpdateMountainConfiguration(config_data).await?;
+			ConfigurationBridge::new(runtime.inner().clone())
+				.UpdateMountainConfiguration(config_data)
+				.await?;
 
 			dev_log!(
 				"config",
@@ -771,9 +766,7 @@ pub async fn mountain_synchronize_configuration(
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		Some(runtime) => {
-			let bridge = ConfigurationBridge::new(runtime.inner().clone());
-
-			bridge
+			ConfigurationBridge::new(runtime.inner().clone())
 				.SynchronizeConfiguration()
 				.await
 				.map(|_| serde_json::json!({ "status": "success" }))
@@ -799,11 +792,13 @@ pub async fn mountain_get_configuration_status(
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		Some(runtime) => {
-			let bridge = ConfigurationBridge::new(runtime.inner().clone());
-
-			bridge.GetConfigurationStatus().await.map(|status| {
-				serde_json::to_value(status).unwrap_or(serde_json::Value::Null)
-			})
+			ConfigurationBridge::new(runtime.inner().clone())
+				.GetConfigurationStatus()
+				.await
+				.map(|status| {
+					serde_json::to_value(status)
+						.unwrap_or(serde_json::Value::Null)
+				})
 		},
 
 		None => Err("ApplicationRunTime not found".to_string()),

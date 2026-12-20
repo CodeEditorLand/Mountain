@@ -83,9 +83,7 @@ fn ComputeOSProperties() -> Value {
 				.output()
 				.ok()
 				.map(|O| {
-					let Output = String::from_utf8_lossy(&O.stdout);
-
-					Output
+					String::from_utf8_lossy(&O.stdout)
 						.split('[')
 						.nth(1)
 						.and_then(|S| S.split(']').next())

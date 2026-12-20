@@ -92,7 +92,8 @@ pub(crate) fn Fn(
 		.collect();
 
 	// Use tokio runtime to make the request
-	let result = std::thread::spawn(move || {
+
+	std::thread::spawn(move || {
 		let rt = M!(tokio::runtime::Runtime::new()
 			|> Context("Failed to create runtime"))?;
 
@@ -107,25 +108,29 @@ pub(crate) fn Fn(
 				|> Context("Failed to connect"))?;
 
 			// Build HTTP request
-			let mut request_str = format!(
+			let mut request_str = Hosted::Text::Builder::New();
+
+			request_str.Text(&format!(
 				"{} {} HTTP/1.1\r\nHost: {}\r\n",
 				method.as_str(),
 				path,
 				host
-			);
+			));
 
 			// Add headers
 			for (name, value) in &headers {
-				request_str.push_str(&format!("{}: {}\r\n", name, value));
+				request_str.Text(&format!("{}: {}\r\n", name, value));
 			}
 
 			// Add Content-Length if there's a body
 			if !body.is_empty() {
 				request_str
-					.push_str(&format!("Content-Length: {}\r\n", body.len()));
+					.Text(&format!("Content-Length: {}\r\n", body.len()));
 			}
 
-			request_str.push_str("\r\n");
+			request_str.Text("\r\n");
+
+			let request_str = request_str.Finish();
 
 			// Send request
 			M!(stream.write_all(request_str.as_bytes()).await
@@ -181,10 +186,9 @@ pub(crate) fn Fn(
 									.parse::<usize>()
 								{
 									Ok(cl) => {
-										let body_expected =
-											headers_end + 4 + cl;
-
-										if buffer.len() >= body_expected {
+										if buffer.len()
+											>= (headers_end + 4 + cl)
+										{
 											break;
 										}
 									},
@@ -215,7 +219,5 @@ pub(crate) fn Fn(
 		})
 	})
 	.join()
-	.map_err(|e| format!("Thread panicked: {:?}", e))?;
-
-	result
+	.map_err(|e| format!("Thread panicked: {:?}", e))?
 }

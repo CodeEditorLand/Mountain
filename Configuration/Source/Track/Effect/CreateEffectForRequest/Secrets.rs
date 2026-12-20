@@ -71,9 +71,7 @@ fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 		None => {
 			let Key = StringAt(Parameters, 0);
 
-			let ExtensionID = StringAtOr(Parameters, 2, "unknown");
-
-			(Key, ExtensionID)
+			(Key, StringAtOr(Parameters, 2, "unknown"))
 		},
 	}
 }

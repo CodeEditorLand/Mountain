@@ -77,9 +77,7 @@ pub(super) async fn GetConfigurationValue(
 	// VS Code uses `[rust]`, `[typescript]`, etc. as top-level keys.
 	let configuration_value = match overrides.OverrideIdentifier {
 		Some(ref lang_id) => {
-			let lang = lang_id.as_str();
-
-			let lang_block_key = format!("[{}]", lang);
+			let lang_block_key = format!("[{}]", lang_id.as_str());
 
 			match configuration_guard
 				.get(&lang_block_key)

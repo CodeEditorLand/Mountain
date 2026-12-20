@@ -57,15 +57,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		let FileType = Entry.file_type().await.map_err(|E| E.to_string())?;
 
-		let TypeValue = if FileType.is_symlink() {
-			64
-		} else if FileType.is_dir() {
-			2
-		} else {
-			1
-		};
-
-		Result.push(json!([Name, TypeValue]));
+		Result.push(json!([
+			Name,
+			(if FileType.is_symlink() {
+				64
+			} else if FileType.is_dir() {
+				2
+			} else {
+				1
+			})
+		]));
 	}
 
 	Ok(json!(Result))

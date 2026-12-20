@@ -237,12 +237,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("reveal held OutputChannels across emit")
-			.expect("reveal thread panicked");
-
-		assert!(Emitted);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("reveal held OutputChannels across emit")
+				.expect("reveal thread panicked")
+		);
 
 		assert!(
 			Observer.read("build", |_, State| State.IsVisible).unwrap_or(false)
@@ -274,12 +274,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("close held OutputChannels across emit")
-			.expect("close thread panicked");
-
-		assert!(Emitted);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("close held OutputChannels across emit")
+				.expect("close thread panicked")
+		);
 
 		assert!(
 			!Observer.read("build", |_, State| State.IsVisible).unwrap_or(true)

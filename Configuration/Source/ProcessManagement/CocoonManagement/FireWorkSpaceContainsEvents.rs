@@ -29,7 +29,8 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// scanned extension registry, match each against the workspace folders
 	// with a walk bounded by depth 3 and 4096 entries per folder, and fire
 	// matches via `$activateByEvent`.
-	let WorkSpacePatterns = {
+
+	let (WorkSpaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) = {
 		let AppState = &Environment.ApplicationState;
 
 		let Folders:Vec<std::path::PathBuf> = AppState
@@ -71,9 +72,6 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 		(Folders, Patterns)
 	};
-
-	let (WorkSpaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) =
-		WorkSpacePatterns;
 
 	if !WorkSpaceFolders.is_empty() && !Patterns.is_empty() {
 		let Matched = super::FindMatchingWorkSpaceContainsPatterns::Fn(

@@ -24,11 +24,11 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Message =
 		M!(Params |> Key("message") |> Texted |> Map(|S| S.to_string()));
 
-	let Increment = M!(Option_Float(Params, "increment"));
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://progress/update",
-		json!({ "id": ID, "increment": Increment, "message": Message }),
+
+		json!({ "id": ID, "increment": M!(Option_Float(Params, "increment")), "message": Message }),
 	);
 }

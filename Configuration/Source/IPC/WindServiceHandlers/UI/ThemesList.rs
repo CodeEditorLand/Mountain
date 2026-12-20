@@ -27,14 +27,12 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Never returns `Err`.
 pub async fn Fn(_runtime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Themes = vec![
-		json!({ "id": "Default Dark Modern", "label": "Default Dark Modern", "kind": "dark" }),
-		json!({ "id": "Default Light Modern", "label": "Default Light Modern", "kind": "light" }),
-		json!({ "id": "Default Dark+", "label": "Default Dark+", "kind": "dark" }),
-		json!({ "id": "Default Light+", "label": "Default Light+", "kind": "light" }),
-		json!({ "id": "High Contrast", "label": "High Contrast", "kind": "highContrast" }),
-		json!({ "id": "High Contrast Light", "label": "High Contrast Light", "kind": "highContrastLight" }),
-	];
-
-	Ok(json!(Themes))
+	Ok(json!(vec![
+		json!({ "id": "Default Dark Modern", "kind": "dark", "label": "Default Dark Modern" }),
+		json!({ "id": "Default Light Modern", "kind": "light", "label": "Default Light Modern" }),
+		json!({ "id": "Default Dark+", "kind": "dark", "label": "Default Dark+" }),
+		json!({ "id": "Default Light+", "kind": "light", "label": "Default Light+" }),
+		json!({ "id": "High Contrast", "kind": "highContrast", "label": "High Contrast" }),
+		json!({ "id": "High Contrast Light", "kind": "highContrastLight", "label": "High Contrast Light" }),
+	]))
 }

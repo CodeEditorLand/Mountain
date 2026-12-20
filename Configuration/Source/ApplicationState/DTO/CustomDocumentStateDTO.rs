@@ -168,17 +168,14 @@ mod Test {
 	/// A view type longer than 256 bytes is refused.
 	#[test]
 	fn test_invalid_view_type_length() {
-		let URI = Url::parse("file:///test/document.md").unwrap();
-
-		let LongViewType = "a".repeat(257);
-
-		let dto = CustomDocumentStateDTO::New(
-			URI,
-			LongViewType,
-			"sidecar-123".to_string(),
-			true,
+		assert!(
+			CustomDocumentStateDTO::New(
+				Url::parse("file:///test/document.md").unwrap(),
+				"a".repeat(257),
+				"sidecar-123".to_string(),
+				true,
+			)
+			.is_err()
 		);
-
-		assert!(dto.is_err());
 	}
 }

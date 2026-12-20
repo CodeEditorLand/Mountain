@@ -35,12 +35,12 @@ pub async fn Fn(
 ) -> Result<Response<ProvideCodeLensesResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing code lenses");
 
-	let DocumentURI = Url::parse(
-		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
-	)
-	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
-	let Forward = Service.Environment.ProvideCodeLenses(DocumentURI);
+	let Forward = Service.Environment.ProvideCodeLenses(
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+	);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideCodeLenses", Forward)

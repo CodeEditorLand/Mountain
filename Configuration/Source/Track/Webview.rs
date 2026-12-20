@@ -43,24 +43,24 @@ pub async fn MountainWebviewPostMessageFromGuest(
 
 	Message:Value,
 ) -> Result<(), String> {
-	let IPC:Arc<dyn IPC::Provider::Trait> = {
-		let RunTime = ApplicationHandle
-			.state::<Arc<ApplicationRunTime>>()
-			.inner()
-			.clone();
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = {
+			let RunTime = ApplicationHandle
+				.state::<Arc<ApplicationRunTime>>()
+				.inner()
+				.clone();
 
-		RunTime.Environment.Require()
-	};
-
-	let RPCResult = IPC
-		.SendNotificationToSideCar(
-			"cocoon-main".into(),
-			"$onDidReceiveMessage".into(),
-			json!([Handle, Message]),
-		)
-		.await;
-
-	match RPCResult {
+			RunTime.Environment.Require()
+		};
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".into(),
+		"$onDidReceiveMessage".into(),
+		json!([Handle, Message]),
+	)
+	.await
+	{
 		Err(Error) => {
 			dev_log!(
 				"ipc",

@@ -91,17 +91,24 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 		);
 	}));
 
-	let service = M!(Take_Some_Or(registry.lookup(&domain), s, {
-		dev_log!("lifecycle", "warn: [Scheme] Service not found: {}", domain);
-
-		return BuildErrorResponse(
-			404,
-			&format!("Not Found: Service {} not registered", domain),
-		);
-	}));
-
 	// Build local service URL
-	let local_url = format!("http://127.0.0.1:{}{}", service.port, path);
+	let local_url = format!(
+		"http://127.0.0.1:{}{}",
+		M!(Take_Some_Or(registry.lookup(&domain), s, {
+			dev_log!(
+				"lifecycle",
+				"warn: [Scheme] Service not found: {}",
+				domain
+			);
+
+			return BuildErrorResponse(
+				404,
+				&format!("Not Found: Service {} not registered", domain),
+			);
+		}))
+		.port,
+		path
+	);
 
 	dev_log!(
 		"lifecycle",
@@ -112,10 +119,9 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	);
 
 	// Forward request to local service
-	let result =
-		ForwardHTTPRequest::Fn(&local_url, request, request.method().clone());
 
-	match result {
+	match ForwardHTTPRequest::Fn(&local_url, request, request.method().clone())
+	{
 		Ok((status, body, headers)) => {
 			// Clone body before using it
 			let body_bytes = body.clone();
@@ -128,7 +134,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			// asset extension and upstream returned non-2xx.
 			let LowerPath = path.to_ascii_lowercase();
 
-			let IsAssetRequest = LowerPath.ends_with(".js")
+			if (LowerPath.ends_with(".js")
 				|| LowerPath.ends_with(".mjs")
 				|| LowerPath.ends_with(".cjs")
 				|| LowerPath.ends_with(".json")
@@ -140,15 +146,15 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				|| LowerPath.ends_with(".woff")
 				|| LowerPath.ends_with(".woff2")
 				|| LowerPath.ends_with(".ttf")
-				|| LowerPath.ends_with(".otf");
-
-			let UpstreamSaysHTML = headers
-				.get("content-type")
-				.map(|V| V.to_ascii_lowercase().contains("text/html"))
-				.unwrap_or(false);
-
-			if IsAssetRequest
-				&& (status == 404 || (status >= 400 && UpstreamSaysHTML))
+				|| LowerPath.ends_with(".otf"))
+				&& (status == 404
+					|| (status >= 400
+						&& headers
+							.get("content-type")
+							.map(|V| {
+								V.to_ascii_lowercase().contains("text/html")
+							})
+							.unwrap_or(false)))
 			{
 				dev_log!(
 					"scheme-assets",
@@ -227,21 +233,20 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 				let etag = headers.get("etag").cloned();
 
-				let last_modified = headers.get("last-modified").cloned();
+				SetCached(
+					&path,
+					CacheEntry {
+						body,
 
-				let entry = CacheEntry {
-					body,
+						cache_control,
 
-					cache_control,
+						content_type,
 
-					content_type,
+						etag,
 
-					etag,
-
-					last_modified,
-				};
-
-				SetCached(&path, entry);
+						last_modified:headers.get("last-modified").cloned(),
+					},
+				);
 
 				dev_log!("lifecycle", "[Scheme] Cached response for: {}", path);
 			}

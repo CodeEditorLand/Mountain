@@ -34,45 +34,46 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	use Common::UserInterface::DTO::InputBox;
 
-	let Options = InputBox::Struct {
-		IgnoreFocusOut:None,
+	match Environment
+		.ShowInputBox(Some(InputBox::Struct {
+			IgnoreFocusOut:None,
 
-		IsPassword:Some(M!(
-			Params
-				|> Key(0)
-				|> Child("password")
-				|> Flagged
-				|> Default
-		)),
+			IsPassword:Some(M!(
+				Params
+					|> Key(0)
+					|> Child("password")
+					|> Flagged
+					|> Default
+			)),
 
-		PlaceHolder:M!(
-			Params
-				|> Key(0)
-				|> Child("placeHolder")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
+			PlaceHolder:M!(
+				Params
+					|> Key(0)
+					|> Child("placeHolder")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
 
-		Prompt:M!(
-			Params
-				|> Key(0)
-				|> Child("prompt")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
+			Prompt:M!(
+				Params
+					|> Key(0)
+					|> Child("prompt")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
 
-		Title:None,
+			Title:None,
 
-		Value:M!(
-			Params
-				|> Key(0)
-				|> Child("value")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
-	};
-
-	match Environment.ShowInputBox(Some(Options)).await {
+			Value:M!(
+				Params
+					|> Key(0)
+					|> Child("value")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
+		}))
+		.await
+	{
 		Ok(Some(Text)) => {
 			super::super::FileSystem::Ok::Fn(RequestID, &json!(Text))
 		},

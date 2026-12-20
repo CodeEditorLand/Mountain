@@ -132,10 +132,11 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// `VsixInstaller::InstallVsix` for local VSIX drops and by the scan
 	// path list in `ScanPathConfigure`. Resolved through the
 	// `Utilities::FiddeeRoot` atom so the dotfile name lives in one place.
-	let UserRoot = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-		.join("extensions");
 
-	if Normalised == UserRoot {
+	if Normalised
+		== crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+			.join("extensions")
+	{
 		return true;
 	}
 
@@ -148,9 +149,7 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// a user-scope root so the classifier matches the scan-path config.
 	match dirs::home_dir() {
 		Some(Home) => {
-			let LandLegacy = Home.join(".land").join("extensions");
-
-			if Normalised == LandLegacy {
+			if Normalised == Home.join(".land").join("extensions") {
 				return true;
 			}
 		},

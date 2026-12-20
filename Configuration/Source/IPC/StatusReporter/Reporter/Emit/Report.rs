@@ -49,25 +49,21 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let HealthStatus = Read::Health::Fn(Reporter)?;
 
-	let Comprehensive = ComprehensiveStatusReport {
-		basic_status:Report.clone(),
+	match Reporter.runtime.Environment.ApplicationHandle.emit(
+		"ipc-status-report",
+		&ComprehensiveStatusReport {
+			basic_status:Report.clone(),
 
-		health_status:HealthStatus.clone(),
+			health_status:HealthStatus.clone(),
 
-		performance_metrics:PerformanceMetrics.clone(),
+			performance_metrics:PerformanceMetrics.clone(),
 
-		timestamp:M!(SystemTime::now()
+			timestamp:M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default),
-	};
-
-	match Reporter
-		.runtime
-		.Environment
-		.ApplicationHandle
-		.emit("ipc-status-report", &Comprehensive)
-	{
+		},
+	) {
 		Ok(()) => {},
 
 		Err(Error) => {

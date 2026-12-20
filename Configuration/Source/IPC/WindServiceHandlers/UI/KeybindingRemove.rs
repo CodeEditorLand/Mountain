@@ -31,17 +31,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let CommandID = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("keybinding:remove requires commandId".to_string())?;
-
-	RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Keybindings
-		.RemoveKeybinding(CommandID);
+	RunTime.Environment.ApplicationState.Feature.Keybindings.RemoveKeybinding(
+		Arguments
+			.first()
+			.and_then(|V| V.as_str())
+			.ok_or("keybinding:remove requires commandId".to_string())?,
+	);
 
 	Ok(Value::Null)
 }

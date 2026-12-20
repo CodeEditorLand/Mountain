@@ -93,9 +93,12 @@ async fn UpdateConfigurationValueAndNotify(
 			"keys": [KeyForEvents.clone()],
 		});
 
-		let AppHandle = run_time.Environment.ApplicationHandle.clone();
-
-		match AppHandle.emit("sky://configuration/changed", Payload.clone()) {
+		match run_time
+			.Environment
+			.ApplicationHandle
+			.clone()
+			.emit("sky://configuration/changed", Payload.clone())
+		{
 			Err(Error) => {
 				dev_log!(
 					"config",
@@ -108,16 +111,17 @@ async fn UpdateConfigurationValueAndNotify(
 			Ok(_) => {},
 		}
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> =
-			run_time.Environment.Require();
-
-		match IPCProvider
-			.SendNotificationToSideCar(
-				"cocoon-main".to_string(),
-				"configuration.change".to_string(),
-				Payload,
-			)
-			.await
+		match {
+			let Eliminated:Arc<dyn IPC::Provider::Trait> =
+				run_time.Environment.Require();
+			Eliminated
+		}
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"configuration.change".to_string(),
+			Payload,
+		)
+		.await
 		{
 			Err(Error) => {
 				dev_log!(

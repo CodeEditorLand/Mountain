@@ -102,9 +102,7 @@ impl OutputChannelStateDTO {
 	///
 	/// Returns an error when the append would exceed 10,000,000 bytes.
 	pub fn Append(&mut self, Content:&str) -> Result<(), String> {
-		let NewSize = self.Buffer.len() + Content.len();
-
-		if NewSize > MaxBufferSize {
+		if (self.Buffer.len() + Content.len()) > MaxBufferSize {
 			return Err(format!(
 				"Buffer would exceed maximum size of {} bytes",
 				MaxBufferSize

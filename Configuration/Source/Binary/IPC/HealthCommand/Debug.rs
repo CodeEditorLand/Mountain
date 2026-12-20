@@ -30,9 +30,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn cocoon_debug_service_health(
 	app_handle:tauri::AppHandle,
 ) -> Result<bool, String> {
-	let Connected = Vine::Client::IsClientConnected::Fn("cocoon-main");
-
-	match Connected {
+	match Vine::Client::IsClientConnected::Fn("cocoon-main") {
 		true => Ok(true),
 
 		false => {

@@ -115,9 +115,7 @@ pub async fn Fn(
 	let GenerationAtRead = ScanGeneration.load(Ordering::SeqCst);
 
 	{
-		let Guard = InstalledCache[CacheSlot].lock();
-
-		match Guard.as_ref() {
+		match InstalledCache[CacheSlot].lock().as_ref() {
 			Some((Generation, Cached)) => {
 				if *Generation == GenerationAtRead {
 					let Count =

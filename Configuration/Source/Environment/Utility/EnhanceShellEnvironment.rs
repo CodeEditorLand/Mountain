@@ -70,14 +70,14 @@ pub fn Begin() -> Option<Probe> {
 	// typically extend PATH. `-l` (login) loads `~/.zprofile` /
 	// `~/.bash_profile` where Homebrew, NVM, and similar set their
 	// roots. `-c env` prints every var the shell knows.
-	let Output = std::process::Command::new(&Shell)
+
+	match std::process::Command::new(&Shell)
 		.args(["-ilc", "env"])
 		.stdin(std::process::Stdio::null())
 		.stdout(std::process::Stdio::piped())
 		.stderr(std::process::Stdio::null())
-		.spawn();
-
-	match Output {
+		.spawn()
+	{
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,
 		// blocking `read`) doesn't stall boot. 800 ms from spawn keeps
 		// the worst-case main-thread stall under one frame of perceived

@@ -38,12 +38,12 @@ pub async fn Fn(
 ) -> Result<Response<ProvideDocumentSymbolsResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing document symbols");
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
-	let Forward = Service.Environment.ProvideDocumentSymbols(DocumentURI);
+	let Forward = Service.Environment.ProvideDocumentSymbols(
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+	);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideDocumentSymbols", Forward).await,

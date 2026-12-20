@@ -24,10 +24,11 @@ use crate::dev_log;
 pub async fn Fn() -> Result<Value, String> {
 	match Latest_Release().await {
 		Ok(Release) => {
-			let Tag = Release.get("tag").and_then(Value::as_str).unwrap_or("");
-
 			Ok(json!(matches!(
-				Compare_Version(Tag, &Current_Version()),
+				Compare_Version(
+					Release.get("tag").and_then(Value::as_str).unwrap_or(""),
+					&Current_Version()
+				),
 				Ordering::Less | Ordering::Equal
 			)))
 		},

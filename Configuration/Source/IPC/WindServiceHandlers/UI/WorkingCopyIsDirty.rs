@@ -31,13 +31,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("workingCopy:isDirty requires uri".to_string())?;
-
-	let IsDirty =
-		RunTime.Environment.ApplicationState.Feature.WorkingCopy.IsDirty(URI);
-
-	Ok(json!(IsDirty))
+	Ok(json!(
+		RunTime.Environment.ApplicationState.Feature.WorkingCopy.IsDirty(
+			Arguments
+				.first()
+				.and_then(|V| V.as_str())
+				.ok_or("workingCopy:isDirty requires uri".to_string())?
+		)
+	))
 }

@@ -80,17 +80,16 @@ pub async fn Fn(
 		Character
 	);
 
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let Forward = Service.Environment.PrepareTypeHierarchy(
+		Url::parse(URI).map_err(|E| {
+			Status::invalid_argument(format!("Invalid URI: {}", E))
+		})?,
+		Common::LanguageFeature::DTO::Position::Struct {
+			Column:Character,
 
-	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
-		Column:Character,
-
-		LineNumber:Line,
-	};
-
-	let Forward =
-		Service.Environment.PrepareTypeHierarchy(DocumentURI, PositionDTO_);
+			LineNumber:Line,
+		},
+	);
 
 	let Outcome = match Service
 		.RunCancellable("PrepareTypeHierarchy", Forward)

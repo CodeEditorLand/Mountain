@@ -48,13 +48,12 @@ pub async fn GetUserKeybindings(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let UserKeybindingsPath = M!(ApplicationHandle
+	Ok(json!({ "keybindings": (match RunTime.Run(ReadFile(M!(ApplicationHandle
 		.path()
 		.app_config_dir()
-		|> Context("Cannot find app config dir"))?
-	.join("keybindings.json");
 
-	let Keybindings = match RunTime.Run(ReadFile(UserKeybindingsPath)).await {
+		|> Context("Cannot find app config dir"))?
+	.join("keybindings.json"))).await {
 		Ok(Content) => {
 			match serde_json::from_slice::<Value>(&Content) {
 				Ok(Value::Array(Rules)) => Rules,
@@ -62,6 +61,7 @@ pub async fn GetUserKeybindings(
 				Ok(_) => {
 					dev_log!(
 						"keybinding",
+
 						"warn: keybindings.json is not an array"
 					);
 
@@ -71,7 +71,9 @@ pub async fn GetUserKeybindings(
 				Err(Error) => {
 					dev_log!(
 						"keybinding",
+
 						"warn: keybindings.json is malformed: {}",
+
 						Error
 					);
 
@@ -82,7 +84,5 @@ pub async fn GetUserKeybindings(
 
 		// Absent file is the normal first-run state.
 		Err(_) => Vec::new(),
-	};
-
-	Ok(json!({ "keybindings": Keybindings }))
+	}) }))
 }

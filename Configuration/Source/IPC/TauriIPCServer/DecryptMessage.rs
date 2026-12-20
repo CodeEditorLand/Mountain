@@ -39,20 +39,24 @@ pub(crate) fn Fn(
 
 	encrypted:&EncryptedMessage,
 ) -> Result<TauriIPCMessage, String> {
-	let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &Channel.hmac_key);
-
-	hmac::verify(&hmac_key, &encrypted.ciphertext, &encrypted.hmac_tag)
-		.map_err(|_| "HMAC verification failed".to_string())?;
+	hmac::verify(
+		&hmac::Key::new(hmac::HMAC_SHA256, &Channel.hmac_key),
+		&encrypted.ciphertext,
+		&encrypted.hmac_tag,
+	)
+	.map_err(|_| "HMAC verification failed".to_string())?;
 
 	let mut in_out = encrypted.ciphertext.clone();
 
-	let nonce_slice:&[u8] = &encrypted.nonce;
-
-	let nonce_array:[u8; 12] = nonce_slice
+	let nonce = aead::Nonce::assume_unique_for_key({
+		let Eliminated:[u8; 12] = {
+			let Eliminated:&[u8] = &encrypted.nonce;
+			Eliminated
+		}
 		.try_into()
 		.map_err(|_| "Invalid nonce length".to_string())?;
-
-	let nonce = aead::Nonce::assume_unique_for_key(nonce_array);
+		Eliminated
+	});
 
 	M!(Channel.encryption_key.open_in_place(
 		nonce,

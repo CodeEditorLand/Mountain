@@ -307,14 +307,16 @@ impl Provider::Trait for MountainEnvironment {
 		// The legacy `UIShowQuickPickRequest` channel
 		// (`sky://ui/show-quick-pick-request`) had no Sky listener and
 		// every emit silently disappeared.
-		let ResponseValue = SendUserInterfaceRequest(
-			self,
-			SkyEvent::Enum::QuickPickShow.AsStr(),
-			Payload,
-		)
-		.await?;
 
-		serde_json::from_value(ResponseValue).map_err(|Error| {
+		serde_json::from_value(
+			SendUserInterfaceRequest(
+				self,
+				SkyEvent::Enum::QuickPickShow.AsStr(),
+				Payload,
+			)
+			.await?,
+		)
+		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize quick pick response: {}",
@@ -341,14 +343,16 @@ impl Provider::Trait for MountainEnvironment {
 		// Use the Sky-listener-aligned channel (`sky://input-box/show`).
 		// The legacy `UIShowInputBoxRequest` channel
 		// (`sky://ui/show-input-box-request`) had no Sky listener.
-		let ResponseValue = SendUserInterfaceRequest(
-			self,
-			SkyEvent::Enum::InputBoxShow.AsStr(),
-			Options,
-		)
-		.await?;
 
-		serde_json::from_value(ResponseValue).map_err(|Error| {
+		serde_json::from_value(
+			SendUserInterfaceRequest(
+				self,
+				SkyEvent::Enum::InputBoxShow.AsStr(),
+				Options,
+			)
+			.await?,
+		)
+		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize input box response: {}",
@@ -396,14 +400,17 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 		PendingRequestsGuard.insert(RequestIdentifier.clone(), Sender);
 	}
 
-	let EventPayload = UserInterfaceRequest {
-		Payload,
+	Environment
+		.ApplicationHandle
+		.emit(
+			EventName,
+			UserInterfaceRequest {
+				Payload,
 
-		RequestIdentifier:RequestIdentifier.clone(),
-	};
-
-	Environment.ApplicationHandle.emit(EventName, EventPayload).map_err(
-		|Error| {
+				RequestIdentifier:RequestIdentifier.clone(),
+			},
+		)
+		.map_err(|Error| {
 			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit UI request '{}': {}",
@@ -411,8 +418,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 					Error.to_string()
 				),
 			}
-		},
-	)?;
+		})?;
 
 	match timeout(Duration::from_secs(300), Receiver).await {
 		Ok(Ok(Ok(Value))) => Ok(Value),

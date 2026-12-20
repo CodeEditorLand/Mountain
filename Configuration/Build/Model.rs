@@ -109,12 +109,12 @@ pub(super) fn EmitEditorModel(
 pub(super) fn VerifyProtocolAuthority(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Local = std::path::Path::new("Proto/Vine.proto");
-
-	let Owner = std::path::Path::new("../Vine/Proto/Vine.proto");
-
-	Constructive::Emit::Verify_Protocol_Authority(Directives, Local, Owner)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+	Constructive::Emit::Verify_Protocol_Authority(
+		Directives,
+		std::path::Path::new("Proto/Vine.proto"),
+		std::path::Path::new("../Vine/Proto/Vine.proto"),
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 /// Derives the track registration table from the source tree and writes
@@ -135,9 +135,7 @@ pub(super) fn EmitTrackModel(
 
 	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;
 
-	let Root = std::path::Path::new(&RootDirectory);
-
-	let Model = Lower::Track::Emit::Fn(Root)
+	let Model = Lower::Track::Emit::Fn(std::path::Path::new(&RootDirectory))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	// Every file the derivation read is a rebuild input. A derivation that
@@ -169,8 +167,8 @@ pub(super) fn EmitTrackModel(
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	Constructive::Emit::Verify_Claims(Knowledge)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+	Constructive::Emit::Verify_Claims(std::path::Path::new(
+		"../../Target/Knowledge.redb",
+	))
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

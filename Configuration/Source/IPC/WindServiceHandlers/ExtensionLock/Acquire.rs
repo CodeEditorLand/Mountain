@@ -132,9 +132,10 @@ mod Test {
 	/// A second acquire for the same extension waits until the holder releases.
 	#[tokio::test]
 	async fn second_acquire_waits_for_release() {
-		let First = Fn(vec![json!("req-a"), json!("ext.one")]).await;
-
-		assert!(First.is_ok(), "first acquire granted at once");
+		assert!(
+			Fn(vec![json!("req-a"), json!("ext.one")]).await.is_ok(),
+			"first acquire granted at once"
+		);
 
 		let Second = tokio::spawn(Fn(vec![json!("req-b"), json!("ext.one")]));
 
@@ -145,13 +146,15 @@ mod Test {
 			"second acquire waits behind the holder"
 		);
 
-		let Released = Release::Fn(vec![json!("req-a")]).await;
+		assert!(
+			Release::Fn(vec![json!("req-a")]).await.is_ok(),
+			"release succeeds"
+		);
 
-		assert!(Released.is_ok(), "release succeeds");
-
-		let Result = Second.await.expect("join");
-
-		assert!(Result.is_ok(), "second acquire granted after release");
+		assert!(
+			Second.await.expect("join").is_ok(),
+			"second acquire granted after release"
+		);
 
 		let _ = Release::Fn(vec![json!("req-b")]).await;
 	}
@@ -162,13 +165,9 @@ mod Test {
 	async fn cancelled_waiter_releases_its_place() {
 		use std::future::Future;
 
-		let First = Fn(vec![json!("req-c"), json!("ext.two")]).await;
+		assert!(Fn(vec![json!("req-c"), json!("ext.two")]).await.is_ok());
 
-		assert!(First.is_ok());
-
-		let Waiting = Fn(vec![json!("req-d"), json!("ext.two")]);
-
-		let mut Task = Box::pin(Waiting);
+		let mut Task = Box::pin(Fn(vec![json!("req-d"), json!("ext.two")]));
 
 		// Poll once so the future queues its waiter, then drop it before it
 		// can resolve.
@@ -180,13 +179,12 @@ mod Test {
 
 		drop(Task);
 
-		let Released = Release::Fn(vec![json!("req-c")]).await;
+		assert!(Release::Fn(vec![json!("req-c")]).await.is_ok());
 
-		assert!(Released.is_ok());
-
-		let Third = Fn(vec![json!("req-e"), json!("ext.two")]).await;
-
-		assert!(Third.is_ok(), "a fresh request acquires the freed lock");
+		assert!(
+			Fn(vec![json!("req-e"), json!("ext.two")]).await.is_ok(),
+			"a fresh request acquires the freed lock"
+		);
 
 		let _ = Release::Fn(vec![json!("req-e")]).await;
 	}

@@ -64,19 +64,21 @@ impl Trait for ApplicationRunTime {
 			return Effect.Apply(CapabilityProvider).await;
 		}
 
-		let Task = async move {
-			let Result = Effect.Apply(CapabilityProvider).await;
-
-			if ResultSender.send(Result).is_err() {
-				dev_log!(
-					"lifecycle",
-					"error: [ApplicationRunTime] Failed to send effect \
-					 result; receiver was dropped."
-				);
-			}
-		};
-
-		self.Scheduler.Submit(Task, Priority::Normal);
+		self.Scheduler.Submit(
+			async move {
+				if ResultSender
+					.send(Effect.Apply(CapabilityProvider).await)
+					.is_err()
+				{
+					dev_log!(
+						"lifecycle",
+						"error: [ApplicationRunTime] Failed to send effect \
+						 result; receiver was dropped."
+					);
+				}
+			},
+			Priority::Normal,
+		);
 
 		M!(Take_Ok_Or(ResultReceiver.await, Result, _, {
 			let Message = "Effect execution canceled; oneshot channel closed."

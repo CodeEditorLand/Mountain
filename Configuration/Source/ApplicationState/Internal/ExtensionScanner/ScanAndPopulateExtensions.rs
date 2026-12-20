@@ -152,7 +152,8 @@ pub async fn Fn(
 								_State.ScannedExtensions.clone();
 
 							tauri::async_runtime::spawn(async move {
-								let UserFutures:Vec<_> = UserScanPaths
+								let UserResults =
+									futures::future::join_all({ let Eliminated: Vec<_> = UserScanPaths
 									.into_iter()
 									.map(|Path| {
 										let Handle = BackgroundHandle.clone();
@@ -193,10 +194,7 @@ pub async fn Fn(
 											}
 										}
 									})
-									.collect();
-
-								let UserResults =
-									futures::future::join_all(UserFutures)
+									.collect(); Eliminated })
 										.await;
 
 								let mut Merged:Vec<(
@@ -205,9 +203,6 @@ pub async fn Fn(
 								)> = Vec::new();
 
 								{
-									let State =
-										&ScannedExtensions.ScannedExtensions;
-
 									for Found in UserResults {
 										for Extension in Found {
 											let Identifier = M!(Extension
@@ -220,10 +215,15 @@ pub async fn Fn(
 											match Identifier.is_empty() {
 												true => {},
 												false => {
-													let _ = State.insert(
-														Identifier.clone(),
-														Extension.clone(),
-													);
+													let _ =
+														(&ScannedExtensions
+															.ScannedExtensions)
+															.insert(
+																Identifier
+																	.clone(),
+																Extension
+																	.clone(),
+															);
 
 													Merged.push((
 														Identifier, Extension,
@@ -265,14 +265,22 @@ pub async fn Fn(
 								// payload /
 								// getAll it fetches later reads the merged
 								// map).
-								let ToAdd:Vec<Value> = Merged
-									.iter()
-									.filter_map(|(_, Description)| {
-										serde_json::to_value(Description).ok()
-									})
-									.collect();
 
-								NotifyCocoonDeltaExtensions(ToAdd, Vec::new());
+								NotifyCocoonDeltaExtensions(
+									{
+										let Eliminated:Vec<Value> = Merged
+											.iter()
+											.filter_map(|(_, Description)| {
+												serde_json::to_value(
+													Description,
+												)
+												.ok()
+											})
+											.collect();
+										Eliminated
+									},
+									Vec::new(),
+								);
 
 								// Same event the VSIX installer emits - Sky's
 								// ExtensionChangeSubscriber refreshes the
@@ -382,15 +390,17 @@ pub async fn Fn(
 	// Scan all paths concurrently; each spawns its own tokio task so slow
 	// directories (e.g. a network-mounted extensions folder) don't stall the
 	// others.
-	let Futures:Vec<_> = ScanPaths
-		.into_iter()
-		.map(|Path| {
-			let Handle = ApplicationHandle.clone();
 
-			async move {
-				let Display = Path.display().to_string();
+	let Results = futures::future::join_all({
+		let Eliminated:Vec<_> = ScanPaths
+			.into_iter()
+			.map(|Path| {
+				let Handle = ApplicationHandle.clone();
 
-				match ExtensionManagement::Scanner::ScanDirectoryForExtensions(
+				async move {
+					let Display = Path.display().to_string();
+
+					match ExtensionManagement::Scanner::ScanDirectoryForExtensions(
 					Handle, Path,
 				)
 				.await
@@ -398,8 +408,11 @@ pub async fn Fn(
 					Ok(Found) => {
 						dev_log!(
 							"extensions",
+
 							"[ExtensionScanner] Path '{}' → {} extensions",
+
 							Display,
+
 							Found.len()
 						);
 
@@ -409,19 +422,23 @@ pub async fn Fn(
 					Err(E) => {
 						dev_log!(
 							"extensions",
+
 							"warn: [ExtensionScanner] Path '{}' failed: {}",
+
 							Display,
+
 							E
 						);
 
 						(Display, Err(E))
 					},
 				}
-			}
-		})
-		.collect();
-
-	let Results = futures::future::join_all(Futures).await;
+				}
+			})
+			.collect();
+		Eliminated
+	})
+	.await;
 
 	let mut All:HashMap<String, ExtensionDescriptionStateDTO> = HashMap::new();
 

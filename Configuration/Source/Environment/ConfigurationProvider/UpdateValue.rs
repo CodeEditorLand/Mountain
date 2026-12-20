@@ -134,16 +134,19 @@ pub(super) async fn UpdateConfigurationValue(
 				}
 			})?;
 
-			let FolderPath = First.URI.to_file_path().map_err(|_| {
-				Error_Common::Enum::ConfigurationLoad {
-					Description:format!(
-						"Workspace folder URI is not a local path: {}",
-						First.URI
-					),
-				}
-			})?;
-
-			FolderPath.join(".vscode").join("settings.json")
+			First
+				.URI
+				.to_file_path()
+				.map_err(|_| {
+					Error_Common::Enum::ConfigurationLoad {
+						Description:format!(
+							"Workspace folder URI is not a local path: {}",
+							First.URI
+						),
+					}
+				})?
+				.join(".vscode")
+				.join("settings.json")
 		},
 
 		// `Memory` target only updates the in-memory configuration
@@ -266,10 +269,13 @@ pub(super) async fn UpdateConfigurationValue(
 		_ => {},
 	}
 
-	let content_bytes = serde_json::to_vec_pretty(&current_config)?;
-
 	runtime
-		.Run(WriteFileBytes(config_path.clone(), content_bytes, true, true))
+		.Run(WriteFileBytes(
+			config_path.clone(),
+			serde_json::to_vec_pretty(&current_config)?,
+			true,
+			true,
+		))
 		.await?;
 
 	// Invalidate the parsed-settings.json cache so the very next

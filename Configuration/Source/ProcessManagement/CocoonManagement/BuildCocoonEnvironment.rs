@@ -97,10 +97,11 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	// and Sky tries to connect, causing CSP errors. Runtime env wins for dev
 	// overrides; the compile-time value baked from `.env.Land` is the
 	// fallback.
-	let TierWS = std::env::var("TierWebSocket")
-		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
-	if TierWS != "Disabled" {
+	if std::env::var("TierWebSocket")
+		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string())
+		!= "Disabled"
+	{
 		super::InitializeWsConfig();
 
 		let WSPort = super::WSPort();

@@ -206,7 +206,9 @@ pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
 
 	let Variable = M!(Payload |> Key("variable") |> Texted |> Or("") |> Genic);
 
-	let Value_ = M!(Payload |> Key("value") |> Texted |> Or("") |> Genic);
-
-	(ExtensionID, Variable, Value_)
+	(
+		ExtensionID,
+		Variable,
+		M!(Payload |> Key("value") |> Texted |> Or("") |> Genic),
+	)
 }

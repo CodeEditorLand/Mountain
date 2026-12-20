@@ -148,17 +148,11 @@ pub(crate) async fn route(
 		Store::Vocabulary::IPC::Debug_Start_Debugging => {
 			let FolderURIStr = ArgStringOr(&Arguments, 0, "");
 
-			let Config = ArgVal(&Arguments, 1);
-
-			let DebugStartParams = json!([FolderURIStr, Config]);
-
-			let StartEffect = crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
+			match crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
 				"Debug.Start",
 
-				DebugStartParams,
-			);
-
-			match StartEffect {
+				json!([FolderURIStr, ArgVal(&Arguments, 1)]),
+			) {
 				Some(EffectResult) => {
 					match EffectResult {
 						Ok(task) => {
@@ -166,6 +160,7 @@ pub(crate) async fn route(
 								Err(e) => {
 									dev_log!(
 										"exthost",
+
 										"warn: debug:startDebugging effect \
 										 failed: {}",
 										e
@@ -179,6 +174,7 @@ pub(crate) async fn route(
 						Err(e) => {
 							dev_log!(
 								"exthost",
+
 								"warn: debug:startDebugging effect build \
 								 error: {}",
 								e
@@ -229,14 +225,14 @@ pub(crate) async fn route(
 		// `debug:getBreakpoints`: served from Mountain's local store;
 		// no Cocoon round-trip needed.
 		Store::Vocabulary::IPC::Debug_Get_Breakpoints => {
-			let Bps = RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Debug
-				.GetBreakpoints();
-
-			Some(Ok(json!(Bps)))
+			Some(Ok(json!(
+				RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.GetBreakpoints()
+			)))
 		},
 
 		// `debug:removeBreakpoints`: evict non-empty string ids from the

@@ -54,8 +54,6 @@ pub fn Fn(Tag:&str, Key:&str, Line:&str) {
 
 		WriteToFile::Fn(&Formatted);
 	} else {
-		let Formatted = format!("[DEV:{}/once] {}", Tag.to_uppercase(), Line);
-
-		WriteToFile::Fn(&Formatted);
+		WriteToFile::Fn(&format!("[DEV:{}/once] {}", Tag.to_uppercase(), Line));
 	}
 }

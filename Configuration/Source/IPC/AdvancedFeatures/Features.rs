@@ -205,11 +205,9 @@ impl Struct {
 		loop {
 			interval.tick().await;
 
-			let current_time = M!(Since(SystemTime::now()));
-
-			let ActiveSessions = PublishActiveSessions(
+			match PublishActiveSessions(
 				&self.collaboration_sessions,
-				current_time,
+				M!(Since(SystemTime::now())),
 				|Event, Sessions| {
 					M!(self.runtime
 						.Environment
@@ -217,9 +215,7 @@ impl Struct {
 						.emit(Event, Sessions)
 						|> Text)
 				},
-			);
-
-			match ActiveSessions {
+			) {
 				Ok(Count) => {
 					dev_log!(
 						"lifecycle",
@@ -259,10 +255,10 @@ impl Struct {
 		let mut cache = M!(self.message_cache.lock()
 			|> Context("Failed to access message cache"))?;
 
-		let cached_message =
-			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl };
-
-		cache.cached_messages.insert(message_id.clone(), cached_message);
+		cache.cached_messages.insert(
+			message_id.clone(),
+			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl },
+		);
 
 		cache.cache_size = cache.cached_messages.len();
 
@@ -533,7 +529,7 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerSessions = Arc::clone(&Sessions);
 
-			let Result = PublishActiveSessions(
+			let _ = Sender.send(PublishActiveSessions(
 				&Sessions,
 				200,
 				|_Event, Active:&[CollaborationSession]| {
@@ -543,20 +539,20 @@ mod Test {
 
 					Ok(())
 				},
-			);
-
-			let _ = Sender.send(Result);
+			));
 		});
 
-		let Count = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect(
-				"collaboration monitor held collaboration_sessions across emit",
-			)
-			.expect("collaboration monitor thread panicked")
-			.expect("collaboration sessions emit failed");
-
-		assert_eq!(Count, 1);
+		assert_eq!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect(
+					"collaboration monitor held collaboration_sessions across \
+					 emit",
+				)
+				.expect("collaboration monitor thread panicked")
+				.expect("collaboration sessions emit failed"),
+			1
+		);
 
 		assert!(Observer.contains_key("session-1"));
 	}

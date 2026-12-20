@@ -140,9 +140,10 @@ pub fn On_Battery() -> Result<Value, String> {
 
 		match Output {
 			Ok(Output) => {
-				let Text = String::from_utf8_lossy(&Output.stdout);
-
-				Ok(json!(Text.contains("Battery Power")))
+				Ok(json!(
+					String::from_utf8_lossy(&Output.stdout)
+						.contains("Battery Power")
+				))
 			},
 
 			Err(_) => Ok(json!(false)),

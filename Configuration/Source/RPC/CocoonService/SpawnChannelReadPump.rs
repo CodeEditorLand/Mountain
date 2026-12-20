@@ -54,9 +54,7 @@ pub(crate) fn Fn(
 				break;
 			}));
 
-			let Payload = M!(Take_Some_Or(Frame.payload, P, continue));
-
-			match Payload {
+			match M!(Take_Some_Or(Frame.payload, P, continue)) {
 				Payload::Notification(N) => {
 					// Reuse the unary notification dispatcher verbatim.
 					let _ = super::GenericNotification::Dispatcher::Fn(
@@ -70,42 +68,45 @@ pub(crate) fn Fn(
 
 					// Reuse the unary request dispatcher; wrap the result
 					// into a Response envelope and push it back.
-					let Wrapped = tonic::Request::new(R);
 
-					let Response = match super::GenericRequest::Dispatcher::Fn(
-						&Service, Wrapped,
-					)
-					.await
+					match OutTx
+						.send(
+							match super::GenericRequest::Dispatcher::Fn(
+								&Service,
+								tonic::Request::new(R),
+							)
+							.await
+							{
+								Ok(gRPCResponse) => {
+									Envelope {
+										channel_id:ChannelID,
+										payload:Some(Payload::Response(
+											gRPCResponse.into_inner(),
+										)),
+									}
+								},
+								Err(Status) => {
+									Envelope {
+										channel_id:ChannelID,
+										payload:Some(Payload::Response(
+											GenericResponse {
+												error:Some(RpcError {
+													code:Status.code() as i32,
+													data:Vec::new(),
+													message:Status
+														.message()
+														.to_string(),
+												}),
+												request_identifier:RequestID,
+												result:Vec::new(),
+											},
+										)),
+									}
+								},
+							},
+						)
+						.await
 					{
-						Ok(gRPCResponse) => {
-							let Inner = gRPCResponse.into_inner();
-
-							Envelope {
-								channel_id:ChannelID,
-								payload:Some(Payload::Response(Inner)),
-							}
-						},
-						Err(Status) => {
-							Envelope {
-								channel_id:ChannelID,
-								payload:Some(Payload::Response(
-									GenericResponse {
-										error:Some(RpcError {
-											code:Status.code() as i32,
-											data:Vec::new(),
-											message:Status
-												.message()
-												.to_string(),
-										}),
-										request_identifier:RequestID,
-										result:Vec::new(),
-									},
-								)),
-							}
-						},
-					};
-
-					match OutTx.send(Response).await {
 						Ok(()) => {},
 						Err(_) => break, // Receiver closed - peer disconnected.
 					}

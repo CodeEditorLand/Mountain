@@ -40,13 +40,10 @@ pub fn Fn(
 	let ViewColumn =
 		M!(Params |> Key("viewColumn") |> Signed |> Map(|N| N + 2));
 
-	let PreserveFocus =
-		M!(Params |> Key("preserveFocus") |> Flagged |> Or(false));
-
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
 
-		json!({ "preserveFocus": PreserveFocus, "uri": URI, "viewColumn": ViewColumn }),
+		json!({ "preserveFocus": M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)), "uri": URI, "viewColumn": ViewColumn }),
 	) {
 		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
 

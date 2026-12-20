@@ -158,12 +158,13 @@ static UNCOMPRESSED_BYTES:AtomicU64 = AtomicU64::new(0);
 pub fn CompressionRatio() -> f64 {
 	let Compressed = COMPRESSED_BYTES.load(Ordering::Relaxed);
 
-	let Uncompressed = UNCOMPRESSED_BYTES.load(Ordering::Relaxed);
-
 	match Compressed {
 		0 => 1.0,
 
-		_ => Uncompressed as f64 / Compressed as f64,
+		_ => {
+			UNCOMPRESSED_BYTES.load(Ordering::Relaxed) as f64
+				/ Compressed as f64
+		},
 	}
 }
 
@@ -611,10 +612,12 @@ impl TauriIPCServer {
 				|> Default),
 		};
 
-		let Batch = M!(serde_json::to_value(batch_message)
-			|> Context("Failed to serialize batch"))?;
-
-		self.send(channel, Batch).await
+		self.send(
+			channel,
+			M!(serde_json::to_value(batch_message)
+			|> Context("Failed to serialize batch"))?,
+		)
+		.await
 	}
 
 	/// Decodes a base64 `compressed_batch` payload and dispatches each message
@@ -717,10 +720,12 @@ impl TauriIPCServer {
 		let encrypted_message = M!(secure_channel.EncryptMessage(&Message)
 			|> Context("Failed to encrypt Message"))?;
 
-		let encrypted_data = M!(serde_json::to_value(encrypted_message)
-			|> Context("Failed to serialize encrypted Message"))?;
-
-		self.send("secure_message", encrypted_data).await
+		self.send(
+			"secure_message",
+			M!(serde_json::to_value(encrypted_message)
+			|> Context("Failed to serialize encrypted Message"))?,
+		)
+		.await
 	}
 
 	/// Deserialises an encrypted message, decrypts it on a fresh
@@ -740,10 +745,11 @@ impl TauriIPCServer {
 		let secure_channel = M!(SecureMessageChannel::new()
 			|> Context("Failed to create secure channel"))?;
 
-		let Message = M!(secure_channel.DecryptMessage(&encrypted_message)
-			|> Context("Failed to decrypt Message"))?;
-
-		self.IncomingMessage(Message).await
+		self.IncomingMessage(
+			M!(secure_channel.DecryptMessage(&encrypted_message)
+			|> Context("Failed to decrypt Message"))?,
+		)
+		.await
 	}
 
 	/// Validates permissions for the message's channel, then dispatches it.
@@ -758,11 +764,13 @@ impl TauriIPCServer {
 		let context = self.CreateSecurityContext(&Message);
 
 		// Extract operation from channel name
-		let operation = Message.channel.replace("mountain_", "");
 
 		// Validate permission
 		self.permission_manager
-			.ValidatePermission(&operation, &context)
+			.ValidatePermission(
+				&Message.channel.replace("mountain_", ""),
+				&context,
+			)
 			.await?;
 
 		// Process the Message
@@ -1022,10 +1030,10 @@ impl SecureMessageChannel {
 		M!(rng.fill(&mut encryption_key_bytes)
 			|> Context("Failed to generate encryption key"))?;
 
-		let unbound_key = M!(UnboundKey::new(&AES_256_GCM, &encryption_key_bytes)
-			|> Context("Failed to create unbound key"))?;
-
-		let encryption_key = LessSafeKey::new(unbound_key);
+		let encryption_key = LessSafeKey::new(
+			M!(UnboundKey::new(&AES_256_GCM, &encryption_key_bytes)
+			|> Context("Failed to create unbound key"))?,
+		);
 
 		// Generate HMAC key
 		let mut hmac_key = vec![0u8; 32];
@@ -1151,10 +1159,11 @@ pub async fn mountain_ipc_get_status(
 ) -> Result<ConnectionStatus, String> {
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
-			let connected = M!(ipc_server.GetConnectionStatus()
-				|> Context("Failed to get connection status"))?;
+			Ok(ConnectionStatus {
+				connected:M!(ipc_server.GetConnectionStatus()
 
-			Ok(ConnectionStatus { connected })
+				|> Context("Failed to get connection status"))?,
+			})
 		},
 
 		None => Err("IPC Server not found in application state".to_string()),
@@ -1378,9 +1387,7 @@ impl PermissionManager {
 
 	/// Get security audit log
 	pub async fn GetAuditLog(&self, limit:usize) -> Vec<SecurityEvent> {
-		let audit_log = self.audit_log.read().await;
-
-		audit_log.iter().rev().take(limit).cloned().collect()
+		self.audit_log.read().await.iter().rev().take(limit).cloned().collect()
 	}
 
 	/// Initialize default roles and permissions

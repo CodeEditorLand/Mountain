@@ -70,11 +70,8 @@ pub(crate) async fn Fn(
 	// `Arguments.seq` and defaults to `0`.
 	let RequestSeq = M!(Arguments |> Key("seq") |> Numbered |> Default);
 
-	let RequestArguments =
-		M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone()));
-
 	let DapRequest = json!({
-		"arguments": RequestArguments,
+		"arguments": M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone())),
 		"command": Command,
 		"seq": RequestSeq,
 		"type": "request",

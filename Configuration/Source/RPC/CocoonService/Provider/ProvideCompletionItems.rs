@@ -50,10 +50,10 @@ pub async fn Fn(
 		Request.provider_handle
 	);
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(
+		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+	)
+	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Position_ = Request.position.as_ref();
 
@@ -92,30 +92,30 @@ pub async fn Fn(
 
 	match Outcome {
 		Ok(Some(List)) => {
-			let Item = List
-				.Suggestions
-				.iter()
-				.map(|S| {
-					CompletionItem {
-						detail:M!(S.Detail.clone() |> Default),
-						documentation:Vec::new(),
-						insert_text:S
-							.InsertText
-							.as_ref()
-							.and_then(|V| V.as_str())
-							.unwrap_or("")
-							.to_string(),
-						kind:format!("{}", S.Kind),
-						label:M!(S
+			Ok(Response::new(ProvideCompletionItemsResponse {
+				items:List
+					.Suggestions
+					.iter()
+					.map(|S| {
+						CompletionItem {
+							detail:M!(S.Detail.clone() |> Default),
+							documentation:Vec::new(),
+							insert_text:S
+								.InsertText
+								.as_ref()
+								.and_then(|V| V.as_str())
+								.unwrap_or("")
+								.to_string(),
+							kind:format!("{}", S.Kind),
+							label:M!(S
 							.Label
 							.as_str()
 							.map(|L| L.to_string())
 							|> Default),
-					}
-				})
-				.collect();
-
-			Ok(Response::new(ProvideCompletionItemsResponse { items:Item }))
+						}
+					})
+					.collect(),
+			}))
 		},
 
 		Ok(None) => {

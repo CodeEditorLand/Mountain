@@ -399,9 +399,12 @@ impl WindAdvancedSync {
 
 	/// Get pending document changes
 	async fn GetPendingChanges(&self) -> Vec<DocumentChange> {
-		let sync = M!(Locked(self.document_sync));
-
-		sync.pending_changes.values().flatten().cloned().collect()
+		M!(Locked(self.document_sync))
+			.pending_changes
+			.values()
+			.flatten()
+			.cloned()
+			.collect()
 	}
 
 	/// Apply document change
@@ -427,9 +430,7 @@ impl WindAdvancedSync {
 
 	/// Get UI state
 	async fn GetUIState(&self) -> UIStateSynchronization {
-		let sync = M!(Locked(self.ui_state_sync));
-
-		sync.clone()
+		M!(Locked(self.ui_state_sync)).clone()
 	}
 
 	/// Update UI state
@@ -538,9 +539,7 @@ impl WindAdvancedSync {
 
 	/// Get sync status
 	pub async fn GetSyncStatus(&self) -> SyncStatus {
-		let sync = M!(Locked(self.document_sync));
-
-		sync.sync_status.clone()
+		M!(Locked(self.document_sync)).sync_status.clone()
 	}
 
 	/// Get UI state

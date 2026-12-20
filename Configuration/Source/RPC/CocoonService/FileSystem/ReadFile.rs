@@ -39,19 +39,21 @@ pub async fn Fn(
 
 	dev_log!("cocoon", "[CocoonService] Reading file: {:?}", Path);
 
-	let Content = tokio::fs::read(&Path).await.map_err(|Error| {
-		dev_log!(
-			"cocoon",
-			"warn: [CocoonService] read_file failed for {:?}: {}",
-			Path,
-			Error
-		);
-
-		Status::not_found(format!("read_file: {}: {}", Path.display(), Error))
-	})?;
-
 	Ok(Response::new(ReadFileResponse {
-		content:Content,
+		content:tokio::fs::read(&Path).await.map_err(|Error| {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] read_file failed for {:?}: {}",
+				Path,
+				Error
+			);
+
+			Status::not_found(format!(
+				"read_file: {}: {}",
+				Path.display(),
+				Error
+			))
+		})?,
 		encoding:"utf-8".to_string(),
 	}))
 }

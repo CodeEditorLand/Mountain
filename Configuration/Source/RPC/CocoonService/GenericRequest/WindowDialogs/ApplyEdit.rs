@@ -31,17 +31,16 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
-	let Edits = M!(
+	match Environment.ApplicationHandle.emit(
+		"sky://editor/applyEdits",
+		json!({ "edits": M!(
 		Params
 			|> Key("edits")
+
 			|> Clone
 			|> Or(json!([]))
-	);
-
-	match Environment
-		.ApplicationHandle
-		.emit("sky://editor/applyEdits", json!({ "edits": Edits, "uri": URI }))
-	{
+	), "uri": URI }),
+	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,

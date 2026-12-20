@@ -38,12 +38,12 @@ pub fn Fn(
 	if !Path.is_empty() {
 		match ApplicationHandle.get_webview_window("main") {
 			Some(Window) => {
-				let Filename = std::path::Path::new(&Path)
-					.file_name()
-					.and_then(|N| N.to_str())
-					.unwrap_or(&Path);
-
-				let _ = Window.set_title(Filename);
+				let _ = Window.set_title(
+					std::path::Path::new(&Path)
+						.file_name()
+						.and_then(|N| N.to_str())
+						.unwrap_or(&Path),
+				);
 			},
 
 			None => {},

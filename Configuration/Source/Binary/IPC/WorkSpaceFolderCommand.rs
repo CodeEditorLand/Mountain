@@ -110,13 +110,15 @@ pub async fn MountainWorkSpaceOpenFolder(
 			})?
 		};
 
-		let Name = PathBuf::from(Raw)
-			.file_name()
-			.and_then(|N| N.to_str())
-			.map(str::to_string)
-			.unwrap_or_else(|| Raw.clone());
-
-		Folders.push(WorkSpaceFolderStateDTO::New(URI, Name, Index)?);
+		Folders.push(WorkSpaceFolderStateDTO::New(
+			URI,
+			PathBuf::from(Raw)
+				.file_name()
+				.and_then(|N| N.to_str())
+				.map(str::to_string)
+				.unwrap_or_else(|| Raw.clone()),
+			Index,
+		)?);
 	}
 
 	UpdateWorkSpaceFoldersAndBroadcast(

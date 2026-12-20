@@ -256,13 +256,11 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'\'' | '"' => {
-				let Quote = Character;
-
 				let Start = Index + 1;
 
 				let mut End = Start;
 
-				while End < Bytes.len() && Bytes[End] != Quote {
+				while End < Bytes.len() && Bytes[End] != Character {
 					End += 1;
 				}
 
@@ -344,11 +342,9 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 					let Text:String = Bytes[Start..End].iter().collect();
 
-					let Parsed = Text.parse::<f64>().map_err(|_| {
-						format!("Invalid number '{}' in when clause", Text)
-					})?;
-
-					Tokens.push(Token::Number(Parsed));
+					Tokens.push(Token::Number(Text.parse::<f64>().map_err(
+						|_| format!("Invalid number '{}' in when clause", Text),
+					)?));
 
 					Index = End;
 				} else if Character.is_alphanumeric()
@@ -663,9 +659,7 @@ pub(crate) fn Parse(Source:&str) -> Result<WhenExpression, String> {
 		return Ok(WhenExpression::True);
 	}
 
-	let Tokens = Tokenize(Trimmed)?;
-
-	let mut Machine = Parser { Position:0, Tokens };
+	let mut Machine = Parser { Position:0, Tokens:Tokenize(Trimmed)? };
 
 	let Expression = Machine.ParseOr()?;
 
@@ -921,16 +915,14 @@ pub(crate) fn NormalizeKeyExpression(Expression:&str) -> String {
 				}
 			}
 
-			let Order = |Name:&&str| {
+			Modifiers.sort_by_key(|Name:&&str| {
 				match *Name {
 					"ctrl" => 0,
 					"shift" => 1,
 					"alt" => 2,
 					_ => 3,
 				}
-			};
-
-			Modifiers.sort_by_key(Order);
+			});
 
 			Modifiers.dedup();
 

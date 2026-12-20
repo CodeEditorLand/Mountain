@@ -37,11 +37,11 @@ pub fn ManagedFile() -> PathBuf {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Base = std::env::var_os("ProgramFiles")
+		std::env::var_os("ProgramFiles")
 			.map(PathBuf::from)
-			.unwrap_or_else(|| PathBuf::from("C:\\Program Files"));
-
-		Base.join("GitHubCopilot").join("managed-settings.json")
+			.unwrap_or_else(|| PathBuf::from("C:\\Program Files"))
+			.join("GitHubCopilot")
+			.join("managed-settings.json")
 	}
 
 	#[cfg(not(any(

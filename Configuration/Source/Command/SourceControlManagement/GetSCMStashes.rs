@@ -72,10 +72,8 @@ pub async fn GetSCMStashes(
 
 			let Message = Field.next().unwrap_or("").trim().to_string();
 
-			let Date = Field.next().unwrap_or("").trim().to_string();
-
 			json!({
-				"date": Date,
+				"date": Field.next().unwrap_or("").trim().to_string(),
 				"message": Message,
 				"ref": Ref,
 			})

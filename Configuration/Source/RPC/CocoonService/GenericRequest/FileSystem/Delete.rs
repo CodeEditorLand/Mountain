@@ -22,13 +22,11 @@ use Vine::Generated::GenericResponse;
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Path = M!(Path_Value(Params));
 
-	let Result = match std::path::Path::new(Path).is_dir() {
+	match match std::path::Path::new(Path).is_dir() {
 		true => tokio::fs::remove_dir_all(Path).await,
 
 		false => tokio::fs::remove_file(Path).await,
-	};
-
-	match Result {
+	} {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {

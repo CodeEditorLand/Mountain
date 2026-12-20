@@ -36,12 +36,13 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		// registers a subscriber. This keeps the shared Tauri IPC
 		// channel free for keystrokes during extension boot.
 		{
-			let rt = Sync
+			if Sync
 				.real_time_updates
 				.lock()
-				.unwrap_or_else(|e| e.into_inner());
-
-			if rt.Subscribers.is_empty() {
+				.unwrap_or_else(|e| e.into_inner())
+				.Subscribers
+				.is_empty()
+			{
 				continue;
 			}
 		}

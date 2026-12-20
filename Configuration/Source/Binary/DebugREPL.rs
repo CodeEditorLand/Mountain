@@ -142,22 +142,21 @@ fn Answer(Line:&str) -> String {
 		"ping" => String::from("ok pong"),
 
 		"state" => {
-			let Buf = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
-
 			format!(
 				"ok pid={} uptime_ms={} watches={} debugserver={}",
 				std::process::id(),
 				Booted().elapsed().as_millis(),
-				Buf.len(),
+				Buffer().lock().unwrap_or_else(|Each| Each.into_inner()).len(),
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
 			)
 		},
 
 		"where" => {
-			let Buf = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
-
-			format!("ok {}", M!(Buf.back().cloned() |> Default))
+			format!(
+				"ok {}",
+				M!(Buffer().lock().unwrap_or_else(|Each| Each.into_inner()).back().cloned() |> Default)
+			)
 		},
 
 		"log" => {
@@ -193,9 +192,7 @@ fn Answer(Line:&str) -> String {
 		},
 
 		"live" => {
-			let Inner = Words.next().unwrap_or("state");
-
-			format!("ok live {}", Answer(Inner))
+			format!("ok live {}", Answer(Words.next().unwrap_or("state")))
 		},
 
 		_ => format!("refused: unknown form `{Form}`"),

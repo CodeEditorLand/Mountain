@@ -58,22 +58,17 @@ pub async fn Fn(
 		Character
 	);
 
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
-	let PositionDTO_ = Position::Struct { Column:Character, LineNumber:Line };
-
-	let Context = json!({
-		"selectedCompletionInfo": Request.context.as_ref()
-			.map(|C| C.selected_completion_info.as_str())
-			.unwrap_or(""),
-		"triggerKind": Request.context.as_ref().map(|C| C.trigger_kind).unwrap_or(0),
-	});
-
 	let Forward = Service.Environment.ProvideInlineCompletionItems(
-		DocumentURI,
-		PositionDTO_,
-		Context,
+		Url::parse(URI).map_err(|E| {
+			Status::invalid_argument(format!("Invalid URI: {}", E))
+		})?,
+		Position::Struct { Column:Character, LineNumber:Line },
+		json!({
+			"selectedCompletionInfo": Request.context.as_ref()
+				.map(|C| C.selected_completion_info.as_str())
+				.unwrap_or(""),
+			"triggerKind": Request.context.as_ref().map(|C| C.trigger_kind).unwrap_or(0),
+		}),
 	);
 
 	let Outcome = match Service
@@ -101,41 +96,41 @@ pub async fn Fn(
 				|> Or_Else(|| M!(Raw |> Arrayed |> Map(|V| V.clone())))
 				|> Default);
 
-			let Items:Vec<InlineCompletionItem> = ItemsArr
-				.iter()
-				.filter_map(|Item| {
-					let InsertText =
-						M!(Alias_Text(Item, "insertText", "text", ""));
+			Ok(Response::new(ProvideInlineCompletionResponse {
+				items:{
+					let Eliminated:Vec<InlineCompletionItem> = ItemsArr
+						.iter()
+						.filter_map(|Item| {
+							let InsertText =
+								M!(Alias_Text(Item, "insertText", "text", ""));
 
-					match InsertText.is_empty() {
-						true => return None,
-						false => {},
-					}
+							match InsertText.is_empty() {
+								true => return None,
+								false => {},
+							}
 
-					let IsSnippet =
-						M!(Item |> Key("isSnippet") |> Flagged |> Or(false));
+							let IsSnippet = M!(Item |> Key("isSnippet") |> Flagged |> Or(false));
 
-					let Command = M!(Item
+							// prost generates snake_case field names from proto
+							// PascalCase.
+							Some(InlineCompletionItem {
+								command:M!(Item
 						|> Key("command")
 						|> Child("command")
 						|> Texted
 						|> Or_Else(|| M!(Item |> Key("command") |> Texted))
 						|> Default)
-					.to_string();
-
-					// prost generates snake_case field names from proto
-					// PascalCase.
-					Some(InlineCompletionItem {
-						command:Command,
-						insert_text:InsertText.to_string(), /* Range is not
-						                                     * hydrated here */
-						is_snippet:IsSnippet,
-						range:None,
-					})
-				})
-				.collect();
-
-			Ok(Response::new(ProvideInlineCompletionResponse { items:Items }))
+								.to_string(),
+								insert_text:InsertText.to_string(), /* Range is not
+								                                     * hydrated here */
+								is_snippet:IsSnippet,
+								range:None,
+							})
+						})
+						.collect();
+					Eliminated
+				},
+			}))
 		},
 
 		Ok(None) => {

@@ -108,10 +108,10 @@ fn Resolve_Depth(Key: &str, Depth: u8) -> Option<String> {
     Some(Expand(&Value, Depth))
 }
 fn Expand(Value: &str, Depth: u8) -> String {
-    let mut Out = String::with_capacity(Value.len());
+    let mut Out = Hosted::Text::Builder::New();
     let mut Rest = Value;
     while let Some(At) = Rest.find('$') {
-        Out.push_str(&Rest[..At]);
+        Out.Text(&Rest[..At]);
         let After = &Rest[At + 1..];
         let (Name, Next) = match After.strip_prefix('{') {
             Some(Body) => {
@@ -129,21 +129,21 @@ fn Expand(Value: &str, Depth: u8) -> String {
             }
         };
         if Name.is_empty() {
-            Out.push('$');
+            Out.Char('$');
             Rest = After;
             continue;
         }
         match Resolve_Depth(&Name, Depth + 1) {
-            Some(Resolved) => Out.push_str(&Resolved),
+            Some(Resolved) => Out.Text(&Resolved),
             None => {
-                Out.push('$');
-                Out.push_str(&Name);
+                Out.Char('$');
+                Out.Text(&Name);
             }
         }
         Rest = Next;
     }
-    Out.push_str(Rest);
-    Out
+    Out.Text(Rest);
+    Out.Finish()
 }
 pub fn Tiers() -> impl Iterator<Item = (&'static str, &'static str)> {
     ALL.iter().copied().filter(|(Key, _)| Key.starts_with("Tier"))

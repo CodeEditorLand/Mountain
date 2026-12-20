@@ -50,11 +50,7 @@ pub async fn DispatchFrontendCommand<R:Runtime>(
 	);
 
 	match CreateEffectForRequest(&ApplicationHandle, &Command, Argument) {
-		Ok(EffectFn) => {
-			let runtime_clone = RunTime.inner().clone();
-
-			EffectFn(runtime_clone).await
-		},
+		Ok(EffectFn) => EffectFn(RunTime.inner().clone()).await,
 
 		Err(Error) => {
 			dev_log!(

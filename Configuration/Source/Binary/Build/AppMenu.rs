@@ -28,7 +28,7 @@ use crate::dev_log;
 pub fn SetAppMenu(App:&tauri::App) {
 	use tauri::menu::{MenuBuilder, SubmenuBuilder};
 
-	let Result = (|| -> Result<(), Box<dyn std::error::Error>> {
+	match (|| -> Result<(), Box<dyn std::error::Error>> {
 		// Build Edit submenu: Cut / Copy / Paste / ── / Select All.
 		// Undo and Redo are intentionally absent so Cmd+Z and Cmd+Shift+Z
 		// reach the WKWebView JS layer where Monaco handles them.
@@ -57,9 +57,7 @@ pub fn SetAppMenu(App:&tauri::App) {
 		);
 
 		Ok(())
-	})();
-
-	match Result {
+	})() {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",

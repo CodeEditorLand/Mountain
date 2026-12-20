@@ -22,7 +22,10 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ExtensionID =
 		M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
-
-	let _ = Environment.UnregisterCommand(ExtensionID, CommandID).await;
+	let _ = Environment
+		.UnregisterCommand(
+			ExtensionID,
+			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
+		)
+		.await;
 }

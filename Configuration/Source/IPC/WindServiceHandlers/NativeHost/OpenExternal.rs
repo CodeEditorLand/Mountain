@@ -77,15 +77,13 @@ pub async fn Fn(
 				Reg.ExtensionID
 			);
 
-			let Payload = serde_json::json!({
-				"openerId": Reg.OpenerID,
-				"uri": url_str,
-			});
-
 			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_owned(),
 				Store::Vocabulary::IPC::Url_Open_External.to_owned(),
-				Payload,
+				serde_json::json!({
+					"openerId": Reg.OpenerID,
+					"uri": url_str,
+				}),
 			)
 			.await
 			{

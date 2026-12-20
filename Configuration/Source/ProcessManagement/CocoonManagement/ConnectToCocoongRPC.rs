@@ -135,9 +135,9 @@ pub(crate) async fn Fn(
 					},
 				}
 
-				let Elapsed = ConnectStart.elapsed().as_millis() as u64;
-
-				if Elapsed >= super::GRPCConnectBudgetMilliseconds {
+				if (ConnectStart.elapsed().as_millis() as u64)
+					>= super::GRPCConnectBudgetMilliseconds
+				{
 					dev_log!(
 						"grpc",
 						"attempt {} timed out (budget {}ms exhausted): {}",

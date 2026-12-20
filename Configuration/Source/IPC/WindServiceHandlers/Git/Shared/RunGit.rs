@@ -97,41 +97,42 @@ pub async fn Fn(
 		None => {},
 	}
 
-	let WaitFuture = Child.wait_with_output();
+	let Output =
+		match tokio::time::timeout(GitExecTimeout, Child.wait_with_output())
+			.await
+		{
+			Ok(WaitResult) => {
+				WaitResult.map_err(|Error| {
+					super::ClearPID::Fn(OperationID);
 
-	let Output = match tokio::time::timeout(GitExecTimeout, WaitFuture).await {
-		Ok(WaitResult) => {
-			WaitResult.map_err(|Error| {
-				super::ClearPID::Fn(OperationID);
+					format!("git wait failed: {}", Error)
+				})?
+			},
 
-				format!("git wait failed: {}", Error)
-			})?
-		},
+			Err(_) => {
+				// Timeout expired. Remove the PID from the registry so the
+				// running-process accounting stays consistent; dropping the
+				// wait future drops the child, whose `kill_on_drop(true)` kills
+				// the subprocess and also covers the race where the subprocess
+				// has not been observed yet.
+				let _ = super::TakePID::Fn(OperationID);
 
-		Err(_) => {
-			// Timeout expired. Remove the PID from the registry so the
-			// running-process accounting stays consistent; dropping the wait
-			// future drops the child, whose `kill_on_drop(true)` kills the
-			// subprocess and also covers the race where the subprocess has not
-			// been observed yet.
-			let _ = super::TakePID::Fn(OperationID);
+				dev_log!(
+					"git",
+					"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s \
+					 - subprocess killed",
+					OperationID,
+					Args.join(" "),
+					GitExecTimeout.as_secs()
+				);
 
-			dev_log!(
-				"git",
-				"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - \
-				 subprocess killed",
-				OperationID,
-				Args.join(" "),
-				GitExecTimeout.as_secs()
-			);
-
-			return Err(format!(
-				"git exec timed out after {}s: git {}",
-				GitExecTimeout.as_secs(),
-				Args.join(" ")
-			));
-		},
-	};
+				return Err(format!(
+					"git exec timed out after {}s: git {}",
+					GitExecTimeout.as_secs(),
+					Args.join(" ")
+				));
+			},
+		};
 
 	super::ClearPID::Fn(OperationID);
 

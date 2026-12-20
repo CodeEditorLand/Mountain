@@ -76,30 +76,28 @@ pub(super) async fn GetChildren(
 					match info.SideCarIdentifier {
 						Some(side_car_id) => {
 							// Case 2: Proxied extension provider
-							let ipc_provider:Arc<dyn IPC::Provider::Trait> =
-								env.Require();
-
-							let rpc_method = format!(
-								"{}$getChildren",
-								Target::Enum::ExtHostTreeView.GetTargetPrefix()
-							);
-
-							let rpc_params = serde_json::json!([
-								view_identifier,
-								element_handle
-							]);
-
-							let response = ipc_provider
-								.SendRequestToSideCar(
-									side_car_id,
-									rpc_method,
-									rpc_params,
-									10000,
-								)
-								.await?;
 
 							return serde_json::from_value::<Vec<Value>>(
-								response,
+								{
+									let Eliminated:Arc<
+										dyn IPC::Provider::Trait,
+									> = env.Require();
+									Eliminated
+								}
+								.SendRequestToSideCar(
+									side_car_id,
+									format!(
+										"{}$getChildren",
+										Target::Enum::ExtHostTreeView
+											.GetTargetPrefix()
+									),
+									serde_json::json!([
+										view_identifier,
+										element_handle
+									]),
+									10000,
+								)
+								.await?,
 							)
 							.map_err(Error_Common::Enum::from);
 						},
@@ -160,27 +158,25 @@ pub(super) async fn GetTreeItem(
 				_ => {
 					match info.SideCarIdentifier {
 						Some(side_car_id) => {
-							let ipc_provider:Arc<dyn IPC::Provider::Trait> =
-								env.Require();
-
-							let rpc_method = format!(
-								"{}$getTreeItem",
-								Target::Enum::ExtHostTreeView.GetTargetPrefix()
-							);
-
-							let rpc_params = serde_json::json!([
-								view_identifier,
-								element_handle
-							]);
-
-							return ipc_provider
-								.SendRequestToSideCar(
-									side_car_id,
-									rpc_method,
-									rpc_params,
-									5000,
-								)
-								.await;
+							return {
+								let Eliminated:Arc<dyn IPC::Provider::Trait> =
+									env.Require();
+								Eliminated
+							}
+							.SendRequestToSideCar(
+								side_car_id,
+								format!(
+									"{}$getTreeItem",
+									Target::Enum::ExtHostTreeView
+										.GetTargetPrefix()
+								),
+								serde_json::json!([
+									view_identifier,
+									element_handle
+								]),
+								5000,
+							)
+							.await;
 						},
 
 						_ => {},

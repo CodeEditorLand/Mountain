@@ -105,12 +105,13 @@ pub async fn Fn(
 	// Capture canPickMany before Options moves into ShowQuickPick.
 	let CanPickMany = Options.CanPickMany == Some(true);
 
-	let Result =
-		RunTime.Environment.ShowQuickPick(Items, Some(Options)).await.map_err(
-			|Error| format!("quickInput:showQuickPick failed: {}", Error),
-		)?;
-
-	match Result {
+	match RunTime
+		.Environment
+		.ShowQuickPick(Items, Some(Options))
+		.await
+		.map_err(|Error| {
+			format!("quickInput:showQuickPick failed: {}", Error)
+		})? {
 		// VS Code expects an array of labels when canPickMany is true, and a
 		// single label string otherwise.
 		Some(Labels) => {

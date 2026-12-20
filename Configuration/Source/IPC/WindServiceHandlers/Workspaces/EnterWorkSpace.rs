@@ -95,13 +95,22 @@ pub async fn Fn(
 
 			match tokio::fs::read_to_string(&FilePathBuf).await {
 				Ok(Contents) => {
-					let Parsed:Result<serde_json::Value, _> =
-						serde_json::from_str(&Contents);
-
-					match Parsed {
+					match {
+						let Eliminated:Result<serde_json::Value, _> =
+							serde_json::from_str(&Contents);
+						Eliminated
+					} {
 						Ok(Workspace) => {
-							let Folders:Vec<WorkSpaceFolderStateDTO> = M!(Workspace
+							UpdateWorkSpaceFoldersAndBroadcast(
+								&ApplicationHandle,
+								&(&RunTime.Environment.ApplicationState)
+									.Workspace,
+								{
+									let Eliminated:Vec<
+										WorkSpaceFolderStateDTO,
+									> = M!(Workspace
 								|> Key("folders")
+
 								|> Listed
 								|> Map(|Array| {
 									Array
@@ -160,13 +169,10 @@ pub async fn Fn(
 										})
 										.collect()
 								})
-								|> Default);
 
-							UpdateWorkSpaceFoldersAndBroadcast(
-								&ApplicationHandle,
-								&(&RunTime.Environment.ApplicationState)
-									.Workspace,
-								Folders,
+								|> Default);
+									Eliminated
+								},
 							);
 
 							// Signal the workbench to reload its workspace

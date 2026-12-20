@@ -59,9 +59,7 @@ pub(crate) async fn Fn(
 				return;
 			};
 
-			let local = tokio::task::LocalSet::new();
-
-			local.block_on(&rt, async move {
+			tokio::task::LocalSet::new().block_on(&rt, async move {
 				while let Some(BackoffSecs) = RestartRx.recv().await {
 					tokio::time::sleep(tokio::time::Duration::from_secs(
 						BackoffSecs,

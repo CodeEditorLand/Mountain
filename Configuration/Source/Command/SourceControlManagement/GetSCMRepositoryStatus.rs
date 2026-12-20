@@ -94,12 +94,13 @@ pub async fn GetSCMRepositoryStatus(
 					.and_then(|Each| Each.parse::<u64>().ok())
 					.unwrap_or(0);
 
-				let Ahead = Field
-					.next()
-					.and_then(|Each| Each.parse::<u64>().ok())
-					.unwrap_or(0);
-
-				(Behind, Ahead)
+				(
+					Behind,
+					Field
+						.next()
+						.and_then(|Each| Each.parse::<u64>().ok())
+						.unwrap_or(0),
+				)
 			},
 
 			_ => (0, 0),

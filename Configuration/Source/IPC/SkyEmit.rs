@@ -178,10 +178,12 @@ mod Test {
 
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload =
-			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
-
-		EmitMeasured("sky://test/payload", Payload, MockEmit).unwrap();
+		EmitMeasured(
+			"sky://test/payload",
+			CountedPayload { Serialisations:Serialisations.clone(), Value:7 },
+			MockEmit,
+		)
+		.unwrap();
 
 		assert_eq!(
 			Serialisations.load(Ordering::SeqCst),
@@ -203,10 +205,13 @@ mod Test {
 
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload =
-			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
-
-		assert_eq!(PayloadBytes(&Payload), 0);
+		assert_eq!(
+			PayloadBytes(&CountedPayload {
+				Serialisations:Serialisations.clone(),
+				Value:7
+			}),
+			0
+		);
 
 		assert_eq!(Serialisations.load(Ordering::SeqCst), 0);
 	}
@@ -228,10 +233,13 @@ mod Test {
 
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload =
-			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
-
-		assert_eq!(PayloadBytes(&Payload), 1);
+		assert_eq!(
+			PayloadBytes(&CountedPayload {
+				Serialisations:Serialisations.clone(),
+				Value:7
+			}),
+			1
+		);
 
 		assert_eq!(Serialisations.load(Ordering::SeqCst), 1);
 	}
@@ -242,10 +250,13 @@ mod Test {
 	fn measurement_is_not_compiled() {
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload =
-			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
-
-		assert_eq!(PayloadBytes(&Payload), 0);
+		assert_eq!(
+			PayloadBytes(&CountedPayload {
+				Serialisations:Serialisations.clone(),
+				Value:7
+			}),
+			0
+		);
 
 		assert_eq!(Serialisations.load(Ordering::SeqCst), 0);
 	}

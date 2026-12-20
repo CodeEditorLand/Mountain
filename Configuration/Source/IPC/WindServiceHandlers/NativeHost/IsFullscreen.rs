@@ -17,9 +17,7 @@ use tauri::{AppHandle, Manager};
 
 /// Reports whether the main window is fullscreen, `false` when unavailable.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-	let Window = ApplicationHandle.get_webview_window("main");
-
-	match Window {
+	match ApplicationHandle.get_webview_window("main") {
 		Some(W) => Ok(json!(W.is_fullscreen().unwrap_or(false))),
 
 		None => Ok(json!(false)),

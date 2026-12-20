@@ -398,14 +398,12 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		// Get the extension scan paths from ApplicationState
 		let ScanPaths:Vec<std::path::PathBuf> = {
-			let ScanPathsGuard = self
-				.ApplicationState
+			self.ApplicationState
 				.Extension
 				.Registry
 				.ExtensionScanPaths
-				.lock();
-
-			ScanPathsGuard.clone()
+				.lock()
+				.clone()
 		};
 
 		let mut extensions = Vec::new();
@@ -539,14 +537,13 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		id:String,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		let ScannedExtension = self
+		match self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
-			.read(&id, |_, Extension| Extension.clone());
-
-		match ScannedExtension {
+			.read(&id, |_, Extension| Extension.clone())
+		{
 			Some(extension_dto) => {
 				// Convert ExtensionDescriptionStateDTO back to JSON Value
 				let mut extension_value = serde_json::Map::new();
@@ -626,14 +623,15 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 				match &extension_dto.ActivationEvents {
 					Some(activation_events) => {
-						let Events:Vec<Value> = activation_events
-							.iter()
-							.map(|e| Value::String(e.clone()))
-							.collect();
-
 						extension_value.insert(
 							"ActivationEvents".to_string(),
-							Value::Array(Events),
+							Value::Array({
+								let Eliminated:Vec<Value> = activation_events
+									.iter()
+									.map(|e| Value::String(e.clone()))
+									.collect();
+								Eliminated
+							}),
 						);
 					},
 

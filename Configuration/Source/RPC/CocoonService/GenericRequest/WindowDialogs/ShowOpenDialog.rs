@@ -33,23 +33,22 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	use Common::UserInterface::DTO::OpenDialog;
 
-	let Title = M!(
-		Params
-			|> Key(0)
-			|> Child("title")
-			|> Texted
-			|> Map(|S| S.to_string())
-	);
-
-	let Options = OpenDialog::Struct {
-		Base:Common::UserInterface::DTO::Dialog::Struct {
-			Title,
-			..Default::default()
-		},
-		..OpenDialog::Struct::default()
-	};
-
-	match Environment.ShowOpenDialog(Some(Options)).await {
+	match Environment
+		.ShowOpenDialog(Some(OpenDialog::Struct {
+			Base:Common::UserInterface::DTO::Dialog::Struct {
+				Title:M!(
+					Params
+						|> Key(0)
+						|> Child("title")
+						|> Texted
+						|> Map(|S| S.to_string())
+				),
+				..Default::default()
+			},
+			..OpenDialog::Struct::default()
+		}))
+		.await
+	{
 		Ok(Some(Paths)) => {
 			let Uris:Vec<String> = Paths
 				.iter()

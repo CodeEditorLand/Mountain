@@ -170,7 +170,8 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-	let ProviderKind = crate::Track::Projection::Provider(MethodName)?;
-
-	CreateProviderEffect(&Parameters, ProviderKind)
+	CreateProviderEffect(
+		&Parameters,
+		crate::Track::Projection::Provider(MethodName)?,
+	)
 }

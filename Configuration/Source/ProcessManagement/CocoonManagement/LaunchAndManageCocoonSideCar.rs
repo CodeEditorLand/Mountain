@@ -136,9 +136,10 @@ pub(crate) async fn Fn(
 	super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
 
 	// Start background health monitoring
-	let state_clone = Arc::clone(&super::CocoonState);
 
-	tokio::spawn(super::MonitorCocoonHealthTask::Fn(state_clone));
+	tokio::spawn(super::MonitorCocoonHealthTask::Fn(Arc::clone(
+		&super::CocoonState,
+	)));
 
 	dev_log!(
 		"cocoon",

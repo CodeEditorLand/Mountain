@@ -24,7 +24,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Always returns `Ok`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Label = M!(RunTime
+	Ok(Value::String(M!(RunTime
 		.Environment
 		.ApplicationState
 		.Workspace
@@ -42,7 +42,5 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 					.unwrap_or_else(|| F.URI.to_string())
 			}
 		})
-		|> Default);
-
-	Ok(Value::String(Label))
+		|> Default)))
 }

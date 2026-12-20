@@ -42,14 +42,12 @@ pub async fn Fn(
 			|> Require("workingCopy:setDirty requires uri")
 	)?;
 
-	let Dirty = ArgBoolTrue(&Arguments, 1);
-
 	RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.WorkingCopy
-		.SetDirty(URI, Dirty);
+		.SetDirty(URI, ArgBoolTrue(&Arguments, 1));
 
 	Ok(Value::Null)
 }

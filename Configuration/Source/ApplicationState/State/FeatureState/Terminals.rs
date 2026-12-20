@@ -118,9 +118,7 @@ impl TerminalState {
 		let mut Result = HashMap::new();
 
 		let _ = self.ActiveTerminals.scan::<u64, ()>(.., |ID, Terminal| {
-			let DTO = Terminal.lock().clone();
-
-			Result.insert(*ID, DTO);
+			Result.insert(*ID, Terminal.lock().clone());
 
 			std::ops::ControlFlow::Continue(())
 		});

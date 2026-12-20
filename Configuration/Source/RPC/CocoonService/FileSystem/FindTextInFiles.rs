@@ -65,15 +65,13 @@ pub async fn Fn(
 		"pattern": Request.pattern,
 	});
 
-	let OptionsValue = json!({
+	let Results = Service
+		.Environment
+		.TextSearch(QueryValue, json!({
 		"exclude": if Request.exclude.is_empty() { Value::Null } else { json!(Request.exclude) },
 		"include": if Request.include.is_empty() { Value::Null } else { json!(Request.include) },
 		"maxResults": 1000,
-	});
-
-	let Results = Service
-		.Environment
-		.TextSearch(QueryValue, OptionsValue)
+	}))
 		.await
 		.map_err(|Error| {
 			Status::internal(format!("find_text_in_files: {}", Error))

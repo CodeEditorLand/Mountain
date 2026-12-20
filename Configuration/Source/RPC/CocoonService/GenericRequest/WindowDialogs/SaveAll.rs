@@ -29,16 +29,15 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let IncludeUntitled =
-		M!(Params |> Key("includeUntitled") |> Flagged |> Or(false));
-
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
-		json!({ "includeUntitled": IncludeUntitled }),
+
+		json!({ "includeUntitled": M!(Params |> Key("includeUntitled") |> Flagged |> Or(false)) }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -46,7 +45,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("editor.saveAll: {}", Error),
 			)
 		},

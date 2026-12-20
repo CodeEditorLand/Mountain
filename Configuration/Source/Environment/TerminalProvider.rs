@@ -288,8 +288,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		TerminalState.PTYInputTransmitter = Some(InputTransmitter);
 
-		let TermIDForInput = TerminalIdentifier;
-
 		tokio::spawn(async move {
 			while let Some(Data) = InputReceiver.recv().await {
 				match PTYWriter.write_all(Data.as_bytes()) {
@@ -298,7 +296,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							"terminal",
 							"error: [TerminalProvider] PTY write failed for \
 							 ID {}: {}",
-							TermIDForInput,
+							TerminalIdentifier,
 							Error
 						);
 
@@ -325,10 +323,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Keep the master PTY alive past `CreateTerminal` so `ResizeTerminal`
 		// can call `resize()` on it and so dropping it during `DisposeTerminal`
 		// tears the shell down cleanly.
-		let PTYMasterHandle:crate::ApplicationState::DTO::TerminalStateDTO::PtyMasterHandle =
-			Arc::new(Mutex::new(PtyPair.master));
 
-		TerminalState.PTYMaster = Some(PTYMasterHandle);
+		TerminalState.PTYMaster = Some({
+			let Eliminated: crate::ApplicationState::DTO::TerminalStateDTO::PtyMasterHandle = Arc::new(Mutex::new(PtyPair.master));
+			Eliminated
+		});
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
@@ -517,16 +516,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				StatusSummary
 			);
 
-			let IPCProvider:Arc<dyn IPC::Provider::Trait> =
-				EnvironmentClone.Require();
-
-			match IPCProvider
-				.SendNotificationToSideCar(
-					"cocoon-main".into(),
-					"$acceptTerminalProcessExit".into(),
-					json!([TermIDForExit]),
-				)
-				.await
+			match {
+				let Eliminated:Arc<dyn IPC::Provider::Trait> =
+					EnvironmentClone.Require();
+				Eliminated
+			}
+			.SendNotificationToSideCar(
+				"cocoon-main".into(),
+				"$acceptTerminalProcessExit".into(),
+				json!([TermIDForExit]),
+			)
+			.await
 			{
 				Err(Error) => {
 					dev_log!(
@@ -736,9 +736,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.Terminals
 			.ActiveTerminals
 			.read(&TerminalID, |_, TerminalArc| {
-				let TerminalStateGuard = TerminalArc.lock();
-
-				TerminalStateGuard.PTYInputTransmitter.clone()
+				TerminalArc.lock().PTYInputTransmitter.clone()
 			})
 			.flatten();
 
@@ -864,7 +862,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		TerminalID:u64,
 	) -> Result<Option<u32>, Error_Common::Enum> {
-		let ProcessID = self
+		Ok(self
 			.ApplicationState
 			.Feature
 			.Terminals
@@ -874,9 +872,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				g.OSProcessIdentifier
 			})
-			.flatten();
-
-		Ok(ProcessID)
+			.flatten())
 	}
 
 	/// Resizes the terminal's PTY to `Columns` x `Rows`.
@@ -914,9 +910,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.Terminals
 			.ActiveTerminals
 			.read(&TerminalID, |_, TerminalArc| {
-				let TerminalStateGuard = TerminalArc.lock();
-
-				TerminalStateGuard.PTYMaster.clone()
+				TerminalArc.lock().PTYMaster.clone()
 			})
 			.flatten();
 
@@ -939,9 +933,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// is nominally fast - SIGWINCH delivery can stall briefly when the
 		// child shell is ptrace-frozen or mid-syscall.
 		tokio::task::spawn_blocking(move || {
-			let Guard = Master.lock();
-
-			Guard.resize(Size).map_err(|Error| Error.to_string())
+			Master.lock().resize(Size).map_err(|Error| Error.to_string())
 		})
 		.await
 		.map_err(|Error| {

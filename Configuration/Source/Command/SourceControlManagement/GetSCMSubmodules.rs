@@ -90,19 +90,15 @@ pub async fn GetSCMSubmodules(
 
 			let Commit = Field.next().unwrap_or("").to_string();
 
-			let Path = Field.next().unwrap_or("").to_string();
-
-			let Ref = Line
+			json!({
+				"commit": Commit,
+				"path": Field.next().unwrap_or("").to_string(),
+				"ref": Line
 				.find('(')
 				.and_then(|Start| {
 					Line.find(')').map(|End| &Line[Start + 1..End])
 				})
-				.map(str::to_string);
-
-			json!({
-				"commit": Commit,
-				"path": Path,
-				"ref": Ref,
+				.map(str::to_string),
 				"state": State,
 			})
 		})

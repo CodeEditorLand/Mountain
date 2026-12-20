@@ -34,10 +34,11 @@ pub async fn Fn(
 ) -> Result<Response<GetAllExtensionsResponse>, Status> {
 	let Extensions = M!(Service.Environment.GetExtensions().await |> Default);
 
-	let List = Extensions
-		.iter()
-		.map(|Value| {
-			ExtensionInfo {
+	Ok(Response::new(GetAllExtensionsResponse {
+		extensions:Extensions
+			.iter()
+			.map(|Value| {
+				ExtensionInfo {
 				display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
 				extension_path:
 					M!(Value |> Key("ExtensionLocation") |> Texted |> Or(""))
@@ -46,8 +47,7 @@ pub async fn Fn(
 				is_active:true,
 				version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
 			}
-		})
-		.collect();
-
-	Ok(Response::new(GetAllExtensionsResponse { extensions:List }))
+			})
+			.collect(),
+	}))
 }

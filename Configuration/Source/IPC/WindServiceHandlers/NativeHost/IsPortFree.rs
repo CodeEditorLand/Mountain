@@ -28,13 +28,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if Port == 0 {
 		Ok(json!(false))
 	} else {
-		let Free = tokio::net::TcpListener::bind(std::net::SocketAddr::from((
-			[127, 0, 0, 1],
-			Port,
-		)))
-		.await
-		.is_ok();
-
-		Ok(json!(Free))
+		Ok(json!(
+			tokio::net::TcpListener::bind(std::net::SocketAddr::from((
+				[127, 0, 0, 1],
+				Port,
+			)))
+			.await
+			.is_ok()
+		))
 	}
 }

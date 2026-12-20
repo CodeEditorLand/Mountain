@@ -22,9 +22,9 @@ use Vine::Generated::GenericResponse;
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let From = M!(Params |> Key("from") |> Texted |> Or(""));
 
-	let To = M!(Params |> Key("to") |> Texted |> Or(""));
-
-	match tokio::fs::rename(From, To).await {
+	match tokio::fs::rename(From, M!(Params |> Key("to") |> Texted |> Or("")))
+		.await
+	{
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {

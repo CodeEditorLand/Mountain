@@ -59,37 +59,38 @@ pub(crate) async fn Fn(
 
 	#[cfg(unix)]
 	let (ReadHalf, WriteHalf) = {
-		let Stream = tokio::net::UnixStream::connect(&PipePath).await.map_err(
-			|Error| {
-				Error_Common::Enum::IPCError {
-					Description:format!(
-						"Failed to connect to debug adapter pipe '{}' for \
-						 session {}: {}",
-						PipePath, SessionID, Error
-					),
-				}
-			},
-		)?;
-
-		tokio::io::split(Stream)
+		tokio::io::split(
+			tokio::net::UnixStream::connect(&PipePath).await.map_err(
+				|Error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to connect to debug adapter pipe '{}' for \
+							 session {}: {}",
+							PipePath, SessionID, Error
+						),
+					}
+				},
+			)?,
+		)
 	};
 
 	#[cfg(windows)]
 	let (ReadHalf, WriteHalf) = {
 		// On Windows, named pipes use \\.\pipe\<name>. Tokio's
 		// NamedPipeClient handles both directions.
-		let Stream = tokio::net::windows::named_pipe::ClientOptions::new()
-			.open(&PipePath)
-			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
-					Description:format!(
-						"Failed to open named pipe '{}' for session {}: {}",
-						PipePath, SessionID, Error
-					),
-				}
-			})?;
 
-		tokio::io::split(Stream)
+		tokio::io::split(
+			tokio::net::windows::named_pipe::ClientOptions::new()
+				.open(&PipePath)
+				.map_err(|Error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to open named pipe '{}' for session {}: {}",
+							PipePath, SessionID, Error
+						),
+					}
+				})?,
+		)
 	};
 
 	let (Sender, mut Receiver) =

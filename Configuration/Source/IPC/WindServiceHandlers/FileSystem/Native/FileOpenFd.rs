@@ -59,9 +59,9 @@ pub(crate) fn GetFdTable() -> &'static FdTable {
 /// Returns `Err(String)` when the resource argument is missing or the open
 /// fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let ResourceArg = Arguments.first().ok_or("file:open: missing resource")?;
-
-	let Path = extract_path_from_arg(ResourceArg)?;
+	let Path = extract_path_from_arg(
+		Arguments.first().ok_or("file:open: missing resource")?,
+	)?;
 
 	let Create = M!(Arguments
 		|> Key(1)

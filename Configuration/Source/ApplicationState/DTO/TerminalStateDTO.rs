@@ -197,14 +197,12 @@ impl TerminalStateDTO {
 			_ => Vec::new(),
 		};
 
-		let CWD = M!(OptionsValue
-			|> Key("cwd")
-			|> Texted
-			|> Map(PathBuf::from));
-
 		// A more complete implementation would parse the `env` object.
 		Ok(Self {
-			CurrentWorkingDirectory:CWD,
+			CurrentWorkingDirectory:M!(OptionsValue
+			|> Key("cwd")
+			|> Texted
+			|> Map(PathBuf::from)),
 			EnvironmentVariables:None,
 			Identifier,
 			IsPTY:true,

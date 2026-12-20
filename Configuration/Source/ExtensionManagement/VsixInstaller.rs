@@ -239,9 +239,11 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 
 	let Name = ReadStringField(&Manifest, "name")?;
 
-	let Version = ReadStringField(&Manifest, "version")?;
-
-	Ok(ManifestFacts { Name, Publisher, Version })
+	Ok(ManifestFacts {
+		Name,
+		Publisher,
+		Version:ReadStringField(&Manifest, "version")?,
+	})
 }
 
 /// Read the full `extension/package.json` from a `.vsix` without extracting
@@ -349,11 +351,7 @@ fn ExtractPayload(
 		// outside `InstalledAt`.
 		let Target = InstalledAt.join(Stripped);
 
-		let CanonicalInstall = InstalledAt.to_path_buf();
-
-		let RejectTraversal = !Target.starts_with(&CanonicalInstall);
-
-		if RejectTraversal {
+		if !Target.starts_with(&InstalledAt.to_path_buf()) {
 			return Err(InstallError::ArchiveRead(format!(
 				"zip-slip entry rejected: {}",
 				EntryName
@@ -416,21 +414,19 @@ fn ExtractPayload(
 			// `adapter/`, native-host `native/`. Match any path
 			// segment, not just the leading one - many VSIXes nest
 			// like `out/server/...` or `dist/bin/...`.
-			let IsBinPath = Stripped.split('/').any(|Segment| {
-				matches!(
-					Segment,
-					"bin"
-						| "server"
-						| "tools"
-						| "omnisharp"
-						| "adapter"
-						| "native"
-				)
-			});
 
-			let HasExecBit = PermissionBits & 0o111 != 0;
-
-			let LooksExecutable = if HasExecBit || IsBinPath {
+			let LooksExecutable = if (PermissionBits & 0o111 != 0)
+				|| Stripped.split('/').any(|Segment| {
+					matches!(
+						Segment,
+						"bin"
+							| "server"
+							| "tools"
+							| "omnisharp"
+							| "adapter"
+							| "native"
+					)
+				}) {
 				true
 			} else {
 				let mut Probe = [0u8; 4];
@@ -447,33 +443,31 @@ fn ExtractPayload(
 						let ElfMagic =
 							BytesRead >= 4 && &Bytes[..4] == b"\x7FELF";
 
-						let MachMagic = BytesRead >= 4
-							&& matches!(
-								&Bytes[..4],
-								b"\xCF\xFA\xED\xFE"
-									| b"\xCE\xFA\xED\xFE"
-									| b"\xFE\xED\xFA\xCF"
-									| b"\xFE\xED\xFA\xCE"
-									| b"\xCA\xFE\xBA\xBE"
-									| b"\xBE\xBA\xFE\xCA"
-							);
-
-						Shebang || ElfMagic || MachMagic
+						Shebang
+							|| ElfMagic
+							|| (BytesRead >= 4
+								&& matches!(
+									&Bytes[..4],
+									b"\xCF\xFA\xED\xFE"
+										| b"\xCE\xFA\xED\xFE"
+										| b"\xFE\xED\xFA\xCF"
+										| b"\xFE\xED\xFA\xCE"
+										| b"\xCA\xFE\xBA\xBE"
+										| b"\xBE\xBA\xFE\xCA"
+								))
 					},
 
 					_ => false,
 				}
 			};
 
-			let FinalMode = if LooksExecutable {
-				(PermissionBits | 0o755) & 0o755
-			} else {
-				(PermissionBits | 0o644) & 0o755
-			};
-
 			let _ = fs::set_permissions(
 				&Target,
-				fs::Permissions::from_mode(FinalMode),
+				fs::Permissions::from_mode(if LooksExecutable {
+					(PermissionBits | 0o755) & 0o755
+				} else {
+					(PermissionBits | 0o644) & 0o755
+				}),
 			);
 		}
 	}
@@ -507,11 +501,10 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	}
 
 	fn LooksExecutable(Target:&Path, RelativeFromRoot:&Path) -> bool {
-		let IsBinPath = RelativeFromRoot
+		if RelativeFromRoot
 			.components()
-			.any(|Component| IsBinSegment(Component.as_os_str()));
-
-		if IsBinPath {
+			.any(|Component| IsBinSegment(Component.as_os_str()))
+		{
 			return true;
 		}
 
@@ -533,18 +526,18 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 
 		let ElfMagic = BytesRead >= 4 && &Probe[..4] == b"\x7FELF";
 
-		let MachMagic = BytesRead >= 4
-			&& matches!(
-				&Probe[..4],
-				b"\xCF\xFA\xED\xFE"
-					| b"\xCE\xFA\xED\xFE"
-					| b"\xFE\xED\xFA\xCF"
-					| b"\xFE\xED\xFA\xCE"
-					| b"\xCA\xFE\xBA\xBE"
-					| b"\xBE\xBA\xFE\xCA"
-			);
-
-		Shebang || ElfMagic || MachMagic
+		Shebang
+			|| ElfMagic
+			|| (BytesRead >= 4
+				&& matches!(
+					&Probe[..4],
+					b"\xCF\xFA\xED\xFE"
+						| b"\xCE\xFA\xED\xFE"
+						| b"\xFE\xED\xFA\xCF"
+						| b"\xFE\xED\xFA\xCE"
+						| b"\xCA\xFE\xBA\xBE"
+						| b"\xBE\xBA\xFE\xCA"
+				))
 	}
 
 	fn Walk(Directory:&Path, Root:&Path, Healed:&mut usize) {
@@ -590,11 +583,9 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 				continue;
 			}
 
-			let Promoted = (Mode | 0o755) & 0o755;
-
 			if std::fs::set_permissions(
 				&Path,
-				std::fs::Permissions::from_mode(Promoted),
+				std::fs::Permissions::from_mode((Mode | 0o755) & 0o755),
 			)
 			.is_ok()
 			{

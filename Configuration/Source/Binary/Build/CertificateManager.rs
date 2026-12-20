@@ -229,23 +229,19 @@ impl CertificateManager {
 		// Set validity period using current date
 		let now = chrono::Utc::now();
 
-		let not_before = rcgen::date_time_ymd(
+		params.not_before = rcgen::date_time_ymd(
 			now.format("%Y").to_string().parse::<i32>().unwrap_or(2024),
 			now.format("%m").to_string().parse::<u8>().unwrap_or(1),
 			now.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
-		params.not_before = not_before;
-
 		let expiry = now + chrono::Duration::days(Self::CAValidityDays as i64);
 
-		let not_after = rcgen::date_time_ymd(
+		params.not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
 			expiry.format("%m").to_string().parse::<u8>().unwrap_or(1),
 			expiry.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
-
-		params.not_after = not_after;
 
 		params.key_usages = vec![
 			rcgen::KeyUsagePurpose::DigitalSignature,
@@ -352,32 +348,31 @@ impl CertificateManager {
 		// Set validity period using current date
 		let now = chrono::Utc::now();
 
-		let not_before = rcgen::date_time_ymd(
+		params.not_before = rcgen::date_time_ymd(
 			now.format("%Y").to_string().parse::<i32>().unwrap_or(2024),
 			now.format("%m").to_string().parse::<u8>().unwrap_or(1),
 			now.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
-		params.not_before = not_before;
-
 		let expiry = now + chrono::Duration::days(365);
 
-		let not_after = rcgen::date_time_ymd(
+		params.not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
 			expiry.format("%m").to_string().parse::<u8>().unwrap_or(1),
 			expiry.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
-		params.not_after = not_after;
-
 		// Add Subject Alternative Names for the hostname and localhost
-		let HostName = rcgen::string::Ia5String::try_from(hostname.to_string())
-			.or_else(|_| {
-				rcgen::string::Ia5String::try_from("localhost".to_string())
-			})?;
 
 		params.subject_alt_names = vec![
-			rcgen::SanType::DnsName(HostName),
+			rcgen::SanType::DnsName(
+				rcgen::string::Ia5String::try_from(hostname.to_string())
+					.or_else(|_| {
+						rcgen::string::Ia5String::try_from(
+							"localhost".to_string(),
+						)
+					})?,
+			),
 			rcgen::SanType::DnsName(rcgen::string::Ia5String::try_from(
 				"localhost".to_string(),
 			)?),
@@ -423,12 +418,12 @@ impl CertificateManager {
 			vec![CertificateDer::from(cert_der)];
 
 		// Parse private key - owned data
-		let private_key_der =
+
+		let private_key = PrivateKeyDer::Pkcs8(
 			PrivatePkcs8KeyDer::try_from(key_der).map_err(|e| {
 				anyhow::anyhow!("Failed to parse private key: {}", e)
-			})?;
-
-		let private_key = PrivateKeyDer::Pkcs8(private_key_der);
+			})?,
+		);
 
 		// Generate PEM format for storage/display (rcgen provides .pem() and
 		// .serialize_pem())
@@ -789,18 +784,11 @@ impl CertificateManager {
 			"::1".to_string(),
 		];
 
-		let san_extension =
-			cert.extensions()
-				.iter()
-				.find(|e| {
-					e.oid == x509_parser::oid_registry::OID_X509_EXT_SUBJECT_ALT_NAME
-				});
-
-		match san_extension {
+		match cert.extensions().iter().find(|e| {
+			e.oid == x509_parser::oid_registry::OID_X509_EXT_SUBJECT_ALT_NAME
+		}) {
 			Some(ext) => {
-				let Parsed = ext.parsed_extension();
-
-				match Parsed {
+				match ext.parsed_extension() {
 					ParsedExtension::SubjectAlternativeName(sans_list) => {
 						sans = SanNames(&sans_list.general_names);
 					},
@@ -853,14 +841,15 @@ impl CertificateManager {
 		not_after:&x509_parser::time::ASN1Time,
 	) -> Result<DateTime<Utc>> {
 		// Convert from string representation using x509_parser ASN1Time
-		let timestamp =
+
+		DateTime::from_timestamp(
 			Self::NotAsUnixTimestamp(not_after).ok_or_else(|| {
 				anyhow::anyhow!("Failed to convert not_after to timestamp")
-			})?;
-
-		DateTime::from_timestamp(timestamp, 0)
-			.ok_or_else(|| anyhow::anyhow!("Invalid timestamp"))
-			.map(|dt| dt.to_utc())
+			})?,
+			0,
+		)
+		.ok_or_else(|| anyhow::anyhow!("Invalid timestamp"))
+		.map(|dt| dt.to_utc())
 	}
 
 	/// Helper function to convert ASN1Time to Unix timestamp
@@ -932,10 +921,10 @@ mod Test {
 			String::from_utf8_lossy(&pem).contains("-----END CERTIFICATE-----")
 		);
 
-		let recovered =
-			CertificateManager::PEMToDER(&pem, "CERTIFICATE").unwrap();
-
-		assert_eq!(recovered, test_data);
+		assert_eq!(
+			CertificateManager::PEMToDER(&pem, "CERTIFICATE").unwrap(),
+			test_data
+		);
 	}
 
 	/// Proves `PrivateKeyDERToPEM` wraps DER in a PRIVATE KEY PEM block and
@@ -955,10 +944,10 @@ mod Test {
 			String::from_utf8_lossy(&pem).contains("-----END PRIVATE KEY-----")
 		);
 
-		let recovered =
-			CertificateManager::PEMToDER(&pem, "PRIVATE KEY").unwrap();
-
-		assert_eq!(recovered, test_data);
+		assert_eq!(
+			CertificateManager::PEMToDER(&pem, "PRIVATE KEY").unwrap(),
+			test_data
+		);
 	}
 }
 

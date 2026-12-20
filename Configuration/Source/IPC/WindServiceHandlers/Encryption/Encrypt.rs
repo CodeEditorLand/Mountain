@@ -41,10 +41,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let KeyBytes = DeriveKey()
 		.map_err(|E| format!("encryption:encrypt unavailable - {E}"))?;
 
-	let UnboundK = UnboundKey::new(&AES_256_GCM, &KeyBytes)
-		.map_err(|E| format!("encrypt key: {E:?}"))?;
-
-	let Key = LessSafeKey::new(UnboundK);
+	let Key = LessSafeKey::new(
+		UnboundKey::new(&AES_256_GCM, &KeyBytes)
+			.map_err(|E| format!("encrypt key: {E:?}"))?,
+	);
 
 	let Rng = SystemRandom::new();
 

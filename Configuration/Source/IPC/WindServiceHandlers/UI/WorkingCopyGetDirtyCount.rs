@@ -24,12 +24,12 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Count = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.WorkingCopy
-		.GetDirtyCount();
-
-	Ok(json!(Count))
+	Ok(json!(
+		RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.WorkingCopy
+			.GetDirtyCount()
+	))
 }

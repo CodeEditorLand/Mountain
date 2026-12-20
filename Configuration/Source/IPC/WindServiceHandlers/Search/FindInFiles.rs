@@ -86,9 +86,7 @@ pub async fn Fn(
 		let ClientID =
 			Arguments.get(1).and_then(Value::as_str).map(str::to_owned);
 
-		let Offset = Arguments.get(2).and_then(Value::as_u64);
-
-		(Query, Options, ClientID, Offset)
+		(Query, Options, ClientID, Arguments.get(2).and_then(Value::as_u64))
 	} else {
 		match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned) {
 			Some(Pattern) => {
@@ -239,9 +237,7 @@ pub async fn Fn(
 		Environment.TextSearch(QueryValue, OptionsValue).await
 	});
 
-	let AbortHandle = Handle.abort_handle();
-
-	let _ = ActiveSearches.insert(SearchID, AbortHandle);
+	let _ = ActiveSearches.insert(SearchID, Handle.abort_handle());
 
 	let Result = Handle.await;
 

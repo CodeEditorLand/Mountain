@@ -42,9 +42,13 @@ pub async fn shared_process_service_health(
 		"storage" => {
 			Ok(match app_handle.try_state::<Arc<ApplicationState>>() {
 				Some(State) => {
-					let Path = State.GlobalMementoPath.lock().clone();
-
-					Path.parent().map(|Parent| Parent.exists()).unwrap_or(false)
+					State
+						.GlobalMementoPath
+						.lock()
+						.clone()
+						.parent()
+						.map(|Parent| Parent.exists())
+						.unwrap_or(false)
 				},
 
 				None => false,

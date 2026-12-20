@@ -120,13 +120,14 @@ pub(super) async fn ReadAndParseConfigurationFile(
 				None => {},
 			}
 
-			let runtime = Environment
+			match Environment
 				.ApplicationHandle
 				.state::<Arc<ApplicationRunTime>>()
 				.inner()
-				.clone();
-
-			match runtime.Run(ReadFile(p.clone())).await {
+				.clone()
+				.Run(ReadFile(p.clone()))
+				.await
+			{
 				Ok(bytes) => {
 					let Parsed = serde_json::from_slice(&bytes)
 						.unwrap_or_else(|_| Value::Object(Map::new()));
@@ -415,9 +416,7 @@ fn InsertDottedDefault(
 			// recursion.)
 			let mut sub = std::mem::take(child);
 
-			let RemainingDotted = parts[1..].join(".");
-
-			InsertDottedDefault(&mut sub, &RemainingDotted, value);
+			InsertDottedDefault(&mut sub, &parts[1..].join("."), value);
 
 			*child = sub;
 		},

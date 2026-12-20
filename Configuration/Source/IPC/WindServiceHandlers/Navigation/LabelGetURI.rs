@@ -37,19 +37,16 @@ pub async fn Fn(
 		.ok_or("label:getUri requires uri".to_string())?
 		.to_owned();
 
-	let Relative = (Arguments)
+	if !(Arguments)
 		.get(1)
 		.and_then(::serde_json::Value::as_bool)
-		.unwrap_or(false);
-
-	if !Relative {
-		let Label = match URI.strip_prefix("file://") {
+		.unwrap_or(false)
+	{
+		return Ok(Value::String(match URI.strip_prefix("file://") {
 			Some(stripped) => stripped.to_owned(),
 
 			None => URI.clone(),
-		};
-
-		return Ok(Value::String(Label));
+		}));
 	}
 
 	let WorkspaceRoot = M!(RunTime
@@ -74,11 +71,11 @@ pub async fn Fn(
 		None => WorkspaceRoot,
 	};
 
-	let Label = if !RootPath.is_empty() && RawPath.starts_with(&RootPath) {
-		RawPath[RootPath.len()..].trim_start_matches('/').to_owned()
-	} else {
-		RawPath
-	};
-
-	Ok(Value::String(Label))
+	Ok(Value::String(
+		if !RootPath.is_empty() && RawPath.starts_with(&RootPath) {
+			RawPath[RootPath.len()..].trim_start_matches('/').to_owned()
+		} else {
+			RawPath
+		},
+	))
 }

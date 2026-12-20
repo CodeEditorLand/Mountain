@@ -35,13 +35,11 @@ pub async fn Fn(
 ) -> Result<Response<ProvideCallHierarchyResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing call hierarchy outgoing");
 
-	let ItemDTO = json!({
-		"name": Request.item.as_ref().map(|I| I.name.as_str()).unwrap_or(""),
-		"uri": Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
-	});
-
 	let Forward =
-		Service.Environment.ProvideCallHierarchyOutgoingCalls(ItemDTO);
+		Service.Environment.ProvideCallHierarchyOutgoingCalls(json!({
+			"name": Request.item.as_ref().map(|I| I.name.as_str()).unwrap_or(""),
+			"uri": Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		}));
 
 	let Outcome = match Service
 		.RunCancellable("ProvideCallHierarchyOutgoingCalls", Forward)

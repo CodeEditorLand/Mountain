@@ -42,9 +42,7 @@ pub fn Fn() -> Result<[u8; 32], String> {
 /// Computes `SHA-256("Land-Encryption-v1" + machine_id)`, or `None` when no
 /// machine id is available.
 fn ComputeKey() -> Option<[u8; 32]> {
-	let MachineID = ReadMachineID()?;
-
-	let Input = format!("Land-Encryption-v1{}", MachineID);
+	let Input = format!("Land-Encryption-v1{}", ReadMachineID()?);
 
 	let Hash = digest(&SHA256, Input.as_bytes());
 
@@ -134,9 +132,10 @@ fn ReadMachineID() -> Option<String> {
 			.output()
 		{
 			Ok(Out) => {
-				let S = String::from_utf8_lossy(&Out.stdout);
-
-				match S.lines().find(|L| L.contains("MachineGuid")) {
+				match String::from_utf8_lossy(&Out.stdout)
+					.lines()
+					.find(|L| L.contains("MachineGuid"))
+				{
 					Some(Line) => {
 						match Line.split_whitespace().last() {
 							Some(ID) => {

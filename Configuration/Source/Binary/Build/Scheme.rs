@@ -75,9 +75,7 @@ pub fn InitServiceRegistry(registry:ServiceRegistry) {
 /// Returns a clone of the global service registry, or `None` when it is unset
 /// or the lock is poisoned.
 fn GetServiceRegistry() -> Option<ServiceRegistry> {
-	let guard = Registry.read().ok()?;
-
-	guard.clone()
+	Registry.read().ok()?.clone()
 }
 
 /// DNS port managed state structure
@@ -342,9 +340,7 @@ pub fn RegisterLandService(name:&str, port:u16) {
 /// - `Some(port)` if service is registered
 /// - `None` if service not found
 pub fn GetLandPort(name:&str) -> Option<u16> {
-	let registry = GetServiceRegistry()?;
-
-	registry.lookup(name).map(|s| s.port)
+	GetServiceRegistry()?.lookup(name).map(|s| s.port)
 }
 
 /// Handles `land://` custom protocol requests asynchronously.
@@ -372,9 +368,7 @@ pub fn LandSchemeHandlerAsync<R:tauri::Runtime>(
 ) {
 	// Spawn a new thread to handle the request asynchronously
 	std::thread::spawn(move || {
-		let response = LandSchemeHandler(&request);
-
-		responder.respond(response);
+		responder.respond(LandSchemeHandler(&request));
 	});
 }
 

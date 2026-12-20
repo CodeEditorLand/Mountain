@@ -38,12 +38,12 @@ pub async fn Fn(
 ) -> Result<Response<ProvideFoldingRangesResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing folding ranges");
 
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-	let DocumentURI = Url::parse(URI)
-		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
-	let Forward = Service.Environment.ProvideFoldingRanges(DocumentURI);
+	let Forward = Service.Environment.ProvideFoldingRanges(
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+	);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideFoldingRanges", Forward)

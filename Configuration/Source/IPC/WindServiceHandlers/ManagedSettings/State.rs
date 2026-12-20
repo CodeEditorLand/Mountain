@@ -146,9 +146,9 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 			continue;
 		}
 
-		let Text = String::from_utf8_lossy(&Output.stdout);
-
-		if let Some(Parsed) = ParseDefaults(&Text, Kind) {
+		if let Some(Parsed) =
+			ParseDefaults(&String::from_utf8_lossy(&Output.stdout), Kind)
+		{
 			return Some(Parsed);
 		}
 	}

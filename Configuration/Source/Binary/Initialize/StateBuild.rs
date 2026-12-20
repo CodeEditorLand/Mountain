@@ -163,9 +163,8 @@ fn ValidateCapabilities(
 	Environment:&MountainEnvironment,
 ) -> Result<(), String> {
 	// Verify the app data directory is accessible.
-	let DataDir = Environment.ApplicationHandle.path().app_data_dir();
 
-	let DataPath = match DataDir {
+	let DataPath = match Environment.ApplicationHandle.path().app_data_dir() {
 		Ok(P) => {
 			dev_log!("lifecycle", "[StateBuild] App data dir: {}", P.display());
 
@@ -240,9 +239,8 @@ pub fn BuildMinimal<Handle>(
 
 	// Create minimal ApplicationState for tests (no environment needed)
 	// The environment is created later in the actual application lifecycle
-	let app_state = ApplicationState::default();
 
-	Ok(app_state)
+	Ok(ApplicationState::default())
 }
 
 /// Tests for `BuildMinimal` default-state behaviour.

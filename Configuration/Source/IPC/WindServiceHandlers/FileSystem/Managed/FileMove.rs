@@ -49,14 +49,15 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Destination path must be a string".to_string())?;
 
-	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
-
-	provider
-		.Rename(&PathBuf::from(source), &PathBuf::from(destination), false)
-		.await
-		.map_err(|e:Error_Common::Enum| {
-			format!("Failed to move file: {} -> {}", source, destination)
-		})?;
+	{
+		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		Eliminated
+	}
+	.Rename(&PathBuf::from(source), &PathBuf::from(destination), false)
+	.await
+	.map_err(|e:Error_Common::Enum| {
+		format!("Failed to move file: {} -> {}", source, destination)
+	})?;
 
 	dev_log!("vfs-verbose", "moved: {} -> {}", source, destination);
 

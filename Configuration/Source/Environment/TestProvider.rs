@@ -96,8 +96,6 @@ impl Testing::Trait for MountainEnvironment {
 			Label
 		);
 
-		let SideCarIdentifier = Some("cocoon-main".to_string());
-
 		let ControllerState = TestControllerState::Struct {
 			ControllerIdentifier:ControllerID.clone(),
 
@@ -105,7 +103,7 @@ impl Testing::Trait for MountainEnvironment {
 
 			Label,
 
-			SideCarIdentifier,
+			SideCarIdentifier:Some("cocoon-main".to_string()),
 
 			SupportedTestTypes:vec![
 				"unit".to_string(),
@@ -459,12 +457,11 @@ impl MountainEnvironment {
 						.values()
 						.any(|R| R.Status == TestRunStatus::Enum::Failed);
 
-					let HasErrored = TestRunRecord
+					if TestRunRecord
 						.Results
 						.values()
-						.any(|R| R.Status == TestRunStatus::Enum::Errored);
-
-					if HasErrored {
+						.any(|R| R.Status == TestRunStatus::Enum::Errored)
+					{
 						TestRunStatus::Enum::Errored
 					} else if HasFailed {
 						TestRunStatus::Enum::Failed

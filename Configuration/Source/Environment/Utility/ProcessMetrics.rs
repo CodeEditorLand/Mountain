@@ -64,14 +64,13 @@ pub fn Memory() -> Option<(u64, u64, u64)> {
 
 		let MemoryField = Text.split(',').nth(4)?;
 
-		let Kilobytes = MemoryField
+		let Resident = MemoryField
 			.chars()
 			.filter(|Character| Character.is_ascii_digit())
 			.collect::<String>()
 			.parse::<u64>()
-			.ok()?;
-
-		let Resident = Kilobytes * 1024;
+			.ok()?
+			* 1024;
 
 		return Some((Resident, 0, Resident));
 	}
@@ -129,9 +128,7 @@ pub fn CpuPercent() -> f64 {
 			},
 		};
 
-		let Text = String::from_utf8_lossy(&Output.stdout);
-
-		return Text
+		return String::from_utf8_lossy(&Output.stdout)
 			.split_whitespace()
 			.next()
 			.and_then(|Value| Value.parse::<f64>().ok())
@@ -186,12 +183,12 @@ pub fn CpuPercent() -> f64 {
 			.and_then(|Value| Value.parse::<f64>().ok())
 			.unwrap_or(0.0);
 
-		let StartTicks = Fields
-			.get(19)
-			.and_then(|Value| Value.parse::<f64>().ok())
-			.unwrap_or(0.0);
-
-		let ElapsedSeconds = Uptime - StartTicks / TicksPerSecond;
+		let ElapsedSeconds = Uptime
+			- Fields
+				.get(19)
+				.and_then(|Value| Value.parse::<f64>().ok())
+				.unwrap_or(0.0)
+				/ TicksPerSecond;
 
 		if ElapsedSeconds <= 0.0 {
 			return 0.0;

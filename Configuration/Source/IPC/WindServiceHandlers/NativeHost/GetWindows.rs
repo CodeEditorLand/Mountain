@@ -28,12 +28,11 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Title = M!(crate::LandFixTier::Resolve("ProductNameShort") |> Default);
 
-	let ActiveDoc = M!(RunTime
+	Ok(json!([{ "filename": M!(RunTime
 		.Environment
 		.ApplicationState
 		.Workspace
 		.GetActiveDocumentURI()
-		|> Default);
 
-	Ok(json!([{ "filename": ActiveDoc, "id": 1, "title": Title }]))
+		|> Default), "id": 1, "title": Title }]))
 }

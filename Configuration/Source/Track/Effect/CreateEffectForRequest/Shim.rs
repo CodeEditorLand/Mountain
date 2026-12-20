@@ -53,16 +53,19 @@ pub fn CreateEffect<R:Runtime>(
 	_params:Value,
 ) -> Option<Result<MappedEffect, String>> {
 	if SwallowMap::ShouldSwallow(method) {
-		let effect = move |_run_time:std::sync::Arc<
-			crate::RunTime::ApplicationRunTime::ApplicationRunTime,
-		>|
-		      -> std::pin::Pin<
-			Box<dyn std::future::Future<Output = Result<Value, String>> + Send>,
-		> {
-			Box::pin(async move { Ok(serde_json::json!(null)) })
-		};
-
-		Some(Ok(Box::new(effect)))
+		Some(Ok(Box::new(
+			move |_run_time:std::sync::Arc<
+				crate::RunTime::ApplicationRunTime::ApplicationRunTime,
+			>|
+			      -> std::pin::Pin<
+				Box<
+					dyn std::future::Future<Output = Result<Value, String>>
+						+ Send,
+				>,
+			> {
+				Box::pin(async move { Ok(serde_json::json!(null)) })
+			},
+		)))
 	} else {
 		None // let other domain modules handle it
 	}

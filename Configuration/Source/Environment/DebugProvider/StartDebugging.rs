@@ -90,15 +90,13 @@ pub(crate) async fn Fn(
 
 	dev_log!("exthost", "[DebugProvider] Resolving debug configuration...");
 
-	let ResolveConfigMethod = format!(
-		"{}$resolveDebugConfiguration",
-		Target::Enum::ExtHostDebug.GetTargetPrefix()
-	);
-
 	let ResolvedConfig = IPCProvider
 		.SendRequestToSideCar(
 			TargetSideCar.clone(),
-			ResolveConfigMethod,
+			format!(
+				"{}$resolveDebugConfiguration",
+				Target::Enum::ExtHostDebug.GetTargetPrefix()
+			),
 			json!([DebugType.clone(), Configuration]),
 			5000,
 		)
@@ -107,15 +105,13 @@ pub(crate) async fn Fn(
 	// 2. Get the Debug Adapter Descriptor (Reverse-RPC to Cocoon)
 	dev_log!("exthost", "[DebugProvider] Creating debug adapter descriptor...");
 
-	let CreateDescriptorMethod = format!(
-		"{}$createDebugAdapterDescriptor",
-		Target::Enum::ExtHostDebug.GetTargetPrefix()
-	);
-
 	let Descriptor = IPCProvider
 		.SendRequestToSideCar(
 			TargetSideCar.clone(),
-			CreateDescriptorMethod,
+			format!(
+				"{}$createDebugAdapterDescriptor",
+				Target::Enum::ExtHostDebug.GetTargetPrefix()
+			),
 			json!([DebugType, &ResolvedConfig]),
 			5000,
 		)
@@ -164,29 +160,29 @@ pub(crate) async fn Fn(
 		},
 
 		"server" => {
-			let Sender = super::ConnectServerAdapter::Fn(
-				Environment,
-				&Descriptor,
-				&SessionID,
-				&TargetSideCar,
-			)
-			.await?;
-
-			AdapterStdinSender = Some(Sender);
+			AdapterStdinSender = Some(
+				super::ConnectServerAdapter::Fn(
+					Environment,
+					&Descriptor,
+					&SessionID,
+					&TargetSideCar,
+				)
+				.await?,
+			);
 
 			AdapterChildPID = None;
 		},
 
 		"pipeServer" => {
-			let Sender = super::ConnectPipeServerAdapter::Fn(
-				Environment,
-				&Descriptor,
-				&SessionID,
-				&TargetSideCar,
-			)
-			.await?;
-
-			AdapterStdinSender = Some(Sender);
+			AdapterStdinSender = Some(
+				super::ConnectPipeServerAdapter::Fn(
+					Environment,
+					&Descriptor,
+					&SessionID,
+					&TargetSideCar,
+				)
+				.await?,
+			);
 
 			AdapterChildPID = None;
 		},
@@ -223,8 +219,12 @@ pub(crate) async fn Fn(
 	// resolve it. Without this, every subsequent DAP command from the
 	// workbench would land on the "session not found" path even though
 	// the adapter is alive and listening.
-	let SessionEntry =
-		crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
+
+	let Registered = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
 			ChildPID:AdapterChildPID,
 
 			DebugType:DebugType.clone(),
@@ -234,13 +234,7 @@ pub(crate) async fn Fn(
 			SideCarIdentifier:TargetSideCar.clone(),
 
 			StdinSender:AdapterStdinSender,
-		};
-
-	let Registered = Environment
-		.ApplicationState
-		.Feature
-		.Debug
-		.RegisterDebugSession(SessionEntry);
+		});
 
 	match Registered {
 		Err(RegError) => {

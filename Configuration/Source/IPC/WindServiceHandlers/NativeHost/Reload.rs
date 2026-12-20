@@ -49,12 +49,9 @@ pub async fn Fn(
 	// in-memory state. 1.5s budget: a slow serializer can hold up the
 	// reload, but only briefly - past the budget we proceed without state.
 	if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
-		let SerializeMethod =
-			"ExtHostWebviewPanels$serializeAllWebviewPanels".to_string();
-
 		let SerializeCall = crate::Vine::Client::SendRequest::Fn(
 			"cocoon-main",
-			SerializeMethod,
+			"ExtHostWebviewPanels$serializeAllWebviewPanels".to_string(),
 			Value::Array(Vec::new()),
 			1500,
 		);

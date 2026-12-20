@@ -32,15 +32,19 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 
-	let Argument = M!(
-		Params
-			|> Key("arguments")
-			|> Listed
-			|> Map(|A| A.first().cloned().unwrap_or(Value::Null))
-			|> Or(Value::Null)
-	);
-
-	match Environment.ExecuteCommand(CommandID, Argument).await {
+	match Environment
+		.ExecuteCommand(
+			CommandID,
+			M!(
+				Params
+					|> Key("arguments")
+					|> Listed
+					|> Map(|A| A.first().cloned().unwrap_or(Value::Null))
+					|> Or(Value::Null)
+			),
+		)
+		.await
+	{
 		Ok(V) => {
 			super::super::FileSystem::Ok::Fn(RequestID, &json!({ "result": V }))
 		},

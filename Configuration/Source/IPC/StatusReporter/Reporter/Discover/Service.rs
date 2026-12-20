@@ -59,7 +59,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 	for (Name, Version, Status) in Core {
 		let Port = 50050 + Services.len() as u16;
 
-		let Info = ServiceInfo {
+		Services.push(ServiceInfo {
 			dependencies:Dependencies(Name),
 
 			endpoint:Some(format!("localhost:{}", Port)),
@@ -92,9 +92,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 				|> Default),
 
 			version:Version.to_string(),
-		};
-
-		Services.push(Info);
+		});
 	}
 
 	{

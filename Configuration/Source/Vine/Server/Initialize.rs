@@ -196,7 +196,7 @@ pub fn Initialize(
 			MountainServerName
 		);
 
-		let ServerResult = Server::builder()
+		match Server::builder()
 			.add_service(
 				MountainServiceServer::new(MountainService)
 					.max_decoding_message_size(ServerConfig::MaxMessageSize)
@@ -208,9 +208,8 @@ pub fn Initialize(
 					.max_encoding_message_size(ServerConfig::MaxMessageSize),
 			)
 			.serve(MountainAddress)
-			.await;
-
-		match ServerResult {
+			.await
+		{
 			Ok(_) => {
 				dev_log!(
 					"grpc",

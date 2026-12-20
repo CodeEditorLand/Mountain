@@ -85,9 +85,9 @@ fn ComputeOSStatistics() -> Value {
 
 	let TotalMem = Sys.total_memory();
 
-	let FreeMem = Sys.available_memory();
-
-	let LoadAvg = {
+	json!({
+		"freemem": Sys.available_memory(),
+		"loadavg": ({
 		#[cfg(unix)]
 		{
 			let Load = M!(System::load_average() |> Default);
@@ -99,11 +99,7 @@ fn ComputeOSStatistics() -> Value {
 		{
 			vec![0.0, 0.0, 0.0]
 		}
-	};
-
-	json!({
-		"freemem": FreeMem,
-		"loadavg": LoadAvg,
+	}),
 		"totalmem": TotalMem
 	})
 }

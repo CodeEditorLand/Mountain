@@ -25,16 +25,16 @@ pub async fn Fn() -> Result<Value, String> {
 		// sysctl.proc_translated is stable for the process lifetime.
 		static Rosetta:std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
-		let IsTranslated = *Rosetta.get_or_init(|| {
-			std::process::Command::new("sysctl")
-				.args(["-n", "sysctl.proc_translated"])
-				.output()
-				.ok()
-				.map(|O| String::from_utf8_lossy(&O.stdout).trim() == "1")
-				.unwrap_or(false)
-		});
-
-		Ok(json!(IsTranslated))
+		Ok(json!(
+			(*Rosetta.get_or_init(|| {
+				std::process::Command::new("sysctl")
+					.args(["-n", "sysctl.proc_translated"])
+					.output()
+					.ok()
+					.map(|O| String::from_utf8_lossy(&O.stdout).trim() == "1")
+					.unwrap_or(false)
+			}))
+		))
 	}
 
 	#[cfg(not(target_os = "macos"))]

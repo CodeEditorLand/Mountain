@@ -38,14 +38,12 @@ pub async fn Fn(
 		.and_then(|V| V.as_str())
 		.ok_or("decorations:set requires uri".to_string())?;
 
-	let Decoration = ArgVal(&Arguments, 1);
-
 	RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Decorations
-		.SetDecoration(URI, Decoration);
+		.SetDecoration(URI, ArgVal(&Arguments, 1));
 
 	Ok(Value::Null)
 }

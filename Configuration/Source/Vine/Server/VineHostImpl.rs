@@ -71,13 +71,11 @@ pub fn UpdateSCMGroupMarkers(
 					continue;
 				}
 
-				let Decorations = M!(Raw
+				DTOList.push(Resource::Struct {
+					Decorations:M!(Raw
 					|> Key("decorations")
 					|> Clone
-					|> Or(Value::Object(serde_json::Map::new())));
-
-				DTOList.push(Resource::Struct {
-					Decorations,
+					|> Or(Value::Object(serde_json::Map::new()))),
 					GroupIdentifier:GroupID.to_string(),
 					ProviderHandle:SCMHandle,
 					ResourceURI,

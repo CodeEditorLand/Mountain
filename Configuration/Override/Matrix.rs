@@ -4,7 +4,7 @@
 //
 // - `TILE`: rows of `(tile, surface, match)` that win over `Generated` for the
 //   same tile.
-// - `MUST NOT` be edited by hand: Water writes this file; the next `Water emit`
+// - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit`
 //   overwrites it (mechanism: generated output).
 //
 // ## Limits

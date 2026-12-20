@@ -37,10 +37,12 @@ pub async fn RuntimeShutdown(
 		"[Shutdown] [Runtime] Shutting down ApplicationRunTime..."
 	);
 
-	let RunTime =
-		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
-
-	RunTime.Shutdown().await;
+	ApplicationHandle
+		.state::<Arc<ApplicationRunTime>>()
+		.inner()
+		.clone()
+		.Shutdown()
+		.await;
 
 	dev_log!("lifecycle", "[Shutdown] [Runtime] ApplicationRunTime stopped.");
 

@@ -47,10 +47,15 @@ pub async fn Fn(
 	);
 
 	// Resize the actual PTY (sends SIGWINCH so readline/zsh repaint).
-	let Provider:std::sync::Arc<dyn Terminal::Provider::Trait> =
-		Service.Environment.Require();
 
-	match Provider.ResizeTerminal(TerminalID.into(), Cols, Rows).await {
+	match {
+		let Eliminated:std::sync::Arc<dyn Terminal::Provider::Trait> =
+			Service.Environment.Require();
+		Eliminated
+	}
+	.ResizeTerminal(TerminalID.into(), Cols, Rows)
+	.await
+	{
 		Ok(_) => {},
 
 		Err(Error) => {

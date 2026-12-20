@@ -52,8 +52,8 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 
 			let is_healthy = checker.CheckConnectionHealth(&mut Handle).await;
 
-			let Updated =
-				active_connection.update(&connection_id, |_, Handle| {
+			if active_connection
+				.update(&connection_id, |_, Handle| {
 					Handle.UpdateHealth(is_healthy);
 
 					if !Handle.IsHealthy() {
@@ -64,9 +64,9 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 							Handle.health_score
 						);
 					}
-				});
-
-			if Updated.is_none() {
+				})
+				.is_none()
+			{
 				// The connection has been removed from the pool, stop
 				// monitoring
 				break;

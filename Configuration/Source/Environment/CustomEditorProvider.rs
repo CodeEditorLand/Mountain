@@ -185,12 +185,13 @@ impl CustomEditor::Trait for MountainEnvironment {
 			.inner()
 			.clone();
 
-		let DocumentIdentifier = json!({
-			"resource": { "external": ResourceURI.to_string() },
-			"viewType": ViewType,
-		});
-
-		let RPCParameters = json!([DocumentIdentifier, 0]);
+		let RPCParameters = json!([
+			json!({
+				"resource": { "external": ResourceURI.to_string() },
+				"viewType": ViewType,
+			}),
+			0
+		]);
 
 		match ProxyCocoon(
 			&run_time,
@@ -262,24 +263,20 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
-		let ResourceURIComponents =
-			json!({ "external": ResourceURI.to_string() });
-
-		let RPCMethod = format!(
-			"{}$resolveCustomEditor",
-			Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
-		);
-
-		let RPCParameters =
-			json!([ResourceURIComponents, ViewType, WebviewPanelHandle]);
-
 		// This is a fire-and-forget notification. The sidecar is expected to
 		// call back to the host to populate the webview.
 		IPCProvider
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-				RPCMethod,
-				RPCParameters,
+				format!(
+					"{}$resolveCustomEditor",
+					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
+				),
+				json!([
+					json!({ "external": ResourceURI.to_string() }),
+					ViewType,
+					WebviewPanelHandle
+				]),
 			)
 			.await
 	}

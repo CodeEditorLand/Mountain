@@ -41,20 +41,22 @@ pub fn Install() {
 			},
 		};
 
-		let Location = match Info.location() {
-			Some(Where) => {
-				format!("{}:{}:{}", Where.file(), Where.line(), Where.column())
-			},
-
-			None => "unknown location".to_string(),
-		};
-
-		let Thread =
-			thread::current().name().unwrap_or("<unnamed>").to_string();
-
 		let Line = format!(
 			"[PANIC] at {} (thread '{}'): {}",
-			Location, Thread, Message
+			(match Info.location() {
+				Some(Where) => {
+					format!(
+						"{}:{}:{}",
+						Where.file(),
+						Where.line(),
+						Where.column()
+					)
+				},
+
+				None => "unknown location".to_string(),
+			}),
+			thread::current().name().unwrap_or("<unnamed>").to_string(),
+			Message
 		);
 
 		eprintln!("{}", Line);
@@ -63,9 +65,10 @@ pub fn Install() {
 
 		match env::var("RUST_BACKTRACE") {
 			Ok(Value) if Value != "0" => {
-				let Captured = Backtrace::force_capture();
-
-				let Text = format!("[PANIC] backtrace:\n{}", Captured);
+				let Text = format!(
+					"[PANIC] backtrace:\n{}",
+					Backtrace::force_capture()
+				);
 
 				eprintln!("{}", Text);
 

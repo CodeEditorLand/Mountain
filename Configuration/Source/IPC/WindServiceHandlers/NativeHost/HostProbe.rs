@@ -44,9 +44,7 @@ static AlwaysOnTop:AtomicBool = AtomicBool::new(false);
 /// `nativeHost:getWindowCount`: the number of open Tauri windows (at least 1
 /// while the app runs).
 pub fn Window_Count(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-	let Count = ApplicationHandle.webview_windows().len();
-
-	Ok(json!(Count.max(1)))
+	Ok(json!(ApplicationHandle.webview_windows().len().max(1)))
 }
 
 /// `nativeHost:isWindowAlwaysOnTop`: the flag the toggle last set.
@@ -81,29 +79,26 @@ pub fn Thermal_State() -> Result<Value, String> {
 
 		match Output {
 			Ok(Output) => {
-				let Text = String::from_utf8_lossy(&Output.stdout);
+				Ok(json!(
+					(match String::from_utf8_lossy(&Output.stdout)
+						.lines()
+						.find_map(|Line| {
+							Line.trim()
+								.strip_prefix("CPU_Speed_Limit")
+								.and_then(|Rest| Rest.split('=').nth(1))
+								.and_then(|Number| {
+									Number.trim().parse::<u32>().ok()
+								})
+						})
+						.unwrap_or(100)
+					{
+						100 => "nominal",
 
-				let Limit = Text
-					.lines()
-					.find_map(|Line| {
-						Line.trim()
-							.strip_prefix("CPU_Speed_Limit")
-							.and_then(|Rest| Rest.split('=').nth(1))
-							.and_then(|Number| {
-								Number.trim().parse::<u32>().ok()
-							})
+						90..=99 => "fair",
+
+						_ => "serious",
 					})
-					.unwrap_or(100);
-
-				let State = match Limit {
-					100 => "nominal",
-
-					90..=99 => "fair",
-
-					_ => "serious",
-				};
-
-				Ok(json!(State))
+				))
 			},
 
 			Err(_) => Ok(json!("nominal")),
@@ -124,9 +119,7 @@ pub fn Is_Admin() -> Result<Value, String> {
 
 		match Output {
 			Ok(Output) => {
-				let Text = String::from_utf8_lossy(&Output.stdout);
-
-				Ok(json!(Text.trim() == "0"))
+				Ok(json!(String::from_utf8_lossy(&Output.stdout).trim() == "0"))
 			},
 
 			Err(_) => Ok(json!(false)),

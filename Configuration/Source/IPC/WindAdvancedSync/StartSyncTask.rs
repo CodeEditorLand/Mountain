@@ -125,10 +125,10 @@ where
 				&Sync.synchronized_documents,
 			);
 
-			let Status =
-				serde_json::to_value(&Sync.sync_status).unwrap_or(Value::Null);
-
-			Some((Status, ModifiedDocuments.len()))
+			Some((
+				serde_json::to_value(&Sync.sync_status).unwrap_or(Value::Null),
+				ModifiedDocuments.len(),
+			))
 		}
 	};
 
@@ -205,25 +205,25 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerDocuments = Arc::clone(&Documents);
 
-			let Count = SyncOnce(&Documents, |_Event, Payload:Value| {
-				let Reentered =
-					ListenerDocuments.lock().expect("document sync");
+			let _ =
+				Sender.send(SyncOnce(&Documents, |_Event, Payload:Value| {
+					let Reentered =
+						ListenerDocuments.lock().expect("document sync");
 
-				let _ = Reentered.synchronized_documents.len();
+					let _ = Reentered.synchronized_documents.len();
 
-				assert_eq!(Payload["total_documents"], 1);
+					assert_eq!(Payload["total_documents"], 1);
 
-				true
-			});
-
-			let _ = Sender.send(Count);
+					true
+				}));
 		});
 
-		let Count = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("sync tick held document_sync across emit")
-			.expect("sync tick thread panicked");
-
-		assert_eq!(Count, 1);
+		assert_eq!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("sync tick held document_sync across emit")
+				.expect("sync tick thread panicked"),
+			1
+		);
 	}
 }

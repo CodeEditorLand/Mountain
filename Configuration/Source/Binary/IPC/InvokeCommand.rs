@@ -38,11 +38,6 @@ pub async fn MountainIPCInvoke(
 ) -> Result<Value, String> {
 	// Convert params to Vec<Value> - if params is an array use it, otherwise
 	// wrap in array
-	let args = if params.is_array() {
-		M!(serde_json::from_value(params) |> Context("Invalid params array"))?
-	} else {
-		vec![params]
-	};
 
 	// The correlation id is a sibling of `method`/`params` on the wire, never
 	// an element of `params` - it must not reach the handler's positional
@@ -50,7 +45,11 @@ pub async fn MountainIPCInvoke(
 	crate::IPC::WindServiceHandlers::mountain_ipc_invoke_correlated(
 		app_handle,
 		method,
-		args,
+		if params.is_array() {
+			M!(serde_json::from_value(params) |> Context("Invalid params array"))?
+		} else {
+			vec![params]
+		},
 		correlation_id,
 	)
 	.await

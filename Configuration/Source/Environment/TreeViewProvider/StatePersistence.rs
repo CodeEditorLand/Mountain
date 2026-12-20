@@ -230,12 +230,12 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Restored = tokio::time::timeout(Bound, Receiver)
-			.await
-			.expect("restore held ActiveTreeViews across emit")
-			.expect("restore thread panicked");
-
-		assert!(Restored);
+		assert!(
+			tokio::time::timeout(Bound, Receiver)
+				.await
+				.expect("restore held ActiveTreeViews across emit")
+				.expect("restore thread panicked")
+		);
 
 		let Title = Observer.read("explorer", |_, View| View.Title.clone());
 

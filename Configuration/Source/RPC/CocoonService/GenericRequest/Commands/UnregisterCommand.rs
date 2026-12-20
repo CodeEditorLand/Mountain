@@ -33,9 +33,13 @@ pub async fn Fn(
 	let ExtensionID =
 		M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
-
-	match Environment.UnregisterCommand(ExtensionID, CommandID).await {
+	match Environment
+		.UnregisterCommand(
+			ExtensionID,
+			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
+		)
+		.await
+	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,

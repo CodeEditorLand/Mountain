@@ -24,22 +24,22 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let All = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Documents
-		.GetAll()
-		.into_iter()
-		.map(|(URI, Document)| {
-			json!({
-				"content": Document.Lines.join(&Document.EOL),
-				"languageId": Document.LanguageIdentifier,
-				"uri": URI,
-				"version": Document.Version,
+	Ok(Value::Array(
+		RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.Documents
+			.GetAll()
+			.into_iter()
+			.map(|(URI, Document)| {
+				json!({
+					"content": Document.Lines.join(&Document.EOL),
+					"languageId": Document.LanguageIdentifier,
+					"uri": URI,
+					"version": Document.Version,
+				})
 			})
-		})
-		.collect::<Vec<_>>();
-
-	Ok(Value::Array(All))
+			.collect::<Vec<_>>(),
+	))
 }

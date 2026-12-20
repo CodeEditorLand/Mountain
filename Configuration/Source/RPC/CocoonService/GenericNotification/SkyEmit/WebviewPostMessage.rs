@@ -23,11 +23,11 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Method = M!(Params |> Key("method") |> Texted |> Or("") |> Genic);
 
-	let MsgParams = M!(Params |> Key("params") |> Clone |> Null);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://webview/message",
-		json!({ "method": Method, "panelId": PanelID, "params": MsgParams }),
+
+		json!({ "method": Method, "panelId": PanelID, "params": M!(Params |> Key("params") |> Clone |> Null) }),
 	);
 }

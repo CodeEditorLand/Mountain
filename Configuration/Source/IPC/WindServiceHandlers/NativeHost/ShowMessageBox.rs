@@ -57,7 +57,7 @@ pub async fn Fn(
 
 	let Handle = ApplicationHandle.clone();
 
-	let Joined = tokio::task::spawn_blocking(move || -> bool {
+	match tokio::task::spawn_blocking(move || -> bool {
 		let mut Builder = Handle.dialog().message(&Message).kind(Kind);
 
 		if !Title.is_empty() {
@@ -83,9 +83,8 @@ pub async fn Fn(
 
 		Builder.blocking_show()
 	})
-	.await;
-
-	match Joined {
+	.await
+	{
 		Ok(Answered) => Ok(json!({ "response": if Answered { 0 } else { 1 } })),
 
 		Err(Error) => Err(format!("showMessageBox join error: {}", Error)),

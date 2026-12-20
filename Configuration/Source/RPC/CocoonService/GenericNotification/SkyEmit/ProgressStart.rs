@@ -26,13 +26,11 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Location = M!(Params |> Key("location") |> Clone);
 
-	let Cancellable = M!(Params |> Key("cancellable") |> Flagged |> Or(false));
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 
 		"sky://progress/start",
 
-		json!({ "cancellable": Cancellable, "id": ID, "location": Location, "title": Title }),
+		json!({ "cancellable": M!(Params |> Key("cancellable") |> Flagged |> Or(false)), "id": ID, "location": Location, "title": Title }),
 	);
 }

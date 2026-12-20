@@ -21,10 +21,13 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 
-	let ExtensionID =
-		M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
-
-	match Environment.RegisterCommand(ExtensionID, CommandID.clone()).await {
+	match Environment
+		.RegisterCommand(
+			M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic),
+			CommandID.clone(),
+		)
+		.await
+	{
 		Ok(()) => {},
 
 		Err(Error) => {

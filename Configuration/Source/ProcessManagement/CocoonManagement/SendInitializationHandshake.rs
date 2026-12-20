@@ -65,7 +65,9 @@ pub(crate) async fn Fn(
 		})?;
 
 	// Send initialization request with timeout
-	let Response = crate::Vine::Client::SendRequest::Fn(
+
+	// Validate handshake response
+	match crate::Vine::Client::SendRequest::Fn(
 		SideCarIdentifier,
 		"InitializeExtensionHost".to_string(),
 		MainInitializationData,
@@ -79,10 +81,9 @@ pub(crate) async fn Fn(
 				Error
 			),
 		}
-	})?;
-
-	// Validate handshake response
-	match Response.as_str() {
+	})?
+	.as_str()
+	{
 		Some("initialized") => {
 			dev_log!(
 				"cocoon",

@@ -28,12 +28,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if Port > 0 {
 		#[cfg(unix)]
 		{
-			let Out = tokio::process::Command::new("lsof")
+			match tokio::process::Command::new("lsof")
 				.args(["-t", "-i", &format!(":{}", Port)])
 				.output()
-				.await;
-
-			match Out {
+				.await
+			{
 				Ok(O) => {
 					let Pids = String::from_utf8_lossy(&O.stdout);
 

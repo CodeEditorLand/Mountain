@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
-		let Shell = std::env::var("SHELL").unwrap_or_else(|_| {
+		Ok(json!(std::env::var("SHELL").unwrap_or_else(|_| {
 			for Path in &["/bin/zsh", "/bin/bash", "/bin/sh"] {
 				if std::path::Path::new(Path).exists() {
 					return Path.to_string();
@@ -30,9 +30,7 @@ pub async fn Fn() -> Result<Value, String> {
 			}
 
 			"/bin/sh".to_string()
-		});
-
-		Ok(json!(Shell))
+		})))
 	}
 
 	#[cfg(target_os = "windows")]

@@ -54,14 +54,13 @@ pub async fn Fn(
 
 	let Target = std::path::PathBuf::from(&ConfigPath);
 
-	let IsInUntitledDir = Target
+	if !Target
 		.canonicalize()
 		.ok()
 		.zip(UntitledDir.canonicalize().ok())
 		.map(|(T, U)| T.starts_with(U))
-		.unwrap_or(false);
-
-	if !IsInUntitledDir {
+		.unwrap_or(false)
+	{
 		dev_log!(
 			"workspaces",
 			"deleteUntitledWorkspace: rejected path outside untitled dir: {}",

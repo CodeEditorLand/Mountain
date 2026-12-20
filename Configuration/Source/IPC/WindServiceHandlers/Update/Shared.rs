@@ -263,11 +263,8 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 /// Returns `None` when the cache directory is unreadable or empty; ordering is
 /// by file modification time.
 pub fn Cached_Installer() -> Option<PathBuf> {
-	let Directory = Cache_Directory();
-
-	let Entries = std::fs::read_dir(&Directory).ok()?;
-
-	let Newest = Entries
+	std::fs::read_dir(&Cache_Directory())
+		.ok()?
 		.filter_map(|Each| Each.ok())
 		.filter(|Each| Each.path().is_file())
 		.filter_map(|Each| {
@@ -275,9 +272,8 @@ pub fn Cached_Installer() -> Option<PathBuf> {
 
 			Some((Modified, Each.path()))
 		})
-		.max_by(|Left, Right| Left.0.cmp(&Right.0));
-
-	Newest.map(|(_, Path)| Path)
+		.max_by(|Left, Right| Left.0.cmp(&Right.0))
+		.map(|(_, Path)| Path)
 }
 
 /// Whether `Path` is inside the update cache, so `ApplyUpdate` and

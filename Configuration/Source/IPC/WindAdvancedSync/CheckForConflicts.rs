@@ -40,10 +40,11 @@ pub(crate) async fn Fn(
 
 	change:&DocumentChange,
 ) -> Result<(), String> {
-	let sync = M!(Locked(Sync.document_sync));
-
 	// Check if document exists and has been modified since last sync
-	match sync.synchronized_documents.get(&change.document_id) {
+	match M!(Locked(Sync.document_sync))
+		.synchronized_documents
+		.get(&change.document_id)
+	{
 		Some(document) => {
 			let current_time = M!(Since(SystemTime::now()));
 

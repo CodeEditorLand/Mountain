@@ -122,12 +122,13 @@ pub async fn Fn(
 		NotifyCocoonDeltaExtensions(Vec::new(), vec![RemovedDescriptor]);
 	}
 
-	let Payload = json!({
-		"identifier": Identifier,
-		"location": InstallDirectory.as_ref().map(|Value| M!(Value |> Lossy)),
-	});
-
-	match ApplicationHandle.emit("sky://extensions/uninstalled", Payload) {
+	match ApplicationHandle.emit(
+		"sky://extensions/uninstalled",
+		json!({
+			"identifier": Identifier,
+			"location": InstallDirectory.as_ref().map(|Value| M!(Value |> Lossy)),
+		}),
+	) {
 		Err(Error) => {
 			dev_log!(
 				"extensions",

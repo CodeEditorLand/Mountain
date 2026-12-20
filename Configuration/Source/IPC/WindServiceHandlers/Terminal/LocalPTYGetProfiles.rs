@@ -110,9 +110,6 @@ pub async fn Fn() -> Result<Value, String> {
 		let ProgramFiles = std::env::var("ProgramFiles")
 			.unwrap_or_else(|_| "C:\\Program Files".to_string());
 
-		let LocalAppData = std::env::var("LOCALAPPDATA")
-			.unwrap_or_else(|_| "C:\\Users\\User\\AppData\\Local".to_string());
-
 		let WindowsShells:Vec<(&str, String, Vec<&str>)> = vec![
 			(
 				"PowerShell",
@@ -139,7 +136,12 @@ pub async fn Fn() -> Result<Value, String> {
 			),
 			(
 				"Git Bash (User)",
-				format!("{}\\Programs\\Git\\bin\\bash.exe", LocalAppData),
+				format!(
+					"{}\\Programs\\Git\\bin\\bash.exe",
+					std::env::var("LOCALAPPDATA").unwrap_or_else(|_| {
+						"C:\\Users\\User\\AppData\\Local".to_string()
+					})
+				),
 				vec!["--login", "-i"],
 			),
 			("WSL", format!("{}\\System32\\wsl.exe", SystemRoot), vec![]),

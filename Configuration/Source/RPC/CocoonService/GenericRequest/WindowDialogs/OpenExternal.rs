@@ -29,12 +29,10 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let URL = M!(Text_Value(Params, "url")).to_string();
-
-	match Environment
-		.ApplicationHandle
-		.emit("sky://native/openExternal", json!({ "url": URL }))
-	{
+	match Environment.ApplicationHandle.emit(
+		"sky://native/openExternal",
+		json!({ "url": M!(Text_Value(Params, "url")).to_string() }),
+	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,

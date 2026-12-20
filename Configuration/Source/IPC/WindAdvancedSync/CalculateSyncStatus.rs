@@ -39,17 +39,15 @@ pub(crate) fn Fn(
 		.filter(|d| d.sync_state == SyncState::Conflicted)
 		.count() as u32;
 
-	let offline = documents
-		.values()
-		.filter(|d| d.sync_state == SyncState::Offline)
-		.count() as u32;
-
 	SyncStatus {
 		conflicted_documents:conflicted,
 
 		last_sync_duration_ms:0,
 
-		offline_documents:offline,
+		offline_documents:documents
+			.values()
+			.filter(|d| d.sync_state == SyncState::Offline)
+			.count() as u32,
 
 		synced_documents:synced,
 

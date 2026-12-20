@@ -65,7 +65,6 @@ pub(super) async fn RegisterTreeDataProvider(
 		})?;
 
 	// For now, assume all extension providers come from the main sidecar.
-	let side_car_identifier = "cocoon-main".to_string();
 
 	let new_state = TreeViewStateDTO {
 		Badge:None,
@@ -84,7 +83,7 @@ pub(super) async fn RegisterTreeDataProvider(
 
 		Provider:None,
 
-		SideCarIdentifier:Some(side_car_identifier),
+		SideCarIdentifier:Some("cocoon-main".to_string()),
 
 		Title:None,
 

@@ -81,7 +81,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 				// Pass paths via env vars; use AppleScript's `quoted form of`
 				// for safe shell quoting - no interpolation
 				// into script source.
-				let Status = tokio::process::Command::new("osascript")
+
+				if tokio::process::Command::new("osascript")
 					.env("SH_SRC", ExePath.as_os_str())
 					.env("SH_DST", Target.as_os_str())
 					.args([
@@ -95,9 +96,9 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.await
 					.map_err(|E| {
 						format!("installShellCommand: osascript failed: {E}")
-					})?;
-
-				if Status.success() {
+					})?
+					.success()
+				{
 					dev_log!(
 						"shell-cmd",
 						"installShellCommand: symlink created (elevated)"

@@ -46,11 +46,9 @@ pub async fn mountain_get_comprehensive_status(
 
 			let PerformanceMetrics = Read::Performance::Fn(&StatusReporter)?;
 
-			let HealthStatus = Read::Health::Fn(&StatusReporter)?;
-
 			Ok(ComprehensiveStatusReport {
 				basic_status:BasicStatus,
-				health_status:HealthStatus,
+				health_status:Read::Health::Fn(&StatusReporter)?,
 				performance_metrics:PerformanceMetrics,
 				timestamp:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)

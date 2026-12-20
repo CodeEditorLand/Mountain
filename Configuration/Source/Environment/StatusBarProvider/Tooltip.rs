@@ -55,16 +55,18 @@ pub(super) async fn ProvideTooltipImpl(
 		.clone();
 
 	// This is a "reverse" call, where the host needs data from the sidecar.
-	let rpc_response = ProxyCocoon(
-		&run_time,
-		Target::Enum::ExtHostStatusBar,
-		"ProvideStatusbarTooltip",
-		json!([entry_identifier]),
-		5000,
-	)
-	.await
-	.map_err(|e| Error_Common::Enum::IPCError { Description:e })?;
 
 	// If the response is null or fails to parse, we gracefully return None.
-	Ok(serde_json::from_value(rpc_response).unwrap_or(None))
+	Ok(serde_json::from_value(
+		ProxyCocoon(
+			&run_time,
+			Target::Enum::ExtHostStatusBar,
+			"ProvideStatusbarTooltip",
+			json!([entry_identifier]),
+			5000,
+		)
+		.await
+		.map_err(|e| Error_Common::Enum::IPCError { Description:e })?,
+	)
+	.unwrap_or(None))
 }

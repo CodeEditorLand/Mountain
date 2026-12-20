@@ -20,11 +20,11 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ItemID = M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic);
 
-	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://statusbar/update",
-		json!({ "id": ItemID, "text": Text }),
+
+		json!({ "id": ItemID, "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }),
 	);
 }

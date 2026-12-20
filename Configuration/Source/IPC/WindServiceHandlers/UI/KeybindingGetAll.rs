@@ -27,12 +27,12 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let All = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Keybindings
-		.GetAllKeybindings();
-
-	Ok(json!(All))
+	Ok(json!(
+		RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.Keybindings
+			.GetAllKeybindings()
+	))
 }

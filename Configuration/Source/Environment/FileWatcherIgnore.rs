@@ -123,13 +123,12 @@ fn Path_ContainsSegment(Path:&str, Needle:&str) -> bool {
 			let PreviousIsSep =
 				Index == 0 || matches!(Bytes[Index - 1], b'/' | b'\\');
 
-			let NextIsSepOrEnd = match Bytes.get(Index + NeedleBytes.len()) {
-				None => true,
+			if PreviousIsSep
+				&& (match Bytes.get(Index + NeedleBytes.len()) {
+					None => true,
 
-				Some(b) => matches!(*b, b'/' | b'\\'),
-			};
-
-			if PreviousIsSep && NextIsSepOrEnd {
+					Some(b) => matches!(*b, b'/' | b'\\'),
+				}) {
 				return true;
 			}
 

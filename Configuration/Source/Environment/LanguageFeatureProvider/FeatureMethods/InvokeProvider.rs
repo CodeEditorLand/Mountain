@@ -60,17 +60,15 @@ pub(crate) async fn Fn(
 		.filter(|s| !s.is_empty())
 		.map(String::from);
 
-	let Cancellations = Environment
-		.ApplicationState
-		.Feature
-		.LanguageProviderCancellations
-		.clone();
-
 	ForwardCancellable(
 		registration.SideCarIdentifier.clone(),
 		rpc_method,
 		json!(arguments),
-		Cancellations,
+		Environment
+			.ApplicationState
+			.Feature
+			.LanguageProviderCancellations
+			.clone(),
 		RequestIdentifier,
 	)
 	.await

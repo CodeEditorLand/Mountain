@@ -112,18 +112,20 @@ async fn CreateWebviewPanelInner(
 	);
 
 	// Parse content options to ensure security settings
-	let content_options:Webview::DTO::Struct = serde_json::from_value(
-		content_options_value.clone(),
-	)
-	.map_err(|error| {
-		Error_Common::Enum::InvalidArgument {
-			ArgumentName:"ContentOptions".into(),
-			Reason:error.to_string(),
-		}
-	})?;
 
 	let state = WebviewStateDTO {
-		ContentOptions:content_options,
+		ContentOptions:{
+			let Eliminated:Webview::DTO::Struct = serde_json::from_value(
+				content_options_value.clone(),
+			)
+			.map_err(|error| {
+				Error_Common::Enum::InvalidArgument {
+					ArgumentName:"ContentOptions".into(),
+					Reason:error.to_string(),
+				}
+			})?;
+			Eliminated
+		},
 
 		ExtensionIdentifier:M!(extension_data_value
 			|> Key("id")
@@ -174,15 +176,15 @@ async fn CreateWebviewPanelInner(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let WebViewURLParsed = WebviewHostURL
-		.parse::<url::Url>()
-		.map(tauri::WebviewUrl::External)
-		.unwrap_or_else(|_| tauri::WebviewUrl::App("WebviewHost.html".into()));
-
 	let _webview_window = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
 		&handle,
-		WebViewURLParsed,
+		WebviewHostURL
+			.parse::<url::Url>()
+			.map(tauri::WebviewUrl::External)
+			.unwrap_or_else(|_| {
+				tauri::WebviewUrl::App("WebviewHost.html".into())
+			}),
 	)
 	.title(title)
 	.initialization_script(&format!(

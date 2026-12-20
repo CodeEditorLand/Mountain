@@ -63,10 +63,12 @@ pub async fn RevealTreeViewItem(
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let OptionsValue = Options.unwrap_or(json!({}));
-
 	match Environment
-		.RevealTreeItem(ViewID.clone(), ItemHandle, OptionsValue)
+		.RevealTreeItem(
+			ViewID.clone(),
+			ItemHandle,
+			Options.unwrap_or(json!({})),
+		)
 		.await
 	{
 		Ok(_) => Ok(json!({ "success": true })),

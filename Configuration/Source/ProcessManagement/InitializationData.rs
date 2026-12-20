@@ -241,19 +241,9 @@ pub async fn ConstructSandboxConfiguration(
 		ApplicationHandle,
 	);
 
-	let NodeVersion =
-		crate::ProcessManagement::NodeResolver::QueryNodeVersion::Fn(
-			&Node.Path,
-		)
-		.map(|Each| Each.trim_start_matches('v').to_string())
-		.unwrap_or_else(|| "unknown".to_string());
-
-	let WebviewVersion =
-		tauri::webview_version().unwrap_or_else(|_| "unknown".to_string());
-
 	let Versions = json!({
 		// The actual system webview version
-		"chrome": WebviewVersion,
+		"chrome": tauri::webview_version().unwrap_or_else(|_| "unknown".to_string()),
 
 		// Explicitly signal we are not in Electron
 		"electron": "0.0.0-tauri",
@@ -261,7 +251,11 @@ pub async fn ConstructSandboxConfiguration(
 		"mountain": ApplicationHandle.package_info().version.to_string(),
 
 		// The resolved Node binary the extension host runs on
-		"node": NodeVersion
+		"node": crate::ProcessManagement::NodeResolver::QueryNodeVersion::Fn(
+			&Node.Path,
+		)
+		.map(|Each| Each.trim_start_matches('v').to_string())
+		.unwrap_or_else(|| "unknown".to_string())
 	});
 
 	// Load or generate persistent machine ID
@@ -660,14 +654,6 @@ pub async fn ConstructExtensionHostInitializationData(
 			})
 		};
 
-	let AppRootURL = DirectoryURL(&AppRoot)?;
-
-	let GlobalStorageURL = DirectoryURL(&GlobalStorage)?;
-
-	let WorkSpaceStorageURL = DirectoryURL(&WorkSpaceStorage)?;
-
-	let LogsLocationURL = DirectoryURL(&LogsLocation)?;
-
 	Ok(json!({
 
 		"autoStart": true,
@@ -691,7 +677,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"appName": "Mountain",
 
-			"appRoot": AppRootURL,
+			"appRoot": DirectoryURL(&AppRoot)?,
 
 			"appUriScheme": "mountain",
 
@@ -701,13 +687,13 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"extensionTestsLocationURI": Value::Null,
 
-			"globalStorageHome": GlobalStorageURL,
+			"globalStorageHome": DirectoryURL(&GlobalStorage)?,
 
 			"isExtensionDevelopmentDebug": false,
 
 			"isExtensionTelemetryLoggingOnly": true,
 
-			"workspaceStorageHome": WorkSpaceStorageURL,
+			"workspaceStorageHome": DirectoryURL(&WorkSpaceStorage)?,
 
 		},
 
@@ -715,7 +701,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		"logLevel": log::max_level() as i32,
 
-		"logsLocation": LogsLocationURL,
+		"logsLocation": DirectoryURL(&LogsLocation)?,
 
 		"parentPid": std::process::id(),
 

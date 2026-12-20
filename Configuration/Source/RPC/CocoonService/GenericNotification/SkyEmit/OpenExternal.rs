@@ -21,9 +21,8 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Ask the renderer to open `url` in the system browser.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let URLString = M!(Params |> Key("url") |> Texted |> Or("") |> Genic);
-
-	let _ = Environment
-		.ApplicationHandle
-		.emit("sky://native/openExternal", json!({ "url": URLString }));
+	let _ = Environment.ApplicationHandle.emit(
+		"sky://native/openExternal",
+		json!({ "url": M!(Params |> Key("url") |> Texted |> Or("") |> Genic) }),
+	);
 }

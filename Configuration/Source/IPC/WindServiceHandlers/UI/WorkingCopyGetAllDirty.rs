@@ -26,8 +26,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Dirty =
-		RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty();
-
-	Ok(json!(Dirty))
+	Ok(json!(
+		RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty()
+	))
 }

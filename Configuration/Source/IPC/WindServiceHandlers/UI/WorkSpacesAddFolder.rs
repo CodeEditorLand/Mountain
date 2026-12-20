@@ -66,10 +66,11 @@ pub async fn Fn(
 
 	let Index = Folders.len();
 
-	let URI =
-		M!(Url::parse(&URIStr) |> Context("workspaces:addFolder invalid URI"))?;
-
-	match WorkSpaceFolderStateDTO::New(URI, Name, Index) {
+	match WorkSpaceFolderStateDTO::New(
+		M!(Url::parse(&URIStr) |> Context("workspaces:addFolder invalid URI"))?,
+		Name,
+		Index,
+	) {
 		Ok(Folder) => {
 			Folders.push(Folder);
 

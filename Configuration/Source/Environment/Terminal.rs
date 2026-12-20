@@ -131,19 +131,15 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				return None;
 			}
 
-			let OrigZdotDir = M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default)));
-
 			// Write a minimal .zshrc that forwards to our integration script.
-			let ZshRcContent = format!(
+
+			if std::fs::write(&TmpDir.join(".zshrc"), format!(
 				"export LAND_ORIG_ZDOTDIR=\"{}\"\nexport \
 				 LAND_SHELL_INTEGRATION_ACTIVE=1\nsource \"{}\"\n",
-				OrigZdotDir.replace('"', "\\\""),
+				M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default))).replace('"', "\\\""),
+
 				Script.to_string_lossy().replace('"', "\\\""),
-			);
-
-			let ZshRcPath = TmpDir.join(".zshrc");
-
-			if std::fs::write(&ZshRcPath, ZshRcContent).is_err() {
+			)).is_err() {
 				return None;
 			}
 

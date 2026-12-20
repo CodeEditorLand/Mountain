@@ -24,11 +24,9 @@ pub(crate) fn Fn(
 
 	Value:&impl serde::Serialize,
 ) -> Response<GenericResponse> {
-	let Bytes = M!(serde_json::to_vec(Value) |> Default);
-
 	Response::new(GenericResponse {
 		error:None,
 		request_identifier:RequestID,
-		result:Bytes,
+		result:M!(serde_json::to_vec(Value) |> Default),
 	})
 }

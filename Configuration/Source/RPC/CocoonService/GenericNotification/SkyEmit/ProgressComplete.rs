@@ -19,11 +19,9 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Close a progress report by emitting `sky://progress/complete`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://progress/complete",
-		json!({ "id": ID }),
+		json!({ "id": M!(Params |> Key("id") |> Texted |> Or("") |> Genic) }),
 	);
 }

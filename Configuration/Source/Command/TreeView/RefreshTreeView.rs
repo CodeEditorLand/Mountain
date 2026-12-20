@@ -62,10 +62,14 @@ pub async fn RefreshTreeView(
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let RefreshValue:Option<Value> =
-		ItemsToRefresh.and_then(|items| serde_json::to_value(items).ok());
-
-	match Environment.RefreshTreeView(ViewID.clone(), RefreshValue).await {
+	match Environment
+		.RefreshTreeView(ViewID.clone(), {
+			let Eliminated:Option<Value> = ItemsToRefresh
+				.and_then(|items| serde_json::to_value(items).ok());
+			Eliminated
+		})
+		.await
+	{
 		Ok(_) => Ok(json!({ "success": true })),
 
 		Err(Error) => {

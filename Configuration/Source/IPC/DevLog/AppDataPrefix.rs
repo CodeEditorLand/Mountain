@@ -130,9 +130,8 @@ fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 /// Scan the app-data base directory for a `land.editor.*mountain` entry,
 /// preferring one that ends with the binary signature.
 fn DetectAppDataPrefix() -> Option<String> {
-	let Home = std::env::var("HOME").ok()?;
-
-	let Base = format!("{}/Library/Application Support", Home);
+	let Base =
+		format!("{}/Library/Application Support", std::env::var("HOME").ok()?);
 
 	let Signature = BinarySignature();
 

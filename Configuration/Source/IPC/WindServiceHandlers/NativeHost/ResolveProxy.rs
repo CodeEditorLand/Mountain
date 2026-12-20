@@ -28,28 +28,27 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
 
-	let ProxyEnvironmentValue = std::env::var(format!("{}_PROXY", Scheme))
+	match std::env::var(format!("{}_PROXY", Scheme))
 		.or_else(|_| std::env::var(format!("{}_proxy", Scheme.to_lowercase())))
 		.or_else(|_| std::env::var("ALL_PROXY"))
-		.or_else(|_| std::env::var("all_proxy"));
-
-	match ProxyEnvironmentValue {
+		.or_else(|_| std::env::var("all_proxy"))
+	{
 		Ok(P) if !P.is_empty() => {
 			let Lower = P.to_lowercase();
 
 			let (Keyword, Host) = if Lower.starts_with("socks") {
-				let H = P
-					.trim_start_matches("socks5://")
-					.trim_start_matches("socks4://")
-					.trim_start_matches("socks://");
-
-				("SOCKS", H)
+				(
+					"SOCKS",
+					P.trim_start_matches("socks5://")
+						.trim_start_matches("socks4://")
+						.trim_start_matches("socks://"),
+				)
 			} else {
-				let H = P
-					.trim_start_matches("http://")
-					.trim_start_matches("https://");
-
-				("PROXY", H)
+				(
+					"PROXY",
+					P.trim_start_matches("http://")
+						.trim_start_matches("https://"),
+				)
 			};
 
 			Ok(json!(format!("{} {}", Keyword, Host)))

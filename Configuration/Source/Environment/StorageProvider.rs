@@ -136,10 +136,13 @@ impl StorageWriteDebouncer {
 
 				match Item {
 					Some((StoragePath, StorageMap)) => {
-						let StorageData:HashMap<String, Value> =
-							StorageMap.range_cloned::<String, _>(..).collect();
-
-						SaveStorageToDisk(StoragePath, StorageData).await;
+						SaveStorageToDisk(StoragePath, {
+							let Eliminated:HashMap<String, Value> = StorageMap
+								.range_cloned::<String, _>(..)
+								.collect();
+							Eliminated
+						})
+						.await;
 					},
 
 					_ => {},
@@ -218,9 +221,7 @@ fn EmitStorageChanged(
 
 	Deleted:bool,
 ) {
-	let Scope = if IsGlobalScope { "global" } else { "workspace" };
-
-	let Payload = json!({ "deleted": Deleted, "key": Key, "scope": Scope });
+	let Payload = json!({ "deleted": Deleted, "key": Key, "scope": (if IsGlobalScope { "global" } else { "workspace" }) });
 
 	match env
 		.ApplicationHandle

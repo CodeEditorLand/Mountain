@@ -47,10 +47,11 @@ pub(crate) async fn Fn(
 		}
 	})? as u16;
 
-	let Host =
-		M!(Descriptor |> Key("host") |> Texted |> Or("127.0.0.1") |> Genic);
-
-	let Addr = format!("{}:{}", Host, Port);
+	let Addr = format!(
+		"{}:{}",
+		M!(Descriptor |> Key("host") |> Texted |> Or("127.0.0.1") |> Genic),
+		Port
+	);
 
 	dev_log!(
 		"exthost",
@@ -60,7 +61,7 @@ pub(crate) async fn Fn(
 		SessionID
 	);
 
-	let TCPStream =
+	let (ReadHalf, WriteHalf) = tokio::io::split(
 		tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
 			Error_Common::Enum::IPCError {
 				Description:format!(
@@ -69,9 +70,8 @@ pub(crate) async fn Fn(
 					Addr, SessionID, Error
 				),
 			}
-		})?;
-
-	let (ReadHalf, WriteHalf) = tokio::io::split(TCPStream);
+		})?,
+	);
 
 	let (Sender, mut Receiver) =
 		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();

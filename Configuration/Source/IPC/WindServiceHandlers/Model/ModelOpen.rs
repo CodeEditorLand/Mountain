@@ -108,33 +108,27 @@ pub async fn Fn(
 			let Lines:Vec<String> =
 				Content.lines().map(|L| L.to_owned()).collect();
 
-			let Eol =
-				if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
+			RunTime.Environment.ApplicationState.Feature.Documents.AddOrUpdate(
+				URI.clone(),
+				DocumentStateDTO {
+					EOL:if Content.contains("\r\n") { "\r\n" } else { "\n" }
+						.to_owned(),
 
-			let Document = DocumentStateDTO {
-				EOL:Eol,
+					Encoding:"utf-8".to_owned(),
 
-				Encoding:"utf-8".to_owned(),
+					IsDirty:false,
 
-				IsDirty:false,
+					LanguageIdentifier:LanguageID.clone(),
 
-				LanguageIdentifier:LanguageID.clone(),
+					Lines,
 
-				Lines,
+					URI:ParsedURI,
 
-				URI:ParsedURI,
+					Version,
 
-				Version,
-
-				VersionIdentifier:Version,
-			};
-
-			RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Documents
-				.AddOrUpdate(URI.clone(), Document);
+					VersionIdentifier:Version,
+				},
+			);
 		},
 
 		Err(_) => {},
@@ -155,15 +149,13 @@ pub async fn Fn(
 
 	let NotifyLang = LanguageID.clone();
 
-	let NotifyVer = Version;
-
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"window.didChangeActiveTextEditor".to_string(),
 
-			serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": NotifyVer }),
+			serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": Version }),
 		)
 		.await;
 	});

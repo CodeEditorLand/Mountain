@@ -30,15 +30,15 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let ItemID = M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic);
 
-	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
-
 	match Environment
 		.ApplicationHandle
-		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": Text }))
+		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }))
+
 	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -46,7 +46,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("statusbar.setText: {}", Error),
 			)
 		},

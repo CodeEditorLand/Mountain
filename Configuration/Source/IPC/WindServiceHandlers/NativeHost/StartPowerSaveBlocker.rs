@@ -22,7 +22,5 @@ use serde_json::{Value, json};
 pub fn Fn() -> Result<Value, String> {
 	static NextBlockerID:AtomicU64 = AtomicU64::new(1);
 
-	let ID = NextBlockerID.fetch_add(1, Ordering::Relaxed);
-
-	Ok(json!(ID))
+	Ok(json!(NextBlockerID.fetch_add(1, Ordering::Relaxed)))
 }

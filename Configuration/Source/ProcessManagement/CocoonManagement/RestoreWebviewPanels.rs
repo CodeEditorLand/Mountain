@@ -54,13 +54,10 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 						let State = M!(Entry |> Key("state") |> Clone |> Null);
 
-						let DeserializeMethod =
-							"ExtHostWebviewPanels$deserializeWebviewPanel"
-								.to_string();
-
 						match crate::Vine::Client::SendRequest::Fn(
 							SideCarID,
-							DeserializeMethod,
+							"ExtHostWebviewPanels$deserializeWebviewPanel"
+								.to_string(),
 							serde_json::json!([
 								ViewType,
 								serde_json::Value::Null,

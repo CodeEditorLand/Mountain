@@ -85,7 +85,9 @@ pub fn Fn(
 	let MountainOnly:Vec<String> =
 		Ours.difference(&Declared).cloned().collect();
 
-	let CallerOnly:Vec<String> = Declared.difference(&Ours).cloned().collect();
-
-	Ok((MountainOnly, CallerOnly))
+	Ok((MountainOnly, {
+		let Eliminated:Vec<String> =
+			Declared.difference(&Ours).cloned().collect();
+		Eliminated
+	}))
 }

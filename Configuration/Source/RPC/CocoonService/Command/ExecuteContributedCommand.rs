@@ -73,10 +73,10 @@ pub async fn Fn(
 	match Service.Environment.ExecuteCommand(Request.command_id, Argument).await
 	{
 		Ok(Value) => {
-			let Bytes = M!(serde_json::to_vec(&Value) |> Default);
-
 			Ok(Response::new(ExecuteCommandResponse {
-				result:Some(execute_command_response::Result::Value(Bytes)),
+				result:Some(execute_command_response::Result::Value(
+					M!(serde_json::to_vec(&Value) |> Default),
+				)),
 			}))
 		},
 

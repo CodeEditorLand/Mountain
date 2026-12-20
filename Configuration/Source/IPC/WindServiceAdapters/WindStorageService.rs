@@ -43,14 +43,12 @@ impl Struct {
 	/// Returns `"Storage key not found"` when the key is absent, or the
 	/// provider's error stringified when the read fails.
 	pub async fn get(&self, key:String) -> Result<serde_json::Value, String> {
-		let value = self
+		Ok(self
 			.provider
 			.GetStorageValue(false, &key)
 			.await
 			.map_err(|e:Error_Common::Enum| e.to_string())?
-			.ok_or_else(|| "Storage key not found".to_string())?;
-
-		Ok(value)
+			.ok_or_else(|| "Storage key not found".to_string())?)
 	}
 
 	/// Writes `value` to `key` in workspace scope.

@@ -62,14 +62,10 @@ pub(super) fn SettleExpandedRegistries(
 pub(super) fn EmitRouteRegistration(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
 	Constructive::Emit::Emit_Route_Registration(
 		Directives,
-		Knowledge,
-		Some(&Dir),
+		std::path::Path::new("../../Target/Knowledge.redb"),
+		Some(&Generated()),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

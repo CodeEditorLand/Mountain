@@ -50,19 +50,13 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File content must be a string".to_string())?;
 
-	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
-
-	provider
-		.WriteFile(
-			&PathBuf::from(path),
-			content.as_bytes().to_vec(),
-			true,
-			true,
-		)
-		.await
-		.map_err(|e:Error_Common::Enum| {
-			format!("Failed to write file: {}", e)
-		})?;
+	{
+		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		Eliminated
+	}
+	.WriteFile(&PathBuf::from(path), content.as_bytes().to_vec(), true, true)
+	.await
+	.map_err(|e:Error_Common::Enum| format!("Failed to write file: {}", e))?;
 
 	dev_log!("vfs-verbose", "written: {} ({} bytes)", path, content.len());
 

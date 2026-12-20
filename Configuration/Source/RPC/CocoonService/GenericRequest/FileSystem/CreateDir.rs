@@ -21,9 +21,7 @@ use Vine::Generated::GenericResponse;
 
 /// Create a directory tree at the request's path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = M!(Path_Value(Params));
-
-	match tokio::fs::create_dir_all(Path).await {
+	match tokio::fs::create_dir_all(M!(Path_Value(Params))).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {

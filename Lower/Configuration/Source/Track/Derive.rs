@@ -63,9 +63,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 		Input.push(Relative.clone());
 
-		let Declares = Declines::Fn(&Module);
-
-		match (Step.Declining, Declares) {
+		match (Step.Declining, Declines::Fn(&Module)) {
 			(true, false) => {
 				return Err(vec![format!(
 					"`{}` is dispatched with `TryDeclining!` but does not \

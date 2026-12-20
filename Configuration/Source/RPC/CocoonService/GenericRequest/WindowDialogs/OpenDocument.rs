@@ -31,11 +31,9 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
-	let ViewColumn = M!(Signed(Params, "viewColumn"));
-
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-		json!({ "uri": URI, "viewColumn": ViewColumn }),
+		json!({ "uri": URI, "viewColumn": M!(Signed(Params, "viewColumn")) }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

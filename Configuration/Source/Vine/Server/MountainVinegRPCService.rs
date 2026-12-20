@@ -580,15 +580,13 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 			serde_json::json!([{"language":"*"}])
 		));
 
-		let ExtID = M!(Alias_Valued(
-			Payload,
-			"extensionId",
-			"extension_id",
-			serde_json::Value::Null
-		));
-
 		let Dto = ProviderRegistrationDTO {
-			ExtensionIdentifier:ExtID,
+			ExtensionIdentifier:M!(Alias_Valued(
+				Payload,
+				"extensionId",
+				"extension_id",
+				serde_json::Value::Null
+			)),
 
 			Handle,
 
@@ -679,10 +677,9 @@ impl MountainService for MountainVinegRPCService {
 			OutTx,
 		);
 
-		let OutboundStream =
-			tokio_stream::wrappers::ReceiverStream::new(OutRx).map(Ok);
-
-		Ok(tonic::Response::new(Box::pin(OutboundStream)))
+		Ok(tonic::Response::new(Box::pin(
+			tokio_stream::wrappers::ReceiverStream::new(OutRx).map(Ok),
+		)))
 	}
 
 	/// Handles generic request-response RPCs from Cocoon.
@@ -2035,9 +2032,7 @@ fn SpawnCocoonChannelReadPump(
 				break;
 			}));
 
-			let Payload = M!(Take_Some_Or(Frame.payload, P, continue));
-
-			match Payload {
+			match M!(Take_Some_Or(Frame.payload, P, continue)) {
 				Payload::Notification(N) => {
 					let _ =
 						Service.send_cocoon_notification(Request::new(N)).await;
@@ -2045,39 +2040,44 @@ fn SpawnCocoonChannelReadPump(
 				Payload::Request(R) => {
 					let RequestIdentifier = R.request_identifier;
 
-					let ResponseFrame = match Service
-						.process_cocoon_request(Request::new(R))
+					if OutTx
+						.send(
+							match Service
+								.process_cocoon_request(Request::new(R))
+								.await
+							{
+								Ok(gRPCResponse) => {
+									Envelope {
+										channel_id:ChannelID,
+										payload:Some(Payload::Response(
+											gRPCResponse.into_inner(),
+										)),
+									}
+								},
+								Err(Status) => {
+									Envelope {
+										channel_id:ChannelID,
+										payload:Some(Payload::Response(
+											GenericResponse {
+												error:Some(RPCError {
+													code:Status.code() as i32,
+													data:Vec::new(),
+													message:Status
+														.message()
+														.to_string(),
+												}),
+												request_identifier:
+													RequestIdentifier,
+												result:Vec::new(),
+											},
+										)),
+									}
+								},
+							},
+						)
 						.await
+						.is_err()
 					{
-						Ok(gRPCResponse) => {
-							Envelope {
-								channel_id:ChannelID,
-								payload:Some(Payload::Response(
-									gRPCResponse.into_inner(),
-								)),
-							}
-						},
-						Err(Status) => {
-							Envelope {
-								channel_id:ChannelID,
-								payload:Some(Payload::Response(
-									GenericResponse {
-										error:Some(RPCError {
-											code:Status.code() as i32,
-											data:Vec::new(),
-											message:Status
-												.message()
-												.to_string(),
-										}),
-										request_identifier:RequestIdentifier,
-										result:Vec::new(),
-									},
-								)),
-							}
-						},
-					};
-
-					if OutTx.send(ResponseFrame).await.is_err() {
 						break;
 					}
 				},

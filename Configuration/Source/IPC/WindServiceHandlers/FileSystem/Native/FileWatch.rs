@@ -51,9 +51,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ResourceArg = Arguments.get(0).ok_or("file:watch: missing resource")?;
-
-	let Path = extract_path_from_arg(ResourceArg)?;
+	let Path = extract_path_from_arg(
+		Arguments.get(0).ok_or("file:watch: missing resource")?,
+	)?;
 
 	let IsRecursive = M!(Arguments
 		|> Key(1)
@@ -85,11 +85,14 @@ pub async fn Fn(
 		Pattern
 	);
 
-	let Root = PathBuf::from(&Path);
-
 	RunTime
 		.Environment
-		.RegisterWatcher(Handle.clone(), Root, IsRecursive, Pattern)
+		.RegisterWatcher(
+			Handle.clone(),
+			PathBuf::from(&Path),
+			IsRecursive,
+			Pattern,
+		)
 		.await
 		.map_err(|E| format!("file:watch: {E}"))?;
 

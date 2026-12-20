@@ -124,11 +124,11 @@ impl DiagnosticsState {
 
 	/// Clears diagnostics for a specific owner and resource.
 	pub fn ClearByOwnerAndResource(&self, owner:&str, resource:&str) {
-		let Cleared = self
+		if self
 			.DiagnosticsMap
-			.update(owner, |_, Resources| Resources.remove(resource).is_some());
-
-		if Cleared == Some(true) {
+			.update(owner, |_, Resources| Resources.remove(resource).is_some())
+			== Some(true)
+		{
 			dev_log!(
 				"extensions",
 				"[DiagnosticsState] Diagnostics cleared for owner and resource"

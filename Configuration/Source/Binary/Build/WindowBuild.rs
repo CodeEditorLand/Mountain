@@ -58,8 +58,6 @@ pub fn WindowBuild(
 	// that destructive round-trip.
 	let InitialURL = BuildInitialURL(&LocalhostURL);
 
-	let WindowURL = WebviewUrl::External(InitialURL.parse::<tauri::Url>()?);
-
 	// Configure window builder with base settings.
 	//
 	// `visible(false)` is the hidden-until-ready pattern. Tauri's default
@@ -90,7 +88,7 @@ pub fn WindowBuild(
 	// is blocked.
 
 	let mut WindowBuilder =
-		WebviewWindowBuilder::new(Application, "main", WindowURL)
+		WebviewWindowBuilder::new(Application, "main", WebviewUrl::External(InitialURL.parse::<tauri::Url>()?))
 			.use_https_scheme(false)
 			.initialization_script(r#"(function() {
 		if (window.__MOUNTAIN_TAURI_DIAG) { return; }
@@ -180,22 +178,20 @@ pub fn WindowBuild(
 	// external inspectors (Safari/Web Inspector) can attach.
 	#[cfg(debug_assertions)]
 	{
-		let enable_debugtools = std::env::var("Inspect")
+		if std::env::var("Inspect")
 			.map(|v| v != "0" && !v.is_empty())
-			.unwrap_or(false);
-
-		if enable_debugtools {
+			.unwrap_or(false)
+		{
 			WindowBuilder = WindowBuilder.devtools(true);
 		}
 	}
 
 	#[cfg(debug_assertions)]
 	{
-		let enable_debug_server = std::env::var("DebugServer")
+		if std::env::var("DebugServer")
 			.map(|v| v != "0" && !v.is_empty())
-			.unwrap_or(false);
-
-		if enable_debug_server {
+			.unwrap_or(false)
+		{
 			WindowBuilder = WindowBuilder.on_page_load(|window, _payload| {
 				let _ = window.eval(
 					r#"(function() {
@@ -245,13 +241,12 @@ pub fn WindowBuild(
 	}
 
 	// Build the main window
-	let MainWindow = WindowBuilder.build()?;
 
 	// DevTools handling lives in `Binary/Main/AppLifecycle.rs` (opt-in via
 	// `Inspect`, gated on `cfg(debug_assertions)`). Do not call
 	// `open_devtools()` here as well: that opens a second DevTools window.
 
-	Ok(MainWindow)
+	Ok(WindowBuilder.build()?)
 }
 
 /// Build the initial webview URL, optionally appending `?folder=<path>`
@@ -341,9 +336,11 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 		return Base;
 	}
 
-	let Encoded = url::form_urlencoded::Serializer::new(String::new())
-		.append_pair("folder", &Normalised)
-		.finish();
-
-	format!("{}/?{}", LocalhostURL, Encoded)
+	format!(
+		"{}/?{}",
+		LocalhostURL,
+		url::form_urlencoded::Serializer::new(String::new())
+			.append_pair("folder", &Normalised)
+			.finish()
+	)
 }

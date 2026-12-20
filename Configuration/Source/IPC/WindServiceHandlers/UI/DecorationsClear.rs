@@ -28,17 +28,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("decorations:clear requires uri".to_string())?;
-
-	RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Decorations
-		.ClearDecoration(URI);
+	RunTime.Environment.ApplicationState.Feature.Decorations.ClearDecoration(
+		Arguments
+			.first()
+			.and_then(|V| V.as_str())
+			.ok_or("decorations:clear requires uri".to_string())?,
+	);
 
 	Ok(Value::Null)
 }

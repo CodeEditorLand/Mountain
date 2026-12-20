@@ -44,14 +44,14 @@ pub async fn Fn(
 
 	let Handle = ViewIDHandle::Fn(&Request.view_id);
 
-	let Provider = Service
+	match Service
 		.Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
-		.GetProvider(Handle);
-
-	match Provider.is_none() {
+		.GetProvider(Handle)
+		.is_none()
+	{
 		true => {
 			dev_log!(
 				"tree-view",
@@ -126,11 +126,9 @@ pub async fn Fn(
 		let IsCollapsed =
 			M!(Item |> Key("isCollapsed") |> Flagged |> Or(false));
 
-		let Icon = M!(Item |> Key("icon") |> Texted |> Or("") |> Genic);
-
 		TreeItem {
 			handle:Handle,
-			icon:Icon,
+			icon:M!(Item |> Key("icon") |> Texted |> Or("") |> Genic),
 			is_collapsed:IsCollapsed,
 			label:Label,
 		}

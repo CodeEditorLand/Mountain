@@ -104,16 +104,17 @@ pub async fn Fn(
 
 						match url::Url::from_directory_path(&Canonical) {
 							Ok(URI) => {
-								let Name = Canonical
-									.file_name()
-									.and_then(|N| N.to_str())
-									.map(str::to_string)
-									.unwrap_or_else(|| {
-										Canonical.display().to_string()
-									});
-
-								match WorkSpaceFolderStateDTO::New(URI, Name, 0)
-								{
+								match WorkSpaceFolderStateDTO::New(
+									URI,
+									Canonical
+										.file_name()
+										.and_then(|N| N.to_str())
+										.map(str::to_string)
+										.unwrap_or_else(|| {
+											Canonical.display().to_string()
+										}),
+									0,
+								) {
 									Ok(Dto) => {
 										dev_log!(
 											"folder",
@@ -163,18 +164,15 @@ pub async fn Fn(
 					Some(Window) => {
 						match Window.url() {
 							Ok(CurrentURL) => {
-								let Origin =
-									CurrentURL.origin().unicode_serialization();
-
-								let EncodedPath =
+								let NewURL = format!(
+									"{}/?{}",
+									CurrentURL.origin().unicode_serialization(),
 									url::form_urlencoded::Serializer::new(
 										String::new(),
 									)
 									.append_pair("folder", &PathStr)
-									.finish();
-
-								let NewURL =
-									format!("{}/?{}", Origin, EncodedPath);
+									.finish()
+								);
 
 								dev_log!("folder", "navigating: {}", NewURL);
 

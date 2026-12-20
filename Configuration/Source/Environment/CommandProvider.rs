@@ -200,17 +200,13 @@ impl Executor::Trait for MountainEnvironment {
 					SideCarIdentifier
 				);
 
-				let RPCParameters = json!([ProxiedCommandIdentifier, Argument]);
-
-				let RPCMethod = format!(
-					"{}$ExecuteContributedCommand",
-					Target::Enum::ExtHostCommands.GetTargetPrefix()
-				);
-
 				Client::SendRequest::Fn(
 					&SideCarIdentifier,
-					RPCMethod,
-					RPCParameters,
+					format!(
+						"{}$ExecuteContributedCommand",
+						Target::Enum::ExtHostCommands.GetTargetPrefix()
+					),
+					json!([ProxiedCommandIdentifier, Argument]),
 					30000,
 				)
 				.await
@@ -329,16 +325,14 @@ impl Executor::Trait for MountainEnvironment {
 					// the workbench's own `ICommandService.executeCommand` runs
 					// the command in the renderer. Shape matches what
 					// `InstallCommands.ts` expects: `{ id, args }`.
-					let Args = if Argument.is_null() {
+
+					let Payload = json!({ "args": (if Argument.is_null() {
 						json!([])
 					} else if Argument.is_array() {
 						Argument.clone()
 					} else {
 						json!([Argument])
-					};
-
-					let Payload =
-						json!({ "args": Args, "id": CommandIdentifier });
+					}), "id": CommandIdentifier });
 
 					match self.ApplicationHandle.get_webview_window("main") {
 						Some(Window) => {
@@ -414,12 +408,10 @@ impl Executor::Trait for MountainEnvironment {
 						CommandIdentifier
 					);
 
-					let Event = format!("onCommand:{}", CommandIdentifier);
-
 					let ActivationResult = Client::SendRequest::Fn(
 						&"cocoon-main".to_string(),
 						"$activateByEvent".to_string(),
-						json!({ "activationEvent": Event }),
+						json!({ "activationEvent": format!("onCommand:{}", CommandIdentifier) }),
 						30_000,
 					)
 					.await;
@@ -516,19 +508,14 @@ impl Executor::Trait for MountainEnvironment {
 
 									CommandIdentifier: ProxiedID,
 								} => {
-									let RPCParameters =
-										json!([ProxiedID, Argument]);
-
-									let RPCMethod = format!(
-										"{}$ExecuteContributedCommand",
-										Target::Enum::ExtHostCommands
-											.GetTargetPrefix()
-									);
-
 									return Client::SendRequest::Fn(
 										&SideCarIdentifier,
-										RPCMethod,
-										RPCParameters,
+										format!(
+											"{}$ExecuteContributedCommand",
+											Target::Enum::ExtHostCommands
+												.GetTargetPrefix()
+										),
+										json!([ProxiedID, Argument]),
 										30_000,
 									)
 									.await

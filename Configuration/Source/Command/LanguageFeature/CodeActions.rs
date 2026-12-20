@@ -62,15 +62,15 @@ pub(super) async fn ProvideCodeActionsImpl(
 	// Position is passed as RangeOrSelectionDTO (raw Value) per trait signature
 	InvokeProvider(application_handle, |provider| {
 		async move {
-			let result = provider
-				.ProvideCodeActions(
-					document_uri,
-					position.clone(),
-					context.clone(),
-				)
-				.await?;
-
-			Ok(serde_json::to_value(result)?)
+			Ok(serde_json::to_value(
+				provider
+					.ProvideCodeActions(
+						document_uri,
+						position.clone(),
+						context.clone(),
+					)
+					.await?,
+			)?)
 		}
 	})
 	.await

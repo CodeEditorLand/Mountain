@@ -32,15 +32,13 @@ const CocoonDeltaTimeoutMilliseconds:u64 = 10_000;
 /// `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 	tokio::spawn(async move {
-		let Parameters = json!({
-			"toAdd": ToAdd,
-			"toRemove": ToRemove,
-		});
-
 		match crate::Vine::Client::SendRequest::Fn(
 			&CocoonSideCarIdentifier.to_string(),
 			"$deltaExtensions".to_string(),
-			Parameters,
+			json!({
+				"toAdd": ToAdd,
+				"toRemove": ToRemove,
+			}),
 			CocoonDeltaTimeoutMilliseconds,
 		)
 		.await

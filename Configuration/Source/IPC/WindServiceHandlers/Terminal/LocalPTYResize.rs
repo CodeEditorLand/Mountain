@@ -44,17 +44,13 @@ pub async fn Fn(
 
 			let C = M!(First |> Key("cols") |> Numbered |> Or(80)) as u16;
 
-			let R = M!(First |> Key("rows") |> Numbered |> Or(24)) as u16;
-
-			(ID, C, R)
+			(ID, C, M!(First |> Key("rows") |> Numbered |> Or(24)) as u16)
 		} else {
 			let ID = ArgU64(&Arguments, 0);
 
 			let C = ArgU64Or(&Arguments, 1, 80) as u16;
 
-			let R = ArgU64Or(&Arguments, 2, 24) as u16;
-
-			(ID, C, R)
+			(ID, C, ArgU64Or(&Arguments, 2, 24) as u16)
 		}
 	};
 

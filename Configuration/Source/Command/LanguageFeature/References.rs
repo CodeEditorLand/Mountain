@@ -62,11 +62,15 @@ pub(super) async fn ProvideReferencesImpl(
 	// Context is passed as raw Value per trait signature
 	InvokeProvider(application_handle, |provider| {
 		async move {
-			let result = provider
-				.ProvideReferences(document_uri, position_dto, context.clone())
-				.await?;
-
-			Ok(serde_json::to_value(result)?)
+			Ok(serde_json::to_value(
+				provider
+					.ProvideReferences(
+						document_uri,
+						position_dto,
+						context.clone(),
+					)
+					.await?,
+			)?)
 		}
 	})
 	.await

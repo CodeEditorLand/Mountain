@@ -46,12 +46,14 @@ fn Client() -> Result<&'static reqwest::Client, String> {
 		return Ok(Ready);
 	}
 
-	let Built = reqwest::Client::builder()
-		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
-		.build()
-		.map_err(|Error| format!("gallery: client build failed: {Error}"))?;
-
-	let _ = Shared.set(Built);
+	let _ = Shared.set(
+		reqwest::Client::builder()
+			.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
+			.build()
+			.map_err(|Error| {
+				format!("gallery: client build failed: {Error}")
+			})?,
+	);
 
 	Shared
 		.get()

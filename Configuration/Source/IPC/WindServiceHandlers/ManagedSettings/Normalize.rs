@@ -209,13 +209,17 @@ fn Flatten(Value:&Value, Prefix:Option<&str>, Out:&mut Map<String, Value>) {
 
 		Value::Object(Map) => {
 			for (Key, Child) in Map {
-				let Next = match Prefix {
-					Some(Head) => format!("{Head}.{Key}"),
+				Flatten(
+					Child,
+					Some(
+						&(match Prefix {
+							Some(Head) => format!("{Head}.{Key}"),
 
-					None => Key.clone(),
-				};
-
-				Flatten(Child, Some(&Next), Out);
+							None => Key.clone(),
+						}),
+					),
+					Out,
+				);
 			}
 		},
 
@@ -333,21 +337,24 @@ fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
 			None => Base.to_string(),
 		};
 
-		let Encoded = match Entry.get("autoUpdate").and_then(Value::as_bool) {
-			Some(Flag) => {
-				match serde_json::to_string(
-					&json!({ "autoUpdate": Flag, "source": Location }),
-				) {
-					Ok(Text) => Text,
+		Out.insert(
+			Name.clone(),
+			Value::String(
+				match Entry.get("autoUpdate").and_then(Value::as_bool) {
+					Some(Flag) => {
+						match serde_json::to_string(
+							&json!({ "autoUpdate": Flag, "source": Location }),
+						) {
+							Ok(Text) => Text,
 
-					Err(_) => Location,
-				}
-			},
+							Err(_) => Location,
+						}
+					},
 
-			None => Location,
-		};
-
-		Out.insert(Name.clone(), Value::String(Encoded));
+					None => Location,
+				},
+			),
+		);
 	}
 
 	match Out.is_empty() {
@@ -389,11 +396,10 @@ mod Test {
 	/// An object-shaped whole block with no leaves keeps a `{}` anchor.
 	#[test]
 	fn empty_whole_block_keeps_an_anchor() {
-		let Raw = json!({ "communication": {} });
-
-		let Bag = Managed(&Raw);
-
-		assert_eq!(Bag["communication"], "{}");
+		assert_eq!(
+			Managed(&json!({ "communication": {} }))["communication"],
+			"{}"
+		);
 	}
 
 	/// A non-object document normalizes to an empty bag.

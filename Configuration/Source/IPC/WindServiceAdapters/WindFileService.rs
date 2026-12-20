@@ -86,12 +86,11 @@ impl Struct {
 
 		path:String,
 	) -> Result<serde_json::Value, String> {
-		let stat_dto = self
-			.reader
-			.StatFile(&PathBuf::from(path))
-			.await
-			.map_err(|e:Error_Common::Enum| e.to_string())?;
-
-		Ok(json!(stat_dto))
+		Ok(json!(
+			self.reader
+				.StatFile(&PathBuf::from(path))
+				.await
+				.map_err(|e:Error_Common::Enum| e.to_string())?
+		))
 	}
 }

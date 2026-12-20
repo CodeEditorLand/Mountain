@@ -54,14 +54,15 @@ pub async fn Fn(
 
 	let content_len = content_bytes.len();
 
-	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
-
-	provider
-		.WriteFile(&PathBuf::from(path), content_bytes.clone(), true, true)
-		.await
-		.map_err(|e:Error_Common::Enum| {
-			format!("Failed to write binary file: {}", e)
-		})?;
+	{
+		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		Eliminated
+	}
+	.WriteFile(&PathBuf::from(path), content_bytes.clone(), true, true)
+	.await
+	.map_err(|e:Error_Common::Enum| {
+		format!("Failed to write binary file: {}", e)
+	})?;
 
 	dev_log!("vfs-verbose", "writeBinary: {} ({} bytes)", path, content_len);
 

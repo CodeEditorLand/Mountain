@@ -24,17 +24,12 @@ use serde_json::{Value, json};
 pub async fn Fn() -> Result<Value, String> {
 	use crate::ProcessManagement::CocoonManagement::{WSPort, WSSecretHex};
 
-	let MountainPort = std::env::var("MountainWebSocketPort")
+	Ok(json!({
+		"mountainPort": std::env::var("MountainWebSocketPort")
 		.ok()
 		.and_then(|P| P.parse::<u16>().ok())
-		.unwrap_or(0);
-
-	let MountainSecret =
-		M!(std::env::var("MountainWebSocketSecret").ok() |> Default);
-
-	Ok(json!({
-		"mountainPort": MountainPort,
-		"mountainSecret": MountainSecret,
+		.unwrap_or(0),
+		"mountainSecret": M!(std::env::var("MountainWebSocketSecret").ok() |> Default),
 		"port": WSPort(),
 		"secret": WSSecretHex(),
 	}))

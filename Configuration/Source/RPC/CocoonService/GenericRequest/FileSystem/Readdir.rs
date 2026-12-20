@@ -23,22 +23,18 @@ use Vine::Generated::GenericResponse;
 
 /// List a directory as `{name, type}` records.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = M!(Path_Value(Params));
-
-	match tokio::fs::read_dir(Path).await {
+	match tokio::fs::read_dir(M!(Path_Value(Params))).await {
 		Ok(mut Entries) => {
 			let mut Item:Vec<Value> = Vec::new();
 
 			while let Ok(Some(Entry)) = Entries.next_entry().await {
 				match Entry.file_name().to_str() {
 					Some(Name) => {
-						let IsDir = Entry
+						Item.push(json!({ "name": Name, "type": match Entry
 							.file_type()
 							.await
 							.map(|T| T.is_dir())
-							.unwrap_or(false);
-
-						Item.push(json!({ "name": Name, "type": match IsDir { true => 2u32, false => 1u32 } }));
+							.unwrap_or(false) { true => 2u32, false => 1u32 } }));
 					},
 
 					None => {},

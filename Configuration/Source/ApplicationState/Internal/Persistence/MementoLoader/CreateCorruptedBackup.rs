@@ -23,10 +23,10 @@ use crate::dev_log;
 ///
 /// Logs the outcome under `storage`; a write failure is not returned.
 pub fn Fn(FilePath:&Path, Content:&str) {
-	let Timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
-
-	let BackupPath =
-		FilePath.with_extension(format!("json.corrupted.{}", Timestamp));
+	let BackupPath = FilePath.with_extension(format!(
+		"json.corrupted.{}",
+		chrono::Utc::now().format("%Y%m%d_%H%M%S")
+	));
 
 	match fs::write(&BackupPath, Content) {
 		Ok(()) => {

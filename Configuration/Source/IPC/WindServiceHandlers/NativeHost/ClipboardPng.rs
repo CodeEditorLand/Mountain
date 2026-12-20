@@ -208,9 +208,7 @@ pub fn Decode(Png:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let Color_Type = Header.Data[9];
 
-	let Interlace = Header.Data[12];
-
-	if Bit_Depth != 8 || Interlace != 0 || Width == 0 || Height == 0 {
+	if Bit_Depth != 8 || Header.Data[12] != 0 || Width == 0 || Height == 0 {
 		return None;
 	}
 
