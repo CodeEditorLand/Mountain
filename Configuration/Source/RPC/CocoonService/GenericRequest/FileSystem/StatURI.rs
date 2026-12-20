@@ -1,12 +1,22 @@
 //! # GenericRequest::FileSystem::StatURI: describe a path by URI
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the type, flags, size and modification time for the path named by `uri`, with the `file://` scheme stripped first.
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: returns
+//!   `{is_directory, is_file, mtime, size, type}` for `uri` (or a bare
+//!   string) after stripping `file://`, where `type` is `2` for a directory
+//!   and `1` otherwise.
+//! - `MUST` remove every `file://` substring before touching the filesystem
+//!   (mechanism: `Uri_Value`).
+//! - Refuses a metadata failure: returns `FileSystem::Err::Fn` with code
+//!   `-32000` and `"stat: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A URI handed to the filesystem: the scheme is removed before the path is used, so `file:///x` cannot become a relative path named `file:`.
+//! - A missing `uri` defaults to `""` (mechanism: `Uri_Value`).
+//! - `replace` removes every occurrence, not only a leading scheme.
+//! - `mtime` is `0` when the time is unreadable or precedes the epoch.
+//! - Follows symlinks (`metadata`, not `symlink_metadata`).
 
 use std::time::UNIX_EPOCH;
 
@@ -14,6 +24,7 @@ use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+/// Describe the path named by the request's URI.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let URI = M!(Uri_Value(Params));
 

@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: removes `path`
 //!   with `remove_dir_all` when it is a directory, otherwise `remove_file`.
-//! - Refuses a failed removal: returns `FileSystem::Err::Fn` with code
-//!   `-32000` and `"fs.delete: <Error>"` (mechanism: `match`).
+//! - Refuses a failed removal: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"fs.delete: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!

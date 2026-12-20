@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `path`
-//!   (or a bare string) as `{name, type}` records where `2` is a directory and
-//!   `1` is a file (VS Code `FileType` numbers).
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `path` (or
+//!   a bare string) as `{name, type}` records where `2` is a directory and `1`
+//!   is a file (VS Code `FileType` numbers).
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"fs.listDir: <Error>"` (mechanism: `match`).
 //! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - An error after `read_dir` opens ends the listing silently at the last
-//!   good entry (mechanism: `while let Ok(Some(_))`).
+//! - An error after `read_dir` opens ends the listing silently at the last good
+//!   entry (mechanism: `while let Ok(Some(_))`).
 //! - An entry whose `file_type` cannot be read is reported as type `1` (file)
 //!   (mechanism: `unwrap_or(false)`).
 //! - A missing `path` defaults to `""` (mechanism: `Path_Value`).

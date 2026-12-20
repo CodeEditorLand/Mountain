@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `uri`
-//!   (or a bare string) as bare entry names.
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `uri` (or
+//!   a bare string) as bare entry names.
 //! - `MUST` remove every `file://` substring before reading (mechanism:
 //!   `Uri_Value`).
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
@@ -13,8 +13,8 @@
 //! ## Limits
 //!
 //! - Returns names only, without the type record `Readdir` provides.
-//! - An error after `read_dir` opens ends the listing silently at the last
-//!   good entry (mechanism: `while let Ok(Some(_))`).
+//! - An error after `read_dir` opens ends the listing silently at the last good
+//!   entry (mechanism: `while let Ok(Some(_))`).
 //! - A missing `uri` defaults to `""` (mechanism: `Uri_Value`).
 
 use serde_json::Value;

@@ -1,18 +1,24 @@
 //! # GenericRequest::FileSystem::Rename: move a path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Renames `from` to `to`.
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: renames the
+//!   `from` path to `to` and replies `null`.
+//! - Refuses a rename the filesystem rejects: returns `FileSystem::Err::Fn`
+//!   with code `-32000` and `"fs.rename: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent move: a rename that the filesystem refuses - across devices, or
-//!   onto an existing path - is returned as -32000 rather than treated as done.
+//! - A missing `from` or `to` defaults to `""` (mechanism: `Key` + `Or`).
+//! - Overwrite behaviour follows the platform's `rename`; an existing
+//!   destination is not refused on every platform.
+//! - Does not create missing parent directories.
 
 use serde_json::Value;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+/// Rename the `from` path to `to`.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let From = M!(Params |> Key("from") |> Texted |> Or(""));
 

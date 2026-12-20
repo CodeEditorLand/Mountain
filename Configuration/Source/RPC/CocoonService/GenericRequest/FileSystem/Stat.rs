@@ -1,15 +1,20 @@
 //! # GenericRequest::FileSystem::Stat: describe a path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the type, file and directory flags, size and modification time in
-//! milliseconds for the named path.
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: returns
+//!   `{is_directory, is_file, mtime, size, type}` for `path` (or a bare
+//!   string), where `type` is `2` for a directory and `1` otherwise.
+//! - `MUST` report `mtime` in milliseconds since the Unix epoch, or `0` when
+//!   the time cannot be read (mechanism: `Default`).
+//! - Refuses a metadata failure: returns `FileSystem::Err::Fn` with code
+//!   `-32000` and `"fs.stat: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A fabricated timestamp: `mtime` falls back to 0 when the time cannot be
-//!   read, rather than to the current time, so a caller can tell "unknown" from
-//!   "just now".
+//! - A missing `path` defaults to `""` (mechanism: `Path_Value`).
+//! - `mtime` is `0` both for a pre-epoch timestamp and an unreadable one.
+//! - Follows symlinks (`metadata`, not `symlink_metadata`).
 
 use std::time::UNIX_EPOCH;
 
@@ -17,6 +22,7 @@ use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+/// Describe the path named by the request.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Path = M!(Path_Value(Params));
 
