@@ -1,15 +1,23 @@
-//! # Mountain::RPC::CocoonService::SCM::RegisterSCMProvider
+//! # Mountain::RPC::CocoonService::SCM::RegisterSCMProvider: SCM provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a Cocoon SCM provider in `ApplicationState` (×31 hash of `scm_id`,
-//! type `SourceControl`) and routes it through `CreateSourceControl` so SCM
-//! state is materialised for Sky's view.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: registers a
+//!   `ProviderType::Enum::SourceControl` provider for `Request.scm_id` (handle
+//!   is the 31-multiplier hash of `scm_id`, selector `[{"scmId": <scm_id>}]`,
+//!   options `{"scmId": <scm_id>}`, sidecar `"cocoon-main"`), then calls
+//!   `Environment.CreateSourceControl` with `{extensionId, handle, id, label,
+//!   rootUri: null}` and replies `Empty`.
+//! - Refuses `CreateSourceControl` failures by logging a warning and emitting
+//!   `sky://scm/register` with `{extensionId, scmId}` (mechanism: `match` on
+//!   the `Result`); still returns `Empty`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Trait failures: logged as a warning and fall back to emitting
-//!   `sky://scm/register`; still returns `Empty`.
+//! - Does not report trait or emission failure to the caller; gRPC always sees
+//!   `Ok(Empty)`.
+//! - Does not validate `Request.scm_id`; an empty id hashes to handle 0.
+//! - Does not deduplicate providers.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -25,6 +33,8 @@ use crate::{
 	dev_log,
 };
 
+/// Registers an SCM provider in `ApplicationState` and materialises it through
+/// `CreateSourceControl`, falling back to a Sky event on failure.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

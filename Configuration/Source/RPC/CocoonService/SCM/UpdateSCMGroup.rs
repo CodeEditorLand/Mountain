@@ -1,14 +1,19 @@
-//! # Mountain::RPC::CocoonService::SCM::UpdateSCMGroup
+//! # Mountain::RPC::CocoonService::SCM::UpdateSCMGroup: SCM group resource-state handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards resource-state updates from the Vine gRPC notification to Sky on
-//! `sky://scm/updateGroup` with `{scmId, providerId, groupId, resourceStates}`
-//! (group label/metadata is already stored from `register_scm_resource_group`).
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://scm/updateGroup` with `{groupId, providerId, resourceStates,
+//!   scmId}` where `scmId` is `Request.provider_id` and each resource state is
+//!   `{decorations, uri}` (`uri` empty when absent), then replies `Empty`.
+//! - Refuses nothing: emission errors are ignored (mechanism: `let _ =`) and
+//!   `Empty` is returned.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not carry group label or metadata; `update_scm_group` only carries
+//!   resource states.
+//! - Does not report emission failure to the caller.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +21,8 @@ use Vine::Generated::{Empty, UpdateScmGroupRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits a `sky://scm/updateGroup` event with the request's resource states
+/// and replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

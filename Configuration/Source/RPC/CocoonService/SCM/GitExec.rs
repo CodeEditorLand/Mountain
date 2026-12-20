@@ -1,19 +1,31 @@
-//! # Mountain::RPC::CocoonService::SCM::GitExec
+//! # Mountain::RPC::CocoonService::SCM::GitExec: git command execution handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns `git` with the requested args inside `repository_path` (or cwd when
-//! unset) and returns stdout lines verbatim plus stderr lines prefixed with
-//! `"stderr: "` and the exit code (`-1` when signalled).
+//! - `Fn(<Service>, <Request>) -> Result<Response<GitExecResponse>, Status>`:
+//!   runs `git` with `Request.args` in `Request.repository_path` (or the
+//!   process current directory when empty) and returns `exit_code` plus
+//!   `output`: stdout lines verbatim followed by stderr lines prefixed with
+//!   `"stderr: "`.
+//! - `MUST` report `exit_code = -1` when the process ends without an exit code
+//!   (mechanism: `unwrap_or(-1)`).
+//! - Refuses spawn failures with `Status::internal` `"git_exec: failed to spawn
+//!   git: ..."` (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Spawn failure: `Status::internal` `"git_exec: failed to spawn git: …"`.
+//! - Does not treat a non-zero exit code as an error; it is returned in
+//!   `GitExecResponse.exit_code`.
+//! - Does not preserve interleaved stdout/stderr order; stderr lines are
+//!   appended after all stdout lines.
+//! - Does not validate `Request.args` or `Request.repository_path`.
 use tonic::{Response, Status};
 use Vine::Generated::{GitExecRequest, GitExecResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Runs `git` with the request arguments and returns its exit code and output
+/// lines.
 pub async fn Fn(
 	_Service:&CocoonServiceImpl,
 
