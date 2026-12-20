@@ -5,8 +5,8 @@
 //! - `Fn() -> Option<ResolvedNode::Struct>`: resolves `VOLTA_HOME` or
 //!   `$HOME/.volta` and returns `<home>/bin/<node>` with `NodeSource::Volta`
 //!   when the shim exists.
-//! - Refuses a missing Volta home, missing `HOME`, or missing shim by
-//!   returning `None` (mechanism: `Option`/`?` and `exists()`).
+//! - Refuses a missing Volta home, missing `HOME`, or missing shim by returning
+//!   `None` (mechanism: `Option`/`?` and `exists()`).
 //!
 //! ## Limits
 //!

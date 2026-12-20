@@ -23,7 +23,8 @@ use crate::ProcessManagement::NodeResolver::{
 	ResolvedNode,
 };
 
-/// Returns nvm's active Node binary or the lexicographically largest installed one.
+/// Returns nvm's active Node binary or the lexicographically largest installed
+/// one.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	match std::env::var("NVM_BIN") {
 		Ok(NvmBin) => {

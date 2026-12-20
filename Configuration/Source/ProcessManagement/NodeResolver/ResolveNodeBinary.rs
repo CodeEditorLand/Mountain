@@ -14,6 +14,9 @@
 //! - Does not revalidate a cached path if the binary later disappears.
 //! - Does not fail when the binary is missing or its version is unknown; it
 //!   logs `version=unknown`.
+//!
+//! Implementation detail: `Resolved` is a private process-lifetime cache used
+//! only by `Fn`.
 
 use std::sync::OnceLock;
 

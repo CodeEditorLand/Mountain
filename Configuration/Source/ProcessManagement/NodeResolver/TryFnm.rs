@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not invoke fnm or read its version configuration; it checks
-//!   existence only.
+//! - Does not invoke fnm or read its version configuration; it checks existence
+//!   only.
 
 use std::path::PathBuf;
 

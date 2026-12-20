@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::Struct>`: tries the
-//!   Tauri resource `Node/bin/node` (`Node/node.exe` on Windows), then the
-//!   same relative path beside the executable, then a sibling `node`/`node.exe`
+//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::Struct>`: tries the Tauri
+//!   resource `Node/bin/node` (`Node/node.exe` on Windows), then the same
+//!   relative path beside the executable, then a sibling `node`/`node.exe`
 //!   sidecar, returning the first existing layout with `NodeSource::Shipped`.
-//! - Refuses when all three layouts are missing by returning `None`
-//!   (mechanism: `exists()` checks).
+//! - Refuses when all three layouts are missing by returning `None` (mechanism:
+//!   `exists()` checks).
 //!
 //! ## Limits
 //!

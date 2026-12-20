@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Raw>) -> PathBuf`: replaces a leading `~/` with `$HOME` and joins
-//!   the remainder; returns `PathBuf::from(Raw)` unchanged otherwise.
+//! - `Fn(<Raw>) -> PathBuf`: replaces a leading `~/` with `$HOME` and joins the
+//!   remainder; returns `PathBuf::from(Raw)` unchanged otherwise.
 //! - Refuses expansion when `Raw` lacks the `~/` prefix or `HOME` is unset
 //!   (mechanism: `match` on `strip_prefix` and `env::var`).
 //!
