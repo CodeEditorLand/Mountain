@@ -1,12 +1,16 @@
 //! # Gate::Proxy: audit-only
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the audit-only level is active: observe service resolution, change
-//! nothing.
+//! - `Fn() -> bool`: returns `true` only when the baked tier is `Proxy`.
+//! - `MUST NOT` imply replacement: `Proxy` observes service resolution and
+//!   changes nothing.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A redirect at this level: `Proxy` observes and does not replace.
+//! - Does not report whether observation is wired; it only reads the baked
+//!   tier.
 
+/// Returns `true` when the baked tier is `Proxy`, the audit-only level that
+/// observes service resolution without replacing services.
 pub fn Fn() -> bool { super::Tier::Const == "Proxy" }

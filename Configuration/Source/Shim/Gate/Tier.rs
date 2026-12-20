@@ -1,13 +1,17 @@
 //! # Gate::Tier: the baked shim level
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `TierShim` as the build script baked it: `None`, `Proxy`, `Replace`, `Own`
-//! or `Preempt`.
+//! - `Const: &str`: the `TierShim` value baked by the build script: `None`,
+//!   `Proxy`, `Replace`, `Own` or `Preempt`.
+//! - `MUST` be resolved at compile time, so a build cannot behave differently
+//!   from the tier it declared.
+//! - Refuses a build with no `TierShim` value (mechanism: `env!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A runtime override: the value is `env!`, resolved at compile time, so a
-//!   build cannot behave differently from the tier it declared.
+//! - Does not validate the value against the five tier names; a misspelled
+//!   value is still baked.
 
+/// The shim tier as the build script baked it through `env!("TierShim")`.
 pub(crate) const Const:&str = env!("TierShim");

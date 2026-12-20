@@ -1,11 +1,16 @@
 //! # Gate::Own: container ownership
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether Land owns the InstantiationService container (`Own` or `Preempt`).
+//! - `Fn() -> bool`: returns `true` only when the baked tier is `Own` or
+//!   `Preempt`.
+//! - `MUST NOT` report partial ownership: only those two tiers own the
+//!   `InstantiationService` container.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A partial ownership: this is true only for the two levels that own it.
+//! - Does not distinguish `Own` from `Preempt`; `Preempt` has its own gate.
 
+/// Returns `true` when the baked tier is `Own` or `Preempt`, the two levels
+/// where Land owns the `InstantiationService` container.
 pub fn Fn() -> bool { matches!(super::Tier::Const, "Own" | "Preempt") }

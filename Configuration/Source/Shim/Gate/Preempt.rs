@@ -1,11 +1,15 @@
 //! # Gate::Preempt: BrowserMain control
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether Land controls `BrowserMain.open()` entirely.
+//! - `Fn() -> bool`: returns `true` only when the baked tier is `Preempt`.
+//! - `MUST` be exclusive: no other tier reports Land control of
+//!   `BrowserMain.open()`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A shared control: `Preempt` is exclusive, nothing else opens the window.
+//! - Does not check whether the window opened; it only reads the baked tier.
 
+/// Returns `true` when the baked tier is `Preempt`, the level where Land
+/// controls `BrowserMain.open()` entirely.
 pub fn Fn() -> bool { super::Tier::Const == "Preempt" }

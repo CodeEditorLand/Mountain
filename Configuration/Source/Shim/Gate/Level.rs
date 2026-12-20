@@ -1,11 +1,16 @@
 //! # Gate::Level: the level as text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The current shim level as a string, for logs and diagnostics.
+//! - `Fn() -> &'static str`: returns the baked `TierShim` string verbatim for
+//!   logs and diagnostics.
+//! - `MUST` return the compile-time value with no formatting or translation.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A formatted label: the value is the baked tier, not a translated name.
+//! - Does not map the tier to a display label or validate it against the five
+//!   tier names; the string is whatever `env!("TierShim")` baked.
 
+/// Returns the baked shim tier string (`None`, `Proxy`, `Replace`, `Own` or
+/// `Preempt`) verbatim.
 pub fn Fn() -> &'static str { super::Tier::Const }

@@ -1,14 +1,18 @@
 //! # Gate::Replace: service replacement
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether service replacement is active (`Replace` or deeper).
+//! - `Fn() -> bool`: returns `true` when the baked tier is `Replace`, `Own` or
+//!   `Preempt`.
+//! - `MUST NOT` imply container ownership: `Replace` swaps individual services
+//!   and does not own the container.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A container claim: `Replace` swaps individual services, it does not own the
-//! container.
+//! - Does not distinguish `Replace` from `Own` or `Preempt`; `Own` owns the
+//!   container.
 
+/// Returns `true` when the baked tier is `Replace`, `Own` or `Preempt`.
 pub fn Fn() -> bool {
 	matches!(super::Tier::Const, "Replace" | "Own" | "Preempt")
 }
