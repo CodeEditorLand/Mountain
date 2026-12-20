@@ -2,14 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Parse() -> Option<PathBuf>`: returns the first CLI argument ending in
-//!   `.code-workspace`.
-//! - `HasWorkSpaceArgument() -> bool`: returns `Parse().is_some()`.
-//! - `ParseWorkSpaceFolders() -> Vec<PathBuf>`: resolves folders in precedence
-//!   order: `--folder`/`-F` pairs, positional directories, `Open` env
-//!   (platform-separated), top `RecentlyOpened.json` entry, CWD walk-up to a
-//!   project marker (unless `Walk` is off; skipped at `/`), then HOME; existing
-//!   paths are canonicalised.
+//! - `ParseWorkSpaceFolders(Explicit: Vec<PathBuf>) -> Vec<PathBuf>`: resolves
+//!   folders in precedence order: the explicit `--Folder` values from
+//!   `CLI::Run::Fn`, `Open` env (platform-separated), top `RecentlyOpened.json`
+//!   entry, CWD walk-up to a project marker (unless `Walk` is off; skipped at
+//!   `/`), then HOME; existing paths are canonicalised.
 //! - `MUST` return only directories: non-directory candidates are dropped with
 //!   a warning (mechanism: `filter_map` + `is_dir`).
 //!
@@ -24,76 +21,25 @@
 
 use std::path::{Path, PathBuf};
 
-/// Parse CLI arguments and extract a workspace file path.
+/// Resolve workspace folder paths from the explicit CLI folders and env.
 ///
-/// Looks for a `.code-workspace` file argument in the command-line arguments
-/// and returns the first match, or `None` when no argument has that suffix.
-pub fn Parse() -> Option<PathBuf> {
-	{
-		let Eliminated:Vec<String> = std::env::args().collect();
-
-		Eliminated
-	}
-	.iter()
-	.find(|Argument| Argument.ends_with(".code-workspace"))
-	.map(|PathString| PathBuf::from(PathString))
-}
-
-/// Check if a workspace argument was provided.
+/// Precedence:
 ///
-/// Returns `true` when a `.code-workspace` argument is present in CLI args.
-pub fn HasWorkSpaceArgument() -> bool { Parse().is_some() }
-
-/// Parse workspace folder paths from CLI / env with the following precedence:
-///
-/// 1. Every `--folder <path>` / `-F <path>` pair on the command line
-///    (repeatable).
-/// 2. Any non-flag positional argument that resolves to an existing directory
-///    (convention used when the user drags a folder onto the app).
-/// 3. `Open` env var (colon-separated on POSIX, `;`-separated on Windows to
+/// 1. Every folder passed with `--Folder` (the `Explicit` argument).
+/// 2. `Open` env var (colon-separated on POSIX, `;`-separated on Windows to
 ///    match the platform's PATH delimiter).
-/// 4. The top resolvable workspace entry of
+/// 3. The top resolvable workspace entry of
 ///    `~/.land/workspaces/RecentlyOpened.json` (same probe as
 ///    `Binary/Build/WindowBuild.rs::BuildInitialURL`).
-/// 5. The current working directory, walked up to the nearest project marker,
+/// 4. The current working directory, walked up to the nearest project marker,
 ///    if no other source is available AND `Walk` is enabled (`1`/`true`/
 ///    `yes`/`on`; default on); skipped when the CWD is the filesystem root.
-/// 6. The user's HOME directory.
+/// 5. The user's HOME directory.
 ///
 /// Non-existent / non-directory entries are dropped with a warning;
 /// canonicalisation is best-effort and falls back to the raw path.
-pub fn ParseWorkSpaceFolders() -> Vec<PathBuf> {
-	let mut Collected:Vec<PathBuf> = Vec::new();
-
-	let CLIArgs:Vec<String> = std::env::args().skip(1).collect();
-
-	let mut Index = 0;
-
-	while Index < CLIArgs.len() {
-		let Argument = &CLIArgs[Index];
-
-		if (Argument == "--folder" || Argument == "-F")
-			&& Index + 1 < CLIArgs.len()
-		{
-			Collected.push(PathBuf::from(&CLIArgs[Index + 1]));
-
-			Index += 2;
-
-			continue;
-		}
-
-		// Positional existing-directory argument. Skip flags + workspace files.
-		if !Argument.starts_with('-') && !Argument.ends_with(".code-workspace")
-		{
-			let Candidate = PathBuf::from(Argument);
-
-			if Candidate.is_dir() {
-				Collected.push(Candidate);
-			}
-		}
-
-		Index += 1;
-	}
+pub fn ParseWorkSpaceFolders(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
+	let mut Collected:Vec<PathBuf> = Explicit;
 
 	if Collected.is_empty() {
 		match std::env::var("Open") {

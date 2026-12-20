@@ -69,7 +69,6 @@ use crate::{
 	Binary::Build::WindowBuild::WindowBuild,
 	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
 	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
-	Binary::Initialize::CLIParse::Parse as CLIParseFn,
 	Binary::Initialize::LogLevel::Resolve as ResolveLogLevel,
 	Binary::Initialize::PortSelector::BuildURL as BuildPortURL,
 	Binary::Initialize::PortSelector::Select as SelectPort,
@@ -399,16 +398,27 @@ pub fn Fn() {
 		},
 	}).block_on(async {
 		// ---------------------------------------------------------------------
-		// [Boot] [Args] Terminal queries (using CLIQuery module): `--version`
-		// and `--help` print and exit before telemetry or window work.
+		// [Boot] [Args] Parse the PascalCase verb surface: `CLI::Root` owns
+		// the parser and answers `--help` and `--version` itself.
 		// ---------------------------------------------------------------------
-		match crate::Binary::Initialize::CLIQuery::Handle() {
-			Some(ExitCode) => {
-				std::process::exit(ExitCode);
-			},
+		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse();
 
-			None => {},
-		}
+		let CliOutcome = match crate::CLI::Run::Fn(Parsed.Verb) {
+			Ok(Each) => Each,
+
+			Err(Cause) => {
+				eprintln!("Error: {}", Cause);
+
+				std::process::exit(1);
+			},
+		};
+
+		let (_InitialFolders, _WorkSpaceConfigurationPath) = match CliOutcome
+		{
+			crate::CLI::Run::Outcome::Enum::Launch { Folder, Workspace } => {
+				(Folder, Workspace)
+			},
+		};
 
 		// ---------------------------------------------------------------------
 		// [Boot] [Telemetry] Hydrate runtime env from compile-baked
@@ -439,13 +449,6 @@ pub fn Fn() {
 		});
 
 		// ---------------------------------------------------------------------
-		// [Boot] [Args] CLI parsing (using CLIParse module)
-		// ---------------------------------------------------------------------
-		let _WorkSpaceConfigurationPath = CLIParseFn();
-
-		let _InitialFolders:Vec<String> = vec![];
-
-		// ---------------------------------------------------------------------
 		// [Boot] [State] ApplicationState (using StateBuild module)
 		// ---------------------------------------------------------------------
 		dev_log!("lifecycle", "[Boot] [State] Building ApplicationState...");
@@ -461,7 +464,7 @@ pub fn Fn() {
 		// CLIParse::ParseWorkSpaceFolders.
 		// -------------------------------------------------------------------
 		{
-			let InitialFolderPaths = crate::Binary::Initialize::CLIParse::ParseWorkSpaceFolders();
+			let InitialFolderPaths = crate::Binary::Initialize::CLIParse::ParseWorkSpaceFolders(_InitialFolders);
 
 			if InitialFolderPaths.is_empty() {
 				dev_log!(

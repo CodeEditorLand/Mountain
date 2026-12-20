@@ -97,6 +97,7 @@ sysinfo = { workspace = true }
 hostname = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
+clap = { workspace = true }
 tokio-stream = { workspace = true }
 tokio-tungstenite = { workspace = true, features = ["rustls-tls-native-roots"] }
 tokio-util = { workspace = true, features = ["full"] }
