@@ -8,9 +8,8 @@
 //!   `main` window and returns `null`.
 //! - `Set_Application_Badge(&AppHandle, &[Value]) -> Result<Value, String>`:
 //!   sets the dock badge count or label from slot 0 and returns `null`.
-//! - `Get_Active_Window_Position(&AppHandle) -> Result<Value, String>`:
-//!   returns the `main` window outer rectangle as
-//!   `{ x, y, width, height }`.
+//! - `Get_Active_Window_Position(&AppHandle) -> Result<Value, String>`: returns
+//!   the `main` window outer rectangle as `{ x, y, width, height }`.
 //! - `Get_Free_Disk_Space(&[Value]) -> Result<Value, String>`: returns the
 //!   available bytes of the longest matching mount point for slot 0.
 //! - `Open_Window(AppHandle<Wry>) -> Result<Value, String>`: delegates to
@@ -23,8 +22,8 @@
 //!   `Get_Active_Window_Position` when no `main` window exists: `null` is
 //!   returned and no window call is made (mechanism: `match` on
 //!   `get_webview_window("main")`).
-//! - Refuses `Get_Active_Window_Position` when the platform cannot report
-//!   the outer position or size: `null` (mechanism: `match` on `Result`).
+//! - Refuses `Get_Active_Window_Position` when the platform cannot report the
+//!   outer position or size: `null` (mechanism: `match` on `Result`).
 //! - Refuses `Get_Free_Disk_Space` when `sysinfo` cannot list disks:
 //!   `Err("disks: ...")` (mechanism: `Result`).
 //!
@@ -36,8 +35,8 @@
 //! - `Set_Application_Badge` ignores `options` and reads only slot 0.
 //! - `Get_Free_Disk_Space` matches mount points by string prefix, returns `0`
 //!   when none matches, and treats an empty path as matching every disk.
-//! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn` owns
-//!   the window and its errors.
+//! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn` owns the
+//!   window and its errors.
 //! - The three constant probes query no platform state.
 
 use serde_json::{Value, json};
@@ -194,7 +193,7 @@ pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
 
 	let mut Best:Option<(usize, u64)> = None;
 
-	for Disk in Disks.list() {
+	for Disk in &Disks {
 		let Mount = Disk.mount_point().to_string_lossy().to_string();
 
 		if Path.is_empty() || Path.starts_with(&Mount) {
