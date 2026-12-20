@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `ProvideTooltipImpl(<Env>, <EntryId>) -> Result<Option<Value>,
-//!   Common::Enum>`: reverse-calls Cocoon target `ExtHostStatusBar`, method
-//!   `ProvideStatusbarTooltip`, with `[entry_identifier]` and a 5 s timeout,
-//!   then parses the reply as `Option<Value>`.
-//! - Refuses proxy failures with `Common::Enum::IPCError`; a null or
+//!   Error_Common::Enum>`: reverse-calls Cocoon target `ExtHostStatusBar`,
+//!   method `ProvideStatusbarTooltip`, with `[entry_identifier]` and a 5 s
+//!   timeout, then parses the reply as `Option<Value>`.
+//! - Refuses proxy failures with `Error_Common::Enum::IPCError`; a null or
 //!   unparseable reply yields `Ok(None)` (mechanism: `unwrap_or(None)`).
 //!
 //! ## Limits
@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use Common::{Error::Common, IPC::DTO::Target};
+use Common::{Error::Common as Error_Common, IPC::DTO::Target};
 use tauri::Manager;
 use serde_json::{Value, json};
 
@@ -41,7 +41,7 @@ pub(super) async fn ProvideTooltipImpl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,
-) -> Result<Option<Value>, Common::Enum> {
+) -> Result<Option<Value>, Error_Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Providing dynamic tooltip for entry: {}",
@@ -63,7 +63,7 @@ pub(super) async fn ProvideTooltipImpl(
 		5000,
 	)
 	.await
-	.map_err(|e| Common::Enum::IPCError { Description:e })?;
+	.map_err(|e| Error_Common::Enum::IPCError { Description:e })?;
 
 	// If the response is null or fails to parse, we gracefully return None.
 	Ok(serde_json::from_value(rpc_response).unwrap_or(None))

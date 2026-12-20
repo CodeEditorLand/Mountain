@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `SetStatusBarEntryImpl(<Env>, <Entry>) -> Result<(), Common::Enum>`:
+//! - `SetStatusBarEntryImpl(<Env>, <Entry>) -> Result<(), Error_Common::Enum>`:
 //!   inserts `Entry` into `ActiveStatusBarItems` keyed by `EntryIdentifier` and
 //!   emits `StatusBarSetEntry` with the wire payload.
-//! - `DisposeStatusBarEntryImpl(<Env>, <EntryId>) -> Result<(), Common::Enum>`:
-//!   removes the entry and emits `StatusBarDisposeEntry`.
-//! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`
+//! - `DisposeStatusBarEntryImpl(<Env>, <EntryId>) -> Result<(),
+//!   Error_Common::Enum>`: removes the entry and emits `StatusBarDisposeEntry`.
+//! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).
 //!
 //! ## Limits
@@ -17,7 +17,11 @@
 //! - `DisposeStatusBarEntryImpl` ignores the removal result and emits even for
 //!   an unknown entry.
 
-use Common::{Error::Common, IPC::SkyEvent, StatusBar::DTO::Struct};
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	StatusBar::DTO::Struct,
+};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -33,7 +37,7 @@ pub(super) async fn SetStatusBarEntryImpl(
 	env:&MountainEnvironment,
 
 	entry:Struct,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Setting entry: {}",
@@ -65,7 +69,9 @@ pub(super) async fn SetStatusBarEntryImpl(
 	env.ApplicationHandle
 		.emit(SkyEvent::Enum::StatusBarSetEntry.AsStr(), payload)
 		.map_err(|error| {
-			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
 		})
 }
 
@@ -78,7 +84,7 @@ pub(super) async fn DisposeStatusBarEntryImpl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Disposing entry: {}",
@@ -97,6 +103,8 @@ pub(super) async fn DisposeStatusBarEntryImpl(
 			json!({ "id": entry_identifier }),
 		)
 		.map_err(|error| {
-			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
 		})
 }
