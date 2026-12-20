@@ -3,7 +3,6 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
-Common = { workspace = true }
 Eliminate = { workspace = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
@@ -11,10 +10,6 @@ Constructive = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
 Store = { workspace = true, features = ["Query"] }
-Core = { workspace = true }
-Map = { workspace = true }
-Surface = { workspace = true }
-Emit = { workspace = true }
 
 bbtree = { workspace = true }
 json5 = { workspace = true }

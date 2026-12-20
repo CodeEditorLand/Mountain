@@ -4,7 +4,10 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: runs the ordered build
 //!   pipeline and emits the generated tables into
-//!   `Configuration/Source/Generated/`.
+//!   `Configuration/Source/Generated/`. The Water-generated tree in
+//!   `Configuration/Generated/` is checked in and compiled as-is under
+//!   `Water_Generated`; regenerate it with `Water Emit`, never from this
+//!   build script.
 //! - `Generated() -> PathBuf`: returns `Configuration/Source/Generated`, the
 //!   source-tree directory the generated tables are written to.
 //! - `Out(<File>, <Text>) -> Result<(), Box<dyn std::error::Error>>`: writes
@@ -103,6 +106,7 @@ fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 		&Generated().join(File),
 		Text,
 		&Eliminate::Options::Struct::Default(),
+		"Mountain Build",
 	)
 	.map(|_| ())
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })
@@ -116,23 +120,10 @@ fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 /// fails.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
-		let Mountain = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-		let WaterDir = Core::Home::Target();
-		let Common = Common::Home::Root();
-
-		if let Err(Error) = Map::Map::Fn(&WaterDir) {
-			println!("cargo:warning=Core Map: {}", Error);
-		}
-
-		if let Err(Error) = Surface::Surface::Fn(&Common, Mountain, &WaterDir) {
-			println!("cargo:warning=Core Surface: {}", Error);
-		}
-
-		if let Err(Error) = Emit::Emit::Fn(Mountain, &WaterDir) {
-			println!("cargo:warning=Core Emit: {}", Error);
-		}
-
-		println!("cargo:rerun-if-changed={}", WaterDir.join("Map").display());
+		let Generated = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("Configuration")
+			.join("Generated");
+		println!("cargo:rerun-if-changed={}", Generated.display());
 	}
 
 	let mut Directives = Build::New();

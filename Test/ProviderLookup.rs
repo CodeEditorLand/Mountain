@@ -53,7 +53,6 @@ use std::{
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
-use sha2::Digest as _;
 use Mountain::{
 	Environment::LanguageFeatureProvider::ProviderLookup,
 	Generated,
@@ -74,20 +73,17 @@ fn WaterTarget() -> PathBuf {
 }
 
 /// Reads and parses a JSON file under `Target/`.
-fn Json(Relative:&str) -> Value {
+fn JSON(Relative:&str) -> Value {
 	let Path = WaterTarget().join(Relative);
 
-	let Text = fs::read_to_string(&Path)
-		.unwrap_or_else(|Error| panic!("read {}: {}", Path.display(), Error));
-
-	serde_json::from_str(&Text)
-		.unwrap_or_else(|Error| panic!("parse {}: {}", Path.display(), Error))
+	Hosted::JSON::Read(&Path)
+		.unwrap_or_else(|Error| panic!("read {}: {Error}", Path.display()))
 }
 
 /// Asserts the generated tables mirror the Water map and dictionary.
 #[test]
 fn GeneratedTableMatchesMapAndDictionary() {
-	let Map = Json("Map/Mountain.json");
+	let Map = JSON("Map/Mountain.json");
 
 	let Files = Map
 		.get("files")
@@ -108,7 +104,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 	assert_eq!(MapSurfaces.len(), 401, "map unique surface count");
 
-	let Dictionary = Json("Dictionary.json");
+	let Dictionary = JSON("Dictionary.json");
 
 	let DictionarySurfaces:BTreeSet<String> = Dictionary
 		.get("surfaces")
@@ -214,7 +210,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 #[test]
 fn ParityReceiptCounts() {
 	for Relative in ["Parity.json", "receipts/Parity.json"] {
-		let Value = Json(Relative);
+		let Value = JSON(Relative);
 
 		let Counts = Value.get("counts").expect("parity counts");
 
@@ -243,7 +239,7 @@ fn ParityReceiptCounts() {
 		);
 	}
 
-	let Parity = Json("Parity.json");
+	let Parity = JSON("Parity.json");
 
 	assert_eq!(
 		Parity.get("unexercised").and_then(Value::as_array).map(Vec::len),
@@ -349,54 +345,21 @@ fn MountainConfig() -> PathBuf {
 
 /// Lowercase SHA-256 of a file's bytes.
 fn Digest(Path:&Path) -> String {
-	let Bytes = fs::read(Path)
-		.unwrap_or_else(|Error| panic!("read {}: {}", Path.display(), Error));
-
-	hex::encode(sha2::Sha256::digest(&Bytes))
-}
-
-/// Counts all files and `.rs` files under a directory.
-fn CountFiles(Dir:&Path) -> (usize, usize) {
-	let mut Total = 0usize;
-
-	let mut Rust = 0usize;
-
-	let mut Stack = vec![Dir.to_path_buf()];
-
-	while let Some(Current) = Stack.pop() {
-		let Entries = fs::read_dir(&Current).unwrap_or_else(|Error| {
-			panic!("read_dir {}: {}", Current.display(), Error)
-		});
-
-		for Entry in Entries.flatten() {
-			let Path = Entry.path();
-
-			if Path.is_dir() {
-				Stack.push(Path);
-			} else if Path.is_file() {
-				Total += 1;
-
-				if Path.extension().and_then(|Ext| Ext.to_str()) == Some("rs") {
-					Rust += 1;
-				}
-			}
-		}
-	}
-
-	(Total, Rust)
+	Hosted::Digest::File(Path)
+		.unwrap_or_else(|Error| panic!("digest {}: {Error}", Path.display()))
 }
 
 /// Builds the deterministic Mountain parity receipt value.
 fn ReceiptValue() -> Value {
-	let Schema = Json("Schema.json");
+	let Schema = JSON("Schema.json");
 
-	let Dictionary = Json("Dictionary.json");
+	let Dictionary = JSON("Dictionary.json");
 
-	let Map = Json("Map/Mountain.json");
+	let Map = JSON("Map/Mountain.json");
 
-	let Shortcuts = Json("Shortcuts.json");
+	let Shortcuts = JSON("Shortcuts.json");
 
-	let FeatureJson = Json("Generated/Water/ILanguageFeaturesService.json");
+	let FeatureJSON = JSON("Generated/Water/ILanguageFeaturesService.json");
 
 	let Interfaces = Schema
 		.get("interfaces")
@@ -419,7 +382,7 @@ fn ReceiptValue() -> Value {
 		})
 		.collect();
 
-	let FeatureKeys:BTreeSet<String> = FeatureJson
+	let FeatureKeys:BTreeSet<String> = FeatureJSON
 		.as_object()
 		.expect("feature map object")
 		.keys()
@@ -428,6 +391,12 @@ fn ReceiptValue() -> Value {
 
 	let UnmappedFields:Vec<String> =
 		FieldNames.difference(&FeatureKeys).cloned().collect();
+
+	let mut UnmappedSymbols:Vec<String> = UnmappedFields.clone();
+
+	UnmappedSymbols.push("setNotebookTypeResolver".to_string());
+
+	UnmappedSymbols.sort();
 
 	let DictionarySurfaces = Dictionary
 		.get("surfaces")
@@ -461,8 +430,15 @@ fn ReceiptValue() -> Value {
 
 	let Config = MountainConfig();
 
-	let (GeneratedFiles, GeneratedRsFiles) =
-		CountFiles(&Config.join("Generated"));
+	let Generated = Config.join("Generated");
+
+	let GeneratedFiles = Hosted::Walk::Files_Any_Result(&Generated, &[])
+		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
+		.len();
+
+	let GeneratedRsFiles = Hosted::Walk::Files_Any_Result(&Generated, &["rs"])
+		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
+		.len();
 
 	let OverrideSurfacesList:Vec<&str> =
 		OverrideSurfaces::SURFACES.iter().map(|Row| Row.Surface).collect();
@@ -530,11 +506,13 @@ fn ReceiptValue() -> Value {
 				.len(),
 			"shortcuts": ShortcutRows.len(),
 			"unmappedSchemaFields": UnmappedFields.len(),
+			"unmappedSchemaSymbols": UnmappedSymbols.len(),
 		},
 		"digests": Digests,
 		"overrideSurfaces": OverrideSurfacesList,
 		"status": "verified",
 		"unmappedSchemaFields": UnmappedFields,
+		"unmappedSchemaSymbols": UnmappedSymbols,
 	})
 }
 
@@ -542,13 +520,13 @@ fn ReceiptValue() -> Value {
 /// and authored override resolves to the same surface identity.
 #[test]
 fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
-	let Schema = Json("Schema.json");
+	let Schema = JSON("Schema.json");
 
-	let Dictionary = Json("Dictionary.json");
+	let Dictionary = JSON("Dictionary.json");
 
-	let Map = Json("Map/Mountain.json");
+	let Map = JSON("Map/Mountain.json");
 
-	let Shortcuts = Json("Shortcuts.json");
+	let Shortcuts = JSON("Shortcuts.json");
 
 	// Schema: one interface with provider fields, 35 language register
 	// methods and 156 API functions.
@@ -850,9 +828,9 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	// The generated ProviderType -> surface map matches the schema-derived
 	// feature map JSON and every mapped surface exists in all tables.
-	let FeatureJson = Json("Generated/Water/ILanguageFeaturesService.json");
+	let FeatureJSON = JSON("Generated/Water/ILanguageFeaturesService.json");
 
-	let FeatureObject = FeatureJson.as_object().expect("feature map object");
+	let FeatureObject = FeatureJSON.as_object().expect("feature map object");
 
 	assert_eq!(FeatureObject.len(), 29, "feature map entry count");
 
@@ -1340,6 +1318,8 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 	assert_eq!(Written["counts"]["featureMapEntries"].as_u64(), Some(29));
 
 	assert_eq!(Written["counts"]["unmappedSchemaFields"].as_u64(), Some(3));
+
+	assert_eq!(Written["counts"]["unmappedSchemaSymbols"].as_u64(), Some(4));
 
 	assert_eq!(Written["counts"]["nativeHandlers"].as_u64(), Some(28));
 

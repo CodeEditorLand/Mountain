@@ -172,6 +172,17 @@ a forward-security policy. `MistNative` is on in the default feature set.
 override file wins over the generated file for the same surface. Both are off by
 default so a missing or stale tree never breaks the build.
 
+**Verified Parity** - `cargo check -p Mountain --features Water_Generated`
+passes with `Error::Common as Error_Common`, and `cargo test -p Mountain --test
+ProviderLookup --features Water_Generated` passes 5/5
+(`GeneratedTableMatchesMapAndDictionary`, `ParityReceiptCounts`,
+`OverrideAndNativeResolution`, `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`,
+`MountainParityReceiptIsWrittenAndDeterministic`), writing
+`Element/Water/Target/receipts/Mountain.json` (`status: verified`: map 401 exact
+rows, generated 401 rows = 28 Native / 373 Passthrough across 409 files / 407
+`.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides, 3
+unmapped schema fields / 4 unmapped symbols, 12 input digests).
+
 **Path Scheme and Surface Walker** - `Configuration/Source/Path.rs` is the
 single owner of the mapping between a surface id and the three files that can
 carry it (`Configuration/Source/` manual, `Configuration/Override/` authored,
