@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Service>, <Request>) -> Result<Response<ExecuteCommandResponse>, Status>`:
-//!   converts the first protobuf argument (string, int, bool or JSON bytes) to
-//!   `serde_json::Value`, executes `Request.command_id` via
+//! - `Fn(<Service>, <Request>) -> Result<Response<ExecuteCommandResponse>,
+//!   Status>`: converts the first protobuf argument (string, int, bool or JSON
+//!   bytes) to `serde_json::Value`, executes `Request.command_id` via
 //!   `Environment.ExecuteCommand`, and returns the JSON-encoded result or an
 //!   `RpcError { code: -32000 }`.
 //! - `MUST` encode execution errors in the response rather than returning a
