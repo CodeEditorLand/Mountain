@@ -12,7 +12,8 @@
 //! ## Limits
 //!
 //! - Reads the whole file into memory; no streaming or size cap.
-//! - Returns a base64 string, not a number array; decoding belongs to the caller.
+//! - Returns a base64 string, not a number array; decoding belongs to the
+//!   caller.
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use serde_json::{Value, json};

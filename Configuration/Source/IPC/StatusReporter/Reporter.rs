@@ -21,10 +21,7 @@
 
 use std::{
 	collections::{HashMap, HashSet},
-	sync::{
-		Arc, Mutex,
-		atomic::AtomicU32,
-	},
+	sync::{Arc, Mutex, atomic::AtomicU32},
 	time::SystemTime,
 };
 

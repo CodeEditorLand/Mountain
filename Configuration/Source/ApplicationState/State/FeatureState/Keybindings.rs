@@ -13,8 +13,7 @@
 //!   command, return the first matching binding, or clone all entries.
 //! - Every mutation bumps `Revision`; `GetResolvedCache`/`SetResolvedCache`
 //!   hold the resolved rule list keyed by that revision and the user
-//!   `keybindings.json` file stamp, so callers never rebuild an unchanged
-//!   list.
+//!   `keybindings.json` file stamp, so callers never rebuild an unchanged list.
 //!
 //! ## Limits
 //!
@@ -53,6 +52,7 @@ pub struct ResolvedKeybindingStamp {
 #[derive(Clone)]
 struct ResolvedKeybindingCache {
 	Stamp:ResolvedKeybindingStamp,
+
 	Rules:serde_json::Value,
 }
 
@@ -265,6 +265,7 @@ impl KeybindingState {
 
 		Rules:serde_json::Value,
 	) {
-		*self.ResolvedCache.lock() = Some(ResolvedKeybindingCache { Stamp, Rules });
+		*self.ResolvedCache.lock() =
+			Some(ResolvedKeybindingCache { Stamp, Rules });
 	}
 }

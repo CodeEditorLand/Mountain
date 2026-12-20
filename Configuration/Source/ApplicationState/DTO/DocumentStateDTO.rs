@@ -450,10 +450,7 @@ fn ApplyLineLocalChanges(
 		BTreeMap::new();
 
 	for Change in RPCChange {
-		ByLine
-			.entry(Change.Range.StartLineNumber)
-			.or_default()
-			.push(Change);
+		ByLine.entry(Change.Range.StartLineNumber).or_default().push(Change);
 	}
 
 	for (LineNumber, mut Changes) in ByLine {
@@ -462,8 +459,7 @@ fn ApplyLineLocalChanges(
 		Changes.sort_by(|a, b| b.Range.StartColumn.cmp(&a.Range.StartColumn));
 
 		for Change in Changes {
-			let Start =
-				CharColumnToByteOffset(Line, Change.Range.StartColumn);
+			let Start = CharColumnToByteOffset(Line, Change.Range.StartColumn);
 
 			let End = CharColumnToByteOffset(Line, Change.Range.EndColumn);
 
@@ -490,9 +486,7 @@ fn ApplyLineLocalChanges(
 
 /// Converts a 0-based character column into a byte offset within one line.
 fn CharColumnToByteOffset(Line:&str, Column:usize) -> usize {
-	Line.char_indices()
-		.nth(Column)
-		.map_or(Line.len(), |(Offset, _)| Offset)
+	Line.char_indices().nth(Column).map_or(Line.len(), |(Offset, _)| Offset)
 }
 
 /// Converts line/column position to byte offset in text.
@@ -616,10 +610,10 @@ mod Test {
 
 		let SingleLine = json!([{
 			"range": {
-				"startLineNumber": 1,
-				"startColumn": 0,
+				"endColumn": 4,
 				"endLineNumber": 1,
-				"endColumn": 4
+				"startColumn": 0,
+				"startLineNumber": 1
 			},
 			"text": "BETA"
 		}]);
@@ -633,10 +627,10 @@ mod Test {
 
 		let MultiLine = json!([{
 			"range": {
-				"startLineNumber": 0,
-				"startColumn": 5,
+				"endColumn": 4,
 				"endLineNumber": 1,
-				"endColumn": 4
+				"startColumn": 5,
+				"startLineNumber": 0
 			},
 			"text": "\nX"
 		}]);

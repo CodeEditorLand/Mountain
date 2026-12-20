@@ -12,10 +12,10 @@
 //! - Refuses a missing app config dir with `ConfigurationLoad` (mechanism:
 //!   `Result` from `map_err` + `?`); a malformed user keybindings file is
 //!   logged and skipped, an unreadable one is ignored (mechanism: `match`).
-//! - `MUST` cache the resolved list keyed by the `KeybindingState` revision
-//!   and the user file's mtime/length, so an unchanged list is not rebuilt
-//!   or re-read per call; a dynamic add/remove or a touched/created/removed
-//!   user file invalidates it.
+//! - `MUST` cache the resolved list keyed by the `KeybindingState` revision and
+//!   the user file's mtime/length, so an unchanged list is not rebuilt or
+//!   re-read per call; a dynamic add/remove or a touched/created/removed user
+//!   file invalidates it.
 //!
 //! ## Limits
 //!
@@ -107,7 +107,9 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		let Stamp = ResolvedKeybindingStamp {
 			Revision:Keybindings.GetRevision(),
+
 			Modified,
+
 			Length,
 		};
 
@@ -121,6 +123,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		// 1. Collect default keybindings from extensions
 		let Extensions:Vec<(
 			String,
+
 			crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
 		)> = self
 			.ApplicationState

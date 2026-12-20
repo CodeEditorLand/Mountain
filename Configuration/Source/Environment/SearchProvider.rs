@@ -533,10 +533,9 @@ impl Sink for PerFileSink {
 
 				let _ = ResultsGuard.Index.insert(FileURI.clone(), Index);
 
-				ResultsGuard.Files.push(FileMatch {
-					matches:Own,
-					resource:FileURI,
-				});
+				ResultsGuard
+					.Files
+					.push(FileMatch { matches:Own, resource:FileURI });
 			},
 		}
 

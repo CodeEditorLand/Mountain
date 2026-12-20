@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: in debug builds, copies the non-empty baked constants
-//!   (`Pipe`, `Emit`, `Capture`) into the process environment when the
-//!   variable is not already set.
+//! - `Fn()`: in debug builds, copies the non-empty baked constants (`Pipe`,
+//!   `Emit`, `Capture`) into the process environment when the variable is not
+//!   already set.
 //! - Refuses release builds (mechanism: early `if !cfg!(debug_assertions)`
 //!   return), empty constants and already-set variables (mechanism: `if`
 //!   `continue` checks).

@@ -4,8 +4,8 @@
 //!
 //! - `MUST` declare the builder configuration modules: `TauriBuild`,
 //!   `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme`,
-//!   `ServiceRegistry`, `DNSCommands`, `CertificateManager`, `Telemetry`
-//!   and `AppMenu`.
+//!   `ServiceRegistry`, `DNSCommands`, `CertificateManager`, `Telemetry` and
+//!   `AppMenu`.
 //!
 //! ## Limits
 //!

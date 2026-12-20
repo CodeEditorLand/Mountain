@@ -265,7 +265,8 @@ pub fn Last_Exit() -> Option<(Option<i32>, Option<String>)> {
 ///
 /// Skips with `Ok(())` when `Spawn` is `0` or `false`, and when the
 /// `ExtensionHostCocoon` feature is off; otherwise delegates to
-/// `LaunchAndManageCocoonSideCar::Fn`. Cocoon hosts the VS Code extension host; Grove hosts native/Rust extensions.
+/// `LaunchAndManageCocoonSideCar::Fn`. Cocoon hosts the VS Code extension host;
+/// Grove hosts native/Rust extensions.
 ///
 /// # Errors
 ///

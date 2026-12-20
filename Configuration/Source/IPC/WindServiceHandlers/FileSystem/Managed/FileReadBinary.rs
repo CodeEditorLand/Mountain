@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads `Arguments[0]`
-//!   via `Reader::ReadFile` and returns the bytes as `{ buffer: <base64> }`
-//!   for `VSBuffer.wrap()`.
+//!   via `Reader::ReadFile` and returns the bytes as `{ buffer: <base64> }` for
+//!   `VSBuffer.wrap()`.
 //! - `MUST NOT` decode content as UTF-8: `Vec<u8>` is base64-encoded
 //!   (mechanism: `B64.encode`).
 //! - Refuses a missing or non-string path and read failures with `"Failed to

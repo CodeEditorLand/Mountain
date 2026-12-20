@@ -183,65 +183,67 @@ impl WatcherState {
 						// one event can fan out to many aliased handles and
 						// a burst (git checkout, build) must not pay one
 						// gRPC round trip per recipient in sequence.
-						let Sends = Recipients.into_iter().map(|RecipientHandle| {
-							let Payload = json!({
-								"handle": &RecipientHandle,
-								"kind": KindRef,
-								"path": PathStringRef,
-							});
+						let Sends =
+							Recipients.into_iter().map(|RecipientHandle| {
+								let Payload = json!({
+									"handle": &RecipientHandle,
+									"kind": KindRef,
+									"path": PathStringRef,
+								});
 
-							// Dual-emit to Wind/Sky so the Explorer tree,
-							// search index, and any other webview-side
-							// consumer can react to disk mutations without
-							// going through Cocoon. Wind's `TauriChannel`
-							// subscribes to `sky://vfs/fileChange` under
-							// the localFilesystem channel. Aliased handles
-							// each get their own emit so per-handle
-							// listeners on the Sky side fire correctly.
-							// Emitting before the send lets the payload move
-							// into the notification instead of cloning it.
-							match ApplicationHandle.emit(
-								SkyEvent::Enum::VFSFileChange.AsStr(),
-								&Payload,
-							) {
-								Err(Error) => {
-									dev_log!(
-										"filewatcher",
-										"warn: [FileWatcherProvider] \
-										 sky://vfs/fileChange emit failed: {}",
-										Error
-									);
-								},
-
-								Ok(_) => {},
-							}
-
-							async move {
-								match IPCProvider
-									.SendNotificationToSideCar(
-										"cocoon-main".to_string(),
-										"$fileWatcher:event".to_string(),
-										Payload,
-									)
-									.await
-								{
-									Err(error) => {
+								// Dual-emit to Wind/Sky so the Explorer tree,
+								// search index, and any other webview-side
+								// consumer can react to disk mutations without
+								// going through Cocoon. Wind's `TauriChannel`
+								// subscribes to `sky://vfs/fileChange` under
+								// the localFilesystem channel. Aliased handles
+								// each get their own emit so per-handle
+								// listeners on the Sky side fire correctly.
+								// Emitting before the send lets the payload
+								// move into the notification instead of cloning
+								// it.
+								match ApplicationHandle.emit(
+									SkyEvent::Enum::VFSFileChange.AsStr(),
+									&Payload,
+								) {
+									Err(Error) => {
 										dev_log!(
 											"filewatcher",
-											"warn: [FileWatcherProvider] Failed \
-											 to forward event handle={} kind={} \
-											 path={:?}: {:?}",
-											RecipientHandle,
-											KindRef,
-											PathRef,
-											error
+											"warn: [FileWatcherProvider] \
+										 sky://vfs/fileChange emit failed: {}",
+											Error
 										);
 									},
 
 									Ok(_) => {},
 								}
-							}
-						});
+
+								async move {
+									match IPCProvider
+										.SendNotificationToSideCar(
+											"cocoon-main".to_string(),
+											"$fileWatcher:event".to_string(),
+											Payload,
+										)
+										.await
+									{
+										Err(error) => {
+											dev_log!(
+												"filewatcher",
+												"warn: [FileWatcherProvider] Failed \
+											 to forward event handle={} kind={} \
+											 path={:?}: {:?}",
+												RecipientHandle,
+												KindRef,
+												PathRef,
+												error
+											);
+										},
+
+										Ok(_) => {},
+									}
+								}
+							});
 
 						futures::future::join_all(Sends).await;
 					}

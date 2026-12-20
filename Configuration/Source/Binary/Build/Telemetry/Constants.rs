@@ -12,8 +12,8 @@
 //!
 //! - Nothing at this level: declaration file; the child modules own the
 //!   constants.
-//! - Values come from the build environment populated from `.env.Land.Telemetry`;
-//!   a missing compile-time variable is a compile error.
+//! - Values come from the build environment populated from
+//!   `.env.Land.Telemetry`; a missing compile-time variable is a compile error.
 
 pub mod Capture;
 

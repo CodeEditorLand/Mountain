@@ -10,8 +10,8 @@
 //! - `ContentReplacedEventData(<Content>, <Version>, <IsDirty>) -> Value`:
 //!   builds the `$acceptModelChanged` body for a full-content replace.
 //! - `ContentDeltaEventData(<Changes>, <Version>, <IsDirty>) -> Value`: builds
-//!   the `$acceptModelChanged` body for an incremental delta (changes populated,
-//!   no full `content`).
+//!   the `$acceptModelChanged` body for an incremental delta (changes
+//!   populated, no full `content`).
 //! - Refuses a missing or non-string URI/content by returning
 //!   `"model:updateContent requires ..."` and a model that is not open by
 //!   returning `"model:updateContent - model not open: ..."` (mechanism:
@@ -203,10 +203,10 @@ mod Test {
 	fn content_delta_event_carries_changes_without_content() {
 		let Changes = json!([{
 			"range": {
-				"startLineNumber": 1,
-				"startColumn": 1,
+				"endColumn": 1,
 				"endLineNumber": 1,
-				"endColumn": 1
+				"startColumn": 1,
+				"startLineNumber": 1
 			},
 			"rangeLength": 0,
 			"rangeOffset": 0,

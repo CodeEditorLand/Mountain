@@ -5,16 +5,16 @@
 //! - `impl_provider!(<TraitPath>)`: implements `Requires::Trait<dyn
 //!   <TraitPath>> for MountainEnvironment`, with `Require(&self) -> Arc<dyn
 //!   <TraitPath>>` returning `Arc::new(self.clone())` and the
-//!   `Require_FromArc(&Arc<Self>)` hook returning `Arc::clone(this)` coerced
-//!   to `Arc<dyn <TraitPath>>`.
+//!   `Require_FromArc(&Arc<Self>)` hook returning `Arc::clone(this)` coerced to
+//!   `Arc<dyn <TraitPath>>`.
 //! - Refuses a trait `MountainEnvironment` does not implement: the generated
 //!   impl block fails to compile (mechanism: compiler error at the expansion).
 //!
 //! ## Limits
 //!
 //! - `Require` on a bare `&MountainEnvironment` still allocates a fresh `Arc`
-//!   from a clone of the environment; only the `Arc<MountainEnvironment>`
-//!   path (the runtime's `Environment` handle) is allocation-free.
+//!   from a clone of the environment; only the `Arc<MountainEnvironment>` path
+//!   (the runtime's `Environment` handle) is allocation-free.
 //! - The expansion names `Requires::Trait`, `MountainEnvironment` and `Arc`
 //!   unqualified, so the call site must have them in scope.
 
@@ -51,8 +51,9 @@ macro_rules! impl_provider {
 		impl Requires::Trait<dyn $trait_name> for MountainEnvironment {
 			fn Require(&self) -> Arc<dyn $trait_name> { Arc::new(self.clone()) }
 
-			// The runtime always holds the environment as `Arc<MountainEnvironment>`;
-			// reuse that handle instead of cloning the environment into a new Arc.
+			// The runtime always holds the environment as
+			// `Arc<MountainEnvironment>`; reuse that handle instead of cloning
+			// the environment into a new Arc.
 			fn Require_FromArc(this:&Arc<Self>) -> Arc<dyn $trait_name> {
 				Arc::clone(this) as Arc<dyn $trait_name>
 			}

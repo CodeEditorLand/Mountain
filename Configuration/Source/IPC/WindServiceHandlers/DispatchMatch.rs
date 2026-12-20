@@ -216,7 +216,10 @@ use super::{
 		Workbench::Fn as WorkbenchConfiguration,
 	},
 	Keybinding::route as KeybindingRoute,
-	Model::ModelUpdateContent::{ContentDeltaEventData, ContentReplacedEventData},
+	Model::ModelUpdateContent::{
+		ContentDeltaEventData,
+		ContentReplacedEventData,
+	},
 	Storage::{
 		StorageDelete::Fn as StorageDelete,
 		StorageGet::Fn as StorageGet,
@@ -315,6 +318,7 @@ fn ParseModelChanges(Raw:&Value) -> Option<Vec<Value>> {
 /// no usable delta, which makes the caller use the full-text path.
 fn ParseModelChangeBatches(
 	Payload:&Value,
+
 	Version:i64,
 ) -> Option<Vec<(i64, Vec<Value>)>> {
 	if let Some(Batches) = Payload.get("batches").and_then(Value::as_array) {
@@ -327,10 +331,8 @@ fn ParseModelChangeBatches(
 				continue;
 			}
 
-			let BatchVersion = Batch
-				.get("version")
-				.and_then(Value::as_i64)
-				.unwrap_or(Version);
+			let BatchVersion =
+				Batch.get("version").and_then(Value::as_i64).unwrap_or(Version);
 
 			Parsed.push((BatchVersion, Changes));
 		}
@@ -2727,6 +2729,7 @@ pub async fn mountain_ipc_invoke(
 											match Document.ApplyChanges(
 												*BatchVersion,
 												&ZeroBased,
+
 												true,
 											) {
 												Ok(crate::ApplicationState::DTO::DocumentStateDTO::ApplyOutcome::Applied) => {
@@ -2736,8 +2739,11 @@ pub async fn mountain_ipc_invoke(
 												Ok(crate::ApplicationState::DTO::DocumentStateDTO::ApplyOutcome::Stale) => {
 													dev_log!(
 														"model",
+
 														"warn: [sky:model:contentChanged] stale batch v{} for {}",
+
 														BatchVersion,
+
 														URI
 													);
 												}
@@ -2745,8 +2751,11 @@ pub async fn mountain_ipc_invoke(
 												Err(Error) => {
 													dev_log!(
 														"model",
+
 														"error: [sky:model:contentChanged] delta apply failed for {}: {:?}",
+
 														URI,
+
 														Error
 													);
 												}
@@ -2786,6 +2795,7 @@ pub async fn mountain_ipc_invoke(
 
 													ContentDeltaEventData(
 														json!(Changes),
+
 														*BatchVersion,
 														IsDirty
 													)
@@ -2813,8 +2823,11 @@ pub async fn mountain_ipc_invoke(
 									false => {
 										dev_log!(
 											"model",
+
 											"warn: [sky:model:contentChanged] ignored stale delta for {} at version {}",
+
 											URI,
+
 											Version
 										);
 									},
@@ -2861,7 +2874,9 @@ pub async fn mountain_ipc_invoke(
 
 									ContentReplacedEventData(
 										&Content,
+
 										Version,
+
 										IsDirty
 									)
 								]);
@@ -3907,10 +3922,10 @@ mod Test {
 	fn model_change_batches_convert_one_based_ranges() {
 		let Change = json!({
 			"range": {
-				"startLineNumber": 2,
-				"startColumn": 3,
+				"endColumn": 3,
 				"endLineNumber": 2,
-				"endColumn": 3
+				"startColumn": 3,
+				"startLineNumber": 2
 			},
 			"rangeLength": 0,
 			"rangeOffset": 8,
@@ -3918,13 +3933,13 @@ mod Test {
 		});
 
 		let BatchesPayload = json!({
+			"batches": [{ "changes": [Change.clone()], "version": 3 }],
 			"uri": "file:///tmp/delta.ts",
-			"version": 4,
-			"batches": [{ "version": 3, "changes": [Change.clone()] }]
+			"version": 4
 		});
 
-		let Batches = ParseModelChangeBatches(&BatchesPayload, 4)
-			.expect("batches");
+		let Batches =
+			ParseModelChangeBatches(&BatchesPayload, 4).expect("batches");
 
 		assert_eq!(Batches.len(), 1);
 
@@ -3948,9 +3963,9 @@ mod Test {
 		assert_eq!(Batches[0].1[0]["range"]["startLineNumber"], json!(2));
 
 		let SinglePayload = json!({
+			"changes": [Change],
 			"uri": "file:///tmp/delta.ts",
-			"version": 9,
-			"changes": [Change]
+			"version": 9
 		});
 
 		let Single =
@@ -3961,7 +3976,7 @@ mod Test {
 		assert_eq!(Single[0].0, 9);
 
 		// A payload with an empty change list must fall back to full text.
-		let Empty = json!({ "uri": "file:///tmp/delta.ts", "version": 5, "changes": [] });
+		let Empty = json!({ "changes": [], "uri": "file:///tmp/delta.ts", "version": 5 });
 
 		assert!(ParseModelChangeBatches(&Empty, 5).is_none());
 	}
