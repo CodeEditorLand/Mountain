@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `ReadFileImpl(<Environment>, <Path>) -> Result<Vec<u8>, Common::Enum>`:
-//!   reads a regular file after path security.
+//! - `ReadFileImpl(<Environment>, <Path>) -> Result<Vec<u8>,
+//!   Error_Common::Enum>`: reads a regular file after path security.
 //! - `StatFileImpl(<Environment>, <Path>) -> Result<Stat::Struct,
-//!   Common::Enum>`: returns the type bitmask (including symlink via
+//!   Error_Common::Enum>`: returns the type bitmask (including symlink via
 //!   `symlink_metadata`), ms timestamps and size.
 //! - `ReadDirectoryImpl(<Environment>, <Path>) -> Result<Vec<(String,
-//!   Type::Enum)>, Common::Enum>`: lists entries classified
+//!   Type::Enum)>, Error_Common::Enum>`: lists entries classified
 //!   `File`/`Directory`/`SymbolicLink`/`Unknown`.
 //! - `MUST` run `Utility::PathSecurity::Fn` before any disk access.
 //! - Refuses disallowed paths (mechanism: `Result` from path security), reading
@@ -27,7 +27,7 @@
 use std::path::PathBuf;
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
 use tokio::fs;
@@ -44,23 +44,27 @@ pub(super) async fn ReadFileImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<Vec<u8>, Common::Enum> {
+) -> Result<Vec<u8>, Error_Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a file, not a directory
 	let metadata = fs::metadata(path).await.map_err(|error| {
-		Common::Enum::FromStandardIOError(error, path.clone(), "ReadFile.Stat")
+		Error_Common::Enum::FromStandardIOError(
+			error,
+			path.clone(),
+			"ReadFile.Stat",
+		)
 	})?;
 
 	if metadata.is_dir() {
-		return Err(Common::Enum::InvalidArgument {
+		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!("Cannot read directory as file: {}", path.display()),
 		});
 	}
 
 	fs::read(path).await.map_err(|error| {
-		Common::Enum::FromStandardIOError(error, path.clone(), "ReadFile")
+		Error_Common::Enum::FromStandardIOError(error, path.clone(), "ReadFile")
 	})
 }
 
@@ -73,11 +77,11 @@ pub(super) async fn StatFileImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<Stat::Struct, Common::Enum> {
+) -> Result<Stat::Struct, Error_Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	let metadata = fs::metadata(path).await.map_err(|error| {
-		Common::Enum::FromStandardIOError(error, path.clone(), "StatFile")
+		Error_Common::Enum::FromStandardIOError(error, path.clone(), "StatFile")
 	})?;
 
 	let mut file_type = 0_u8;
@@ -92,7 +96,7 @@ pub(super) async fn StatFileImpl(
 
 	// Check for symbolic link separately using symlink_metadata()
 	let file_type_raw = fs::symlink_metadata(path).await.map_err(|error| {
-		Common::Enum::FromStandardIOError(
+		Error_Common::Enum::FromStandardIOError(
 			error,
 			path.clone(),
 			"StatFile.FileType",
@@ -140,12 +144,12 @@ pub(super) async fn ReadDirectoryImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<Vec<(String, Type::Enum)>, Common::Enum> {
+) -> Result<Vec<(String, Type::Enum)>, Error_Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a directory
 	let metadata = fs::metadata(path).await.map_err(|error| {
-		Common::Enum::FromStandardIOError(
+		Error_Common::Enum::FromStandardIOError(
 			error,
 			path.clone(),
 			"ReadDirectory.Stat",
@@ -154,7 +158,7 @@ pub(super) async fn ReadDirectoryImpl(
 
 	M!(Guard(
 		metadata.is_dir(),
-		Common::Enum::InvalidArgument {
+		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!(
 				"Cannot read directory: path is not a directory: {}",
@@ -166,12 +170,16 @@ pub(super) async fn ReadDirectoryImpl(
 	let mut entries = Vec::new();
 
 	let mut read_dir = fs::read_dir(path).await.map_err(|error| {
-		Common::Enum::FromStandardIOError(error, path.clone(), "ReadDirectory")
+		Error_Common::Enum::FromStandardIOError(
+			error,
+			path.clone(),
+			"ReadDirectory",
+		)
 	})?;
 
 	while let Some(entry_result) =
 		read_dir.next_entry().await.map_err(|error| {
-			Common::Enum::FromStandardIOError(
+			Error_Common::Enum::FromStandardIOError(
 				error,
 				path.clone(),
 				"ReadDirectory.NextEntry",
