@@ -17,7 +17,13 @@
 //!   `Node`/`None`/`CocoonNode`/`WebSocketDirect`/`[ExtensionHost]`, spawns
 //!   Cocoon, skips shims, localhost, window and channel server, and neither
 //!   launches the server nor loads the embedded protocol.
-//! - `MUST` fail (never skip) when the Rest tree (`serve.js`) is missing.
+//! - `Sidecar_Smoke_R3`: the `Sidecar`, `Sky` (R3a) and `Bundled` (R3b)
+//!   presets validate as `Tauri`/static-family/`CocoonNode`/`TauriIPC`/
+//!   `Static,ExtensionHost`, spawn Cocoon, use shims, localhost, window and the
+//!   channel server, build the `index.html` URL, and the Cocoon bootstrap entry
+//!   (`Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`) exists.
+//! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
+//!   bootstrap bundle is missing.
 //!
 //! ## Limits
 //!
@@ -305,4 +311,94 @@ fn Headless_Smoke_R33() {
 	assert!(!Route::Server_Branch(&Route));
 
 	assert!(!Route::Embedded_Branch(&Route));
+}
+
+/// Finds the Cocoon sidecar bootstrap entry (`Main.js`).
+fn Cocoon_Bootstrap_Paths() -> Vec<std::path::PathBuf> {
+	let mut Candidates = Vec::new();
+
+	if let Ok(Cwd) = std::env::current_dir() {
+		Candidates
+			.push(Cwd.join("../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js"));
+
+		Candidates.push(Cwd.join(
+			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+		));
+	}
+
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Candidates.push(Dir.join(
+				"../../../../Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+			));
+		}
+	}
+
+	Candidates
+}
+
+#[test]
+fn Sidecar_Smoke_R3() {
+	for (Name, Workbench_Value) in [
+		("Sidecar", Workbench::Enum::Static),
+		("Sky", Workbench::Enum::Sky),
+		("Bundled", Workbench::Enum::Bundled),
+	] {
+		let Route = Route::Preset(Name).unwrap_or_else(|| panic!("preset {Name}"));
+
+		assert_eq!(Validate(&Route), Ok(()), "{Name} must validate");
+
+		assert_eq!(Route.Shell, Shell::Enum::Tauri, "{Name}");
+
+		assert_eq!(Route.Workbench, Workbench_Value, "{Name}");
+
+		assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::CocoonNode, "{Name}");
+
+		assert_eq!(Route.Transport, Transport::Enum::TauriIPC, "{Name}");
+
+		assert_eq!(
+			Route.Compile,
+			vec!["Static".to_string(), "ExtensionHost".to_string()],
+			"{Name}"
+		);
+
+		assert!(Route::Spawns_Cocoon(&Route), "{Name} must spawn Cocoon");
+
+		assert!(Route::Uses_Shims(&Route), "{Name}");
+
+		assert!(Route::Uses_Localhost(&Route), "{Name}");
+
+		assert!(Route::Opens_Window(&Route), "{Name}");
+
+		// Sky keeps the legacy TauriMainProcessService bridge; the vanilla
+		// TauriIPC workbench routes (Sidecar/Bundled) use the R5 channel server.
+		if Workbench_Value == Workbench::Enum::Sky {
+			assert!(!Route::Uses_Channel_Server(&Route), "{Name}");
+		} else {
+			assert!(Route::Uses_Channel_Server(&Route), "{Name}");
+		}
+
+		assert!(!Route::Server_Branch(&Route), "{Name}");
+
+		assert!(!Route::Embedded_Branch(&Route), "{Name}");
+
+		assert_eq!(
+			Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
+			"http://localhost:4000/index.html",
+			"{Name}"
+		);
+	}
+
+	let Candidates = Cocoon_Bootstrap_Paths();
+
+	assert!(
+		Candidates.iter().any(|Path| Path.exists()),
+		"Cocoon bootstrap entry not found. Tried: {}. Build the Cocoon sidecar \
+		 before running the R3 smoke gate.",
+		Candidates
+			.iter()
+			.map(|Path| Path.display().to_string())
+			.collect::<Vec<_>>()
+			.join(", ")
+	);
 }
