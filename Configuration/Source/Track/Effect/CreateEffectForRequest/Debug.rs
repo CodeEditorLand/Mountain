@@ -88,7 +88,7 @@ pub fn CreateEffect<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Discard::Ack(Store::Discard::Reason::New("Effect:Debug"))
 			})
 		},
 

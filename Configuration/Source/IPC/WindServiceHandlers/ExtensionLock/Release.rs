@@ -44,5 +44,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Table.retain(|_, State| State.Held.is_some() || !State.Waiters.is_empty());
 
-	Ok(json!(null))
+	Store::Discard::Ack(Store::Discard::Reason::New("ExtensionLock:Release"))
 }

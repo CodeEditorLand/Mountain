@@ -125,7 +125,9 @@ pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(ID) => ID.to_string(),
 
 		None => {
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"Diagnostic:BootMarks",
+			));
 		},
 	};
 
@@ -151,5 +153,5 @@ pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Diagnostic:BootMarks"))
 }

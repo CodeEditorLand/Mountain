@@ -85,7 +85,7 @@ pub async fn Fn(
 		} else if CanSelectFiles {
 			Handle.dialog().file().blocking_pick_file()
 		} else {
-			// Neither file nor folder allowed — return cancelled.
+			// Neither file nor folder allowed - return cancelled.
 			return;
 		} {
 			Some(Path) => {
@@ -211,5 +211,5 @@ pub async fn Fn(
 		}
 	});
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:PickFolder"))
 }

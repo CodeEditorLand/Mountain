@@ -49,5 +49,7 @@ pub async fn Fn(
 		}),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"UI:NotificationUpdateProgress",
+	))
 }

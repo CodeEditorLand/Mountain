@@ -131,7 +131,9 @@ pub fn CreateEffect<R:Runtime>(
 				let ViewID = StringAt(&Parameters, 0);
 
 				if ViewID.is_empty() {
-					return Ok(json!(null));
+					return Store::Discard::Ack(Store::Discard::Reason::New(
+						"Effect:TreeView",
+					));
 				}
 
 				dev_log!("tree-view", "[TreeView] unregister view={}", ViewID);
@@ -197,7 +199,9 @@ pub fn CreateEffect<R:Runtime>(
 					Ok(_) => {},
 				}
 
-				Ok(json!(null))
+				Store::Discard::Ack(Store::Discard::Reason::New(
+					"Effect:TreeView",
+				))
 			})
 		},
 

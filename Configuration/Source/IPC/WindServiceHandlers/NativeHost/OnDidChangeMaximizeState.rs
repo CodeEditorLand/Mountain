@@ -29,5 +29,7 @@ pub fn Fn(
 
 	let _ = ApplicationHandle.emit("sky://window/maximize-changed", &Payload);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"NativeHost:OnDidChangeMaximizeState",
+	))
 }

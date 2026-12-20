@@ -80,5 +80,5 @@ pub async fn Fn(
 		Err(_) => {},
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:WorkSpacesAddFolder"))
 }

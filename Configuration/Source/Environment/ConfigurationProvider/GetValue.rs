@@ -64,7 +64,11 @@ pub(super) async fn GetConfigurationValue(
 						section_path
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack_With::<Error_Common::Enum>(
+						Store::Discard::Reason::New(
+							"Environment:ConfigurationProvider:GetValue",
+						),
+					);
 				}));
 			}
 

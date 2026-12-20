@@ -148,7 +148,11 @@ pub(crate) async fn route(
 	};
 
 	match tokio::fs::write(&Target, &Bytes).await {
-		Ok(_) => Some(Ok(Value::Null)),
+		Ok(_) => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"WindServiceHandlers:Download",
+			)))
+		},
 
 		Err(Error) => {
 			Some(Err(format!(

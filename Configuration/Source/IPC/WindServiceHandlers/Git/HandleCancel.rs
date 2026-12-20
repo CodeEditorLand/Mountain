@@ -59,5 +59,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Git:HandleCancel"))
 }

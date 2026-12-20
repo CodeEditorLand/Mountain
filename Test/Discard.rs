@@ -14,8 +14,8 @@
 //!
 //! - Counts syntactic forms only; `Discard::Ack` reason text is not proven
 //!   semantically true.
-//! - Does not scan `Configuration/Generated` (Water-owned), `Configuration/Build.rs`
-//!   or `Test/`.
+//! - Does not scan `Configuration/Generated` (Water-owned),
+//!   `Configuration/Build.rs` or `Test/`.
 //!
 //! Because: `.notes/plan/Splash-Water/Mission-Mountain-Conversion.md` requires
 //! `Scan_Source(...).Silent == 0` over Mountain source.
@@ -58,11 +58,7 @@ fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
 
 	Paths.sort();
 
-	assert!(
-		!Paths.is_empty(),
-		"no Rust source under {}",
-		Root.display()
-	);
+	assert!(!Paths.is_empty(), "no Rust source under {}", Root.display());
 
 	let mut Silent = 0usize;
 
@@ -81,11 +77,8 @@ fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
 		Typed += Scan.Typed;
 
 		if Scan.Silent > 0 {
-			let Relative = Path
-				.strip_prefix(&Root)
-				.unwrap_or(Path)
-				.display()
-				.to_string();
+			let Relative =
+				Path.strip_prefix(&Root).unwrap_or(Path).display().to_string();
 
 			SilentFiles.push((Relative, Scan.Silent));
 		}

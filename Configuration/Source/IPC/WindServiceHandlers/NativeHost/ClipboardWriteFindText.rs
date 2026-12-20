@@ -27,5 +27,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(_) => {},
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"NativeHost:ClipboardWriteFindText",
+	))
 }

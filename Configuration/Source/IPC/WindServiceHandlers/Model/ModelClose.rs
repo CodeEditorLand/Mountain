@@ -39,5 +39,5 @@ pub async fn Fn(
 			.ok_or("model:close requires uri".to_string())?,
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Model:ModelClose"))
 }

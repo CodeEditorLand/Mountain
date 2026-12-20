@@ -56,7 +56,11 @@ pub async fn Fn(
 	)
 	.await
 	{
-		Ok(_) => Ok(Value::Null),
+		Ok(_) => {
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"ExtensionHost:StarterKill",
+			))
+		},
 
 		Err(Error) => {
 			Err(format!(

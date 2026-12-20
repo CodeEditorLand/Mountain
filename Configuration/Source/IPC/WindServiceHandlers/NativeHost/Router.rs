@@ -285,7 +285,7 @@ pub(crate) async fn route(
 			| "nativeHost:releaseAgentsWindowInvitation"
 			| "nativeHost:markAgentsWindowInvitationShown"
 			| "nativeHost:getAgentHostEditorState"
-			| "nativeHost:updateAgentHostEditorState" => Some(Ok(Value::Null)),
+			| "nativeHost:updateAgentHostEditorState" => Some(Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Router"))),
 
 			// ── Auxiliary window ───────────────────────────────────────────
 			Store::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
@@ -305,7 +305,7 @@ pub(crate) async fn route(
 					command
 				);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Router")))
 			},
 
 			// ── Window control (AppHandle-managed) ──────────────────────────
@@ -419,7 +419,7 @@ pub(crate) async fn route(
 			| Store::Vocabulary::IPC::Native_Host_Update_Window_Accent_Color => {
 				dev_log!("window", "{}", command);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Router")))
 			},
 
 			// ── OS operations ───────────────────────────────────────────────
@@ -527,7 +527,7 @@ pub(crate) async fn route(
 				Some(Ok(json!({"username":"","password":""})))
 			},
 
-			Store::Vocabulary::IPC::Native_Host_Lookup_Kerberos_Authorization => Some(Ok(Value::Null)),
+			Store::Vocabulary::IPC::Native_Host_Lookup_Kerberos_Authorization => Some(Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Router"))),
 
 			Store::Vocabulary::IPC::Native_Host_Load_Certificates => Some(Ok(json!([]))),
 
@@ -603,7 +603,7 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Native_Host_Show_Previous_Window_Tab
 			| Store::Vocabulary::IPC::Native_Host_Show_Next_Window_Tab
 			| Store::Vocabulary::IPC::Native_Host_Merge_All_Window_Tabs
-			| Store::Vocabulary::IPC::Native_Host_Toggle_Window_Tabs_Bar => Some(Ok(Value::Null)),
+			| Store::Vocabulary::IPC::Native_Host_Toggle_Window_Tabs_Bar => Some(Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Router"))),
 
 			// ── Shell command install ───────────────────────────────────────
 			Store::Vocabulary::IPC::Native_Host_Install_Shell_Command => {

@@ -196,7 +196,9 @@ pub fn CreateEffect<R:Runtime>(
 					Ok(_) => {},
 				}
 
-				Ok(json!(null))
+				Store::Discard::Ack(Store::Discard::Reason::New(
+					"Effect:Webview",
+				))
 			})
 		},
 

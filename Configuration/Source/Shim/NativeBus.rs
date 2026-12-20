@@ -103,7 +103,9 @@ pub async fn handle(
 		},
 
 		// ── Telemetry - discard ──
-		m if m.starts_with("telemetry:") => Ok(json!(null)),
+		m if m.starts_with("telemetry:") => {
+			Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
+		},
 
 		// ── Unknown swallowed method ──
 		_ => {
@@ -153,7 +155,7 @@ async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 		.await
 		.map_err(|e| format!("file:write failed for {}: {}", path, e))?;
 
-	Ok(json!(null))
+	Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 }
 
 /// Returns metadata for the path at arg 0: timestamps, size, type flags,
@@ -264,7 +266,7 @@ async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 
 	// If the file doesn't exist, silently succeed (idempotent delete)
 
-	Ok(json!(null))
+	Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 }
 
 /// Creates the directory at arg 0 and any missing parents.
@@ -281,7 +283,7 @@ async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
 		.await
 		.map_err(|e| format!("file:mkdir failed for {}: {}", path, e))?;
 
-	Ok(json!(null))
+	Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 }
 
 /// Lists the directory at arg 0 with `name`, `isDirectory` and `isSymlink`
@@ -370,7 +372,7 @@ async fn HandleTerminal(
 				.await
 				|> Text)?;
 
-			Ok(json!(null))
+			Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 		},
 
 		"terminal:resize" => {
@@ -419,7 +421,7 @@ async fn HandleTerminal(
 				Ok(_) => {},
 			}
 
-			Ok(json!(null))
+			Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 		},
 
 		_ => Err(format!("NativeBus: unknown terminal method {}", method)),
@@ -458,7 +460,7 @@ async fn HandleDialog(_args:&[Value]) -> Result<Value, String> {
 	// opened here.
 	dev_log!("nativebus", "dialog: ack");
 
-	Ok(json!(null))
+	Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 }
 
 // ── Status Bar Handler ──────────────────────────────────────────
@@ -490,5 +492,5 @@ fn HandleStatusBar(
 		},
 	}
 
-	Ok(json!(null))
+	Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
 }

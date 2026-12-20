@@ -249,7 +249,11 @@ impl Executor::Trait for MountainEnvironment {
 						),
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack_With::<Error_Common::Enum>(
+						Store::Discard::Reason::New(
+							"Environment:CommandProvider",
+						),
+					);
 				}
 
 				// Workbench-internal commands that stock VS Code registers on
@@ -296,7 +300,11 @@ impl Executor::Trait for MountainEnvironment {
 						),
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack_With::<Error_Common::Enum>(
+						Store::Discard::Reason::New(
+							"Environment:CommandProvider",
+						),
+					);
 				}
 
 				// Workbench renderer-side commands that VS Code's browser-side
@@ -349,7 +357,11 @@ impl Executor::Trait for MountainEnvironment {
 						CommandIdentifier
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack_With::<Error_Common::Enum>(
+						Store::Discard::Reason::New(
+							"Environment:CommandProvider",
+						),
+					);
 				}
 
 				// TOCTOU race: Cocoon's `registerCommand` notification is
@@ -385,7 +397,11 @@ impl Executor::Trait for MountainEnvironment {
 						CommandIdentifier
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack_With::<Error_Common::Enum>(
+						Store::Discard::Reason::New(
+							"Environment:CommandProvider",
+						),
+					);
 				}
 
 				// Lazy activation: stock VS Code fires

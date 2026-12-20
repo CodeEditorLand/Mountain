@@ -89,7 +89,9 @@ pub(crate) async fn route(
 		// channel-listen with Null so the ChannelClient doesn't
 		// leak a pending promise.
 		Store::Vocabulary::IPC::Configuration_On_Did_Change => {
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Configuration:Router",
+			)))
 		},
 
 		// `configuration:inspect` is `IConfigurationService.inspect(key)`.

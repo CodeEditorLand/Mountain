@@ -35,5 +35,5 @@ pub async fn Fn(
 	let _ = ApplicationHandle
 		.emit(SkyEvent::Enum::ProgressEnd.AsStr(), json!({ "id": ID }));
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:ProgressEnd"))
 }

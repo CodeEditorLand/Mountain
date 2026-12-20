@@ -150,7 +150,11 @@ impl Synchronization::Trait for MountainEnvironment {
 					Target.display()
 				);
 
-				return Ok(Value::Null);
+				return Store::Discard::Ack_With::<Error_Common::Enum>(
+					Store::Discard::Reason::New(
+						"Environment:SynchronizationProvider",
+					),
+				);
 			},
 
 			Err(Error) => {

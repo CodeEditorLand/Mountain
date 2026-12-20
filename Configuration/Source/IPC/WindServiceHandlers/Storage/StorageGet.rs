@@ -60,7 +60,9 @@ pub async fn Fn(
 	{
 		dev_log!("storage", "get: {} (empty-store short-circuit)", key);
 
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Storage:StorageGet",
+		));
 	}
 
 	let provider:Arc<dyn Storage::Provider::Trait> =

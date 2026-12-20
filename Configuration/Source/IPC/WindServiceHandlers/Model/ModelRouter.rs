@@ -101,7 +101,7 @@ pub(crate) async fn route(
 					);
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Model:ModelRouter")))
 			},
 
 			Store::Vocabulary::IPC::Model_Update_Content => {

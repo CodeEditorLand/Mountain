@@ -52,7 +52,9 @@ pub async fn Fn(
 			"warn: [AttachToProcess] called with id=0, ignoring"
 		);
 
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Terminal:AttachToProcess",
+		));
 	}
 
 	let Provider:Arc<dyn Terminal::Provider::Trait> =
@@ -79,7 +81,9 @@ pub async fn Fn(
 				TerminalID
 			);
 
-			Ok(Value::Null)
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"Terminal:AttachToProcess",
+			))
 		},
 
 		Err(Error) => {
@@ -90,7 +94,9 @@ pub async fn Fn(
 				Error
 			);
 
-			Ok(Value::Null)
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"Terminal:AttachToProcess",
+			))
 		},
 	}
 }

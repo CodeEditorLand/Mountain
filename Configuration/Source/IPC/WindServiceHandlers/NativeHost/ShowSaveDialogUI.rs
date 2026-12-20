@@ -56,7 +56,11 @@ pub async fn Fn(
 	{
 		Ok(Some(Path)) => Ok(json!(Path)),
 
-		Ok(None) => Ok(Value::Null),
+		Ok(None) => {
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:ShowSaveDialogUI",
+			))
+		},
 
 		Err(Error) => {
 			Err(format!("UserInterface.ShowSaveDialog join error: {}", Error))

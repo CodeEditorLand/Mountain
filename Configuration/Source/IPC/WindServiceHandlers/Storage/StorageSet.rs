@@ -60,5 +60,5 @@ pub async fn Fn(
 
 	dev_log!("storage", "set: {}", key);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Storage:StorageSet"))
 }

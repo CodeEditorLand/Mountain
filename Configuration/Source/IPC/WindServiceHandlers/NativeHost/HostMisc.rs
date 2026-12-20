@@ -153,7 +153,7 @@ pub fn Clear_Toast(Arguments:&[Value]) -> Result<Value, String> {
 
 	Guard.retain(|Known| Known != &ID);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:clearToasts`: forgets every live toast id.
@@ -166,7 +166,7 @@ pub fn Clear_Toasts() -> Result<Value, String> {
 
 	Guard.clear();
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// The filesystem path from a URI argument: a string (parsed as a `file://`
@@ -290,7 +290,9 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `nativeHost:cancelZipFile(operationId)`: zips are written synchronously,
 /// so there is nothing in flight to cancel.
-pub fn Cancel_Zip_File() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Cancel_Zip_File() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+}
 
 /// `nativeHost:handleTitleDoubleClick`: toggles the main window's maximise
 /// state, matching the platform title-bar double-click.
@@ -309,7 +311,7 @@ pub fn Handle_Title_Double_Click(
 		}
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:setWindowIgnoreMouseEvents(ignore)`: forwards to Tauri's
@@ -325,7 +327,7 @@ pub fn Set_Window_Ignore_Mouse_Events(
 		let _ = Window.set_ignore_cursor_events(Ignore);
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:getMediaAccessStatus`: the platform TCC status is not queried
@@ -348,7 +350,7 @@ pub fn Sync_System_Wide_Keybindings() -> Result<Value, String> {
 
 /// `nativeHost:readProxyConfigWithPackage`: no package-level proxy config.
 pub fn Read_Proxy_Config_With_Package() -> Result<Value, String> {
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:resolveProxyWithPackage`: no proxy list resolved.
@@ -356,18 +358,26 @@ pub fn Resolve_Proxy_With_Package() -> Result<Value, String> { Ok(json!([])) }
 
 /// `nativeHost:windowsGetStringRegKey`: no registry value is read; always
 /// `null`.
-pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+}
 
 /// `nativeHost:setWindowFolderLocation`: accepted, not persisted.
-pub fn Set_Window_Folder_Location() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Set_Window_Folder_Location() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+}
 
 /// `nativeHost:setWindowAssignmentContext`: accepted, not persisted.
 pub fn Set_Window_Assignment_Context() -> Result<Value, String> {
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:startTracing` / `stopTracing`: no trace session is recorded.
-pub fn Tracing() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Tracing() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+}
 
 /// `nativeHost:profileRenderer`: no V8 CPU profile is captured.
-pub fn Profile_Renderer() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Profile_Renderer() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+}

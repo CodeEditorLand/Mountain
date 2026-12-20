@@ -43,5 +43,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	)
 	.await;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"ExtensionHost:DebugServiceReload",
+	))
 }

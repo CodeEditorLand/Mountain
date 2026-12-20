@@ -163,7 +163,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				match Provider.GetTerminalProcessID(ID).await {
 					Ok(Some(PID)) => Ok(json!(PID)),
-					Ok(None) => Ok(Value::Null),
+					Ok(None) => {
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:Terminal",
+						))
+					},
 					Err(Error) => Err(Error.to_string()),
 				}
 			})

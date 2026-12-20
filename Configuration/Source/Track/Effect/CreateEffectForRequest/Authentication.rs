@@ -83,7 +83,9 @@ pub fn CreateEffect<R:Runtime>(
 						error
 					);
 
-					Ok(json!(null))
+					Store::Discard::Ack(Store::Discard::Reason::New(
+						"Effect:Authentication",
+					))
 				})
 			})
 		},
@@ -146,7 +148,9 @@ pub fn CreateEffect<R:Runtime>(
 							provider_id
 						);
 
-						Ok(json!(null))
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:Authentication",
+						))
 					},
 
 					Err(error) => {
@@ -158,7 +162,9 @@ pub fn CreateEffect<R:Runtime>(
 						);
 
 						// Non-fatal: return null so the caller is not blocked.
-						Ok(json!(null))
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:Authentication",
+						))
 					},
 				}
 			})

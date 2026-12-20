@@ -44,14 +44,22 @@ pub async fn Fn(
 				Other
 			);
 
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"Terminal:ReviveTerminalProcesses",
+			));
 		},
 
-		None => return Ok(Value::Null),
+		None => {
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"Terminal:ReviveTerminalProcesses",
+			));
+		},
 	};
 
 	if States.is_empty() {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Terminal:ReviveTerminalProcesses",
+		));
 	}
 
 	dev_log!(
@@ -152,5 +160,7 @@ pub async fn Fn(
 		}
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"Terminal:ReviveTerminalProcesses",
+	))
 }

@@ -33,5 +33,7 @@ pub async fn MountainUpdateConfigurationFromWind(
 	)
 	.await?;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"BinaryIPC:ConfigurationUpdateCommand",
+	))
 }

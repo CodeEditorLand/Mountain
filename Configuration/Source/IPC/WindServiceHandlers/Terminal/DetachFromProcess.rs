@@ -42,5 +42,7 @@ pub async fn Fn(
 	// Mountain intentionally keeps the PTY alive - no action needed.
 	// The next `localPty:attachToProcess` or `sky:replay-events` will
 	// drain the output buffer back to the renderer.
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"Terminal:DetachFromProcess",
+	))
 }

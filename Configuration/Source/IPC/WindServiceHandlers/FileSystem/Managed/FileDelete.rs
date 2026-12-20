@@ -54,5 +54,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "deleted: {}", path);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileDelete"))
 }

@@ -101,7 +101,9 @@ pub fn CreateEffect<R:Runtime>(
 						}),
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack(Store::Discard::Reason::New(
+						"Effect:WindowUI",
+					));
 				}
 
 				// Round-trip: emit to the show-message-request channel
@@ -157,7 +159,9 @@ pub fn CreateEffect<R:Runtime>(
 							Error
 						);
 
-						return Ok(Value::Null);
+						return Store::Discard::Ack(
+							Store::Discard::Reason::New("Effect:WindowUI"),
+						);
 					},
 
 					Ok(_) => {},
@@ -165,7 +169,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				match rx.await {
 					Ok(Ok(Value)) => Ok(Value),
-					_ => Ok(Value::Null),
+					_ => {
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:WindowUI",
+						))
+					},
 				}
 			})
 		},
@@ -254,7 +262,9 @@ pub fn CreateEffect<R:Runtime>(
 							MethodNameOwned
 						);
 
-						Ok(Value::Null)
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:WindowUI",
+						))
 					},
 				}
 			})

@@ -38,5 +38,7 @@ pub async fn Fn(
 		json!({ "id": ID }),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"UI:NotificationEndProgress",
+	))
 }

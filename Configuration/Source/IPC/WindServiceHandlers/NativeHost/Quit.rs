@@ -30,5 +30,5 @@ pub async fn Fn(
 
 	crate::Binary::Shutdown::Exit::Fn(&ApplicationHandle, "IPCQuit", 0);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Quit"))
 }

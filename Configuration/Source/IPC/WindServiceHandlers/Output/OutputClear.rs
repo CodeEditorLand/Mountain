@@ -31,5 +31,5 @@ pub async fn Fn(
 		json!({ "channel": ChannelName }),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Output:OutputClear"))
 }

@@ -35,5 +35,5 @@ pub async fn Fn(
 			.ok_or("decorations:clear requires uri".to_string())?,
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:DecorationsClear"))
 }

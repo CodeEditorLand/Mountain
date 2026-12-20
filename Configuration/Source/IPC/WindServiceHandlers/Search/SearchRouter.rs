@@ -114,14 +114,18 @@ pub(crate) async fn route(
 				},
 			}
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Search:SearchRouter",
+			)))
 		},
 
 		Store::Vocabulary::IPC::Search_Clear_Cache
 		| Store::Vocabulary::IPC::Search_On_Did_Change_Result => {
 			dev_log!("search", "{} (stub-ack)", _command);
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Search:SearchRouter",
+			)))
 		},
 
 		_ => None,

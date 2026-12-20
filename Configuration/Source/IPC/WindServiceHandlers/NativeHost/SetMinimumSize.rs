@@ -40,5 +40,7 @@ pub fn Fn(
 		None => {},
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"NativeHost:SetMinimumSize",
+	))
 }

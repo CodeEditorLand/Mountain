@@ -95,7 +95,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				match provider.GetSecret(ExtensionID, Key).await {
 					Ok(Some(Value)) => Ok(json!(Value)),
-					Ok(None) => Ok(Value::Null),
+					Ok(None) => {
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:Secrets",
+						))
+					},
 					Err(Error) => Err(Error.to_string()),
 				}
 			})

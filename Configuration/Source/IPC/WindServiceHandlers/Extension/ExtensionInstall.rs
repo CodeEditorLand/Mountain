@@ -60,7 +60,9 @@ pub async fn Fn(
 
 		otel_span!("extensions:install:noop-missing-arg", OTELStart);
 
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Extension:ExtensionInstall",
+		));
 	}));
 
 	if VsixPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
@@ -72,7 +74,9 @@ pub async fn Fn(
 
 		otel_span!("extensions:install:noop-not-vsix", OTELStart);
 
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Extension:ExtensionInstall",
+		));
 	}
 
 	let InstallRoot = UserExtensionDirectory();

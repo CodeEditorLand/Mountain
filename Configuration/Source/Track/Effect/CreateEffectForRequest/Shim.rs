@@ -63,7 +63,11 @@ pub fn CreateEffect<R:Runtime>(
 						+ Send,
 				>,
 			> {
-				Box::pin(async move { Ok(serde_json::json!(null)) })
+				Box::pin(async move {
+					Store::Discard::Ack(Store::Discard::Reason::New(
+						"Shim:SwallowedMethod",
+					))
+				})
 			},
 		)))
 	} else {

@@ -48,5 +48,5 @@ pub async fn Fn() -> Result<Value, String> {
 		format!("update: opening {} failed: {Error}", Installer.display())
 	})?;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Update:QuitAndInstall"))
 }

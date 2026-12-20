@@ -85,5 +85,5 @@ pub async fn Fn(
 	)
 	.await;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Configuration:Update"))
 }

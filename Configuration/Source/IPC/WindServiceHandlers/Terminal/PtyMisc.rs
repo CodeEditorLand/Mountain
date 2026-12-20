@@ -91,7 +91,9 @@ pub fn Get_Cwd(
 			}
 		},
 
-		None => Ok(Value::Null),
+		None => {
+			Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
+		},
 	}
 }
 
@@ -111,7 +113,9 @@ pub fn Get_Initial_Cwd(
 	{
 		Some(State) => Ok(json!(State.GetWorkingDirectory())),
 
-		None => Ok(Value::Null),
+		None => {
+			Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
+		},
 	}
 }
 
@@ -123,7 +127,7 @@ pub fn Clear_Buffer(Arguments:&[Value]) -> Result<Value, String> {
 		crate::Environment::TerminalProvider::RemoveTerminalOutputBuffer(ID);
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
 }
 
 /// `localPty:sendSignal(id, signal)`: send `signal` (a name like `SIGINT` or a
@@ -146,7 +150,9 @@ pub fn Send_Signal(
 	};
 
 	if ID == 0 || Signal.is_empty() {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Terminal:PtyMisc",
+		));
 	}
 
 	let PID = RunTime
@@ -168,7 +174,7 @@ pub fn Send_Signal(
 		let _ = PID;
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
 }
 
 /// `localPty:shutdownAll`: dispose every active terminal.
@@ -191,10 +197,12 @@ pub async fn Shutdown_All(
 		let _ = RunTime.Environment.DisposeTerminal(ID).await;
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
 }
 
 /// `localPty:{setParentWindow,setNextCommandId,setUnicodeVersion,
 /// requestDetachInstance,acceptDetachInstanceReply,getWslPath}`: no detached
 /// pty host and no Windows WSL, so these acknowledge with `null`.
-pub fn Acknowledge() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Acknowledge() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
+}

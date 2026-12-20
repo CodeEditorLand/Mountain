@@ -38,7 +38,9 @@ pub async fn Fn(
 	)?;
 
 	match RunTime.Environment.ApplicationState.Feature.Documents.Get(URI) {
-		None => Ok(Value::Null),
+		None => {
+			Store::Discard::Ack(Store::Discard::Reason::New("Model:ModelGet"))
+		},
 
 		Some(Document) => {
 			Ok(json!({

@@ -38,5 +38,5 @@ pub async fn Fn(
 			.to_owned(),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Navigation:HistoryPush"))
 }

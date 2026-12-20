@@ -42,5 +42,5 @@ pub async fn Fn(
 		Code,
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:Exit"))
 }

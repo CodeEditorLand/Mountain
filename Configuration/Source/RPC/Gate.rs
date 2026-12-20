@@ -4,43 +4,42 @@
 //!
 //! - `Summary`: route-gate report with `Dispatch_Total`, `Dispatch_Resolved`,
 //!   `Dispatch_Unresolved`, `Gap_Total`, `Gap_Expected`, `Gap_Missing`,
-//!   `Passthrough_Total`, `Passthrough_Classified`,
-//!   `Passthrough_Unclassified` and `Silent`.
+//!   `Passthrough_Total`, `Passthrough_Classified`, `Passthrough_Unclassified`
+//!   and `Silent`.
 //! - `Lookup`: resolution port over a generated table set; the production
 //!   `Generated_Lookup` resolves dispatch rows through `Find_Dispatch`,
-//!   `Dispatch_Method`, `Dispatch::Resolve` and `Dispatch::Resolve_Method`,
-//!   and gap rows through `Find_Gap`, `Gap_Shape`, `Gap_Known` and the same
+//!   `Dispatch_Method`, `Dispatch::Resolve` and `Dispatch::Resolve_Method`, and
+//!   gap rows through `Find_Gap`, `Gap_Shape`, `Gap_Known` and the same
 //!   adapter.
 //! - `Evaluate(Input, Lookup) -> Summary`: counts every dispatch row that
 //!   resolves, checks the three explicit gap shapes
 //!   (`MainThreadInteractiveShape`, `MainThreadMeteredConnectionShape`,
 //!   `MainThreadThemingShape`), counts every `Provider: "Passthrough"` row
-//!   against the classification ledger, and records the silent-null scan.
-//! - `Report(MountainRoot) -> Result<Summary, String>`: builds the input from
-//!   the compiled `Generated::RPC` and `Generated::Index::Surfaces` tables,
-//!   reads `Configuration/Classification.json` (canonical shape
-//!   `{"classified":{"<surface>":"<reason>"}}`), scans
-//!   `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs` with
-//!   `Store::Discard::Scan_Source`, and evaluates the gate.
-//! - `Check(MountainRoot) -> Result<String, String>`: hard gate; returns the
-//!   exact counts on success and refuses with the same counts when any
-//!   dispatch row is unresolved, any gap shape is missing, any `Passthrough`
-//!   row is unclassified, or `Silent != 0`.
+//!   against the Water route partition, and records the silent-null scan.
+//! - `Report(MountainRoot, WaterDir) -> Result<Summary, String>`: builds the
+//!   input from the compiled `Generated::RPC` and `Generated::Index::Surfaces`
+//!   tables, reads the Water route partition (`<WaterDir>/Coverage.json`
+//!   `route`: `observed` union `policySkipped` union `unobservable` union
+//!   `control`) as the single classification owner, scans every `*.rs` under
+//!   `Configuration/Source` with `Store::Discard::Scan_Source`, and evaluates
+//!   the gate.
+//! - `Check(MountainRoot, WaterDir) -> Result<String, String>`: hard gate;
+//!   returns the exact counts on success and refuses with the same counts when
+//!   any dispatch row is unresolved, any gap shape is missing, any
+//!   `Passthrough` row is unclassified, or `Silent != 0`.
 //! - `MUST NOT` hand-parse generated Rust tables: rows come from the compiled
-//!   generated modules, the ledger is JSON, and silent nulls come from
-//!   `Store::Discard::Scan_Source`.
+//!   generated modules, the classification comes from the Water route
+//!   partition, and silent nulls come from `Store::Discard::Scan_Source`.
 //!
 //! ## Limits
 //!
-//! - Classification is per surface name; the ledger reason text is not
-//!   validated beyond being non-empty.
-//! - `Silent` covers `DispatchMatch.rs` only, not every Mountain source file.
+//! - Classification is per surface name and reads the Water route partition;
+//!   Mountain keeps no local classification ledger.
+//! - `Silent` covers `Configuration/Source` only, not `Configuration/Generated`
+//!   (Water-owned) or `Configuration/Build.rs`.
 //! - Only compiled with `Water_Generated`; the module is absent otherwise.
 
-use std::{
-	collections::BTreeSet,
-	path::Path,
-};
+use std::{collections::BTreeSet, path::Path};
 
 use serde_json::Value;
 
@@ -69,10 +68,7 @@ pub const EXPECTED_DISPATCH:usize = 545;
 
 /// Expected explicit gap shapes as `(surface, shape)` pairs.
 pub const EXPECTED_GAPS:[(&str, &str); 3] = [
-	(
-		"ExtHostRPC/MainThreadInteractiveShape",
-		"MainThreadInteractiveShape",
-	),
+	("ExtHostRPC/MainThreadInteractiveShape", "MainThreadInteractiveShape"),
 	(
 		"ExtHostRPC/MainThreadMeteredConnectionShape",
 		"MainThreadMeteredConnectionShape",
@@ -191,11 +187,12 @@ impl Lookup for Generated_Lookup {
 			return false;
 		}
 
-		let By_Pair = Dispatch_Method(Row.Shape, Row.Method).is_some_and(|Found| {
-			Found.Surface == Row.Surface
-				&& Found.Shape == Row.Shape
-				&& Found.Method == Row.Method
-		});
+		let By_Pair =
+			Dispatch_Method(Row.Shape, Row.Method).is_some_and(|Found| {
+				Found.Surface == Row.Surface
+					&& Found.Shape == Row.Shape
+					&& Found.Method == Row.Method
+			});
 
 		if !By_Pair {
 			return false;
@@ -203,6 +200,7 @@ impl Lookup for Generated_Lookup {
 
 		let Resolved = matches!(
 			Adapter::Resolve(Row.Surface),
+
 			Adapter::Outcome::Handler { Dispatch: Some(Found), .. }
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
@@ -211,6 +209,7 @@ impl Lookup for Generated_Lookup {
 
 		let Resolved_Method = matches!(
 			Adapter::Resolve_Method(Row.Shape, Row.Method),
+
 			Adapter::Outcome::Handler { Dispatch: Some(Found), .. }
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
@@ -239,6 +238,7 @@ impl Lookup for Generated_Lookup {
 
 		let Resolved = matches!(
 			Adapter::Resolve(Row.Surface),
+
 			Adapter::Outcome::Gap(Found)
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
@@ -247,6 +247,7 @@ impl Lookup for Generated_Lookup {
 
 		let Resolved_Method = matches!(
 			Adapter::Resolve_Method(Row.Shape, "$missing"),
+
 			Adapter::Outcome::Gap(Found)
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
@@ -259,11 +260,8 @@ impl Lookup for Generated_Lookup {
 
 /// Evaluates the route gate over `Input` using `Lookup`.
 pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
-	let mut Summary = Summary {
-		Gap_Expected:EXPECTED_GAPS.len(),
-
-		..Default::default()
-	};
+	let mut Summary =
+		Summary { Gap_Expected:EXPECTED_GAPS.len(), ..Default::default() };
 
 	for Row in Input.Dispatch {
 		Summary.Dispatch_Total += 1;
@@ -278,16 +276,19 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 	}
 
 	if Input.Dispatch_Expected != Summary.Dispatch_Total {
-		Summary
-			.Dispatch_Unresolved
-			.push(format!("count {} != {}", Summary.Dispatch_Total, Input.Dispatch_Expected));
+		Summary.Dispatch_Unresolved.push(format!(
+			"count {} != {}",
+			Summary.Dispatch_Total, Input.Dispatch_Expected
+		));
 	}
 
 	Summary.Gap_Total = Input.Gaps.len();
 
 	for (Surface, Shape) in EXPECTED_GAPS {
 		let Found = Input.Gaps.iter().find(|Row| {
-			Row.Surface == Surface && Row.Shape == Shape && !Row.Reason.is_empty()
+			Row.Surface == Surface
+				&& Row.Shape == Shape
+				&& !Row.Reason.is_empty()
 		});
 
 		match Found {
@@ -307,9 +308,7 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 		if Input.Classified.contains(Row.Surface) {
 			Summary.Passthrough_Classified += 1;
 		} else {
-			Summary
-				.Passthrough_Unclassified
-				.push(Row.Surface.to_string());
+			Summary.Passthrough_Unclassified.push(Row.Surface.to_string());
 		}
 	}
 
@@ -318,83 +317,107 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 	Summary
 }
 
-/// Reads the explicit Passthrough classification ledger.
-fn Classification(Path:&Path) -> Result<BTreeSet<String>, String> {
+/// Reads the Water route partition (`<WaterDir>/Coverage.json` `route`).
+///
+/// A `Passthrough` row is classified only when the route partition classifies
+/// it (`observed`, `policySkipped`, `unobservable` or `control`); the route
+/// partition is the single owner of that decision and Mountain keeps no local
+/// ledger.
+fn Route_Classified(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
+	let Path = WaterDir.join("Coverage.json");
+
+	let Text = std::fs::read_to_string(&Path).map_err(|Error| {
+		format!("mountain_route: {}: {Error}", Path.display())
+	})?;
+
+	let Value:Value = serde_json::from_str(&Text).map_err(|Error| {
+		format!("mountain_route: {}: {Error}", Path.display())
+	})?;
+
+	let Route =
+		Value.get("route").and_then(Value::as_object).ok_or_else(|| {
+			format!(
+				"mountain_route: {}: missing route partition",
+				Path.display()
+			)
+		})?;
+
 	let mut Classified = BTreeSet::new();
 
-	if !Path.is_file() {
-		return Ok(Classified);
-	}
+	for Key in ["observed", "policySkipped", "unobservable", "control"] {
+		let Items =
+			Route.get(Key).and_then(Value::as_array).ok_or_else(|| {
+				format!(
+					"mountain_route: {}: route.{} missing",
+					Path.display(),
+					Key
+				)
+			})?;
 
-	let Text = std::fs::read_to_string(Path)
-		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-	let Value:Value = serde_json::from_str(&Text)
-		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-	let Root = Value.get("classified").or_else(|| Value.get("surfaces"));
-
-	match Root {
-		Some(Value::Array(Items)) => {
-			for Item in Items {
-				if let Some(Name) = Item.as_str() {
-					if !Name.is_empty() {
-						Classified.insert(Name.to_string());
-					}
+		for Item in Items {
+			if let Some(Name) = Item.as_str() {
+				if !Name.is_empty() {
+					Classified.insert(Name.to_string());
 				}
 			}
-		},
-
-		Some(Value::Object(Items)) => {
-			for (Name, Reason) in Items {
-				let Explicit = match Reason {
-					Value::String(Text) => !Text.trim().is_empty(),
-
-					Value::Bool(true) => true,
-
-					Value::Object(Object) => Object
-						.get("reason")
-						.or_else(|| Object.get("classification"))
-						.and_then(Value::as_str)
-						.map(|Text| !Text.trim().is_empty())
-						.unwrap_or(false),
-
-					_ => false,
-				};
-
-				if !Name.is_empty() && Explicit {
-					Classified.insert(Name.clone());
-				}
-			}
-		},
-
-		None if Value.as_object().is_some_and(|Object| Object.is_empty()) => {},
-
-		None => {
-			return Err(format!(
-				"{}: expected `classified` array or object",
-				Path.display()
-			));
-		},
-
-		_ => {
-			return Err(format!(
-				"{}: `classified` must be an array or object",
-				Path.display()
-			));
-		},
+		}
 	}
 
 	Ok(Classified)
+}
+
+/// Recursively collects every `*.rs` file under `Dir` into `Out`.
+fn Rust_Files(Dir:&Path, Out:&mut Vec<std::path::PathBuf>) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Rust_Files(&Path, Out);
+		} else if Path.extension().and_then(|Ext| Ext.to_str()) == Some("rs") {
+			Out.push(Path);
+		}
+	}
+}
+
+/// Sums the silent-null scan over every `*.rs` under `Source`.
+fn Scan_Tree(Source:&Path) -> Result<Store::Discard::Scan, String> {
+	let mut Files = Vec::new();
+
+	Rust_Files(Source, &mut Files);
+
+	Files.sort();
+
+	let mut Total = Store::Discard::Scan::default();
+
+	for Path in Files.iter() {
+		let Text = std::fs::read_to_string(Path).map_err(|Error| {
+			format!("mountain_route: {}: {Error}", Path.display())
+		})?;
+
+		let Scan = Store::Discard::Scan_Source(&Text).map_err(|Error| {
+			format!("mountain_route: {}: {Error}", Path.display())
+		})?;
+
+		Total.Silent += Scan.Silent;
+
+		Total.Typed += Scan.Typed;
+	}
+
+	Ok(Total)
 }
 
 /// Builds the route-gate summary from the compiled generated artifacts.
 ///
 /// # Errors
 ///
-/// Returns an error when the classification ledger is malformed, the
-/// `DispatchMatch.rs` source is unreadable, or `Scan_Source` refuses it.
-pub fn Report(MountainRoot:&Path) -> Result<Summary, String> {
+/// Returns an error when the Water route partition is missing or malformed, a
+/// source file under `Configuration/Source` is unreadable, or `Scan_Source`
+/// refuses it.
+pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	let Configuration = MountainRoot.join("Configuration");
 
 	if DISPATCH_COUNT != DISPATCH.len() {
@@ -413,19 +436,9 @@ pub fn Report(MountainRoot:&Path) -> Result<Summary, String> {
 		));
 	}
 
-	let Classified = Classification(&Configuration.join("Classification.json"))?;
+	let Classified = Route_Classified(WaterDir)?;
 
-	let DispatchMatch = Configuration
-		.join("Source")
-		.join("IPC")
-		.join("WindServiceHandlers")
-		.join("DispatchMatch.rs");
-
-	let Source = std::fs::read_to_string(&DispatchMatch)
-		.map_err(|Error| format!("mountain_route: {}: {Error}", DispatchMatch.display()))?;
-
-	let Scan = Store::Discard::Scan_Source(&Source)
-		.map_err(|Error| format!("mountain_route: {}: {Error}", DispatchMatch.display()))?;
+	let Scan = Scan_Tree(&Configuration.join("Source"))?;
 
 	let Input = Input {
 		Dispatch:DISPATCH,
@@ -449,8 +462,8 @@ pub fn Report(MountainRoot:&Path) -> Result<Summary, String> {
 /// # Errors
 ///
 /// Returns the `Report` error or the refusal detail with every count.
-pub fn Check(MountainRoot:&Path) -> Result<String, String> {
-	let Summary = Report(MountainRoot)?;
+pub fn Check(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
+	let Summary = Report(MountainRoot, WaterDir)?;
 
 	if Summary.Passed() {
 		Ok(Summary.Detail())

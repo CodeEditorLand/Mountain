@@ -31,5 +31,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		0,
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"UI:LifecycleRequestShutdown",
+	))
 }

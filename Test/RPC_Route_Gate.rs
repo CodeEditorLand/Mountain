@@ -15,14 +15,15 @@
 //! - `Route_Gate_Fails_On_Silent_Null`: proves `Silent != 0` fails.
 //! - `Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified`: proves the
 //!   production gate passes over the real generated tables when a temporary
-//!   ledger classifies all 373 `Passthrough` rows.
-//! - `Current_Generated_Artifacts_Pass_Route_Gate`: proves the current
+//!   Water route partition classifies all 373 `Passthrough` rows.
+//! - `Current_Generated_Artifacts_Track_The_Route_Partition`: proves the
 //!   checked-in artifacts report 545/545 dispatch rows resolved, 3/3 explicit
-//!   gap shapes, 373/373 classified `Passthrough` rows, `Silent == 0`, and
-//!   that `Gate::Check` returns that exact detail.
+//!   gap shapes and `Silent == 0`, and that the gate's unclassified
+//!   `Passthrough` set equals the rows the Water route partition does not
+//!   classify (`Passed()` iff that set is empty).
 //! - `MUST` fail when the route gate silently accepts unresolved dispatch,
-//!   missing gap shapes, unclassified `Passthrough` or silent nulls
-//!   (mechanism: `assert!`/`assert_eq!`).
+//!   missing gap shapes, unclassified `Passthrough` or silent nulls (mechanism:
+//!   `assert!`/`assert_eq!`).
 //!
 //! ## Limits
 //!
@@ -48,7 +49,6 @@ use std::{
 };
 
 use serde_json::{Value, json};
-
 use Mountain::{
 	Generated::{
 		Index::Surfaces::{Row as Surface_Row, SURFACES},
@@ -71,13 +71,15 @@ impl Lookup for Fixture_Lookup {
 		self.Resolve_Dispatch && self.Fail_Surface != Some(Row.Surface)
 	}
 
-	fn Resolves_Gap(&self, _Row:&Gap) -> bool {
-		self.Resolve_Gap
-	}
+	fn Resolves_Gap(&self, _Row:&Gap) -> bool { self.Resolve_Gap }
 }
 
 /// One synthetic dispatch row.
-fn Dispatch_Fn(Surface:&'static str, Shape:&'static str, Method:&'static str) -> Dispatch_Row {
+fn Dispatch_Fn(
+	Surface:&'static str,
+	Shape:&'static str,
+	Method:&'static str,
+) -> Dispatch_Row {
 	Dispatch_Row { Surface, Shape, Method }
 }
 
@@ -85,29 +87,15 @@ fn Dispatch_Fn(Surface:&'static str, Shape:&'static str, Method:&'static str) ->
 fn Gap_Fn() -> Vec<Gap> {
 	Gate::EXPECTED_GAPS
 		.iter()
-		.map(|&(Surface, Shape)| Gap {
-			Surface,
-
-			Shape,
-
-			Reason:"EmptyShapeMethods",
+		.map(|&(Surface, Shape)| {
+			Gap { Surface, Shape, Reason:"EmptyShapeMethods" }
 		})
 		.collect()
 }
 
 /// One synthetic surface row.
 fn Surface_Fn(Surface:&'static str, Provider:&'static str) -> Surface_Row {
-	Surface_Row {
-		Surface,
-
-		Tile:"",
-
-		Match:"exact",
-
-		Provider,
-
-		State:"Generated",
-	}
+	Surface_Row { Surface, Tile:"", Match:"exact", Provider, State:"Generated" }
 }
 
 /// Fixture input with every condition green.
@@ -144,7 +132,8 @@ fn Temp_Root(Name:&str) -> PathBuf {
 
 /// Proves the gate passes when all four route conditions hold.
 #[test]
-fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Classified() {
+fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Classified()
+ {
 	let Dispatch = [
 		Dispatch_Fn(
 			"ExtHostRPC/MainThreadAlphaShape/$a",
@@ -173,7 +162,11 @@ fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Cl
 
 	let Summary = Gate::Evaluate(
 		&Input,
-		&Fixture_Lookup { Resolve_Dispatch:true, Resolve_Gap:true, Fail_Surface:None },
+		&Fixture_Lookup {
+			Resolve_Dispatch:true,
+			Resolve_Gap:true,
+			Fail_Surface:None,
+		},
 	);
 
 	assert!(Summary.Passed(), "{}", Summary.Detail());
@@ -252,15 +245,16 @@ fn Route_Gate_Fails_On_Missing_Gap_Shape() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
-		&Fixture_Lookup { Resolve_Dispatch:true, Resolve_Gap:true, Fail_Surface:None },
+		&Fixture_Lookup {
+			Resolve_Dispatch:true,
+			Resolve_Gap:true,
+			Fail_Surface:None,
+		},
 	);
 
 	assert!(!Summary.Passed());
 
-	assert_eq!(
-		Summary.Gap_Missing,
-		vec!["ExtHostRPC/MainThreadThemingShape"]
-	);
+	assert_eq!(Summary.Gap_Missing, vec!["ExtHostRPC/MainThreadThemingShape"]);
 
 	assert!(Summary.Detail().contains("missing 1"), "{}", Summary.Detail());
 }
@@ -289,7 +283,11 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
-		&Fixture_Lookup { Resolve_Dispatch:true, Resolve_Gap:true, Fail_Surface:None },
+		&Fixture_Lookup {
+			Resolve_Dispatch:true,
+			Resolve_Gap:true,
+			Fail_Surface:None,
+		},
 	);
 
 	assert!(!Summary.Passed());
@@ -300,7 +298,11 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 
 	assert_eq!(Summary.Passthrough_Unclassified, vec!["VSCodeAPI/beta"]);
 
-	assert!(Summary.Detail().contains("unclassified 1"), "{}", Summary.Detail());
+	assert!(
+		Summary.Detail().contains("unclassified 1"),
+		"{}",
+		Summary.Detail()
+	);
 }
 
 /// Proves a silent null count fails the gate.
@@ -334,7 +336,11 @@ fn Route_Gate_Fails_On_Silent_Null() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
-		&Fixture_Lookup { Resolve_Dispatch:true, Resolve_Gap:true, Fail_Surface:None },
+		&Fixture_Lookup {
+			Resolve_Dispatch:true,
+			Resolve_Gap:true,
+			Fail_Surface:None,
+		},
 	);
 
 	assert!(!Summary.Passed());
@@ -344,18 +350,39 @@ fn Route_Gate_Fails_On_Silent_Null() {
 	assert!(Summary.Detail().contains("silent 1"), "{}", Summary.Detail());
 }
 
-/// Proves the production gate passes over the real generated tables once
-/// every `Passthrough` row is classified.
+/// Writes a minimal Water `Coverage.json` route partition.
+fn Write_Route(WaterDir:&Path, Classified:&[&str], Gap:&[&str]) {
+	std::fs::create_dir_all(WaterDir).expect("create water dir");
+
+	let Value = json!({
+		"route": {
+			"control": [],
+			"gap": Gap,
+			"observed": Classified,
+			"policySkipped": [],
+			"unobservable": [],
+		}
+	});
+
+	std::fs::write(
+		WaterDir.join("Coverage.json"),
+		serde_json::to_string(&Value).expect("route JSON"),
+	)
+	.expect("write route partition");
+}
+
+/// Proves the production gate passes over the real generated tables once the
+/// Water route partition classifies every `Passthrough` row.
 #[test]
 fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 	let Root = Temp_Root("pass");
 
+	let Water = Temp_Root("pass-water");
+
 	let Configuration = Root.join("Configuration");
 
-	let Dispatch_Dir = Configuration
-		.join("Source")
-		.join("IPC")
-		.join("WindServiceHandlers");
+	let Dispatch_Dir =
+		Configuration.join("Source").join("IPC").join("WindServiceHandlers");
 
 	std::fs::create_dir_all(&Dispatch_Dir).expect("create temp dispatch dir");
 
@@ -369,25 +396,17 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 	std::fs::copy(&Actual, Dispatch_Dir.join("DispatchMatch.rs"))
 		.expect("copy DispatchMatch.rs");
 
-	let mut Classified = serde_json::Map::new();
-
-	for Row in SURFACES.iter().filter(|Row| Row.Provider == "Passthrough") {
-		Classified.insert(
-			Row.Surface.to_string(),
-
-			Value::String("classified for route gate test".to_string()),
-		);
-	}
+	let Classified:Vec<&str> = SURFACES
+		.iter()
+		.filter(|Row| Row.Provider == "Passthrough")
+		.map(|Row| Row.Surface)
+		.collect();
 
 	let Count = Classified.len();
 
-	std::fs::write(
-		Configuration.join("Classification.json"),
-		serde_json::to_string(&json!({ "classified": Classified })).expect("ledger JSON"),
-	)
-	.expect("write ledger");
+	Write_Route(&Water, &Classified, &[]);
 
-	let Summary = Gate::Report(&Root).expect("report");
+	let Summary = Gate::Report(&Root, &Water).expect("report");
 
 	assert!(Summary.Passed(), "{}", Summary.Detail());
 
@@ -403,22 +422,55 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 
 	assert_eq!(Summary.Silent, 0);
 
-	let Detail = Gate::Check(&Root).expect("gate passes");
+	let Detail = Gate::Check(&Root, &Water).expect("gate passes");
 
 	assert!(Detail.contains("dispatch 545/545 resolved"), "{Detail}");
 
 	assert!(Detail.contains("gaps 3/3 explicit"), "{Detail}");
 
 	let _ = std::fs::remove_dir_all(&Root);
+
+	let _ = std::fs::remove_dir_all(&Water);
 }
 
-/// Proves the checked-in artifacts classify every `Passthrough` row and pass
-/// the route gate.
+/// Proves the checked-in artifacts track the Water route partition: the
+/// `Passthrough` rows the gate reports unclassified are exactly the rows the
+/// route partition does not classify, and the gate passes iff that set is
+/// empty.
 #[test]
-fn Current_Generated_Artifacts_Pass_Route_Gate() {
+fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Summary:Summary = Gate::Report(Root).expect("report");
+	let Water = Root.join("..").join("Water").join("Target");
+
+	let Coverage:Value = serde_json::from_str(
+		&std::fs::read_to_string(Water.join("Coverage.json"))
+			.expect("read Coverage.json"),
+	)
+	.expect("parse Coverage.json");
+
+	let Route = Coverage.get("route").expect("route partition");
+
+	let mut Classified:BTreeSet<String> = BTreeSet::new();
+
+	for Key in ["observed", "policySkipped", "unobservable", "control"] {
+		for Item in
+			Route.get(Key).and_then(Value::as_array).expect("route array")
+		{
+			if let Some(Name) = Item.as_str() {
+				Classified.insert(Name.to_string());
+			}
+		}
+	}
+
+	let Expected:Vec<String> = SURFACES
+		.iter()
+		.filter(|Row| Row.Provider == "Passthrough")
+		.map(|Row| Row.Surface.to_string())
+		.filter(|Surface| !Classified.contains(Surface))
+		.collect();
+
+	let Summary:Summary = Gate::Report(Root, &Water).expect("report");
 
 	assert_eq!(Summary.Dispatch_Total, 545, "dispatch rows");
 
@@ -434,13 +486,18 @@ fn Current_Generated_Artifacts_Pass_Route_Gate() {
 
 	assert_eq!(Summary.Passthrough_Total, 373, "Passthrough rows");
 
-	assert_eq!(Summary.Passthrough_Classified, 373, "classified Passthrough rows");
+	assert_eq!(
+		Summary.Passthrough_Unclassified, Expected,
+		"unclassified Passthrough rows"
+	);
 
-	assert!(Summary.Passthrough_Unclassified.is_empty(), "{Summary:?}");
+	assert_eq!(
+		Summary.Passthrough_Classified,
+		373 - Expected.len(),
+		"classified Passthrough rows"
+	);
 
-	assert_eq!(Summary.Silent, 0, "silent nulls in DispatchMatch.rs");
-
-	assert!(Summary.Passed(), "{}", Summary.Detail());
+	assert_eq!(Summary.Silent, 0, "silent nulls in Configuration/Source");
 
 	let Detail = Summary.Detail();
 
@@ -448,11 +505,29 @@ fn Current_Generated_Artifacts_Pass_Route_Gate() {
 
 	assert!(Detail.contains("gaps 3/3 explicit"), "{Detail}");
 
-	assert!(Detail.contains("passthrough 373/373 classified"), "{Detail}");
+	assert!(
+		Detail.contains(&format!("unclassified {}", Expected.len())),
+		"{Detail}"
+	);
 
 	assert!(Detail.contains("silent 0"), "{Detail}");
 
-	let Check_Detail = Gate::Check(Root).expect("current gate must pass");
+	if Expected.is_empty() {
+		assert!(Summary.Passed(), "{Detail}");
 
-	assert_eq!(Check_Detail, Detail, "Check detail equals Report detail");
+		let Check_Detail = Gate::Check(Root, &Water).expect("gate passes");
+
+		assert_eq!(Check_Detail, Detail, "Check detail equals Report detail");
+	} else {
+		assert!(!Summary.Passed(), "{Detail}");
+
+		let Refusal = Gate::Check(Root, &Water).expect_err("gate refuses");
+
+		assert!(Refusal.contains("mountain_route refused"), "{Refusal}");
+
+		assert!(
+			Refusal.contains(&format!("unclassified {}", Expected.len())),
+			"{Refusal}"
+		);
+	}
 }

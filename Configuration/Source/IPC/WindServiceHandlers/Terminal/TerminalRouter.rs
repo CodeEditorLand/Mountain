@@ -132,7 +132,7 @@ pub(crate) async fn route(
 				{
 					Ok(Some(Stored)) => Ok(Stored),
 
-					Ok(None) => Ok(Value::Null),
+					Ok(None) => Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")),
 
 					Err(Error) => {
 						dev_log!(
@@ -143,7 +143,7 @@ pub(crate) async fn route(
 							Error
 						);
 
-						Ok(Value::Null)
+						Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter"))
 					},
 				};
 
@@ -170,7 +170,7 @@ pub(crate) async fn route(
 					)
 					.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_Get_Performance_Marks => {
@@ -182,7 +182,7 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Local_Pty_Reduce_Connection_Grace_Time => {
 				dev_log!("terminal", "localPty:reduceConnectionGraceTime");
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_List_Processes => {
@@ -302,7 +302,7 @@ pub(crate) async fn route(
 				// renders.
 				dev_log!("terminal", "{} no-op (eager-spawn)", command);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_Input | Store::Vocabulary::IPC::Local_Pty_Write => {
@@ -325,7 +325,7 @@ pub(crate) async fn route(
 
 			Store::Vocabulary::IPC::Local_Pty_Acknowledge_Data_Event => {
 				// xterm flow-control heartbeat; no-op on Mountain side.
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `ILocalPtyService.getBackendOS` - VS Code uses this to decide
@@ -375,7 +375,7 @@ pub(crate) async fn route(
 				let PropID = ArgU64(&Arguments, 1);
 
 				if TerminalID == 0 {
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 				} else if PropID == 0 {
 					// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
 					let Cwd = RunTime
@@ -402,12 +402,12 @@ pub(crate) async fn route(
 						match Provider.GetTerminalProcessID(TerminalID).await {
 							Ok(Some(PID)) => Ok(json!(PID)),
 
-							_ => Ok(Value::Null),
+							_ => Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")),
 						};
 
 					Some(result)
 				} else {
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 				}
 			},
 
@@ -430,7 +430,7 @@ pub(crate) async fn route(
 					M!(Arguments |> Key(2) |> Texted |> Default).to_string();
 
 				if TermID == 0 || PropValue.is_empty() {
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 				} else {
 					match PropID {
 						// Title (2) or OverrideName (3): persist + emit to Sky.
@@ -496,7 +496,7 @@ pub(crate) async fn route(
 						},
 					}
 
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 				}
 			},
 
@@ -602,7 +602,7 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `localPty:setShellIntegrationActive` - Sky fires once per
@@ -619,7 +619,7 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `localPty:setInteracted` - Sky fires once per terminal when
@@ -638,7 +638,7 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `localPty:setCwd` - Sky Bridge fires this when it parses an
@@ -673,7 +673,7 @@ pub(crate) async fn route(
 					.await;
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `localPty:processBinary` - the workbench forwards raw binary
@@ -690,7 +690,7 @@ pub(crate) async fn route(
 			// Remaining `localPty:*` - no Mountain-side state needed.
 			Store::Vocabulary::IPC::Local_Pty_Orphan_Question_Reply
 			| Store::Vocabulary::IPC::Local_Pty_Update_Title
-			| Store::Vocabulary::IPC::Local_Pty_Update_Icon => Some(Ok(Value::Null)),
+			| Store::Vocabulary::IPC::Local_Pty_Update_Icon => Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter"))),
 
 			// `ILocalPtyService.installAutoReply` - store an auto-reply rule
 			// so the PTY reader can respond automatically to matching output
@@ -732,7 +732,7 @@ pub(crate) async fn route(
 					);
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `ILocalPtyService.uninstallAllAutoReplies` - clear every
@@ -749,7 +749,7 @@ pub(crate) async fn route(
 
 				dev_log!("terminal", "localPty:uninstallAllAutoReplies cleared");
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `localPty:shellExecutionStart` - Sky fires this when it
@@ -769,7 +769,7 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// `localPty:shellExecutionEnd` - Sky fires this when it
@@ -799,7 +799,7 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
 			// Remaining localPty atoms.

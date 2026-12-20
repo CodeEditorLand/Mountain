@@ -55,7 +55,9 @@ pub async fn Fn(
 	};
 
 	if TerminalID == 0 {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Terminal:LocalPTYResize",
+		));
 	}
 
 	let Columns = if Columns == 0 { 1 } else { Columns };
@@ -66,7 +68,11 @@ pub async fn Fn(
 		RunTime.Environment.Require();
 
 	match Provider.ResizeTerminal(TerminalID, Columns, Rows).await {
-		Ok(_) => Ok(Value::Null),
+		Ok(_) => {
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"Terminal:LocalPTYResize",
+			))
+		},
 
 		Err(Error) => {
 			// Resize on a disposed terminal is a common race during shutdown -
@@ -83,7 +89,9 @@ pub async fn Fn(
 				Error
 			);
 
-			Ok(Value::Null)
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"Terminal:LocalPTYResize",
+			))
 		},
 	}
 }

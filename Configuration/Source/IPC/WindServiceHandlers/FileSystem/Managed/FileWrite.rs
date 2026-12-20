@@ -61,5 +61,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "written: {} ({} bytes)", path, content.len());
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileWrite"))
 }

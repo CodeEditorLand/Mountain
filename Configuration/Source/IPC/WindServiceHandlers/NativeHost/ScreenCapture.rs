@@ -53,7 +53,9 @@ async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
 					Err(_) => {
 						let _ = tokio::fs::remove_file(&Target).await;
 
-						Ok(Value::Null)
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"NativeHost:ScreenCapture",
+						))
 					},
 				}
 			},
@@ -61,7 +63,9 @@ async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
 			_ => {
 				let _ = tokio::fs::remove_file(&Target).await;
 
-				Ok(Value::Null)
+				Store::Discard::Ack(Store::Discard::Reason::New(
+					"NativeHost:ScreenCapture",
+				))
 			},
 		}
 	}
@@ -70,7 +74,9 @@ async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
 	{
 		let _ = Args;
 
-		Ok(Value::Null)
+		Store::Discard::Ack(Store::Discard::Reason::New(
+			"NativeHost:ScreenCapture",
+		))
 	}
 }
 
@@ -122,6 +128,10 @@ pub async fn Capture_App_Window(Arguments:&[Value]) -> Result<Value, String> {
 			.await
 		},
 
-		None => Ok(Value::Null),
+		None => {
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:ScreenCapture",
+			))
+		},
 	}
 }

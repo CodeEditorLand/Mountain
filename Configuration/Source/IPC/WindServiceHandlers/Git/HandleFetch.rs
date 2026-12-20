@@ -42,5 +42,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err(format!("git fetch failed: {}", Stderr));
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Git:HandleFetch"))
 }

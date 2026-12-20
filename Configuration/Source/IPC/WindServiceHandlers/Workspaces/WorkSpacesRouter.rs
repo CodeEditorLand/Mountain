@@ -137,7 +137,7 @@ pub(crate) async fn route(
 					});
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Workspaces:WorkSpacesRouter")))
 			},
 
 			Store::Vocabulary::IPC::Workspaces_Add_Recently_Opened => {
@@ -248,7 +248,7 @@ pub(crate) async fn route(
 					});
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Workspaces:WorkSpacesRouter")))
 			},
 
 			Store::Vocabulary::IPC::Workspaces_Clear_Recently_Opened => {
@@ -260,7 +260,7 @@ pub(crate) async fn route(
 					List.insert("files".into(), json!([]));
 				});
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Workspaces:WorkSpacesRouter")))
 			},
 
 			// Workspace enter/create/delete
@@ -317,7 +317,7 @@ pub(crate) async fn route(
 						})))
 					},
 
-					None => Some(Ok(Value::Null)),
+					None => Some(Store::Discard::Ack(Store::Discard::Reason::New("Workspaces:WorkSpacesRouter"))),
 				}
 			},
 

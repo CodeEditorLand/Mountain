@@ -45,7 +45,9 @@ pub async fn Fn(
 	let Lifecycle = &RunTime.Environment.ApplicationState.Feature.Lifecycle;
 
 	if Lifecycle.GetPhase() >= RequestedPhase {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"UI:LifecycleWhenPhase",
+		));
 	}
 
 	let Notify = Lifecycle.PhaseNotify.clone();
@@ -61,5 +63,5 @@ pub async fn Fn(
 	})
 	.await;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:LifecycleWhenPhase"))
 }

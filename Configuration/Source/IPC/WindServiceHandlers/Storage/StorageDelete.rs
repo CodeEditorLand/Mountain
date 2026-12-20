@@ -46,5 +46,5 @@ pub async fn Fn(
 		.await
 		|> Context("storage:delete failed"))?;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Storage:StorageDelete"))
 }

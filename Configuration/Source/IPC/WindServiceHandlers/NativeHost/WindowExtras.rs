@@ -51,7 +51,7 @@ pub fn Hide_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 		let _ = Window.hide();
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:WindowExtras"))
 }
 
 /// `nativeHost:showWindow`: shows and focuses the main window and returns
@@ -63,7 +63,7 @@ pub fn Show_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 		let _ = Window.set_focus();
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:WindowExtras"))
 }
 
 /// `nativeHost:setApplicationBadge(badge?, options?)`: sets the dock badge
@@ -81,7 +81,9 @@ pub fn Set_Application_Badge(
 		Some(Window) => Window,
 
 		None => {
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:WindowExtras",
+			));
 		},
 	};
 
@@ -137,7 +139,7 @@ pub fn Set_Application_Badge(
 		},
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:WindowExtras"))
 }
 
 /// `nativeHost:getActiveWindowPosition`: the main window's outer rectangle
@@ -150,7 +152,9 @@ pub fn Get_Active_Window_Position(
 		Some(Window) => Window,
 
 		None => {
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:WindowExtras",
+			));
 		},
 	};
 
@@ -158,7 +162,9 @@ pub fn Get_Active_Window_Position(
 		Ok(Position) => Position,
 
 		Err(_) => {
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:WindowExtras",
+			));
 		},
 	};
 
@@ -166,7 +172,9 @@ pub fn Get_Active_Window_Position(
 		Ok(Size) => Size,
 
 		Err(_) => {
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:WindowExtras",
+			));
 		},
 	};
 
@@ -237,4 +245,6 @@ pub fn Request_Screen_Capture_Access() -> Result<Value, String> {
 
 /// `nativeHost:getNativeWindowHandle`: always returns `null`; no platform
 /// handle is exposed.
-pub fn Get_Native_Window_Handle() -> Result<Value, String> { Ok(Value::Null) }
+pub fn Get_Native_Window_Handle() -> Result<Value, String> {
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:WindowExtras"))
+}

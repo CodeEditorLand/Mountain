@@ -84,7 +84,9 @@ pub fn Start() -> Result<Value, String> {
 
 	#[cfg(not(target_os = "macos"))]
 	{
-		Ok(Value::Null)
+		Store::Discard::Ack(Store::Discard::Reason::New(
+			"NativeHost:PowerSaveBlocker",
+		))
 	}
 }
 

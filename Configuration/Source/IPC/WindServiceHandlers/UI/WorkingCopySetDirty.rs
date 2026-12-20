@@ -45,5 +45,5 @@ pub async fn Fn(
 		ArgBoolTrue(&Arguments, 1),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:WorkingCopySetDirty"))
 }

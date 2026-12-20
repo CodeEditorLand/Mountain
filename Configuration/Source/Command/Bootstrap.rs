@@ -115,7 +115,7 @@ fn CommandOpenFile(
 			None => {},
 		}
 
-		Ok(Value::Null)
+		Store::Discard::Ack(Store::Discard::Reason::New("Command:Bootstrap"))
 	})
 }
 
@@ -164,7 +164,9 @@ fn CommandFormatDocument(
 						"[Native Command] No formatting changes to apply."
 					);
 
-					return Ok(Value::Null);
+					return Store::Discard::Ack(Store::Discard::Reason::New(
+						"Command:Bootstrap",
+					));
 				}
 
 				// 2. Convert the text edits into a WorkspaceEdit.
@@ -200,7 +202,7 @@ fn CommandFormatDocument(
 			},
 		}
 
-		Ok(Value::Null)
+		Store::Discard::Ack(Store::Discard::Reason::New("Command:Bootstrap"))
 	})
 }
 
@@ -326,7 +328,7 @@ fn CommandSetContext(
 			Argument
 		);
 
-		Ok(Value::Null)
+		Store::Discard::Ack(Store::Discard::Reason::New("Command:Bootstrap"))
 	})
 }
 

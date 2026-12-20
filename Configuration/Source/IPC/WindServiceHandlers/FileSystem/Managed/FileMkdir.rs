@@ -60,5 +60,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "mkdir: {} (recursive: {})", path, recursive);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileMkdir"))
 }

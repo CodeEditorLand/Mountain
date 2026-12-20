@@ -67,5 +67,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err(format!("git clone failed: {}", Stderr));
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Git:HandleClone"))
 }

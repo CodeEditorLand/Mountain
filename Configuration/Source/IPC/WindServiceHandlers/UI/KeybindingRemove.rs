@@ -38,5 +38,5 @@ pub async fn Fn(
 			.ok_or("keybinding:remove requires commandId".to_string())?,
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:KeybindingRemove"))
 }

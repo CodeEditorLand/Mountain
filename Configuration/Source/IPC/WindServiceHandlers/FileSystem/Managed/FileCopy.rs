@@ -63,5 +63,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "copied: {} -> {}", source, destination);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileCopy"))
 }

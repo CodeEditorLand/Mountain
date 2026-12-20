@@ -67,7 +67,9 @@ async fn ForwardToCocoon(
 			tag
 		);
 
-		Ok(Value::Null)
+		Store::Discard::Ack(Store::Discard::Reason::New(
+			"WindServiceHandlers:Debug",
+		))
 	}
 }
 

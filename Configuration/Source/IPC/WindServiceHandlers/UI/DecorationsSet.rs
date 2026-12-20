@@ -41,5 +41,5 @@ pub async fn Fn(
 		ArgVal(&Arguments, 1),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:DecorationsSet"))
 }

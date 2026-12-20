@@ -38,7 +38,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	if Bytes.is_empty() {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"NativeHost:ClipboardWriteBuffer",
+		));
 	}
 
 	if let Ok(Text) = String::from_utf8(Bytes) {
@@ -47,5 +49,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		}
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"NativeHost:ClipboardWriteBuffer",
+	))
 }

@@ -55,5 +55,5 @@ pub async fn Fn(
 		M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned)),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("UI:KeybindingAdd"))
 }

@@ -67,5 +67,7 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "writeBinary: {} ({} bytes)", path, content_len);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"FileSystem:FileWriteBinary",
+	))
 }

@@ -63,7 +63,9 @@ pub async fn Fn(
 
 			otel_span!("extensions:uninstall:noop-missing-id", OTELStart);
 
-			return Ok(Value::Null);
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"Extension:ExtensionUninstall",
+			));
 		},
 	};
 

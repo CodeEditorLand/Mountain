@@ -22,5 +22,5 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Clear();
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Navigation:HistoryClear"))
 }

@@ -30,12 +30,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0);
 
 	if Fd == 0 {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"FileSystem:FileCloseFd",
+		));
 	}
 
 	let Removed = GetFdTable().Files.remove(&Fd).is_some();
 
 	dev_log!("vfs", "file:close fd={} removed={}", Fd, Removed);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileCloseFd"))
 }

@@ -113,19 +113,19 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Storage:Router")))
 			},
 
 			Store::Vocabulary::IPC::Storage_Is_Used => {
 				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Is_Used);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Storage:Router")))
 			},
 
 			Store::Vocabulary::IPC::Storage_Close => {
 				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Close);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Storage:Router")))
 			},
 
 			// Stock VS Code exposes `onDidChangeItems` as a channel
@@ -140,7 +140,7 @@ pub(crate) async fn route(
 
 				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Storage:Router")))
 			},
 
 			// Newer workbench: fallback application-scope items when the

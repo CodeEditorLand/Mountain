@@ -94,7 +94,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if State.Held.is_none() {
 			State.Held = Some(RequestID.clone());
 
-			return Ok(json!(null));
+			return Store::Discard::Ack(Store::Discard::Reason::New(
+				"ExtensionLock:Acquire",
+			));
 		}
 
 		let (Sender, Receiver) = oneshot::channel();
@@ -110,7 +112,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(()) => {
 			Pending.Armed = false;
 
-			Ok(json!(null))
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"ExtensionLock:Acquire",
+			))
 		},
 
 		Err(_) => {

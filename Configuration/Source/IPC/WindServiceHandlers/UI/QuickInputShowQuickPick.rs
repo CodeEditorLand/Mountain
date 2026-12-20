@@ -126,6 +126,10 @@ pub async fn Fn(
 			}
 		},
 
-		None => Ok(Value::Null),
+		None => {
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"UI:QuickInputShowQuickPick",
+			))
+		},
 	}
 }

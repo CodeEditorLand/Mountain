@@ -41,7 +41,9 @@ pub async fn Fn(
 	if ConfigPath.is_empty() {
 		dev_log!("workspaces", "deleteUntitledWorkspace: no configPath");
 
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Workspaces:DeleteUntitledWorkSpace",
+		));
 	}
 
 	let PathResolver = ApplicationHandle.path();
@@ -67,7 +69,9 @@ pub async fn Fn(
 			ConfigPath
 		);
 
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"Workspaces:DeleteUntitledWorkSpace",
+		));
 	}
 
 	tokio::fs::remove_file(&Target).await.map_err(|E| {
@@ -76,5 +80,7 @@ pub async fn Fn(
 
 	dev_log!("workspaces", "deleteUntitledWorkspace: removed {}", ConfigPath);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"Workspaces:DeleteUntitledWorkSpace",
+	))
 }

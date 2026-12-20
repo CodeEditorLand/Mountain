@@ -45,5 +45,5 @@ pub fn Fn(
 		}
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:SetTitle"))
 }

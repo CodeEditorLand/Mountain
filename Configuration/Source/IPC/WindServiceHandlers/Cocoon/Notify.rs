@@ -56,7 +56,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				Ok(_) => {},
 			}
 
-			Ok(Value::Null)
+			Store::Discard::Ack(Store::Discard::Reason::New("Cocoon:Notify"))
 		},
 	}
 }

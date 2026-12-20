@@ -28,7 +28,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			as u32;
 
 	if PID == 0 {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"NativeHost:KillProcess",
+		));
 	}
 
 	dev_log!("process", "nativeHost:killProcess pid={}", PID);
@@ -49,5 +51,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.status();
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:KillProcess"))
 }

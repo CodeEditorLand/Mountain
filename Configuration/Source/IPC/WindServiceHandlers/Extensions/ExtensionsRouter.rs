@@ -255,7 +255,7 @@ pub(crate) async fn route(
 				dev_log!("extensions", "extensions:activate id={}", ExtensionID);
 
 				if ExtensionID.is_empty() {
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 				} else if crate::ExtensionManagement::Enablement::IsDisabled(
 					&RunTime.Environment,
 					&ExtensionID,
@@ -268,7 +268,7 @@ pub(crate) async fn route(
 						ExtensionID
 					);
 
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 				} else {
 					let Notification = json!({
 						"event": format!("onCustom:{}", ExtensionID),
@@ -284,7 +284,7 @@ pub(crate) async fn route(
 					)
 					.await;
 
-					Some(Ok(Value::Null))
+					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 				}
 			},
 
@@ -435,7 +435,7 @@ pub(crate) async fn route(
 				}
 			},
 
-			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => Some(Ok(Value::Null)),
+			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter"))),
 
 			// The workbench bridge forwards every write to VS Code's
 			// disabled-extension list here so Mountain can keep the extension
@@ -462,7 +462,7 @@ pub(crate) async fn route(
 
 				crate::ExtensionManagement::Enablement::Sync(&RunTime.Environment);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 			},
 
 			Store::Vocabulary::IPC::Extensions_Download => {
@@ -517,7 +517,7 @@ pub(crate) async fn route(
 					command
 				);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 			},
 
 			// Local VSIX install.
@@ -558,7 +558,7 @@ pub(crate) async fn route(
 				let ExtID = ArgString(&Arguments, 0);
 
 				if ExtID.is_empty() {
-					return Some(Ok(Value::Null));
+					return Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")));
 				}
 
 				dev_log!(
@@ -593,7 +593,7 @@ pub(crate) async fn route(
 				let Ids = Ids_From_Args(&Arguments);
 
 				if Ids.is_empty() {
-					return Some(Ok(Value::Null));
+					return Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")));
 				}
 
 				dev_log!(
@@ -707,7 +707,7 @@ pub(crate) async fn route(
 				match Failed {
 					Some(Why) => Some(Err(Why)),
 
-					None => Some(Ok(Value::Null)),
+					None => Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter"))),
 				}
 			},
 
@@ -776,12 +776,12 @@ pub(crate) async fn route(
 									To
 								);
 
-								Some(Ok(Value::Null))
+								Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 							},
 						}
 					},
 
-					_ => Some(Ok(Value::Null)),
+					_ => Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter"))),
 				}
 			},
 
@@ -811,7 +811,7 @@ pub(crate) async fn route(
 					Removed
 				);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 			},
 
 			"extensions:zip" => {

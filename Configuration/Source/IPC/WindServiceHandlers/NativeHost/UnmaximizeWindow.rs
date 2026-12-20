@@ -35,5 +35,7 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 
 	let _ = ApplicationHandle.emit("sky://window/maximize-changed", false);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"NativeHost:UnmaximizeWindow",
+	))
 }

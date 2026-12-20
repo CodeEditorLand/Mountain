@@ -155,7 +155,7 @@ pub(crate) async fn route(
 					}
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("ExtensionHost:ExtensionHostRouter")))
 			},
 
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Terminate_Session => {
@@ -178,7 +178,7 @@ pub(crate) async fn route(
 						.UnregisterDebugSession(&SessionID);
 				}
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("ExtensionHost:ExtensionHostRouter")))
 			},
 
 			// Extension-development host atoms: no second extension host or
@@ -189,7 +189,7 @@ pub(crate) async fn route(
 			| "extensionhostdebugservice:openExtensionDevelopmentHostWindow" => {
 				dev_log!("exthost", "{} (acknowledged)", command);
 
-				Some(Ok(Value::Null))
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("ExtensionHost:ExtensionHostRouter")))
 			},
 		},
 

@@ -62,5 +62,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "moved: {} -> {}", source, destination);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileMove"))
 }

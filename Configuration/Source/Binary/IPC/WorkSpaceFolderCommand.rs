@@ -168,5 +168,7 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 
 	dev_log!("lifecycle", "[WorkSpaceFolderCommand] All folders closed");
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"BinaryIPC:WorkSpaceFolderCommand",
+	))
 }

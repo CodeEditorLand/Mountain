@@ -60,5 +60,7 @@ pub async fn Fn(
 
 	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"UI:WorkSpacesRemoveFolder",
+	))
 }

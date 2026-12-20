@@ -139,7 +139,7 @@ pub fn CreateEffect<R:Runtime>(
 							Error
 						);
 
-						Ok(json!(null))
+						Store::Discard::Ack(Store::Discard::Reason::New("Effect:Workspace"))
 					},
 				}
 			})
@@ -161,7 +161,7 @@ pub fn CreateEffect<R:Runtime>(
 				.await
 				{
 					Ok(V) => Ok(V),
-					Err(_) => Ok(json!(null)),
+					Err(_) => Store::Discard::Ack(Store::Discard::Reason::New("Effect:Workspace")),
 				}
 			})
 		},
@@ -261,7 +261,9 @@ pub fn CreateEffect<R:Runtime>(
 					Workspace, Folders,
 				);
 
-				Ok(json!(null))
+				Store::Discard::Ack(Store::Discard::Reason::New(
+					"Effect:Workspace",
+				))
 			})
 		},
 

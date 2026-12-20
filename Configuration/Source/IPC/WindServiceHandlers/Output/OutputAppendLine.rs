@@ -38,5 +38,5 @@ pub async fn Fn(
 		json!({ "channel": ChannelName, "text": Line }),
 	);
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("Output:OutputAppendLine"))
 }

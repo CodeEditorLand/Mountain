@@ -57,7 +57,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Bytes = Bytes_From_Args(&Arguments);
 
 	if Bytes.is_empty() {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"NativeHost:ClipboardWriteImage",
+		));
 	}
 
 	if let Some((Width, Height, Rgba)) = super::ClipboardPng::Decode(&Bytes) {
@@ -72,5 +74,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		}
 	}
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"NativeHost:ClipboardWriteImage",
+	))
 }

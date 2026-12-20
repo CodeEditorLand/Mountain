@@ -44,7 +44,9 @@ pub async fn Fn(
 		|> Default);
 
 	if Token.is_empty() {
-		return Ok(Value::Null);
+		return Store::Discard::Ack(Store::Discard::Reason::New(
+			"FileSystem:FileUnwatch",
+		));
 	}
 
 	dev_log!("filewatcher", "file:unwatch handle={}", Token);
@@ -55,5 +57,5 @@ pub async fn Fn(
 		.await
 		.map_err(|E| format!("file:unwatch: {E}"))?;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New("FileSystem:FileUnwatch"))
 }

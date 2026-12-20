@@ -34,5 +34,7 @@ pub async fn MountainIPCReceiveMessage(
 	)
 	.await?;
 
-	Ok(Value::Null)
+	Store::Discard::Ack(Store::Discard::Reason::New(
+		"BinaryIPC:MessageReceiveCommand",
+	))
 }
