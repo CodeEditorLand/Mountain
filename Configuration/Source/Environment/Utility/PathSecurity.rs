@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationState>, <PathToCheck>) -> Result<(), Common::Enum>`:
+//! - `Fn(<ApplicationState>, <PathToCheck>) -> Result<(), Error_Common::Enum>`:
 //!   allows trusted system paths, refuses an untrusted workspace, allows any
 //!   path when no workspace folder is registered, and otherwise requires the
 //!   path to be a descendant of a registered folder (raw or canonical
 //!   comparison).
 //! - Refuses an empty path, an untrusted workspace, or a path outside the
-//!   registered folders with `Common::Enum::FileSystemPermissionDenied`
+//!   registered folders with `Error_Common::Enum::FileSystemPermissionDenied`
 //!   (mechanism: `Result`/`match`).
 //!
 //! ## Limits
@@ -21,7 +21,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
@@ -52,13 +52,13 @@ use crate::{
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::FileSystemPermissionDenied` for an empty path, an
-/// untrusted workspace, or a path outside the registered workspace folders.
+/// Returns `Error_Common::Enum::FileSystemPermissionDenied` for an empty path,
+/// an untrusted workspace, or a path outside the registered workspace folders.
 pub fn Fn(
 	ApplicationState:&ApplicationState,
 
 	PathToCheck:&Path,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	// Per-call verification line is one of the highest-volume tags
 	// (~15k hits per long session). The failure path below logs its own
 	// line; the success path is auditable from IPC-side request logs.
@@ -77,7 +77,7 @@ pub fn Fn(
 	// Reject up front so the caller falls through to its not-found
 	// handler.
 	if PathToCheck.as_os_str().is_empty() {
-		return Err(Common::Enum::FileSystemPermissionDenied {
+		return Err(Error_Common::Enum::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Empty path: caller must supply an explicit filesystem \
 			        path."
@@ -98,7 +98,7 @@ pub fn Fn(
 		.IsTrusted
 		.load(std::sync::atomic::Ordering::Relaxed)
 	{
-		return Err(Common::Enum::FileSystemPermissionDenied {
+		return Err(Error_Common::Enum::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Workspace is not trusted. File access is denied."
 				.to_string(),
@@ -166,7 +166,7 @@ pub fn Fn(
 			FolderPaths.join(", ")
 		);
 
-		Err(Common::Enum::FileSystemPermissionDenied {
+		Err(Error_Common::Enum::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Path is outside of the registered workspace folders."
 				.to_string(),

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<URIDTO>) -> Result<Url, Common::Enum>`: parses a URI from a plain
-//!   string, an object with `external`, or an object with `scheme` + `path`
-//!   (plus optional `authority`, `query`, `fragment`), in that order.
+//! - `Fn(<URIDTO>) -> Result<Url, Error_Common::Enum>`: parses a URI from a
+//!   plain string, an object with `external`, or an object with `scheme` +
+//!   `path` (plus optional `authority`, `query`, `fragment`), in that order.
 //! - Refuses an unparseable URI or unrecognised shape with
-//!   `Common::Enum::InvalidArgument` (mechanism: `Result`/`map_err`).
+//!   `Error_Common::Enum::InvalidArgument` (mechanism: `Result`/`map_err`).
 //!
 //! ## Limits
 //!
@@ -17,7 +17,7 @@
 //! - The first matching wire shape wins.
 
 use url::Url;
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 /// Parses a `serde_json::Value` into a `Url`, accepting three wire formats:
 /// - A plain URI string (e.g., `"file:///path/to/file"`)
@@ -37,14 +37,14 @@ use Common::Error::Common;
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::InvalidArgument` when no shape matches or the URI
-/// fails to parse.
-pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
+/// Returns `Error_Common::Enum::InvalidArgument` when no shape matches or the
+/// URI fails to parse.
+pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 	// 1. Plain string: parse directly.
 	match M!(URIDTO |> Str) {
 		Some(URIString) => {
 			return Url::parse(URIString).map_err(|Error| {
-				Common::Enum::InvalidArgument {
+				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"URIDTO".to_string(),
 					Reason:format!(
 						"Failed to parse URI string '{}': {}",
@@ -61,7 +61,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	match M!(URIDTO |> Key("external") |> Texted) {
 		Some(URIString) => {
 			return Url::parse(URIString).map_err(|Error| {
-				Common::Enum::InvalidArgument {
+				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"URIDTO.external".to_string(),
 					Reason:format!(
 						"Failed to parse URI string '{}': {}",
@@ -103,7 +103,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 			}
 
 			return Url::parse(&Reconstructed).map_err(|Error| {
-				Common::Enum::InvalidArgument {
+				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"URIDTO".to_string(),
 					Reason:format!(
 						"Failed to parse reconstructed URI '{}': {}",
@@ -116,7 +116,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 		_ => {},
 	}
 
-	Err(Common::Enum::InvalidArgument {
+	Err(Error_Common::Enum::InvalidArgument {
 		ArgumentName:"URIDTO".to_string(),
 		Reason:"Expected a URI string, an object with 'external', or an \
 		        object with 'scheme' + 'path'"

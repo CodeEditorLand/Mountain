@@ -15,7 +15,7 @@
 //!   `Error::Common::Enum`; the module name does not describe a mapping
 //!   function present in this file.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::dev_log;
 
