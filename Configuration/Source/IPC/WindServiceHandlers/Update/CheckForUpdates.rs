@@ -5,14 +5,13 @@
 //! - `Fn() -> Result<Value, String>`: handles wire method
 //!   `update:checkForUpdates`; reads `Latest_Release` and compares its `tag`
 //!   with `Current_Version`.
-//! - `MUST` answer `{ canInstall: true, type: "available for download",
-//!   update: { productVersion, timestamp, url, version } }` only when the tag
-//!   sorts `Greater` than the running version (mechanism: `Compare_Version`
+//! - `MUST` answer `{ canInstall: true, type: "available for download", update:
+//!   { productVersion, timestamp, url, version } }` only when the tag sorts
+//!   `Greater` than the running version (mechanism: `Compare_Version`
 //!   + `match`).
 //! - Otherwise answers `{ notAvailable: true, type: "idle", updateType: 1 }`.
-//! - Refuses a failed feed read without claiming up-to-date: returns
-//!   `{ error: <why>, type: "idle", updateType: 1 }` (mechanism: `match` on
-//!   `Result`).
+//! - Refuses a failed feed read without claiming up-to-date: returns `{ error:
+//!   <why>, type: "idle", updateType: 1 }` (mechanism: `match` on `Result`).
 //!
 //! ## Limits
 //!

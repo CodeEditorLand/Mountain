@@ -9,11 +9,11 @@
 //! - `MUST NOT` download when the release tag does not sort `Greater` than
 //!   `Current_Version`; answers `{ notAvailable: true, type: "idle",
 //!   updateType: 1 }` (mechanism: `Compare_Version` + `matches!`).
-//! - On success answers `{ explicit: true, overwrite: false,
-//!   type: "downloaded", update: { path, productVersion, timestamp, url,
-//!   version } }`.
-//! - Refuses a release with no matching asset or a failed download:
-//!   `{ error: <why>, type: "idle", updateType: 1 }` (mechanism: `match` on
+//! - On success answers `{ explicit: true, overwrite: false, type:
+//!   "downloaded", update: { path, productVersion, timestamp, url, version }
+//!   }`.
+//! - Refuses a release with no matching asset or a failed download: `{ error:
+//!   <why>, type: "idle", updateType: 1 }` (mechanism: `match` on
 //!   `Option`/`Result`).
 //!
 //! ## Limits

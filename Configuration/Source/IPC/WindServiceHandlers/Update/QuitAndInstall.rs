@@ -3,15 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn() -> Result<Value, String>`: handles wire method
-//!   `update:quitAndInstall`; opens the newest file in
-//!   `~/.fcd/cache/updates/` with the platform opener and returns
-//!   `Value::Null`.
-//! - `MUST NOT` open a path outside the update cache: returns
-//!   `"update: <path> is outside the update cache"` (mechanism: `Is_Cached`
+//!   `update:quitAndInstall`; opens the newest file in `~/.fcd/cache/updates/`
+//!   with the platform opener and returns `Value::Null`.
+//! - `MUST NOT` open a path outside the update cache: returns `"update: <path>
+//!   is outside the update cache"` (mechanism: `Is_Cached`
 //!   + `if`/`Result`).
 //! - Refuses an empty cache with an `Err` naming `Cache_Directory()`
-//!   (mechanism: `Option::ok_or_else`) and an opener failure with the
-//!   formatted `open::that_detached` error (mechanism: `map_err`).
+//!   (mechanism: `Option::ok_or_else`) and an opener failure with the formatted
+//!   `open::that_detached` error (mechanism: `map_err`).
 //!
 //! ## Limits
 //!

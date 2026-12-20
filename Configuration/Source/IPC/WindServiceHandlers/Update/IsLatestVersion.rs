@@ -4,8 +4,7 @@
 //!
 //! - `Fn() -> Result<Value, String>`: handles wire method
 //!   `update:isLatestVersion`; compares the newest release `tag` with
-//!   `Current_Version` and returns `true` when the tag sorts `Less` or
-//!   `Equal`.
+//!   `Current_Version` and returns `true` when the tag sorts `Less` or `Equal`.
 //! - Refuses an unreachable feed as `false`: logs the failure with `dev_log!`
 //!   and returns `false`, never `true` (mechanism: `match` on `Result`).
 //!

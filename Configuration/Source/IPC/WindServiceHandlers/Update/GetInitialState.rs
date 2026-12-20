@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> Result<Value, String>`: handles wire method
-//!   `update:_getInitialState`; logs the call and returns
-//!   `{ type: "idle", updateType: 0 }`.
+//!   `update:_getInitialState`; logs the call and returns `{ type: "idle",
+//!   updateType: 0 }`.
 //! - `MUST` return the idle shape; it never reports an available update.
 //!
 //! ## Limits

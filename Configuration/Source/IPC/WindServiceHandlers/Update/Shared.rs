@@ -2,17 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Current_Version() -> String`: the crate version from
-//!   `CARGO_PKG_VERSION`.
-//! - `Latest_Release() -> Result<Value, String>`: fetches the product's
-//!   latest release feed and returns `{ tag, url, publishedAt, assets }` with
-//!   each asset `{ name, url, size }`.
+//! - `Current_Version() -> String`: the crate version from `CARGO_PKG_VERSION`.
+//! - `Latest_Release() -> Result<Value, String>`: fetches the product's latest
+//!   release feed and returns `{ tag, url, publishedAt, assets }` with each
+//!   asset `{ name, url, size }`.
 //! - `Compare_Version(&str, &str) -> Ordering`: compares dotted version
-//!   segments numerically, ignoring a leading `v` and a `-` pre-release
-//!   suffix; a segment with no leading digits compares as `0`.
+//!   segments numerically, ignoring a leading `v` and a `-` pre-release suffix;
+//!   a segment with no leading digits compares as `0`.
 //! - `Platform_Asset(&[Value]) -> Option<(String, String)>`: returns the
-//!   lowercased name and URL of the first asset whose name contains a token
-//!   for this OS and architecture.
+//!   lowercased name and URL of the first asset whose name contains a token for
+//!   this OS and architecture.
 //! - `Cache_Directory() -> PathBuf`: `~/.fcd/cache/updates`.
 //! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
 //!   whole and writes it into the cache, returning the file path.
@@ -22,17 +21,17 @@
 //!   directory.
 //! - `MUST` route every update handler through these helpers so they agree on
 //!   what "latest" means and where a download lands.
-//! - Refuses a feed that is unreachable, non-success or without `tag_name`
-//!   with `Err(String)` naming the step (mechanism: `map_err`/`ok_or_else`).
+//! - Refuses a feed that is unreachable, non-success or without `tag_name` with
+//!   `Err(String)` naming the step (mechanism: `map_err`/`ok_or_else`).
 //!
 //! ## Limits
 //!
 //! - `Download_Asset` does not check the HTTP status: whatever body a failed
 //!   response carries is written to the cache.
-//! - `Platform_Asset` matches by substring and takes the first hit; it does
-//!   not verify that the asset is a runnable installer.
-//! - `Cached_Installer` orders by file modification time, not release
-//!   version, and ignores unreadable entries.
+//! - `Platform_Asset` matches by substring and takes the first hit; it does not
+//!   verify that the asset is a runnable installer.
+//! - `Cached_Installer` orders by file modification time, not release version,
+//!   and ignores unreadable entries.
 
 use std::{
 	cmp::Ordering,
