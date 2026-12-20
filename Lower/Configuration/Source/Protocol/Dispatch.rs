@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: parses
+//! - `Fn(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: parses
 //!   `DispatchMatch.rs` through `Track::Read`, visits every match, keeps the
 //!   `namespace:name` literal patterns, and returns the set from the match with
 //!   the most such patterns.
@@ -18,7 +18,9 @@
 //! - Does not validate the chosen match against Common's channel table and does
 //!   not prove which match is the dispatch beyond its size.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 /// The dispatch table, relative to Mountain's root.
 pub const SOURCE:&str =
@@ -30,10 +32,10 @@ pub const SOURCE:&str =
 ///
 /// Returns the error from `Track::Read` when the file cannot be read or
 /// parsed, or a message when no match with literal arms is found.
-pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
-	let mut Found = Collector { Names:BTreeSet::new() };
+	let mut Found = Collector { Names:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Found, &Parsed);
 
@@ -47,12 +49,12 @@ pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 /// The largest set of literal patterns one match declares.
 struct Collector {
 	/// Channel-shaped literal patterns from the largest match seen.
-	Names:BTreeSet<String>,
+	Names:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
 	fn visit_expr_match(&mut self, Node:&'ast syn::ExprMatch) {
-		let mut Names:BTreeSet<String> = BTreeSet::new();
+		let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 		for Arm in &Node.arms {
 			for Each in crate::Track::Patterns::Fn(&Arm.pat) {

@@ -29,7 +29,7 @@
 //!
 //! Implementation detail: `Constant` is private and used by `Fn` alone.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use super::Provider;
 
@@ -56,7 +56,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 
 	let mut Rows:Vec<Provider::Struct> = Vec::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Array.elems {
 		let Tuple = match Each {

@@ -13,7 +13,7 @@
 //! - Does not resolve the environment; the caller supplies the resolved map and
 //!   discovered keys.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use super::*;
 
@@ -26,9 +26,9 @@ use super::*;
 pub(super) fn PrewarmEnvironment(
 	Directives:&mut Build,
 
-	Environment:&std::collections::BTreeMap<String, String>,
+	Environment:&bbtree::unsync::BBTreeMap<String, String>,
 
-	Discovered:&BTreeSet<String>,
+	Discovered:&BBTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Out(
 		"Environment.rs",

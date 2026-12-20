@@ -46,10 +46,11 @@
 )]
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	fs,
 	path::{Path, PathBuf},
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
@@ -92,7 +93,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 	assert_eq!(Files.len(), 401, "map row count");
 
-	let MapSurfaces:BTreeSet<String> = Files
+	let MapSurfaces:BBTreeSet<String> = Files
 		.iter()
 		.map(|Row| {
 			Row.get("surface")
@@ -106,7 +107,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 	let Dictionary = JSON("Dictionary.json");
 
-	let DictionarySurfaces:BTreeSet<String> = Dictionary
+	let DictionarySurfaces:BBTreeSet<String> = Dictionary
 		.get("surfaces")
 		.and_then(Value::as_array)
 		.expect("dictionary surfaces array")
@@ -123,13 +124,13 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 	assert_eq!(GeneratedRows.len(), 401, "generated row count");
 
-	let GeneratedSurfaces:BTreeSet<&str> =
+	let GeneratedSurfaces:BBTreeSet<&str> =
 		GeneratedRows.iter().map(|Row| Row.Surface).collect();
 
 	assert_eq!(GeneratedSurfaces.len(), 401, "generated unique count");
 	assert_eq!(
 		GeneratedSurfaces,
-		MapSurfaces.iter().map(String::as_str).collect::<BTreeSet<_>>(),
+		MapSurfaces.iter().map(String::as_str).collect::<BBTreeSet<_>>(),
 		"generated equals map"
 	);
 
@@ -368,7 +369,7 @@ fn ReceiptValue() -> Value {
 
 	let Interface = &Interfaces[0];
 
-	let FieldNames:BTreeSet<String> = Interface
+	let FieldNames:BBTreeSet<String> = Interface
 		.get("fields")
 		.and_then(Value::as_array)
 		.expect("schema fields")
@@ -382,7 +383,7 @@ fn ReceiptValue() -> Value {
 		})
 		.collect();
 
-	let FeatureKeys:BTreeSet<String> = FeatureJSON
+	let FeatureKeys:BBTreeSet<String> = FeatureJSON
 		.as_object()
 		.expect("feature map object")
 		.keys()
@@ -403,7 +404,7 @@ fn ReceiptValue() -> Value {
 		.and_then(Value::as_array)
 		.expect("dictionary surfaces");
 
-	let DictionaryUnique:BTreeSet<String> = DictionarySurfaces
+	let DictionaryUnique:BBTreeSet<String> = DictionarySurfaces
 		.iter()
 		.map(|Surface| {
 			Surface.as_str().expect("dictionary surface").to_string()
@@ -545,7 +546,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		"schema interface name"
 	);
 
-	let Fields:BTreeSet<String> = Interface
+	let Fields:BBTreeSet<String> = Interface
 		.get("fields")
 		.and_then(Value::as_array)
 		.expect("schema interface fields")
@@ -561,7 +562,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(Fields.len(), 32, "schema field count");
 
-	let InterfaceMethods:BTreeSet<String> = Interface
+	let InterfaceMethods:BBTreeSet<String> = Interface
 		.get("methods")
 		.and_then(Value::as_array)
 		.expect("schema interface methods")
@@ -586,7 +587,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(Methods.len(), 35, "schema method count");
 
-	let MethodSurfaces:BTreeSet<String> = Methods
+	let MethodSurfaces:BBTreeSet<String> = Methods
 		.iter()
 		.map(|Method| {
 			let Namespace = Method
@@ -615,7 +616,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 	assert_eq!(Api.len(), 156, "schema api count");
 
 	// Dictionary, map and generated table are the same 401 unique surfaces.
-	let DictionarySurfaces:BTreeSet<String> = Dictionary
+	let DictionarySurfaces:BBTreeSet<String> = Dictionary
 		.get("surfaces")
 		.and_then(Value::as_array)
 		.expect("dictionary surfaces array")
@@ -638,7 +639,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		"map route"
 	);
 
-	let mut MapRows:BTreeMap<String, (String, String)> = BTreeMap::new();
+	let mut MapRows:BBTreeMap<String, (String, String)> = BBTreeMap::new();
 
 	for File in Files {
 		let Surface = File.get("surface").and_then(Value::as_str).unwrap();
@@ -676,7 +677,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(MapRows.len(), 401, "map unique surface count");
 
-	let MapSurfaces:BTreeSet<String> = MapRows.keys().cloned().collect();
+	let MapSurfaces:BBTreeSet<String> = MapRows.keys().cloned().collect();
 
 	assert_eq!(DictionarySurfaces, MapSurfaces, "dictionary equals map");
 
@@ -684,7 +685,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(GeneratedRows.len(), 401, "generated row count");
 
-	let mut GeneratedSurfaces:BTreeSet<String> = BTreeSet::new();
+	let mut GeneratedSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Previous:Option<&str> = None;
 
@@ -834,10 +835,10 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(FeatureObject.len(), 29, "feature map entry count");
 
-	let FeatureFields:BTreeSet<String> =
+	let FeatureFields:BBTreeSet<String> =
 		FeatureObject.keys().cloned().collect();
 
-	let FeatureSurfaces:BTreeSet<String> = FeatureObject
+	let FeatureSurfaces:BBTreeSet<String> = FeatureObject
 		.values()
 		.map(|Surface| Surface.as_str().expect("feature surface").to_string())
 		.collect();
@@ -871,7 +872,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		);
 	}
 
-	let UnmappedFields:BTreeSet<String> =
+	let UnmappedFields:BBTreeSet<String> =
 		Fields.difference(&FeatureFields).cloned().collect();
 
 	assert_eq!(UnmappedFields.len(), 3, "unmapped schema field count");
@@ -948,7 +949,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(Variants.len(), 52, "ProviderType variant count");
 
-	let mut MappedVariants:BTreeSet<String> = BTreeSet::new();
+	let mut MappedVariants:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut UnmappedVariants = 0usize;
 
@@ -1071,14 +1072,14 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		);
 	}
 
-	let NativeSurfaces:BTreeSet<String> = NativeHandlers
+	let NativeSurfaces:BBTreeSet<String> = NativeHandlers
 		.iter()
 		.map(|Handler| Handler.Surface.to_string())
 		.collect();
 
 	assert_eq!(NativeSurfaces.len(), 28, "Native handler unique surface count");
 
-	let NativeRowsSurfaces:BTreeSet<String> = GeneratedRows
+	let NativeRowsSurfaces:BBTreeSet<String> = GeneratedRows
 		.iter()
 		.filter(|Row| Row.Provider == "Native")
 		.map(|Row| Row.Surface.to_string())

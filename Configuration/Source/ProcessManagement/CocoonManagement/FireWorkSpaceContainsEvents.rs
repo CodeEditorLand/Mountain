@@ -41,8 +41,8 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
 			.collect::<Vec<_>>();
 
-		let mut Patterns:std::collections::BTreeSet<String> =
-			std::collections::BTreeSet::new();
+		let mut Patterns:bbtree::unsync::BBTreeSet<String> =
+			bbtree::unsync::BBTreeSet::new();
 
 		let _ = AppState
 			.Extension

@@ -66,9 +66,7 @@ pub mod Track;
 #[cfg(test)]
 mod TrackTest;
 
-use std::collections::BTreeSet;
-
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;
@@ -92,7 +90,7 @@ struct Context<'a> {
 	/// A static is emitted as a free function, so two types cannot both own
 	/// `lift`. A colliding name is qualified by its type instead - only the
 	/// colliding ones, so the ordinary API keeps its plain spelling.
-	Collide:&'a BTreeSet<String>,
+	Collide:&'a BBTreeSet<String>,
 }
 
 /// Validate one plan and expand it.
@@ -177,7 +175,7 @@ fn Lower(JSON:&str) -> Result<Token, String> {
 		}
 	}
 
-	let Collide:BTreeSet<String> = Seen
+	let Collide:BBTreeSet<String> = Seen
 		.into_iter()
 		.filter(|(_, Count)| *Count > 1)
 		.map(|(Name, _)| Name)
@@ -196,7 +194,7 @@ fn Lower(JSON:&str) -> Result<Token, String> {
 fn One(
 	Type:&Type,
 	Known:&[Type],
-	Collide:&BTreeSet<String>,
+	Collide:&BBTreeSet<String>,
 ) -> Result<Token, String> {
 	let Name = Ident::new(&Type.Name, Span::call_site());
 
@@ -440,7 +438,7 @@ fn One(
 /// of happening by accident.
 fn Spell(
 	Type:&str,
-	Parameter:&BTreeSet<String>,
+	Parameter:&BBTreeSet<String>,
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
 	match Parameter.contains(Type) {
@@ -548,7 +546,7 @@ fn Operation_(
 	// A type parameter is a name the source declared and the consumer emits. It
 	// is spelled as an identifier rather than looked up, because `Rust` refuses
 	// an unknown name precisely so that this one case is explicit.
-	let Generic:BTreeSet<String> =
+	let Generic:BBTreeSet<String> =
 		Operation.TypeParameter.iter().cloned().collect();
 
 	let Generics = match Generic.is_empty() {

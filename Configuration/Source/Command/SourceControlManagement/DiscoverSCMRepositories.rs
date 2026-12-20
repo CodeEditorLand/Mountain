@@ -4,7 +4,7 @@
 //!
 //! - `DiscoverSCMRepositories(State) -> Result<Value, String>`: walks each
 //!   workspace folder URI and its ancestors, collects every path with a `.git`
-//!   entry into a `BTreeSet`, and returns `{ repositories: [{ name, root }] }`
+//!   entry into a `BBTreeSet`, and returns `{ repositories: [{ name, root }] }`
 //!   sorted by root and de-duplicated.
 //! - `MUST` skip workspace folder URIs that are not file paths (mechanism:
 //!   `to_file_path` failure in `let ... else`).
@@ -19,7 +19,9 @@
 //!   the path exists.
 //! - `name` is empty when the root has no file name.
 
-use std::{collections::BTreeSet, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
+
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::{Value, json};
 use tauri::{State, command};
@@ -37,7 +39,7 @@ pub async fn DiscoverSCMRepositories(
 ) -> Result<Value, String> {
 	let Folders = State.Workspace.GetWorkSpaceFolders();
 
-	let mut Roots:BTreeSet<PathBuf> = BTreeSet::new();
+	let mut Roots:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	for Folder in Folders {
 		let Ok(Start) = Folder.URI.to_file_path() else {

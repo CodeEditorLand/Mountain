@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Declared(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: reads
+//! - `Declared(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: reads
 //!   Common's channel table and returns each `namespace:name` wire.
-//! - `Scanned(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: lexical scan
+//! - `Scanned(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: lexical scan
 //!   of quoted `namespace:name` strings in the dispatch file (candidate set).
 //! - `Missing(<Root>) -> Result<(usize, Vec<String>, Vec<String>),
 //!   Vec<String>>`: returns the declared count, dispatched-not-declared and
@@ -27,7 +27,9 @@
 //! Because: an IPC channel names a transport route and a Track method names
 //! a handler selection; they are different protocols, not aliases.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 /// The channel table, relative to Mountain's root.
 pub const SOURCE:&str = "../Common/Configuration/Source/IPC/Channel.rs";
@@ -38,14 +40,14 @@ pub const SOURCE:&str = "../Common/Configuration/Source/IPC/Channel.rs";
 ///
 /// Returns a message naming the table path when it cannot be read, or when it
 /// declares no channel wire.
-pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let mut Names:BTreeSet<String> = BTreeSet::new();
+	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let At = match Line.find("=> \"") {
@@ -93,14 +95,14 @@ pub const DISPATCH:&str =
 ///
 /// Returns a message naming the dispatch path when it cannot be read, or when
 /// no channel-shaped string is found.
-pub fn Scanned(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Scanned(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(DISPATCH);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let Names:BTreeSet<String> = Text
+	let Names:BBTreeSet<String> = Text
 		.match_indices('"')
 		.filter_map(|(At, _)| {
 			let Rest = &Text[At + 1..];

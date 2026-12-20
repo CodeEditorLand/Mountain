@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Declared(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: reads
+//! - `Declared(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: reads
 //!   Cocoon's `Namespace.ts` and returns quoted `register_*_provider` names.
 //! - `Fn(<Root>, <Provider>) -> Result<(Vec<String>, Vec<String>),
 //!   Vec<String>>`: returns the Mountain-only wires and the caller-only wires.
@@ -20,7 +20,9 @@
 //!
 //! Because: contract drift is invisible from either file alone.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::Track::Provider;
 
@@ -34,14 +36,14 @@ pub const SOURCE:&str =
 ///
 /// Returns a message naming the declaration path when it cannot be read, or
 /// when it declares no provider wire.
-pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let Names:BTreeSet<String> = Text
+	let Names:BBTreeSet<String> = Text
 		.match_indices('"')
 		.filter_map(|(At, _)| {
 			let Rest = &Text[At + 1..];
@@ -79,7 +81,7 @@ pub fn Fn(
 ) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 	let Declared = Declared(Root)?;
 
-	let Ours:BTreeSet<String> =
+	let Ours:BBTreeSet<String> =
 		Provider.iter().map(|Each| Each.Wire.clone()).collect();
 
 	Ok((

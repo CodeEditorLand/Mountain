@@ -10,7 +10,7 @@
 //!   link policy, authority check and representation.
 //! - `MUST` classify from observed segment names only; `CheckObserved` states
 //!   that `PathSecurity` appears in the body, not that it dominates every path
-//!   to the metadata call (mechanism: `match` on a `BTreeSet`).
+//!   to the metadata call (mechanism: `match` on a `BBTreeSet`).
 //! - Refuses an unreadable file, or a named subject function that is absent, by
 //!   returning `Err` (mechanism: `Result`).
 //!
@@ -24,7 +24,9 @@
 //! Implementation detail: `Subject`, `Body`, `Method`, `Everything`, `Names`
 //! and `Found` are private and used by `Fn` alone.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use super::Realization;
 
@@ -139,7 +141,7 @@ fn Subject(
 }
 
 /// Every path segment named in one function body.
-fn Body(Source:&syn::File, Name:&str) -> Result<BTreeSet<String>, Vec<String>> {
+fn Body(Source:&syn::File, Name:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 	match crate::Track::Function::Fn(Source, Name) {
 		Some(Each) => Ok(Names(&Each.block)),
 
@@ -156,7 +158,7 @@ fn Method(
 	Source:&syn::File,
 
 	Name:&str,
-) -> Result<BTreeSet<String>, Vec<String>> {
+) -> Result<BBTreeSet<String>, Vec<String>> {
 	// The subject may be a free function (`StatFileImpl` in the Common
 	// reader) or an impl method.
 	for Each in &Source.items {
@@ -193,8 +195,8 @@ fn Method(
 }
 
 /// Every path segment named in one file.
-fn Everything(Source:&syn::File) -> BTreeSet<String> {
-	let mut Visitor = Found { Found:BTreeSet::new() };
+fn Everything(Source:&syn::File) -> BBTreeSet<String> {
+	let mut Visitor = Found { Found:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Visitor, Source);
 
@@ -202,8 +204,8 @@ fn Everything(Source:&syn::File) -> BTreeSet<String> {
 }
 
 /// Every path segment named in one block.
-fn Names(Block:&syn::Block) -> BTreeSet<String> {
-	let mut Visitor = Found { Found:BTreeSet::new() };
+fn Names(Block:&syn::Block) -> BBTreeSet<String> {
+	let mut Visitor = Found { Found:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_block(&mut Visitor, Block);
 
@@ -212,7 +214,7 @@ fn Names(Block:&syn::Block) -> BTreeSet<String> {
 
 /// The segment names a walk collects.
 struct Found {
-	Found:BTreeSet<String>,
+	Found:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Found {

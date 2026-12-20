@@ -38,7 +38,7 @@ use super::*;
 pub(super) fn Configure_Tauri(
 	Directives:&mut Build,
 
-	Environment:&std::collections::BTreeMap<String, String>,
+	Environment:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	if tauri_build::is_dev() {
 		return Ok(());

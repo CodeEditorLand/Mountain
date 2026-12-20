@@ -32,10 +32,9 @@
 //! `Dispatcher`, `Domain`, `Tree`, `TableError`, `Expression` and `Fixture`;
 //! splitting the suite would disturb the tree-wide assertions and fixtures.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::Track::{
 	Derive,
@@ -554,7 +553,7 @@ fn keeps_the_stat_realisations_distinct() {
 
 	assert_eq!(Find("ManagedIPC").Authority, "Delegated");
 
-	let Links:BTreeSet<&str> =
+	let Links:BBTreeSet<&str> =
 		Model.Realization.iter().map(|Each| Each.Link.as_str()).collect();
 
 	assert_eq!(
@@ -1162,7 +1161,7 @@ fn compares_the_wire_set_with_the_caller() {
 		let Declared = crate::Protocol::Contract::Declared(&Root())
 			.expect("the caller must declare wires");
 
-		let Ours:std::collections::BTreeSet<String> =
+		let Ours:bbtree::unsync::BBTreeSet<String> =
 			Model().Provider.iter().map(|Each| Each.Wire.clone()).collect();
 
 		Ours.symmetric_difference(&Declared).count()

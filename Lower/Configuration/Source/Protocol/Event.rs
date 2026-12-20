@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Declared(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: reads
+//! - `Declared(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: reads
 //!   `SkyEvent.rs` and returns the quoted values after `=> "`.
-//! - `Emitted(<Root>) -> Result<BTreeSet<String>, Vec<String>>`: walks every
+//! - `Emitted(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: walks every
 //!   file under `Configuration/Source` and collects the literal first argument
 //!   of each `.emit(...)` call.
 //! - `Missing(<Root>) -> Result<(Vec<String>, Vec<String>), Vec<String>>`:
@@ -21,7 +21,9 @@
 //! - Only a literal first argument to `.emit` is recorded.
 //! - Reports the difference only; it does not decide which side is wrong.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 /// The registry, relative to Mountain's root.
 pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
@@ -32,14 +34,14 @@ pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
 ///
 /// Returns a message naming the registry path when it cannot be read, or when
 /// it declares no event.
-pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(REGISTRY);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let mut Names:BTreeSet<String> = BTreeSet::new();
+	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let At = match Line.find("=> \"") {
@@ -68,11 +70,11 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 ///
 /// Returns a message when no emitted event name is found under
 /// `Configuration/Source`.
-pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Emitted(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Files =
 		crate::Protocol::Feature::Files(&Root.join("Configuration/Source"));
 
-	let mut Names:BTreeSet<String> = BTreeSet::new();
+	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Files {
 		let Text =
@@ -113,7 +115,7 @@ pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 /// The emitted names a walk collects.
 struct Collector<'a> {
 	/// Emitted event names collected from literal `.emit` calls.
-	Names:&'a mut BTreeSet<String>,
+	Names:&'a mut BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {

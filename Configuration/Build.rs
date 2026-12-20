@@ -6,8 +6,8 @@
 //!   pipeline and emits the generated tables into
 //!   `Configuration/Source/Generated/`. The Water-generated tree in
 //!   `Configuration/Generated/` is checked in and compiled as-is under
-//!   `Water_Generated`; regenerate it with `Water Emit`, never from this
-//!   build script.
+//!   `Water_Generated`; regenerate it with `Water Emit`, never from this build
+//!   script.
 //! - `Generated() -> PathBuf`: returns `Configuration/Source/Generated`, the
 //!   source-tree directory the generated tables are written to.
 //! - `Out(<File>, <Text>) -> Result<(), Box<dyn std::error::Error>>`: writes
@@ -102,14 +102,11 @@ pub(crate) fn Generated() -> std::path::PathBuf {
 ///
 /// Returns an error when the file cannot be written.
 fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
-	Eliminate::Emit::Fn(
-		&Generated().join(File),
-		Text,
-		&Eliminate::Options::Struct::Default(),
-		"Mountain Build",
-	)
-	.map(|_| ())
-	.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })
+	Eliminate::Emit::Write(&Generated().join(File), Text, "Mountain Build")
+		.map(|_| ())
+		.map_err(|Each| -> Box<dyn std::error::Error> {
+			Each.to_string().into()
+		})
 }
 
 /// Runs the ordered build pipeline.

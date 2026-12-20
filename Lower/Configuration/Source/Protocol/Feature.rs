@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Declared(Root) -> Result<BTreeSet<String>, Vec<String>>`: the keys of the
+//! - `Declared(Root) -> Result<BBTreeSet<String>, Vec<String>>`: the keys of the
 //!   `[features]` table in `Cargo.toml` under `Root`.
-//! - `Referenced(Root) -> Result<BTreeSet<String>, Vec<String>>`: every feature
+//! - `Referenced(Root) -> Result<BBTreeSet<String>, Vec<String>>`: every feature
 //!   name a parsed attribute under `Configuration/Source` tests.
 //! - `Undeclared(Root) -> Result<Vec<String>, Vec<String>>`: the referenced
 //!   names the manifest does not declare.
@@ -28,7 +28,9 @@
 //! Implementation detail: `Located` and `Collector` are private and used by
 //! `Referenced` and `UndeclaredAt` alone.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use quote::ToTokens;
 
@@ -39,7 +41,7 @@ pub const MANIFEST:&str = "Cargo.toml";
 pub const SOURCE:&str = "Configuration/Source";
 
 /// The features the manifest declares.
-pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(MANIFEST);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -48,7 +50,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 	let mut Inside = false;
 
-	let mut Names:BTreeSet<String> = BTreeSet::new();
+	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -84,12 +86,12 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 }
 
 /// The features the source tests, read from parsed attributes.
-pub fn Referenced(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Referenced(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Base = Root.join(SOURCE);
 
 	let Files = Hosted::Walk::Files(&Base, Some("rs"));
 
-	let mut Names:BTreeSet<String> = BTreeSet::new();
+	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Files {
 		let Text =
@@ -155,7 +157,7 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 /// The undeclared features a walk collects, with their locations.
 struct Located<'a> {
-	Declared:&'a BTreeSet<String>,
+	Declared:&'a BBTreeSet<String>,
 
 	Source:&'a str,
 
@@ -216,7 +218,7 @@ pub fn Files(Directory:&Path) -> Vec<std::path::PathBuf> {
 
 /// The feature names a walk collects.
 struct Collector<'a> {
-	Names:&'a mut BTreeSet<String>,
+	Names:&'a mut BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
