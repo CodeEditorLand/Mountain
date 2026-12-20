@@ -1,12 +1,17 @@
-//! # Mountain::Vine::Client::Shared: path-preserving placeholder
+//! # Mountain::Vine::Client::Shared: canonical shared client state
 //!
 //! ## Contract
 //!
-//! - Declares no items and performs no work.
+//! - `pub use Vine::Client::Shared::NOTIFICATION_BROADCAST`: re-exports the
+//!   canonical notification broadcast sender so Mountain's client atoms and
+//!   tests reach the sidecar fan-out through the Mountain path.
+//! - `MUST` keep the canonical pool, connection metadata and shutdown flag in
+//!   `Vine::Client::Shared` (Vine owns the client state).
 //!
 //! ## Limits
 //!
-//! - Holds no definitions: the canonical connection pool, connection metadata,
-//!   notification broadcast and shutdown flag live in `Vine::Client::Shared`.
-//! - Nothing at this level: placeholder module declared by `Client.rs` to
-//!   preserve the Mountain module path.
+//! - Re-exports only the notification broadcast; the connection pool, metadata
+//!   and shutdown flag stay behind `Vine::Client::Shared` and are reached
+//!   through the sibling Mountain client atoms.
+
+pub use Vine::Client::Shared::NOTIFICATION_BROADCAST;

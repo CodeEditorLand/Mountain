@@ -35,10 +35,10 @@ pub mod IsShuttingDown;
 /// Marks the Vine client for shutdown.
 pub mod MarkShutdown;
 
-/// Legacy no-op fan-out stub kept for path compatibility.
+/// Fans out one outgoing notification frame on Vine's broadcast channel.
 pub mod PublishNotification;
 
-/// Legacy no-op multiplexer fan-out stub kept for path compatibility.
+/// Fans out a multiplexer notification frame (delegates to PublishNotification).
 pub mod PublishNotificationFromMux;
 
 /// Sends a fire-and-forget notification to the sidecar.
