@@ -1,13 +1,15 @@
 //! # Mountain::RPC::Types::Response: generic response envelope
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Typed response envelope wrapping a single `data` payload.
+//! - `Struct<T>`: typed response envelope wrapping a single `data` payload.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct.
+//! - Does not implement `Debug`, `Clone`, `Serialize` or `Deserialize`.
+//! - Does not validate or interpret the payload.
 /// Typed response envelope wrapping a single data payload.
 pub struct Struct<T> {
+	/// Response payload.
 	pub data:T,
 }
