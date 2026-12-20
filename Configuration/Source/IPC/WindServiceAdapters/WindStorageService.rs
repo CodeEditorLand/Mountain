@@ -18,7 +18,11 @@
 
 use std::sync::Arc;
 
-use Common::{Error::Common, Storage, Storage::Provider::Trait as _};
+use Common::{
+	Error::Common as Error_Common,
+	Storage,
+	Storage::Provider::Trait as _,
+};
 
 /// Wind-shaped storage service backed by a storage provider.
 pub struct Struct {
@@ -43,7 +47,7 @@ impl Struct {
 			.provider
 			.GetStorageValue(false, &key)
 			.await
-			.map_err(|e:Common::Enum| e.to_string())?
+			.map_err(|e:Error_Common::Enum| e.to_string())?
 			.ok_or_else(|| "Storage key not found".to_string())?;
 
 		Ok(value)
@@ -64,6 +68,6 @@ impl Struct {
 		self.provider
 			.UpdateStorageValue(false, key.to_string(), Some(value))
 			.await
-			.map_err(|e:Common::Enum| e.to_string())
+			.map_err(|e:Error_Common::Enum| e.to_string())
 	}
 }

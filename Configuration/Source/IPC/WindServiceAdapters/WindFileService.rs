@@ -22,7 +22,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::{Reader, Writer},
 };
 use serde_json::json;
@@ -73,7 +73,7 @@ impl Struct {
 		self.writer
 			.WriteFile(&PathBuf::from(path), content, true, true)
 			.await
-			.map_err(|e:Common::Enum| e.to_string())
+			.map_err(|e:Error_Common::Enum| e.to_string())
 	}
 
 	/// Returns the stat result for `path` as JSON.
@@ -90,7 +90,7 @@ impl Struct {
 			.reader
 			.StatFile(&PathBuf::from(path))
 			.await
-			.map_err(|e:Common::Enum| e.to_string())?;
+			.map_err(|e:Error_Common::Enum| e.to_string())?;
 
 		Ok(json!(stat_dto))
 	}
