@@ -1,18 +1,18 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::Commands
+//! # Mountain::RPC::CocoonService::GenericNotification::Commands: command notifications
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declaration file for the `registerCommand`/`unregisterCommand`
-//! notification handlers; it declares `RegisterCommand` and
-//! `UnregisterCommand` and holds no definition of its own.
+//! - Declares `RegisterCommand` and `UnregisterCommand`, the notification
+//!   handlers for `registerCommand` and `unregisterCommand`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   registration.
+//! - Nothing at this level: declaration file; the children own registration.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-
+/// Handles the `registerCommand` notification.
 pub mod RegisterCommand;
 
+/// Handles the `unregisterCommand` notification.
 pub mod UnregisterCommand;

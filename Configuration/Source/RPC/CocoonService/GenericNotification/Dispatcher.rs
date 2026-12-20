@@ -1,17 +1,33 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::Dispatcher
+//! # Mountain::RPC::CocoonService::GenericNotification::Dispatcher: route notifications
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatcher for the legacy `send_mountain_notification` gRPC endpoint:
-//! `register_*` names route through `LanguageProviders::Dispatch`, 18
-//! fire-and-forget Sky emits resolve via the `SkyEmitHandlers` table, and the
-//! async arms handle `registerCommand`/`unregisterCommand`, `storeSecret`/
-//! `deleteSecret` and `writeFile`.
+//! - `Fn(Service, Request<GenericNotificationMsg>) -> Result<Response<Empty>,
+//!   Status>`: routes a legacy `send_mountain_notification` method:
+//!   `register_*` names go to `LanguageProviders::Dispatch::Fn`; 18 method keys
+//!   resolve through the `SkyEmitHandlers` table to 16 sky-emit handlers; the
+//!   remaining arms handle `registerCommand`, `unregisterCommand`,
+//!   `storeSecret`, `deleteSecret` and `writeFile`.
+//! - `MUST` route every method starting with `register_` through
+//!   `LanguageProviders::Dispatch::Fn` and return `Empty` without falling
+//!   through.
+//! - `MUST` parse an empty or invalid JSON `parameter` as `Value::Null`
+//!   (mechanism: `from_slice(...).unwrap_or(Value::Null)`).
+//! - `MUST` return `Ok(Empty)` on every path; unknown methods are logged and
+//!   ignored.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown methods: logged; empty or unparseable params become `Value::Null`;
-//!   always returns `Empty`.
+//! - Does not propagate handler failures: command, secret and file-write
+//!   results are discarded or logged.
+//! - Does not validate `writeFile` paths or decode percent-encoded URIs: it
+//!   strips `file://` and writes the remaining path directly.
+//! - Does not accept base64 text for `writeFile` content: only a JSON byte
+//!   array is decoded, and a missing or invalid value becomes empty.
+//! - Does not report malformed parameter JSON as an error.
+//!
+//! Implementation detail: `SkyEmitHandler` and `SkyEmitHandlers` are used by
+//! `Fn` alone, so they live here rather than at their own addresses.
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
@@ -26,8 +42,10 @@ use crate::{
 	dev_log,
 };
 
+/// Signature of a fire-and-forget Sky-emit handler.
 type SkyEmitHandler = fn(Value, &MountainEnvironment);
 
+/// Maps notification method names to their Sky-emit handler functions.
 static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 	Lazy::new(|| {
 		HashMap::from([
@@ -79,6 +97,11 @@ static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 		])
 	});
 
+/// Routes one legacy generic notification to its handler and returns `Empty`.
+///
+/// # Errors
+///
+/// Never returns `Err`: all handler failures are discarded or logged.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -101,8 +124,7 @@ pub async fn Fn(
 
 	let Method = notification.method.as_str();
 
-	// ---- Language Providers (APIFactoryService.ts register_*_provider
-	// strings) ----
+	// ---- Language Providers (register_*_provider strings) ----
 	if Method.starts_with("register_") {
 		if !LanguageProviders::Dispatch::Fn(Method, Params, Service) {
 			dev_log!(
