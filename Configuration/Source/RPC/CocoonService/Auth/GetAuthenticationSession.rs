@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Service>, <Request>) -> Result<Response<GetAuthenticationSessionResponse>, Status>`:
-//!   looks up a registered `Authentication` provider whose selector encodes
+//! - `Fn(<Service>, <Request>) ->
+//!   Result<Response<GetAuthenticationSessionResponse>, Status>`: looks up a
+//!   registered `Authentication` provider whose selector encodes
 //!   `Request.provider_id`, forwards `[provider_id, scopes,
 //!   {clearSessionPreference, createIfNone, forceNewSession:false}]` to
-//!   `ExtHostAuthentication$getSession` with a 10 s timeout, and maps
-//!   `{id, accessToken, account{label,id}, scopes}` into the response.
+//!   `ExtHostAuthentication$getSession` with a 10 s timeout, and maps `{id,
+//!   accessToken, account{label,id}, scopes}` into the response.
 //! - Refuses a missing provider, a `null` reply, or a Cocoon request error by
 //!   returning the default empty response (mechanism: `match` on
 //!   `bool`/`Result`, never `Err`).
