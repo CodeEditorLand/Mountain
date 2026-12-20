@@ -1,16 +1,35 @@
 //! # Mountain::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Mountain::Assembly` (the Mountain Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Mountain, "Mountain")` expands the
+//!   single test `Assembly_Graph_Validates`.
+//! - `MUST` assert that `Mountain::Assembly::Graph()` folds and validates
+//!   (`Graph.Nodes` non-empty and `Validate()` is `Ok`), `Materials()` and
+//!   `Addresses()` are non-empty, `Declaration().Check()` passes, and the
+//!   closure from `Node::Assembly("Mountain")` contains every material, every
+//!   `Provides` key and every material provider (mechanism: macro-generated
+//!   `expect` and `assert!` calls).
+//! - Refuses a graph that fails to fold or validate when `Graph()` returns
+//!   `Err(String)` or `Validate()` returns `Err` (mechanism: `expect` panic
+//!   fails the test).
+//! - Refuses a declaration that fails `Check` or an empty material or address
+//!   list when `Check()` returns `Err(String)` or an assertion fails
+//!   (mechanism: `expect` and `assert!`).
+//! - Refuses a closure that omits a declared material, provided key or provider
+//!   (mechanism: `assert!` over `Graph.Closure`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Does not assert that every material has an address: it asserts only that
+//!   `Addresses()` is non-empty.
+//! - Does not execute the assembly or its materials: it folds, validates and
+//!   checks the declaration only.
+//! - Does not test material implementations beyond their names appearing in the
+//!   graph closure.
+//!
+//! Because: every Element's assembly shares the same shape, so the shared
+//! macro keeps the assertion set identical across Elements.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
