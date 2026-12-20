@@ -1,19 +1,27 @@
-//! # Mountain::RPC::CocoonService::Secret::DeleteSecret
+//! # Mountain::RPC::CocoonService::Secret::DeleteSecret: secret deletion handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Removes a value from the OS keychain via the environment's secret provider.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: calls
+//!   `Environment.DeleteSecret("", Request.key)` (empty extension id) and
+//!   replies `Empty`.
+//! - Refuses provider failures with `Status::internal` `"delete_secret: ..."`
+//!   after logging a warning (mechanism: `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged as a warning and returned as `Status::internal`
-//!   with `"delete_secret: …"`.
+//! - Does not scope the key to an extension; the extension id passed is always
+//!   empty.
+//! - Does not distinguish a missing key from a successful delete; the provider
+//!   treats `NoEntry` as success.
 use tonic::{Response, Status};
 use Common::{Secret, Secret::Provider::Trait as _};
 use Vine::Generated::{DeleteSecretRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Deletes the requested key from the environment's secret provider and
+/// replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

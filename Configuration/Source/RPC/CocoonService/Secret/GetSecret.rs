@@ -1,20 +1,27 @@
-//! # Mountain::RPC::CocoonService::Secret::GetSecret
+//! # Mountain::RPC::CocoonService::Secret::GetSecret: secret retrieval handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads a value from the OS keychain; the gRPC proto carries only `key` and
-//! the app name serves as the keyring service scope.
+//! - `Fn(<Service>, <Request>) -> Result<Response<GetSecretResponse>, Status>`:
+//!   calls `Environment.GetSecret("", Request.key)` (empty extension id) and
+//!   replies with the stored value, or an empty string when the key is absent.
+//! - Refuses provider failures with `Status::internal` `"get_secret: ..."`
+//!   after logging a warning (mechanism: `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing key returns an empty string; provider failures are logged as
-//!   warnings and returned as `Status::internal` with `"get_secret: …"`.
+//! - Does not scope the key to an extension; the extension id passed is always
+//!   empty.
+//! - Does not distinguish a missing key from a stored empty value; both return
+//!   an empty string.
 use tonic::{Response, Status};
 use Common::{Secret, Secret::Provider::Trait as _};
 use Vine::Generated::{GetSecretRequest, GetSecretResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Reads the requested key from the environment's secret provider and replies
+/// with its value.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,19 +1,30 @@
-//! # Mountain::RPC::CocoonService::Secret::StoreSecret
+//! # Mountain::RPC::CocoonService::Secret::StoreSecret: stores one secret
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Persists a value to the OS keychain via the environment's secret provider.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: calls
+//!   `StoreSecret` with an empty extension namespace, `Request.key` and
+//!   `Request.value`, and returns `Empty` on success.
+//! - `MUST NOT` namespace the secret by extension: the namespace argument is
+//!   `String::new()`.
+//! - Refuses a provider failure with `Status::internal` prefixed
+//!   `"store_secret: "` after logging a warning (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged as a warning and returned as `Status::internal`
-//!   with `"store_secret: …"`.
+//! - Does not validate the key or value before calling the provider.
+//! - Does not distinguish keychain access failures from other provider errors.
 use tonic::{Response, Status};
 use Common::{Secret, Secret::Provider::Trait as _};
 use Vine::Generated::{Empty, StoreSecretRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Stores one secret under `Request.key` and returns an empty response.
+///
+/// # Errors
+///
+/// Returns `Status::internal` when the environment secret provider fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
