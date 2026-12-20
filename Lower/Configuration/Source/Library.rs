@@ -1,39 +1,38 @@
 //! # Lower: one projection into Rust tokens
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The consumer's lowering. `Model!` takes one string literal holding a
-//! `Land.BehaviouralIR/0` projection, refuses anything it has no lowering
-//! for, and emits the struct, its realised operations, and the associated
-//! `UNSUPPORTED` list naming the members the projection refused.
+//! - `Plan(<Text>) -> Result<String, String>`: parses `<Text>` as JSON,
+//!   requires `Schema == SCHEMA`, and expands it through `Expand`.
+//! - `Expand(<JSON>) -> Result<String, String>`: lowers the projection to
+//!   tokens, parses them with `syn` and returns formatted Rust source.
+//! - `MUST` reject a schema other than `Land.BehaviouralIR/0` before lowering
+//!   anything.
+//! - `MUST` record a member with no body in the generated `UNSUPPORTED` list
+//!   instead of emitting it.
+//! - Refuses invalid JSON, a foreign or missing schema, an unsupported type,
+//!   partial parameter defaults, an unknown delegate base, a record literal
+//!   missing a field, a constructor arity mismatch and malformed closure
+//!   spellings (mechanism: `Result` + `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The macro never reads a file, never parses TypeScript and never names
-//! OXC: it receives tokens and returns tokens. That is what keeps the
-//! consumer's build closure free of `Maintain`, and it is why the same
-//! macro expands both the upstream projection and the mutated one with no
-//! change between them.
+//! - Does not read files, parse TypeScript or name OXC: it takes a string
+//!   literal holding a projection and returns tokens.
+//! - Lowers only `U32`, `I32`, `Boolean`, `String`, `Unit`, `Option:`,
+//!   `Vec<...>` and `Fn~...~...`; any other type is a build error.
+//! - Does not express partial default sets: all parameters must have a default
+//!   or none may.
+//! - Reads only the projection fields it declares; unknown JSON fields are
+//!   ignored by serde.
 //!
-//! ## What it refuses
+//! Because: the consumer build closure stays free of `Maintain` and OXC, and
+//! the schema is declared on both sides because `Common` depends on Tauri,
+//! Tokio and Prometheus.
 //!
-//! - A schema it does not read: the version is checked before anything is
-//!   lowered, so a producer change is a loud failure and not a misparse.
-//! - A type it cannot spell: a projection naming a type outside `U32`, `I32`,
-//!   `Boolean`, `String` and `Unit` fails the build rather than guessing.
-//! - A member without a body: it is not emitted, and its name appears in
-//!   `UNSUPPORTED` so the gap is visible in the generated API.
-//! - A construction whose argument count does not match the projected field
-//!   count: the field order is the only mapping this lowering can prove.
-//!
-//! ## Why the schema is declared twice
-//!
-//! `Maintain::Derive::Editor::Project` declares the writing side and this
-//! file declares the reading side, on purpose. Depending on `Maintain`
-//! would drag OXC into every consumer build, and `Common` - the only crate
-//! both sides share - depends on Tauri, Tokio and Prometheus, which no
-//! procedural macro should compile. A wire format's contract is its bytes;
-//! two independent readers is what that means.
+//! Crate root: declares `Template`, `Protocol`, `Track` and the test module
+//! `TrackTest`; retains `SCHEMA`, `Context`, `Plan`, `Expand` and the private
+//! lowering helpers in this file.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -100,6 +99,11 @@ struct Context<'a> {
 /// most likely reason a consumer fails. The build script keeps only the parts
 /// that are genuinely about building - where the plan is and where the output
 /// goes - and this keeps the part that is a decision.
+///
+/// # Errors
+///
+/// Returns a message when `<Text>` is not valid JSON, declares a schema other
+/// than `SCHEMA`, or fails to expand.
 pub fn Plan(Text:&str) -> Result<String, String> {
 	let Parsed:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Each| format!("the projection is not valid JSON: {Each}"))?;
@@ -126,6 +130,11 @@ pub fn Plan(Text:&str) -> Result<String, String> {
 /// and writes the result into `OUT_DIR`, so the plan is parsed once per build
 /// rather than once per expansion, and the output is inspectable before rustc
 /// sees it.
+///
+/// # Errors
+///
+/// Returns a message when the projection fails to lower or the generated
+/// tokens are not valid Rust.
 pub fn Expand(JSON:&str) -> Result<String, String> {
 	let Tokens = Lower(JSON)?;
 
@@ -420,11 +429,6 @@ fn One(
 	})
 }
 
-/// The consumer's spelling of one operation.
-///
-/// A static becomes a free function, so a name that two types share must be
-/// qualified by its type. Only the colliding names are qualified: the rest keep
-/// the plain spelling every existing caller uses.
 /// Spell one type, allowing the operation's own generic parameters.
 ///
 /// A type parameter is a name the source declared and the consumer emitted, so
@@ -505,6 +509,11 @@ fn Spell(
 	}
 }
 
+/// The consumer's spelling of one operation.
+///
+/// A static becomes a free function, so a name that two types share must be
+/// qualified by its type. Only the colliding names are qualified: the rest
+/// keep the plain spelling every existing caller uses.
 fn Operation_Name(
 	Operation:&Operation,
 	Owner:&str,
@@ -627,7 +636,7 @@ fn Operation_(
 ///
 /// Rust has no default arguments, so the faithful projection is the full-arity
 /// function plus one companion that supplies every default at once. A partial
-/// default set has no representable call, and the producer refuses it.
+/// default set has no representable call, and this lowering refuses it.
 fn Default_(
 	Operation:&Operation,
 	Name:&Ident,
@@ -1781,9 +1790,12 @@ enum Logic {
 }
 
 #[cfg(test)]
+/// Proves that `Plan` refuses a foreign schema and malformed input by name.
 mod Test {
 	use super::*;
 
+	/// A foreign schema is refused and names both the bad schema and the
+	/// regeneration command.
 	#[test]
 	fn a_plan_that_declares_another_schema_is_refused() {
 		let Why = Plan(r#"{"Schema":"Land.BehaviouralIR/9"}"#)
@@ -1794,6 +1806,7 @@ mod Test {
 		assert!(Why.contains("Maintain Derive"), "{Why}");
 	}
 
+	/// Invalid JSON is refused with a message naming the JSON failure.
 	#[test]
 	fn a_plan_that_is_not_json_is_refused_by_name() {
 		let Why = Plan("not json").expect_err("invalid JSON must not expand");
@@ -1801,6 +1814,7 @@ mod Test {
 		assert!(Why.contains("not valid JSON"), "{Why}");
 	}
 
+	/// A plan with no schema field is refused as a schema mismatch.
 	#[test]
 	fn a_plan_without_a_schema_is_refused() {
 		let Why = Plan(r#"{"Module":{"Type":[]}}"#)

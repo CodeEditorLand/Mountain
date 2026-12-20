@@ -1,24 +1,36 @@
 //! # TrackTest: the derivation, against this tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads Mountain's real dispatcher and asserts what the derived model must say
-//! about it: the sequence, the decline convention, the recursive predicate, and
-//! the thirty-four registrations.
+//! - Suite over `Track::Derive` and its readers against Mountain's real tree:
+//!   asserts the 27-domain dispatch sequence, Shim as the only declining
+//!   domain, the `LanguageFeatures` registration predicate, the 34 provider
+//!   rows in source order, the proven findings, emitted Rust determinism and
+//!   input list, the observation export, upstream capability and codec binding,
+//!   stat realisations, Cocoon delegation surface, reachability, predicate
+//!   forms and exact extraction, plus fixture refusals for declining mismatches
+//!   and malformed registration rows.
+//! - `MUST` fail when the tree's dispatch source changes shape without the
+//!   derived model following: counts are asserted with names and order
+//!   (mechanism: `assert_eq!` on derived fields).
+//! - `MUST` assert the proven findings by domain and subject, so repairing one
+//!   is a visible edit here (mechanism: `Named` assertions on `Model.Finding`).
+//! - Refuses a derivation that reads a file it does not declare by asserting
+//!   the input list contains each source (mechanism: `assert!` on
+//!   `First.Input`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The derivation is the consumer's only reading of its own dispatch source. A
-//! test against fixtures would prove the reader works on fixtures; a test
-//! against the tree proves it works on the source that ships, and it fails when
-//! a domain is added, removed or reordered without the model following.
+//! - Whole-tree assertions depend on the current tree; a domain, wire or
+//!   finding added, removed or reordered fails the suite by design.
+//! - Capability, file-type, contract and semantic-identity tests return early
+//!   when the pinned Editor checkout or caller contract source is absent.
+//! - The channel reconciliation pins a declared count and treats dispatch names
+//!   as lexical candidates, not a proven set difference.
 //!
-//! ## What it refuses
-//!
-//! - A hardcoded count that hides a change: the count is asserted with the
-//!   names, so a swap is a failure and not an adjustment.
-//! - A skipped finding: the two discrepancies the derivation can prove are
-//!   asserted by domain and subject, so repairing one is a visible edit here.
+//! Test harness: the test functions share `Root`, `Model`, `Scratch`, `Write`,
+//! `Dispatcher`, `Domain`, `Tree`, `TableError`, `Expression` and `Fixture`;
+//! splitting the suite would disturb the tree-wide assertions and fixtures.
 
 use std::{
 	collections::BTreeSet,
@@ -51,6 +63,8 @@ fn Model() -> Record::Struct {
 	}))
 }
 
+/// Asserts 27 domains in order, Shim first, Authentication last, and `Order`
+/// equal to position.
 #[test]
 fn keeps_the_dispatch_sequence() {
 	let Model = Model();
@@ -69,6 +83,7 @@ fn keeps_the_dispatch_sequence() {
 	}
 }
 
+/// Asserts `Shim` is the only domain with `Declining` true.
 #[test]
 fn marks_the_shim_as_the_only_declining_domain() {
 	let Model = Model();
@@ -83,6 +98,8 @@ fn marks_the_shim_as_the_only_declining_domain() {
 	assert_eq!(Declining, vec!["Shim"]);
 }
 
+/// Asserts `LanguageFeatures` matches `register_*_provider` as
+/// `All(Prefix, Suffix)`, extracts it and cannot enumerate it.
 #[test]
 fn states_the_registration_predicate_as_a_conjunction() {
 	let Model = Model();
@@ -116,6 +133,8 @@ fn states_the_registration_predicate_as_a_conjunction() {
 	);
 }
 
+/// Asserts 34 provider rows in source order, first Hover, last
+/// DocumentDropEdit, all realised by `CreateProviderEffect`.
 #[test]
 fn derives_all_thirty_four_registrations_in_source_order() {
 	let Model = Model();
@@ -139,6 +158,8 @@ fn derives_all_thirty_four_registrations_in_source_order() {
 	}
 }
 
+/// Asserts the named findings, the closed finding-kind set, no shadowing and
+/// the two unchecked stat atoms.
 #[test]
 fn reports_the_findings_it_can_prove() {
 	let Model = Model();
@@ -194,6 +215,8 @@ fn reports_the_findings_it_can_prove() {
 	assert_eq!(Unchecked, vec!["NativeIPC", "CocoonRPC"]);
 }
 
+/// Asserts a domain whose predicate was not fully extracted reports no
+/// unclaimed handler.
 #[test]
 fn does_not_report_a_defect_from_a_partial_predicate() {
 	let Model = Model();
@@ -214,6 +237,8 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 	}
 }
 
+/// Asserts emitted Rust contains the chosen wires and `pub fn Provider(` and
+/// the model still has 34 rows.
 #[test]
 fn emits_valid_rust_with_every_registration() {
 	let Text = match Emit::Fn(&Root()) {
@@ -238,6 +263,8 @@ fn emits_valid_rust_with_every_registration() {
 	assert_eq!(Model().Provider.len(), 34);
 }
 
+/// Asserts two emissions produce the same text and input list, and the input
+/// list includes every declared source.
 #[test]
 fn reproduces_identically_on_unchanged_input() {
 	let First = Emit::Fn(&Root()).expect("the first emission must succeed");
@@ -269,6 +296,7 @@ fn reproduces_identically_on_unchanged_input() {
 	}
 }
 
+/// Asserts every unclaimed handler is absent from the provider table.
 #[test]
 fn does_not_route_an_unclaimed_operation() {
 	let Model = Model();
@@ -363,6 +391,8 @@ fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	Root
 }
 
+/// Asserts `TryDeclining!` on a module without `DECLINING` fails the
+/// derivation.
 #[test]
 fn refuses_a_declining_step_without_the_declaration() {
 	let Error = match Derive::Fn(&Tree(
@@ -381,6 +411,7 @@ fn refuses_a_declining_step_without_the_declaration() {
 	);
 }
 
+/// Asserts `DECLINING` on a module dispatched with `Try!` fails the derivation.
 #[test]
 fn refuses_a_declaration_without_the_declining_step() {
 	let Error = match Derive::Fn(&Tree(
@@ -410,6 +441,8 @@ fn TableError(Source:&str) -> String {
 	}
 }
 
+/// Asserts malformed registration rows, an empty table and a missing table are
+/// refused.
 #[test]
 fn refuses_an_unreadable_registration_row() {
 	assert!(
@@ -448,6 +481,7 @@ fn refuses_an_unreadable_registration_row() {
 	);
 }
 
+/// Asserts a duplicated wire is refused.
 #[test]
 fn refuses_a_duplicate_registration_wire() {
 	let Error = TableError(
@@ -458,6 +492,7 @@ fn refuses_a_duplicate_registration_wire() {
 	assert!(Error.contains("duplicate wire: a"), "unexpected error: {Error}");
 }
 
+/// Asserts table rows keep their source order.
 #[test]
 fn reads_a_table_in_source_order() {
 	let File = syn::parse_file(
@@ -478,6 +513,8 @@ fn reads_a_table_in_source_order() {
 	assert_eq!(Rows[1].Provider, "Hover");
 }
 
+/// Asserts four stat realisations with distinct link policies, authority
+/// checks and representations.
 #[test]
 fn keeps_the_stat_realisations_distinct() {
 	let Model = Model();
@@ -528,6 +565,8 @@ fn keeps_the_stat_realisations_distinct() {
 	);
 }
 
+/// Asserts 120 delegates: 116 Uniform, 2 Dispatcher, 2 Special, with two named
+/// calls.
 #[test]
 fn derives_the_cocoon_delegation_surface() {
 	let Model = Model();
@@ -577,6 +616,7 @@ fn Expression(Text:&str) -> syn::Expr {
 	syn::parse_str::<syn::Expr>(Text).expect("the fixture must parse")
 }
 
+/// Asserts `MethodName.starts_with` becomes `Prefix`.
 #[test]
 fn accepts_a_prefix_on_the_method_binding() {
 	assert_eq!(
@@ -585,6 +625,7 @@ fn accepts_a_prefix_on_the_method_binding() {
 	);
 }
 
+/// Asserts a prefix on a receiver other than `MethodName` is `Unsupported`.
 #[test]
 fn refuses_a_prefix_on_another_receiver() {
 	// The receiver decides whether the claim is about the incoming method. A
@@ -595,6 +636,7 @@ fn refuses_a_prefix_on_another_receiver() {
 	));
 }
 
+/// Asserts a prefix call with two arguments is `Unsupported`.
 #[test]
 fn refuses_a_prefix_with_the_wrong_arity() {
 	assert!(matches!(
@@ -603,6 +645,7 @@ fn refuses_a_prefix_with_the_wrong_arity() {
 	));
 }
 
+/// Asserts a match whose `_` arm returns `true` is `Unsupported`.
 #[test]
 fn refuses_a_match_whose_wildcard_accepts() {
 	// `_ => true` makes the predicate accept every method; recording only the
@@ -615,6 +658,8 @@ fn refuses_a_match_whose_wildcard_accepts() {
 	));
 }
 
+/// Asserts a match whose `_` arm returns `false` becomes `Any` of its
+/// literals.
 #[test]
 fn reads_a_match_whose_wildcard_rejects() {
 	assert_eq!(
@@ -625,6 +670,7 @@ fn reads_a_match_whose_wildcard_rejects() {
 	);
 }
 
+/// Asserts `Exact` drops a name rejected by a `Not` conjunct.
 #[test]
 fn keeps_only_the_names_the_predicate_proves() {
 	// `excluded` is mentioned and rejected; reporting it would manufacture an
@@ -639,10 +685,11 @@ fn keeps_only_the_names_the_predicate_proves() {
 	assert_eq!(Exact::Fn(&Form), vec!["kept".to_string()]);
 }
 
+/// Asserts `!=` is `Unsupported` and claims no exact name.
 #[test]
 fn a_negated_comparison_claims_nothing() {
-	// vectors.json: `MethodName != "excluded"` has no accepted exact claim for
-	// `excluded`. The form is not read, so nothing is claimed.
+	// `MethodName != "excluded"` has no accepted exact claim for `excluded`.
+	// The form is not read, so nothing is claimed.
 	let Expression = Expression(r#"MethodName != "excluded""#);
 
 	assert!(matches!(Forms::Fn(&Expression), Predicate::Enum::Unsupported(_)));
@@ -650,20 +697,22 @@ fn a_negated_comparison_claims_nothing() {
 	assert!(Exact::Fn(&Forms::Fn(&Expression)).is_empty());
 }
 
+/// Asserts a contradictory conjunction claims no exact name.
 #[test]
 fn a_contradiction_accepts_nothing() {
-	// vectors.json: `MethodName == "a" && MethodName == "b"` accepts no name,
-	// so neither literal may be reported as claimed.
+	// `MethodName == "a" && MethodName == "b"` accepts no name, so neither
+	// literal may be reported as claimed.
 	let Form =
 		Forms::Fn(&Expression(r#"MethodName == "a" && MethodName == "b""#));
 
 	assert!(Exact::Fn(&Form).is_empty());
 }
 
+/// Asserts a prefix rejects `dispose`, is extractable and is not enumerable.
 #[test]
 fn a_prefix_rejects_a_name_it_does_not_cover() {
-	// vectors.json: for `starts_with("register_")`, `dispose` is not a member
-	// and the set is not finite - two different answers to two questions.
+	// For `starts_with("register_")`, `dispose` is not a member and the set is
+	// not finite - two different answers to two questions.
 	let Form = Forms::Fn(&Expression(r#"MethodName.starts_with("register_")"#));
 
 	assert_eq!(Evaluate::Fn(&Form, "dispose"), Evaluation::Enum::False);
@@ -673,6 +722,7 @@ fn a_prefix_rejects_a_name_it_does_not_cover() {
 	assert!(!Enumeration::Fn(&Form));
 }
 
+/// Asserts `LanguageFeatures` lists 34 operations and no unclaimed handler.
 #[test]
 fn reads_the_registration_table_as_the_declared_operations() {
 	let Model = Model();
@@ -723,6 +773,8 @@ fn Fixture(
 	}
 }
 
+/// Asserts an earlier non-declining claim marks a later operation `Shadowed`
+/// by that domain.
 #[test]
 fn a_later_arm_is_shadowed_by_an_earlier_claim() {
 	let Domains = vec![
@@ -739,6 +791,7 @@ fn a_later_arm_is_shadowed_by_an_earlier_claim() {
 	assert_eq!(Rows[0].By, "First");
 }
 
+/// Asserts a declining earlier domain leaves reachability empty.
 #[test]
 fn a_declining_domain_never_shadows() {
 	let Domains = vec![
@@ -749,6 +802,7 @@ fn a_declining_domain_never_shadows() {
 	assert!(crate::Track::Reachability::Fn(&Domains).is_empty());
 }
 
+/// Asserts an unreadable earlier claim yields `Unresolved`.
 #[test]
 fn an_unreadable_earlier_claim_leaves_reachability_unresolved() {
 	let mut First = Fixture("First", 0, false, "shared", "shared");
@@ -765,6 +819,8 @@ fn an_unreadable_earlier_claim_leaves_reachability_unresolved() {
 	assert_eq!(Rows[0].State, "Unresolved");
 }
 
+/// Asserts the real dispatch chain reports no `Shadowed` or `Unresolved`
+/// finding.
 #[test]
 fn the_dispatch_chain_shadows_nothing() {
 	// Every arm in this tree is reachable from the chain: no earlier domain
@@ -782,6 +838,8 @@ fn the_dispatch_chain_shadows_nothing() {
 	assert!(Rows.is_empty(), "{Rows:#?}");
 }
 
+/// Asserts the observation JSON schema, input digests, domain and binding
+/// counts, demand count and IStat fields.
 #[test]
 fn publishes_the_observation() {
 	let Model = Model();
@@ -818,6 +876,8 @@ fn publishes_the_observation() {
 	);
 }
 
+/// Asserts capability lookup resolves the 34 wires against the pinned Editor,
+/// or skips when absent.
 #[test]
 fn resolves_the_upstream_identity_of_each_registration() {
 	// The pinned Editor is a sibling checkout, not a build input: a build
@@ -869,6 +929,8 @@ fn resolves_the_upstream_identity_of_each_registration() {
 	);
 }
 
+/// Asserts the observation carries semantic identity, evidence, a lookup miss
+/// and a capability demand without the upstream.
 #[test]
 fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
@@ -911,7 +973,8 @@ fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
 		Hover["Evidence"].as_str().unwrap().contains("extHost.api.impl.ts")
 	);
 
-	// Without the upstream the export says so, rather than omitting the rows.
+	// Without the upstream the export records a `Protocol.Capability` demand
+	// rather than leaving the absence implicit.
 	let Bare:serde_json::Value = serde_json::from_str(
 		&crate::Track::Observation::Fn(&Root(), &Model(), None)
 			.expect("the bare observation must serialise"),
@@ -927,6 +990,8 @@ fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
 	);
 }
 
+/// Asserts the codec keys, the hover binding codec and handler source, and
+/// process lifetime.
 #[test]
 fn states_the_codec_a_registration_accepts() {
 	let Keys = M!(Take_Ok(
@@ -980,6 +1045,8 @@ fn states_the_codec_a_registration_accepts() {
 	assert_eq!(Value["Lifetime"]["Disposal"], "Process");
 }
 
+/// Asserts the declared channel count and that both dispatch differences are
+/// non-empty.
 #[test]
 fn reconciles_the_channel_table_with_the_dispatch() {
 	let (Declared, Dispatched, Undispatched) =
@@ -993,11 +1060,9 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 		Undispatched.len()
 	);
 
-	// These are lexical candidates, not a proven set difference: the scan reads
-	// every quoted `namespace:name` in the dispatch table, including strings in
-	// comments and error messages. A qualified extraction would match only the
-	// arms of the outer dispatch match. The counts are pinned loosely so a
-	// large shift is visible without freezing today's noise.
+	// `Missing` compares Common's declared channels with the literal arms of
+	// the largest `namespace:name` match in the dispatch file. The declared
+	// count is pinned; the two differences are only checked non-empty.
 	assert_eq!(Declared, 215);
 
 	assert!(Dispatched.len() > 0);
@@ -1005,6 +1070,8 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 	assert!(Undispatched.len() > 0);
 }
 
+/// Asserts the four file-type values, or skips when the pinned Editor is
+/// absent.
 #[test]
 fn derives_the_file_type_contract() {
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
@@ -1038,6 +1105,8 @@ fn derives_the_file_type_contract() {
 	assert_eq!(Rows.len(), 4);
 }
 
+/// Asserts the literal inventory finds 34 registration wires and every row has
+/// an owner and line.
 #[test]
 fn inventories_the_static_values_of_a_file() {
 	let Rows = match crate::Protocol::Literal::Fn(
@@ -1068,6 +1137,8 @@ fn inventories_the_static_values_of_a_file() {
 	assert!(Rows.iter().all(|Each| !Each.Owner.is_empty() && Each.Line > 0));
 }
 
+/// Asserts the wire-set difference equals the caller comparison, or skips when
+/// the caller contract is absent.
 #[test]
 fn compares_the_wire_set_with_the_caller() {
 	if !Root().join(crate::Protocol::Contract::SOURCE).exists() {
@@ -1094,6 +1165,8 @@ fn compares_the_wire_set_with_the_caller() {
 	});
 }
 
+/// Asserts the structural dispatch read finds `file:stat` and does not exceed
+/// the lexical scan.
 #[test]
 fn reads_the_dispatch_arms_instead_of_scanning_text() {
 	let Arms =
@@ -1113,6 +1186,7 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 	assert!(Arms.len() <= Lexical.len());
 }
 
+/// Asserts `Telemetry` is reported among the undeclared features.
 #[test]
 fn finds_a_cfg_that_names_an_undeclared_feature() {
 	let Undeclared = M!(Take_Ok(
@@ -1124,10 +1198,12 @@ fn finds_a_cfg_that_names_an_undeclared_feature() {
 
 	println!("undeclared={Undeclared:?}");
 
-	// rustc warns about this one; the derivation makes it a recorded fact.
+	// The derivation reports `Telemetry` as undeclared for this tree.
 	assert!(Undeclared.iter().any(|Each| Each == "Telemetry"));
 }
 
+/// Asserts undeclared feature occurrences are located with positive lines and
+/// six in `RPC/Windows.rs`.
 #[test]
 fn locates_every_undeclared_feature() {
 	let Rows = M!(Take_Ok(
@@ -1148,6 +1224,7 @@ fn locates_every_undeclared_feature() {
 	assert!(Rows.iter().all(|Each| Each.Line > 0));
 }
 
+/// Asserts policy values are found with non-empty owners and positive lines.
 #[test]
 fn inventories_the_runtime_policy_values() {
 	let Rows = M!(Take_Ok(crate::Protocol::Policy::Fn(&Root()), Each, Each, {
@@ -1168,6 +1245,7 @@ fn inventories_the_runtime_policy_values() {
 	assert!(Rows.iter().all(|Each| Each.Line > 0 && !Each.Owner.is_empty()));
 }
 
+/// Asserts emitted events reconcile with the declared registry.
 #[test]
 fn reconciles_emitted_events_with_the_registry() {
 	let (Undeclared, Unemitted) = match crate::Protocol::Event::Missing(&Root())
@@ -1202,6 +1280,7 @@ fn reconciles_emitted_events_with_the_registry() {
 	assert_eq!(Shared + Unemitted.len(), Declared.len());
 }
 
+/// Asserts 12 lanes: 8 High, 4 Low, and no Normal row.
 #[test]
 fn reads_the_scheduler_lanes_from_their_table() {
 	let Rows =

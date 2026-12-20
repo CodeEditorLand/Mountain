@@ -1,34 +1,20 @@
 //! # Track: the dispatcher derived from its own source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `CreateEffectForRequest.rs` for the ordered `Try!` / `TryDeclining!`
-//! sequence, then each domain module for the predicate its `Matches` states,
-//! the operations its `CreateEffect` implements, and whether it declares that
-//! it may decline a claimed method. Emits the model as ordinary Rust.
+//! - `DISPATCHER`: the `Try!`/`TryDeclining!` sequence, relative to Mountain's
+//!   root.
+//! - `DOMAIN_ROOT`: the domain modules' directory, relative to Mountain's root.
+//! - `REGISTRATION`: the registration module, relative to Mountain's root.
+//! - `MUST` declare its children and own no derivation of its own.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The dispatcher already contains the architecture; what it does not contain
-//! is one place where its decisions can be read. Four lists decide what a
-//! method name becomes - precedence, predicate, handlers, decline convention -
-//! and three of them live in different files. Deriving the record at build time
-//! keeps the source as the only authority: there is no frozen copy to go stale
-//! and no second registry to maintain.
+//! - Nothing at this level: declaration file; `Derive` owns the model,
+//!   `Generate` its lowering and `Emit` the single build-script entry.
 //!
-//! ## What it refuses
-//!
-//! - A textual scan: only the outer `match MethodName` is read, so a
-//!   handler-internal match cannot be mistaken for an external operation.
-//! - A widened predicate: an unclassified form is `Unsupported`, which
-//!   evaluates to `Unknown`, never to `Prefix` and never to `False`.
-//! - A disagreement between the two spellings of the decline convention: a
-//!   module dispatched with `TryDeclining!` must declare `DECLINING`, and a
-//!   module that declares it must be dispatched with `TryDeclining!`.
-//! - A registration its own predicate does not claim.
-//!
-//! Schema index: this file declares its children and holds no definition of
-//! its own.
+//! Schema index: this file declares its children and owns only the three path
+//! constants above.
 
 pub mod Arms;
 

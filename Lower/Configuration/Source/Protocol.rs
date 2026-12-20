@@ -1,58 +1,69 @@
 //! # Protocol: one operation, as the wire paths actually realise it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The derivation of an operation's realisations: which files implement it,
-//! whether each follows a symbolic link, whether it checks path authority, and
-//! which representation it answers with.
+//! - Declares the derivation children: `Capability`, `Channel`, `Codec`,
+//!   `Contract`, `Delegate`, `Dispatch`, `Encoding`, `Event`, `FileType`,
+//!   `Feature`, `Literal`, `Policy`, `Priority`, `Realization`, `Service` and
+//!   `Stat`.
+//! - `MUST NOT` hold a definition of its own: this is a schema index.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `FileSystem.Stat` exists four times in Mountain and the four are not
-//! interchangeable: one inspects the link, one follows it, one follows it and
-//! identifies it, and one delegates to the provider that does the second. Three
-//! of them answer in three different shapes. Nothing in the tree states that
-//! matrix, so a change to one of them is invisible to the others. The
-//! derivation states it, and a test pins it.
+//! - Nothing at this level: declaration file; the children own their
+//!   derivations.
 //!
-//! ## What it refuses
-//!
-//! - A merged verdict: each realisation keeps its own link policy and authority
-//!   answer, because collapsing them is the defect being guarded against.
-//! - An invented policy: a file whose calls this reader cannot classify is
-//!   recorded as `Unknown`, not as the common case.
+//! Because: the four `FileSystem.Stat` realisations differ in link policy,
+//! authority checks and response shape, so the matrix is derived rather than
+//! assumed.
 //!
 //! Schema index: this file declares its children and holds no definition of
 //! its own.
 
+/// One method of the Cocoon service and its delegation shape.
 pub mod Delegate;
 
+/// Channels the Mountain IPC dispatch match actually names.
 pub mod Dispatch;
 
+/// Upstream capability identity of each language-provider wire.
 pub mod Capability;
 
+/// Common channel namespace and Mountain's Track intersection.
 pub mod Channel;
 
+/// Keys one handler reads from the wire.
 pub mod Codec;
 
+/// Mountain wires compared with Cocoon's declared wires.
 pub mod Contract;
 
+/// Keys the `IStat` encoder emits.
 pub mod Encoding;
 
+/// Emitted event names against the declared registry.
 pub mod Event;
 
+/// The `IStat` type bits, read from their declaration.
 pub mod FileType;
 
+/// Declared Cargo features against the ones the source tests.
 pub mod Feature;
 
+/// Every static value in one file, with its owner.
 pub mod Literal;
 
+/// Numeric values that govern runtime behaviour.
 pub mod Policy;
 
+/// Method lanes read from their table.
 pub mod Priority;
 
+/// One implementation of one operation.
 pub mod Realization;
 
+/// The Cocoon service delegation surface.
 pub mod Service;
 
+/// The four realisations of `FileSystem.Stat`.
 pub mod Stat;

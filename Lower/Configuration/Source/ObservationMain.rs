@@ -1,24 +1,27 @@
 //! # ObservationMain: publish one Track observation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A local command: derive Mountain's Track model from a checkout and write it
-//! as an export.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: accepts
+//!   `<MountainRoot> <OutPath> [<EditorRoot>]`, derives the Track model from
+//!   `<MountainRoot>`, renders the observation text with
+//!   `Lower::Track::Observation::Fn`, writes it plus a trailing newline to
+//!   `<OutPath>` and prints the binding count.
+//! - `MUST` require both the root and destination arguments; a missing or extra
+//!   argument returns the usage error.
+//! - `MUST NOT` write on a derivation error: the model is derived before the
+//!   file is opened.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The export is a separate act from the build. `Build.rs` materialises local
-//! code into `OUT_DIR` and nothing else; publishing an observation that another
-//! Element will ingest is a decision, made by a person or a parent build, with
-//! a path in hand.
+//! - No default path: both root and destination are required.
+//! - Does not create parent directories and does not write atomically; an IO
+//!   error is returned after the write attempt.
+//! - Invocation: `cargo run -p Lower --bin ObservationMain -- <MountainRoot>
+//!   <OutPath> [<EditorRoot>]`.
 //!
-//! ## What it refuses
-//!
-//! - A default path: both the root and the destination are required, so an
-//!   export never lands somewhere unstated.
-//! - A partial model: a derivation error is reported, and nothing is written.
-//!
-//! Usage: `cargo run -p Lower --bin ObservationMain -- <MountainRoot> <Out>`
+//! Because: the build materialises local code into `OUT_DIR` only; publishing
+//! an observation is a separate act with an explicit destination.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -41,7 +44,12 @@
 
 use std::path::Path;
 
-/// Derive and write one observation.
+/// Derives the Track model and writes one observation file.
+///
+/// # Errors
+///
+/// Returns an error for a bad argument count, a model derivation failure, an
+/// observation rendering failure, or an IO failure writing `<OutPath>`.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Arguments:Vec<String> = std::env::args().skip(1).collect();
 
