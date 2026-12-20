@@ -1,28 +1,43 @@
-//! # Mountain::RunTime::Execute::RunWithRetry
+//! # Mountain::RunTime::Execute::RunWithRetry: retrying effect execution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Retries a failing effect with exponential back-off, doubling the inter-
-//! attempt delay after each failure to avoid overwhelming the recovering
-//! system.
+//! - `RunWithRetry(Effect, MaximumRetries, InitialDelay) -> Result<TOutput,
+//!   TError>`: runs `Effect` through `Trait::Run`, retrying after each failure
+//!   up to `MaximumRetries` times and doubling the delay after every failed
+//!   attempt.
+//! - `MUST` return the first `Ok` immediately.
+//! - Refuses an effect that still fails after `MaximumRetries` retries with the
+//!   last `TError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Exhausted retries: the last error; zero retries: `Unknown` naming the
-//!   retry count.
+//! - Does not guarantee the trailing `Unknown` error is returned: every loop
+//!   exit returns, so that branch is unreachable.
+//! - Does not cap the delay growth: `CurrentDelay` doubles without bound.
 
 use std::sync::Arc;
 
 use Common::{
 	Effect::{Action, RunTime::Trait},
 	Environment::Requires::{self, Trait as _},
-	Error::Common,
+	Error::Common as Error_Common,
 };
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-	/// Runs with retry.
+	/// Runs `Effect`, retrying up to `MaximumRetries` times with a delay that
+	/// starts at `InitialDelay` and doubles after each failed attempt.
+	///
+	/// # Errors
+	///
+	/// Returns the effect's last error when every attempt fails.
+	///
+	/// # Panics
+	///
+	/// Panics when doubling `InitialDelay` overflows `std::time::Duration`, or
+	/// when called outside a Tokio runtime with the time driver.
 	pub async fn RunWithRetry<TCapabilityProvider, TError, TOutput>(
 		&self,
 
@@ -36,7 +51,11 @@ impl ApplicationRunTime {
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
 		<Self as Common::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
-		TError: From<Common::Enum> + Send + Sync + 'static + std::fmt::Display,
+		TError: From<Error_Common::Enum>
+			+ Send
+			+ Sync
+			+ 'static
+			+ std::fmt::Display,
 		TOutput: Send + Sync + 'static, {
 		let mut RetryCount = 0;
 
@@ -69,7 +88,7 @@ impl ApplicationRunTime {
 			}
 		}
 
-		Err(Common::Enum::Unknown {
+		Err(Error_Common::Enum::Unknown {
 			Description:format!(
 				"Effect execution failed after {} retries",
 				MaximumRetries

@@ -1,28 +1,39 @@
-//! # Mountain::RunTime::Execute::RunWithTimeout
+//! # Mountain::RunTime::Execute::RunWithTimeout: timeout-bounded execution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cancels an effect that exceeds a wall-clock budget: wraps `Run` in
-//! `tokio::time::timeout` and converts the elapsed error into
-//! `Error::Common::Enum::Unknown` naming the timeout.
+//! - `RunWithTimeout(Effect, Timeout) -> Result<TOutput, TError>`: wraps
+//!   `Trait::Run` in `tokio::time::timeout` with a `Timeout` wall-clock budget.
+//! - Refuses an effect exceeding `Timeout` with `Error_Common::Enum::Unknown`
+//!   describing `Timeout` (mechanism: `Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Effects exceeding `Timeout`: refused with `"Effect execution timed out
-//!   after …"`.
+//! - Does not undo side effects already performed: on timeout the effect future
+//!   is dropped, which cancels it only at its next await point.
+//! - Does not convert the effect's own error: it propagates unchanged.
 
 use std::sync::Arc;
 
 use Common::{
 	Effect::{Action, RunTime::Trait},
 	Environment::Requires::{self, Trait as _},
-	Error::Common,
+	Error::Common as Error_Common,
 };
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 impl ApplicationRunTime {
-	/// Runs with timeout.
+	/// Runs `Effect` through `Trait::Run`, failing when it exceeds `Timeout`.
+	///
+	/// # Errors
+	///
+	/// Returns the effect's own error, or `Error_Common::Enum::Unknown` when
+	/// `Timeout` elapses first.
+	///
+	/// # Panics
+	///
+	/// Panics when called outside a Tokio runtime with the time driver.
 	pub async fn RunWithTimeout<TCapabilityProvider, TError, TOutput>(
 		&self,
 
@@ -34,11 +45,11 @@ impl ApplicationRunTime {
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
 		<Self as Common::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
-		TError: From<Common::Enum> + Send + Sync + 'static,
+		TError: From<Error_Common::Enum> + Send + Sync + 'static,
 		TOutput: Send + Sync + 'static, {
 		tokio::time::timeout(Timeout, Trait::Run(self, Effect)).await.map_err(
 			|_| {
-				Common::Enum::Unknown {
+				Error_Common::Enum::Unknown {
 					Description:format!(
 						"Effect execution timed out after {:?}",
 						Timeout
