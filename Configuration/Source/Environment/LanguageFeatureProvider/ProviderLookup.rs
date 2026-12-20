@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `GetMatchingProvider(<Environment>, <DocumentURI>, <FeatureType>) ->
-//!   Result<Option<ProviderRegistrationDTO>, Common::Enum>`: clones the
+//!   Result<Option<ProviderRegistrationDTO>, Error_Common::Enum>`: clones the
 //!   registered providers, derives the language id from `OpenDocuments`
 //!   (falling back to the URI extension, then `plaintext`), and returns the
 //!   first provider of `<FeatureType>` whose selector accepts that language.
@@ -20,7 +20,10 @@
 //!   ignored.
 //! - Registration order wins; the most specific selector is not preferred.
 
-use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
 use url::Url;
 
 use crate::{
@@ -41,7 +44,7 @@ pub(super) async fn GetMatchingProvider(
 	document_uri:&Url,
 
 	feature_type:ProviderType::Enum,
-) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
+) -> Result<Option<ProviderRegistrationDTO>, Error_Common::Enum> {
 	let mut Providers = Vec::new();
 
 	let _ = Environment
