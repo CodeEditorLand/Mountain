@@ -3,11 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads the channel
-//!   name from slot 0 (default `"Output"`), emits `sky://output/create` with
-//!   `{ id, name }` when the `main` window exists, and returns
-//!   `{ channelName }`.
-//! - Refuses `Fn` ... `ApplicationHandle` ... when no `main` window exists:
-//!   no event is emitted and `{ channelName }` is still returned (mechanism:
+//!   name from slot 0 (default `"Output"`), emits `sky://output/create` with `{
+//!   id, name }` when the `main` window exists, and returns `{ channelName }`.
+//! - Refuses `Fn` ... `ApplicationHandle` ... when no `main` window exists: no
+//!   event is emitted and `{ channelName }` is still returned (mechanism:
 //!   `match` on `get_webview_window("main")`).
 //!
 //! ## Limits

@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel`
-//!   from slot 0 and `text` from slot 1 with `ArgString`, emits
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel` from
+//!   slot 0 and `text` from slot 1 with `ArgString`, emits
 //!   `sky://output/append` with `{ channel, text }` and returns `null`.
 //! - `MUST NOT` reject a missing or non-string argument; `ArgString` yields
 //!   `""`.
 //!
 //! ## Limits
 //!
-//! - Ignores the `emit` result; delivery is not guaranteed and failures are
-//!   not reported.
+//! - Ignores the `emit` result; delivery is not guaranteed and failures are not
+//!   reported.
 //! - Does not check that the channel exists.
 
 use Common::IPC::SkyEvent;

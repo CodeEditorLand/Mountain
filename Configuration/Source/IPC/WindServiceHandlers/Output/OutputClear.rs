@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel`
-//!   from slot 0 (default `""`), emits `sky://output/clear` with
-//!   `{ channel }` and returns `null`.
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel` from
+//!   slot 0 (default `""`), emits `sky://output/clear` with `{ channel }` and
+//!   returns `null`.
 //!
 //! ## Limits
 //!

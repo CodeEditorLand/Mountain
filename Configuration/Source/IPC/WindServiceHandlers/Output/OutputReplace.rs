@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel`
-//!   from slot 0 and `text` from slot 1 with `ArgString`, emits
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel` from
+//!   slot 0 and `text` from slot 1 with `ArgString`, emits
 //!   `sky://output/replace` with `{ channel, text }` and returns `null`.
 //! - `MUST NOT` reject a missing or non-string argument; `ArgString` yields
 //!   `""`.
