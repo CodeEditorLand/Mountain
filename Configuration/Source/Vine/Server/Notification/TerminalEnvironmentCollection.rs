@@ -1,16 +1,26 @@
 //! # Mountain::Vine::Server::Notification::TerminalEnvironmentCollection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cocoon → Mountain `terminal.envCollection.<op>` notifications: each op
-//! (`replace`, `append`, `prepend`, `delete`, `clear`, `setPersistent`,
-//! `setDescription`) mutates the in-memory env collection registry keyed by
-//! extension id; later PTY spawns pick it up.
+//! - `TerminalEnvironmentCollectionDispatch(<Service>, <MethodName>,
+//!   <Parameter>) -> ()`: strips the `terminal.envCollection.` prefix and
+//!   applies `replace`, `append`, `prepend`, `delete`, `clear`, `setPersistent`
+//!   or `setDescription` to the process-global
+//!   `Environment::TerminalEnvironmentCollection` registry that later terminal
+//!   environments read.
+//! - `MUST` drop per-variable operations when `extensionId` is empty and return
+//!   without mutating state.
+//! - `MUST` log and ignore an unknown suffix (mechanism: `match` arm `Other`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Per-variable ops without an `extensionId`: logged and dropped; unknown
-//!   ops: warned.
+//! - Returns `()` and reports failures only through `dev_log!`; the caller gets
+//!   no error for a dropped or unknown operation.
+//! - `clear`, `setPersistent` and `setDescription` are allowed with an empty
+//!   `extensionId`; they operate on the global bucket.
+//! - Relies on `Environment::TerminalEnvironmentCollection::ParsePayload` for
+//!   field extraction; missing fields become empty strings.
+
 use serde_json::Value;
 
 use crate::{
@@ -19,7 +29,10 @@ use crate::{
 	dev_log,
 };
 
-/// Handles terminal environment variable collection via Vine IPC.
+/// Applies one `terminal.envCollection.*` operation to the global registry.
+///
+/// Per-variable operations without an `extensionId` are logged and dropped;
+/// unknown suffixes are logged and ignored.
 pub async fn TerminalEnvironmentCollectionDispatch(
 	_Service:&MountainVinegRPCService,
 

@@ -1,13 +1,13 @@
-//! # Mountain::Vine::Server::Notification::Support: dispatcher helpers
+//! # Mountain::Vine::Server::Notification::Support: placeholder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Support helpers for the notification dispatcher: `UnregisterByHandle` for
-//! provider-unregistration arms and `RelayToSky` forwarding events to the Sky
-//! IPC bridge; the dispatcher in `MountainVinegRPCService` calls them via
-//! `Vine::Server::Notification::Support::*`.
+//! - Declares no items and performs no work.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   behaviour.
+//! - Holds no definitions: the canonical support helpers (`UnregisterByHandle`,
+//!   `RelayToSky`) live in the `Vine` crate and the dispatcher calls those
+//!   paths directly.
+//! - Nothing at this level: placeholder module declared by `Notification.rs` to
+//!   preserve the Mountain module path.
