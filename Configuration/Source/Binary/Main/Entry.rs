@@ -649,6 +649,33 @@ pub fn Fn() {
 					// commands
 					app.manage(service_registry);
 
+					// ---------------------------------------------------------
+					// [IPC] [ChannelServer] R5 vanilla ChannelServer state
+					// ---------------------------------------------------------
+					if crate::Route::Uses_Channel_Server(&RouteForClosure) {
+						app.manage(crate::IPC::ChannelServer::New_State());
+
+						dev_log!(
+							"lifecycle",
+							"[Boot] [R5] ChannelServer active (Transport={})",
+							crate::Route::Transport::As_Str(
+								RouteForClosure.Transport
+							)
+						);
+					} else {
+						dev_log!(
+							"lifecycle",
+							"[Boot] [Route] ChannelServer inactive \
+							 (Transport={}, Workbench={})",
+							crate::Route::Transport::As_Str(
+								RouteForClosure.Transport
+							),
+							crate::Route::Workbench::As_Str(
+								RouteForClosure.Workbench
+							)
+						);
+					}
+
 					dev_log!(
 						"lifecycle",
 
@@ -1191,6 +1218,8 @@ pub fn Fn() {
 				crate::IPC::TauriIPCServer::mountain_ipc_get_status,
 
 				crate::IPC::TauriIPCServer::mountain_ipc_receive_message,
+
+				crate::IPC::ChannelServer::MountainChannelFrame,
 
 				// Status-reporter commands.
 				crate::IPC::StatusReporter::Command::AttemptRecovery::mountain_attempt_recovery,

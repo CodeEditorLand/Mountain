@@ -292,3 +292,11 @@ path = "Test/Boundary.rs"
 [[test]]
 name = "Route"
 path = "Test/Route.rs"
+
+[[test]]
+name = "ChannelServer"
+path = "Test/ChannelServer.rs"
+
+[[test]]
+name = "RouteSmoke"
+path = "Test/RouteSmoke.rs"

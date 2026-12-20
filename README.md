@@ -647,7 +647,23 @@ Route branches in the boot path:
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip
-  the Wind shims and localhost plugin.
+  the Wind shims and localhost plugin; `Workbench=None` also skips the main
+  window (`Route::Opens_Window`).
+- `Transport=TauriChannel`/`TauriIPC` (non-`Sky` workbench, R5): Mountain
+  manages `IPC::ChannelServer` state and registers the `MountainChannelFrame`
+  Tauri command/event (`{ frame: number[] }` request/reply, server-pushed frames
+  on the `MountainChannelFrame` event). The server decodes vanilla
+  `ChannelClient`/`ChannelServer` VQL frames (`VQL`, `Protocol`, `Server`),
+  routes channels through `Registry` (`localFilesystem` → `file`,
+  `diagnostics` → `diagnostic`, storage via `StorageChannel` with
+  `getValue`/`getItems`/`updateItems`/`compareAndSwap`/`optimize`/`isUsed`), and
+  refuses unknown channels/methods as `PromiseError` frames.
+- Route smoke gates: `Test/RouteSmoke.rs` - R1/R2 (`Server`, `ServerBrowser`,
+  `ServerNode`) launches the vanilla server with `ServerManagement::Args` and
+  asserts HTTP 200 `/`, `workbench.js`/`workbench.css` assets, and the
+  `Extension host agent started` log line; R4 (`Static`) asserts no Cocoon,
+  localhost plugin, shims, window and URL contract; R33 (`Headless`) asserts
+  Cocoon spawn, no shims/localhost/window/channel server.
 
 ### Key Dependencies 🧩
 

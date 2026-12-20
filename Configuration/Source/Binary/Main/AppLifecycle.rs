@@ -228,7 +228,16 @@ pub fn AppLifecycleSetup(
 		String::new()
 	};
 
-	let MainWindow = WindowBuild(app, localhost_url.clone(), ServerURL, &Route)?;
+	let MainWindow = if crate::Route::Opens_Window(&Route) {
+		Some(WindowBuild(app, localhost_url.clone(), ServerURL, &Route)?)
+	} else {
+		dev_log!(
+			"lifecycle",
+			"[Route] Workbench=None (headless): main window SKIPPED"
+		);
+
+		None
+	};
 
 	#[cfg(feature = "DebugREPL")]
 	{
@@ -266,7 +275,9 @@ pub fn AppLifecycleSetup(
 				"[UI] [Window] Inspect=1 set: opening DevTools."
 			);
 
-			MainWindow.open_devtools();
+			if let Some(MainWindow) = MainWindow.as_ref() {
+				MainWindow.open_devtools();
+			}
 		} else {
 			dev_log!(
 				"lifecycle",
@@ -300,7 +311,9 @@ pub fn AppLifecycleSetup(
 					.unwrap_or_else(|_| "9934".into())
 			);
 
-			WebkitServer::install(&MainWindow);
+			WebkitServer::install(
+				MainWindow.as_ref().expect("debug server needs a window"),
+			);
 		}
 	}
 
@@ -321,35 +334,37 @@ pub fn AppLifecycleSetup(
 	//      is no active editor (or the workbench refuses), Sky calls
 	//      `nativeHost:closeWindow`, which uses `WebviewWindow::destroy()` to
 	//      tear the window down without re-firing CloseRequested.
-	if IsLandDisabled() {
-		dev_log!(
-			"window",
-			"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
-			 (Cmd+W will close window natively)"
-		);
-	} else {
-		use tauri::Emitter;
+	if let Some(MainWindow) = MainWindow.as_ref() {
+		if IsLandDisabled() {
+			dev_log!(
+				"window",
+				"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
+				 (Cmd+W will close window natively)"
+			);
+		} else {
+			use tauri::Emitter;
 
-		let CloseEmitter = MainWindow.clone();
+			let CloseEmitter = MainWindow.clone();
 
-		MainWindow.on_window_event(move |Event| {
-			match Event {
-				tauri::WindowEvent::CloseRequested { api, .. } => {
-					api.prevent_close();
+			MainWindow.on_window_event(move |Event| {
+				match Event {
+					tauri::WindowEvent::CloseRequested { api, .. } => {
+						api.prevent_close();
 
-					let _ =
-						CloseEmitter.emit("sky://window/close-requested", ());
+						let _ =
+							CloseEmitter.emit("sky://window/close-requested", ());
 
-					dev_log!(
-						"window",
-						"[UI] [Window] CloseRequested intercepted; forwarded \
-						 to webview"
-					);
-				},
+						dev_log!(
+							"window",
+							"[UI] [Window] CloseRequested intercepted; forwarded \
+							 to webview"
+						);
+					},
 
-				_ => {},
-			}
-		});
+					_ => {},
+				}
+			});
+		}
 	}
 
 	// -------------------------------------------------------------------------

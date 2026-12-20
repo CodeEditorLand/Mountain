@@ -1015,6 +1015,23 @@ pub fn Uses_Localhost(Route:&Struct) -> bool {
 	)
 }
 
+/// Whether the route opens a workbench window (`Workbench` is not `None` and
+/// the shell is not the pure `Node` server).
+pub fn Opens_Window(Route:&Struct) -> bool {
+	Route.Workbench != Workbench::Enum::None && Route.Shell != Shell::Enum::Node
+}
+
+/// Whether the route serves the vanilla `IMainProcessService`/`ChannelClient`
+/// over Tauri IPC (`Transport` is `TauriChannel` or `TauriIPC` and the
+/// workbench is not the legacy `Sky` bridge, which keeps
+/// `TauriMainProcessService`).
+pub fn Uses_Channel_Server(Route:&Struct) -> bool {
+	matches!(
+		Route.Transport,
+		Transport::Enum::TauriChannel | Transport::Enum::TauriIPC
+	) && Route.Workbench != Workbench::Enum::Sky
+}
+
 /// Builds the webview URL for `Route`; `Query` is `""` or `"folder=..."`.
 ///
 /// - `Workbench=Server`: the vanilla server URL (`<ServerURL>/?<Query>` or

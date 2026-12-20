@@ -81,32 +81,27 @@ struct ServerState {
 static ServerState:Lazy<Arc<Mutex<ServerState>>> =
 	Lazy::new(|| Arc::new(Mutex::new(ServerState::default())));
 
-/// Resolves the vanilla server entry script (`serve.js`).
-///
-/// # Errors
-///
-/// Returns `FileSystemNotFound` when none of the candidate paths exist.
-pub(crate) fn Resolve_Serve_Script(
-	ApplicationHandle:&AppHandle,
-) -> Result<PathBuf, Error_Common::Enum> {
-	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
-
+/// Candidate `serve.js` paths in probe order (resource, exe-relative, cwd).
+pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	// 1) Tauri bundled resource:
 	//    Resources/Rest/Target/Microsoft/VSCode/serve.js
-	if let Ok(Path) = path_resolver.resolve(
-		RestServeProbe.trim_start_matches("../"),
-		BaseDirectory::Resource,
-	) {
-		Candidates.push(Path);
-	}
+	if let Some(ApplicationHandle) = ApplicationHandle {
+		let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
-	drop(path_resolver);
+		if let Ok(Path) = path_resolver.resolve(
+			RestServeProbe.trim_start_matches("../"),
+			BaseDirectory::Resource,
+		) {
+			Candidates.push(Path);
+		}
+	}
 
 	// 2) Dev tree relative to the executable:
 	//    Element/Mountain/Target/<profile>/<bin> ->
 	//    Element/Rest/Target/Microsoft/VSCode/serve.js
+	//    (test binaries live under Land/Target/<profile>/deps)
 	if let Ok(Exe) = std::env::current_exe() {
 		if let Some(Dir) = Exe.parent() {
 			Candidates.push(
@@ -114,11 +109,14 @@ pub(crate) fn Resolve_Serve_Script(
 			);
 
 			Candidates
+				.push(Dir.join("../../../../Element/Rest/Target/Microsoft/VSCode/serve.js"));
+
+			Candidates
 				.push(Dir.join("../Resources/Rest/Target/Microsoft/VSCode/serve.js"));
 		}
 	}
 
-	// 3) Cwd-relative (Land root or Mountain root).
+	// 3) Cwd-relative (Land root, Element root or Mountain root).
 	if let Ok(Cwd) = std::env::current_dir() {
 		Candidates
 			.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/serve.js"));
@@ -127,6 +125,19 @@ pub(crate) fn Resolve_Serve_Script(
 
 		Candidates.push(Cwd.join("Rest/Target/Microsoft/VSCode/serve.js"));
 	}
+
+	Candidates
+}
+
+/// Resolves the vanilla server entry script (`serve.js`).
+///
+/// # Errors
+///
+/// Returns `FileSystemNotFound` when none of the candidate paths exist.
+pub(crate) fn Resolve_Serve_Script(
+	ApplicationHandle:&AppHandle,
+) -> Result<PathBuf, Error_Common::Enum> {
+	let Candidates = Candidates(Some(ApplicationHandle));
 
 	let ScriptPath =
 		Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(|| {
@@ -152,6 +163,28 @@ pub(crate) fn Resolve_Serve_Script(
 	);
 
 	Ok(ScriptPath)
+}
+
+/// Resolves `serve.js` without a Tauri `AppHandle` (route smoke gates).
+///
+/// # Errors
+///
+/// Returns the refusal text naming every tried path.
+pub fn Resolve_Serve_Script_Standalone() -> Result<PathBuf, String> {
+	let Candidates = Candidates(None);
+
+	Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(|| {
+		format!(
+			"Vanilla server entry not found. Tried: {}. Build the Rest tree \
+			 (Element/Rest/Target/Microsoft/VSCode/serve.js) before running the \
+			 Server route smoke gate.",
+			Candidates
+				.iter()
+				.map(|Path| Path.display().to_string())
+				.collect::<Vec<_>>()
+				.join(", ")
+		)
+	})
 }
 
 /// Selects the vanilla server port (`LandServerPort` or a free port).

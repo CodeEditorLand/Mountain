@@ -185,6 +185,7 @@
     "Node/os.rs",
     "Node/worker_threads.rs",
     "RPC.rs",
+    "Route.rs",
     "Surfaces.rs",
     "VSCodeAPI/authentication/getAccounts.rs",
     "VSCodeAPI/authentication/getSession.rs",

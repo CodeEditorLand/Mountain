@@ -1,0 +1,217 @@
+//! # Mountain::IPC::ChannelServer::Registry: vanilla channel to Mountain dispatch
+//!
+//! ## Contract
+//!
+//! - `CHANNELS`: sorted `(vanilla channel, Mountain IPC prefix)` table. The
+//!   vanilla `localFilesystem` channel maps to Mountain's `file` prefix, the
+//!   `diagnostics` channel to `diagnostic`; every other channel keeps its name.
+//! - `Prefix(Channel) -> Option<&'static str>`: the Mountain prefix, or `None`
+//!   for an unregistered channel.
+//! - `Method(Channel, Command) -> Option<String>`: `"{prefix}:{command}"`.
+//! - `Call(ApplicationHandle, Channel, Command, Arg) -> Result<Reply, String>`:
+//!   - `storage` -> `StorageChannel::Call` (vanilla command names, two-scope
+//!     provider), returning its `Value` plus the `onDidChangeStorage` change
+//!     list as `Published` events;
+//!   - every mapped channel -> `mountain_ipc_invoke("{prefix}:{command}",
+//!     Arguments, None)` where `Arguments` is `Arg` when it is an array, `[]`
+//!     when `null`/`undefined`, `[Arg]` otherwise;
+//!   - unmapped channel -> `Err("Unknown channel: <channel>")`.
+//! - `Reply { Value, Events }` / `Published { Channel, Event, Data }`: the JSON
+//!   reply and the server-pushed channel events to publish after it.
+//! - `Has_Channel(Channel) -> bool`.
+//! - `MUST` refuse unknown channels and unmapped methods explicitly - never a
+//!   silent `null` (mechanism: `Result`/`Err`).
+//!
+//! ## Limits
+//!
+//! - Does not implement channels whose Mountain prefix has no handler yet;
+//!   `mountain_ipc_invoke` returns its `Unhandled` error, which surfaces as a
+//!   `PromiseError` frame (`Method not found` on the renderer).
+//! - Command names pass through unchanged; only `storage` translates vanilla
+//!   names (`getValue`, `updateItems`, ...).
+//! - `onDidChangeStorage` is emitted only for writes made through this channel.
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use super::StorageChannel;
+
+/// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
+pub const CHANNELS:[(&str, &str); 53] = [
+	("auth", "auth"),
+	("configuration", "configuration"),
+	("debug", "debug"),
+	("diagnostics", "diagnostic"),
+	("download", "download"),
+	("encryption", "encryption"),
+	("extensionGalleryManifest", "extensionGalleryManifest"),
+	("extensionHostStarter", "extensionHostStarter"),
+	("extensionLock", "extensionLock"),
+	("extensionTipsService", "extensionTipsService"),
+	("extensionhostdebugservice", "extensionhostdebugservice"),
+	("extensions", "extensions"),
+	("fileManagedSettings", "fileManagedSettings"),
+	("git", "git"),
+	("history", "history"),
+	("keybinding", "keybinding"),
+	("keyboardLayout", "keyboardLayout"),
+	("label", "label"),
+	("language", "language"),
+	("languages", "languages"),
+	("launch", "launch"),
+	("lifecycle", "lifecycle"),
+	("localFilesystem", "file"),
+	("localPty", "localPty"),
+	("logger", "logger"),
+	("mcpGalleryManifest", "mcpGalleryManifest"),
+	("mcpManagement", "mcpManagement"),
+	("menubar", "menubar"),
+	("model", "model"),
+	("nativeHost", "nativeHost"),
+	("nativeManagedSettings", "nativeManagedSettings"),
+	("notification", "notification"),
+	("output", "output"),
+	("policy", "policy"),
+	("process", "process"),
+	("remoteextensionsenvironment", "remoteextensionsenvironment"),
+	("request", "request"),
+	("search", "search"),
+	("sign", "sign"),
+	("storage", "storage"),
+	("tasks", "tasks"),
+	("telemetry", "telemetry"),
+	("telemetryAppender", "telemetry"),
+	("terminal", "terminal"),
+	("text", "text"),
+	("textFile", "textFile"),
+	("themes", "themes"),
+	("tree", "tree"),
+	("update", "update"),
+	("url", "url"),
+	("userDataAutoSync", "userDataAutoSync"),
+	("userDataProfiles", "userDataProfiles"),
+	("watcher", "watcher"),
+];
+
+/// One server-pushed channel event to publish after the reply.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Published {
+	/// Channel name (vanilla spelling).
+	pub Channel:String,
+
+	/// Event name (e.g. `onDidChangeStorage`).
+	pub Event:String,
+
+	/// Event payload.
+	pub Data:Value,
+}
+
+/// Result of one channel call: the JSON reply plus events to publish.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reply {
+	/// JSON reply returned to the caller.
+	pub Value:Value,
+
+	/// Server-pushed events to publish after the reply.
+	pub Events:Vec<Published>,
+}
+
+impl Reply {
+	/// A reply with no events.
+	pub fn Plain(Value:Value) -> Self {
+		Self { Value, Events:Vec::new() }
+	}
+}
+
+/// Looks up the Mountain prefix for a vanilla channel.
+pub fn Prefix(Channel:&str) -> Option<&'static str> {
+	CHANNELS
+		.binary_search_by(|Row| Row.0.cmp(Channel))
+		.ok()
+		.map(|Index| CHANNELS[Index].1)
+}
+
+/// Whether a vanilla channel is registered.
+pub fn Has_Channel(Channel:&str) -> bool {
+	Prefix(Channel).is_some()
+}
+
+/// Mountain IPC method for a vanilla channel command.
+pub fn Method(Channel:&str, Command:&str) -> Option<String> {
+	Prefix(Channel).map(|Prefix| format!("{}:{}", Prefix, Command))
+}
+
+/// Converts a vanilla `arg` body into `mountain_ipc_invoke` arguments.
+fn Arguments_Of(Arg:&Value) -> Vec<Value> {
+	match Arg {
+		Value::Null => Vec::new(),
+
+		Value::Array(Items) => Items.clone(),
+
+		Other => vec![Other.clone()],
+	}
+}
+
+/// Dispatches one vanilla channel call to Mountain's handlers.
+///
+/// # Errors
+///
+/// Returns `Unknown channel: <channel>` for an unregistered channel, or the
+/// storage/handler error text (e.g. `Unhandled IPC command: ...`).
+pub async fn Call(
+	ApplicationHandle:&AppHandle,
+	Channel:&str,
+	Command:&str,
+	Arg:&Value,
+) -> Result<Reply, String> {
+	if Channel == "storage" {
+		let Outcome = StorageChannel::Call(ApplicationHandle, Command, Arg).await?;
+
+		let Events = match Outcome.Changes.is_empty() {
+			true => Vec::new(),
+
+			false => {
+				let Changed:Vec<Value> = Outcome
+					.Changes
+					.iter()
+					.filter_map(|(Key, Value)| {
+						Value.as_ref().map(|Value| serde_json::json!([Key, Value]))
+					})
+					.collect();
+
+				let Deleted:Vec<String> = Outcome
+					.Changes
+					.iter()
+					.filter_map(|(Key, Value)| {
+						Value.is_none().then(|| Key.clone())
+					})
+					.collect();
+
+				vec![Published {
+					Channel:"storage".to_string(),
+
+					Event:"onDidChangeStorage".to_string(),
+
+					Data:serde_json::json!({
+						"changed": Changed,
+						"deleted": Deleted,
+					}),
+				}]
+			},
+		};
+
+		return Ok(Reply { Value:Outcome.Value, Events });
+	}
+
+	let Method_Name = Method(Channel, Command)
+		.ok_or_else(|| format!("Unknown channel: {}", Channel))?;
+
+	let Value = crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
+		ApplicationHandle.clone(),
+		Method_Name,
+		Arguments_Of(Arg),
+	)
+	.await?;
+
+	Ok(Reply::Plain(Value))
+}

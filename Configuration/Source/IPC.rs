@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the IPC surface: `Common`, `TauriIPCServer`, `AdvancedFeatures`,
-//!   `Cancellation`, `ConfigurationBridge`, `StatusReporter`,
-//!   `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`, `SkyEmit`,
-//!   `URIComponents` and `WindServiceHandlers`.
+//! - Declares the IPC surface: `Common`, `TauriIPCServer`, `ChannelServer`,
+//!   `AdvancedFeatures`, `Cancellation`, `ConfigurationBridge`,
+//!   `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`,
+//!   `SkyEmit`, `URIComponents` and `WindServiceHandlers`.
 //! - `Cancellation` owns the correlation-id cooperative cancellation shared by
 //!   the invoke path (`mountain_ipc_invoke`) and the envelope path
 //!   (`mountain_ipc_receive_message`).
@@ -20,6 +20,9 @@
 pub mod Common;
 
 pub mod TauriIPCServer;
+
+/// R5 vanilla `ChannelServer` over the `MountainChannelFrame` wire contract.
+pub mod ChannelServer;
 
 pub mod AdvancedFeatures;
 
