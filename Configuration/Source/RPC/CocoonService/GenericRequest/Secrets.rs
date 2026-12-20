@@ -1,19 +1,23 @@
-//! # Mountain::RPC::CocoonService::GenericRequest::Secrets
+//! # Mountain::RPC::CocoonService::GenericRequest::Secrets: secret-storage handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declaration file for the generic-request secret handlers; it declares
-//! `Delete`, `Get` and `Store` and holds no definition of its own.
+//! - Declares `Delete`, `Get` and `Store`, one module per secret-storage
+//!   request.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own secret
-//!   storage.
+//! - Nothing at this level: declaration file; `Delete`, `Get` and `Store` own
+//!   secret storage.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// Removes a stored secret.
 pub mod Delete;
 
+/// Reads a stored secret.
 pub mod Get;
 
+/// Stores a secret value.
 pub mod Store;

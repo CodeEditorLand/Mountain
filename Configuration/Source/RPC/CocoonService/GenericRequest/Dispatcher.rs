@@ -1,17 +1,26 @@
 //! # Mountain::RPC::CocoonService::GenericRequest::Dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatcher for the legacy `process_mountain_request` gRPC endpoint: method
-//! names (and aliases) resolve to a `Route` discriminant through one
-//! `Lazy<HashMap>` lookup, then a single `match` invokes the atom handler —
-//! file system, commands, dialogs, `openExternal`, `showTextDocument`, secrets
-//! and language-feature routes.
+//! - `Fn(<Service>, <Request>) -> Result<Response<GenericResponse>, Status>`:
+//!   parses `parameter` as JSON (empty or invalid becomes `null`), resolves
+//!   `method` through the lazy `Routes` table to a `Route`, and dispatches one
+//!   `match` arm to the owning atom.
+//! - `MUST` route aliases to the same `Route` variant as their canonical method
+//!   name.
+//! - Refuses an unknown method: returns `Ok` with `FileSystem::Err::Fn` code
+//!   `-32601` and `"Method '<method>' not found"` (mechanism: `match`).
+//! - Refuses a failed file-system, command, secret or workspace call: returns
+//!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown methods: `Status::unimplemented`/error; unparseable params: JSON
-//!   `null` defaults.
+//! - Always returns `Ok`; no arm produces `Err(Status)`.
+//! - Invalid or empty `parameter` bytes silently become JSON `null`.
+//! - Call/type hierarchy with an unparseable `uri` returns an empty array.
+//!
+//! Because: the legacy `process_mountain_request` endpoint multiplexes many
+//! Cocoon methods over one generic envelope.
 
 use std::collections::HashMap;
 
@@ -32,79 +41,117 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 /// variant).
 #[derive(Clone, Copy)]
 enum Route {
+	/// Read a file by path (`fs.readFile`, `File_Read`).
 	FsReadFile,
 
+	/// Write a file by path (`fs.writeFile`, `File_Write`).
 	FsWriteFile,
 
+	/// Stat a path (`fs.stat`, `File_Stat`).
 	FsStat,
 
+	/// List a directory with types (`fs.listDir`, `fs.readdir`,
+	/// `File_Readdir`).
 	FsReaddir,
 
+	/// Create a directory tree (`fs.createDir`, `File_Mkdir`).
 	FsCreateDir,
 
+	/// Delete a file or directory tree (`fs.delete`, `File_Delete`).
 	FsDelete,
 
+	/// Rename or move a path (`fs.rename`, `File_Move`).
 	FsRename,
 
+	/// Execute a registered command via `Commands::Execute`.
 	CommandsExecute,
 
+	/// Execute a registered command via `Commands::ExecuteCommand`.
 	ExecuteCommand,
 
+	/// Unregister a command via `Commands::UnregisterCommand`.
 	UnregisterCommand,
 
+	/// Show an open-file dialog.
 	ShowOpenDialog,
 
+	/// Show a save-file dialog.
 	ShowSaveDialog,
 
+	/// Show a text-input dialog.
 	ShowInputBox,
 
+	/// Open a URL through the native shell.
 	OpenExternal,
 
+	/// Show a document in the editor.
 	ShowTextDocument,
 
+	/// Show an information message.
 	ShowInformation,
 
+	/// Show a warning message.
 	ShowWarning,
 
+	/// Show an error message.
 	ShowError,
 
+	/// Create a status-bar item.
 	CreateStatusBarItem,
 
+	/// Set a status-bar item's text.
 	SetStatusBarText,
 
+	/// Create a webview panel.
 	CreateWebviewPanel,
 
+	/// Set a webview panel's HTML.
 	SetWebviewHTML,
 
+	/// Find files in the workspace.
 	FindFiles,
 
+	/// Search text in workspace files.
 	FindTextInFiles,
 
+	/// Open a document.
 	OpenDocument,
 
+	/// Save all open documents.
 	SaveAll,
 
+	/// Apply a workspace edit.
 	ApplyEdit,
 
+	/// Read a secret.
 	GetSecret,
 
+	/// Store a secret.
 	StoreSecret,
 
+	/// Delete a secret.
 	DeleteSecret,
 
+	/// Read a file by URI.
 	ReadFileURI,
 
+	/// Write a file by URI.
 	WriteFileURI,
 
+	/// Stat a path by URI.
 	StatURI,
 
+	/// List a directory by URI.
 	ReaddirURI,
 
+	/// Prepare a call-hierarchy root.
 	CallHierarchy,
 
+	/// Prepare a type-hierarchy root.
 	TypeHierarchy,
 }
 
+/// Lazy method-name and alias table mapping wire names to `Route` variants.
 static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	HashMap::from([
 		// ---- File System ---- (Cocoon FileSystemService uses these paths)
@@ -153,12 +200,11 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("storeSecret", Route::StoreSecret),
 		("deleteSecret", Route::DeleteSecret),
 		// ---- FS aliases (Cocoon MountaingRPCClient uses different key names)
-		// ----
 		("readFile", Route::ReadFileURI),
 		("writeFile", Route::WriteFileURI),
 		("stat", Route::StatURI),
 		("readdir", Route::ReaddirURI),
-		// ---- Call Hierarchy / Type Hierarchy (T1.5 Approach A) ----
+		// ---- Call Hierarchy / Type Hierarchy ----
 		("$provideCallHierarchyItems", Route::CallHierarchy),
 		("prepareCallHierarchy", Route::CallHierarchy),
 		("$provideTypeHierarchyItems", Route::TypeHierarchy),
@@ -166,6 +212,7 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	])
 });
 
+/// Dispatch one `GenericRequest` by method name to its handler atom.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
