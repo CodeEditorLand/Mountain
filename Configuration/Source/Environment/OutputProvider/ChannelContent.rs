@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `AppendToChannel(<Env>, <ChannelId>, <Value>) -> Result<(),
-//!   Common::Enum>`: rejects values over 1 MB, appends to the channel buffer,
-//!   trims the head when the buffer would exceed 10 MB, then emits
+//!   Error_Common::Enum>`: rejects values over 1 MB, appends to the channel
+//!   buffer, trims the head when the buffer would exceed 10 MB, then emits
 //!   `OutputAppend`.
 //! - `ReplaceChannelContent(<Env>, <ChannelId>, <Value>) -> Result<(),
-//!   Common::Enum>`: replaces the buffer and emits `OutputReplace`.
-//! - `ClearChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: clears the
-//!   buffer and emits `OutputClear`.
+//!   Error_Common::Enum>`: replaces the buffer and emits `OutputReplace`.
+//! - `ClearChannel(<Env>, <ChannelId>) -> Result<(), Error_Common::Enum>`:
+//!   clears the buffer and emits `OutputClear`.
 //! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
 //!   the helper returns the payload out of `update` and emits after it; the
 //!   re-entrancy tests cover all three operations).
@@ -28,7 +28,7 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -49,7 +49,7 @@ pub(super) async fn AppendToChannel(
 	channel_identifier:String,
 
 	value:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Appending to channel: '{}'",
@@ -59,7 +59,7 @@ pub(super) async fn AppendToChannel(
 	// Validate input size to prevent memory exhaustion
 	if value.len() > 1_048_576 {
 		// 1MB limit per append
-		return Err(Common::Enum::InvalidArgument {
+		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Value".into(),
 			Reason:"Append value exceeds maximum size of 1MB".into(),
 		});
@@ -84,7 +84,7 @@ pub(super) async fn ReplaceChannelContent(
 	channel_identifier:String,
 
 	value:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Replacing content of channel: '{}'",
@@ -108,7 +108,7 @@ pub(super) async fn ClearChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Clearing channel: '{}'",
@@ -135,7 +135,7 @@ fn AppendToChannel_With<F>(
 	Value:&str,
 
 	Emit:F,
-) -> Result<(), Common::Enum>
+) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Mutated = Channels.update(ChannelIdentifier, |_, ChannelState| {
@@ -167,7 +167,9 @@ where
 
 			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload)
 				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction { Reason:Error }
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
 				});
 		},
 
@@ -192,7 +194,7 @@ fn ReplaceChannel<F>(
 	Value:&str,
 
 	Emit:F,
-) -> Result<(), Common::Enum>
+) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
@@ -206,7 +208,9 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReplace.AsStr(), Payload)
 				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction { Reason:Error }
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
 				});
 		},
 
@@ -229,7 +233,7 @@ fn ClearChannel_With<F>(
 	ChannelIdentifier:&str,
 
 	Emit:F,
-) -> Result<(), Common::Enum>
+) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
@@ -242,7 +246,11 @@ where
 	match Payload {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
-				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
+				|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				},
 			);
 		},
 

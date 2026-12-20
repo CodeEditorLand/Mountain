@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `RegisterChannel(<Env>, <Name>, <LanguageId>) -> Result<String,
-//!   Common::Enum>`: validates the name (non-empty, at most 256 bytes) and
-//!   language id (at most 64 bytes), inserts an `OutputChannelStateDTO` under
-//!   the channel name when absent, emits `OutputCreate`, and returns the name
-//!   as the channel identifier.
-//! - `DisposeChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: removes
-//!   the channel and emits `OutputDispose`.
+//!   Error_Common::Enum>`: validates the name (non-empty, at most 256 bytes)
+//!   and language id (at most 64 bytes), inserts an `OutputChannelStateDTO`
+//!   under the channel name when absent, emits `OutputCreate`, and returns the
+//!   name as the channel identifier.
+//! - `DisposeChannel(<Env>, <ChannelId>) -> Result<(), Error_Common::Enum>`:
+//!   removes the channel and emits `OutputDispose`.
 //! - Refuses an empty or overlong name or an overlong language id with
 //!   `InvalidArgument`; emit failures map to `UserInterfaceInteraction`
 //!   (mechanism: `Result`).
@@ -22,7 +22,7 @@
 //! - `DisposeChannel` ignores the removal result and emits `OutputDispose` even
 //!   for an unknown channel.
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -39,19 +39,19 @@ pub(super) async fn RegisterChannel(
 	name:String,
 
 	language_identifier:Option<String>,
-) -> Result<String, Common::Enum> {
+) -> Result<String, Error_Common::Enum> {
 	dev_log!("output", "[OutputProvider] Registering channel: '{}'", name);
 
 	// Validate channel name
 	if name.is_empty() {
-		return Err(Common::Enum::InvalidArgument {
+		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Name".into(),
 			Reason:"Channel name cannot be empty".into(),
 		});
 	}
 
 	if name.len() > 256 {
-		return Err(Common::Enum::InvalidArgument {
+		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Name".into(),
 			Reason:"Channel name exceeds maximum length of 256 characters"
 				.into(),
@@ -62,7 +62,7 @@ pub(super) async fn RegisterChannel(
 	match language_identifier {
 		Some(ref lang_id) => {
 			if lang_id.len() > 64 {
-				return Err(Common::Enum::InvalidArgument {
+				return Err(Error_Common::Enum::InvalidArgument {
 					ArgumentName:"LanguageIdentifier".into(),
 					Reason:"Language identifier exceeds maximum length of 64 \
 					        characters"
@@ -100,7 +100,9 @@ pub(super) async fn RegisterChannel(
 	env.ApplicationHandle
 		.emit(SkyEvent::Enum::OutputCreate.AsStr(), event_payload)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:Error.to_string(),
+			}
 		})?;
 
 	Ok(channel_identifier)
@@ -111,7 +113,7 @@ pub(super) async fn DisposeChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Disposing channel: '{}'",
@@ -130,6 +132,8 @@ pub(super) async fn DisposeChannel(
 			json!({ "channel": channel_identifier }),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:Error.to_string(),
+			}
 		})
 }

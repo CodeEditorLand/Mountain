@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `RevealChannel(<Env>, <ChannelId>, <PreserveFocus>) -> Result<(),
-//!   Common::Enum>`: sets `IsVisible = true` and emits `OutputReveal` with
-//!   `preserveFocus`.
-//! - `CloseChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: sets
+//!   Error_Common::Enum>`: sets `IsVisible = true` and emits `OutputReveal`
+//!   with `preserveFocus`.
+//! - `CloseChannel(<Env>, <ChannelId>) -> Result<(), Error_Common::Enum>`: sets
 //!   `IsVisible = false` and emits `OutputReveal` with `preserveFocus: true`
 //!   and `visible: false`.
 //! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
@@ -22,7 +22,7 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -42,7 +42,7 @@ pub(super) async fn RevealChannel(
 	channel_identifier:String,
 
 	preserve_focus:bool,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Revealing channel: '{}'",
@@ -71,7 +71,7 @@ pub(super) async fn CloseChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Closing channel: '{}'",
@@ -98,7 +98,7 @@ fn RevealChannel_With<F>(
 	PreserveFocus:bool,
 
 	Emit:F,
-) -> Result<(), Common::Enum>
+) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
@@ -115,7 +115,9 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction { Reason:Error }
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
 				});
 		},
 
@@ -138,7 +140,7 @@ fn CloseChannel_With<F>(
 	ChannelIdentifier:&str,
 
 	Emit:F,
-) -> Result<(), Common::Enum>
+) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
@@ -161,7 +163,9 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction { Reason:Error }
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
 				});
 		},
 
