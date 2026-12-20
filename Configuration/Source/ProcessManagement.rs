@@ -24,3 +24,6 @@ pub mod InitializationData;
 
 /// Node.js binary resolution for spawning Cocoon.
 pub mod NodeResolver;
+
+/// Vanilla Node server lifecycle for the `Workbench=Server` route.
+pub mod ServerManagement;

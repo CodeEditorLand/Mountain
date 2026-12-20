@@ -96,6 +96,8 @@ pub fn AppLifecycleSetup(
 
 	localhost_url:String,
 
+	Route:crate::Route::Struct,
+
 	scheduler:Arc<Scheduler>,
 
 	app_state:Arc<ApplicationState>,
@@ -110,6 +112,12 @@ pub fn AppLifecycleSetup(
 	}
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", localhost_url);
+
+	dev_log!(
+		"lifecycle",
+		"[Lifecycle] [Setup] {}",
+		crate::Route::Describe(&Route)
+	);
 
 	crate::IPC::WindServiceHandlers::Utilities::LocalhostURL::Set::Fn(
 		localhost_url.clone(),
@@ -196,7 +204,31 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[UI] [Window] Building main window...");
 
-	let MainWindow = WindowBuild(app, localhost_url.clone())?;
+	// Route branch: `Workbench=Server` launches the vanilla Node server
+	// (`serve.js --start-server`) before the window loads and points the
+	// webview at its URL; every other route leaves `ServerURL` empty.
+	let ServerURL = if crate::Route::Server_Branch(&Route) {
+		dev_log!(
+			"lifecycle",
+			"[Route] [Server] Workbench=Server: launching vanilla Node server..."
+		);
+
+		let Started = tauri::async_runtime::block_on(
+			crate::ProcessManagement::ServerManagement::Fn(&app_handle_for_setup),
+		)?;
+
+		dev_log!(
+			"lifecycle",
+			"[Route] [Server] Vanilla server URL={}",
+			Started
+		);
+
+		Started
+	} else {
+		String::new()
+	};
+
+	let MainWindow = WindowBuild(app, localhost_url.clone(), ServerURL, &Route)?;
 
 	#[cfg(feature = "DebugREPL")]
 	{
@@ -633,17 +665,26 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Wind Advanced Sync
 	// -------------------------------------------------------------------------
-	match WindSyncRegister(&app_handle_for_setup, Runtime.clone()) {
-		Err(e) => {
-			dev_log!(
-				"lifecycle",
-				"error: [Lifecycle] [IPC] Failed to initialize wind advanced \
-				 sync: {}",
-				e
-			);
-		},
+	if crate::Route::Uses_Shims(&Route) {
+		match WindSyncRegister(&app_handle_for_setup, Runtime.clone()) {
+			Err(e) => {
+				dev_log!(
+					"lifecycle",
+					"error: [Lifecycle] [IPC] Failed to initialize wind \
+					 advanced sync: {}",
+					e
+				);
+			},
 
-		Ok(_) => {},
+			Ok(_) => {},
+		}
+	} else {
+		dev_log!(
+			"lifecycle",
+			"[Route] Wind shims SKIPPED for {} (Workbench={})",
+			Route.Route,
+			crate::Route::Workbench::As_Str(Route.Workbench)
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -652,6 +693,8 @@ pub fn AppLifecycleSetup(
 	let PostSetupAppHandle = app_handle_for_setup.clone();
 
 	let PostSetupEnvironment = Environment.clone();
+
+	let PostSetupRoute = Route.clone();
 
 	tauri::async_runtime::spawn(async move {
 		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
@@ -763,7 +806,15 @@ pub fn AppLifecycleSetup(
 				// workbench loads without an extension host. Useful for
 				// bisecting whether typing-input regressions originate in
 				// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
-				if IsLandDisabled() {
+				if !crate::Route::Spawns_Cocoon(&PostSetupRoute) {
+					dev_log!(
+						"cocoon",
+						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+						crate::Route::ExtensionHost::As_Str(
+							PostSetupRoute.ExtensionHost
+						)
+					);
+				} else if IsLandDisabled() {
 					dev_log!(
 						"cocoon",
 						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \

@@ -610,6 +610,45 @@ the gate targets above pass.
 cargo run --release -p Mountain
 ```
 
+### Route (build organization) 🧭
+
+Mountain resolves one **Route record** at boot (`Mountain::Route::Resolve`) from
+the environment and refuses an invalid combination naming the field
+(`Invalid_Route: <Field>=<value>: ...`, exit code 2) before any service starts.
+Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
+(`Server`, `Static`, `Bundled`, `Sky`, `Embedded`, `RemoteWeb`, `Desktop`,
+`None`), `ExtensionHost` (`ServerNode`, `CocoonNode`, `CocoonInProcess`,
+`GroveWasm`, `WebWorker`, `None`), `Transport` (`ServerWS`, `TauriIPC`,
+`TauriChannel`, `TauriEvents`, `WebSocketDirect`, `ElectronIPC`, `None`) and
+`Compile` (`Server`, `Static`, `IPC`, `ExtensionHost`, `ExtensionHostWorker`,
+`Desktop`).
+
+| Env key               | Meaning                                                       |
+| --------------------- | ------------------------------------------------------------- |
+| `LandRoute`           | Preset name: `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Bundled`, `Static`, `Ipc`, `Embedded`, `Minimal`, `Worker`, `WorkerBrowser`, `Remote`, `Headless`, `Electron` |
+| `LandProfile`         | Existing build profile mapped onto a preset (`debug`, `debug-mountain`, `debug-electron`, `production`, `release`, `web-browser`, `bundler-preparation`, `debug-*-bundled`, `debug-server`, `debug-static`, `debug-ipc`, `debug-embedded`, `debug-minimal`, `debug-remote`, `debug-worker`, `debug-headless`, `production-*`, `release-*`); every profile and `.env.Land.*` overlay is preserved as a mapping |
+| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | Per-dimension overrides applied after the preset/profile |
+
+Route branches in the boot path:
+
+- `Workbench=Server` (R2): launches the vanilla Node server
+  (`Element/Rest/Target/Microsoft/VSCode/serve.js --start-server --host 127.0.0.1
+  --port <LandServerPort|free> --without-connection-token
+  --accept-server-license-terms --server-data-dir <dir>`), waits for health, sets
+  the webview URL to the server URL (`http://127.0.0.1:<port>/?folder=...`), skips
+  Cocoon, the `land://` DNS shim, the Mist WebSocket and Wind sync, and kills the
+  server on exit (`ProcessManagement::ServerManagement`).
+- `Workbench=Static`/`Bundled`/`Sky` (R4/R3/R3b): current behaviour - localhost
+  plugin, static/bundled workbench, Cocoon unless `ExtensionHost=None` or
+  `Disable=true`, Wind shims when `Workbench` is `Static`/`Sky`/`Bundled`/
+  `Embedded`.
+- `Transport=TauriChannel` (R5): Cocoon runs with the vanilla
+  `IMainProcessService`/`ChannelClient` framing over Tauri IPC.
+- `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
+  localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
+- `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip
+  the Wind shims and localhost plugin.
+
 ### Key Dependencies 🧩
 
 | Crate / Package        | Purpose                                                  |

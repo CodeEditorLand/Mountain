@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `WindowBuild(<Application>, <LocalhostURL>) -> Result<WebviewWindow<Wry>,
-//!   Box<dyn Error>>`: builds the hidden `main` webview window at the initial
-//!   URL, installs the diagnostic and Cmd+Z/Cmd+Y initialization scripts,
-//!   applies the macOS overlay titlebar or Windows/Linux borderless decoration,
-//!   and enables devtools hooks when `Inspect` or `DebugServer` is set in debug
-//!   builds.
-//! - `BuildInitialURL(<LocalhostURL>) -> String`: appends `?folder=<path>` from
-//!   `RecentlyOpened.json` when the path resolves to a directory, else returns
-//!   `<LocalhostURL>/index.html`.
+//! - `WindowBuild(<Application>, <LocalhostURL>, <ServerURL>, <Route>) ->
+//!   Result<WebviewWindow<Wry>, Box<dyn Error>>`: builds the hidden `main`
+//!   webview window at the route's initial target (`WebviewUrl::App` for
+//!   `Workbench=Embedded`, the vanilla server URL for `Workbench=Server`,
+//!   otherwise the localhost URL), installs the diagnostic and Cmd+Z/Cmd+Y
+//!   initialization scripts, applies the macOS overlay titlebar or
+//!   Windows/Linux borderless decoration, and enables devtools hooks when
+//!   `Inspect` or `DebugServer` is set in debug builds.
+//! - `FolderQuery() -> String`: returns `folder=<encoded>` from
+//!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
+//!   `Route::Initial_URL` turns it into the route-specific URL.
 //! - Refuses a missing or malformed recent-folder record by falling back to
 //!   plain `index.html` (mechanism: `match`/early return); propagates URL parse
 //!   and window build errors (mechanism: `Result`).
@@ -19,9 +21,9 @@
 //!
 //! - Does not show the window, open DevTools automatically, or wait for the
 //!   frontend ready signal; `AppLifecycle` owns those steps.
-//! - `BuildInitialURL` reads only the first resolvable workspace entry.
+//! - `FolderQuery` reads only the first resolvable workspace entry.
 //!
-//! Implementation detail: `BuildInitialURL` is used only by `WindowBuild`.
+//! Implementation detail: `FolderQuery` is used only by `WindowBuild`.
 
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 
@@ -45,6 +47,10 @@ pub fn WindowBuild(
 	Application:&mut App,
 
 	LocalhostURL:String,
+
+	ServerURL:String,
+
+	Route:&crate::Route::Struct,
 ) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
@@ -56,7 +62,16 @@ pub fn WindowBuild(
 	// has to boot twice and the second pass often loses references
 	// to the first). Using `?folder=...` in the initial URL skips
 	// that destructive round-trip.
-	let InitialURL = BuildInitialURL(&LocalhostURL);
+	let Query = FolderQuery();
+
+	let InitialTarget = if crate::Route::Embedded_Branch(Route) {
+		WebviewUrl::App("index.html".into())
+	} else {
+		let InitialURL =
+			crate::Route::Initial_URL(Route, &LocalhostURL, &ServerURL, &Query);
+
+		WebviewUrl::External(InitialURL.parse::<tauri::Url>()?)
+	};
 
 	// Configure window builder with base settings.
 	//
@@ -88,7 +103,7 @@ pub fn WindowBuild(
 	// is blocked.
 
 	let mut WindowBuilder =
-		WebviewWindowBuilder::new(Application, "main", WebviewUrl::External(InitialURL.parse::<tauri::Url>()?))
+		WebviewWindowBuilder::new(Application, "main", InitialTarget)
 			.use_https_scheme(false)
 			.initialization_script(r#"(function() {
 		if (window.__MOUNTAIN_TAURI_DIAG) { return; }
@@ -249,23 +264,20 @@ pub fn WindowBuild(
 	Ok(WindowBuilder.build()?)
 }
 
-/// Build the initial webview URL, optionally appending `?folder=<path>`
-/// when `~/.fiddee/workspaces/RecentlyOpened.json` has an entry for the
-/// previous session's workspace. Falls back to plain `index.html` if the file
-/// is missing, malformed, has no resolvable path, or the path is not a
+/// Builds the recent-folder query (`folder=<encoded>`), or `""` when
+/// `~/.fiddee/workspaces/RecentlyOpened.json` has no entry for the previous
+/// session's workspace, the file is missing/malformed, or the path is not a
 /// directory.
 ///
 /// The returned string is already URL-encoded and safe to feed to
-/// `WebviewUrl::External`.
-fn BuildInitialURL(LocalhostURL:&str) -> String {
-	let Base = format!("{}/index.html", LocalhostURL);
-
-	let Recent = M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return Base));
+/// `Route::Initial_URL`.
+fn FolderQuery() -> String {
+	let Recent = M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
 
 	let Workspaces = match M!(Recent |> Key("workspaces") |> Listed) {
 		Some(Array) if !Array.is_empty() => Array,
 
-		_ => return Base,
+		_ => return String::new(),
 	};
 
 	// VS Code's Recently-Opened record can store the folder under a few
@@ -301,7 +313,7 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 	};
 
 	let FolderPath =
-		M!(Take_Some_Or(Workspaces.iter().find_map(Probe), Path, return Base));
+		M!(Take_Some_Or(Workspaces.iter().find_map(Probe), Path, return String::new()));
 
 	// Strip any `file://` scheme so the query param is a plain path
 	// the workbench will stringify into a `file:` URI itself; leaving
@@ -333,14 +345,10 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 	};
 
 	if !std::path::Path::new(&Normalised).is_dir() {
-		return Base;
+		return String::new();
 	}
 
-	format!(
-		"{}/?{}",
-		LocalhostURL,
-		url::form_urlencoded::Serializer::new(String::new())
-			.append_pair("folder", &Normalised)
-			.finish()
-	)
+	url::form_urlencoded::Serializer::new(String::new())
+		.append_pair("folder", &Normalised)
+		.finish()
 }

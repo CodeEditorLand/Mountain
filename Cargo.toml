@@ -288,3 +288,7 @@ path = "Test/TileCohort.rs"
 [[test]]
 name = "Boundary"
 path = "Test/Boundary.rs"
+
+[[test]]
+name = "Route"
+path = "Test/Route.rs"

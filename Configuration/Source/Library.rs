@@ -121,6 +121,10 @@ pub mod Path;
 /// Override and Generated (`Water_Generated`).
 pub mod Tile;
 
+/// The build-organization Route record: presets, profile/overlay mappings,
+/// invariants and route branches.
+pub mod Route;
+
 /// The product-plane boundary gate: no research keys, driver crates or local
 /// classification ledgers in the product build (`Water_Generated`).
 pub mod Boundary;

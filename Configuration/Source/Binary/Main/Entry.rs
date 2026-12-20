@@ -421,6 +421,28 @@ pub fn Fn() {
 		};
 
 		// ---------------------------------------------------------------------
+		// [Boot] [Route] Resolve the build-organization route record. An invalid
+		// combination is refused naming the field before any service starts.
+		// ---------------------------------------------------------------------
+		let Route = match crate::Route::Resolve() {
+			Ok(Route) => Route,
+
+			Err(Cause) => {
+				dev_log!("lifecycle", "error: [Boot] [Route] {}", Cause);
+
+				eprintln!("{}", Cause);
+
+				std::process::exit(2);
+			},
+		};
+
+		dev_log!(
+			"lifecycle",
+			"[Boot] [Route] {}",
+			crate::Route::Describe(&Route)
+		);
+
+		// ---------------------------------------------------------------------
 		// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 		// Constants so spawned children (Cocoon Node, Sky webview)
 		// see the same OTLP config Mountain itself was built with -
@@ -560,16 +582,27 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		// [Boot] [Tauri] Builder setup (using TauriBuild module)
 		// ---------------------------------------------------------------------
-		let Builder = TauriBuild();
+		let mut Builder = TauriBuild().plugin(LoggingPlugin(log_level));
+
+		if crate::Route::Uses_Localhost(&Route) {
+			Builder = Builder.plugin(LocalhostPlugin(ServerPort));
+		} else {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
+				Route.Route,
+				crate::Route::Workbench::As_Str(Route.Workbench)
+			);
+		}
 
 		let Built = Builder
-			.plugin(LoggingPlugin(log_level))
-			.plugin(LocalhostPlugin(ServerPort))
 			.manage(AppStateArcForClosure.clone())
 			.setup({
 				let LocalhostURL = LocalhostURL.clone();
 
 				let ServerPortForClosure = ServerPort;
+
+				let RouteForClosure = Route.clone();
 
 				move |app:&mut App| {
 					dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
@@ -640,9 +673,10 @@ pub fn Fn() {
 						"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
 					);
 
-					let DNSAppHandle = app.handle().clone();
+					if crate::Route::Uses_Shims(&RouteForClosure) {
+						let DNSAppHandle = app.handle().clone();
 
-					tauri::async_runtime::spawn_blocking(move || {
+						tauri::async_runtime::spawn_blocking(move || {
 						let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
 							dev_log!(
 								"lifecycle",
@@ -690,6 +724,14 @@ pub fn Fn() {
 						// (0 on failure).
 						DNSAppHandle.manage(DNSPort(BoundPort));
 					});
+					} else {
+						dev_log!(
+							"lifecycle",
+							"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
+							RouteForClosure.Route,
+							crate::Route::Workbench::As_Str(RouteForClosure.Workbench)
+						);
+					}
 
 					// ---------------------------------------------------------
 					// [Mist WebSocket] Optional Sky↔Mountain direct transport
@@ -708,7 +750,9 @@ pub fn Fn() {
 					let TierWebSocketSetting = std::env::var("TierWebSocket")
 						.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
-					if TierWebSocketSetting == "Mist" {
+					if TierWebSocketSetting == "Mist"
+						&& crate::Route::Uses_Shims(&RouteForClosure)
+					{
 						dev_log!(
 							"lifecycle",
 
@@ -799,6 +843,8 @@ pub fn Fn() {
 						AppHandle.clone(),
 
 						LocalhostURL.clone(),
+
+						RouteForClosure.clone(),
 
 						SchedulerForClosure.clone(),
 
@@ -1267,6 +1313,10 @@ pub fn Fn() {
 						let app_handle_clone = app_handle.clone();
 
 						tokio::spawn(async move {
+							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping vanilla server...");
+
+							crate::ProcessManagement::ServerManagement::Stop();
+
 							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Shutting down ApplicationRunTime...");
 
 							let _ = RuntimeShutdown(&app_handle_clone).await;
