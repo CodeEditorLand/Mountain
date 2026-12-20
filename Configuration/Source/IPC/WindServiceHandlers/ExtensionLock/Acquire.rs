@@ -22,6 +22,7 @@
 //! cleanup; test names stay identities.
 
 use serde_json::{Value, json};
+
 use tokio::sync::oneshot;
 
 use super::Table::{DropState, ExtensionState, GrantNext, Map, Waiter};
@@ -29,6 +30,7 @@ use super::Table::{DropState, ExtensionState, GrantNext, Map, Waiter};
 /// Removes a queued waiter on drop and releases a lock that was granted but
 /// never observed.
 struct Guard {
+
 	/// Extension id whose table entry the guard cleans up.
 	ExtensionID:String,
 
@@ -40,6 +42,7 @@ struct Guard {
 }
 
 impl Drop for Guard {
+
 	fn drop(&mut self) {
 		if !self.Armed {
 			return;
@@ -68,6 +71,7 @@ impl Drop for Guard {
 /// Returns a parameter error when `requestId` or `extensionId` is missing or
 /// not a string, or when the waiter's channel is closed.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let RequestID = Arguments
 		.first()
 		.and_then(Value::as_str)
@@ -138,6 +142,7 @@ mod Test {
 	async fn second_acquire_waits_for_release() {
 		assert!(
 			Fn(vec![json!("req-a"), json!("ext.one")]).await.is_ok(),
+
 			"first acquire granted at once"
 		);
 
@@ -147,16 +152,19 @@ mod Test {
 
 		assert!(
 			!Second.is_finished(),
+
 			"second acquire waits behind the holder"
 		);
 
 		assert!(
 			Release::Fn(vec![json!("req-a")]).await.is_ok(),
+
 			"release succeeds"
 		);
 
 		assert!(
 			Second.await.expect("join").is_ok(),
+
 			"second acquire granted after release"
 		);
 
@@ -187,6 +195,7 @@ mod Test {
 
 		assert!(
 			Fn(vec![json!("req-e"), json!("ext.two")]).await.is_ok(),
+
 			"a fresh request acquires the freed lock"
 		);
 

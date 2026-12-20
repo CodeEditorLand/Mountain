@@ -38,6 +38,7 @@ use crate::{
 /// Returns an error string when the path or content is missing, the buffer
 /// format is unsupported, the write fails, or the post-write stat fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let ResourceArg = Arguments.get(0).ok_or("Missing file path")?;
 
 	// Capture the `external` field (full file:// URI) from the URI object
@@ -123,9 +124,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"vfs",
+
 		"file:write ok path={} bytes={} ms={}",
+
 		Path,
+
 		Bytes.len(),
+
 		Start.elapsed().as_millis()
 	);
 
@@ -137,7 +142,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptModelSaved".to_string(),
+
 			json!({ "uri": FileURI }),
 		)
 		.await
@@ -146,12 +153,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				if format!("{:?}", Error).contains("ClientNotConnected") {
 					dev_log!(
 						"vfs-verbose",
+
 						"[FileWriteNative] $acceptModelSaved skipped (Cocoon \
 						 not yet connected)"
 					);
 				} else {
 					dev_log!(
 						"vfs",
+
 						"warn: [FileWriteNative] $acceptModelSaved notify \
 						 failed: {:?}",
 						Error

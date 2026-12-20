@@ -15,7 +15,9 @@
 //! - Does not validate the key or value before calling the provider.
 //! - Does not distinguish keychain access failures from other provider errors.
 use tonic::{Response, Status};
+
 use Common::{Secret, Secret::Provider::Trait as _};
+
 use Vine::Generated::{Empty, StoreSecretRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -30,6 +32,7 @@ pub async fn Fn(
 
 	Request:StoreSecretRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] store_secret: key={}", Request.key);
 
 	match Service
@@ -42,8 +45,11 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] store_secret failed key={}: {}",
+
 				Request.key,
+
 				Error
 			);
 

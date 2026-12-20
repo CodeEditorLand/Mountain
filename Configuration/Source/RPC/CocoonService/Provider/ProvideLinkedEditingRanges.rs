@@ -16,8 +16,11 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
+
 use Vine::Generated::{
 	ProvideLinkedEditingRangesRequest,
 	ProvideLinkedEditingRangesResponse,
@@ -36,6 +39,7 @@ pub async fn Fn(
 
 	Request:ProvideLinkedEditingRangesRequest,
 ) -> Result<Response<ProvideLinkedEditingRangesResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing linked editing ranges");
 
 	let Position_ = Request.position.as_ref();
@@ -45,6 +49,7 @@ pub async fn Fn(
 			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 		)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+
 		Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 
@@ -73,6 +78,7 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"Linked editing ranges failed: {}",
+
 				Error
 			)))
 		},

@@ -28,6 +28,7 @@ use crate::{
 /// # Errors
 /// Never returns `Err`; the `Result` matches the Tauri command call shape.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Starting periodic service discovery");
 
 	let Registry = Reporter.service_registry.read().await;
@@ -51,6 +52,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
+
 						"error: [StatusReporter] Periodic service discovery \
 						 failed: {}",
 						Error

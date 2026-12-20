@@ -26,6 +26,7 @@ use Store::Discard;
 
 /// Root of Mountain's hand-authored source tree.
 fn SourceRoot() -> PathBuf {
+
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source")
@@ -33,6 +34,7 @@ fn SourceRoot() -> PathBuf {
 
 /// Collects every `*.rs` file under `Dir` into `Out`.
 fn Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -50,6 +52,7 @@ fn Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 /// Scans Mountain's source tree for raw null returns and typed acks.
 fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
+
 	let Root = SourceRoot();
 
 	let mut Paths = Vec::new();
@@ -90,14 +93,20 @@ fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
 /// Asserts no raw `Ok(Value::Null)` / `Ok(json!(null))` remains.
 #[test]
 fn Source_Has_No_Silent_Null() {
+
 	let (Silent, Typed, SilentFiles) = Scan_Tree();
 
 	assert!(
 		Silent == 0,
+
 		"silent null returns {} across {} file(s) (typed acks {}): {:?}",
+
 		Silent,
+
 		SilentFiles.len(),
+
 		Typed,
+
 		SilentFiles
 	);
 }
@@ -105,10 +114,12 @@ fn Source_Has_No_Silent_Null() {
 /// Asserts the typed acknowledgement form is actually used.
 #[test]
 fn Typed_Acks_Are_Present() {
+
 	let (_Silent, Typed, _SilentFiles) = Scan_Tree();
 
 	assert!(
 		Typed > 0,
+
 		"expected at least one Discard::Ack call in Mountain source"
 	);
 }

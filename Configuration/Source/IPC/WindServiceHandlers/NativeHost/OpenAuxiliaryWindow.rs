@@ -22,6 +22,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
+
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 
 /// Monotonic label suffix so a closed window's label is never reused.
@@ -36,6 +37,7 @@ static NEXT_AUX:AtomicU64 = AtomicU64::new(1);
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {
+
 	let Main = ApplicationHandle
 		.get_webview_window("main")
 		.ok_or_else(|| String::from("openAuxiliaryWindow: no main window"))?;
@@ -44,7 +46,9 @@ pub async fn Fn(
 
 	let _Window = WebviewWindowBuilder::new(
 		&ApplicationHandle,
+
 		&Label,
+
 		WebviewUrl::External(Main.url().map_err(|Error| {
 			format!("openAuxiliaryWindow: main URL unavailable: {Error}")
 		})?),

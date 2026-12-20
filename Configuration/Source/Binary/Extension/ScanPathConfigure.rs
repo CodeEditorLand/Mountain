@@ -46,8 +46,10 @@ use crate::{
 pub fn ScanPathConfigure(
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<Vec<PathBuf>, String> {
+
 	dev_log!(
 		"extensions",
+
 		"[Extensions] [ScanPaths] Locking ExtensionScanPaths..."
 	);
 
@@ -62,12 +64,14 @@ pub fn ScanPathConfigure(
 	if SkipBuiltins {
 		dev_log!(
 			"extensions",
+
 			"[Extensions] [ScanPaths] Skip=true - skipping all built-in \
 			 paths, keeping user path"
 		);
 	} else {
 		dev_log!(
 			"extensions",
+
 			"[Extensions] [ScanPaths] Adding default scan paths..."
 		);
 	}
@@ -83,7 +87,9 @@ pub fn ScanPathConfigure(
 				if OverridePath.exists() {
 					dev_log!(
 						"extensions",
+
 						"[Extensions] [ScanPaths] + {} (Ship)",
+
 						OverridePath.display()
 					);
 
@@ -91,6 +97,7 @@ pub fn ScanPathConfigure(
 				} else {
 					dev_log!(
 						"extensions",
+
 						"warn: [Extensions] [ScanPaths] Ship={} does not \
 						 exist; ignoring",
 						Override
@@ -149,6 +156,7 @@ pub fn ScanPathConfigure(
 
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} \
 								 (Static/Application canonical)",
 								StaticAppExtPath.display()
@@ -167,6 +175,7 @@ pub fn ScanPathConfigure(
 						if ResourcesPath.exists() {
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (legacy flat \
 								 resources)",
 								ResourcesPath.display()
@@ -183,7 +192,9 @@ pub fn ScanPathConfigure(
 
 						dev_log!(
 							"extensions",
+
 							"[Extensions] [ScanPaths] + {}",
+
 							ResourcesAppPath.display()
 						);
 
@@ -195,7 +206,9 @@ pub fn ScanPathConfigure(
 
 						dev_log!(
 							"extensions",
+
 							"[Extensions] [ScanPaths] + {}",
+
 							LocalPath.display()
 						);
 
@@ -222,6 +235,7 @@ pub fn ScanPathConfigure(
 
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (Sky Target, \
 								 repo-layout)",
 								SkyTargetPath.display()
@@ -241,6 +255,7 @@ pub fn ScanPathConfigure(
 						if DependencyPath.exists() {
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (VS Code \
 								 Dependency, repo-layout)",
 								DependencyPath.display()
@@ -272,7 +287,9 @@ pub fn ScanPathConfigure(
 
 			dev_log!(
 				"extensions",
+
 				"[Extensions] [ScanPaths] + {} (Lodge)",
+
 				OverridePath.display()
 			);
 
@@ -286,7 +303,9 @@ pub fn ScanPathConfigure(
 
 			dev_log!(
 				"extensions",
+
 				"[Extensions] [ScanPaths] + {} (User)",
+
 				UserExtensionPath.display()
 			);
 
@@ -305,6 +324,7 @@ pub fn ScanPathConfigure(
 					if LandLegacy.is_dir() {
 						dev_log!(
 							"extensions",
+
 							"[Extensions] [ScanPaths] + {} (User legacy \
 							 ~/.land)",
 							LandLegacy.display()
@@ -337,7 +357,9 @@ pub fn ScanPathConfigure(
 
 				dev_log!(
 					"extensions",
+
 					"[Extensions] [ScanPaths] + {} (Extend)",
+
 					ExtraPath.display()
 				);
 
@@ -358,7 +380,9 @@ pub fn ScanPathConfigure(
 
 			dev_log!(
 				"extensions",
+
 				"[Extensions] [ScanPaths] + {} (Probe)",
+
 				DevPath.display()
 			);
 
@@ -372,7 +396,9 @@ pub fn ScanPathConfigure(
 
 	dev_log!(
 		"extensions",
+
 		"[Extensions] [ScanPaths] Configured: {:?}",
+
 		ScanPaths
 	);
 
@@ -384,6 +410,7 @@ pub fn ScanPathConfigure(
 /// without shell expansion (e.g. in `.env` files, GUI launchers, sidecar
 /// manifests). Leaves absolute and relative paths untouched.
 fn ExpandUserPath(Raw:&str) -> PathBuf {
+
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
 			match dirs::home_dir() {

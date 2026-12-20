@@ -21,6 +21,7 @@ use crate::IPC::WindServiceHandlers::NativeDialog::DialogFilter::DialogFilter;
 ///
 /// Malformed entries and entries with no string extensions are skipped.
 pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
+
 	M!(Options
 		|> Key("filters")
 		|> Listed

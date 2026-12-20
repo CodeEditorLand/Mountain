@@ -16,6 +16,7 @@
 //!   caller.
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use serde_json::{Value, json};
 
 use crate::{
@@ -29,6 +30,7 @@ use crate::{
 ///
 /// Returns `Err(String)` when the path argument is missing or the read fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 

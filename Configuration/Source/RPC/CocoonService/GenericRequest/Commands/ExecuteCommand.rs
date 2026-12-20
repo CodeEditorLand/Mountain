@@ -20,8 +20,11 @@
 //!   string for an absent/non-string id).
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Common::Command::{Executor, Executor::Trait as _};
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,11 +37,13 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let Params_JSON =
 		serde_json::to_string(&Params).unwrap_or_else(|_| "{}".to_string());
 
 	let Instruction = crate::Tile::Dispatch(
 		crate::VSCodeAPI::commands::executeCommand::SURFACE,
+
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());
@@ -65,7 +70,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				Error.to_string(),
 			)
 		},

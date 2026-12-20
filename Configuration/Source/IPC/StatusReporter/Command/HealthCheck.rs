@@ -34,6 +34,7 @@ use crate::{
 pub async fn mountain_perform_health_check(
 	app_handle:tauri::AppHandle,
 ) -> Result<HealthMonitor, String> {
+
 	dev_log!("lifecycle", "Tauri command: perform_health_check");
 
 	match app_handle.try_state::<Reporter>() {

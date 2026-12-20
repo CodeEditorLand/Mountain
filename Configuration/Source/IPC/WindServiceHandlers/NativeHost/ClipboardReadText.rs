@@ -18,6 +18,7 @@ use serde_json::{Value, json};
 
 /// Reads clipboard text, or `""` when the clipboard is unavailable.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	match arboard::Clipboard::new() {
 		Ok(mut Cb) => Ok(json!(M!(Cb.get_text() |> Default))),
 

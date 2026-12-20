@@ -38,6 +38,7 @@ const MaxBufferSize:usize = 10_000_000;
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct OutputChannelStateDTO {
+
 	/// Channel display name
 	#[serde(skip_serializing_if = "String::is_empty")]
 	pub Name:String,
@@ -55,6 +56,7 @@ pub struct OutputChannelStateDTO {
 }
 
 impl OutputChannelStateDTO {
+
 	/// Creates a new `OutputChannelStateDTO` with validation.
 	///
 	/// # Errors
@@ -69,6 +71,7 @@ impl OutputChannelStateDTO {
 		if Name.len() > MaxChannelNameLength {
 			return Err(format!(
 				"Channel name exceeds maximum length of {} bytes",
+
 				MaxChannelNameLength
 			));
 		}
@@ -105,6 +108,7 @@ impl OutputChannelStateDTO {
 		if (self.Buffer.len() + Content.len()) > MaxBufferSize {
 			return Err(format!(
 				"Buffer would exceed maximum size of {} bytes",
+
 				MaxBufferSize
 			));
 		}
@@ -139,6 +143,7 @@ impl OutputChannelStateDTO {
 
 /// Formats a byte count into a human-readable string.
 fn FormatBytes(Bytes:usize) -> String {
+
 	const Units:&[&str] = &["B", "KB", "MB", "GB"];
 
 	if Bytes == 0 {

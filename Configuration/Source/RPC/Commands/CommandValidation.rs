@@ -14,11 +14,13 @@
 pub struct Struct;
 
 impl Struct {
+
 	/// Creates a new validation handle.
 	pub fn new() -> Self { Self {} }
 }
 
 impl Default for Struct {
+
 	/// Returns a validation handle.
 	fn default() -> Self { Self::new() }
 }

@@ -17,6 +17,7 @@
 use std::sync::Arc;
 
 use Common::{Storage, Storage::Provider::Trait as _};
+
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -32,6 +33,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Key = M!(
 		Arguments
 			|> First

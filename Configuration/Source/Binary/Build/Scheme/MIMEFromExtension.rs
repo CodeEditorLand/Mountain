@@ -18,6 +18,7 @@
 
 /// Returns the MIME type for a file path by suffix.
 pub(crate) fn Fn(Path:&str) -> &'static str {
+
 	if Path.ends_with(".js") || Path.ends_with(".mjs") {
 		"application/javascript"
 	} else if Path.ends_with(".css") {

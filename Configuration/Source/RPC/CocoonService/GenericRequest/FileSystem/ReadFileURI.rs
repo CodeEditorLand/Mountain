@@ -17,11 +17,14 @@
 //! - Applies no encoding; bytes go through `Ok::Fn` as serialised numbers.
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// Read a file by URI and return its bytes.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let URI = M!(Uri_Value(Params));
 
 	match tokio::fs::read(&URI).await {

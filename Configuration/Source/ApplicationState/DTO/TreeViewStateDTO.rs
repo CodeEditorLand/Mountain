@@ -46,6 +46,7 @@ const MaxBadgeLength:usize = 2048;
 /// provider. Not serialisable because `Provider` holds `Arc<dyn Trait>`.
 #[derive(Clone)]
 pub struct TreeViewStateDTO {
+
 	/// The unique identifier for this tree view.
 	pub ViewIdentifier:String,
 
@@ -83,6 +84,7 @@ pub struct TreeViewStateDTO {
 }
 
 impl TreeViewStateDTO {
+
 	/// Creates a new `TreeViewStateDTO` with validation.
 	///
 	/// # Errors
@@ -106,6 +108,7 @@ impl TreeViewStateDTO {
 		if ViewIdentifier.len() > MaxViewIdentifierLength {
 			return Err(format!(
 				"View identifier exceeds maximum length of {} bytes",
+
 				MaxViewIdentifierLength
 			));
 		}
@@ -116,6 +119,7 @@ impl TreeViewStateDTO {
 				if SideCarID.len() > MaxSidecarIdentifierLength {
 					return Err(format!(
 						"SideCar identifier exceeds maximum length of {} bytes",
+
 						MaxSidecarIdentifierLength
 					));
 				}
@@ -148,6 +152,7 @@ impl TreeViewStateDTO {
 		if Message.len() > MaxMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
+
 				MaxMessageLength
 			));
 		}
@@ -166,6 +171,7 @@ impl TreeViewStateDTO {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
+
 				MaxTitleLength
 			));
 		}
@@ -184,6 +190,7 @@ impl TreeViewStateDTO {
 		if Description.len() > MaxDescriptionLength {
 			return Err(format!(
 				"Description exceeds maximum length of {} bytes",
+
 				MaxDescriptionLength
 			));
 		}
@@ -202,6 +209,7 @@ impl TreeViewStateDTO {
 		if Badge.len() > MaxBadgeLength {
 			return Err(format!(
 				"Badge exceeds maximum length of {} bytes",
+
 				MaxBadgeLength
 			));
 		}

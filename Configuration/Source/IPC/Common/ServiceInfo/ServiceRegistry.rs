@@ -33,6 +33,7 @@ use crate::IPC::Common::ServiceInfo::ServiceInfo;
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Services keyed by `ServiceInfo::Struct::Name`.
 	pub Services:HashMap<String, ServiceInfo::Struct>,
 
@@ -44,6 +45,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Build an empty registry with the given discovery interval.
 	pub fn new(DiscoveryInterval:Duration) -> Self {
 		Self {
@@ -101,6 +103,7 @@ impl Struct {
 }
 
 impl Default for Struct {
+
 	/// Build with a 60 s discovery interval.
 	fn default() -> Self { Self::new(Duration::from_secs(60)) }
 }

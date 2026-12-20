@@ -24,6 +24,7 @@
 /// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
 /// starts with `$scm:`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	MethodName == "vscode.diff"
 		|| MethodName == "$scm:openDiff"
 		|| MethodName.starts_with("$scm:")
@@ -32,7 +33,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, SourceControlManagement};
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -55,6 +58,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	dev_log!("scm", "[SCM] CreateEffect method={}", MethodName);
 
 	match MethodName {
@@ -155,7 +159,9 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				dev_log!(
 					"scm",
+
 					"[SCM] diff forwarding to sky://editor/diff params={:?}",
+
 					Parameters
 				);
 

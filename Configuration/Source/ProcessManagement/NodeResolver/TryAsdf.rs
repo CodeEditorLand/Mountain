@@ -23,6 +23,7 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns the asdf Node shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
+
 	let AsdfDataDir = std::env::var("ASDF_DATA_DIR").ok().or_else(|| {
 		std::env::var("HOME").ok().map(|H| {
 			PathBuf::from(H).join(".asdf").to_string_lossy().into_owned()

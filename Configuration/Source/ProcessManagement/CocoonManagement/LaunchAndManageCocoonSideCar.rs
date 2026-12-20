@@ -24,7 +24,9 @@
 use std::{process::Stdio, sync::Arc};
 
 use Common::Error::Common as Error_Common;
+
 use tauri::AppHandle;
+
 use tokio::process::Command;
 
 use crate::{
@@ -45,6 +47,7 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
+
 	let SideCarIdentifier = super::CocoonSideCarIdentifier.to_string();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
@@ -75,7 +78,9 @@ pub(crate) async fn Fn(
 				"Failed to spawn Cocoon with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
 				ResolvedNodeBinary.Path.display(),
+
 				ResolvedNodeBinary.Source.AsLabel(),
+
 				Error
 			),
 		}
@@ -87,7 +92,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Cocoon process spawned [PID: {}]",
+
 		ProcessID
 	);
 
@@ -100,6 +107,7 @@ pub(crate) async fn Fn(
 	// no gRPC connect/init/activation burst runs here.
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
 		 self-handshaking over RPCProtocol",
 		SideCarIdentifier
@@ -126,6 +134,7 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonManagement] Health monitor reset to active state"
 		);
 	}
@@ -143,6 +152,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Background health monitoring started"
 	);
 

@@ -30,7 +30,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use tauri::Wry;
 
 use crate::{Environment::CommandProvider::CommandHandler, dev_log};
@@ -38,6 +40,7 @@ use crate::{Environment::CommandProvider::CommandHandler, dev_log};
 /// Extension registry containing command registry and provider handle state.
 #[derive(Clone)]
 pub struct Registry {
+
 	/// Registered commands keyed by name.
 	pub CommandRegistry:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
@@ -52,9 +55,11 @@ pub struct Registry {
 }
 
 impl Default for Registry {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Initializing default extension registry..."
 		);
 
@@ -71,6 +76,7 @@ impl Default for Registry {
 }
 
 impl Registry {
+
 	/// Gets the next available unique identifier for a provider registration.
 	pub fn GetNextProviderHandle(&self) -> u32 {
 		let current = self.NextProviderHandle.load(AtomicOrdering::Relaxed);
@@ -78,6 +84,7 @@ impl Registry {
 		if current > u32::MAX / 2 {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionRegistry] GetNextProviderHandle near \
 				 overflow ({}); wrap is about to degenerate IDs",
 				current
@@ -109,7 +116,9 @@ impl Registry {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command registered: {}",
+
 			name_for_log
 		);
 	}
@@ -120,7 +129,9 @@ impl Registry {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command unregistered: {}",
+
 			name
 		);
 	}
@@ -137,7 +148,9 @@ impl Registry {
 		*guard = paths;
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan paths updated ({} paths)",
+
 			guard.len()
 		);
 	}
@@ -150,7 +163,9 @@ impl Registry {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan path added: {:?}",
+
 			path
 		);
 	}
@@ -188,7 +203,9 @@ impl Registry {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
+
 			Count
 		);
 	}
@@ -197,7 +214,9 @@ impl Registry {
 	pub fn EnableProposedAPI(&self, extension_id:String, api_name:String) {
 		let _ = self.EnabledProposedAPIs.update_or_insert(
 			extension_id,
+
 			Vec::new(),
+
 			|_, List, _| {
 				List.push(api_name);
 			},

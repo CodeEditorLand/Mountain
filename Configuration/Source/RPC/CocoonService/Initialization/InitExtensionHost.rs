@@ -17,6 +17,7 @@
 //! - A folder's index is its position in the request list.
 //! - Never returns `Err`.
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, InitExtensionHostRequest};
 
 use crate::{
@@ -31,24 +32,32 @@ pub async fn Fn(
 
 	Request:InitExtensionHostRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Initializing extension host with {} workspace folders",
+
 		Request.work_space_folders.len()
 	);
 
 	for Folder in &Request.work_space_folders {
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] Workspace folder: {} ({})",
+
 			Folder.name,
+
 			Folder.uri.as_ref().map(|U| &U.value).unwrap_or(&String::new())
 		);
 	}
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Configuration: {} keys",
+
 		Request.configuration.len()
 	);
 
@@ -76,7 +85,9 @@ pub async fn Fn(
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] Workspace folders stored: {}",
+
 			Request.work_space_folders.len()
 		);
 	}

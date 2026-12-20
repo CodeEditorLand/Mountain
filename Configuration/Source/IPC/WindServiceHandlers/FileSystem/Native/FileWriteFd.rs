@@ -25,6 +25,7 @@
 //! Test harness: `Test` holds the unit cases for `ExtractBytes`.
 
 use serde_json::{Value, json};
+
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 
 use crate::{
@@ -39,6 +40,7 @@ use crate::{
 /// wire. Returns `None` when the value is not one of those shapes or an index
 /// map is malformed.
 fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
+
 	match Data.as_array() {
 		Some(Array) => {
 			return Some(
@@ -73,7 +75,9 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 
 			// Uint8Array stringified as an index map: keys "0".."N-1".
 			if !Object.is_empty()
+
 				&& Object.keys().all(|K| K.bytes().all(|B| B.is_ascii_digit()))
+
 			{
 				let mut Bytes = vec![0u8; Object.len()];
 
@@ -104,6 +108,7 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 /// Returns `Err(String)` when the data argument cannot be decoded, the fd is
 /// zero or unknown, or the seek, write or flush fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Fd = ArgU64(&Arguments, 0);
 
 	let Position = ArgU64(&Arguments, 1);
@@ -156,9 +161,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"vfs-verbose",
+
 		"file:write fd={} pos={} wrote={}",
+
 		Fd,
+
 		Position,
+
 		Written
 	);
 
@@ -182,6 +191,7 @@ mod Test {
 	fn test_buffer_wrapper() {
 		assert_eq!(
 			ExtractBytes(&json!({ "buffer": [104, 105] })),
+
 			Some(vec![104, 105])
 		);
 	}
@@ -191,6 +201,7 @@ mod Test {
 	fn test_nested_buffer_wrapper() {
 		assert_eq!(
 			ExtractBytes(&json!({ "buffer": { "buffer": [104, 105] } })),
+
 			Some(vec![104, 105])
 		);
 	}
@@ -200,6 +211,7 @@ mod Test {
 	fn test_index_map() {
 		assert_eq!(
 			ExtractBytes(&json!({ "0": 104, "1": 105 })),
+
 			Some(vec![104, 105])
 		);
 	}

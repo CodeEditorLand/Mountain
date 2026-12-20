@@ -22,6 +22,7 @@ use serde_json::{Value, json};
 
 /// Returns `"idle"`, `"active"` or `"unknown"` from the platform idle timer.
 pub fn Fn() -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		use std::ffi::c_double;
@@ -43,11 +44,13 @@ pub fn Fn() -> Result<Value, String> {
 		let Idle = unsafe {
 			let Key = CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
+
 				kCGEventKeyDown,
 			);
 
 			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
+
 				kCGEventLeftMouseDown,
 			))
 		};

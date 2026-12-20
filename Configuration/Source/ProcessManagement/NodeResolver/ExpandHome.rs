@@ -16,6 +16,7 @@ use std::path::PathBuf;
 
 /// Expands a leading `~/` against `$HOME`, returning `Raw` unchanged otherwise.
 pub fn Fn(Raw:&str) -> PathBuf {
+
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
 			match std::env::var("HOME") {

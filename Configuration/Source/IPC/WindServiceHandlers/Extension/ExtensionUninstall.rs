@@ -19,6 +19,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
 
 use crate::{
@@ -41,6 +42,7 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match M!(Args
@@ -52,12 +54,14 @@ pub async fn Fn(
 			|> Child("id")
 			|> Texted
 			|> Map(str::to_owned))))
+
 	{
 		Some(Value) => Value,
 
 		None => {
 			dev_log!(
 				"extensions",
+
 				"extensions:uninstall no-op: Arguments[0] missing identifier"
 			);
 
@@ -126,6 +130,7 @@ pub async fn Fn(
 
 	match ApplicationHandle.emit(
 		"sky://extensions/uninstalled",
+
 		json!({
 			"identifier": Identifier,
 			"location": InstallDirectory.as_ref().map(|Value| M!(Value |> Lossy)),
@@ -134,7 +139,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: failed to emit sky://extensions/uninstalled: {}",
+
 				Error
 			);
 		},
@@ -146,7 +153,9 @@ pub async fn Fn(
 
 	otel_span!(
 		"extensions:uninstall:ok",
+
 		OTELStart,
+
 		&[("extension.identifier", Identifier.as_str())]
 	);
 

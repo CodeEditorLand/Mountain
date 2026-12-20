@@ -34,6 +34,7 @@ pub async fn RenderDevLog(
 
 	message:Option<String>,
 ) -> Result<(), String> {
+
 	let ResolvedTag = M!(Tag.or(tag) |> Default);
 
 	let ResolvedMessage = M!(Message.or(message) |> Default);

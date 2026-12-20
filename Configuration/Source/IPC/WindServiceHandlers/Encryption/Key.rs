@@ -34,6 +34,7 @@ static DerivedKey:OnceLock<Option<[u8; 32]>> = OnceLock::new();
 /// callers can propagate the failure instead of encrypting with a predictable
 /// constant.
 pub fn Fn() -> Result<[u8; 32], String> {
+
 	DerivedKey.get_or_init(ComputeKey).ok_or_else(|| {
 		"encryption unavailable: machine ID lookup failed".to_string()
 	})
@@ -42,11 +43,13 @@ pub fn Fn() -> Result<[u8; 32], String> {
 /// Computes `SHA-256("Land-Encryption-v1" + machine_id)`, or `None` when no
 /// machine id is available.
 fn ComputeKey() -> Option<[u8; 32]> {
+
 	let mut Key = [0u8; 32];
 
 	Key.copy_from_slice(
 		digest(
 			&SHA256,
+
 			format!("Land-Encryption-v1{}", ReadMachineID()?).as_bytes(),
 		)
 		.as_ref(),
@@ -57,11 +60,13 @@ fn ComputeKey() -> Option<[u8; 32]> {
 
 /// Reads the platform machine identifier, returning `None` when unavailable.
 fn ReadMachineID() -> Option<String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		match std::process::Command::new("ioreg")
 			.args(["-rd1", "-c", "IOPlatformExpertDevice"])
 			.output()
+
 		{
 			Ok(Out) => {
 				let S = String::from_utf8_lossy(&Out.stdout);
@@ -127,16 +132,21 @@ fn ReadMachineID() -> Option<String> {
 		match Command::new("reg")
 			.args([
 				"query",
+
 				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+
 				"/v",
+
 				"MachineGuid",
 			])
 			.output()
+
 		{
 			Ok(Out) => {
 				match String::from_utf8_lossy(&Out.stdout)
 					.lines()
 					.find(|L| L.contains("MachineGuid"))
+
 				{
 					Some(Line) => {
 						match Line.split_whitespace().last() {

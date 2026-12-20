@@ -31,8 +31,10 @@ pub type MappedEffect = Box<
 	dyn FnOnce(
 			Arc<ApplicationRunTime>,
 		)
+
 			-> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>
 		+ Send,
+
 >;
 
 /// Wraps an async body into the full `MappedEffect` closure boilerplate.

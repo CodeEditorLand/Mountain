@@ -15,6 +15,7 @@
 
 /// Returns `true` when `MethodName` is `Keybinding.GetResolved`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"Keybinding.GetResolved" => true,
 
@@ -29,7 +30,9 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
+
 use serde_json::Value;
+
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect;
@@ -45,6 +48,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Keybinding.GetResolved" => {
 			effect!(run_time, {

@@ -36,6 +36,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager};
 
 /// The main window's always-on-top flag, shared by toggle and query.
@@ -44,11 +45,13 @@ static AlwaysOnTop:AtomicBool = AtomicBool::new(false);
 /// `nativeHost:getWindowCount`: the number of open Tauri windows (at least 1
 /// while the app runs).
 pub fn Window_Count(ApplicationHandle:&AppHandle) -> Result<Value, String> {
+
 	Ok(json!(ApplicationHandle.webview_windows().len().max(1)))
 }
 
 /// `nativeHost:isWindowAlwaysOnTop`: the flag the toggle last set.
 pub fn Is_Always_On_Top() -> Result<Value, String> {
+
 	Ok(json!(AlwaysOnTop.load(Ordering::Relaxed)))
 }
 
@@ -56,6 +59,7 @@ pub fn Is_Always_On_Top() -> Result<Value, String> {
 pub fn Toggle_Always_On_Top(
 	ApplicationHandle:&AppHandle,
 ) -> Result<Value, String> {
+
 	let Next = !AlwaysOnTop.fetch_xor(true, Ordering::Relaxed);
 
 	match ApplicationHandle.get_webview_window("main") {
@@ -72,6 +76,7 @@ pub fn Toggle_Always_On_Top(
 /// `nativeHost:getCurrentThermalState`: `nominal`, `fair` or `serious` from
 /// `pmset -g therm` on macOS; `nominal` elsewhere.
 pub fn Thermal_State() -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Output =
@@ -113,6 +118,7 @@ pub fn Thermal_State() -> Result<Value, String> {
 
 /// `nativeHost:isAdmin`: whether the process runs as root (`id -u` == 0).
 pub fn Is_Admin() -> Result<Value, String> {
+
 	#[cfg(unix)]
 	{
 		let Output = std::process::Command::new("id").arg("-u").output();

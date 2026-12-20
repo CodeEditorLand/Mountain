@@ -23,6 +23,7 @@
 //! - Does not wait for or report peer acknowledgement.
 
 use serde_json::Value;
+
 use Vine::Error::VineError;
 
 /// Sends a fire-and-forget notification through the canonical Vine client.
@@ -40,6 +41,7 @@ pub async fn Fn(
 
 	Parameters:Value,
 ) -> Result<(), VineError> {
+
 	Vine::Client::SendNotification::Fn(SideCarIdentifier, Method, Parameters)
 		.await
 }

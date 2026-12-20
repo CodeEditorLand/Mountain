@@ -35,6 +35,7 @@ pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
 /// Returns a message naming the registry path when it cannot be read, or when
 /// it declares no event.
 pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let Path = Root.join(REGISTRY);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -71,6 +72,7 @@ pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 /// Returns a message when no emitted event name is found under
 /// `Configuration/Source`.
 pub fn Emitted(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let Files =
 		crate::Protocol::Feature::Files(&Root.join("Configuration/Source"));
 
@@ -84,6 +86,7 @@ pub fn Emitted(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 		syn::visit::Visit::visit_file(
 			&mut Found,
+
 			&M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue)),
 		);
 	}
@@ -102,23 +105,27 @@ pub fn Emitted(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 /// Returns the error from `Declared` or `Emitted` when either side yields no
 /// names.
 pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
+
 	let Declared = Declared(Root)?;
 
 	let Emitted = Emitted(Root)?;
 
 	Ok((
 		Emitted.difference(&Declared).cloned().collect(),
+
 		Declared.difference(&Emitted).cloned().collect(),
 	))
 }
 
 /// The emitted names a walk collects.
 struct Collector<'a> {
+
 	/// Emitted event names collected from literal `.emit` calls.
 	Names:&'a mut BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
+
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		let Literal = match (Node.method == "emit", Node.args.first()) {
 			(true, Some(syn::Expr::Lit(Each))) => {

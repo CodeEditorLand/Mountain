@@ -18,6 +18,7 @@
 //!   accepted from `session_data`.
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 /// Creates a collaboration session with full default permissions and returns
@@ -33,6 +34,7 @@ pub async fn MountainCreateCollaborationSession(
 
 	session_data:Value,
 ) -> Result<Value, String> {
+
 	// Extract session_id and permissions from the JSON object
 	let session_id = M!(session_data
 		|> Key("session_id")
@@ -71,6 +73,7 @@ pub async fn MountainCreateCollaborationSession(
 pub async fn MountainGetCollaborationSessions(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
+
 	let sessions =
 		crate::IPC::AdvancedFeatures::Sessions::mountain_get_collaboration_sessions(
 			app_handle,

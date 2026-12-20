@@ -55,6 +55,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
@@ -65,6 +66,7 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 /// Live toast ids recorded by `Show_Toast` and cleared by `Clear_Toast` or
 /// `Clear_Toasts`.
 fn Live_Toasts() -> &'static Mutex<Vec<String>> {
+
 	static Live:OnceLock<Mutex<Vec<String>>> = OnceLock::new();
 
 	Live.get_or_init(|| Mutex::new(Vec::new()))
@@ -73,12 +75,14 @@ fn Live_Toasts() -> &'static Mutex<Vec<String>> {
 /// Escape a string for an AppleScript double-quoted literal.
 #[cfg(target_os = "macos")]
 fn AppleScript_Escape(Text:&str) -> String {
+
 	Text.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
 /// `nativeHost:showToast(options)`: on macOS shows a notification banner and
 /// tracks the toast id; elsewhere reports unsupported.
 pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ID =
@@ -100,6 +104,7 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 			true => {
 				format!(
 					"display notification \"\" with title \"{}\"",
+
 					AppleScript_Escape(&Title)
 				)
 			},
@@ -107,7 +112,9 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 			false => {
 				format!(
 					"display notification \"{}\" with title \"{}\"",
+
 					AppleScript_Escape(&Body),
+
 					AppleScript_Escape(&Title)
 				)
 			},
@@ -143,6 +150,7 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `nativeHost:clearToast(id)`: forgets one live toast id.
 pub fn Clear_Toast(Arguments:&[Value]) -> Result<Value, String> {
+
 	let ID = ArgString(Arguments, 0);
 
 	let mut Guard = match Live_Toasts().lock() {
@@ -158,6 +166,7 @@ pub fn Clear_Toast(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `nativeHost:clearToasts`: forgets every live toast id.
 pub fn Clear_Toasts() -> Result<Value, String> {
+
 	let mut Guard = match Live_Toasts().lock() {
 		Ok(Guard) => Guard,
 
@@ -173,6 +182,7 @@ pub fn Clear_Toasts() -> Result<Value, String> {
 /// URL when it has that scheme, otherwise taken as a path) or an object with
 /// a string `path`.
 fn Path_From_Value(Value:&Value) -> Option<PathBuf> {
+
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -202,6 +212,7 @@ fn Path_From_Value(Value:&Value) -> Option<PathBuf> {
 /// Returns `Err` when argument 0 is not a usable path, when the target file
 /// cannot be created, or when finishing the archive fails.
 pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Target = Arguments
 		.first()
 		.and_then(Path_From_Value)
@@ -218,6 +229,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 		std::fs::File::create(&Target).map_err(|Error| {
 			format!(
 				"createZipFile: creating {} failed: {Error}",
+
 				Target.display()
 			)
 		})?,
@@ -241,6 +253,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 			_ => {
 				let Source = match Entry.get("source").and_then(Path_From_Value)
+
 				{
 					Some(Source) => Source,
 
@@ -291,6 +304,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 /// `nativeHost:cancelZipFile(operationId)`: zips are written synchronously,
 /// so there is nothing in flight to cancel.
 pub fn Cancel_Zip_File() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
@@ -299,6 +313,7 @@ pub fn Cancel_Zip_File() -> Result<Value, String> {
 pub fn Handle_Title_Double_Click(
 	ApplicationHandle:&AppHandle,
 ) -> Result<Value, String> {
+
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		match Window.is_maximized() {
 			Ok(true) => {
@@ -321,6 +336,7 @@ pub fn Set_Window_Ignore_Mouse_Events(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Ignore = ArgBool(Arguments, 0);
 
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
@@ -333,23 +349,27 @@ pub fn Set_Window_Ignore_Mouse_Events(
 /// `nativeHost:getMediaAccessStatus`: the platform TCC status is not queried
 /// here, so the answer is `unknown` (the caller falls back gracefully).
 pub fn Get_Media_Access_Status() -> Result<Value, String> {
+
 	Ok(json!("unknown"))
 }
 
 /// `nativeHost:getAppWindows`: answers `{ "kind": "systemPicker" }`; the
 /// platform-owned window picker is the supported shape on this host.
 pub fn Get_App_Windows() -> Result<Value, String> {
+
 	Ok(json!({ "kind": "systemPicker" }))
 }
 
 /// `nativeHost:syncSystemWideKeybindings`: no system-wide bindings are
 /// registered, so none failed.
 pub fn Sync_System_Wide_Keybindings() -> Result<Value, String> {
+
 	Ok(json!({ "failed": [] }))
 }
 
 /// `nativeHost:readProxyConfigWithPackage`: no package-level proxy config.
 pub fn Read_Proxy_Config_With_Package() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
@@ -359,25 +379,30 @@ pub fn Resolve_Proxy_With_Package() -> Result<Value, String> { Ok(json!([])) }
 /// `nativeHost:windowsGetStringRegKey`: no registry value is read; always
 /// `null`.
 pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:setWindowFolderLocation`: accepted, not persisted.
 pub fn Set_Window_Folder_Location() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:setWindowAssignmentContext`: accepted, not persisted.
 pub fn Set_Window_Assignment_Context() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:startTracing` / `stopTracing`: no trace session is recorded.
 pub fn Tracing() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
 /// `nativeHost:profileRenderer`: no V8 CPU profile is captured.
 pub fn Profile_Renderer() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }

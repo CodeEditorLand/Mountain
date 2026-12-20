@@ -32,7 +32,9 @@
 //! `PersistRecentlyOpened` as private helpers.
 
 use Common::IPC::SkyEvent;
+
 use serde_json::json;
+
 use Vine::Client;
 
 use crate::{
@@ -46,6 +48,7 @@ use crate::{
 /// Cocoon handler can pass the payload through to extension listeners without
 /// renaming fields.
 fn FolderToWire(Folder:&WorkSpaceFolderStateDTO) -> serde_json::Value {
+
 	json!({
 		"index": Folder.Index,
 		"name": Folder.GetDisplayName(),
@@ -64,6 +67,7 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 
 	Removed:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
@@ -78,15 +82,21 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 
 	dev_log!(
 		"workspaces",
+
 		"[LandFix:WsDelta] $deltaWorkSpaceFolders +{} -{} (first added={})",
+
 		AddedWire.len(),
+
 		RemovedWire.len(),
+
 		Added.first().map(|F| F.URI.as_str()).unwrap_or("<none>")
 	);
 
 	match Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"$deltaWorkSpaceFolders".to_string(),
+
 		json!({
 			"added": AddedWire,
 			"removed": RemovedWire,
@@ -99,6 +109,7 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] $deltaWorkSpaceFolders notification \
 				 failed: {}",
 				Error
@@ -117,6 +128,7 @@ pub fn UpdateWorkSpaceFoldersAndNotify(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
 	match Added.is_empty() && Removed.is_empty() {
@@ -135,9 +147,11 @@ pub fn UpdateWorkSpaceFoldersAndNotify(
 		Err(_) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] No tokio runtime available - delta \
 				 dropped ({} added, {} removed)",
 				Added.len(),
+
 				Removed.len()
 			)
 		},
@@ -155,6 +169,7 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	// `tauri::Emitter` was previously imported here because the body
 	// called `.emit(...)` directly. Now routed through `LogSkyEmit`
 	// (which imports `Emitter` itself), so the local import would be
@@ -185,7 +200,9 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	match LogSkyEmit(
 		ApplicationHandle,
+
 		SkyEvent::Enum::WorkSpacesChanged.AsStr(),
+
 		BroadcastPayload,
 	) {
 		Ok(()) => {},
@@ -193,6 +210,7 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] sky://workspaces/changed emit \
 				 failed: {}",
 				Error
@@ -222,6 +240,7 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 /// must not prevent the workspace change. The dotfile root is resolved
 /// through the `FiddeeRoot` atom so a future rename touches a single file.
 fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
+
 	match Added.is_empty() {
 		true => return,
 
@@ -254,6 +273,7 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 
 		Workspaces.insert(
 			0,
+
 			serde_json::json!({
 				"label": Folder.GetDisplayName(),
 				"uri": URI,

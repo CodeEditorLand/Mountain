@@ -21,8 +21,11 @@
 //!   `Flagged` + `Or`).
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -35,6 +38,7 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
 	let ViewColumn =

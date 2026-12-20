@@ -26,6 +26,7 @@ use crate::IPC::{
 /// Returns `Err(String)` when the path argument is missing or
 /// canonicalization fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path = extract_path_from_arg(Arguments.get(0).ok_or("Missing path")?)?;
 
 	let Canonical = tokio::fs::canonicalize(&Path)

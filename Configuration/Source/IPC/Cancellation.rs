@@ -41,7 +41,9 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::{
@@ -62,6 +64,7 @@ const InflightLimit:usize = 4096;
 /// family's own cancel verb already takes, not the correlation id.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
+
 	/// `search:cancel(searchID)` - flips the cooperative flag the ripgrep walk
 	/// polls per entry and aborts the spawned search task.
 	Search(u64),
@@ -77,6 +80,7 @@ pub enum Target {
 
 /// One admitted request, keyed by correlation id.
 pub struct InFlight {
+
 	/// Wire method that produced the request, kept for the cancel log line.
 	pub Command:String,
 
@@ -107,6 +111,7 @@ tokio::task_local! {
 
 /// What the gate decided for one invoke.
 pub struct Admission {
+
 	/// The id that arrived on the wire, normalised (blank ids become `None`).
 	pub CorrelationID:Option<String>,
 
@@ -133,6 +138,7 @@ pub struct Admission {
 /// of its own. An unrecognised id yields `""`, which makes the envelope's
 /// channel guard fall back to matching on the id alone.
 fn ChannelOf(ID:&str) -> String {
+
 	match ID.split('-').next() {
 		Some("wind") => "wind".to_string(),
 
@@ -155,6 +161,7 @@ pub fn Admit(
 
 	Command:&str,
 ) -> Admission {
+
 	let ID =
 		M!(Let_Some(CorrelationID.filter(|ID| !ID.trim().is_empty()), ID, {
 			return Admission {
@@ -172,7 +179,9 @@ pub fn Admit(
 
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),
+
 		Server,
+
 		{
 			// The server is registered before the first invoke in a live
 			// app; a miss here means the command ran outside that path.
@@ -199,9 +208,11 @@ pub fn Admit(
 			if Guard.contains(&(Channel.clone(), ID.to_string())) {
 				dev_log!(
 					"ipc",
+
 					"[Cancellation] refused {} - correlation id {} was \
 					 cancelled before dispatch",
 					Command,
+
 					ID
 				);
 
@@ -222,9 +233,11 @@ pub fn Admit(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [Cancellation] cancel registry poisoned ({}) - \
 				 admitting {} without a cancel-before-start check",
 				Error,
+
 				Command
 			);
 		},
@@ -241,6 +254,7 @@ pub fn Admit(
 	if Server.inflight_count.load(Ordering::Acquire) >= InflightLimit {
 		dev_log!(
 			"ipc",
+
 			"warn: [Cancellation] in-flight registry reached {} entries - \
 			 clearing to stay bounded",
 			InflightLimit
@@ -263,6 +277,7 @@ pub fn Admit(
 
 	let _ = Registry.insert(
 		ID.to_string(),
+
 		InFlight {
 			Bound:Arc::new(Mutex::new(Target::Unbound)),
 			Cancelled:Token.clone(),
@@ -289,6 +304,7 @@ pub fn Admit(
 /// True when the gate's token has been flipped - the dispatch task's first
 /// boundary check.
 pub fn IsCancelled(Token:&Option<Arc<AtomicBool>>) -> bool {
+
 	Token.as_ref().map(|Token| Token.load(Ordering::Acquire)).unwrap_or(false)
 }
 
@@ -301,6 +317,7 @@ pub async fn Scoped<F>(
 ) -> F::Output
 where
 	F: std::future::Future, {
+
 	match Scope {
 		Some((ID, Registry)) => {
 			CurrentRequest.scope((ID, Registry), Future).await
@@ -317,8 +334,10 @@ where
 /// paths, the WebSocket tier, direct router tests) - there is no envelope that
 /// could name it.
 pub fn BindCurrent(Target:Target) {
+
 	let Ok((ID, Registry)) = CurrentRequest
 		.try_with(|(ID, Registry)| (ID.clone(), Registry.clone()))
+
 	else {
 		return;
 	};
@@ -331,6 +350,7 @@ pub fn BindCurrent(Target:Target) {
 		return;
 	}))
 	.lock()
+
 	{
 		Ok(mut Guard) => {
 			*Guard = Target;
@@ -353,9 +373,12 @@ pub async fn Consume(
 
 	ID:&str,
 ) -> bool {
+
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),
+
 		Server,
+
 		{
 			return false;
 		}
@@ -370,10 +393,13 @@ pub async fn Consume(
 			.inflight_registry
 			.read(ID, |_, Entry| {
 				!Channel.is_empty()
+
 					&& !Entry.Channel.is_empty()
+
 					&& Entry.Channel != Channel
 			})
 			.unwrap_or(false)
+
 		{
 			return false;
 		}
@@ -387,7 +413,9 @@ pub async fn Consume(
 
 	let _ = Server.inflight_count.try_update(
 		Ordering::AcqRel,
+
 		Ordering::Acquire,
+
 		|N| Some(N.saturating_sub(1)),
 	);
 
@@ -420,9 +448,13 @@ pub async fn Consume(
 
 					dev_log!(
 						"search",
+
 						"[Cancellation] {} → search:cancel id={} ({})",
+
 						ID,
+
 						SearchID,
+
 						Entry.Command
 					);
 				},
@@ -440,9 +472,13 @@ pub async fn Consume(
 
 			dev_log!(
 				"git",
+
 				"[Cancellation] {} → git:cancel op={} ({})",
+
 				ID,
+
 				OperationID,
+
 				Entry.Command
 			);
 		},
@@ -450,9 +486,11 @@ pub async fn Consume(
 		Target::Unbound => {
 			dev_log!(
 				"ipc",
+
 				"[Cancellation] {} flagged; {} has no cooperative stop - it \
 				 will finish, its result is discarded",
 				ID,
+
 				Entry.Command
 			);
 		},
@@ -464,6 +502,7 @@ pub async fn Consume(
 /// Remove the request from the in-flight table once the handler returned. Safe
 /// to call after [`Consume`] already removed it.
 pub fn Settle(Admission:&Admission) {
+
 	let Some((ID, Registry)) = &Admission.Scope else {
 		return;
 	};

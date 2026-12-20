@@ -40,6 +40,7 @@ use super::Provider;
 /// Returns a message when `REGISTRATION` is missing, is not an array, has a
 /// malformed row, names a duplicate wire, or declares no row.
 pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
+
 	let Array = match Constant(Source)? {
 		syn::Expr::Reference(Each) => {
 			match &*Each.expr {
@@ -140,6 +141,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 
 /// The expression the `REGISTRATION` const declares.
 fn Constant(Source:&syn::File) -> Result<&syn::Expr, String> {
+
 	for Each in &Source.items {
 		let syn::Item::Const(Value) = Each else {
 			continue;

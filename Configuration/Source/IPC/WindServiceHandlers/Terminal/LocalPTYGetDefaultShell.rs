@@ -20,6 +20,7 @@ use serde_json::{Value, json};
 
 /// Returns the default shell path for the current platform.
 pub async fn Fn() -> Result<Value, String> {
+
 	#[cfg(unix)]
 	{
 		Ok(json!(std::env::var("SHELL").unwrap_or_else(|_| {
@@ -40,6 +41,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 		let PwshPath = format!(
 			"{}\\PowerShell\\7\\pwsh.exe",
+
 			M!(std::env::var("ProgramFiles") |> Default)
 		);
 
@@ -49,6 +51,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 		Ok(json!(format!(
 			"{}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+
 			SystemRoot
 		)))
 	}

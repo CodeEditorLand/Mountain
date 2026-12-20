@@ -18,6 +18,7 @@
 //! - Does not verify the target is a regular file before removal.
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
@@ -34,6 +35,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Argument = M!(Arguments |> First |> Clone |> Default);
 
 	let ConfigPath = M!(Text_Value(Argument, "configPath")).to_string();
@@ -62,10 +64,13 @@ pub async fn Fn(
 		.zip(UntitledDir.canonicalize().ok())
 		.map(|(T, U)| T.starts_with(U))
 		.unwrap_or(false)
+
 	{
 		dev_log!(
 			"workspaces",
+
 			"deleteUntitledWorkspace: rejected path outside untitled dir: {}",
+
 			ConfigPath
 		);
 

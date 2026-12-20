@@ -51,6 +51,7 @@ const SymlinkDirectory:&str = "/usr/local/bin";
 /// Returns `Err` when the executable path cannot be resolved, the symlink
 /// fails for a non-permission reason, or the macOS elevation attempt fails.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let ExePath = std::env::current_exe().map_err(|E| {
 		format!("installShellCommand: cannot get exe path: {E}")
 	})?;
@@ -59,8 +60,11 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"shell-cmd",
+
 		"installShellCommand: {} → {}",
+
 		Target.display(),
+
 		ExePath.display()
 	);
 
@@ -87,6 +91,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.env("SH_DST", Target.as_os_str())
 					.args([
 						"-e",
+
 						"do shell script (\"ln -sf \" & quoted form of \
 						 (system attribute \"SH_SRC\") & \" \" & quoted form \
 						 of (system attribute \"SH_DST\")) with administrator \
@@ -98,9 +103,11 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 						format!("installShellCommand: osascript failed: {E}")
 					})?
 					.success()
+
 				{
 					dev_log!(
 						"shell-cmd",
+
 						"installShellCommand: symlink created (elevated)"
 					);
 

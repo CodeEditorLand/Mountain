@@ -264,16 +264,23 @@ fn Grove_Service_Lifecycle() {
 
 #[test]
 fn Grove_Route_Table() {
+
 	for Command in [
 		"grove:registerService",
+
 		"grove:updateService",
+
 		"grove:heartbeat",
+
 		"grove:unregisterService",
+
 		"grove:getServiceInfo",
+
 		"grove:getAllServices",
 	] {
 		assert!(
 			Route(Command, &[]).is_some(),
+
 			"{Command} must route to a handler"
 		);
 	}
@@ -285,6 +292,7 @@ fn Grove_Route_Table() {
 
 #[test]
 fn Grove_Spine_Effect_Domain() {
+
 	use Mountain::Track::Effect::CreateEffectForRequest::Grove as Grove_Effect;
 
 	assert!(Grove_Effect::Matches("grove:registerService"));
@@ -296,15 +304,18 @@ fn Grove_Spine_Effect_Domain() {
 	assert!(
 		Grove_Effect::CreateEffect::<tauri::Wry>(
 			"grove:registerService",
+
 			json!({ "name": "grove-spine-effect-test" }),
 		)
 		.is_some_and(|Effect| Effect.is_ok()),
+
 		"grove:registerService must build a Spine effect"
 	);
 
 	assert!(
 		Grove_Effect::CreateEffect::<tauri::Wry>("storage:get", json!({}))
 			.is_none(),
+
 		"non-grove method must not match the Grove effect domain"
 	);
 }

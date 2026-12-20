@@ -15,13 +15,16 @@
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use Common::IPC::SkyEvent;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Relay a webview message as a `sky://webview/post-message` event.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
 
 	let Message = M!(
@@ -37,7 +40,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		SkyEvent::Enum::WebviewPostMessage.AsStr(),
+
 		json!({ "handle": Handle, "message": Message }),
 	);
 }

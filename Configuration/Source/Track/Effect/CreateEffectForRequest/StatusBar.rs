@@ -26,7 +26,9 @@
 
 /// Returns whether `MethodName` is a status-bar method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	MethodName.starts_with("$statusBar:")
+
 		|| MethodName == "$setStatusBarMessage"
 		|| MethodName == "$disposeStatusBarMessage"
 }
@@ -37,7 +39,9 @@ use Common::{
 	Environment::Requires::Trait as _,
 	StatusBar::{DTO::Struct, Provider::Trait},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -59,6 +63,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$statusBar:set" => {
 			effect!(run_time, {

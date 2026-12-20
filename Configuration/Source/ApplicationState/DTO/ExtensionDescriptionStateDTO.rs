@@ -21,6 +21,7 @@
 //!   contents.
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 /// Maximum length for extension name
@@ -46,6 +47,7 @@ const MaxActivationEvents:usize = 100;
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct ExtensionDescriptionStateDTO {
+
 	// --- Core Metadata ---
 	/// Extension identifier: { value: string, uuid?: string }
 	/// Not present in package.json - constructed from publisher.name after

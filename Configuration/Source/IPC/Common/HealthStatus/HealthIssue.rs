@@ -23,6 +23,7 @@ use crate::IPC::Common::HealthStatus::SeverityLevel;
 /// A tagged health issue with a human-readable description.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// High latency, carrying its description.
 	HighLatency(String),
 
@@ -46,6 +47,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Return the fixed severity of this issue tag.
 	pub fn Severity(&self) -> SeverityLevel::Enum {
 		match self {
@@ -69,11 +71,17 @@ impl Enum {
 	pub fn Description(&self) -> &str {
 		match self {
 			Enum::HighLatency(D)
+
 			| Enum::MemoryPressure(D)
+
 			| Enum::ConnectionLoss(D)
+
 			| Enum::QueueOverflow(D)
+
 			| Enum::SecurityViolation(D)
+
 			| Enum::PerformanceDegradation(D)
+
 			| Enum::Custom(D) => D,
 		}
 	}

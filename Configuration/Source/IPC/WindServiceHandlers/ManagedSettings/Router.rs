@@ -32,6 +32,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	match command {
 		Store::Vocabulary::IPC::File_Managed_Settings_Get_Raw_Managed_Settings => {
 			dev_log!("managedSettings", "{}", command);

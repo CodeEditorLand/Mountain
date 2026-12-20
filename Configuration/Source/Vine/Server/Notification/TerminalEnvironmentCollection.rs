@@ -40,6 +40,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 
 	Parameter:&Value,
 ) {
+
 	let Suffix = MethodName
 		.strip_prefix("terminal.envCollection.")
 		.unwrap_or(MethodName);
@@ -48,6 +49,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		TerminalEnvironmentCollection::ParsePayload(Parameter);
 
 	if ExtensionID.is_empty()
+
 		&& Suffix != "clear"
 		&& Suffix != "setPersistent"
 		&& Suffix != "setDescription"
@@ -57,7 +59,9 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		// extension can ever clear; refuse rather than corrupt state.
 		dev_log!(
 			"terminal",
+
 			"warn: [EnvCollection] {} called without extensionId - dropped",
+
 			Suffix
 		);
 
@@ -68,7 +72,9 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"replace" => {
 			TerminalEnvironmentCollection::Replace(
 				&ExtensionID,
+
 				Variable,
+
 				ValueStr,
 			)
 		},
@@ -76,7 +82,9 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"append" => {
 			TerminalEnvironmentCollection::Append(
 				&ExtensionID,
+
 				Variable,
+
 				ValueStr,
 			)
 		},
@@ -84,7 +92,9 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"prepend" => {
 			TerminalEnvironmentCollection::Prepend(
 				&ExtensionID,
+
 				Variable,
+
 				ValueStr,
 			)
 		},
@@ -98,6 +108,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"setPersistent" => {
 			TerminalEnvironmentCollection::SetPersistent(
 				&ExtensionID,
+
 				M!(Parameter |> Key("persistent") |> Flagged |> Or(false)),
 			);
 		},
@@ -105,6 +116,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"setDescription" => {
 			TerminalEnvironmentCollection::SetDescription(
 				&ExtensionID,
+
 				M!(Parameter
 				|> Key("description")
 				|> Texted
@@ -115,7 +127,9 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		Other => {
 			dev_log!(
 				"terminal",
+
 				"warn: [EnvCollection] unknown op '{}'",
+
 				Other
 			);
 		},

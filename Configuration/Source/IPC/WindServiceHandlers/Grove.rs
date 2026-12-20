@@ -44,6 +44,7 @@ use serde_json::{Value, json};
 
 /// One registered Grove service.
 struct Registered {
+
 	/// Normalised `ServiceRegistration` JSON.
 	Registration:Value,
 
@@ -53,6 +54,7 @@ struct Registered {
 
 /// Process-wide Grove service registry keyed by `service_id`.
 fn Registry() -> &'static Mutex<BTreeMap<String, Registered>> {
+
 	static Services:OnceLock<Mutex<BTreeMap<String, Registered>>> =
 		OnceLock::new();
 
@@ -61,6 +63,7 @@ fn Registry() -> &'static Mutex<BTreeMap<String, Registered>> {
 
 /// Epoch milliseconds.
 fn Now_Ms() -> u64 {
+
 	SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.map(|Delta| Delta.as_millis() as u64)
@@ -75,6 +78,7 @@ fn Result_Of(
 
 	Error:Option<String>,
 ) -> Value {
+
 	json!({
 		"error": Error,
 		"service_id": Service_ID,
@@ -85,6 +89,7 @@ fn Result_Of(
 
 /// Extracts the JSON payload from `Arguments[0]` (object/array or JSON string).
 fn Payload(Arguments:&[Value]) -> Option<Value> {
+
 	match Arguments.first()? {
 		Value::String(Text) => serde_json::from_str(Text).ok(),
 
@@ -96,6 +101,7 @@ fn Payload(Arguments:&[Value]) -> Option<Value> {
 
 /// Extracts the required `serviceId` string from a payload object.
 fn Service_Id(Payload:&Value) -> Option<String> {
+
 	Payload
 		.get("serviceId")
 		.or_else(|| Payload.get("service_id"))
@@ -106,6 +112,7 @@ fn Service_Id(Payload:&Value) -> Option<String> {
 
 /// Normalises `service_type` (variant name string or numeric tag).
 fn Normalize_Service_Type(Value:Option<&Value>) -> Result<String, String> {
+
 	match Value {
 		None | Some(Value::Null) => Ok("ExtensionHost".to_string()),
 
@@ -142,6 +149,7 @@ fn Normalize_Service_Type(Value:Option<&Value>) -> Result<String, String> {
 
 /// Normalises a `ServiceRegistration` object into the Grove wire shape.
 fn Normalize_Registration(Raw:&Value) -> Result<Value, String> {
+
 	let Object = Raw
 		.as_object()
 		.ok_or_else(|| "registration must be an object".to_string())?;
@@ -201,10 +209,13 @@ fn Normalize_Registration(Raw:&Value) -> Result<Value, String> {
 
 /// `grove:registerService`: stores a new registration and assigns an id.
 fn Register(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Some(Raw) = Payload(Arguments) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("missing ServiceRegistration payload".to_string()),
 		));
 	};
@@ -220,13 +231,16 @@ fn Register(Arguments:&[Value]) -> Result<Value, String> {
 	let Ok(mut Services) = Registry().lock() else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("grove registry lock poisoned".to_string()),
 		));
 	};
 
 	Services.insert(
 		Service_ID.clone(),
+
 		Registered { Last_Seen:Now_Ms(), Registration },
 	);
 
@@ -235,10 +249,13 @@ fn Register(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `grove:updateService`: replaces an existing service's registration.
 fn Update(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Some(Payload) = Payload(Arguments) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("missing update payload".to_string()),
 		));
 	};
@@ -246,7 +263,9 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Service_ID) = Service_Id(&Payload) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("update payload requires serviceId".to_string()),
 		));
 	};
@@ -254,7 +273,9 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Raw) = Payload.get("registration") else {
 		return Ok(Result_Of(
 			false,
+
 			Some(Service_ID),
+
 			Some("update payload requires registration".to_string()),
 		));
 	};
@@ -270,7 +291,9 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 	let Ok(mut Services) = Registry().lock() else {
 		return Ok(Result_Of(
 			false,
+
 			Some(Service_ID),
+
 			Some("grove registry lock poisoned".to_string()),
 		));
 	};
@@ -287,7 +310,9 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 		None => {
 			Ok(Result_Of(
 				false,
+
 				Some(Service_ID.clone()),
+
 				Some(format!("Unknown service: {}", Service_ID)),
 			))
 		},
@@ -296,10 +321,13 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `grove:heartbeat`: refreshes a service's last-seen time.
 fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Some(Payload) = Payload(Arguments) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("missing heartbeat payload".to_string()),
 		));
 	};
@@ -307,7 +335,9 @@ fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Service_ID) = Service_Id(&Payload) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("heartbeat payload requires serviceId".to_string()),
 		));
 	};
@@ -315,7 +345,9 @@ fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
 	let Ok(mut Services) = Registry().lock() else {
 		return Ok(Result_Of(
 			false,
+
 			Some(Service_ID),
+
 			Some("grove registry lock poisoned".to_string()),
 		));
 	};
@@ -330,7 +362,9 @@ fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
 		None => {
 			Ok(Result_Of(
 				false,
+
 				Some(Service_ID.clone()),
+
 				Some(format!("Unknown service: {}", Service_ID)),
 			))
 		},
@@ -339,10 +373,13 @@ fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `grove:unregisterService`: removes a service.
 fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Some(Payload) = Payload(Arguments) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("missing unregister payload".to_string()),
 		));
 	};
@@ -350,7 +387,9 @@ fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Service_ID) = Service_Id(&Payload) else {
 		return Ok(Result_Of(
 			false,
+
 			None,
+
 			Some("unregister payload requires serviceId".to_string()),
 		));
 	};
@@ -358,7 +397,9 @@ fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
 	let Ok(mut Services) = Registry().lock() else {
 		return Ok(Result_Of(
 			false,
+
 			Some(Service_ID),
+
 			Some("grove registry lock poisoned".to_string()),
 		));
 	};
@@ -369,7 +410,9 @@ fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
 		None => {
 			Ok(Result_Of(
 				false,
+
 				Some(Service_ID.clone()),
+
 				Some(format!("Unknown service: {}", Service_ID)),
 			))
 		},
@@ -378,6 +421,7 @@ fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `grove:getServiceInfo`: stored registration or the Grove placeholder.
 fn Get_Service_Info(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Some(Payload) = Payload(Arguments) else {
 		return Err("missing getServiceInfo payload".to_string());
 	};
@@ -404,6 +448,7 @@ fn Get_Service_Info(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `grove:getAllServices`: every stored registration.
 fn Get_All_Services() -> Result<Value, String> {
+
 	let Ok(Services) = Registry().lock() else {
 		return Err("grove registry lock poisoned".to_string());
 	};
@@ -420,6 +465,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"grove:registerService" => Some(Register(Arguments)),
 

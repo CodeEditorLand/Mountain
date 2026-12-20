@@ -17,8 +17,11 @@
 //! - Does not validate that the command exists; `Environment.ExecuteCommand`
 //!   owns resolution and its error becomes the `RpcError` message.
 use Common::Command::{Executor, Executor::Trait as _};
+
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{
 	ExecuteCommandRequest,
 	ExecuteCommandResponse,
@@ -37,18 +40,25 @@ pub async fn Fn(
 
 	Request:ExecuteCommandRequest,
 ) -> Result<Response<ExecuteCommandResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Executing command '{}' with {} arguments",
+
 		Request.command_id,
+
 		Request.arguments.len()
 	);
 
 	for (Index, Argument) in Request.arguments.iter().enumerate() {
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] Argument {}: {:?}",
+
 			Index,
+
 			Argument
 		);
 	}

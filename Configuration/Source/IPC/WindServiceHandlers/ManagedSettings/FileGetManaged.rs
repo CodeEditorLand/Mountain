@@ -26,6 +26,7 @@ use super::{FileGetRaw, Normalize};
 /// Returns an error only when `FileGetRaw` returns one; the current
 /// implementation never does.
 pub async fn Fn() -> Result<Value, String> {
+
 	let Raw = FileGetRaw::Fn().await?;
 
 	Ok(Normalize::Managed(&Raw))

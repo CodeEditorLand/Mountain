@@ -24,6 +24,7 @@ use serde_json::Value;
 /// - Object with `value` field (legacy serialised form).
 /// - Object with `Pattern` field (PascalCase variant).
 pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
+
 	M!(Pattern
 		|> Str
 		|> Map(str::to_string)
@@ -46,6 +47,7 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 /// `{ baseUri, pattern }`. When present, the file walk is restricted to
 /// `base`. Returns `None` for plain glob strings.
 pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
+
 	let Obj = Pattern.as_object()?;
 
 	match M!(Obj |> Key("base") |> Texted) {

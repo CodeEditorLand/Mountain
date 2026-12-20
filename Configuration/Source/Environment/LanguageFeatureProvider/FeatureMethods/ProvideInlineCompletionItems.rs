@@ -24,7 +24,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides inline completion items for the given position through the matching
@@ -42,9 +44,12 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
+
 		&document_uri,
+
 		ProviderType::Enum::InlineCompletion,
 	)
 	.await?;

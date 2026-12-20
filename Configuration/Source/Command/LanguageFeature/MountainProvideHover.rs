@@ -16,6 +16,7 @@
 //!   and URI parsing.
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Hover, dev_log};
@@ -33,10 +34,14 @@ pub async fn MountainProvideHover(
 
 	position:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing hover for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 

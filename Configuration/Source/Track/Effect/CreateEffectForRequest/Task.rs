@@ -26,6 +26,7 @@
 
 /// Returns whether `MethodName` is one of the task methods.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"Task.Fetch" | "Task.Execute" | "terminate_task" | "Task.Terminate" => {
 			true
@@ -36,7 +37,9 @@ pub fn Matches(MethodName:&str) -> bool {
 }
 
 use Common::IPC::DTO::Target;
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -59,6 +62,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Task.Fetch" => {
 			effect!(run_time, {
@@ -66,15 +70,20 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
+
 					Target::Enum::ExtHostTaskService,
+
 					"fetchTasks",
+
 					json!([filter]),
+
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
+
 						"warn: [Task.Fetch] extension did not answer ({:?}); \
 						 returning []",
 						error
@@ -91,15 +100,20 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
+
 					Target::Enum::ExtHostTaskService,
+
 					"executeTask",
+
 					json!([task]),
+
 					30000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
+
 						"warn: [Task.Execute] extension did not answer \
 						 ({:?}); returning null",
 						error
@@ -124,15 +138,20 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
+
 					Target::Enum::ExtHostTaskService,
+
 					"terminateTask",
+
 					json!([execution]),
+
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
+
 						"warn: [Task.Terminate] extension did not answer \
 						 ({:?}); treating as no-op",
 						error

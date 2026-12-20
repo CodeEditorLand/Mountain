@@ -27,6 +27,7 @@
 use tauri::http::response::{Builder, Response};
 
 use super::{BuildErrorResponse, MIMEFromExtension};
+
 use crate::dev_log;
 
 /// Resolves a `vscode-file://` request to an asset response.
@@ -39,6 +40,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
+
 	let URI = Request.uri().to_string();
 
 	// Per-asset-request line - every `<img src="vscode-file://...">` +
@@ -127,22 +129,29 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// renders as a transparent overlay over the workbench - the
 	// classic "blank webview" symptom.
 	if CleanPath.ends_with(".css")
+
 		&& CleanPath.starts_with("Static/Application/")
+
 	{
 		let LocalPath = format!(
 			"/Static/Application/{}",
+
 			CleanPath.trim_start_matches("Static/Application/")
 		);
 
 		let Body = format!(
 			"globalThis._LOAD_CSS_WORKER?.({:?}); export default {{}};",
+
 			LocalPath
 		);
 
 		dev_log!(
 			"scheme-assets",
+
 			"[LandFix:VSCodeFile] css-shim {} -> _LOAD_CSS_WORKER({})",
+
 			CleanPath,
+
 			LocalPath
 		);
 
@@ -170,29 +179,46 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	if [
 		"Volumes/",
+
 		"Users/",
+
 		"Library/",
+
 		"System/",
+
 		"Applications/",
+
 		"private/",
+
 		"tmp/",
+
 		"var/",
+
 		"etc/",
+
 		"opt/",
+
 		"home/",
+
 		"usr/",
+
 		"srv/",
+
 		"mnt/",
+
 		"root/",
 	]
 	.iter()
 	.any(|Prefix| CleanPath.starts_with(Prefix))
+
 	{
 		let AbsolutePath = format!("/{}", CleanPath);
 
 		dev_log!(
 			"scheme-assets",
+
 			"[LandFix:VSCodeFile] os-abs candidate {}",
+
 			AbsolutePath
 		);
 
@@ -212,7 +238,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				if IfNoneMatchSatisfied(Request, &Entry.ETag) {
 					dev_log!(
 						"scheme-assets",
+
 						"[LandFix:VSCodeFile] os-abs 304 {}",
+
 						AbsolutePath
 					);
 
@@ -225,6 +253,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					.and_then(|V| V.to_str().ok())
 					.map(|S| S.contains("br"))
 					.unwrap_or(false)
+
 				{
 					match Entry.AsBrotliSlice() {
 						Some(Slice) => (Slice.to_vec(), Some("br")),
@@ -237,11 +266,15 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 				dev_log!(
 					"scheme-assets",
+
 					"[LandFix:VSCodeFile] os-abs served {} ({}, {} bytes, \
 					 encoding={:?})",
 					AbsolutePath,
+
 					Entry.Mime,
+
 					Body.len(),
+
 					Encoding
 				);
 
@@ -279,7 +312,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [LandFix:VSCodeFile] os-abs not on disk: {}",
+
 					AbsolutePath
 				);
 			},
@@ -287,8 +322,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [LandFix:VSCodeFile] os-abs mmap failure {}: {}",
+
 					AbsolutePath,
+
 					Error
 				);
 			},
@@ -312,7 +350,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			if IfNoneMatchSatisfied(Request, &ETag) {
 				dev_log!(
 					"scheme-assets",
+
 					"[SchemeAssets] serve source=embedded path={} 304",
+
 					CleanPath
 				);
 
@@ -321,17 +361,25 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 			dev_log!(
 				"lifecycle",
+
 				"[LandFix:VSCodeFile] Serving (embedded) {} ({}, {} bytes)",
+
 				CleanPath,
+
 				Mime,
+
 				Asset.bytes.len()
 			);
 
 			dev_log!(
 				"scheme-assets",
+
 				"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
+
 				CleanPath,
+
 				Mime,
+
 				Asset.bytes.len()
 			);
 
@@ -355,6 +403,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)
 
 	match crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()
+
 	{
 		Some(Root) => {
 			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
@@ -372,7 +421,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					if IfNoneMatchSatisfied(Request, &Entry.ETag) {
 						dev_log!(
 							"scheme-assets",
+
 							"[LandFix:VSCodeFile] fs-mmap 304 {}",
+
 							CleanPath
 						);
 
@@ -385,6 +436,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						.and_then(|V| V.to_str().ok())
 						.map(|S| S.contains("br"))
 						.unwrap_or(false)
+
 					{
 						match Entry.AsBrotliSlice() {
 							Some(Slice) => (Slice.to_vec(), Some("br")),
@@ -397,11 +449,15 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 					dev_log!(
 						"lifecycle",
+
 						"[LandFix:VSCodeFile] Serving (fs-mmap) {} ({}, {} \
 						 bytes, encoding={:?})",
 						CleanPath,
+
 						Entry.Mime,
+
 						Body.len(),
+
 						Encoding
 					);
 
@@ -442,8 +498,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [LandFix:VSCodeFile] Failed to read {}: {}",
+
 						FilesystemPath.display(),
+
 						Error
 					);
 				},
@@ -455,8 +514,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
+
 		"warn: [LandFix:VSCodeFile] Not found: {} (resolved: {})",
+
 		URI,
+
 		CleanPath
 	);
 
@@ -483,6 +545,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 /// The prefixes are mutually exclusive, so one nested `match` applies the
 /// rewrite.
 fn NormalizePath(FilePath:&str) -> String {
+
 	let WithoutQuery = match FilePath.find(['?', '#']) {
 		Some(Index) => &FilePath[..Index],
 
@@ -519,10 +582,13 @@ fn NormalizePath(FilePath:&str) -> String {
 /// absolute-OS extension files, which can change on disk between sessions -
 /// stays on a short max-age and revalidates via `ETag` / `If-None-Match`.
 fn CacheControlFor(CleanPath:&str) -> &'static str {
+
 	if CleanPath.starts_with("Static/")
+
 		&& (CleanPath.ends_with(".js")
 			|| CleanPath.ends_with(".css")
 			|| CleanPath.ends_with(".woff2"))
+
 	{
 		"public, max-age=31536000, immutable"
 	} else {
@@ -537,6 +603,7 @@ fn IfNoneMatchSatisfied(
 
 	ETag:&str,
 ) -> bool {
+
 	Request
 		.headers()
 		.get("if-none-match")
@@ -555,6 +622,7 @@ fn IfNoneMatchSatisfied(
 /// `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy` with an
 /// empty body.
 fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
+
 	Builder::new()
 		.status(304)
 		.header("ETag", ETag)
@@ -570,6 +638,7 @@ fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 /// matches the mmap-cache `W/"<a>-<b>"` shape. Memoization is keyed only by
 /// path and does not invalidate when the bytes change.
 fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
+
 	use std::{hash::Hasher, sync::OnceLock};
 
 	use bbtree::BBTreeMap;

@@ -13,6 +13,7 @@
 //! - Does not inspect or retry failed messages.
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 /// Parses a JSON message from Wind and delegates it to the Tauri IPC server;
@@ -28,8 +29,10 @@ pub async fn MountainIPCReceiveMessage(
 
 	message:Value,
 ) -> Result<Value, String> {
+
 	crate::IPC::TauriIPCServer::mountain_ipc_receive_message(
 		app_handle,
+
 		M!(serde_json::from_value(message) |> Text)?,
 	)
 	.await?;

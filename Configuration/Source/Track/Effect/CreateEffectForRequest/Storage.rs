@@ -26,6 +26,7 @@
 
 /// Returns whether `MethodName` is one of the extension-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"Storage.Get" | "Storage.Set" | "Storage.GetItems" => true,
 
@@ -40,7 +41,9 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -57,6 +60,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Storage.Get" => {
 			effect!(run_time, {

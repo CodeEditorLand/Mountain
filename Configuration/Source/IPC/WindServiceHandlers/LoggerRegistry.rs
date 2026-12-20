@@ -33,6 +33,7 @@ use crate::dev_log;
 
 /// Process-wide registered loggers keyed by logger name.
 fn Registry() -> &'static Mutex<BTreeMap<String, Value>> {
+
 	static Loggers:OnceLock<Mutex<BTreeMap<String, Value>>> = OnceLock::new();
 
 	Loggers.get_or_init(|| Mutex::new(BTreeMap::new()))
@@ -40,6 +41,7 @@ fn Registry() -> &'static Mutex<BTreeMap<String, Value>> {
 
 /// Stores `Resource` under `Name`, replacing an existing entry.
 pub fn Register(Name:String, Resource:Value) {
+
 	if let Ok(mut Loggers) = Registry().lock() {
 		let _ = Loggers.insert(Name, Resource);
 	}
@@ -47,6 +49,7 @@ pub fn Register(Name:String, Resource:Value) {
 
 /// Removes the logger named `Name`; unknown names are a no-op.
 pub fn Deregister(Name:&str) {
+
 	if let Ok(mut Loggers) = Registry().lock() {
 		let _ = Loggers.remove(Name);
 	}
@@ -54,6 +57,7 @@ pub fn Deregister(Name:&str) {
 
 /// Returns every registered resource, sorted by logger name.
 pub fn List() -> Vec<Value> {
+
 	Registry()
 		.lock()
 		.map(|Loggers| Loggers.values().cloned().collect())
@@ -62,6 +66,7 @@ pub fn List() -> Vec<Value> {
 
 /// Drops every registration (tests).
 pub fn Clear() {
+
 	if let Ok(mut Loggers) = Registry().lock() {
 		Loggers.clear();
 	}
@@ -70,6 +75,7 @@ pub fn Clear() {
 /// Extracts the logger name from `Arguments[0]` (string or object
 /// `name`/`id`).
 fn Name_Of(Arguments:&[Value]) -> Option<String> {
+
 	match Arguments.first()? {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -88,9 +94,11 @@ fn Name_Of(Arguments:&[Value]) -> Option<String> {
 
 /// Registers a logger from `registerLogger`/`createLogger` arguments.
 pub fn Register_From_Arguments(Arguments:&[Value]) {
+
 	let Some(Name) = Name_Of(Arguments) else {
 		dev_log!(
 			"vscode-log",
+
 			"warn: [LoggerRegistry] register/createLogger without a logger name"
 		);
 
@@ -110,9 +118,11 @@ pub fn Register_From_Arguments(Arguments:&[Value]) {
 
 /// Deregisters a logger from `deregisterLogger` arguments.
 pub fn Deregister_From_Arguments(Arguments:&[Value]) {
+
 	let Some(Name) = Name_Of(Arguments) else {
 		dev_log!(
 			"vscode-log",
+
 			"warn: [LoggerRegistry] deregisterLogger without a logger name"
 		);
 
@@ -134,6 +144,7 @@ mod Test {
 
 		Register_From_Arguments(&[
 			json!("window"),
+
 			json!({ "hidden": false, "name": "window" }),
 		]);
 

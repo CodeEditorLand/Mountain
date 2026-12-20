@@ -22,7 +22,9 @@
 //!   while the read runs.
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use serde_json::{Value, json};
+
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 use crate::{
@@ -40,6 +42,7 @@ use crate::{
 /// Returns `Err(String)` when the length exceeds 256 MiB, the fd is zero or
 /// unknown, or the seek or read fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Fd = ArgU64(&Arguments, 0);
 
 	let Position = ArgU64(&Arguments, 1);
@@ -93,10 +96,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"vfs-verbose",
+
 		"file:read fd={} pos={} len={} read={}",
+
 		Fd,
+
 		Position,
+
 		Length,
+
 		Buffer.len()
 	);
 

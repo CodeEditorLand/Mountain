@@ -12,6 +12,7 @@
 //! - Does not resolve configuration conflicts locally; delegates to the bridge.
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 /// Triggers configuration synchronisation across sources through the bridge
@@ -25,6 +26,7 @@ use tauri::AppHandle;
 pub async fn MountainSynchronizeConfiguration(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
+
 	crate::IPC::ConfigurationBridge::mountain_synchronize_configuration(
 		app_handle,
 	)

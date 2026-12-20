@@ -15,6 +15,7 @@ use serde_json::{Value, json};
 
 /// Returns the initial `idle` update state with `updateType: 0`.
 pub async fn Fn() -> Result<Value, String> {
+
 	dev_log!("update", "update:_getInitialState");
 
 	Ok(json!({ "type": "idle", "updateType": 0 }))

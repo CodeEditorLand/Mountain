@@ -23,6 +23,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{
@@ -45,14 +46,18 @@ pub async fn GetSCMTags(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
+
 	dev_log!("commands", "reading tags for provider: {}", ProviderIdentifier);
 
 	let Cwd = RepositoryCwd::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec![
 		"tag".into(),
+
 		"--list".into(),
+
 		"--sort=-creatordate".into(),
+
 		"--format=%(refname:short)%09%(objectname:short)%09%(creatordate:\
 		 iso-strict)"
 			.into(),

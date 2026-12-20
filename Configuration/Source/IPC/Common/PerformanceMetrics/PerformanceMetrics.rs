@@ -31,6 +31,7 @@ use serde::Serialize;
 /// Aggregate IPC performance snapshot.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
+
 	/// Messages per second; not updated by this module.
 	pub MessagesPerSecond:f64,
 
@@ -64,6 +65,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Create a snapshot with zero counters, zero latencies and compression
 	/// ratio `1.0`.
 	pub fn new() -> Self {
@@ -98,6 +100,7 @@ impl Struct {
 		if self.TotalMessages > 0 {
 			self.AverageLatencyMs =
 				(self.AverageLatencyMs * self.TotalMessages as f64 + LatencyMs)
+
 					/ (self.TotalMessages + 1) as f64;
 		} else {
 			self.AverageLatencyMs = LatencyMs;
@@ -140,5 +143,6 @@ impl Struct {
 }
 
 impl Default for Struct {
+
 	fn default() -> Self { Self::new() }
 }

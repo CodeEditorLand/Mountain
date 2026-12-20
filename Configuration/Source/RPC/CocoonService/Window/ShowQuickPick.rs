@@ -22,10 +22,12 @@
 //!   index.
 //! - Does not forward `AlwaysShow` or `Detail`: both are always `None`.
 use tonic::{Response, Status};
+
 use Common::UserInterface::{
 	DTO::{QuickPick, QuickPickItem},
 	Provider::Trait as _,
 };
+
 use Vine::Generated::{ShowQuickPickRequest, ShowQuickPickResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -36,9 +38,12 @@ pub async fn Fn(
 
 	Request:ShowQuickPickRequest,
 ) -> Result<Response<ShowQuickPickResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] show_quick_pick: {} items",
+
 		Request.items.len()
 	);
 
@@ -63,6 +68,7 @@ pub async fn Fn(
 		.Environment
 		.ShowQuickPick(
 			Items,
+
 			Some(QuickPick::Struct {
 				CanPickMany:Some(Request.can_pick_many),
 				IgnoreFocusOut:None,
@@ -102,7 +108,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] show_quick_pick failed: {}",
+
 				Error
 			);
 

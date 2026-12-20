@@ -57,6 +57,7 @@ fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("..") }
 
 /// The derived model for this tree.
 fn Model() -> Record::Struct {
+
 	M!(Take_Ok(Derive::Fn(&Root()), Each, Each, {
 		panic!("the derivation must read this tree:\n{}", Each.join("\n"))
 	}))
@@ -66,6 +67,7 @@ fn Model() -> Record::Struct {
 /// equal to position.
 #[test]
 fn keeps_the_dispatch_sequence() {
+
 	let Model = Model();
 
 	assert_eq!(Model.Domain.len(), 27);
@@ -77,6 +79,7 @@ fn keeps_the_dispatch_sequence() {
 	for Each in &Model.Domain {
 		assert_eq!(
 			Each.Order as usize,
+
 			Model.Domain.iter().position(|One| One.Name == Each.Name).unwrap()
 		);
 	}
@@ -85,6 +88,7 @@ fn keeps_the_dispatch_sequence() {
 /// Asserts `Shim` is the only domain with `Declining` true.
 #[test]
 fn marks_the_shim_as_the_only_declining_domain() {
+
 	let Model = Model();
 
 	let Declining:Vec<&str> = Model
@@ -101,6 +105,7 @@ fn marks_the_shim_as_the_only_declining_domain() {
 /// `All(Prefix, Suffix)`, extracts it and cannot enumerate it.
 #[test]
 fn states_the_registration_predicate_as_a_conjunction() {
+
 	let Model = Model();
 
 	let LanguageFeatures = Model
@@ -111,8 +116,10 @@ fn states_the_registration_predicate_as_a_conjunction() {
 
 	assert_eq!(
 		LanguageFeatures.Predicate,
+
 		Predicate::Enum::All(vec![
 			Predicate::Enum::Prefix("register_".to_string()),
+
 			Predicate::Enum::Suffix("_provider".to_string()),
 		])
 	);
@@ -123,11 +130,13 @@ fn states_the_registration_predicate_as_a_conjunction() {
 
 	assert_eq!(
 		Evaluate::Fn(&LanguageFeatures.Predicate, "register_hover_provider"),
+
 		Evaluation::Enum::True
 	);
 
 	assert_eq!(
 		Evaluate::Fn(&LanguageFeatures.Predicate, "unregister_hover_provider"),
+
 		Evaluation::Enum::False
 	);
 }
@@ -136,6 +145,7 @@ fn states_the_registration_predicate_as_a_conjunction() {
 /// DocumentDropEdit, all realised by `CreateProviderEffect`.
 #[test]
 fn derives_all_thirty_four_registrations_in_source_order() {
+
 	let Model = Model();
 
 	assert_eq!(Model.Provider.len(), 34);
@@ -161,6 +171,7 @@ fn derives_all_thirty_four_registrations_in_source_order() {
 /// the two unchecked stat atoms.
 #[test]
 fn reports_the_findings_it_can_prove() {
+
 	let Model = Model();
 
 	let Named = |Domain:&str, Subject:&str| {
@@ -190,7 +201,9 @@ fn reports_the_findings_it_can_prove() {
 				|| Each.Kind == "NoLocalCheckObserved"
 				|| Each.Kind == "Shadowed"
 				|| Each.Kind == "Unresolved",
+
 			"unknown finding kind: {}",
+
 			Each.Kind
 		);
 	}
@@ -218,6 +231,7 @@ fn reports_the_findings_it_can_prove() {
 /// unclaimed handler.
 #[test]
 fn does_not_report_a_defect_from_a_partial_predicate() {
+
 	let Model = Model();
 
 	for Each in &Model.Domain {
@@ -227,6 +241,7 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 			false => {
 				assert!(
 					Each.Unclaimed.is_empty(),
+
 					"{} was not fully read and must not report an unclaimed \
 					 handler",
 					Each.Name
@@ -240,6 +255,7 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 /// the model still has 34 rows.
 #[test]
 fn emits_valid_rust_with_every_registration() {
+
 	let Text = match Emit::Fn(&Root()) {
 		Ok(Each) => Each.Text,
 
@@ -248,7 +264,9 @@ fn emits_valid_rust_with_every_registration() {
 
 	for Wire in [
 		"register_hover_provider",
+
 		"register_document_drop_edit_provider",
+
 		"register_inline_edit_provider",
 	] {
 		assert!(Text.contains(Wire), "the emitted model omits `{Wire}`");
@@ -266,6 +284,7 @@ fn emits_valid_rust_with_every_registration() {
 /// list includes every declared source.
 #[test]
 fn reproduces_identically_on_unchanged_input() {
+
 	let First = Emit::Fn(&Root()).expect("the first emission must succeed");
 
 	let Second = Emit::Fn(&Root()).expect("the second emission must succeed");
@@ -278,11 +297,15 @@ fn reproduces_identically_on_unchanged_input() {
 	// stale model after a change to one of them.
 	for Each in [
 		"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
+
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/\
 		 LanguageFeatures.rs",
 		"Configuration/Source/RPC/CocoonService.rs",
+
 		"Configuration/Source/RPC/CocoonService/FileSystem/Stat.rs",
+
 		"Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs",
+
 		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/\
 		 FileStatNative.rs",
 		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/\
@@ -290,6 +313,7 @@ fn reproduces_identically_on_unchanged_input() {
 	] {
 		assert!(
 			First.Input.iter().any(|One| One == Each),
+
 			"the derivation reads `{Each}` and must declare it"
 		);
 	}
@@ -298,6 +322,7 @@ fn reproduces_identically_on_unchanged_input() {
 /// Asserts every unclaimed handler is absent from the provider table.
 #[test]
 fn does_not_route_an_unclaimed_operation() {
+
 	let Model = Model();
 
 	let Unclaimed:Vec<&str> = Model
@@ -312,6 +337,7 @@ fn does_not_route_an_unclaimed_operation() {
 	for Each in &Unclaimed {
 		assert!(
 			!Model.Provider.iter().any(|One| One.Wire == *Each),
+
 			"`{Each}` is unclaimed and must not become a registration row"
 		);
 	}
@@ -319,6 +345,7 @@ fn does_not_route_an_unclaimed_operation() {
 
 /// A fresh fixture root, cleared first.
 fn Scratch(Name:&str) -> PathBuf {
+
 	let Root = std::env::temp_dir()
 		.join(format!("mountain-track-{Name}-{}", std::process::id()));
 
@@ -331,6 +358,7 @@ fn Scratch(Name:&str) -> PathBuf {
 
 /// Write one fixture file, creating its parents.
 fn Write(Path:&Path, Text:&str) {
+
 	match Path.parent() {
 		Some(Parent) => {
 			std::fs::create_dir_all(Parent)
@@ -345,6 +373,7 @@ fn Write(Path:&Path, Text:&str) {
 
 /// A dispatcher whose only step is one macro invocation.
 fn Dispatcher(Step:&str) -> String {
+
 	format!(
 		"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> \
 		 Result<MappedEffect, String> {{\n	{Step}\n\n	Err(String::new())\n}}\n"
@@ -353,6 +382,7 @@ fn Dispatcher(Step:&str) -> String {
 
 /// A domain module with the two functions the dispatcher names.
 fn Domain(Declining:bool) -> String {
+
 	format!(
 		"pub const DECLINING:bool = {Declining};\n\npub fn \
 		 Matches(_method:&str) -> bool {{ Gate::Enabled::Fn() }}\n\npub fn \
@@ -370,6 +400,7 @@ const REGISTRATION_MODULE:&str = "pub fn Matches(MethodName:&str) -> bool {\n	\
 
 /// Build one fixture tree.
 fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
+
 	let Root = Scratch(Name);
 
 	let Base =
@@ -379,6 +410,7 @@ fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 		&Root.join(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
 		),
+
 		&Dispatcher(Step),
 	);
 
@@ -393,9 +425,12 @@ fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 /// derivation.
 #[test]
 fn refuses_a_declining_step_without_the_declaration() {
+
 	let Error = match Derive::Fn(&Tree(
 		"declining-without-declaration",
+
 		"TryDeclining!(Shim);",
+
 		false,
 	)) {
 		Ok(_) => panic!("the derivation must refuse the mismatch"),
@@ -405,6 +440,7 @@ fn refuses_a_declining_step_without_the_declaration() {
 
 	assert!(
 		Error.contains("does not declare `DECLINING`"),
+
 		"unexpected error: {Error}"
 	);
 }
@@ -412,9 +448,12 @@ fn refuses_a_declining_step_without_the_declaration() {
 /// Asserts `DECLINING` on a module dispatched with `Try!` fails the derivation.
 #[test]
 fn refuses_a_declaration_without_the_declining_step() {
+
 	let Error = match Derive::Fn(&Tree(
 		"declaration-without-declining",
+
 		"Try!(Shim);",
+
 		true,
 	)) {
 		Ok(_) => panic!("the derivation must refuse the mismatch"),
@@ -424,12 +463,14 @@ fn refuses_a_declaration_without_the_declining_step() {
 
 	assert!(
 		Error.contains("dispatched with `Try!`"),
+
 		"unexpected error: {Error}"
 	);
 }
 
 /// Parse one table and return the refusal.
 fn TableError(Source:&str) -> String {
+
 	let File = syn::parse_file(Source).expect("the fixture must parse");
 
 	match Table::Fn(&File) {
@@ -443,6 +484,7 @@ fn TableError(Source:&str) -> String {
 /// refused.
 #[test]
 fn refuses_an_unreadable_registration_row() {
+
 	assert!(
 		TableError(
 			"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", \
@@ -482,6 +524,7 @@ fn refuses_an_unreadable_registration_row() {
 /// Asserts a duplicated wire is refused.
 #[test]
 fn refuses_a_duplicate_registration_wire() {
+
 	let Error = TableError(
 		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", \
 		 ProviderType::Enum::Hover), (\"a\", ProviderType::Enum::Rename)];",
@@ -493,6 +536,7 @@ fn refuses_a_duplicate_registration_wire() {
 /// Asserts table rows keep their source order.
 #[test]
 fn reads_a_table_in_source_order() {
+
 	let File = syn::parse_file(
 		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"b\", \
 		 ProviderType::Enum::Rename), (\"a\", ProviderType::Enum::Hover)];",
@@ -501,8 +545,11 @@ fn reads_a_table_in_source_order() {
 
 	let Rows:Vec<Provider::Struct> = M!(Take_Ok(
 		Table::Fn(&File),
+
 		Each,
+
 		Each,
+
 		panic!("the table must read: {Each}")
 	));
 
@@ -515,6 +562,7 @@ fn reads_a_table_in_source_order() {
 /// checks and representations.
 #[test]
 fn keeps_the_stat_realisations_distinct() {
+
 	let Model = Model();
 
 	let Find = |Name:&str| {
@@ -558,7 +606,9 @@ fn keeps_the_stat_realisations_distinct() {
 
 	assert_eq!(
 		Links.len(),
+
 		4,
+
 		"the four realisations must not share one policy"
 	);
 }
@@ -567,6 +617,7 @@ fn keeps_the_stat_realisations_distinct() {
 /// calls.
 #[test]
 fn derives_the_cocoon_delegation_surface() {
+
 	let Model = Model();
 
 	let Count = |Kind:&str| {
@@ -595,6 +646,7 @@ fn derives_the_cocoon_delegation_surface() {
 
 	assert_eq!(
 		Cancel.Call,
+
 		"Initialization::CancelOperation::Fn(self, request.into_inner())"
 	);
 
@@ -611,14 +663,17 @@ fn derives_the_cocoon_delegation_surface() {
 
 /// One expression, parsed.
 fn Expression(Text:&str) -> syn::Expr {
+
 	syn::parse_str::<syn::Expr>(Text).expect("the fixture must parse")
 }
 
 /// Asserts `MethodName.starts_with` becomes `Prefix`.
 #[test]
 fn accepts_a_prefix_on_the_method_binding() {
+
 	assert_eq!(
 		Forms::Fn(&Expression(r#"MethodName.starts_with("register_")"#)),
+
 		Predicate::Enum::Prefix("register_".to_string())
 	);
 }
@@ -626,10 +681,12 @@ fn accepts_a_prefix_on_the_method_binding() {
 /// Asserts a prefix on a receiver other than `MethodName` is `Unsupported`.
 #[test]
 fn refuses_a_prefix_on_another_receiver() {
+
 	// The receiver decides whether the claim is about the incoming method. A
 	// reader that ignored it would record a claim about some other value.
 	assert!(matches!(
 		Forms::Fn(&Expression(r#"Other.starts_with("register_")"#)),
+
 		Predicate::Enum::Unsupported(_)
 	));
 }
@@ -637,8 +694,10 @@ fn refuses_a_prefix_on_another_receiver() {
 /// Asserts a prefix call with two arguments is `Unsupported`.
 #[test]
 fn refuses_a_prefix_with_the_wrong_arity() {
+
 	assert!(matches!(
 		Forms::Fn(&Expression(r#"MethodName.starts_with("a", "b")"#)),
+
 		Predicate::Enum::Unsupported(_)
 	));
 }
@@ -646,12 +705,14 @@ fn refuses_a_prefix_with_the_wrong_arity() {
 /// Asserts a match whose `_` arm returns `true` is `Unsupported`.
 #[test]
 fn refuses_a_match_whose_wildcard_accepts() {
+
 	// `_ => true` makes the predicate accept every method; recording only the
 	// literal would understate the claim.
 	assert!(matches!(
 		Forms::Fn(&Expression(
 			r#"match MethodName { "known" => true, _ => true }"#
 		)),
+
 		Predicate::Enum::Unsupported(_)
 	));
 }
@@ -660,10 +721,12 @@ fn refuses_a_match_whose_wildcard_accepts() {
 /// literals.
 #[test]
 fn reads_a_match_whose_wildcard_rejects() {
+
 	assert_eq!(
 		Forms::Fn(&Expression(
 			r#"match MethodName { "known" => true, _ => false }"#
 		)),
+
 		Predicate::Enum::Any(vec![Predicate::Enum::Exact("known".to_string())])
 	);
 }
@@ -671,10 +734,12 @@ fn reads_a_match_whose_wildcard_rejects() {
 /// Asserts `Exact` drops a name rejected by a `Not` conjunct.
 #[test]
 fn keeps_only_the_names_the_predicate_proves() {
+
 	// `excluded` is mentioned and rejected; reporting it would manufacture an
 	// "unimplemented" finding for a name the predicate never accepts.
 	let Form = Predicate::Enum::All(vec![
 		Predicate::Enum::Exact("kept".to_string()),
+
 		Predicate::Enum::Not(Box::new(Predicate::Enum::Exact(
 			"excluded".to_string(),
 		))),
@@ -686,6 +751,7 @@ fn keeps_only_the_names_the_predicate_proves() {
 /// Asserts `!=` is `Unsupported` and claims no exact name.
 #[test]
 fn a_negated_comparison_claims_nothing() {
+
 	// `MethodName != "excluded"` has no accepted exact claim for `excluded`.
 	// The form is not read, so nothing is claimed.
 	let Expression = Expression(r#"MethodName != "excluded""#);
@@ -698,6 +764,7 @@ fn a_negated_comparison_claims_nothing() {
 /// Asserts a contradictory conjunction claims no exact name.
 #[test]
 fn a_contradiction_accepts_nothing() {
+
 	// `MethodName == "a" && MethodName == "b"` accepts no name, so neither
 	// literal may be reported as claimed.
 
@@ -712,6 +779,7 @@ fn a_contradiction_accepts_nothing() {
 /// Asserts a prefix rejects `dispose`, is extractable and is not enumerable.
 #[test]
 fn a_prefix_rejects_a_name_it_does_not_cover() {
+
 	// For `starts_with("register_")`, `dispose` is not a member and the set is
 	// not finite - two different answers to two questions.
 	let Form = Forms::Fn(&Expression(r#"MethodName.starts_with("register_")"#));
@@ -726,6 +794,7 @@ fn a_prefix_rejects_a_name_it_does_not_cover() {
 /// Asserts `LanguageFeatures` lists 34 operations and no unclaimed handler.
 #[test]
 fn reads_the_registration_table_as_the_declared_operations() {
+
 	let Model = Model();
 
 	let LanguageFeatures = Model
@@ -753,6 +822,7 @@ fn Fixture(
 
 	Operation:&str,
 ) -> Domain::Struct {
+
 	Domain::Struct {
 		Declining,
 
@@ -778,8 +848,10 @@ fn Fixture(
 /// by that domain.
 #[test]
 fn a_later_arm_is_shadowed_by_an_earlier_claim() {
+
 	let Domains = vec![
 		Fixture("First", 0, false, "shared", "shared"),
+
 		Fixture("Second", 1, false, "other", "shared"),
 	];
 
@@ -795,9 +867,11 @@ fn a_later_arm_is_shadowed_by_an_earlier_claim() {
 /// Asserts a declining earlier domain leaves reachability empty.
 #[test]
 fn a_declining_domain_never_shadows() {
+
 	assert!(
 		crate::Track::Reachability::Fn(&vec![
 			Fixture("First", 0, true, "shared", "shared"),
+
 			Fixture("Second", 1, false, "other", "shared"),
 		])
 		.is_empty()
@@ -807,6 +881,7 @@ fn a_declining_domain_never_shadows() {
 /// Asserts an unreadable earlier claim yields `Unresolved`.
 #[test]
 fn an_unreadable_earlier_claim_leaves_reachability_unresolved() {
+
 	let mut First = Fixture("First", 0, false, "shared", "shared");
 
 	First.Predicate =
@@ -825,6 +900,7 @@ fn an_unreadable_earlier_claim_leaves_reachability_unresolved() {
 /// finding.
 #[test]
 fn the_dispatch_chain_shadows_nothing() {
+
 	// Every arm in this tree is reachable from the chain: no earlier domain
 	// claims a later domain's operation without declining. An empty list means
 	// no shadowing was found, not that reachability was proven for every arm.
@@ -844,6 +920,7 @@ fn the_dispatch_chain_shadows_nothing() {
 /// counts, demand count and IStat fields.
 #[test]
 fn publishes_the_observation() {
+
 	let Model = Model();
 
 	let Text = crate::Track::Observation::Fn(&Root(), &Model, None)
@@ -874,6 +951,7 @@ fn publishes_the_observation() {
 	// key mismatch from a value mismatch.
 	assert_eq!(
 		Value["Representation"]["IStat"]["Field"],
+
 		serde_json::json!(["type", "size", "mtime", "ctime"])
 	);
 }
@@ -882,6 +960,7 @@ fn publishes_the_observation() {
 /// or skips when absent.
 #[test]
 fn resolves_the_upstream_identity_of_each_registration() {
+
 	// The pinned Editor is a sibling checkout, not a build input: a build
 	// without it cannot answer this question, and says so instead of guessing.
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
@@ -891,6 +970,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 	}
 
 	let Rows = match crate::Protocol::Capability::Fn(&Editor, &Model().Provider)
+
 	{
 		Ok(Each) => Each,
 
@@ -912,6 +992,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 
 	assert_eq!(
 		Find("Completion").API.as_deref(),
+
 		Some("registerCompletionItemProvider")
 	);
 
@@ -927,6 +1008,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 
 	assert!(
 		Resolved >= 30,
+
 		"only {Resolved} of 34 resolved to an upstream API"
 	);
 }
@@ -935,6 +1017,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 /// and a capability demand without the upstream.
 #[test]
 fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
+
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
 	if !Editor.join(crate::Protocol::Capability::SURFACE).exists() {
@@ -996,10 +1079,14 @@ fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
 /// process lifetime.
 #[test]
 fn states_the_codec_a_registration_accepts() {
+
 	let Keys = M!(Take_Ok(
 		crate::Protocol::Codec::Fn(&Root()),
+
 		Each,
+
 		Each,
+
 		panic!("the codec must be readable:\n{}", Each.join("\n"))
 	));
 
@@ -1023,10 +1110,14 @@ fn states_the_codec_a_registration_accepts() {
 
 	assert_eq!(
 		Row["Codec"],
+
 		serde_json::json!([
 			"handle",
+
 			"language_selector",
+
 			"extension_id",
+
 			"options"
 		])
 	);
@@ -1051,6 +1142,7 @@ fn states_the_codec_a_registration_accepts() {
 /// non-empty.
 #[test]
 fn reconciles_the_channel_table_with_the_dispatch() {
+
 	let (Declared, Dispatched, Undispatched) =
 		M!(Take_Ok(crate::Protocol::Channel::Missing(&Root()), Each, Each, {
 			panic!("the channel sets must be readable:\n{}", Each.join("\n"))
@@ -1058,7 +1150,9 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 
 	println!(
 		"declared={Declared} dispatch-only={} undispatched={}",
+
 		Dispatched.len(),
+
 		Undispatched.len()
 	);
 
@@ -1076,6 +1170,7 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 /// absent.
 #[test]
 fn derives_the_file_type_contract() {
+
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
 	if !Editor.join(crate::Protocol::FileType::SOURCE).exists() {
@@ -1111,8 +1206,10 @@ fn derives_the_file_type_contract() {
 /// an owner and line.
 #[test]
 fn inventories_the_static_values_of_a_file() {
+
 	let Rows = match crate::Protocol::Literal::Fn(
 		&Root(),
+
 		crate::Protocol::Codec::SOURCE,
 	) {
 		Ok(Each) => Each,
@@ -1127,9 +1224,11 @@ fn inventories_the_static_values_of_a_file() {
 		Rows.iter()
 			.filter(|Each| {
 				Each.Value.starts_with("register_")
+
 					&& Each.Value.ends_with("_provider")
 			})
 			.count(),
+
 		34
 	);
 
@@ -1144,14 +1243,18 @@ fn inventories_the_static_values_of_a_file() {
 /// the caller contract is absent.
 #[test]
 fn compares_the_wire_set_with_the_caller() {
+
 	if !Root().join(crate::Protocol::Contract::SOURCE).exists() {
 		return;
 	}
 
 	let (MountainOnly, CallerOnly) = M!(Take_Ok(
 		crate::Protocol::Contract::Fn(&Root(), &Model().Provider),
+
 		Each,
+
 		Each,
+
 		{ panic!("the contract must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -1172,6 +1275,7 @@ fn compares_the_wire_set_with_the_caller() {
 /// the lexical scan.
 #[test]
 fn reads_the_dispatch_arms_instead_of_scanning_text() {
+
 	let Arms =
 		M!(Take_Ok(crate::Protocol::Dispatch::Fn(&Root()), Each, Each, {
 			panic!("the dispatch must be readable:\n{}", Each.join("\n"))
@@ -1192,10 +1296,14 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 /// Asserts `Telemetry` is reported among the undeclared features.
 #[test]
 fn finds_a_cfg_that_names_an_undeclared_feature() {
+
 	let Undeclared = M!(Take_Ok(
 		crate::Protocol::Feature::Undeclared(&Root()),
+
 		Each,
+
 		Each,
+
 		{ panic!("the feature sets must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -1209,10 +1317,14 @@ fn finds_a_cfg_that_names_an_undeclared_feature() {
 /// six in `RPC/Windows.rs`.
 #[test]
 fn locates_every_undeclared_feature() {
+
 	let Rows = M!(Take_Ok(
 		crate::Protocol::Feature::UndeclaredAt(&Root()),
+
 		Each,
+
 		Each,
+
 		{ panic!("the feature sites must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -1222,6 +1334,7 @@ fn locates_every_undeclared_feature() {
 		Rows.iter()
 			.filter(|Each| Each.Source.ends_with("RPC/Windows.rs"))
 			.count(),
+
 		6
 	);
 
@@ -1231,6 +1344,7 @@ fn locates_every_undeclared_feature() {
 /// Asserts policy values are found with non-empty owners and positive lines.
 #[test]
 fn inventories_the_runtime_policy_values() {
+
 	let Rows = M!(Take_Ok(crate::Protocol::Policy::Fn(&Root()), Each, Each, {
 		panic!("the policy values must be readable:\n{}", Each.join("\n"))
 	}));
@@ -1240,6 +1354,7 @@ fn inventories_the_runtime_policy_values() {
 	for Each in Rows.iter().take(6) {
 		println!(
 			"{}:{} {} {}={}",
+
 			Each.Source, Each.Line, Each.Owner, Each.Call, Each.Value
 		);
 	}
@@ -1252,7 +1367,9 @@ fn inventories_the_runtime_policy_values() {
 /// Asserts emitted events reconcile with the declared registry.
 #[test]
 fn reconciles_emitted_events_with_the_registry() {
+
 	let (Undeclared, Unemitted) = match crate::Protocol::Event::Missing(&Root())
+
 	{
 		Ok(Each) => Each,
 
@@ -1269,9 +1386,13 @@ fn reconciles_emitted_events_with_the_registry() {
 
 	println!(
 		"declared={} emitted={} undeclared={} unemitted={}",
+
 		Declared.len(),
+
 		Emitted.len(),
+
 		Undeclared.len(),
+
 		Unemitted.len()
 	);
 
@@ -1282,6 +1403,7 @@ fn reconciles_emitted_events_with_the_registry() {
 
 	assert_eq!(
 		(Emitted.len() - Undeclared.len()) + Unemitted.len(),
+
 		Declared.len()
 	);
 }
@@ -1289,6 +1411,7 @@ fn reconciles_emitted_events_with_the_registry() {
 /// Asserts 12 lanes: 8 High, 4 Low, and no Normal row.
 #[test]
 fn reads_the_scheduler_lanes_from_their_table() {
+
 	let Rows =
 		M!(Take_Ok(crate::Protocol::Priority::Fn(&Root()), Each, Each, {
 			panic!("the lane table must be readable:\n{}", Each.join("\n"))

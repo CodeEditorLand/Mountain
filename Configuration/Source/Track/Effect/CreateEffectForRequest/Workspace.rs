@@ -37,6 +37,7 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"applyEdit"
 		| "showTextDocument"
@@ -55,6 +56,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -79,6 +81,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"applyEdit" => {
 			effect!(run_time, {
@@ -289,9 +292,12 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
+
 					crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"document.willSave".to_string(),
+
 						WillSavePayload,
 					),
 				)
@@ -325,7 +331,9 @@ pub fn CreateEffect<R:Runtime>(
 				// fires for extension-triggered saves (format-on-save, etc.).
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$acceptModelSaved".to_string(),
+
 					serde_json::json!({ "uri": URIVal }),
 				)
 				.await;

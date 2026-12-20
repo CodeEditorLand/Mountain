@@ -45,15 +45,21 @@ use std::{
 };
 
 use base64::{Engine, engine::general_purpose};
+
 use bbtree::BBTreeMap;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Emitter, Manager};
+
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,
@@ -80,6 +86,7 @@ pub mod ValidatePermission;
 /// IPC message matching Wind's `ITauriIPCMessage` interface.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TauriIPCMessage {
+
 	/// Logical channel the message belongs to.
 	pub channel:String,
 
@@ -97,6 +104,7 @@ pub struct TauriIPCMessage {
 /// `mountain_ipc_get_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConnectionStatus {
+
 	/// Whether the IPC server currently reports a connection.
 	pub connected:bool,
 }
@@ -108,6 +116,7 @@ type ListenerCallback =
 /// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]
 pub struct TauriIPCServer {
+
 	/// Tauri app handle used to emit events to Wind.
 	app_handle:AppHandle,
 
@@ -157,6 +166,7 @@ static UNCOMPRESSED_BYTES:AtomicU64 = AtomicU64::new(0);
 /// Aggregate gzip ratio over every compressed batch: uncompressed bytes divided
 /// by compressed bytes; `1.0` when nothing has been compressed yet.
 pub fn CompressionRatio() -> f64 {
+
 	let Compressed = COMPRESSED_BYTES.load(Ordering::Relaxed);
 
 	match Compressed {
@@ -171,6 +181,7 @@ pub fn CompressionRatio() -> f64 {
 
 /// Gzip compressor for batches of IPC messages.
 pub struct MessageCompressor {
+
 	/// Gzip compression level passed to `Compression::new`.
 	CompressionLevel:u32,
 
@@ -179,6 +190,7 @@ pub struct MessageCompressor {
 }
 
 impl MessageCompressor {
+
 	/// Creates a compressor with the given gzip level and batch size.
 	pub fn new(CompressionLevel:u32, BatchSize:usize) -> Self {
 		Self { BatchSize, CompressionLevel }
@@ -244,6 +256,7 @@ impl MessageCompressor {
 }
 
 impl TauriIPCServer {
+
 	/// Creates a server with empty registries, queues and default permissions.
 	pub fn new(app_handle:AppHandle) -> Self {
 		dev_log!("ipc", "[TauriIPCServer] Initializing Mountain IPC Server");
@@ -321,7 +334,9 @@ impl TauriIPCServer {
 	) -> Result<(), String> {
 		let _ = self.listeners.update_or_insert(
 			channel.to_string(),
+
 			Vec::new(),
+
 			|_, List, _| {
 				List.push(callback);
 			},
@@ -329,7 +344,9 @@ impl TauriIPCServer {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Listener registered for channel: {}",
+
 			channel
 		);
 
@@ -363,7 +380,9 @@ impl TauriIPCServer {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Listener removed from channel: {}",
+
 			channel
 		);
 
@@ -383,7 +402,9 @@ impl TauriIPCServer {
 	) -> Result<(), String> {
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Received Message on channel: {}",
+
 			Message.channel
 		);
 
@@ -395,9 +416,11 @@ impl TauriIPCServer {
 						Err(e) => {
 							dev_log!(
 								"ipc",
+
 								"error: [TauriIPCServer] Error in listener \
 								 for channel {}: {}",
 								Message.channel,
+
 								e
 							);
 						},
@@ -407,10 +430,13 @@ impl TauriIPCServer {
 				}
 			})
 			.is_none()
+
 		{
 			dev_log!(
 				"ipc",
+
 				"[TauriIPCServer] No listeners found for channel: {}",
+
 				Message.channel
 			);
 		}
@@ -427,7 +453,9 @@ impl TauriIPCServer {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Connection status sent: {}",
+
 			connected
 		);
 
@@ -445,7 +473,9 @@ impl TauriIPCServer {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Message emitted on channel: {}",
+
 			Message.channel
 		);
 
@@ -544,10 +574,13 @@ impl TauriIPCServer {
 		// This would integrate with the PerformanceDashboard
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Performance recorded - Channel: {}, Duration: \
 			 {:?}, Success: {}",
 			channel,
+
 			duration,
+
 			success
 		);
 	}
@@ -603,6 +636,7 @@ impl TauriIPCServer {
 
 		self.send(
 			channel,
+
 			M!(serde_json::to_value(batch_message)
 			|> Context("Failed to serialize batch"))?,
 		)
@@ -711,6 +745,7 @@ impl TauriIPCServer {
 
 		self.send(
 			"secure_message",
+
 			M!(serde_json::to_value(encrypted_message)
 			|> Context("Failed to serialize encrypted Message"))?,
 		)
@@ -758,6 +793,7 @@ impl TauriIPCServer {
 		self.permission_manager
 			.ValidatePermission(
 				&Message.channel.replace("mountain_", ""),
+
 				&context,
 			)
 			.await?;
@@ -770,6 +806,7 @@ impl TauriIPCServer {
 /// Connection pool for IPC operations: tracks active handles and samples their
 /// health.
 pub struct ConnectionPool {
+
 	/// Semaphore capacity and the `max_connections` reported by `GetStats`.
 	MaxConnections:usize,
 
@@ -789,6 +826,7 @@ pub struct ConnectionPool {
 /// One tracked IPC connection handle.
 #[derive(Clone)]
 pub struct ConnectionHandle {
+
 	/// Unique handle id (UUID v4).
 	pub id:String,
 
@@ -806,6 +844,7 @@ pub struct ConnectionHandle {
 }
 
 impl ConnectionHandle {
+
 	/// Creates a handle with score 100.0, zero errors and a new UUID.
 	pub fn new() -> Self {
 		Self {
@@ -850,6 +889,7 @@ impl ConnectionHandle {
 }
 
 impl ConnectionPool {
+
 	/// Creates a pool with the given connection cap and acquire timeout.
 	pub fn new(MaxConnections:usize, ConnectionTimeout:Duration) -> Self {
 		Self {
@@ -936,6 +976,7 @@ impl ConnectionPool {
 		let _ = self.ActiveConnection.scan::<String, ()>(.., |Id, Handle| {
 			if now.duration_since(Handle.last_used) > stale_threshold
 				|| !Handle.IsHealthy()
+
 			{
 				stale_ids.push(Id.clone());
 			}
@@ -962,6 +1003,7 @@ impl ConnectionPool {
 struct ConnectionHealthChecker {}
 
 impl ConnectionHealthChecker {
+
 	/// Creates an empty checker.
 	fn new() -> Self { Self {} }
 
@@ -979,6 +1021,7 @@ impl ConnectionHealthChecker {
 /// Snapshot of connection pool counters.
 #[derive(Debug, Clone, Default)]
 pub struct ConnectionStats {
+
 	/// Number of handles currently in the active map.
 	pub total_connections:usize,
 
@@ -997,6 +1040,7 @@ pub struct ConnectionStats {
 
 /// AES-256-GCM and HMAC-SHA256 channel for IPC messages.
 pub struct SecureMessageChannel {
+
 	/// AES-256-GCM key used to seal and open messages.
 	encryption_key:LessSafeKey,
 
@@ -1005,6 +1049,7 @@ pub struct SecureMessageChannel {
 }
 
 impl SecureMessageChannel {
+
 	/// Generates fresh random AES-256-GCM and HMAC-SHA256 keys.
 	///
 	/// # Errors
@@ -1102,6 +1147,7 @@ impl SecureMessageChannel {
 /// Encrypted IPC message payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EncryptedMessage {
+
 	/// 12-byte AES-GCM nonce.
 	nonce:Vec<u8>,
 
@@ -1124,6 +1170,7 @@ pub async fn mountain_ipc_receive_message(
 
 	Message:TauriIPCMessage,
 ) -> Result<(), String> {
+
 	ReceiveMessage::Fn(app_handle, Message).await
 }
 
@@ -1146,6 +1193,7 @@ pub async fn mountain_ipc_receive_message(
 pub async fn mountain_ipc_get_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<ConnectionStatus, String> {
+
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
 			Ok(ConnectionStatus {
@@ -1162,6 +1210,7 @@ pub async fn mountain_ipc_get_status(
 /// Security context for permission validation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityContext {
+
 	pub user_id:String,
 
 	pub roles:Vec<String>,
@@ -1175,6 +1224,7 @@ pub struct SecurityContext {
 
 /// Permission manager for IPC operations
 pub struct PermissionManager {
+
 	roles:Arc<BBTreeMap<String, Role>>,
 
 	permissions:Arc<BBTreeMap<String, Permission>>,
@@ -1185,6 +1235,7 @@ pub struct PermissionManager {
 /// Security event for auditing
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityEvent {
+
 	pub event_type:SecurityEventType,
 
 	pub user_id:String,
@@ -1198,6 +1249,7 @@ pub struct SecurityEvent {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SecurityEventType {
+
 	PermissionDenied,
 
 	AccessGranted,
@@ -1212,6 +1264,7 @@ pub enum SecurityEventType {
 /// Role definition for RBAC
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Role {
+
 	pub name:String,
 
 	pub permissions:Vec<String>,
@@ -1222,6 +1275,7 @@ pub struct Role {
 /// Permission definition
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Permission {
+
 	pub name:String,
 
 	pub description:String,
@@ -1230,6 +1284,7 @@ pub struct Permission {
 }
 
 impl PermissionManager {
+
 	pub fn new() -> Self {
 		Self {
 			audit_log:Arc::new(RwLock::new(std::collections::VecDeque::new())),
@@ -1256,17 +1311,24 @@ impl PermissionManager {
 	pub fn Seed_Defaults(&self) {
 		let standard_permissions = [
 			("file.read", "Read file operations"),
+
 			("file.write", "Write file operations"),
+
 			("config.read", "Read configuration"),
+
 			("config.update", "Update configuration"),
+
 			("storage.read", "Read storage"),
+
 			("storage.write", "Write storage"),
+
 			("system.external", "Access external system resources"),
 		];
 
 		for (name, description) in standard_permissions {
 			let _ = self.permissions.insert(
 				name.to_string(),
+
 				Permission {
 					category:"standard".to_string(),
 					description:description.to_string(),
@@ -1277,25 +1339,39 @@ impl PermissionManager {
 
 		let standard_roles = [
 			("user", vec!["file.read", "config.read", "storage.read"]),
+
 			(
 				"developer",
+
 				vec![
 					"file.read",
+
 					"file.write",
+
 					"config.read",
+
 					"storage.read",
+
 					"storage.write",
 				],
 			),
+
 			(
 				"admin",
+
 				vec![
 					"file.read",
+
 					"file.write",
+
 					"config.read",
+
 					"config.update",
+
 					"storage.read",
+
 					"storage.write",
+
 					"system.external",
 				],
 			),
@@ -1304,9 +1380,11 @@ impl PermissionManager {
 		for (name, role_permissions) in standard_roles {
 			let _ = self.roles.insert(
 				name.to_string(),
+
 				Role {
 					description:format!(
 						"{} role with standard permissions",
+
 						name
 					),
 					name:name.to_string(),

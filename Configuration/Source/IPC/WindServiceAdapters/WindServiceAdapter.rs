@@ -51,11 +51,13 @@ use crate::{
 
 /// Factory for Wind's service interfaces over Mountain's runtime.
 pub struct Struct {
+
 	/// Runtime whose environment resolves the required providers.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 }
 
 impl Struct {
+
 	/// Creates the factory over `runtime`.
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {
 		dev_log!("ipc", "[WindServiceAdapters] Creating Wind service adapter");
@@ -77,6 +79,7 @@ impl Struct {
 	) -> Result<WindDesktopConfiguration, String> {
 		dev_log!(
 			"ipc",
+
 			"[WindServiceAdapters] Converting Mountain config to Wind config"
 		);
 
@@ -121,6 +124,7 @@ impl Struct {
 	) -> Result<WindEnvironmentService, String> {
 		dev_log!(
 			"ipc",
+
 			"[WindServiceAdapters] Getting Wind environment service"
 		);
 
@@ -141,6 +145,7 @@ impl Struct {
 
 				Eliminated
 			},
+
 			{
 				let Eliminated:Arc<dyn Writer::Trait> =
 					self.runtime.Environment.Require();
@@ -175,6 +180,7 @@ impl Struct {
 	) -> Result<WindConfigurationService, String> {
 		dev_log!(
 			"ipc",
+
 			"[WindServiceAdapters] Getting Wind configuration service"
 		);
 

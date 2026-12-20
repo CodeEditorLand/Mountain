@@ -17,7 +17,9 @@
 //! - Does not guarantee end-to-end cancellation; `RunCancellable` registers a
 //!   Mountain-local operation id because the typed request carries no id.
 use tonic::{Response, Status};
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	ProvideWorkSpaceSymbolsRequest,
 	ProvideWorkSpaceSymbolsResponse,
@@ -32,9 +34,12 @@ pub async fn Fn(
 
 	Request:ProvideWorkSpaceSymbolsRequest,
 ) -> Result<Response<ProvideWorkSpaceSymbolsResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Providing workspace symbols for query: {}",
+
 		Request.query
 	);
 
@@ -59,7 +64,9 @@ pub async fn Fn(
 		Err(Error) => {
 			Compositional::Internal!(
 				Status,
+
 				"Workspace symbols failed: {}",
+
 				Error
 			)
 		},

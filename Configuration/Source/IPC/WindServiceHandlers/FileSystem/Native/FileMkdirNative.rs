@@ -29,6 +29,7 @@ use crate::{
 /// Returns `Err(String)` when the path argument is missing or
 /// `create_dir_all` fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,
 	)?;
@@ -44,7 +45,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptDidCreateFiles".to_string(),
+
 			json!({ "files": [{ "uri": FileURI }] }),
 		)
 		.await
@@ -52,6 +55,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Err(Error) => {
 				dev_log!(
 					"vfs",
+
 					"warn: [FileMkdirNative] $acceptDidCreateFiles notify \
 					 failed: {:?}",
 					Error

@@ -32,6 +32,7 @@
 
 /// Returns whether `MethodName` is a window method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	// Matches every Window.* method; only the arms in CreateEffect handle it.
 	MethodName.starts_with("Window.")
 }
@@ -39,6 +40,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -60,6 +62,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Window.ShowMessage" => {
 			effect!(run_time, {
@@ -93,6 +96,7 @@ pub fn CreateEffect<R:Runtime>(
 					// Fire-and-forget: no action buttons needed.
 					let _ = AppHandle.emit(
 						"sky://notification/show",
+
 						json!({
 							"message": Message,
 							"severity": Level,
@@ -113,6 +117,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Nonce = format!(
 					"msg-{}",
+
 					UIMessageSequence.fetch_add(1, AO::Relaxed)
 				);
 
@@ -137,6 +142,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				match AppHandle.emit(
 					"sky://ui/show-message-request",
+
 					json!({
 						"RequestIdentifier": Nonce,
 						"Payload": {
@@ -155,7 +161,9 @@ pub fn CreateEffect<R:Runtime>(
 
 						dev_log!(
 							"notification",
+
 							"warn: [Window.ShowMessage] emit failed: {}",
+
 							Error
 						);
 
@@ -218,6 +226,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				match AppHandle
 					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
+
 				{
 					Err(Error) => {
 						// Emit failed -- remove the dangling sender so the map
@@ -230,14 +239,19 @@ pub fn CreateEffect<R:Runtime>(
 
 						dev_log!(
 							"ipc",
+
 							"warn: [{}] {} emit failed: {}",
+
 							MethodNameOwned,
+
 							Channel,
+
 							Error
 						);
 
 						return Err(format!(
 							"[{}] emit failed: {}",
+
 							MethodNameOwned, Error
 						));
 					},
@@ -258,7 +272,9 @@ pub fn CreateEffect<R:Runtime>(
 						// quick-pick / input-box).
 						dev_log!(
 							"ipc",
+
 							"[{}] dialog dismissed (nonce dropped)",
+
 							MethodNameOwned
 						);
 

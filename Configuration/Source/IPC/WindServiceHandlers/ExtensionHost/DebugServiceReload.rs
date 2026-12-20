@@ -14,21 +14,27 @@
 //! - Never returns `Err`.
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
+
 use Common::IPC::SkyEvent;
 
 /// Emits the debug-reload event and tells Cocoon to reload its extension
 /// host.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
+
 	dev_log!("exthost", "extensionhostdebugservice:reload");
 
 	match ApplicationHandle
 		.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), json!({}))
+
 	{
 		Err(Error) => {
 			dev_log!(
 				"exthost",
+
 				"warn: extensionhostdebugservice:reload emit failed: {}",
+
 				Error
 			);
 		},
@@ -38,7 +44,9 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"extensionHost.reload".to_string(),
+
 		json!({}),
 	)
 	.await;

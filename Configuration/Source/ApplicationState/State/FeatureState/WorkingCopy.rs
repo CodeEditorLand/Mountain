@@ -27,14 +27,17 @@ use crate::dev_log;
 /// Drives the dirty dot in editor tabs and the explorer badge count.
 #[derive(Clone)]
 pub struct WorkingCopyState {
+
 	/// URIs currently marked dirty, behind a shared mutex.
 	DirtyUris:Arc<Mutex<HashSet<String>>>,
 }
 
 impl Default for WorkingCopyState {
+
 	fn default() -> Self {
 		dev_log!(
 			"workingcopy",
+
 			"[WorkingCopyState] Initializing default working-copy state..."
 		);
 
@@ -43,6 +46,7 @@ impl Default for WorkingCopyState {
 }
 
 impl WorkingCopyState {
+
 	/// Returns `true` if the given URI has unsaved changes.
 	pub fn IsDirty(&self, URI:&str) -> bool {
 		self.DirtyUris.lock().contains(URI)
@@ -57,7 +61,9 @@ impl WorkingCopyState {
 
 			dev_log!(
 				"workingcopy",
+
 				"[WorkingCopyState] URI marked dirty: {}",
+
 				URI
 			);
 		} else {
@@ -65,7 +71,9 @@ impl WorkingCopyState {
 
 			dev_log!(
 				"workingcopy",
+
 				"[WorkingCopyState] URI marked clean: {}",
+
 				URI
 			);
 		}

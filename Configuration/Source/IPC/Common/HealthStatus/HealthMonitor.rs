@@ -32,6 +32,7 @@ use crate::IPC::Common::HealthStatus::{HealthIssue, SeverityLevel};
 /// Aggregate health state for one component.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
+
 	/// Current health score, clamped to 0-100.
 	pub HealthScore:u8,
 
@@ -47,6 +48,7 @@ pub struct Struct {
 }
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			HealthScore:100,
@@ -61,6 +63,7 @@ impl Default for Struct {
 }
 
 impl Struct {
+
 	/// Create a monitor at score 100 with no issues.
 	pub fn new() -> Self { Self::default() }
 

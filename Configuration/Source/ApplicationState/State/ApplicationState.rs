@@ -21,6 +21,7 @@
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
+
 use Common::Error::Common as Error_Common;
 
 use super::{
@@ -30,6 +31,7 @@ use super::{
 	UIState::State as UIState,
 	WorkspaceState::WorkspaceState::State as WorkspaceState,
 };
+
 use crate::{
 	Environment::TestProvider::TestProviderState::Struct as TestProviderState,
 	dev_log,
@@ -42,6 +44,7 @@ pub type SharedApplicationState = Arc<ApplicationState>;
 /// extension, feature, and UI state, plus memento storage paths and test
 /// provider state.
 pub struct ApplicationState {
+
 	/// Workspace state containing workspace folders, trust, and active
 	/// document.
 	pub Workspace:WorkspaceState,
@@ -69,9 +72,11 @@ pub struct ApplicationState {
 }
 
 impl Default for ApplicationState {
+
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationState] Initializing default application state..."
 		);
 
@@ -96,6 +101,7 @@ impl Default for ApplicationState {
 }
 
 impl ApplicationState {
+
 	/// Gets the next available unique identifier for a provider registration.
 	pub fn GetNextProviderHandle(&self) -> u32 {
 		self.Extension.GetNextProviderHandle()

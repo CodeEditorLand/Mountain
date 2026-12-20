@@ -39,7 +39,9 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -48,6 +50,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// for `onDidChangeStorage` publication.
 #[derive(Clone, Debug, Default)]
 pub struct Outcome {
+
 	/// Reply value returned to the caller.
 	pub Value:Value,
 
@@ -57,6 +60,7 @@ pub struct Outcome {
 
 /// Whether the request addresses workspace storage (`workspace` non-null).
 fn Is_Workspace(Arg:&Value) -> bool {
+
 	!Arg.get("workspace").is_none_or(Value::is_null)
 }
 
@@ -67,6 +71,7 @@ fn Global_Scope(Arg:&Value) -> bool { !Is_Workspace(Arg) }
 fn Provider_Of(
 	ApplicationHandle:&AppHandle,
 ) -> Result<std::sync::Arc<dyn Storage::Provider::Trait>, String> {
+
 	let RunTime:std::sync::Arc<ApplicationRunTime> = ApplicationHandle
 		.try_state::<std::sync::Arc<ApplicationRunTime>>()
 		.ok_or_else(|| "ApplicationRunTime not found in app state".to_string())?
@@ -78,6 +83,7 @@ fn Provider_Of(
 
 /// Extracts the required string `key` from `Arg`.
 fn Key_Of(Arg:&Value) -> Result<String, String> {
+
 	Arg.get("key")
 		.ok_or_else(|| "Missing storage key".to_string())?
 		.as_str()
@@ -98,6 +104,7 @@ pub async fn Call(
 
 	Arg:&Value,
 ) -> Result<Outcome, String> {
+
 	match Command {
 		"getValue" => {
 			let Key = Key_Of(Arg)?;
@@ -168,7 +175,9 @@ pub async fn Call(
 					Provider
 						.UpdateStorageValue(
 							Is_Global,
+
 							Key.clone(),
+
 							Some(Value.clone()),
 						)
 						.await
@@ -235,7 +244,9 @@ pub async fn Call(
 			Provider
 				.UpdateStorageValue(
 					Is_Global,
+
 					Key.clone(),
+
 					match New_Value.clone() {
 						Value::Null => None,
 
@@ -263,7 +274,9 @@ pub async fn Call(
 		"optimize" => {
 			crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
 				ApplicationHandle.clone(),
+
 				Store::Vocabulary::IPC::Storage_Optimize.to_string(),
+
 				Vec::new(),
 			)
 			.await?;

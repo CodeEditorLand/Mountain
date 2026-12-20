@@ -28,6 +28,7 @@ pub const SOURCE:&str =
 /// One method and its lane.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The wire method.
 	pub Method:String,
 
@@ -37,6 +38,7 @@ pub struct Struct {
 
 /// The explicit lane assignments, in source order.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
+
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
 	let Function =

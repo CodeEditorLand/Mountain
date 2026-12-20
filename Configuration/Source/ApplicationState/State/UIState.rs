@@ -26,6 +26,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
+
 use Common::Error::Common as Error_Common;
 
 use crate::dev_log;
@@ -33,21 +34,28 @@ use crate::dev_log;
 /// User interface request state containing pending UI interactions.
 #[derive(Clone)]
 pub struct State {
+
 	/// Pending user interface request organized by request ID.
 	/// Each request has a oneshot sender for sending the response back.
 	pub PendingUserInterfaceRequest: Arc<
 		Mutex<
 			HashMap<
 				String,
+
 				tokio::sync::oneshot::Sender<
 					Result<serde_json::Value, Error_Common::Enum>,
+
 				>,
+
 			>,
+
 		>,
+
 	>,
 }
 
 impl Default for State {
+
 	fn default() -> Self {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
@@ -58,6 +66,7 @@ impl Default for State {
 }
 
 impl State {
+
 	/// Gets all pending user interface request IDs.
 	/// Note: Returns only the IDs since oneshot::Sender cannot be cloned.
 	pub fn GetPendingRequests(&self) -> Vec<String> {
@@ -72,6 +81,7 @@ impl State {
 
 		sender:tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::Enum>,
+
 		>,
 	) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -89,7 +99,9 @@ impl State {
 	) -> Option<
 		tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::Enum>,
+
 		>,
+
 	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 

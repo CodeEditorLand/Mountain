@@ -21,6 +21,7 @@ use crate::IPC::StatusReporter::{HealthIssueType, SeverityLevel};
 /// One health-check finding attached to a health snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Kind of anomaly detected.
 	pub issue_type:HealthIssueType::Enum,
 

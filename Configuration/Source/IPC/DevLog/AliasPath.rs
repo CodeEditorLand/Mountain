@@ -15,6 +15,7 @@ use crate::IPC::DevLog::AppDataPrefix;
 
 /// Rewrite the known app-data prefix to `$APP`; pass through when unknown.
 pub fn Fn(Input:&str) -> String {
+
 	match AppDataPrefix::Fn() {
 		Some(Prefix) => Input.replace(Prefix, "$APP"),
 

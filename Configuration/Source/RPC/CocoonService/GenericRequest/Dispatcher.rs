@@ -25,22 +25,29 @@
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
+
 use serde_json::json;
+
 use tonic::{Request, Response, Status};
+
 use url::Url;
+
 use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	UserInterface::DTO::Severity,
 };
+
 use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 
 use super::{Commands, FileSystem, Secrets, WindowDialogs};
+
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 /// Dispatch target for one generic-request method name (aliases share a
 /// variant).
 #[derive(Clone, Copy)]
 enum Route {
+
 	/// Read a file by path (`fs.readFile`, `File_Read`).
 	FsReadFile,
 
@@ -156,58 +163,103 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	HashMap::from([
 		// ---- File System ---- (Cocoon FileSystemService uses these paths)
 		("fs.readFile", Route::FsReadFile),
+
 		(Store::Vocabulary::IPC::File_Read, Route::FsReadFile),
+
 		("fs.writeFile", Route::FsWriteFile),
+
 		(Store::Vocabulary::IPC::File_Write, Route::FsWriteFile),
+
 		("fs.stat", Route::FsStat),
+
 		(Store::Vocabulary::IPC::File_Stat, Route::FsStat),
+
 		("fs.listDir", Route::FsReaddir),
+
 		("fs.readdir", Route::FsReaddir),
+
 		(Store::Vocabulary::IPC::File_Readdir, Route::FsReaddir),
+
 		("fs.createDir", Route::FsCreateDir),
+
 		(Store::Vocabulary::IPC::File_Mkdir, Route::FsCreateDir),
+
 		("fs.delete", Route::FsDelete),
+
 		(Store::Vocabulary::IPC::File_Delete, Route::FsDelete),
+
 		("fs.rename", Route::FsRename),
+
 		(Store::Vocabulary::IPC::File_Move, Route::FsRename),
+
 		// ---- Commands ----
 		("commands.execute", Route::CommandsExecute),
+
 		("executeCommand", Route::ExecuteCommand),
+
 		("unregisterCommand", Route::UnregisterCommand),
+
 		// ---- Window dialogs (Window.ts method names) ----
 		("UserInterface.ShowOpenDialog", Route::ShowOpenDialog),
+
 		("UserInterface.ShowSaveDialog", Route::ShowSaveDialog),
+
 		("UserInterface.ShowInputBox", Route::ShowInputBox),
+
 		// ---- Native shell operations ----
 		("openExternal", Route::OpenExternal),
+
 		// ---- Window (Cocoon MountaingRPCClient format) ----
 		("showTextDocument", Route::ShowTextDocument),
+
 		("showInformation", Route::ShowInformation),
+
 		("showWarning", Route::ShowWarning),
+
 		("showError", Route::ShowError),
+
 		("createStatusBarItem", Route::CreateStatusBarItem),
+
 		("setStatusBarText", Route::SetStatusBarText),
+
 		("createWebviewPanel", Route::CreateWebviewPanel),
+
 		("setWebviewHtml", Route::SetWebviewHTML),
+
 		// ---- Workspace (Cocoon MountaingRPCClient format) ----
 		("findFiles", Route::FindFiles),
+
 		("findTextInFiles", Route::FindTextInFiles),
+
 		("openDocument", Route::OpenDocument),
+
 		("saveAll", Route::SaveAll),
+
 		("applyEdit", Route::ApplyEdit),
+
 		// ---- Secret Storage (Cocoon MountaingRPCClient format) ----
 		("getSecret", Route::GetSecret),
+
 		("storeSecret", Route::StoreSecret),
+
 		("deleteSecret", Route::DeleteSecret),
+
 		// ---- FS aliases (Cocoon MountaingRPCClient uses different key names)
 		("readFile", Route::ReadFileURI),
+
 		("writeFile", Route::WriteFileURI),
+
 		("stat", Route::StatURI),
+
 		("readdir", Route::ReaddirURI),
+
 		// ---- Call Hierarchy / Type Hierarchy ----
 		("$provideCallHierarchyItems", Route::CallHierarchy),
+
 		("prepareCallHierarchy", Route::CallHierarchy),
+
 		("$provideTypeHierarchyItems", Route::TypeHierarchy),
+
 		("prepareTypeHierarchy", Route::TypeHierarchy),
 	])
 });
@@ -218,14 +270,18 @@ pub async fn Fn(
 
 	request:Request<GenericRequestMsg>,
 ) -> Result<Response<GenericResponse>, Status> {
+
 	let Request = request.into_inner();
 
 	let RequestID = Request.request_identifier;
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] generic request: method={} id={}",
+
 		Request.method,
+
 		RequestID
 	);
 
@@ -245,13 +301,17 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] Unknown generic method: {}",
+
 				Request.method
 			);
 
 			return Ok(FileSystem::Err::Fn(
 				RequestID,
+
 				-32601,
+
 				format!("Method '{}' not found", Request.method),
 			));
 		},
@@ -317,8 +377,11 @@ pub async fn Fn(
 		Route::ShowInformation => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
+
 				Severity::Enum::Info,
 			)
 			.await
@@ -327,8 +390,11 @@ pub async fn Fn(
 		Route::ShowWarning => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
+
 				Severity::Enum::Warning,
 			)
 			.await
@@ -337,8 +403,11 @@ pub async fn Fn(
 		Route::ShowError => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
+
 				Severity::Enum::Error,
 			)
 			.await
@@ -347,7 +416,9 @@ pub async fn Fn(
 		Route::CreateStatusBarItem => {
 			WindowDialogs::CreateStatusBarItem::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -359,7 +430,9 @@ pub async fn Fn(
 		Route::CreateWebviewPanel => {
 			WindowDialogs::CreateWebviewPanel::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -420,18 +493,25 @@ pub async fn Fn(
 				.FindFilesInWorkSpace(
 					M!(Alias_Valued(
 						Params,
+
 						"pattern",
+
 						"include",
+
 						serde_json::Value::String("**".into())
 					)),
+
 					M!(
 						Params
 							|> Key("exclude")
 							|> Clone
 							|> Filtered(|V| !V.is_null())
 					),
+
 					M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize)),
+
 					M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true)),
+
 					M!(Params |> Key("followSymlinks") |> Flagged |> Or(false)),
 				)
 				.await
@@ -439,6 +519,7 @@ pub async fn Fn(
 				Ok(URLs) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&json!({ "uris": URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>() }),
 					)
 				},
@@ -446,7 +527,9 @@ pub async fn Fn(
 				Err(Error) => {
 					FileSystem::Err::Fn(
 						RequestID,
+
 						-32000,
+
 						format!("findFiles: {}", Error),
 					)
 				},
@@ -530,6 +613,7 @@ pub async fn Fn(
 					match Environment
 						.PrepareCallHierarchy(
 							DocURI,
+
 							Position::Struct {
 								Column:Char as u32,
 
@@ -543,7 +627,9 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
+
 								-32000,
+
 								format!("prepareCallHierarchy: {}", Error),
 							)
 						},
@@ -553,6 +639,7 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -583,6 +670,7 @@ pub async fn Fn(
 					match Environment
 						.PrepareTypeHierarchy(
 							DocURI,
+
 							Position::Struct {
 								Column:Char as u32,
 
@@ -596,7 +684,9 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
+
 								-32000,
+
 								format!("prepareTypeHierarchy: {}", Error),
 							)
 						},
@@ -606,6 +696,7 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},

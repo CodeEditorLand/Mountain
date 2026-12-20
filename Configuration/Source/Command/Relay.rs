@@ -32,12 +32,14 @@
 //! relay built during setup has no window to capture yet.
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
 /// A composition's ability to execute a command id on its UI side.
 ///
 /// Implementors own the transport. Callers own the id.
 pub trait CommandRelay: Send + Sync {
+
 	/// Hands `Id`, with `Args`, to whichever surface owns it.
 	///
 	/// # Errors
@@ -52,11 +54,13 @@ pub trait CommandRelay: Send + Sync {
 /// `Element/Sky/Source/Function/Sky/Bridge/InstallCommands.ts` maps onto
 /// `ICommandService.executeCommand`.
 pub struct SkyCommandRelay {
+
 	/// The application handle used to resolve the `main` webview per call.
 	ApplicationHandle:AppHandle<Wry>,
 }
 
 impl SkyCommandRelay {
+
 	/// Builds a relay over the composition's application handle.
 	pub fn New(ApplicationHandle:AppHandle<Wry>) -> Self {
 		Self { ApplicationHandle }
@@ -64,6 +68,7 @@ impl SkyCommandRelay {
 }
 
 impl CommandRelay for SkyCommandRelay {
+
 	/// Emits `sky://command/execute` on the `main` webview.
 	///
 	/// # Errors

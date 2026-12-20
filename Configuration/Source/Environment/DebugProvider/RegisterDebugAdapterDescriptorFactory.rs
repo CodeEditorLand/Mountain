@@ -32,6 +32,7 @@ pub(crate) async fn Fn(
 
 	SideCarIdentifier:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	// Validate debug type is non-empty
 	if DebugType.is_empty() {
 		return Err(Error_Common::Enum::InvalidArgument {
@@ -42,10 +43,13 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Registering DebugAdapterDescriptorFactory for type \
 		 '{}' (handle: {}, sidecar: {})",
 		DebugType,
+
 		FactoryHandle,
+
 		SideCarIdentifier
 	);
 
@@ -56,7 +60,9 @@ pub(crate) async fn Fn(
 		.Debug
 		.RegisterDebugAdapterDescriptorFactory(
 			DebugType,
+
 			FactoryHandle,
+
 			SideCarIdentifier,
 		)
 		.map_err(|e| Error_Common::Enum::Unknown { Description:e })?;

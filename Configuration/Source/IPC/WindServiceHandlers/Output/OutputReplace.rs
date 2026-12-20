@@ -14,7 +14,9 @@
 //! - Does not check that the channel exists.
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
@@ -28,12 +30,14 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ChannelName = ArgString(&Arguments, 0);
 
 	let Text = ArgString(&Arguments, 1);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputReplace.AsStr(),
+
 		json!({ "channel": ChannelName, "text": Text }),
 	);
 

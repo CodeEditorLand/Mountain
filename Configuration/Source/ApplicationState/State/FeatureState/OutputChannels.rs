@@ -32,14 +32,17 @@ use crate::{
 /// Output channels state containing channels by ID.
 #[derive(Clone)]
 pub struct OutputChannelState {
+
 	/// Output channels organized by ID.
 	pub OutputChannels:Arc<BBTreeMap<String, OutputChannelStateDTO>>,
 }
 
 impl Default for OutputChannelState {
+
 	fn default() -> Self {
 		dev_log!(
 			"output",
+
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 
@@ -48,6 +51,7 @@ impl Default for OutputChannelState {
 }
 
 impl OutputChannelState {
+
 	/// Gets all output channels.
 	pub fn GetAll(&self) -> HashMap<String, OutputChannelStateDTO> {
 		self.OutputChannels.range_cloned::<String, _>(..).collect()
@@ -71,7 +75,9 @@ impl OutputChannelState {
 
 		dev_log!(
 			"output",
+
 			"[OutputChannelState] Output channel removed: {}",
+
 			id
 		);
 	}

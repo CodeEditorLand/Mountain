@@ -16,8 +16,11 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	ProvideDocumentSymbolsRequest,
 	ProvideDocumentSymbolsResponse,
@@ -36,6 +39,7 @@ pub async fn Fn(
 
 	Request:ProvideDocumentSymbolsRequest,
 ) -> Result<Response<ProvideDocumentSymbolsResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing document symbols");
 
 	let Forward = Service.Environment.ProvideDocumentSymbols(
@@ -47,7 +51,9 @@ pub async fn Fn(
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideDocumentSymbols", Forward).await,
+
 		Outcome,
+
 		{
 			return Ok(
 				Response::new(ProvideDocumentSymbolsResponse::default()),

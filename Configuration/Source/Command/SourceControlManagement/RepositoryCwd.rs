@@ -33,6 +33,7 @@ use crate::ApplicationState::State::ApplicationState::ApplicationState;
 /// Returns `"No workspace folder open - SCM commands require a repository
 /// root"` when no workspace folder resolves to a local path.
 pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
+
 	Resolve(State, None)
 }
 
@@ -49,6 +50,7 @@ pub fn Resolve(
 
 	RootUri:Option<&url::Url>,
 ) -> Result<String, String> {
+
 	let Folders = State.Workspace.GetWorkSpaceFolders();
 
 	let Chosen = RootUri
@@ -61,6 +63,7 @@ pub fn Resolve(
 					.zip(Wanted.to_file_path().ok())
 					.map(|(FolderPath, WantedPath)| {
 						FolderPath.starts_with(&WantedPath)
+
 							|| WantedPath.starts_with(&FolderPath)
 					})
 					.unwrap_or(false)

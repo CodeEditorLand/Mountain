@@ -13,11 +13,13 @@
 pub struct Struct;
 
 impl Struct {
+
 	/// Creates a new telemetry service handle.
 	pub fn new() -> Self { Self {} }
 }
 
 impl Default for Struct {
+
 	/// Creates a new telemetry service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

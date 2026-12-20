@@ -33,8 +33,11 @@ use Common::{
 	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
 };
+
 use serde_json::json;
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use crate::{
@@ -54,6 +57,7 @@ pub(super) async fn SaveDocument(
 
 	uri:Url,
 ) -> Result<bool, Error_Common::Enum> {
+
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
 	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::Enum>> =
@@ -61,11 +65,13 @@ pub(super) async fn SaveDocument(
 
 	Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 		uri.as_str(),
+
 		|_, document| {
 			// Non-file URIs are logged; `to_file_path` below rejects them.
 			if uri.scheme() != "file" {
 				dev_log!(
 					"model",
+
 					"[DocumentProvider] Saving non-file URI '{}' to temporary \
 					 location",
 					uri
@@ -111,11 +117,13 @@ pub(super) async fn SaveDocument(
 
 	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),
+
 		json!({ "uri": uri.to_string() }),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to emit document saved \
 				 event: {}",
 				error
@@ -127,6 +135,7 @@ pub(super) async fn SaveDocument(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelSaved(
 		Environment,
+
 		&uri,
 	)
 	.await;
@@ -147,9 +156,12 @@ pub(super) async fn SaveDocumentAs(
 
 	new_target_uri:Option<Url>,
 ) -> Result<Option<Url>, Error_Common::Enum> {
+
 	dev_log!(
 		"model",
+
 		"[DocumentProvider] Saving document as: {}",
+
 		original_uri
 	);
 
@@ -195,8 +207,11 @@ pub(super) async fn SaveDocumentAs(
 	runtime
 		.Run(WriteFileBytes(
 			new_path,
+
 			original_content.clone().into_bytes(),
+
 			true,
+
 			true,
 		))
 		.await?;
@@ -210,7 +225,9 @@ pub(super) async fn SaveDocumentAs(
 
 	let new_document = DocumentStateDTO::Create(
 		new_uri.clone(),
+
 		old_document.map(|d| d.LanguageIdentifier),
+
 		original_content,
 	)?;
 
@@ -225,23 +242,27 @@ pub(super) async fn SaveDocumentAs(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelRemoved(
 		Environment,
+
 		&original_uri,
 	)
 	.await;
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded(
 		Environment,
+
 		&new_document_state,
 	)
 	.await;
 
 	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsRenamed.AsStr(),
+
 		json!({ "newUri": new_uri.to_string(), "oldUri": original_uri.to_string() }),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to emit document renamed \
 				 event: {}",
 				error
@@ -264,9 +285,12 @@ pub(super) async fn SaveAllDocuments(
 
 	include_untitled:bool,
 ) -> Result<Vec<bool>, Error_Common::Enum> {
+
 	dev_log!(
 		"model",
+
 		"[DocumentProvider] SaveAllDocuments called (IncludeUntitled: {})",
+
 		include_untitled
 	);
 
@@ -302,7 +326,9 @@ pub(super) async fn SaveAllDocuments(
 
 	dev_log!(
 		"model",
+
 		"[DocumentProvider] Saving {} dirty document(s)",
+
 		uris_to_save.len()
 	);
 
@@ -313,7 +339,9 @@ pub(super) async fn SaveAllDocuments(
 			Ok(_) => {
 				dev_log!(
 					"model",
+
 					"[DocumentProvider] Successfully saved {}",
+
 					uri
 				);
 			},
@@ -321,8 +349,11 @@ pub(super) async fn SaveAllDocuments(
 			Err(error) => {
 				dev_log!(
 					"model",
+
 					"error: [DocumentProvider] Failed to save {}: {}",
+
 					uri,
+
 					error
 				);
 			},

@@ -18,6 +18,7 @@ use crate::dev_log;
 
 /// Force-terminates the stored Cocoon child and marks it not running.
 pub(crate) async fn Fn() {
+
 	let mut State = super::CocoonState.lock().await;
 
 	match State.ChildProcess.take() {
@@ -28,6 +29,7 @@ pub(crate) async fn Fn() {
 				Ok(Some(_Status)) => {
 					dev_log!(
 						"cocoon",
+
 						"[CocoonShutdown] Child PID {} already exited; \
 						 clearing handle.",
 						PID
@@ -37,6 +39,7 @@ pub(crate) async fn Fn() {
 				Ok(None) => {
 					dev_log!(
 						"cocoon",
+
 						"[CocoonShutdown] Child PID {} still alive after \
 						 $shutdown; sending SIGKILL.",
 						PID
@@ -46,9 +49,11 @@ pub(crate) async fn Fn() {
 						Err(Error) => {
 							dev_log!(
 								"cocoon",
+
 								"warn: [CocoonShutdown] start_kill failed on \
 								 PID {}: {}",
 								PID,
+
 								Error
 							);
 						},
@@ -59,6 +64,7 @@ pub(crate) async fn Fn() {
 					// Best-effort wait so the OS reaps and frees the port.
 					let _ = tokio::time::timeout(
 						std::time::Duration::from_secs(2),
+
 						Child.wait(),
 					)
 					.await;
@@ -67,8 +73,11 @@ pub(crate) async fn Fn() {
 				Err(Error) => {
 					dev_log!(
 						"cocoon",
+
 						"warn: [CocoonShutdown] try_wait failed on PID {}: {}",
+
 						PID,
+
 						Error
 					);
 				},

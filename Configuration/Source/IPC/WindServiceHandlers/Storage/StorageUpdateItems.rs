@@ -24,6 +24,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -35,6 +36,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
@@ -49,13 +51,16 @@ pub async fn Fn(
 									Some(Pair) => {
 										match (
 											M!(Pair |> First |> Texted),
+
 											M!(Pair |> Key(1)),
 										) {
 											(Some(Key), Some(Val)) => {
 												let _ = provider
 													.UpdateStorageValue(
 														true,
+
 														Key.to_string(),
+
 														Some(Val.clone()),
 													)
 													.await;
@@ -77,7 +82,9 @@ pub async fn Fn(
 										let _ = provider
 											.UpdateStorageValue(
 												true,
+
 												Key.clone(),
+
 												Some(Val.clone()),
 											)
 											.await;
@@ -101,7 +108,9 @@ pub async fn Fn(
 								let _ = provider
 									.UpdateStorageValue(
 										true,
+
 										K.to_string(),
+
 										None,
 									)
 									.await;

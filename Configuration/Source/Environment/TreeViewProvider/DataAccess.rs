@@ -28,6 +28,7 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use serde_json::Value;
 
 use crate::{Environment::Utility, dev_log};
@@ -48,10 +49,14 @@ pub(super) async fn GetChildren(
 
 	element_handle:Option<String>,
 ) -> Result<Vec<Value>, Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Getting children for view '{}', handle: {:?}",
+
 		view_identifier,
+
 		element_handle
 	);
 
@@ -87,15 +92,20 @@ pub(super) async fn GetChildren(
 								}
 								.SendRequestToSideCar(
 									side_car_id,
+
 									format!(
 										"{}$getChildren",
+
 										Target::Enum::ExtHostTreeView
 											.GetTargetPrefix()
 									),
+
 									serde_json::json!([
 										view_identifier,
+
 										element_handle
 									]),
+
 									10000,
 								)
 								.await?,
@@ -133,10 +143,14 @@ pub(super) async fn GetTreeItem(
 
 	element_handle:String,
 ) -> Result<Value, Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Getting item for view '{}', handle: {}",
+
 		view_identifier,
+
 		element_handle
 	);
 
@@ -167,15 +181,20 @@ pub(super) async fn GetTreeItem(
 							}
 							.SendRequestToSideCar(
 								side_car_id,
+
 								format!(
 									"{}$getTreeItem",
+
 									Target::Enum::ExtHostTreeView
 										.GetTargetPrefix()
 								),
+
 								serde_json::json!([
 									view_identifier,
+
 									element_handle
 								]),
+
 								5000,
 							)
 							.await;

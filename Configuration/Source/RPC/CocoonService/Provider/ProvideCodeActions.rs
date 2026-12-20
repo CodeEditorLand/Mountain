@@ -17,9 +17,13 @@
 //!   cancellation or success both return an empty list.
 //! - `context.diagnostics` is always empty and `context.only` is always `null`.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{ProvideCodeActionsRequest, ProvideCodeActionsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -35,9 +39,12 @@ pub async fn Fn(
 
 	Request:ProvideCodeActionsRequest,
 ) -> Result<Response<ProvideCodeActionsResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Providing code actions for provider {}",
+
 		Request.provider_handle
 	);
 
@@ -56,7 +63,9 @@ pub async fn Fn(
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideCodeActions", Forward).await,
+
 		Outcome,
+
 		{
 			return Ok(Response::new(ProvideCodeActionsResponse {
 				actions:Vec::new(),

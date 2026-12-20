@@ -23,8 +23,11 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{StartDebuggingRequest, StartDebuggingResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -43,9 +46,12 @@ pub async fn Fn(
 
 	Request:StartDebuggingRequest,
 ) -> Result<Response<StartDebuggingResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] start_debugging: type={}",
+
 		Request.debug_type
 	);
 

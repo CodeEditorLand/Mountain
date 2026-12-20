@@ -19,6 +19,7 @@ use std::{ffi::OsStr, path::Path};
 
 /// Infers a language identifier string from the extension of a file path.
 pub fn Fn(Path:&Path) -> String {
+
 	Compositional::Lookup! {
 		Match: Path.extension().and_then(OsStr::to_str),
 

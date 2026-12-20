@@ -108,6 +108,7 @@ pub mod WindowUI;
 pub mod Workspace;
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Runtime};
 
 use crate::Track::Effect::MappedEffectType::MappedEffect;
@@ -142,6 +143,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Result<MappedEffect, String> {
+
 	macro_rules! Try {
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
@@ -160,7 +162,9 @@ pub fn Fn<R:Runtime>(
 
 				return Err(format!(
 					"{}: {} matched method but did not return a handler",
+
 					MethodName,
+
 					stringify!($Module)
 				));
 			}
@@ -178,6 +182,7 @@ pub fn Fn<R:Runtime>(
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
 				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
+
 				{
 					Some(Result) => {
 						return Result;

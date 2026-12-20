@@ -18,6 +18,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 /// Probe that produced a resolved Node binary.
 pub enum Enum {
+
 	/// `Pick` environment variable.
 	Override,
 

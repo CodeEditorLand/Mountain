@@ -38,12 +38,14 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 /// The terminal id named by argument 0.
 fn Id_From_Args(Arguments:&[Value]) -> u64 {
+
 	Arguments.first().and_then(Value::as_u64).unwrap_or(0)
 }
 
 /// The live working directory of `PID` via `lsof`, falling back to `Fallback`
 /// when `lsof` cannot answer.
 fn Cwd_Of(PID:u32, Fallback:&str) -> String {
+
 	#[cfg(unix)]
 	{
 		let Output = std::process::Command::new("lsof")
@@ -74,12 +76,14 @@ pub fn Get_Cwd(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Terminals
 		.Get(Id_From_Args(Arguments))
+
 	{
 		Some(State) => {
 			let Fallback = State.GetWorkingDirectory();
@@ -104,12 +108,14 @@ pub fn Get_Initial_Cwd(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Terminals
 		.Get(Id_From_Args(Arguments))
+
 	{
 		Some(State) => Ok(json!(State.GetWorkingDirectory())),
 
@@ -121,6 +127,7 @@ pub fn Get_Initial_Cwd(
 
 /// `localPty:clearBuffer(id)`: drop the recent-output replay buffer for `id`.
 pub fn Clear_Buffer(Arguments:&[Value]) -> Result<Value, String> {
+
 	let ID = Id_From_Args(Arguments);
 
 	if ID > 0 {
@@ -137,6 +144,7 @@ pub fn Send_Signal(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let ID = Id_From_Args(Arguments);
 
 	let Signal = match Arguments.get(1) {
@@ -181,6 +189,7 @@ pub fn Send_Signal(
 pub async fn Shutdown_All(
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+
 	use Common::Terminal::Provider::Trait as _;
 
 	let IDs:Vec<u64> = RunTime
@@ -204,5 +213,6 @@ pub async fn Shutdown_All(
 /// requestDetachInstance,acceptDetachInstanceReply,getWslPath}`: no detached
 /// pty host and no Windows WSL, so these acknowledge with `null`.
 pub fn Acknowledge() -> Result<Value, String> {
+
 	Store::Discard::Ack(Store::Discard::Reason::New("Terminal:PtyMisc"))
 }

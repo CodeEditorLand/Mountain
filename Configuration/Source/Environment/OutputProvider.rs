@@ -14,6 +14,7 @@
 //!   three private child modules.
 
 use Common::{Output, Output::Manager::Trait as _};
+
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -27,6 +28,7 @@ mod ChannelVisibility;
 impl Output::Manager::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+
 	/// Registers a channel and returns its identifier.
 	async fn RegisterChannel(
 		&self,
@@ -80,7 +82,9 @@ impl Output::Manager::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelVisibility::RevealChannel(
 			self,
+
 			channel_identifier,
+
 			preserve_focus,
 		)
 		.await

@@ -12,7 +12,9 @@
 //! - Does not check that the terminal exists before disposing.
 //! - Does not emit a terminal-exit event itself.
 use tonic::{Response, Status};
+
 use Common::{Terminal, Terminal::Provider::Trait as _};
+
 use Vine::Generated::{CloseTerminalRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -27,11 +29,14 @@ pub async fn Fn(
 
 	Request:CloseTerminalRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let TerminalIdentifier = Request.terminal_id as u64;
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] close_terminal: id={}",
+
 		TerminalIdentifier
 	);
 
@@ -41,8 +46,11 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] close_terminal failed id={}: {}",
+
 				TerminalIdentifier,
+
 				Error
 			);
 

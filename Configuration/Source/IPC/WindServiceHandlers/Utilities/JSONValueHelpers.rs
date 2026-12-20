@@ -29,6 +29,7 @@ use serde_json::Value;
 /// Extracts a string from a JSON string or a `URIComponents` object
 /// (`external` or `path`).
 pub fn Fn(Value:&Value) -> Option<String> {
+
 	M!(Value
 		|> Str
 		|> Map(str::to_string)
@@ -44,31 +45,37 @@ pub fn Fn(Value:&Value) -> Option<String> {
 
 /// Returns the string at `n`, or `""` when missing or not a string.
 pub fn ArgStr(args:&[Value], n:usize) -> &str {
+
 	M!(args |> Key(n) |> Texted |> Or(""))
 }
 
 /// Returns an owned copy of the string at `n`, or `""`.
 pub fn ArgString(args:&[Value], n:usize) -> String {
+
 	M!(args |> Key(n) |> Texted |> Or("") |> Genic)
 }
 
 /// Returns the string at `n`, or `default` when missing or not a string.
 pub fn ArgStringOr(args:&[Value], n:usize, default:&str) -> String {
+
 	M!(args |> Key(n) |> Texted |> Or(default) |> Genic)
 }
 
 /// Returns a clone of the value at `n`, or `Value::Null`.
 pub fn ArgVal(args:&[Value], n:usize) -> Value {
+
 	M!(args |> Key(n) |> Clone |> Null)
 }
 
 /// Returns the unsigned integer at `n`, or `0`.
 pub fn ArgU64(args:&[Value], n:usize) -> u64 {
+
 	M!(args |> Key(n) |> Numbered |> Or(0))
 }
 
 /// Returns the unsigned integer at `n`, or `default`.
 pub fn ArgU64Or(args:&[Value], n:usize, default:u64) -> u64 {
+
 	M!(args |> Key(n) |> Numbered |> Or(default))
 }
 
@@ -80,11 +87,13 @@ pub fn ArgF64(args:&[Value], n:usize) -> f64 { M!(Float(args, n, 0.0)) }
 
 /// Returns the boolean at `n`, or `false`.
 pub fn ArgBool(args:&[Value], n:usize) -> bool {
+
 	M!(args |> Key(n) |> Flagged |> Or(false))
 }
 
 /// Returns the boolean at `n`, or `true` when missing or not a boolean.
 pub fn ArgBoolTrue(args:&[Value], n:usize) -> bool {
+
 	M!(args |> Key(n) |> Flagged |> Or(true))
 }
 
@@ -97,10 +106,12 @@ pub fn ReqStr<'a>(
 
 	msg:&str,
 ) -> Result<&'a str, String> {
+
 	M!(args |> Key(n) |> Texted |> Require(msg))
 }
 
 /// Returns an owned copy of the string at `n`, or `msg` as `Err(String)`.
 pub fn ReqString(args:&[Value], n:usize, msg:&str) -> Result<String, String> {
+
 	ReqStr(args, n, msg).map(str::to_string)
 }

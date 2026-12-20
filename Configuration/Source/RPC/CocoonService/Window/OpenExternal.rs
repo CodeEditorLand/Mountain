@@ -10,8 +10,11 @@
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate or allow-list the URI scheme.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, OpenExternalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -22,6 +25,7 @@ pub async fn Fn(
 
 	Request:OpenExternalRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] open_external: {}", Request.uri);
 
 	let _ = Service

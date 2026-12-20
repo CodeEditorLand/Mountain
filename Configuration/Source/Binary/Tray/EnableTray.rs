@@ -21,6 +21,7 @@ use crate::dev_log;
 ///
 /// No tray icon, menu or event handler is created; always returns `Ok(())`.
 pub fn enable_tray(_app:&App) -> Result<(), String> {
+
 	dev_log!("window", "[Tray] Initializing system tray...");
 
 	dev_log!("window", "[Tray] System tray enabled");

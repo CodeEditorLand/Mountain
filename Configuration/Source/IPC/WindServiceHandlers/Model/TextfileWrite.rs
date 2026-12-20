@@ -35,6 +35,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Path = M!(
 		Arguments
 			|> First
@@ -62,7 +63,9 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptModelSaved".to_string(),
+
 			json!({ "uri": FileURI }),
 		)
 		.await
@@ -70,6 +73,7 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"vfs",
+
 					"warn: [TextfileWrite] $acceptModelSaved notify failed: \
 					 {:?}",
 					Error

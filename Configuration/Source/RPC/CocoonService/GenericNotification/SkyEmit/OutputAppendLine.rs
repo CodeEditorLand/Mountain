@@ -16,16 +16,19 @@
 //!   error is ignored.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Append one newline-terminated line to an output channel.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Text = format!(
 		"{}\n",
+
 		M!(Params |> Key("value") |> Texted |> Or("") |> Genic)
 	);
 
@@ -33,7 +36,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		&Environment.ApplicationHandle,
+
 		Channel.clone(),
+
 		Text.clone(),
 	) {
 		return;
@@ -41,7 +46,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/append",
+
 		json!({ "channel": Channel, "text": Text }),
 	);
 }

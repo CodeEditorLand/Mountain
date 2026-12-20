@@ -65,6 +65,7 @@ use crate::{
 /// Returns a string error when a lock is poisoned or the IPC server status
 /// calls fail.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+
 	let mut Monitor =
 		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
 			return Err(format!("Failed to access health monitor: {}", Error));
@@ -106,6 +107,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				Issues.push(HealthIssue {
 					description:format!(
 						"Message queue overflow: {} messages",
+
 						Queue
 					),
 					detected_at:Now::Fn(),
@@ -123,6 +125,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		M!(Take_Ok(Reporter.performance_metrics.lock(), Guard, Error, {
 			return Err(format!(
 				"Failed to access performance metrics: {}",
+
 				Error
 			));
 		}));
@@ -133,6 +136,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		Issues.push(HealthIssue {
 			description:format!(
 				"High latency detected: {:.2}ms",
+
 				Metrics.average_latency_ms
 			),
 			detected_at:Now::Fn(),
@@ -153,13 +157,17 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	if Score < Alert::Threshold::Const {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [StatusReporter] Health check failed: score {:.1}%",
+
 			Score
 		);
 
 		match Emit::Alert::Fn(
 			&Reporter.health_monitor,
+
 			Score,
+
 			|Event, Payload| {
 				Reporter
 					.runtime
@@ -174,7 +182,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [StatusReporter] Failed to emit health alert: {}",
+
 					Error
 				);
 			},

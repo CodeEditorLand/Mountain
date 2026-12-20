@@ -32,6 +32,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	match command {
 		Store::Vocabulary::IPC::Extension_Lock_Acquire => {
 			dev_log!("extensionLock", "{}", command);

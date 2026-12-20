@@ -17,10 +17,13 @@
 use std::sync::Arc;
 
 use Common::{Error::Common as Error_Common, IPC::DTO::Target};
+
 use tauri::Manager;
+
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
@@ -42,9 +45,12 @@ pub(super) async fn ProvideTooltipImpl(
 
 	entry_identifier:String,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	dev_log!(
 		"lifecycle",
+
 		"[StatusBarProvider] Providing dynamic tooltip for entry: {}",
+
 		entry_identifier
 	);
 
@@ -60,9 +66,13 @@ pub(super) async fn ProvideTooltipImpl(
 	Ok(serde_json::from_value(
 		ProxyCocoon(
 			&run_time,
+
 			Target::Enum::ExtHostStatusBar,
+
 			"ProvideStatusbarTooltip",
+
 			json!([entry_identifier]),
+
 			5000,
 		)
 		.await

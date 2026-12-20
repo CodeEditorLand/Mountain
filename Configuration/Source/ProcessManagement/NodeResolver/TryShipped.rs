@@ -21,6 +21,7 @@ use crate::ProcessManagement::NodeResolver::{NodeSource, ResolvedNode};
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
 ) -> Option<ResolvedNode::Struct> {
+
 	let RelativeToResource = if cfg!(target_os = "windows") {
 		"Node/node.exe"
 	} else {
@@ -30,6 +31,7 @@ pub fn Fn<R:Runtime>(
 	match ApplicationHandle
 		.path()
 		.resolve(RelativeToResource, BaseDirectory::Resource)
+
 	{
 		Ok(Resolved) => {
 			if Resolved.exists() {

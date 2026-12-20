@@ -29,6 +29,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use serde::{Deserialize, Serialize};
 
 use crate::dev_log;
@@ -37,6 +38,7 @@ use crate::dev_log;
 /// the dynamic-entry revision plus the user `keybindings.json` file stamp.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ResolvedKeybindingStamp {
+
 	/// Dynamic-entry revision when the list was resolved.
 	pub Revision:u64,
 
@@ -51,6 +53,7 @@ pub struct ResolvedKeybindingStamp {
 /// Cached resolved rule list paired with the stamp it was built from.
 #[derive(Clone)]
 struct ResolvedKeybindingCache {
+
 	Stamp:ResolvedKeybindingStamp,
 
 	Rules:serde_json::Value,
@@ -59,6 +62,7 @@ struct ResolvedKeybindingCache {
 /// A single registered dynamic keybinding entry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct KeybindingEntry {
+
 	/// Command identifier (e.g. "workbench.action.files.save").
 	#[serde(rename = "CommandId")]
 	pub CommandID:String,
@@ -79,6 +83,7 @@ pub struct KeybindingEntry {
 /// Stores dynamically registered keyboard shortcuts.
 #[derive(Clone)]
 pub struct KeybindingState {
+
 	/// Registered keybinding entries in insertion order.
 	Entries:Arc<Mutex<Vec<KeybindingEntry>>>,
 
@@ -92,9 +97,11 @@ pub struct KeybindingState {
 }
 
 impl Default for KeybindingState {
+
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 
@@ -109,6 +116,7 @@ impl Default for KeybindingState {
 }
 
 impl KeybindingState {
+
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	pub fn AddKeybinding(
@@ -135,7 +143,9 @@ impl KeybindingState {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding added for: {}",
+
 			CommandID
 		);
 	}
@@ -174,8 +184,11 @@ impl KeybindingState {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding added for: {} (source: {})",
+
 			CommandID,
+
 			Source
 		);
 	}
@@ -197,8 +210,11 @@ impl KeybindingState {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] {} keybinding(s) removed for source: {}",
+
 			Removed,
+
 			Source
 		);
 
@@ -219,7 +235,9 @@ impl KeybindingState {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding removed for: {}",
+
 			CommandID
 		);
 	}

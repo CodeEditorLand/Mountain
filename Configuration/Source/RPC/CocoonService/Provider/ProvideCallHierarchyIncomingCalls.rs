@@ -14,8 +14,11 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	ProvideCallHierarchyRequest,
 	ProvideCallHierarchyResponse,
@@ -33,6 +36,7 @@ pub async fn Fn(
 
 	Request:ProvideCallHierarchyRequest,
 ) -> Result<Response<ProvideCallHierarchyResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing call hierarchy incoming");
 
 	let Forward =
@@ -60,6 +64,7 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"call hierarchy incoming failed: {}",
+
 				Error
 			)))
 		},

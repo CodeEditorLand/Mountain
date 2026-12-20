@@ -47,6 +47,7 @@ static SessionCache:OnceLock<String> = OnceLock::new();
 
 /// Returns the process-wide session ID, generating it on first access.
 pub(crate) fn SessionID() -> &'static str {
+
 	SessionCache.get_or_init(|| Uuid::new_v4().to_string())
 }
 
@@ -64,8 +65,11 @@ use Common::{
 	Workspace,
 	Workspace::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Wry};
+
 use uuid::Uuid;
 
 use crate::{
@@ -80,6 +84,7 @@ use crate::{
 /// Read, directory-creation and write failures are logged; the generated ID is
 /// returned and cached even when it could not be persisted.
 async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
+
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
 	match MachineCache.get() {
@@ -101,6 +106,7 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 			if !trimmed.is_empty() {
 				dev_log!(
 					"cocoon",
+
 					"[InitializationData] Loaded existing machine ID from disk"
 				);
 
@@ -123,6 +129,7 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 				Err(e) => {
 					dev_log!(
 						"cocoon",
+
 						"warn: [InitializationData] Failed to create machine \
 						 ID directory: {}",
 						e
@@ -141,6 +148,7 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 		Err(e) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [InitializationData] Failed to persist machine ID to \
 				 disk: {}",
 				e
@@ -150,6 +158,7 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 		Ok(_) => {
 			dev_log!(
 				"cocoon",
+
 				"[InitializationData] Generated and persisted new machine ID"
 			);
 		},
@@ -169,8 +178,10 @@ pub async fn ConstructSandboxConfiguration(
 
 	ApplicationState:&Arc<ApplicationState>,
 ) -> Result<Value, Error_Common::Enum> {
+
 	dev_log!(
 		"cocoon",
+
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
 	);
 
@@ -180,6 +191,7 @@ pub async fn ConstructSandboxConfiguration(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
+
 				Error
 			),
 		}
@@ -189,6 +201,7 @@ pub async fn ConstructSandboxConfiguration(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
+
 				Error
 			),
 		}
@@ -318,8 +331,11 @@ pub async fn ConstructSandboxConfiguration(
 	fn Unquote(Raw:&str) -> String {
 		M!(Take_Ok_Or(
 			serde_json::from_str::<String>(Raw),
+
 			Each,
+
 			_,
+
 			Raw.to_string()
 		))
 	}
@@ -351,7 +367,9 @@ pub async fn ConstructSandboxConfiguration(
 	let Product = |Field:&str, Env_Key:&str| {
 		M!(Take_Some_Or(
 			Frozen(Field),
+
 			Each,
+
 			M!(crate::LandFixTier::Resolve(Env_Key) |> Default)
 		))
 	};
@@ -476,8 +494,10 @@ pub async fn ConstructSandboxConfiguration(
 pub async fn ConstructExtensionHostInitializationData(
 	Environment:&MountainEnvironment,
 ) -> Result<Value, Error_Common::Enum> {
+
 	dev_log!(
 		"cocoon",
+
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
 	);
 
@@ -563,8 +583,11 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		dev_log!(
 			"cocoon",
+
 			"[InitializationData] FoldersWire count={} sample0={}",
+
 			FolderCount,
+
 			FolderSample
 		);
 
@@ -646,6 +669,7 @@ pub async fn ConstructExtensionHostInitializationData(
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Failed to build directory URL for {}",
+
 						Path.display()
 					),
 				}

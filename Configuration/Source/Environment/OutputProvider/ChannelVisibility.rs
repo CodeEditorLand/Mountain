@@ -22,8 +22,11 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -43,16 +46,22 @@ pub(super) async fn RevealChannel(
 
 	preserve_focus:bool,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Revealing channel: '{}'",
+
 		channel_identifier
 	);
 
 	RevealChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		preserve_focus,
+
 		|Event, Payload| {
 			env.ApplicationHandle
 				.emit(Event, Payload)
@@ -72,15 +81,20 @@ pub(super) async fn CloseChannel(
 
 	channel_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Closing channel: '{}'",
+
 		channel_identifier
 	);
 
 	CloseChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		|Event, Payload| {
 			env.ApplicationHandle
 				.emit(Event, Payload)
@@ -101,6 +115,7 @@ fn RevealChannel_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.IsVisible = true;
@@ -126,7 +141,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for reveal.",
+
 		ChannelIdentifier
 	);
 
@@ -143,6 +160,7 @@ fn CloseChannel_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.IsVisible = false;
@@ -174,7 +192,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for close.",
+
 		ChannelIdentifier
 	);
 
@@ -186,9 +206,11 @@ mod Test {
 	use std::time::Duration;
 
 	use bbtree::BBTreeMap;
+
 	use serde_json::Value;
 
 	use super::{ChannelsState, CloseChannel_With, RevealChannel_With};
+
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
@@ -202,6 +224,7 @@ mod Test {
 
 		let _ = Channels.insert(
 			"build".to_string(),
+
 			OutputChannelStateDTO { IsVisible:Visible, ..Default::default() },
 		);
 
@@ -225,8 +248,11 @@ mod Test {
 
 			let Result = RevealChannel_With(
 				&Channels,
+
 				"build",
+
 				true,
+
 				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
@@ -263,7 +289,9 @@ mod Test {
 
 			let Result = CloseChannel_With(
 				&Channels,
+
 				"build",
+
 				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 

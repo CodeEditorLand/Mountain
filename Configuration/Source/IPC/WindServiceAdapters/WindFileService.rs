@@ -25,10 +25,12 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{Reader, Writer},
 };
+
 use serde_json::json;
 
 /// Wind-shaped file service backed by reader and writer providers.
 pub struct Struct {
+
 	/// Reader provider used by `ReadFile` and `StatFile`.
 	pub(super) reader:Arc<dyn Reader::Trait>,
 
@@ -37,6 +39,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Creates a file service over `reader` and `writer`.
 	pub fn new(
 		reader:Arc<dyn Reader::Trait>,

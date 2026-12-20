@@ -13,11 +13,14 @@
 //! - Applies no encoding; bytes go through `Ok::Fn` as serialised numbers.
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// Read a file by path and return its bytes.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	match tokio::fs::read(M!(Path_Value(Params))).await {
 		Ok(Content) => super::Ok::Fn(RequestID, &Content),
 

@@ -23,12 +23,14 @@
 //! hierarchy-item fallback rules; splitting would duplicate them.
 
 use serde_json::Value;
+
 use Vine::Generated::{Position, Range, Uri};
 
 /// Maps a serialized `vscode.URI` (object with `external`/`scheme`/`path`
 /// fields, or a plain string) into the proto `Uri`, or `None` when no form
 /// matches.
 pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
+
 	let V = URIValue?;
 
 	match M!(V |> Str) {
@@ -62,8 +64,10 @@ pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
 
 /// Maps a serialized `vscode.Position` into the proto `Position`.
 pub fn Position(PositionValue:&Value) -> Position {
+
 	Position {
 		character:M!(Alias_Number(PositionValue, "character", "Character", 0))
+
 			as u32,
 
 		line:M!(Alias_Number(PositionValue, "line", "Line", 0)) as u32,
@@ -74,6 +78,7 @@ pub fn Position(PositionValue:&Value) -> Position {
 /// `Range.toJSON()` emits a `[start, end]` pair; plain provider objects
 /// use `{ start, end }`.
 pub fn Range(RangeValue:Option<&Value>) -> Option<Range> {
+
 	let V = RangeValue?;
 
 	let (Start, End) = match M!(V |> Arrayed) {
@@ -87,6 +92,7 @@ pub fn Range(RangeValue:Option<&Value>) -> Option<Range> {
 
 /// The fields shared by every hierarchy item proto message.
 pub struct Item {
+
 	/// Display name.
 	pub Name:String,
 
@@ -108,6 +114,7 @@ pub struct Item {
 
 /// Reads the shared item fields from a serialized hierarchy item.
 pub fn Item(ItemValue:&Value) -> Item {
+
 	Item {
 		Detail:M!(ItemValue |> Key("detail") |> Texted |> Or("") |> Genic),
 

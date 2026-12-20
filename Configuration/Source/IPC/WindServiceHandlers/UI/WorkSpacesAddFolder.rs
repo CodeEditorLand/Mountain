@@ -48,6 +48,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	use url::Url;
 
 	let URIStr = Arguments
@@ -68,7 +69,9 @@ pub async fn Fn(
 
 	match WorkSpaceFolderStateDTO::New(
 		M!(Url::parse(&URIStr) |> Context("workspaces:addFolder invalid URI"))?,
+
 		Name,
+
 		Index,
 	) {
 		Ok(Folder) => {

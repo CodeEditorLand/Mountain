@@ -19,6 +19,7 @@
 /// One form a domain's `Matches` accepts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// One exact method name.
 	Exact(String),
 

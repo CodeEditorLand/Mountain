@@ -25,6 +25,7 @@ use crate::{IPC::WindAdvancedSync::WindAdvancedSync, dev_log};
 
 /// Runs the 100 ms real-time broadcast loop for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let mut interval = interval(Duration::from_millis(100));
 
 	loop {
@@ -42,6 +43,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				.unwrap_or_else(|e| e.into_inner())
 				.Subscribers
 				.is_empty()
+
 			{
 				continue;
 			}
@@ -55,6 +57,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				Err(e) => {
 					dev_log!(
 						"ipc",
+
 						"error: [WindAdvancedSync] Failed to broadcast \
 						 updates: {}",
 						e

@@ -20,6 +20,7 @@ use serde_json::{Value, json};
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	match arboard::Clipboard::new() {
 		Ok(mut Cb) => Ok(json!(M!(Cb.get_text() |> Default))),
 

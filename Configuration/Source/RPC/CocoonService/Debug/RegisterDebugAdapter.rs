@@ -19,9 +19,13 @@
 //! - Does not validate `debug_type` or `extension_id`; empty values are
 //!   registered as given.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Vine::Generated::{Empty, RegisterDebugAdapterRequest};
 
 use crate::{
@@ -41,9 +45,12 @@ pub async fn Fn(
 
 	Request:RegisterDebugAdapterRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Registering debug adapter: {}",
+
 		Request.debug_type
 	);
 

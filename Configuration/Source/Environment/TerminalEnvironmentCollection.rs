@@ -29,6 +29,7 @@
 use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 /// Supported environment variable mutation operations.
@@ -38,6 +39,7 @@ use serde_json::Value;
 /// `Prepend` prefixes the inherited value.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum MutatorType {
+
 	/// Replaces the variable value entirely, discarding the inherited value.
 	Replace = 1,
 
@@ -53,6 +55,7 @@ pub enum MutatorType {
 /// Carries the variable name, the value to apply, and the mutation strategy.
 #[derive(Clone, Debug)]
 pub struct Mutator {
+
 	/// The name of the environment variable to mutate.
 	pub Variable:String,
 
@@ -69,6 +72,7 @@ pub struct Mutator {
 /// with persistence and description metadata.
 #[derive(Clone, Default)]
 pub struct ExtensionCollection {
+
 	/// Whether these mutations survive a window reload.
 	pub Persistent:bool,
 
@@ -85,18 +89,23 @@ static Registry:OnceLock<BBTreeMap<String, ExtensionCollection>> =
 
 /// Returns the initialised process-wide registry.
 fn Get() -> &'static BBTreeMap<String, ExtensionCollection> {
+
 	Registry.get_or_init(BBTreeMap::new)
 }
 
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.
 pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
+
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
+
 		ExtensionCollection::default(),
+
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
+
 				Mutator { Kind:MutatorType::Replace, Value, Variable },
 			);
 		},
@@ -106,12 +115,16 @@ pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.
 pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
+
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
+
 		ExtensionCollection::default(),
+
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
+
 				Mutator { Kind:MutatorType::Append, Value, Variable },
 			);
 		},
@@ -121,12 +134,16 @@ pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
 /// Prepends `value` before the inherited value of `variable` for the given
 /// extension.
 pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
+
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
+
 		ExtensionCollection::default(),
+
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
+
 				Mutator { Kind:MutatorType::Prepend, Value, Variable },
 			);
 		},
@@ -136,6 +153,7 @@ pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
 /// Removes the variable mutation for `variable` from the given extension's
 /// collection. Idempotent: calling for a non-existent variable is a no-op.
 pub fn Delete(ExtensionID:&str, Variable:&str) {
+
 	Get().update(ExtensionID, |_, Entry| {
 		Entry.Mutators.remove(Variable);
 	});
@@ -143,6 +161,7 @@ pub fn Delete(ExtensionID:&str, Variable:&str) {
 
 /// Removes all variable mutations for the given extension.
 pub fn Clear(ExtensionID:&str) {
+
 	Get().update(ExtensionID, |_, Entry| {
 		Entry.Mutators.clear();
 	});
@@ -150,9 +169,12 @@ pub fn Clear(ExtensionID:&str) {
 
 /// Sets whether the given extension's mutations survive a window reload.
 pub fn SetPersistent(ExtensionID:&str, Persistent:bool) {
+
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
+
 		ExtensionCollection::default(),
+
 		|_, Entry, _| {
 			Entry.Persistent = Persistent;
 		},
@@ -161,9 +183,12 @@ pub fn SetPersistent(ExtensionID:&str, Persistent:bool) {
 
 /// Sets a user-facing description for the given extension's collection.
 pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
+
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
+
 		ExtensionCollection::default(),
+
 		|_, Entry, _| {
 			Entry.Description = Description;
 		},
@@ -176,6 +201,7 @@ pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
 /// avoid relying on cross-extension ordering for the same variable
 /// (matches VS Code's documented behavior).
 pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
+
 	let Snapshot:Vec<(String, ExtensionCollection)> =
 		Get().range_cloned::<String, _>(..).collect();
 
@@ -201,9 +227,12 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 /// `(ExtensionID, Variable, Value)`. Missing fields surface as empty strings;
 /// the dispatcher discards calls whose ExtensionID is empty.
 pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
+
 	(
 		M!(Payload |> Key("extensionId") |> Texted |> Or("") |> Genic),
+
 		M!(Payload |> Key("variable") |> Texted |> Or("") |> Genic),
+
 		M!(Payload |> Key("value") |> Texted |> Or("") |> Genic),
 	)
 }

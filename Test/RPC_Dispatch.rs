@@ -146,12 +146,15 @@ fn Explicit_Gaps_Are_Reported() {
 
 		assert!(
 			Generated::RPC::Find_Gap(Surface).is_some(),
+
 			"find gap {Surface}"
 		);
 
 		assert_eq!(
 			Generated::RPC::Gap_Shape(Shape).map(|Row| Row.Surface),
+
 			Some(Surface),
+
 			"gap shape lookup for {Shape}"
 		);
 
@@ -163,6 +166,7 @@ fn Explicit_Gaps_Are_Reported() {
 
 				assert_eq!(
 					Gap.Reason, "EmptyShapeMethods",
+
 					"resolved gap reason"
 				);
 			},
@@ -184,11 +188,13 @@ fn Explicit_Gaps_Are_Reported() {
 
 		assert!(
 			Generated::RPC::DISPATCH.iter().all(|Row| Row.Shape != Shape),
+
 			"gap shape has no dispatch rows: {Shape}"
 		);
 
 		assert!(
 			Generated::RPC::METHODS.iter().all(|Row| Row.Shape != Shape),
+
 			"gap shape has no method rows: {Shape}"
 		);
 	}
@@ -197,6 +203,7 @@ fn Explicit_Gaps_Are_Reported() {
 /// Asserts every handler and method row resolves; gaps keep their shapes.
 #[test]
 fn Handler_And_Method_Rows_Resolve() {
+
 	for Row in Generated::RPC::HANDLERS {
 		let Outcome = Dispatch::Resolve(Row.Surface);
 
@@ -205,7 +212,9 @@ fn Handler_And_Method_Rows_Resolve() {
 				Dispatch::Outcome::Gap(Gap) => {
 					assert_eq!(
 						Gap.Shape, Row.Shape,
+
 						"gap precedence for {}",
+
 						Row.Shape
 					);
 				},
@@ -236,8 +245,11 @@ fn Handler_And_Method_Rows_Resolve() {
 
 				assert_eq!(
 					Dispatch.is_some(),
+
 					Expected_Dispatch,
+
 					"dispatch presence for {}",
+
 					Row.Surface
 				);
 			},
@@ -251,8 +263,11 @@ fn Handler_And_Method_Rows_Resolve() {
 
 				assert_eq!(
 					Dispatch.is_some(),
+
 					Expected_Dispatch,
+
 					"pair dispatch presence for {}",
+
 					Row.Surface
 				);
 			},
@@ -265,10 +280,14 @@ fn Handler_And_Method_Rows_Resolve() {
 /// Asserts malformed and unknown surfaces are explicitly discarded.
 #[test]
 fn Unknown_Surfaces_Discard() {
+
 	let Cases = [
 		("not-an-rpc", "Malformed_Surface"),
+
 		("ExtHostRPC/MainThreadWorkspaceShape/extra", "Malformed_Surface"),
+
 		("ExtHostRPC/NoSuchShape", "Unknown_Surface"),
+
 		("ExtHostRPC/MainThreadWorkspaceShape/$missing", "Unknown_Method"),
 	];
 

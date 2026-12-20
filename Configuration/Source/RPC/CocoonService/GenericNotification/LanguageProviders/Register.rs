@@ -14,6 +14,7 @@
 //! - Does not report registration failures:
 //!   `CocoonServiceImpl::RegisterProvider` returns `()`.
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -26,10 +27,14 @@ pub fn Fn(
 
 	ProvType:ProviderType::Enum,
 ) {
+
 	Service.RegisterProvider(
 		M!(Params |> Key("handle") |> Numbered |> Or(0)) as u32,
+
 		ProvType,
+
 		M!(Params |> Key("language_selector") |> Texted |> Or("*")),
+
 		M!(Params |> Key("extension_id") |> Texted |> Or("")),
 	);
 }

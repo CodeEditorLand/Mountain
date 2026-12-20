@@ -36,6 +36,7 @@ pub(crate) async fn Fn(
 
 	change:DocumentChange,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
 	let change_start = std::time::Instant::now();
@@ -62,7 +63,9 @@ pub(crate) async fn Fn(
 		_ => {
 			dev_log!(
 				"lifecycle",
+
 				"Unsupported change type: {:?}",
+
 				change.change_type
 			);
 		},
@@ -89,8 +92,11 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"ipc",
+
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
+
 		change_start.elapsed().as_millis(),
+
 		change.change_id
 	);
 

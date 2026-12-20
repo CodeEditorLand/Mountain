@@ -17,12 +17,14 @@ pub struct Struct;
 
 #[cfg(feature = "child-processes")]
 impl Struct {
+
 	/// Creates a new child-process handle.
 	pub fn new() -> Self { Struct }
 }
 
 #[cfg(feature = "child-processes")]
 impl Default for Struct {
+
 	/// Returns a child-process handle.
 	fn default() -> Self { Self::new() }
 }

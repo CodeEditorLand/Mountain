@@ -42,6 +42,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
 
 use crate::{
@@ -70,16 +71,20 @@ pub const EXPECTED_DISPATCH:usize = 565;
 /// Expected explicit gap shapes as `(surface, shape)` pairs.
 pub const EXPECTED_GAPS:[(&str, &str); 3] = [
 	("ExtHostRPC/MainThreadInteractiveShape", "MainThreadInteractiveShape"),
+
 	(
 		"ExtHostRPC/MainThreadMeteredConnectionShape",
+
 		"MainThreadMeteredConnectionShape",
 	),
+
 	("ExtHostRPC/MainThreadThemingShape", "MainThreadThemingShape"),
 ];
 
 /// Route-gate report counts and failing rows.
 #[derive(Clone, Debug, Default)]
 pub struct Summary {
+
 	/// Number of generated dispatch rows inspected.
 	pub Dispatch_Total:usize,
 
@@ -112,14 +117,18 @@ pub struct Summary {
 }
 
 impl Summary {
+
 	/// Whether every route-gate condition holds.
 	pub fn Passed(&self) -> bool {
 		self.Dispatch_Total > 0
 			&& self.Dispatch_Total == self.Dispatch_Resolved
 			&& self.Dispatch_Unresolved.is_empty()
+
 			&& self.Gap_Total == self.Gap_Expected
 			&& self.Gap_Missing.is_empty()
+
 			&& self.Passthrough_Unclassified.is_empty()
+
 			&& self.Silent == 0
 	}
 
@@ -130,14 +139,23 @@ impl Summary {
 			 (missing {}); passthrough {}/{} classified (unclassified {}); \
 			 silent {}",
 			self.Dispatch_Resolved,
+
 			self.Dispatch_Total,
+
 			self.Dispatch_Unresolved.len(),
+
 			self.Gap_Total,
+
 			self.Gap_Expected,
+
 			self.Gap_Missing.len(),
+
 			self.Passthrough_Classified,
+
 			self.Passthrough_Total,
+
 			self.Passthrough_Unclassified.len(),
+
 			self.Silent,
 		)
 	}
@@ -145,6 +163,7 @@ impl Summary {
 
 /// Resolution port used by `Evaluate` so tests can prove failure modes.
 pub trait Lookup {
+
 	/// Whether `Row` resolves through every generated dispatch lookup path.
 	fn Resolves_Dispatch(&self, Row:&Dispatch_Row) -> bool;
 
@@ -154,6 +173,7 @@ pub trait Lookup {
 
 /// Input tables for `Evaluate`.
 pub struct Input<'a> {
+
 	/// Generated dispatch rows.
 	pub Dispatch:&'a [Dispatch_Row],
 
@@ -177,6 +197,7 @@ pub struct Input<'a> {
 struct Generated_Lookup;
 
 impl Lookup for Generated_Lookup {
+
 	fn Resolves_Dispatch(&self, Row:&Dispatch_Row) -> bool {
 		let By_Surface = Find_Dispatch(Row.Surface).is_some_and(|Found| {
 			Found.Surface == Row.Surface
@@ -261,6 +282,7 @@ impl Lookup for Generated_Lookup {
 
 /// Evaluates the route gate over `Input` using `Lookup`.
 pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
+
 	let mut Summary =
 		Summary { Gap_Expected:EXPECTED_GAPS.len(), ..Default::default() };
 
@@ -279,6 +301,7 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 	if Input.Dispatch_Expected != Summary.Dispatch_Total {
 		Summary.Dispatch_Unresolved.push(format!(
 			"count {} != {}",
+
 			Summary.Dispatch_Total, Input.Dispatch_Expected
 		));
 	}
@@ -327,6 +350,7 @@ pub fn Evaluate<L:Lookup>(Input:&Input, Lookup:&L) -> Summary {
 pub(crate) fn Route_Classified(
 	WaterDir:&Path,
 ) -> Result<BBTreeSet<String>, String> {
+
 	let Path = WaterDir.join("Coverage.json");
 
 	let Text = std::fs::read_to_string(&Path).map_err(|Error| {
@@ -341,6 +365,7 @@ pub(crate) fn Route_Classified(
 		Value.get("route").and_then(Value::as_object).ok_or_else(|| {
 			format!(
 				"mountain_route: {}: missing route partition",
+
 				Path.display()
 			)
 		})?;
@@ -352,7 +377,9 @@ pub(crate) fn Route_Classified(
 			Route.get(Key).and_then(Value::as_array).ok_or_else(|| {
 				format!(
 					"mountain_route: {}: route.{} missing",
+
 					Path.display(),
+
 					Key
 				)
 			})?;
@@ -371,6 +398,7 @@ pub(crate) fn Route_Classified(
 
 /// Recursively collects every `*.rs` file under `Dir` into `Out`.
 fn Rust_Files(Dir:&Path, Out:&mut Vec<std::path::PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -388,6 +416,7 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<std::path::PathBuf>) {
 
 /// Sums the silent-null scan over every `*.rs` under `Source`.
 pub(crate) fn Scan_Tree(Source:&Path) -> Result<Store::Discard::Scan, String> {
+
 	let mut Files = Vec::new();
 
 	Rust_Files(Source, &mut Files);
@@ -421,12 +450,15 @@ pub(crate) fn Scan_Tree(Source:&Path) -> Result<Store::Discard::Scan, String> {
 /// source file under `Configuration/Source` is unreadable, or `Scan_Source`
 /// refuses it.
 pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
+
 	let Configuration = MountainRoot.join("Configuration");
 
 	if DISPATCH_COUNT != DISPATCH.len() {
 		return Err(format!(
 			"mountain_route: DISPATCH_COUNT {} != rows {}",
+
 			DISPATCH_COUNT,
+
 			DISPATCH.len()
 		));
 	}
@@ -434,7 +466,9 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	if GAP_COUNT != GAPS.len() {
 		return Err(format!(
 			"mountain_route: GAP_COUNT {} != rows {}",
+
 			GAP_COUNT,
+
 			GAPS.len()
 		));
 	}
@@ -466,6 +500,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 ///
 /// Returns the `Report` error or the refusal detail with every count.
 pub fn Check(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
+
 	let Summary = Report(MountainRoot, WaterDir)?;
 
 	if Summary.Passed() {

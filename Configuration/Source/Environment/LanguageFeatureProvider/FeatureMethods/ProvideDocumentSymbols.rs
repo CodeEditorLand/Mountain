@@ -19,7 +19,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Lists document symbols (outline) through the matching `DocumentSymbol`
@@ -33,9 +35,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
+
 		&document_uri,
+
 		ProviderType::Enum::DocumentSymbol,
 	)
 	.await?;
@@ -44,9 +49,12 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
+
 				&registration,
+
 				vec![
 					json!(registration.Handle),
+
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),
 				],
 			)

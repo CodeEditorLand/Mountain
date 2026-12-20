@@ -28,6 +28,7 @@ use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
 /// Returns a string error when the health-monitor lock is poisoned, `dispose`
 /// fails or `initialize` fails.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+
 	// The guard is released before the awaits below: a std MutexGuard is not
 	// Send, and holding it across `Server.initialize().await` made the
 	// enclosing Tauri command future non-Send.
@@ -36,6 +37,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 			M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
 				return Err(format!(
 					"Failed to access health monitor: {}",
+
 					Error
 				));
 			}));
@@ -53,6 +55,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				Err(Error) => {
 					return Err(format!(
 						"Failed to dispose IPC server: {}",
+
 						Error
 					));
 				},
@@ -64,6 +67,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				Err(Error) => {
 					return Err(format!(
 						"Failed to reinitialize IPC server: {}",
+
 						Error
 					));
 				},
@@ -77,7 +81,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[StatusReporter] Recovery attempt {} completed",
+
 		Attempt
 	);
 

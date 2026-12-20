@@ -29,6 +29,7 @@
 
 /// Returns whether `MethodName` is a tree-view method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	MethodName.starts_with("$tree:") || MethodName.starts_with("tree.")
 }
 
@@ -40,7 +41,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -62,6 +65,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$tree:register" | "tree.register" => {
 			effect!(run_time, {
@@ -98,22 +102,30 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"tree-view",
+
 					"[TreeView] register view={} result={}",
+
 					ViewID,
+
 					if Result.is_ok() { "ok" } else { "err" }
 				);
 
 				if Result.is_ok() {
 					match LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
+
 						SkyEvent::Enum::TreeViewCreate.AsStr(),
+
 						json!({ "viewId": ViewID, "options": Options }),
 					) {
 						Err(Error) => {
 							dev_log!(
 								"tree-view",
+
 								"warn: [TreeView] emit failed view={}: {}",
+
 								ViewID,
+
 								Error
 							);
 						},
@@ -147,15 +159,19 @@ pub fn CreateEffect<R:Runtime>(
 				if Result.is_ok() {
 					match LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
+
 						SkyEvent::Enum::TreeViewDispose.AsStr(),
+
 						json!({ "viewId": ViewID }),
 					) {
 						Err(Error) => {
 							dev_log!(
 								"tree-view",
+
 								"warn: [TreeView] dispose emit failed \
 								 view={}: {}",
 								ViewID,
+
 								Error
 							);
 						},
@@ -185,13 +201,17 @@ pub fn CreateEffect<R:Runtime>(
 
 				match LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
+
 					"sky://tree-view/reveal",
+
 					Payload,
 				) {
 					Err(Error) => {
 						dev_log!(
 							"tree-view",
+
 							"warn: [TreeView] reveal emit failed: {}",
+
 							Error
 						);
 					},

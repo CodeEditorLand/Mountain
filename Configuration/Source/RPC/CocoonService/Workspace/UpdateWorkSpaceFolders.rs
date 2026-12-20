@@ -26,6 +26,7 @@
 //! - Does not verify persistence: it delegates to
 //!   `UpdateWorkSpaceFoldersAndNotify`.
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 
 use crate::{
@@ -43,18 +44,25 @@ pub async fn Fn(
 
 	Request:UpdateWorkSpaceFoldersRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Updating workspace: {} additions, {} removals",
+
 		Request.additions.len(),
+
 		Request.removals.len()
 	);
 
 	for Addition in &Request.additions {
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] Adding workspace folder: {} ({})",
+
 			Addition.name,
+
 			Addition.uri.as_ref().map(|U| &U.value).unwrap_or(&"?".to_string())
 		);
 	}
@@ -62,7 +70,9 @@ pub async fn Fn(
 	for Removal in &Request.removals {
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] Removing workspace folder: {}",
+
 			Removal.uri.as_ref().map(|U| &U.value).unwrap_or(&"?".to_string())
 		);
 	}
@@ -91,7 +101,9 @@ pub async fn Fn(
 				Ok(Parsed) => {
 					match WorkSpaceFolderStateDTO::New(
 						Parsed,
+
 						Addition.name.clone(),
+
 						ExistingCount + Index,
 					) {
 						Ok(DTO) => {
@@ -108,6 +120,7 @@ pub async fn Fn(
 
 		UpdateWorkSpaceFoldersAndNotify(
 			&Service.Environment.ApplicationState.Workspace,
+
 			Folders,
 		);
 	}

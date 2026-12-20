@@ -22,6 +22,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -29,6 +30,7 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	StorageDelete::Fn as StorageDelete,
 	StorageGet::Fn as StorageGet,
@@ -49,6 +51,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	Compositional::Lookup! {
 		Match: command,
 

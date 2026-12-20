@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 /// endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Name of the remote gRPC service.
 	pub service_name:String,
 

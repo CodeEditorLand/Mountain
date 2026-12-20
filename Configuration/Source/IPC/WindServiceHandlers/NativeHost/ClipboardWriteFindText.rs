@@ -17,6 +17,7 @@ use serde_json::Value;
 
 /// Writes argument 0 as clipboard text, returning `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	match arboard::Clipboard::new() {

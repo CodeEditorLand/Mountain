@@ -28,8 +28,11 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use url::Url;
 
 use crate::{
@@ -47,8 +50,10 @@ use crate::{
 /// already has the tab, so re-announcing `sky://documents/open` makes it
 /// treat an existing document as a new one.
 fn AlreadyOpenEvent(uri:&Url) -> (&'static str, Value) {
+
 	(
 		SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+
 		json!({ "uri": uri.as_str() }),
 	)
 }
@@ -70,6 +75,7 @@ pub(super) async fn OpenDocument(
 
 	content:Option<String>,
 ) -> Result<Url, Error_Common::Enum> {
+
 	let uri = Utility::URIParsing::Fn(&uri_components_dto)?;
 
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
@@ -81,11 +87,14 @@ pub(super) async fn OpenDocument(
 		.Documents
 		.OpenDocuments
 		.read(uri.as_str(), |_, Document| Document.clone())
+
 	{
 		Some(existing_document) => {
 			dev_log!(
 				"model",
+
 				"[DocumentProvider] Document {} is already open.",
+
 				uri
 			);
 
@@ -97,6 +106,7 @@ pub(super) async fn OpenDocument(
 				Err(error) => {
 					dev_log!(
 						"model",
+
 						"error: [DocumentProvider] Failed to emit document \
 						 focus event: {}",
 						error
@@ -144,6 +154,7 @@ pub(super) async fn OpenDocument(
 				// Custom scheme: attempt to resolve from a sidecar provider.
 				dev_log!(
 					"model",
+
 					"[DocumentProvider] Non-native scheme '{}'. Attempting to \
 					 resolve from sidecar.",
 					uri.scheme()
@@ -156,8 +167,11 @@ pub(super) async fn OpenDocument(
 					.SendRequestToSideCar(
 						// In a multi-host world, we'd look this up
 						"cocoon-main".to_string(),
+
 						"$provideTextDocumentContent".to_string(),
+
 						json!([uri_components_dto]),
+
 						10000,
 					)
 					.await?;
@@ -178,7 +192,9 @@ pub(super) async fn OpenDocument(
 	// The rest of the flow is the same for all schemes.
 	let new_document = DocumentStateDTO::Create(
 		uri.clone(),
+
 		language_identifier,
+
 		file_content,
 	)?;
 
@@ -193,12 +209,15 @@ pub(super) async fn OpenDocument(
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::DocumentsOpen.AsStr(),
+
 		dto_for_notification.clone(),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to emit document open \
 				 event: {}",
 				error
@@ -210,6 +229,7 @@ pub(super) async fn OpenDocument(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded(
 		Environment,
+
 		&dto_for_notification,
 	)
 	.await;
@@ -232,13 +252,17 @@ mod Test {
 
 		assert_ne!(
 			Channel,
+
 			SkyEvent::Enum::DocumentsOpen.AsStr(),
+
 			"an already-open document must not be re-announced as opened"
 		);
 
 		assert_eq!(
 			Channel,
+
 			SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+
 			"an already-open document is focused"
 		);
 

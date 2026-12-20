@@ -26,6 +26,7 @@ use bbtree::BBTreeMap;
 
 /// Returns the process-wide map from operation id to spawned git PID.
 pub(crate) fn RunningProcesses() -> &'static BBTreeMap<String, u32> {
+
 	static Slot:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
 
 	Slot.get_or_init(BBTreeMap::new)

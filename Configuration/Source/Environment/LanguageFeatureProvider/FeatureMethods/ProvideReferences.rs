@@ -25,7 +25,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Location, Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Finds reference locations for the given position through the matching
@@ -45,9 +47,12 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
+
 		&document_uri,
+
 		ProviderType::Enum::References,
 	)
 	.await?;
@@ -56,11 +61,16 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
+
 				&registration,
+
 				vec![
 					json!(registration.Handle),
+
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 					json!(position_dto),
+
 					context_dto,
 				],
 			)
@@ -73,6 +83,7 @@ pub(crate) async fn Fn(
 					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"Failed to deserialize Vec<Location::Struct>: {}",
+
 							error
 						),
 					}

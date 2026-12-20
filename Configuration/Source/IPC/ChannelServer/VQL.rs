@@ -31,6 +31,7 @@
 /// One VQL value.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
+
 	/// DataType 0.
 	Undefined,
 
@@ -79,6 +80,7 @@ pub mod DataType {
 
 /// Appends the 7-bit little-endian VQL varint for `Value` to `Out`.
 fn Write_Varint(Out:&mut Vec<u8>, Value:u32) {
+
 	if Value == 0 {
 		Out.push(0);
 
@@ -102,6 +104,7 @@ fn Write_Varint(Out:&mut Vec<u8>, Value:u32) {
 
 /// Reads one 7-bit little-endian VQL varint at `*Pos`.
 fn Read_Varint(Bytes:&[u8], Pos:&mut usize) -> Result<u32, String> {
+
 	let mut Value:u32 = 0;
 
 	let mut Shift:u32 = 0;
@@ -129,6 +132,7 @@ fn Read_Varint(Bytes:&[u8], Pos:&mut usize) -> Result<u32, String> {
 
 /// Appends `Value` to `Out` in VQL form.
 fn Serialize_Into(Out:&mut Vec<u8>, Value:&Value) {
+
 	match Value {
 		Value::Undefined => Out.push(DataType::Undefined),
 
@@ -186,6 +190,7 @@ fn Serialize_Into(Out:&mut Vec<u8>, Value:&Value) {
 
 /// Serializes one VQL value (equivalent of `serialize(writer, data)`).
 pub fn Serialize(Value:&Value) -> Vec<u8> {
+
 	let mut Out = Vec::new();
 
 	Serialize_Into(&mut Out, Value);
@@ -200,6 +205,7 @@ pub fn Serialize(Value:&Value) -> Vec<u8> {
 /// Returns `Err` for a truncated buffer, an unknown DataType tag, invalid
 /// UTF-8 or invalid JSON text.
 pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
+
 	let Tag = *Bytes
 		.get(*Pos)
 		.ok_or_else(|| "vql: truncated value tag".to_string())?;
@@ -286,6 +292,7 @@ pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 /// Writes a `(header, body)` frame the way `ChannelClient.send` does.
 pub fn Write_Frame(Header:&Value, Body:&Value) -> Vec<u8> {
+
 	let mut Out = Vec::new();
 
 	Serialize_Into(&mut Out, Header);
@@ -301,6 +308,7 @@ pub fn Write_Frame(Header:&Value, Body:&Value) -> Vec<u8> {
 ///
 /// Returns the `Deserialize` error for a malformed header or body.
 pub fn Read_Frame(Bytes:&[u8]) -> Result<(Value, Value), String> {
+
 	let mut Pos = 0usize;
 
 	let Header = Deserialize(Bytes, &mut Pos)?;
@@ -316,6 +324,7 @@ pub fn Read_Frame(Bytes:&[u8]) -> Result<(Value, Value), String> {
 
 /// Maps a JSON value to its VQL form the way JS `serialize` would encode it.
 pub fn From_JSON(Json:&serde_json::Value) -> Value {
+
 	match Json {
 		serde_json::Value::String(Text) => Value::String(Text.clone()),
 
@@ -340,6 +349,7 @@ pub fn From_JSON(Json:&serde_json::Value) -> Value {
 /// Maps a VQL value to JSON (`Undefined` becomes `null`, buffers become a
 /// number array, `Object` returns the decoded JSON).
 pub fn To_JSON(Vql:&Value) -> serde_json::Value {
+
 	match Vql {
 		Value::Undefined => serde_json::Value::Null,
 

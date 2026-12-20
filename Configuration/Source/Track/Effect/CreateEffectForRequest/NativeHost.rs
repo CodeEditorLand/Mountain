@@ -20,6 +20,7 @@
 
 /// Returns `true` when `MethodName` is `NativeHost.OpenExternal`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"NativeHost.OpenExternal" => true,
 
@@ -28,6 +29,7 @@ pub fn Matches(MethodName:&str) -> bool {
 }
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -50,6 +52,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"NativeHost.OpenExternal" => {
 			effect!(_run_time, {
@@ -64,9 +67,11 @@ pub fn CreateEffect<R:Runtime>(
 					if lower.starts_with(scheme) {
 						dev_log!(
 							"ipc",
+
 							"warn: [NativeHost.OpenExternal] rejected scheme \
 							 '{}': {}",
 							scheme,
+
 							uri
 						);
 
@@ -96,7 +101,9 @@ pub fn CreateEffect<R:Runtime>(
 					Ok(()) => {
 						dev_log!(
 							"ipc",
+
 							"[NativeHost.OpenExternal] opened {}",
+
 							uri
 						);
 
@@ -105,9 +112,11 @@ pub fn CreateEffect<R:Runtime>(
 					Err(e) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [NativeHost.OpenExternal] failed uri={} \
 							 error={}",
 							uri,
+
 							e
 						);
 

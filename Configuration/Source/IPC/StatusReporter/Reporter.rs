@@ -100,6 +100,7 @@ pub mod Update {
 
 /// Shared `IPC` status aggregator handed to the `mountain_*` status commands.
 pub struct Struct {
+
 	/// Application runtime used to reach the Tauri application handle.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
@@ -133,6 +134,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Build the reporter with empty counters, a 100 health score and a 30s
 	/// discovery interval; the IPC server handle is attached later by
 	/// `Reporter::Set::Server`.

@@ -19,6 +19,7 @@
 use std::sync::Arc;
 
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
+
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -34,6 +35,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	Ok(json!(
 		RunTime
 			.Environment

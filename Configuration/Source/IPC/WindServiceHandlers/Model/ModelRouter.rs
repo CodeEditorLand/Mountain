@@ -20,6 +20,7 @@
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tauri::Emitter;
 
 use crate::{
@@ -47,6 +48,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	Compositional::Lookup! {
 		Match: command,
 

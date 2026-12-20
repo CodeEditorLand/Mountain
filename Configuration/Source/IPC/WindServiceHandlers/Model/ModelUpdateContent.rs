@@ -42,6 +42,7 @@ pub(crate) fn ContentReplacedEventData(
 
 	IsDirty:bool,
 ) -> Value {
+
 	json!({
 		"changes": [],
 		"content": Content,
@@ -62,6 +63,7 @@ pub(crate) fn ContentDeltaEventData(
 
 	IsDirty:bool,
 ) -> Value {
+
 	json!({
 		"changes": Changes,
 		"isDirty": IsDirty,
@@ -80,6 +82,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let URI = M!(
 		Arguments
 			|> First
@@ -114,13 +117,16 @@ pub async fn Fn(
 
 			(
 				Document.Version,
+
 				Document.LanguageIdentifier.clone(),
+
 				Document.IsDirty,
 			)
 		}) {
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",
+
 				URI
 			));
 		},
@@ -136,7 +142,9 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptModelChanged".to_string(),
+
 			serde_json::json!([
 				{ "$mid": 1, "external": URIForCocoon },
 
@@ -160,6 +168,7 @@ mod Test {
 	use url::Url;
 
 	use super::*;
+
 	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
 
 	/// A content replace reports the supplied dirty flag rather than a literal.
@@ -167,7 +176,9 @@ mod Test {
 	fn content_replaced_event_carries_the_document_dirty_state() {
 		let mut Document = DocumentStateDTO::Create(
 			Url::parse("file:///tmp/content-replace.rs").expect("uri"),
+
 			None,
+
 			"let A = 1;\n".to_string(),
 		)
 		.expect("document");
@@ -176,7 +187,9 @@ mod Test {
 
 		let Clean = ContentReplacedEventData(
 			"let A = 1;\n",
+
 			Document.Version,
+
 			Document.IsDirty,
 		);
 
@@ -191,9 +204,12 @@ mod Test {
 		assert_eq!(
 			ContentReplacedEventData(
 				"let A = 2;\n",
+
 				Document.Version,
+
 				Document.IsDirty,
 			)["isDirty"],
+
 			json!(true)
 		);
 	}

@@ -19,6 +19,7 @@ use crate::IPC::AdvancedFeatures::CachedMessage;
 /// Message cache contents and counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Cached entries keyed by message id.
 	pub cached_messages:HashMap<String, CachedMessage::Struct>,
 

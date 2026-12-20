@@ -20,11 +20,13 @@ use crate::RPC::EchoAction::ExtensionHostRegistry;
 
 /// Router pairing an extension to its owning host.
 pub struct Struct {
+
 	/// Registry queried for extension-to-host lookups.
 	Registry:Arc<ExtensionHostRegistry::Struct>,
 }
 
 impl Struct {
+
 	/// Creates a router backed by the given registry.
 	pub fn new(Registry:Arc<ExtensionHostRegistry::Struct>) -> Self {
 		Self { Registry }

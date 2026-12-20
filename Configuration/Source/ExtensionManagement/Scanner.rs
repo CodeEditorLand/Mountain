@@ -40,8 +40,11 @@ use Common::{
 		ReadFile::Fn as ReadFile,
 	},
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -71,25 +74,32 @@ const ExtensionScanDenyList:&[&str] =
 /// time on every user session.
 const TestOnlyExtensions:&[&str] = &[
 	"vscode-api-tests",
+
 	"vscode-test-resolver",
+
 	"vscode-colorize-tests",
+
 	"vscode-colorize-perf-tests",
+
 	"vscode-notebook-tests",
 ];
 
 /// Returns true when the `Test` environment variable enables test-only
 /// extensions (`1` or `true`).
 fn IncludeTestExtensions() -> bool {
+
 	matches!(std::env::var("Test").as_deref(), Ok("1") | Ok("true"))
 }
 
 /// Returns true when a top-level directory name is in the scan deny list.
 fn IsDeniedDirectory(Name:&str) -> bool {
+
 	ExtensionScanDenyList.iter().any(|Denied| *Denied == Name)
 }
 
 /// Returns true when an extension directory name is a test-only extension.
 fn IsTestOnlyExtension(Name:&str) -> bool {
+
 	TestOnlyExtensions.iter().any(|TestOnly| *TestOnly == Name)
 }
 
@@ -108,10 +118,14 @@ fn IsTestOnlyExtension(Name:&str) -> bool {
 /// Sky's `Static/Application/extensions`, the VS Code submodule's
 /// `Dependency/.../extensions` - is treated as built-in.
 pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
+
 	let Normalised = M!(Take_Ok_Or(
 		DirectoryPath.canonicalize(),
+
 		Canonical,
+
 		_,
+
 		DirectoryPath.to_path_buf()
 	));
 
@@ -119,7 +133,9 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	match std::env::var("Lodge") {
 		Ok(Override) => {
 			if !Override.is_empty()
+
 				&& Normalised == std::path::PathBuf::from(&Override)
+
 			{
 				return true;
 			}
@@ -136,6 +152,7 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	if Normalised
 		== crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
 			.join("extensions")
+
 	{
 		return true;
 	}
@@ -176,6 +193,7 @@ pub async fn ScanDirectoryForExtensions(
 
 	DirectoryPath:PathBuf,
 ) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
+
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
 	// bundle; the `~/.fcd/extensions` root is user-space.
@@ -193,6 +211,7 @@ pub async fn ScanDirectoryForExtensions(
 		Ok(false) => {
 			dev_log!(
 				"extensions",
+
 				"[ExtensionScanner] Extension path '{}' does not exist, \
 				 skipping (no extensions installed here)",
 				DirectoryPath.display()
@@ -204,9 +223,11 @@ pub async fn ScanDirectoryForExtensions(
 		Err(error) => {
 			dev_log!(
 				"extensions",
+
 				"[ExtensionScanner] Could not stat extension path '{}': {} - \
 				 skipping",
 				DirectoryPath.display(),
+
 				error
 			);
 
@@ -218,15 +239,21 @@ pub async fn ScanDirectoryForExtensions(
 
 	let TopLevelEntries = M!(Take_Ok_Or(
 		RunTime.Run(ReadDirectory(DirectoryPath.clone())).await,
+
 		entries,
+
 		_,
+
 		return Ok(Vec::new())
 	));
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Directory '{}' contains {} top-level entries",
+
 		DirectoryPath.display(),
+
 		TopLevelEntries.len()
 	);
 
@@ -266,7 +293,9 @@ pub async fn ScanDirectoryForExtensions(
 			// `ext-scan` tag below.
 			dev_log!(
 				"ext-scan-verbose",
+
 				"[ExtensionScanner] Checking for package.json in: {}",
+
 				PotentialExtensionPath.display()
 			);
 
@@ -288,9 +317,11 @@ pub async fn ScanDirectoryForExtensions(
 
 								dev_log!(
 									"extensions",
+
 									"warn: [ExtensionScanner] Failed to parse \
 									 package.json at '{}': {}",
 									PotentialExtensionPath.display(),
+
 									error
 								);
 
@@ -308,7 +339,9 @@ pub async fn ScanDirectoryForExtensions(
 
 					match LoadNLSBundle(
 						&RunTime,
+
 						&PotentialExtensionPath,
+
 						ManifestContainsNLSPlaceholders(&ManifestValue),
 					)
 					.await
@@ -320,17 +353,23 @@ pub async fn ScanDirectoryForExtensions(
 
 							ResolveNLSPlaceholdersInner(
 								&mut ManifestValue,
+
 								&NLSMap,
+
 								&mut Replaced,
+
 								&mut Unresolved,
 							);
 
 							dev_log!(
 								"nls",
+
 								"[LandFix:NLS] {} → {} replaced, {} \
 								 unresolved placeholders",
 								PotentialExtensionPath.display(),
+
 								Replaced,
+
 								Unresolved
 							);
 						},
@@ -357,12 +396,14 @@ pub async fn ScanDirectoryForExtensions(
 							if Description.Identifier == Value::Null
 								|| Description.Identifier
 									== Value::Object(Default::default())
+
 							{
 								let ID = if Description.Publisher.is_empty() {
 									Description.Name.clone()
 								} else {
 									format!(
 										"{}.{}",
+
 										Description.Publisher, Description.Name
 									)
 								};
@@ -407,11 +448,15 @@ pub async fn ScanDirectoryForExtensions(
 
 							dev_log!(
 								"ext-scan",
+
 								"[ExtScan] accept path={} is_user={} \
 								 is_builtin={} id={}",
 								PotentialExtensionPath.display(),
+
 								IsUserPath,
+
 								Description.IsBuiltin,
+
 								M!(Description.Identifier
 									|> Key("value")
 									|> Texted
@@ -426,17 +471,21 @@ pub async fn ScanDirectoryForExtensions(
 
 							dev_log!(
 								"extensions",
+
 								"warn: [ExtensionScanner] Failed to parse \
 								 package.json for extension at '{}': {}",
 								PotentialExtensionPath.display(),
+
 								error
 							);
 
 							dev_log!(
 								"ext-scan",
+
 								"[ExtScan] skip path={} reason=parse-failure \
 								 err={}",
 								PotentialExtensionPath.display(),
+
 								error
 							);
 						},
@@ -448,16 +497,21 @@ pub async fn ScanDirectoryForExtensions(
 
 					dev_log!(
 						"extensions",
+
 						"warn: [ExtensionScanner] Could not read package.json \
 						 at '{}': {}",
 						PackageJSONPath.display(),
+
 						error
 					);
 
 					dev_log!(
 						"ext-scan",
+
 						"[ExtScan] skip path={} reason=no-package-json err={}",
+
 						PotentialExtensionPath.display(),
+
 						error
 					);
 				},
@@ -467,15 +521,22 @@ pub async fn ScanDirectoryForExtensions(
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Directory '{}' scan done: {} parsed, {} \
 		 parse-failures, {} missing package.json, {} denied-dirs, {} \
 		 test-extensions-skipped (Test={})",
 		DirectoryPath.display(),
+
 		FoundExtensions.len(),
+
 		parse_failures,
+
 		missing_package_json,
+
 		denied_directory_count,
+
 		test_extension_skips,
+
 		AllowTestExtensions,
 	);
 
@@ -486,11 +547,14 @@ pub async fn ScanDirectoryForExtensions(
 /// is encountered. Used to decide whether a missing `package.nls.json` bundle
 /// is a real problem or a shipped-as-English extension.
 fn ManifestContainsNLSPlaceholders(Value:&Value) -> bool {
+
 	match Value {
 		serde_json::Value::String(Text) => {
 			Text.len() >= 2
 				&& Text.starts_with('%')
+
 				&& Text.ends_with('%')
+
 				&& !Text[1..Text.len() - 1].contains('%')
 		},
 
@@ -520,24 +584,33 @@ async fn LoadNLSBundle(
 
 	PlaceholdersNeeded:bool,
 ) -> Option<Map<String, Value>> {
+
 	let NLSPath = ExtensionPath.join("package.nls.json");
 
 	let Content = M!(Take_Ok(
 		RunTime.Run(ReadFile(NLSPath.clone())).await,
+
 		Bytes,
+
 		Error,
+
 		{
 			if PlaceholdersNeeded {
 				dev_log!(
 					"nls",
+
 					"[LandFix:NLS] no bundle for {} ({})",
+
 					ExtensionPath.display(),
+
 					Error
 				);
 			} else {
 				dev_log!(
 					"nls",
+
 					"[LandFix:NLS] {} has no placeholders, no bundle needed",
+
 					ExtensionPath.display()
 				);
 			}
@@ -550,8 +623,11 @@ async fn LoadNLSBundle(
 		M!(Take_Ok(serde_json::from_slice(&Content), V, Error, {
 			dev_log!(
 				"nls",
+
 				"warn: [LandFix:NLS] failed to parse {}: {}",
+
 				NLSPath.display(),
+
 				Error
 			);
 
@@ -589,8 +665,11 @@ async fn LoadNLSBundle(
 
 	dev_log!(
 		"nls",
+
 		"[LandFix:NLS] loaded {} keys for {}",
+
 		Resolved.len(),
+
 		ExtensionPath.display()
 	);
 
@@ -609,6 +688,7 @@ fn ResolveNLSPlaceholdersInner(
 
 	Unresolved:&mut u32,
 ) {
+
 	match Value {
 		serde_json::Value::String(Text) => {
 			if Text.len() >= 2 && Text.starts_with('%') && Text.ends_with('%') {
@@ -657,6 +737,7 @@ fn ResolveNLSPlaceholdersInner(
 pub fn CollectDefaultConfigurations(
 	State:&ApplicationState,
 ) -> Result<Value, Error_Common::Enum> {
+
 	let mut MergedDefaults = Map::new();
 
 	let mut ScanError = None;
@@ -680,8 +761,11 @@ pub fn CollectDefaultConfigurations(
 									// process configuration properties
 									match self::ProcessConfigurationProperties(
 										&mut MergedDefaults,
+
 										"",
+
 										properties,
+
 										&mut Vec::new(),
 									) {
 										Err(Error) => {
@@ -729,6 +813,7 @@ fn ProcessConfigurationProperties(
 
 	visited_keys:&mut Vec<String>,
 ) -> Result<(), Error_Common::Enum> {
+
 	for (key, value) in properties {
 		// Build the full path for this property
 		let full_path = if current_path.is_empty() {
@@ -758,8 +843,11 @@ fn ProcessConfigurationProperties(
 						// Recursively process nested properties
 						self::ProcessConfigurationProperties(
 							merged_defaults,
+
 							&full_path,
+
 							nested_properties,
+
 							visited_keys,
 						)?;
 					},
@@ -770,6 +858,7 @@ fn ProcessConfigurationProperties(
 								// Handle regular property with default value
 								merged_defaults.insert(
 									full_path.clone(),
+
 									default_value.clone(),
 								);
 							},

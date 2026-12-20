@@ -16,6 +16,7 @@
 //! - A non-boolean argument is treated as `false`.
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
@@ -30,6 +31,7 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	dev_log!("window", "{}", command);
 
 	let OnTop = (Arguments)

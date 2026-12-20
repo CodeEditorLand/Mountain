@@ -26,9 +26,11 @@
 use std::sync::Arc;
 
 use tauri::Manager;
+
 use Echo::Scheduler::Struct as Scheduler;
 
 use crate::dev_log;
+
 #[cfg(debug_assertions)]
 use crate::Binary::Debug::WebkitServer;
 
@@ -41,6 +43,7 @@ use crate::Binary::Debug::WebkitServer;
 /// Code paths are NOT removed - just skipped at runtime so a clean
 /// `Disable=` env var (or `Disable=false`) restores stock behaviour.
 fn IsLandDisabled() -> bool {
+
 	std::env::var("Disable")
 		.map(|Value| Value.eq_ignore_ascii_case("true"))
 		.unwrap_or(false)
@@ -102,6 +105,7 @@ pub fn AppLifecycleSetup(
 
 	app_state:Arc<ApplicationState>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
 	#[cfg(feature = "DebugREPL")]
@@ -115,7 +119,9 @@ pub fn AppLifecycleSetup(
 
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [Setup] {}",
+
 		crate::Route::Describe(&Route)
 	);
 
@@ -136,7 +142,9 @@ pub fn AppLifecycleSetup(
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [UI] [Tray] Failed to enable tray: {}",
+
 				Error
 			);
 		},
@@ -149,6 +157,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [Commands] Registering native commands..."
 	);
 
@@ -169,7 +178,9 @@ pub fn AppLifecycleSetup(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [Commands] Failed to register commands: {}",
+
 				e
 			);
 		},
@@ -184,6 +195,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [IPC] Initializing Mountain IPC Server..."
 	);
 
@@ -191,7 +203,9 @@ pub fn AppLifecycleSetup(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [IPC] Failed to register IPC server: {}",
+
 				e
 			);
 		},
@@ -210,6 +224,7 @@ pub fn AppLifecycleSetup(
 	let ServerURL = if crate::Route::Server_Branch(&Route) {
 		dev_log!(
 			"lifecycle",
+
 			"[Route] [Server] Workbench=Server: launching vanilla Node server..."
 		);
 
@@ -221,7 +236,9 @@ pub fn AppLifecycleSetup(
 
 		dev_log!(
 			"lifecycle",
+
 			"[Route] [Server] Vanilla server URL={}",
+
 			Started
 		);
 
@@ -235,6 +252,7 @@ pub fn AppLifecycleSetup(
 	} else {
 		dev_log!(
 			"lifecycle",
+
 			"[Route] Workbench=None (headless): main window SKIPPED"
 		);
 
@@ -271,9 +289,11 @@ pub fn AppLifecycleSetup(
 		if std::env::var("Inspect")
 			.map(|Value| !Value.is_empty() && Value != "0")
 			.unwrap_or(false)
+
 		{
 			dev_log!(
 				"lifecycle",
+
 				"[UI] [Window] Inspect=1 set: opening DevTools."
 			);
 
@@ -283,6 +303,7 @@ pub fn AppLifecycleSetup(
 		} else {
 			dev_log!(
 				"lifecycle",
+
 				"[UI] [Window] Debug build: DevTools auto-open suppressed \
 				 (export Inspect=1 to override)."
 			);
@@ -294,6 +315,7 @@ pub fn AppLifecycleSetup(
 		if std::env::var("DebugServer")
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
+
 		{
 			// DebugServer values: mountain | cocoon | both | 1 (= mountain,
 			// legacy). Mountain port: DebugServerPort or
@@ -302,13 +324,16 @@ pub fn AppLifecycleSetup(
 			// Cocoon extension-host process from its own bootstrap path.
 			dev_log!(
 				"lifecycle",
+
 				"[Debug] [Webkit] DebugServer mode={} Mountain-port={} \
 				 Cocoon-port={}",
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| "(unset)".into()),
+
 				std::env::var("DebugServerPortMountain")
 					.or_else(|_| std::env::var("DebugServerPort"))
 					.unwrap_or_else(|_| "9933".into()),
+
 				std::env::var("DebugServerPortCocoon")
 					.unwrap_or_else(|_| "9934".into())
 			);
@@ -340,6 +365,7 @@ pub fn AppLifecycleSetup(
 		if IsLandDisabled() {
 			dev_log!(
 				"window",
+
 				"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
 				 (Cmd+W will close window natively)"
 			);
@@ -358,6 +384,7 @@ pub fn AppLifecycleSetup(
 
 						dev_log!(
 							"window",
+
 							"[UI] [Window] CloseRequested intercepted; forwarded \
 							 to webview"
 						);
@@ -444,7 +471,9 @@ pub fn AppLifecycleSetup(
 
 		dev_log!(
 			"lifecycle",
+
 			"[Lifecycle] [Dirs] Static application root: {}",
+
 			SkyTargetDir.display()
 		);
 
@@ -458,7 +487,9 @@ pub fn AppLifecycleSetup(
 			*Path = GlobalMementoFile.clone();
 			dev_log!(
 				"lifecycle",
+
 				"[Lifecycle] [Dirs] GlobalMementoPath: {}",
+
 				Path.display()
 			);
 		}
@@ -480,9 +511,11 @@ pub fn AppLifecycleSetup(
 			if !LoadedGlobal.is_empty() {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Memento] Hydrated GlobalMemento ({} keys) \
 					 from {}",
 					LoadedGlobal.len(),
+
 					GlobalMementoFile.display()
 				);
 			}
@@ -526,8 +559,11 @@ pub fn AppLifecycleSetup(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
+
 							Directory.display(),
+
 							Error
 						);
 					},
@@ -581,6 +617,7 @@ pub fn AppLifecycleSetup(
 									Obj.insert(
 										"security.workspace.trust.enabled"
 											.to_string(),
+
 										serde_json::Value::Bool(false),
 									);
 								},
@@ -592,11 +629,13 @@ pub fn AppLifecycleSetup(
 								Ok(Serialized) => {
 									let _ = std::fs::write(
 										&SettingsPath,
+
 										Serialized,
 									);
 
 									dev_log!(
 										"lifecycle",
+
 										"[Lifecycle] [Dirs] Injected default \
 										 'security.workspace.trust.\
 										 enabled=false' into {}",
@@ -615,7 +654,9 @@ pub fn AppLifecycleSetup(
 
 			dev_log!(
 				"lifecycle",
+
 				"[Lifecycle] [Dirs] Userdata directories ensured at {}",
+
 				AppDataDir.display()
 			);
 		})
@@ -628,6 +669,7 @@ pub fn AppLifecycleSetup(
 
 	let Environment = Arc::new(MountainEnvironment::Create(
 		app_handle_for_setup.clone(),
+
 		app_state.clone(),
 	));
 
@@ -640,6 +682,7 @@ pub fn AppLifecycleSetup(
 
 	let Runtime = Arc::new(ApplicationRunTime::Create(
 		scheduler.clone(),
+
 		Environment.clone(),
 	));
 
@@ -654,6 +697,7 @@ pub fn AppLifecycleSetup(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [IPC] Failed to initialize status \
 				 reporter: {}",
 				e
@@ -670,6 +714,7 @@ pub fn AppLifecycleSetup(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [IPC] Failed to initialize advanced \
 				 features: {}",
 				e
@@ -687,6 +732,7 @@ pub fn AppLifecycleSetup(
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Lifecycle] [IPC] Failed to initialize wind \
 					 advanced sync: {}",
 					e
@@ -698,8 +744,11 @@ pub fn AppLifecycleSetup(
 	} else {
 		dev_log!(
 			"lifecycle",
+
 			"[Route] Wind shims SKIPPED for {} (Workbench={})",
+
 			Route.Route,
+
 			crate::Route::Workbench::As_Str(Route.Workbench)
 		);
 	}
@@ -754,6 +803,7 @@ pub fn AppLifecycleSetup(
 
 				otel_span!("lifecycle:config:initialize", ConfigStart);
 			},
+
 			async {
 				// [Extensions] [ScanPaths]
 				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
@@ -763,6 +813,7 @@ pub fn AppLifecycleSetup(
 				// [Extensions] [Scan]
 				let _ = ExtensionPopulateFn(
 					PostSetupAppHandle.clone(),
+
 					&AppStateForSetup,
 				)
 				.await;
@@ -795,16 +846,20 @@ pub fn AppLifecycleSetup(
 
 				otel_span!(
 					"lifecycle:config:remerge-after-extension-scan",
+
 					ConfigRemergeStart
 				);
 			},
+
 			async {
 				// [Vine] [gRPC]
 				let VineStart = crate::IPC::DevLog::NowNano::Fn();
 
 				let _ = VineStartFn(
 					PostSetupAppHandle.clone(),
+
 					"127.0.0.1:50051".to_string(),
+
 					"127.0.0.1:50052".to_string(),
 				)
 				.await;
@@ -826,7 +881,9 @@ pub fn AppLifecycleSetup(
 				if !crate::Route::Spawns_Cocoon(&PostSetupRoute) {
 					dev_log!(
 						"cocoon",
+
 						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+
 						crate::Route::ExtensionHost::As_Str(
 							PostSetupRoute.ExtensionHost
 						)
@@ -834,6 +891,7 @@ pub fn AppLifecycleSetup(
 				} else if IsLandDisabled() {
 					dev_log!(
 						"cocoon",
+
 						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
 						 (workbench will run without extensions)"
 					);
@@ -842,6 +900,7 @@ pub fn AppLifecycleSetup(
 
 					let _ = CocoonStartFn(
 						&PostSetupAppHandle,
+
 						&PostSetupEnvironment,
 					)
 					.await;
@@ -849,6 +908,7 @@ pub fn AppLifecycleSetup(
 					otel_span!("lifecycle:cocoon:start", CocoonStart);
 				}
 			},
+
 			async {
 				// [Air] [Sidecar] - daemon for updates / downloads / signing /
 				// indexing / system monitoring. Spawn parallel to Cocoon; both
@@ -859,6 +919,7 @@ pub fn AppLifecycleSetup(
 				if IsLandDisabled() {
 					dev_log!(
 						"grpc",
+
 						"[Air] [Start] Disable=true: Air spawn SKIPPED"
 					);
 				} else {
@@ -910,6 +971,7 @@ pub fn AppLifecycleSetup(
 			if LifecycleStateClone.GetPhase() < 3 {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Fallback] Sky did not advance to Restored \
 					 within 8s; Mountain auto-advancing (current phase={})",
 					LifecycleStateClone.GetPhase()
@@ -924,6 +986,7 @@ pub fn AppLifecycleSetup(
 			if LifecycleStateClone.GetPhase() < 4 {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Fallback] Sky did not advance to Eventually \
 					 within 23s total; Mountain auto-advancing (current \
 					 phase={})",
@@ -953,6 +1016,7 @@ pub fn AppLifecycleSetup(
 						Ok(false) => {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [Lifecycle] [Fallback] main window \
 								 hidden at +3s; force-revealing to avoid an \
 								 invisible-window lockup (Sky never reached \
@@ -976,6 +1040,7 @@ pub fn AppLifecycleSetup(
 
 		dev_log!(
 			"lifecycle",
+
 			"[Lifecycle] [PostSetup] Complete. System ready."
 		);
 	});

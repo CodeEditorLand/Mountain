@@ -16,9 +16,13 @@
 //! - Sets `IsAlignedLeft` true and leaves colour, command, priority and
 //!   accessibility fields `None`.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Common::StatusBar::{DTO::Struct, Provider::Trait as _};
+
 use Vine::Generated::{
 	CreateStatusBarItemRequest,
 	CreateStatusBarItemResponse,
@@ -32,9 +36,12 @@ pub async fn Fn(
 
 	Request:CreateStatusBarItemRequest,
 ) -> Result<Response<CreateStatusBarItemResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] create_status_bar_item: {}",
+
 		Request.id
 	);
 
@@ -78,7 +85,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] create_status_bar_item trait failed: {}",
+
 				Error
 			);
 

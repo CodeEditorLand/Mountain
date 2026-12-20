@@ -25,6 +25,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// Fires `workspaceContains:` activation events matched by the workspace
 /// folders to the Cocoon sidecar.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
+
 	// Collect every `workspaceContains:<pattern>` activation event from the
 	// scanned extension registry, match each against the workspace folders
 	// with a walk bounded by depth 3 and 4096 entries per folder, and fire
@@ -76,14 +77,17 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	if !WorkSpaceFolders.is_empty() && !Patterns.is_empty() {
 		let Matched = super::FindMatchingWorkSpaceContainsPatterns::Fn(
 			&WorkSpaceFolders,
+
 			&Patterns,
 		);
 
 		dev_log!(
 			"exthost",
+
 			"[CocoonManagement] workspaceContains scan: {} pattern(s) matched \
 			 across {} folder(s)",
 			Matched.len(),
+
 			WorkSpaceFolders.len()
 		);
 
@@ -92,8 +96,11 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			match crate::Vine::Client::SendRequest::Fn(
 				SideCarID,
+
 				"$activateByEvent".to_string(),
+
 				serde_json::json!({ "activationEvent": Event }),
+
 				30_000,
 			)
 			.await
@@ -101,9 +108,11 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 				Err(Error) => {
 					dev_log!(
 						"cocoon",
+
 						"warn: [CocoonManagement] $activateByEvent({}) \
 						 failed: {}",
 						Event,
+
 						Error
 					);
 				},

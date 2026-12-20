@@ -15,6 +15,7 @@
 
 /// Returns the userdata base directory, cached or platform-default.
 pub fn Fn() -> String {
+
 	match super::Base::Const.get() {
 		Some(Directory) => {
 			return Directory.clone();

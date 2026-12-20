@@ -30,6 +30,7 @@ use Echo::{
 	Scheduler::Struct as Scheduler,
 	Task::Priority::Enum as EchoPriority,
 };
+
 use tokio::sync::oneshot;
 
 use crate::RPC::EchoAction::{ExtensionHostRegistry, ResolveMethodPriority};
@@ -38,16 +39,19 @@ use crate::RPC::EchoAction::{ExtensionHostRegistry, ResolveMethodPriority};
 /// on an Echo work-stealing scheduler.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Shared extension-to-host registry.
 	Registry:Arc<ExtensionHostRegistry::Struct>,
 }
 
 impl Default for Struct {
+
 	/// Returns a gate with an empty registry.
 	fn default() -> Self { Self::new() }
 }
 
 impl Struct {
+
 	/// Creates a gate with an empty extension-host registry.
 	pub fn new() -> Self {
 		Self { Registry:Arc::new(ExtensionHostRegistry::Struct::new()) }
@@ -77,6 +81,7 @@ impl Struct {
 	) -> Result<T, String>
 	where
 		F: std::future::Future<Output = T> + Send + 'static,
+
 		T: Send + 'static, {
 		let Priority = ResolveMethodPriority::Fn(Method);
 
@@ -86,6 +91,7 @@ impl Struct {
 			async move {
 				let _ = Sender.send(Task.await);
 			},
+
 			Priority,
 		);
 

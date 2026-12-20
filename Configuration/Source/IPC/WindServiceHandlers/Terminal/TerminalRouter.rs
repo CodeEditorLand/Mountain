@@ -24,7 +24,9 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Storage,
@@ -32,6 +34,7 @@ use Common::{
 };
 
 use super::*;
+
 use crate::{
 	IPC::WindServiceHandlers::{
 		Terminal,
@@ -69,6 +72,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	Compositional::Lookup! {
 		Match: command,
 

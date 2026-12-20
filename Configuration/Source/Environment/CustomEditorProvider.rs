@@ -31,6 +31,7 @@
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -39,12 +40,17 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
@@ -61,12 +67,14 @@ static CustomEditorRegistry:OnceLock<BBTreeMap<String, String>> =
 /// Returns the process-wide custom editor registry, initializing it on first
 /// use.
 fn GetRegistry() -> &'static BBTreeMap<String, String> {
+
 	CustomEditorRegistry.get_or_init(BBTreeMap::new)
 }
 
 /// Return the sidecar identifier for a registered ViewType, or
 /// `"cocoon-main"` as the canonical fallback.
 pub fn LookupSidecarForViewType(ViewType:&str) -> String {
+
 	GetRegistry()
 		.get_cloned(ViewType)
 		.unwrap_or_else(|| "cocoon-main".to_string())
@@ -74,6 +82,7 @@ pub fn LookupSidecarForViewType(ViewType:&str) -> String {
 
 #[async_trait]
 impl CustomEditor::Trait for MountainEnvironment {
+
 	/// Registers a custom editor provider for `ViewType`.
 	async fn RegisterCustomEditorProvider(
 		&self,
@@ -84,7 +93,9 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Registering provider for view type: {}",
+
 			ViewType
 		);
 
@@ -106,10 +117,13 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] {} provider registered: viewType={} \
 			 sidecar={}",
 			if IsNew { "New" } else { "Updated" },
+
 			ViewType,
+
 			SidecarID
 		);
 
@@ -124,7 +138,9 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
+
 			ViewType
 		);
 
@@ -132,9 +148,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Provider unregistered: viewType={} \
 			 (was_present={})",
 			ViewType,
+
 			Removed
 		);
 
@@ -151,9 +169,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
 			 '{}'",
 			ViewType,
+
 			ResourceURI
 		);
 
@@ -187,31 +207,40 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		match ProxyCocoon(
 			&run_time,
+
 			Target::Enum::ExtHostCustomEditors,
+
 			"onSaveCustomDocument",
+
 			json!([
 				json!({
 					"resource": { "external": ResourceURI.to_string() },
 					"viewType": ViewType,
 				}),
+
 				0
 			]),
+
 			30_000,
 		)
 		.await
 		.map_err(|e| Error_Common::Enum::IPCError { Description:e })
+
 		{
 			Ok(_) => {
 				dev_log!(
 					"extensions",
+
 					"[CustomEditorProvider] OnSaveCustomDocument completed \
 					 for '{}' at '{}'",
 					ViewType,
+
 					ResourceURI
 				);
 
 				let _ = self.ApplicationHandle.emit(
 					"sky://customEditor/saved",
+
 					json!({
 						"resource": ResourceURI.to_string(),
 						"viewType": ViewType,
@@ -224,10 +253,13 @@ impl CustomEditor::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"warn: [CustomEditorProvider] OnSaveCustomDocument failed \
 					 for '{}' at '{}': {:?}",
 					ViewType,
+
 					ResourceURI,
+
 					Error
 				);
 
@@ -248,9 +280,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Resolving custom editor for '{}' on \
 			 resource '{}'",
 			ViewType,
+
 			ResourceURI
 		);
 
@@ -266,13 +300,18 @@ impl CustomEditor::Trait for MountainEnvironment {
 		IPCProvider
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
+
 				format!(
 					"{}$resolveCustomEditor",
+
 					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 				),
+
 				json!([
 					json!({ "external": ResourceURI.to_string() }),
+
 					ViewType,
+
 					WebviewPanelHandle
 				]),
 			)

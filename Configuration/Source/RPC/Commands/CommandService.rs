@@ -16,16 +16,19 @@ use std::collections::HashMap;
 
 /// Command registry backed by a private `commands` map.
 pub struct Struct {
+
 	/// In-memory command map; no method reads or writes it.
 	commands:HashMap<String, String>,
 }
 
 impl Struct {
+
 	/// Creates a new empty command registry.
 	pub fn new() -> Self { Self { commands:HashMap::new() } }
 }
 
 impl Default for Struct {
+
 	/// Returns an empty command registry.
 	fn default() -> Self { Self::new() }
 }

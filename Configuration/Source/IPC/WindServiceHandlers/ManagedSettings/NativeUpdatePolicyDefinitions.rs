@@ -29,6 +29,7 @@ use super::State;
 ///
 /// Never returns `Err`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Some(Policies) = Arguments.first().and_then(Value::as_object) else {
 		return Ok(State::Managed());
 	};
@@ -38,6 +39,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	for Policy in Policies.values() {
 		let Some(ManagedSettings) =
 			Policy.get("managedSettings").and_then(Value::as_object)
+
 		else {
 			continue;
 		};
@@ -45,6 +47,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		for (Key, Definition) in ManagedSettings {
 			Collected.insert(
 				Key.clone(),
+
 				match Definition.get("type").and_then(Value::as_str) {
 					Some("boolean") => State::Kind::Boolean,
 

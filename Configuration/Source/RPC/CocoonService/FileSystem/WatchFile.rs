@@ -27,7 +27,9 @@ use std::{
 };
 
 use Common::FileSystem::Watcher::Trait;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, WatchFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -45,6 +47,7 @@ pub async fn Fn(
 
 	Request:WatchFileRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let URI = Request
 		.uri
 		.as_ref()
@@ -61,8 +64,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"filewatcher",
+
 		"[CocoonService] watch_file handle={} uri={}",
+
 		Handle,
+
 		URI
 	);
 
@@ -72,6 +78,7 @@ pub async fn Fn(
 		.Environment
 		.RegisterWatcher(
 			Handle,
+
 			match url::Url::parse(&URI) {
 				Ok(Url) => {
 					Url.to_file_path().unwrap_or_else(|_| PathBuf::from(&URI))
@@ -79,7 +86,9 @@ pub async fn Fn(
 
 				Err(_) => PathBuf::from(&URI),
 			},
+
 			true,
+
 			None,
 		)
 		.await

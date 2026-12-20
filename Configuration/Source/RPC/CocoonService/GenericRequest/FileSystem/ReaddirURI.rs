@@ -18,11 +18,14 @@
 //! - A missing `uri` defaults to `""` (mechanism: `Uri_Value`).
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let URI = M!(Uri_Value(Params));
 
 	match tokio::fs::read_dir(&URI).await {

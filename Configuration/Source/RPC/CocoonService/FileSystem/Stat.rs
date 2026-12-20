@@ -22,6 +22,7 @@
 use std::time::UNIX_EPOCH;
 
 use tonic::{Response, Status};
+
 use Vine::Generated::{StatRequest, StatResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -38,6 +39,7 @@ pub async fn Fn(
 
 	Request:StatRequest,
 ) -> Result<Response<StatResponse>, Status> {
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("stat: missing or empty URI"),
 	)?;
@@ -47,8 +49,11 @@ pub async fn Fn(
 	let Metadata = tokio::fs::metadata(&Path).await.map_err(|Error| {
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonService] stat failed for {:?}: {}",
+
 			Path,
+
 			Error
 		);
 

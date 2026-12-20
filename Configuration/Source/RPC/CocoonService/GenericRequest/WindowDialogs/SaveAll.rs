@@ -15,8 +15,11 @@
 //! - Delivery only: does not wait for documents to be written.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -29,6 +32,7 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
 

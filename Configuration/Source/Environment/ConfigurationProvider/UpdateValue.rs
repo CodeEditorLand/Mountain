@@ -37,7 +37,9 @@ use Common::{
 	},
 	IPC::SkyEvent,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -68,10 +70,14 @@ pub(super) async fn UpdateConfigurationValue(
 
 	_scope_to_language:Option<bool>,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
+
 		key,
+
 		Target
 	);
 
@@ -96,6 +102,7 @@ pub(super) async fn UpdateConfigurationValue(
 					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Could not resolve user config path: {}",
+
 							error
 						),
 					}
@@ -141,6 +148,7 @@ pub(super) async fn UpdateConfigurationValue(
 					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Workspace folder URI is not a local path: {}",
+
 							First.URI
 						),
 					}
@@ -162,6 +170,7 @@ pub(super) async fn UpdateConfigurationValue(
 
 			dev_log!(
 				"config",
+
 				"[ConfigurationProvider] Memory target: stored in-memory \
 				 value for '{}'",
 				key
@@ -176,6 +185,7 @@ pub(super) async fn UpdateConfigurationValue(
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
+
 					Target
 				),
 			});
@@ -194,6 +204,7 @@ pub(super) async fn UpdateConfigurationValue(
 				.OverrideIdentifier
 				.as_deref()
 				.filter(|S| !S.is_empty())
+
 			{
 				Some(LangID) => {
 					// Language-scoped override: write into `"[<langId>]": {
@@ -207,6 +218,7 @@ pub(super) async fn UpdateConfigurationValue(
 					match RootMap
 						.entry(ScopeKey.clone())
 						.or_insert_with(|| Value::Object(Map::new()))
+
 					{
 						Value::Object(LangMap) => {
 							if value.is_null() {
@@ -218,9 +230,11 @@ pub(super) async fn UpdateConfigurationValue(
 
 								dev_log!(
 									"config",
+
 									"[ConfigurationProvider] Removed '[{}]' \
 									 key '{}'",
 									LangID,
+
 									key
 								);
 							} else {
@@ -228,9 +242,11 @@ pub(super) async fn UpdateConfigurationValue(
 
 								dev_log!(
 									"config",
+
 									"[ConfigurationProvider] Updated '[{}]' \
 									 key '{}'",
 									LangID,
+
 									key
 								);
 							}
@@ -247,6 +263,7 @@ pub(super) async fn UpdateConfigurationValue(
 
 						dev_log!(
 							"config",
+
 							"[ConfigurationProvider] Removed configuration \
 							 key '{}'",
 							key
@@ -256,6 +273,7 @@ pub(super) async fn UpdateConfigurationValue(
 
 						dev_log!(
 							"config",
+
 							"[ConfigurationProvider] Updated configuration \
 							 key '{}'",
 							key
@@ -271,8 +289,11 @@ pub(super) async fn UpdateConfigurationValue(
 	runtime
 		.Run(WriteFileBytes(
 			config_path.clone(),
+
 			serde_json::to_vec_pretty(&current_config)?,
+
 			true,
+
 			true,
 		))
 		.await?;
@@ -294,12 +315,15 @@ pub(super) async fn UpdateConfigurationValue(
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
+
 		EmitPayload,
 	) {
 		Err(Error) => {
 			dev_log!(
 				"config",
+
 				"warn: [ConfigurationProvider] sky://configuration/changed \
 				 emit failed: {}",
 				Error
@@ -320,7 +344,9 @@ pub(super) async fn UpdateConfigurationValue(
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"configuration.change".to_string(),
+
 			serde_json::json!({ "keys": [NotifyKey] }),
 		)
 		.await
@@ -328,6 +354,7 @@ pub(super) async fn UpdateConfigurationValue(
 			Err(Error) => {
 				dev_log!(
 					"config",
+
 					"warn: [ConfigurationProvider] configuration.change \
 					 Cocoon notify failed: {:?}",
 					Error

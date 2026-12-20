@@ -20,6 +20,7 @@
 
 /// Returns `true` when `MethodName` is one of the four debug methods.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"debug.dap-response"
 		| "Debug.Start"
@@ -33,8 +34,11 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use Common::{Debug, Debug::Trait as _, Environment::Requires::Trait as _};
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
+
 use url::Url;
 
 use crate::Track::Effect::{
@@ -59,6 +63,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		// Cocoon's `Debug/Namespace.ts:63` sends `debug.dap-response` as a
 		// fire-and-forget notification carrying a DAP response message
@@ -81,6 +86,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",
+
 					json!({
 						"sessionId": session_id,
 						"sidecarId": "cocoon-main",

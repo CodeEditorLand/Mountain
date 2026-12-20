@@ -25,6 +25,7 @@ use crate::IPC::URIComponents::{FromFilePath, FromURL, StampMidURI};
 /// Normalises `Raw` into a tagged `URIComponents` object, falling back to
 /// `file:///extensions/unknown`.
 pub fn Fn(Raw:Option<&Value>) -> Value {
+
 	match Raw {
 		Some(Value::Object(Map)) if Map.contains_key("scheme") => {
 			StampMidURI::Fn(Value::Object(Map.clone()))

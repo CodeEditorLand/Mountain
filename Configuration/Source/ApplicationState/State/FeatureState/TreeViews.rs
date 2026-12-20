@@ -35,14 +35,17 @@ use crate::{
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
 pub struct TreeViewState {
+
 	/// Active tree views organized by ID.
 	pub ActiveTreeViews:Arc<BBTreeMap<String, TreeViewStateDTO>>,
 }
 
 impl Default for TreeViewState {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[TreeViewState] Initializing default tree view state..."
 		);
 
@@ -51,6 +54,7 @@ impl Default for TreeViewState {
 }
 
 impl TreeViewState {
+
 	/// Gets all active tree views.
 	pub fn GetAll(&self) -> HashMap<String, TreeViewStateDTO> {
 		self.ActiveTreeViews.range_cloned::<String, _>(..).collect()
@@ -121,8 +125,11 @@ impl TreeViewState {
 
 		dev_log!(
 			"extensions",
+
 			"[TreeViewState] visibility id={} visible={}",
+
 			id,
+
 			visible
 		);
 	}

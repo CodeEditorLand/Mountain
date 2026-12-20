@@ -19,11 +19,14 @@
 //! - Does not create missing parent directories.
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// Write the request's `content` bytes to its URI.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let URI = M!(Uri_Value(Params));
 
 	let Content:Vec<u8> = M!(Bytes(Params, "content"));

@@ -60,12 +60,19 @@ use bbtree::unsync::BBTreeSet;
 #[cfg(feature = "Water_Generated")]
 pub const FORBIDDEN_TOKENS:[&str; 8] = [
 	"Keys.json",
+
 	"Keys.rs",
+
 	"Research/",
+
 	"Policy.json",
+
 	"Schema.json",
+
 	"Dictionary.json",
+
 	"Protocol.json",
+
 	"Shortcuts.json",
 ];
 
@@ -73,21 +80,37 @@ pub const FORBIDDEN_TOKENS:[&str; 8] = [
 #[cfg(feature = "Water_Generated")]
 pub const FORBIDDEN_DEPS:[&str; 17] = [
 	"Water",
+
 	"Schema",
+
 	"Policy",
+
 	"Extension",
+
 	"Harness",
+
 	"Oracle",
+
 	"Shock",
+
 	"Coverage",
+
 	"Parity",
+
 	"Reverse",
+
 	"Flow",
+
 	"Addon",
+
 	"Script",
+
 	"Compile",
+
 	"Keys",
+
 	"Research",
+
 	"Driver",
 ];
 
@@ -95,6 +118,7 @@ pub const FORBIDDEN_DEPS:[&str; 17] = [
 #[cfg(feature = "Water_Generated")]
 #[derive(Clone, Debug, Default)]
 pub struct Summary {
+
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 
@@ -150,18 +174,26 @@ pub struct Summary {
 
 #[cfg(feature = "Water_Generated")]
 impl Summary {
+
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {
 		self.Forbidden_Refs.is_empty()
+
 			&& self.Research_Files.is_empty()
+
 			&& self.Research_Deps.is_empty()
+
 			&& self.Local_Ledgers.is_empty()
+
 			&& self.Facades.is_empty()
+
 			&& self.Silent == 0
 			&& self.Unclassified.is_empty()
+
 			&& self.Generated_Candidate_Rows == 0
 			&& self.Unpromoted_Generated_Rows == 0
 			&& self.Uncorroborated_ProductTiles.is_empty()
+
 			&& self.Plane_Declared
 	}
 
@@ -173,21 +205,37 @@ impl Summary {
 			 classified {} unpromoted {} corroborated {} promoted {} \
 			 uncorroborated {}; unclassified {}; silent {}; plane {}",
 			self.Files_Scanned,
+
 			self.Forbidden_Refs.len(),
+
 			self.Research_Files.len(),
+
 			self.Research_Deps.len(),
+
 			self.Local_Ledgers.len(),
+
 			self.Facades.len(),
+
 			self.Generated_Rows,
+
 			self.Generated_Candidate_Rows,
+
 			self.Switch_ProductTiles,
+
 			self.Switch_Classified,
+
 			self.Unpromoted_Generated_Rows,
+
 			self.Switch_Corroborated,
+
 			self.Switch_Promoted,
+
 			self.Uncorroborated_ProductTiles.len(),
+
 			self.Unclassified.len(),
+
 			self.Silent,
+
 			self.Plane_Declared,
 		)
 	}
@@ -198,6 +246,7 @@ impl Summary {
 /// `//` comments are not facts and are skipped.
 #[cfg(feature = "Water_Generated")]
 pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
+
 	let mut Out = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
@@ -226,6 +275,7 @@ pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
 /// Forbidden dependency names declared in a Cargo manifest.
 #[cfg(feature = "Water_Generated")]
 pub fn Deps_Of(Manifest:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Section = String::new();
@@ -266,6 +316,7 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 /// must not exist under `Configuration/Source`.
 #[cfg(feature = "Water_Generated")]
 pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
+
 	let mut Out:Vec<(usize, String)> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
@@ -282,6 +333,7 @@ pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
 /// Collects files under `Dir` whose path contains one of `Names`.
 #[cfg(feature = "Water_Generated")]
 fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -310,6 +362,7 @@ fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
 /// Collects every `*.rs` under `Dir`, sorted.
 #[cfg(feature = "Water_Generated")]
 fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -320,6 +373,7 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		if Path.is_dir() {
 			Rust_Files(&Path, Out);
 		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs")
+
 		{
 			Out.push(Path);
 		}
@@ -335,6 +389,7 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 /// unreadable.
 #[cfg(feature = "Water_Generated")]
 pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
+
 	use crate::{Generated::Index::Surfaces::SURFACES, RPC::Gate};
 
 	let Configuration = MountainRoot.join("Configuration");
@@ -363,6 +418,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		if std::fs::canonicalize(Path)
 			.ok()
 			.is_some_and(|Item| Some(&Item) == Own.as_ref())
+
 		{
 			continue;
 		}
@@ -390,6 +446,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
+
 		{
 			let Relative = Path
 				.strip_prefix(MountainRoot)
@@ -465,7 +522,9 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 			Other => {
 				return Err(format!(
 					"boundary: {}: unsupported schema {:?}",
+
 					RouteState_Path.display(),
+
 					Other
 				));
 			},
@@ -473,12 +532,15 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 		for (Key, Set) in [
 			("ProductTile", &mut Product_Tiles),
+
 			("Corroborated", &mut Corroborated),
+
 			("Classified", &mut Classified_States),
 		] {
 			if let Some(Items) = Value
 				.pointer(&format!("/states/{}", Key))
 				.and_then(serde_json::Value::as_array)
+
 			{
 				for Item in Items {
 					if let Some(Name) = Item.as_str() {
@@ -493,6 +555,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		// "ProductTile"` is the switch's only legal promotion.
 		if let Some(Items) =
 			Value.get("promotions").and_then(serde_json::Value::as_array)
+
 		{
 			for Item in Items {
 				let Surface = Item
@@ -516,6 +579,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 					.unwrap_or("");
 
 				if !Surface.is_empty()
+
 					&& Corroborated_Flag
 					&& Gate
 					&& To == "ProductTile"
@@ -546,6 +610,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		.iter()
 		.filter(|Row| {
 			!Product_Tiles.contains(Row.Surface)
+
 				&& !Classified_States.contains(Row.Surface)
 		})
 		.count();
@@ -576,6 +641,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 /// Returns the `Report` error or the refusal detail with every count.
 #[cfg(feature = "Water_Generated")]
 pub fn Check(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
+
 	let Summary = Report(MountainRoot, WaterDir)?;
 
 	if Summary.Passed() {

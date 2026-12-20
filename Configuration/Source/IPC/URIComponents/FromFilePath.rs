@@ -20,6 +20,7 @@ use crate::IPC::URIComponents::StampMidURI;
 
 /// Builds a tagged `file` URI component whose `path` is `Path` verbatim.
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
+
 	StampMidURI::Fn(json!({
 		"authority": "",
 		"fragment": "",

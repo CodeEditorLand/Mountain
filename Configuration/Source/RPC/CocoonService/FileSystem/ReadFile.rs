@@ -18,6 +18,7 @@
 //! - Does not distinguish a missing file from a permission or directory read
 //!   error: all become `Status::not_found`.
 use tonic::{Response, Status};
+
 use Vine::Generated::{ReadFileRequest, ReadFileResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -33,6 +34,7 @@ pub async fn Fn(
 
 	Request:ReadFileRequest,
 ) -> Result<Response<ReadFileResponse>, Status> {
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("read_file: missing or empty URI"),
 	)?;
@@ -43,14 +45,19 @@ pub async fn Fn(
 		content:tokio::fs::read(&Path).await.map_err(|Error| {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] read_file failed for {:?}: {}",
+
 				Path,
+
 				Error
 			);
 
 			Status::not_found(format!(
 				"read_file: {}: {}",
+
 				Path.display(),
+
 				Error
 			))
 		})?,

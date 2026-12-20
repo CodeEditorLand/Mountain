@@ -27,6 +27,7 @@ use crate::dev_log;
 /// runtime environment wins over the value baked at compile time, so a shell
 /// `export TierX=Node` at launch still overrides without a rebuild.
 pub fn LogResolvedTiers() {
+
 	for (Key, Value) in Tiers() {
 		let Resolved = Resolve(Key).unwrap_or_else(|| Value.to_string());
 
@@ -45,6 +46,7 @@ mod Test {
 	fn a_tier_key_resolves_from_the_generated_table() {
 		assert_eq!(
 			Resolve("TierAuth").as_deref(),
+
 			Some(Get("TierAuth").expect("TierAuth is in the generated table"))
 		);
 	}

@@ -24,8 +24,11 @@
 //! - Does not cap the returned matches itself; it passes `maxResults: 1000` to
 //!   the provider.
 use serde_json::{Value, json};
+
 use tonic::{Response, Status};
+
 use Common::{Search, Search::Trait as _};
+
 use Vine::Generated::{
 	FindTextInFilesRequest,
 	FindTextInFilesResponse,
@@ -48,13 +51,16 @@ pub async fn Fn(
 
 	Request:FindTextInFilesRequest,
 ) -> Result<Response<FindTextInFilesResponse>, Status> {
+
 	if Request.pattern.is_empty() {
 		return Ok(Response::new(FindTextInFilesResponse::default()));
 	}
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] find_text_in_files: pattern='{}'",
+
 		Request.pattern
 	);
 
@@ -78,6 +84,7 @@ pub async fn Fn(
 	let mut Matches:Vec<TextMatch> = Vec::new();
 
 	for FileMatch in M!(Results |> Arrayed |> Map(|A| A.as_slice()) |> Default)
+
 	{
 		let Resource = M!(FileMatch |> Key("resource") |> Texted |> Or(""));
 
@@ -116,6 +123,7 @@ pub async fn Fn(
 					.map(|C| {
 						(
 							M!(C |> Key("start") |> Numbered |> Default) as u32,
+
 							M!(C |> Key("end") |> Numbered |> Default) as u32,
 						)
 					})
@@ -137,8 +145,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] find_text_in_files: {} matches for '{}'",
+
 		Matches.len(),
+
 		Request.pattern
 	);
 

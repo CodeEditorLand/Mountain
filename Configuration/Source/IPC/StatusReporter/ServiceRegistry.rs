@@ -22,6 +22,7 @@ use crate::IPC::StatusReporter::ServiceInfo;
 /// Known services and the schedule on which discovery refreshes them.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Discovered services keyed by service name.
 	pub services:HashMap<String, ServiceInfo::Struct>,
 

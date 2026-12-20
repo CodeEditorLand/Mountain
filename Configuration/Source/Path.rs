@@ -65,16 +65,19 @@ pub const OverrideMatrixFile:&str = "Configuration/Override/Matrix.rs";
 
 /// Manual source file for `Surface`: `Configuration/Source/<Surface>.rs`.
 pub fn SourceFile(Surface:&str) -> String {
+
 	format!("{SourceRoot}/{Surface}.rs")
 }
 
 /// Generated file for `Surface`: `Configuration/Generated/<Surface>.rs`.
 pub fn GeneratedFile(Surface:&str) -> String {
+
 	format!("{GeneratedRoot}/{Surface}.rs")
 }
 
 /// Override file for `Surface`: `Configuration/Override/<Surface>.rs`.
 pub fn OverrideFile(Surface:&str) -> String {
+
 	format!("{OverrideRoot}/{Surface}.rs")
 }
 
@@ -87,21 +90,25 @@ pub fn Module(Surface:&str) -> String { Surface.replace('/', "_") }
 
 /// Surface id from a manual source file path.
 pub fn FromSource(File:&str) -> Option<&str> {
+
 	FromTree(SourceRoot, File, false)
 }
 
 /// Surface id from a generated file path; refuses the tree's index files.
 pub fn FromGenerated(File:&str) -> Option<&str> {
+
 	FromTree(GeneratedRoot, File, true)
 }
 
 /// Surface id from an override file path; refuses the tree's index files.
 pub fn FromOverride(File:&str) -> Option<&str> {
+
 	FromTree(OverrideRoot, File, true)
 }
 
 /// Surface id from a file in any of the three trees.
 pub fn FromFile(File:&str) -> Option<&str> {
+
 	FromSource(File)
 		.or_else(|| FromGenerated(File))
 		.or_else(|| FromOverride(File))
@@ -109,6 +116,7 @@ pub fn FromFile(File:&str) -> Option<&str> {
 
 /// Surface id from a tile id; `None` unless it starts with `Mountain/`.
 pub fn FromTile(Tile:&str) -> Option<&str> {
+
 	let Surface = Tile.strip_prefix(TilePrefix)?;
 
 	(!Surface.is_empty()).then_some(Surface)
@@ -123,6 +131,7 @@ fn FromTree<'a>(
 
 	RefuseIndex:bool,
 ) -> Option<&'a str> {
+
 	let Relative = File.strip_prefix(Prefix)?.strip_prefix('/')?;
 
 	let Surface = Relative.strip_suffix(".rs")?;
@@ -132,6 +141,7 @@ fn FromTree<'a>(
 	}
 
 	if RefuseIndex && matches!(Surface, "Module" | "Matrix" | "FeatureSurface")
+
 	{
 		return None;
 	}

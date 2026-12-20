@@ -15,7 +15,9 @@
 //! - Does not distinguish a missing terminal from another send failure: all map
 //!   to `Status::not_found`.
 use tonic::{Response, Status};
+
 use Common::{Terminal, Terminal::Provider::Trait as _};
+
 use Vine::Generated::{Empty, TerminalInputRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -30,12 +32,16 @@ pub async fn Fn(
 
 	Request:TerminalInputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let TerminalIdentifier = Request.terminal_id as u64;
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] terminal_input: id={} bytes={}",
+
 		TerminalIdentifier,
+
 		Request.data.len()
 	);
 
@@ -43,6 +49,7 @@ pub async fn Fn(
 		.Environment
 		.SendTextToTerminal(
 			TerminalIdentifier,
+
 			String::from_utf8_lossy(&Request.data).into_owned(),
 		)
 		.await
@@ -52,8 +59,11 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] terminal_input failed id={}: {}",
+
 				TerminalIdentifier,
+
 				Error
 			);
 

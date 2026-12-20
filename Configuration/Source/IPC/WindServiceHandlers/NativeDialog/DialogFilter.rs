@@ -14,6 +14,7 @@
 /// One native-dialog filter category.
 #[derive(Debug, Clone)]
 pub struct DialogFilter {
+
 	/// Human-readable category name shown in the dialog.
 	pub Name:String,
 

@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 /// Lifecycle state of a registered service.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Service is running normally.
 	Running,
 
@@ -36,6 +37,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Whether the state still accepts work (`Running`, `Degraded`,
 	/// `Starting`).
 	pub fn IsOperational(&self) -> bool {

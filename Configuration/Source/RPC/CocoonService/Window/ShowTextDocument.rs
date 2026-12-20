@@ -17,8 +17,11 @@
 //! - Duplicates `Workspace::OpenDocument`: both emit
 //!   `sky://editor/openDocument` with `{uri, viewColumn}`.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{ShowTextDocumentRequest, ShowTextDocumentResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -34,12 +37,14 @@ pub async fn Fn(
 
 	Request:ShowTextDocumentRequest,
 ) -> Result<Response<ShowTextDocumentResponse>, Status> {
+
 	let URI = M!(Request.uri.as_ref().map(|U| U.value.clone()) |> Default);
 
 	dev_log!("cocoon", "[CocoonService] show_text_document: {}", URI);
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
+
 		json!({ "uri": URI, "viewColumn": Request.view_column }),
 	) {
 		Ok(()) => Ok(Response::new(ShowTextDocumentResponse { success:true })),
@@ -47,6 +52,7 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(tonic::Status::internal(format!(
 				"editor.openDocument: {}",
+
 				Error
 			)))
 		},

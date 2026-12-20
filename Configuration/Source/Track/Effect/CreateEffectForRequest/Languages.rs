@@ -21,6 +21,7 @@
 
 /// Returns `true` when `MethodName` is `Languages.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	match MethodName {
 		"Languages.GetAll" => true,
 
@@ -31,6 +32,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::{collections::HashMap, sync::Arc};
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
@@ -47,6 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Languages.GetAll" => {
 			effect!(run_time, {
@@ -94,6 +97,7 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"extensions".to_string(),
+
 									json!([]),
 								);
 
@@ -101,6 +105,7 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"filenamePatterns".to_string(),
+
 									json!([]),
 								);
 
@@ -108,6 +113,7 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"configuration".to_string(),
+
 									Value::Null,
 								);
 
@@ -120,7 +126,9 @@ pub fn CreateEffect<R:Runtime>(
 							 incoming:&Value| {
 								let incoming_arr = M!(Let_Some(
 									incoming.get(key).and_then(Value::as_array),
+
 									incoming_arr,
+
 									{
 										return;
 									}
@@ -136,6 +144,7 @@ pub fn CreateEffect<R:Runtime>(
 											if !bucket_arr
 												.iter()
 												.any(|e| e == v)
+
 											{
 												bucket_arr.push(v.clone());
 											}
@@ -160,11 +169,13 @@ pub fn CreateEffect<R:Runtime>(
 							|> Key("configuration")
 							|> Map(Value::is_null)
 							|> Or(true))
+
 						{
 							match M!(Entry |> Key("configuration")) {
 								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),
+
 										cfg.clone(),
 									);
 								},
@@ -180,7 +191,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"ipc",
+
 					"[Languages.GetAll] returning {} languages",
+
 					result.len()
 				);
 

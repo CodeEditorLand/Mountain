@@ -32,6 +32,7 @@ pub(super) fn ValidateLanguageFeatureRequest(
 
 	position:&serde_json::Value,
 ) -> Result<(), String> {
+
 	if uri.is_empty() {
 		return Err(format!("Empty URI for {} request", request_type));
 	}
@@ -40,6 +41,7 @@ pub(super) fn ValidateLanguageFeatureRequest(
 		Some(line) => {
 			M!(Guard(
 				line.is_u64(),
+
 				format!("Invalid line position for {} request", request_type)
 			));
 		},
@@ -47,6 +49,7 @@ pub(super) fn ValidateLanguageFeatureRequest(
 		None => {
 			return Err(format!(
 				"Missing line position for {} request",
+
 				request_type
 			));
 		},
@@ -56,8 +59,10 @@ pub(super) fn ValidateLanguageFeatureRequest(
 		Some(character) => {
 			M!(Guard(
 				character.is_u64(),
+
 				format!(
 					"Invalid character position for {} request",
+
 					request_type
 				)
 			));
@@ -66,6 +71,7 @@ pub(super) fn ValidateLanguageFeatureRequest(
 		None => {
 			return Err(format!(
 				"Missing character position for {} request",
+
 				request_type
 			));
 		},

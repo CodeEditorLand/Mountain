@@ -16,6 +16,7 @@ use super::Predicate;
 
 /// Whether every part of the form was read.
 pub fn Fn(Form:&Predicate::Enum) -> bool {
+
 	match Form {
 		Predicate::Enum::Exact(_) => true,
 

@@ -18,9 +18,13 @@
 //!   default empty response.
 //! - The trigger context is fixed and ignores any client-provided context.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
+
 use Vine::Generated::{
 	ProvideSignatureHelpRequest,
 	ProvideSignatureHelpResponse,
@@ -39,6 +43,7 @@ pub async fn Fn(
 
 	Request:ProvideSignatureHelpRequest,
 ) -> Result<Response<ProvideSignatureHelpResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing signature help");
 
 	let Position_ = Request.position.as_ref();
@@ -48,11 +53,13 @@ pub async fn Fn(
 			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 		)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+
 		Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 
 			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 		},
+
 		json!({ "isRetrigger": false, "triggerKind": 1 }),
 	);
 

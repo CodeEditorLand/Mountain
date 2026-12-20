@@ -40,14 +40,18 @@ pub mod StartDebugging;
 pub mod StopDebugging;
 
 use Common::{Debug, Debug::Trait as _, Error::Common as Error_Common};
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use url::Url;
 
 use super::MountainEnvironment::MountainEnvironment;
 
 #[async_trait]
 impl Debug::Trait for MountainEnvironment {
+
 	/// Registers a debug configuration provider for `DebugType`.
 	async fn RegisterDebugConfigurationProvider(
 		&self,
@@ -60,8 +64,11 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterDebugConfigurationProvider::Fn(
 			self,
+
 			DebugType,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
 		)
 		.await
@@ -79,8 +86,11 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
+
 			DebugType,
+
 			FactoryHandle,
+
 			SideCarIdentifier,
 		)
 		.await

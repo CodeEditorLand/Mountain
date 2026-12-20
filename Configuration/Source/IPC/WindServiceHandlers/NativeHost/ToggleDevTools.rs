@@ -14,6 +14,7 @@
 //! - Does not report whether the inspector was open or the toggle succeeded.
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
@@ -26,9 +27,12 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"devtools",
+
 		"{}",
+
 		Store::Vocabulary::IPC::Native_Host_Toggle_Dev_Tools
 	);
 

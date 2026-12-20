@@ -56,6 +56,9 @@ pub mod ExtensionLock;
 
 pub mod Extensions;
 
+/// Default terminal per platform (`externalTerminal` channel).
+pub mod ExternalTerminal;
+
 pub mod FileSystem;
 
 pub mod Git;
@@ -67,6 +70,9 @@ pub mod History;
 
 pub mod Keybinding;
 
+/// Native keyboard layout (`keyboardLayout` channel).
+pub mod KeyboardLayout;
+
 pub mod Label;
 
 pub mod Lifecycle;
@@ -76,6 +82,10 @@ pub mod Lifecycle;
 pub mod LoggerRegistry;
 
 pub mod ManagedSettings;
+
+/// MCP management channels (`mcpManagement`, `mcpWorkbenchManagement`,
+/// `mcpGalleryManifest`, `NativeMcpDiscoveryHelper`).
+pub mod Mcp;
 
 pub mod Model;
 
@@ -91,6 +101,9 @@ pub mod Output;
 
 pub mod Search;
 
+/// HMAC-SHA256 signing channel (`sign`).
+pub mod Sign;
+
 pub mod Sky;
 
 pub mod Storage;
@@ -104,6 +117,15 @@ pub mod UI;
 pub mod TreeView;
 
 pub mod Update;
+
+/// URL handler channel (`urlHandler`).
+pub mod UrlHandler;
+
+/// User data profiles channel (`userDataProfiles`).
+pub mod UserDataProfiles;
+
+/// Watcher channel options (`watcher`).
+pub mod Watcher;
 
 pub mod Workspaces;
 
@@ -128,10 +150,14 @@ pub async fn mountain_ipc_invoke(
 
 	Arguments:Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
+
 	DispatchMatch::mountain_ipc_invoke(
 		ApplicationHandle,
+
 		command,
+
 		Arguments,
+
 		None,
 	)
 	.await
@@ -156,10 +182,14 @@ pub async fn mountain_ipc_invoke_correlated(
 
 	CorrelationID:Option<String>,
 ) -> Result<serde_json::Value, String> {
+
 	DispatchMatch::mountain_ipc_invoke(
 		ApplicationHandle,
+
 		command,
+
 		Arguments,
+
 		CorrelationID,
 	)
 	.await
@@ -174,5 +204,6 @@ pub async fn mountain_ipc_invoke_correlated(
 pub fn register_wind_ipc_handlers(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {
+
 	DispatchMatch::register_wind_ipc_handlers(ApplicationHandle)
 }
