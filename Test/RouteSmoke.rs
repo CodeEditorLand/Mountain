@@ -35,12 +35,12 @@
 //!   `GroveWasm`/`TauriIPC`/`Static,ExtensionHost` (no Cocoon node sidecar,
 //!   shims/localhost/window/channel server on, `index.html` URL); `GroveWeb`
 //!   (R18) validates as `Browser`/`Bundled`/`GroveWasm`/`WebSocketDirect`/
-//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window,
-//!   no channel server).
+//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window, no
+//!   channel server).
 //! - `Worker_Smoke_R10`: `Worker` validates as `Tauri`/`Static`/`WebWorker`/
-//!   `TauriIPC`/`Static,ExtensionHostWorker` (no Cocoon, shims/localhost/window/
-//!   channel server on, `index.html` URL) and the Rest tree carries
-//!   `out/vs/workbench/api/worker/extensionHostWorker.js`.
+//!   `TauriIPC`/`Static,ExtensionHostWorker` (no Cocoon,
+//!   shims/localhost/window/ channel server on, `index.html` URL) and the Rest
+//!   tree carries `out/vs/workbench/api/worker/extensionHostWorker.js`.
 //! - `Remote_Smoke_R12_R20`: `Remote` validates as `Tauri`/`RemoteWeb`/
 //!   `ServerNode`/`ServerWS`/`[Static]` (no local Cocoon, no shims/localhost/
 //!   channel server, window on), `Initial_URL_With` prefers `LandRemoteURL`
@@ -572,7 +572,8 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 	);
 
 	let Dev = Parse_Config(
-		&std::fs::read_to_string(Root.join("tauri.conf.json")).expect("tauri.conf.json"),
+		&std::fs::read_to_string(Root.join("tauri.conf.json"))
+			.expect("tauri.conf.json"),
 	);
 
 	assert_eq!(
@@ -661,9 +662,9 @@ fn Rest_File(Relative:&str) -> Option<std::path::PathBuf> {
 
 	if let Ok(Exe) = std::env::current_exe() {
 		if let Some(Dir) = Exe.parent() {
-			Roots.push(Dir.join(
-				"../../../../Element/Rest/Target/Microsoft/VSCode",
-			));
+			Roots.push(
+				Dir.join("../../../../Element/Rest/Target/Microsoft/VSCode"),
+			);
 		}
 	}
 
@@ -711,7 +712,8 @@ fn Worker_Smoke_R10() {
 	// The WebWorker extension-host entry the route loads must exist in the
 	// Rest tree.
 	assert!(
-		Rest_File("out/vs/workbench/api/worker/extensionHostWorker.js").is_some(),
+		Rest_File("out/vs/workbench/api/worker/extensionHostWorker.js")
+			.is_some(),
 		"Rest compiled tree is missing \
 		 out/vs/workbench/api/worker/extensionHostWorker.js (R10 WebWorker host)"
 	);

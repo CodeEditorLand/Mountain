@@ -13,8 +13,8 @@
 //!     matches arrive through `ChannelServer::Publish("webview",
 //!     "onFoundInFrame", { matches })`;
 //!   - any other `webview:*` command returns `None`.
-//! - `Event_Of(Command, Arguments) -> Option<(&'static str, Value)>`: builds the
-//!   event name and payload for a forwarded command (pure; tested inline).
+//! - `Event_Of(Command, Arguments) -> Option<(&'static str, Value)>`: builds
+//!   the event name and payload for a forwarded command (pure; tested inline).
 //! - `MUST` emit before acking so the renderer sees the request in order.
 //! - Refuses an emit failure by returning `Err("<command> emit failed: ...")`.
 //!
@@ -89,7 +89,11 @@ pub fn Route(
 
 			match ApplicationHandle.emit(Event, &Payload) {
 				Ok(_) => {
-					dev_log!("webview-verbose", "[Webview] forwarded {}", Command);
+					dev_log!(
+						"webview-verbose",
+						"[Webview] forwarded {}",
+						Command
+					);
 
 					Some(Store::Discard::Ack(Store::Discard::Reason::New(
 						"Webview:Forwarded",
@@ -141,7 +145,11 @@ mod Test {
 
 		let (Event, Payload) = Event_Of(
 			"webview:stopFindInFrame",
-			&[json!("target-1"), json!("view-2"), json!({ "keepSelection": true })],
+			&[
+				json!("target-1"),
+				json!("view-2"),
+				json!({ "keepSelection": true }),
+			],
 		)
 		.expect("stop event");
 

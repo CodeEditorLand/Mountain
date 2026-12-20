@@ -945,10 +945,8 @@ fn Workbench_Requested_Channels_Are_Registered() {
 	let Mut_Unserved:Vec<&str> =
 		Registry::KNOWN_UNSERVED.iter().map(|Row| Row.0).collect();
 
-	let Renderer_Owned:Vec<&str> = Registry::RENDERER_CHANNELS
-		.iter()
-		.map(|Row| Row.0)
-		.collect();
+	let Renderer_Owned:Vec<&str> =
+		Registry::RENDERER_CHANNELS.iter().map(|Row| Row.0).collect();
 
 	let Mut_Gaps:Vec<&str> = Requested
 		.iter()

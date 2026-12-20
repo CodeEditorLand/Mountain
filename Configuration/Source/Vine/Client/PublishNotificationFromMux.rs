@@ -6,8 +6,8 @@
 //!   `Vine::Client::PublishNotification::Fn` with direction `Outbound`, so
 //!   multiplexer-received notifications fan out on Vine's broadcast channel
 //!   like every other outgoing frame.
-//! - `MUST` keep the same broadcast semantics as `PublishNotification`
-//!   (fresh sequence, timestamp, dropped when no receiver).
+//! - `MUST` keep the same broadcast semantics as `PublishNotification` (fresh
+//!   sequence, timestamp, dropped when no receiver).
 //!
 //! ## Limits
 //!

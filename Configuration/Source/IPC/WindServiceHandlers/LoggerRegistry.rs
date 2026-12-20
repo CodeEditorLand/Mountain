@@ -7,10 +7,10 @@
 //! - `Deregister(Name: &str)`: removes the logger resource; an unknown name is
 //!   a no-op.
 //! - `List() -> Vec<Value>`: every registered resource, sorted by name.
-//! - `Register_From_Arguments(Arguments: &[Value])`: reads the logger name
-//!   from `Arguments[0]` (a string, or an object `name`/`id`) and the resource
-//!   from `Arguments[1]` when present (else the `Arguments[0]` object),
-//!   registers it; a missing name logs a warning and does nothing.
+//! - `Register_From_Arguments(Arguments: &[Value])`: reads the logger name from
+//!   `Arguments[0]` (a string, or an object `name`/`id`) and the resource from
+//!   `Arguments[1]` when present (else the `Arguments[0]` object), registers
+//!   it; a missing name logs a warning and does nothing.
 //! - `Deregister_From_Arguments(Arguments: &[Value])`: removes the logger named
 //!   by `Arguments[0]` (string or object `name`/`id`).
 //! - `Clear()`: drops every registration (tests).
@@ -73,12 +73,14 @@ fn Name_Of(Arguments:&[Value]) -> Option<String> {
 	match Arguments.first()? {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
-		Value::Object(Object) => Object
-			.get("name")
-			.or_else(|| Object.get("id"))
-			.and_then(Value::as_str)
-			.filter(|Name| !Name.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("name")
+				.or_else(|| Object.get("id"))
+				.and_then(Value::as_str)
+				.filter(|Name| !Name.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -99,10 +101,7 @@ pub fn Register_From_Arguments(Arguments:&[Value]) {
 		.get(1)
 		.cloned()
 		.or_else(|| {
-			Arguments
-				.first()
-				.filter(|First| First.is_object())
-				.cloned()
+			Arguments.first().filter(|First| First.is_object()).cloned()
 		})
 		.unwrap_or_else(|| serde_json::json!({ "name": Name }));
 
@@ -125,8 +124,9 @@ pub fn Deregister_From_Arguments(Arguments:&[Value]) {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Logger_Registry_Registers_Lists_And_Deregisters() {
@@ -134,10 +134,10 @@ mod Test {
 
 		Register_From_Arguments(&[
 			json!("window"),
-			json!({ "name": "window", "hidden": false }),
+			json!({ "hidden": false, "name": "window" }),
 		]);
 
-		Register_From_Arguments(&[json!({ "id": "ext", "hidden": true })]);
+		Register_From_Arguments(&[json!({ "hidden": true, "id": "ext" })]);
 
 		let Listed = List();
 

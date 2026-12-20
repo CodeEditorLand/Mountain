@@ -43,8 +43,8 @@
 //!
 //! - The three sync loops run until the process exits; no stop handle is
 //!   returned. `BroadcastRealTimeUpdates` is a no-op while no subscriber is
-//!   registered, and `SynchronizeUIState` only re-reads Mountain's own UI
-//!   state (Wind pushes UI state through the update queue).
+//!   registered, and `SynchronizeUIState` only re-reads Mountain's own UI state
+//!   (Wind pushes UI state through the update queue).
 //! - `RegisterCommands` registers nothing; the commands are registered by the
 //!   Tauri handler list.
 //! - A poisoned mutex is recovered by taking the inner guard (`Locked`), so a
@@ -388,7 +388,10 @@ impl WindAdvancedSync {
 		loop {
 			interval.tick().await;
 
-			dev_log!("ipc-verbose", "[WindAdvancedSync] Synchronizing UI state");
+			dev_log!(
+				"ipc-verbose",
+				"[WindAdvancedSync] Synchronizing UI state"
+			);
 
 			// Get UI state from Wind
 			let ui_state = self.GetUIState().await;

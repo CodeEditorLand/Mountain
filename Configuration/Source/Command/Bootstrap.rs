@@ -531,10 +531,15 @@ pub(crate) fn ValidateCommandParameters(
 				Value::Object(Object) => {
 					let Has_URI_Field = [
 						"external",
+
 						"path",
+
 						"scheme",
+
 						"authority",
+
 						"query",
+
 						"fragment",
 					]
 					.iter()
@@ -827,7 +832,10 @@ mod Test {
 		use crate::Command::Registry::Id;
 
 		assert_eq!(
-			ValidateCommandParameters(Id::vscode_open, &json!("file:///tmp/a.rs")),
+			ValidateCommandParameters(
+				Id::vscode_open,
+				&json!("file:///tmp/a.rs")
+			),
 			Ok(())
 		);
 
@@ -839,11 +847,17 @@ mod Test {
 			Ok(())
 		);
 
-		assert!(ValidateCommandParameters(Id::vscode_open, &json!("")).is_err());
+		assert!(
+			ValidateCommandParameters(Id::vscode_open, &json!("")).is_err()
+		);
 
-		assert!(ValidateCommandParameters(Id::vscode_open, &json!(null)).is_err());
+		assert!(
+			ValidateCommandParameters(Id::vscode_open, &json!(null)).is_err()
+		);
 
-		assert!(ValidateCommandParameters(Id::vscode_open, &json!({})).is_err());
+		assert!(
+			ValidateCommandParameters(Id::vscode_open, &json!({})).is_err()
+		);
 
 		assert_eq!(
 			ValidateCommandParameters(Id::setContext, &json!("inDebugMode")),
@@ -855,7 +869,10 @@ mod Test {
 		assert!(ValidateCommandParameters(Id::setContext, &json!(42)).is_err());
 
 		assert_eq!(
-			ValidateCommandParameters(Id::workbench_action_files_save, &json!(null)),
+			ValidateCommandParameters(
+				Id::workbench_action_files_save,
+				&json!(null)
+			),
 			Ok(())
 		);
 
@@ -868,12 +885,18 @@ mod Test {
 		);
 
 		assert!(
-			ValidateCommandParameters(Id::workbench_action_files_save, &json!(7))
-				.is_err()
+			ValidateCommandParameters(
+				Id::workbench_action_files_save,
+				&json!(7)
+			)
+			.is_err()
 		);
 
 		assert_eq!(
-			ValidateCommandParameters(Id::editor_action_formatDocument, &json!(null)),
+			ValidateCommandParameters(
+				Id::editor_action_formatDocument,
+				&json!(null)
+			),
 			Ok(())
 		);
 

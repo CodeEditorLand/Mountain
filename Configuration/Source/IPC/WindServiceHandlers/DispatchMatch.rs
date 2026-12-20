@@ -1650,6 +1650,7 @@ pub async fn mountain_ipc_invoke(
 					.unwrap_or_else(|| {
 						Err(format!(
 							"Method not found: webview.{}",
+
 							command.trim_start_matches("webview:")
 						))
 					})
@@ -3839,8 +3840,7 @@ fn LoggerMessage(Arguments:&[Value]) -> String {
 			.iter()
 			.skip(1)
 			.filter_map(|Each| {
-				Each
-					.as_str()
+				Each.as_str()
 					.map(str::to_owned)
 					.or_else(|| serde_json::to_string(Each).ok())
 			})

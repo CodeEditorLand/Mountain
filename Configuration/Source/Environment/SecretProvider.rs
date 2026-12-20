@@ -25,8 +25,8 @@
 //!   unavailable, not as an error.
 //! - The service name uses the Tauri package name, so entries are scoped to
 //!   that package name.
-//! - Air integration is not part of the secret path; when Air gains secret
-//!   RPCs a delegation branch can be added beside the keyring calls.
+//! - Air integration is not part of the secret path; when Air gains secret RPCs
+//!   a delegation branch can be added beside the keyring calls.
 
 use Common::{
 	Error::Common as Error_Common,

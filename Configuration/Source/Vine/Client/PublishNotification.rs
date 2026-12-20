@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>)`: builds a
 //!   `Vine::Client::NotificationFrame::Struct` with a fresh sequence,
-//!   `Vine::DevLog::Now::Fn()` timestamp and direction `Outbound`, and sends
-//!   it on `Vine::Client::Shared::NOTIFICATION_BROADCAST` so every
+//!   `Vine::DevLog::Now::Fn()` timestamp and direction `Outbound`, and sends it
+//!   on `Vine::Client::Shared::NOTIFICATION_BROADCAST` so every
 //!   `SubscribeNotifications` receiver sees it.
 //! - `MUST NOT` stall the producer: the broadcast `send` result is discarded
 //!   (no receivers simply drops the frame).
@@ -18,7 +18,6 @@
 //!   call `ReportNotificationLag` for that.
 
 use serde_json::Value;
-
 use Vine::{
 	Client::{NotificationFrame, Shared},
 	DevLog,

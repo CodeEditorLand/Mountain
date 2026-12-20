@@ -71,7 +71,8 @@ pub mod Label;
 
 pub mod Lifecycle;
 
-/// Registered logger registry for `logger:registerLogger` / `getRegisteredLoggers`.
+/// Registered logger registry for `logger:registerLogger` /
+/// `getRegisteredLoggers`.
 pub mod LoggerRegistry;
 
 pub mod ManagedSettings;

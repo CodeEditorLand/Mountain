@@ -685,5 +685,4 @@ impl CocoonService for CocoonServiceImpl {
 	) -> Result<Response<Empty>, Status> {
 		Initialization::CancelOperation::Fn(self, request.into_inner()).await
 	}
-
 }

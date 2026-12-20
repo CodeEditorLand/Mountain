@@ -7,8 +7,8 @@
 //!   to `FindInFiles`; `search:findFiles`, `:fileSearch`, `:searchFile` to
 //!   `FindFiles`; `search:cancel` sets the cancellation flag and aborts the
 //!   active task; `search:clearCache` drops the find-files cache
-//!   (`WorkspaceProvider::ClearFindFilesCache`) and acks; `search:onDidChangeResult`
-//!   is the result-change subscription ack.
+//!   (`WorkspaceProvider::ClearFindFilesCache`) and acks;
+//!   `search:onDidChangeResult` is the result-change subscription ack.
 //! - Refuses any other command by returning `None` (mechanism: `match` `_ =>
 //!   None`); `search:cancel` without an id is logged and ignored.
 //!
