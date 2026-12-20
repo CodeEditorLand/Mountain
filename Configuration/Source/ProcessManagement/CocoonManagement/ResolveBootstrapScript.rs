@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ApplicationHandle: &AppHandle) -> Result<PathBuf, Common::Enum>`:
-//!   returns the first existing candidate among the Tauri resource path,
-//!   executable-relative dev paths and cwd-relative paths for
+//! - `Fn(ApplicationHandle: &AppHandle) -> Result<PathBuf,
+//!   Error_Common::Enum>`: returns the first existing candidate among the Tauri
+//!   resource path, executable-relative dev paths and cwd-relative paths for
 //!   `Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`.
 //! - Refuses a missing entry with `FileSystemNotFound` naming the tried paths
 //!   and the build command (mechanism: `ok_or_else`).
@@ -18,7 +18,7 @@
 
 use std::path::PathBuf;
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use tauri::{
 	AppHandle,
 	Manager,
@@ -35,7 +35,7 @@ use crate::dev_log;
 /// Returns `FileSystemNotFound` when none of the candidate paths exist.
 pub(crate) fn Fn(
 	ApplicationHandle:&AppHandle,
-) -> Result<PathBuf, Common::Enum> {
+) -> Result<PathBuf, Error_Common::Enum> {
 	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
 	let mut Candidates:Vec<PathBuf> = Vec::new();
@@ -87,7 +87,7 @@ pub(crate) fn Fn(
 
 	let ScriptPath =
 		Candidates.iter().find(|P| P.exists()).cloned().ok_or_else(|| {
-			Common::Enum::FileSystemNotFound(
+			Error_Common::Enum::FileSystemNotFound(
 				format!(
 					"Cocoon sidecar entry not found. Tried: {}. Run `pnpm run \
 					 prepublishOnly --filter=@codeeditorland/cocoon` (or \

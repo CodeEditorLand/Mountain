@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(SideCarIdentifier: &str, Environment: &Arc<MountainEnvironment>) ->
-//!   Result<(), Common::Enum>`: waits 200 ms, constructs the
+//!   Result<(), Error_Common::Enum>`: waits 200 ms, constructs the
 //!   `IExtensionHostInitData` payload, sends `InitializeExtensionHost` with
 //!   `HandshakeTimeoutMilliseconds` (60 s) and validates that the response is
 //!   `"initialized"`.
@@ -17,7 +17,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use tokio::time::sleep;
 
 use crate::{
@@ -37,7 +37,7 @@ pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	Environment:&Arc<MountainEnvironment>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Connected to Cocoon. Sending initialization \
@@ -56,7 +56,7 @@ pub(crate) async fn Fn(
 		)
 		.await
 		.map_err(|Error| {
-			Common::Enum::IPCError {
+			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to construct initialization data: {}",
 					Error
@@ -73,7 +73,7 @@ pub(crate) async fn Fn(
 	)
 	.await
 	.map_err(|Error| {
-		Common::Enum::IPCError {
+		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to send initialization request to Cocoon: {}",
 				Error
@@ -92,7 +92,7 @@ pub(crate) async fn Fn(
 		},
 
 		Some(other) => {
-			return Err(Common::Enum::IPCError {
+			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"Cocoon initialization failed with unexpected response: {}",
 					other
@@ -101,7 +101,7 @@ pub(crate) async fn Fn(
 		},
 
 		None => {
-			return Err(Common::Enum::IPCError {
+			return Err(Error_Common::Enum::IPCError {
 				Description:"Cocoon initialization failed: no response \
 				             received"
 					.to_string(),

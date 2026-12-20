@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(SideCarIdentifier: &str, ChildProcess: &mut Child) -> Result<(),
-//!   Common::Enum>`: dials `127.0.0.1:<CocoonGRPCPort>` via
+//!   Error_Common::Enum>`: dials `127.0.0.1:<CocoonGRPCPort>` via
 //!   `Vine::Client::ConnectToSideCar` with exponential backoff from
 //!   `GRPCConnectInitialMilliseconds` (200 ms) to
 //!   `GRPCConnectMaxDelayMilliseconds` (2 s) within
@@ -22,7 +22,7 @@
 
 use std::time::Duration;
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use tokio::{process::Child, time::sleep};
 
 /// Connects to the Cocoon gRPC server with exponential backoff, aborting early
@@ -36,7 +36,7 @@ pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	ChildProcess:&mut Child,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	// Establish the Vine connection to Cocoon with exponential backoff and
 	// child-exit detection. Initial delay, ceiling and total budget come from
 	// the `CocoonManagement` constants; `try_wait` aborts early when Node
@@ -105,7 +105,7 @@ pub(crate) async fn Fn(
 							ConnectStart.elapsed().as_millis()
 						);
 
-						return Err(Common::Enum::IPCError {
+						return Err(Error_Common::Enum::IPCError {
 							Description:format!(
 								"Cocoon spawned but exited with code {} \
 								 before Mountain could connect. See \
@@ -146,7 +146,7 @@ pub(crate) async fn Fn(
 						Error
 					);
 
-					return Err(Common::Enum::IPCError {
+					return Err(Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to connect to Cocoon gRPC at {} after {} \
 							 attempts over {}ms: {} (is Cocoon running? check \

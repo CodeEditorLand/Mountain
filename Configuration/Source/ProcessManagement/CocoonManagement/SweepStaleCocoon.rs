@@ -20,7 +20,8 @@
 //! - Does not verify a resolved PID belongs to Cocoon beyond excluding
 //!   Mountain's own PID.
 //!
-//! Implementation detail: `SweepBlocking` is a private helper used only by `Fn`.
+//! Implementation detail: `SweepBlocking` is a private helper used only by
+//! `Fn`.
 
 use crate::dev_log;
 

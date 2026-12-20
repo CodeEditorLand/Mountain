@@ -8,8 +8,8 @@
 //!   sends `onStartupFinished`, then fires root-config activation events.
 //! - `MUST` stop the cascade when the initial `$activateByEvent("*")` request
 //!   fails.
-//! - Refuses a failed `*` burst by logging and returning (mechanism: `match`
-//!   on the `SendRequest::Fn` `Result`).
+//! - Refuses a failed `*` burst by logging and returning (mechanism: `match` on
+//!   the `SendRequest::Fn` `Result`).
 //! - Refuses an `onStartupFinished` failure by logging and continuing
 //!   (mechanism: `match` on the `Result`).
 //!

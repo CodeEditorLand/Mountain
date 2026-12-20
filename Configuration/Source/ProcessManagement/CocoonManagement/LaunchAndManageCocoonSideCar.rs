@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
-//!   -> Result<(), Common::Enum>`: resolves the bundle, sweeps stale Cocoon
-//!   processes, resolves Node, spawns the sidecar with the built environment
-//!   and piped IO, forwards IO, stores process state, resets the health
-//!   monitor, wires the restart handler and spawns the health monitor task.
+//!   -> Result<(), Error_Common::Enum>`: resolves the bundle, sweeps stale
+//!   Cocoon processes, resolves Node, spawns the sidecar with the built
+//!   environment and piped IO, forwards IO, stores process state, resets the
+//!   health monitor, wires the restart handler and spawns the health monitor
+//!   task.
 //! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
 //!   a successful spawn.
 //! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
@@ -22,7 +23,7 @@
 
 use std::{process::Stdio, sync::Arc};
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use tauri::AppHandle;
 use tokio::process::Command;
 
@@ -43,7 +44,7 @@ pub(crate) async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Environment:Arc<MountainEnvironment>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	let SideCarIdentifier = super::CocoonSideCarIdentifier.to_string();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
@@ -69,7 +70,7 @@ pub(crate) async fn Fn(
 		.stderr(Stdio::piped());
 
 	let mut ChildProcess = NodeCommand.spawn().map_err(|Error| {
-		Common::Enum::IPCError {
+		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to spawn Cocoon with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
