@@ -17,7 +17,10 @@
 //!   as raw `Value`.
 //! - Does not create or forward a cancellation token.
 
-use Common::{Error::Common, LanguageFeature::Registry::Trait as _};
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::Registry::Trait as _,
+};
 use serde_json::Value;
 use tauri::{AppHandle, Wry};
 use url::Url;

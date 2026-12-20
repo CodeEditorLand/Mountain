@@ -17,7 +17,7 @@
 //! - Does not inspect or filter the returned completion list.
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	LanguageFeature::{
 		DTO::{CompletionContext, Position},
 		Registry,

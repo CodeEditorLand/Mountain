@@ -17,7 +17,7 @@
 //! - Does not create or forward a cancellation token.
 
 use Common::{
-	Error::Common,
+	Error::Common as Error_Common,
 	LanguageFeature::{DTO::Position, Registry},
 };
 use serde_json::Value;

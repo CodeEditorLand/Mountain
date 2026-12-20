@@ -20,7 +20,7 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	LanguageFeature::Registry,
 };
 use serde_json::Value;
@@ -47,7 +47,7 @@ pub(super) async fn InvokeProvider<F, T>(
 ) -> Result<Value, String>
 where
 	F: FnOnce(Arc<dyn Registry::Trait>) -> T,
-	T: std::future::Future<Output = Result<Value, Common::Enum>>, {
+	T: std::future::Future<Output = Result<Value, Error_Common::Enum>>, {
 	let run_time = application_handle
 		.state::<Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>>()
 		.inner()
