@@ -13,15 +13,15 @@
 //! - `MUST` return an empty JSON array when the task is aborted by
 //!   `search:cancel`.
 //! - Refuses `Fn` ... `Arguments` ... when no pattern or query object is
-//!   supplied: `Err("search:findInFiles requires pattern or
-//!   TextSearchQuery")` (mechanism: `match` returning `Err`); provider and
-//!   join errors are stringified (mechanism: `Result`).
+//!   supplied: `Err("search:findInFiles requires pattern or TextSearchQuery")`
+//!   (mechanism: `match` returning `Err`); provider and join errors are
+//!   stringified (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Does not deduplicate results or guarantee ordering.
-//! - The object form treats slot 1 as options, slot 2 as clientId and slot 3
-//!   as offset; malformed optional fields are ignored.
+//! - The object form treats slot 1 as options, slot 2 as clientId and slot 3 as
+//!   offset; malformed optional fields are ignored.
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
 

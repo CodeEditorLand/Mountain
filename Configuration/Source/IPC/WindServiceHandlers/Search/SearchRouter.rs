@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `route(Arc<ApplicationRunTime>, &str, Vec<Value>) ->
-//!   Option<Result<Value, String>>`: dispatches `search:findInFiles`,
-//!   `:textSearch`, `:searchText` to `FindInFiles`; `search:findFiles`,
-//!   `:fileSearch`, `:searchFile` to `FindFiles`; `search:cancel` sets the
-//!   cancellation flag and aborts the active task; `search:clearCache` and
-//!   `search:onDidChangeResult` are stub-acks returning `null`.
+//! - `route(Arc<ApplicationRunTime>, &str, Vec<Value>) -> Option<Result<Value,
+//!   String>>`: dispatches `search:findInFiles`, `:textSearch`, `:searchText`
+//!   to `FindInFiles`; `search:findFiles`, `:fileSearch`, `:searchFile` to
+//!   `FindFiles`; `search:cancel` sets the cancellation flag and aborts the
+//!   active task; `search:clearCache` and `search:onDidChangeResult` are
+//!   stub-acks returning `null`.
 //! - Refuses any other command by returning `None` (mechanism: `match` `_ =>
 //!   None`); `search:cancel` without an id is logged and ignored.
 //!

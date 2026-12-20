@@ -8,14 +8,14 @@
 //!   follow-symlinks flags, returning URI strings as a JSON array.
 //! - `MUST` default ignore-files to `true` and follow-symlinks to `false`.
 //! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing:
-//!   `Err("search:findFiles requires include pattern in slot 0")`
-//!   (mechanism: `Option::ok_or_else` on `Result`); provider errors are
-//!   stringified (mechanism: `Result::map_err`).
+//!   `Err("search:findFiles requires include pattern in slot 0")` (mechanism:
+//!   `Option::ok_or_else` on `Result`); provider errors are stringified
+//!   (mechanism: `Result::map_err`).
 //!
 //! ## Limits
 //!
-//! - Does not validate the include/exclude pattern types; values are
-//!   forwarded as JSON.
+//! - Does not validate the include/exclude pattern types; values are forwarded
+//!   as JSON.
 //! - Does not check that the provider returns sorted or deduplicated URIs.
 
 use std::sync::Arc;
