@@ -598,13 +598,13 @@ cargo test -p Mountain \
   --test Discard --test OpenTextDocument --test TileCohort \
   --test Boundary --test RPC_Route_Gate --test ProviderLookup --test RPC_Dispatch
 
-# Full Mountain gate chain (all 12 gate targets + minimal-feature build)
+# Full Mountain gate chain (all 13 gate targets + minimal-feature build)
 bash Test/Gate.sh
 ```
 
-The full `cargo test -p Mountain` suite is green (lib 82, 12 gate targets
-including `Route`, `RouteGenerated`, `RouteSmoke`, `ChannelServer`, inline
-13/1 ignored). `Test/Gate.sh` runs the same gate targets plus
+The full `cargo test -p Mountain` suite is green (lib 85, 13 gate targets
+including `Route`, `RouteGenerated`, `RouteSmoke`, `ChannelServer`, `Grove`,
+inline 13/1 ignored). `Test/Gate.sh` runs the same gate targets plus
 `cargo check -p Mountain --no-default-features --features MistNative --offline`
 and prints one receipt line per gate.
 

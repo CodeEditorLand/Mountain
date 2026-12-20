@@ -60,6 +60,9 @@ pub mod FileSystem;
 
 pub mod Git;
 
+/// Grove service registry commands (`grove:registerService`, ...).
+pub mod Grove;
+
 pub mod History;
 
 pub mod Keybinding;

@@ -18,6 +18,7 @@ cargo test -p Mountain --offline --no-fail-fast \
 	--test Boundary \
 	--test ChannelServer \
 	--test Discard \
+	--test Grove \
 	--test OpenTextDocument \
 	--test ProviderLookup \
 	--test RPC_Dispatch \

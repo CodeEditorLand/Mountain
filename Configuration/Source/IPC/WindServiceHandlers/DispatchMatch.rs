@@ -1567,6 +1567,15 @@ pub async fn mountain_ipc_invoke(
 				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
+			// Grove service registry commands (Spine JSON): registerService,
+			// updateService, heartbeat, unregisterService, getServiceInfo,
+			// getAllServices. `Grove::Route` answers ServiceRegistrationResult
+			// or ServiceRegistration JSON; unknown `grove:*` commands refuse.
+			command if command.starts_with("grove:") => {
+				Grove::Route(&command, &Arguments)
+					.unwrap_or_else(|| Err(format!("Unhandled grove command: {}", command)))
+			},
+
 			// Download channel - routed through Download
 			command if command.starts_with("download:") => {
 				Download::route(&command, Arguments)

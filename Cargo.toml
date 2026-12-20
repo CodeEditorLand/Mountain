@@ -304,3 +304,7 @@ path = "Test/RouteSmoke.rs"
 [[test]]
 name = "RouteGenerated"
 path = "Test/RouteGenerated.rs"
+
+[[test]]
+name = "Grove"
+path = "Test/Grove.rs"
