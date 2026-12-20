@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `RegisterNativeCommands(<AppHandle>, <ApplicationState>, <Relay>) ->
-//!   Result<(), Common::Enum>`: registers the local
+//!   Result<(), Error_Common::Enum>`: registers the local
 //!   `mountain.helloWorld`/`mountain.openFile` handlers, the routes from
 //!   `Registry::Routes()` (`Knowledge.redb`) and the explorer tree-view
 //!   provider under `workbench.view.explorer`.
@@ -35,7 +35,7 @@ use Common::{
 	Document::Open,
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	LanguageFeature::Registry,
 	UserInterface::ShowOpenDialog,
 	Workspace::ApplyEdit,
@@ -554,7 +554,7 @@ pub fn RegisterNativeCommands(
 	ApplicationState:&Arc<ApplicationState>,
 
 	Relay:super::Composition::Relay,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
