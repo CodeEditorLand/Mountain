@@ -56,6 +56,9 @@
 #[macro_use]
 pub mod Template;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 pub mod Protocol;
 
 pub mod Track;

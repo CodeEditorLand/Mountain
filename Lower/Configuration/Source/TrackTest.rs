@@ -363,8 +363,7 @@ fn Domain(Declining:bool) -> String {
 }
 
 /// A registration module with one row.
-const REGISTRATION_MODULE:&str =
-	"pub fn Matches(MethodName:&str) -> bool {\n	\
+const REGISTRATION_MODULE:&str = "pub fn Matches(MethodName:&str) -> bool {\n	\
 	 MethodName.starts_with(\"register_\") && \
 	 MethodName.ends_with(\"_provider\")\n}\n\npub const \
 	 REGISTRATION:&[(&str, ProviderType::Enum)] = \
