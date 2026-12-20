@@ -1,28 +1,36 @@
 //! # Mountain::RPC::Telemetry::TraceSpan: OTEL span DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! OTEL trace-span DTO modelling a single span: `trace_id`, `span_id`,
-//! optional `parent_span_id`, `name`, `start_time` and optional `end_time`.
+//! - `Struct`: serializable trace-span DTO carrying `trace_id`, `span_id`,
+//!   optional `parent_span_id`, `name`, `start_time` and optional `end_time`.
+//! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not define timestamp units or validate identifier formats.
+//! - Does not compute duration or enforce `end_time >= start_time`.
 use serde::{Deserialize, Serialize};
 
 /// OTEL trace span: models a single span with trace ID, span ID, parent, name,
 /// and timing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Trace identifier of the span.
 	pub trace_id:String,
 
+	/// Span identifier.
 	pub span_id:String,
 
+	/// Parent span identifier, absent for a root span.
 	pub parent_span_id:Option<String>,
 
+	/// Span name.
 	pub name:String,
 
+	/// Span start timestamp.
 	pub start_time:i64,
 
+	/// Span end timestamp, absent while the span is open.
 	pub end_time:Option<i64>,
 }

@@ -1,21 +1,23 @@
-//! # Mountain::RPC::Telemetry::TelemetryService: OTEL placeholder
+//! # Mountain::RPC::Telemetry::TelemetryService: OTEL service placeholder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! OTEL telemetry service handle; currently a placeholder `Struct` with
-//! `new`/`Default`.
+//! - `Struct::new() -> Self`: constructs the telemetry service handle.
+//! - `Default::default() -> Self`: delegates to `Struct::new`.
+//! - `MUST NOT` hold state: the handle is a zero-sized placeholder.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: no OTEL wiring yet.
+//! - Does not wire OTEL: no exporter, tracer, meter or configuration is held.
 /// OTEL telemetry service handle.
 pub struct Struct;
 
-/// Creates a new `Struct`.
 impl Struct {
+	/// Creates a new telemetry service handle.
 	pub fn new() -> Self { Self {} }
 }
 
 impl Default for Struct {
+	/// Creates a new telemetry service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }
