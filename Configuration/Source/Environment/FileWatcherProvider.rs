@@ -163,36 +163,32 @@ impl WatcherState {
 							None => {},
 						}
 
-						for RecipientHandle in Recipients {
-							let payload = json!({
-								"handle": RecipientHandle,
-								"kind": Kind.AsString(),
-								"path": M!(Path |> Lossy),
+						// Shared fields computed once per event rather than
+						// per recipient.
+						let KindString = Kind.AsString();
+
+						let PathString = M!(Path |> Lossy);
+
+						let KindRef = &KindString;
+
+						let PathStringRef = &PathString;
+
+						let PathRef = &Path;
+
+						let ApplicationHandle = &env_clone.ApplicationHandle;
+
+						let IPCProvider = &ipc_provider;
+
+						// Send every recipient's notification concurrently:
+						// one event can fan out to many aliased handles and
+						// a burst (git checkout, build) must not pay one
+						// gRPC round trip per recipient in sequence.
+						let Sends = Recipients.into_iter().map(|RecipientHandle| {
+							let Payload = json!({
+								"handle": &RecipientHandle,
+								"kind": KindRef,
+								"path": PathStringRef,
 							});
-
-							match ipc_provider
-								.SendNotificationToSideCar(
-									"cocoon-main".to_string(),
-									"$fileWatcher:event".to_string(),
-									payload.clone(),
-								)
-								.await
-							{
-								Err(error) => {
-									dev_log!(
-										"filewatcher",
-										"warn: [FileWatcherProvider] Failed \
-										 to forward event handle={} kind={} \
-										 path={:?}: {:?}",
-										RecipientHandle,
-										Kind.AsString(),
-										Path,
-										error
-									);
-								},
-
-								Ok(_) => {},
-							}
 
 							// Dual-emit to Wind/Sky so the Explorer tree,
 							// search index, and any other webview-side
@@ -202,9 +198,11 @@ impl WatcherState {
 							// the localFilesystem channel. Aliased handles
 							// each get their own emit so per-handle
 							// listeners on the Sky side fire correctly.
-							match env_clone.ApplicationHandle.emit(
+							// Emitting before the send lets the payload move
+							// into the notification instead of cloning it.
+							match ApplicationHandle.emit(
 								SkyEvent::Enum::VFSFileChange.AsStr(),
-								&payload,
+								&Payload,
 							) {
 								Err(Error) => {
 									dev_log!(
@@ -217,7 +215,35 @@ impl WatcherState {
 
 								Ok(_) => {},
 							}
-						}
+
+							async move {
+								match IPCProvider
+									.SendNotificationToSideCar(
+										"cocoon-main".to_string(),
+										"$fileWatcher:event".to_string(),
+										Payload,
+									)
+									.await
+								{
+									Err(error) => {
+										dev_log!(
+											"filewatcher",
+											"warn: [FileWatcherProvider] Failed \
+											 to forward event handle={} kind={} \
+											 path={:?}: {:?}",
+											RecipientHandle,
+											KindRef,
+											PathRef,
+											error
+										);
+									},
+
+									Ok(_) => {},
+								}
+							}
+						});
+
+						futures::future::join_all(Sends).await;
 					}
 				});
 

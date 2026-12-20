@@ -18,7 +18,7 @@
 //! - Does not check `Trace` tags; only `Capture`, `OTLP` and `debug_assertions`
 //!   gate it.
 
-use crate::Binary::Build::PostHogPlugin::Constants;
+use crate::Binary::Build::Telemetry::Constants;
 
 /// Emit one completed span if capture, OTLP and debug assertions allow it.
 pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {

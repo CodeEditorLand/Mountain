@@ -9,8 +9,9 @@
 //!   server reports disconnected, otherwise emits it immediately.
 //! - `MUST` append to the queue with `Vec::push` so insertion order is kept
 //!   (mechanism: `queue.push(Message)`).
-//! - Refuses a poisoned connection-status or queue lock with a formatted `Err`,
-//!   and propagates an emit failure (mechanism: `Result` via `M!`).
+//! - Refuses a poisoned queue lock with a formatted `Err`, and propagates an
+//!   emit failure (mechanism: `Result` via `M!`). The connection flag is an
+//!   atomic, so reading it cannot fail.
 //!
 //! ## Limits
 //!
@@ -18,14 +19,15 @@
 //! - Does not flush the queue on reconnect; `ProcessMessageQueue` owns that.
 //! - A clock before the Unix epoch stamps `timestamp` as `0`.
 
+use std::sync::atomic::Ordering;
+
 use super::{TauriIPCMessage, TauriIPCServer};
 use crate::dev_log;
 
 /// Sends `data` on `channel`, queueing it while the connection is down.
 ///
 /// # Errors
-/// Returns a string error when the connection-status or queue lock is
-/// poisoned or the emit fails.
+/// Returns a string error when the queue lock is poisoned or the emit fails.
 pub(crate) async fn Fn(
 	Server:&TauriIPCServer,
 
@@ -46,12 +48,7 @@ pub(crate) async fn Fn(
 			|> Default),
 	};
 
-	if !({
-		let guard = M!(Server.is_connected.lock()
-			|> Context("Failed to check connection status"))?;
-
-		*guard
-	}) {
+	if !Server.is_connected.load(Ordering::Acquire) {
 		// Queue the Message for later delivery
 		let mut queue = M!(Server.message_queue.lock()
 			|> Context("Failed to access Message queue"))?;

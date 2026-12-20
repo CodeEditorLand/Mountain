@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads `Arguments[0]`
-//!   via `Reader::ReadFile` and returns the bytes as a JSON number array for
-//!   `VSBuffer.wrap()`.
-//! - `MUST NOT` decode or transform content: `Vec<u8>` is serialized directly
-//!   (mechanism: `json!(content)`).
+//!   via `Reader::ReadFile` and returns the bytes as `{ buffer: <base64> }`
+//!   for `VSBuffer.wrap()`.
+//! - `MUST NOT` decode content as UTF-8: `Vec<u8>` is base64-encoded
+//!   (mechanism: `B64.encode`).
 //! - Refuses a missing or non-string path and read failures with `"Failed to
 //!   read binary file: <error>"` (mechanism: `M!` `Context` + `?`).
 //!
@@ -18,12 +18,13 @@
 
 use std::{path::PathBuf, sync::Arc};
 
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-/// Reads `Arguments[0]` through the run time's `Reader` as a byte array.
+/// Reads `Arguments[0]` through the run time's `Reader` as base64.
 ///
 /// # Errors
 ///
@@ -49,5 +50,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "readBinary: {} ({} bytes)", path, content.len());
 
-	Ok(json!(content))
+	Ok(json!({ "buffer": B64.encode(&content) }))
 }

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the 21 child modules for build environment, state, gRPC connect,
-//!   activation events, hard kill, launch, health monitoring, bootstrap
-//!   resolution, panel restore, seeding, handshake, restart handler, startup
-//!   activation, stale sweep, IO forwarders and pattern matching.
+//! - Declares the 16 child modules for build environment, state, activation
+//!   events, hard kill, launch, health monitoring, bootstrap resolution, panel
+//!   restore, seeding, restart handler, stale sweep, IO forwarders and pattern
+//!   matching.
 //! - Owns the port constants (`CocoonGRPCPort` default 50052,
 //!   `MountainGRPCPort` default 50051), WebSocket port/secret cells, backoff
 //!   parameters (200 ms initial, 2 s ceiling, 30 s budget), handshake and
@@ -51,16 +51,9 @@ pub mod BuildCocoonEnvironment;
 /// Mutable lifecycle state for the Cocoon child process.
 pub mod CocoonProcessState;
 
-/// Dials Cocoon's gRPC server with exponential backoff and child-exit
-/// detection.
-pub mod ConnectToCocoongRPC;
-
 /// Finds `workspaceContains:` patterns matched by at least one workspace
 /// folder.
 pub mod FindMatchingWorkSpaceContainsPatterns;
-
-/// Fires supplementary root-config `workspaceContains:` activation events.
-pub mod FireRootConfigActivationEvents;
 
 /// Fires `workspaceContains:` activation events from scanned extension
 /// manifests.
@@ -87,14 +80,8 @@ pub mod RestoreWebviewPanels;
 /// Seeds Cocoon with already-open documents.
 pub mod SeedOpenDocuments;
 
-/// Seeds Cocoon with already-open terminals.
-pub mod SeedOpenTerminals;
-
 /// Matches path segments against a `workspaceContains:` pattern.
 pub mod SegmentMatch;
-
-/// Sends `InitializeExtensionHost` and validates the handshake.
-pub mod SendInitializationHandshake;
 
 /// Matches one path segment against a glob fragment.
 pub mod SingleSegmentMatch;
@@ -104,9 +91,6 @@ pub mod SpawnCocoonIOForwarders;
 
 /// Wires the health-monitor restart channel to respawn Cocoon.
 pub mod SpawnRestartHandler;
-
-/// Starts post-connect workspace activation tasks.
-pub mod SpawnStartupActivationTask;
 
 /// Sweeps stale Cocoon processes holding the gRPC port.
 pub mod SweepStaleCocoon;
@@ -280,8 +264,8 @@ pub fn Last_Exit() -> Option<(Option<i32>, Option<String>)> {
 /// Initializes the Cocoon sidecar manager unless spawning is disabled.
 ///
 /// Skips with `Ok(())` when `Spawn` is `0` or `false`, and when the
-/// `ExtensionHostCocoon` feature is off or `no_node_host` is set; otherwise
-/// delegates to `LaunchAndManageCocoonSideCar::Fn`.
+/// `ExtensionHostCocoon` feature is off; otherwise delegates to
+/// `LaunchAndManageCocoonSideCar::Fn`. Cocoon hosts the VS Code extension host; Grove hosts native/Rust extensions.
 ///
 /// # Errors
 ///
@@ -306,7 +290,7 @@ pub async fn InitializeCocoon(
 		return Ok(());
 	}
 
-	#[cfg(all(feature = "ExtensionHostCocoon", not(no_node_host)))]
+	#[cfg(feature = "ExtensionHostCocoon")]
 	{
 		LaunchAndManageCocoonSideCar::Fn(
 			ApplicationHandle.clone(),
@@ -315,13 +299,12 @@ pub async fn InitializeCocoon(
 		.await
 	}
 
-	#[cfg(any(not(feature = "ExtensionHostCocoon"), no_node_host))]
+	#[cfg(not(feature = "ExtensionHostCocoon"))]
 	{
 		dev_log!(
 			"cocoon",
 			"[CocoonManagement] Cocoon spawn gated off \
-			 (feature=ExtensionHostCocoon disabled or \
-			 TierExtensionHost=WebWorker)."
+			 (feature=ExtensionHostCocoon disabled)."
 		);
 
 		Ok(())

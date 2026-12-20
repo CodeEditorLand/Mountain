@@ -8,7 +8,10 @@
 //!   `$acceptModelChanged` with `ContentReplacedEventData`, and returns `{ uri,
 //!   content, version, languageId }`.
 //! - `ContentReplacedEventData(<Content>, <Version>, <IsDirty>) -> Value`:
-//!   builds the `$acceptModelChanged` body carrying the supplied dirty flag.
+//!   builds the `$acceptModelChanged` body for a full-content replace.
+//! - `ContentDeltaEventData(<Changes>, <Version>, <IsDirty>) -> Value`: builds
+//!   the `$acceptModelChanged` body for an incremental delta (changes populated,
+//!   no full `content`).
 //! - Refuses a missing or non-string URI/content by returning
 //!   `"model:updateContent requires ..."` and a model that is not open by
 //!   returning `"model:updateContent - model not open: ..."` (mechanism:
@@ -42,6 +45,25 @@ pub(crate) fn ContentReplacedEventData(
 	json!({
 		"changes": [],
 		"content": Content,
+		"isDirty": IsDirty,
+		"versionId": Version,
+	})
+}
+
+/// Builds the `$acceptModelChanged` body for an incremental delta.
+///
+/// The change list is forwarded as 1-based Monaco ranges; `content` is
+/// deliberately absent so Cocoon applies the edits against its own copy
+/// instead of replacing the whole document.
+pub(crate) fn ContentDeltaEventData(
+	Changes:Value,
+
+	Version:i64,
+
+	IsDirty:bool,
+) -> Value {
+	json!({
+		"changes": Changes,
 		"isDirty": IsDirty,
 		"versionId": Version,
 	})
@@ -174,5 +196,31 @@ mod Test {
 			)["isDirty"],
 			json!(true)
 		);
+	}
+
+	/// A delta event carries the 1-based changes and omits full `content`.
+	#[test]
+	fn content_delta_event_carries_changes_without_content() {
+		let Changes = json!([{
+			"range": {
+				"startLineNumber": 1,
+				"startColumn": 1,
+				"endLineNumber": 1,
+				"endColumn": 1
+			},
+			"rangeLength": 0,
+			"rangeOffset": 0,
+			"text": "let B = 2;\n"
+		}]);
+
+		let Event = ContentDeltaEventData(Changes.clone(), 7, true);
+
+		assert_eq!(Event["changes"], Changes);
+
+		assert!(Event.get("content").is_none());
+
+		assert_eq!(Event["versionId"], json!(7));
+
+		assert_eq!(Event["isDirty"], json!(true));
 	}
 }

@@ -16,7 +16,9 @@
 //!
 //! - A missing IPC server skips dispose and initialise but still zeroes
 //!   `error_count`.
-//! - A poisoned `error_count` lock is ignored, leaving the counter unchanged.
+//! - The `error_count` reset is an atomic store and cannot fail.
+
+use std::sync::atomic::Ordering;
 
 use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
 
@@ -71,11 +73,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		None => {},
 	}
 
-	match Reporter.error_count.lock() {
-		Ok(mut Count) => *Count = 0,
-
-		Err(_) => {},
-	}
+	Reporter.error_count.store(0, Ordering::Release);
 
 	dev_log!(
 		"lifecycle",

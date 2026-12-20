@@ -4,7 +4,7 @@
 //!
 //! - `MUST` declare the builder configuration modules: `TauriBuild`,
 //!   `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme`,
-//!   `ServiceRegistry`, `DNSCommands`, `CertificateManager`, `PostHogPlugin`
+//!   `ServiceRegistry`, `DNSCommands`, `CertificateManager`, `Telemetry`
 //!   and `AppMenu`.
 //!
 //! ## Limits
@@ -42,8 +42,8 @@ pub mod DNSCommands;
 /// certificate cache and renewal.
 pub mod CertificateManager;
 
-/// Debug-only PostHog analytics event emitters and support types.
-pub mod PostHogPlugin;
+/// Debug-only compile-time OTLP telemetry constants and env hydration.
+pub mod Telemetry;
 
 /// macOS app menu override - removes Undo/Redo so Cmd+Z reaches Monaco.
 pub mod AppMenu;

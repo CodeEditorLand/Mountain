@@ -8,8 +8,8 @@
 //!   returns the report.
 //! - Refuses a report without an attached IPC server (mechanism: `ok_or`
 //!   returns `Err("IPC Server not set")`).
-//! - Refuses a poisoned `error_count` or `status_history` lock (mechanism:
-//!   `match` returns `Err`).
+//! - Refuses a poisoned `status_history` lock (mechanism: `match` returns
+//!   `Err`). `error_count` is an atomic load and cannot fail.
 //!
 //! ## Limits
 //!
@@ -22,7 +22,7 @@
 //! - Server status errors from `GetConnectionStatus` and `GetQueueSize`
 //!   propagate through `?`.
 
-use std::time::SystemTime;
+use std::{sync::atomic::Ordering, time::SystemTime};
 
 use crate::{
 	IPC::StatusReporter::{
@@ -85,13 +85,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		},
 	];
 
-	let Errors = match Reporter.error_count.lock() {
-		Ok(Count) => *Count,
-
-		Err(Error) => {
-			return Err(format!("Failed to get error count: {}", Error));
-		},
-	};
+	let Errors = Reporter.error_count.load(Ordering::Acquire);
 
 	let Uptime = M!(SystemTime::now()
 		.duration_since(Reporter.start_time)

@@ -423,30 +423,18 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 		// Constants so spawned children (Cocoon Node, Sky webview)
-		// see the same telemetry config Mountain itself was built
-		// with - even when the user invokes the bare binary without
-		// sourcing `.env.Land.PostHog`. Idempotent + debug-only.
-		// Must run BEFORE PostHogPlugin::Initialize so the client
-		// reads the same effective env as the children.
+		// see the same OTLP config Mountain itself was built with -
+		// even when the user invokes the bare binary without sourcing
+		// `.env.Land.Telemetry`. Idempotent + debug-only.
 		// ---------------------------------------------------------------------
-		crate::Binary::Build::PostHogPlugin::HydrateRuntimeEnvironment::Fn();
+		crate::Binary::Build::Telemetry::HydrateRuntimeEnvironment::Fn();
 
 		// ---------------------------------------------------------------------
-		// [Boot] [PostHog] / [Common::Telemetry] Both inits are
-		// network-bound and stash their clients in process-wide
-		// OnceLocks that every capture path treats as "not yet set =
-		// no-op", so nothing later in boot depends on their completion.
-		// Run them as one background task (relative order preserved -
-		// the shared stack reads the env the PostHog plugin loads) so
-		// window work starts immediately. No-op in release builds or
-		// when Report=false. Events captured before the task lands are
-		// dropped - acceptable for best-effort telemetry.
+		// [Boot] [Common::Telemetry] Stores the Mountain tier for OTLP
+		// span enrichment and emits the session-start span. No-op in
+		// release builds or when the OTLP gate is closed.
 		// ---------------------------------------------------------------------
-		tokio::spawn(async {
-			crate::Binary::Build::PostHogPlugin::Initialize::Fn().await;
-
-			Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Mountain).await;
-		});
+		Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Mountain).await;
 
 		// ---------------------------------------------------------------------
 		// [Boot] [State] ApplicationState (using StateBuild module)

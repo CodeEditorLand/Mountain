@@ -39,7 +39,7 @@ use std::{
 	sync::{
 		Arc,
 		Mutex,
-		atomic::{AtomicU64, Ordering},
+		atomic::{AtomicBool, AtomicU64, Ordering},
 	},
 	time::Duration,
 };
@@ -114,8 +114,9 @@ pub struct TauriIPCServer {
 	/// Channel name to registered listener callbacks.
 	listeners:Arc<BBTreeMap<String, Vec<ListenerCallback>>>,
 
-	/// Whether the server currently reports a connection to Wind.
-	is_connected:Arc<Mutex<bool>>,
+	/// Whether the server currently reports a connection to Wind. Atomic so
+	/// the per-message status check in `SendMessage` does not take a lock.
+	is_connected:Arc<AtomicBool>,
 
 	/// Messages queued while the connection is down.
 	message_queue:Arc<Mutex<Vec<TauriIPCMessage>>>,
@@ -256,7 +257,7 @@ impl TauriIPCServer {
 
 			inflight_registry:Arc::new(bbtree::BBTreeMap::new()),
 
-			is_connected:Arc::new(Mutex::new(false)),
+			is_connected:Arc::new(AtomicBool::new(false)),
 
 			listeners:Arc::new(BBTreeMap::new()),
 
@@ -272,18 +273,12 @@ impl TauriIPCServer {
 	/// message queue.
 	///
 	/// # Errors
-	/// Returns a string error when the connection-status lock is poisoned or
-	/// the status emit fails.
+	/// Returns a string error when the status emit fails.
 	pub async fn initialize(&self) -> Result<(), String> {
 		dev_log!("ipc", "[TauriIPCServer] Setting up IPC listeners");
 
 		// Set up connection status
-		{
-			let mut is_connected = M!(self.is_connected.lock()
-				|> Context("Failed to lock connection status"))?;
-
-			*is_connected = true;
-		}
+		self.is_connected.store(true, Ordering::Release);
 
 		// Notify Wind that Mountain is ready
 		M!(self.SendConnectionStatus(true).await
@@ -461,14 +456,8 @@ impl TauriIPCServer {
 	async fn ProcessMessageQueue(&self) { ProcessMessageQueue::Fn(self).await }
 
 	/// Returns the current connection flag.
-	///
-	/// # Errors
-	/// Returns a string error when the connection-status lock is poisoned.
 	pub fn GetConnectionStatus(&self) -> Result<bool, String> {
-		let guard = M!(self.is_connected.lock()
-			|> Context("Failed to get connection status"))?;
-
-		Ok(*guard)
+		Ok(self.is_connected.load(Ordering::Acquire))
 	}
 
 	/// Returns the number of queued messages.
@@ -485,8 +474,7 @@ impl TauriIPCServer {
 	/// Clears listeners and the queue and marks the connection disconnected.
 	///
 	/// # Errors
-	/// Returns a string error when the queue or connection-status lock is
-	/// poisoned.
+	/// Returns a string error when the queue lock is poisoned.
 	pub fn dispose(&self) -> Result<(), String> { Dispose::Fn(self) }
 
 	/// Validates the channel's required permissions against a security context;

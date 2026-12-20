@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads `Arguments[0]`
-//!   via `Reader::ReadFile` and returns the raw bytes as a JSON number array.
-//! - `MUST NOT` decode as UTF-8: `Vec<u8>` is serialized directly (mechanism:
-//!   `json!(content)`).
+//!   via `Reader::ReadFile` and returns `{ buffer: <base64> }`.
+//! - `MUST NOT` decode as UTF-8: `Vec<u8>` is base64-encoded (mechanism:
+//!   `B64.encode`).
 //! - Refuses a missing or non-string path and read failures with `"Failed to
 //!   read file: <error>"` (mechanism: `M!` `Context` + `?`).
 //!
@@ -13,16 +13,17 @@
 //!
 //! - Not routed by `DispatchMatch` today; the native `file:read` handler serves
 //!   that wire name.
-//! - Returns a number array, not a string.
+//! - Returns a base64 string, not a number array.
 
 use std::{path::PathBuf, sync::Arc};
 
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-/// Reads `Arguments[0]` through the run time's `Reader` as raw bytes.
+/// Reads `Arguments[0]` through the run time's `Reader` as base64.
 ///
 /// # Errors
 ///
@@ -48,5 +49,5 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "read: {} ({} bytes)", path, content.len());
 
-	Ok(json!(content))
+	Ok(json!({ "buffer": B64.encode(&content) }))
 }

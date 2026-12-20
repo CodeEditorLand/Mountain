@@ -11,19 +11,50 @@
 //!   `<Source>` and returns the count removed.
 //! - `RemoveKeybinding`/`LookupKeybinding`/`GetAllKeybindings`: remove by
 //!   command, return the first matching binding, or clone all entries.
+//! - Every mutation bumps `Revision`; `GetResolvedCache`/`SetResolvedCache`
+//!   hold the resolved rule list keyed by that revision and the user
+//!   `keybindings.json` file stamp, so callers never rebuild an unchanged
+//!   list.
 //!
 //! ## Limits
 //!
 //! - Does not validate key expressions or when-clauses.
 //! - `LookupKeybinding` returns the first matching entry when several sources
 //!   bind the same command.
+//! - The cache stores the serialized JSON `Value`; a hit still clones it to
+//!   return an owned value to the caller.
 
-use std::sync::Arc;
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 
 use crate::dev_log;
+
+/// Identifies the state a cached resolved keybinding list was built from:
+/// the dynamic-entry revision plus the user `keybindings.json` file stamp.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ResolvedKeybindingStamp {
+	/// Dynamic-entry revision when the list was resolved.
+	pub Revision:u64,
+
+	/// Modification time of the user `keybindings.json`, or `None` when the
+	/// file is absent or its metadata could not be read.
+	pub Modified:Option<std::time::SystemTime>,
+
+	/// Length in bytes of the user `keybindings.json`, `0` when absent.
+	pub Length:u64,
+}
+
+/// Cached resolved rule list paired with the stamp it was built from.
+#[derive(Clone)]
+struct ResolvedKeybindingCache {
+	Stamp:ResolvedKeybindingStamp,
+	Rules:serde_json::Value,
+}
 
 /// A single registered dynamic keybinding entry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -50,6 +81,14 @@ pub struct KeybindingEntry {
 pub struct KeybindingState {
 	/// Registered keybinding entries in insertion order.
 	Entries:Arc<Mutex<Vec<KeybindingEntry>>>,
+
+	/// Monotonic counter bumped on every entry mutation; cached resolved
+	/// lists keyed on an older revision are ignored.
+	Revision:Arc<AtomicU64>,
+
+	/// Most recent resolved keybinding list, reused while the revision and
+	/// user file stamp still match.
+	ResolvedCache:Arc<Mutex<Option<ResolvedKeybindingCache>>>,
 }
 
 impl Default for KeybindingState {
@@ -59,7 +98,13 @@ impl Default for KeybindingState {
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 
-		Self { Entries:Arc::new(Mutex::new(Vec::new())) }
+		Self {
+			Entries:Arc::new(Mutex::new(Vec::new())),
+
+			Revision:Arc::new(AtomicU64::new(0)),
+
+			ResolvedCache:Arc::new(Mutex::new(None)),
+		}
 	}
 }
 
@@ -85,6 +130,8 @@ impl KeybindingState {
 			Source:None,
 			When,
 		});
+
+		self.Revision.fetch_add(1, Ordering::Release);
 
 		dev_log!(
 			"keybinding",
@@ -123,6 +170,8 @@ impl KeybindingState {
 			When,
 		});
 
+		self.Revision.fetch_add(1, Ordering::Release);
+
 		dev_log!(
 			"keybinding",
 			"[KeybindingState] Keybinding added for: {} (source: {})",
@@ -142,6 +191,10 @@ impl KeybindingState {
 
 		let Removed = Before - Guard.len();
 
+		if Removed > 0 {
+			self.Revision.fetch_add(1, Ordering::Release);
+		}
+
 		dev_log!(
 			"keybinding",
 			"[KeybindingState] {} keybinding(s) removed for source: {}",
@@ -156,7 +209,13 @@ impl KeybindingState {
 	pub fn RemoveKeybinding(&self, CommandID:&str) {
 		let mut Guard = self.Entries.lock();
 
+		let Before = Guard.len();
+
 		Guard.retain(|E| E.CommandID != CommandID);
+
+		if Guard.len() != Before {
+			self.Revision.fetch_add(1, Ordering::Release);
+		}
 
 		dev_log!(
 			"keybinding",
@@ -177,5 +236,35 @@ impl KeybindingState {
 	/// Return all registered dynamic keybinding entries.
 	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
 		self.Entries.lock().clone()
+	}
+
+	/// Current revision of the dynamic keybinding entries; cache stamps
+	/// carry it so a mutation invalidates any previously resolved list.
+	pub fn GetRevision(&self) -> u64 { self.Revision.load(Ordering::Acquire) }
+
+	/// Return the cached resolved rule list when its stamp still matches.
+	pub fn GetResolvedCache(
+		&self,
+
+		Stamp:&ResolvedKeybindingStamp,
+	) -> Option<serde_json::Value> {
+		let Guard = self.ResolvedCache.lock();
+
+		match Guard.as_ref() {
+			Some(Cache) if Cache.Stamp == *Stamp => Some(Cache.Rules.clone()),
+
+			_ => None,
+		}
+	}
+
+	/// Cache a resolved rule list under the stamp it was built from.
+	pub fn SetResolvedCache(
+		&self,
+
+		Stamp:ResolvedKeybindingStamp,
+
+		Rules:serde_json::Value,
+	) {
+		*self.ResolvedCache.lock() = Some(ResolvedKeybindingCache { Stamp, Rules });
 	}
 }

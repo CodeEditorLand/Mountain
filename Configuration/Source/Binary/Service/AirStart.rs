@@ -138,6 +138,7 @@ async fn LaunchAndConnectAir(
 	// boot path. Mountain holds no Child handle - Air manages its own
 	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
 	let SpawnResult = tokio::process::Command::new(&BinaryPath)
+		.env("VINE_AUTH_TOKEN", Vine::Security::SessionToken())
 		.env("AIR_GRPC_ADDRESS", AirGRPCAddress)
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 		// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept

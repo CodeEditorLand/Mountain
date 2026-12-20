@@ -19,14 +19,7 @@
 //   `Network*` rows.
 //
 pub const ALL: &[(&str, &str)] = &[
-    ("Ask", "false"),
-    ("Authorize", "phc_mvbuxcLutfZctCVwnC4TTksMtNPPVgcx7gX96tTuCKk4"),
-    ("Batch", "20"),
-    ("Beam", "https://eu.i.posthog.com"),
     ("Boot", "false"),
-    ("Brand", "nikola"),
-    ("Buffer", "3000"),
-    ("Cap", "7"),
     ("Capture", "true"),
     ("Disable", "true"),
     ("Emit", "true"),
@@ -47,10 +40,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("ProductUrlProtocol", "fiddee"),
     ("ProductVersion", "1.118.0"),
     ("Record", "0"),
-    ("Replay", "false"),
-    ("Report", "true"),
     ("Require", "20"),
-    ("Throttle", "5"),
     ("TierAuth", "Node"),
     ("TierClipboard", "Layer3"),
     ("TierCommandEventBroadcast", "Off"),

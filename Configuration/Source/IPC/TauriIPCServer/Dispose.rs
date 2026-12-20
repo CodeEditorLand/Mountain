@@ -8,15 +8,16 @@
 //! - `MUST NOT` leave a listener registered or a queued message behind on `Ok`
 //!   (mechanism: every listener key is removed and `queue.clear()` runs before
 //!   the return).
-//! - Refuses a poisoned message-queue or connection-status lock with `"Failed
-//!   to access Message queue: <cause>"` or `"Failed to access connection
-//!   status: <cause>"` (mechanism: `Result`).
+//! - Refuses a poisoned message-queue lock with `"Failed to access Message
+//!   queue: <cause>"` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Not atomic: listeners are cleared before either lock is taken, so an `Err`
-//!   leaves the server partially disposed.
+//! - Not atomic: listeners are cleared before the queue lock is taken, so an
+//!   `Err` leaves the server partially disposed.
 //! - Does not emit a status event or wake a waiting sender.
+
+use std::sync::atomic::Ordering;
 
 use super::TauriIPCServer;
 use crate::dev_log;
@@ -24,8 +25,7 @@ use crate::dev_log;
 /// Clears listeners and the queue and marks the server disconnected.
 ///
 /// # Errors
-/// Returns a string error when the queue or connection-status lock is
-/// poisoned.
+/// Returns a string error when the queue lock is poisoned.
 pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 	{
 		let mut Keys = Vec::new();
@@ -48,12 +48,7 @@ pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 		queue.clear();
 	}
 
-	{
-		let mut is_connected = M!(Server.is_connected.lock()
-			|> Context("Failed to access connection status"))?;
-
-		*is_connected = false;
-	}
+	Server.is_connected.store(false, Ordering::Release);
 
 	dev_log!("ipc", "[TauriIPCServer] IPC Server disposed");
 

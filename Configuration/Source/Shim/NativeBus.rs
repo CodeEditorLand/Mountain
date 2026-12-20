@@ -22,6 +22,7 @@
 
 use std::sync::Arc;
 
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use Common::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
@@ -116,7 +117,7 @@ pub async fn handle(
 
 // ── File System Handlers ────────────────────────────────────────
 
-/// Reads the file at arg 0 and returns `{ "buffer": [bytes] }`.
+/// Reads the file at arg 0 and returns `{ "buffer": "<base64>" }`.
 ///
 /// # Errors
 ///
@@ -130,9 +131,7 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 		.await
 		.map_err(|e| format!("file:read failed for {}: {}", path, e))?;
 
-	let byte_array:Vec<Value> = bytes.iter().map(|b| json!(*b)).collect();
-
-	Ok(json!({ "buffer": byte_array }))
+	Ok(json!({ "buffer": B64.encode(&bytes) }))
 }
 
 /// Writes the string at arg 1 to the path at arg 0 and returns `null`.

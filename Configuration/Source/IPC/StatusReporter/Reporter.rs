@@ -10,7 +10,7 @@
 //!   `compression_ratio` 1.0, `discovery_interval` 30000 ms and all three
 //!   timestamps set to now; `ipc_server` starts as `None`.
 //! - `MUST` share mutable state through the `Arc<Mutex<_>>` / `Arc<RwLock<_>>`
-//!   fields so cloned handles observe the same reporter.
+//!   / `Arc<AtomicU32>` fields so cloned handles observe the same reporter.
 //!
 //! ## Limits
 //!
@@ -21,7 +21,10 @@
 
 use std::{
 	collections::{HashMap, HashSet},
-	sync::{Arc, Mutex},
+	sync::{
+		Arc, Mutex,
+		atomic::AtomicU32,
+	},
 	time::SystemTime,
 };
 
@@ -115,8 +118,9 @@ pub struct Struct {
 	/// Process-relative instant every uptime is measured from.
 	pub(super) start_time:SystemTime,
 
-	/// Cumulative failed-operation counter.
-	pub(super) error_count:Arc<Mutex<u32>>,
+	/// Cumulative failed-operation counter. Atomic: every failure only
+	/// increments it, so a lock would serialise unrelated error paths.
+	pub(super) error_count:Arc<AtomicU32>,
 
 	/// Cached performance snapshot.
 	pub(super) performance_metrics:Arc<Mutex<PerformanceMetrics>>,
@@ -141,7 +145,7 @@ impl Struct {
 		Self {
 			discovered_services:Arc::new(RwLock::new(HashSet::new())),
 
-			error_count:Arc::new(Mutex::new(0)),
+			error_count:Arc::new(AtomicU32::new(0)),
 
 			health_monitor:Arc::new(Mutex::new(HealthMonitor {
 				health_score:100.0,

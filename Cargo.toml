@@ -116,7 +116,6 @@ flate2 = { workspace = true }
 crc32fast = { workspace = true }
 ring = { workspace = true }
 hex = { workspace = true }
-posthog-rs = { workspace = true }
 zip = { workspace = true }
 
 [features]
@@ -262,7 +261,6 @@ targets = [
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = [
-	"cfg(no_node_host)",
 	"cfg(mobile)"
 ] }
 

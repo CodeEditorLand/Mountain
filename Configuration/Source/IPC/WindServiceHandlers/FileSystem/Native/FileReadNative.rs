@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments) -> Result<Value, String>`: reads `Arguments[0]` with
-//!   `tokio::fs::read` and returns `{ buffer: number[] }`.
+//!   `tokio::fs::read` and returns `{ buffer: <base64> }`.
 //! - Refuses a missing path (`"Missing file path"`), not-found as `"readFile:
 //!   <error> resource not found (path: <path>)"`, and other read failures as
 //!   `"Failed to read file: <error> (path: <path>)"` (mechanism:
@@ -12,8 +12,9 @@
 //! ## Limits
 //!
 //! - Reads the whole file into memory; no streaming or size cap.
-//! - Returns a number array, not a string; decoding belongs to the caller.
+//! - Returns a base64 string, not a number array; decoding belongs to the caller.
 
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use serde_json::{Value, json};
 
 use crate::{
@@ -21,7 +22,7 @@ use crate::{
 	dev_log,
 };
 
-/// Reads a whole file and returns its bytes as a JSON number array.
+/// Reads a whole file and returns its bytes as a base64 JSON string.
 ///
 /// # Errors
 ///
@@ -42,7 +43,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!("vfs-verbose", "readFile OK: {} ({} bytes)", Path, Bytes.len());
 
-	let ByteArray:Vec<Value> = Bytes.iter().map(|B| json!(*B)).collect();
-
-	Ok(json!({ "buffer": ByteArray }))
+	Ok(json!({ "buffer": B64.encode(&Bytes) }))
 }

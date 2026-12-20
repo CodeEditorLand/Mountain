@@ -26,13 +26,16 @@
 //! ## Limits
 //!
 //! - `ApplyDeltaChanges` skips out-of-range or inverted deltas after logging;
-//!   it does not fail the change.
+//!   it does not fail the change. Single-line, newline-free deltas are applied
+//!   line-locally; multi-line deltas join and re-split the document.
 //! - `CreateUnsafe` performs no validation.
 //!
 //! Cohesive mechanism: `ApplyOutcome` is the result type of
 //! `DocumentStateDTO::ApplyChanges`. Implementation detail:
 //! `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private
 //! helpers used only by `ApplyChanges`.
+
+use std::collections::BTreeMap;
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
@@ -324,10 +327,13 @@ impl DocumentStateDTO {
 
 /// Applies delta changes to the document text and returns the updated lines.
 ///
-/// Sorts changes in reverse start order so earlier edits do not shift later
-/// offsets, converts line/column positions to byte offsets, applies each
-/// delete-and-insert, and splits the result back into lines. Invalid or
-/// out-of-range ranges are logged and skipped.
+/// Single-line edits whose replacement text has no line break are applied
+/// directly to cloned lines, avoiding a full `join`/re-split on every
+/// keystroke. Multi-line edits join the document, sort changes in reverse
+/// start order so earlier edits do not shift later offsets, convert
+/// line/column positions to byte offsets, apply each delete-and-insert, and
+/// split the result back into lines. Invalid or out-of-range ranges are logged
+/// and skipped.
 fn ApplyDeltaChanges(
 	Lines:&[String],
 
@@ -335,13 +341,26 @@ fn ApplyDeltaChanges(
 
 	RPCChange:&[RPCModelContentChangeDTO],
 ) -> Vec<String> {
-	// Join lines into full text for offset-based manipulation
-	let mut ResultText = Lines.join(EOL);
-
-	// If no changes, return original lines
+	// If no changes, return original lines without touching the text.
 	if RPCChange.is_empty() {
 		return Lines.to_vec();
 	}
+
+	// Line-local fast path: every edit stays on one existing line and inserts
+	// no newline, so the line vector's shape does not change.
+	let IsLineLocal = RPCChange.iter().all(|Change| {
+		Change.Range.StartLineNumber == Change.Range.EndLineNumber
+			&& Change.Range.StartLineNumber < Lines.len()
+			&& !Change.Text.contains('\n')
+			&& !Change.Text.contains('\r')
+	});
+
+	if IsLineLocal {
+		return ApplyLineLocalChanges(Lines, RPCChange);
+	}
+
+	// Join lines into full text for offset-based manipulation
+	let mut ResultText = Lines.join(EOL);
 
 	// Sort changes in reverse order of position to prevent offset corruption
 	// When applying multiple changes, earlier changes shift positions for later
@@ -416,6 +435,66 @@ fn ApplyDeltaChanges(
 	AnalyzeTextLinesAndEOL(&ResultText).0
 }
 
+/// Applies line-local deltas by editing cloned lines in place.
+///
+/// Changes are grouped per line and applied in reverse column order so an
+/// earlier edit on the same line does not shift the columns of a later one.
+fn ApplyLineLocalChanges(
+	Lines:&[String],
+
+	RPCChange:&[RPCModelContentChangeDTO],
+) -> Vec<String> {
+	let mut Result = Lines.to_vec();
+
+	let mut ByLine:BTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
+		BTreeMap::new();
+
+	for Change in RPCChange {
+		ByLine
+			.entry(Change.Range.StartLineNumber)
+			.or_default()
+			.push(Change);
+	}
+
+	for (LineNumber, mut Changes) in ByLine {
+		let Line = &mut Result[LineNumber];
+
+		Changes.sort_by(|a, b| b.Range.StartColumn.cmp(&a.Range.StartColumn));
+
+		for Change in Changes {
+			let Start =
+				CharColumnToByteOffset(Line, Change.Range.StartColumn);
+
+			let End = CharColumnToByteOffset(Line, Change.Range.EndColumn);
+
+			if Start > End || End > Line.len() {
+				dev_log!(
+					"model",
+					"error: invalid line-local range on line {}: start ({}) > \
+					 end ({}) or beyond line length {}",
+					LineNumber,
+					Start,
+					End,
+					Line.len()
+				);
+
+				continue;
+			}
+
+			Line.replace_range(Start..End, &Change.Text);
+		}
+	}
+
+	Result
+}
+
+/// Converts a 0-based character column into a byte offset within one line.
+fn CharColumnToByteOffset(Line:&str, Column:usize) -> usize {
+	Line.char_indices()
+		.nth(Column)
+		.map_or(Line.len(), |(Offset, _)| Offset)
+}
+
 /// Converts line/column position to byte offset in text.
 /// VSCode LSP uses 0-based line numbers and 0-based column numbers.
 /// This function matches that convention.
@@ -443,13 +522,7 @@ fn PositionToOffset(
 
 	// Add column offset within the current line
 	if *LineNumber < Lines.len() {
-		// Column is in character positions, convert to byte offset
-		let CurrentLine = Lines[*LineNumber];
-
-		Offset += CurrentLine
-			.char_indices()
-			.nth(*Column)
-			.map_or(CurrentLine.len(), |(offset, _)| offset);
+		Offset += CharColumnToByteOffset(Lines[*LineNumber], *Column);
 	}
 
 	Offset
@@ -528,5 +601,51 @@ mod Test {
 		);
 
 		assert!(!Document.IsDirty);
+	}
+
+	/// Single-line deltas take the line-local path and multi-line deltas the
+	/// join/re-split path; both must produce the same expected lines.
+	#[test]
+	fn delta_changes_apply_line_local_and_multiline() {
+		let mut Document = DocumentStateDTO::Create(
+			Url::parse("file:///test/delta.txt").unwrap(),
+			None,
+			"alpha\nbeta\ngamma".to_string(),
+		)
+		.unwrap();
+
+		let SingleLine = json!([{
+			"range": {
+				"startLineNumber": 1,
+				"startColumn": 0,
+				"endLineNumber": 1,
+				"endColumn": 4
+			},
+			"text": "BETA"
+		}]);
+
+		assert_eq!(
+			Document.ApplyChanges(2, &SingleLine, true).unwrap(),
+			ApplyOutcome::Applied
+		);
+
+		assert_eq!(Document.Lines, vec!["alpha", "BETA", "gamma"]);
+
+		let MultiLine = json!([{
+			"range": {
+				"startLineNumber": 0,
+				"startColumn": 5,
+				"endLineNumber": 1,
+				"endColumn": 4
+			},
+			"text": "\nX"
+		}]);
+
+		assert_eq!(
+			Document.ApplyChanges(3, &MultiLine, true).unwrap(),
+			ApplyOutcome::Applied
+		);
+
+		assert_eq!(Document.Lines, vec!["alpha", "X", "gamma"]);
 	}
 }

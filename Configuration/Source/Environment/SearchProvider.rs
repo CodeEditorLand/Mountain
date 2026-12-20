@@ -38,6 +38,7 @@ use std::{
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
@@ -256,14 +257,30 @@ struct FileMatch {
 	matches:Vec<TextMatch>,
 }
 
+/// Shared result set the per-file sinks merge into.
+///
+/// `Files` keeps merge-completion order so the progressive
+/// `sky://search/progress` batches only ever append; `Index` maps each
+/// `resource` URI to its slot in `Files`, turning the per-file merge from a
+/// linear scan over every file already found into one tree lookup. Slots
+/// never move because `Files` only grows during a search.
+#[derive(Default)]
+struct SearchResults {
+	/// Matched files in merge-completion order.
+	Files:Vec<FileMatch>,
+
+	/// `resource` URI to slot in `Files`.
+	Index:BBTreeMap<String, usize>,
+}
+
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.
 struct PerFileSink {
 	/// Path of the file being searched.
 	path:PathBuf,
 
-	/// Shared result list all per-file sinks merge into.
-	results:Arc<Mutex<Vec<FileMatch>>>,
+	/// Shared results all per-file sinks merge into.
+	results:Arc<Mutex<SearchResults>>,
 
 	/// Cloned per-thread so the sink can re-run the matcher against the
 	/// raw line bytes to recover column ranges. `SinkMatch::bytes()`
@@ -504,14 +521,20 @@ impl Sink for PerFileSink {
 			io::Error::new(io::ErrorKind::Other, Error.to_string())
 		})?;
 
-		match ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI) {
-			Some(FileMatch) => {
-				FileMatch.matches.extend(std::mem::take(&mut self.own));
+		let Own = std::mem::take(&mut self.own);
+
+		match ResultsGuard.Index.get(&FileURI).copied() {
+			Some(Index) => {
+				ResultsGuard.Files[Index].matches.extend(Own);
 			},
 
 			None => {
-				ResultsGuard.push(FileMatch {
-					matches:std::mem::take(&mut self.own),
+				let Index = ResultsGuard.Files.len();
+
+				let _ = ResultsGuard.Index.insert(FileURI.clone(), Index);
+
+				ResultsGuard.Files.push(FileMatch {
+					matches:Own,
 					resource:FileURI,
 				});
 			},
@@ -601,7 +624,7 @@ impl Search::Trait for MountainEnvironment {
 
 		let AfterContext = Options.after_context.unwrap_or(0);
 
-		let AllMatches = Arc::new(Mutex::new(Vec::<FileMatch>::new()));
+		let AllMatches = Arc::new(Mutex::new(SearchResults::default()));
 
 		let Folders =
 			self.ApplicationState.Workspace.WorkSpaceFolders.lock().clone();
@@ -668,12 +691,13 @@ impl Search::Trait for MountainEnvironment {
 							};
 
 							let New:Vec<Value> = Guard
+								.Files
 								.iter()
 								.skip(Emitted)
 								.map(|Each| json!(Each))
 								.collect();
 
-							Emitted = Guard.len();
+							Emitted = Guard.Files.len();
 
 							New
 						};
@@ -696,6 +720,7 @@ impl Search::Trait for MountainEnvironment {
 
 							Err(Poisoned) => Poisoned.into_inner(),
 						})
+						.Files
 						.iter()
 						.skip(Emitted)
 						.map(|Each| json!(Each))
@@ -795,6 +820,7 @@ impl Search::Trait for MountainEnvironment {
 									if AllMatches
 										.lock()
 										.unwrap_or_else(|e| e.into_inner())
+										.Files
 										.len()
 										>= WalkCap
 									{
@@ -910,7 +936,7 @@ impl Search::Trait for MountainEnvironment {
 			let _ = Task.await;
 		}
 
-		let mut FinalMatches = M!(Locked(AllMatches)).clone();
+		let mut FinalMatches = M!(Locked(AllMatches)).Files.clone();
 
 		// Deterministic order so paginated calls agree on which files are
 		// on which page: the parallel walk appends in completion order.

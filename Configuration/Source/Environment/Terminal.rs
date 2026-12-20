@@ -4,7 +4,7 @@
 //!
 //! - `Compute(<AppHandle>, <ShellPath>) -> Option<Injection>`: resolves the
 //!   resource-dir script
-//!   `scripts/shell-integration/{bash.sh,zsh.zsh,fish.fish}` and returns an
+//!   `scripts/shell-integration/{bash.rc,zsh.zsh,fish.fish}` and returns an
 //!   `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
 //! - bash appends `--init-file <script>`; zsh writes a temp `ZDOTDIR` `.zshrc`
 //!   that sources the script and exports `LAND_ORIG_ZDOTDIR`; fish appends
@@ -91,7 +91,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 	match Shell {
 		"bash" => {
-			let Script = ScriptPath(AppHandle, "bash.sh")?;
+			let Script = ScriptPath(AppHandle, "bash.rc")?;
 
 			dev_log!(
 				"terminal",

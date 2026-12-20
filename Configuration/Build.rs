@@ -160,7 +160,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Emit_Profile(&mut Directives, &Environment);
 
-	Compositional::Environment::Emit_PostHog(&mut Directives, &Environment);
+	Compositional::Environment::Emit_Telemetry(&mut Directives, &Environment);
 
 	Directives.Emit()?;
 

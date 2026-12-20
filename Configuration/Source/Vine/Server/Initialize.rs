@@ -24,7 +24,7 @@
 use std::{net::SocketAddr, sync::Arc};
 
 use tauri::{AppHandle, Manager};
-use tonic::transport::Server;
+use tonic::{service::interceptor::InterceptedService, transport::Server};
 use Vine::{
 	Error::VineError,
 	Generated::{
@@ -89,6 +89,14 @@ fn ValidateSocketAddress(
 
 	match AddressString.parse::<SocketAddr>() {
 		Ok(addr) => {
+			// Loopback-only bind assertion.
+			if !addr.ip().is_loopback() {
+				return Err(VineError::InvalidMessageFormat(format!(
+					"{} may only bind a loopback address, got {}",
+					ServerName, addr
+				)));
+			}
+
 			// Validate port is within valid range
 			if addr.port() < 1024 {
 				dev_log!(
@@ -186,6 +194,32 @@ pub fn Initialize(
 
 	dev_log!("grpc", "[VineServer] Service implementations created");
 
+	// Per-session shared-secret authentication and optional TLS. The token is
+	// generated once per session (or read from VINE_AUTH_TOKEN) and never
+	// logged.
+	let _SessionToken = Vine::Security::SessionToken();
+
+	let Interceptor = Vine::Server::Security::SessionInterceptor::FromSession();
+
+	let mut Builder = match Vine::Security::ServerTlsFromEnv()? {
+		Some(Tls) => {
+			Server::builder().tls_config(Tls).map_err(|Error| {
+				VineError::RPCError(format!(
+					"Failed to configure Vine TLS: {}",
+					Error
+				))
+			})?
+		},
+
+		None => Server::builder(),
+	};
+
+	dev_log!(
+		"grpc",
+		"[VineServer] Session authentication enabled; TLS={}",
+		Vine::Security::TlsEnabled()
+	);
+
 	// Spawn Mountain server to run in the background
 	let MountainServerName = MountainAddress.to_string();
 
@@ -196,17 +230,19 @@ pub fn Initialize(
 			MountainServerName
 		);
 
-		match Server::builder()
-			.add_service(
+		match Builder
+			.add_service(InterceptedService::new(
 				MountainServiceServer::new(MountainService)
 					.max_decoding_message_size(ServerConfig::MaxMessageSize)
 					.max_encoding_message_size(ServerConfig::MaxMessageSize),
-			)
-			.add_service(
+				Interceptor.clone(),
+			))
+			.add_service(InterceptedService::new(
 				CocoonServiceServer::new(cocoon_service_impl)
 					.max_decoding_message_size(ServerConfig::MaxMessageSize)
 					.max_encoding_message_size(ServerConfig::MaxMessageSize),
-			)
+				Interceptor,
+			))
 			.serve(MountainAddress)
 			.await
 		{

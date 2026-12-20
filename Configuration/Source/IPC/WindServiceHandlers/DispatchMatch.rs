@@ -19,8 +19,7 @@
 //!
 //! ## Limits
 //!
-//! - High-frequency commands skip invoke logging, OTLP spans and PostHog
-//!   capture.
+//! - High-frequency commands skip invoke logging and OTLP spans.
 //! - Tier baselines are fixed at compile time; only `ResolveRouteTier`'s
 //!   process environment overrides flip routing at runtime.
 //! - Cocoon failures during deferred forwarding answer `null` rather than an
@@ -28,10 +27,13 @@
 //!
 //! Cohesive mechanism: the tier consts, RouteTier, RouteTiers,
 //! ResolveRouteTier, TierRoutesToNode, forward_to_cocoon!, call!,
-//! ContentChangedIsDirty, mountain_ipc_invoke and register_wind_ipc_handlers
-//! are one dispatch mechanism sharing the routing table and scheduler.
+//! ContentChangedIsDirty, ParseModelChanges, ParseModelChangeBatches,
+//! ToZeroBasedModelChanges, mountain_ipc_invoke and
+//! register_wind_ipc_handlers are one dispatch mechanism sharing the routing
+//! table and scheduler.
 //! Test harness: the Test module proves ContentChangedIsDirty reports stored
-//! dirty state; test names stay identities.
+//! dirty state and delta parsing converts 1-based ranges to 0-based; test
+//! names stay identities.
 
 // Imports for the dispatch arms and helpers; local `use` bindings are scoped
 // to this file.
@@ -214,7 +216,7 @@ use super::{
 		Workbench::Fn as WorkbenchConfiguration,
 	},
 	Keybinding::route as KeybindingRoute,
-	Model::ModelUpdateContent::ContentReplacedEventData,
+	Model::ModelUpdateContent::{ContentDeltaEventData, ContentReplacedEventData},
 	Storage::{
 		StorageDelete::Fn as StorageDelete,
 		StorageGet::Fn as StorageGet,
@@ -249,6 +251,142 @@ fn ContentChangedIsDirty(
 	>,
 ) -> bool {
 	Document.map(|D| D.IsDirty).unwrap_or(false)
+}
+
+/// Parses one `changes` array from a Sky model-change payload into the 1-based
+/// wire change shape, or `None` when any entry is malformed.
+///
+/// Malformed entries reject the whole batch so the caller falls back to full
+/// text instead of applying a partial edit to the wrong coordinates.
+fn ParseModelChanges(Raw:&Value) -> Option<Vec<Value>> {
+	let Array = Raw.as_array()?;
+
+	let mut Changes = Vec::with_capacity(Array.len());
+
+	for Entry in Array {
+		let Range = Entry.get("range")?;
+
+		let StartLine = Range.get("startLineNumber")?.as_i64()?;
+
+		let StartColumn = Range.get("startColumn")?.as_i64()?;
+
+		let EndLine = Range.get("endLineNumber")?.as_i64()?;
+
+		let EndColumn = Range.get("endColumn")?.as_i64()?;
+
+		// Monaco ranges are 1-based; anything else cannot be translated
+		// safely, so let the caller fall back to full text.
+		if StartLine < 1 || StartColumn < 1 || EndLine < 1 || EndColumn < 1 {
+			return None;
+		}
+
+		if StartLine > EndLine
+			|| (StartLine == EndLine && StartColumn > EndColumn)
+		{
+			return None;
+		}
+
+		Changes.push(json!({
+			"range": {
+				"endColumn": EndColumn,
+				"endLineNumber": EndLine,
+				"startColumn": StartColumn,
+				"startLineNumber": StartLine,
+			},
+			"rangeLength": Entry
+				.get("rangeLength")
+				.and_then(Value::as_i64)
+				.unwrap_or(0),
+			"rangeOffset": Entry
+				.get("rangeOffset")
+				.and_then(Value::as_i64)
+				.unwrap_or(0),
+			"text": Entry.get("text").and_then(Value::as_str).unwrap_or(""),
+		}));
+	}
+
+	Some(Changes)
+}
+
+/// Extracts ordered `(version, 1-based changes)` batches from a Sky payload.
+///
+/// Accepts either `{ changes }` (single batch, using the payload version) or
+/// `{ batches: [{ changes, version }] }`. Returns `None` when the payload has
+/// no usable delta, which makes the caller use the full-text path.
+fn ParseModelChangeBatches(
+	Payload:&Value,
+	Version:i64,
+) -> Option<Vec<(i64, Vec<Value>)>> {
+	if let Some(Batches) = Payload.get("batches").and_then(Value::as_array) {
+		let mut Parsed = Vec::new();
+
+		for Batch in Batches {
+			let Changes = ParseModelChanges(Batch.get("changes")?)?;
+
+			if Changes.is_empty() {
+				continue;
+			}
+
+			let BatchVersion = Batch
+				.get("version")
+				.and_then(Value::as_i64)
+				.unwrap_or(Version);
+
+			Parsed.push((BatchVersion, Changes));
+		}
+
+		return match Parsed.is_empty() {
+			true => None,
+
+			false => Some(Parsed),
+		};
+	}
+
+	let Changes = ParseModelChanges(Payload.get("changes")?)?;
+
+	match Changes.is_empty() {
+		true => None,
+
+		false => Some(vec![(Version, Changes)]),
+	}
+}
+
+/// Converts 1-based Monaco changes into the 0-based shape
+/// `DocumentStateDTO::ApplyChanges` expects.
+fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
+	Value::Array(
+		Changes
+			.iter()
+			.filter_map(|Change| {
+				let Range = Change.get("range")?;
+
+				let StartLine =
+					Range.get("startLineNumber")?.as_i64()?.saturating_sub(1);
+
+				let StartColumn =
+					Range.get("startColumn")?.as_i64()?.saturating_sub(1);
+
+				let EndLine =
+					Range.get("endLineNumber")?.as_i64()?.saturating_sub(1);
+
+				let EndColumn =
+					Range.get("endColumn")?.as_i64()?.saturating_sub(1);
+
+				Some(json!({
+					"range": {
+						"endColumn": EndColumn,
+						"endLineNumber": EndLine,
+						"startColumn": StartColumn,
+						"startLineNumber": StartLine,
+					},
+					"text": Change
+						.get("text")
+						.and_then(Value::as_str)
+						.unwrap_or(""),
+				}))
+			})
+			.collect(),
+	)
 }
 
 /// Forwards an IPC command and arguments to Cocoon's gRPC endpoint, answering
@@ -426,7 +564,7 @@ pub async fn mountain_ipc_invoke(
 	CorrelationID:Option<String>,
 ) -> Result<Value, String> {
 	// Determine high-frequency status first - used to skip OTLP timing,
-	// dev-logs, span emission, and PostHog capture for noisy calls.
+	// dev-logs and span emission for noisy calls.
 	let IsHighFrequencyCommand = matches!(
 		command.as_str(),
 		Store::Vocabulary::IPC::Logger_Log
@@ -2554,6 +2692,10 @@ pub async fn mountain_ipc_invoke(
 			// DocumentContentCache stays in sync with what the user is typing.
 			// This enables LSP-backed diagnostics, completions, hover to see
 			// up-to-date content without waiting for a file save.
+			//
+			// Incremental `changes` / `batches` are preferred so a keystroke
+			// burst does not ship the whole document; full `content` remains
+			// accepted for first flushes and error fallbacks.
 			"sky:model:contentChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
@@ -2562,55 +2704,180 @@ pub async fn mountain_ipc_invoke(
 
 				match URI.is_empty() {
 					false => {
-						let Content = M!(Payload |> Key("content") |> Texted |> Or("") |> Genic);
-
 						let Version = M!(Payload
 							|> Key("version")
 							|> Signed
 							|> Or(1));
 
-						// Update in-memory document state. The dirty flag
-						// Cocoon is told comes from that state, not a
-						// literal.
-						let IsDirty = RunTime
-							.Environment
-							.ApplicationState
-							.Feature
-							.Documents
-							.OpenDocuments
-							.update(URI.as_str(), |_, Document| {
-								Document.Version = Version;
+						match ParseModelChangeBatches(&Payload, Version) {
+							Some(Batches) => {
+								let mut AppliedAny = false;
 
-								Document.Lines.clear();
+								let Tracked = RunTime
+									.Environment
+									.ApplicationState
+									.Feature
+									.Documents
+									.OpenDocuments
+									.update(URI.as_str(), |_, Document| {
+										for (BatchVersion, Changes) in &Batches {
+											let ZeroBased =
+												ToZeroBasedModelChanges(Changes);
 
-								Document.Lines.extend(
-									Content.lines().map(str::to_owned),
-								);
+											match Document.ApplyChanges(
+												*BatchVersion,
+												&ZeroBased,
+												true,
+											) {
+												Ok(crate::ApplicationState::DTO::DocumentStateDTO::ApplyOutcome::Applied) => {
+													AppliedAny = true;
+												}
 
-								Document.IsDirty = true;
+												Ok(crate::ApplicationState::DTO::DocumentStateDTO::ApplyOutcome::Stale) => {
+													dev_log!(
+														"model",
+														"warn: [sky:model:contentChanged] stale batch v{} for {}",
+														BatchVersion,
+														URI
+													);
+												}
 
-								ContentChangedIsDirty(Some(&*Document))
-							})
-							.unwrap_or_else(|| ContentChangedIsDirty(None));
+												Err(Error) => {
+													dev_log!(
+														"model",
+														"error: [sky:model:contentChanged] delta apply failed for {}: {:?}",
+														URI,
+														Error
+													);
+												}
+											}
+										}
 
-						// Notify Cocoon so onDidChangeTextDocument fires in
-						// extensions.
-						let Payload2 = json!([
-							{ "external": URI.clone(), "$mid": 1 },
+										if AppliedAny {
+											if Version > Document.Version {
+												Document.Version = Version;
+											}
 
-							ContentReplacedEventData(&Content, Version, IsDirty)
-						]);
+											Document.IsDirty = true;
+										}
 
-						tokio::spawn(async move {
-							let _ = crate::Vine::Client::SendNotification::Fn(
-								"cocoon-main".to_string(),
+										ContentChangedIsDirty(Some(&*Document))
+									});
 
-								"$acceptModelChanged".to_string(),
+								let IsDirty = match Tracked {
+									Some(IsDirty) => IsDirty,
 
-								Payload2,
-							)
-							.await;
-						});
+									None => {
+										// Mountain does not track this URI,
+										// but Cocoon may; still forward.
+										AppliedAny = true;
+
+										ContentChangedIsDirty(None)
+									},
+								};
+
+								match AppliedAny {
+									true => {
+										let Events:Vec<Value> = Batches
+											.iter()
+											.map(|(BatchVersion, Changes)| {
+												json!([
+													{ "external": URI.clone(), "$mid": 1 },
+
+													ContentDeltaEventData(
+														json!(Changes),
+														*BatchVersion,
+														IsDirty
+													)
+												])
+											})
+											.collect();
+
+										tokio::spawn(async move {
+											// Send in order: later batches'
+											// ranges assume earlier ones
+											// applied to Cocoon's model.
+											for Event in Events {
+												let _ = crate::Vine::Client::SendNotification::Fn(
+													"cocoon-main".to_string(),
+
+													"$acceptModelChanged".to_string(),
+
+													Event
+												)
+												.await;
+											}
+										});
+									}
+
+									false => {
+										dev_log!(
+											"model",
+											"warn: [sky:model:contentChanged] ignored stale delta for {} at version {}",
+											URI,
+											Version
+										);
+									},
+								}
+							}
+
+							None => {
+								let Content = M!(Payload
+									|> Key("content")
+									|> Texted
+									|> Or("")
+									|> Genic);
+
+								// Update in-memory document state. The dirty flag
+								// Cocoon is told comes from that state, not a
+								// literal.
+								let IsDirty = RunTime
+									.Environment
+									.ApplicationState
+									.Feature
+									.Documents
+									.OpenDocuments
+									.update(URI.as_str(), |_, Document| {
+										Document.Version = Version;
+
+										Document.Lines.clear();
+
+										Document.Lines.extend(
+											Content.lines().map(str::to_owned),
+										);
+
+										Document.IsDirty = true;
+
+										ContentChangedIsDirty(Some(&*Document))
+									})
+									.unwrap_or_else(|| {
+										ContentChangedIsDirty(None)
+									});
+
+								// Notify Cocoon so onDidChangeTextDocument fires in
+								// extensions.
+								let Payload2 = json!([
+									{ "external": URI.clone(), "$mid": 1 },
+
+									ContentReplacedEventData(
+										&Content,
+										Version,
+										IsDirty
+									)
+								]);
+
+								tokio::spawn(async move {
+									let _ = crate::Vine::Client::SendNotification::Fn(
+										"cocoon-main".to_string(),
+
+										"$acceptModelChanged".to_string(),
+
+										Payload2
+									)
+									.await;
+								});
+							},
+						}
 					},
 
 					true => {},
@@ -3568,40 +3835,12 @@ pub async fn mountain_ipc_invoke(
 		};
 
 		otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
-
-		// Report the invocation to PostHog and the error on a failed
-		// dispatch; `CaptureHandler` pairs with the Cocoon handler event for
-		// the handler-latency dashboard.
-		crate::Binary::Build::PostHogPlugin::CaptureIPC::Fn(&command);
-
-		match &Result {
-			Ok(_) => {},
-
-			Err(ErrorMessage) => {
-				crate::Binary::Build::PostHogPlugin::CaptureError::Fn(
-					&command,
-					ErrorMessage,
-				);
-			},
-		}
-
-		// Emit `land:mountain:handler:complete` to PostHog for every dispatched
-		// IPC. Pairs with `land:cocoon:handler:complete` to populate
-		// the Feature Parity dashboard's Node-vs-Rust handler-latency
-		// comparison.
-
-		crate::Binary::Build::PostHogPlugin::CaptureHandler::Fn(
-			&command,
-			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart)
-				/ 1_000_000,
-			!IsErr,
-		);
 	}
 
 	// Paired entry/exit line per non-high-frequency invoke: `invoke: <cmd>` on
 	// the way in (emitted at the top of this fn) and
 	// `done: <cmd> ok=... t_ns=...` on the way out. High-frequency commands
-	// skip both lines along with OTLP spans and PostHog capture.
+	// skip both lines along with OTLP spans.
 	if !IsHighFrequencyCommand {
 		dev_log!(
 			"ipc",
@@ -3660,5 +3899,70 @@ mod Test {
 		Document.IsDirty = true;
 
 		assert!(ContentChangedIsDirty(Some(&Document)), "dirty document");
+	}
+
+	/// Delta parsing keeps batches ordered and converts Monaco's 1-based
+	/// ranges to the 0-based shape DocumentStateDTO expects.
+	#[test]
+	fn model_change_batches_convert_one_based_ranges() {
+		let Change = json!({
+			"range": {
+				"startLineNumber": 2,
+				"startColumn": 3,
+				"endLineNumber": 2,
+				"endColumn": 3
+			},
+			"rangeLength": 0,
+			"rangeOffset": 8,
+			"text": "x"
+		});
+
+		let BatchesPayload = json!({
+			"uri": "file:///tmp/delta.ts",
+			"version": 4,
+			"batches": [{ "version": 3, "changes": [Change.clone()] }]
+		});
+
+		let Batches = ParseModelChangeBatches(&BatchesPayload, 4)
+			.expect("batches");
+
+		assert_eq!(Batches.len(), 1);
+
+		assert_eq!(Batches[0].0, 3);
+
+		let ZeroBased = ToZeroBasedModelChanges(&Batches[0].1);
+
+		assert_eq!(
+			ZeroBased[0]["range"],
+			json!({
+				"startLineNumber": 1,
+				"startColumn": 2,
+				"endLineNumber": 1,
+				"endColumn": 2
+			})
+		);
+
+		assert_eq!(ZeroBased[0]["text"], json!("x"));
+
+		// Cocoon receives the original 1-based range.
+		assert_eq!(Batches[0].1[0]["range"]["startLineNumber"], json!(2));
+
+		let SinglePayload = json!({
+			"uri": "file:///tmp/delta.ts",
+			"version": 9,
+			"changes": [Change]
+		});
+
+		let Single =
+			ParseModelChangeBatches(&SinglePayload, 9).expect("single batch");
+
+		assert_eq!(Single.len(), 1);
+
+		assert_eq!(Single[0].0, 9);
+
+		// A payload with an empty change list must fall back to full text.
+		let Empty = json!({ "uri": "file:///tmp/delta.ts", "version": 5, "changes": [] });
+
+		assert!(ParseModelChangeBatches(&Empty, 5).is_none());
 	}
 }

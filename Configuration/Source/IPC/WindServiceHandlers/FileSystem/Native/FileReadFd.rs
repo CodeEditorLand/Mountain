@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Arguments) -> Result<Value, String>`: seeks to `Arguments[1]` and
 //!   reads up to `Arguments[2]` bytes from fd `Arguments[0]`, returning
-//!   `{buffer: [u8...], bytesRead}`.
+//!   `{buffer: <base64>, bytesRead}`.
 //! - `MUST` remove the file from `GetFdTable().Files` for the seek+read and
 //!   reinsert it before returning, including on seek/read error (mechanism:
 //!   `remove` + unconditional `insert`).
@@ -21,6 +21,7 @@
 //! - The descriptor is unavailable to concurrent `file:read`/`file:write` calls
 //!   while the read runs.
 
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
@@ -99,5 +100,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Buffer.len()
 	);
 
-	Ok(json!({ "buffer": Buffer, "bytesRead": Buffer.len() }))
+	Ok(json!({ "buffer": B64.encode(&Buffer), "bytesRead": Buffer.len() }))
 }

@@ -92,6 +92,13 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	Environment
 		.insert("COCOON_GRPC_PORT".into(), super::CocoonGRPCPort.to_string());
 
+	// Per-session Vine gRPC shared secret, inherited from Mountain's
+	// SessionToken so sidecar clients can authenticate to the Vine server.
+	Environment.insert(
+		Vine::Security::AuthTokenEnv.into(),
+		Vine::Security::SessionToken().to_string(),
+	);
+
 	// WebSocket transport config. Only pass port and secret to Cocoon when
 	// TierWebSocket is not Disabled; otherwise Cocoon starts the WS server
 	// and Sky tries to connect, causing CSP errors. Runtime env wins for dev

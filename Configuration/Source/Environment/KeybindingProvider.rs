@@ -12,6 +12,10 @@
 //! - Refuses a missing app config dir with `ConfigurationLoad` (mechanism:
 //!   `Result` from `map_err` + `?`); a malformed user keybindings file is
 //!   logged and skipped, an unreadable one is ignored (mechanism: `match`).
+//! - `MUST` cache the resolved list keyed by the `KeybindingState` revision
+//!   and the user file's mtime/length, so an unchanged list is not rebuilt
+//!   or re-read per call; a dynamic add/remove or a touched/created/removed
+//!   user file invalidates it.
 //!
 //! ## Limits
 //!
@@ -19,7 +23,7 @@
 //! - A malformed user keybindings file drops every user rule, not only the bad
 //!   one; dynamic entries carry no `args`.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -29,11 +33,16 @@ use Common::{
 	Keybinding::Trait as _,
 };
 use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::Manager;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{
+	ApplicationState::State::FeatureState::Keybindings::ResolvedKeybindingStamp,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
+};
 
 /// One keybinding rule as stored in the resolved map.
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
@@ -73,11 +82,47 @@ impl Keybinding::Trait for MountainEnvironment {
 			"[KeybindingProvider] Resolving all keybindings..."
 		);
 
-		let mut ResolvedKeybindings:HashMap<String, KeybindingRule> =
-			HashMap::new();
+		let Keybindings = &self.ApplicationState.Feature.Keybindings;
+
+		let UserKeybindingsPath = self
+			.ApplicationHandle
+			.path()
+			.app_config_dir()
+			.map_err(|Error| {
+				Error_Common::Enum::ConfigurationLoad {
+					Description:format!(
+						"Cannot find app config dir: {}",
+						Error
+					),
+				}
+			})?
+			.join("keybindings.json");
+
+		// Cache key: dynamic-entry revision plus the user file's metadata.
+		// A stat is far cheaper than reading and parsing the file, and a
+		// missing file stamps as absent so creating it invalidates.
+		let (Modified, Length) = std::fs::metadata(&UserKeybindingsPath)
+			.map(|Metadata| (Metadata.modified().ok(), Metadata.len()))
+			.unwrap_or((None, 0));
+
+		let Stamp = ResolvedKeybindingStamp {
+			Revision:Keybindings.GetRevision(),
+			Modified,
+			Length,
+		};
+
+		if let Some(Cached) = Keybindings.GetResolvedCache(&Stamp) {
+			return Ok(Cached);
+		}
+
+		let mut ResolvedKeybindings:BBTreeMap<String, KeybindingRule> =
+			BBTreeMap::new();
 
 		// 1. Collect default keybindings from extensions
-		let Extensions:HashMap<String, crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO> = self
+		let Extensions:Vec<(
+			String,
+			crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
+		)> = self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
@@ -160,20 +205,6 @@ impl Keybinding::Trait for MountainEnvironment {
 		}
 
 		// 3. Load and apply user-defined keybindings from keybindings.json
-		let UserKeybindingsPath = self
-			.ApplicationHandle
-			.path()
-			.app_config_dir()
-			.map_err(|Error| {
-				Error_Common::Enum::ConfigurationLoad {
-					Description:format!(
-						"Cannot find app config dir: {}",
-						Error
-					),
-				}
-			})?
-			.join("keybindings.json");
-
 		let RunTime = self
 			.ApplicationHandle
 			.state::<Arc<ApplicationRunTime>>()
@@ -219,11 +250,19 @@ impl Keybinding::Trait for MountainEnvironment {
 		let mut FinalRules:Vec<KeybindingRule> =
 			ResolvedKeybindings.into_values().collect();
 
-		// HashMap iteration order is nondeterministic; sort so repeated
-		// calls (and conflict reports built on top) are stable.
+		// The map is ordered by key+when; sort by (key, command) so the
+		// wire order stays stable across calls and conflict reports.
 		FinalRules
 			.sort_by(|A, B| (&A.key, &A.command).cmp(&(&B.key, &B.command)));
 
-		Ok(json!(FinalRules))
+		let Resolved = json!(FinalRules);
+
+		// Only cache when no dynamic entry mutated while we were building;
+		// a stale stamp must not survive a concurrent add/remove.
+		if Keybindings.GetRevision() == Stamp.Revision {
+			Keybindings.SetResolvedCache(Stamp, Resolved.clone());
+		}
+
+		Ok(Resolved)
 	}
 }

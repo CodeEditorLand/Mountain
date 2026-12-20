@@ -2,22 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Struct)`: increments `error_count` by one under its mutex.
-//! - `MUST NOT` fail or panic on a poisoned lock; the counter is left unchanged
-//!   (mechanism: `match` ignores the `Err` arm).
+//! - `Fn(&Struct)`: increments `error_count` by one with an atomic fetch-add.
+//! - `MUST NOT` fail or panic: the atomic fetch-add has no lock to poison.
 //!
 //! ## Limits
 //!
-//! - Returns nothing; a poisoned lock is silent and the increment is lost.
+//! - Returns nothing; an overflow wraps silently.
 //! - The `u32` increment is unchecked; nothing reports or clamps overflow.
+
+use std::sync::atomic::Ordering;
 
 use crate::IPC::StatusReporter::Reporter::Struct;
 
 /// Increments the shared failed-operation counter by one.
 pub(crate) fn Fn(Reporter:&Struct) {
-	match Reporter.error_count.lock() {
-		Ok(mut Count) => *Count += 1,
-
-		Err(_) => {},
-	}
+	Reporter.error_count.fetch_add(1, Ordering::AcqRel);
 }

@@ -134,7 +134,7 @@ via `Memento` save/load with corruption recovery and validation.
 **Native PTY Management** - Implements a full-featured integrated terminal
 service by spawning and managing native pseudo-terminals (`PTY`) using the
 `portable-pty` crate, with shell integration scripts under
-`scripts/shell-integration/` (`bash.sh`, `zsh.zsh`, `fish.fish`), environment
+`scripts/shell-integration/` (`bash.rc`, `zsh.zsh`, `fish.fish`), environment
 collection, and terminal state serialization for hot reload.
 
 **Secure Storage Integration** - Leverages the native OS keychain via the
@@ -416,7 +416,7 @@ Element/Mountain/
 ├── gen/                            # Tauri project scaffolds: apple/, android/, schemas/
 ├── icons/                          # Application icons
 ├── scripts/
-│   └── shell-integration/          # bash.sh, zsh.zsh, fish.fish
+│   └── shell-integration/          # bash.rc, zsh.zsh, fish.fish
 ├── Documentation/
 │   └── GitHub/                     # Architecture.md, DeepDive.md, NamingConventions.md
 ├── Test/
@@ -455,7 +455,7 @@ component in the `Land` 🏞️ monorepo. It depends on:
 | **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events                                     | UI WebView - command dispatch and state push                                                            |
 | **Cocoon** 🦋            | `gRPC` via `Vine` 🌿 on loopback (`NetworkCocoonPort`, default 50052) | Node.js sidecar hosting the vanilla VS Code extension host                                              |
 | **Air** 🪁               | `AirClient` gRPC (`AirIntegration`)                                   | Background daemon for file indexing, search, updates                                                    |
-| **Grove** 🌳             | `gRPC` via `Vine` 🌿 (`grove`)                                        | Rust extension store (Cocoon is the sole extension host)                                                |
+| **Grove** 🌳             | `gRPC` via `Vine` 🌿 (`grove`)                                        | Rust/WASM extension host for native extensions                                                |
 | **Water** 💧             | Build dependency + `Configuration/Generated/`                         | Generated tile tree and `Override` overlay                                                              |
 | **Mist** 🌫️              | Private `*.editor.land` DNS + WebSocket transport                     | Private DNS and optional `Sky`↔extension-host WebSocket (`TierWebSocket=WebSocket`, default `Disabled`) |
 
@@ -636,7 +636,7 @@ Mountain is designed to be compatible with:
 | **Vine** 🌿   | Uses the `Vine.proto` gRPC protocol for all IPC                                                        |
 | **Mist** 🌫️   | Connects to the private `*.editor.land` DNS and WebSocket transport                                    |
 | **Water** 💧  | Compiles Water's generated tree and overlay behind `Water_Generated` / `Water_Override`                |
-| **Grove** 🌳  | Rust extension store, reached via `gRPC` (`grove`); `Cocoon` is the sole extension host                |
+| **Grove** 🌳  | Rust/WASM extension host for native extensions, reached via `gRPC` (`grove`)                |
 | **Tauri v2**  | Built against `Tauri` v2 (`tauri.conf.json`, `capabilities/`, `permissions/default.toml`)              |
 
 ---
@@ -665,8 +665,7 @@ Mountain is designed to be compatible with:
   FeatureSurface
 - [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) 🦋 - Extension host
   sidecar
-- [`Grove`](https://github.com/CodeEditorLand/Grove) 🌳 - Native Rust/WASM
-  extension host
+- [`Grove`](https://github.com/CodeEditorLand/Grove)🌳 - Rust/WASM extension host for native extensions
 - [`Vine`](https://github.com/CodeEditorLand/Vine) 🌿 - gRPC protocol
 - [`Echo`](https://github.com/CodeEditorLand/Echo) 📣 - Work-stealing scheduler
 - [`Air`](https://github.com/CodeEditorLand/Air) 🪁 - Background daemon
