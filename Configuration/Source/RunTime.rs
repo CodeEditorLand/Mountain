@@ -1,20 +1,20 @@
 //! # Mountain::RunTime: effect execution engine
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The runtime environment driving `Action::Struct` pipelines through the Echo
-//! scheduler: `ApplicationRunTime` (struct and lifecycle), `Execute` (direct,
-//! retry, timeout wrappers) and `Shutdown` (graceful service shutdown).
+//! - Schema index: declares `ApplicationRunTime`, `Execute` and `Shutdown`;
+//!   holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   execution.
+//! - Nothing at this level: declaration file; the children own the runtime
+//!   struct, execution and shutdown.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Runtime struct definition (accessible as
-/// `RunTime::ApplicationRunTime::ApplicationRunTime`).
+/// Application runtime struct, `Create`, and its `Has::Trait` and
+/// `Environment::Trait` impls.
 pub mod ApplicationRunTime;
 
 /// Effect execution wrappers: run, run with retry, run with timeout.

@@ -1,22 +1,24 @@
 //! # Template: Mountain's crate-specific lexemes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The local `M!` lexicon for Mountain's parameter extraction: signed and
-//! floating-point numbers and an optional float, which the shared `Factory`
-//! lexicon does not declare.
+//! - Declares the local `M!` lexicon with shapes `Int`, `Float`, `Option_Float`
+//!   and `Take_Keyring`.
+//! - `Int(Value, At, Fallback)` and `Float(Value, At, Fallback)` MUST extract a
+//!   numeric field at `At` or return `Fallback`; `Option_Float(Value, At)` MUST
+//!   return `Option<f64>`.
+//! - `Take_Keyring(Value, Name, Key, Message, Fallback)` MUST return the `Ok`
+//!   name, log and return `Fallback` on `NoStorageAccess` or `PlatformFailure`,
+//!   and return `Err(SecretsAccess)` on any other error.
+//! - Refuses any shape outside the declared four (mechanism: `L!` lexicon).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Mountain's positional/named parameter helpers repeat `.get(at).and_then(
-//! Value::as_i64/as_f64)` across `CreateEffectForRequest` and the Wind
-//! handlers. The generic extraction shapes live in `Factory::T!`; the numeric
-//! variants are Mountain-specific motion and stay local.
+//! - Does not declare string, boolean, array or object extraction shapes; those
+//!   live in the shared `Factory::T!` lexicon.
 //!
-//! ## What it refuses
-//!
-//! - A shape whose fold fails: refused at the shape's name span.
-//! - Anything outside the declared shapes: `M!` has only these arms.
+//! Because: Mountain's parameter helpers repeat numeric and keyring-fallback
+//! extraction, which the shared lexicon does not declare.
 
 use Lexeme::L;
 

@@ -1,20 +1,17 @@
 //! # Mountain::Track: central request dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Central request dispatcher routing commands from the Sky frontend and Cocoon
-//! sidecar into strongly-typed `Action::Struct`s executed by the runtime; it
-//! declares `FrontendCommand`, `SideCarRequest`, `UIRequest`, `Webview`,
-//! `Effect`, `Predicate`, `Evaluation`, `Evaluate` and `Projection` (the
-//! dispatch model derived from this dispatcher's own source). No `pub use`
-//! re-exports: callers spell the full path, and the double-segment shape is
-//! required by `tauri::generate_handler!` so it can find the `__cmd__<Name>`
-//! companion in the same file.
+//! - Declares the dispatch children `FrontendCommand`, `SideCarRequest`,
+//!   `UIRequest`, `Webview`, `Effect`, `Predicate`, `Evaluation`, `Evaluate`
+//!   and `Projection`.
+//! - `MUST NOT` re-export child items: callers spell the full path, and the
+//!   double-segment shape is required by `tauri::generate_handler!` so it can
+//!   find the `__cmd__<Name>` companion in the same file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   handlers.
+//! - Nothing at this level: declaration file; the children own their handlers.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

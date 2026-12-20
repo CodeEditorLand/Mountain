@@ -1,35 +1,21 @@
 //! # Surface: the derived tables, each a store and a walker
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One module per derived table (`Services`, `Boundaries`, `Channels`,
-//! `Proxies`, `ExtensionPoints`, `StateFamilies`, `Menus`, `Settlement`,
-//! `Hosts`, `HostEntries`, `Capabilities`, `Events`, `Conditions`,
-//! `Extensions`, `Keybindings`, `Mined`, `Requirement`, `Hooks`,
-//! `Consumers`, `Schemas`, `Compositions`, `Selections`, `Rails`,
-//! `Subscriptions`), each included from `Generated/<Name>.rs`.
+//! - `Table_Module!(<Name>)`: declares `pub mod <Name>` and includes
+//!   `Generated/<Name>.rs` with `non_upper_case_globals` allowed.
+//! - `Table!`: expands a table's rows into `TABLE`, `DIGEST`, `COUNT`, `ALL`,
+//!   `Walk` and the lookup selected by `Lookup`.
+//! - `Table_Lookup!`: emits `Known`, `Find`, `For` or nothing for `None`.
+//! - `MUST` take every table row from the generated store, never a handwritten
+//!   list.
+//! - Refuses a missing generated file at compile time (mechanism: `include!`).
 //!
-//! Each `Generated/<Name>.rs` is a **store and a walker**: an unexpanded
-//! `Table!` invocation holding the rows (the store) plus the walker that
-//! expands them into `TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the
-//! table's lookup. The fully expanded form is written by the build script into
-//! `Target` (`OUT_DIR/Expanded/<Name>.rs`), and the build script folds the
-//! expanded text back (`Store::Emit::Fold_Registry`) until the set settles.
+//! ## Limits
 //!
-//! ## Why it exists
-//!
-//! The derived surface lives in `Knowledge.redb`; the binary cannot read the
-//! store at runtime. The build script derives the rows from the store, writes
-//! them as templates beside the sources that include them, and the compiler's
-//! macro expansion walks each template into the final constants — so the
-//! `Generated` file is both the data and the code that turns it into items.
-//!
-//! ## What it refuses
-//!
-//! - A handwritten list: every row comes from the store; an absent store emits
-//!   an empty store.
-//! - A row whose `Digest` does not match the folded rows: the settlement loop
-//!   fails with the file and the mismatch.
+//! - Does not derive rows or verify a digest; the build script writes
+//!   `Generated/<Name>.rs`, and the settlement loop folds the expanded text
+//!   back (`Fold_Registry`) until the set settles.
 
 /// # Forward pass: the table walker
 ///
@@ -71,12 +57,14 @@ macro_rules! Table {
 /// The lookup a table's walker exposes, selected by the `Lookup` field.
 macro_rules! Table_Lookup {
 	(Known) => {
+		/// Returns `true` when any row's first field equals `Key`.
 		pub fn Known(Key:&str) -> bool {
 			ALL.iter().any(|(Each, ..)| *Each == Key)
 		}
 	};
 
 	(Find) => {
+		/// Returns the first row whose first field equals `Service`.
 		pub fn Find(
 			Service:&str,
 		) -> Option<&'static (&'static str, usize, usize, usize, usize)> {
@@ -85,6 +73,7 @@ macro_rules! Table_Lookup {
 	};
 
 	(For) => {
+		/// Yields every row whose first field equals `Command`.
 		pub fn For(
 			Command:&str,
 		) -> impl Iterator<

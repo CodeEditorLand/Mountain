@@ -5,11 +5,11 @@
 //! - `Struct` (native read-only tree-view provider) implements
 //!   `Environment::Trait` and `TreeView::Provider::Trait`.
 //! - `GetChildren(<ViewIdentifier>, <ElementHandle>) -> Result<Vec<Value>,
-//!   Common::Enum>`: with `None` returns workspace-folder roots as directory
-//!   items; with `Some(handle)` parses a file URI and reads that directory via
-//!   `ReadDirectory`.
+//!   Error_Common::Enum>`: with `None` returns workspace-folder roots as
+//!   directory items; with `Some(handle)` parses a file URI and reads that
+//!   directory via `ReadDirectory`.
 //! - `GetTreeItem(<ViewIdentifier>, <ElementHandle>) -> Result<Value,
-//!   Common::Enum>`: builds one VS Code-shaped item; a directory is
+//!   Error_Common::Enum>`: builds one VS Code-shaped item; a directory is
 //!   collapsible, a file carries a `vscode.open` command.
 //! - Push methods (`RegisterTreeDataProvider`, `UnregisterTreeDataProvider`,
 //!   `RevealTreeItem`, `RefreshTreeView`, `SetTreeViewMessage`,
@@ -17,7 +17,7 @@
 //!   `OnTreeSelectionChanged`, `RestoreTreeViewState`) are no-ops returning
 //!   `Ok(())`; `PersistTreeViewState` returns `{"supported": false}`.
 //! - Refuses a handle that is not a valid URI or not a file path with
-//!   `Common::Enum::InvalidArgument` (mechanism: `map_err` on
+//!   `Error_Common::Enum::InvalidArgument` (mechanism: `map_err` on
 //!   `Url::parse`/`to_file_path`); `ReadDirectory` errors propagate.
 //!
 //! ## Limits
@@ -33,7 +33,7 @@ use std::sync::Arc;
 use Common::{
 	Effect::RunTime::Trait as _,
 	Environment,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
 	TreeView,
 	TreeView::Provider::Trait as _,
@@ -101,7 +101,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ViewIdentifier:String,
 
 		_Options:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -110,7 +110,7 @@ impl TreeView::Provider::Trait for Struct {
 		&self,
 
 		_ViewIdentifier:String,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -123,7 +123,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ItemHandle:String,
 
 		_Options:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -134,7 +134,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ViewIdentifier:String,
 
 		_ItemsToRefresh:Option<Value>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -145,7 +145,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ViewIdentifier:String,
 
 		_Message:Option<String>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -158,7 +158,7 @@ impl TreeView::Provider::Trait for Struct {
 		_Title:Option<String>,
 
 		_Description:Option<String>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -169,7 +169,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ViewIdentifier:String,
 
 		_BadgeValue:Option<Value>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -183,7 +183,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ElementHandle:String,
 
 		_IsExpanded:bool,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"vfs",
 			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
@@ -200,7 +200,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ViewIdentifier:String,
 
 		_SelectedHandles:Vec<String>,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"vfs",
 			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
@@ -214,7 +214,7 @@ impl TreeView::Provider::Trait for Struct {
 		&self,
 
 		_ViewIdentifier:String,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		Ok(json!({ "supported": false }))
 	}
 
@@ -225,7 +225,7 @@ impl TreeView::Provider::Trait for Struct {
 		_ViewIdentifier:String,
 
 		_StateValue:Value,
-	) -> Result<(), Common::Enum> {
+	) -> Result<(), Error_Common::Enum> {
 		Ok(())
 	}
 
@@ -236,15 +236,15 @@ impl TreeView::Provider::Trait for Struct {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::InvalidArgument` when the handle is not a valid
-	/// URI or not a file path; `ReadDirectory` errors propagate.
+	/// Returns `Error_Common::Enum::InvalidArgument` when the handle is not a
+	/// valid URI or not a file path; `ReadDirectory` errors propagate.
 	async fn GetChildren(
 		&self,
 
 		_ViewIdentifier:String,
 
 		ElementHandle:Option<String>,
-	) -> Result<Vec<Value>, Common::Enum> {
+	) -> Result<Vec<Value>, Error_Common::Enum> {
 		let RunTime =
 			self.AppicationHandle.state::<Arc<Runtime>>().inner().clone();
 
@@ -254,14 +254,14 @@ impl TreeView::Provider::Trait for Struct {
 			Some(Handle) => {
 				Url::parse(&Handle)
 					.map_err(|_| {
-						Common::Enum::InvalidArgument {
+						Error_Common::Enum::InvalidArgument {
 							ArgumentName:"ElementHandle".into(),
 							Reason:"Handle is not a valid URI".into(),
 						}
 					})?
 					.to_file_path()
 					.map_err(|_| {
-						Common::Enum::InvalidArgument {
+						Error_Common::Enum::InvalidArgument {
 							ArgumentName:"ElementHandle".into(),
 							Reason:"Handle URI is not a file path".into(),
 						}
@@ -307,17 +307,17 @@ impl TreeView::Provider::Trait for Struct {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum::InvalidArgument` when `ElementHandle` is not a
-	/// valid URI.
+	/// Returns `Error_Common::Enum::InvalidArgument` when `ElementHandle` is
+	/// not a valid URI.
 	async fn GetTreeItem(
 		&self,
 
 		_ViewIdentifier:String,
 
 		ElementHandle:String,
-	) -> Result<Value, Common::Enum> {
+	) -> Result<Value, Error_Common::Enum> {
 		let URI = Url::parse(&ElementHandle).map_err(|Error| {
-			Common::Enum::InvalidArgument {
+			Error_Common::Enum::InvalidArgument {
 				ArgumentName:"ElementHandle".into(),
 				Reason:Error.to_string(),
 			}

@@ -1,11 +1,12 @@
-//! # Mountain::Workspace: workspace lifecycle
+//! # Mountain::Workspace: path-preserving placeholder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `.code-workspace` parsing, multi-root folder resolution and
-//! workspace-scoped configuration.
+//! - Declares no items and performs no work.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the workspace children
-//!   own parsing and validation.
+//! - Holds no definitions or children; workspace parsing, folder resolution and
+//!   workspace-scoped configuration live in other modules.
+//! - Nothing at this level: placeholder module declared by `Library.rs` to
+//!   preserve the Mountain module path.
