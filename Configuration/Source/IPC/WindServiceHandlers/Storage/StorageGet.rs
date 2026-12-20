@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads the string
-//!   key `Arguments[0]` from workspace storage (`false`) and returns the
-//!   stored value, or `null` when the key is missing.
+//!   key `Arguments[0]` from workspace storage (`false`) and returns the stored
+//!   value, or `null` when the key is missing.
 //! - `MUST` return `null` without querying the provider while
 //!   `MementoWorkSpaceStorage` is empty.
-//! - Refuses a missing or non-string key when `Arguments[0]` is absent or not
-//!   a string (mechanism: `Result` via `ok_or`).
-//! - Refuses provider failures when `GetStorageValue` returns `Err`
-//!   (mechanism: `Result` via `Context("Failed to get storage item")`).
+//! - Refuses a missing or non-string key when `Arguments[0]` is absent or not a
+//!   string (mechanism: `Result` via `ok_or`).
+//! - Refuses provider failures when `GetStorageValue` returns `Err` (mechanism:
+//!   `Result` via `Context("Failed to get storage item")`).
 //!
 //! ## Limits
 //!

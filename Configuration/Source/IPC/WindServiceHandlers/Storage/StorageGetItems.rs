@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads all global
-//!   storage entries (`true`) and returns `[key, value]` tuples with
-//!   non-string values stringified.
-//! - Refuses a non-object storage state by returning an empty array
-//!   (mechanism: `match` on `as_object`).
-//! - Refuses provider failures by returning an empty array (mechanism:
-//!   `match` on `GetAllStorage`).
+//!   storage entries (`true`) and returns `[key, value]` tuples with non-string
+//!   values stringified.
+//! - Refuses a non-object storage state by returning an empty array (mechanism:
+//!   `match` on `as_object`).
+//! - Refuses provider failures by returning an empty array (mechanism: `match`
+//!   on `GetAllStorage`).
 //!
 //! ## Limits
 //!

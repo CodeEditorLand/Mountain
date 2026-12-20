@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
-//!   deletes the global-scope key from slot 0 via
-//!   `UpdateStorageValue(true, key, None)` and returns `null`.
+//!   deletes the global-scope key from slot 0 via `UpdateStorageValue(true,
+//!   key, None)` and returns `null`.
 //! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
-//!   `Err("storage:delete requires key as first argument")` (mechanism:
-//!   `M!` `Require` on `Result`); storage failures return
-//!   `Err("storage:delete failed: ...")` (mechanism: `Context` on `Result`).
+//!   `Err("storage:delete requires key as first argument")` (mechanism: `M!`
+//!   `Require` on `Result`); storage failures return `Err("storage:delete
+//!   failed: ...")` (mechanism: `Context` on `Result`).
 //!
 //! ## Limits
 //!

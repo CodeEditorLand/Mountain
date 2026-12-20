@@ -5,10 +5,10 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: writes
 //!   `Arguments[1]` under string key `Arguments[0]` in workspace storage
 //!   (`false`) and returns `null`.
-//! - Refuses a missing or non-string key when `Arguments[0]` is absent or not
-//!   a string (mechanism: `Result` via `ok_or`).
-//! - Refuses a missing value when `Arguments[1]` is absent (mechanism:
-//!   `Result` via `ok_or`).
+//! - Refuses a missing or non-string key when `Arguments[0]` is absent or not a
+//!   string (mechanism: `Result` via `ok_or`).
+//! - Refuses a missing value when `Arguments[1]` is absent (mechanism: `Result`
+//!   via `ok_or`).
 //! - Refuses provider failures when `UpdateStorageValue` returns `Err`
 //!   (mechanism: `Result` via `Context("Failed to set storage item")`).
 //!

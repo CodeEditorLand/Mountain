@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>) -> Result<Value, String>`: returns every global storage
-//!   key (`true`) as a JSON array of strings.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: returns every global storage key
+//!   (`true`) as a JSON array of strings.
 //! - Refuses provider failures when `GetAllStorage` returns `Err` (mechanism:
 //!   `Result` via `Context("storage:keys failed")`).
-//! - Refuses non-object storage by returning an empty array (mechanism:
-//!   `map` followed by `Default`).
+//! - Refuses non-object storage by returning an empty array (mechanism: `map`
+//!   followed by `Default`).
 //!
 //! ## Limits
 //!

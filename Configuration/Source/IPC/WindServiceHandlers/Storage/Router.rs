@@ -6,8 +6,8 @@
 //!   Option<Result<Value, String>>`: dispatches `storage:get`, `:set`,
 //!   `:getItems`, `:updateItems`, `:delete` and `:keys` to their handlers;
 //!   `:optimize` flushes pending debounced writes for both scopes; `:isUsed`
-//!   and `:close` ack `null`; `:onDidChangeItems` and `:logStorage` ack
-//!   `null` and emit `sky://storage/changed`;
+//!   and `:close` ack `null`; `:onDidChangeItems` and `:logStorage` ack `null`
+//!   and emit `sky://storage/changed`;
 //!   `storage:getFallbackApplicationStorageItems` returns `[]`.
 //! - Refuses any other command by returning `None` (mechanism: `Fallback:
 //!   None`).
