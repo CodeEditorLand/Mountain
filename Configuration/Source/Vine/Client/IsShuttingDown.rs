@@ -1,13 +1,15 @@
-//! # Mountain::Vine::Client::IsShuttingDown
+//! # Mountain::Vine::Client::IsShuttingDown: the client shutdown flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Checks whether the Vine client has been marked for shutdown by delegating
-//! to `Vine::Client::IsShuttingDown`.
+//! - `Fn() -> bool`: delegates to `Vine::Client::IsShuttingDown::Fn`, which
+//!   reads the process-wide shutdown flag.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a pass-through to the canonical Vine crate.
+//! - Nothing locally: pass-through to the canonical Vine crate, which owns the
+//!   flag and its memory ordering.
 
-/// Public entry point for this module.
+/// Reports whether the Vine client is marked for shutdown by delegating to the
+/// canonical Vine client.
 pub fn Fn() -> bool { Vine::Client::IsShuttingDown::Fn() }

@@ -1,15 +1,19 @@
-//! # Mountain::Vine::Client::PublishNotificationFromMux: dead fan-out path
+//! # Mountain::Vine::Client::PublishNotificationFromMux: no-op mux stub
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy multiplexer fan-out stub: Mountain's `Multiplexer` is the
-//! `Vine::Multiplexer::Multiplexer` type alias, so notifications fan out
-//! through Vine's own broadcast; nothing calls this function.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>) -> ()`: accepts the
+//!   arguments and returns without publishing.
+//! - `MUST NOT` have an effect: the body is empty.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any effect: it is a no-op kept only for path compatibility.
+//! - Does not delegate to a Vine multiplexer; notifications fan out through the
+//!   canonical Vine broadcast owned by the Vine crate.
+//! - Nothing in Mountain calls this function; it is kept only for path
+//!   compatibility.
 
 use serde_json::Value;
 
+/// Accepts multiplexer notification arguments and does nothing.
 pub(crate) fn Fn(_SideCarIdentifier:&str, _Method:&str, _Parameters:&Value) {}

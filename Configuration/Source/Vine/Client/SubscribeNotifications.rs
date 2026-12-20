@@ -1,16 +1,21 @@
-//! # Mountain::Vine::Client::SubscribeNotifications
+//! # Mountain::Vine::Client::SubscribeNotifications: subscribe to fan-out
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Subscribes to the global notification fan-out: each call returns a fresh
-//! receiver observing only notifications fanned out after subscribe time
-//! (broadcast semantics, no historical replay); dropping it unsubscribes.
+//! - `Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::Struct>`:
+//!   delegates to `Vine::Client::SubscribeNotifications::Fn` and returns a
+//!   fresh receiver on the canonical broadcast channel.
+//! - `MUST` deliver only notifications fanned out after the call: broadcast
+//!   semantics, no historical replay.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Historical replay: missed notifications are not delivered.
+//! - Dropping the receiver unsubscribes; missed notifications are not replayed
+//!   and there is no per-subscriber filtering.
 
-/// Public entry point for this module.
+/// Returns a fresh receiver on the canonical notification broadcast.
+///
+/// Only frames published after this call are delivered.
 pub fn Fn()
 -> tokio::sync::broadcast::Receiver<Vine::Client::NotificationFrame::Struct> {
 	Vine::Client::SubscribeNotifications::Fn()

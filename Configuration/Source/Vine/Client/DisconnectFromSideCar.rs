@@ -1,17 +1,25 @@
-//! # Mountain::Vine::Client::DisconnectFromSideCar
+//! # Mountain::Vine::Client::DisconnectFromSideCar: disconnect from a sidecar
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disconnects from a sidecar process, removing its entry from both the
-//! connection pool and metadata tracker via `Vine::Client`.
+//! - `Fn(String) -> Result<(), VineError>`: delegates to
+//!   `Vine::Client::DisconnectFromSideCar::Fn`, which removes the sidecar from
+//!   the connection pool and metadata tracker and closes its multiplexer.
+//! - Refuses nothing locally: returns the canonical `VineError` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns `VineError` from the canonical Vine crate.
+//! - Does not implement pool, metadata or multiplexer removal; the canonical
+//!   Vine crate owns them.
 
 use Vine::Error::VineError;
 
-/// Public entry point for this module.
+/// Disconnects the named sidecar by delegating to the canonical Vine client.
+///
+/// # Errors
+///
+/// Returns `VineError` from `Vine::Client::DisconnectFromSideCar::Fn`.
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	Vine::Client::DisconnectFromSideCar::Fn(SideCarIdentifier)
 }

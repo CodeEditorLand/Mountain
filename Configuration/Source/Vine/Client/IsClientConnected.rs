@@ -1,16 +1,18 @@
-//! # Mountain::Vine::Client::IsClientConnected
+//! # Mountain::Vine::Client::IsClientConnected: is a sidecar connected
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Checks whether a named sidecar has a live entry in the connection pool via
-//! a cheap shared-map read (no RPC); lets boot-race callers know whether
-//! `SendRequest` would short-circuit before paying serialization/lock cost.
+//! - `Fn(&str) -> bool`: delegates to `Vine::Client::IsClientConnected::Fn`,
+//!   which returns false while the client is shutting down and otherwise
+//!   reports whether the identifier is in the connection pool without an RPC.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pass-through to the canonical Vine crate.
+//! - Nothing locally: pass-through to the canonical Vine crate, which owns the
+//!   pool and shutdown checks.
 
-/// Public entry point for this module.
+/// Reports whether the named sidecar is connected by delegating to the
+/// canonical Vine client.
 pub fn Fn(SideCarIdentifier:&str) -> bool {
 	Vine::Client::IsClientConnected::Fn(SideCarIdentifier)
 }

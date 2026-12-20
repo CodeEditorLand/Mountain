@@ -1,20 +1,34 @@
-//! # Mountain::Vine::Client::TryConnectSingle
+//! # Mountain::Vine::Client::TryConnectSingle: single connection attempt
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single gRPC connection attempt without retry via
-//! `Vine::Client::TryConnectSingle`: tunes h2 transport windows (4 MB stream /
-//! 16 MB connection) for loopback-to-Cocoon traffic, stores the client in
-//! `Shared::SIDECAR_CLIENTS` and, under `LAND_VINE_STREAMING=1`, also opens
-//! the streaming multiplexer (failures logged and tolerated).
+//! - `Fn(<SideCarIdentifier>, <Endpoint>) -> Result<(), VineError>`: delegates
+//!   to `Vine::Client::TryConnectSingle::Fn`, which parses the endpoint, builds
+//!   and connects a tonic channel, tunes HTTP/2 windows (4 MB stream / 16 MB
+//!   connection) unless `LAND_TONIC_TUNED=0`, pins codec limits to
+//!   `Message::Const`, stores the client in `SIDECAR_CLIENTS` and, with
+//!   `LAND_VINE_STREAMING=1` and the `multiplexer` feature, opens the streaming
+//!   multiplexer (failure logged and tolerated).
+//! - `MUST` tolerate a multiplexer open failure: the unary client stays in the
+//!   pool.
+//! - Refuses a malformed endpoint, channel build failure or connect failure
+//!   with `VineError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns `VineError` from the canonical Vine crate.
+//! - This wrapper adds no retry, deadline or local validation; one attempt
+//!   only, owned by the Vine crate.
+//! - Does not guarantee the multiplexer is open; unary remains the fallback,
+//!   and without the `multiplexer` feature the flag only logs.
 
 use Vine::Error::VineError;
 
-/// Public entry point for this module.
+/// Connects once to a sidecar endpoint through the canonical Vine client.
+///
+/// # Errors
+///
+/// Returns the `VineError` from `Vine::Client::TryConnectSingle::Fn` for a
+/// malformed endpoint, a channel build failure or a connect failure.
 pub async fn Fn(
 	SideCarIdentifier:&str,
 

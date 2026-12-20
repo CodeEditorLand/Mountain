@@ -1,16 +1,20 @@
-//! # Mountain::Vine::Client::PublishNotification: dead fan-out path
+//! # Mountain::Vine::Client::PublishNotification: no-op fan-out stub
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy internal fan-out stub: Mountain's active `SendNotification` delegates
-//! to `Vine::Client::SendNotification::Fn`, which fans out through Vine's own
-//! broadcast; nothing calls this function.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>) -> ()`: accepts the
+//!   arguments and returns without publishing, logging or touching state.
+//! - `MUST NOT` have an effect: the body is empty.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any effect: it is a no-op kept only for path compatibility.
+//! - Does not delegate to `Vine::Client::PublishNotification` (whose signature
+//!   also takes a direction) and does not reach broadcast subscribers; callers
+//!   needing fan-out use the Vine crate directly.
+//! - Nothing in Mountain calls this function; it is kept only for path
+//!   compatibility.
 
 use serde_json::Value;
 
-/// Public entry point for this module.
+/// Accepts notification arguments and does nothing.
 pub fn Fn(_SideCarIdentifier:&str, _Method:&str, _Parameters:&Value) {}

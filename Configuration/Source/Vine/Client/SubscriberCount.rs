@@ -1,13 +1,14 @@
-//! # Mountain::Vine::Client::SubscriberCount
+//! # Mountain::Vine::Client::SubscriberCount: active broadcast subscribers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the number of currently active broadcast subscribers by delegating
-//! to `Vine::Client::SubscriberCount`; diagnostic for detecting leaks.
+//! - `Fn() -> usize`: delegates to `Vine::Client::SubscriberCount::Fn` and
+//!   returns `NOTIFICATION_BROADCAST.receiver_count()`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a pass-through to the canonical Vine crate.
+//! - Diagnostic only: the count names no subscriber and proves nothing about
+//!   which component holds a receiver; a dropped receiver stops counting.
 
-/// Public entry point for this module.
+/// Returns the number of active broadcast subscribers (diagnostic).
 pub fn Fn() -> usize { Vine::Client::SubscriberCount::Fn() }

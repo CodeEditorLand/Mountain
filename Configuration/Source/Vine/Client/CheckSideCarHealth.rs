@@ -1,18 +1,30 @@
-//! # Mountain::Vine::Client::CheckSideCarHealth
+//! # Mountain::Vine::Client::CheckSideCarHealth: sidecar health check
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Health check via `Vine::Client`: connection exists in the pool, last
-//! activity is within `Client::Shared::Interval::Const`, and failure count is
-//! below the retry threshold.
+//! - `Fn(&str) -> Result<bool, VineError>`: delegates to
+//!   `Vine::Client::CheckSideCarHealth::Fn`; `true` for a ready connection,
+//!   `false` for a degraded one and `Err(VineError::ClientNotConnected)` when
+//!   absent.
+//! - Refuses nothing locally: returns the canonical `VineError` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns `VineError` from the canonical Vine crate.
+//! - Does not evaluate health locally; the canonical Vine crate owns the
+//!   metadata, failure budget and connection state.
+//! - Does not treat idleness as failure; the canonical crate decides health
+//!   from `IsHealthy` and the failure budget only.
 
 use Vine::Error::VineError;
 
-/// Public entry point for this module.
+/// Checks the named sidecar's connection health by delegating to the canonical
+/// Vine client.
+///
+/// # Errors
+///
+/// Returns `VineError` from `Vine::Client::CheckSideCarHealth::Fn`, including
+/// `VineError::ClientNotConnected` when no metadata entry exists.
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 	Vine::Client::CheckSideCarHealth::Fn(SideCarIdentifier)
 }

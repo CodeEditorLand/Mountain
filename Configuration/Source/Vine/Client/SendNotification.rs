@@ -1,20 +1,38 @@
-//! # Mountain::Vine::Client::SendNotification
+//! # Mountain::Vine::Client::SendNotification: fire-and-forget notification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fire-and-forget notification to a sidecar via `Vine::Client` (no response,
-//! no per-call timeout): prefers the streaming multiplexer under
-//! `LAND_VINE_STREAMING=1`, falls through to unary on failure, and fans out
-//! via `PublishNotification` so broadcast subscribers observe the flow.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>) -> Result<(),
+//!   VineError>`: delegates to `Vine::Client::SendNotification::Fn`, which
+//!   sends a notification with no response and no per-call timeout; with the
+//!   `multiplexer` feature and `LAND_VINE_STREAMING=1` it tries the streaming
+//!   multiplexer first and falls back to unary only for a safe delivery error;
+//!   on success it publishes a frame on the Vine broadcast and updates
+//!   connection metadata.
+//! - `MUST NOT` send while the Vine client is marked shutting down.
+//! - Refuses a shutdown send with `VineError::Delivery(NotSent)`, a method name
+//!   outside 1..=128 bytes with `VineError::RPCError`, an oversized payload
+//!   with `VineError::MessageTooLarge`, an unknown sidecar with
+//!   `VineError::ClientNotConnected`, and an ambiguous stream error with
+//!   `VineError::Delivery` (mechanism: `Result` + `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns `VineError` from the canonical Vine crate.
+//! - This wrapper adds no local validation, retry or logging; all behaviour and
+//!   error text belong to the Vine crate.
+//! - Does not wait for or report peer acknowledgement.
 
 use serde_json::Value;
 use Vine::Error::VineError;
 
-/// Public entry point for this module.
+/// Sends a fire-and-forget notification through the canonical Vine client.
+///
+/// # Errors
+///
+/// Returns the `VineError` from `Vine::Client::SendNotification::Fn`:
+/// shutdown (`Delivery(NotSent)`), invalid method length (`RPCError`),
+/// oversized payload (`MessageTooLarge`), unknown sidecar
+/// (`ClientNotConnected`) or an ambiguous stream error (`Delivery`).
 pub async fn Fn(
 	SideCarIdentifier:String,
 

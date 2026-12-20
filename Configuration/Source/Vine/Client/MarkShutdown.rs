@@ -1,14 +1,19 @@
 //! # Mountain::Vine::Client::MarkShutdown: flip shutdown flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Flips the global Vine-client shutdown flag via `Vine::Client::MarkShutdown`;
-//! called from `RunTime::Shutdown::ShutdownCocoonWithRetry` just before
-//! `HardKillCocoon` so inflight notifications after SIGKILL return silently.
+//! - `Fn()`: delegates to `Vine::Client::MarkShutdown::Fn`, which stores `true`
+//!   in the canonical shutdown flag and, with the `multiplexer` feature, closes
+//!   every multiplexer.
+//! - `MUST NOT` report success for a later notification or request: the
+//!   canonical client reads the flag first and returns an error.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pass-through to the canonical Vine crate.
+//! - Thin pass-through: performs no local state change and does not wait for
+//!   in-flight calls to finish or clear the flag.
+//! - The flag itself lives in the Vine crate; this module only preserves the
+//!   Mountain path.
 
-/// Public entry point for this module.
+/// Flips the canonical Vine-client shutdown flag; later sends fail.
 pub fn Fn() { Vine::Client::MarkShutdown::Fn() }

@@ -1,17 +1,21 @@
-//! # Mountain::Vine::Client::WaitForClientConnection
+//! # Mountain::Vine::Client::WaitForClientConnection: await handshake
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Awaits Cocoon's gRPC connection without polling via
-//! `Vine::Client::WaitForClientConnection`: `ConnectToSideCar` fires the
-//! shared `Notify` on handshake; callers already connected return immediately.
+//! - `Fn(<SideCarIdentifier>, <BudgetMilliseconds>) -> bool`: delegates to
+//!   `Vine::Client::WaitForClientConnection::Fn`; returns `true` once the
+//!   sidecar is connected and `false` on shutdown or budget expiry.
+//! - `MUST` re-check `IsClientConnected` between `notified()` slices so a
+//!   handshake that fired before registration is not missed.
+//! - `MUST NOT` wait past `BudgetMilliseconds` or poll: waits are bounded
+//!   `notified()` slices.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Waiting past `BudgetMilliseconds`: the timeout is the hard cap for the
-//!   "Cocoon never starts" case.
+//! - `BudgetMilliseconds` is a hard cap; the boolean does not distinguish
+//!   shutdown from timeout.
 
-/// Public entry point for this module.
+/// Waits for the sidecar connection; returns false on shutdown or timeout.
 pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 	Vine::Client::WaitForClientConnection::Fn(
 		SideCarIdentifier,

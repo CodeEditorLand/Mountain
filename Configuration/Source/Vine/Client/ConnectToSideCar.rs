@@ -1,18 +1,26 @@
-//! # Mountain::Vine::Client::ConnectToSideCar
+//! # Mountain::Vine::Client::ConnectToSideCar: connect to a sidecar
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Establishes a gRPC connection to a Cocoon sidecar with exponential
-//! back-off retry via `Vine::Client::ConnectToSideCar`; on success initializes
-//! the per-connection metadata tracked by `Shared::CONNECTION_METADATA`.
+//! - `Fn(String, String) -> Result<(), VineError>`: delegates to
+//!   `Vine::Client::ConnectToSideCar::Fn`, which retries with exponential
+//!   back-off and initializes the per-connection metadata on success.
+//! - Refuses nothing locally: returns the canonical `VineError` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns `VineError` from the canonical Vine crate.
+//! - Does not implement endpoint parsing, single-flight serialization, retry
+//!   budgets or metadata updates; the canonical Vine crate owns them.
 
 use Vine::Error::VineError;
 
-/// Public entry point for this module.
+/// Establishes a gRPC connection to the named sidecar by delegating to the
+/// canonical Vine client.
+///
+/// # Errors
+///
+/// Returns `VineError` from `Vine::Client::ConnectToSideCar::Fn`.
 pub async fn Fn(
 	SideCarIdentifier:String,
 

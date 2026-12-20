@@ -1,12 +1,12 @@
 //! # Mountain::Vine::Client::Shared: path-preserving placeholder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Intentionally empty: the canonical state (connection pool, broadcast
-//! channel, shutdown flag) lives in `Vine::Client::Shared`, and Mountain's
-//! client entry points delegate there; `Client.rs` declares this module to
-//! preserve the module path.
+//! - Declares no items and performs no work.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: holds no definitions by design.
+//! - Holds no definitions: the canonical connection pool, connection metadata,
+//!   notification broadcast and shutdown flag live in `Vine::Client::Shared`.
+//! - Nothing at this level: placeholder module declared by `Client.rs` to
+//!   preserve the Mountain module path.
