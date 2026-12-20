@@ -43,6 +43,7 @@ pub fn Order() -> &'static [&'static str] {
         "Secrets",
         "Clipboard",
         "NativeHost",
+        "Grove",
         "Git",
         "Task",
         "Authentication",
@@ -75,6 +76,7 @@ pub fn Declining(Name: &str) -> Option<bool> {
         "Secrets" => Some(false),
         "Clipboard" => Some(false),
         "NativeHost" => Some(false),
+        "Grove" => Some(false),
         "Git" => Some(false),
         "Task" => Some(false),
         "Authentication" => Some(false),
@@ -391,6 +393,7 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 ),
             )
         }
+        "Grove" => Some(crate::Track::Predicate::Enum::Prefix(String::from("grove:"))),
         "Git" => Some(crate::Track::Predicate::Enum::Exact(String::from("$gitExec"))),
         "Task" => {
             Some(
