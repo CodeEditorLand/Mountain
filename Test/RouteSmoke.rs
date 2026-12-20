@@ -31,6 +31,12 @@
 //!   server; `Minimal` (R31/R43) validates as `Tauri`/`Embedded`/`None`/
 //!   `TauriIPC`/`[Static]` with the embedded asset protocol, no Cocoon, no
 //!   localhost plugin and an empty initial URL (Tauri asset target).
+//! - `Grove_Smoke_R6_R18`: `Grove` (R6) validates as `Tauri`/`Static`/
+//!   `GroveWasm`/`TauriIPC`/`Static,ExtensionHost` (no Cocoon node sidecar,
+//!   shims/localhost/window/channel server on, `index.html` URL); `GroveWeb`
+//!   (R18) validates as `Browser`/`Bundled`/`GroveWasm`/`WebSocketDirect`/
+//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window,
+//!   no channel server).
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
 //!   bootstrap bundle is missing.
 //!
@@ -515,4 +521,73 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 		Route::Initial_URL(&Minimal, "http://localhost:4000", "", ""),
 		""
 	);
+}
+
+#[test]
+fn Grove_Smoke_R6_R18() {
+	let R6 = From_Pairs(&[("LandRoute", "Grove")]).expect("grove route");
+
+	assert_eq!(Validate(&R6), Ok(()));
+
+	assert_eq!(R6.Shell, Shell::Enum::Tauri);
+
+	assert_eq!(R6.Workbench, Workbench::Enum::Static);
+
+	assert_eq!(R6.ExtensionHost, ExtensionHost::Enum::GroveWasm);
+
+	assert_eq!(R6.Transport, Transport::Enum::TauriIPC);
+
+	assert_eq!(
+		R6.Compile,
+		vec!["Static".to_string(), "ExtensionHost".to_string()]
+	);
+
+	assert!(
+		!Route::Spawns_Cocoon(&R6),
+		"R6 uses the Grove WASM host, not the Cocoon node sidecar"
+	);
+
+	assert!(Route::Uses_Shims(&R6));
+
+	assert!(Route::Uses_Localhost(&R6));
+
+	assert!(Route::Opens_Window(&R6));
+
+	assert!(Route::Uses_Channel_Server(&R6));
+
+	assert_eq!(
+		Route::Initial_URL(&R6, "http://localhost:4000", "", ""),
+		"http://localhost:4000/index.html"
+	);
+
+	let R18 = From_Pairs(&[("LandRoute", "GroveWeb")]).expect("grove web route");
+
+	assert_eq!(Validate(&R18), Ok(()));
+
+	assert_eq!(R18.Shell, Shell::Enum::Browser);
+
+	assert_eq!(R18.Workbench, Workbench::Enum::Bundled);
+
+	assert_eq!(R18.ExtensionHost, ExtensionHost::Enum::GroveWasm);
+
+	assert_eq!(R18.Transport, Transport::Enum::WebSocketDirect);
+
+	assert_eq!(
+		R18.Compile,
+		vec!["Static".to_string(), "ExtensionHost".to_string()]
+	);
+
+	assert!(
+		!Route::Spawns_Cocoon(&R18),
+		"R18 has no Node sidecar"
+	);
+
+	assert!(!Route::Uses_Localhost(&R18));
+
+	assert!(
+		!Route::Opens_Window(&R18),
+		"Browser shell never builds a Tauri window"
+	);
+
+	assert!(!Route::Uses_Channel_Server(&R18));
 }

@@ -321,7 +321,7 @@ pub struct Struct {
 }
 
 /// Named route presets, sorted by name.
-pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
+pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 17] = [
 	(
 		"Bundled",
 		"Tauri",
@@ -337,6 +337,22 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 		"Embedded",
 		"CocoonNode",
 		"TauriIPC",
+		"Static,ExtensionHost",
+	),
+	(
+		"Grove",
+		"Tauri",
+		"Static",
+		"GroveWasm",
+		"TauriIPC",
+		"Static,ExtensionHost",
+	),
+	(
+		"GroveWeb",
+		"Browser",
+		"Bundled",
+		"GroveWasm",
+		"WebSocketDirect",
 		"Static,ExtensionHost",
 	),
 	(
@@ -956,23 +972,25 @@ pub fn Uses_Shims(Route:&Struct) -> bool {
 	)
 }
 
-/// Whether the route needs Mountain's localhost HTTP plugin (`Static`, `Sky`,
-/// `Bundled`); `Embedded` loads Tauri assets and `Server` loads the Node
-/// server URL instead.
+/// Whether the route needs Mountain's localhost HTTP plugin (`Shell=Tauri`
+/// with `Static`, `Sky` or `Bundled` workbench); `Embedded` loads Tauri assets,
+/// `Server` loads the Node server URL, and Browser/Node/Electron shells have no
+/// Tauri localhost plugin.
 pub fn Uses_Localhost(Route:&Struct) -> bool {
-	!matches!(
-		Route.Workbench,
-		Workbench::Enum::Embedded
-			| Workbench::Enum::Server
-			| Workbench::Enum::RemoteWeb
-			| Workbench::Enum::None
-	)
+	Route.Shell == Shell::Enum::Tauri
+		&& matches!(
+			Route.Workbench,
+			Workbench::Enum::Static
+				| Workbench::Enum::Sky
+				| Workbench::Enum::Bundled
+		)
 }
 
-/// Whether the route opens a workbench window (`Workbench` is not `None` and
-/// the shell is not the pure `Node` server).
+/// Whether the route opens a Tauri workbench window (`Shell=Tauri` and
+/// `Workbench` is not `None`; Browser/Node/Electron shells never build a Tauri
+/// window).
 pub fn Opens_Window(Route:&Struct) -> bool {
-	Route.Workbench != Workbench::Enum::None && Route.Shell != Shell::Enum::Node
+	Route.Shell == Shell::Enum::Tauri && Route.Workbench != Workbench::Enum::None
 }
 
 /// Whether the route serves the vanilla `IMainProcessService`/`ChannelClient`
