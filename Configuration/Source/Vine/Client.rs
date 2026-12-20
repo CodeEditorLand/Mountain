@@ -1,19 +1,19 @@
 //! # Mountain::Vine::Client: Vine client atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Vine client atoms called directly as `Vine::Client::X::Fn(...)`:
-//! `CheckSideCarHealth`, `ConnectToSideCar`, `DisconnectFromSideCar`,
-//! `IsClientConnected`, `IsShuttingDown`, `MarkShutdown`,
-//! `PublishNotification`, `PublishNotificationFromMux`, `SendNotification`,
-//! `SendRequest`, `Shared` (connection pool, broadcast, shutdown flag),
-//! `SubscribeNotifications`, `SubscriberCount`, `TryConnectSingle` and
-//! `WaitForClientConnection`.
+//! - Declares the Vine client children: `CheckSideCarHealth`,
+//!   `ConnectToSideCar`, `DisconnectFromSideCar`, `IsClientConnected`,
+//!   `IsShuttingDown`, `MarkShutdown`, `PublishNotification`,
+//!   `PublishNotificationFromMux`, `SendNotification`, `SendRequest`, `Shared`,
+//!   `SubscribeNotifications`, `SubscriberCount`, `TryConnectSingle` and
+//!   `WaitForClientConnection`.
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   client operation.
+//! - Nothing at this level: declaration file; each child owns one client
+//!   operation or placeholder.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
@@ -32,13 +32,13 @@ pub mod IsClientConnected;
 /// Reports whether the client is marked for shutdown.
 pub mod IsShuttingDown;
 
-/// Marks the client for shutdown, preventing new requests.
+/// Marks the Vine client for shutdown.
 pub mod MarkShutdown;
 
-/// Publishes a notification to the broadcast channel.
+/// Legacy no-op fan-out stub kept for path compatibility.
 pub mod PublishNotification;
 
-/// Publishes a notification from the streaming multiplexer.
+/// Legacy no-op multiplexer fan-out stub kept for path compatibility.
 pub mod PublishNotificationFromMux;
 
 /// Sends a fire-and-forget notification to the sidecar.
@@ -47,7 +47,7 @@ pub mod SendNotification;
 /// Sends a request to the sidecar and awaits a response.
 pub mod SendRequest;
 
-/// Shared client state (connection pool, broadcast, shutdown flag).
+/// Path-preserving placeholder for the canonical shared client state.
 pub mod Shared;
 
 /// Subscribes to the notification broadcast channel.
