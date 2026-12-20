@@ -1,15 +1,21 @@
 //! # WindowDialogs::ShowInputBox: ask for one line of input
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds an `InputBox` from the first parameter - prompt, placeholder and
-//! their siblings - and forwards it to the environment.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   builds an `InputBox` from the first parameter's `password`, `placeHolder`,
+//!   `prompt` and `value` fields, asks `Environment.ShowInputBox`, and returns
+//!   the entered text or `null`.
+//! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A required prompt: every field of the box is optional and absent fields
-//!   stay absent, so the dialog is never filled in with a placeholder the
-//!   caller did not ask for.
+//! - `IgnoreFocusOut` and `Title` are always `None`; `IsPassword` is always
+//!   `Some(<Flag>)` and defaults to `Some(false)`.
+//! - Absent text fields stay `None` rather than becoming `""` (mechanism:
+//!   `Texted` + `Map`).
+//! - A missing first parameter leaves every text field `None`.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -18,6 +24,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Show an input box built from the first parameter and return its text.
 pub async fn Fn(
 	RequestID:u64,
 

@@ -1,13 +1,20 @@
 //! # WindowDialogs::ShowSaveDialog: ask where to save
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shows the save dialog with the caller's options and returns the chosen path.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   builds a `SaveDialog` from the first parameter's `title` and asks
+//!   `Environment.ShowSaveDialog`; returns the chosen path as a `file://`
+//!   URI, or `null` when cancelled.
+//! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A cancel read as a failure: a dismissed dialog returns `null` through a
-//!   success arm, so cancelling is not an error the extension has to catch.
+//! - Only `title` is read from `Params`; every other dialog option stays at its
+//!   `Default`.
+//! - A missing `title` leaves `Title` as `None` (mechanism: `Texted` + `Map`).
+//! - The reply is a `file://` URI, not a bare path.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -16,6 +23,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Show the save dialog and return the chosen URI.
 pub async fn Fn(
 	RequestID:u64,
 

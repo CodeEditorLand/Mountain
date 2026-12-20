@@ -1,15 +1,21 @@
 //! # WindowDialogs::CreateWebviewPanel: create a webview panel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits the panel creation with its view type, title and a handle derived from
-//! the current time, and returns the handle to the caller.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://webview/create` with `{handle, preserveFocus, title,
+//!   viewColumn, viewType}` and replies `{ "handle": <Handle> }`.
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"webview.createPanel: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A handle from a clock: the identifier is the current time in milliseconds,
-//!   so two panels created in the same millisecond would receive the same
-//!   handle.
+//! - `handle` is the current Unix time in milliseconds; two panels created in
+//!   the same millisecond receive the same handle.
+//! - `handle` falls back to `0` when the clock precedes the epoch.
+//! - Missing `viewType` or `title` defaults to `""`; missing `preserveFocus`
+//!   defaults to `false` (mechanism: `Or`).
+//! - A missing `viewColumn` is sent as JSON `null`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +24,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://webview/create` and return the time-based handle.
 pub fn Fn(
 	RequestID:u64,
 

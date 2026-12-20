@@ -1,14 +1,18 @@
 //! # WindowDialogs::ApplyEdit: ask the editor to apply edits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://editor/applyEdits` with the document URI and the edit list.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://editor/applyEdits` with `{edits, uri}` and replies `{
+//!   "success": true }`.
+//! - `MUST` treat a missing `edits` as `[]` (mechanism: `Or`).
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"editor.applyEdits: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so an
-//!   `sky://editor/applyEdits` the editor never received is returned as
-//!   JSON-RPC error -32000 instead of `{ "success": true }`.
+//! - A missing `uri` defaults to `""` (mechanism: `Text_Nested`).
+//! - Delivery only: does not wait for the editor to apply the edits.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -17,6 +21,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://editor/applyEdits` for the requested URI and edit list.
 pub fn Fn(
 	RequestID:u64,
 

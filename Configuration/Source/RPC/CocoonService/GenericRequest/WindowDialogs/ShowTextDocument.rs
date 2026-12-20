@@ -1,15 +1,24 @@
-//! # WindowDialogs::ShowTextDocument: open a document and place the cursor
+//! # WindowDialogs::ShowTextDocument: open a document in a view column
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://editor/openDocument` with the URI, view column and whether
-//! focus is preserved.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://editor/openDocument` with `{preserveFocus, uri, viewColumn}`
+//!   and replies `{ "success": true }`.
+//! - `MUST` add `2` to the requested `viewColumn` before emitting (mechanism:
+//!   `Map`).
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"editor.showTextDocument: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message
-//!   the renderer never received comes back as JSON-RPC error -32000 instead of
-//!   `{ "success": true }`.
+//! - Does not place the cursor or select a range; only the document URI, view
+//!   column and focus flag are sent.
+//! - A missing `uri` defaults to `""` (mechanism: `Text_Nested`).
+//! - A missing or non-integer `viewColumn` stays `None` and is sent as JSON
+//!   `null` (mechanism: `Signed`).
+//! - A missing or non-boolean `preserveFocus` defaults to `false` (mechanism:
+//!   `Flagged` + `Or`).
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +27,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://editor/openDocument` with the shifted view column.
 pub fn Fn(
 	RequestID:u64,
 

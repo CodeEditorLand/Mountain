@@ -1,14 +1,20 @@
 //! # WindowDialogs::ShowOpenDialog: ask for files to open
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shows the open dialog with the caller's options and returns the chosen URIs.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   builds an `OpenDialog` from the first parameter's `title` and asks
+//!   `Environment.ShowOpenDialog`; returns the chosen paths as `file://` URIs
+//!   or `[]` when cancelled.
+//! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A cancel read as a failure: a dismissed dialog returns an empty selection
-//!   through a success arm, so cancelling is not an error the extension has to
-//!   catch.
+//! - Only `title` is read from `Params`; every other dialog option stays at its
+//!   `Default`.
+//! - A missing `title` leaves `Title` as `None` (mechanism: `Texted` + `Map`).
+//! - URIs are built with `format!("file://{}", path.display())`.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -17,6 +23,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Show the open dialog and return the chosen URIs.
 pub async fn Fn(
 	RequestID:u64,
 

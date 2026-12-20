@@ -1,14 +1,17 @@
 //! # WindowDialogs::SetStatusBarText: update a status bar item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://statusbar/update` with the item id and its new text.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://statusbar/update` with `{id, text}` and replies `{ "success":
+//!   true }`.
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"statusbar.setText: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message
-//!   the renderer never received comes back as JSON-RPC error -32000 instead of
-//!   `{ "success": true }`.
+//! - Missing `itemId` or `text` defaults to `""` (mechanism: `Or`).
+//! - Delivery only: does not check that the item exists.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -17,6 +20,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://statusbar/update` for the requested item and text.
 pub fn Fn(
 	RequestID:u64,
 

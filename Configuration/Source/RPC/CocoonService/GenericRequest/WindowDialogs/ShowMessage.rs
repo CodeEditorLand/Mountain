@@ -1,15 +1,20 @@
 //! # WindowDialogs::ShowMessage: show a message and return the choice
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a message, its severity and its optional pick list to the
-//! environment, and returns the item the user selected, if any.
+//! - `Fn(<RequestID>, <Params>, <Environment>, <Severity>) ->
+//!   Response<GenericResponse>`: forwards `message` and optional `items` to
+//!   `Environment.ShowMessage` with `<Severity>`, and returns `{
+//!   "selectedItem": <Selected> }` or `null`.
+//! - `MUST` treat `items` as absent unless it is a non-empty array (mechanism:
+//!   `Filtered`).
+//! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty pick list: `items` is filtered to a non-empty array before it is
-//!   forwarded, so an empty array is treated as no pick list rather than as a
-//!   pick list with nothing in it.
+//! - A missing `message` defaults to `""` (mechanism: `Or`).
+//! - Severity is chosen by the caller and not read from `Params`.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -18,6 +23,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Forward the message and optional pick list and return the selection.
 pub async fn Fn(
 	RequestID:u64,
 

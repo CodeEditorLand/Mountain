@@ -1,15 +1,18 @@
 //! # WindowDialogs::OpenExternal: hand a URL to the system
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://native/openExternal` with the URL taken from a bare string or a
-//! `url` field, then replies `{ "success": true }`.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://native/openExternal` with `{url}` and replies `{ "success":
+//!   true }`.
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"native.openExternal: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so a URL the
-//!   shell never received is returned as JSON-RPC error -32000 instead of `{
-//!   "success": true }`.
+//! - `url` is read from a bare string or a `url` field; a missing value
+//!   defaults to `""` (mechanism: `Text_Value`).
+//! - Delivery only: does not validate the URL scheme or wait for the shell.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +21,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://native/openExternal` for the requested URL.
 pub fn Fn(
 	RequestID:u64,
 

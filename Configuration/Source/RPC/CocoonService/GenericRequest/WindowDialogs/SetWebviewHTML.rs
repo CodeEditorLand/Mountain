@@ -1,14 +1,19 @@
 //! # WindowDialogs::SetWebviewHTML: replace a webview's HTML
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://webview/set-html` with the webview handle and the new HTML.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://webview/set-html` with `{handle, html}` and replies `{
+//!   "success": true }`.
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"webview.setHtml: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message
-//!   the renderer never received comes back as JSON-RPC error -32000 instead of
-//!   `{ "success": true }`.
+//! - A missing or non-integer `handle` defaults to `0` (mechanism: `Numbered` +
+//!   `Or`).
+//! - A missing `html` defaults to `""` (mechanism: `Or`).
+//! - Delivery only: does not check that the handle exists.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -17,6 +22,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://webview/set-html` for the requested handle and HTML.
 pub fn Fn(
 	RequestID:u64,
 

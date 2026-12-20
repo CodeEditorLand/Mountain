@@ -1,15 +1,18 @@
 //! # WindowDialogs::OpenDocument: open a document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://editor/openDocument` with the document URI and the requested
-//! view column.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://editor/openDocument` with `{uri, viewColumn}` and replies `{
+//!   "success": true }`.
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"editor.openDocument: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message
-//!   the renderer never received comes back as JSON-RPC error -32000 instead of
-//!   `{ "success": true }`.
+//! - A missing `uri` defaults to `""` (mechanism: `Text_Nested`).
+//! - A missing or non-integer `viewColumn` is sent as JSON `null` (mechanism:
+//!   `Signed`).
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +21,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://editor/openDocument` for the requested URI and view column.
 pub fn Fn(
 	RequestID:u64,
 

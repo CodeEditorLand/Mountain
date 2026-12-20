@@ -1,15 +1,18 @@
 //! # WindowDialogs::SaveAll: save every dirty document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://editor/saveAll`, carrying whether untitled documents are
-//! included.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   emits `sky://editor/saveAll` with `{includeUntitled}` and replies `{
+//!   "success": true }`.
+//! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and `"editor.saveAll: <Error>"` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message
-//!   the renderer never received comes back as JSON-RPC error -32000 instead of
-//!   `{ "success": true }`.
+//! - A missing or non-boolean `includeUntitled` defaults to `false` (mechanism:
+//!   `Flagged` + `Or`).
+//! - Delivery only: does not wait for documents to be written.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +21,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Emit `sky://editor/saveAll` with the include-untitled flag.
 pub fn Fn(
 	RequestID:u64,
 
