@@ -1,21 +1,26 @@
-//! # Mountain::RunTime::Shutdown::Shutdown
+//! # Mountain::RunTime::Shutdown::Shutdown: shutdown orchestrator
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Top-level shutdown orchestrator: emits `sky://lifecycle/willShutdown` so
-//! Wind/Sky can flush dirty editors and dispose sockets, then runs
-//! `ShutdownWithRecovery` and logs the outcome.
+//! - `Shutdown()`: emits `sky://lifecycle/willShutdown` with
+//!   `{"reason":"quit"}`, then runs `ShutdownWithRecovery` and logs the
+//!   outcome.
+//! - `MUST` still run `ShutdownWithRecovery` when the emit fails (mechanism:
+//!   `match` logs the emit error and falls through).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: emission and recovery failures are logged only.
+//! - Does not return or propagate errors: emit and recovery failures are logged
+//!   only.
+//! - Does not wait for listeners to acknowledge `sky://lifecycle/willShutdown`.
 
 use tauri::Emitter;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-	/// shutdown.
+	/// Emits `sky://lifecycle/willShutdown`, then runs `ShutdownWithRecovery`
+	/// and logs the outcome.
 	pub async fn Shutdown(&self) {
 		dev_log!(
 			"lifecycle",

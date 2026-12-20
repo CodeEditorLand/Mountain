@@ -1,21 +1,30 @@
-//! # Mountain::RunTime::Shutdown::ShutdownCocoonWithRetry
+//! # Mountain::RunTime::Shutdown::ShutdownCocoonWithRetry: Cocoon shutdown
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends `$shutdown` over gRPC to Cocoon (3 attempts, 500 ms settle on success,
-//! 1 s between retries), marks the Vine client shutting down, then hard-kills
-//! the child regardless so a gRPC failure never orphans it on port 50052.
+//! - `ShutdownCocoonWithRetry() -> Result<(), Error_Common::Enum>`: sends
+//!   `$shutdown` to sidecar `cocoon-main` over the IPC provider up to 3
+//!   attempts, waiting 500 ms after a successful send and 1 s between failed
+//!   attempts.
+//! - `MUST` mark the Vine client shutting down and hard-kill the Cocoon child
+//!   after the attempts, even when the graceful notification fails (mechanism:
+//!   `Vine::Client::MarkShutdown::Fn` and `CocoonManagement::HardKillCocoon`
+//!   run before the return).
+//! - Refuses an exhausted graceful shutdown with the last `Error_Common::Enum`
+//!   error (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - All attempts failing: the last `Common::Enum` error (or `Unknown` naming
-//!   the exhausted retries); the hard-kill still runs.
+//! - Does not guarantee Cocoon exits from `$shutdown`: the hard-kill always
+//!   runs.
+//! - Does not guarantee the `Unknown` fallback error is returned: the loop
+//!   always runs at least once, so `LastError` is `Some` on failure.
 
 use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::Provider::Trait as _,
 };
@@ -23,8 +32,15 @@ use Common::{
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-	/// Shutdowns cocoon with retry.
-	pub async fn ShutdownCocoonWithRetry(&self) -> Result<(), Common::Enum> {
+	/// Sends `$shutdown` to Cocoon with up to 3 attempts, marks the Vine client
+	/// shutting down, hard-kills the child, and reports the graceful outcome.
+	///
+	/// # Errors
+	///
+	/// Returns the last IPC error when no attempt succeeds.
+	pub async fn ShutdownCocoonWithRetry(
+		&self,
+	) -> Result<(), Error_Common::Enum> {
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> =
 			self.Environment.Require();
 
@@ -34,7 +50,7 @@ impl ApplicationRunTime {
 
 		let mut GracefulOk = false;
 
-		let mut LastError:Option<Common::Enum> = None;
+		let mut LastError:Option<Error_Common::Enum> = None;
 
 		while Attempts < MaximumAttempts {
 			match IPCProvider
@@ -83,15 +99,15 @@ impl ApplicationRunTime {
 		// the dead socket and logging a false-positive `Connection refused`.
 		Vine::Client::MarkShutdown::Fn();
 
-		// Atom I6: always reap the child after the graceful attempt. No-op if
-		// the child already exited from $shutdown.
+		// Always reap the child after the graceful attempt; no-op if the child
+		// already exited from $shutdown.
 		crate::ProcessManagement::CocoonManagement::HardKillCocoon().await;
 
 		if GracefulOk {
 			Ok(())
 		} else {
 			Err(LastError.unwrap_or_else(|| {
-				Common::Enum::Unknown {
+				Error_Common::Enum::Unknown {
 					Description:"Failed to shutdown Cocoon after maximum \
 					             retries"
 						.to_string(),

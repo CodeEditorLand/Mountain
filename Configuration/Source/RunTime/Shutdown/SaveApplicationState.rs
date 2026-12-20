@@ -1,18 +1,25 @@
-//! # Mountain::RunTime::Shutdown::SaveApplicationState
+//! # Mountain::RunTime::Shutdown::SaveApplicationState: state persistence
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Persists the global memento to disk before the runtime tears down through
-//! `MementoSaver::Fn` (parent directory created, pretty JSON written to a
-//! temp file then atomically renamed over the target).
+//! - `SaveApplicationState() -> Result<(), Error_Common::Enum>`: reads the
+//!   global memento and its path, then persists them through
+//!   `MementoSaver::Fn`.
+//! - `MUST` write a sibling `json.tmp` file and rename it over the target so a
+//!   crash mid-write leaves the previous memento intact (mechanism:
+//!   `MementoSaver::Fn`).
+//! - Refuses directory, serialisation, write or rename failures with
+//!   `FileSystemIO` or `SerializationError` (mechanism: `Result` propagated
+//!   from `MementoSaver::Fn`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Directory, serialisation, write or rename failures: `FileSystemIO` /
-//!   `SerializationError` from `MementoSaver`; a non-atomic overwrite (a crash
-//!   mid-write must leave the previous memento intact).
+//! - Does not fsync the temporary file or directory: `MementoSaver` does not,
+//!   so durability across power loss is not guaranteed.
+//! - Does not validate the memento path or contents beyond what `MementoSaver`
+//!   checks.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::{
 	ApplicationState::Internal::Persistence::MementoSaver,
@@ -22,7 +29,13 @@ use crate::{
 
 impl ApplicationRunTime {
 	/// Saves application state atomically through `MementoSaver`.
-	pub async fn SaveApplicationState(&self) -> Result<(), Common::Enum> {
+	///
+	/// # Errors
+	///
+	/// Returns `Error_Common::Enum::FileSystemIO` or `SerializationError` from
+	/// `MementoSaver::Fn` when the directory, write, rename or serialisation
+	/// fails.
+	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
 			"[ApplicationRunTime] Saving application state..."
@@ -34,6 +47,6 @@ impl ApplicationRunTime {
 		let GlobalMementoPath =
 			self.Environment.ApplicationState.GlobalMementoPath.lock().clone();
 
-		MementoSaver::Fn(&GlobalMementoPath, &GlobalMemento)
+		MementoSaver::Fn(&GlobalMementoPath, &GlobalMemento).await
 	}
 }

@@ -1,20 +1,25 @@
-//! # Mountain::RunTime::Shutdown::DisposeTerminalsSafely
+//! # Mountain::RunTime::Shutdown::DisposeTerminalsSafely: terminal disposal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disposes every active PTY through
-//! `Terminal::Provider::Trait::DisposeTerminal`, collecting per-terminal errors
-//! so the loop never aborts early.
+//! - `DisposeTerminalsSafely() -> Result<(), Error_Common::Enum>`: scans
+//!   `ActiveTerminals` and disposes every active terminal through
+//!   `Terminal::Provider::Trait::DisposeTerminal`, collecting per-terminal
+//!   errors so the loop never aborts early.
+//! - Refuses any disposal error with `Error_Common::Enum::Unknown` naming the
+//!   error count and the per-terminal error list (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any disposal errors: `Common::Enum::Unknown` summarising count and list.
+//! - Does not surface a failed `ActiveTerminals` scan: the scan result is
+//!   discarded (`let _`), so a failed scan looks like zero terminals.
+//! - Does not retry a failed disposal.
 
 use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
@@ -22,8 +27,15 @@ use Common::{
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-	/// Disposes terminals safely.
-	pub async fn DisposeTerminalsSafely(&self) -> Result<(), Common::Enum> {
+	/// Disposes every active terminal, collecting per-terminal errors.
+	///
+	/// # Errors
+	///
+	/// Returns `Error_Common::Enum::Unknown` naming the count and list of
+	/// terminals whose disposal failed.
+	pub async fn DisposeTerminalsSafely(
+		&self,
+	) -> Result<(), Error_Common::Enum> {
 		let Capability:Arc<dyn Terminal::Provider::Trait> =
 			self.Environment.Require();
 
@@ -70,7 +82,7 @@ impl ApplicationRunTime {
 		}
 
 		if !DisposalErrors.is_empty() {
-			Err(Common::Enum::Unknown {
+			Err(Error_Common::Enum::Unknown {
 				Description:format!(
 					"Terminal disposal completed with {} errors: {:?}",
 					DisposalErrors.len(),

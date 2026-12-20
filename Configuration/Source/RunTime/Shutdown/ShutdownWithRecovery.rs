@@ -1,23 +1,32 @@
-//! # Mountain::RunTime::Shutdown::ShutdownWithRecovery
+//! # Mountain::RunTime::Shutdown::ShutdownWithRecovery: recoverable shutdown
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Robust shutdown that continues across individual service failures: Cocoon
-//! retry → terminal disposal → state save → flush, collecting errors into one
-//! summary.
+//! - `ShutdownWithRecovery() -> Result<(), Error_Common::Enum>`: runs Cocoon
+//!   shutdown, terminal disposal, state save and pending-operation flush in
+//!   that order.
+//! - `MUST` run every step even when an earlier step fails (mechanism: each
+//!   `match` records the error and continues).
+//! - Refuses any sub-step failure with `Error_Common::Enum::Unknown` naming the
+//!   error count and list (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any sub-step failure: aggregated into `Common::Enum::Unknown` naming the
-//!   count and list; all steps still run.
+//! - Does not collect the flush outcome: `FlushPendingOperations` returns no
+//!   error.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-	/// Shutdowns with recovery.
-	pub async fn ShutdownWithRecovery(&self) -> Result<(), Common::Enum> {
+	/// Runs every shutdown step, collecting errors into one summary.
+	///
+	/// # Errors
+	///
+	/// Returns `Error_Common::Enum::Unknown` naming the count and list of
+	/// steps that failed.
+	pub async fn ShutdownWithRecovery(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
 			"[ApplicationRunTime] Initiating robust shutdown with recovery..."
@@ -87,7 +96,7 @@ impl ApplicationRunTime {
 		self.FlushPendingOperations().await;
 
 		if !ShutdownErrors.is_empty() {
-			Err(Common::Enum::Unknown {
+			Err(Error_Common::Enum::Unknown {
 				Description:format!(
 					"Shutdown completed with {} errors: {:?}",
 					ShutdownErrors.len(),

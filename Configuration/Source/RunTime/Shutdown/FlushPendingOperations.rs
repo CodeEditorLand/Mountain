@@ -1,21 +1,23 @@
-//! # Mountain::RunTime::Shutdown::FlushPendingOperations
+//! # Mountain::RunTime::Shutdown::FlushPendingOperations: pending-request flush
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Drains pending UI requests and replies to each awaiting caller with a
-//! `Common::Enum::Unknown { Description: "Application shutting down" }` error
-//! so they unblock cleanly.
+//! - `FlushPendingOperations()`: drains the `PendingUserInterfaceRequest` map
+//!   and replies to every awaiting caller with `Error_Common::Enum::Unknown`
+//!   carrying `Description: "Application shutting down"`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: send failures on dropped receivers are ignored.
+//! - Does not guarantee the awaiting caller observes the error: a send to a
+//!   dropped receiver is ignored.
+//! - Does not wait for callers to process the reply.
 
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-	/// Flushs pending operations.
+	/// Drains pending UI requests and replies to each with a shutdown error.
 	pub async fn FlushPendingOperations(&self) {
 		dev_log!(
 			"lifecycle",
@@ -30,7 +32,7 @@ impl ApplicationRunTime {
 			.lock();
 
 		for (_RequestIdentifier, Sender) in PendingRequestsGuard.drain() {
-			let _ = Sender.send(Err(Common::Enum::Unknown {
+			let _ = Sender.send(Err(Error_Common::Enum::Unknown {
 				Description:"Application shutting down".to_string(),
 			}));
 		}
