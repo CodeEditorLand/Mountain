@@ -9,7 +9,9 @@
 //!   `Windows` (`grove`/`cocoon`) and `Workspace`.
 //! - Under `Water_Generated`, declares `Dispatch`: the adapter classifying
 //!   surfaces against `Generated::RPC` into `Handler`, `Gap` and `Discard`
-//!   outcomes.
+//!   outcomes, and `Gate`: the route gate checking all 545 dispatch rows,
+//!   the 3 explicit gap shapes, `Passthrough` classification and silent
+//!   nulls.
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits
@@ -32,6 +34,11 @@ pub mod Configuration;
 /// `Water_Generated`).
 #[cfg(feature = "Water_Generated")]
 pub mod Dispatch;
+
+/// Generated RPC route gate over dispatch rows, gap shapes, `Passthrough`
+/// classification and silent nulls (gated behind `Water_Generated`).
+#[cfg(feature = "Water_Generated")]
+pub mod Gate;
 
 /// Debug-Adapter-Protocol handle (gated behind `debug-protocol`).
 pub mod Debug;

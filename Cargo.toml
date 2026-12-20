@@ -261,3 +261,11 @@ path = "Test/ProviderLookup.rs"
 [[test]]
 name = "RPC_Dispatch"
 path = "Test/RPC_Dispatch.rs"
+
+[[test]]
+name = "RPC_Route_Gate"
+path = "Test/RPC_Route_Gate.rs"
+
+[[test]]
+name = "Discard"
+path = "Test/Discard.rs"

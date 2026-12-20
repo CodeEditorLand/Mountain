@@ -1,0 +1,1781 @@
+{
+  "classified": {
+    "ExtHostRPC/ExtHostAiEmbeddingVectorShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostAiRelatedInformationShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostAiSettingsSearchShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostAuthenticationShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostBrowserTunnelProxyShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostBrowsersShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostChatArtifactIntegrationsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostChatContextShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostChatDebugShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostChatOutputRendererShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostChatQuotaShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostChatSessionsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostCodeMapperShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostCommandsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostCommentThreadsViewShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostCommentsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostConfigurationShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostCustomEditorsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDataChannelsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDebugServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDecorationsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDiagnosticsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDocumentContentProvidersShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDocumentSaveParticipantShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDocumentsAndEditorsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostDocumentsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostEditorInsetsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostEditorsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostEmbeddingsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostExtensionServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostFileSystemEventServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostFileSystemInfoShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostFileSystemShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostHeapServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostInteractiveShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLabelServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLanguageFeaturesShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLanguageModelToolsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLanguageModelsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLanguagesShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLocalizationShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostLogLevelServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostManagedSocketsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostMcpShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostMeteredConnectionShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookDocumentsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookEditorsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookKernelsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookRenderersShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostNotebookShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostOutputServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostPowerShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostProfileContentHandlersShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostProgressShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostQuickDiffShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostQuickOpenShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostSCMShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostSearchShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostSecretStateShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostShareShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostSpeechShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostStatusBarShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostStorageShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTaskShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTelemetryShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTerminalServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTerminalShellIntegrationShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTestingShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostThemingShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTimelineShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTreeViewsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostTunnelServiceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostUriOpenersShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostUrlsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostWebviewPanelsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostWebviewViewsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostWebviewsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostWindowShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/ExtHostWorkspaceShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/IChatAgentProgressShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/IExtHostEditorTabsShape": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_RPC_Shape",
+      "to": "Cocoon"
+    },
+    "ExtHostRPC/MainThreadAiEmbeddingVectorShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadAiRelatedInformationShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadAiSettingsSearchShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadAuthenticationShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadBrowserTunnelProxyShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadBrowsersShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadBulkEditsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatArtifactIntegrationsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatContextShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatDebugShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatInputNotificationShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatOutputRendererShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatQuotaShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatSessionsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadChatStatusShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadClipboardShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadCodeMapperShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadCommandsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadCommentThreadsViewShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadCommentsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadConfigurationShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadConsoleShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadCustomEditorsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDataChannelsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDebugServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDecorationsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDiaglogsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDiagnosticsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDocumentContentProvidersShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDocumentDiffShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDocumentsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadDownloadServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadEditorInsetsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadEditorTabsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadEmbeddingsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadErrorsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadExtensionServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadFileSystemEventServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadFileSystemShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadGitHubShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadInteractiveShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLabelServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLanguageFeaturesShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLanguageModelToolsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLanguageModelsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLanguagesShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLocalizationShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadLoggerShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadManagedSocketsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadMcpShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadMessageServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadMeteredConnectionShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadNotebookDocumentsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadNotebookEditorsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadNotebookKernelsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadNotebookRenderersShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadNotebookShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadOutputServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadPowerShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadProfileContentHandlersShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadProgressShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadQuickDiffShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadQuickOpenShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadRemoteAgentHostsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadSCMShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadSearchShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadSecretStateShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadShareShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadSpeechShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadStatusBarShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadStorageShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTaskShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTelemetryShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTerminalServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTerminalShellIntegrationShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTestingShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTextEditorsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadThemingShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTimelineShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTreeViewsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadTunnelServiceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadUriOpenersShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadUrlsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadWebviewPanelsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadWebviewViewsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadWebviewsShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadWindowShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "ExtHostRPC/MainThreadWorkspaceShape": {
+      "classification": "Gap",
+      "reason": "MainThread_Service_Unserved"
+    },
+    "Node/child_process": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "Node/crypto": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "Node/fs": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "Node/http": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "Node/net": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "Node/os": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "Node/worker_threads": {
+      "classification": "Relay",
+      "reason": "Node_Builtin_Runs_In_ExtHost",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/authentication/getAccounts": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/authentication/getSession": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/authentication/onDidChangeSessions": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/authentication/registerAuthenticationProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/chat/createChatParticipant": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/commands/executeCommand": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/commands/getCommands": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/commands/registerCommand": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/commands/registerTextEditorCommand": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/activeDebugConsole": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/activeDebugSession": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/activeStackItem": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/asDebugSourceUri": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/breakpoints": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/onDidChangeActiveDebugSession": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/onDidChangeActiveStackItem": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/onDidChangeBreakpoints": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/onDidStartDebugSession": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/debug/onDidTerminateDebugSession": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/appHost": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/appName": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/appRoot": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/asExternalUri": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/clipboard": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/createTelemetryLogger": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/isAppPortable": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/isNewAppInstall": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/isTelemetryEnabled": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/language": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/logLevel": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/machineId": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/onDidChangeLogLevel": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/onDidChangeShell": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/onDidChangeTelemetryEnabled": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/openExternal": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/remoteName": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/sessionId": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/shell": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/uiKind": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/env/uriScheme": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/extensions/all": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/extensions/onDidChange": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/l10n/bundle": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/l10n/uri": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/createLanguageStatusItem": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/match": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/onDidChangeDiagnostics": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerCallHierarchyProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerCodeActionsProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerCodeLensProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerColorProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerCompletionItemProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDeclarationProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDefinitionProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentDropEditProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentFormattingEditProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentHighlightProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentLinkProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentPasteEditProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentSemanticTokensProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerDocumentSymbolProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerEvaluatableExpressionProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerFoldingRangeProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerHoverProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerImplementationProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerInlayHintsProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerInlineCompletionItemProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerInlineValuesProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerLinkedEditingRangeProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerMultiDocumentHighlightProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerNewSymbolNamesProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerOnTypeFormattingEditProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerReferenceProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerRenameProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerSelectionRangeProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerSignatureHelpProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerStructuralDiffProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerTypeDefinitionProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerTypeHierarchyProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/registerWorkspaceSymbolProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/setLanguageConfiguration": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/languages/setTextDocumentLanguage": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/invokeTool": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/onDidChangeChatModels": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/registerLanguageModelChatProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/registerMcpServerDefinitionProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/registerTool": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/selectChatModels": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/lm/tools": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/notebooks/createNotebookController": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/notebooks/createRendererMessaging": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/scm/createSourceControl": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/scm/inputBox": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/tasks/onDidEndTask": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/tasks/onDidEndTaskProcess": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/tasks/onDidStartTask": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/tasks/onDidStartTaskProcess": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/tasks/taskExecutions": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/activeColorTheme": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/activeNotebookEditor": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/activeTerminal": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/activeTextEditor": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/createOutputChannel": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/createTreeView": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/createWebviewPanel": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeActiveColorTheme": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeActiveNotebookEditor": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeActiveTerminal": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeActiveTextEditor": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeNotebookEditorSelection": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeTerminalShellIntegration": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeTerminalState": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeTextEditorOptions": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeTextEditorSelection": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeTextEditorViewColumn": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeTextEditorVisibleRanges": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeVisibleNotebookEditors": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeVisibleTextEditors": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidChangeWindowState": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidCloseTerminal": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidEndTerminalShellExecution": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidOpenTerminal": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/onDidStartTerminalShellExecution": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/registerCustomEditorProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/registerFileDecorationProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/registerTreeDataProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/registerUriHandler": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/registerWebviewPanelSerializer": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/registerWebviewViewProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showErrorMessage": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showInformationMessage": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showInputBox": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showOpenDialog": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showQuickPick": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showSaveDialog": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showWarningMessage": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/showWorkspaceFolderPick": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/state": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/tabGroups": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/terminals": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/visibleNotebookEditors": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/visibleTextEditors": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/withProgress": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/window/withScmProgress": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/applyEdit": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/createFileSystemWatcher": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/decode": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/encode": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/findFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/fs": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/isAgentManaged": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/isTrusted": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/name": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/notebookDocuments": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidChangeConfiguration": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidChangeNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidChangeTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidChangeWorkspaceFolders": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidCloseNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidCloseTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidCreateFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidDeleteFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidGrantWorkspaceTrust": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidOpenNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidOpenTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidRenameFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidSaveNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onDidSaveTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onWillCreateFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onWillDeleteFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onWillRenameFiles": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onWillSaveNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/onWillSaveTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/openNotebookDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/openTextDocument": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/registerFileSystemProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/registerNotebookSerializer": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/registerTextDocumentContentProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/registerTimelineProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/registerWorkspaceTimelineProvider": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/rootPath": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/save": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/saveAll": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/saveAs": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/textDocuments": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/updateWorkspaceFolders": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/workspaceFile": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    },
+    "VSCodeAPI/workspace/workspaceFolders": {
+      "classification": "Relay",
+      "reason": "ExtHost_Cocoon_Owns_VSCode_API",
+      "to": "Cocoon"
+    }
+  }
+}
