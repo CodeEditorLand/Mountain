@@ -1147,6 +1147,16 @@ pub const TILE: &[(&str, &str, &str)] = &[
         "exact",
     ),
     (
+        "Mountain/VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
+        "VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
+        "exact",
+    ),
+    (
+        "Mountain/VSCodeAPI/languages/registerNewSymbolNamesProvider",
+        "VSCodeAPI/languages/registerNewSymbolNamesProvider",
+        "exact",
+    ),
+    (
         "Mountain/VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
         "VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
         "exact",
@@ -1169,6 +1179,11 @@ pub const TILE: &[(&str, &str, &str)] = &[
     (
         "Mountain/VSCodeAPI/languages/registerSignatureHelpProvider",
         "VSCodeAPI/languages/registerSignatureHelpProvider",
+        "exact",
+    ),
+    (
+        "Mountain/VSCodeAPI/languages/registerStructuralDiffProvider",
+        "VSCodeAPI/languages/registerStructuralDiffProvider",
         "exact",
     ),
     (

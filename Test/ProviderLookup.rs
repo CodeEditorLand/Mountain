@@ -15,11 +15,24 @@
 //!   authored `Override::Surfaces` row under `Water_Override`, and that
 //!   `Generated::Index::Contract::Registry::Native`/`Handle` replay a Native
 //!   row.
+//! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
+//!   schema language-feature symbol, the 401 map/dictionary/generated rows, the
+//!   29 `ProviderType` mappings, the 28 Native handlers and the 2 authored
+//!   overrides resolve to the same surface identity; records the 4 unmapped
+//!   schema interface symbols as explicit absence (no invented mapping).
+//! - `MountainParityReceiptIsWrittenAndDeterministic`: writes
+//!   `../Water/Target/receipts/Mountain.json` with parity counts and input
+//!   digests, and asserts the bytes are deterministic.
 //!
 //! ## Limits
 //!
 //! - Reads the committed Water `Target/` receipts; does not regenerate them.
+//! - Writes only `../Water/Target/receipts/Mountain.json`; all other inputs are
+//!   read-only.
 //! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Override rows are read from the checked-in override tree directly so the
+//!   table is verified under `Water_Generated`; override precedence itself is
+//!   asserted only under `Water_Override`.
 
 #![cfg(feature = "Water_Generated")]
 #![allow(
@@ -33,17 +46,24 @@
 )]
 
 use std::{
-	collections::BTreeSet,
+	collections::{BTreeMap, BTreeSet},
 	fs,
 	path::{Path, PathBuf},
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
+use serde_json::{Value, json};
+use sha2::Digest as _;
 use Mountain::{
 	Environment::LanguageFeatureProvider::ProviderLookup,
 	Generated,
 };
+
+#[path = "../Configuration/Override/Surfaces.rs"]
+mod OverrideSurfaces;
+
+#[path = "../Configuration/Override/Matrix.rs"]
+mod OverrideMatrix;
 
 /// Root of the sibling Water `Target/` receipt directory.
 fn WaterTarget() -> PathBuf {
@@ -320,4 +340,942 @@ fn OverrideAndNativeResolution() {
 		ProviderLookup::ResolveNative(ProviderType::Enum::Hover, "[]"),
 		None
 	);
+}
+
+/// Root of Mountain's checked-in generated/override trees.
+fn MountainConfig() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Configuration")
+}
+
+/// Lowercase SHA-256 of a file's bytes.
+fn Digest(Path:&Path) -> String {
+	let Bytes = fs::read(Path)
+		.unwrap_or_else(|Error| panic!("read {}: {}", Path.display(), Error));
+
+	hex::encode(sha2::Sha256::digest(&Bytes))
+}
+
+/// Counts all files and `.rs` files under a directory.
+fn CountFiles(Dir:&Path) -> (usize, usize) {
+	let mut Total = 0usize;
+	let mut Rust = 0usize;
+	let mut Stack = vec![Dir.to_path_buf()];
+
+	while let Some(Current) = Stack.pop() {
+		let Entries = fs::read_dir(&Current).unwrap_or_else(|Error| {
+			panic!("read_dir {}: {}", Current.display(), Error)
+		});
+
+		for Entry in Entries.flatten() {
+			let Path = Entry.path();
+
+			if Path.is_dir() {
+				Stack.push(Path);
+			} else if Path.is_file() {
+				Total += 1;
+
+				if Path.extension().and_then(|Ext| Ext.to_str()) == Some("rs") {
+					Rust += 1;
+				}
+			}
+		}
+	}
+
+	(Total, Rust)
+}
+
+/// Builds the deterministic Mountain parity receipt value.
+fn ReceiptValue() -> Value {
+	let Schema = Json("Schema.json");
+	let Dictionary = Json("Dictionary.json");
+	let Map = Json("Map/Mountain.json");
+	let Shortcuts = Json("Shortcuts.json");
+	let FeatureJson = Json("Generated/Water/ILanguageFeaturesService.json");
+
+	let Interfaces = Schema
+		.get("interfaces")
+		.and_then(Value::as_array)
+		.expect("schema interfaces");
+
+	let Interface = &Interfaces[0];
+
+	let FieldNames:BTreeSet<String> = Interface
+		.get("fields")
+		.and_then(Value::as_array)
+		.expect("schema fields")
+		.iter()
+		.map(|Field| {
+			Field
+				.get("name")
+				.and_then(Value::as_str)
+				.expect("schema field name")
+				.to_string()
+		})
+		.collect();
+
+	let FeatureKeys:BTreeSet<String> = FeatureJson
+		.as_object()
+		.expect("feature map object")
+		.keys()
+		.cloned()
+		.collect();
+
+	let UnmappedFields:Vec<String> =
+		FieldNames.difference(&FeatureKeys).cloned().collect();
+
+	let DictionarySurfaces = Dictionary
+		.get("surfaces")
+		.and_then(Value::as_array)
+		.expect("dictionary surfaces");
+
+	let DictionaryUnique:BTreeSet<String> = DictionarySurfaces
+		.iter()
+		.map(|Surface| {
+			Surface.as_str().expect("dictionary surface").to_string()
+		})
+		.collect();
+
+	let MapFiles =
+		Map.get("files").and_then(Value::as_array).expect("map files");
+
+	let ShortcutRows = Shortcuts
+		.get("shortcuts")
+		.and_then(Value::as_array)
+		.expect("shortcuts");
+
+	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
+
+	let NativeRows =
+		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count();
+
+	let PassthroughRows = GeneratedRows
+		.iter()
+		.filter(|Row| Row.Provider == "Passthrough")
+		.count();
+
+	let Config = MountainConfig();
+
+	let (GeneratedFiles, GeneratedRsFiles) =
+		CountFiles(&Config.join("Generated"));
+
+	let OverrideSurfacesList:Vec<&str> =
+		OverrideSurfaces::SURFACES.iter().map(|Row| Row.Surface).collect();
+
+	let Digests = json!({
+		"Schema.json": Digest(&WaterTarget().join("Schema.json")),
+		"Dictionary.json": Digest(&WaterTarget().join("Dictionary.json")),
+		"Map/Mountain.json": Digest(&WaterTarget().join("Map/Mountain.json")),
+		"Shortcuts.json": Digest(&WaterTarget().join("Shortcuts.json")),
+		"Generated/Water/ILanguageFeaturesService.json": Digest(
+			&WaterTarget().join("Generated/Water/ILanguageFeaturesService.json")
+		),
+		"Configuration/Generated/Surfaces.rs": Digest(
+			&Config.join("Generated/Surfaces.rs")
+		),
+		"Configuration/Generated/ILanguageFeaturesService.rs": Digest(
+			&Config.join("Generated/ILanguageFeaturesService.rs")
+		),
+		"Configuration/Generated/ILanguageFeaturesService.json": Digest(
+			&Config.join("Generated/ILanguageFeaturesService.json")
+		),
+		"Configuration/Generated/Contract.rs": Digest(
+			&Config.join("Generated/Contract.rs")
+		),
+		"Configuration/Generated/Matrix.rs": Digest(
+			&Config.join("Generated/Matrix.rs")
+		),
+		"Configuration/Override/Surfaces.rs": Digest(
+			&Config.join("Override/Surfaces.rs")
+		),
+		"Configuration/Override/Matrix.rs": Digest(
+			&Config.join("Override/Matrix.rs")
+		),
+	});
+
+	json!({
+		"status": "verified",
+		"counts": {
+			"schemaInterfaces": Interfaces.len(),
+			"schemaFields": FieldNames.len(),
+			"schemaInterfaceMethods": Interface
+				.get("methods")
+				.and_then(Value::as_array)
+				.expect("schema interface methods")
+				.len(),
+			"schemaMethods": Schema
+				.get("methods")
+				.and_then(Value::as_array)
+				.expect("schema methods")
+				.len(),
+			"schemaApi": Schema
+				.get("api")
+				.and_then(Value::as_array)
+				.expect("schema api")
+				.len(),
+			"dictionarySurfaces": DictionarySurfaces.len(),
+			"dictionaryUnique": DictionaryUnique.len(),
+			"mapRows": MapFiles.len(),
+			"generatedRows": GeneratedRows.len(),
+			"generatedNativeRows": NativeRows,
+			"generatedPassthroughRows": PassthroughRows,
+			"generatedFiles": GeneratedFiles,
+			"generatedRsFiles": GeneratedRsFiles,
+			"featureMapEntries": FeatureKeys.len(),
+			"unmappedSchemaFields": UnmappedFields.len(),
+			"nativeHandlers": Generated::Index::Surfaces::NATIVE.len(),
+			"shortcuts": ShortcutRows.len(),
+			"overrideRows": OverrideSurfaces::SURFACES.len(),
+		},
+		"unmappedSchemaFields": UnmappedFields,
+		"overrideSurfaces": OverrideSurfacesList,
+		"digests": Digests,
+	})
+}
+
+/// Proves every schema language-feature symbol, generated row, native handler
+/// and authored override resolves to the same surface identity.
+#[test]
+fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
+	let Schema = Json("Schema.json");
+	let Dictionary = Json("Dictionary.json");
+	let Map = Json("Map/Mountain.json");
+	let Shortcuts = Json("Shortcuts.json");
+
+	// Schema: one interface with provider fields, 35 language register
+	// methods and 156 API functions.
+	let Interfaces = Schema
+		.get("interfaces")
+		.and_then(Value::as_array)
+		.expect("schema interfaces");
+
+	assert_eq!(Interfaces.len(), 1, "schema interface count");
+
+	let Interface = &Interfaces[0];
+
+	assert_eq!(
+		Interface.get("name").and_then(Value::as_str),
+		Some("ILanguageFeaturesService"),
+		"schema interface name"
+	);
+
+	let Fields:BTreeSet<String> = Interface
+		.get("fields")
+		.and_then(Value::as_array)
+		.expect("schema interface fields")
+		.iter()
+		.map(|Field| {
+			Field
+				.get("name")
+				.and_then(Value::as_str)
+				.expect("schema field name")
+				.to_string()
+		})
+		.collect();
+
+	assert_eq!(Fields.len(), 32, "schema field count");
+
+	let InterfaceMethods:BTreeSet<String> = Interface
+		.get("methods")
+		.and_then(Value::as_array)
+		.expect("schema interface methods")
+		.iter()
+		.map(|Method| {
+			Method
+				.get("name")
+				.and_then(Value::as_str)
+				.expect("schema interface method name")
+				.to_string()
+		})
+		.collect();
+
+	assert_eq!(InterfaceMethods.len(), 1, "schema interface method count");
+
+	assert!(InterfaceMethods.contains("setNotebookTypeResolver"));
+
+	let Methods = Schema
+		.get("methods")
+		.and_then(Value::as_array)
+		.expect("schema methods");
+
+	assert_eq!(Methods.len(), 35, "schema method count");
+
+	let MethodSurfaces:BTreeSet<String> = Methods
+		.iter()
+		.map(|Method| {
+			let Namespace = Method
+				.get("namespace")
+				.and_then(Value::as_str)
+				.expect("schema method namespace");
+
+			let Name = Method
+				.get("name")
+				.and_then(Value::as_str)
+				.expect("schema method name");
+
+			assert_eq!(
+				Namespace, "languages",
+				"schema method namespace {Name}"
+			);
+
+			format!("VSCodeAPI/{Namespace}/{Name}")
+		})
+		.collect();
+
+	assert_eq!(MethodSurfaces.len(), 35, "schema language surface count");
+
+	let Api = Schema.get("api").and_then(Value::as_array).expect("schema api");
+
+	assert_eq!(Api.len(), 156, "schema api count");
+
+	// Dictionary, map and generated table are the same 401 unique surfaces.
+	let DictionarySurfaces:BTreeSet<String> = Dictionary
+		.get("surfaces")
+		.and_then(Value::as_array)
+		.expect("dictionary surfaces array")
+		.iter()
+		.map(|Surface| {
+			Surface.as_str().expect("dictionary surface").to_string()
+		})
+		.collect();
+
+	assert_eq!(DictionarySurfaces.len(), 401, "dictionary unique count");
+
+	let Files =
+		Map.get("files").and_then(Value::as_array).expect("map files array");
+
+	assert_eq!(Files.len(), 401, "map row count");
+	assert_eq!(
+		Map.get("route").and_then(Value::as_str),
+		Some("Mountain"),
+		"map route"
+	);
+
+	let mut MapRows:BTreeMap<String, (String, String)> = BTreeMap::new();
+
+	for File in Files {
+		let Surface = File.get("surface").and_then(Value::as_str).unwrap();
+		let Tile = File.get("tile").and_then(Value::as_str).unwrap();
+		let Match = File.get("match").and_then(Value::as_str).unwrap();
+		let Candidate = File.get("candidate").and_then(Value::as_str).unwrap();
+		let Score = File.get("score").and_then(Value::as_u64).unwrap();
+
+		assert_eq!(Candidate, Surface, "map candidate for {Surface}");
+		assert_eq!(Score, 1, "map score for {Surface}");
+		assert_eq!(Match, "exact", "map match for {Surface}");
+		assert_eq!(
+			Tile,
+			format!("Mountain/{Surface}"),
+			"map tile for {Surface}"
+		);
+		assert!(
+			MapRows
+				.insert(
+					Surface.to_string(),
+					(Tile.to_string(), Match.to_string())
+				)
+				.is_none(),
+			"duplicate map surface {Surface}"
+		);
+	}
+
+	assert_eq!(MapRows.len(), 401, "map unique surface count");
+
+	let MapSurfaces:BTreeSet<String> = MapRows.keys().cloned().collect();
+
+	assert_eq!(DictionarySurfaces, MapSurfaces, "dictionary equals map");
+
+	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
+
+	assert_eq!(GeneratedRows.len(), 401, "generated row count");
+
+	let mut GeneratedSurfaces:BTreeSet<String> = BTreeSet::new();
+	let mut Previous:Option<&str> = None;
+
+	for Row in GeneratedRows {
+		assert!(
+			Previous.map_or(true, |Prev| Prev < Row.Surface),
+			"generated rows sorted at {}",
+			Row.Surface
+		);
+
+		Previous = Some(Row.Surface);
+
+		assert!(
+			GeneratedSurfaces.insert(Row.Surface.to_string()),
+			"duplicate generated surface {}",
+			Row.Surface
+		);
+		assert_eq!(Row.State, "Generated", "state for {}", Row.Surface);
+		assert_eq!(Row.Match, "exact", "match for {}", Row.Surface);
+		assert_eq!(
+			Row.Tile,
+			format!("Mountain/{}", Row.Surface),
+			"tile for {}",
+			Row.Surface
+		);
+
+		let MapRow = MapRows.get(Row.Surface).unwrap_or_else(|| {
+			panic!("map missing generated surface {}", Row.Surface)
+		});
+
+		assert_eq!(Row.Tile, MapRow.0, "map tile for {}", Row.Surface);
+		assert_eq!(Row.Match, MapRow.1, "map match for {}", Row.Surface);
+		assert!(
+			matches!(Row.Provider, "Native" | "Passthrough"),
+			"provider for {} is {}",
+			Row.Surface,
+			Row.Provider
+		);
+		assert_eq!(
+			Generated::Index::Contract::Registry::Find(Row.Surface)
+				.map(|Item| Item.Surface),
+			Some(Row.Surface)
+		);
+
+		let Resolution = ProviderLookup::ResolveRow(Row.Surface)
+			.unwrap_or_else(|| panic!("ResolveRow missing {}", Row.Surface));
+
+		assert_eq!(Resolution.Surface, Row.Surface);
+		assert_eq!(Resolution.Tile, Row.Tile);
+		assert_eq!(Resolution.Match, Row.Match);
+		assert_eq!(Resolution.Provider, Row.Provider);
+
+		// Under Water_Override the authored row wins for override surfaces;
+		// otherwise every row is the generated row.
+		#[cfg(feature = "Water_Override")]
+		let ExpectedState = if OverrideSurfaces::SURFACES
+			.iter()
+			.any(|Override| Override.Surface == Row.Surface)
+		{
+			"Override"
+		} else {
+			"Generated"
+		};
+
+		#[cfg(not(feature = "Water_Override"))]
+		let ExpectedState = "Generated";
+
+		assert_eq!(
+			Resolution.State, ExpectedState,
+			"state for {}",
+			Row.Surface
+		);
+	}
+
+	assert_eq!(GeneratedSurfaces, MapSurfaces, "generated equals map");
+	assert_eq!(
+		GeneratedSurfaces, DictionarySurfaces,
+		"generated equals dictionary"
+	);
+
+	let NativeRows =
+		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count();
+
+	let PassthroughRows = GeneratedRows
+		.iter()
+		.filter(|Row| Row.Provider == "Passthrough")
+		.count();
+
+	assert_eq!(NativeRows, 28, "Native row count");
+	assert_eq!(PassthroughRows, 373, "Passthrough row count");
+
+	// Every schema language method surface resolves through map, dictionary
+	// and generated tables with the same identity.
+	for Surface in &MethodSurfaces {
+		let Surface = Surface.as_str();
+
+		assert!(
+			DictionarySurfaces.contains(Surface),
+			"dictionary missing schema surface {Surface}"
+		);
+		assert!(
+			MapRows.contains_key(Surface),
+			"map missing schema surface {Surface}"
+		);
+		assert!(
+			GeneratedSurfaces.contains(Surface),
+			"generated missing schema surface {Surface}"
+		);
+
+		let Resolution =
+			ProviderLookup::ResolveRow(Surface).unwrap_or_else(|| {
+				panic!("ResolveRow missing schema surface {Surface}")
+			});
+
+		assert_eq!(Resolution.Surface, Surface);
+
+		let Row = Generated::Index::Contract::Registry::Find(Surface)
+			.unwrap_or_else(|| {
+				panic!("registry missing schema surface {Surface}")
+			});
+
+		assert_eq!(Resolution.Tile, Row.Tile);
+		assert_eq!(Resolution.Match, Row.Match);
+		assert_eq!(Resolution.Provider, Row.Provider);
+	}
+
+	// The generated ProviderType -> surface map matches the schema-derived
+	// feature map JSON and every mapped surface exists in all tables.
+	let FeatureJson = Json("Generated/Water/ILanguageFeaturesService.json");
+	let FeatureObject = FeatureJson.as_object().expect("feature map object");
+
+	assert_eq!(FeatureObject.len(), 29, "feature map entry count");
+
+	let FeatureFields:BTreeSet<String> =
+		FeatureObject.keys().cloned().collect();
+
+	let FeatureSurfaces:BTreeSet<String> = FeatureObject
+		.values()
+		.map(|Surface| Surface.as_str().expect("feature surface").to_string())
+		.collect();
+
+	assert_eq!(FeatureSurfaces.len(), 29, "feature map unique surface count");
+	assert!(
+		FeatureFields.is_subset(&Fields),
+		"feature map keys are schema fields"
+	);
+	assert!(
+		FeatureSurfaces.is_subset(&MethodSurfaces),
+		"feature map values are schema language surfaces"
+	);
+
+	for Surface in &FeatureSurfaces {
+		assert!(
+			DictionarySurfaces.contains(Surface),
+			"dictionary missing feature surface {Surface}"
+		);
+		assert!(
+			MapRows.contains_key(Surface),
+			"map missing feature surface {Surface}"
+		);
+		assert!(
+			GeneratedSurfaces.contains(Surface),
+			"generated missing feature surface {Surface}"
+		);
+	}
+
+	let UnmappedFields:BTreeSet<String> =
+		Fields.difference(&FeatureFields).cloned().collect();
+
+	assert_eq!(UnmappedFields.len(), 3, "unmapped schema field count");
+
+	for Name in [
+		"documentRangeSemanticTokensProvider",
+		"newSymbolNamesProvider",
+		"structuralDiffProvider",
+	] {
+		assert!(
+			UnmappedFields.contains(Name),
+			"expected unmapped schema field {Name}"
+		);
+	}
+
+	assert!(!FeatureFields.contains("setNotebookTypeResolver"));
+
+	// Every ProviderType::Enum variant either resolves to the exact schema
+	// surface or returns None; no variant invents a surface.
+	let Variants = [
+		ProviderType::Enum::Completion,
+		ProviderType::Enum::Hover,
+		ProviderType::Enum::SignatureHelp,
+		ProviderType::Enum::Definition,
+		ProviderType::Enum::TypeDefinition,
+		ProviderType::Enum::Implementation,
+		ProviderType::Enum::References,
+		ProviderType::Enum::DocumentHighlight,
+		ProviderType::Enum::DocumentSymbol,
+		ProviderType::Enum::WorkspaceSymbol,
+		ProviderType::Enum::CodeAction,
+		ProviderType::Enum::CodeLens,
+		ProviderType::Enum::DocumentFormatting,
+		ProviderType::Enum::DocumentRangeFormatting,
+		ProviderType::Enum::OnTypeFormatting,
+		ProviderType::Enum::Rename,
+		ProviderType::Enum::DocumentLink,
+		ProviderType::Enum::Color,
+		ProviderType::Enum::FoldingRange,
+		ProviderType::Enum::Declaration,
+		ProviderType::Enum::SelectionRange,
+		ProviderType::Enum::InlayHint,
+		ProviderType::Enum::CallHierarchy,
+		ProviderType::Enum::SemanticTokens,
+		ProviderType::Enum::LinkedEditingRange,
+		ProviderType::Enum::TypeHierarchy,
+		ProviderType::Enum::EvaluatableExpression,
+		ProviderType::Enum::InlineValues,
+		ProviderType::Enum::Task,
+		ProviderType::Enum::Authentication,
+		ProviderType::Enum::TreeView,
+		ProviderType::Enum::SourceControl,
+		ProviderType::Enum::DebugAdapter,
+		ProviderType::Enum::DebugConfiguration,
+		ProviderType::Enum::TextDocumentContent,
+		ProviderType::Enum::FileSystem,
+		ProviderType::Enum::URIHandler,
+		ProviderType::Enum::DocumentPasteEdit,
+		ProviderType::Enum::DocumentDropEdit,
+		ProviderType::Enum::NotebookSerializer,
+		ProviderType::Enum::TerminalProfile,
+		ProviderType::Enum::TerminalLink,
+		ProviderType::Enum::InlineCompletion,
+		ProviderType::Enum::FileDecoration,
+		ProviderType::Enum::ExternalURIOpener,
+		ProviderType::Enum::InlineEdit,
+		ProviderType::Enum::MappedEdits,
+		ProviderType::Enum::MultiDocumentHighlight,
+		ProviderType::Enum::NotebookContent,
+		ProviderType::Enum::RemoteAuthorityResolver,
+		ProviderType::Enum::ResourceLabelFormatter,
+		ProviderType::Enum::SCMResourceGroup,
+	];
+
+	assert_eq!(Variants.len(), 52, "ProviderType variant count");
+
+	let mut MappedVariants:BTreeSet<String> = BTreeSet::new();
+	let mut UnmappedVariants = 0usize;
+
+	for Variant in Variants {
+		match Generated::ILanguageFeaturesService(Variant) {
+			Some(Surface) => {
+				assert!(
+					MethodSurfaces.contains(Surface),
+					"variant {Variant:?} maps to non-schema surface {Surface}"
+				);
+				assert!(
+					FeatureSurfaces.contains(Surface),
+					"variant {Variant:?} surface {Surface} missing from feature JSON"
+				);
+				assert_eq!(
+					ProviderLookup::ResolveSurface(Variant),
+					Some(Surface)
+				);
+
+				let Resolution = ProviderLookup::ResolveFeature(Variant)
+					.unwrap_or_else(|| {
+						panic!("ResolveFeature missing {Variant:?}")
+					});
+
+				assert_eq!(Resolution.Surface, Surface);
+
+				let Row = Generated::Index::Contract::Registry::Find(Surface)
+					.unwrap_or_else(|| {
+						panic!("registry missing variant surface {Surface}")
+					});
+
+				assert_eq!(Resolution.Tile, Row.Tile);
+				assert_eq!(Resolution.Match, Row.Match);
+				assert_eq!(Resolution.Provider, Row.Provider);
+				assert!(MappedVariants.insert(Surface.to_string()));
+			},
+
+			None => {
+				UnmappedVariants += 1;
+
+				assert_eq!(ProviderLookup::ResolveSurface(Variant), None);
+				assert_eq!(ProviderLookup::ResolveFeature(Variant), None);
+			},
+		}
+	}
+
+	assert_eq!(MappedVariants.len(), 29, "mapped variant surface count");
+	assert_eq!(
+		MappedVariants, FeatureSurfaces,
+		"generated function equals feature JSON"
+	);
+	assert_eq!(UnmappedVariants, 23, "unmapped variant count");
+
+	// NATIVE handler table matches Shortcuts.json and replays through both
+	// Registry and ProviderLookup.
+	let NativeHandlers = Generated::Index::Surfaces::NATIVE;
+
+	assert_eq!(NativeHandlers.len(), 28, "Native handler count");
+
+	let ShortcutRows = Shortcuts
+		.get("shortcuts")
+		.and_then(Value::as_array)
+		.expect("shortcuts array");
+
+	assert_eq!(ShortcutRows.len(), 28, "shortcut count");
+	assert_eq!(
+		Shortcuts
+			.get("counts")
+			.and_then(|Counts| Counts.get("entries"))
+			.and_then(Value::as_u64),
+		Some(28),
+		"shortcut entry count"
+	);
+
+	for Handler in NativeHandlers {
+		let Row = Generated::Index::Contract::Registry::Find(Handler.Surface)
+			.unwrap_or_else(|| {
+				panic!("Native handler surface missing {}", Handler.Surface)
+			});
+
+		assert_eq!(
+			Row.Provider, "Native",
+			"Native handler provider for {}",
+			Handler.Surface
+		);
+		assert_eq!(
+			Generated::Index::Contract::Registry::Native(
+				Handler.Surface,
+				Handler.Args
+			),
+			Ok(Handler.Result.to_string())
+		);
+		assert_eq!(
+			ProviderLookup::Native(Handler.Surface, Handler.Args),
+			Ok(Handler.Result.to_string())
+		);
+		assert_eq!(
+			Generated::Index::Contract::Registry::Handle(
+				Handler.Surface,
+				Handler.Args
+			),
+			Ok(Handler.Result.to_string())
+		);
+		assert_eq!(
+			ProviderLookup::Handle(Handler.Surface, Handler.Args),
+			Ok(Handler.Result.to_string())
+		);
+	}
+
+	let NativeSurfaces:BTreeSet<String> = NativeHandlers
+		.iter()
+		.map(|Handler| Handler.Surface.to_string())
+		.collect();
+
+	assert_eq!(NativeSurfaces.len(), 28, "Native handler unique surface count");
+
+	let NativeRowsSurfaces:BTreeSet<String> = GeneratedRows
+		.iter()
+		.filter(|Row| Row.Provider == "Native")
+		.map(|Row| Row.Surface.to_string())
+		.collect();
+
+	assert_eq!(
+		NativeSurfaces, NativeRowsSurfaces,
+		"Native handlers equal Native rows"
+	);
+
+	for Shortcut in ShortcutRows {
+		let Surface = Shortcut
+			.get("Surface")
+			.and_then(Value::as_str)
+			.expect("shortcut Surface");
+
+		let Kind = Shortcut
+			.get("Kind")
+			.and_then(Value::as_str)
+			.expect("shortcut Kind");
+
+		let Entries = Shortcut
+			.get("Entries")
+			.and_then(Value::as_array)
+			.expect("shortcut Entries");
+
+		assert_eq!(Entries.len(), 1, "shortcut entries for {Surface}");
+
+		let Entry = &Entries[0];
+
+		let Args =
+			Entry.get("Args").and_then(Value::as_str).expect("shortcut Args");
+
+		let Result = Entry
+			.get("Result")
+			.and_then(Value::as_str)
+			.expect("shortcut Result");
+
+		let Handler = NativeHandlers
+			.iter()
+			.find(|Handler| Handler.Surface == Surface)
+			.unwrap_or_else(|| {
+				panic!("missing Native handler for shortcut {Surface}")
+			});
+
+		assert_eq!(Handler.Kind, Kind, "shortcut kind for {Surface}");
+		assert_eq!(Handler.Args, Args, "shortcut args for {Surface}");
+		assert_eq!(Handler.Result, Result, "shortcut result for {Surface}");
+	}
+
+	// Authored overrides reuse the generated identity and win under
+	// Water_Override; Matrix rows are a subset of the override rows.
+	let OverrideRows = OverrideSurfaces::SURFACES;
+
+	assert_eq!(OverrideRows.len(), 2, "override row count");
+
+	for Override in OverrideRows {
+		let Row = Generated::Index::Contract::Registry::Find(Override.Surface)
+			.unwrap_or_else(|| {
+				panic!(
+					"override surface missing from generated table: {}",
+					Override.Surface
+				)
+			});
+
+		assert!(
+			DictionarySurfaces.contains(Override.Surface),
+			"override surface missing from dictionary: {}",
+			Override.Surface
+		);
+		assert!(
+			MapRows.contains_key(Override.Surface),
+			"override surface missing from map: {}",
+			Override.Surface
+		);
+		assert_eq!(
+			Override.State, "Override",
+			"override state for {}",
+			Override.Surface
+		);
+		assert_eq!(
+			Override.Tile, Row.Tile,
+			"override tile for {}",
+			Override.Surface
+		);
+		assert_eq!(
+			Override.Match, Row.Match,
+			"override match for {}",
+			Override.Surface
+		);
+		assert_eq!(
+			Override.Provider, Row.Provider,
+			"override provider for {}",
+			Override.Surface
+		);
+
+		let Resolution = ProviderLookup::ResolveRow(Override.Surface)
+			.unwrap_or_else(|| {
+				panic!(
+					"ResolveRow missing override surface {}",
+					Override.Surface
+				)
+			});
+
+		assert_eq!(Resolution.Surface, Override.Surface);
+		assert_eq!(Resolution.Tile, Override.Tile);
+		assert_eq!(Resolution.Match, Override.Match);
+		assert_eq!(Resolution.Provider, Override.Provider);
+
+		#[cfg(feature = "Water_Override")]
+		assert_eq!(
+			Resolution.State, "Override",
+			"override wins for {}",
+			Override.Surface
+		);
+
+		#[cfg(not(feature = "Water_Override"))]
+		assert_eq!(
+			Resolution.State, "Generated",
+			"generated row without override for {}",
+			Override.Surface
+		);
+	}
+
+	assert!(!OverrideMatrix::TILE.is_empty(), "override matrix rows");
+
+	for (Tile, Surface, Match) in OverrideMatrix::TILE {
+		let Override = OverrideRows
+			.iter()
+			.find(|Override| Override.Surface == *Surface)
+			.unwrap_or_else(|| {
+				panic!(
+					"override matrix surface missing from override rows: {Surface}"
+				)
+			});
+
+		assert_eq!(Override.Tile, *Tile, "override matrix tile for {Surface}");
+		assert_eq!(
+			Override.Match, *Match,
+			"override matrix match for {Surface}"
+		);
+	}
+
+	#[cfg(feature = "Water_Override")]
+	for Variant in [ProviderType::Enum::Definition, ProviderType::Enum::Hover] {
+		let Resolution = ProviderLookup::ResolveFeature(Variant)
+			.unwrap_or_else(|| {
+				panic!("override ResolveFeature missing {Variant:?}")
+			});
+
+		assert_eq!(
+			Resolution.State, "Override",
+			"override ResolveFeature state for {Variant:?}"
+		);
+		assert_eq!(
+			ProviderLookup::Handle(Resolution.Surface, "[]"),
+			Err(format!("Passthrough:{}", Resolution.Surface)),
+			"override Handle for {Variant:?}"
+		);
+	}
+}
+
+/// Writes and pins `../Water/Target/receipts/Mountain.json` with parity counts
+/// and input digests; reruns must be byte-identical.
+#[test]
+fn MountainParityReceiptIsWrittenAndDeterministic() {
+	let Value = ReceiptValue();
+
+	let Receipt = WaterTarget().join("receipts").join("Mountain.json");
+
+	let Dir = Receipt.parent().expect("receipt directory");
+
+	fs::create_dir_all(Dir)
+		.unwrap_or_else(|Error| panic!("create {}: {}", Dir.display(), Error));
+
+	let Text = serde_json::to_string_pretty(&Value).expect("render receipt");
+
+	fs::write(&Receipt, format!("{Text}\n")).unwrap_or_else(|Error| {
+		panic!("write {}: {}", Receipt.display(), Error)
+	});
+
+	let First = fs::read(&Receipt).expect("read receipt");
+
+	let Again = ReceiptValue();
+
+	let AgainText =
+		serde_json::to_string_pretty(&Again).expect("render receipt again");
+
+	fs::write(&Receipt, format!("{AgainText}\n")).expect("write receipt again");
+
+	let Second = fs::read(&Receipt).expect("read receipt again");
+
+	assert_eq!(First, Second, "receipt bytes are deterministic");
+
+	let Written:Value =
+		serde_json::from_slice(&First).expect("parse written receipt");
+
+	assert_eq!(Written, Value, "receipt round-trips");
+	assert_eq!(Written["status"].as_str(), Some("verified"));
+	assert_eq!(Written["counts"]["schemaFields"].as_u64(), Some(32));
+	assert_eq!(Written["counts"]["schemaMethods"].as_u64(), Some(35));
+	assert_eq!(Written["counts"]["schemaApi"].as_u64(), Some(156));
+	assert_eq!(Written["counts"]["dictionaryUnique"].as_u64(), Some(401));
+	assert_eq!(Written["counts"]["mapRows"].as_u64(), Some(401));
+	assert_eq!(Written["counts"]["generatedRows"].as_u64(), Some(401));
+	assert_eq!(Written["counts"]["generatedNativeRows"].as_u64(), Some(28));
+	assert_eq!(
+		Written["counts"]["generatedPassthroughRows"].as_u64(),
+		Some(373)
+	);
+	assert_eq!(Written["counts"]["generatedFiles"].as_u64(), Some(409));
+	assert_eq!(Written["counts"]["generatedRsFiles"].as_u64(), Some(407));
+	assert_eq!(Written["counts"]["featureMapEntries"].as_u64(), Some(29));
+	assert_eq!(Written["counts"]["unmappedSchemaFields"].as_u64(), Some(3));
+	assert_eq!(Written["counts"]["nativeHandlers"].as_u64(), Some(28));
+	assert_eq!(Written["counts"]["shortcuts"].as_u64(), Some(28));
+	assert_eq!(Written["counts"]["overrideRows"].as_u64(), Some(2));
+
+	for (Key, Digest) in Written["digests"].as_object().expect("digests object")
+	{
+		let Text = Digest.as_str().expect("digest string");
+
+		assert_eq!(Text.len(), 64, "digest length for {Key}");
+		assert!(
+			Text.chars().all(|Char| {
+				Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()
+			}),
+			"lowercase hex digest for {Key}"
+		);
+	}
 }

@@ -806,6 +806,12 @@ pub mod VSCodeAPI_languages_registerInlineValuesProvider;
 #[path = "VSCodeAPI/languages/registerLinkedEditingRangeProvider.rs"]
 pub mod VSCodeAPI_languages_registerLinkedEditingRangeProvider;
 /// Emitted tile module for `#Surface`.
+#[path = "VSCodeAPI/languages/registerMultiDocumentHighlightProvider.rs"]
+pub mod VSCodeAPI_languages_registerMultiDocumentHighlightProvider;
+/// Emitted tile module for `#Surface`.
+#[path = "VSCodeAPI/languages/registerNewSymbolNamesProvider.rs"]
+pub mod VSCodeAPI_languages_registerNewSymbolNamesProvider;
+/// Emitted tile module for `#Surface`.
 #[path = "VSCodeAPI/languages/registerOnTypeFormattingEditProvider.rs"]
 pub mod VSCodeAPI_languages_registerOnTypeFormattingEditProvider;
 /// Emitted tile module for `#Surface`.
@@ -820,6 +826,9 @@ pub mod VSCodeAPI_languages_registerSelectionRangeProvider;
 /// Emitted tile module for `#Surface`.
 #[path = "VSCodeAPI/languages/registerSignatureHelpProvider.rs"]
 pub mod VSCodeAPI_languages_registerSignatureHelpProvider;
+/// Emitted tile module for `#Surface`.
+#[path = "VSCodeAPI/languages/registerStructuralDiffProvider.rs"]
+pub mod VSCodeAPI_languages_registerStructuralDiffProvider;
 /// Emitted tile module for `#Surface`.
 #[path = "VSCodeAPI/languages/registerTypeDefinitionProvider.rs"]
 pub mod VSCodeAPI_languages_registerTypeDefinitionProvider;

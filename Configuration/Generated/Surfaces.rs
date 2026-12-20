@@ -1852,6 +1852,20 @@ pub const SURFACES: &[Row] = &[
         State: "Generated",
     },
     Row {
+        Surface: "VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
+        Tile: "Mountain/VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
+        Match: "exact",
+        Provider: "Passthrough",
+        State: "Generated",
+    },
+    Row {
+        Surface: "VSCodeAPI/languages/registerNewSymbolNamesProvider",
+        Tile: "Mountain/VSCodeAPI/languages/registerNewSymbolNamesProvider",
+        Match: "exact",
+        Provider: "Passthrough",
+        State: "Generated",
+    },
+    Row {
         Surface: "VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
         Tile: "Mountain/VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
         Match: "exact",
@@ -1882,6 +1896,13 @@ pub const SURFACES: &[Row] = &[
     Row {
         Surface: "VSCodeAPI/languages/registerSignatureHelpProvider",
         Tile: "Mountain/VSCodeAPI/languages/registerSignatureHelpProvider",
+        Match: "exact",
+        Provider: "Passthrough",
+        State: "Generated",
+    },
+    Row {
+        Surface: "VSCodeAPI/languages/registerStructuralDiffProvider",
+        Tile: "Mountain/VSCodeAPI/languages/registerStructuralDiffProvider",
         Match: "exact",
         Provider: "Passthrough",
         State: "Generated",
