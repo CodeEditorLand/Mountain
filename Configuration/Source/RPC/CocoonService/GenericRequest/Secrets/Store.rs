@@ -1,13 +1,19 @@
 //! # GenericRequest::Secrets::Store: save a secret
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Stores a value under an extension id and key through the environment.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   stores `value` under `extensionId` and `key` and replies `{ "success":
+//!   true }`.
+//! - Refuses a failed store: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A secret reported as saved when it was not: the store result is checked,
-//!   so a failure comes back as JSON-RPC error -32000 rather than as success.
+//! - Missing `extensionId`, `key` or `value` defaults to `""` (mechanism:
+//!   `Or`).
+//! - Delegates persistence to `Environment.StoreSecret`; this handler only maps
+//!   its result.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -16,6 +22,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Store `value` under `extensionId` and `key`.
 pub async fn Fn(
 	RequestID:u64,
 

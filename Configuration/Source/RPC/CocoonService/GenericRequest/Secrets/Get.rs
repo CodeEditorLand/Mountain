@@ -1,14 +1,19 @@
 //! # GenericRequest::Secrets::Get: read one stored secret
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Looks up the secret stored under an extension id and key, and returns it.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   returns `{ "value": <Stored> }` when a secret exists under `extensionId`
+//!   and `key`, and `null` when none is stored.
+//! - Refuses a lookup failure: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing secret read as an empty one: the lookup distinguishes "stored"
-//!   from "nothing stored", so an extension can tell an absent secret from one
-//!   saved as the empty string.
+//! - Missing `extensionId` or `key` defaults to `""` (mechanism: `Or`).
+//! - A stored empty string returns `{ "value": "" }`, distinct from `null`.
+//! - Delegates lookup and persistence to `Environment.GetSecret`; this handler
+//!   only maps its result.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -17,6 +22,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Read the secret under `extensionId` and `key`.
 pub async fn Fn(
 	RequestID:u64,
 

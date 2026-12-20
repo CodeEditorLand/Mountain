@@ -1,13 +1,18 @@
 //! # GenericRequest::Secrets::Delete: remove a secret
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Deletes the secret stored under an extension id and key.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   deletes the secret stored under `extensionId` and `key` and replies `{
+//!   "success": true }`.
+//! - Refuses a failed delete: returns `FileSystem::Err::Fn` with code `-32000`
+//!   and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A deletion reported as done when it was not: the result is checked, so a
-//!   failed delete is an error rather than a silent success.
+//! - Missing `extensionId` or `key` defaults to `""` (mechanism: `Or`).
+//! - Delegates lookup and persistence to `Environment.DeleteSecret`; this
+//!   handler only maps its result.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -16,6 +21,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Delete the secret under `extensionId` and `key`.
 pub async fn Fn(
 	RequestID:u64,
 
