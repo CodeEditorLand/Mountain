@@ -34,23 +34,25 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Params_JSON = serde_json::to_string(&Params).unwrap_or_else(|_| "{}".to_string());
+	let Params_JSON =
+		serde_json::to_string(&Params).unwrap_or_else(|_| "{}".to_string());
 
-	let Instruction = crate::VSCodeAPI::commands::executeCommand::Resolve(&Params_JSON)
-		.unwrap_or_else(|_| "{}".to_string());
+	let Instruction =
+		crate::VSCodeAPI::commands::executeCommand::Resolve(&Params_JSON)
+			.unwrap_or_else(|_| "{}".to_string());
 
-	let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+	let Parsed:Value =
+		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
-	let Command_ID = Parsed
-		.get("command")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Command_ID =
+		Parsed.get("command").and_then(Value::as_str).unwrap_or("").to_string();
 
 	let Args = Parsed
 		.get("args")
 		.cloned()
-		.and_then(|Value| Value.as_array().and_then(|Items| Items.first().cloned()))
+		.and_then(|Value| {
+			Value.as_array().and_then(|Items| Items.first().cloned())
+		})
 		.unwrap_or(Value::Null);
 
 	match Environment.ExecuteCommand(Command_ID, Args).await {

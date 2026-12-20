@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - The live test asserts the documented current state (402 generated rows,
-//!   0 candidate rows) and keeps `Passed()` tied to the route partition and
+//! - The live test asserts the documented current state (402 generated rows, 0
+//!   candidate rows) and keeps `Passed()` tied to the route partition and
 //!   `RouteState.json` corroboration evidence.
 //! - Requires `Water_Generated`; compiled out of the default feature set.
 
@@ -210,11 +210,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		"classified rows"
 	);
 
-	assert_eq!(
-		Summary.Switch_Promoted,
-		Promoted.len(),
-		"promoted rows"
-	);
+	assert_eq!(Summary.Switch_Promoted, Promoted.len(), "promoted rows");
 
 	assert_eq!(
 		Summary.Unpromoted_Generated_Rows, Expected_Unpromoted,
@@ -241,13 +237,20 @@ fn Current_Tree_Reports_Boundary_State() {
 	assert!(
 		Detail.contains(&format!(
 			"productTiles {} classified {} unpromoted {} corroborated {} promoted {} uncorroborated {}",
+
 			Product_Tiles.len(),
+
 			Classified_States.len(),
+
 			Expected_Unpromoted,
+
 			Corroborated.len(),
+
 			Promoted.len(),
+
 			Expected_Uncorroborated.len()
 		)),
+
 		"{Detail}"
 	);
 

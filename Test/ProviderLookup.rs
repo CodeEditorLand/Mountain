@@ -18,8 +18,8 @@
 //!   row.
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
 //!   schema language-feature symbol, the 402 generated rows, the 403
-//!   map/dictionary rows, the 29 `ProviderType` mappings, the 28
-//!   Native handlers and the 2 authored overrides resolve to the same surface
+//!   map/dictionary rows, the 29 `ProviderType` mappings, the 28 Native
+//!   handlers and the 2 authored overrides resolve to the same surface
 //!   identity; records the 4 unmapped schema interface symbols as explicit
 //!   absence (no invented mapping).
 //! - `MountainParityReceiptIsWrittenAndDeterministic`: writes
@@ -130,9 +130,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 	assert_eq!(GeneratedSurfaces.len(), 402, "generated unique count");
 	assert!(
-		GeneratedSurfaces
-			.iter()
-			.all(|Surface| MapSurfaces.contains(*Surface)),
+		GeneratedSurfaces.iter().all(|Surface| MapSurfaces.contains(*Surface)),
 		"generated product rows are a subset of the augmented map candidates"
 	);
 
@@ -140,8 +138,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		let File = Files
 			.iter()
 			.find(|File| {
-				File.get("surface").and_then(Value::as_str)
-					== Some(Row.Surface)
+				File.get("surface").and_then(Value::as_str) == Some(Row.Surface)
 			})
 			.unwrap_or_else(|| panic!("missing map row for {}", Row.Surface));
 
@@ -307,7 +304,10 @@ fn OverrideAndNativeResolution() {
 	);
 
 	#[cfg(not(feature = "Water_Override"))]
-	assert_eq!(Resolution.State, "ProductTile", "generated row without override");
+	assert_eq!(
+		Resolution.State, "ProductTile",
+		"generated row without override"
+	);
 
 	assert_eq!(
 		ProviderLookup::ResolveFeature(ProviderType::Enum::WorkspaceSymbol),
@@ -793,9 +793,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 	}
 
 	assert!(
-		GeneratedSurfaces
-			.iter()
-			.all(|Surface| MapSurfaces.contains(Surface)),
+		GeneratedSurfaces.iter().all(|Surface| MapSurfaces.contains(Surface)),
 		"generated equals map product subset"
 	);
 

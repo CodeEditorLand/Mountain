@@ -38,10 +38,12 @@ pub async fn Fn(
 		Environment::Requires::Trait as _,
 	};
 
-	let Instruction = crate::VSCodeAPI::workspace::getConfiguration::Resolve("[]")
-		.unwrap_or_else(|_| "{}".to_string());
+	let Instruction =
+		crate::VSCodeAPI::workspace::getConfiguration::Resolve("[]")
+			.unwrap_or_else(|_| "{}".to_string());
 
-	let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+	let Parsed:Value =
+		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
 	let Key:Option<String> = match Parsed.get("key") {
 		Some(Value::String(Text)) => Some(Text.clone()),

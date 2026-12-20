@@ -81,14 +81,17 @@ pub fn CreateEffect<R:Runtime>(
 				// The `VSCodeAPI/commands/executeCommand` tile owns id/args
 				// extraction and the Cocoon fallback shape; this effect keeps
 				// the executor call and the proxy.
-				let Params_JSON =
-					serde_json::to_string(&Parameters).unwrap_or_else(|_| "{}".to_string());
+				let Params_JSON = serde_json::to_string(&Parameters)
+					.unwrap_or_else(|_| "{}".to_string());
 
 				let Instruction =
-					crate::VSCodeAPI::commands::executeCommand::Resolve(&Params_JSON)
-						.unwrap_or_else(|_| "{}".to_string());
+					crate::VSCodeAPI::commands::executeCommand::Resolve(
+						&Params_JSON,
+					)
+					.unwrap_or_else(|_| "{}".to_string());
 
-				let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+				let Parsed:Value =
+					serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
 				let command_id = Parsed
 					.get("command")
@@ -102,7 +105,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let FallbackArgs = args.clone();
 
-				let Fallback = Parsed.get("fallback").cloned().unwrap_or(Value::Null);
+				let Fallback =
+					Parsed.get("fallback").cloned().unwrap_or(Value::Null);
 
 				let Fallback_Method = Fallback
 					.get("method")
@@ -152,14 +156,17 @@ pub fn CreateEffect<R:Runtime>(
 
 				// The `VSCodeAPI/commands/executeCommand` tile owns id/args
 				// extraction and the Cocoon fallback shape.
-				let Params_JSON =
-					serde_json::to_string(&Parameters).unwrap_or_else(|_| "{}".to_string());
+				let Params_JSON = serde_json::to_string(&Parameters)
+					.unwrap_or_else(|_| "{}".to_string());
 
 				let Instruction =
-					crate::VSCodeAPI::commands::executeCommand::Resolve(&Params_JSON)
-						.unwrap_or_else(|_| "{}".to_string());
+					crate::VSCodeAPI::commands::executeCommand::Resolve(
+						&Params_JSON,
+					)
+					.unwrap_or_else(|_| "{}".to_string());
 
-				let Parsed:Value = serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+				let Parsed:Value =
+					serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
 				let command_id = Parsed
 					.get("command")
@@ -169,7 +176,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let args = Parsed.get("args").cloned().unwrap_or(Value::Null);
 
-				let Fallback = Parsed.get("fallback").cloned().unwrap_or(Value::Null);
+				let Fallback =
+					Parsed.get("fallback").cloned().unwrap_or(Value::Null);
 
 				let Fallback_Method = Fallback
 					.get("method")
@@ -209,12 +217,14 @@ pub fn CreateEffect<R:Runtime>(
 							&run_time,
 							Target::Enum::ExtHostCommands,
 							&Fallback_Method,
-							Fallback
-								.get("params")
-								.cloned()
-								.unwrap_or_else(|| {
-									json!([BroadcastID.clone(), BroadcastArgs.clone()])
-								}),
+							Fallback.get("params").cloned().unwrap_or_else(
+								|| {
+									json!([
+										BroadcastID.clone(),
+										BroadcastArgs.clone()
+									])
+								},
+							),
 							Fallback_Timeout,
 						)
 						.await

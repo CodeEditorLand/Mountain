@@ -40,8 +40,8 @@ pub async fn Fn(
 	// The `VSCodeAPI/window/showInformationMessage` tile owns message/items
 	// extraction; this handler keeps the gRPC response shape.
 	let Params_JSON = serde_json::json!({
-		"message":Request.message,
 		"items":Request.items,
+		"message":Request.message,
 	})
 	.to_string();
 

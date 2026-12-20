@@ -29,10 +29,11 @@
 //! - `Summary::Passed`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, `Silent == 0`, `Unclassified` empty,
 //!   `Generated_Candidate_Rows == 0`, `Unpromoted_Generated_Rows == 0` (every
-//!   generated surface row is a `ProductTile` or `Classified`), `Uncorroborated_ProductTiles`
-//!   empty (every `ProductTile` is in `states.Corroborated` or carries a
-//!   `promotions` entry with `Corroborated && Gate && To == "ProductTile"`, the
-//!   switch no-jump rule) and `Plane_Declared`.
+//!   generated surface row is a `ProductTile` or `Classified`),
+//!   `Uncorroborated_ProductTiles` empty (every `ProductTile` is in
+//!   `states.Corroborated` or carries a `promotions` entry with `Corroborated
+//!   && Gate && To == "ProductTile"`, the switch no-jump rule) and
+//!   `Plane_Declared`.
 //! - `Check(MountainRoot, WaterDir) -> Result<String, String>`: hard gate.
 //! - `MUST NOT` read a source key to decide: the only external inputs are the
 //!   Water route partition (`Coverage.json` `route`) and the switch ledger
@@ -41,8 +42,8 @@
 //! ## Limits
 //!
 //! - `Generated_Candidate_Rows` counts every `State: "Generated"` row in
-//!   `Configuration/Generated/Surfaces.rs`; after product-only `Emit` every
-//!   row is `State: "ProductTile"`, so the count is 0. `Unpromoted_Generated_Rows`
+//!   `Configuration/Generated/Surfaces.rs`; after product-only `Emit` every row
+//!   is `State: "ProductTile"`, so the count is 0. `Unpromoted_Generated_Rows`
 //!   counts every generated surface row whose surface is not in
 //!   `states.ProductTile` of `RouteState.json` (missing ledger = zero product
 //!   tiles). Both refuse until `Emit` emits only `ProductTile` rows.
@@ -490,9 +491,8 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		// A `ProductTile` that left `Corroborated` through a promotion keeps
 		// its corroboration evidence: `Corroborated && Gate && To ==
 		// "ProductTile"` is the switch's only legal promotion.
-		if let Some(Items) = Value
-			.get("promotions")
-			.and_then(serde_json::Value::as_array)
+		if let Some(Items) =
+			Value.get("promotions").and_then(serde_json::Value::as_array)
 		{
 			for Item in Items {
 				let Surface = Item

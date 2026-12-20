@@ -47,8 +47,8 @@ pub async fn Fn(
 
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
-			let Args_JSON =
-				serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
+			let Args_JSON = serde_json::to_string(&Arguments)
+				.unwrap_or_else(|_| "[]".to_string());
 
 			let Instruction =
 				crate::VSCodeAPI::commands::executeCommand::Resolve(&Args_JSON)
