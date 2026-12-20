@@ -278,8 +278,8 @@ graph LR
         subgraph RPC_LAYER["RPC/ - gRPC Handlers"]
             CocoonRPC["CocoonService handlers"]:::mountain
         end
-        subgraph BUILD["Configuration/Build.rs - Build Pipeline"]
-            Emitters["Build/ - Cfg · Environment · Model · Registry · Tauri"]:::water
+        subgraph BUILD["Maintain::Build::Mountain - Build Pipeline"]
+            Emitters["Maintain/.../Build/Mountain/ - Cfg · Environment · Model · Registry · Tauri"]:::water
         end
         CommonCrate["Common 🧑🏻‍🏭 - Traits & DTOs 📐"]:::common
 
