@@ -268,7 +268,7 @@ pub fn Initialize(
 		}
 	});
 
-	// NOTE: CocoonServiceServer (CocoonServiceImpl: RunCancellable + typed
+	// NOTE: CocoonServiceServer (CocoonServiceImpl: RunCancellable + generic envelope
 	// Provider handlers) is mounted on the SAME tonic router as
 	// MountainServiceServer, so both services share the Mountain port.
 	// Port 50052 is still reserved for Cocoon's own gRPC server (started by
