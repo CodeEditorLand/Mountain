@@ -201,9 +201,9 @@ pub fn Initialize(
 
 	let Interceptor = Vine::Server::Security::SessionInterceptor::FromSession();
 
-	let mut Builder = match Vine::Security::ServerTlsFromEnv()? {
-		Some(Tls) => {
-			Server::builder().tls_config(Tls).map_err(|Error| {
+	let mut Builder = match Vine::Security::ServerTLSFromEnv()? {
+		Some(TLS) => {
+			Server::builder().tls_config(TLS).map_err(|Error| {
 				VineError::RPCError(format!(
 					"Failed to configure Vine TLS: {}",
 					Error
@@ -217,7 +217,7 @@ pub fn Initialize(
 	dev_log!(
 		"grpc",
 		"[VineServer] Session authentication enabled; TLS={}",
-		Vine::Security::TlsEnabled()
+		Vine::Security::TLSEnabled()
 	);
 
 	// Spawn Mountain server to run in the background

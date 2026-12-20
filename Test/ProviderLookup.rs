@@ -610,9 +610,9 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(MethodSurfaces.len(), 35, "schema language surface count");
 
-	let Api = Schema.get("api").and_then(Value::as_array).expect("schema api");
+	let API = Schema.get("api").and_then(Value::as_array).expect("schema api");
 
-	assert_eq!(Api.len(), 156, "schema api count");
+	assert_eq!(API.len(), 156, "schema api count");
 
 	// Dictionary, map and generated table are the same 401 unique surfaces.
 	let DictionarySurfaces:BBTreeSet<String> = Dictionary
