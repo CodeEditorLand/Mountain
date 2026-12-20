@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<StorageFilePath>, <MementoData>) -> Result<(), Common::Enum>`:
+//! - `Fn(<StorageFilePath>, <MementoData>) -> Result<(), Error_Common::Enum>`:
 //!   creates the parent directory when missing, pretty-prints `<MementoData>`
 //!   as JSON, writes `<StorageFilePath>` with extension `json.tmp`, then
 //!   renames it over the target.
@@ -18,7 +18,7 @@
 use std::{collections::HashMap, fs, path::Path};
 
 use serde_json::Value;
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 
 use crate::dev_log;
 
@@ -27,14 +27,15 @@ use crate::dev_log;
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::FileSystemIO` when the parent directory cannot be
-/// created, the temporary file cannot be written, or the rename fails; returns
-/// `Common::Enum::SerializationError` when the map cannot be serialized.
+/// Returns `Error_Common::Enum::FileSystemIO` when the parent directory cannot
+/// be created, the temporary file cannot be written, or the rename fails;
+/// returns `Error_Common::Enum::SerializationError` when the map cannot be
+/// serialized.
 pub async fn Fn(
 	StorageFilePath:&Path,
 
 	MementoData:&HashMap<String, Value>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	match StorageFilePath.parent() {
 		Some(parent) => {
 			if !parent.exists() {
@@ -47,7 +48,7 @@ pub async fn Fn(
 						e
 					);
 
-					Common::Enum::FileSystemIO {
+					Error_Common::Enum::FileSystemIO {
 						Description:format!(
 							"Failed to create directory: {}",
 							e
@@ -75,7 +76,7 @@ pub async fn Fn(
 				e
 			);
 
-			Common::Enum::SerializationError {
+			Error_Common::Enum::SerializationError {
 				Description:format!("Failed to serialize memento data: {}", e),
 			}
 		})?;
@@ -91,7 +92,7 @@ pub async fn Fn(
 			e
 		);
 
-		Common::Enum::FileSystemIO {
+		Error_Common::Enum::FileSystemIO {
 			Description:format!("Failed to write memento: {}", e),
 			Path:temp_path.clone(),
 		}
@@ -107,7 +108,7 @@ pub async fn Fn(
 
 		let _ = fs::remove_file(&temp_path);
 
-		Common::Enum::FileSystemIO {
+		Error_Common::Enum::FileSystemIO {
 			Description:format!("Failed to rename memento file: {}", e),
 			Path:StorageFilePath.to_path_buf(),
 		}
