@@ -3,20 +3,21 @@
 //! ## Contract
 //!
 //! - `OnTreeNodeExpanded(<Environment>, <ViewIdentifier>, <ElementHandle>,
-//!   <Expanded>) -> Result<(), Common::Enum>`: logs and emits
+//!   <Expanded>) -> Result<(), Error_Common::Enum>`: logs and emits
 //!   `TreeViewNodeExpanded` with `{elementHandle, expanded, viewId}`.
 //! - `OnTreeSelectionChanged(<Environment>, <ViewIdentifier>,
-//!   <SelectedHandles>) -> Result<(), Common::Enum>`: logs and emits
+//!   <SelectedHandles>) -> Result<(), Error_Common::Enum>`: logs and emits
 //!   `TreeViewSelectionChanged` with `{selectedHandles, viewId}`.
-//! - Refuses an emit failure with `Common::Enum::UserInterfaceInteraction`
-//!   (mechanism: `map_err` on the `emit` `Result`).
+//! - Refuses an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err` on
+//!   the `emit` `Result`).
 //!
 //! ## Limits
 //!
 //! - Does not persist expansion or selection state in `TreeViewStateDTO`.
 //! - Does not verify that the view exists before emitting.
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -27,7 +28,7 @@ use crate::dev_log;
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn OnTreeNodeExpanded(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -36,7 +37,7 @@ pub(super) async fn OnTreeNodeExpanded(
 	element_handle:String,
 
 	is_expanded:bool,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Node '{}' in view '{}' expanded: {}",
@@ -56,7 +57,7 @@ pub(super) async fn OnTreeNodeExpanded(
 			}),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction {
+			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit node expanded event: {}", Error),
 			}
 		})
@@ -66,14 +67,14 @@ pub(super) async fn OnTreeNodeExpanded(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn OnTreeSelectionChanged(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
 
 	selected_handles:Vec<String>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Selection changed in view '{}': {} items selected",
@@ -91,7 +92,7 @@ pub(super) async fn OnTreeSelectionChanged(
 			}),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction {
+			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit selection changed event: {}",
 					Error

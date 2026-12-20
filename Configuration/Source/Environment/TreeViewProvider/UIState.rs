@@ -3,17 +3,18 @@
 //! ## Contract
 //!
 //! - `SetTreeViewMessage(<Environment>, <ViewIdentifier>, <Message>) ->
-//!   Result<(), Common::Enum>`: updates `ActiveTreeViews` `Message` and emits
-//!   `TreeViewSetMessage` with `{message, viewId}`.
+//!   Result<(), Error_Common::Enum>`: updates `ActiveTreeViews` `Message` and
+//!   emits `TreeViewSetMessage` with `{message, viewId}`.
 //! - `SetTreeViewTitle(<Environment>, <ViewIdentifier>, <Title>, <Description>)
-//!   -> Result<(), Common::Enum>`: updates `Title` and `Description` and emits
-//!   `TreeViewSetTitle` with `{description, title, viewId}`.
+//!   -> Result<(), Error_Common::Enum>`: updates `Title` and `Description` and
+//!   emits `TreeViewSetTitle` with `{description, title, viewId}`.
 //! - `SetTreeViewBadge(<Environment>, <ViewIdentifier>, <Badge>) -> Result<(),
-//!   Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when `Some` and
-//!   emits `TreeViewSetBadge` with `{badge, viewId}`.
-//! - Refuses an emit failure with `Common::Enum::UserInterfaceInteraction`
-//!   (mechanism: `map_err`); a `SetBadge` failure is logged and does not fail
-//!   the call (mechanism: `match` on the `Result`).
+//!   Error_Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when
+//!   `Some` and emits `TreeViewSetBadge` with `{badge, viewId}`.
+//! - Refuses an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`); a
+//!   `SetBadge` failure is logged and does not fail the call (mechanism:
+//!   `match` on the `Result`).
 //!
 //! ## Limits
 //!
@@ -23,7 +24,7 @@
 //!   emitted.
 //! - Does not return a badge-set failure to the caller.
 
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -33,14 +34,14 @@ use crate::{Environment::Utility, dev_log};
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn SetTreeViewMessage(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
 
 	message:Option<String>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Setting message for view '{}': {:?}",
@@ -61,7 +62,7 @@ pub(super) async fn SetTreeViewMessage(
 			json!({ "message": message, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction {
+			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit tree view message: {}", Error),
 			}
 		})
@@ -71,7 +72,7 @@ pub(super) async fn SetTreeViewMessage(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn SetTreeViewTitle(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -80,7 +81,7 @@ pub(super) async fn SetTreeViewTitle(
 	title:Option<String>,
 
 	description:Option<String>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Setting title/description for view '{}': {:?} {:?}",
@@ -108,7 +109,7 @@ pub(super) async fn SetTreeViewTitle(
 			}),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction {
+			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit tree view title: {}", Error),
 			}
 		})
@@ -118,15 +119,15 @@ pub(super) async fn SetTreeViewTitle(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails; a
-/// `SetBadge` failure is only logged.
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails;
+/// a `SetBadge` failure is only logged.
 pub(super) async fn SetTreeViewBadge(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
 
 	badge:Option<serde_json::Value>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Setting badge for view '{}': {:?}",
@@ -169,7 +170,7 @@ pub(super) async fn SetTreeViewBadge(
 			json!({ "badge": badge, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction {
+			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit tree view badge: {}", Error),
 			}
 		})

@@ -3,19 +3,19 @@
 //! ## Contract
 //!
 //! - `PersistTreeViewState(<Environment>, <ViewIdentifier>) -> Result<Value,
-//!   Common::Enum>`: reads `ActiveTreeViews` and returns `{CanSelectMany,
+//!   Error_Common::Enum>`: reads `ActiveTreeViews` and returns `{CanSelectMany,
 //!   Description, HasHandleDrag, HasHandleDrop, Message, Title,
 //!   ViewIdentifier}` JSON.
 //! - `RestoreTreeViewState(<Environment>, <ViewIdentifier>, <StateValue>) ->
-//!   Result<(), Common::Enum>`: applies persisted `Title` and `Description`
-//!   under the map update guard, then emits `TreeViewRestoreState` with
-//!   `{state, viewId}` after dropping the guard.
+//!   Result<(), Error_Common::Enum>`: applies persisted `Title` and
+//!   `Description` under the map update guard, then emits
+//!   `TreeViewRestoreState` with `{state, viewId}` after dropping the guard.
 //! - `MUST NOT` hold the `ActiveTreeViews` guard across the emit; a listener
 //!   may re-read the map (covered by the re-entrancy test).
-//! - Refuses an unknown view with `Common::Enum::TreeViewProviderNotFound`
-//!   (mechanism: `Option`/`match` on the `read`/`update` result), and an emit
-//!   failure with `Common::Enum::UserInterfaceInteraction` (mechanism:
-//!   `map_err`).
+//! - Refuses an unknown view with
+//!   `Error_Common::Enum::TreeViewProviderNotFound` (mechanism:
+//!   `Option`/`match` on the `read`/`update` result), and an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
 //!
 //! ## Limits
 //!
@@ -28,7 +28,7 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -45,12 +45,13 @@ type TreeViewsState = Arc<BBTreeMap<String, TreeViewStateDTO>>;
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::TreeViewProviderNotFound` when the view is absent.
+/// Returns `Error_Common::Enum::TreeViewProviderNotFound` when the view is
+/// absent.
 pub(super) async fn PersistTreeViewState(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
-) -> Result<serde_json::Value, Common::Enum> {
+) -> Result<serde_json::Value, Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Persisting state for view '{}'",
@@ -72,7 +73,7 @@ pub(super) async fn PersistTreeViewState(
 		},
 	);
 
-	state.ok_or(Common::Enum::TreeViewProviderNotFound {
+	state.ok_or(Error_Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
@@ -82,15 +83,16 @@ pub(super) async fn PersistTreeViewState(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::TreeViewProviderNotFound` when the view is absent,
-/// and `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::TreeViewProviderNotFound` when the view is
+/// absent, and `Error_Common::Enum::UserInterfaceInteraction` when the emit
+/// fails.
 pub(super) async fn RestoreTreeViewState(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
 
 	state_value:serde_json::Value,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Restoring state for view '{}'",
@@ -119,7 +121,7 @@ fn RestoreTreeViewState_With<F>(
 	StateValue:&Value,
 
 	Emit:F,
-) -> Result<(), Common::Enum>
+) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
@@ -150,12 +152,16 @@ where
 	match Payload {
 		Some(Payload) => {
 			Emit(SkyEvent::Enum::TreeViewRestoreState.AsStr(), Payload).map_err(
-				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
+				|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				},
 			)
 		},
 
 		None => {
-			Err(Common::Enum::TreeViewProviderNotFound {
+			Err(Error_Common::Enum::TreeViewProviderNotFound {
 				ViewIdentifier:ViewIdentifier.to_string(),
 			})
 		},

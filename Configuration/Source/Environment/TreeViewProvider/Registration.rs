@@ -3,17 +3,17 @@
 //! ## Contract
 //!
 //! - `RegisterTreeDataProvider(<Environment>, <ViewIdentifier>, <Options>) ->
-//!   Result<(), Common::Enum>`: deserialises `Options` into
+//!   Result<(), Error_Common::Enum>`: deserialises `Options` into
 //!   `Common::TreeView::DTO::Options::Struct`, inserts a `TreeViewStateDTO`
 //!   into `ActiveTreeViews` under `<ViewIdentifier>` with `SideCarIdentifier =
 //!   "cocoon-main"`, and emits `TreeViewCreate` with `{options, viewId}`.
 //! - `UnregisterTreeDataProvider(<Environment>, <ViewIdentifier>) -> Result<(),
-//!   Common::Enum>`: removes the view from `ActiveTreeViews` and emits
+//!   Error_Common::Enum>`: removes the view from `ActiveTreeViews` and emits
 //!   `TreeViewDispose` with `{viewId}`.
 //! - `MUST` overwrite any existing `ActiveTreeViews` entry for the same view.
-//! - Refuses invalid options with `Common::Enum::InvalidArgument {
+//! - Refuses invalid options with `Error_Common::Enum::InvalidArgument {
 //!   ArgumentName: "Options" }` (mechanism: `serde_json::from_value` `Result`),
-//!   and an emit failure with `Common::Enum::UserInterfaceInteraction`
+//!   and an emit failure with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `map_err`).
 //!
 //! ## Limits
@@ -23,7 +23,11 @@
 //! - Does not verify that a view exists on unregistration; the removal result
 //!   is ignored and `TreeViewDispose` is emitted regardless.
 
-use Common::{Error::Common, IPC::SkyEvent, TreeView::DTO::Options::Struct};
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	TreeView::DTO::Options::Struct,
+};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -37,15 +41,15 @@ use crate::{
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::InvalidArgument` for unparseable options and
-/// `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::InvalidArgument` for unparseable options and
+/// `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn RegisterTreeDataProvider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
 
 	options:serde_json::Value,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Registering data provider for view: {}",
@@ -54,7 +58,7 @@ pub(super) async fn RegisterTreeDataProvider(
 
 	let options_dto:Struct =
 		serde_json::from_value(options.clone()).map_err(|error| {
-			Common::Enum::InvalidArgument {
+			Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Options".into(),
 				Reason:error.to_string(),
 			}
@@ -100,7 +104,9 @@ pub(super) async fn RegisterTreeDataProvider(
 			json!({ "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:Error.to_string(),
+			}
 		})?;
 
 	Ok(())
@@ -110,12 +116,12 @@ pub(super) async fn RegisterTreeDataProvider(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn UnregisterTreeDataProvider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Unregistering data provider for view: {}",
@@ -134,6 +140,8 @@ pub(super) async fn UnregisterTreeDataProvider(
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:Error.to_string(),
+			}
 		})
 }

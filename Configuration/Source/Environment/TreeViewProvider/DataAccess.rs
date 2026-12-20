@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `GetChildren(<Env>, <ViewId>, <ElementHandle>) -> Result<Vec<Value>,
-//!   Common::Enum>`: uses the view's native `Provider` when present; otherwise
-//!   reverse-calls the sidecar `$getChildren` with a 10 s timeout and parses
-//!   `Vec<Value>`.
+//!   Error_Common::Enum>`: uses the view's native `Provider` when present;
+//!   otherwise reverse-calls the sidecar `$getChildren` with a 10 s timeout and
+//!   parses `Vec<Value>`.
 //! - `GetTreeItem(<Env>, <ViewId>, <ElementHandle>) -> Result<Value,
-//!   Common::Enum>`: uses the native provider when present; otherwise
+//!   Error_Common::Enum>`: uses the native provider when present; otherwise
 //!   reverse-calls the sidecar `$getTreeItem` with a 5 s timeout and returns
 //!   the raw reply.
 //! - Refuses an unknown view, or a view with neither native provider nor
@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
@@ -47,7 +47,7 @@ pub(super) async fn GetChildren(
 	view_identifier:String,
 
 	element_handle:Option<String>,
-) -> Result<Vec<Value>, Common::Enum> {
+) -> Result<Vec<Value>, Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Getting children for view '{}', handle: {:?}",
@@ -101,7 +101,7 @@ pub(super) async fn GetChildren(
 							return serde_json::from_value::<Vec<Value>>(
 								response,
 							)
-							.map_err(Common::Enum::from);
+							.map_err(Error_Common::Enum::from);
 						},
 
 						_ => {},
@@ -113,7 +113,7 @@ pub(super) async fn GetChildren(
 		None => {},
 	}
 
-	Err(Common::Enum::TreeViewProviderNotFound {
+	Err(Error_Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
@@ -133,7 +133,7 @@ pub(super) async fn GetTreeItem(
 	view_identifier:String,
 
 	element_handle:String,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Getting item for view '{}', handle: {}",
@@ -192,7 +192,7 @@ pub(super) async fn GetTreeItem(
 		None => {},
 	}
 
-	Err(Common::Enum::TreeViewProviderNotFound {
+	Err(Error_Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
