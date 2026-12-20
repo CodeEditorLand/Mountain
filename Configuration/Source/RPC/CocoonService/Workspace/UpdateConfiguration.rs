@@ -1,14 +1,17 @@
-//! # Mountain::RPC::CocoonService::Workspace::UpdateConfiguration
+//! # Mountain::RPC::CocoonService::Workspace::UpdateConfiguration: configuration change
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards a Cocoon-side configuration change to Sky on
-//! `sky://configuration/changed` with `{changedKeys}` for workbench settings
-//! refresh.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://configuration/changed` with `{changedKeys}` and returns an empty
+//!   response.
+//! - `MUST NOT` fail on an emission error: the `emit` result is discarded with
+//!   `let _ =`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `Empty` returned.
+//! - Does not guarantee the workbench refreshed: emission errors are ignored.
+//! - Does not carry setting values, only the changed key names.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +19,7 @@ use Vine::Generated::{Empty, UpdateConfigurationRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://configuration/changed` with the changed key names.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

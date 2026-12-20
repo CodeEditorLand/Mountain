@@ -1,14 +1,21 @@
-//! # Mountain::RPC::CocoonService::Workspace::ApplyEdit
+//! # Mountain::RPC::CocoonService::Workspace::ApplyEdit: apply text edits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Applies a sequence of text edits to a document via
-//! `sky://editor/applyEdits`, each carrying `range` (start/end) and
-//! `newText`; returns `{success: true}`.
+//! - `Fn(Service, Request) -> Result<Response<ApplyEditResponse>, Status>`:
+//!   emits `sky://editor/applyEdits` with `{edits, uri}`, each edit carrying
+//!   `newText` and a `range` of `start`/`end` `{character, line}` positions,
+//!   and returns `success: true`.
+//! - `MUST` render an absent URI as the empty string (mechanism: `M!` with
+//!   `Default`) and an absent range, start or end as `null` (mechanism:
+//!   `and_then` + `map`).
+//! - Refuses an emission failure with `Status::internal` prefixed
+//!   `editor.applyEdits:` (mechanism: `match` + `Status::internal`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failure: `Status::internal` with `"editor.applyEdits: …"`.
+//! - Does not guarantee the edits were applied: it only emits the event.
+//! - Does not reject an empty edit list: zero edits are emitted as `edits: []`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +23,12 @@ use Vine::Generated::{ApplyEditRequest, ApplyEditResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://editor/applyEdits` for the requested document edits.
+///
+/// # Errors
+///
+/// Returns `Status::internal` prefixed `editor.applyEdits:` when the event
+/// cannot be emitted.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

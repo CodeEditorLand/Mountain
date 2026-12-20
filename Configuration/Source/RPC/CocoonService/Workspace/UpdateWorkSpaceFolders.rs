@@ -1,15 +1,30 @@
-//! # Mountain::RPC::CocoonService::Workspace::UpdateWorkSpaceFolders
+//! # Mountain::RPC::CocoonService::Workspace::UpdateWorkSpaceFolders: update workspace folders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Applies folder additions/removals to `ApplicationState.Workspace`: removals
-//! match by URI, additions are appended after the existing set so existing
-//! indices stay stable, then `UpdateWorkSpaceFoldersAndNotify`.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: reads the
+//!   current workspace folders, removes folders whose `URI` matches a removal
+//!   URI, appends each parsed addition after the existing set, and calls
+//!   `UpdateWorkSpaceFoldersAndNotify`.
+//! - `MUST` keep existing folder indices stable: additions are appended at
+//!   `ExistingCount + Index` (mechanism: `WorkSpaceFolderStateDTO::New` index
+//!   argument).
+//! - `MUST` match removals by URI string equality only (mechanism: `retain` +
+//!   `Vec::contains`).
+//! - Refuses an unparseable addition URI or a rejected DTO construction by
+//!   skipping that folder (mechanism: nested `match` with empty `Err` arms);
+//!   `Empty` is still returned.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable addition URIs or DTO construction errors: that folder is
-//!   skipped; still returns `Empty`.
+//! - Does not reject invalid additions: a skipped folder is silent and the call
+//!   still succeeds.
+//! - Does not guarantee contiguous indices: a skipped addition still consumes
+//!   its `Index`.
+//! - Does not detect duplicate additions or a URI both removed and added in the
+//!   same request (removal runs first, then the addition is appended).
+//! - Does not verify persistence: it delegates to
+//!   `UpdateWorkSpaceFoldersAndNotify`.
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 
@@ -22,6 +37,7 @@ use crate::{
 	dev_log,
 };
 
+/// Applies folder removals and additions and notifies the workspace.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

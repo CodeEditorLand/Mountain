@@ -1,14 +1,20 @@
-//! # Mountain::RPC::CocoonService::Workspace::OpenDocument
+//! # Mountain::RPC::CocoonService::Workspace::OpenDocument: open a document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Opens a document in the workbench via `sky://editor/openDocument` with
-//! `{uri, viewColumn}`.
+//! - `Fn(Service, Request) -> Result<Response<OpenDocumentResponse>, Status>`:
+//!   emits `sky://editor/openDocument` with `{uri, viewColumn}` and returns
+//!   `success: true` when the event is emitted.
+//! - `MUST` render an absent URI as the empty string (mechanism: `M!` with
+//!   `Default`).
+//! - Refuses an emission failure with `Status::internal` prefixed
+//!   `editor.openDocument:` (mechanism: `match` + `Status::internal`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failure: returns `Status::internal` with `"editor.openDocument:
-//!   …"`.
+//! - Does not guarantee the workbench opened the document: it only emits the
+//!   event.
+//! - Does not validate or resolve the URI beyond defaulting it.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -16,6 +22,12 @@ use Vine::Generated::{OpenDocumentRequest, OpenDocumentResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Emits `sky://editor/openDocument` for the requested URI and view column.
+///
+/// # Errors
+///
+/// Returns `Status::internal` prefixed `editor.openDocument:` when the event
+/// cannot be emitted.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
