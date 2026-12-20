@@ -17,6 +17,10 @@
 //!   removed id answers `success: false` with `Unknown service`.
 //! - `Grove_Route_Table`: all six `grove:*` commands route to `Some`, an
 //!   unknown `grove:*` command returns `None`.
+//! - `Grove_Spine_Effect_Domain`: the gRPC/Spine effect domain
+//!   (`Track::Effect::CreateEffectForRequest::Grove`) matches every `grove:*`
+//!   method, builds an effect for `grove:registerService`, and returns `None`
+//!   for non-`grove:*` methods.
 //!
 //! ## Limits
 //!
@@ -277,4 +281,29 @@ fn Grove_Route_Table() {
 	assert!(Route("grove:unknownCommand", &[]).is_none());
 
 	assert!(Route("storage:get", &[]).is_none());
+}
+
+#[test]
+fn Grove_Spine_Effect_Domain() {
+	use Mountain::Track::Effect::CreateEffectForRequest::Grove as Grove_Effect;
+
+	assert!(Grove_Effect::Matches("grove:registerService"));
+
+	assert!(Grove_Effect::Matches("grove:getAllServices"));
+
+	assert!(!Grove_Effect::Matches("storage:get"));
+
+	assert!(
+		Grove_Effect::CreateEffect::<tauri::Wry>(
+			"grove:registerService",
+			json!({ "name": "grove-spine-effect-test" }),
+		)
+		.is_some_and(|Effect| Effect.is_ok()),
+		"grove:registerService must build a Spine effect"
+	);
+
+	assert!(
+		Grove_Effect::CreateEffect::<tauri::Wry>("storage:get", json!({})).is_none(),
+		"non-grove method must not match the Grove effect domain"
+	);
 }

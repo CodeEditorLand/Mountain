@@ -77,6 +77,9 @@ pub mod Search;
 /// Secrets effect constructors.
 pub mod Secrets;
 
+/// Grove service registry effect constructors.
+pub mod Grove;
+
 /// Status bar effect constructors.
 pub mod StatusBar;
 
@@ -233,6 +236,8 @@ pub fn Fn<R:Runtime>(
 	Try!(Clipboard);
 
 	Try!(NativeHost);
+
+	Try!(Grove);
 
 	Try!(Git);
 
