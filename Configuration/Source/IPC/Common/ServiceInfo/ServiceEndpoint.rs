@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// One network endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Protocol name, for example `"tcp"` or `"unix"`.
 	pub Protocol:String,
 
@@ -33,7 +32,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Build an endpoint with no `Path`.
 	pub fn new(
 		Protocol:impl Into<String>,

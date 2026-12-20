@@ -17,11 +17,8 @@
 //! - URIs are built with `format!("file://{}", path.display())`.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::UserInterface::{Provider, Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,7 +31,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	use Common::UserInterface::DTO::OpenDialog;
 
 	match Environment
@@ -65,7 +61,6 @@ pub async fn Fn(
 		Ok(None) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!(serde_json::Value::Array(vec![])),
 			)
 		},
@@ -73,9 +68,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

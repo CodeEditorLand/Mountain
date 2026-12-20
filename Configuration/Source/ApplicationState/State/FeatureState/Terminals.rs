@@ -39,7 +39,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{
@@ -56,7 +55,6 @@ use crate::{
 /// the workbench; Mountain always uses `Answer`.
 #[derive(Clone, Debug)]
 pub struct AutoReplyRule {
-
 	/// Text fragment to match against PTY output lines.
 	pub Match:String,
 
@@ -71,7 +69,6 @@ pub struct AutoReplyRule {
 /// counter.
 #[derive(Clone)]
 pub struct TerminalState {
-
 	/// Active terminals organized by ID.
 	pub ActiveTerminals:Arc<BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>>,
 
@@ -92,11 +89,9 @@ pub struct TerminalState {
 }
 
 impl Default for TerminalState {
-
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Initializing default terminal state..."
 		);
 
@@ -113,7 +108,6 @@ impl Default for TerminalState {
 }
 
 impl TerminalState {
-
 	/// Gets the next available unique identifier for a terminal instance.
 	pub fn GetNextTerminalIdentifier(&self) -> u64 {
 		self.NextTerminalIdentifier.fetch_add(1, AtomicOrdering::Relaxed)
@@ -148,9 +142,7 @@ impl TerminalState {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal added/updated with ID: {}",
-
 			id
 		);
 	}
@@ -161,9 +153,7 @@ impl TerminalState {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal removed with ID: {}",
-
 			id
 		);
 	}

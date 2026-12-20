@@ -16,7 +16,6 @@
 //! - Does not guarantee the file is visible to another process immediately.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
@@ -30,7 +29,6 @@ use crate::dev_log;
 /// resolved, the `.untitled-workspaces` directory cannot be created, or the
 /// workspace file cannot be written.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-
 	let PathResolver = ApplicationHandle.path();
 
 	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
@@ -59,11 +57,8 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	dev_log!(
 		"workspaces",
-
 		"createUntitledWorkspace: id={} path={}",
-
 		ID,
-
 		FilePathStr
 	);
 

@@ -33,28 +33,20 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	DTO::Struct,
 	Error::Common as Error_Common,
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use globset::GlobBuilder;
-
 use ignore::WalkBuilder;
-
 use serde_json::Value;
-
 use tokio::sync::Notify;
-
 use url::Url;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::{
 	Environment::Utility::GlobPattern::{
 		ExtractGlobPattern,
@@ -80,7 +72,6 @@ const FindFilesCacheCapacity:usize = 128;
 /// Cache key for one find-files walk.
 #[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
 struct FindFilesCacheKey {
-
 	/// Resolved walk roots.
 	Folders:Vec<PathBuf>,
 
@@ -105,7 +96,6 @@ struct FindFilesCacheKey {
 
 /// Cached find-files result with its store time.
 struct FindFilesCacheEntry {
-
 	/// Returned file URIs.
 	Result:Vec<Url>,
 
@@ -120,12 +110,9 @@ struct FindFilesCacheEntry {
 /// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
 /// lock is never held across an `.await`.
 fn FindFilesCache()
-
 -> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> {
-
 	static Cache:OnceLock<
 		Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>,
-
 	> = OnceLock::new();
 
 	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
@@ -137,7 +124,6 @@ fn FindFilesCache()
 /// tracking access order per entry while keeping memory bounded under
 /// sustained workbench traffic.
 fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
-
 	let Ok(mut Cache) = FindFilesCache().lock() else {
 		return;
 	};
@@ -166,7 +152,6 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
-
 	let Cache = FindFilesCache().lock().ok()?;
 
 	Cache.get(Key).and_then(|Entry| {
@@ -181,7 +166,6 @@ fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 /// Cache holds for at most `FindFilesCacheTTL` anyway, so missing
 /// an invalidation point here is bounded latency, not correctness.
 pub fn ClearFindFilesCache() {
-
 	if let Ok(mut Cache) = FindFilesCache().lock() {
 		Cache.clear();
 	}
@@ -197,9 +181,7 @@ pub fn ClearFindFilesCache() {
 /// first walker for a given key populated the cache, so each re-walked the
 /// same tree. The leader walks once, followers await and read the cache.
 fn FindFilesInFlight()
-
 -> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
-
 	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
 		OnceLock::new();
 
@@ -208,7 +190,6 @@ fn FindFilesInFlight()
 
 #[async_trait]
 impl Workspace::Provider::Trait for MountainEnvironment {
-
 	/// Retrieves information about all currently open workspace folders.
 	///
 	/// # Errors
@@ -219,7 +200,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<Vec<(Url, String, usize)>, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceProvider] Getting workspace folders info."
 		);
 
@@ -250,9 +230,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			if URIToMatch.as_str().starts_with(Folder.URI.as_str()) {
 				return Ok(Some((
 					Folder.URI.clone(),
-
 					Folder.Name.clone(),
-
 					Folder.Index,
 				)));
 			}
@@ -313,7 +291,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<bool, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
-
 			"warn: [WorkspaceProvider] RequestWorkSpaceTrust is not \
 			 implemented; defaulting to trusted."
 		);
@@ -362,7 +339,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<Vec<Url>, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceProvider] FindFilesInWorkSpace called"
 		);
 
@@ -372,7 +348,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			_ => {
 				dev_log!(
 					"workspaces",
-
 					"[FindFilesInWorkSpace] empty include pattern → []"
 				);
 
@@ -392,11 +367,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// `Path.strip_prefix(...)`.
 		dev_log!(
 			"workspaces",
-
 			"[FindFilesInWorkSpace] include={} dto_shape={}",
-
 			IncludePattern,
-
 			if IncludePatternDTO.is_string() {
 				"string"
 			} else if IncludePatternDTO.is_object() {
@@ -463,7 +435,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"workspaces",
-
 				"[FindFilesInWorkSpace] no workspace folders → []"
 			);
 
@@ -512,9 +483,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			Some(Cached) => {
 				dev_log!(
 					"workspaces",
-
 					"[FindFilesInWorkSpace] cache hit → {} match(es)",
-
 					Cached.len()
 				);
 
@@ -551,7 +520,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 							None => {
 								let _ = Guard.insert(
 									CacheKey.clone(),
-
 									LeaderNotify.clone(),
 								);
 
@@ -575,7 +543,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			SingleFlightRole::Follower(WaitNotify) => {
 				dev_log!(
 					"workspaces",
-
 					"[FindFilesInWorkSpace] singleflight wait - leader walk \
 					 in progress for include={}",
 					IncludePattern
@@ -664,7 +631,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						.lock()
 						.unwrap_or_else(|e| e.into_inner())
 						.len()
-
 						>= Cap
 					{
 						return ignore::WalkState::Quit;
@@ -672,16 +638,12 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 					let Entry = M!(Take_Ok_Or(
 						EntryResult,
-
 						E,
-
 						_,
-
 						return ignore::WalkState::Continue
 					));
 
 					if !Entry.file_type().map(|T| T.is_file()).unwrap_or(false)
-
 					{
 						return ignore::WalkState::Continue;
 					}
@@ -711,11 +673,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						Ok(FileURL) => {
 							let mut Guard = M!(Take_Ok_Or(
 								ResultsArc.lock(),
-
 								G,
-
 								_,
-
 								return ignore::WalkState::Quit
 							));
 
@@ -749,15 +708,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
-
 			"[FindFilesInWorkSpace] returned {} match(es) include={} \
 			 exclude={:?} roots={}",
 			Final.len(),
-
 			IncludePattern,
-
 			ExcludePattern,
-
 			CacheKey.Folders.len()
 		);
 
@@ -803,16 +758,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceProvider] OpenFile called for: {:?}",
-
 			path
 		);
 
 		self.ApplicationHandle
 			.emit(
 				"sky://editor/openDocument",
-
 				serde_json::json!({
 							"uri": (match Url::from_file_path(&path) {
 					Ok(U) => U.to_string(),
@@ -834,7 +786,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 #[async_trait]
 impl Workspace::EditApplier::Trait for MountainEnvironment {
-
 	/// Applies a workspace edit. Two-tier behaviour:
 	///
 	///   1. Emit `sky://editor/applyEdits` per URI so the workbench's
@@ -864,7 +815,6 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkSpaceEditApplier] Applying workspace edit"
 		);
 
@@ -887,7 +837,6 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			if URIString.is_empty() {
 				dev_log!(
 					"workspaces",
-
 					"warn: [WorkSpaceEditApplier] empty URI in edit; skipping"
 				);
 
@@ -897,7 +846,6 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			// Tier 1: workbench-open document → emit Sky event.
 			let _ = self.ApplicationHandle.emit(
 				"sky://editor/applyEdits",
-
 				serde_json::json!({
 					"edits": TextEdits,
 					"uri": URIString,
@@ -919,11 +867,9 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 
 						dev_log!(
 							"workspaces",
-
 							"warn: [WorkSpaceEditApplier] on-disk apply \
 							 failed for {}: {}",
 							URIString,
-
 							Error
 						);
 					},
@@ -947,7 +893,6 @@ async fn ApplyEditsToDisk(
 
 	TextEdits:&[Value],
 ) -> Result<(), Error_Common::Enum> {
-
 	use std::path::Path;
 
 	let RawPath = match URIString.strip_prefix("file://") {
@@ -963,7 +908,6 @@ async fn ApplyEditsToDisk(
 					ArgumentName:"uri".into(),
 					Reason:format!(
 						"ApplyWorkSpaceEdit: unsupported scheme in {}",
-
 						URIString
 					),
 				});
@@ -976,9 +920,7 @@ async fn ApplyEditsToDisk(
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(
 			Error,
-
 			Path.to_path_buf(),
-
 			"ApplyWorkSpaceEdit.Read",
 		)
 	})?;
@@ -1017,9 +959,7 @@ async fn ApplyEditsToDisk(
 
 		WithOffsets.push((
 			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar),
-
 			LinePosToOffset(&LineOffsets, &Original, EndLine, EndChar),
-
 			NewText,
 		));
 	}
@@ -1040,18 +980,14 @@ async fn ApplyEditsToDisk(
 	// if the process is killed mid-mutation.
 	let TempPath = Path.with_extension(format!(
 		"{}.land-tmp-{}",
-
 		Path.extension().and_then(|E| E.to_str()).unwrap_or("tmp"),
-
 		std::process::id()
 	));
 
 	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(
 			Error,
-
 			TempPath.clone(),
-
 			"ApplyWorkSpaceEdit.Write",
 		)
 	})?;
@@ -1059,9 +995,7 @@ async fn ApplyEditsToDisk(
 	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(
 			Error,
-
 			Path.to_path_buf(),
-
 			"ApplyWorkSpaceEdit.Rename",
 		)
 	})?;
@@ -1071,7 +1005,6 @@ async fn ApplyEditsToDisk(
 
 /// Pre-compute the byte offset of the start of every line.
 fn ComputeLineOffsets(Source:&str) -> Vec<usize> {
-
 	let mut Offsets = Vec::with_capacity(Source.len() / 40 + 1);
 
 	Offsets.push(0);
@@ -1098,7 +1031,6 @@ fn LinePosToOffset(
 
 	Character:usize,
 ) -> usize {
-
 	if Line >= LineOffsets.len() {
 		return Source.len();
 	}
@@ -1154,9 +1086,7 @@ mod Test {
 
 		assert_eq!(
 			FindFilesCacheGet(&Key).map(|Results| Results.len()),
-
 			Some(1),
-
 			"heap-keyed find-files cache must store and read"
 		);
 

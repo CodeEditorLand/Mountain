@@ -13,7 +13,6 @@
 //! - Does not filter or reshape the status payload.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;
@@ -28,16 +27,13 @@ use crate::dev_log;
 pub async fn MountainIPCGetStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	let Status =
 		crate::IPC::TauriIPCServer::mountain_ipc_get_status(app_handle)
 			.await
 			.map_err(|Error| {
 			dev_log!(
 				"ipc",
-
 				"error: [IPC] [Command] Failed to get IPC status: {}",
-
 				Error
 			);
 

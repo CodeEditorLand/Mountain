@@ -27,7 +27,6 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::{
@@ -50,7 +49,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	use std::path::PathBuf;
 
 	use tauri_plugin_dialog::DialogExt;
@@ -74,11 +72,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"folder",
-
 		"pickFolderAndOpen requested (files={}, folders={})",
-
 		CanSelectFiles,
-
 		CanSelectFolders
 	);
 
@@ -109,7 +104,6 @@ pub async fn Fn(
 							Ok(URI) => {
 								match WorkSpaceFolderStateDTO::New(
 									URI,
-
 									Canonical
 										.file_name()
 										.and_then(|N| N.to_str())
@@ -117,29 +111,24 @@ pub async fn Fn(
 										.unwrap_or_else(|| {
 											Canonical.display().to_string()
 										}),
-
 									0,
 								) {
 									Ok(Dto) => {
 										dev_log!(
 											"folder",
-
 											"pre-nav workspace-delta: \
 											 broadcasting 1 folder to Cocoon"
 										);
 
 										UpdateWorkSpaceFoldersAndBroadcast(
 											&Handle,
-
 											&State.Workspace,
-
 											vec![Dto],
 										);
 									},
 									Err(Error) => {
 										dev_log!(
 											"folder",
-
 											"warn: [pickFolderAndOpen] \
 											 WorkSpaceFolderStateDTO::New \
 											 failed: {}",
@@ -152,7 +141,6 @@ pub async fn Fn(
 							Err(_) => {
 								dev_log!(
 									"folder",
-
 									"warn: [pickFolderAndOpen] path → file \
 									 URI conversion failed for {}",
 									PathStr
@@ -164,7 +152,6 @@ pub async fn Fn(
 					None => {
 						dev_log!(
 							"folder",
-
 							"warn: [pickFolderAndOpen] ApplicationState not \
 							 managed by Tauri - delta skipped"
 						);
@@ -177,9 +164,7 @@ pub async fn Fn(
 							Ok(CurrentURL) => {
 								let NewURL = format!(
 									"{}/?{}",
-
 									CurrentURL.origin().unicode_serialization(),
-
 									url::form_urlencoded::Serializer::new(
 										String::new(),
 									)
@@ -191,15 +176,11 @@ pub async fn Fn(
 
 								let _ = Window.navigate(M!(Take_Ok(
 									NewURL.parse(),
-
 									TargetURL,
-
 									Error,
-
 									{
 										dev_log!(
 											"folder",
-
 											"warn: could not parse navigation \
 											 URL: {}",
 											Error
@@ -211,7 +192,6 @@ pub async fn Fn(
 
 								dev_log!(
 									"folder",
-
 									"post-nav Window.navigate() returned; \
 									 webview reloading"
 								);

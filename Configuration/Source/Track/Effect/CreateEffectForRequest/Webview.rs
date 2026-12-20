@@ -34,10 +34,8 @@
 
 /// Returns whether `MethodName` is a webview method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	MethodName == "$resolveCustomEditor"
 		|| MethodName.starts_with("$webview:")
-
 		|| MethodName.starts_with("webview.")
 }
 
@@ -48,11 +46,8 @@ use Common::{
 	CustomEditor::Trait as _,
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use url::Url;
 
 use crate::{
@@ -74,7 +69,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$webview:create"
 		| "webview.create"
@@ -89,9 +83,7 @@ pub fn CreateEffect<R:Runtime>(
 		| "webview.unregisterCustomEditor" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -124,19 +116,16 @@ pub fn CreateEffect<R:Runtime>(
 
 								Object.insert(
 									"method".to_string(),
-
 									Value::String(Method.clone()),
 								);
 
 								Object.insert(
 									"handle".to_string(),
-
 									First.clone(),
 								);
 
 								Object.insert(
 									"args".to_string(),
-
 									Parameters.clone(),
 								);
 
@@ -155,7 +144,6 @@ pub fn CreateEffect<R:Runtime>(
 
 										Object.insert(
 											Alias.to_string(),
-
 											Second.clone(),
 										);
 
@@ -164,7 +152,6 @@ pub fn CreateEffect<R:Runtime>(
 												Some(Third) => {
 													Object.insert(
 														"title".to_string(),
-
 														Third.clone(),
 													);
 												},
@@ -194,19 +181,14 @@ pub fn CreateEffect<R:Runtime>(
 
 				match LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					&EventName,
-
 					&Payload,
 				) {
 					Err(Error) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [WebviewEffect] emit {} failed: {}",
-
 							EventName,
-
 							Error
 						);
 					},
@@ -238,7 +220,6 @@ pub fn CreateEffect<R:Runtime>(
 				if resource_uri_str.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"warn: [$resolveCustomEditor] empty resource URI \
 						 view_type={}",
 						view_type
@@ -255,13 +236,10 @@ pub fn CreateEffect<R:Runtime>(
 					M!(Take_Ok(Url::parse(resource_uri_str), u, parse_err, {
 						dev_log!(
 							"grpc",
-
 							"warn: [$resolveCustomEditor] invalid URI uri={} \
 							 err={} view_type={}",
 							resource_uri_str,
-
 							parse_err,
-
 							view_type
 						);
 
@@ -277,11 +255,9 @@ pub fn CreateEffect<R:Runtime>(
 				if webview_handle.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"warn: [$resolveCustomEditor] empty webview handle \
 						 uri={} view_type={}",
 						resource_uri_str,
-
 						view_type
 					);
 

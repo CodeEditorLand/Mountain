@@ -38,7 +38,6 @@ pub async fn mountain_create_collaboration_session(
 
 	permissions:CollaborationPermissions,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: create_collaboration_session");
 
 	match app_handle.try_state::<Features>() {

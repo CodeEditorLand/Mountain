@@ -17,7 +17,6 @@
 //!   file.
 //! - Does not remove created parent directories when the write fails.
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, WriteFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -33,18 +32,14 @@ pub async fn Fn(
 
 	Request:WriteFileRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("write_file: missing or empty URI"),
 	)?;
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Writing file: {:?} ({} bytes)",
-
 		Path,
-
 		Request.content.len()
 	);
 
@@ -54,7 +49,6 @@ pub async fn Fn(
 				tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
 					Status::internal(format!(
 						"write_file: create_dir_all {:?}: {}",
-
 						Parent, Error
 					))
 				})?;
@@ -67,11 +61,8 @@ pub async fn Fn(
 	tokio::fs::write(&Path, &Request.content).await.map_err(|Error| {
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonService] write_file failed for {:?}: {}",
-
 			Path,
-
 			Error
 		);
 

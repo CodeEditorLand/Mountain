@@ -34,7 +34,6 @@ pub fn InitializeStatusReporter(
 
 	runtime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Initializing status reporter");
 
 	app_handle.manage(Reporter::Clone::Fn(&ReporterState::Fn(runtime)));

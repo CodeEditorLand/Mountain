@@ -215,7 +215,6 @@ fn GeneratedTableMatchesMapAndDictionary() {
 
 		assert!(
 			Generated::Index::Contract::Registry::Find(Surface).is_some(),
-
 			"surface {Surface} missing from generated table"
 		);
 	}
@@ -230,7 +229,6 @@ fn GeneratedTableMatchesMapAndDictionary() {
 /// (`Water Route` / `Selfcheck` / `Parity`); Mountain does not pin it.
 #[test]
 fn ParityReceiptCounts() {
-
 	for Relative in ["Parity.json", "receipts/Parity.json"] {
 		let Value = JSON(Relative);
 
@@ -246,15 +244,12 @@ fn ParityReceiptCounts() {
 
 		assert_eq!(
 			Observed.and_then(|Item| Unexercised.map(|Other| Item + Other)),
-
 			Declared,
-
 			"{Relative} observed + unexercised == declared"
 		);
 
 		assert!(
 			Counts.get("mismatch").and_then(Value::as_u64).is_some(),
-
 			"{Relative} mismatch count"
 		);
 	}
@@ -268,9 +263,7 @@ fn ParityReceiptCounts() {
 
 	assert_eq!(
 		Parity.get("unexercised").and_then(Value::as_array).map(Vec::len),
-
 		Some(Unexercised_Count as usize),
-
 		"unexercised list"
 	);
 
@@ -281,9 +274,7 @@ fn ParityReceiptCounts() {
 
 	assert_eq!(
 		Parity.get("mismatch").and_then(Value::as_array).map(Vec::len),
-
 		Some(Mismatch_Count as usize),
-
 		"mismatch list"
 	);
 }
@@ -292,7 +283,6 @@ fn ParityReceiptCounts() {
 /// replay.
 #[test]
 fn OverrideAndNativeResolution() {
-
 	let Surface =
 		ProviderLookup::ResolveSurface(ProviderType::Enum::Definition)
 			.expect("Definition surface");
@@ -307,7 +297,6 @@ fn OverrideAndNativeResolution() {
 
 	assert_eq!(
 		Resolution.Tile,
-
 		"Mountain/VSCodeAPI/languages/registerDefinitionProvider"
 	);
 
@@ -316,20 +305,17 @@ fn OverrideAndNativeResolution() {
 	#[cfg(feature = "Water_Override")]
 	assert_eq!(
 		Resolution.State, "Override",
-
 		"override wins under Water_Override"
 	);
 
 	#[cfg(not(feature = "Water_Override"))]
 	assert_eq!(
 		Resolution.State, "ProductTile",
-
 		"generated row without override"
 	);
 
 	assert_eq!(
 		ProviderLookup::ResolveFeature(ProviderType::Enum::WorkspaceSymbol),
-
 		None
 	);
 
@@ -349,31 +335,26 @@ fn OverrideAndNativeResolution() {
 
 	assert_eq!(
 		Generated::Index::Contract::Registry::Native(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		ProviderLookup::Native(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		Generated::Index::Contract::Registry::Handle(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		ProviderLookup::Handle(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		ProviderLookup::ResolveRow(NativeSurface).map(|Row| Row.Provider),
-
 		Some("Native")
 	);
 
@@ -381,27 +362,23 @@ fn OverrideAndNativeResolution() {
 	// Native resolution refuses without panicking.
 	assert_eq!(
 		ProviderLookup::ResolveNative(ProviderType::Enum::Hover, "[]"),
-
 		None
 	);
 }
 
 /// Root of Mountain's checked-in generated/override trees.
 fn MountainConfig() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Configuration")
 }
 
 /// Lowercase SHA-256 of a file's bytes.
 fn Digest(Path:&Path) -> String {
-
 	Hosted::Digest::File(Path)
 		.unwrap_or_else(|Error| panic!("digest {}: {Error}", Path.display()))
 }
 
 /// Builds the deterministic Mountain parity receipt value.
 fn ReceiptValue() -> Value {
-
 	let Schema = JSON("Schema.json");
 
 	let Dictionary = JSON("Dictionary.json");
@@ -571,7 +548,6 @@ fn ReceiptValue() -> Value {
 /// and authored override resolves to the same surface identity.
 #[test]
 fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
-
 	let Schema = JSON("Schema.json");
 
 	let Dictionary = JSON("Dictionary.json");
@@ -593,9 +569,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(
 		Interface.get("name").and_then(Value::as_str),
-
 		Some("ILanguageFeaturesService"),
-
 		"schema interface name"
 	);
 
@@ -655,7 +629,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 			assert_eq!(
 				Namespace, "languages",
-
 				"schema method namespace {Name}"
 			);
 
@@ -690,9 +663,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(
 		Map.get("route").and_then(Value::as_str),
-
 		Some("Mountain"),
-
 		"map route"
 	);
 
@@ -717,9 +688,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Tile,
-
 			format!("Mountain/{Surface}"),
-
 			"map tile for {Surface}"
 		);
 
@@ -727,11 +696,9 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			MapRows
 				.insert(
 					Surface.to_string(),
-
 					(Tile.to_string(), Match.to_string())
 				)
 				.is_none(),
-
 			"duplicate map surface {Surface}"
 		);
 	}
@@ -753,9 +720,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 	for Row in GeneratedRows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Row.Surface),
-
 			"generated rows sorted at {}",
-
 			Row.Surface
 		);
 
@@ -763,9 +728,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert!(
 			GeneratedSurfaces.insert(Row.Surface.to_string()),
-
 			"duplicate generated surface {}",
-
 			Row.Surface
 		);
 
@@ -775,11 +738,8 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Row.Tile,
-
 			format!("Mountain/{}", Row.Surface),
-
 			"tile for {}",
-
 			Row.Surface
 		);
 
@@ -793,18 +753,14 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert!(
 			matches!(Row.Provider, "Native" | "Passthrough"),
-
 			"provider for {} is {}",
-
 			Row.Surface,
-
 			Row.Provider
 		);
 
 		assert_eq!(
 			Generated::Index::Contract::Registry::Find(Row.Surface)
 				.map(|Item| Item.Surface),
-
 			Some(Row.Surface)
 		);
 
@@ -825,7 +781,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		let ExpectedState = if OverrideSurfaces::SURFACES
 			.iter()
 			.any(|Override| Override.Surface == Row.Surface)
-
 		{
 			"Override"
 		} else {
@@ -837,16 +792,13 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Resolution.State, ExpectedState,
-
 			"state for {}",
-
 			Row.Surface
 		);
 	}
 
 	assert!(
 		GeneratedSurfaces.iter().all(|Surface| MapSurfaces.contains(Surface)),
-
 		"generated equals map product subset"
 	);
 
@@ -854,7 +806,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		GeneratedSurfaces
 			.iter()
 			.all(|Surface| DictionarySurfaces.contains(Surface)),
-
 		"generated equals dictionary product subset"
 	);
 
@@ -877,19 +828,16 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert!(
 			DictionarySurfaces.contains(Surface),
-
 			"dictionary missing schema surface {Surface}"
 		);
 
 		assert!(
 			MapRows.contains_key(Surface),
-
 			"map missing schema surface {Surface}"
 		);
 
 		assert!(
 			GeneratedSurfaces.contains(Surface),
-
 			"generated missing schema surface {Surface}"
 		);
 
@@ -932,32 +880,27 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert!(
 		FeatureFields.is_subset(&Fields),
-
 		"feature map keys are schema fields"
 	);
 
 	assert!(
 		FeatureSurfaces.is_subset(&MethodSurfaces),
-
 		"feature map values are schema language surfaces"
 	);
 
 	for Surface in &FeatureSurfaces {
 		assert!(
 			DictionarySurfaces.contains(Surface),
-
 			"dictionary missing feature surface {Surface}"
 		);
 
 		assert!(
 			MapRows.contains_key(Surface),
-
 			"map missing feature surface {Surface}"
 		);
 
 		assert!(
 			GeneratedSurfaces.contains(Surface),
-
 			"generated missing feature surface {Surface}"
 		);
 	}
@@ -969,14 +912,11 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	for Name in [
 		"documentRangeSemanticTokensProvider",
-
 		"newSymbolNamesProvider",
-
 		"structuralDiffProvider",
 	] {
 		assert!(
 			UnmappedFields.contains(Name),
-
 			"expected unmapped schema field {Name}"
 		);
 	}
@@ -987,107 +927,56 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 	// surface or returns None; no variant invents a surface.
 	let Variants = [
 		ProviderType::Enum::Completion,
-
 		ProviderType::Enum::Hover,
-
 		ProviderType::Enum::SignatureHelp,
-
 		ProviderType::Enum::Definition,
-
 		ProviderType::Enum::TypeDefinition,
-
 		ProviderType::Enum::Implementation,
-
 		ProviderType::Enum::References,
-
 		ProviderType::Enum::DocumentHighlight,
-
 		ProviderType::Enum::DocumentSymbol,
-
 		ProviderType::Enum::WorkspaceSymbol,
-
 		ProviderType::Enum::CodeAction,
-
 		ProviderType::Enum::CodeLens,
-
 		ProviderType::Enum::DocumentFormatting,
-
 		ProviderType::Enum::DocumentRangeFormatting,
-
 		ProviderType::Enum::OnTypeFormatting,
-
 		ProviderType::Enum::Rename,
-
 		ProviderType::Enum::DocumentLink,
-
 		ProviderType::Enum::Color,
-
 		ProviderType::Enum::FoldingRange,
-
 		ProviderType::Enum::Declaration,
-
 		ProviderType::Enum::SelectionRange,
-
 		ProviderType::Enum::InlayHint,
-
 		ProviderType::Enum::CallHierarchy,
-
 		ProviderType::Enum::SemanticTokens,
-
 		ProviderType::Enum::LinkedEditingRange,
-
 		ProviderType::Enum::TypeHierarchy,
-
 		ProviderType::Enum::EvaluatableExpression,
-
 		ProviderType::Enum::InlineValues,
-
 		ProviderType::Enum::Task,
-
 		ProviderType::Enum::Authentication,
-
 		ProviderType::Enum::TreeView,
-
 		ProviderType::Enum::SourceControl,
-
 		ProviderType::Enum::DebugAdapter,
-
 		ProviderType::Enum::DebugConfiguration,
-
 		ProviderType::Enum::TextDocumentContent,
-
 		ProviderType::Enum::FileSystem,
-
 		ProviderType::Enum::URIHandler,
-
 		ProviderType::Enum::DocumentPasteEdit,
-
 		ProviderType::Enum::DocumentDropEdit,
-
 		ProviderType::Enum::NotebookSerializer,
-
 		ProviderType::Enum::TerminalProfile,
-
 		ProviderType::Enum::TerminalLink,
-
 		ProviderType::Enum::InlineCompletion,
-
 		ProviderType::Enum::FileDecoration,
-
 		ProviderType::Enum::ExternalURIOpener,
-
 		ProviderType::Enum::InlineEdit,
-
 		ProviderType::Enum::MappedEdits,
-
 		ProviderType::Enum::MultiDocumentHighlight,
-
 		ProviderType::Enum::NotebookContent,
-
 		ProviderType::Enum::RemoteAuthorityResolver,
-
 		ProviderType::Enum::ResourceLabelFormatter,
-
 		ProviderType::Enum::SCMResourceGroup,
 	];
 
@@ -1102,19 +991,16 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			Some(Surface) => {
 				assert!(
 					MethodSurfaces.contains(Surface),
-
 					"variant {Variant:?} maps to non-schema surface {Surface}"
 				);
 
 				assert!(
 					FeatureSurfaces.contains(Surface),
-
 					"variant {Variant:?} surface {Surface} missing from feature JSON"
 				);
 
 				assert_eq!(
 					ProviderLookup::ResolveSurface(Variant),
-
 					Some(Surface)
 				);
 
@@ -1153,7 +1039,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(
 		MappedVariants, FeatureSurfaces,
-
 		"generated function equals feature JSON"
 	);
 
@@ -1177,9 +1062,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			.get("counts")
 			.and_then(|Counts| Counts.get("entries"))
 			.and_then(Value::as_u64),
-
 		Some(28),
-
 		"shortcut entry count"
 	);
 
@@ -1191,35 +1074,28 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Row.Provider, "Native",
-
 			"Native handler provider for {}",
-
 			Handler.Surface
 		);
 
 		assert_eq!(
 			Generated::Index::Contract::Registry::Native(
 				Handler.Surface,
-
 				Handler.Args
 			),
-
 			Ok(Handler.Result.to_string())
 		);
 
 		assert_eq!(
 			ProviderLookup::Native(Handler.Surface, Handler.Args),
-
 			Ok(Handler.Result.to_string())
 		);
 
 		assert_eq!(
 			Generated::Index::Contract::Registry::Handle(
 				Handler.Surface,
-
 				Handler.Args
 			),
-
 			Ok(Handler.Result.to_string())
 		);
 
@@ -1230,11 +1106,8 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 			assert_eq!(
 				ProviderLookup::Handle(Handler.Surface, Handler.Args),
-
 				Ok(Tile),
-
 				"manual tile owns {}",
-
 				Handler.Surface
 			);
 
@@ -1243,7 +1116,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			ProviderLookup::Handle(Handler.Surface, Handler.Args),
-
 			Ok(Handler.Result.to_string())
 		);
 	}
@@ -1263,7 +1135,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(
 		NativeSurfaces, NativeRowsSurfaces,
-
 		"Native handlers equal Native rows"
 	);
 
@@ -1320,56 +1191,43 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			.unwrap_or_else(|| {
 				panic!(
 					"override surface missing from generated table: {}",
-
 					Override.Surface
 				)
 			});
 
 		assert!(
 			DictionarySurfaces.contains(Override.Surface),
-
 			"override surface missing from dictionary: {}",
-
 			Override.Surface
 		);
 
 		assert!(
 			MapRows.contains_key(Override.Surface),
-
 			"override surface missing from map: {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.State, "Override",
-
 			"override state for {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.Tile, Row.Tile,
-
 			"override tile for {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.Match, Row.Match,
-
 			"override match for {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.Provider, Row.Provider,
-
 			"override provider for {}",
-
 			Override.Surface
 		);
 
@@ -1377,7 +1235,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			.unwrap_or_else(|| {
 				panic!(
 					"ResolveRow missing override surface {}",
-
 					Override.Surface
 				)
 			});
@@ -1393,18 +1250,14 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		#[cfg(feature = "Water_Override")]
 		assert_eq!(
 			Resolution.State, "Override",
-
 			"override wins for {}",
-
 			Override.Surface
 		);
 
 		#[cfg(not(feature = "Water_Override"))]
 		assert_eq!(
 			Resolution.State, "ProductTile",
-
 			"generated row without override for {}",
-
 			Override.Surface
 		);
 	}
@@ -1425,7 +1278,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Override.Match, *Match,
-
 			"override matrix match for {Surface}"
 		);
 	}
@@ -1439,7 +1291,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Resolution.State, "Override",
-
 			"override ResolveFeature state for {Variant:?}"
 		);
 
@@ -1453,13 +1304,11 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		assert_eq!(
 			Parsed["surface"], Resolution.Surface,
-
 			"override Handle surface for {Variant:?}"
 		);
 
 		assert_eq!(
 			Parsed["provider"], "Cocoon",
-
 			"override Handle relay provider for {Variant:?}"
 		);
 	}
@@ -1469,7 +1318,6 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 /// and input digests; reruns must be byte-identical.
 #[test]
 fn MountainParityReceiptIsWrittenAndDeterministic() {
-
 	let Value = ReceiptValue();
 
 	let Receipt = WaterTarget().join("receipts").join("Mountain.json");
@@ -1521,7 +1369,6 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 
 	assert_eq!(
 		Written["counts"]["generatedPassthroughRows"].as_u64(),
-
 		Some(374)
 	);
 
@@ -1542,7 +1389,6 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 	assert_eq!(Written["counts"]["overrideRows"].as_u64(), Some(2));
 
 	for (Key, Digest) in Written["digests"].as_object().expect("digests object")
-
 	{
 		let Text = Digest.as_str().expect("digest string");
 
@@ -1552,7 +1398,6 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 			Text.chars().all(|Char| {
 				Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()
 			}),
-
 			"lowercase hex digest for {Key}"
 		);
 	}

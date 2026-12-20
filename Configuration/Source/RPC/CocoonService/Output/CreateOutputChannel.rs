@@ -16,11 +16,8 @@
 //!
 //! Because: Sky's `InstallEditorAndOutput.ts` destructures `{ id, name }`.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{
 	CreateOutputChannelRequest,
 	CreateOutputChannelResponse,
@@ -38,19 +35,15 @@ pub async fn Fn(
 
 	Request:CreateOutputChannelRequest,
 ) -> Result<Response<CreateOutputChannelResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] create_output_channel: '{}'",
-
 		Request.name
 	);
 
 	// Sky's InstallEditorAndOutput.ts destructures { id, name }.
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://output/create",
-
 		json!({ "id": Request.name, "name": Request.name }),
 	);
 

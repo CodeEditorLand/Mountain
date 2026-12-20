@@ -20,11 +20,8 @@
 //! - Severity is chosen by the caller and not read from `Params`.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -39,7 +36,6 @@ pub async fn Fn(
 
 	Severity:Severity::Enum,
 ) -> Response<GenericResponse> {
-
 	// The `VSCodeAPI/window/showInformationMessage` tile owns message/items
 	// extraction; this arm keeps the caller's severity and the dialog result.
 	let Params_JSON =
@@ -47,7 +43,6 @@ pub async fn Fn(
 
 	let Instruction = crate::Tile::Dispatch(
 		crate::VSCodeAPI::window::showInformationMessage::SURFACE,
-
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());
@@ -67,7 +62,6 @@ pub async fn Fn(
 		Ok(Some(Selected)) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "selectedItem": Selected }),
 			)
 		},
@@ -77,9 +71,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

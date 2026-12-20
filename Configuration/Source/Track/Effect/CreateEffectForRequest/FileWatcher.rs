@@ -20,7 +20,6 @@
 
 /// Returns `true` when `MethodName` is one of the five file-watcher methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"FileWatcher.Watch"
 		| "FileWatcher.Unwatch"
@@ -35,9 +34,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, FileSystem::Watcher};
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -56,7 +53,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileWatcher.Register" => {
 			effect!(run_time, {

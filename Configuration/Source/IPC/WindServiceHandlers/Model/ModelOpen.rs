@@ -46,7 +46,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -111,7 +110,6 @@ pub async fn Fn(
 
 			RunTime.Environment.ApplicationState.Feature.Documents.AddOrUpdate(
 				URI.clone(),
-
 				DocumentStateDTO {
 					EOL:if Content.contains("\r\n") { "\r\n" } else { "\n" }
 						.to_owned(),

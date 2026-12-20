@@ -14,7 +14,6 @@
 
 /// One named function in a file.
 pub fn Fn<'a>(Source:&'a syn::File, Name:&str) -> Option<&'a syn::ItemFn> {
-
 	for Each in &Source.items {
 		let syn::Item::Fn(Value) = Each else {
 			continue;

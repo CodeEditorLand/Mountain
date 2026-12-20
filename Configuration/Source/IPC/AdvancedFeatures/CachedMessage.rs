@@ -15,7 +15,6 @@ use serde::{Deserialize, Serialize};
 /// One TTL-bound cache entry.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The cached JSON payload.
 	pub data:serde_json::Value,
 

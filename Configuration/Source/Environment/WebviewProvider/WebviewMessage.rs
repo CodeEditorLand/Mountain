@@ -11,7 +11,6 @@
 //! - Declaration only: does not validate or dispatch messages.
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 /// Message envelope for host ↔ webview IPC.
@@ -20,7 +19,6 @@ use serde_json::Value;
 /// payload, and an optional source identifier.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Unique identifier for this message.
 	pub MessageIdentifier:String,
 

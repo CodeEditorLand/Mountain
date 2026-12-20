@@ -28,13 +28,11 @@ use bbtree::BBTreeMap;
 
 /// Registry mapping extension identifiers to host identifiers.
 pub struct Struct {
-
 	/// Shared extension-to-host map.
 	Hosts:Arc<BBTreeMap<String, String>>,
 }
 
 impl Struct {
-
 	/// Creates a new empty registry.
 	pub fn new() -> Self { Self { Hosts:Arc::new(BBTreeMap::new()) } }
 
@@ -74,7 +72,6 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	/// Returns an empty registry.
 	fn default() -> Self { Self::new() }
 }

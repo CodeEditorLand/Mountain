@@ -23,7 +23,6 @@
 /// A module that declares a registration table states them there; otherwise
 /// they are the arm literals of its `CreateEffect`.
 pub fn Fn(Source:&syn::File) -> Result<Vec<String>, String> {
-
 	// A module that declares the registration table states its operations
 	// there. The absence of an outer match is then a different declaration,
 	// not a missing implementation.

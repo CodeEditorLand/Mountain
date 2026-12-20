@@ -19,7 +19,6 @@
 
 /// Returns `true` when `MethodName` is `Document.Save` or `Document.SaveAs`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"Document.Save" | "Document.SaveAs" => true,
 
@@ -34,11 +33,8 @@ use Common::{
 	Document::Provider::Trait as _,
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use url::Url;
 
 use crate::Track::Effect::{
@@ -58,7 +54,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Document.Save" => {
 			effect!(run_time, {

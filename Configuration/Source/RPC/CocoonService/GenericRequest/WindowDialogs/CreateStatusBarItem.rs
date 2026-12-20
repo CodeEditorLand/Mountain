@@ -14,11 +14,8 @@
 //! - Delivery only: the item id is echoed back without renderer confirmation.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -31,7 +28,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	match Environment.ApplicationHandle.emit(

@@ -305,7 +305,6 @@ pub mod Transport {
 /// A resolved route record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Preset name (e.g. `Sidecar`, `Server`, `Static`, `Ipc`).
 	pub Route:String,
 
@@ -329,145 +328,83 @@ pub struct Struct {
 pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 	(
 		"Bundled",
-
 		"Tauri",
-
 		"Bundled",
-
 		"CocoonNode",
-
 		"TauriIPC",
-
 		"Static,ExtensionHost",
 	),
-
 	("Electron", "Electron", "Desktop", "ServerNode", "ElectronIPC", "Desktop"),
-
 	(
 		"Embedded",
-
 		"Tauri",
-
 		"Embedded",
-
 		"CocoonNode",
-
 		"TauriIPC",
-
 		"Static,ExtensionHost",
 	),
-
 	(
 		"Grove",
-
 		"Tauri",
-
 		"Static",
-
 		"GroveWasm",
-
 		"TauriIPC",
-
 		"Static,ExtensionHost",
 	),
-
 	(
 		"GroveWeb",
-
 		"Browser",
-
 		"Bundled",
-
 		"GroveWasm",
-
 		"WebSocketDirect",
-
 		"Static,ExtensionHost",
 	),
-
 	(
 		"Headless",
-
 		"Node",
-
 		"None",
-
 		"CocoonNode",
-
 		"WebSocketDirect",
-
 		"ExtensionHost",
 	),
-
 	(
 		"HeadlessWorker",
-
 		"Node",
-
 		"None",
-
 		"WebWorker",
-
 		"WebSocketDirect",
-
 		"Static,ExtensionHostWorker",
 	),
-
 	("Ipc", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
-
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
-
 	("Remote", "Tauri", "RemoteWeb", "ServerNode", "ServerWS", "Static"),
-
 	("Server", "Tauri", "Server", "ServerNode", "ServerWS", "Server"),
-
 	("ServerBrowser", "Browser", "Server", "ServerNode", "ServerWS", "Server"),
-
 	("ServerNode", "Node", "Server", "ServerNode", "ServerWS", "Server"),
-
 	(
 		"Sidecar",
-
 		"Tauri",
-
 		"Static",
-
 		"CocoonNode",
-
 		"TauriIPC",
-
 		"Static,ExtensionHost",
 	),
-
 	("Sky", "Tauri", "Sky", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
-
 	("Static", "Tauri", "Static", "None", "TauriIPC", "Static"),
-
 	(
 		"Worker",
-
 		"Tauri",
-
 		"Static",
-
 		"WebWorker",
-
 		"TauriIPC",
-
 		"Static,ExtensionHostWorker",
 	),
-
 	(
 		"WorkerBrowser",
-
 		"Browser",
-
 		"Bundled",
-
 		"WebWorker",
-
 		"WebSocketDirect",
-
 		"Static,ExtensionHostWorker",
 	),
 ];
@@ -486,7 +423,6 @@ fn Build(
 
 	Compile_Text:&str,
 ) -> Struct {
-
 	Struct {
 		Route:Name.to_string(),
 
@@ -511,7 +447,6 @@ fn Build(
 
 /// Looks up a named preset.
 pub fn Preset(Name:&str) -> Option<Struct> {
-
 	PRESETS
 		.iter()
 		.find(|Row| Row.0 == Name)
@@ -522,86 +457,49 @@ pub fn Preset(Name:&str) -> Option<Struct> {
 pub const PROFILES:[(&str, &str); 37] = [
 	// Existing profiles.
 	("bundler-preparation", "Bundled"),
-
 	("debug", "Sidecar"),
-
 	("debug-bundled-all", "Bundled"),
-
 	("debug-browser-bundled", "WorkerBrowser"),
-
 	("debug-electron", "Electron"),
-
 	("debug-electron-bundled", "Electron"),
-
 	("debug-mountain", "Sidecar"),
-
 	("debug-sessions-bundled", "Bundled"),
-
 	("debug-workbench-bundled", "Bundled"),
-
 	("production", "Sidecar"),
-
 	("release", "Sidecar"),
-
 	("web-browser", "ServerBrowser"),
-
 	// Profiles from `Land/.vscode/land-config.json` not listed above
 	// (Maintain `Build/Route` lifts them here so none is discarded).
 	("oxc-bundle", "Bundled"),
-
 	("swc-bundle", "Bundled"),
-
 	// Proposed route profiles (Variants note).
 	("debug-bundled", "Bundled"),
-
 	("debug-embedded", "Embedded"),
-
 	("debug-headless", "Headless"),
-
 	("debug-ipc", "Ipc"),
-
 	("debug-minimal", "Minimal"),
-
 	("debug-remote", "Remote"),
-
 	("debug-server", "Server"),
-
 	("debug-sidecar", "Sidecar"),
-
 	("debug-sky", "Sky"),
-
 	("debug-static", "Static"),
-
 	("debug-worker", "Worker"),
-
 	("production-bundled", "Bundled"),
-
 	("production-embedded", "Embedded"),
-
 	("production-headless", "Headless"),
-
 	("production-ipc", "Ipc"),
-
 	("production-minimal", "Minimal"),
-
 	("production-remote", "Remote"),
-
 	("production-server", "Server"),
-
 	("production-sidecar", "Sidecar"),
-
 	("production-sky", "Sky"),
-
 	("production-worker", "Worker"),
-
 	("release-embedded", "Embedded"),
-
 	("release-ipc", "Ipc"),
 ];
 
 /// Maps a build profile name onto its preset; `None` for an unknown profile.
 pub fn Profile_Route(Profile:&str) -> Option<Struct> {
-
 	PROFILES.iter().find(|Row| Row.0 == Profile).and_then(|Row| Preset(Row.1))
 }
 
@@ -609,36 +507,23 @@ pub fn Profile_Route(Profile:&str) -> Option<Struct> {
 /// `None` when the overlay only tunes tiers/runtime and leaves the route alone.
 pub const OVERLAYS:[(&str, Option<&str>); 13] = [
 	("Bundled", Some("Bundled")),
-
 	("Diagnostics", None),
-
 	("Extensions", None),
-
 	("Full", None),
-
 	("Node", None),
-
 	("NodeFirst", None),
-
 	("PostHog", None),
-
 	("Production", None),
-
 	("Production.Node", None),
-
 	("Production.Shim", None),
-
 	("RustOnly", None),
-
 	("Shim", None),
-
 	("Telemetry", None),
 ];
 
 /// Maps an overlay name onto the route it implies, or `None` for tier-only
 /// overlays.
 pub fn Overlay_Route(Overlay:&str) -> Option<Struct> {
-
 	OVERLAYS
 		.iter()
 		.find(|Row| Row.0 == Overlay)
@@ -657,7 +542,6 @@ pub const DEFAULT_ROUTE:&str = "Sidecar";
 /// Returns `Invalid_Route: <Field>=<value>: ...` for an unknown preset,
 /// profile or dimension value.
 pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
-
 	let Lookup = |Key:&str| -> Option<&str> {
 		Values.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
 	};
@@ -667,9 +551,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 			Preset(Name).ok_or_else(|| {
 				format!(
 					"Invalid_Route: LandRoute={}: unknown route preset (known: {})",
-
 					Name,
-
 					PRESETS
 						.iter()
 						.map(|Row| Row.0)
@@ -685,9 +567,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 					Profile_Route(Profile).ok_or_else(|| {
 						format!(
 							"Invalid_Route: LandProfile={}: unknown profile (known: {})",
-
 							Profile,
-
 							PROFILES
 								.iter()
 								.map(|Row| Row.0)
@@ -760,20 +640,13 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 ///
 /// Returns the `From_Pairs` refusal naming the offending field.
 pub fn From_Env() -> Result<Struct, String> {
-
 	let Keys = [
 		"LandRoute",
-
 		"LandProfile",
-
 		"LandShell",
-
 		"LandWorkbench",
-
 		"LandExtensionHost",
-
 		"LandTransport",
-
 		"LandCompile",
 	];
 
@@ -799,7 +672,6 @@ pub fn From_Env() -> Result<Struct, String> {
 ///
 /// Returns `Invalid_Route: <Field>=<value>: <reason>` for the first violation.
 pub fn Validate(Route:&Struct) -> Result<(), String> {
-
 	let Shell_Text = Shell::As_Str(Route.Shell);
 
 	let Workbench_Text = Workbench::As_Str(Route.Workbench);
@@ -815,7 +687,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 	if Route.Compile.is_empty() {
 		return Err(format!(
 			"Invalid_Route: Compile={}: must name at least one compile flavour",
-
 			Compile_Text
 		));
 	}
@@ -824,7 +695,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.ExtensionHost != ExtensionHost::Enum::ServerNode {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=Server requires ExtensionHost=ServerNode",
-
 				ExtensionHost_Text
 			));
 		}
@@ -832,29 +702,24 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Transport != Transport::Enum::ServerWS {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=Server requires Transport=ServerWS",
-
 				Transport_Text
 			));
 		}
 
 		if !Has("Server") || Has("Static") || Has("IPC") || Has("ExtensionHost")
-
 		{
 			return Err(format!(
 				"Invalid_Route: Compile={}: Workbench=Server requires Compile=Server",
-
 				Compile_Text
 			));
 		}
 
 		if !matches!(
 			Route.Shell,
-
 			Shell::Enum::Tauri | Shell::Enum::Browser | Shell::Enum::Node
 		) {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=Server requires Shell=Tauri, Browser or Node",
-
 				Shell_Text
 			));
 		}
@@ -864,7 +729,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Shell != Shell::Enum::Electron {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=Desktop requires Shell=Electron",
-
 				Shell_Text
 			));
 		}
@@ -872,7 +736,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Transport != Transport::Enum::ElectronIPC {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=Desktop requires Transport=ElectronIPC",
-
 				Transport_Text
 			));
 		}
@@ -880,7 +743,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if !Has("Desktop") {
 			return Err(format!(
 				"Invalid_Route: Compile={}: Workbench=Desktop requires Compile=Desktop",
-
 				Compile_Text
 			));
 		}
@@ -890,19 +752,16 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Shell == Shell::Enum::Electron {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=RemoteWeb cannot use Shell=Electron",
-
 				Shell_Text
 			));
 		}
 
 		if !matches!(
 			Route.ExtensionHost,
-
 			ExtensionHost::Enum::ServerNode | ExtensionHost::Enum::None
 		) {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=RemoteWeb requires ExtensionHost=ServerNode or None",
-
 				ExtensionHost_Text
 			));
 		}
@@ -910,7 +769,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Transport != Transport::Enum::ServerWS {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=RemoteWeb requires Transport=ServerWS",
-
 				Transport_Text
 			));
 		}
@@ -918,7 +776,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if !Has("Static") {
 			return Err(format!(
 				"Invalid_Route: Compile={}: Workbench=RemoteWeb requires Compile=Static",
-
 				Compile_Text
 			));
 		}
@@ -928,19 +785,16 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Shell != Shell::Enum::Node {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=None requires Shell=Node (headless)",
-
 				Shell_Text
 			));
 		}
 
 		if !matches!(
 			Route.Transport,
-
 			Transport::Enum::WebSocketDirect | Transport::Enum::None
 		) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=None requires Transport=WebSocketDirect or None",
-
 				Transport_Text
 			));
 		}
@@ -948,7 +802,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 
 	if matches!(
 		Route.Workbench,
-
 		Workbench::Enum::Static
 			| Workbench::Enum::Bundled
 			| Workbench::Enum::Sky
@@ -957,7 +810,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Shell == Shell::Enum::Electron {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench={} cannot use Shell=Electron",
-
 				Shell_Text, Workbench_Text
 			));
 		}
@@ -965,7 +817,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.ExtensionHost == ExtensionHost::Enum::ServerNode {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench={} cannot use ExtensionHost=ServerNode",
-
 				ExtensionHost_Text, Workbench_Text
 			));
 		}
@@ -973,28 +824,23 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if Route.Shell == Shell::Enum::Tauri
 			&& !matches!(
 				Route.Transport,
-
 				Transport::Enum::TauriIPC
 					| Transport::Enum::TauriChannel
 					| Transport::Enum::TauriEvents
 			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel or TauriEvents",
-
 				Transport_Text
 			));
 		}
 
 		if matches!(Route.Shell, Shell::Enum::Browser | Shell::Enum::Node)
-
 			&& !matches!(
 				Route.Transport,
-
 				Transport::Enum::WebSocketDirect | Transport::Enum::None
 			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell={} requires Transport=WebSocketDirect or None",
-
 				Transport_Text, Shell_Text
 			));
 		}
@@ -1004,7 +850,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		{
 			return Err(format!(
 				"Invalid_Route: Transport=TauriEvents: legacy TauriEvents requires Workbench=Sky (got Workbench={})",
-
 				Workbench_Text
 			));
 		}
@@ -1012,7 +857,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		if !(Has("Static") || Has("IPC")) {
 			return Err(format!(
 				"Invalid_Route: Compile={}: Workbench={} requires Compile=Static or IPC",
-
 				Compile_Text, Workbench_Text
 			));
 		}
@@ -1024,7 +868,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 				if !(Has("ExtensionHost") || Has("IPC")) {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost={} requires Compile=ExtensionHost or IPC",
-
 						Compile_Text, ExtensionHost_Text
 					));
 				}
@@ -1034,7 +877,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 				if !Has("ExtensionHostWorker") {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost=WebWorker requires Compile=ExtensionHostWorker",
-
 						Compile_Text
 					));
 				}
@@ -1044,7 +886,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 				if Has("ExtensionHost") || Has("ExtensionHostWorker") {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost=None cannot compile ExtensionHost or ExtensionHostWorker",
-
 						Compile_Text
 					));
 				}
@@ -1057,19 +898,16 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 	if Route.Transport == Transport::Enum::ServerWS
 		&& !matches!(
 			Route.Workbench,
-
 			Workbench::Enum::Server | Workbench::Enum::RemoteWeb
 		) {
 		return Err(format!(
 			"Invalid_Route: Transport=ServerWS: requires Workbench=Server or RemoteWeb (got Workbench={})",
-
 			Workbench_Text
 		));
 	}
 
 	if matches!(
 		Route.Transport,
-
 		Transport::Enum::TauriIPC
 			| Transport::Enum::TauriChannel
 			| Transport::Enum::TauriEvents
@@ -1077,7 +915,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 	{
 		return Err(format!(
 			"Invalid_Route: Transport={}: requires Shell=Tauri (got Shell={})",
-
 			Transport_Text, Shell_Text
 		));
 	}
@@ -1087,7 +924,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 	{
 		return Err(format!(
 			"Invalid_Route: Transport=ElectronIPC: requires Shell=Electron (got Shell={})",
-
 			Shell_Text
 		));
 	}
@@ -1097,7 +933,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 	{
 		return Err(format!(
 			"Invalid_Route: Shell={}: Workbench=None requires Shell=Node",
-
 			Shell_Text
 		));
 	}
@@ -1111,7 +946,6 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 ///
 /// Returns the parse or validation refusal naming the field.
 pub fn Resolve() -> Result<Struct, String> {
-
 	let Route = From_Env()?;
 
 	Validate(&Route)?;
@@ -1121,23 +955,19 @@ pub fn Resolve() -> Result<Struct, String> {
 
 /// Whether the route launches the vanilla Node server (`Workbench=Server`).
 pub fn Server_Branch(Route:&Struct) -> bool {
-
 	Route.Workbench == Workbench::Enum::Server
 }
 
 /// Whether the route loads the embedded Tauri asset protocol
 /// (`Workbench=Embedded`).
 pub fn Embedded_Branch(Route:&Struct) -> bool {
-
 	Route.Workbench == Workbench::Enum::Embedded
 }
 
 /// Whether the route spawns the Cocoon extension-host sidecar.
 pub fn Spawns_Cocoon(Route:&Struct) -> bool {
-
 	matches!(
 		Route.ExtensionHost,
-
 		ExtensionHost::Enum::CocoonNode | ExtensionHost::Enum::CocoonInProcess
 	)
 }
@@ -1145,10 +975,8 @@ pub fn Spawns_Cocoon(Route:&Struct) -> bool {
 /// Whether the route uses the Wind/Sky shims (static/bundled/sky/embedded
 /// workbench). `Server`, `RemoteWeb` and `None` skip them.
 pub fn Uses_Shims(Route:&Struct) -> bool {
-
 	matches!(
 		Route.Workbench,
-
 		Workbench::Enum::Static
 			| Workbench::Enum::Sky
 			| Workbench::Enum::Bundled
@@ -1161,11 +989,9 @@ pub fn Uses_Shims(Route:&Struct) -> bool {
 /// `Server` loads the Node server URL, and Browser/Node/Electron shells have no
 /// Tauri localhost plugin.
 pub fn Uses_Localhost(Route:&Struct) -> bool {
-
 	Route.Shell == Shell::Enum::Tauri
 		&& matches!(
 			Route.Workbench,
-
 			Workbench::Enum::Static
 				| Workbench::Enum::Sky
 				| Workbench::Enum::Bundled
@@ -1176,7 +1002,6 @@ pub fn Uses_Localhost(Route:&Struct) -> bool {
 /// `Workbench` is not `None`; Browser/Node/Electron shells never build a Tauri
 /// window).
 pub fn Opens_Window(Route:&Struct) -> bool {
-
 	Route.Shell == Shell::Enum::Tauri
 		&& Route.Workbench != Workbench::Enum::None
 }
@@ -1186,17 +1011,14 @@ pub fn Opens_Window(Route:&Struct) -> bool {
 /// workbench is not the legacy `Sky` bridge, which keeps
 /// `TauriMainProcessService`).
 pub fn Uses_Channel_Server(Route:&Struct) -> bool {
-
 	matches!(
 		Route.Transport,
-
 		Transport::Enum::TauriChannel | Transport::Enum::TauriIPC
 	) && Route.Workbench != Workbench::Enum::Sky
 }
 
 /// Remote workbench URL from `LandRemoteURL` (trimmed; empty when unset).
 pub fn Remote_URL() -> String {
-
 	std::env::var("LandRemoteURL")
 		.ok()
 		.map(|Value| Value.trim().to_string())
@@ -1225,7 +1047,6 @@ pub fn Initial_URL_With(
 
 	Query:&str,
 ) -> String {
-
 	let With_Query = |Base:&str| {
 		if Query.is_empty() {
 			format!("{}/", Base.trim_end_matches('/'))
@@ -1271,26 +1092,18 @@ pub fn Initial_URL(
 
 	Query:&str,
 ) -> String {
-
 	Initial_URL_With(Route, LocalhostURL, ServerURL, &Remote_URL(), Query)
 }
 
 /// One-line route description for boot logs.
 pub fn Describe(Route:&Struct) -> String {
-
 	format!(
 		"Route={} Shell={} Workbench={} ExtensionHost={} Transport={} Compile={}",
-
 		Route.Route,
-
 		Shell::As_Str(Route.Shell),
-
 		Workbench::As_Str(Route.Workbench),
-
 		ExtensionHost::As_Str(Route.ExtensionHost),
-
 		Transport::As_Str(Route.Transport),
-
 		Route.Compile.join(",")
 	)
 }

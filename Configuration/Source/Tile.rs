@@ -43,13 +43,9 @@
 #[cfg(feature = "Water_Generated")]
 pub const TILES:[&str; 5] = [
 	crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE,
-
 	crate::VSCodeAPI::commands::executeCommand::SURFACE,
-
 	crate::VSCodeAPI::window::showInformationMessage::SURFACE,
-
 	crate::VSCodeAPI::workspace::getConfiguration::SURFACE,
-
 	crate::VSCodeAPI::workspace::openTextDocument::SURFACE,
 ];
 
@@ -60,7 +56,6 @@ pub fn Known(Surface:&str) -> bool { TILES.contains(&Surface) }
 /// The borrowed `file:line` evidence rows for `Surface`.
 #[cfg(feature = "Water_Generated")]
 pub fn Evidence_Of(Surface:&str) -> &'static [&'static str] {
-
 	if Surface
 		== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE
 	{
@@ -89,14 +84,12 @@ pub fn Evidence_Of(Surface:&str) -> &'static [&'static str] {
 /// The family tiles' borrowed evidence rows (`RPC::Family`, `Relay`).
 #[cfg(feature = "Water_Generated")]
 pub fn Family_Evidence() -> [&'static [&'static str]; 2] {
-
 	[&crate::RPC::Family::EVIDENCE, &crate::Relay::EVIDENCE]
 }
 
 /// Checks every manual tile and family `EVIDENCE` row against the source tree.
 #[cfg(feature = "Water_Generated")]
 pub fn Evidence_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Surface in TILES {
@@ -123,7 +116,6 @@ fn Check_Rows(
 
 	Out:&mut Vec<String>,
 ) {
-
 	if Rows.is_empty() {
 		Out.push(format!("{}: empty evidence", Label));
 
@@ -141,11 +133,8 @@ fn Check_Rows(
 			Rest.chars().take_while(|Item| Item.is_ascii_digit()).collect();
 
 		if Path_Text.is_empty()
-
 			|| !Path_Text.ends_with(".rs")
-
 			|| Line_Text.is_empty()
-
 		{
 			Out.push(format!("{}: malformed evidence row: {}", Label, Row));
 
@@ -157,7 +146,6 @@ fn Check_Rows(
 		let Ok(Text) = std::fs::read_to_string(&Path) else {
 			Out.push(format!(
 				"{}: missing evidence file: {}",
-
 				Label, Path_Text
 			));
 
@@ -171,7 +159,6 @@ fn Check_Rows(
 		if Line == 0 || Line > Count {
 			Out.push(format!(
 				"{}: evidence line {} out of range ({} lines): {}",
-
 				Label, Line, Count, Path_Text
 			));
 
@@ -183,7 +170,6 @@ fn Check_Rows(
 		if Desc.is_empty() {
 			Out.push(format!(
 				"{}: evidence row has no symbol description: {}",
-
 				Label, Row
 			));
 		}
@@ -193,7 +179,6 @@ fn Check_Rows(
 /// Checks every manual tile's surface id against the `Path` scheme.
 #[cfg(feature = "Water_Generated")]
 pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Surface in TILES {
@@ -204,7 +189,6 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 		if !Path.is_file() {
 			Out.push(format!(
 				"{}: missing manual tile file: {}",
-
 				Surface, Relative
 			));
 
@@ -217,7 +201,6 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 			_ => {
 				Out.push(format!(
 					"{}: {} does not round-trip through Path::FromSource",
-
 					Surface, Relative
 				))
 			},
@@ -233,7 +216,6 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 /// Compiles in both feature sets: the manual tiles' pure decision functions are
 /// unconditional; the `RPC::Family` branch exists under `Water_Generated`.
 pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-
 	if Surface == crate::VSCodeAPI::commands::executeCommand::SURFACE {
 		return Some(crate::VSCodeAPI::commands::executeCommand::Resolve(Args));
 	}
@@ -283,7 +265,6 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 /// Generated `Native` replay -> `Relay` `Passthrough` fallback). Without the
 /// generated tree it falls back to `Handle` (manual tiles) and `Relay::Relay`.
 pub fn Dispatch(Surface:&str, Args:&str) -> Result<String, String> {
-
 	#[cfg(feature = "Water_Generated")]
 	{
 		return crate::Environment::LanguageFeatureProvider::ProviderLookup::Handle(

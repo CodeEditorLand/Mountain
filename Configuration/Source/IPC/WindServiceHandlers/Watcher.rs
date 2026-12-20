@@ -27,15 +27,17 @@ use crate::dev_log;
 static Verbose_Flag:AtomicBool = AtomicBool::new(false);
 
 /// Reads the verbose watcher logging flag.
-pub fn Verbose() -> bool {
-	Verbose_Flag.load(Ordering::Relaxed)
-}
+pub fn Verbose() -> bool { Verbose_Flag.load(Ordering::Relaxed) }
 
 /// Dispatches one `watcher:*` command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"watcher:setVerboseLogging" => {
-			let Enabled = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
+			let Enabled =
+				Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
 			Verbose_Flag.store(Enabled, Ordering::Relaxed);
 
@@ -52,8 +54,9 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Set_Verbose_Logging_Toggles_Flag() {

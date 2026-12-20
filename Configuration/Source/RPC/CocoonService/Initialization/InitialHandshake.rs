@@ -13,7 +13,6 @@
 //!   handler owns the init payload.
 //! - Never returns `Err`.
 use tonic::{Response, Status};
-
 use Vine::Generated::Empty;
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -24,10 +23,8 @@ pub async fn Fn(
 
 	_Request:Empty,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Initial handshake received from Cocoon"
 	);
 

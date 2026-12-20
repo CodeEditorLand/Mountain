@@ -23,7 +23,6 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns Volta's `bin/node` shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-
 	let VoltaHome = std::env::var("VOLTA_HOME").ok().or_else(|| {
 		std::env::var("HOME").ok().map(|H| {
 			PathBuf::from(H).join(".volta").to_string_lossy().into_owned()

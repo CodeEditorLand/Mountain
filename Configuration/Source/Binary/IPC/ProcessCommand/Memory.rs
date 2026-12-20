@@ -22,7 +22,6 @@ use serde_json::{Value, json};
 /// Does not currently return `Err`; a failed probe yields zeros.
 #[tauri::command]
 pub async fn process_get_memory_info() -> Result<Value, String> {
-
 	match crate::Environment::Utility::ProcessMetrics::Memory() {
 		Some((Private, Shared, Resident)) => {
 			Ok(json!({

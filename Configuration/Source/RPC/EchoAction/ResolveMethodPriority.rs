@@ -24,7 +24,6 @@ use Echo::Task::Priority::Enum as EchoPriority;
 
 /// Maps a gRPC wire method name to an Echo scheduler priority lane.
 pub fn Fn(Method:&str) -> EchoPriority {
-
 	match Method {
 		"FileSystem.ReadFile"
 		| "FileSystem.WriteFile"

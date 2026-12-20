@@ -18,7 +18,6 @@
 //!   stops at the first error and returns the entries collected so far.
 //! - Does not return entry metadata, only names, and does not sort them.
 use tonic::{Response, Status};
-
 use Vine::Generated::{ReaddirRequest, ReaddirResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -34,7 +33,6 @@ pub async fn Fn(
 
 	Request:ReaddirRequest,
 ) -> Result<Response<ReaddirResponse>, Status> {
-
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("readdir: missing or empty URI"),
 	)?;
@@ -44,11 +42,8 @@ pub async fn Fn(
 	let mut ReadDir = tokio::fs::read_dir(&Path).await.map_err(|Error| {
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonService] readdir failed for {:?}: {}",
-
 			Path,
-
 			Error
 		);
 

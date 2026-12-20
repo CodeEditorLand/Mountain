@@ -70,7 +70,6 @@ pub mod ResponseType {
 /// One decoded frame from a `MountainChannelFrame` payload.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Frame {
-
 	/// First frame of a connection: the serialized client `ctx`.
 	Context(Value),
 
@@ -117,7 +116,6 @@ pub enum Frame {
 
 /// Extracts an int from a header element.
 fn Header_Int(Header:&Value, Index:usize) -> Result<i64, String> {
-
 	match Header {
 		Value::Array(Items) => {
 			match Items.get(Index) {
@@ -133,7 +131,6 @@ fn Header_Int(Header:&Value, Index:usize) -> Result<i64, String> {
 
 /// Extracts a string from a header element.
 fn Header_String(Header:&Value, Index:usize) -> Result<String, String> {
-
 	match Header {
 		Value::Array(Items) => {
 			match Items.get(Index) {
@@ -156,7 +153,6 @@ fn Header_String(Header:&Value, Index:usize) -> Result<String, String> {
 ///
 /// Returns a string error naming the malformed part or unknown frame type.
 pub fn Decode(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
-
 	if Expect_Context {
 		let mut Pos = 0usize;
 
@@ -205,31 +201,25 @@ pub fn Decode(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 
 /// `ResponseType::Initialize` frame `[200]` + `undefined`.
 pub fn Encode_Initialize() -> Vec<u8> {
-
 	VQL::Write_Frame(
 		&VQL::Header(vec![VQL::Int(ResponseType::Initialize)]),
-
 		&Value::Undefined,
 	)
 }
 
 /// `ResponseType::PromiseSuccess` frame `[201, ID]` + JSON body.
 pub fn Encode_Promise_Success(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
-
 	VQL::Write_Frame(
 		&VQL::Header(vec![
 			VQL::Int(ResponseType::PromiseSuccess),
-
 			VQL::Int(ID),
 		]),
-
 		&VQL::From_JSON(Data),
 	)
 }
 
 /// `ResponseType::PromiseError` frame `[202, ID]` + `{name, message, stack}`.
 pub fn Encode_Promise_Error(ID:i64, Name:&str, Message:&str) -> Vec<u8> {
-
 	let Data = serde_json::json!({
 		"message": Message,
 		"name": Name,
@@ -237,31 +227,25 @@ pub fn Encode_Promise_Error(ID:i64, Name:&str, Message:&str) -> Vec<u8> {
 
 	VQL::Write_Frame(
 		&VQL::Header(vec![VQL::Int(ResponseType::PromiseError), VQL::Int(ID)]),
-
 		&VQL::From_JSON(&Data),
 	)
 }
 
 /// `ResponseType::PromiseErrorObj` frame `[203, ID]` + JSON body.
 pub fn Encode_Promise_Error_Obj(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
-
 	VQL::Write_Frame(
 		&VQL::Header(vec![
 			VQL::Int(ResponseType::PromiseErrorObj),
-
 			VQL::Int(ID),
 		]),
-
 		&VQL::From_JSON(Data),
 	)
 }
 
 /// `ResponseType::EventFire` frame `[204, ID]` + JSON body.
 pub fn Encode_Event_Fire(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
-
 	VQL::Write_Frame(
 		&VQL::Header(vec![VQL::Int(ResponseType::EventFire), VQL::Int(ID)]),
-
 		&VQL::From_JSON(Data),
 	)
 }
@@ -278,28 +262,21 @@ pub fn Encode_Request(
 
 	Arg:&serde_json::Value,
 ) -> Vec<u8> {
-
 	VQL::Write_Frame(
 		&VQL::Header(vec![
 			VQL::Int(Type),
-
 			VQL::Int(ID),
-
 			VQL::Text(Channel),
-
 			VQL::Text(Name),
 		]),
-
 		&VQL::From_JSON(Arg),
 	)
 }
 
 /// Client-bound cancel/dispose frame `[Type, ID]` + `undefined`.
 pub fn Encode_Cancel(Type:i64, ID:i64) -> Vec<u8> {
-
 	VQL::Write_Frame(
 		&VQL::Header(vec![VQL::Int(Type), VQL::Int(ID)]),
-
 		&Value::Undefined,
 	)
 }

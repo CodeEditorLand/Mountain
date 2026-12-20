@@ -22,7 +22,6 @@
 use tauri::http::response::{Builder, Response};
 
 use super::{BuildErrorResponse, MIMEFromExtension};
-
 use crate::dev_log;
 
 /// Resolves one `vscode-webview://` request to a `pre/` shell asset response.
@@ -31,7 +30,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-
 	let URI = Request.uri().to_string();
 
 	dev_log!("scheme-assets", "[LandFix:VSCodeWebview] Request: {}", URI);
@@ -44,7 +42,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		M!(Take_Some_Or(URI.strip_prefix("vscode-webview://"), Rest, {
 			return BuildErrorResponse(
 				400,
-
 				"vscode-webview scheme without prefix",
 			);
 		}));
@@ -55,7 +52,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		None => {
 			return BuildErrorResponse(
 				400,
-
 				"vscode-webview URI missing path component",
 			);
 		},
@@ -75,24 +71,19 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	if CleanPath.is_empty() || CleanPath.contains("..") {
 		return BuildErrorResponse(
 			404,
-
 			"vscode-webview path empty or traversal",
 		);
 	}
 
 	let ResolvedPath = format!(
 		"Static/Application/vs/workbench/contrib/webview/browser/pre/{}",
-
 		CleanPath
 	);
 
 	dev_log!(
 		"scheme-assets",
-
 		"[LandFix:VSCodeWebview] resolve {} -> {}",
-
 		CleanPath,
-
 		ResolvedPath
 	);
 
@@ -106,13 +97,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 			dev_log!(
 				"scheme-assets",
-
 				"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
-
 				ResolvedPath,
-
 				Mime,
-
 				Asset.bytes.len()
 			);
 
@@ -138,7 +125,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// embedded resolver would have served.
 
 	match crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()
-
 	{
 		Some(Root) => {
 			let FilesystemPath =
@@ -151,13 +137,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 						dev_log!(
 							"scheme-assets",
-
 							"[LandFix:VSCodeWebview] serve filesystem {} ({}, \
 							 {} bytes)",
 							FilesystemPath.display(),
-
 							Mime,
-
 							Bytes.len()
 						);
 
@@ -167,12 +150,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.header("Access-Control-Allow-Origin", "*")
 							.header(
 								"Cross-Origin-Embedder-Policy",
-
 								"require-corp",
 							)
 							.header(
 								"Cross-Origin-Resource-Policy",
-
 								"cross-origin",
 							)
 							.header("Cache-Control", "no-cache")
@@ -180,7 +161,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.unwrap_or_else(|_| {
 								BuildErrorResponse(
 									500,
-
 									"Failed to build response",
 								)
 							});
@@ -189,11 +169,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [LandFix:VSCodeWebview] Failed to read {}: \
 							 {}",
 							FilesystemPath.display(),
-
 							Error
 						);
 					},
@@ -206,11 +184,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
-
 		"warn: [LandFix:VSCodeWebview] Not found: {} (resolved: {})",
-
 		URI,
-
 		ResolvedPath
 	);
 

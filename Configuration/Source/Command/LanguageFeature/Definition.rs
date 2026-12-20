@@ -20,18 +20,14 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::Position, Registry},
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use super::{
 	InvokeProvider::InvokeProvider,
 	Validation::ValidateLanguageFeatureRequest,
 };
-
 use crate::dev_log;
 
 /// Validates the request, parses `uri` and `position`, and delegates to the
@@ -49,14 +45,10 @@ pub(super) async fn ProvideDefinitionImpl(
 
 	position:Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing definition for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 

@@ -26,7 +26,6 @@
 //! - Does not retry a stream error that may have executed.
 
 use serde_json::Value;
-
 use Vine::Error::VineError;
 
 /// Sends a request through the canonical Vine client and awaits its reply.
@@ -47,14 +46,10 @@ pub async fn Fn(
 
 	TimeoutMilliseconds:u64,
 ) -> Result<Value, VineError> {
-
 	Vine::Client::SendRequest::Fn(
 		SideCarIdentifier,
-
 		Method,
-
 		Parameters,
-
 		TimeoutMilliseconds,
 	)
 	.await

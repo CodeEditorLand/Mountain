@@ -20,7 +20,6 @@
 /// Returns `true` when `MethodName` is `Diagnostic.Set` or
 /// `Diagnostic.Clear`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"Diagnostic.Set" | "Diagnostic.Clear" => true,
 
@@ -35,9 +34,7 @@ use Common::{
 	Diagnostic::Manager::Trait as _,
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -56,7 +53,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Diagnostic.Set" => {
 			effect!(run_time, {
@@ -93,9 +89,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"$acceptDiagnosticsChanged".to_string(),
-
 					json!({ "owner": owner, "uris": Uris }),
 				)
 				.await;
@@ -124,9 +118,7 @@ pub fn CreateEffect<R:Runtime>(
 				// `getDiagnostics(uri)` if it needs the new state.
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"$acceptDiagnosticsChanged".to_string(),
-
 					json!({ "owner": owner, "uris": [] }),
 				)
 				.await;

@@ -32,9 +32,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::{
@@ -48,7 +46,6 @@ use crate::{
 
 /// Spawns the 5 s document-sync tick loop for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
 	let document_sync = Sync.document_sync.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -96,7 +93,6 @@ fn SyncOnce<F>(
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	let Payload:Option<(Value, usize)> = {
 		let Ok(mut Sync) = DocumentSync.lock() else {
 			return 0;
@@ -114,9 +110,7 @@ where
 		} else {
 			dev_log!(
 				"ipc",
-
 				"Synchronizing {} documents",
-
 				ModifiedDocuments.len()
 			);
 
@@ -133,7 +127,6 @@ where
 
 			Some((
 				serde_json::to_value(&Sync.sync_status).unwrap_or(Value::Null),
-
 				ModifiedDocuments.len(),
 			))
 		}
@@ -159,7 +152,6 @@ mod Test {
 	use serde_json::Value;
 
 	use super::SyncOnce;
-
 	use crate::IPC::WindAdvancedSync::{
 		DocumentSynchronization,
 		SyncState,
@@ -185,7 +177,6 @@ mod Test {
 			},
 			synchronized_documents:HashMap::from([(
 				"a.rs".to_string(),
-
 				SynchronizedDocument {
 					content_hash:"0".to_string(),
 					document_id:"a.rs".to_string(),
@@ -232,7 +223,6 @@ mod Test {
 				.await
 				.expect("sync tick held document_sync across emit")
 				.expect("sync tick thread panicked"),
-
 			1
 		);
 	}

@@ -34,7 +34,6 @@ fn Observe(
 
 	Upstream:Option<&Path>,
 ) -> Result<(), String> {
-
 	let Model =
 		crate::Track::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
 
@@ -46,9 +45,7 @@ fn Observe(
 
 	println!(
 		"{}: {} bindings",
-
 		Out.display(),
-
 		Model.Provider.len() + Model.Delegate.len()
 	);
 
@@ -61,7 +58,6 @@ fn Observe(
 ///
 /// Returns a message when the verb is absent or the observation fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
-
 	match Verb {
 		Some(Enum::Observe { MountainRoot, Out, EditorRoot }) => {
 			Observe(&MountainRoot, &Out, EditorRoot.as_deref())

@@ -33,9 +33,7 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -61,7 +59,6 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		// --- configuration:get family ---
 		Store::Vocabulary::IPC::Configuration_Get
@@ -106,9 +103,7 @@ pub(crate) async fn route(
 		Store::Vocabulary::IPC::Configuration_Inspect => {
 			dev_log!(
 				"config",
-
 				"{}",
-
 				Store::Vocabulary::IPC::Configuration_Inspect
 			);
 
@@ -121,7 +116,6 @@ pub(crate) async fn route(
 				match Inspector
 					.InspectConfigurationValue(
 						Key.to_string(),
-
 						Overrides::Struct::default(),
 					)
 					.await
@@ -143,7 +137,6 @@ pub(crate) async fn route(
 						// Settings UI still gets a scope object.
 						let Fallback = ConfigurationGet(
 							RunTime.clone(),
-
 							Arguments.clone(),
 						)
 						.await
@@ -162,11 +155,8 @@ pub(crate) async fn route(
 					Err(Error) => {
 						dev_log!(
 							"config",
-
 							"warn: configuration:inspect error for '{}': {}",
-
 							Key,
-
 							Error
 						);
 

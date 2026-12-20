@@ -13,11 +13,8 @@
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate the handle or message size.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{
 	Empty,
 	PostWebviewMessageRequest,
@@ -32,12 +29,9 @@ pub async fn Fn(
 
 	Request:PostWebviewMessageRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] post_webview_message: handle={}",
-
 		Request.handle
 	);
 
@@ -55,7 +49,6 @@ pub async fn Fn(
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://webview/post-message",
-
 		json!({ "handle": Request.handle, "message": Payload }),
 	);
 

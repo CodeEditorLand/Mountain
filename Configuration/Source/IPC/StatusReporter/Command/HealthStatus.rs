@@ -33,7 +33,6 @@ use crate::{
 pub async fn mountain_get_health_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<HealthMonitor, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_health_status");
 
 	match app_handle.try_state::<Reporter>() {

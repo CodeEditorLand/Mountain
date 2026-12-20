@@ -16,11 +16,8 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::Registry::Trait as _;
-
 use Vine::Generated::{
 	ProvideSemanticTokensRequest,
 	ProvideSemanticTokensResponse,
@@ -39,7 +36,6 @@ pub async fn Fn(
 
 	Request:ProvideSemanticTokensRequest,
 ) -> Result<Response<ProvideSemanticTokensResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing semantic tokens");
 
 	let Forward = Service.Environment.ProvideSemanticTokensFull(

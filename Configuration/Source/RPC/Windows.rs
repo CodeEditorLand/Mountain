@@ -20,14 +20,12 @@ pub struct Struct;
 
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 impl Struct {
-
 	/// Creates a new window-management service handle.
 	pub fn new() -> Self { Struct }
 }
 
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 impl Default for Struct {
-
 	/// Creates a new window-management service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

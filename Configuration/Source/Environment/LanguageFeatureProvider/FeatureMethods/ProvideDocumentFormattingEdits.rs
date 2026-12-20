@@ -25,9 +25,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{ProviderType, TextEdit},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Provides whole-document formatting edits through the matching
@@ -45,12 +43,9 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
-
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
-
 		&document_uri,
-
 		ProviderType::Enum::DocumentFormatting,
 	)
 	.await?;
@@ -59,14 +54,10 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
-
 				&registration,
-
 				vec![
 					json!(registration.Handle),
-
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 					options_dto,
 				],
 			)
@@ -79,7 +70,6 @@ pub(crate) async fn Fn(
 					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"Failed to deserialize Vec<TextEdit::Struct>: {}",
-
 							error
 						),
 					}

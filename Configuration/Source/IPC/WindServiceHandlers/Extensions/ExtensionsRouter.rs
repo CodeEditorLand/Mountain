@@ -37,7 +37,6 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use super::*;
-
 use crate::{
 	IPC::WindServiceHandlers::{
 		Extension::{
@@ -63,7 +62,6 @@ fn Copy_Directory(
 
 	To:&std::path::Path,
 ) -> Result<(), String> {
-
 	std::fs::create_dir_all(To).map_err(|Error| {
 		format!("extensions:copyExtensions: create {}: {Error}", To.display())
 	})?;
@@ -84,7 +82,6 @@ fn Copy_Directory(
 				std::fs::copy(&Source, &Target).map_err(|Error| {
 					format!(
 						"extensions:copyExtensions: copy {}: {Error}",
-
 						Source.display()
 					)
 				})?;
@@ -93,7 +90,6 @@ fn Copy_Directory(
 			Err(Error) => {
 				return Err(format!(
 					"extensions:copyExtensions: stat {}: {Error}",
-
 					Source.display()
 				));
 			},
@@ -106,7 +102,6 @@ fn Copy_Directory(
 /// Every extension identifier an argument list names: bare strings, `id`
 /// fields or `identifier.id` envelopes (flat or inside one array).
 fn Ids_From_Args(Arguments:&[Value]) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in Arguments {
@@ -141,7 +136,6 @@ fn Ids_From_Args(Arguments:&[Value]) -> Vec<String> {
 /// The extension identifier one value names: a string, its `id` field or its
 /// `identifier.id` envelope.
 fn Id_From_Value(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(Id) => Some(Id.clone()),
 
@@ -163,7 +157,6 @@ fn Id_From_Value(Value:&Value) -> Option<String> {
 /// The version one download argument names: a bare string in the second slot
 /// or the `version` field of an extension envelope.
 fn Version_From_Args(Arguments:&[Value]) -> String {
-
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 
@@ -181,7 +174,6 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 /// The current platform in VS Code's `TargetPlatform` spelling
 /// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
 fn Platform_Target() -> String {
-
 	let Os = match std::env::consts::OS {
 		"macos" => "darwin",
 
@@ -211,12 +203,9 @@ async fn Install_From_Gallery(
 
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-
 	ExtensionInstall::Fn(
 		ApplicationHandle.clone(),
-
 		RunTime.clone(),
-
 		vec![
 			crate::ExtensionManagement::Gallery::Download(
 				&Id_From_Value(Extension).ok_or_else(|| {
@@ -225,7 +214,6 @@ async fn Install_From_Gallery(
 						 identifier",
 					)
 				})?,
-
 				Extension.get("version").and_then(Value::as_str).unwrap_or(""),
 			)
 			.await?,
@@ -245,7 +233,6 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 

@@ -41,12 +41,9 @@ pub fn CommandRegister(
 
 	Relay:Composition::Relay,
 ) -> Result<(), String> {
-
 	Command::Bootstrap::RegisterNativeCommands(
 		ApplicationHandle,
-
 		AppState,
-
 		Relay,
 	)
 	.map_err(|Error| {

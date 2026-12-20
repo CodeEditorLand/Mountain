@@ -18,9 +18,7 @@
 //!   `Request.extension_id`.
 //! - Does not deduplicate providers.
 use tonic::{Response, Status};
-
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Vine::Generated::{Empty, RegisterSemanticTokensProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,16 +30,12 @@ pub async fn Fn(
 
 	Request:RegisterSemanticTokensProviderRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Registering Semantic Tokens Provider");
 
 	Service.RegisterProvider(
 		Request.handle,
-
 		ProviderType::Enum::SemanticTokens,
-
 		&Request.language_selector,
-
 		&Request.extension_id,
 	);
 

@@ -36,15 +36,11 @@ use Common::{
 		Provider::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::dev_log;
 
 // The provider surface above is the full vscode.scm API; the git operations
@@ -54,7 +50,6 @@ use crate::dev_log;
 // discovery). Still pending: merge-conflict resolution UI.
 #[async_trait]
 impl SourceControlManagement::Provider::Trait for MountainEnvironment {
-
 	/// Creates a source-control provider and returns its handle.
 	///
 	/// # Errors
@@ -86,7 +81,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[SourceControlManagementProvider] Creating new SCM provider with \
 			 handle {}",
 			Handle
@@ -150,7 +144,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[SourceControlManagementProvider] Disposing SCM provider with \
 			 handle {}",
 			ProviderHandle
@@ -199,9 +192,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[SourceControlManagementProvider] Updating provider {}",
-
 			ProviderHandle
 		);
 
@@ -271,7 +262,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				self.ApplicationHandle
 					.emit(
 						SkyEvent::Enum::SCMProviderChanged.AsStr(),
-
 						json!({
 							"handle": ProviderHandle,
 							"provider": ProviderClone
@@ -309,11 +299,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[SourceControlManagementProvider] Updating group '{}' for \
 			 provider {}",
 			GroupData.GroupID,
-
 			ProviderHandle
 		);
 
@@ -343,7 +331,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				self.ApplicationHandle
 					.emit(
 						SkyEvent::Enum::SCMGroupChanged.AsStr(),
-
 						json!({ "group": GroupClone, "providerHandle": ProviderHandle }),
 					)
 					.map_err(|Error| {
@@ -356,7 +343,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			None => {
 				dev_log!(
 					"extensions",
-
 					"warn: [SourceControlManagementProvider] Received group \
 					 update for unknown provider handle: {}",
 					ProviderHandle
@@ -386,7 +372,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[SourceControlManagementProvider] Registering input box for \
 			 provider {}",
 			ProviderHandle
@@ -408,7 +393,6 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				self.ApplicationHandle
 					.emit(
 						SkyEvent::Enum::SCMProviderChanged.AsStr(),
-
 						json!({
 							"handle": ProviderHandle,
 							"provider": ProviderClone

@@ -16,7 +16,6 @@
 //! - Empty `channel` or `value` is not recorded; the event is still emitted.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -26,7 +25,6 @@ use crate::{
 
 /// Append text to an output channel, coalescing renderer events per channel.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Text = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
@@ -38,9 +36,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	// `{channel, text}` inline below.
 	match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		&Environment.ApplicationHandle,
-
 		Channel.clone(),
-
 		Text.clone(),
 	) {
 		true => return,
@@ -50,9 +46,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/append",
-
 		json!({ "channel": Channel, "text": Text }),
 	);
 }
@@ -67,7 +61,6 @@ pub(super) fn RecordAppend(
 
 	Text:&str,
 ) {
-
 	match Channel.is_empty() || Text.is_empty() {
 		true => return,
 
@@ -81,9 +74,7 @@ pub(super) fn RecordAppend(
 		.OutputChannels
 		.update_or_insert(
 			Channel.to_string(),
-
 			OutputChannelStateDTO::default(),
-
 			|_, Entry, _| {
 				let _ = Entry.Append(Text);
 			},

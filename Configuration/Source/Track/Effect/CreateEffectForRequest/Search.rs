@@ -23,7 +23,6 @@
 /// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
 /// `Search.TextSearch`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"findFiles" | "findTextInFiles" | "Search.TextSearch" => true,
 
@@ -34,9 +33,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Search,
@@ -61,7 +58,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"findFiles" | "findTextInFiles" => {
 			let MethodNameOwned = MethodName.to_string();
@@ -82,7 +78,6 @@ pub fn CreateEffect<R:Runtime>(
 					Some(Object) => {
 						(
 							M!(Object |> Key("pattern") |> Clone |> Null),
-
 							M!(Object |> Key("options") |> Clone |> Null),
 						)
 					},
@@ -133,13 +128,9 @@ pub fn CreateEffect<R:Runtime>(
 					.Environment
 					.FindFilesInWorkSpace(
 						Pattern,
-
 						Exclude,
-
 						MaxResults,
-
 						UseIgnoreFiles,
-
 						FollowSymlinks,
 					)
 					.await

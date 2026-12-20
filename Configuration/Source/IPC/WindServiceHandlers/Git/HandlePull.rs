@@ -30,7 +30,6 @@ use crate::IPC::WindServiceHandlers::{
 /// Returns an error string when `repoPath` is empty, when HEAD cannot be
 /// read, when `git` cannot run, or when `git pull` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let OperationID = ArgString(&Arguments, 0);
 
 	let RepoPath = ArgString(&Arguments, 1);
@@ -41,9 +40,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let (BeforeExit, Before, _) = RunGit(
 		&OperationID,
-
 		&["rev-parse".to_string(), "HEAD".to_string()],
-
 		Some(&RepoPath),
 	)
 	.await?;
@@ -54,9 +51,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let (PullExit, _, PullStderr) = RunGit(
 		&OperationID,
-
 		&["pull".to_string(), "--ff-only".to_string()],
-
 		Some(&RepoPath),
 	)
 	.await?;
@@ -67,9 +62,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let (AfterExit, After, _) = RunGit(
 		&OperationID,
-
 		&["rev-parse".to_string(), "HEAD".to_string()],
-
 		Some(&RepoPath),
 	)
 	.await?;

@@ -17,7 +17,6 @@
 //! - Does not return the previous title.
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
@@ -32,7 +31,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	dev_log!("window", "{}", command);
 
 	let Title = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);

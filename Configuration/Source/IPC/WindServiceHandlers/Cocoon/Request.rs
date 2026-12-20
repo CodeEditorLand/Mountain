@@ -27,7 +27,6 @@ use serde_json::Value;
 /// Returns an error when slot 0 is missing or is not a string, or when the
 /// request fails or times out.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
 	match Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string()) {
@@ -48,18 +47,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			// lines after the workbench's first request.
 			let _ = crate::Vine::Client::WaitForClientConnection::Fn(
 				"cocoon-main",
-
 				5000,
 			)
 			.await;
 
 			crate::Vine::Client::SendRequest::Fn(
 				"cocoon-main",
-
 				Method.clone(),
-
 				Payload,
-
 				30_000,
 			)
 			.await

@@ -38,7 +38,6 @@ const Capacity:usize = 256;
 
 /// The watcher ring.
 fn Buffer() -> &'static Mutex<VecDeque<String>> {
-
 	static Buffer:OnceLock<Mutex<VecDeque<String>>> = OnceLock::new();
 
 	Buffer.get_or_init(|| Mutex::new(VecDeque::new()))
@@ -46,7 +45,6 @@ fn Buffer() -> &'static Mutex<VecDeque<String>> {
 
 /// Process start, for `uptime_ms`.
 fn Booted() -> &'static Instant {
-
 	static Booted:OnceLock<Instant> = OnceLock::new();
 
 	Booted.get_or_init(Instant::now)
@@ -54,7 +52,6 @@ fn Booted() -> &'static Instant {
 
 /// Records one watcher line in the bounded ring, dropping the oldest when full.
 pub fn Watch(Line:impl Into<String>) {
-
 	let mut Guard = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
 
 	if Guard.len() >= Capacity {
@@ -66,17 +63,14 @@ pub fn Watch(Line:impl Into<String>) {
 
 /// Whether the research-preview flag is on.
 fn Enabled() -> bool {
-
 	matches!(
 		std::env::var("DebugREPL").ok().as_deref().map(str::trim),
-
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }
 
 /// The port to listen on.
 fn Port() -> u16 {
-
 	std::env::var("DebugREPLPort")
 		.ok()
 		.and_then(|Each| Each.parse().ok())
@@ -85,7 +79,6 @@ fn Port() -> u16 {
 
 /// Starts the local debug REPL when the research-preview flag is on.
 pub fn Install() {
-
 	if !Enabled() {
 		return;
 	}
@@ -116,7 +109,6 @@ pub fn Install() {
 /// Serves one client: reads lines until EOF and writes one reply per non-empty
 /// line.
 fn Serve(mut Stream:TcpStream) {
-
 	let Reader = match Stream.try_clone() {
 		Ok(It) => BufReader::new(It),
 
@@ -142,7 +134,6 @@ fn Serve(mut Stream:TcpStream) {
 
 /// Answers one declared form, returning `refused: ...` for unknown forms.
 fn Answer(Line:&str) -> String {
-
 	let mut Words = Line.split_whitespace();
 
 	let Form = Words.next().unwrap_or("");
@@ -153,13 +144,9 @@ fn Answer(Line:&str) -> String {
 		"state" => {
 			format!(
 				"ok pid={} uptime_ms={} watches={} debugserver={}",
-
 				std::process::id(),
-
 				Booted().elapsed().as_millis(),
-
 				Buffer().lock().unwrap_or_else(|Each| Each.into_inner()).len(),
-
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
 			)
@@ -168,7 +155,6 @@ fn Answer(Line:&str) -> String {
 		"where" => {
 			format!(
 				"ok {}",
-
 				M!(Buffer().lock().unwrap_or_else(|Each| Each.into_inner()).back().cloned() |> Default)
 			)
 		},

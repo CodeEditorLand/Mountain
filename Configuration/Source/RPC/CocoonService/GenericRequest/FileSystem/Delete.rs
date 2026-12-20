@@ -15,14 +15,11 @@
 //! - Does not distinguish a missing path from another I/O error.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Delete a file, or a directory tree, at the request's path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let Path = M!(Path_Value(Params));
 
 	match match std::path::Path::new(Path).is_dir() {

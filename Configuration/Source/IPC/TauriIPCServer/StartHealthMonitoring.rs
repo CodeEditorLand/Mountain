@@ -23,12 +23,10 @@
 use std::time::Duration;
 
 use super::ConnectionPool;
-
 use crate::dev_log;
 
 /// Spawns the 30 s health monitor for `connection_id`.
 pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
-
 	let health_checker = Pool.HealthChecker.clone();
 
 	let active_connection = Pool.ActiveConnection.clone();
@@ -61,17 +59,13 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 					if !Handle.IsHealthy() {
 						dev_log!(
 							"ipc",
-
 							"Connection {} marked as unhealthy (score: {:.1})",
-
 							Handle.id,
-
 							Handle.health_score
 						);
 					}
 				})
 				.is_none()
-
 			{
 				// The connection has been removed from the pool, stop
 				// monitoring

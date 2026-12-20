@@ -23,7 +23,6 @@ use crate::{ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO, dev_log};
 /// Diagnostic errors state containing markers by owner and resource.
 #[derive(Clone)]
 pub struct DiagnosticsState {
-
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
 	pub DiagnosticsMap:
@@ -31,11 +30,9 @@ pub struct DiagnosticsState {
 }
 
 impl Default for DiagnosticsState {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
@@ -44,7 +41,6 @@ impl Default for DiagnosticsState {
 }
 
 impl DiagnosticsState {
-
 	/// Gets all diagnostics for all owners and resources.
 	pub fn GetAll(
 		&self,
@@ -87,7 +83,6 @@ impl DiagnosticsState {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}
@@ -104,9 +99,7 @@ impl DiagnosticsState {
 	) {
 		let _ = self.DiagnosticsMap.update_or_insert(
 			owner,
-
 			HashMap::new(),
-
 			|_, Resources, _| {
 				Resources.insert(resource, markers);
 			},
@@ -114,7 +107,6 @@ impl DiagnosticsState {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}
@@ -125,9 +117,7 @@ impl DiagnosticsState {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
-
 			owner
 		);
 	}
@@ -137,13 +127,10 @@ impl DiagnosticsState {
 		if self
 			.DiagnosticsMap
 			.update(owner, |_, Resources| Resources.remove(resource).is_some())
-
 			== Some(true)
-
 		{
 			dev_log!(
 				"extensions",
-
 				"[DiagnosticsState] Diagnostics cleared for owner and resource"
 			);
 		}

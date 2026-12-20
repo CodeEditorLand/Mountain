@@ -25,7 +25,6 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-
 	match std::env::var("FNM_MULTISHELL_PATH") {
 		Ok(Multishell) => {
 			let Candidate = PathBuf::from(Multishell)
@@ -47,7 +46,6 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 
 	for Relative in [
 		"/.local/share/fnm/current/bin",
-
 		"/Library/Caches/fnm_multishells/current/bin",
 	] {
 		let Candidate = PathBuf::from(&Home)

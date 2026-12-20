@@ -45,9 +45,7 @@ pub const MATCH:&str = "exact";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
 	"Configuration/Source/RPC/CocoonService/Window/ShowInformationMessage.rs:31 Fn forwards message+items to Environment.ShowMessage(Severity::Info)",
-
 	"Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:185 showInformation route (Severity::Info)",
-
 	"Configuration/Source/IPC/WindServiceHandlers/UI/NotificationShow.rs:42 notification:show emits sky://notification/show",
 ];
 
@@ -59,7 +57,6 @@ pub const SEVERITY:&str = "info";
 
 /// Extracts `(message, items)` from JSON call arguments.
 fn Parts_Of(Args:&Value) -> (String, Value) {
-
 	match Args {
 		Value::Array(Items) => {
 			let Message =
@@ -96,7 +93,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -118,7 +114,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

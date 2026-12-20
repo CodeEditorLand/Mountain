@@ -13,7 +13,6 @@
 //! - Returns no updated configuration; only `null` on success.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 /// Applies configuration updates from the Wind frontend through the bridge and
@@ -29,7 +28,6 @@ pub async fn MountainUpdateConfigurationFromWind(
 
 	config:Value,
 ) -> Result<Value, String> {
-
 	crate::IPC::ConfigurationBridge::mountain_update_configuration_from_wind(
 		app_handle, config,
 	)

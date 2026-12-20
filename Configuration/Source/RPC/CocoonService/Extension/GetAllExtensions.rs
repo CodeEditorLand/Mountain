@@ -17,9 +17,7 @@
 //! - Does not drop null or malformed entries: each becomes an `ExtensionInfo`
 //!   with empty strings and `is_active: true`.
 use tonic::{Response, Status};
-
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-
 use Vine::Generated::{Empty, ExtensionInfo, GetAllExtensionsResponse};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -34,7 +32,6 @@ pub async fn Fn(
 
 	_Request:Empty,
 ) -> Result<Response<GetAllExtensionsResponse>, Status> {
-
 	let Extensions = M!(Service.Environment.GetExtensions().await |> Default);
 
 	Ok(Response::new(GetAllExtensionsResponse {

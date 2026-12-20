@@ -26,7 +26,6 @@ use crate::ProcessManagement::NodeResolver::{
 /// Returns nvm's active Node binary or the lexicographically largest installed
 /// one.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-
 	match std::env::var("NVM_BIN") {
 		Ok(NvmBin) => {
 			let Candidate =

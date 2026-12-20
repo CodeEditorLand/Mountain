@@ -39,7 +39,6 @@ use std::path::{Path, PathBuf};
 /// Non-existent / non-directory entries are dropped with a warning;
 /// canonicalisation is best-effort and falls back to the raw path.
 pub fn ParseWorkSpaceFolders(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
-
 	let mut Collected:Vec<PathBuf> = Explicit;
 
 	if Collected.is_empty() {
@@ -93,9 +92,7 @@ pub fn ParseWorkSpaceFolders(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 		if std::env::var("Walk")
 			.map(|Value| matches!(Value.as_str(), "1" | "true" | "yes" | "on"))
 			.unwrap_or(true)
-
 			&& let Ok(Cwd) = std::env::current_dir()
-
 		{
 			if !Cwd.parent().is_none() {
 				Collected.push(WalkUpToProjectRoot(&Cwd));
@@ -112,11 +109,8 @@ pub fn ParseWorkSpaceFolders(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 	// Folder"; this just ensures something visible is there on first
 	// launch.
 	if Collected.is_empty()
-
 		&& let Some(Home) = dirs::home_dir()
-
 		&& Home.is_dir()
-
 	{
 		Collected.push(Home);
 	}
@@ -146,7 +140,6 @@ pub fn ParseWorkSpaceFolders(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 /// `None` when the file is missing/malformed, the entry has no resolvable
 /// path, the path doesn't exist on disk, or it isn't a directory.
 fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
-
 	use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
 
 	let Recent = ReadRecentlyOpened().ok()?;
@@ -202,22 +195,14 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 /// Walking up to the nearest project root gives extensions a workspace folder
 /// they can actually scan.
 fn WalkUpToProjectRoot(Start:&Path) -> PathBuf {
-
 	const Markers:&[&str] = &[
 		"Cargo.toml",
-
 		"package.json",
-
 		".git",
-
 		"pyproject.toml",
-
 		"go.mod",
-
 		"pnpm-workspace.yaml",
-
 		"deno.json",
-
 		"deno.jsonc",
 	];
 

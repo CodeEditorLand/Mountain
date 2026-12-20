@@ -22,9 +22,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Prepares a rename at the given position by invoking the matching `Rename`
@@ -40,12 +38,9 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
-
 		&document_uri,
-
 		ProviderType::Enum::Rename,
 	)
 	.await?;
@@ -54,16 +49,11 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProviderMethod::Fn(
 				Environment,
-
 				&registration,
-
 				"$resolveRenameLocation",
-
 				vec![
 					json!(registration.Handle),
-
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 					json!(position_dto),
 				],
 			)

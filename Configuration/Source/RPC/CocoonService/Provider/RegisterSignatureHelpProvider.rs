@@ -18,9 +18,7 @@
 //!   `Request.extension_id`.
 //! - Does not deduplicate providers.
 use tonic::{Response, Status};
-
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Vine::Generated::{Empty, RegisterSignatureHelpProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,16 +30,12 @@ pub async fn Fn(
 
 	Request:RegisterSignatureHelpProviderRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Registering Signature Help Provider");
 
 	Service.RegisterProvider(
 		Request.handle,
-
 		ProviderType::Enum::SignatureHelp,
-
 		&Request.language_selector,
-
 		&Request.extension_id,
 	);
 

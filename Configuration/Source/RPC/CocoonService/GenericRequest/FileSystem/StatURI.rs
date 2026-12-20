@@ -21,14 +21,11 @@
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Describe the path named by the request's URI.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let URI = M!(Uri_Value(Params));
 
 	match tokio::fs::metadata(&URI).await {
@@ -40,7 +37,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			super::Ok::Fn(
 				RequestID,
-
 				&json!({
 					"is_directory": Meta.is_dir(),
 					"is_file": Meta.is_file(),

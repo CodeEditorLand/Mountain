@@ -20,7 +20,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
 
 /// Provides workspace symbols for the query through the first registered
@@ -34,7 +33,6 @@ pub(crate) async fn Fn(
 
 	query:String,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	// Workspace symbols have no document URI; pick the first registered
 	// WorkspaceSymbol provider from the global registry.
 	let MatchingRegistration = {
@@ -63,9 +61,7 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
-
 				&registration,
-
 				vec![json!(registration.Handle), json!(query)],
 			)
 			.await?;

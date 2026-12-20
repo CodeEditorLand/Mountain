@@ -23,9 +23,7 @@
 //! here rather than at its own address.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
-
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
@@ -37,10 +35,8 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 /// Returns `progress-<milliseconds since the UNIX epoch>`, using `0` when the
 /// clock is before the epoch.
 fn NewProgressID() -> String {
-
 	format!(
 		"progress-{}",
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|D| D.as_millis())
@@ -58,7 +54,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Location = ArgStringOr(&Arguments, 0, "notification");
 
 	let Title = ArgString(&Arguments, 1);
@@ -69,7 +64,6 @@ pub async fn Fn(
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::ProgressBegin.AsStr(),
-
 		json!({
 			"cancellable": Cancellable,
 			"id": ID,

@@ -23,7 +23,6 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use serde_json::Value;
 
 use crate::{
@@ -37,24 +36,19 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let (TerminalID, Columns, Rows) = {
 		let First = M!(Arguments |> First |> Clone |> Default);
 
 		if First.is_object() {
 			(
 				M!(First |> Key("id") |> Numbered |> Default),
-
 				M!(First |> Key("cols") |> Numbered |> Or(80)) as u16,
-
 				M!(First |> Key("rows") |> Numbered |> Or(24)) as u16,
 			)
 		} else {
 			(
 				ArgU64(&Arguments, 0),
-
 				ArgU64Or(&Arguments, 1, 80) as u16,
-
 				ArgU64Or(&Arguments, 2, 24) as u16,
 			)
 		}
@@ -88,15 +82,10 @@ pub async fn Fn(
 			// stalling.
 			dev_log!(
 				"terminal",
-
 				"warn: localPty:resize id={} cols={} rows={} failed: {}",
-
 				TerminalID,
-
 				Columns,
-
 				Rows,
-
 				Error
 			);
 

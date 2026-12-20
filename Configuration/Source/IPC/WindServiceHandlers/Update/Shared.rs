@@ -52,7 +52,6 @@ pub fn Current_Version() -> String { env!("CARGO_PKG_VERSION").to_string() }
 /// A leading `v` and a `-` pre-release suffix are ignored; a segment with no
 /// leading ASCII digits compares as `0`, and missing segments compare as `0`.
 pub fn Compare_Version(Left:&str, Right:&str) -> Ordering {
-
 	let Parse = |Text:&str| -> Vec<u64> {
 		Text.trim()
 			.trim_start_matches('v')
@@ -102,7 +101,6 @@ pub fn Compare_Version(Left:&str, Right:&str) -> Ordering {
 /// unreachable, answers a non-success status, or returns a body without
 /// `tag_name`.
 pub async fn Latest_Release() -> Result<Value, String> {
-
 	let Response = reqwest::Client::builder()
 		.user_agent(format!("Land/{}", Current_Version()))
 		.build()
@@ -117,7 +115,6 @@ pub async fn Latest_Release() -> Result<Value, String> {
 	if !Response.status().is_success() {
 		return Err(format!(
 			"update: release feed answered {}",
-
 			Response.status()
 		));
 	}
@@ -171,7 +168,6 @@ pub async fn Latest_Release() -> Result<Value, String> {
 ///
 /// The returned name is lowercased; matching is a substring test.
 pub fn Platform_Asset(Assets:&[Value]) -> Option<(String, String)> {
-
 	let Os = match std::env::consts::OS {
 		"macos" => ["macos", "darwin", "osx", "apple"],
 
@@ -214,7 +210,6 @@ pub fn Platform_Asset(Assets:&[Value]) -> Option<(String, String)> {
 
 /// Where downloaded installers are kept: `~/.fcd/cache/updates`.
 pub fn Cache_Directory() -> PathBuf {
-
 	crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
 		.join("cache")
 		.join("updates")
@@ -231,7 +226,6 @@ pub fn Cache_Directory() -> PathBuf {
 /// client cannot be built, the download fails or its body is unreadable, or
 /// the write fails.
 pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
-
 	let SafeName = Name.rsplit('/').next().unwrap_or(Name).replace(' ', "-");
 
 	let Directory = Cache_Directory();
@@ -239,7 +233,6 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 	tokio::fs::create_dir_all(&Directory).await.map_err(|Error| {
 		format!(
 			"update: cache directory {} unavailable: {Error}",
-
 			Directory.display()
 		)
 	})?;
@@ -248,7 +241,6 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 
 	tokio::fs::write(
 		&Target,
-
 		&reqwest::Client::builder()
 			.user_agent(format!("Land/{}", Current_Version()))
 			.build()
@@ -276,7 +268,6 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 /// Returns `None` when the cache directory is unreadable or empty; ordering is
 /// by file modification time.
 pub fn Cached_Installer() -> Option<PathBuf> {
-
 	std::fs::read_dir(&Cache_Directory())
 		.ok()?
 		.filter_map(|Each| Each.ok())

@@ -32,14 +32,12 @@ use std::sync::{
 static StartupTimeMilliseconds:AtomicU64 = AtomicU64::new(0);
 
 use tauri::{App, Manager, RunEvent, Wry};
-
 use Echo::Scheduler::{
 	Builder::Struct as SchedulerBuilder,
 	Struct as Scheduler,
 };
 
 use crate::dev_log;
-
 use crate::{
 	// Crate root imports
 	ApplicationState::State::ApplicationState::{
@@ -91,7 +89,6 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track,
 };
-
 use super::AppLifecycle::AppLifecycleSetup;
 
 // Note: Tauri commands are used with fully qualified paths in generate_handler
@@ -114,7 +111,6 @@ macro_rules! TraceStep {
 /// builder with plugins/URI schemes/invoke handler, `AppLifecycleSetup`, and
 /// the event loop with startup timing and graceful shutdown.
 pub fn Fn() {
-
 	// Record the wall-clock start time (ms since UNIX epoch) for boot
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including keyring init and env loading.
@@ -124,7 +120,6 @@ pub fn Fn() {
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|D| D.as_millis() as u64)
 				.unwrap_or(0),
-
 			Ordering::Relaxed,
 		);
 	}
@@ -143,7 +138,6 @@ pub fn Fn() {
 	// set it too). No-op when skip or the shell probe fails/times out.
 	// -------------------------------------------------------------------------
 	let IsTtyLaunch = std::env::var("TERM_PROGRAM").is_ok()
-
 		|| std::env::var("TERM")
 			.map_or(false, |V| V != "dumb" && V != "unknown");
 
@@ -167,7 +161,6 @@ pub fn Fn() {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Keyring] Native store initialized for secret \
 				 management"
 			)
@@ -176,7 +169,6 @@ pub fn Fn() {
 		Err(E) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] [Keyring] Failed to initialize native store \
 				 ({}); secret operations will fall back to no-op",
 				E
@@ -329,9 +321,7 @@ pub fn Fn() {
 				if LoadEnvironmentFile(&Candidate) {
 					dev_log!(
 						"lifecycle",
-
 						"[Boot] [Env] Loaded env from {}",
-
 						Candidate.display()
 					);
 
@@ -344,7 +334,6 @@ pub fn Fn() {
 			if !Loaded {
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Env] No .env.Land / .env.Land.Sample found - \
 					 using defaults"
 				);
@@ -368,15 +357,11 @@ pub fn Fn() {
 	{
 		dev_log!(
 			"lifecycle",
-
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
 			option_env!("Profile").unwrap_or("unknown"),
-
 			option_env!("Pack").unwrap_or("Unknown"),
-
 			option_env!("Bundle").unwrap_or(""),
-
 			option_env!("Compiler").unwrap_or("default")
 		);
 	}

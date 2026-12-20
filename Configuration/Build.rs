@@ -22,7 +22,6 @@ use std::path::Path;
 
 /// Run the Maintain-owned Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let IsDev = tauri_build::is_dev();

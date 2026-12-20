@@ -21,6 +21,5 @@ use Vine::Error::VineError;
 ///
 /// Returns `VineError` from `Vine::Client::DisconnectFromSideCar::Fn`.
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
-
 	Vine::Client::DisconnectFromSideCar::Fn(SideCarIdentifier)
 }

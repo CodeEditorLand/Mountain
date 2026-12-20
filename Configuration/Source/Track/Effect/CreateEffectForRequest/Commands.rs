@@ -23,7 +23,6 @@
 /// Returns `true` when `MethodName` is `executeCommand`, `Command.Execute` or
 /// `Command.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"executeCommand" | "Command.Execute" | "Command.GetAll" => true,
 
@@ -38,9 +37,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	IPC::DTO::Target,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -59,7 +56,6 @@ use crate::{
 /// Other execution errors (handler threw, IPC failure) MUST NOT trigger the
 /// Cocoon fallback: the command was found and already ran.
 fn IsCommandNotFound(Error:&str) -> bool {
-
 	Error.starts_with("Command '") && Error.ends_with("' not found")
 }
 
@@ -76,7 +72,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"executeCommand" => {
 			effect!(run_time, {
@@ -91,7 +86,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Instruction = crate::Tile::Dispatch(
 					crate::VSCodeAPI::commands::executeCommand::SURFACE,
-
 					&Params_JSON,
 				)
 				.unwrap_or_else(|_| "{}".to_string());
@@ -131,12 +125,10 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or(30_000);
 
 				match M!(command_executor.ExecuteCommand(command_id, args).await |> Text)
-
 				{
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
 							"commands",
-
 							"[executeCommand] '{}' missing from Mountain \
 							 registry; forwarding to Cocoon extension host.",
 							FallbackID
@@ -144,13 +136,9 @@ pub fn CreateEffect<R:Runtime>(
 
 						ProxyCocoon(
 							&run_time,
-
 							Target::Enum::ExtHostCommands,
-
 							&Fallback_Method,
-
 							Fallback_Params,
-
 							Fallback_Timeout,
 						)
 						.await
@@ -173,7 +161,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Instruction = crate::Tile::Dispatch(
 					crate::VSCodeAPI::commands::executeCommand::SURFACE,
-
 					&Params_JSON,
 				)
 				.unwrap_or_else(|_| "{}".to_string());
@@ -221,7 +208,6 @@ pub fn CreateEffect<R:Runtime>(
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
 							"commands",
-
 							"[Command.Execute] '{}' missing from Mountain \
 							 registry; forwarding to Cocoon extension host.",
 							BroadcastID
@@ -229,21 +215,16 @@ pub fn CreateEffect<R:Runtime>(
 
 						ProxyCocoon(
 							&run_time,
-
 							Target::Enum::ExtHostCommands,
-
 							&Fallback_Method,
-
 							Fallback.get("params").cloned().unwrap_or_else(
 								|| {
 									json!([
 										BroadcastID.clone(),
-
 										BroadcastArgs.clone()
 									])
 								},
 							),
-
 							Fallback_Timeout,
 						)
 						.await
@@ -274,9 +255,7 @@ pub fn CreateEffect<R:Runtime>(
 				if BroadcastEnabled == "On" {
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"$acceptCommandExecuted".to_string(),
-
 						json!({
 							"command": BroadcastID,
 							"arguments": [BroadcastArgs],

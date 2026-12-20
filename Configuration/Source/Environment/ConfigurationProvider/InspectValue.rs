@@ -21,9 +21,7 @@ use Common::{
 	Configuration::DTO::{InspectResult, Overrides},
 	Error::Common as Error_Common,
 };
-
 use serde_json::Value;
-
 use tauri::Manager;
 
 use crate::{Environment::Utility, dev_log};
@@ -40,7 +38,6 @@ pub(super) async fn InspectConfigurationValue(
 
 	_overrides:Overrides::Struct,
 ) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
-
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = Environment
@@ -64,14 +61,12 @@ pub(super) async fn InspectConfigurationValue(
 
 	let user_config = super::Loading::ReadAndParseConfigurationFile(
 		Environment,
-
 		&user_settings_path,
 	)
 	.await?;
 
 	let workspace_config = super::Loading::ReadAndParseConfigurationFile(
 		Environment,
-
 		&workspace_settings_path,
 	)
 	.await?;

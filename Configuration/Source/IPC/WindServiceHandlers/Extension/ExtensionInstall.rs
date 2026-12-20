@@ -21,7 +21,6 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 use crate::{
@@ -51,13 +50,11 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let VsixPath = M!(Take_Some_Or(VsixPathFromArgs(&Args), Path, {
 		dev_log!(
 			"extensions",
-
 			"extensions:install no-op: Arguments[0] missing or non-file URI"
 		);
 
@@ -71,9 +68,7 @@ pub async fn Fn(
 	if VsixPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
 		dev_log!(
 			"extensions",
-
 			"extensions:install no-op: {} is not a .vsix",
-
 			VsixPath.display()
 		);
 
@@ -112,7 +107,6 @@ pub async fn Fn(
 
 	match ApplicationHandle.emit(
 		"sky://extensions/installed",
-
 		json!({
 			"identifier": Outcome.Identifier,
 			"location": Outcome.InstalledAt.to_string_lossy(),
@@ -122,9 +116,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/installed: {}",
-
 				Error
 			);
 		},
@@ -134,24 +126,17 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"extensions:install succeeded: {} v{} at {}",
-
 		Outcome.Identifier,
-
 		Outcome.Version,
-
 		Outcome.InstalledAt.display()
 	);
 
 	otel_span!(
 		"extensions:install:ok",
-
 		OTELStart,
-
 		&[
 			("extension.identifier", Outcome.Identifier.as_str()),
-
 			("extension.version", Outcome.Version.as_str()),
 		]
 	);

@@ -31,7 +31,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	RunTime.Environment.ApplicationState.Feature.Keybindings.RemoveKeybinding(
 		Arguments
 			.first()

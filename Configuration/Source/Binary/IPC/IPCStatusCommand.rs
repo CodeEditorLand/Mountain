@@ -12,7 +12,6 @@
 //! - Does not compute status locally; delegates to the status reporter.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 /// Returns the current IPC server status, including connection state and
@@ -25,7 +24,6 @@ use tauri::AppHandle;
 pub async fn MountainGetIPCStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	crate::IPC::StatusReporter::Command::Status::mountain_get_ipc_status(
 		app_handle,
 	)

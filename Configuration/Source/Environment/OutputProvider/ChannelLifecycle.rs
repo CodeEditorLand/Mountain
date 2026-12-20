@@ -23,9 +23,7 @@
 //!   for an unknown channel.
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::{
@@ -42,7 +40,6 @@ pub(super) async fn RegisterChannel(
 
 	language_identifier:Option<String>,
 ) -> Result<String, Error_Common::Enum> {
-
 	dev_log!("output", "[OutputProvider] Registering channel: '{}'", name);
 
 	// Validate channel name
@@ -84,12 +81,10 @@ pub(super) async fn RegisterChannel(
 	if !Channels.contains_key(&channel_identifier) {
 		let _ = Channels.insert(
 			channel_identifier.clone(),
-
 			OutputChannelStateDTO::Create(&name, language_identifier.clone())
 				.unwrap_or_else(|e| {
 					dev_log!(
 						"output",
-
 						"error: [OutputProvider] Failed to create output \
 						 channel: {}",
 						e
@@ -119,12 +114,9 @@ pub(super) async fn DisposeChannel(
 
 	channel_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"output",
-
 		"[OutputProvider] Disposing channel: '{}'",
-
 		channel_identifier
 	);
 
@@ -137,7 +129,6 @@ pub(super) async fn DisposeChannel(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::OutputDispose.AsStr(),
-
 			json!({ "channel": channel_identifier }),
 		)
 		.map_err(|Error| {

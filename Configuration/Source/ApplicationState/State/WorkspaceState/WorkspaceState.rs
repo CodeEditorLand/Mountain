@@ -45,7 +45,6 @@ use crate::{
 /// Workspace state containing all workspace-related fields.
 #[derive(Clone)]
 pub struct State {
-
 	/// Currently open workspace folders.
 	pub WorkSpaceFolders:Arc<Mutex<Vec<WorkSpaceFolderStateDTO>>>,
 
@@ -63,13 +62,11 @@ pub struct State {
 }
 
 impl Default for State {
-
 	/// Creates empty workspace state: no folders, no configuration path,
 	/// untrusted, default window state and no active document.
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Initializing default workspace state..."
 		);
 
@@ -88,7 +85,6 @@ impl Default for State {
 }
 
 impl State {
-
 	/// Gets the current workspace trust status.
 	pub fn GetTrustStatus(&self) -> bool {
 		self.IsTrusted.load(AtomicOrdering::Relaxed)
@@ -100,9 +96,7 @@ impl State {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Trust status set to: {}",
-
 			trusted
 		);
 	}
@@ -119,9 +113,7 @@ impl State {
 		*guard = path.clone();
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Configuration path updated to: {:?}",
-
 			path
 		);
 	}
@@ -138,9 +130,7 @@ impl State {
 		*guard = uri.clone();
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Active document URI updated to: {:?}",
-
 			uri
 		);
 	}
@@ -157,9 +147,7 @@ impl State {
 		*guard = folders;
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Workspace folders updated ({} folders)",
-
 			guard.len()
 		);
 	}
@@ -202,13 +190,9 @@ impl State {
 		*guard = folders;
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
-
 			guard.len(),
-
 			Added.len(),
-
 			Removed.len()
 		);
 

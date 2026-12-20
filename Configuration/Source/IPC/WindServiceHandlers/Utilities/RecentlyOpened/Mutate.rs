@@ -19,7 +19,6 @@ use serde_json::{Value, json};
 
 /// Reads, mutates and writes back `RecentlyOpened.json`.
 pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
-
 	let Path = super::Path::Fn();
 
 	let mut Parsed:serde_json::Map<String, Value> = M!(std::fs::read_to_string(&Path)

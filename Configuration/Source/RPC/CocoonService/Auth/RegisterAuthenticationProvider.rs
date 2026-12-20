@@ -16,11 +16,8 @@
 //!   still registered.
 //! - Does not deduplicate providers.
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Vine::Generated::{Empty, RegisterAuthenticationProviderRequest};
 
 use crate::{
@@ -36,12 +33,9 @@ pub async fn Fn(
 
 	Request:RegisterAuthenticationProviderRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Registering Authentication Provider: id={}",
-
 		Request.id
 	);
 

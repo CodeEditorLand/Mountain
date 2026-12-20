@@ -29,7 +29,6 @@ use crate::IPC::WindServiceAdapters::{
 /// Wind desktop configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Window identifier.
 	pub window_id:u32,
 

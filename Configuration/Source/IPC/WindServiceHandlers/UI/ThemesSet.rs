@@ -40,7 +40,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	use Common::{
 		Configuration,
 		Configuration::{
@@ -49,7 +48,6 @@ pub async fn Fn(
 		},
 		IPC::SkyEvent,
 	};
-
 	use tauri::Emitter;
 
 	let ThemeID = Arguments
@@ -76,7 +74,6 @@ pub async fn Fn(
 
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::ThemeChange.AsStr(),
-
 		json!({ "themeId": ThemeID }),
 	);
 
@@ -94,9 +91,7 @@ pub async fn Fn(
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$acceptActiveColorTheme".to_string(),
-
 		json!({ "id": ThemeID, "kind": ThemeKind }),
 	)
 	.await;

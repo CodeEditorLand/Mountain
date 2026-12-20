@@ -30,7 +30,6 @@
 use std::{collections::HashMap, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value};
 
 /// macOS CFPreferences application id for GitHub Copilot managed preferences.
@@ -47,7 +46,6 @@ const WindowsRegistry:&str = "HKLM\\SOFTWARE\\Policies\\GitHubCopilot";
 /// `{ type: 'string' | 'number' | 'boolean' }` declaration.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
-
 	/// A string-valued policy setting.
 	String,
 
@@ -63,7 +61,6 @@ static Watched:OnceLock<Mutex<HashMap<String, Kind>>> = OnceLock::new();
 
 /// The watched definition table, seeded with the upstream control definitions.
 pub fn Definitions() -> &'static Mutex<HashMap<String, Kind>> {
-
 	Watched.get_or_init(|| {
 		let mut Table = HashMap::new();
 
@@ -78,79 +75,45 @@ pub fn Definitions() -> &'static Mutex<HashMap<String, Kind>> {
 /// The transport/control definitions always watched, mirroring
 /// `MANAGED_SETTINGS_CONTROL_DEFINITIONS`.
 pub fn Controls() -> &'static [(&'static str, Kind)] {
-
 	&[
 		("permissions.ask", Kind::String),
-
 		("permissions.allow", Kind::String),
-
 		("permissions.deny", Kind::String),
-
 		("permissions.defaultMode", Kind::String),
-
 		("permissions.disableAssistedPermissionsMode", Kind::Boolean),
-
 		("permissions.disableBypassPermissionsMode", Kind::String),
-
 		("permissions.limitTo", Kind::String),
-
 		("permissions.model", Kind::String),
-
 		("forceRemoteSettingsRefresh", Kind::Boolean),
-
 		("strictKnownMarketplaces", Kind::String),
-
 		("vscode.temporaryAllowLocalHarness", Kind::Boolean),
-
 		("vscode.allowedHarnesses", Kind::String),
-
 		("sandbox.enabled", Kind::Boolean),
-
 		("sandbox.sandboxMcpServers", Kind::Boolean),
-
 		("sandbox.sandboxLspServers", Kind::Boolean),
-
 		("sandbox.auth.git", Kind::Boolean),
-
 		("sandbox.auth.gh", Kind::Boolean),
-
 		("sandbox.allowBypass", Kind::Boolean),
-
 		("sandbox.userPolicy.network.allowOutbound", Kind::Boolean),
-
 		("sandbox.userPolicy.network.allowLocalNetwork", Kind::Boolean),
-
 		("sandbox.userPolicy.network.allowedHosts", Kind::String),
-
 		("sandbox.userPolicy.filesystem.readwritePaths", Kind::String),
-
 		("sandbox.userPolicy.filesystem.readonlyPaths", Kind::String),
-
 		("sandbox.userPolicy.filesystem.deniedPaths", Kind::String),
-
 		("sandbox.allowDevToolAccess", Kind::Boolean),
-
 		("autoTier", Kind::String),
-
 		("fusionTier", Kind::String),
-
 		("communication.support.url", Kind::String),
-
 		("telemetry.capture.prompts", Kind::Boolean),
-
 		("telemetry.capture.responses", Kind::Boolean),
-
 		("telemetry.capture.toolArguments", Kind::Boolean),
-
 		("telemetry.capture.toolOutput", Kind::Boolean),
-
 		("telemetry.capture.policyDetail", Kind::Boolean),
 	]
 }
 
 /// Read every watched definition's value from the OS-native policy store.
 pub fn Managed() -> Value {
-
 	let Snapshot:Vec<(String, Kind)> = Definitions()
 		.lock()
 		.iter()
@@ -171,12 +134,10 @@ pub fn Managed() -> Value {
 /// Read one watched definition from the OS-native policy store.
 #[cfg(target_os = "macos")]
 pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
-
 	for Domain in [MacOsBundle, MacOsManagedPlist] {
 		let Ok(Output) = std::process::Command::new("defaults")
 			.args(["read", Domain, Key])
 			.output()
-
 		else {
 			continue;
 		};
@@ -187,7 +148,6 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 
 		if let Some(Parsed) =
 			ParseDefaults(&String::from_utf8_lossy(&Output.stdout), Kind)
-
 		{
 			return Some(Parsed);
 		}
@@ -199,7 +159,6 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 /// Parse one `defaults read` value as the declared kind.
 #[cfg(target_os = "macos")]
 fn ParseDefaults(Text:&str, Kind:Kind) -> Option<Value> {
-
 	use serde_json::json;
 
 	let Trimmed = Text.trim();
@@ -246,7 +205,6 @@ fn ParseDefaults(Text:&str, Kind:Kind) -> Option<Value> {
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
 pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
-
 	use serde_json::json;
 
 	let Output = std::process::Command::new("reg")
@@ -271,7 +229,6 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 
 		let Some(Position) =
 			Parts.iter().position(|Part| Part.starts_with("REG_"))
-
 		else {
 			continue;
 		};
@@ -282,7 +239,6 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 			("REG_DWORD", _) => {
 				if let Ok(Number) = u64::from_str_radix(
 					Data.trim().trim_start_matches("0x"),
-
 					16,
 				) {
 					return Some(json!(Number));
@@ -319,7 +275,6 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 /// No native MDM policy store exists on other platforms.
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
-
 	let _ = (Key, Kind);
 
 	None

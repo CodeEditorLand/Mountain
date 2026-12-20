@@ -63,9 +63,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{
@@ -97,7 +95,6 @@ pub mod UpdateSyncStatus;
 /// Synchronization status
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct SyncStatus {
-
 	/// Number of tracked documents.
 	pub total_documents:u32,
 
@@ -118,7 +115,6 @@ pub struct SyncStatus {
 /// Document synchronization state
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum SyncState {
-
 	/// Changed locally and not yet synchronized.
 	Modified,
 
@@ -135,7 +131,6 @@ pub enum SyncState {
 /// Change type for document modifications
 #[derive(Clone, Copy, Debug)]
 pub enum ChangeType {
-
 	/// Replace existing content.
 	Update,
 
@@ -155,7 +150,6 @@ pub enum ChangeType {
 /// Single synchronized document
 #[derive(Clone, Debug)]
 pub struct SynchronizedDocument {
-
 	/// Stable document identifier and map key.
 	pub document_id:String,
 
@@ -178,7 +172,6 @@ pub struct SynchronizedDocument {
 /// Document change
 #[derive(Clone, Debug)]
 pub struct DocumentChange {
-
 	/// Identifier of this change.
 	pub change_id:String,
 
@@ -197,7 +190,6 @@ pub struct DocumentChange {
 
 /// Document synchronization state
 pub struct DocumentSynchronization {
-
 	/// Tracked documents keyed by document id.
 	pub synchronized_documents:HashMap<String, SynchronizedDocument>,
 
@@ -214,7 +206,6 @@ pub struct DocumentSynchronization {
 /// Real-time update
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct RealTimeUpdate {
-
 	/// Target name subscribers register under.
 	pub Target:String,
 
@@ -224,7 +215,6 @@ pub struct RealTimeUpdate {
 
 /// Real-time updates manager
 pub struct RealTimeUpdateManager {
-
 	/// Updates recorded by the manager.
 	pub Updates:Vec<RealTimeUpdate>,
 
@@ -241,7 +231,6 @@ pub struct RealTimeUpdateManager {
 /// View state
 #[derive(Clone, Debug)]
 pub struct ViewState {
-
 	/// Zoom factor; `New` starts at 1.0.
 	pub zoom_level:f32,
 
@@ -258,7 +247,6 @@ pub struct ViewState {
 /// Grid layout
 #[derive(Clone, Debug)]
 pub struct GridLayout {
-
 	/// Grid row count.
 	pub rows:u32,
 
@@ -275,7 +263,6 @@ pub struct GridLayout {
 /// Editor layout state
 #[derive(Clone, Debug)]
 pub struct LayoutState {
-
 	/// Editor group identifiers.
 	pub editor_groups:Vec<String>,
 
@@ -289,7 +276,6 @@ pub struct LayoutState {
 /// UI state synchronization
 #[derive(Clone, Debug)]
 pub struct UIStateSynchronization {
-
 	/// Active editor identifier, if any.
 	pub active_editor:Option<String>,
 
@@ -312,7 +298,6 @@ pub struct UIStateSynchronization {
 /// Advanced Wind synchronization features
 #[derive(Clone)]
 pub struct WindAdvancedSync {
-
 	runtime:Arc<ApplicationRunTime>,
 
 	document_sync:Arc<Mutex<DocumentSynchronization>>,
@@ -325,7 +310,6 @@ pub struct WindAdvancedSync {
 }
 
 impl WindAdvancedSync {
-
 	/// Create a new WindAdvancedSync instance
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self { New::Fn(runtime) }
 
@@ -370,12 +354,10 @@ impl WindAdvancedSync {
 }
 
 impl WindAdvancedSync {
-
 	/// Spawns the document, UI-state and real-time update sync loops.
 	pub async fn StartSynchronization(self: Arc<Self>) -> Result<(), String> {
 		dev_log!(
 			"ipc",
-
 			"[WindAdvancedSync] Starting document/UI/update sync loops"
 		);
 
@@ -408,7 +390,6 @@ impl WindAdvancedSync {
 
 			dev_log!(
 				"ipc-verbose",
-
 				"[WindAdvancedSync] Synchronizing UI state"
 			);
 
@@ -420,7 +401,6 @@ impl WindAdvancedSync {
 				Err(e) => {
 					dev_log!(
 						"ipc",
-
 						"error: [WindAdvancedSync] Failed to update UI state: \
 						 {}",
 						e
@@ -616,7 +596,6 @@ pub async fn mountain_add_document_for_sync(
 
 	file_path:String,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -637,7 +616,6 @@ pub async fn mountain_add_document_for_sync(
 pub async fn mountain_get_sync_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<SyncStatus, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -662,7 +640,6 @@ pub async fn mountain_subscribe_to_updates(
 
 	subscriber:String,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: subscribe_to_updates");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -680,7 +657,6 @@ pub fn InitializeWindAdvancedSync(
 
 	runtime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Initializing Wind advanced synchronization");
 
 	let sync = Arc::new(WindAdvancedSync::new(runtime));
@@ -696,7 +672,6 @@ pub fn InitializeWindAdvancedSync(
 			Err(e) => {
 				dev_log!(
 					"ipc",
-
 					"error: [WindAdvancedSync] Failed to start \
 					 synchronization: {}",
 					e

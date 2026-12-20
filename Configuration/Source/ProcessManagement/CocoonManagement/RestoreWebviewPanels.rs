@@ -25,7 +25,6 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// Restores webview panels persisted before the previous reload and clears the
 /// cache.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-
 	// Webview panel restore: ask Cocoon to deserialize each persisted entry.
 	// Failures are per-panel so one broken serializer does not block others.
 	use Common::{Storage, Storage::Provider::Trait as _};
@@ -39,7 +38,6 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 					if !Entries.is_empty() {
 						dev_log!(
 							"cocoon",
-
 							"[CocoonManagement] Restoring {} webview panel(s) \
 							 from previous reload",
 							Entries.len()
@@ -58,18 +56,13 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 						match crate::Vine::Client::SendRequest::Fn(
 							SideCarID,
-
 							"ExtHostWebviewPanels$deserializeWebviewPanel"
 								.to_string(),
-
 							serde_json::json!([
 								ViewType,
-
 								serde_json::Value::Null,
-
 								State
 							]),
-
 							5_000,
 						)
 						.await
@@ -77,11 +70,9 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 							Err(Error) => {
 								dev_log!(
 									"cocoon",
-
 									"warn: [CocoonManagement] \
 									 deserializeWebviewPanel({}) failed: {:?}",
 									ViewType,
-
 									Error
 								);
 							},

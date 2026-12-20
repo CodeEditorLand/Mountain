@@ -3,35 +3,34 @@
 //! ## Contract
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
-//!   `keyboardLayout:getKeyboardLayoutData` with `{ keyboardLayoutInfo:
-//!   { model, layout, variant, options, rules }, keyboardMapping: {} }` read
-//!   from the platform's current input source; unknown `keyboardLayout:*`
-//!   commands return `None`.
+//!   `keyboardLayout:getKeyboardLayoutData` with `{ keyboardLayoutInfo: {
+//!   model, layout, variant, options, rules }, keyboardMapping: {} }` read from
+//!   the platform's current input source; unknown `keyboardLayout:*` commands
+//!   return `None`.
 //! - `Info_From(InputSource, Lang) -> Value`: pure mapping used by `Route` and
 //!   the inline test: `com.apple.keylayout.<Name>` maps to `layout =
 //!   <name>.to_lowercase()` with `model = "mac"`; otherwise `LANG`'s language
-//!   part maps `en` → `us` and keeps other codes (`de`, `fr`, ...), with
-//!   `model = "pc105"`; an empty input yields `us`.
+//!   part maps `en` → `us` and keeps other codes (`de`, `fr`, ...), with `model
+//!   = "pc105"`; an empty input yields `us`.
 //! - `MUST` read the macOS input source through `defaults read
-//!   com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID` and fall
-//!   back to `XKB_DEFAULT_LAYOUT` / `LANG` when that fails.
+//!   com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID` and fall back
+//!   to `XKB_DEFAULT_LAYOUT` / `LANG` when that fails.
 //!
 //! ## Limits
 //!
 //! - `keyboardMapping` is empty: Mountain does not translate key codes to
 //!   characters; the renderer's keybinding resolver uses layout ids only.
-//! - Reads the macOS preference through the `defaults` command on each call
-//!   (no caching); a failed or timed-out read falls back to `LANG`.
+//! - Reads the macOS preference through the `defaults` command on each call (no
+//!   caching); a failed or timed-out read falls back to `LANG`.
 
 use serde_json::{Value, json};
 
 /// Maps a macOS input source id or a `LANG` value onto layout info.
 pub fn Info_From(InputSource:&str, Lang:&str) -> Value {
-
 	let Input = InputSource.trim().trim_matches('"');
 
-	let (Model, Layout) = if let Some(Name) = Input.strip_prefix("com.apple.keylayout.")
-
+	let (Model, Layout) = if let Some(Name) =
+		Input.strip_prefix("com.apple.keylayout.")
 	{
 		("mac".to_string(), Name.to_lowercase())
 	} else {
@@ -45,11 +44,7 @@ pub fn Info_From(InputSource:&str, Lang:&str) -> Value {
 			Other => Other.to_string(),
 		};
 
-		let Model = if cfg!(target_os = "macos") {
-			"mac"
-		} else {
-			"pc105"
-		};
+		let Model = if cfg!(target_os = "macos") { "mac" } else { "pc105" };
 
 		(Model.to_string(), Layout)
 	};
@@ -68,21 +63,18 @@ pub fn Info_From(InputSource:&str, Lang:&str) -> Value {
 
 /// Reads the current input source id (macOS) or layout name (other OSes).
 pub fn Read_InputSource() -> String {
-
 	if cfg!(target_os = "macos") {
 		if let Ok(Output) = std::process::Command::new("defaults")
 			.args([
 				"read",
-
 				"com.apple.HIToolbox",
-
 				"AppleCurrentKeyboardLayoutInputSourceID",
 			])
 			.output()
-
 		{
 			if Output.status.success() {
-				let Text = String::from_utf8_lossy(&Output.stdout).trim().to_string();
+				let Text =
+					String::from_utf8_lossy(&Output.stdout).trim().to_string();
 
 				if !Text.is_empty() {
 					return Text;
@@ -95,8 +87,10 @@ pub fn Read_InputSource() -> String {
 }
 
 /// Dispatches one `keyboardLayout:*` command, or `None` for an unknown command.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	if Command != "keyboardLayout:getKeyboardLayoutData" {
 		return None;
 	}

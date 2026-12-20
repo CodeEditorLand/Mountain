@@ -13,7 +13,6 @@
 //! - Reports the provider's statistics without reshaping them…
 
 use serde_json::{Value, to_value};
-
 use tauri::AppHandle;
 
 /// Returns current performance statistics for monitoring.
@@ -25,7 +24,6 @@ use tauri::AppHandle;
 pub async fn MountainGetPerformanceStats(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	let stats =
 		crate::IPC::AdvancedFeatures::Performance::mountain_get_performance_stats(app_handle)
 			.await?;

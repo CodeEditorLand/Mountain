@@ -33,7 +33,6 @@ use crate::dev_log;
 /// Pushing a new entry truncates forward history.
 #[derive(Clone)]
 pub struct NavigationHistoryState {
-
 	/// The ordered list of visited URIs (oldest first).
 	Stack:Arc<Mutex<Vec<String>>>,
 
@@ -42,11 +41,9 @@ pub struct NavigationHistoryState {
 }
 
 impl Default for NavigationHistoryState {
-
 	fn default() -> Self {
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Initializing default navigation history \
 			 state..."
 		);
@@ -60,7 +57,6 @@ impl Default for NavigationHistoryState {
 }
 
 impl NavigationHistoryState {
-
 	/// Returns `true` if there is a previous location to navigate to.
 	pub fn CanGoBack(&self) -> bool {
 		self.Stack.lock().len() > 0 && (*self.Index.lock()) > 0
@@ -93,9 +89,7 @@ impl NavigationHistoryState {
 
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] GoBack → index={} uri={:?}",
-
 			*Index,
 			URI
 		);
@@ -123,9 +117,7 @@ impl NavigationHistoryState {
 
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] GoForward → index={} uri={:?}",
-
 			*Index,
 			URI
 		);
@@ -150,11 +142,8 @@ impl NavigationHistoryState {
 		*Index = Stack.len() - 1;
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Push uri={} index={}",
-
 			URI,
-
 			*Index
 		);
 	}

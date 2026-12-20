@@ -42,7 +42,6 @@ pub const MATCH:&str = "exact";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/IPC/WindServiceHandlers/Model/ModelRouter.rs:93 route(Text_Open|Workspace_Open_Text_Document) emits sky://window/showTextDocument { uri }",
-
 	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:1756 command == Workspace_Open_Text_Document",
 ];
 
@@ -51,7 +50,6 @@ pub const EVENT:&str = "sky://window/showTextDocument";
 
 /// Extracts the URI argument from JSON call arguments.
 fn Uri_Of(Args:&Value) -> Option<String> {
-
 	let Text = match Args {
 		Value::Array(Items) => Items.first().and_then(Value::as_str),
 
@@ -71,7 +69,6 @@ fn Uri_Of(Args:&Value) -> Option<String> {
 ///
 /// Returns `Invalid_Args:<message>` when `Args` is not valid JSON.
 pub fn Relay(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -90,7 +87,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

@@ -24,10 +24,8 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"terminal",
-
 		"[DetachFromProcess] id={} (PTY kept alive; output buffer \
 		 accumulating for next attach)",
 		(match Arguments.first() {

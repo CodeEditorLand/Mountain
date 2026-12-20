@@ -18,14 +18,11 @@
 //! - Does not create missing parent directories.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Write the request's `content` bytes to its path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let Path = M!(Path_Value(Params));
 
 	let Content:Vec<u8> = M!(Bytes(Params, "content"));
@@ -36,9 +33,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("fs.writeFile: {}", Error),
 			)
 		},

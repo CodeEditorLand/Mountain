@@ -26,7 +26,6 @@ use crate::IPC::StatusReporter::{
 /// snapshot and assembly timestamp.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Basic IPC status slice (`IPCStatusReport::Struct`).
 	pub basic_status:IPCStatusReport::Struct,
 

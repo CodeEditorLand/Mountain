@@ -16,7 +16,6 @@
 
 /// The outer `match MethodName` of one block.
 pub fn Fn<'a>(Statements:&'a [syn::Stmt]) -> Option<&'a syn::ExprMatch> {
-
 	for Each in Statements {
 		let syn::Stmt::Expr(syn::Expr::Match(Value), _) = Each else {
 			continue;
@@ -36,7 +35,6 @@ pub fn Fn<'a>(Statements:&'a [syn::Stmt]) -> Option<&'a syn::ExprMatch> {
 ///
 /// Implementation detail: `IsMethod` is private and used by `Fn` alone.
 fn IsMethod(Expression:&syn::Expr) -> bool {
-
 	match Expression {
 		syn::Expr::Path(Each) => {
 			match Each.path.segments.last() {

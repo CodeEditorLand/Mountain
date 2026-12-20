@@ -31,7 +31,6 @@ use crate::{
 pub async fn mountain_get_collaboration_sessions(
 	app_handle:tauri::AppHandle,
 ) -> Result<Vec<CollaborationSession>, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_collaboration_sessions");
 
 	match app_handle.try_state::<Features>() {

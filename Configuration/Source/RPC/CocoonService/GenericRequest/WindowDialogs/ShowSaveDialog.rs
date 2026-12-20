@@ -17,11 +17,8 @@
 //! - The reply is a `file://` URI, not a bare path.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::UserInterface::{Provider, Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,7 +31,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	use Common::UserInterface::DTO::SaveDialog;
 
 	match Environment
@@ -56,7 +52,6 @@ pub async fn Fn(
 		Ok(Some(Path)) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!(format!("file://{}", Path.display())),
 			)
 		},
@@ -66,9 +61,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

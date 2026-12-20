@@ -28,7 +28,6 @@
 
 /// Returns whether `MethodName` is one of the secret-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"secrets.get" | "secrets.store" | "secrets.delete" => true,
 
@@ -43,9 +42,7 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -59,7 +56,6 @@ use crate::Track::Effect::{
 ///
 /// Missing fields fall back to `""` and `"unknown"`.
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
-
 	match Parameters.as_object() {
 		Some(Object) => {
 			let Key = M!(Object |> Key("key") |> Texted |> Or("") |> Genic);
@@ -89,7 +85,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"secrets.get" => {
 			effect!(run_time, {

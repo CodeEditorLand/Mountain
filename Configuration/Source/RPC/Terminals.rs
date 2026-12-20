@@ -19,14 +19,12 @@ pub struct Struct;
 
 #[cfg(feature = "terminals")]
 impl Struct {
-
 	/// Creates a new terminal-emulation service handle.
 	pub fn new() -> Self { Struct }
 }
 
 #[cfg(feature = "terminals")]
 impl Default for Struct {
-
 	/// Creates a new terminal-emulation service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

@@ -38,7 +38,6 @@ const CacheTTL:Duration = Duration::from_secs(10);
 ///
 /// Always returns `Ok`; a poisoned mutex is ignored.
 pub async fn Fn() -> Result<Value, String> {
-
 	let Cache = OSStatisticsCache.get_or_init(|| Mutex::new(None));
 
 	match Cache.lock() {
@@ -72,7 +71,6 @@ pub async fn Fn() -> Result<Value, String> {
 
 /// Computes total/free memory and load averages from `sysinfo`.
 fn ComputeOSStatistics() -> Value {
-
 	use sysinfo::System;
 
 	let mut Sys = M!(Take_Ok_Or(System::new(), Sys, _, {

@@ -44,7 +44,6 @@
 //!   frames through `MountainChannelFrame`.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 use super::{
@@ -56,7 +55,6 @@ use super::{
 /// Which request kind produced a `Begin::Call`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallKind {
-
 	/// `RequestType::Promise` (`channel.call`).
 	Promise,
 
@@ -67,7 +65,6 @@ pub enum CallKind {
 /// What `Begin` wants the caller to do next.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Begin {
-
 	/// Reply to the renderer with these exact frame bytes.
 	Reply(Vec<u8>),
 
@@ -97,7 +94,6 @@ pub enum Begin {
 /// One subscribed listener.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Listener {
-
 	/// Channel name.
 	pub Channel:String,
 
@@ -108,7 +104,6 @@ pub struct Listener {
 /// R5 channel server connection state.
 #[derive(Clone, Debug, Default)]
 pub struct Server {
-
 	Context:Option<VQL::Value>,
 
 	Initialized:bool,
@@ -127,7 +122,6 @@ pub struct Server {
 }
 
 impl Server {
-
 	/// Creates a fresh connection state.
 	pub fn new() -> Self { Self::default() }
 
@@ -290,16 +284,13 @@ impl Server {
 		if !Registry::Has_Channel(Channel) {
 			return Some(Protocol::Encode_Promise_Error(
 				ID,
-
 				"Unknown channel",
-
 				&format!("Channel name '{}' is not registered", Channel),
 			));
 		}
 
 		self.Listeners.insert(
 			ID,
-
 			Listener { Channel:Channel.to_string(), Event:Event.to_string() },
 		);
 
@@ -341,16 +332,11 @@ impl Server {
 
 		(
 			ID,
-
 			Protocol::Encode_Request(
 				RequestType::Promise,
-
 				ID,
-
 				Channel,
-
 				Command,
-
 				Arg,
 			),
 		)

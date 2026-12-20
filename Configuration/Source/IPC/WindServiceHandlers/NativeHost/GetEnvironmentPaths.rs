@@ -27,7 +27,6 @@
 //! - Always `Ok` except the two path-resolver failures.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};
 
 /// Returns the resolved boot paths and creates the session log directory.
@@ -40,10 +39,8 @@ pub async fn Fn(
 
 	RunTime:std::sync::Arc<
 		crate::RunTime::ApplicationRunTime::ApplicationRunTime,
-
 	>,
 ) -> Result<Value, String> {
-
 	let PathResolver = ApplicationHandle.path();
 
 	// The built-in extensions root is whatever the scan-path configuration
@@ -96,13 +93,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
-
 		"getEnvironmentPaths: userDataDir={} logsPath={} homeDir={}",
-
 		AppDataDir.display(),
-
 		SessionLogRoot.display(),
-
 		HomeDir.display()
 	);
 

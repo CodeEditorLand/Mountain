@@ -24,7 +24,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -36,7 +35,6 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
@@ -49,7 +47,6 @@ pub async fn Fn(
 						.map(|(K, V)| {
 							json!([
 								K,
-
 								(match V {
 									Value::String(S) => S.clone(),
 									_ => V.to_string(),

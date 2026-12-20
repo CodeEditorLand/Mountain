@@ -27,7 +27,6 @@ use super::Predicate;
 
 /// The predicate forms one expression states.
 pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
-
 	match Expression {
 		syn::Expr::Paren(Each) => Fn(&Each.expr),
 
@@ -92,7 +91,6 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 			let Receiver = IsMethod(&Each.receiver);
 
 			match (Each.method.to_string().as_str(), Each.args.len(), Receiver)
-
 			{
 				("starts_with", 1, true) => {
 					match Each.args.first().and_then(Literal) {
@@ -126,7 +124,6 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 
 /// The predicate forms one `match` states.
 fn MatchForms(Whole:&syn::Expr, Each:&syn::ExprMatch) -> Predicate::Enum {
-
 	let mut Forms:Vec<Predicate::Enum> = Vec::new();
 
 	for Arm in &Each.arms {
@@ -174,7 +171,6 @@ fn MatchForms(Whole:&syn::Expr, Each:&syn::ExprMatch) -> Predicate::Enum {
 
 /// The boolean an arm body states, when it is a literal `true` or `false`.
 fn Body(Expression:&syn::Expr) -> Option<bool> {
-
 	match Expression {
 		syn::Expr::Block(Each) => {
 			match Each.block.stmts.last() {
@@ -200,7 +196,6 @@ fn Body(Expression:&syn::Expr) -> Option<bool> {
 
 /// Whether an expression is the method-name binding.
 fn IsMethod(Expression:&syn::Expr) -> bool {
-
 	match Expression {
 		syn::Expr::Path(Each) => {
 			match Each.path.segments.last() {
@@ -216,7 +211,6 @@ fn IsMethod(Expression:&syn::Expr) -> bool {
 
 /// The string literal an expression is, when it is one.
 fn Literal(Expression:&syn::Expr) -> Option<String> {
-
 	match Expression {
 		syn::Expr::Lit(Each) => {
 			match &Each.lit {
@@ -232,7 +226,6 @@ fn Literal(Expression:&syn::Expr) -> Option<String> {
 
 /// The source text of one expression, for an unclassified form.
 fn Render(Expression:&syn::Expr) -> String {
-
 	use quote::ToTokens;
 
 	Expression.to_token_stream().to_string()

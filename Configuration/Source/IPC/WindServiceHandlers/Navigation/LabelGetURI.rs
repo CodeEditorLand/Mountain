@@ -31,7 +31,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -42,7 +41,6 @@ pub async fn Fn(
 		.get(1)
 		.and_then(::serde_json::Value::as_bool)
 		.unwrap_or(false)
-
 	{
 		return Ok(Value::String(match URI.strip_prefix("file://") {
 			Some(stripped) => stripped.to_owned(),

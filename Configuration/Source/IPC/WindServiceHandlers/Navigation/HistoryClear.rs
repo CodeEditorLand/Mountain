@@ -20,7 +20,6 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Always returns `Ok`; the cursor is reset to 0.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
 	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Clear();
 
 	Store::Discard::Ack(Store::Discard::Reason::New("Navigation:HistoryClear"))

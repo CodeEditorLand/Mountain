@@ -16,7 +16,6 @@
 //!   entity.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;
@@ -33,29 +32,24 @@ pub async fn MountainSubscribeToUpdates(
 
 	subscription_data:Value,
 ) -> Result<Value, String> {
-
 	crate::IPC::WindAdvancedSync::mountain_subscribe_to_updates(
 		app_handle,
-
 		subscription_data["target"]
 			.as_str()
 			.ok_or_else(|| {
 				dev_log!(
 					"ipc",
-
 					"error: [IPC] [Sync] Missing target in subscription_data"
 				);
 
 				"Missing target"
 			})?
 			.to_string(),
-
 		subscription_data["subscriber"]
 			.as_str()
 			.ok_or_else(|| {
 				dev_log!(
 					"ipc",
-
 					"error: [IPC] [Sync] Missing subscriber in \
 					 subscription_data"
 				);
@@ -68,9 +62,7 @@ pub async fn MountainSubscribeToUpdates(
 	.map_err(|Error| {
 		dev_log!(
 			"ipc",
-
 			"error: [IPC] [Sync] Failed to subscribe to updates: {}",
-
 			Error
 		);
 

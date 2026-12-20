@@ -15,11 +15,8 @@
 //! - Delivery only: does not validate the URL scheme or wait for the shell.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -32,16 +29,13 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match Environment.ApplicationHandle.emit(
 		"sky://native/openExternal",
-
 		json!({ "url": M!(Text_Value(Params, "url")).to_string() }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -49,9 +43,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("native.openExternal: {}", Error),
 			)
 		},

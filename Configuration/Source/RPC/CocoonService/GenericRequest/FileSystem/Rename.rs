@@ -15,17 +15,13 @@
 //! - Does not create missing parent directories.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Rename the `from` path to `to`.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	match tokio::fs::rename(
 		M!(Params |> Key("from") |> Texted |> Or("")),
-
 		M!(Params |> Key("to") |> Texted |> Or("")),
 	)
 	.await

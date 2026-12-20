@@ -26,11 +26,8 @@
 use std::{path::PathBuf, sync::Arc};
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tauri::{AppHandle, State};
-
 use url::Url;
 
 use crate::{
@@ -48,7 +45,6 @@ use crate::{
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkSpaceFolderPayload {
-
 	/// Directory URL (`file://...`) for the folder.
 	pub URI:String,
 
@@ -60,7 +56,6 @@ pub struct WorkSpaceFolderPayload {
 }
 
 impl From<&WorkSpaceFolderStateDTO> for WorkSpaceFolderPayload {
-
 	fn from(Dto:&WorkSpaceFolderStateDTO) -> Self {
 		Self { Index:Dto.Index, Name:Dto.Name.clone(), URI:Dto.URI.to_string() }
 	}
@@ -85,7 +80,6 @@ pub async fn MountainWorkSpaceOpenFolder(
 
 	paths:Vec<String>,
 ) -> Result<Vec<WorkSpaceFolderPayload>, String> {
-
 	if paths.is_empty() {
 		return Err("No paths provided".to_string());
 	}
@@ -104,7 +98,6 @@ pub async fn MountainWorkSpaceOpenFolder(
 
 				M!(Guard(
 					Path.is_dir(),
-
 					format!("Not a directory: {}", Path.display())
 				));
 
@@ -113,37 +106,29 @@ pub async fn MountainWorkSpaceOpenFolder(
 				Url::from_directory_path(&Canonical).map_err(|()| {
 					format!(
 						"Failed to build directory URL for {}",
-
 						Canonical.display()
 					)
 				})?
 			},
-
 			PathBuf::from(Raw)
 				.file_name()
 				.and_then(|N| N.to_str())
 				.map(str::to_string)
 				.unwrap_or_else(|| Raw.clone()),
-
 			Index,
 		)?);
 	}
 
 	UpdateWorkSpaceFoldersAndBroadcast(
 		&app_handle,
-
 		&state.Workspace,
-
 		Folders.clone(),
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[WorkSpaceFolderCommand] Opened {} folder(s); first URI={}",
-
 		Folders.len(),
-
 		Folders.first().map(|F| F.URI.as_str()).unwrap_or("")
 	);
 
@@ -157,7 +142,6 @@ pub async fn MountainWorkSpaceOpenFolder(
 pub async fn MountainWorkSpaceListFolders(
 	state:State<'_, Arc<ApplicationState>>,
 ) -> Result<Vec<WorkSpaceFolderPayload>, String> {
-
 	Ok(state
 		.Workspace
 		.GetWorkSpaceFolders()
@@ -176,12 +160,9 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 
 	state:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	UpdateWorkSpaceFoldersAndBroadcast(
 		&app_handle,
-
 		&state.Workspace,
-
 		Vec::new(),
 	);
 

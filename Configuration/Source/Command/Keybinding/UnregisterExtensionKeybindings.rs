@@ -18,7 +18,6 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{
@@ -37,12 +36,9 @@ pub async fn UnregisterExtensionKeybindings(
 
 	ExtensionIdentifier:String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"keybinding",
-
 		"unregistering keybindings for extension: {}",
-
 		ExtensionIdentifier
 	);
 

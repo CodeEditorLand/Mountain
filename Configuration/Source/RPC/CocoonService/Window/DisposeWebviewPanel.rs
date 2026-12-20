@@ -13,11 +13,8 @@
 //! - Does not report emission failures: the result is discarded.
 //! - Does not verify that the panel exists.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -28,12 +25,9 @@ pub async fn Fn(
 
 	Request:DisposeWebviewPanelRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] dispose_webview_panel: handle={}",
-
 		Request.handle
 	);
 

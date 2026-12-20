@@ -27,7 +27,6 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -47,16 +46,12 @@ pub(crate) async fn Fn(
 
 	Arguments:Value,
 ) -> Result<Value, Error_Common::Enum> {
-
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
 		 {:?})",
 		SessionID,
-
 		Command,
-
 		Arguments
 	);
 
@@ -153,7 +148,6 @@ pub(crate) async fn Fn(
 
 	let SendDapMethod = format!(
 		"{}$sendDAPRequest",
-
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
@@ -162,11 +156,8 @@ pub(crate) async fn Fn(
 	match IPCProvider
 		.SendRequestToSideCar(
 			TargetSidecar,
-
 			SendDapMethod,
-
 			json!([{ "request": DapRequest, "sessionId": SessionID }]),
-
 			15000,
 		)
 		.await
@@ -176,11 +167,9 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] reverse-RPC SendCommand failed for \
 				 session {}: {:?}",
 				SessionID,
-
 				Error
 			);
 

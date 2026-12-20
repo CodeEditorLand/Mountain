@@ -16,9 +16,7 @@
 //! - Malformed JSON bodies are emitted as `null`.
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -38,7 +36,6 @@ pub(crate) async fn Fn(
 
 	TargetSideCar:&str,
 ) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::Enum> {
-
 	// Connect to an already-running debug adapter over TCP. The
 	// descriptor shape is `{ type: "server", port, host? }` where
 	// `host` defaults to 127.0.0.1. Python debugpy, Go dlv, and
@@ -52,19 +49,15 @@ pub(crate) async fn Fn(
 
 	let Addr = format!(
 		"{}:{}",
-
 		M!(Descriptor |> Key("host") |> Texted |> Or("127.0.0.1") |> Genic),
-
 		Port
 	);
 
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Connecting to debug adapter server at {} (session \
 		 '{}')",
 		Addr,
-
 		SessionID
 	);
 
@@ -96,11 +89,9 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
-
 						"warn: [DebugAdapter/server] write failed for session \
 						 {}: {}",
 						WriterSessionID,
-
 						Error
 					);
 
@@ -143,11 +134,9 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"exthost",
-
 							"warn: [DebugAdapter/server] read failed for \
 							 session {}: {}",
 							ReaderSessionID,
-
 							Error
 						);
 
@@ -187,11 +176,9 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
-
 						"warn: [DebugAdapter/server] body read failed for \
 						 session {}: {}",
 						ReaderSessionID,
-
 						Error
 					);
 
@@ -206,7 +193,6 @@ pub(crate) async fn Fn(
 
 			let _ = ReaderHandle.emit(
 				"sky://debug/dap-message",
-
 				json!({
 					"message": Parsed,
 					"sessionId": ReaderSessionID,
@@ -218,11 +204,8 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Connected to server adapter at {} for session '{}'",
-
 		Addr,
-
 		SessionID
 	);
 

@@ -13,9 +13,7 @@
 //! - Does not report failure to the caller; gRPC always sees `Ok(Empty)`.
 //! - Does not supply an extension id, so removal does not check ownership.
 use Common::Command::{Executor, Executor::Trait as _};
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, UnregisterCommandRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -26,12 +24,9 @@ pub async fn Fn(
 
 	Request:UnregisterCommandRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Unregistering command '{}'",
-
 		Request.command_id
 	);
 
@@ -43,9 +38,7 @@ pub async fn Fn(
 		Ok(()) => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Command removed: {}",
-
 				Request.command_id
 			)
 		},
@@ -53,11 +46,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] Failed to unregister command '{}': {:?}",
-
 				Request.command_id,
-
 				Error
 			)
 		},

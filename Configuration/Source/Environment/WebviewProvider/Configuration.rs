@@ -28,13 +28,10 @@
 use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::dev_log;
 
 /// Configuration operations implementation for MountainEnvironment. Emits the
@@ -46,7 +43,6 @@ pub(super) async fn SetWebviewOptionsImpl(
 
 	options_value:Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -60,9 +56,7 @@ pub(super) async fn SetWebviewOptionsImpl(
 
 	crate::otel_span!(
 		"webview.setOptions",
-
 		Start,
-
 		&[("handle", handle.as_str()), ("outcome", Kind)]
 	);
 
@@ -77,12 +71,9 @@ async fn SetWebviewOptionsInner(
 
 	options_value:Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Setting options for Webview: {}",
-
 		handle
 	);
 
@@ -95,7 +86,6 @@ async fn SetWebviewOptionsInner(
 				Error_Common::Enum::SerializationError {
 					Description:format!(
 						"Failed to parse Webview options: {}",
-
 						error
 					),
 				}
@@ -108,7 +98,6 @@ async fn SetWebviewOptionsInner(
 						Error_Common::Enum::UserInterfaceInteraction {
 							Reason:format!(
 								"Failed to set Webview title: {}",
-
 								error
 							),
 						}
@@ -138,14 +127,12 @@ async fn SetWebviewOptionsInner(
 	env.ApplicationHandle
 		.emit::<Value>(
 			SkyEvent::Enum::WebviewOptionsChanged.AsStr(),
-
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit Webview options changed event: {}",
-
 					error
 				),
 			}
@@ -162,7 +149,6 @@ pub(super) async fn SetWebviewHTMLImpl(
 
 	html:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = SetWebviewHTMLInner(env, handle.clone(), html).await;
@@ -175,9 +161,7 @@ pub(super) async fn SetWebviewHTMLImpl(
 
 	crate::otel_span!(
 		"webview.setHtml",
-
 		Start,
-
 		&[("handle", handle.as_str()), ("outcome", Kind)]
 	);
 
@@ -192,14 +176,10 @@ async fn SetWebviewHTMLInner(
 
 	html:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
-
 		handle,
-
 		html.len()
 	);
 
@@ -211,14 +191,12 @@ async fn SetWebviewHTMLInner(
 			webview_window
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewSetHTML.AsStr(),
-
 					json!({ "handle": handle, "html": html }),
 				)
 				.map_err(|error| {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to set Webview HTML: {}",
-
 							error
 						),
 					}

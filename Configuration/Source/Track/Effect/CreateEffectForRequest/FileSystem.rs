@@ -26,7 +26,6 @@
 /// Returns `true` when `MethodName` is a `FileSystem.*` method or one of the
 /// folded aliases `openDocument`, `readFile` and `stat`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"FileSystem.ReadFile"
 		| "FileSystem.WriteFile"
@@ -48,14 +47,11 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use Common::{
 	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -68,7 +64,6 @@ use crate::Track::Effect::{
 /// Validated before Environment.Require() in all four read/write handlers.
 #[inline]
 fn RequireNonEmptyPath(method:&str, path:&str) -> Result<(), String> {
-
 	if path.is_empty() {
 		Err(format!("{}: empty path (resource not found)", method))
 	} else {
@@ -89,7 +84,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileSystem.ReadFile" => {
 			effect!(run_time, {

@@ -14,21 +14,17 @@
 //! - Never returns `Err`.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 /// Emits the debug-close event and tells Cocoon to close its extension host.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-
 	dev_log!("exthost", "extensionhostdebugservice:close");
 
 	match ApplicationHandle.emit("sky://exthost/debug-close", json!({})) {
 		Err(Error) => {
 			dev_log!(
 				"exthost",
-
 				"warn: extensionhostdebugservice:close emit failed: {}",
-
 				Error
 			);
 		},
@@ -38,9 +34,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"extensionHost.close".to_string(),
-
 		json!({}),
 	)
 	.await;

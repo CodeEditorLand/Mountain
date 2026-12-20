@@ -23,9 +23,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::Registry,
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager, Wry};
 
 use super::Validation::ValidateLanguageFeatureRequest;
@@ -49,9 +47,7 @@ pub(super) async fn InvokeProvider<F, T>(
 ) -> Result<Value, String>
 where
 	F: FnOnce(Arc<dyn Registry::Trait>) -> T,
-
 	T: std::future::Future<Output = Result<Value, Error_Common::Enum>>, {
-
 	serde_json::to_value(
 		handler({
 			let Eliminated:Arc<dyn Registry::Trait> = application_handle

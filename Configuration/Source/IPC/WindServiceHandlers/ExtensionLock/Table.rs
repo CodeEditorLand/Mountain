@@ -32,12 +32,10 @@ use std::{
 };
 
 use parking_lot::Mutex;
-
 use tokio::sync::oneshot;
 
 /// One queued lock request.
 pub struct Waiter {
-
 	/// The request id the window passed to `acquire`.
 	pub RequestID:String,
 
@@ -48,7 +46,6 @@ pub struct Waiter {
 /// Lock state for one extension id.
 #[derive(Default)]
 pub struct ExtensionState {
-
 	/// The request currently holding the lock, if any.
 	pub Held:Option<String>,
 
@@ -61,13 +58,11 @@ static Table:OnceLock<Mutex<HashMap<String, ExtensionState>>> = OnceLock::new();
 
 /// The process-wide lock table.
 pub fn Map() -> &'static Mutex<HashMap<String, ExtensionState>> {
-
 	Table.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 /// Hand a free lock to the first waiter whose receiver is still alive.
 pub fn GrantNext(State:&mut ExtensionState) {
-
 	while let Some(Waiter) = State.Waiters.pop_front() {
 		match Waiter.Sender.send(()) {
 			Ok(()) => {
@@ -91,7 +86,6 @@ pub fn DropState(
 
 	ExtensionID:&str,
 ) {
-
 	let Empty = Entries
 		.get(ExtensionID)
 		.is_some_and(|State| State.Held.is_none() && State.Waiters.is_empty());

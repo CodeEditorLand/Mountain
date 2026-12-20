@@ -44,7 +44,6 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
-
 use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Configuration,
@@ -88,11 +87,8 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
 
 use crate::{
@@ -102,7 +98,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
@@ -115,7 +110,6 @@ use crate::impl_provider;
 /// `Requires<T>` lookups.
 #[derive(Clone)]
 pub struct MountainEnvironment {
-
 	/// Tauri application handle for window and event management.
 	pub ApplicationHandle:AppHandle<Wry>,
 
@@ -131,7 +125,6 @@ pub struct MountainEnvironment {
 }
 
 impl MountainEnvironment {
-
 	/// Constructs a new `MountainEnvironment` without an Air client.
 	///
 	/// Used when the `AirIntegration` feature is either disabled or the Air
@@ -169,9 +162,7 @@ impl MountainEnvironment {
 	) -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[MountainEnvironment] New instance created with Air client: {}",
-
 			AirClient.is_some()
 		);
 
@@ -191,9 +182,7 @@ impl MountainEnvironment {
 	) {
 		dev_log!(
 			"lifecycle",
-
 			"[MountainEnvironment] Air client updated: {}",
-
 			AirClient.is_some()
 		);
 
@@ -214,7 +203,6 @@ impl MountainEnvironment {
 
 				match tokio::time::timeout(
 					std::time::Duration::from_secs(2),
-
 					Client.health_check(HealthCheckRequest {}),
 				)
 				.await
@@ -224,7 +212,6 @@ impl MountainEnvironment {
 
 						dev_log!(
 							"lifecycle",
-
 							"[MountainEnvironment] Air health check: \
 							 healthy={}",
 							Healthy
@@ -236,7 +223,6 @@ impl MountainEnvironment {
 					Ok(Err(Status)) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [MountainEnvironment] Air health check \
 							 failed: {}",
 							Status
@@ -248,7 +234,6 @@ impl MountainEnvironment {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [MountainEnvironment] Air health check \
 							 timed out"
 						);
@@ -261,7 +246,6 @@ impl MountainEnvironment {
 			None => {
 				dev_log!(
 					"lifecycle",
-
 					"[MountainEnvironment] No Air client configured"
 				);
 
@@ -299,7 +283,6 @@ impl MountainEnvironment {
 		if !path.exists() || !path.is_dir() {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [ExtensionManagementService] Extension directory does \
 				 not exist: {:?}",
 				path
@@ -313,7 +296,6 @@ impl MountainEnvironment {
 			Error_Common::Enum::FileSystemIO {
 				Description:format!(
 					"Failed to read extension directory: {}",
-
 					error
 				),
 				Path:path.clone(),
@@ -325,7 +307,6 @@ impl MountainEnvironment {
 				Error_Common::Enum::FileSystemIO {
 					Description:format!(
 						"Failed to read directory entry: {}",
-
 						error
 					),
 					Path:path.clone(),
@@ -350,7 +331,6 @@ impl MountainEnvironment {
 										Some(obj) => {
 											obj.insert(
 												"ExtensionLocation".to_string(),
-
 												Value::String(
 													ExtensionLocation,
 												),
@@ -364,7 +344,6 @@ impl MountainEnvironment {
 
 									dev_log!(
 										"lifecycle",
-
 										"[ExtensionManagementService] Found \
 										 extension at: {:?}",
 										entry_path
@@ -374,12 +353,10 @@ impl MountainEnvironment {
 								Err(error) => {
 									dev_log!(
 										"lifecycle",
-
 										"warn: [ExtensionManagementService] \
 										 Failed to parse package.json at \
 										 {:?}: {}",
 										package_json_path,
-
 										error
 									);
 								},
@@ -389,11 +366,9 @@ impl MountainEnvironment {
 						Err(error) => {
 							dev_log!(
 								"lifecycle",
-
 								"warn: [ExtensionManagementService] Failed to \
 								 read package.json at {:?}: {}",
 								package_json_path,
-
 								error
 							);
 						},
@@ -411,7 +386,6 @@ impl Environment::Trait for MountainEnvironment {}
 /// Extension discovery implementation.
 #[async_trait]
 impl ExtensionManagement::Trait for MountainEnvironment {
-
 	/// Scans registered extension directories, parses package.json files,
 	/// and populates `ApplicationState.Extension.ScannedExtensions`.
 	/// Errors during individual extension parsing are logged but do not
@@ -419,7 +393,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 	async fn ScanForExtensions(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
-
 			"[ExtensionManagementService] Scanning for extensions..."
 		);
 
@@ -488,11 +461,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [ExtensionManagementService] Failed to parse \
 						 extension '{}': {}",
 						M!(Extension |> Key("name") |> Texted |> Or("?")),
-
 						Error
 					);
 				},
@@ -509,9 +480,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		dev_log!(
 			"lifecycle",
-
 			"[ExtensionManagementService] Found {} extensions",
-
 			ExtensionCount
 		);
 
@@ -544,11 +513,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		dev_log!(
 			"lifecycle",
-
 			"[MountainEnvironment] GetExtensions: ScannedExtensions map={} \
 			 entries, serialized={} non-null",
 			GuardLen,
-
 			Extensions.iter().filter(|v| !v.is_null()).count()
 		);
 
@@ -570,7 +537,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			.ScannedExtensions
 			.ScannedExtensions
 			.read(&id, |_, Extension| Extension.clone())
-
 		{
 			Some(extension_dto) => {
 				// Convert ExtensionDescriptionStateDTO back to JSON Value
@@ -578,31 +544,26 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 				extension_value.insert(
 					"Identifier".to_string(),
-
 					extension_dto.Identifier.clone(),
 				);
 
 				extension_value.insert(
 					"Name".to_string(),
-
 					Value::String(extension_dto.Name.clone()),
 				);
 
 				extension_value.insert(
 					"Version".to_string(),
-
 					Value::String(extension_dto.Version.clone()),
 				);
 
 				extension_value.insert(
 					"Publisher".to_string(),
-
 					Value::String(extension_dto.Publisher.clone()),
 				);
 
 				extension_value.insert(
 					"Engines".to_string(),
-
 					extension_dto.Engines.clone(),
 				);
 
@@ -610,7 +571,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					Some(main) => {
 						extension_value.insert(
 							"Main".to_string(),
-
 							Value::String(main.clone()),
 						);
 					},
@@ -622,7 +582,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					Some(browser) => {
 						extension_value.insert(
 							"Browser".to_string(),
-
 							Value::String(browser.clone()),
 						);
 					},
@@ -634,7 +593,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					Some(module_type) => {
 						extension_value.insert(
 							"ModuleType".to_string(),
-
 							Value::String(module_type.clone()),
 						);
 					},
@@ -644,19 +602,16 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 				extension_value.insert(
 					"IsBuiltin".to_string(),
-
 					Value::Bool(extension_dto.IsBuiltin),
 				);
 
 				extension_value.insert(
 					"IsUnderDevelopment".to_string(),
-
 					Value::Bool(extension_dto.IsUnderDevelopment),
 				);
 
 				extension_value.insert(
 					"ExtensionLocation".to_string(),
-
 					extension_dto.ExtensionLocation.clone(),
 				);
 
@@ -664,7 +619,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					Some(activation_events) => {
 						extension_value.insert(
 							"ActivationEvents".to_string(),
-
 							Value::Array({
 								let Eliminated:Vec<Value> = activation_events
 									.iter()
@@ -683,7 +637,6 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					Some(contributes) => {
 						extension_value.insert(
 							"Contributes".to_string(),
-
 							contributes.clone(),
 						);
 					},

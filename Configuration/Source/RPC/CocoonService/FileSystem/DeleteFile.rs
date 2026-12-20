@@ -18,7 +18,6 @@
 //! - Does not verify the path is inside a workspace; any resolvable path is
 //!   removed.
 use tonic::{Response, Status};
-
 use Vine::Generated::{DeleteFileRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -34,7 +33,6 @@ pub async fn Fn(
 
 	Request:DeleteFileRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref())
 		.ok_or_else(|| Status::invalid_argument("delete_file: missing URI"))?;
 

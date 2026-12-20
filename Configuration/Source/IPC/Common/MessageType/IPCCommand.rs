@@ -35,7 +35,6 @@ use crate::IPC::Common::MessageType::MessagePriority;
 /// `IPCMessage::Struct::CorrelationID`), not by a second identifier scheme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// A normal request; the default and omitted from the wire.
 	Request,
 
@@ -44,12 +43,10 @@ pub enum Enum {
 }
 
 impl Default for Enum {
-
 	fn default() -> Self { Self::Request }
 }
 
 impl Enum {
-
 	/// True only for the implicit normal form; used by serde to keep the
 	/// `Kind` key off the wire for normal requests.
 	pub fn IsRequest(&self) -> bool { matches!(self, Self::Request) }
@@ -67,7 +64,6 @@ impl Enum {
 /// An IPC command request envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Wire command name.
 	pub Command:String,
 
@@ -88,7 +84,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Build a `Request` command with `Normal` priority and empty arguments.
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {

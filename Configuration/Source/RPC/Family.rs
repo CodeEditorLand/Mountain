@@ -40,13 +40,11 @@ pub const PREFIX:&str = "ExtHostRPC/";
 /// Borrowed Mountain source rows for this tile family (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/RPC/Dispatch.rs:75 Resolve(Surface) classifies ExtHostRPC shape and method surfaces",
-
 	"Configuration/Generated/RPC.rs:1 generated HANDLERS/METHODS/DISPATCH/GAPS tables (172 shapes, 1037 methods, 565 dispatch rows)",
 ];
 
 /// Splits `ExtHostRPC/<Shape>/$<method>` into `(<Shape>, "$<method>")`.
 pub fn Split(Surface:&str) -> Option<(&str, &str)> {
-
 	let Rest = Surface.strip_prefix(PREFIX)?;
 
 	let (Shape, Method) = Rest.split_once('/')?;
@@ -60,7 +58,6 @@ pub fn Split(Surface:&str) -> Option<(&str, &str)> {
 
 /// Classifies `(Shape, Method)` and renders the outcome as JSON.
 pub fn Resolve(Shape:&str, Method:&str) -> String {
-
 	let Surface = format!("{}{}/{}", PREFIX, Shape, Method);
 
 	let Body = match Resolve_Method(Shape, Method) {
@@ -103,7 +100,6 @@ pub fn Resolve(Shape:&str, Method:&str) -> String {
 
 /// Classifies a shape-level `ExtHostRPC/<Shape>` surface and renders JSON.
 pub fn Resolve_Surface(Surface:&str) -> String {
-
 	let Body = match Dispatch_Resolve(Surface) {
 		Outcome::Handler { Handler, Dispatch } => {
 			serde_json::json!({
@@ -149,7 +145,6 @@ pub fn Resolve_Surface(Surface:&str) -> String {
 /// Returns `Invalid_Args:` for non-JSON `Args` and `Not_RPC_Surface:` when
 /// `Surface` is not an `ExtHostRPC/...` surface.
 pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
-
 	serde_json::from_str::<serde_json::Value>(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 

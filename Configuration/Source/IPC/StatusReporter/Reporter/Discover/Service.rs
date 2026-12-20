@@ -44,20 +44,15 @@ use crate::{
 /// # Errors
 /// Never returns `Err`; the `Result` matches the periodic-loop call shape.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
-
 	dev_log!("lifecycle", "Starting service discovery");
 
 	let mut Services = Vec::new();
 
 	let Core = vec![
 		("EditorService", "1.0.0", ServiceStatus::Running),
-
 		("ExtensionHostService", "1.0.0", ServiceStatus::Running),
-
 		("ConfigurationService", "1.0.0", ServiceStatus::Running),
-
 		("FileService", "1.0.0", ServiceStatus::Running),
-
 		("StorageService", "1.0.0", ServiceStatus::Running),
 	];
 
@@ -116,9 +111,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[StatusReporter] Service discovery completed: {} services found",
-
 		Services.len()
 	);
 
@@ -127,14 +120,12 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 		.Environment
 		.ApplicationHandle
 		.emit("mountain_service_discovery", &Services)
-
 	{
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [StatusReporter] Failed to emit service discovery \
 				 event: {}",
 				Error
@@ -147,7 +138,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 /// Milliseconds since the Unix epoch, as the report fields carry it.
 fn Now() -> u64 {
-
 	M!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
 		|> Map(|Each| Each.as_millis() as u64)
@@ -156,7 +146,6 @@ fn Now() -> u64 {
 
 /// Services this service needs before it can start.
 fn Dependencies(Service:&str) -> Vec<String> {
-
 	match Service {
 		"ExtensionHostService" => vec!["ConfigurationService".to_string()],
 
@@ -171,7 +160,6 @@ fn Dependencies(Service:&str) -> Vec<String> {
 /// Estimated response time in milliseconds (fixed per-service estimate; the
 /// reporter carries no per-service timing yet).
 fn Response(Service:&str) -> f64 {
-
 	match Service {
 		"EditorService" => 5.0,
 
@@ -190,7 +178,6 @@ fn Response(Service:&str) -> f64 {
 /// Estimated failed-call percentage (fixed per-service estimate; no
 /// per-service error counter exists yet).
 fn Errors(Service:&str) -> f64 {
-
 	match Service {
 		"EditorService" => 0.1,
 
@@ -209,7 +196,6 @@ fn Errors(Service:&str) -> f64 {
 /// Estimated calls per second (fixed per-service estimate; no per-service
 /// throughput counter exists yet).
 fn Throughput(Service:&str) -> f64 {
-
 	match Service {
 		"EditorService" => 1000.0,
 
@@ -228,12 +214,10 @@ fn Throughput(Service:&str) -> f64 {
 /// Resident memory in megabytes. All five core services are hosted in the
 /// Mountain process, so the measured process RSS is the truthful figure.
 fn Memory(_Service:&str) -> f64 {
-
 	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes()
 }
 
 /// Processor share as a percentage. Same process-wide sample as `Memory`.
 fn Processor(_Service:&str) -> f64 {
-
 	crate::Environment::Utility::ProcessMetrics::CpuPercent()
 }

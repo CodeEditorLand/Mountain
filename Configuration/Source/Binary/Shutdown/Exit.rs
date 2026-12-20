@@ -24,24 +24,16 @@ include!("../../Generated/Terminals.rs");
 ///
 /// An unknown `Id` is logged as a warning before the exit calls still run.
 pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
-
 	match Terminal(Id) {
 		Some(One) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Exit] {} owner={} kind={} trigger={} code={} cleanup={}",
-
 				One.0,
-
 				One.1,
-
 				One.2,
-
 				One.3,
-
 				One.4,
-
 				One.5.join(" -> ")
 			)
 		},
@@ -49,7 +41,6 @@ pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 		None => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Exit] unknown terminal `{}`; refusing an unmodelled \
 				 exit",
 				Id

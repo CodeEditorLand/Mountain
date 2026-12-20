@@ -26,7 +26,6 @@
 //!   (`ChannelServer::Publish`), i.e. after the renderer reports matches.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;
@@ -43,12 +42,10 @@ pub(crate) fn Event_Of(
 
 	Arguments:&[Value],
 ) -> Option<(&'static str, Value)> {
-
 	match Command {
 		"webview:findInFrame" => {
 			Some((
 				FindInFrame_Event,
-
 				json!({
 					"id": Arguments.get(1).cloned().unwrap_or(Value::Null),
 					"options": Arguments.get(3).cloned().unwrap_or(Value::Null),
@@ -63,7 +60,6 @@ pub(crate) fn Event_Of(
 
 			Some((
 				StopFindInFrame_Event,
-
 				json!({
 					"id": Arguments.get(1).cloned().unwrap_or(Value::Null),
 					"keepSelection": Options
@@ -87,7 +83,6 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"webview:findInFrame" | "webview:stopFindInFrame" => {
 			let (Event, Payload) = Event_Of(Command, Arguments)?;
@@ -96,9 +91,7 @@ pub fn Route(
 				Ok(_) => {
 					dev_log!(
 						"webview-verbose",
-
 						"[Webview] forwarded {}",
-
 						Command
 					);
 
@@ -131,14 +124,10 @@ mod Test {
 	fn Event_Of_Builds_Find_Payloads() {
 		let (Event, Payload) = Event_Of(
 			"webview:findInFrame",
-
 			&[
 				json!("target-1"),
-
 				json!("view-2"),
-
 				json!("hello"),
-
 				json!({ "matchCase": true }),
 			],
 		)
@@ -156,12 +145,9 @@ mod Test {
 
 		let (Event, Payload) = Event_Of(
 			"webview:stopFindInFrame",
-
 			&[
 				json!("target-1"),
-
 				json!("view-2"),
-
 				json!({ "keepSelection": true }),
 			],
 		)

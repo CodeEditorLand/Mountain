@@ -15,7 +15,6 @@ use tokio::process::Child;
 
 /// Mutable lifecycle state for the Cocoon child process.
 pub(crate) struct CocoonProcessState {
-
 	/// Handle to the spawned Cocoon child process, when one is owned.
 	pub(crate) ChildProcess:Option<Child>,
 
@@ -37,7 +36,6 @@ pub(crate) struct CocoonProcessState {
 }
 
 impl Default for CocoonProcessState {
-
 	/// Creates the idle state with no child, no restart count and no timers.
 	fn default() -> Self {
 		Self {

@@ -25,7 +25,6 @@ use tauri::Wry;
 ///   with Monaco's undo stack; the app menu is installed by
 ///   `AppMenu::SetAppMenu`.
 pub fn TauriBuild() -> tauri::Builder<Wry> {
-
 	// Initialize the builder with default configuration
 	let Builder = tauri::Builder::default();
 

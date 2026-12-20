@@ -24,7 +24,6 @@
 use std::sync::Arc;
 
 use Common::Configuration::DTO::Overrides;
-
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -36,7 +35,6 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// Returns `themes:getActive failed: <error>` when the configuration lookup
 /// fails.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
 	use Common::Configuration::{DTO::Overrides::Struct, Provider::Trait as _};
 
 	let ThemeID = M!(RunTime

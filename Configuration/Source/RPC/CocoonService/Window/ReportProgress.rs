@@ -11,11 +11,8 @@
 //! - Does not report emission failures: the result is discarded.
 //! - Does not track progress state or validate the increment.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, ReportProgressRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -26,18 +23,14 @@ pub async fn Fn(
 
 	Request:ReportProgressRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] report_progress: handle={}",
-
 		Request.handle
 	);
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://progress/update",
-
 		json!({
 			"handle": Request.handle,
 			"increment": Request.increment,

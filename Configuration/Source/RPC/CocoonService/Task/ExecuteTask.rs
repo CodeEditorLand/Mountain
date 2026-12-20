@@ -15,11 +15,8 @@
 //! - Does not roll back the stored definition when emission fails.
 //! - Casts `TaskID` to `u32` in the response.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{ExecuteTaskRequest, ExecuteTaskResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -34,19 +31,14 @@ pub async fn Fn(
 
 	Request:ExecuteTaskRequest,
 ) -> Result<Response<ExecuteTaskResponse>, Status> {
-
 	// Allocate a stable run-ID from the execution registry.
 	let TaskID = Service.Environment.ApplicationState.Feature.Tasks.NextID();
 
 	dev_log!(
 		"task",
-
 		"[CocoonService] execute_task: id={} name={} source={}",
-
 		TaskID,
-
 		Request.name,
-
 		Request.source
 	);
 
@@ -81,7 +73,6 @@ pub async fn Fn(
 	// Notify Sky to start the task in the workbench.
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://task/execute",
-
 		json!({
 			"definition": Definition,
 			"id":         TaskID,

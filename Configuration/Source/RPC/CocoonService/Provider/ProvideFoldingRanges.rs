@@ -16,11 +16,8 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::Registry::Trait as _;
-
 use Vine::Generated::{
 	ProvideFoldingRangesRequest,
 	ProvideFoldingRangesResponse,
@@ -39,7 +36,6 @@ pub async fn Fn(
 
 	Request:ProvideFoldingRangesRequest,
 ) -> Result<Response<ProvideFoldingRangesResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing folding ranges");
 
 	let Forward = Service.Environment.ProvideFoldingRanges(

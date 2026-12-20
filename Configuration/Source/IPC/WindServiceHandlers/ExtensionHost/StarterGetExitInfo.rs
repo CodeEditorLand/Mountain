@@ -19,7 +19,6 @@ use crate::ProcessManagement::CocoonManagement::Last_Exit;
 
 /// Returns the last observed Cocoon exit code and signal, or nulls.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	dev_log!("exthost", "extensionHostStarter:getExitInfo");
 
 	match Last_Exit() {

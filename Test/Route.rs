@@ -108,7 +108,6 @@ fn Every_Existing_Profile_Maps_To_A_Valid_Preset() {
 	] {
 		assert!(
 			Profile_Route(Existing).is_some(),
-
 			"existing profile {Existing} must be preserved as a mapping"
 		);
 	}
@@ -118,7 +117,6 @@ fn Every_Existing_Profile_Maps_To_A_Valid_Preset() {
 
 #[test]
 fn Every_Overlay_Is_Preserved() {
-
 	for (Overlay, Implication) in Route::OVERLAYS {
 		match Implication {
 			Some(PresetName) => {
@@ -133,7 +131,6 @@ fn Every_Overlay_Is_Preserved() {
 			None => {
 				assert!(
 					Overlay_Route(Overlay).is_none(),
-
 					"tier-only overlay {Overlay} must leave the route unchanged"
 				);
 			},
@@ -142,34 +139,21 @@ fn Every_Overlay_Is_Preserved() {
 
 	for Existing in [
 		"Bundled",
-
 		"Diagnostics",
-
 		"Extensions",
-
 		"Full",
-
 		"Node",
-
 		"NodeFirst",
-
 		"PostHog",
-
 		"Production",
-
 		"Production.Node",
-
 		"Production.Shim",
-
 		"RustOnly",
-
 		"Shim",
-
 		"Telemetry",
 	] {
 		assert!(
 			Route::OVERLAYS.iter().any(|Row| Row.0 == Existing),
-
 			"overlay {Existing} must be preserved"
 		);
 	}
@@ -179,7 +163,6 @@ fn Every_Overlay_Is_Preserved() {
 
 #[test]
 fn Defaults_To_Sidecar() {
-
 	let Route = From_Pairs(&[]).expect("default route");
 
 	assert_eq!(Route.Route, "Sidecar");
@@ -194,7 +177,6 @@ fn Defaults_To_Sidecar() {
 
 	assert_eq!(
 		Route.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
@@ -203,14 +185,10 @@ fn Defaults_To_Sidecar() {
 
 #[test]
 fn From_Pairs_Applies_Field_Overrides() {
-
 	let Route = From_Pairs(&[
 		("LandRoute", "Sidecar"),
-
 		("LandWorkbench", "Embedded"),
-
 		("LandExtensionHost", "None"),
-
 		("LandCompile", "Static"),
 	])
 	.expect("overrides");
@@ -247,101 +225,65 @@ fn From_Pairs_Applies_Field_Overrides() {
 
 #[test]
 fn Invalid_Combinations_Name_The_Field() {
-
 	let Cases:[(&str, &[(&str, &str)], &str); 12] = [
 		(
 			"Server without ServerNode",
-
 			&[("LandRoute", "Server"), ("LandExtensionHost", "None")],
-
 			"Invalid_Route: ExtensionHost=",
 		),
-
 		(
 			"Server without ServerWS",
-
 			&[("LandRoute", "Server"), ("LandTransport", "TauriIPC")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"Server with Static compile",
-
 			&[("LandRoute", "Server"), ("LandCompile", "Static")],
-
 			"Invalid_Route: Compile=",
 		),
-
 		(
 			"Server with Electron shell",
-
 			&[("LandRoute", "Server"), ("LandShell", "Electron")],
-
 			"Invalid_Route: Shell=",
 		),
-
 		(
 			"Static with ServerNode",
-
 			&[("LandRoute", "Static"), ("LandExtensionHost", "ServerNode")],
-
 			"Invalid_Route: ExtensionHost=",
 		),
-
 		(
 			"Static without static compile",
-
 			&[("LandRoute", "Static"), ("LandCompile", "ExtensionHost")],
-
 			"Invalid_Route: Compile=",
 		),
-
 		(
 			"Tauri shell without Tauri transport",
-
 			&[("LandRoute", "Static"), ("LandTransport", "WebSocketDirect")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"Tauri transport without Tauri shell",
-
 			&[("LandRoute", "Sidecar"), ("LandShell", "Browser")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"TauriEvents outside Sky",
-
 			&[("LandRoute", "Static"), ("LandTransport", "TauriEvents")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"WebWorker without worker compile",
-
 			&[("LandRoute", "Worker"), ("LandCompile", "Static")],
-
 			"Invalid_Route: Compile=",
 		),
-
 		(
 			"Desktop with Tauri shell",
-
 			&[("LandRoute", "Electron"), ("LandShell", "Tauri")],
-
 			"Invalid_Route: Shell=",
 		),
-
 		(
 			"Empty compile",
-
 			&[("LandRoute", "Sidecar"), ("LandCompile", "")],
-
 			"Invalid_Route: Compile=",
 		),
 	];
@@ -356,7 +298,6 @@ fn Invalid_Combinations_Name_The_Field() {
 
 		assert!(
 			Refusal.starts_with(Expected),
-
 			"{Label}: expected refusal starting with `{Expected}`, got `{Refusal}`"
 		);
 	}
@@ -364,45 +305,30 @@ fn Invalid_Combinations_Name_The_Field() {
 
 #[test]
 fn Unknown_Env_Values_Name_The_Field() {
-
 	let Cases:[(&str, &[(&str, &str)], &str); 5] = [
 		(
 			"unknown route",
-
 			&[("LandRoute", "Moon")],
-
 			"Invalid_Route: LandRoute=Moon:",
 		),
-
 		(
 			"unknown profile",
-
 			&[("LandProfile", "nope")],
-
 			"Invalid_Route: LandProfile=nope:",
 		),
-
 		(
 			"unknown shell",
-
 			&[("LandShell", "Qt")],
-
 			"Invalid_Route: LandShell=Qt:",
 		),
-
 		(
 			"unknown workbench",
-
 			&[("LandWorkbench", "Magma")],
-
 			"Invalid_Route: LandWorkbench=Magma:",
 		),
-
 		(
 			"unknown transport",
-
 			&[("LandTransport", "Carrier_Pigeon")],
-
 			"Invalid_Route: LandTransport=Carrier_Pigeon:",
 		),
 	];
@@ -412,7 +338,6 @@ fn Unknown_Env_Values_Name_The_Field() {
 
 		assert!(
 			Refusal.starts_with(Expected),
-
 			"{Label}: expected `{Expected}`, got `{Refusal}`"
 		);
 	}
@@ -420,7 +345,6 @@ fn Unknown_Env_Values_Name_The_Field() {
 
 #[test]
 fn Branches_Select_The_Route_Actions() {
-
 	let Server = Preset("Server").expect("server");
 
 	assert!(Route::Server_Branch(&Server));
@@ -498,34 +422,25 @@ fn Branches_Select_The_Route_Actions() {
 
 #[test]
 fn Initial_URL_Follows_The_Route() {
-
 	let Server = Preset("Server").expect("server");
 
 	assert_eq!(
 		Initial_URL(
 			&Server,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:8129/",
-
 			""
 		),
-
 		"http://127.0.0.1:8129/"
 	);
 
 	assert_eq!(
 		Initial_URL(
 			&Server,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:8129/",
-
 			"folder=%2Ftmp%2Fw"
 		),
-
 		"http://127.0.0.1:8129/?folder=%2Ftmp%2Fw"
 	);
 
@@ -533,13 +448,11 @@ fn Initial_URL_Follows_The_Route() {
 
 	assert_eq!(
 		Initial_URL(&Static, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
 	assert_eq!(
 		Initial_URL(&Static, "http://localhost:4000", "", "folder=%2Ftmp"),
-
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 
@@ -547,47 +460,34 @@ fn Initial_URL_Follows_The_Route() {
 
 	assert_eq!(
 		Initial_URL(&Embedded, "http://localhost:4000", "", "folder=%2Ftmp"),
-
 		""
 	);
 }
 
 #[test]
 fn Server_Args_And_URL() {
-
 	let Args = Mountain::ProcessManagement::ServerManagement::Args(
 		8129,
-
 		std::path::Path::new("/tmp/land-server"),
 	);
 
 	assert_eq!(
 		Args,
-
 		vec![
 			"--start-server".to_string(),
-
 			"--host".to_string(),
-
 			"127.0.0.1".to_string(),
-
 			"--port".to_string(),
-
 			"8129".to_string(),
-
 			"--without-connection-token".to_string(),
-
 			"--accept-server-license-terms".to_string(),
-
 			"--server-data-dir".to_string(),
-
 			"/tmp/land-server".to_string(),
 		]
 	);
 
 	assert_eq!(
 		Mountain::ProcessManagement::ServerManagement::URL(8129),
-
 		"http://127.0.0.1:8129/"
 	);
 }

@@ -22,7 +22,6 @@ use serde_json::{Value, json};
 
 /// Returns the Cocoon and Mountain WebSocket port/secret pairs.
 pub async fn Fn() -> Result<Value, String> {
-
 	use crate::ProcessManagement::CocoonManagement::{WSPort, WSSecretHex};
 
 	Ok(json!({

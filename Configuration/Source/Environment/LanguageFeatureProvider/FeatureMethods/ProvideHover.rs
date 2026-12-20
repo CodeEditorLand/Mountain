@@ -25,9 +25,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{HoverResult, Position, ProviderType},
 };
-
 use serde_json::json;
-
 use url::Url;
 
 /// Provides hover information for the given position through the matching
@@ -45,12 +43,9 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<HoverResult::Struct>, Error_Common::Enum> {
-
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
-
 		&document_uri,
-
 		ProviderType::Enum::Hover,
 	)
 	.await?;
@@ -59,14 +54,10 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
-
 				&registration,
-
 				vec![
 					json!(registration.Handle),
-
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 					json!(position_dto),
 				],
 			)
@@ -79,7 +70,6 @@ pub(crate) async fn Fn(
 					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"Failed to deserialize HoverResult::Struct: {}",
-
 							error
 						),
 					}

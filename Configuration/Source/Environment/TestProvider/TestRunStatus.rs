@@ -19,7 +19,6 @@ use serde::{Deserialize, Serialize};
 /// (Passed, Failed, Skipped, Errored).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Test is queued and awaiting execution.
 	Queued,
 

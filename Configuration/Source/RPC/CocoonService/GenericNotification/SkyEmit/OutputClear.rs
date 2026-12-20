@@ -15,19 +15,16 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Clear a stored output channel and tell the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
 		&Channel,
-
 		|_, Entry| {
 			Entry.Clear();
 		},
@@ -35,9 +32,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/clear",
-
 		json!({ "channel": Channel }),
 	);
 }

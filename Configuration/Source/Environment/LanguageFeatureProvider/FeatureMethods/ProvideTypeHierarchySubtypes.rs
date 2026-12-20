@@ -22,9 +22,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Lists subtypes for a type-hierarchy item through its owning `TypeHierarchy`
@@ -38,14 +36,11 @@ pub(crate) async fn Fn(
 
 	item_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Or(""));
 
 	let document_uri = M!(Let_Some(
 		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok()),
-
 		document_uri,
-
 		{
 			return Ok(None);
 		}
@@ -53,9 +48,7 @@ pub(crate) async fn Fn(
 
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
-
 		&document_uri,
-
 		ProviderType::Enum::TypeHierarchy,
 	)
 	.await?;
@@ -64,9 +57,7 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
-
 				&registration,
-
 				vec![json!(registration.Handle), item_dto],
 			)
 			.await?;

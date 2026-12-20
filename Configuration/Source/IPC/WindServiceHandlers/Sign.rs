@@ -6,8 +6,8 @@
 //!   `sign` channel methods the vanilla workbench calls:
 //!   - `sign:sign(value)` → base64 HMAC-SHA256 of `value` under the profile
 //!     signing key;
-//!   - `sign:createNewMessage(value)` → `"<value>:<nonce>"` with a fresh
-//!     random 64-bit hex nonce so the signature covers message freshness;
+//!   - `sign:createNewMessage(value)` → `"<value>:<nonce>"` with a fresh random
+//!     64-bit hex nonce so the signature covers message freshness;
 //!   - `sign:validate(value, signature)` → `true` when `signature` matches
 //!     `sign(value)` (constant-time compare), also accepting the swapped
 //!     `(signature, value)` order;
@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - Uses a symmetric HMAC key, not a public/private key pair; any process
-//!   that can read the key file can forge signatures.
+//! - Uses a symmetric HMAC key, not a public/private key pair; any process that
+//!   can read the key file can forge signatures.
 //! - When the key file cannot be read or created, falls back to an ephemeral
 //!   random key (signatures do not survive a restart).
 //! - Does not expire messages or track used signatures.
@@ -30,16 +30,13 @@
 use std::sync::OnceLock;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
-
 use sha2::{Digest, Sha256};
 
 use crate::dev_log;
 
 /// HMAC-SHA256 over `Value` with `Key` (RFC 2104, SHA-256 block size 64).
 fn Hmac_Sha256(Key:&[u8], Value:&[u8]) -> [u8; 32] {
-
 	let KeyBlock = if Key.len() > 64 {
 		let Digest = Sha256::digest(Key);
 
@@ -58,7 +55,7 @@ fn Hmac_Sha256(Key:&[u8], Value:&[u8]) -> [u8; 32] {
 
 	let mut InnerPad = [0x36u8; 64];
 
-	let mut OuterPad = [0x5cu8; 64];
+	let mut OuterPad = [0x5Cu8; 64];
 
 	for Index in 0..64 {
 		InnerPad[Index] ^= KeyBlock[Index];
@@ -91,28 +88,20 @@ fn Hmac_Sha256(Key:&[u8], Value:&[u8]) -> [u8; 32] {
 
 /// Constant-time byte comparison.
 fn Constant_Time_Equal(Left:&[u8], Right:&[u8]) -> bool {
-
 	if Left.len() != Right.len() {
 		return false;
 	}
 
-	Left
-		.iter()
-		.zip(Right)
-		.fold(0u8, |Acc, (A, B)| Acc | (A ^ B))
-
-		== 0
+	Left.iter().zip(Right).fold(0u8, |Acc, (A, B)| Acc | (A ^ B)) == 0
 }
 
 /// Signs `Value` with `Key`, returning standard base64.
 pub fn Sign_With(Key:&[u8], Value:&str) -> String {
-
 	STANDARD.encode(Hmac_Sha256(Key, Value.as_bytes()))
 }
 
 /// Verifies `Signature` against `Value` under `Key`, in either argument order.
 pub fn Validate_With(Key:&[u8], Value:&str, Signature:&str) -> bool {
-
 	let Forward = Sign_With(Key, Value);
 
 	if Constant_Time_Equal(Forward.as_bytes(), Signature.as_bytes()) {
@@ -126,13 +115,11 @@ pub fn Validate_With(Key:&[u8], Value:&str, Signature:&str) -> bool {
 
 /// Appends `Nonce` to `Value` as `"<value>:<nonce>"`.
 pub fn New_Message_With(Value:&str, Nonce:&str) -> String {
-
 	format!("{}:{}", Value, Nonce)
 }
 
 /// Reads or creates the profile signing key.
 pub fn Key() -> &'static Vec<u8> {
-
 	static SigningKey:OnceLock<Vec<u8>> = OnceLock::new();
 
 	SigningKey.get_or_init(|| {
@@ -147,19 +134,16 @@ pub fn Key() -> &'static Vec<u8> {
 				}
 			}
 
-			let Generated: [u8; 32] = rand::random();
+			let Generated:[u8; 32] = rand::random();
 
 			if std::fs::create_dir_all(&Directory).is_ok()
-
 				&& std::fs::write(&Path, Generated).is_ok()
-
 			{
 				return Generated.to_vec();
 			}
 
 			dev_log!(
 				"ipc",
-
 				"warn: [Sign] could not persist signing key at {}; using an \
 				 ephemeral key",
 				Path.display()
@@ -180,30 +164,33 @@ fn Text_Argument(
 
 	Index:usize,
 ) -> Result<String, String> {
-
-	Arguments
-		.get(Index)
-		.and_then(Value::as_str)
-		.map(str::to_string)
-		.ok_or_else(|| format!("{}: argument {} must be a string", Method, Index))
+	Arguments.get(Index).and_then(Value::as_str).map(str::to_string).ok_or_else(
+		|| format!("{}: argument {} must be a string", Method, Index),
+	)
 }
 
 /// Dispatches one `sign:*` command, or `None` for an unknown command.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	let Method = Command.trim_start_matches("sign:");
 
 	match Method {
-		"sign" => Some(
-			Text_Argument(Method, Arguments, 0)
-				.map(|Value| Value::String(Sign_With(Key(), &Value))),
-		),
+		"sign" => {
+			Some(
+				Text_Argument(Method, Arguments, 0)
+					.map(|Value| Value::String(Sign_With(Key(), &Value))),
+			)
+		},
 
-		"createNewMessage" => Some(Text_Argument(Method, Arguments, 0).map(|Value| {
-			let Nonce = format!("{:016x}", rand::random::<u64>());
+		"createNewMessage" => {
+			Some(Text_Argument(Method, Arguments, 0).map(|Value| {
+				let Nonce = format!("{:016x}", rand::random::<u64>());
 
-			Value::String(New_Message_With(&Value, &Nonce))
-		})),
+				Value::String(New_Message_With(&Value, &Nonce))
+			}))
+		},
 
 		"validate" => {
 			let Value = match Text_Argument(Method, Arguments, 0) {
@@ -227,9 +214,9 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 #[cfg(test)]
 mod Test {
-	use super::*;
-
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Sign_And_Validate_Use_Hmac_Sha256() {
@@ -251,13 +238,11 @@ mod Test {
 
 		assert_eq!(
 			Rfc,
-
 			STANDARD.encode([
-				0x5b, 0xdc, 0xc1, 0x46, 0xbf, 0x60, 0x75, 0x4e, 0x6a, 0x04, 0x24,
-
-				0x26, 0x08, 0x95, 0x75, 0xc7, 0x5a, 0x00, 0x3f, 0x08, 0x9d, 0x27,
-
-				0x39, 0x83, 0x9d, 0xec, 0x58, 0xb9, 0x64, 0xec, 0x38, 0x43,
+				0x5B, 0xDC, 0xC1, 0x46, 0xBF, 0x60, 0x75, 0x4E, 0x6A, 0x04,
+				0x24, 0x26, 0x08, 0x95, 0x75, 0xC7, 0x5A, 0x00, 0x3F, 0x08,
+				0x9D, 0x27, 0x39, 0x83, 0x9D, 0xEC, 0x58, 0xB9, 0x64, 0xEC,
+				0x38, 0x43,
 			])
 		);
 
@@ -290,7 +275,6 @@ mod Test {
 
 		let Invalid = Route(
 			"sign:validate",
-
 			&[json!("payload"), json!("not-a-signature")],
 		)
 		.expect("validate arm")
@@ -300,10 +284,6 @@ mod Test {
 
 		assert!(Route("sign:unknown", &[]).is_none());
 
-		assert!(
-			Route("sign:sign", &[json!(42)])
-				.expect("sign arm")
-				.is_err()
-		);
+		assert!(Route("sign:sign", &[json!(42)]).expect("sign arm").is_err());
 	}
 }

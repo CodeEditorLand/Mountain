@@ -31,15 +31,11 @@
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use serde_json::Value;
-
 use tonic::{Request, Response, Status};
-
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SkyEmit};
-
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	RPC::CocoonService::CocoonServiceImpl,
@@ -55,73 +51,47 @@ static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 		HashMap::from([
 			(
 				"onDidReceiveMessage",
-
 				SkyEmit::OnDidReceiveMessage::Fn as SkyEmitHandler,
 			),
-
 			(
 				"webview.postMessage",
-
 				SkyEmit::WebviewPostMessage::Fn as SkyEmitHandler,
 			),
-
 			("webview.dispose", SkyEmit::WebviewDispose::Fn as SkyEmitHandler),
-
 			("progress.start", SkyEmit::ProgressStart::Fn as SkyEmitHandler),
-
 			("progress.update", SkyEmit::ProgressUpdate::Fn as SkyEmitHandler),
-
 			(
 				"progress.complete",
-
 				SkyEmit::ProgressComplete::Fn as SkyEmitHandler,
 			),
-
 			("openExternal", SkyEmit::OpenExternal::Fn as SkyEmitHandler),
-
 			(
 				"setStatusBarText",
-
 				SkyEmit::SetStatusBarText::Fn as SkyEmitHandler,
 			),
-
 			(
 				"statusBar.setText",
-
 				SkyEmit::SetStatusBarText::Fn as SkyEmitHandler,
 			),
-
 			(
 				"disposeStatusBarItem",
-
 				SkyEmit::DisposeStatusBarItem::Fn as SkyEmitHandler,
 			),
-
 			(
 				"statusBar.dispose",
-
 				SkyEmit::DisposeStatusBarItem::Fn as SkyEmitHandler,
 			),
-
 			("output.create", SkyEmit::OutputCreate::Fn as SkyEmitHandler),
-
 			("output.append", SkyEmit::OutputAppend::Fn as SkyEmitHandler),
-
 			(
 				"output.appendLine",
-
 				SkyEmit::OutputAppendLine::Fn as SkyEmitHandler,
 			),
-
 			("output.clear", SkyEmit::OutputClear::Fn as SkyEmitHandler),
-
 			("output.show", SkyEmit::OutputShow::Fn as SkyEmitHandler),
-
 			("output.dispose", SkyEmit::OutputDispose::Fn as SkyEmitHandler),
-
 			(
 				"set_language_configuration",
-
 				SkyEmit::SetLanguageConfiguration::Fn as SkyEmitHandler,
 			),
 		])
@@ -137,14 +107,11 @@ pub async fn Fn(
 
 	request:Request<GenericNotificationMsg>,
 ) -> Result<Response<Empty>, Status> {
-
 	let notification = request.into_inner();
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Notification router: method='{}'",
-
 		notification.method
 	);
 
@@ -162,9 +129,7 @@ pub async fn Fn(
 		if !LanguageProviders::Dispatch::Fn(Method, Params, Service) {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Unknown notification method: '{}'",
-
 				notification.method
 			);
 		}
@@ -242,9 +207,7 @@ pub async fn Fn(
 		_ => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Unknown notification method: '{}'",
-
 				notification.method
 			);
 		},

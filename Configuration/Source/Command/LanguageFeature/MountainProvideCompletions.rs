@@ -16,7 +16,6 @@
 //!   validation and parsing.
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Completions, dev_log};
@@ -36,24 +35,17 @@ pub async fn MountainProvideCompletions(
 
 	context:Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing completions for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
 	Completions::ProvideCompletionsImpl(
 		application_handle,
-
 		uri,
-
 		position,
-
 		context,
 	)
 	.await

@@ -6,8 +6,8 @@
 //!   `urlHandler` channel methods the vanilla workbench uses:
 //!   - `urlHandler:registerHandler` → ack `UrlHandler:Registered` (the handler
 //!     itself lives on the renderer side; Mountain records the registration);
-//!   - `urlHandler:create(options)` → builds `<scheme>://<authority><path>` plus
-//!     `?<query>` / `#<fragment>` from a URI string or an options object
+//!   - `urlHandler:create(options)` → builds `<scheme>://<authority><path>`
+//!     plus `?<query>` / `#<fragment>` from a URI string or an options object
 //!     (`scheme`, `authority`, `path`, `query`, `fragment`), returning the
 //!     string;
 //!   - `urlHandler:open(uri)` → opens an `http`/`https`/`mailto`/`vscode` URI
@@ -17,7 +17,8 @@
 //!   - unknown `urlHandler:*` commands return `None`.
 //! - `Create_URI(Options) -> Option<String>`: pure builder used by `Route` and
 //!   the inline test.
-//! - `MUST` refuse `file://` in `open` (mechanism: early `Ok(Value::Bool(false))`).
+//! - `MUST` refuse `file://` in `open` (mechanism: early
+//!   `Ok(Value::Bool(false))`).
 //!
 //! ## Limits
 //!
@@ -43,11 +44,13 @@ pub fn Create_URI(Options:&Value) -> Option<String> {
 				return None;
 			}
 
-			let Authority = Object.get("authority").and_then(Value::as_str).unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let Query = Object.get("query").and_then(Value::as_str).unwrap_or("");
+			let Query =
+				Object.get("query").and_then(Value::as_str).unwrap_or("");
 
 			let Fragment =
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
@@ -86,9 +89,7 @@ fn Open_URI(Uri:&str) -> Result<bool, String> {
 	let Spawn = if cfg!(target_os = "macos") {
 		std::process::Command::new("open").arg(Uri).spawn()
 	} else if cfg!(target_os = "windows") {
-		std::process::Command::new("cmd")
-			.args(["/C", "start", "", Uri])
-			.spawn()
+		std::process::Command::new("cmd").args(["/C", "start", "", Uri]).spawn()
 	} else {
 		std::process::Command::new("xdg-open").arg(Uri).spawn()
 	};
@@ -101,7 +102,10 @@ fn Open_URI(Uri:&str) -> Result<bool, String> {
 }
 
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"urlHandler:registerHandler" => {
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
@@ -109,15 +113,17 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 			)))
 		},
 
-		"urlHandler:create" => Some(match Arguments.first().and_then(Create_URI) {
-			Some(Uri) => Ok(Value::String(Uri)),
+		"urlHandler:create" => {
+			Some(match Arguments.first().and_then(Create_URI) {
+				Some(Uri) => Ok(Value::String(Uri)),
 
-			None => Err(
-				"urlHandler.create: expected a URI string or { scheme, \
+				None => Err(
+					"urlHandler.create: expected a URI string or { scheme, \
 				 authority, path, query, fragment }"
-					.to_string(),
-			),
-		}),
+						.to_string(),
+				),
+			})
+		},
 
 		"urlHandler:open" => {
 			let Some(Uri) = Arguments.first().and_then(Value::as_str) else {

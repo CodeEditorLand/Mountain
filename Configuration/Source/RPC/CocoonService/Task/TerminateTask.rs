@@ -10,11 +10,8 @@
 //! - Does not report emission failures: the result is discarded.
 //! - Does not confirm that the task existed or stopped.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, TerminateTaskRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -25,12 +22,9 @@ pub async fn Fn(
 
 	Request:TerminateTaskRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] terminate_task: id={}",
-
 		Request.task_id
 	);
 

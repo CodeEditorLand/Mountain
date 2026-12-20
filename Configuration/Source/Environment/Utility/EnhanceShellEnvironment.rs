@@ -31,7 +31,6 @@ use std::time::Duration;
 /// init, log-sink open, `.env.Land` probing); [`Probe::Finish`] joins it
 /// with a bounded deadline and merges the result into `std::env`.
 pub struct Probe {
-
 	/// Spawned interactive shell process.
 	Child:std::process::Child,
 
@@ -44,7 +43,6 @@ pub struct Probe {
 /// expected to invoke this exactly once during boot, before any child process
 /// is spawned.
 pub fn Fn() {
-
 	match Begin() {
 		Some(Pending) => {
 			Pending.Finish();
@@ -60,7 +58,6 @@ pub fn Fn() {
 /// work the caller performs before `Finish()` counts toward the
 /// shell's budget instead of extending it.
 pub fn Begin() -> Option<Probe> {
-
 	// TTY = launched from terminal = already has the user's shell env.
 	if IsTty() {
 		return None;
@@ -80,7 +77,6 @@ pub fn Begin() -> Option<Probe> {
 		.stdout(std::process::Stdio::piped())
 		.stderr(std::process::Stdio::null())
 		.spawn()
-
 	{
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,
 		// blocking `read`) doesn't stall boot. 800 ms from spawn keeps
@@ -99,7 +95,6 @@ pub fn Begin() -> Option<Probe> {
 }
 
 impl Probe {
-
 	/// Wait (bounded by the deadline set at [`Begin`]) for the shell to
 	/// exit, then merge novel keys into `std::env`. Must run on the
 	/// single-threaded boot path before the Tokio runtime is built -
@@ -166,7 +161,6 @@ impl Probe {
 /// Returns true when stdin is a terminal, meaning the parent shell already
 /// exported its environment.
 fn IsTty() -> bool {
-
 	// `IsTerminal` (stable since Rust 1.70) wraps platform isatty
 	// without pulling in libc. Stdin is the right fd to probe -
 	// Mountain redirects stdout/stderr to its own logger, so those
@@ -181,7 +175,6 @@ fn IsTty() -> bool {
 /// crafted `Key=` line. Standard env-var names are
 /// `[A-Za-z_][A-Za-z0-9_]*`; anything else is dropped silently.
 fn IsPortableEnvironmentName(Name:&str) -> bool {
-
 	let mut Chars = Name.chars();
 
 	match Chars.next() {

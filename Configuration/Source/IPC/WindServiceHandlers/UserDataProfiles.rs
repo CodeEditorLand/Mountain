@@ -4,8 +4,8 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
 //!   `userDataProfiles` channel methods the vanilla workbench calls:
-//!   `getProfiles`, `createNamedProfile(name, options)`,
-//!   `createProfile(id, name, options, workspaceIdentifier)`,
+//!   `getProfiles`, `createNamedProfile(name, options)`, `createProfile(id,
+//!   name, options, workspaceIdentifier)`,
 //!   `createTransientProfile(workspaceIdentifier)`,
 //!   `setProfileForWorkspace(workspaceIdentifier, profile)`,
 //!   `removeProfile(profile)`, `updateProfile(profile, updateOptions)`,
@@ -21,20 +21,18 @@
 //!
 //! - Profiles are process-local: Mountain does not persist profiles across
 //!   restarts and does not copy profile directories on disk.
-//! - `updateProfile` merges `name` and `workspaces` only; other fields are
-//!   kept as stored.
+//! - `updateProfile` merges `name` and `workspaces` only; other fields are kept
+//!   as stored.
 //! - `cleanUp` removes transient profiles and leaves workspace associations
 //!   pointing at removed ids untouched.
 
 use std::sync::{Mutex, OnceLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 /// In-memory profile registry: profiles by id plus workspace associations.
 struct Registry {
-
 	Profiles:BBTreeMap<String, Value>,
 
 	/// Profile ids in insertion order (lists `Profiles`).
@@ -46,7 +44,6 @@ struct Registry {
 }
 
 impl Registry {
-
 	fn New() -> Self {
 		let mut Profiles = BBTreeMap::new();
 
@@ -73,7 +70,6 @@ impl Registry {
 
 /// Location directory for profile data (informational; not created).
 fn Profiles_Root() -> String {
-
 	dirs::data_dir()
 		.map(|Data| Data.join("Land/profiles").to_string_lossy().to_string())
 		.unwrap_or_else(|| "profiles".to_string())
@@ -81,7 +77,6 @@ fn Profiles_Root() -> String {
 
 /// The built-in `default` profile.
 fn Default_Profile() -> Value {
-
 	json!({
 		"id": "default",
 		"isDefault": true,
@@ -97,7 +92,6 @@ fn Default_Profile() -> Value {
 
 /// The process-wide profile registry.
 fn State() -> &'static Mutex<Registry> {
-
 	static Profiles:OnceLock<Mutex<Registry>> = OnceLock::new();
 
 	Profiles.get_or_init(|| Mutex::new(Registry::New()))
@@ -105,7 +99,6 @@ fn State() -> &'static Mutex<Registry> {
 
 /// Drops every non-default profile and workspace association (tests).
 pub fn Clear() {
-
 	if let Ok(mut Registry) = State().lock() {
 		*Registry = Registry::New();
 	}
@@ -113,7 +106,6 @@ pub fn Clear() {
 
 /// Builds a profile object for `Id`.
 fn Profile_Of(Id:&str, Name:&str, Transient:bool) -> Value {
-
 	json!({
 		"id": Id,
 		"isDefault": false,
@@ -129,15 +121,16 @@ fn Profile_Of(Id:&str, Name:&str, Transient:bool) -> Value {
 
 /// Extracts the profile id from a string or `{ id }` object.
 fn Id_Of(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(Id) if !Id.is_empty() => Some(Id.clone()),
 
-		Value::Object(Object) => Object
-			.get("id")
-			.and_then(Value::as_str)
-			.filter(|Id| !Id.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("id")
+				.and_then(Value::as_str)
+				.filter(|Id| !Id.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -145,23 +138,26 @@ fn Id_Of(Value:&Value) -> Option<String> {
 
 /// Extracts the profile name from a string or `{ name }` object.
 fn Name_Of(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(Name) if !Name.is_empty() => Some(Name.clone()),
 
-		Value::Object(Object) => Object
-			.get("name")
-			.and_then(Value::as_str)
-			.filter(|Name| !Name.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("name")
+				.and_then(Value::as_str)
+				.filter(|Name| !Name.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
 }
 
 /// Dispatches one `userDataProfiles:*` command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	let Method = Command.trim_start_matches("userDataProfiles:");
 
 	let Ok(mut Guard) = State().lock() else {
@@ -203,7 +199,7 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 		"createProfile" => {
 			let Some(Id) = Arguments.first().and_then(Id_Of) else {
 				return Some(Err(
-					"createProfile: id must be a non-empty string".to_string()
+					"createProfile: id must be a non-empty string".to_string(),
 				));
 			};
 
@@ -215,7 +211,6 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 			if Guard.Profiles.contains_key(&Id) {
 				return Some(Err(format!(
 					"createProfile: profile '{}' already exists",
-
 					Id
 				)));
 			}
@@ -228,17 +223,16 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 			let mut Profile = Profile_Of(&Id, &Name, Transient);
 
-			if let Some(Workspace) =
-				Arguments.get(3).and_then(Value::as_str).filter(|W| !W.is_empty())
-
+			if let Some(Workspace) = Arguments
+				.get(3)
+				.and_then(Value::as_str)
+				.filter(|W| !W.is_empty())
 			{
 				Profile["workspaces"] = json!([Workspace]);
 
-				let _ = Guard.Workspace_Profiles.insert(
-					Workspace.to_string(),
-
-					Id.clone(),
-				);
+				let _ = Guard
+					.Workspace_Profiles
+					.insert(Workspace.to_string(), Id.clone());
 			}
 
 			let _ = Guard.Profiles.insert(Id.clone(), Profile.clone());
@@ -255,19 +249,19 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 		"createTransientProfile" => {
 			let Id = uuid::Uuid::new_v4().simple().to_string();
 
-			let mut Profile = Profile_Of(&Id, &format!("Transient {}", Id), true);
+			let mut Profile =
+				Profile_Of(&Id, &format!("Transient {}", Id), true);
 
-			if let Some(Workspace) =
-				Arguments.first().and_then(Value::as_str).filter(|W| !W.is_empty())
-
+			if let Some(Workspace) = Arguments
+				.first()
+				.and_then(Value::as_str)
+				.filter(|W| !W.is_empty())
 			{
 				Profile["workspaces"] = json!([Workspace]);
 
-				let _ = Guard.Workspace_Profiles.insert(
-					Workspace.to_string(),
-
-					Id.clone(),
-				);
+				let _ = Guard
+					.Workspace_Profiles
+					.insert(Workspace.to_string(), Id.clone());
 			}
 
 			let _ = Guard.Profiles.insert(Id.clone(), Profile.clone());
@@ -284,7 +278,6 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 				.first()
 				.and_then(Value::as_str)
 				.filter(|Workspace| !Workspace.is_empty())
-
 			else {
 				return Some(Err(
 					"setProfileForWorkspace: workspace must be a non-empty \
@@ -295,20 +288,20 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 			let Some(Id) = Arguments.get(1).and_then(Id_Of) else {
 				return Some(Err(
-					"setProfileForWorkspace: profile id required".to_string()
+					"setProfileForWorkspace: profile id required".to_string(),
 				));
 			};
 
-			let _ = Registry
-				.Workspace_Profiles
-				.insert(Workspace.to_string(), Id);
+			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), Id);
 
 			Some(Ok(Value::Null))
 		},
 
 		"removeProfile" => {
 			let Some(Id) = Arguments.first().and_then(Id_Of) else {
-				return Some(Err("removeProfile: profile id required".to_string()));
+				return Some(Err(
+					"removeProfile: profile id required".to_string()
+				));
 			};
 
 			if Id == "default" {
@@ -328,13 +321,14 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 		"updateProfile" => {
 			let Some(Id) = Arguments.first().and_then(Id_Of) else {
-				return Some(Err("updateProfile: profile id required".to_string()));
+				return Some(Err(
+					"updateProfile: profile id required".to_string()
+				));
 			};
 
 			let Some(Stored) = Guard.Profiles.get(&Id).cloned() else {
 				return Some(Err(format!(
 					"updateProfile: profile '{}' not found",
-
 					Id
 				)));
 			};
@@ -349,7 +343,6 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 				.get(1)
 				.and_then(|Options| Options.get("workspaces"))
 				.and_then(Value::as_array)
-
 			{
 				Updated["workspaces"] = Value::Array(Workspaces.clone());
 			}
@@ -391,9 +384,10 @@ mod Test {
 	fn Profiles_Create_Update_Remove_And_Clean_Up() {
 		Clear();
 
-		let Named = Route("userDataProfiles:createNamedProfile", &[json!("Work")])
-			.expect("named arm")
-			.expect("named ok");
+		let Named =
+			Route("userDataProfiles:createNamedProfile", &[json!("Work")])
+				.expect("named arm")
+				.expect("named ok");
 
 		let Id = Named["id"].as_str().expect("id").to_string();
 
@@ -406,7 +400,6 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
-
 			2
 		);
 
@@ -418,7 +411,6 @@ mod Test {
 
 		let Updated = Route(
 			"userDataProfiles:updateProfile",
-
 			&[json!({ "id": Id }), json!({ "name": "Work 2" })],
 		)
 		.expect("update arm")
@@ -434,7 +426,6 @@ mod Test {
 
 		let Transient = Route(
 			"userDataProfiles:createTransientProfile",
-
 			&[json!("file:///tmp/ws")],
 		)
 		.expect("transient arm")
@@ -452,9 +443,7 @@ mod Test {
 
 		assert_eq!(
 			Remaining.as_array().expect("array").len(),
-
 			2,
-
 			"default + Work remain after transient cleanup"
 		);
 
@@ -469,7 +458,6 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
-
 			1
 		);
 

@@ -12,9 +12,7 @@
 //! - Does not check that the channel exists.
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 /// Emits `sky://output/show` with `{ channel }` from slot 0 and returns JSON
@@ -26,12 +24,10 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputShow.AsStr(),
-
 		json!({ "channel": ChannelName }),
 	);
 

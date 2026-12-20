@@ -32,7 +32,6 @@ const MaxColumnNumber:usize = 1_000_000;
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct RPCRangeDTO {
-
 	/// Start line number (0-based)
 	pub StartLineNumber:usize,
 
@@ -47,7 +46,6 @@ pub struct RPCRangeDTO {
 }
 
 impl RPCRangeDTO {
-
 	/// Creates a new `RPCRangeDTO` with validation.
 	///
 	/// # Errors
@@ -68,7 +66,6 @@ impl RPCRangeDTO {
 		if StartLineNumber > MaxLineNumber || EndLineNumber > MaxLineNumber {
 			return Err(format!(
 				"Line numbers exceed maximum of {}",
-
 				MaxLineNumber
 			));
 		}
@@ -77,7 +74,6 @@ impl RPCRangeDTO {
 		if StartColumn > MaxColumnNumber || EndColumn > MaxColumnNumber {
 			return Err(format!(
 				"Column numbers exceed maximum of {}",
-
 				MaxColumnNumber
 			));
 		}

@@ -32,7 +32,6 @@ pub(crate) fn WithParkingLotMutex<T, F, R>(
 ) -> R
 where
 	F: FnOnce(&mut T) -> R, {
-
 	let mut guard = mutex.lock();
 
 	f(&mut guard)

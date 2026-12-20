@@ -19,9 +19,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::Value;
 
 use crate::dev_log;
@@ -29,7 +27,6 @@ use crate::dev_log;
 /// A single file/folder decoration: badge letter, tooltip, color hint.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DecorationData {
-
 	/// Single character badge shown in the explorer (e.g. "M" for modified).
 	pub Badge:Option<String>,
 
@@ -48,7 +45,6 @@ pub struct DecorationData {
 /// badges) and a registry of known decoration type keys.
 #[derive(Clone)]
 pub struct DecorationsState {
-
 	/// Decoration values keyed by document URI.
 	Entries:Arc<BBTreeMap<String, Value>>,
 
@@ -59,11 +55,9 @@ pub struct DecorationsState {
 }
 
 impl Default for DecorationsState {
-
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Initializing default decorations state..."
 		);
 
@@ -78,7 +72,6 @@ impl Default for DecorationsState {
 }
 
 impl DecorationsState {
-
 	/// Return the JSON decoration value for a URI, or `None` when not set.
 	pub fn GetDecoration(&self, URI:&str) -> Option<Value> {
 		self.Entries.read(URI, |_, Decoration| Decoration.clone())
@@ -90,9 +83,7 @@ impl DecorationsState {
 
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Decoration set for: {}",
-
 			URI
 		);
 	}
@@ -103,9 +94,7 @@ impl DecorationsState {
 
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Decoration cleared for: {}",
-
 			URI
 		);
 	}

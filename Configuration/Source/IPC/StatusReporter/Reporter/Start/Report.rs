@@ -29,12 +29,9 @@ use crate::{
 /// # Errors
 /// Never returns `Err`; the `Result` matches the Tauri command call shape.
 pub(crate) async fn Fn(Reporter:&Struct, Interval:u64) -> Result<(), String> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusReporter] Starting periodic status reporting (interval: {}s)",
-
 		Interval
 	);
 
@@ -52,9 +49,7 @@ pub(crate) async fn Fn(Reporter:&Struct, Interval:u64) -> Result<(), String> {
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
-
 						"error: [StatusReporter] Periodic reporting failed: {}",
-
 						Error
 					);
 				},

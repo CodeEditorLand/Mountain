@@ -29,7 +29,6 @@ pub const TARGET:&str = "cocoon-main";
 /// Borrowed Mountain source rows for this tile family (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/Vine/Client/SendNotification.rs:36 Fn(\"cocoon-main\", method, params) sends the Vine notification",
-
 	"Configuration/Source/Track/Effect/CreateEffectForRequest/Utilities/Proxy.rs:35 ProxyCocoon forwards Target::Enum + method_suffix + params to the SideCar over IPC",
 ];
 
@@ -39,7 +38,6 @@ pub const EVIDENCE:[&str; 2] = [
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Relay(Surface:&str, Args:&str) -> Result<String, String> {
-
 	let Parsed:serde_json::Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -57,7 +55,6 @@ pub fn Relay(Surface:&str, Args:&str) -> Result<String, String> {
 /// surface is not a `Passthrough` row.
 #[cfg(feature = "Water_Generated")]
 pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-
 	use crate::Generated::Index::Surfaces::SURFACES;
 
 	let Row = SURFACES.iter().find(|Row| Row.Surface == Surface)?;

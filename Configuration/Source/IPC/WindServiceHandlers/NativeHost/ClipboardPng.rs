@@ -27,7 +27,6 @@ use std::io::Write;
 
 /// Append one PNG chunk: length, type, data, CRC32 over type + data.
 fn Chunk(Out:&mut Vec<u8>, Kind:&[u8; 4], Data:&[u8]) {
-
 	Out.extend_from_slice(&(Data.len() as u32).to_be_bytes());
 
 	Out.extend_from_slice(Kind);
@@ -45,7 +44,6 @@ fn Chunk(Out:&mut Vec<u8>, Kind:&[u8; 4], Data:&[u8]) {
 
 /// Encode `Width x Height` RGBA8 pixels as PNG bytes.
 pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
-
 	if Width == 0 || Height == 0 {
 		return Vec::new();
 	}
@@ -74,7 +72,6 @@ pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
 
 	let mut Encoder = flate2::write::ZlibEncoder::new(
 		Vec::new(),
-
 		flate2::Compression::default(),
 	);
 
@@ -114,7 +111,6 @@ pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
 
 /// One PNG chunk: `(type, data)`.
 struct Chunk_View {
-
 	/// Chunk type code, four ASCII bytes.
 	Kind:[u8; 4],
 
@@ -125,7 +121,6 @@ struct Chunk_View {
 /// Parses PNG chunks into `(type, data)` views, or `None` when the signature
 /// or a chunk boundary is invalid.
 fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
-
 	if Png.len() < 8 || &Png[..8] != b"\x89PNG\r\n\x1a\n" {
 		return None;
 	}
@@ -137,11 +132,8 @@ fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 	while At + 12 <= Png.len() {
 		let Length = u32::from_be_bytes([
 			Png[At],
-
 			Png[At + 1],
-
 			Png[At + 2],
-
 			Png[At + 3],
 		]) as usize;
 
@@ -165,7 +157,6 @@ fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 
 /// Paeth predictor (PNG filter type 4).
 fn Paeth(Left:u8, Up:u8, Upper_Left:u8) -> u8 {
-
 	let P = Left as i32 + Up as i32 - Upper_Left as i32;
 
 	let Pa = (P - Left as i32).abs();
@@ -191,7 +182,6 @@ fn Paeth(Left:u8, Up:u8, Upper_Left:u8) -> u8 {
 /// `(width, height, rgba)`. Answers `None` for any other shape or a corrupt
 /// stream.
 pub fn Decode(Png:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
-
 	let Chunks = Read_Chunks(Png)?;
 
 	let Header = Chunks.iter().find(|Each| &Each.Kind == b"IHDR")?;
@@ -202,21 +192,15 @@ pub fn Decode(Png:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let Width = u32::from_be_bytes([
 		Header.Data[0],
-
 		Header.Data[1],
-
 		Header.Data[2],
-
 		Header.Data[3],
 	]) as usize;
 
 	let Height = u32::from_be_bytes([
 		Header.Data[4],
-
 		Header.Data[5],
-
 		Header.Data[6],
-
 		Header.Data[7],
 	]) as usize;
 

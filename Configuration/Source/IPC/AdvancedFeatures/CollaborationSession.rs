@@ -17,7 +17,6 @@ use crate::IPC::AdvancedFeatures::CollaborationPermissions;
 /// One realtime collaboration session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Identifier the session is registered under.
 	pub session_id:String,
 

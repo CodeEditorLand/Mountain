@@ -20,9 +20,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Provides inlay hints for the given range through the matching `InlayHint`
@@ -38,12 +36,9 @@ pub(crate) async fn Fn(
 
 	range_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		Environment,
-
 		&document_uri,
-
 		ProviderType::Enum::InlayHint,
 	)
 	.await?;
@@ -52,14 +47,10 @@ pub(crate) async fn Fn(
 		Some(registration) => {
 			let response = super::InvokeProvider::Fn(
 				Environment,
-
 				&registration,
-
 				vec![
 					json!(registration.Handle),
-
 					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 					range_dto,
 				],
 			)

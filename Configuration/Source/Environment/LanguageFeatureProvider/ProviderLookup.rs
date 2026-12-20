@@ -33,7 +33,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use url::Url;
 
 use crate::{
@@ -45,7 +44,6 @@ use crate::{
 #[cfg(feature = "Water_Generated")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Resolution {
-
 	/// Matched VS Code surface.
 	pub Surface:&'static str,
 
@@ -66,7 +64,6 @@ pub struct Resolution {
 /// `ILanguageFeaturesService` map.
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveSurface(feature_type:ProviderType::Enum) -> Option<&'static str> {
-
 	crate::Generated::ILanguageFeaturesService(feature_type)
 }
 
@@ -74,12 +71,10 @@ pub fn ResolveSurface(feature_type:ProviderType::Enum) -> Option<&'static str> {
 /// `Water_Override` is enabled and falling back to the generated table.
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
-
 	#[cfg(feature = "Water_Override")]
 	if let Some(Row) = crate::Override::Surfaces::SURFACES
 		.iter()
 		.find(|Row| Row.Surface == Surface)
-
 	{
 		return Some(Resolution {
 			Surface:Row.Surface,
@@ -104,14 +99,12 @@ pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
 /// Resolves the generated row for a `ProviderType` through the feature map.
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveFeature(feature_type:ProviderType::Enum) -> Option<Resolution> {
-
 	ResolveRow(ResolveSurface(feature_type)?)
 }
 
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
 #[cfg(feature = "Water_Generated")]
 pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
-
 	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
 }
 
@@ -121,7 +114,6 @@ pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
 /// row.
 #[cfg(feature = "Water_Generated")]
 pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
-
 	if let Some(Result) = crate::Tile::Handle(Surface, Args) {
 		return Result;
 	}
@@ -130,7 +122,6 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 	if crate::Override::Surfaces::SURFACES
 		.iter()
 		.any(|Row| Row.Surface == Surface)
-
 	{
 		let Some(Row) = ResolveRow(Surface) else {
 			return Err(format!("Unknown_Surface:{}", Surface));
@@ -177,13 +168,11 @@ pub fn ResolveNative(
 
 	Args:&str,
 ) -> Option<Result<String, String>> {
-
 	let Resolution = ResolveFeature(feature_type)?;
 
 	(Resolution.Provider == "Native").then(|| {
 		crate::Generated::Index::Contract::Registry::Native(
 			Resolution.Surface,
-
 			Args,
 		)
 	})
@@ -203,7 +192,6 @@ pub(super) async fn GetMatchingProvider(
 
 	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Error_Common::Enum> {
-
 	let mut Providers = Vec::new();
 
 	let _ = Environment
@@ -294,9 +282,7 @@ pub(super) async fn GetMatchingProvider(
 				match M!(Provider.Selector |> Key("language")) {
 					Some(LangValue) => {
 						LangValue.as_str() == Some(&LanguageID)
-
 							|| LangValue.as_str() == Some("*")
-
 							|| M!(LangValue
 								|> Arrayed
 								|> Map(|Arr| {
@@ -333,17 +319,12 @@ pub(super) async fn GetMatchingProvider(
 
 		dev_log!(
 			"extensions",
-
 			"warn: [ProviderLookup] No registered {:?} provider for language \
 			 '{}'; generated surface '{}' ({}, {})",
 			feature_type,
-
 			LanguageID,
-
 			Resolution.Surface,
-
 			Resolution.Provider,
-
 			Resolution.State
 		);
 
@@ -352,13 +333,9 @@ pub(super) async fn GetMatchingProvider(
 
 	dev_log!(
 		"extensions",
-
 		"warn: [ProviderLookup] No {:?} provider for language '{}' (uri={})",
-
 		feature_type,
-
 		LanguageID,
-
 		document_uri
 	);
 

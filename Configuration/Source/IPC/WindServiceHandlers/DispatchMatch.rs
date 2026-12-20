@@ -56,11 +56,8 @@ use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	Storage::Provider::Trait as _,
 };
-
 use Sky::Fn as SkyReplayEvents;
-
 use TreeView::Fn as TreeGetChildren;
-
 use Update::{
 	ApplyUpdate::Fn as UpdateApplyUpdate,
 	CheckForUpdates::Fn as UpdateCheckForUpdates,
@@ -69,18 +66,14 @@ use Update::{
 	IsLatestVersion::Fn as UpdateIsLatestVersion,
 	QuitAndInstall::Fn as UpdateQuitAndInstall,
 };
-
 use Commands::{Execute::Fn as CommandsExecute, GetAll::Fn as CommandsGetAll};
-
 use Encryption::{Decrypt::Fn as Decrypt, Encrypt::Fn as Encrypt};
-
 use Extensions::{
 	ExtensionsGet::Fn as ExtensionsGet,
 	ExtensionsGetAll::Fn as ExtensionsGetAll,
 	ExtensionsGetInstalled::Fn as ExtensionsGetInstalled,
 	ExtensionsIsActive::Fn as ExtensionsIsActive,
 };
-
 use FileSystem::{
 	Managed::{
 		FileCopy::Fn as FileCopy,
@@ -115,7 +108,6 @@ use FileSystem::{
 		FileWriteNative::Fn as FileWriteNative,
 	},
 };
-
 use NativeHost::{
 	ClipboardHas::Fn as NativeHasClipboard,
 	ClipboardReadBuffer::Fn as NativeReadClipboardBuffer,
@@ -150,12 +142,10 @@ use NativeHost::{
 	ToggleDevTools::Fn as ToggleDevTools,
 	UninstallShellCommand::Fn as UninstallShellCommand,
 };
-
 use Search::{
 	FindFiles::Fn as SearchFindFiles,
 	FindInFiles::Fn as SearchFindInFiles,
 };
-
 use UI::{
 	DecorationsClear::Fn as DecorationsClear,
 	DecorationsGet::Fn as DecorationsGet,
@@ -180,7 +170,6 @@ use UI::{
 	WorkingCopyIsDirty::Fn as WorkingCopyIsDirty,
 	WorkingCopySetDirty::Fn as WorkingCopySetDirty,
 };
-
 use Utilities::{
 	ApplicationRoot::{
 		Get::Fn as get_static_application_root,
@@ -215,13 +204,9 @@ use Utilities::{
 		Set::Fn as set_userdata_base_dir,
 	},
 };
-
 use Echo::Task::Priority::Enum as EchoPriority;
-
 use Store::Discard::{self, Reason};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::{
@@ -242,7 +227,6 @@ use super::{
 	Themes::route as ThemesRoute,
 	*,
 };
-
 use crate::{
 	ApplicationState::{
 		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
@@ -263,10 +247,8 @@ use crate::{
 fn ContentChangedIsDirty(
 	Document:Option<
 		&crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
-
 	>,
 ) -> bool {
-
 	Document.map(|D| D.IsDirty).unwrap_or(false)
 }
 
@@ -276,7 +258,6 @@ fn ContentChangedIsDirty(
 /// Malformed entries reject the whole batch so the caller falls back to full
 /// text instead of applying a partial edit to the wrong coordinates.
 fn ParseModelChanges(Raw:&Value) -> Option<Vec<Value>> {
-
 	let Array = Raw.as_array()?;
 
 	let mut Changes = Vec::with_capacity(Array.len());
@@ -300,7 +281,6 @@ fn ParseModelChanges(Raw:&Value) -> Option<Vec<Value>> {
 
 		if StartLine > EndLine
 			|| (StartLine == EndLine && StartColumn > EndColumn)
-
 		{
 			return None;
 		}
@@ -337,7 +317,6 @@ fn ParseModelChangeBatches(
 
 	Version:i64,
 ) -> Option<Vec<(i64, Vec<Value>)>> {
-
 	if let Some(Batches) = Payload.get("batches").and_then(Value::as_array) {
 		let mut Parsed = Vec::new();
 
@@ -373,7 +352,6 @@ fn ParseModelChangeBatches(
 /// Converts 1-based Monaco changes into the 0-based shape
 /// `DocumentStateDTO::ApplyChanges` expects.
 fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
-
 	Value::Array(
 		Changes
 			.iter()
@@ -412,7 +390,6 @@ fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
 /// Forwards an IPC command and arguments to Cocoon's gRPC endpoint, answering
 /// `null` when Cocoon is disconnected or the request fails.
 macro_rules! forward_to_cocoon {
-
 	($tag:literal, $command:ident, $Arguments:ident) => {{
 		dev_log!("ipc", "{}: {} (→ Cocoon)", $tag, $command);
 
@@ -427,11 +404,8 @@ macro_rules! forward_to_cocoon {
 		if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
 			Ok(crate::Vine::Client::SendRequest::Fn(
 				"cocoon-main",
-
 				$command.clone(),
-
 				Payload,
-
 				10_000,
 			)
 			.await
@@ -439,9 +413,7 @@ macro_rules! forward_to_cocoon {
 		} else {
 			dev_log!(
 				"ipc",
-
 				"{}: Cocoon disconnected - returning Null fallback",
-
 				$tag
 			);
 
@@ -506,7 +478,6 @@ const TierWebSocket:&str = env!("TierWebSocket", "Disabled");
 /// "Tier resolution" table).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum RouteTier {
-
 	/// Mountain-native Rust handlers (the default for most prefixes).
 	Mountain,
 
@@ -526,7 +497,6 @@ enum RouteTier {
 /// takes the process environment lock.
 static RouteTiers:std::sync::LazyLock<
 	parking_lot::RwLock<bbtree::unsync::BBTreeMap<&'static str, RouteTier>>,
-
 > = std::sync::LazyLock::new(|| {
 	parking_lot::RwLock::new(bbtree::unsync::BBTreeMap::new())
 });
@@ -540,7 +510,6 @@ fn ResolveRouteTier(
 
 	EnvironmentKey:&'static str,
 ) -> RouteTier {
-
 	if let Some(Cached) = RouteTiers.read().get(EnvironmentKey) {
 		return *Cached;
 	}
@@ -568,7 +537,6 @@ fn TierRoutesToNode(
 
 	EnvironmentKey:&'static str,
 ) -> bool {
-
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
@@ -593,12 +561,10 @@ pub async fn mountain_ipc_invoke(
 
 	CorrelationID:Option<String>,
 ) -> Result<Value, String> {
-
 	// Determine high-frequency status first - used to skip OTLP timing,
 	// dev-logs and span emission for noisy calls.
 	let IsHighFrequencyCommand = matches!(
 		command.as_str(),
-
 		Store::Vocabulary::IPC::Logger_Log
 			| Store::Vocabulary::IPC::Logger_Info
 			| Store::Vocabulary::IPC::Logger_Debug
@@ -709,9 +675,7 @@ pub async fn mountain_ipc_invoke(
 							// Handle directly in Rust - bypass Cocoon gRPC
 							match crate::Shim::NativeBus::handle(
 								&ApplicationHandle,
-
 								&command,
-
 								&Arguments,
 							)
 							.await
@@ -721,11 +685,8 @@ pub async fn mountain_ipc_invoke(
 								Err(e) => {
 									dev_log!(
 										"shim",
-
 										"NativeBus error for {}: {}",
-
 										command,
-
 										e
 									);
 
@@ -941,9 +902,7 @@ pub async fn mountain_ipc_invoke(
 	// nothing.
 	let Cancellation = crate::IPC::Cancellation::Admit(
 		&ApplicationHandle,
-
 		CorrelationID.as_deref(),
-
 		&command,
 	);
 
@@ -1715,6 +1674,7 @@ pub async fn mountain_ipc_invoke(
 				KeyboardLayout::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: keyboardLayout.{}",
+
 						command.trim_start_matches("keyboardLayout:")
 					))
 				})
@@ -1724,6 +1684,7 @@ pub async fn mountain_ipc_invoke(
 				ExternalTerminal::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: externalTerminal.{}",
+
 						command.trim_start_matches("externalTerminal:")
 					))
 				})
@@ -1733,6 +1694,7 @@ pub async fn mountain_ipc_invoke(
 				Sign::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: sign.{}",
+
 						command.trim_start_matches("sign:")
 					))
 				})
@@ -1742,6 +1704,7 @@ pub async fn mountain_ipc_invoke(
 				UserDataProfiles::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: userDataProfiles.{}",
+
 						command.trim_start_matches("userDataProfiles:")
 					))
 				})
@@ -1751,6 +1714,7 @@ pub async fn mountain_ipc_invoke(
 				Watcher::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: watcher.{}",
+
 						command.trim_start_matches("watcher:")
 					))
 				})
@@ -1760,6 +1724,7 @@ pub async fn mountain_ipc_invoke(
 				UrlHandler::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: urlHandler.{}",
+
 						command.trim_start_matches("urlHandler:")
 					))
 				})
@@ -1767,13 +1732,17 @@ pub async fn mountain_ipc_invoke(
 
 			command
 				if command.starts_with("mcpManagement:")
+
 					|| command.starts_with("mcpWorkbenchManagement:")
+
 					|| command.starts_with("mcpGalleryManifest:")
+
 					|| command.starts_with("NativeMcpDiscoveryHelper:") =>
 			{
 				Mcp::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: {}",
+
 						command.replacen(':', ".", 1)
 					))
 				})
@@ -1782,6 +1751,7 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("mcpGateway:") => {
 				Err(format!(
 					"Method not found: mcpGateway.{}",
+
 					command.trim_start_matches("mcpGateway:")
 				))
 			},
@@ -3906,7 +3876,6 @@ pub async fn mountain_ipc_invoke(
 	let Result = M!(Take_Ok_Or(ResultReceiver.await, Dispatched, _, {
 		dev_log!(
 			"ipc",
-
 			"error: [WindServiceHandlers] IPC task cancelled before producing \
 			 a result"
 		);
@@ -3941,13 +3910,9 @@ pub async fn mountain_ipc_invoke(
 	if !IsHighFrequencyCommand {
 		dev_log!(
 			"ipc",
-
 			"done: {} ok={} t_ns={}",
-
 			command,
-
 			!Result.is_err(),
-
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart)
 		);
 	}
@@ -3959,7 +3924,6 @@ pub async fn mountain_ipc_invoke(
 /// the logger id, the rest are the message parts; a single string argument is
 /// the message itself.
 fn LoggerMessage(Arguments:&[Value]) -> String {
-
 	if Arguments.len() >= 2 {
 		let Tail:Vec<String> = Arguments
 			.iter()
@@ -3983,7 +3947,6 @@ fn LoggerMessage(Arguments:&[Value]) -> String {
 /// Maps VS Code's LogLevel enum (Off=0, Trace=1, Debug=2, Info=3, Warning=4,
 /// Error=5) onto the runtime log filter.
 fn Apply_Log_Level(Arguments:&[Value]) {
-
 	let Level = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
 
 	let Filter = match Level {
@@ -4010,7 +3973,6 @@ fn Apply_Log_Level(Arguments:&[Value]) {
 pub fn register_wind_ipc_handlers(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "registering IPC handlers");
 
 	// Note: These handlers are automatically registered when included in the
@@ -4025,7 +3987,6 @@ mod Test {
 	use url::Url;
 
 	use super::*;
-
 	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
 
 	/// A Sky content push must report the stored document's dirty state.
@@ -4037,15 +3998,12 @@ mod Test {
 	fn content_changed_reports_the_document_dirty_state() {
 		assert!(
 			!ContentChangedIsDirty(None),
-
 			"an untracked document is not known to be dirty"
 		);
 
 		let mut Document = DocumentStateDTO::Create(
 			Url::parse("file:///tmp/content-changed.rs").expect("uri"),
-
 			None,
-
 			"let A = 1;\n".to_string(),
 		)
 		.expect("document");
@@ -4090,7 +4048,6 @@ mod Test {
 
 		assert_eq!(
 			ZeroBased[0]["range"],
-
 			json!({
 				"startLineNumber": 1,
 				"startColumn": 2,

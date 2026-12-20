@@ -27,7 +27,6 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -48,7 +47,6 @@ async fn ForwardToCocoon(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!("ipc", "{}: {} (→ Cocoon)", tag, command);
 
 	let payload = CocoonPayload::Fn(arguments);
@@ -56,11 +54,8 @@ async fn ForwardToCocoon(
 	if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
 		Ok(crate::Vine::Client::SendRequest::Fn(
 			"cocoon-main",
-
 			command.to_string(),
-
 			payload,
-
 			10_000,
 		)
 		.await
@@ -68,9 +63,7 @@ async fn ForwardToCocoon(
 	} else {
 		dev_log!(
 			"ipc",
-
 			"{}: Cocoon disconnected - returning Null fallback",
-
 			tag
 		);
 
@@ -85,7 +78,6 @@ async fn ForwardToCocoon(
 pub(crate) fn BreakpointEntries(
 	RawBreakpoints:&[Value],
 ) -> Vec<crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry> {
-
 	RawBreakpoints
 		.iter()
 		.filter_map(|Raw| {
@@ -145,7 +137,6 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		// `debug:startDebugging`: call DebugProvider::StartDebugging
 		// (via the Debug.Start effect) to register the session and
@@ -212,7 +203,6 @@ pub(crate) async fn route(
 
 						let _ = ApplicationHandle.emit(
 							"sky://debug/breakpointsChanged",
-
 							json!({
 								"added": RawBreakpoints,
 								"changed": [],
@@ -261,7 +251,6 @@ pub(crate) async fn route(
 
 						let _ = ApplicationHandle.emit(
 							"sky://debug/breakpointsChanged",
-
 							json!({
 								"added": [],
 								"changed": [],

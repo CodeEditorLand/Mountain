@@ -22,7 +22,6 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use Common::LanguageFeature::Registry::Trait as _;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -38,7 +37,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -52,7 +50,6 @@ pub async fn Fn(
 		.Feature
 		.Decorations
 		.GetDecoration(URI)
-
 	{
 		Some(Cached) => {
 			return Ok(Cached);
@@ -80,11 +77,8 @@ pub async fn Fn(
 				Err(E) => {
 					dev_log!(
 						"decorations",
-
 						"warn: [DecorationsGet] provider error for {}: {}",
-
 						URI,
-
 						E
 					);
 				},

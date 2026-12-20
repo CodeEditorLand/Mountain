@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// Single DNS zone record returned inside `ZoneInfo::Struct`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Record owner name, e.g. `editor.land.`.
 	pub name:String,
 

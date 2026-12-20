@@ -23,9 +23,7 @@
 //!   unique but not contiguous per prefix.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
-
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::{
@@ -43,7 +41,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Title = ArgString(&Arguments, 0);
 
 	let Cancellable = ArgBool(&Arguments, 1);
@@ -52,7 +49,6 @@ pub async fn Fn(
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationProgressBegin.AsStr(),
-
 		json!({
 			"cancellable": Cancellable,
 			"id": ID,

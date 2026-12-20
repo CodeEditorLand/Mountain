@@ -16,23 +16,19 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Remove an output channel and tell the renderer it was disposed.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	Environment.ApplicationState.Feature.OutputChannels.Remove(&Channel);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/dispose",
-
 		json!({ "channel": Channel }),
 	);
 }

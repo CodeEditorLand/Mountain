@@ -26,16 +26,13 @@ use serde_json::{Value, json};
 
 /// Reads the clipboard image as PNG bytes, or `[]` when unavailable.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	match arboard::Clipboard::new() {
 		Ok(mut Clipboard) => {
 			match Clipboard.get_image() {
 				Ok(Image) => {
 					let Png = super::ClipboardPng::Fn(
 						Image.width,
-
 						Image.height,
-
 						&Image.bytes,
 					);
 

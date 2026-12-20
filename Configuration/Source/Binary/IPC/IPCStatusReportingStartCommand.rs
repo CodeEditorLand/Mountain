@@ -13,7 +13,6 @@
 //!   command.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 /// Starts periodic IPC status reporting at the fixed 60-second interval.
@@ -25,7 +24,6 @@ use tauri::AppHandle;
 pub async fn MountainStartIPCStatusReporting(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	crate::IPC::StatusReporter::Command::Start::Report::mountain_start_ipc_status_reporting(app_handle, 60)
 		.await
 }

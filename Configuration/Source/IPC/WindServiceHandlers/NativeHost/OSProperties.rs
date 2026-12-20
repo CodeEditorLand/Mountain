@@ -35,7 +35,6 @@ static OSPropertiesCache:OnceLock<Value> = OnceLock::new();
 ///
 /// Always returns `Ok`.
 pub async fn Fn() -> Result<Value, String> {
-
 	match OSPropertiesCache.get() {
 		Some(Cached) => {
 			return Ok(Cached.clone());
@@ -54,7 +53,6 @@ pub async fn Fn() -> Result<Value, String> {
 /// Computes the Electron-shaped OS properties from platform commands and
 /// sysinfo.
 fn ComputeOSProperties() -> Value {
-
 	use sysinfo::System;
 
 	let OSType = match std::env::consts::OS {

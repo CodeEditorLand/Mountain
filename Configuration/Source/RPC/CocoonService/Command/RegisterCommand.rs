@@ -13,9 +13,7 @@
 //! - Does not report failure to the caller; gRPC always sees `Ok(Empty)`.
 //! - Does not validate the command id or title.
 use Common::Command::{Executor, Executor::Trait as _};
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, RegisterCommandRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -26,14 +24,10 @@ pub async fn Fn(
 
 	Request:RegisterCommandRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Registering command '{}' from extension '{}'",
-
 		Request.command_id,
-
 		Request.extension_id
 	);
 
@@ -41,7 +35,6 @@ pub async fn Fn(
 		.Environment
 		.RegisterCommand(
 			Request.extension_id.clone(),
-
 			Request.command_id.clone(),
 		)
 		.await
@@ -49,11 +42,8 @@ pub async fn Fn(
 		Ok(()) => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Command registered: id={}, title={:?}",
-
 				Request.command_id,
-
 				Request.title
 			)
 		},
@@ -61,11 +51,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] Failed to register command '{}': {:?}",
-
 				Request.command_id,
-
 				Error
 			)
 		},

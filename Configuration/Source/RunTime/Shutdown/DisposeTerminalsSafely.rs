@@ -27,7 +27,6 @@ use Common::{
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-
 	/// Disposes every active terminal, collecting per-terminal errors.
 	///
 	/// # Errors
@@ -61,7 +60,6 @@ impl ApplicationRunTime {
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
-
 						"[ApplicationRunTime] Terminal {} disposed \
 						 successfully",
 						Identifier
@@ -74,11 +72,9 @@ impl ApplicationRunTime {
 
 					dev_log!(
 						"lifecycle",
-
 						"warn: [ApplicationRunTime] Failed to dispose \
 						 terminal {}: {}",
 						Identifier,
-
 						Error
 					);
 				},
@@ -89,9 +85,7 @@ impl ApplicationRunTime {
 			Err(Error_Common::Enum::Unknown {
 				Description:format!(
 					"Terminal disposal completed with {} errors: {:?}",
-
 					DisposalErrors.len(),
-
 					DisposalErrors
 				),
 			})

@@ -41,11 +41,8 @@ use Common::{
 	UserInterface::ShowOpenDialog,
 	Workspace::ApplyEdit,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, WebviewWindow, Wry};
-
 use url::Url;
 
 use crate::{
@@ -71,7 +68,6 @@ fn CommandHelloWorld(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Hello from Mountain!");
 
@@ -89,7 +85,6 @@ fn CommandOpenFile(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Open File...");
 
@@ -107,9 +102,7 @@ fn CommandOpenFile(
 							.Run(Open::Fn(
 								json!({ "external": Url::from_file_path(Path)
 							.map_err(|_| "Invalid file path".to_string())?.to_string() }),
-
 								None,
-
 								None,
 							))
 							.await
@@ -137,7 +130,6 @@ fn CommandFormatDocument(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Format Document...");
 
@@ -170,7 +162,6 @@ fn CommandFormatDocument(
 				if Edits.is_empty() {
 					dev_log!(
 						"commands",
-
 						"[Native Command] No formatting changes to apply."
 					);
 
@@ -184,7 +175,6 @@ fn CommandFormatDocument(
 				// 3. Apply the workspace edit.
 				dev_log!(
 					"commands",
-
 					"[Native Command] Applying formatting edits..."
 				);
 
@@ -193,7 +183,6 @@ fn CommandFormatDocument(
 						Edits:vec![(
 							serde_json::to_value(&URI)
 								.map_err(|Error| Error.to_string())?,
-
 							Edits
 								.into_iter()
 								.map(serde_json::to_value)
@@ -208,7 +197,6 @@ fn CommandFormatDocument(
 			None => {
 				dev_log!(
 					"commands",
-
 					"[Native Command] No formatting provider found for this \
 					 document."
 				);
@@ -236,7 +224,6 @@ fn CommandSaveDocument(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Save Document...");
 
@@ -273,12 +260,9 @@ fn CommandSaveDocument(
 		// hung extension host can't block the user's save gesture.
 		let _ = tokio::time::timeout(
 			std::time::Duration::from_millis(1500),
-
 			crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"document.willSave".to_string(),
-
 				json!({ "reason": 1, "uri": URIVal }),
 			),
 		)
@@ -309,9 +293,7 @@ fn CommandSaveDocument(
 
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptModelSaved".to_string(),
-
 			json!({ "uri": URIVal }),
 		)
 		.await;
@@ -336,7 +318,6 @@ fn CommandSetContext(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		// setContext fires on every UI state change (focus, view toggle,
 		// gitlens mode, SCM repo change). ~130 calls per session. Route
@@ -344,9 +325,7 @@ fn CommandSetContext(
 		// flood the default log.
 		dev_log!(
 			"commands-verbose",
-
 			"[Native Command] setContext: {}",
-
 			Argument
 		);
 
@@ -367,7 +346,6 @@ fn CommandReloadWindow(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Reload Window...");
 
@@ -379,9 +357,7 @@ fn CommandReloadWindow(
 			Err(Error) => {
 				dev_log!(
 					"commands",
-
 					"warn: [Native Command] Reload Window eval failed: {}",
-
 					Error
 				);
 			},
@@ -409,7 +385,6 @@ fn CommandVSCodeOpen(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		use tauri::Emitter;
 
@@ -439,13 +414,9 @@ fn CommandVSCodeOpen(
 							Some(Scheme) if !Scheme.is_empty() => {
 								Hosted::URL::Build(
 									Scheme,
-
 									M!(Object |> Key("authority") |> Texted |> Or("")),
-
 									M!(Object |> Key("path") |> Texted |> Or("")),
-
 									M!(Object |> Key("query") |> Texted |> Or("")),
-
 									M!(Object |> Key("fragment") |> Texted |> Or("")),
 								)
 							},
@@ -464,7 +435,6 @@ fn CommandVSCodeOpen(
 										match M!(Object
 											|> Key("path")
 											|> Texted)
-
 										{
 											Some(Path) => Path.to_string(),
 
@@ -488,13 +458,11 @@ fn CommandVSCodeOpen(
 		if URIString.starts_with("file:") || URIString.starts_with('/') {
 			match ApplicationHandle.emit(
 				"sky://window/showTextDocument",
-
 				json!({ "uri": URIString }),
 			) {
 				Err(Error) => {
 					dev_log!(
 						"commands",
-
 						"warn: [vscode.open] sky://window/showTextDocument \
 						 emit failed: {}",
 						Error
@@ -515,14 +483,10 @@ fn CommandVSCodeOpen(
 					} else if cfg!(target_os = "windows") {
 						Some((
 							"cmd.exe",
-
 							vec![
 								"/c".into(),
-
 								"start".into(),
-
 								String::new(),
-
 								URIString.clone(),
 							],
 						))
@@ -559,7 +523,6 @@ pub(crate) fn ValidateCommandParameters(
 
 	Argument:&Value,
 ) -> Result<(), String> {
-
 	match CommandName {
 		super::Registry::Id::vscode_open | super::Registry::Id::vscode_openFolder => {
 			match Argument {
@@ -682,7 +645,6 @@ pub fn RegisterNativeCommands(
 
 	Relay:super::Composition::Relay,
 ) -> Result<(), Error_Common::Enum> {
-
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -695,7 +657,6 @@ pub fn RegisterNativeCommands(
 	// it by name.
 	for (Command, Handler) in [
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld)),
-
 		("mountain.openFile", CommandHandler::Native(CommandOpenFile)),
 	] {
 		let _ = ApplicationState
@@ -725,11 +686,8 @@ pub fn RegisterNativeCommands(
 			Other => {
 				dev_log!(
 					"commands",
-
 					"[Bootstrap] route `{}` names unknown capability `{}`",
-
 					Command,
-
 					Other
 				);
 
@@ -764,11 +722,8 @@ pub fn RegisterNativeCommands(
 			Other => {
 				dev_log!(
 					"commands",
-
 					"[Bootstrap] route `{}` names unknown handler `{}`",
-
 					Command,
-
 					Other
 				);
 
@@ -797,16 +752,13 @@ pub fn RegisterNativeCommands(
 
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] {} native commands registered.",
-
 		CommandCount
 	);
 
 	// --- Command Validation ---
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
@@ -815,7 +767,6 @@ pub fn RegisterNativeCommands(
 	// --- Tree View Provider Registration ---
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] Registering native tree view providers..."
 	);
 
@@ -823,7 +774,6 @@ pub fn RegisterNativeCommands(
 
 	let _ = ApplicationState.Feature.TreeViews.ActiveTreeViews.insert(
 		ExplorerViewID.clone(),
-
 		TreeViewStateDTO {
 			Badge:None,
 
@@ -866,9 +816,7 @@ pub fn RegisterNativeCommands(
 
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] {} native tree view providers registered.",
-
 		TreeViewRegistry
 	);
 
@@ -886,20 +834,16 @@ mod Test {
 		assert_eq!(
 			ValidateCommandParameters(
 				Id::vscode_open,
-
 				&json!("file:///tmp/a.rs")
 			),
-
 			Ok(())
 		);
 
 		assert_eq!(
 			ValidateCommandParameters(
 				Id::vscode_open,
-
 				&json!({ "external": "file:///tmp/a.rs" })
 			),
-
 			Ok(())
 		);
 
@@ -917,7 +861,6 @@ mod Test {
 
 		assert_eq!(
 			ValidateCommandParameters(Id::setContext, &json!("inDebugMode")),
-
 			Ok(())
 		);
 
@@ -928,27 +871,22 @@ mod Test {
 		assert_eq!(
 			ValidateCommandParameters(
 				Id::workbench_action_files_save,
-
 				&json!(null)
 			),
-
 			Ok(())
 		);
 
 		assert_eq!(
 			ValidateCommandParameters(
 				Id::workbench_action_files_save,
-
 				&json!({ "external": "file:///tmp/a.rs" })
 			),
-
 			Ok(())
 		);
 
 		assert!(
 			ValidateCommandParameters(
 				Id::workbench_action_files_save,
-
 				&json!(7)
 			)
 			.is_err()
@@ -957,16 +895,13 @@ mod Test {
 		assert_eq!(
 			ValidateCommandParameters(
 				Id::editor_action_formatDocument,
-
 				&json!(null)
 			),
-
 			Ok(())
 		);
 
 		assert_eq!(
 			ValidateCommandParameters("mountain.helloWorld", &json!({})),
-
 			Ok(())
 		);
 	}

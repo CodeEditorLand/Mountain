@@ -29,7 +29,6 @@
 
 /// Returns whether `MethodName` is a terminal method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	MethodName.starts_with("$terminal:") || MethodName.starts_with("Terminal.")
 }
 
@@ -40,9 +39,7 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -69,7 +66,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$terminal:create" => {
 			effect!(run_time, {

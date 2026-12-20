@@ -19,7 +19,6 @@ use crate::IPC::URIComponents::MID_URI;
 
 /// Stamps `$mid: 1` on an object; other values pass through.
 pub fn Fn(Input:Value) -> Value {
-
 	match Input {
 		Value::Object(mut Map) => {
 			Map.entry("$mid".to_string()).or_insert(json!(MID_URI::Value));

@@ -52,7 +52,6 @@ pub fn WindowBuild(
 
 	Route:&crate::Route::Struct,
 ) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
-
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
 	// on the Welcome tab, the user clicks "Open Folder", and the
@@ -197,7 +196,6 @@ pub fn WindowBuild(
 		if std::env::var("Inspect")
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
-
 		{
 			WindowBuilder = WindowBuilder.devtools(true);
 		}
@@ -208,7 +206,6 @@ pub fn WindowBuild(
 		if std::env::var("DebugServer")
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
-
 		{
 			WindowBuilder = WindowBuilder.on_page_load(|window, _payload| {
 				let _ = window.eval(
@@ -275,7 +272,6 @@ pub fn WindowBuild(
 /// The returned string is already URL-encoded and safe to feed to
 /// `Route::Initial_URL`.
 fn FolderQuery() -> String {
-
 	let Recent =
 		M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
 
@@ -319,9 +315,7 @@ fn FolderQuery() -> String {
 
 	let FolderPath = M!(Take_Some_Or(
 		Workspaces.iter().find_map(Probe),
-
 		Path,
-
 		return String::new()
 	));
 

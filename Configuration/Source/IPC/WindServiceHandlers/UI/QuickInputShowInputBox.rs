@@ -33,7 +33,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
 
 	let Result = RunTime

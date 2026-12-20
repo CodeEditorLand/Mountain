@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// Connectivity slice of the IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Whether the IPC server reports an active connection.
 	pub is_connected:bool,
 

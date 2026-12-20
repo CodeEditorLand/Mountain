@@ -35,7 +35,6 @@ pub async fn mountain_get_service_info(
 
 	service_name:String,
 ) -> Result<Option<ServiceInfo>, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_service_info");
 
 	match app_handle.try_state::<Reporter>() {

@@ -19,7 +19,6 @@ use super::{Evaluate, Evaluation, Predicate};
 
 /// The method names a form provably accepts.
 pub fn Fn(Form:&Predicate::Enum) -> Vec<String> {
-
 	let mut Candidates:Vec<String> = Vec::new();
 
 	Collect(Form, &mut Candidates);
@@ -34,7 +33,6 @@ pub fn Fn(Form:&Predicate::Enum) -> Vec<String> {
 ///
 /// Implementation detail: `Collect` is private and used by `Fn` alone.
 fn Collect(Form:&Predicate::Enum, Names:&mut Vec<String>) {
-
 	match Form {
 		Predicate::Enum::Exact(Text) => {
 			match Names.iter().any(|Each| Each == Text) {

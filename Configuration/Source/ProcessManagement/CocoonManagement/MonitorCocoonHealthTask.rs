@@ -32,7 +32,6 @@ use crate::{
 /// Monitors the Cocoon child until it exits or the handle is absent, recording
 /// crashes and scheduling restarts.
 pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
-
 	loop {
 		tokio::time::sleep(Duration::from_secs(
 			super::HealthCheckIntervalSeconds,
@@ -68,13 +67,10 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonHealth] Cocoon process crashed [PID: \
 						 {}] [Exit Code: {}] [Uptime: {}s]",
 						process_id.unwrap_or(0),
-
 						exit_code_num,
-
 						uptime
 					);
 
@@ -92,15 +88,12 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 						health.AddIssue(HealthIssue::Custom(format!(
 							"ProcessCrashed (Exit code: {})",
-
 							exit_code_num
 						)));
 
 						dev_log!(
 							"cocoon",
-
 							"warn: [CocoonHealth] Health score: {}",
-
 							health.HealthScore
 						);
 					}
@@ -124,17 +117,14 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 						dev_log!(
 							"cocoon",
-
 							"[CocoonHealth] Scheduling restart attempt {} in \
 							 {}s",
 							RestartCount + 1,
-
 							BackoffSecs
 						);
 					} else {
 						dev_log!(
 							"cocoon",
-
 							"error: [CocoonHealth] Max restarts ({}) reached; \
 							 not restarting",
 							state_guard.RestartCount
@@ -146,9 +136,7 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 					// Process is still running
 					dev_log!(
 						"cocoon",
-
 						"[CocoonHealth] Cocoon process is healthy [PID: {}]",
-
 						process_id.unwrap_or(0)
 					);
 				},
@@ -157,7 +145,6 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 					// Error checking process status
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonHealth] Error checking process status: \
 						 {}",
 						e
@@ -169,7 +156,6 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 						health.AddIssue(HealthIssue::Custom(format!(
 							"ProcessCheckError: {}",
-
 							e
 						)));
 					}
@@ -180,7 +166,6 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 			// respawn starts a fresh monitor.
 			dev_log!(
 				"cocoon",
-
 				"[CocoonHealth] No Cocoon process to monitor - exiting \
 				 monitor loop"
 			);

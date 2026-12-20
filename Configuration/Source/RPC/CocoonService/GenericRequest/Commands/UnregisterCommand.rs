@@ -16,11 +16,8 @@
 //! - Missing ids default to `""` (mechanism: `Or`).
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -33,11 +30,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match Environment
 		.UnregisterCommand(
 			M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic),
-
 			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
 		)
 		.await
@@ -45,7 +40,6 @@ pub async fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -53,9 +47,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

@@ -29,7 +29,6 @@ pub fn Defaults_From(
 
 	Has_ITerm:bool,
 ) -> Value {
-
 	let Windows = ComSpec
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
@@ -46,8 +45,10 @@ pub fn Defaults_From(
 }
 
 /// Dispatches one `externalTerminal:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	if Command != "externalTerminal:getDefaultTerminalForPlatforms" {
 		return None;
 	}
@@ -57,16 +58,9 @@ pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>>
 	let Terminal = std::env::var("TERMINAL").ok();
 
 	let Has_ITerm = std::path::Path::new("/Applications/iTerm.app").exists()
-
 		|| std::path::Path::new("/Applications/iTerm2.app").exists();
 
-	Some(Ok(Defaults_From(
-		ComSpec.as_deref(),
-
-		Terminal.as_deref(),
-
-		Has_ITerm,
-	)))
+	Some(Ok(Defaults_From(ComSpec.as_deref(), Terminal.as_deref(), Has_ITerm)))
 }
 
 #[cfg(test)]

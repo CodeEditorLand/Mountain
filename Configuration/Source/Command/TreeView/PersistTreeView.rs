@@ -28,9 +28,7 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
@@ -54,7 +52,6 @@ pub async fn PersistTreeView(
 
 	ViewID:String,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "persisting TreeView state for '{}'", ViewID);
 
 	let RunTime =

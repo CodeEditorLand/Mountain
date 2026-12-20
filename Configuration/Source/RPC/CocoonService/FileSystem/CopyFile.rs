@@ -18,7 +18,6 @@
 //! - Does not remove created parent directories when the copy fails or copy
 //!   across filesystems atomically.
 use tonic::{Response, Status};
-
 use Vine::Generated::{CopyFileRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -34,7 +33,6 @@ pub async fn Fn(
 
 	Request:CopyFileRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let SourcePath = CocoonServiceImpl::URIToPath(Request.source.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("copy_file: missing source URI")
@@ -47,11 +45,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] copy_file: {:?} → {:?}",
-
 		SourcePath,
-
 		DestinationPath
 	);
 
@@ -61,7 +56,6 @@ pub async fn Fn(
 				tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
 					Status::internal(format!(
 						"copy_file: create_dir_all failed: {}",
-
 						Error
 					))
 				})?;
@@ -74,9 +68,7 @@ pub async fn Fn(
 	tokio::fs::copy(&SourcePath, &DestinationPath).await.map_err(|Error| {
 		Status::internal(format!(
 			"copy_file: {}: {}",
-
 			SourcePath.display(),
-
 			Error
 		))
 	})?;

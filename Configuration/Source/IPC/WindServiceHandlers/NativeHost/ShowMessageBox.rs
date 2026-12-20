@@ -18,9 +18,7 @@
 //! - Missing or non-string options fall back to empty strings and info kind.
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 /// Shows a modal message dialog and returns its response code.
@@ -33,7 +31,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Options = M!(Arguments |> Key(0) |> Clone |> Default);
 
 	let Message = M!(Options |> Key("message") |> Texted |> Or("") |> Genic);

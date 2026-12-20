@@ -16,23 +16,18 @@
 //! - Does not report which parent failed.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Create a directory tree at the request's path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	match tokio::fs::create_dir_all(M!(Path_Value(Params))).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("fs.createDir: {}", Error),
 			)
 		},

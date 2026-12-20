@@ -46,16 +46,11 @@ struct Registry {
 
 impl Registry {
 	fn New() -> Self {
-		Self {
-			Installed:BBTreeMap::new(),
-			Order:Vec::new(),
-			Manifest:None,
-		}
+		Self { Installed:BBTreeMap::new(), Order:Vec::new(), Manifest:None }
 	}
 
 	fn List(&self) -> Vec<Value> {
-		self
-			.Order
+		self.Order
 			.iter()
 			.filter_map(|Id| self.Installed.get(Id).cloned())
 			.collect()
@@ -87,12 +82,14 @@ fn Id_Of(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(Id) if !Id.is_empty() => Some(Id.clone()),
 
-		Value::Object(Object) => Object
-			.get("id")
-			.or_else(|| Object.get("name"))
-			.and_then(Value::as_str)
-			.filter(|Id| !Id.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("id")
+				.or_else(|| Object.get("name"))
+				.and_then(Value::as_str)
+				.filter(|Id| !Id.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -126,7 +123,10 @@ fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
 }
 
 /// Dispatches one MCP channel command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	let (Channel, Method) = Command.split_once(':')?;
 
 	let Ok(mut Guard) = State().lock() else {
@@ -140,9 +140,12 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 			Some(Ok(Value::Array(Guard.List())))
 		},
 
-		("mcpManagement", "install") | ("mcpWorkbenchManagement", "install") => {
+		("mcpManagement", "install")
+		| ("mcpWorkbenchManagement", "install") => {
 			let Some(Server) = Arguments.first().cloned() else {
-				return Some(Err("install: server argument required".to_string()));
+				return Some(Err(
+					"install: server argument required".to_string()
+				));
 			};
 
 			Some(Install(&mut Guard, Server))
@@ -151,13 +154,15 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 		("mcpManagement", "installFromGallery") => {
 			let Some(Extension) = Arguments.first().cloned() else {
 				return Some(Err(
-					"installFromGallery: extension argument required".to_string()
+					"installFromGallery: extension argument required"
+						.to_string(),
 				));
 			};
 
 			let Value::Object(mut Object) = Extension else {
 				return Some(Err(
-					"installFromGallery: extension must be an object".to_string()
+					"installFromGallery: extension must be an object"
+						.to_string(),
 				));
 			};
 
@@ -166,7 +171,8 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 			Some(Install(&mut Guard, Value::Object(Object)))
 		},
 
-		("mcpManagement", "uninstall") | ("mcpWorkbenchManagement", "uninstall") => {
+		("mcpManagement", "uninstall")
+		| ("mcpWorkbenchManagement", "uninstall") => {
 			let Some(Id) = Arguments.first().and_then(Id_Of) else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
@@ -209,21 +215,23 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 			Some(Ok(Updated))
 		},
 
-		("mcpManagement", "getGalleryServers") => Some(Ok(Value::Array(Vec::new()))),
+		("mcpManagement", "getGalleryServers") => {
+			Some(Ok(Value::Array(Vec::new())))
+		},
 
 		("mcpManagement", "getLatest") => {
 			let Some(Name) = Arguments.first().and_then(Id_Of) else {
-				return Some(Err("getLatest: server name required".to_string()));
+				return Some(
+					Err("getLatest: server name required".to_string()),
+				);
 			};
 
 			let Latest = Guard
 				.Manifest
 				.as_ref()
 				.and_then(|Manifest| {
-					Manifest
-						.get("servers")
-						.and_then(Value::as_array)
-						.and_then(|Servers| {
+					Manifest.get("servers").and_then(Value::as_array).and_then(
+						|Servers| {
 							Servers
 								.iter()
 								.find(|Server| {
@@ -234,7 +242,8 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 										== Some(Name.as_str())
 								})
 								.cloned()
-						})
+						},
+					)
 				})
 				.unwrap_or(Value::Null);
 
@@ -271,7 +280,7 @@ mod Test {
 
 		let Installed = Route(
 			"mcpManagement:install",
-			&[json!({ "name": "filesystem", "command": "npx" })],
+			&[json!({ "command": "npx", "name": "filesystem" })],
 		)
 		.expect("install arm")
 		.expect("install ok");
@@ -309,7 +318,9 @@ mod Test {
 
 		Route(
 			"mcpGalleryManifest:setMcpGalleryManifest",
-			&[json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] })],
+			&[
+				json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] }),
+			],
 		)
 		.expect("manifest arm")
 		.expect("manifest ok");

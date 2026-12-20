@@ -31,7 +31,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use quote::ToTokens;
 
 /// The manifest, relative to Mountain's root.
@@ -42,7 +41,6 @@ pub const SOURCE:&str = "Configuration/Source";
 
 /// The features the manifest declares.
 pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(MANIFEST);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -88,7 +86,6 @@ pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 /// The features the source tests, read from parsed attributes.
 pub fn Referenced(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Base = Root.join(SOURCE);
 
 	let Files = Hosted::Walk::Files(&Base, Some("rs"));
@@ -103,7 +100,6 @@ pub fn Referenced(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 		syn::visit::Visit::visit_file(
 			&mut Found,
-
 			&M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue)),
 		);
 	}
@@ -118,7 +114,6 @@ pub fn Referenced(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 /// One undeclared feature at the place it is tested.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The feature name.
 	pub Name:String,
 
@@ -131,7 +126,6 @@ pub struct Struct {
 
 /// Every test of an undeclared feature, with its location.
 pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Base = Root.join(SOURCE);
@@ -162,7 +156,6 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 /// The undeclared features a walk collects, with their locations.
 struct Located<'a> {
-
 	Declared:&'a BBTreeSet<String>,
 
 	Source:&'a str,
@@ -171,7 +164,6 @@ struct Located<'a> {
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
-
 	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
 		use syn::spanned::Spanned;
 
@@ -211,7 +203,6 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 
 /// The features the source tests but the manifest does not declare.
 pub fn Undeclared(Root:&Path) -> Result<Vec<String>, Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Referenced = Referenced(Root)?;
@@ -221,18 +212,15 @@ pub fn Undeclared(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 /// Collect the Rust files under one directory (shared `Hosted::Walk`).
 pub fn Files(Directory:&Path) -> Vec<std::path::PathBuf> {
-
 	Hosted::Walk::Files(Directory, Some("rs"))
 }
 
 /// The feature names a walk collects.
 struct Collector<'a> {
-
 	Names:&'a mut BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
-
 	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
 		let Text = Node.to_token_stream().to_string();
 

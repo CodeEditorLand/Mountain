@@ -23,11 +23,8 @@
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{Terminal, Terminal::Provider::Trait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
@@ -52,7 +49,6 @@ pub async fn handle(
 
 	args:&[Value],
 ) -> Result<Value, String> {
-
 	match method {
 		// ── File System - direct tokio::fs ──
 		m if m.starts_with(Store::Vocabulary::IPC::File_Read) => {
@@ -83,9 +79,7 @@ pub async fn handle(
 		m if m.starts_with("terminal:") => {
 			HandleTerminal(
 				_app_handle,
-
 				method,
-
 				args.first().ok_or("terminal: missing params")?,
 			)
 			.await
@@ -103,9 +97,7 @@ pub async fn handle(
 		m if m.starts_with("statusbar:") => {
 			HandleStatusBar(
 				_app_handle,
-
 				method,
-
 				args.first().ok_or("statusbar: missing params")?,
 			)
 		},
@@ -119,7 +111,6 @@ pub async fn handle(
 		_ => {
 			Err(format!(
 				"NativeBus: no handler for swallowed method {}",
-
 				method
 			))
 		},
@@ -134,7 +125,6 @@ pub async fn handle(
 ///
 /// Returns `Err` when the path is missing or invalid, or the read fails.
 async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:read missing path")?)?;
 
 	dev_log!("nativebus", "file:read {}", path);
@@ -152,7 +142,6 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path or contents are missing, or the write fails.
 async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
 	let contents = args
@@ -176,7 +165,6 @@ async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path is missing or invalid, or metadata fails.
 async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:stat missing path")?)?;
 
 	dev_log!("nativebus", "file:stat {}", path);
@@ -256,7 +244,6 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path is missing or invalid, or removal fails.
 async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:delete missing path")?)?;
 
 	dev_log!("nativebus", "file:delete {}", path);
@@ -288,7 +275,6 @@ async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path is missing or invalid, or creation fails.
 async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:mkdir missing path")?)?;
 
 	dev_log!("nativebus", "file:mkdir {}", path);
@@ -308,7 +294,6 @@ async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
 /// Returns `Err` when the path is missing or invalid, or the directory cannot
 /// be read.
 async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:readdir missing path")?)?;
 
 	dev_log!("nativebus", "file:readdir {}", path);
@@ -364,7 +349,6 @@ async fn HandleTerminal(
 
 	params:&Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"terminal:write" => {
 			let pty_id = M!(params |> Key("id") |> Numbered)
@@ -374,11 +358,8 @@ async fn HandleTerminal(
 
 			dev_log!(
 				"nativebus",
-
 				"terminal:write id={} len={}",
-
 				pty_id,
-
 				data.len()
 			);
 
@@ -409,13 +390,9 @@ async fn HandleTerminal(
 
 			dev_log!(
 				"nativebus",
-
 				"terminal:resize id={} {}x{}",
-
 				pty_id,
-
 				cols,
-
 				rows
 			);
 
@@ -435,11 +412,8 @@ async fn HandleTerminal(
 				Err(e) => {
 					dev_log!(
 						"nativebus",
-
 						"terminal:resize failed for id={}: {}",
-
 						pty_id,
-
 						e
 					);
 				},
@@ -462,7 +436,6 @@ async fn HandleTerminal(
 ///
 /// Never returns `Err`; the signature matches the other handlers.
 async fn HandleSearch(params:&Value) -> Result<Value, String> {
-
 	// Search operations are not handled here; this returns an empty result
 	// set.
 	let _ = params; // Parameters are accepted but not read.
@@ -483,7 +456,6 @@ async fn HandleSearch(params:&Value) -> Result<Value, String> {
 ///
 /// Never returns `Err`; no dialog is opened here.
 async fn HandleDialog(_args:&[Value]) -> Result<Value, String> {
-
 	// Dialog operations are acknowledged with a null result; no dialog is
 	// opened here.
 	dev_log!("nativebus", "dialog: ack");
@@ -506,7 +478,6 @@ fn HandleStatusBar(
 
 	params:&Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");

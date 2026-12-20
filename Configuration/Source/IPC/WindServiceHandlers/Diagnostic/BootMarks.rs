@@ -27,11 +27,8 @@ use std::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::oneshot;
-
 use uuid::Uuid;
 
 use crate::dev_log;
@@ -46,7 +43,6 @@ type Pending = Mutex<HashMap<String, oneshot::Sender<Value>>>;
 /// Returns the process-wide pending-request table, initialising it on first
 /// use.
 fn Table() -> &'static Pending {
-
 	static PendingTable:OnceLock<Pending> = OnceLock::new();
 
 	PendingTable.get_or_init(|| Mutex::new(HashMap::new()))
@@ -57,7 +53,6 @@ fn Table() -> &'static Pending {
 /// Answers an empty array when the pending table is poisoned, the emit fails,
 /// the response channel closes or the timeout expires.
 pub async fn Get(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
-
 	let RequestID = Uuid::new_v4().to_string();
 
 	let (Sender, Receiver) = oneshot::channel::<Value>();
@@ -74,7 +69,6 @@ pub async fn Get(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 
 	match ApplicationHandle
 		.emit::<Value>(RequestChannel, json!({ "requestId": RequestID }))
-
 	{
 		Ok(_) => {},
 
@@ -115,7 +109,6 @@ pub async fn Get(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 
 			dev_log!(
 				"diagnostic",
-
 				"getBootMarks: timed out waiting for webview"
 			);
 
@@ -128,7 +121,6 @@ pub async fn Get(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 ///
 /// Answers `Value::Null` when the request id is missing or unknown.
 pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let RequestID = match Arguments.first().and_then(Value::as_str) {
 		Some(ID) => ID.to_string(),
 
@@ -155,9 +147,7 @@ pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
 		None => {
 			dev_log!(
 				"diagnostic",
-
 				"getBootMarks: response for unknown request {}",
-
 				RequestID
 			);
 		},

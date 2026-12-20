@@ -79,7 +79,6 @@ fn Deps_Of_Reports_Only_Forbidden_Product_Dependencies() {
 
 #[test]
 fn Current_Tree_Reports_Boundary_State() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Water = Root.join("..").join("Water").join("Target");
@@ -97,7 +96,6 @@ fn Current_Tree_Reports_Boundary_State() {
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		for Item in
 			Route.get(Key).and_then(Value::as_array).expect("route array")
-
 		{
 			if let Some(Name) = Item.as_str() {
 				Classified.insert(Name.to_string());
@@ -160,7 +158,6 @@ fn Current_Tree_Reports_Boundary_State() {
 		.iter()
 		.filter(|Row| {
 			!Product_Tiles.contains(Row.Surface)
-
 				&& !Classified_States.contains(Row.Surface)
 		})
 		.count();
@@ -181,9 +178,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		.iter()
 		.filter(|Item| {
 			Item.get("Corroborated").and_then(Value::as_bool) == Some(true)
-
 				&& Item.get("Gate").and_then(Value::as_bool) == Some(true)
-
 				&& Item.get("To").and_then(Value::as_str) == Some("ProductTile")
 		})
 		.filter_map(|Item| Item.get("Surface").and_then(Value::as_str))
@@ -200,25 +195,19 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert_eq!(
 		Summary.Switch_ProductTiles,
-
 		Product_Tiles.len(),
-
 		"product tiles"
 	);
 
 	assert_eq!(
 		Summary.Switch_Corroborated,
-
 		Corroborated.len(),
-
 		"corroborated rows"
 	);
 
 	assert_eq!(
 		Summary.Switch_Classified,
-
 		Classified_States.len(),
-
 		"classified rows"
 	);
 
@@ -226,13 +215,11 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert_eq!(
 		Summary.Unpromoted_Generated_Rows, Expected_Unpromoted,
-
 		"unpromoted generated rows"
 	);
 
 	assert_eq!(
 		Summary.Uncorroborated_ProductTiles, Expected_Uncorroborated,
-
 		"uncorroborated product tiles"
 	);
 
@@ -272,18 +259,14 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(
 		Detail.contains(&format!("unclassified {}", Expected.len())),
-
 		"{Detail}"
 	);
 
 	let Passed = Summary.Generated_Candidate_Rows == 0
 		&& Expected.is_empty()
-
 		&& Expected_Unpromoted == 0
 		&& Expected_Uncorroborated.is_empty()
-
 		&& Summary.Facades.is_empty()
-
 		&& Summary.Plane_Declared;
 
 	assert_eq!(Summary.Passed(), Passed, "{Detail}");

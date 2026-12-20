@@ -27,7 +27,6 @@ use clap::Subcommand;
 /// The ObservationMain verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// Derive the Track model and write one observation file
 	#[command(name = "Observe")]
 	Observe {

@@ -22,7 +22,6 @@
 /// Returns `true` when `MethodName` is one of the three authentication
 /// methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"Authentication.GetSession"
 		| "Authentication.GetAccounts"
@@ -33,9 +32,7 @@ pub fn Matches(MethodName:&str) -> bool {
 }
 
 use Common::IPC::DTO::Target;
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -61,7 +58,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Authentication.GetSession" => {
 			effect!(run_time, {
@@ -73,20 +69,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostAuthentication,
-
 					"getSession",
-
 					json!([provider_id, scopes, options]),
-
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Authentication.GetSession] extension did not \
 						 answer ({:?}); returning null",
 						error
@@ -105,20 +96,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostAuthentication,
-
 					"getAccounts",
-
 					json!([provider_id]),
-
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Authentication.GetAccounts] extension did not \
 						 answer ({:?}); returning []",
 						error
@@ -149,9 +135,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				match crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"$onDidChangeAuthenticationSessions".to_string(),
-
 					Payload,
 				)
 				.await
@@ -159,7 +143,6 @@ pub fn CreateEffect<R:Runtime>(
 					Ok(()) => {
 						dev_log!(
 							"ipc",
-
 							"[Authentication.OnSessionsChange] notified \
 							 Cocoon: provider={}",
 							provider_id
@@ -173,7 +156,6 @@ pub fn CreateEffect<R:Runtime>(
 					Err(error) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [Authentication.OnSessionsChange] Cocoon \
 							 notification failed ({:?})",
 							error

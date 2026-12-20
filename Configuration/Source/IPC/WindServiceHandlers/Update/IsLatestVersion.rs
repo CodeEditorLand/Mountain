@@ -18,21 +18,17 @@ use std::cmp::Ordering;
 use serde_json::{Value, json};
 
 use super::Shared::{Compare_Version, Current_Version, Latest_Release};
-
 use crate::dev_log;
 
 /// Returns whether the running version is at least the newest release tag.
 pub async fn Fn() -> Result<Value, String> {
-
 	match Latest_Release().await {
 		Ok(Release) => {
 			Ok(json!(matches!(
 				Compare_Version(
 					Release.get("tag").and_then(Value::as_str).unwrap_or(""),
-
 					&Current_Version()
 				),
-
 				Ordering::Less | Ordering::Equal
 			)))
 		},

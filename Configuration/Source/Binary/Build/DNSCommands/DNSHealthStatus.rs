@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// Aggregated DNS health snapshot returned by `dns_get_health_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Server status string, e.g. `running` or `stopped`.
 	pub server_status:String,
 

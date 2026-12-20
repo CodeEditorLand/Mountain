@@ -18,9 +18,7 @@
 //! - `UpdateHtml` does not validate or bound the HTML string.
 
 use Common::Webview::DTO;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 /// Maximum handle length (UUID string)
@@ -43,7 +41,6 @@ const MaxTitleLength:usize = 256;
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct WebviewStateDTO {
-
 	/// A unique UUID handle for this Webview instance.
 	pub Handle:String,
 
@@ -87,7 +84,6 @@ pub struct WebviewStateDTO {
 }
 
 impl WebviewStateDTO {
-
 	/// Creates a new `WebviewStateDTO` with validation.
 	///
 	/// # Errors
@@ -113,7 +109,6 @@ impl WebviewStateDTO {
 		if Handle.len() > MaxHandleLength {
 			return Err(format!(
 				"Handle exceeds maximum length of {} bytes",
-
 				MaxHandleLength
 			));
 		}
@@ -122,7 +117,6 @@ impl WebviewStateDTO {
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-
 				MaxViewTypeLength
 			));
 		}
@@ -131,7 +125,6 @@ impl WebviewStateDTO {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-
 				MaxTitleLength
 			));
 		}
@@ -140,7 +133,6 @@ impl WebviewStateDTO {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCar identifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -149,7 +141,6 @@ impl WebviewStateDTO {
 		if ExtensionIdentifier.len() > MaxExtensionIdentifierLength {
 			return Err(format!(
 				"Extension identifier exceeds maximum length of {} bytes",
-
 				MaxExtensionIdentifierLength
 			));
 		}
@@ -186,7 +177,6 @@ impl WebviewStateDTO {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-
 				MaxTitleLength
 			));
 		}

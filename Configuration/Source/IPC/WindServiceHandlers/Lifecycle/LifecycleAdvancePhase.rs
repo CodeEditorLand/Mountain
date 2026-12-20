@@ -23,7 +23,6 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -41,10 +40,8 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let NewPhase =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(1)
-
 			as u8;
 
 	RunTime
@@ -63,11 +60,9 @@ pub async fn Fn(
 							Err(Error) => {
 								dev_log!(
 									"lifecycle",
-
 									"warn: [Lifecycle] main window show() \
 									 failed on phase {}: {}",
 									NewPhase,
-
 									Error
 								);
 							},
@@ -75,7 +70,6 @@ pub async fn Fn(
 							Ok(_) => {
 								dev_log!(
 									"lifecycle",
-
 									"[Lifecycle] main window revealed on \
 									 phase {} (hidden-until-ready)",
 									NewPhase

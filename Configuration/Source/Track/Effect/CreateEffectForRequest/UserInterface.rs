@@ -29,7 +29,6 @@
 
 /// Returns whether `MethodName` is a user-interface method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	MethodName.starts_with("UserInterface.")
 }
 
@@ -39,9 +38,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	UserInterface::{DTO::Severity, Provider},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -62,7 +59,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"UserInterface.ShowMessage" => {
 			effect!(run_time, {
@@ -115,13 +111,11 @@ pub fn CreateEffect<R:Runtime>(
 						match serde_json::from_value::<
 							Common::UserInterface::DTO::QuickPick::Struct,
 						>(V.clone())
-
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 QuickPick::Struct: {}",
 									e
@@ -159,7 +153,6 @@ pub fn CreateEffect<R:Runtime>(
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 InputBox::Struct: {}",
 									e
@@ -197,7 +190,6 @@ pub fn CreateEffect<R:Runtime>(
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 OpenDialog::Struct: {}",
 									e
@@ -235,7 +227,6 @@ pub fn CreateEffect<R:Runtime>(
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 SaveDialog::Struct: {}",
 									e

@@ -30,11 +30,9 @@ use super::Shared::{Cache_Directory, Cached_Installer, Is_Cached};
 /// Returns `Err(String)` when the cache holds no installer, the chosen path is
 /// outside the cache, or the platform opener rejects it.
 pub async fn Fn() -> Result<Value, String> {
-
 	let Installer = Cached_Installer().ok_or_else(|| {
 		format!(
 			"update: no downloaded installer in {}",
-
 			Cache_Directory().display()
 		)
 	})?;
@@ -42,7 +40,6 @@ pub async fn Fn() -> Result<Value, String> {
 	if !Is_Cached(&Installer) {
 		return Err(format!(
 			"update: {} is outside the update cache",
-
 			Installer.display()
 		));
 	}

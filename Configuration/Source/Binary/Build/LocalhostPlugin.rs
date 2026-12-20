@@ -44,7 +44,6 @@ use tauri::plugin::TauriPlugin;
 /// Returns `None` for unknown extensions so the plugin's `asset.mime_type`
 /// fallback still applies (images, WASM, etc.).
 fn MimeFromURL(URL:&str) -> Option<&'static str> {
-
 	// Strip query string / fragment before extension match.
 	let Path = URL.split(['?', '#']).next().unwrap_or(URL);
 
@@ -88,7 +87,6 @@ fn MimeFromURL(URL:&str) -> Option<&'static str> {
 /// - Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD
 /// - Access-Control-Allow-Headers: Content-Type, Authorization, Origin, Accept
 pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
-
 	let Builder = tauri_plugin_localhost::Builder::new(ServerPort);
 
 	Builder
@@ -98,13 +96,11 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 
 			Response.add_header(
 				"Access-Control-Allow-Methods",
-
 				"GET, POST, OPTIONS, HEAD",
 			);
 
 			Response.add_header(
 				"Access-Control-Allow-Headers",
-
 				"Content-Type, Authorization, Origin, Accept",
 			);
 

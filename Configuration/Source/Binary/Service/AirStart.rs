@@ -40,7 +40,6 @@ pub async fn Fn(
 
 	_Environment:&Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-
 	// `Spawn=0|false` disables sidecar spawn for tests and the
 	// smallest-shippable-surface Mountain-only profile.
 	if matches!(std::env::var("Spawn").as_deref(), Ok("0") | Ok("false")) {
@@ -59,7 +58,6 @@ pub async fn Fn(
 	{
 		dev_log!(
 			"grpc",
-
 			"[AirStart] AirIntegration feature disabled; skipping spawn \
 			 (workbench runs without Air)"
 		);
@@ -76,7 +74,6 @@ async fn LaunchAndConnectAir(
 
 	_Environment:Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-
 	use std::path::PathBuf;
 
 	use tauri::Manager;
@@ -124,7 +121,6 @@ async fn LaunchAndConnectAir(
 	let BinaryPath = M!(Take_Some_Or(BinaryPath, P, {
 		dev_log!(
 			"grpc",
-
 			"warn: [AirStart] Air binary not found in resources or \
 			 target/debug; running without Air"
 		);
@@ -134,9 +130,7 @@ async fn LaunchAndConnectAir(
 
 	dev_log!(
 		"grpc",
-
 		"[AirStart] Spawning Air binary at: {}",
-
 		BinaryPath.display()
 	);
 
@@ -146,14 +140,12 @@ async fn LaunchAndConnectAir(
 	let SpawnResult = tokio::process::Command::new(&BinaryPath)
 		.env("VINE_AUTH_TOKEN", Vine::Security::SessionToken())
 		.env("AIR_GRPC_ADDRESS", AirGRPCAddress)
-
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 		// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
 		// for the AirClient-side convention.
 		.env("AIR_GRPC_BIND_ADDRESS", AirGRPCAddress)
 		.env(
 			"AIR_LOG_DIR",
-
 			std::env::var("AIR_LOG_DIR")
 				.unwrap_or_else(|_| "/tmp/air-log".to_string()),
 		)
@@ -165,9 +157,7 @@ async fn LaunchAndConnectAir(
 	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
 		dev_log!(
 			"grpc",
-
 			"warn: [AirStart] Failed to spawn Air ({}); running without Air",
-
 			Error
 		);
 
@@ -176,9 +166,7 @@ async fn LaunchAndConnectAir(
 
 	dev_log!(
 		"grpc",
-
 		"[AirStart] Air spawned successfully (pid={:?})",
-
 		Child.id()
 	);
 
@@ -236,7 +224,6 @@ async fn LaunchAndConnectAir(
 
 	match Vine::Client::ConnectToSideCar::Fn(
 		"air-main".to_string().clone(),
-
 		Address.clone(),
 	)
 	.await
@@ -244,9 +231,7 @@ async fn LaunchAndConnectAir(
 		Ok(()) => {
 			dev_log!(
 				"grpc",
-
 				"[AirStart] Air gRPC connection established at {}",
-
 				Address
 			);
 		},
@@ -254,7 +239,6 @@ async fn LaunchAndConnectAir(
 		Err(Error) => {
 			dev_log!(
 				"grpc",
-
 				"warn: [AirStart] Air spawned but gRPC connect failed ({}); \
 				 workbench continues in degraded mode",
 				Error

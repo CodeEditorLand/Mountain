@@ -38,7 +38,6 @@ pub async fn shared_process_service_health(
 
 	service:String,
 ) -> Result<bool, String> {
-
 	match service.as_str() {
 		"storage" => {
 			Ok(match app_handle.try_state::<Arc<ApplicationState>>() {

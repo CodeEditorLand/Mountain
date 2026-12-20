@@ -23,10 +23,8 @@ use crate::dev_log;
 ///
 /// Logs the outcome under `storage`; a write failure is not returned.
 pub fn Fn(FilePath:&Path, Content:&str) {
-
 	let BackupPath = FilePath.with_extension(format!(
 		"json.corrupted.{}",
-
 		chrono::Utc::now().format("%Y%m%d_%H%M%S")
 	));
 
@@ -34,9 +32,7 @@ pub fn Fn(FilePath:&Path, Content:&str) {
 		Ok(()) => {
 			dev_log!(
 				"storage",
-
 				"[MementoLoader] Created corrupted backup at: {}",
-
 				BackupPath.display()
 			)
 		},
@@ -44,11 +40,9 @@ pub fn Fn(FilePath:&Path, Content:&str) {
 		Err(E) => {
 			dev_log!(
 				"storage",
-
 				"error: [MementoLoader] Failed to create corrupted backup at \
 				 '{}': {}",
 				BackupPath.display(),
-
 				E
 			)
 		},

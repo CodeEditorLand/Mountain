@@ -22,7 +22,6 @@
 /// Returns `true` when `MethodName` is `config.get`, `config.update`,
 /// `Configuration.Inspect` or `Configuration.Update`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	match MethodName {
 		"config.get"
 		| "config.update"
@@ -42,9 +41,7 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -79,7 +76,6 @@ async fn UpdateConfigurationValueAndNotify(
 
 	log_prefix:&str,
 ) -> Result<Value, String> {
-
 	use tauri::Emitter;
 
 	let provider:Arc<dyn Configuration::Provider::Trait> =
@@ -102,16 +98,12 @@ async fn UpdateConfigurationValueAndNotify(
 			.ApplicationHandle
 			.clone()
 			.emit("sky://configuration/changed", Payload.clone())
-
 		{
 			Err(Error) => {
 				dev_log!(
 					"config",
-
 					"warn: [{}] sky://configuration/changed emit failed: {}",
-
 					log_prefix,
-
 					Error
 				);
 			},
@@ -127,9 +119,7 @@ async fn UpdateConfigurationValueAndNotify(
 		}
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			"configuration.change".to_string(),
-
 			Payload,
 		)
 		.await
@@ -137,11 +127,9 @@ async fn UpdateConfigurationValueAndNotify(
 			Err(Error) => {
 				dev_log!(
 					"config",
-
 					"warn: [{}] Cocoon configuration.change notification \
 					 failed: {}",
 					log_prefix,
-
 					Error
 				);
 			},
@@ -165,7 +153,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"config.get" => {
 			effect!(run_time, {
@@ -220,13 +207,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
-
 					Key,
-
 					Value_,
-
 					Target,
-
 					"config.update",
 				)
 				.await
@@ -266,13 +249,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
-
 					key,
-
 					value,
-
 					Target,
-
 					"Configuration.Update",
 				)
 				.await

@@ -33,15 +33,11 @@
 //! - The localhost port fallback is hard-coded.
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
-
 use uuid::Uuid;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::{ApplicationState::DTO::WebviewStateDTO::WebviewStateDTO, dev_log};
 
 /// Lifecycle operations implementation for MountainEnvironment. Emits the
@@ -61,22 +57,15 @@ pub(super) async fn CreateWebviewPanelImpl(
 
 	content_options_value:Value,
 ) -> Result<String, Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = CreateWebviewPanelInner(
 		env,
-
 		extension_data_value,
-
 		view_type.clone(),
-
 		title,
-
 		show_options_value,
-
 		panel_options_value,
-
 		content_options_value,
 	)
 	.await;
@@ -89,9 +78,7 @@ pub(super) async fn CreateWebviewPanelImpl(
 
 	crate::otel_span!(
 		"webview.create",
-
 		Start,
-
 		&[("viewType", view_type.as_str()), ("outcome", Kind)]
 	);
 
@@ -115,16 +102,12 @@ async fn CreateWebviewPanelInner(
 
 	content_options_value:Value,
 ) -> Result<String, Error_Common::Enum> {
-
 	let handle = Uuid::new_v4().to_string();
 
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Creating WebviewPanel with handle: {}, viewType: {}",
-
 		handle,
-
 		view_type
 	);
 
@@ -196,9 +179,7 @@ async fn CreateWebviewPanelInner(
 
 	let _webview_window = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
-
 		&handle,
-
 		WebviewHostURL
 			.parse::<url::Url>()
 			.map(tauri::WebviewUrl::External)
@@ -209,7 +190,6 @@ async fn CreateWebviewPanelInner(
 	.title(title)
 	.initialization_script(&format!(
 		"window.__WEBVIEW_INITIAL_STATE__ = {};",
-
 		json!({
 			"Handle": handle,
 			"ViewType": view_type,
@@ -220,9 +200,7 @@ async fn CreateWebviewPanelInner(
 	.map_err(|error| {
 		dev_log!(
 			"extensions",
-
 			"error: [WebviewProvider] Failed to create Webview window: {}",
-
 			error
 		);
 
@@ -255,7 +233,6 @@ pub(super) async fn DisposeWebviewPanelImpl(
 
 	handle:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = DisposeWebviewPanelInner(env, handle.clone()).await;
@@ -268,9 +245,7 @@ pub(super) async fn DisposeWebviewPanelImpl(
 
 	crate::otel_span!(
 		"webview.dispose",
-
 		Start,
-
 		&[("handle", handle.as_str()), ("outcome", Kind)]
 	);
 
@@ -283,12 +258,9 @@ async fn DisposeWebviewPanelInner(
 
 	handle:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Disposing WebviewPanel: {}",
-
 		handle
 	);
 
@@ -302,7 +274,6 @@ async fn DisposeWebviewPanelInner(
 				Err(error) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [WebviewProvider] Failed to close Webview \
 						 window: {}",
 						error
@@ -323,14 +294,12 @@ async fn DisposeWebviewPanelInner(
 	env.ApplicationHandle
 		.emit::<Value>(
 			SkyEvent::Enum::WebviewDisposed.AsStr(),
-
 			json!({ "Handle": handle }),
 		)
 		.map_err(|error| {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit Webview disposal event: {}",
-
 					error
 				),
 			}
@@ -348,7 +317,6 @@ pub(super) async fn RevealWebviewPanelImpl(
 
 	show_options_value:Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -362,9 +330,7 @@ pub(super) async fn RevealWebviewPanelImpl(
 
 	crate::otel_span!(
 		"webview.reveal",
-
 		Start,
-
 		&[("handle", handle.as_str()), ("outcome", Kind)]
 	);
 
@@ -379,12 +345,9 @@ async fn RevealWebviewPanelInner(
 
 	_show_options_value:Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Revealing WebviewPanel: {}",
-
 		handle
 	);
 
@@ -405,7 +368,6 @@ async fn RevealWebviewPanelInner(
 			// Update visibility state
 			env.ApplicationState.Feature.Webviews.ActiveWebviews.update(
 				&handle,
-
 				|_, state| {
 					state.IsVisible = true;
 				},
@@ -415,14 +377,12 @@ async fn RevealWebviewPanelInner(
 			env.ApplicationHandle
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewRevealed.AsStr(),
-
 					json!({ "Handle": handle }),
 				)
 				.map_err(|error| {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to emit Webview revealed event: {}",
-
 							error
 						),
 					}
@@ -434,7 +394,6 @@ async fn RevealWebviewPanelInner(
 				Some(StoredHtml) if !StoredHtml.is_empty() => {
 					let _ = env.ApplicationHandle.emit::<Value>(
 						SkyEvent::Enum::WebviewSetHTML.AsStr(),
-
 						json!({ "handle": handle, "html": StoredHtml }),
 					);
 				},

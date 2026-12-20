@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// optional description.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Command identifier.
 	pub id:String,
 
