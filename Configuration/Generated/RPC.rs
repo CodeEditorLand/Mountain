@@ -1,4 +1,4 @@
-//! # Generated::Rpc: Mountain RPC handler rows
+//! # Generated::RPC: Mountain RPC handler rows
 //!
 //! ## Contract
 //!

@@ -5,8 +5,8 @@
 //! - `Fn(Method, Params, Service) -> bool`: maps a `register_*_provider` method
 //!   string to its `ProviderType` variant, registers it via
 //!   `super::Register::Fn`, and returns `true`.
-//! - `MUST` support the 29 provider method names in the `Compositional::Lookup!`
-//!   table.
+//! - `MUST` support the 29 provider method names in the
+//!   `Compositional::Lookup!` table.
 //! - Refuses an unrecognised method by returning `false` without registering
 //!   (mechanism: `Compositional::Lookup!` `Fallback: return false`).
 //!

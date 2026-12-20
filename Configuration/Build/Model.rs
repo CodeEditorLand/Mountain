@@ -65,18 +65,21 @@ pub(super) fn EmitEditorModel(
 
 	let Plans = match Store::Plan::Read(Knowledge) {
 		Ok(Plans) => Plans,
+
 		Err(Error) => {
 			println!(
 				"cargo:warning=Store plan `Editor` unavailable from Knowledge.redb ({Error}); reusing existing EditorModel.rs"
 			);
+
 			return Ok(());
-		}
+		},
 	};
 
 	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
 		println!(
 			"cargo:warning=Store plan `Editor` was absent from Knowledge.redb; reusing existing EditorModel.rs"
 		);
+
 		return Ok(());
 	};
 

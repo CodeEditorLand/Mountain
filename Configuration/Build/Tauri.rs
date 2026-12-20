@@ -8,9 +8,9 @@
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed`
-//!   for `Embedded`) and resource placements from the compiled-in
-//!   `Store::Host` / `Store::Host_Entry` defaults; the old `Knowledge.redb`
-//!   read is retired (Store inference no longer supplies host rows).
+//!   for `Embedded`) and resource placements from the compiled-in `Store::Host`
+//!   / `Store::Host_Entry` defaults; the old `Knowledge.redb` read is retired
+//!   (Store inference no longer supplies host rows).
 //! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as
 //!   build inputs.
 //! - Refuses a missing manifest before `tauri_build::build()` validates

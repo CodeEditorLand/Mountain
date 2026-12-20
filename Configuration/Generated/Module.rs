@@ -1223,5 +1223,5 @@ pub mod VSCodeAPI_workspace_workspaceFile;
 #[path = "VSCodeAPI/workspace/workspaceFolders.rs"]
 pub mod VSCodeAPI_workspace_workspaceFolders;
 /// Generated RPC handler rows for `ExtHostRPC/*` surfaces.
-#[path = "Rpc.rs"]
-pub mod Rpc;
+#[path = "RPC.rs"]
+pub mod RPC;

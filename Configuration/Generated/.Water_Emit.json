@@ -183,7 +183,7 @@
     "Node/net.rs",
     "Node/os.rs",
     "Node/worker_threads.rs",
-    "Rpc.rs",
+    "RPC.rs",
     "Surfaces.rs",
     "VSCodeAPI/authentication/getAccounts.rs",
     "VSCodeAPI/authentication/getSession.rs",

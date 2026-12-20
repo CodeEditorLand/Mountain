@@ -57,7 +57,11 @@ pub async fn Fn(
 		Ok(_) => Ok(Response::new(ProvideWorkSpaceSymbolsResponse::default())),
 
 		Err(Error) => {
-			Compositional::Internal!(Status, "Workspace symbols failed: {}", Error)
+			Compositional::Internal!(
+				Status,
+				"Workspace symbols failed: {}",
+				Error
+			)
 		},
 	}
 }
