@@ -21,7 +21,7 @@
 Table! {
 	Table = Settlement,
 	Tuple = (&str, usize, &str),
-	Digest = "5646ea58c56667793d092d8a4ea820ce2556be8a42e6588c4d5bd5357fd92e2e",
+	Digest = "bb89de7b4ce1c3ac1c5f2ebc581f5cf9eabf3c625f7fb715ca5f841ec09c3349",
 	Lookup = None,
 	Rows = [
 		("Events.rs", 6539usize, "dff7a6b605a8f7f2119cec476289dbf4830392c0c9407bac58d2d9c324ad1cbb"),
@@ -41,7 +41,7 @@ Table! {
 		("Capabilities.rs", 236usize, "02233e782c8ecd897249ad598500ffca772b51626c7b8dd579bd54d33ebb6000"),
 		("Extensions.rs", 96usize, "24dc1327f6a647c32d9d6380950f5d1de544c0e2114ae02d7470a3330033b9a3"),
 		("Keybindings.rs", 178usize, "c0aae50b3c3b9ed269e28e348f3e67e8c22e40f796548716e3887cb711be8352"),
-		("Requirement.rs", 39usize, "369a403e86c6e6a669bcf5d111a8d9888ee939722ca96bba6038e34a26b994ea"),
+		("Requirement.rs", 31usize, "deab21720f7e8d7eb4680add1074efefba1914b7bff8a31ba9d548237b6613b9"),
 		("Hooks.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
 		("Compositions.rs", 2usize, "9c406742f9d2c293dd2070971dba69daf3ba5409728ee818918d76a37d85a6b4"),
 		("Selections.rs", 1usize, "4a98a71712a6c56bc3cc1fa36b88842412b65bbec545cc0b9d05db5613524b64"),

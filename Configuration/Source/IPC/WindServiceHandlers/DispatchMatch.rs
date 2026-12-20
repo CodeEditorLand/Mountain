@@ -583,7 +583,7 @@ pub async fn mountain_ipc_invoke(
 	// These account for the bulk of high-frequency IPC traffic (logger,
 	// file watch, storage events, command registration).
 	if IsHighFrequencyCommand {
-		Connective::Trigger! {
+		Compositional::Trigger! {
 			Match: command.as_str(),
 
 			Rows: {
@@ -815,7 +815,7 @@ pub async fn mountain_ipc_invoke(
 		}
 
 
-		if ResultSender.send(Connective::Trigger! {
+		if ResultSender.send(Compositional::Trigger! {
 			Match: command.as_str(),
 
 			Rows: {

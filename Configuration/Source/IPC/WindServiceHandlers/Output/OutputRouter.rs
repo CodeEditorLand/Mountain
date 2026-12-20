@@ -4,7 +4,7 @@
 //!
 //! - `route(AppHandle, &str, Vec<Value>) -> Option<Result<Value, String>>`:
 //!   dispatches `output:create`, `:append`, `:appendLine`, `:clear`, `:show`,
-//!   `:replace` and `:dispose` via `Connective::Lookup!`, logging to the
+//!   `:replace` and `:dispose` via `Compositional::Lookup!`, logging to the
 //!   `"output"` channel.
 //! - Refuses any other command by returning `None` (mechanism: `Fallback:
 //!   None`).
@@ -40,7 +40,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

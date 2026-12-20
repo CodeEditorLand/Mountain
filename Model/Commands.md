@@ -3,16 +3,17 @@
 # Mountain - Routes
 
 revision: `working-tree`
-digest: `4661c9be1bcbae2f85afbd996b4a32af2a483c2082be139ffa4e0d10ad108040`
 
-| Command | Handler | Owner | Capability | State |
-|---|---|---|---|---|
-| `editor.action.formatDocument` | `FormatDocument` | `Mountain` | - | `Routed` |
-| `setContext` | `SetContext` | `Mountain` | - | `Routed` |
-| `vscode.open` | `VSCodeOpen` | `Mountain` | - | `Routed` |
-| `vscode.openFolder` | `VSCodeOpen` | `Mountain` | - | `Routed` |
-| `workbench.action.closeActiveEditor` | `CloseDocument` | `Sky` | `CommandRelay` | `Routed` |
-| `workbench.action.files.openFile` | `OpenFile` | `Mountain` | - | `Routed` |
-| `workbench.action.files.save` | `SaveDocument` | `Mountain` | - | `Routed` |
-| `workbench.action.openWalkthrough` | `OpenWalkthrough` | `Mountain` | - | `Stub` |
-| `workbench.action.reloadWindow` | `ReloadWindow` | `Mountain` | - | `Routed` |
+digest: `3aac659d55105c6f22adf2bbe1c94566ce93d351ca91182dbcfa6bd8cb94951a`
+
+| Command                              | Handler           | Owner      | Capability     | State    |
+| ------------------------------------ | ----------------- | ---------- | -------------- | -------- |
+| `editor.action.formatDocument`       | `FormatDocument`  | `Mountain` | -              | `Routed` |
+| `setContext`                         | `SetContext`      | `Mountain` | -              | `Routed` |
+| `vscode.open`                        | `VSCodeOpen`      | `Mountain` | -              | `Routed` |
+| `vscode.openFolder`                  | `VSCodeOpen`      | `Mountain` | -              | `Routed` |
+| `workbench.action.closeActiveEditor` | `CloseDocument`   | `Sky`      | `CommandRelay` | `Routed` |
+| `workbench.action.files.openFile`    | `OpenFile`        | `Mountain` | -              | `Routed` |
+| `workbench.action.files.save`        | `SaveDocument`    | `Mountain` | -              | `Routed` |
+| `workbench.action.openWalkthrough`   | `OpenWalkthrough` | `Sky`      | `CommandRelay` | `Routed` |
+| `workbench.action.reloadWindow`      | `ReloadWindow`    | `Mountain` | -              | `Routed` |

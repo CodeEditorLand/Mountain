@@ -8,7 +8,7 @@
 //!   relays `text:open` / `workspace:openTextDocument` as
 //!   `sky://window/showTextDocument` events.
 //! - `MUST` forward model/textFile calls to the sibling handlers with the
-//!   shared runtime (mechanism: `Connective::Lookup!` rows).
+//!   shared runtime (mechanism: `Compositional::Lookup!` rows).
 //! - Refuses any other command with `None` (mechanism: `Lookup!` fallback).
 //!
 //! ## Limits
@@ -47,7 +47,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

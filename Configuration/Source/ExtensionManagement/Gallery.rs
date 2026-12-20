@@ -261,6 +261,7 @@ pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
 					continue;
 				},
 			};
+
 			Eliminated
 		}) {
 			Out.push(Extension);

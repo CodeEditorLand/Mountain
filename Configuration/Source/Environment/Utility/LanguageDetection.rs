@@ -7,7 +7,7 @@
 //!   to `javascriptreact`, `tsx` to `typescriptreact`, `rs` to `rust`, `md` to
 //!   `markdown`, `json` to `json`, `html` to `html`, `css` to `css`.
 //! - Refuses an unknown or missing extension with `"plaintext"` (mechanism:
-//!   `Connective::Lookup!` fallback).
+//!   `Compositional::Lookup!` fallback).
 //!
 //! ## Limits
 //!
@@ -19,7 +19,7 @@ use std::{ffi::OsStr, path::Path};
 
 /// Infers a language identifier string from the extension of a file path.
 pub fn Fn(Path:&Path) -> String {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: Path.extension().and_then(OsStr::to_str),
 
 		Rows: {

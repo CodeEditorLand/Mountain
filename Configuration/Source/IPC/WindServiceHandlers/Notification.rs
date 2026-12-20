@@ -4,7 +4,7 @@
 //!
 //! - `route(AppHandle, &str, Vec<Value>) -> Option<Result<Value, String>>`:
 //!   dispatches `notification:show`, `:showProgress`, `:updateProgress` and
-//!   `:endProgress` via `Connective::Routes!` on the `"notification"` log
+//!   `:endProgress` via `Compositional::Routes!` on the `"notification"` log
 //!   channel.
 //! - Refuses any other command by returning `None` (mechanism: `Fallback:
 //!   None`).
@@ -35,7 +35,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Routes! {
+	Compositional::Routes! {
 		Match: command,
 
 		Log: dev_log,

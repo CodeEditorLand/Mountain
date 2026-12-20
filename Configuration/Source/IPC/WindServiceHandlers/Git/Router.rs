@@ -6,7 +6,7 @@
 //!   Option<Result<Value, String>>`: dispatches `git:exec`, `git:clone`,
 //!   `git:pull`, `git:push`, `git:checkout`, `git:revParse`, `git:fetch`,
 //!   `git:revListCount`, `git:cancel` and `git:isAvailable` via
-//!   `Connective::Routes!` on the `"git"` log channel.
+//!   `Compositional::Routes!` on the `"git"` log channel.
 //! - Refuses any other command by returning `None` so the caller falls through
 //!   (mechanism: macro `Fallback`).
 //!
@@ -57,7 +57,7 @@ pub(crate) async fn route(
 
 	let _ = RunTime;
 
-	Connective::Routes! {
+	Compositional::Routes! {
 		Match: command,
 
 		Log: dev_log,

@@ -14,9 +14,9 @@
 //!   `Proto/Vine.proto`) so a changed input re-runs the script.
 //! - `MUST` ensure `extensions.manifest.json` exists before
 //!   `tauri_build::build()` validates resource paths.
-//! - Refuses an undeclared tier feature: `Connective::Environment::Emit_Tiers`
-//!   receives the feature set declared in `Cargo.toml` (mechanism:
-//!   `Declared_Features`).
+//! - Refuses an undeclared tier feature:
+//!   `Compositional::Environment::Emit_Tiers` receives the feature set declared
+//!   in `Cargo.toml` (mechanism: `Declared_Features`).
 //!
 //! ## Limits
 //!
@@ -47,11 +47,14 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Connective::Build::Build;
+use Compositional::Build::Build;
 
 #[macro_use]
 #[path = "Source/Template.rs"]
 mod Template;
+
+#[path = "Source/Path.rs"]
+mod Path;
 
 #[path = "Build/Cfg.rs"]
 mod Cfg;
@@ -87,7 +90,7 @@ use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 /// (`Configuration/Source/Generated`): the files are committed beside the
 /// sources that `include!` them, not hidden in Cargo's `OUT_DIR`.
 pub(crate) fn Generated() -> std::path::PathBuf {
-	std::path::Path::new("Configuration/Source/Generated").to_path_buf()
+	std::path::Path::new(Path::SourceGeneratedRoot).to_path_buf()
 }
 
 /// Writes one generated file into `Generated()` when its bytes differ.
@@ -96,9 +99,13 @@ pub(crate) fn Generated() -> std::path::PathBuf {
 ///
 /// Returns an error when the file cannot be written.
 fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
-	Store::Emit::Out_At(&Generated(), File, Text)
-		.map(|_| ())
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+	Eliminate::Emit::Fn(
+		&Generated().join(File),
+		Text,
+		&Eliminate::Options::Struct::Default(),
+	)
+	.map(|_| ())
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })
 }
 
 /// Runs the ordered build pipeline.
@@ -113,17 +120,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		let WaterDir = Core::Home::Target();
 		let Common = Common::Home::Root();
 
-		if let Err(Error) = Core::Map::Fn(&WaterDir) {
+		if let Err(Error) = Map::Map::Fn(&WaterDir) {
 			println!("cargo:warning=Core Map: {}", Error);
 		}
 
-		if let Err(Error) =
-			Core::FeatureSurface::Fn(&Common, Mountain, &WaterDir)
-		{
+		if let Err(Error) = Surface::Surface::Fn(&Common, Mountain, &WaterDir) {
 			println!("cargo:warning=Core Surface: {}", Error);
 		}
 
-		if let Err(Error) = Core::Emit::Fn(Mountain, &WaterDir) {
+		if let Err(Error) = Emit::Emit::Fn(Mountain, &WaterDir) {
 			println!("cargo:warning=Core Emit: {}", Error);
 		}
 
@@ -133,7 +138,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
 	let (Environment, Discovered) =
-		Connective::Environment::Resolve(&mut Directives)?;
+		Compositional::Environment::Resolve(&mut Directives)?;
 
 	PrewarmEnvironment(&mut Directives, &Environment, &Discovered)?;
 
@@ -157,17 +162,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Directives.Watch("Proto/Vine.proto");
 
-	Connective::Environment::Emit_Tiers(
+	Compositional::Environment::Emit_Tiers(
 		&mut Directives,
 		&Environment,
-		&Connective::Environment::Declared_Features(std::path::Path::new(
+		&Compositional::Environment::Declared_Features(std::path::Path::new(
 			"Cargo.toml",
 		)),
 	);
 
-	Connective::Environment::Emit_Profile(&mut Directives, &Environment);
+	Compositional::Environment::Emit_Profile(&mut Directives, &Environment);
 
-	Connective::Environment::Emit_PostHog(&mut Directives, &Environment);
+	Compositional::Environment::Emit_PostHog(&mut Directives, &Environment);
 
 	Directives.Emit()?;
 

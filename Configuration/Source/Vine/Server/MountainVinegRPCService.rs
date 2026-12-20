@@ -531,7 +531,7 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 
 		use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
-		let ProvType = Connective::Lookup! {
+		let ProvType = Compositional::Lookup! {
 			Match: TypeName,
 
 			Rows: {
@@ -963,7 +963,7 @@ impl MountainService for MountainVinegRPCService {
 				.unwrap_or(Value::Null)
 		};
 
-		Connective::Lookup! {
+		Compositional::Lookup! {
 			Match: MethodName.as_str(),
 
 			Rows: {

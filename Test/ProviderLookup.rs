@@ -3,17 +3,18 @@
 //! ## Contract
 //!
 //! - `GeneratedTableMatchesMapAndDictionary`: asserts the emitted
-//!   `Generated::Surfaces::SURFACES`, `Generated::Matrix::TILE` and
-//!   `Generated::Surfaces::NATIVE` match `../Water/Target/Map/Mountain.json`
-//!   and the unique surface set of `../Water/Target/dictionary.json` (398 rows,
-//!   28 Native).
-//! - `ParityReceiptCounts`: asserts `../Water/Target/parity.json` and
+//!   `Generated::Index::Surfaces::SURFACES`, `Generated::Matrix::TILE` and
+//!   `Generated::Index::Surfaces::NATIVE` match
+//!   `../Water/Target/Map/Mountain.json` and the unique surface set of
+//!   `../Water/Target/Dictionary.json` (401 rows, 28 Native).
+//! - `ParityReceiptCounts`: asserts `../Water/Target/Parity.json` and
 //!   `../Water/Target/receipts/Parity.json` report declared 402, observed 398,
 //!   unexercised 4 and mismatch 0.
 //! - `OverrideAndNativeResolution`: asserts `ProviderLookup::ResolveFeature`
 //!   maps a `ProviderType` through the generated feature map, prefers the
 //!   authored `Override::Surfaces` row under `Water_Override`, and that
-//!   `Generated::Contract::Registry::Native`/`Handle` replay a Native row.
+//!   `Generated::Index::Contract::Registry::Native`/`Handle` replay a Native
+//!   row.
 //!
 //! ## Limits
 //!
@@ -73,7 +74,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		.and_then(Value::as_array)
 		.expect("Map/Mountain.json files array");
 
-	assert_eq!(Files.len(), 398, "map row count");
+	assert_eq!(Files.len(), 401, "map row count");
 
 	let MapSurfaces:BTreeSet<String> = Files
 		.iter()
@@ -85,9 +86,9 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		})
 		.collect();
 
-	assert_eq!(MapSurfaces.len(), 398, "map unique surface count");
+	assert_eq!(MapSurfaces.len(), 401, "map unique surface count");
 
-	let Dictionary = Json("dictionary.json");
+	let Dictionary = Json("Dictionary.json");
 
 	let DictionarySurfaces:BTreeSet<String> = Dictionary
 		.get("surfaces")
@@ -99,17 +100,17 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		})
 		.collect();
 
-	assert_eq!(DictionarySurfaces.len(), 398, "dictionary unique count");
+	assert_eq!(DictionarySurfaces.len(), 401, "dictionary unique count");
 	assert_eq!(MapSurfaces, DictionarySurfaces, "map equals dictionary");
 
-	let GeneratedRows = Generated::Surfaces::SURFACES;
+	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
 
-	assert_eq!(GeneratedRows.len(), 398, "generated row count");
+	assert_eq!(GeneratedRows.len(), 401, "generated row count");
 
 	let GeneratedSurfaces:BTreeSet<&str> =
 		GeneratedRows.iter().map(|Row| Row.Surface).collect();
 
-	assert_eq!(GeneratedSurfaces.len(), 398, "generated unique count");
+	assert_eq!(GeneratedSurfaces.len(), 401, "generated unique count");
 	assert_eq!(
 		GeneratedSurfaces,
 		MapSurfaces.iter().map(String::as_str).collect::<BTreeSet<_>>(),
@@ -121,7 +122,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		let Tile = File.get("tile").and_then(Value::as_str).unwrap();
 		let Match = File.get("match").and_then(Value::as_str).unwrap();
 
-		let Row = Generated::Contract::Registry::Find(Surface)
+		let Row = Generated::Index::Contract::Registry::Find(Surface)
 			.unwrap_or_else(|| panic!("missing generated row for {Surface}"));
 
 		assert_eq!(Row.Tile, Tile, "tile for {Surface}");
@@ -129,10 +130,10 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		assert_eq!(Row.State, "Generated", "state for {Surface}");
 	}
 
-	assert_eq!(Generated::Matrix::TILE.len(), 398, "matrix row count");
+	assert_eq!(Generated::Matrix::TILE.len(), 401, "matrix row count");
 
 	for (Tile, Surface, Match) in Generated::Matrix::TILE.iter() {
-		let Row = Generated::Contract::Registry::Find(Surface)
+		let Row = Generated::Index::Contract::Registry::Find(Surface)
 			.unwrap_or_else(|| panic!("matrix surface missing: {Surface}"));
 
 		assert_eq!(Row.Tile, *Tile, "matrix tile for {Surface}");
@@ -148,8 +149,12 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		.count();
 
 	assert_eq!(NativeRows, 28, "Native row count");
-	assert_eq!(PassthroughRows, 370, "Passthrough row count");
-	assert_eq!(Generated::Surfaces::NATIVE.len(), 28, "Native handler count");
+	assert_eq!(PassthroughRows, 373, "Passthrough row count");
+	assert_eq!(
+		Generated::Index::Surfaces::NATIVE.len(),
+		28,
+		"Native handler count"
+	);
 
 	// The FeatureSurface map resolves ProviderType variants to generated
 	// surfaces present in the emitted table.
@@ -179,7 +184,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 			.unwrap_or_else(|| panic!("unmapped variant {Variant:?}"));
 
 		assert!(
-			Generated::Contract::Registry::Find(Surface).is_some(),
+			Generated::Index::Contract::Registry::Find(Surface).is_some(),
 			"surface {Surface} missing from generated table"
 		);
 	}
@@ -188,7 +193,7 @@ fn GeneratedTableMatchesMapAndDictionary() {
 /// Asserts the Water parity receipt counts stay pinned.
 #[test]
 fn ParityReceiptCounts() {
-	for Relative in ["parity.json", "receipts/Parity.json"] {
+	for Relative in ["Parity.json", "receipts/Parity.json"] {
 		let Value = Json(Relative);
 
 		let Counts = Value.get("counts").expect("parity counts");
@@ -218,7 +223,7 @@ fn ParityReceiptCounts() {
 		);
 	}
 
-	let Parity = Json("parity.json");
+	let Parity = Json("Parity.json");
 
 	assert_eq!(
 		Parity.get("unexercised").and_then(Value::as_array).map(Vec::len),
@@ -273,11 +278,11 @@ fn OverrideAndNativeResolution() {
 	// Native rows replay their recorded handler through both the generated
 	// registry and the ProviderLookup wrappers.
 	let (NativeSurface, NativeArgs, NativeResult) =
-		Generated::Surfaces::SURFACES
+		Generated::Index::Surfaces::SURFACES
 			.iter()
 			.find(|Row| Row.Provider == "Native")
 			.and_then(|Row| {
-				Generated::Surfaces::NATIVE
+				Generated::Index::Surfaces::NATIVE
 					.iter()
 					.find(|Handler| Handler.Surface == Row.Surface)
 					.map(|Handler| (Row.Surface, Handler.Args, Handler.Result))
@@ -285,7 +290,7 @@ fn OverrideAndNativeResolution() {
 			.expect("a Native row with a recorded handler");
 
 	assert_eq!(
-		Generated::Contract::Registry::Native(NativeSurface, NativeArgs),
+		Generated::Index::Contract::Registry::Native(NativeSurface, NativeArgs),
 		Ok(NativeResult.to_string())
 	);
 
@@ -295,7 +300,7 @@ fn OverrideAndNativeResolution() {
 	);
 
 	assert_eq!(
-		Generated::Contract::Registry::Handle(NativeSurface, NativeArgs),
+		Generated::Index::Contract::Registry::Handle(NativeSurface, NativeArgs),
 		Ok(NativeResult.to_string())
 	);
 

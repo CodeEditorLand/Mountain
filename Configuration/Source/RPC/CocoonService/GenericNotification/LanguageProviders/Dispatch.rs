@@ -5,10 +5,10 @@
 //! - `Fn(Method, Params, Service) -> bool`: maps a `register_*_provider` method
 //!   string to its `ProviderType` variant, registers it via
 //!   `super::Register::Fn`, and returns `true`.
-//! - `MUST` support the 29 provider method names in the `Connective::Lookup!`
+//! - `MUST` support the 29 provider method names in the `Compositional::Lookup!`
 //!   table.
 //! - Refuses an unrecognised method by returning `false` without registering
-//!   (mechanism: `Connective::Lookup!` `Fallback: return false`).
+//!   (mechanism: `Compositional::Lookup!` `Fallback: return false`).
 //!
 //! ## Limits
 //!
@@ -25,7 +25,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 	super::Register::Fn(
 		Params,
 		Service,
-		Connective::Lookup! {
+		Compositional::Lookup! {
 			Match: Method,
 
 			Rows: {

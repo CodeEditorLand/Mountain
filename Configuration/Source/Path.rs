@@ -38,6 +38,9 @@ pub const SourceRoot:&str = "Configuration/Source";
 /// Water-generated tile tree.
 pub const GeneratedRoot:&str = "Configuration/Generated";
 
+/// Build-generated source tree (the expanded tables `Build` writes).
+pub const SourceGeneratedRoot:&str = "Configuration/Source/Generated";
+
 /// Authored override tree.
 pub const OverrideRoot:&str = "Configuration/Override";
 

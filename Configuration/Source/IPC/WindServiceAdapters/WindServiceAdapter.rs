@@ -138,6 +138,7 @@ impl Struct {
 			{
 				let Eliminated:Arc<dyn Reader::Trait> =
 					self.runtime.Environment.Require();
+
 				Eliminated
 			},
 			{

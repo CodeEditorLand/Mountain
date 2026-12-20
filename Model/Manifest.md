@@ -3,8 +3,9 @@
 # Mountain - Manifests
 
 revision: `working-tree`
-digest: `e6de136ef4a44382b9798dcbf5eb32864c31cca98f9d2db7417ece2845544958`
 
-| Composition | Included | Forbidden |
-|---|---|---|
-| `Desktop+Sky` | cap:CommandRelay, cap:DocumentService, cap:Window, route:editor.action.formatDocument\|FormatDocument, route:setContext\|SetContext, route:vscode.openFolder\|VSCodeOpen, route:vscode.open\|VSCodeOpen, route:workbench.action.closeActiveEditor\|CloseDocument, route:workbench.action.files.openFile\|OpenFile, route:workbench.action.files.save\|SaveDocument, route:workbench.action.openWalkthrough\|OpenWalkthrough, route:workbench.action.reloadWindow\|ReloadWindow | - |
+digest: `a2301e21f01804a9a7b2dd6d8d67eb58dbb49480fd3610459dd6d15f4109a261`
+
+| Composition   | Included                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Forbidden |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| `Desktop+Sky` | cap:CommandRelay, cap:DocumentService, cap:Window, route:editor.action.formatDocument\|FormatDocument, route:setContext\|SetContext, route:vscode.openFolder\|VSCodeOpen, route:vscode.open\|VSCodeOpen, route:workbench.action.closeActiveEditor\|CloseDocument, route:workbench.action.files.openFile\|OpenFile, route:workbench.action.files.save\|SaveDocument, route:workbench.action.openWalkthrough\|OpenWalkthrough, route:workbench.action.reloadWindow\|ReloadWindow | -         |

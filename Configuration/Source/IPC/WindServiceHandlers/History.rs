@@ -5,7 +5,7 @@
 //! - `route(RunTime, command, Arguments) -> Option<Result<Value, String>>`:
 //!   dispatches `history:goBack`, `history:goForward`, `history:canGoBack`,
 //!   `history:canGoForward`, `history:push`, `history:clear` and
-//!   `history:getStack` via `Connective::Routes!` on the `"history"` log
+//!   `history:getStack` via `Compositional::Routes!` on the `"history"` log
 //!   channel.
 //! - Refuses any other command by returning `None` so the caller's chain
 //!   continues (mechanism: macro `Fallback`).
@@ -48,7 +48,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Routes! {
+	Compositional::Routes! {
 		Match: command,
 
 		Log: dev_log,

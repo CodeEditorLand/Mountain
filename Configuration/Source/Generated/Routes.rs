@@ -26,12 +26,12 @@ pub const ROUTES_BASE: &[(&str, &str, &str, &str)] = &[
     ("workbench.action.files.save", "SaveDocument", "", "Routed"),
     ("workbench.action.reloadWindow", "ReloadWindow", "", "Routed"),
 ];
-#[cfg(land_cap_command_relay)]
+#[Rail::when("Capability/CommandRelay")]
 pub const ROUTES_CommandRelay: &[(&str, &str, &str, &str)] = &[
     ("workbench.action.closeActiveEditor", "CloseDocument", "CommandRelay", "Routed"),
     ("workbench.action.openWalkthrough", "OpenWalkthrough", "CommandRelay", "Routed"),
 ];
-#[cfg(not(land_cap_command_relay))]
+#[Rail::unless("Capability/CommandRelay")]
 pub const ROUTES_CommandRelay: &[(&str, &str, &str, &str)] = &[];
 pub fn Routes() -> Vec<(&'static str, &'static str, &'static str, &'static str)> {
     let mut Out: Vec<(&'static str, &'static str, &'static str, &'static str)> = ROUTES_BASE

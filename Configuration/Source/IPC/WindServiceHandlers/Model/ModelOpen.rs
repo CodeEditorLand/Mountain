@@ -69,7 +69,7 @@ pub async fn Fn(
 		std::path::Path::new(&FilePath)
 			|> Extension
 			|> Map(|Ext| {
-				Connective::Lookup! {
+				Compositional::Lookup! {
 					Match: Ext,
 					Rows: {
 						"rs" => "rust",

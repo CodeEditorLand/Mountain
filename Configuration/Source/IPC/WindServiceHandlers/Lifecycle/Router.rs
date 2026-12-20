@@ -6,7 +6,7 @@
 //!   Option<Result<Value, String>>`: dispatches `lifecycle:getPhase`,
 //!   `lifecycle:whenPhase`, `lifecycle:requestShutdown`,
 //!   `lifecycle:advancePhase` and `lifecycle:setPhase` via
-//!   `Connective::Lookup!`.
+//!   `Compositional::Lookup!`.
 //! - Refuses any other command by returning `None` so the caller's chain
 //!   continues (mechanism: macro `Fallback`).
 //!
@@ -48,7 +48,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

@@ -563,6 +563,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					None => SingleFlightRole::Leader(LeaderNotify),
 				}
 			};
+
 			Eliminated
 		} {
 			SingleFlightRole::Follower(WaitNotify) => {

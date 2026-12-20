@@ -46,6 +46,9 @@
 #[macro_use]
 pub mod Template;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 /// The Mountain Element's Composite assembly: materials, divisions and
 /// provided capabilities.
 pub mod Assembly;
@@ -126,10 +129,8 @@ pub mod Generated {
 
 	// Included as a module file because Water emits inner doc comments at its
 	// top; `include!` rejects those after the module opening brace.
-	#[path = "../Generated/Module.rs"]
-	mod Index;
-
-	pub use Index::*;
+	#[path = "../../Generated/Module.rs"]
+	pub mod Index;
 
 	// Generated `ProviderType` -> VS Code surface map
 	// (`Configuration/Generated/ILanguageFeaturesService.rs`).

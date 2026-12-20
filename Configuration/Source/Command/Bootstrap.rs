@@ -150,6 +150,7 @@ fn CommandFormatDocument(
 		match {
 			let Eliminated:Arc<dyn Registry::Trait> =
 				RunTime.Environment.Require();
+
 			Eliminated
 		}
 		.ProvideDocumentFormattingEdits(URI.clone(), Options)

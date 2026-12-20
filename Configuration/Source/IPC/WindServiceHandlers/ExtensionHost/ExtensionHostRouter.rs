@@ -52,7 +52,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

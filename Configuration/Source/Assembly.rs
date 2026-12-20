@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly!` declares the `Mountain` assembly: ten
+//! - `Compositional::Element_Assembly!` declares the `Mountain` assembly: ten
 //!   materials, requires `clock` and `filesystem`, provides `editor-host`.
 //! - `MUST` keep every material's `Operation` inside its `Division`: the macro
 //!   asserts it at compile time.
@@ -17,7 +17,7 @@
 //! Because: naming the materials here lets the backplane fold Mountain into the
 //! same graph as every other Element.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "Mountain",
 
 	Materials: [

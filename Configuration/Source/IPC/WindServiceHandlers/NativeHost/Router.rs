@@ -4,7 +4,7 @@
 //!
 //! - `route(ApplicationHandle, RunTime, command, Arguments) ->
 //!   Option<Result<Value, String>>` (`#[Rail::gated]`): dispatches `command`
-//!   through `Connective::Lookup!` to the sibling `NativeHost` handlers
+//!   through `Compositional::Lookup!` to the sibling `NativeHost` handlers
 //!   (dialogs, window state, clipboard, shell, OS, power, lifecycle and
 //!   devtools families), returning `Some` for a handled command and `None` for
 //!   anything else.
@@ -44,7 +44,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

@@ -63,13 +63,22 @@ pub(super) fn EmitEditorModel(
 
 	Directives.Watch(&Knowledge.to_string_lossy());
 
-	let Plans = Store::Plan::Read(Knowledge)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	let Plans = match Store::Plan::Read(Knowledge) {
+		Ok(Plans) => Plans,
+		Err(Error) => {
+			println!(
+				"cargo:warning=Store plan `Editor` unavailable from Knowledge.redb ({Error}); reusing existing EditorModel.rs"
+			);
+			return Ok(());
+		}
+	};
 
-	let Plan = Plans
-		.iter()
-		.find(|Each| Each.Id == "Editor")
-		.ok_or("plan `Editor` is absent from Knowledge.redb")?;
+	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
+		println!(
+			"cargo:warning=Store plan `Editor` was absent from Knowledge.redb; reusing existing EditorModel.rs"
+		);
+		return Ok(());
+	};
 
 	// The schema check and the expansion are one call, because both are
 	// decisions about the plan rather than about building. They live in the

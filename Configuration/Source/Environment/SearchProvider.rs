@@ -867,11 +867,9 @@ impl Search::Trait for MountainEnvironment {
 												Err(Error) => {
 													dev_log!(
 														"search",
-
 														"warn: [SearchProvider] Error \
 														 searching path {}: {}",
 														EntryPath.display(),
-
 														Error
 													);
 												},

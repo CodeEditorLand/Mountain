@@ -132,15 +132,15 @@ pub fn CreateEffect<R:Runtime>(
 								match Parameters.get(1) {
 									Some(Second) => {
 										let Alias = match Method.as_str() {
-										"webview.setHtml" => "html",
-										"webview.postMessage" => "message",
-										"webview.registerView"
-										| "webview.unregisterView" => "viewId",
-										"webview.registerCustomEditor"
-										| "webview.unregisterCustomEditor"
-										| "webview.create" => "viewType",
-										_ => "value",
-									};
+											"webview.setHtml" => "html",
+											"webview.postMessage" => "message",
+											"webview.registerView"
+											| "webview.unregisterView" => "viewId",
+											"webview.registerCustomEditor"
+											| "webview.unregisterCustomEditor"
+											| "webview.create" => "viewType",
+											_ => "value",
+										};
 
 										Object.insert(
 											Alias.to_string(),

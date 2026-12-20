@@ -9,7 +9,7 @@
 //!   workspaces; returns `Some` with the handler result.
 //! - `MUST` dedupe recent workspace and file entries by URI and cap each list
 //!   at 50.
-//! - Refuses any other command with `None` (mechanism: `Connective::Lookup!`
+//! - Refuses any other command with `None` (mechanism: `Compositional::Lookup!`
 //!   fallback); returns a `null` identifier when there is no first workspace
 //!   folder (mechanism: `match`); ignores empty recent URIs or entries
 //!   (mechanism: empty checks).
@@ -62,7 +62,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

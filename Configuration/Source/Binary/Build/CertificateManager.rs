@@ -418,6 +418,7 @@ impl CertificateManager {
 		let private_key = PrivateKeyDer::Pkcs8(
 			PrivatePkcs8KeyDer::try_from({
 				let Eliminated:Vec<u8> = server_key_der.to_vec();
+
 				Eliminated
 			})
 			.map_err(|e| {

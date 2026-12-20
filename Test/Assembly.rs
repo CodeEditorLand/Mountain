@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(Mountain, "Mountain")` expands the
+//! - `Compositional::Element_Assembly_Test!(Mountain, "Mountain")` expands the
 //!   single test `Assembly_Graph_Validates`.
 //! - `MUST` assert that `Mountain::Assembly::Graph()` folds and validates
 //!   (`Graph.Nodes` non-empty and `Validate()` is `Ok`), `Materials()` and
@@ -50,4 +50,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Mountain, "Mountain");
+Compositional::Element_Assembly_Test!(Mountain, "Mountain");

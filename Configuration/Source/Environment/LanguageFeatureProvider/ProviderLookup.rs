@@ -14,9 +14,9 @@
 //!   `Ok(None)` (mechanism: `Ok(None)` return).
 //! - Under `Water_Generated`, `ResolveFeature` maps a `ProviderType` to its
 //!   generated VS Code surface via `Generated::ILanguageFeaturesService` and
-//!   resolves the row through `Generated::Contract::Registry::Find` (or
+//!   resolves the row through `Generated::Index::Contract::Registry::Find` (or
 //!   `Override::Surfaces::SURFACES` first under `Water_Override`). `Native` and
-//!   `Handle` dispatch through `Generated::Contract::Registry::{Native,
+//!   `Handle` dispatch through `Generated::Index::Contract::Registry::{Native,
 //!   Handle}`.
 //!
 //! ## Limits
@@ -85,7 +85,7 @@ pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
 		});
 	}
 
-	crate::Generated::Contract::Registry::Find(Surface).map(|Row| {
+	crate::Generated::Index::Contract::Registry::Find(Surface).map(|Row| {
 		Resolution {
 			Surface:Row.Surface,
 			Tile:Row.Tile,
@@ -105,7 +105,7 @@ pub fn ResolveFeature(feature_type:ProviderType::Enum) -> Option<Resolution> {
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
 #[cfg(feature = "Water_Generated")]
 pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
-	crate::Generated::Contract::Registry::Native(Surface, Args)
+	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
 }
 
 /// Dispatches a surface through the generated registry, honouring an override
@@ -132,7 +132,7 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 		};
 	}
 
-	crate::Generated::Contract::Registry::Handle(Surface, Args)
+	crate::Generated::Index::Contract::Registry::Handle(Surface, Args)
 }
 
 /// Resolves a `ProviderType` and replays its `Native` handler when the
@@ -146,7 +146,10 @@ pub fn ResolveNative(
 	let Resolution = ResolveFeature(feature_type)?;
 
 	(Resolution.Provider == "Native").then(|| {
-		crate::Generated::Contract::Registry::Native(Resolution.Surface, Args)
+		crate::Generated::Index::Contract::Registry::Native(
+			Resolution.Surface,
+			Args,
+		)
 	})
 }
 
@@ -194,7 +197,7 @@ pub(super) async fn GetMatchingProvider(
 				.split('.')
 				.next_back()
 				.map(|Ext| {
-					Connective::Lookup! {
+					Compositional::Lookup! {
 						Match: Ext,
 						Rows: {
 							"rs" => "rust",

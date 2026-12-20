@@ -7,7 +7,7 @@
 //!   `themes:list`, `themes:set` and `themes:getColorTheme` (alias of
 //!   `getActive`) to the `UI` theme handlers.
 //! - `MUST` return `None` for an unhandled command (mechanism: `Fallback: None`
-//!   in `Connective::Lookup!`).
+//!   in `Compositional::Lookup!`).
 //!
 //! ## Limits
 //!
@@ -39,7 +39,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: command,
 
 		Rows: {

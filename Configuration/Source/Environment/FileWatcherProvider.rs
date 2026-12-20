@@ -309,11 +309,17 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 				InClass = true;
 			},
 
-			'{' => Regex.Text("(?:"),
+			'{' => {
+				Regex.Text("(?:");
+			},
 
-			'}' => Regex.Char(')'),
+			'}' => {
+				Regex.Char(')');
+			},
 
-			',' => Regex.Char('|'),
+			',' => {
+				Regex.Char('|');
+			},
 
 			'.' | '+' | '(' | ')' | '^' | '$' | '|' | '\\' => {
 				Regex.Char('\\');
@@ -321,7 +327,9 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 				Regex.Char(C);
 			},
 
-			_ => Regex.Char(C),
+			_ => {
+				Regex.Char(C);
+			},
 		}
 	}
 

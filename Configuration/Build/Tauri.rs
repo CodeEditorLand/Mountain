@@ -8,9 +8,9 @@
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed`
-//!   for `Embedded`) and resource placements from `Store::Host` /
-//!   `Store::Host_Entry` rows, falling back to compiled-in defaults when the
-//!   store is absent.
+//!   for `Embedded`) and resource placements from the compiled-in
+//!   `Store::Host` / `Store::Host_Entry` defaults; the old `Knowledge.redb`
+//!   read is retired (Store inference no longer supplies host rows).
 //! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as
 //!   build inputs.
 //! - Refuses a missing manifest before `tauri_build::build()` validates
@@ -99,29 +99,20 @@ pub(super) fn Configure_Tauri(
 		.unwrap_or_else(|| "Embedded".into());
 
 	// The host adapter selected by the tier scheme owns the frontendDist and
-	// the resource placements (`Store::Host` / `Store::Host_Entry` rows; the
-	// compiled-in defaults when the store is absent).
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
+	// the resource placements. These are compiled-in host facts; the old
+	// `Knowledge.redb` read is retired (Store inference no longer supplies
+	// host rows).
 	let Host_Id = match TierSchemeAssets == "FileSystem" {
 		true => "Tauri",
 
 		false => "Tauri-Embed",
 	};
 
-	let Hosts = match Store::Host::Read(Knowledge) {
-		Ok(Rows) if !Rows.is_empty() => Rows,
-
-		_ => Store::Host::Defaults(),
-	};
+	let Hosts = Store::Host::Defaults();
 
 	let Host_Row = Hosts.iter().find(|Each| Each.Id == Host_Id);
 
-	let Entries = match Store::Host::Entry::Read(Knowledge) {
-		Ok(Rows) if !Rows.is_empty() => Rows,
-
-		_ => Store::Host::Entry::Defaults(),
-	};
+	let Entries = Store::Host::Entry::Defaults();
 
 	// Patch build.frontendDist from the host row (empty -> null).
 	let FrontendDist = match Host_Row.map(|Each| Each.FrontendDist.as_str()) {
@@ -265,13 +256,7 @@ fn Resource_Key(From:&str) -> String {
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(super) fn Ensure_Extensions_Manifest() {
-	let Entries = match Store::Host::Entry::Read(std::path::Path::new(
-		"../../Target/Knowledge.redb",
-	)) {
-		Ok(Rows) if !Rows.is_empty() => Rows,
-
-		_ => Store::Host::Entry::Defaults(),
-	};
+	let Entries = Store::Host::Entry::Defaults();
 
 	let Entry = M!(Let_Some(
 		Entries.iter().find(|Each| {
@@ -280,8 +265,8 @@ pub(super) fn Ensure_Extensions_Manifest() {
 		Entry,
 		{
 			panic!(
-				"no Tauri Host_Entry places extensions.manifest.json; run the \
-				 host adapter (Maintain Build) to materialise the Host rows"
+				"no Tauri Host_Entry places extensions.manifest.json in the \
+				 compiled-in host facts"
 			);
 		}
 	));

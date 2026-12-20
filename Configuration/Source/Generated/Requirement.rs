@@ -21,7 +21,7 @@
 Table! {
 	Table = Requirement,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "369a403e86c6e6a669bcf5d111a8d9888ee939722ca96bba6038e34a26b994ea",
+	Digest = "deab21720f7e8d7eb4680add1074efefba1914b7bff8a31ba9d548237b6613b9",
 	Lookup = Known,
 	Rows = [
 		("Bypass_Wedged_Cache", "Build", "review", "Declared"),
@@ -43,14 +43,6 @@ Table! {
 		("Rest_Substitution_Providers_Exist", "Build", "cargo test -p Rest --test Substitute", "Declared"),
 		("Rest_Transform_Families_Wired_Or_Retired", "Build", "review (cargo test -p Rest --test Realize)", "Declared"),
 		("Staging_Swap", "Build", "cargo test -p Rest --test Server", "Declared"),
-		("Channels.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Commands.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Conditions.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Extensions.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Proxies.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Schemas.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Services.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Workarounds.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
 		("Address_Repo_Relative", "Store", "publishing_an_address_outside_the_land_root_is_refused", "Declared"),
 		("Compiled_Absence", "Store", "cargo test -p Store", "Declared"),
 		("Machines_Declared", "Store", "cargo test -p Store", "Declared"),

@@ -5,7 +5,7 @@
 //! - `route(RunTime, command, Arguments) -> Option<Result<Value, String>>`:
 //!   dispatches `keybinding:add`, `keybinding:remove`, `keybinding:lookup`,
 //!   `keybinding:getAll`, `keybinding:resolve` and `keybinding:evaluateWhen`
-//!   via `Connective::Routes!` on the `"keybinding"` log channel.
+//!   via `Compositional::Routes!` on the `"keybinding"` log channel.
 //! - Refuses any other command by returning `None` so the caller's chain
 //!   continues (mechanism: macro `Fallback`).
 //!
@@ -46,7 +46,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Connective::Routes! {
+	Compositional::Routes! {
 		Match: command,
 
 		Log: dev_log,
