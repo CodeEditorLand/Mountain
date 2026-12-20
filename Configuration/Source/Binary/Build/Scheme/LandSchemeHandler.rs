@@ -221,28 +221,22 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 			// Cache static assets
 			if status == 200 && ShouldCache(&path) {
-				let content_type = headers
-					.get("content-type")
-					.unwrap_or(&"application/octet-stream".to_string())
-					.clone();
-
-				let cache_control = headers
-					.get("cache-control")
-					.unwrap_or(&"public, max-age=3600".to_string())
-					.clone();
-
-				let etag = headers.get("etag").cloned();
-
 				SetCached(
 					&path,
 					CacheEntry {
 						body,
 
-						cache_control,
+						cache_control:headers
+							.get("cache-control")
+							.unwrap_or(&"public, max-age=3600".to_string())
+							.clone(),
 
-						content_type,
+						content_type:headers
+							.get("content-type")
+							.unwrap_or(&"application/octet-stream".to_string())
+							.clone(),
 
-						etag,
+						etag:headers.get("etag").cloned(),
 
 						last_modified:headers.get("last-modified").cloned(),
 					},

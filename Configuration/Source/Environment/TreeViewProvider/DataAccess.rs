@@ -82,6 +82,7 @@ pub(super) async fn GetChildren(
 									let Eliminated:Arc<
 										dyn IPC::Provider::Trait,
 									> = env.Require();
+
 									Eliminated
 								}
 								.SendRequestToSideCar(
@@ -161,6 +162,7 @@ pub(super) async fn GetTreeItem(
 							return {
 								let Eliminated:Arc<dyn IPC::Provider::Trait> =
 									env.Require();
+
 								Eliminated
 							}
 							.SendRequestToSideCar(

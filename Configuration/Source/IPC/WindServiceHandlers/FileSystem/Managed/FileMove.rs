@@ -51,6 +51,7 @@ pub async fn Fn(
 
 	{
 		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+
 		Eliminated
 	}
 	.Rename(&PathBuf::from(source), &PathBuf::from(destination), false)

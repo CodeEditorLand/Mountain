@@ -113,10 +113,6 @@ pub fn Fn(
 	};
 
 	for Each in &Model.Provider {
-		let Resolved = Capability
-			.as_ref()
-			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire));
-
 		let mut Row = json!({
 			"Codec": &Codec,
 			"Handler": Each.Realization,
@@ -126,7 +122,10 @@ pub fn Fn(
 			"Wire": Each.Wire,
 		});
 
-		match Resolved {
+		match Capability
+			.as_ref()
+			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire))
+		{
 			Some(Found) => {
 				Row["Semantic"] = json!(Found.API);
 
@@ -269,25 +268,24 @@ pub fn Fn(
 	// A registration's lifetime is not the same as its handler's: if no domain
 	// claims an unregistration method, every registration made over the wire is
 	// retained for the life of the process.
-	let Disposal =
-		Model.Domain.iter().flat_map(|Each| Each.Operation.iter()).find(
+
+	let Lifetime =
+		match Model.Domain.iter().flat_map(|Each| Each.Operation.iter()).find(
 			|Each| {
 				let Lower = Each.to_lowercase();
 
 				Lower.contains("unregister") && Lower.contains("provider")
 			},
-		);
+		) {
+			Some(Each) => json!({ "Disposal": "Wire", "Method": Each }),
 
-	let Lifetime = match Disposal {
-		Some(Each) => json!({ "Disposal": "Wire", "Method": Each }),
-
-		None => {
-			json!({
-				"Disposal": "Process",
-				"Reason": "no Track domain claims a method that unregisters a provider",
-			})
-		},
-	};
+			None => {
+				json!({
+					"Disposal": "Process",
+					"Reason": "no Track domain claims a method that unregisters a provider",
+				})
+			},
+		};
 
 	// The caller's declaration is a sibling checkout, so its absence degrades
 	// the export rather than failing it.

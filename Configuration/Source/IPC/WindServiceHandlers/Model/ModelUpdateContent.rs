@@ -74,7 +74,7 @@ pub async fn Fn(
 	)?
 	.to_owned();
 
-	let Updated = RunTime
+	let (NewVersion, LanguageID, IsDirty) = match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
@@ -95,9 +95,7 @@ pub async fn Fn(
 				Document.LanguageIdentifier.clone(),
 				Document.IsDirty,
 			)
-		});
-
-	let (NewVersion, LanguageID, IsDirty) = match Updated {
+		}) {
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",

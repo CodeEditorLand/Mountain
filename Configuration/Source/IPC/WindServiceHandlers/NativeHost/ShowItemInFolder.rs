@@ -97,9 +97,7 @@ pub async fn Fn(
 		let mut last_error = String::new();
 
 		for manager in file_managers.iter() {
-			let result = Command::new(manager).arg(&path).output();
-
-			match result {
+			match Command::new(manager).arg(&path).output() {
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", manager);
 

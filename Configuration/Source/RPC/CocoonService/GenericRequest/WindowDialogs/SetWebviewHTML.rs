@@ -30,12 +30,10 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
-
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
 
-		json!({ "handle": Handle, "html": M!(Params |> Key("html") |> Texted |> Or("") |> Genic) }),
+		json!({ "handle": M!(Params |> Key("handle") |> Numbered |> Or(0)), "html": M!(Params |> Key("html") |> Texted |> Or("") |> Genic) }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

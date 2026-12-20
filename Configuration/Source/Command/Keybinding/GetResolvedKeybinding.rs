@@ -50,6 +50,7 @@ pub async fn GetResolvedKeybinding(
 			.clone()
 			.Environment
 			.Require();
+
 		Eliminated
 	}
 	.GetResolvedKeybinding()

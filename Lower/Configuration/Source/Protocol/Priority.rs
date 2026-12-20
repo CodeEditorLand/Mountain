@@ -79,13 +79,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 			},
 
 			syn::Expr::Block(Each) => {
-				let Tail = match Each.block.stmts.last() {
+				match match Each.block.stmts.last() {
 					Some(syn::Stmt::Expr(Value, _)) => Value,
 
 					_ => continue,
-				};
-
-				match Tail {
+				} {
 					syn::Expr::Path(Value) => {
 						match Value.path.segments.last() {
 							Some(One) => One.ident.to_string(),

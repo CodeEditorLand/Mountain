@@ -33,17 +33,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("decorations:set requires uri".to_string())?;
-
-	RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Decorations
-		.SetDecoration(URI, ArgVal(&Arguments, 1));
+	RunTime.Environment.ApplicationState.Feature.Decorations.SetDecoration(
+		Arguments
+			.first()
+			.and_then(|V| V.as_str())
+			.ok_or("decorations:set requires uri".to_string())?,
+		ArgVal(&Arguments, 1),
+	);
 
 	Ok(Value::Null)
 }

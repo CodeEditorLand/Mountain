@@ -133,9 +133,7 @@ pub fn compare(a: &Position, b: &Position) -> i32 {
     let a_line_number = (a.line_number as i32);
     let b_line_number = (b.line_number as i32);
     if (a_line_number == b_line_number) {
-        let a_column = (a.column as i32);
-        let b_column = (b.column as i32);
-        return (a_column - b_column);
+        return ((a.column as i32) - (b.column as i32));
     }
     return (a_line_number - b_line_number);
 }

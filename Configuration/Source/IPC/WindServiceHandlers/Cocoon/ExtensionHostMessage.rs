@@ -29,14 +29,16 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ByteCount = M!(Arguments
+	dev_log!(
+		"exthost",
+		"cocoon:extensionHostMessage bytes={}",
+		M!(Arguments
 		|> First
 		|> Child("data")
 		|> Listed
 		|> Map(|A| A.len())
-		|> Default);
-
-	dev_log!("exthost", "cocoon:extensionHostMessage bytes={}", ByteCount);
+		|> Default)
+	);
 
 	let Payload = M!(Arguments |> Key(0) |> Clone |> Null);
 

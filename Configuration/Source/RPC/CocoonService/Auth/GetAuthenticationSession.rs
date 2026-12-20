@@ -53,7 +53,8 @@ pub async fn Fn(
 	// requested provider_id (stored as `[{"provider": "<id>"}]` by
 	// RegisterAuthenticationProvider). Iterate all registered providers rather
 	// than reconstructing the hash so the lookup is hash-algorithm-independent.
-	let ProviderFound = Service
+
+	match Service
 		.Environment
 		.ApplicationState
 		.Extension
@@ -72,9 +73,7 @@ pub async fn Fn(
 				|> Texted
 				|> Map(|id| id == Request.provider_id)
 				|> Default)
-		});
-
-	match ProviderFound {
+		}) {
 		true => {},
 
 		false => {
@@ -93,22 +92,21 @@ pub async fn Fn(
 
 	// Forward to Cocoon's ExtHostAuthentication$getSession. Payload mirrors the
 	// VS Code extension-host wire format: [providerID, scopes, options].
-	let Payload = json!([
-		Request.provider_id,
-
-		Request.scopes,
-
-		{
-			"clearSessionPreference": Request.clear_session_preference,
-			"createIfNone": Request.create_if_none,
-			"forceNewSession": false,
-		}
-	]);
 
 	match SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostAuthentication$getSession".to_string(),
-		Payload,
+		json!([
+			Request.provider_id,
+
+			Request.scopes,
+
+			{
+				"clearSessionPreference": Request.clear_session_preference,
+				"createIfNone": Request.create_if_none,
+				"forceNewSession": false,
+			}
+		]),
 		10000,
 	)
 	.await
@@ -126,24 +124,6 @@ pub async fn Fn(
 				|> Default)
 			.to_string();
 
-			let account_id = M!(Session
-				|> Key("account")
-				|> Child("id")
-				|> Texted
-				|> Default)
-			.to_string();
-
-			let scopes = M!(Session
-				|> Key("scopes")
-				|> Listed
-				|> Map(|arr| {
-					arr.iter()
-						.filter_map(|s| s.as_str())
-						.map(|s| s.to_string())
-						.collect::<Vec<String>>()
-				})
-				|> Default);
-
 			dev_log!(
 				"cocoon",
 				"[CocoonService] get_authentication_session: session id='{}' \
@@ -154,10 +134,24 @@ pub async fn Fn(
 
 			Ok(Response::new(GetAuthenticationSessionResponse {
 				access_token,
-				account_id,
+				account_id:M!(Session
+				|> Key("account")
+				|> Child("id")
+				|> Texted
+				|> Default)
+				.to_string(),
 				account_label,
 				id,
-				scopes,
+				scopes:M!(Session
+				|> Key("scopes")
+				|> Listed
+				|> Map(|arr| {
+					arr.iter()
+						.filter_map(|s| s.as_str())
+						.map(|s| s.to_string())
+						.collect::<Vec<String>>()
+				})
+				|> Default),
 			}))
 		},
 

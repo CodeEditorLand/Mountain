@@ -721,18 +721,16 @@ impl MountainService for MountainVinegRPCService {
 		);
 
 		if IsHotRPC {
-			let InstrumentRecvNs = std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|D| D.as_nanos())
-				.unwrap_or(0);
-
 			dev_log!(
 				"rpc-latency",
 				"[LandFix:RPC] grpc-recv method={} id={} size={} t_ns={}",
 				MethodName,
 				RequestIdentifier,
 				RequestData.parameter.len(),
-				InstrumentRecvNs
+				std::time::SystemTime::now()
+					.duration_since(std::time::UNIX_EPOCH)
+					.map(|D| D.as_nanos())
+					.unwrap_or(0)
 			);
 		}
 
@@ -1965,10 +1963,7 @@ impl MountainService for MountainVinegRPCService {
 			RequestIdentifierToCancel
 		);
 
-		let cancel_token =
-			self.ActiveOperations.get_cloned(&RequestIdentifierToCancel);
-
-		match cancel_token {
+		match self.ActiveOperations.get_cloned(&RequestIdentifierToCancel) {
 			Some(token) => {
 				token.cancel();
 

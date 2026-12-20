@@ -81,13 +81,11 @@ pub async fn Fn(
 		},
 
 		Err(Error) => {
-			let Bytes = M!(serde_json::to_vec(&Error.to_string()) |> Default);
-
 			Ok(Response::new(ExecuteCommandResponse {
 				result:Some(execute_command_response::Result::Error(
 					RpcError {
 						code:-32000,
-						data:Bytes,
+						data:M!(serde_json::to_vec(&Error.to_string()) |> Default),
 						message:Error.to_string(),
 					},
 				)),

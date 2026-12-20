@@ -416,31 +416,22 @@ pub async fn Fn(
 		Route::FindFiles => {
 			use Common::{Workspace, Workspace::Provider::Trait as _};
 
-			let Include = M!(Alias_Valued(
-				Params,
-				"pattern",
-				"include",
-				serde_json::Value::String("**".into())
-			));
-
-			let Exclude = M!(
-				Params
-					|> Key("exclude")
-					|> Clone
-					|> Filtered(|V| !V.is_null())
-			);
-
-			let MaxResults = M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize));
-
-			let UseIgnoreFiles =
-				M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true));
-
 			match Environment
 				.FindFilesInWorkSpace(
-					Include,
-					Exclude,
-					MaxResults,
-					UseIgnoreFiles,
+					M!(Alias_Valued(
+						Params,
+						"pattern",
+						"include",
+						serde_json::Value::String("**".into())
+					)),
+					M!(
+						Params
+							|> Key("exclude")
+							|> Clone
+							|> Filtered(|V| !V.is_null())
+					),
+					M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize)),
+					M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true)),
 					M!(Params |> Key("followSymlinks") |> Flagged |> Or(false)),
 				)
 				.await
@@ -468,7 +459,10 @@ pub async fn Fn(
 			// VS Code's `workspace.findTextInFiles` takes a
 			// `TextSearchQuery` in field `pattern` (or passed flat
 			// at the top level). Accept both shapes.
-			let QueryValue = match M!(Params |> Key("pattern") |> Clone) {
+
+			match Environment
+				.TextSearch(
+					match M!(Params |> Key("pattern") |> Clone) {
 				Some(V) if V.is_object() => V,
 
 				Some(V) if V.is_string() => {
@@ -481,11 +475,8 @@ pub async fn Fn(
 				},
 
 				_ => Params.clone(),
-			};
+			},
 
-			match Environment
-				.TextSearch(
-					QueryValue,
 					M!(Params |> Key("options") |> Clone |> Null),
 				)
 				.await
@@ -493,6 +484,7 @@ pub async fn Fn(
 				Ok(Matches) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&json!({ "matches": Matches }),
 					)
 				},
@@ -500,7 +492,9 @@ pub async fn Fn(
 				Err(Error) => {
 					FileSystem::Err::Fn(
 						RequestID,
+
 						-32000,
+
 						format!("findTextInFiles: {}", Error),
 					)
 				},

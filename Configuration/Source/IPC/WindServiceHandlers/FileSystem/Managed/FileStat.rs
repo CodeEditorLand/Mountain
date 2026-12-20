@@ -39,12 +39,10 @@ pub async fn Fn(
 
 	let provider:Arc<dyn Reader::Trait> = RunTime.Environment.Require();
 
-	let stats = M!(provider
-		.StatFile(&PathBuf::from(path))
-		.await
-		|> Context("Failed to stat file"))?;
-
 	dev_log!("vfs-verbose", "legacy_stat: {}", path);
 
-	Ok(json!(stats))
+	Ok(json!(M!(provider
+		.StatFile(&PathBuf::from(path))
+		.await
+		|> Context("Failed to stat file"))?))
 }

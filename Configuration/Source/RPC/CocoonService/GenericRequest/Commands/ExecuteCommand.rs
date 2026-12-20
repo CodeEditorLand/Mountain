@@ -30,11 +30,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
-
 	match Environment
 		.ExecuteCommand(
-			CommandID,
+			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
 			M!(
 				Params
 					|> Key("arguments")

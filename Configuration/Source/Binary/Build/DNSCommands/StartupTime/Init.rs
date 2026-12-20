@@ -25,11 +25,12 @@ pub fn Fn() {
 			.map(|d| {
 				let secs = d.as_secs();
 
-				let hh = (secs % 86400) / 3600;
-
-				let mm = (secs % 3600) / 60;
-
-				format!("T{:02}:{:02}:{:02}Z", hh, mm, (secs % 60))
+				format!(
+					"T{:02}:{:02}:{:02}Z",
+					((secs % 86400) / 3600),
+					((secs % 3600) / 60),
+					(secs % 60)
+				)
 			})
 			.unwrap_or_else(|_| "unknown".to_string()),
 	);

@@ -59,20 +59,25 @@ pub async fn Fn(
 		})
 		.collect();
 
-	let Options = Some(QuickPick::Struct {
-		CanPickMany:Some(Request.can_pick_many),
-		IgnoreFocusOut:None,
-		PlaceHolder:match Request.placeholder.is_empty() {
-			true => None,
-			false => Some(Request.placeholder.clone()),
-		},
-		Title:match Request.title.is_empty() {
-			true => None,
-			false => Some(Request.title.clone()),
-		},
-	});
-
-	match Service.Environment.ShowQuickPick(Items, Options).await {
+	match Service
+		.Environment
+		.ShowQuickPick(
+			Items,
+			Some(QuickPick::Struct {
+				CanPickMany:Some(Request.can_pick_many),
+				IgnoreFocusOut:None,
+				PlaceHolder:match Request.placeholder.is_empty() {
+					true => None,
+					false => Some(Request.placeholder.clone()),
+				},
+				Title:match Request.title.is_empty() {
+					true => None,
+					false => Some(Request.title.clone()),
+				},
+			}),
+		)
+		.await
+	{
 		Ok(Some(Selected)) => {
 			Ok(Response::new(ShowQuickPickResponse {
 				selected_indices:{
@@ -86,6 +91,7 @@ pub async fn Fn(
 								.map(|Index| Index as u32)
 						})
 						.collect();
+
 					Eliminated
 				},
 			}))

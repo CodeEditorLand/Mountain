@@ -35,17 +35,16 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	for update in updates {
 		// Get subscribers for this target
-		let subscribers = {
+
+		// Broadcast to all subscribers for this target
+		match {
 			let rt = Sync
 				.real_time_updates
 				.lock()
 				.unwrap_or_else(|e| e.into_inner());
 
 			rt.Subscribers.get(&update.Target).cloned()
-		};
-
-		// Broadcast to all subscribers for this target
-		match subscribers {
+		} {
 			Some(subscriber_list) => {
 				for subscriber in subscriber_list {
 					match Sync.runtime.Environment.ApplicationHandle.emit(

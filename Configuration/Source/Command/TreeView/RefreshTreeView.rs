@@ -66,6 +66,7 @@ pub async fn RefreshTreeView(
 		.RefreshTreeView(ViewID.clone(), {
 			let Eliminated:Option<Value> = ItemsToRefresh
 				.and_then(|items| serde_json::to_value(items).ok());
+
 			Eliminated
 		})
 		.await

@@ -34,13 +34,11 @@ pub(crate) fn Fn(
 		.filter(|d| d.sync_state == SyncState::Synced)
 		.count() as u32;
 
-	let conflicted = documents
-		.values()
-		.filter(|d| d.sync_state == SyncState::Conflicted)
-		.count() as u32;
-
 	SyncStatus {
-		conflicted_documents:conflicted,
+		conflicted_documents:documents
+			.values()
+			.filter(|d| d.sync_state == SyncState::Conflicted)
+			.count() as u32,
 
 		last_sync_duration_ms:0,
 

@@ -59,10 +59,9 @@ pub async fn GetSCMLfsFiles(
 		RunGit::Fn("scm:lfs", &Args, Some(&Cwd)).await?;
 
 	if ExitCode != 0 {
-		let Missing = Stderr.contains("is not a git command")
-			|| Stderr.contains("git-lfs");
-
-		return match Missing {
+		return match Stderr.contains("is not a git command")
+			|| Stderr.contains("git-lfs")
+		{
 			true => Ok(json!({ "available": false, "files": [] })),
 
 			false => {

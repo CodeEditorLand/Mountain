@@ -132,7 +132,9 @@ pub(crate) async fn ForwardCancellable(
 
 	let SideCarForLog = SideCarIdentifier.clone();
 
-	let ForwardTask = tokio::spawn(async move {
+	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
+
+	let Outcome = tokio::spawn(async move {
 		Cancellable::Fn(
 			&SideCarIdentifier,
 			Method,
@@ -141,11 +143,8 @@ pub(crate) async fn ForwardCancellable(
 			CancelReceiver,
 		)
 		.await
-	});
-
-	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
-
-	let Outcome = ForwardTask.await;
+	})
+	.await;
 
 	Guard.Armed = false;
 

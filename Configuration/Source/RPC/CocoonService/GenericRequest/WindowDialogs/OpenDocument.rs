@@ -29,15 +29,15 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let URI = M!(Text_Nested(Params, "uri")).to_string();
-
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-		json!({ "uri": URI, "viewColumn": M!(Signed(Params, "viewColumn")) }),
+
+		json!({ "uri": M!(Text_Nested(Params, "uri")).to_string(), "viewColumn": M!(Signed(Params, "viewColumn")) }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -45,7 +45,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("editor.openDocument: {}", Error),
 			)
 		},

@@ -99,9 +99,7 @@ pub fn Stop(Arguments:&[Value]) -> Result<Value, String> {
 		Err(Poisoned) => Poisoned.into_inner(),
 	};
 
-	let Found = Guard.iter().position(|(Known, _)| *Known == ID);
-
-	match Found {
+	match Guard.iter().position(|(Known, _)| *Known == ID) {
 		Some(Index) => {
 			let (_, mut Child) = Guard.remove(Index);
 

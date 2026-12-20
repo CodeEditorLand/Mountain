@@ -50,7 +50,9 @@ pub(super) async fn ApplyDocumentChanges(
 		uri
 	);
 
-	let Outcome = {
+	// A stale change carries no new content: sending it would overwrite the
+	// extension host's newer model with an older version.
+	if !({
 		let mut Outcome = None;
 
 		Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
@@ -80,11 +82,9 @@ pub(super) async fn ApplyDocumentChanges(
 				return Ok(());
 			},
 		}
-	};
-
-	// A stale change carries no new content: sending it would overwrite the
-	// extension host's newer model with an older version.
-	if !Outcome.ShouldNotify() {
+	})
+	.ShouldNotify()
+	{
 		dev_log!(
 			"model",
 			"warn: [DocumentProvider] Ignoring stale change for {} at version \

@@ -332,8 +332,9 @@ impl Struct {
 
 		participant:String,
 	) -> Result<(), String> {
-		let Updated =
-			self.collaboration_sessions.update(session_id, |_, session| {
+		if self
+			.collaboration_sessions
+			.update(session_id, |_, session| {
 				if !session.participants.contains(&participant) {
 					session.participants.push(participant);
 
@@ -345,9 +346,9 @@ impl Struct {
 						session_id
 					);
 				}
-			});
-
-		if Updated.is_none() {
+			})
+			.is_none()
+		{
 			return Err(format!("Session not found: {}", session_id));
 		}
 

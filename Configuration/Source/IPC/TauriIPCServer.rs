@@ -392,8 +392,9 @@ impl TauriIPCServer {
 			Message.channel
 		);
 
-		let Found =
-			self.listeners.read(&Message.channel, |_, channel_listeners| {
+		if self
+			.listeners
+			.read(&Message.channel, |_, channel_listeners| {
 				for callback in channel_listeners {
 					match callback(Message.data.clone()) {
 						Err(e) => {
@@ -409,9 +410,9 @@ impl TauriIPCServer {
 						Ok(_) => {},
 					}
 				}
-			});
-
-		if Found.is_none() {
+			})
+			.is_none()
+		{
 			dev_log!(
 				"ipc",
 				"[TauriIPCServer] No listeners found for channel: {}",

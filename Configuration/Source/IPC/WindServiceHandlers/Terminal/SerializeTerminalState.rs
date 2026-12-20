@@ -41,8 +41,6 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 			let Cwd = State.GetWorkingDirectory();
 
-			let PID = State.OSProcessIdentifier.unwrap_or(0) as u64;
-
 			Serialized.push(json!({
 				"id": TerminalID,
 				// False means the orphan-question dialog was NOT shown;
@@ -50,7 +48,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 				"orphanQuestionReply": false,
 				"processDetails": {
 					"cwd":   Cwd,
-					"pid":   PID,
+					"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
 					"title": State.Name,
 				},
 				// Empty replay - the xterm buffer will be restored from the

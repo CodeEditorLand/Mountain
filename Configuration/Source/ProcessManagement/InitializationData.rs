@@ -356,16 +356,6 @@ pub async fn ConstructSandboxConfiguration(
 		))
 	};
 
-	let ProductConfig = json!({
-		"applicationName": Product("applicationName", "ProductApplicationName"),
-		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
-		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
-		"nameLong": Product("nameLong", "ProductNameLong"),
-		"nameShort": Product("nameShort", "ProductNameShort"),
-		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
-		"version": Product("version", "ProductVersion"),
-	});
-
 	let OSSection = json!({
 		"arch": env::consts::ARCH,
 		"hostname": "land",
@@ -448,7 +438,15 @@ pub async fn ConstructSandboxConfiguration(
 
 		// Pre-built above to keep this json! call under the macro recursion
 		// limit.
-		"productConfiguration": ProductConfig,
+		"productConfiguration": json!({
+		"applicationName": Product("applicationName", "ProductApplicationName"),
+		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
+		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
+		"nameLong": Product("nameLong", "ProductNameLong"),
+		"nameShort": Product("nameShort", "ProductNameShort"),
+		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
+		"version": Product("version", "ProductVersion"),
+	}),
 
 		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
 

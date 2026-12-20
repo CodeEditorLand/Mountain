@@ -237,10 +237,8 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 
 	let Publisher = ReadStringField(&Manifest, "publisher")?;
 
-	let Name = ReadStringField(&Manifest, "name")?;
-
 	Ok(ManifestFacts {
-		Name,
+		Name:ReadStringField(&Manifest, "name")?,
 		Publisher,
 		Version:ReadStringField(&Manifest, "version")?,
 	})
@@ -262,11 +260,11 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 /// `InstallError::ManifestMissing` when the manifest is absent, unreadable or
 /// not valid JSON.
 pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
-	let Archive = File::open(VsixPath)
-		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
-
-	let mut Archive = ZipArchive::new(Archive)
-		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+	let mut Archive = ZipArchive::new(
+		File::open(VsixPath)
+			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?,
+	)
+	.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
 	let mut Entry = Archive
 		.by_name(ManifestEntry)
@@ -318,11 +316,11 @@ fn ExtractPayload(
 
 	InstalledAt:&Path,
 ) -> Result<(), InstallError> {
-	let Archive = File::open(VsixPath)
-		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
-
-	let mut Archive = ZipArchive::new(Archive)
-		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+	let mut Archive = ZipArchive::new(
+		File::open(VsixPath)
+			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?,
+	)
+	.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
 	fs::create_dir_all(InstalledAt)
 		.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
@@ -438,13 +436,8 @@ fn ExtractPayload(
 						.map(|BytesRead| (BytesRead, Probe))
 				}) {
 					Ok((BytesRead, Bytes)) if BytesRead >= 2 => {
-						let Shebang = &Bytes[..2] == b"#!";
-
-						let ElfMagic =
-							BytesRead >= 4 && &Bytes[..4] == b"\x7FELF";
-
-						Shebang
-							|| ElfMagic
+						(&Bytes[..2] == b"#!")
+							|| (BytesRead >= 4 && &Bytes[..4] == b"\x7FELF")
 							|| (BytesRead >= 4
 								&& matches!(
 									&Bytes[..4],
@@ -490,12 +483,10 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	use std::{io::Read, os::unix::fs::PermissionsExt};
 
 	fn IsBinSegment(Segment:&std::ffi::OsStr) -> bool {
-		let Name = M!(Let_Some(Segment.to_str(), Name, {
-			return false;
-		}));
-
 		matches!(
-			Name,
+			M!(Let_Some(Segment.to_str(), Name, {
+				return false;
+			})),
 			"bin" | "server" | "tools" | "omnisharp" | "adapter" | "native"
 		)
 	}
@@ -522,12 +513,8 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 			return false;
 		}
 
-		let Shebang = &Probe[..2] == b"#!";
-
-		let ElfMagic = BytesRead >= 4 && &Probe[..4] == b"\x7FELF";
-
-		Shebang
-			|| ElfMagic
+		(&Probe[..2] == b"#!")
+			|| (BytesRead >= 4 && &Probe[..4] == b"\x7FELF")
 			|| (BytesRead >= 4
 				&& matches!(
 					&Probe[..4],

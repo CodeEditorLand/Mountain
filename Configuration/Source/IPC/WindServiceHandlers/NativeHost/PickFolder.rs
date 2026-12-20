@@ -80,16 +80,14 @@ pub async fn Fn(
 	let Handle = ApplicationHandle.clone();
 
 	tokio::task::spawn_blocking(move || {
-		let PickedPath = if CanSelectFolders {
+		match if CanSelectFolders {
 			Handle.dialog().file().blocking_pick_folder()
 		} else if CanSelectFiles {
 			Handle.dialog().file().blocking_pick_file()
 		} else {
 			// Neither file nor folder allowed — return cancelled.
 			return;
-		};
-
-		match PickedPath {
+		} {
 			Some(Path) => {
 				let PathStr = Path.to_string();
 

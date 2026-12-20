@@ -24,21 +24,19 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let TerminalID = match Arguments.first() {
-		Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
-
-		Some(Value::Object(Obj)) => {
-			M!(Obj |> Key("id") |> Numbered |> Default)
-		},
-
-		_ => 0,
-	};
-
 	dev_log!(
 		"terminal",
 		"[DetachFromProcess] id={} (PTY kept alive; output buffer \
 		 accumulating for next attach)",
-		TerminalID
+		(match Arguments.first() {
+			Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
+
+			Some(Value::Object(Obj)) => {
+				M!(Obj |> Key("id") |> Numbered |> Default)
+			},
+
+			_ => 0,
+		})
 	);
 
 	// Mountain intentionally keeps the PTY alive - no action needed.

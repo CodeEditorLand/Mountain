@@ -230,10 +230,8 @@ pub async fn Fn(
 					.unwrap_or_else(|| "git".to_string());
 
 				for (GroupID, ResourceList) in GroupsByID.iter() {
-					let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
-
 					Payloads.push(serde_json::json!({
-						"groupHandle": GroupHandle,
+						"groupHandle": format!("{}/{}", ProviderHandle, GroupID),
 						"groupId": GroupID,
 						"providerId": SCMID,
 						"resourceStates": ResourceList,
@@ -321,13 +319,12 @@ pub async fn Fn(
 	);
 
 	for (TerminalID, Bytes) in crate::Environment::TerminalProvider::Fn() {
-		let DataString = String::from_utf8_lossy(&Bytes).to_string();
-
 		TerminalDataBytes += Bytes.len();
 
 		let _ = ApplicationHandle.emit(
 			"sky://terminal/data",
-			serde_json::json!({ "data": DataString, "id": TerminalID }),
+
+			serde_json::json!({ "data": String::from_utf8_lossy(&Bytes).to_string(), "id": TerminalID }),
 		);
 	}
 
@@ -541,10 +538,8 @@ where
 			.unwrap_or_else(|| "git".to_string());
 
 		for (GroupID, GroupDto) in GroupsByID.iter() {
-			let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
-
 			Payloads.push(serde_json::json!({
-				"groupHandle": GroupHandle,
+				"groupHandle": format!("{}/{}", ProviderHandle, GroupID),
 				"groupId": GroupID,
 				"label": GroupDto.Label,
 				"scmHandle": *ProviderHandle,

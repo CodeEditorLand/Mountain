@@ -121,14 +121,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.await
 		.map_err(|E| format!("Failed to write file: {} (path: {})", E, Path))?;
 
-	let ElapsedMs = Start.elapsed().as_millis();
-
 	dev_log!(
 		"vfs",
 		"file:write ok path={} bytes={} ms={}",
 		Path,
 		Bytes.len(),
-		ElapsedMs
+		Start.elapsed().as_millis()
 	);
 
 	// Notify Cocoon that the model on disk now matches the editor buffer so
@@ -145,9 +143,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.await
 		{
 			Err(Error) => {
-				let ErrStr = format!("{:?}", Error);
-
-				if ErrStr.contains("ClientNotConnected") {
+				if format!("{:?}", Error).contains("ClientNotConnected") {
 					dev_log!(
 						"vfs-verbose",
 						"[FileWriteNative] $acceptModelSaved skipped (Cocoon \

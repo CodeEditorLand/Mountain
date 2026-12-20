@@ -46,12 +46,15 @@ fn SweepBlocking(Port:u16) {
 		time::Duration,
 	};
 
-	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
-
 	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
 	// immediately; a clean port is ECONNREFUSED and returns instantly.
 
-	if TcpStream::connect_timeout(&Addr, Duration::from_millis(200)).is_err() {
+	if TcpStream::connect_timeout(
+		&SocketAddr::from(([127, 0, 0, 1], Port)),
+		Duration::from_millis(200),
+	)
+	.is_err()
+	{
 		dev_log!(
 			"cocoon",
 			"[CocoonSweep] Port {} is clean (no prior listener).",
@@ -138,13 +141,13 @@ fn SweepBlocking(Port:u16) {
 		std::thread::sleep(Duration::from_millis(500));
 
 		// Recheck - if still alive, escalate.
-		let StillAlive = std::process::Command::new("kill")
+
+		if std::process::Command::new("kill")
 			.args(["-0", &PID.to_string()])
 			.status()
 			.map(|S| S.success())
-			.unwrap_or(false);
-
-		if StillAlive {
+			.unwrap_or(false)
+		{
 			dev_log!(
 				"cocoon",
 				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",

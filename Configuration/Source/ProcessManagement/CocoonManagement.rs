@@ -269,13 +269,12 @@ pub fn Record_Exit(Code:Option<i32>, Signal:Option<String>) {
 
 /// The last recorded exit, when the child has exited at least once.
 pub fn Last_Exit() -> Option<(Option<i32>, Option<String>)> {
-	let Guard = match LastExit.lock() {
+	(match LastExit.lock() {
 		Ok(Guard) => Guard,
 
 		Err(Poisoned) => Poisoned.into_inner(),
-	};
-
-	Guard.clone()
+	})
+	.clone()
 }
 
 /// Initializes the Cocoon sidecar manager unless spawning is disabled.

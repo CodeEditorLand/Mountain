@@ -534,10 +534,7 @@ pub async fn mountain_ipc_invoke(
 		true => {
 			match crate::Shim::SwallowMap::ShouldSwallow(&command) {
 				true => {
-					let Target =
-						crate::Shim::SwallowMap::GetRedirectTarget(&command);
-
-					match Target {
+					match crate::Shim::SwallowMap::GetRedirectTarget(&command) {
 						crate::Shim::SwallowMap::RedirectTarget::Mountain => {
 							// Handle directly in Rust - bypass Cocoon gRPC
 							match crate::Shim::NativeBus::handle(
@@ -732,8 +729,6 @@ pub async fn mountain_ipc_invoke(
 
 	let DispatchCommand = command.clone();
 
-	let DispatchArgs = Arguments;
-
 	// Bound to a name so the cancellation scope can wrap it without
 	// re-indenting the match below.
 
@@ -748,7 +743,7 @@ pub async fn mountain_ipc_invoke(
 
 		let command = DispatchCommand;
 
-		let Arguments = DispatchArgs;
+		let Arguments = Arguments;
 
 		// First cancellation boundary: a `Cancel` that arrived while the
 		// task sat in the scheduler queue stops the work before the match
@@ -3608,15 +3603,12 @@ pub async fn mountain_ipc_invoke(
 	// `done: <cmd> ok=... t_ns=...` on the way out. High-frequency commands
 	// skip both lines along with OTLP spans and PostHog capture.
 	if !IsHighFrequencyCommand {
-		let ElapsedNanos =
-			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart);
-
 		dev_log!(
 			"ipc",
 			"done: {} ok={} t_ns={}",
 			command,
 			!Result.is_err(),
-			ElapsedNanos
+			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart)
 		);
 	}
 

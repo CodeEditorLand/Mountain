@@ -109,14 +109,10 @@ pub(crate) fn BreakpointEntries(
 					|> Numbered))
 				|> Default);
 
-			let Column = M!(Raw |> Key("column") |> Numbered);
-
-			let Enabled = M!(Raw |> Key("enabled") |> Flagged |> Or(true));
-
 			Some(
 				crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry {
-					column:Column,
-					enabled:Enabled,
+					column:M!(Raw |> Key("column") |> Numbered),
+					enabled:M!(Raw |> Key("enabled") |> Flagged |> Or(true)),
 					id:ID,
 					kind:Kind,
 					line:Line,
@@ -146,12 +142,10 @@ pub(crate) async fn route(
 		// Cocoon so vscode.debug extension listeners see a live
 		// session.
 		Store::Vocabulary::IPC::Debug_Start_Debugging => {
-			let FolderURIStr = ArgStringOr(&Arguments, 0, "");
-
 			match crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
 				"Debug.Start",
 
-				json!([FolderURIStr, ArgVal(&Arguments, 1)]),
+				json!([ArgStringOr(&Arguments, 0, ""), ArgVal(&Arguments, 1)]),
 			) {
 				Some(EffectResult) => {
 					match EffectResult {

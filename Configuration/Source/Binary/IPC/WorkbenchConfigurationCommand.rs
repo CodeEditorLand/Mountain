@@ -49,7 +49,9 @@ pub async fn MountainGetWorkbenchConfiguration(
 		"[IPC] [WorkbenchConfig] Constructing sandbox configuration..."
 	);
 
-	let Config = InitializationData::ConstructSandboxConfiguration(
+	dev_log!("ipc", "[IPC] [WorkbenchConfig] Success. Returning payload.");
+
+	Ok(InitializationData::ConstructSandboxConfiguration(
 		&ApplicationHandle,
 		State.inner(),
 	)
@@ -58,9 +60,5 @@ pub async fn MountainGetWorkbenchConfiguration(
 		dev_log!("ipc", "[IPC] [WorkbenchConfig] Failed: {}", Error);
 
 		Error.to_string()
-	})?;
-
-	dev_log!("ipc", "[IPC] [WorkbenchConfig] Success. Returning payload.");
-
-	Ok(Config)
+	})?)
 }

@@ -203,18 +203,17 @@ async fn Install_From_Gallery(
 
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-	let Identifier = Id_From_Value(Extension).ok_or_else(|| {
-		String::from(
-			"extensions:installFromGallery requires an extension identifier",
-		)
-	})?;
-
 	ExtensionInstall::Fn(
 		ApplicationHandle.clone(),
 		RunTime.clone(),
 		vec![
 			crate::ExtensionManagement::Gallery::Download(
-				&Identifier,
+				&Id_From_Value(Extension).ok_or_else(|| {
+					String::from(
+						"extensions:installFromGallery requires an extension \
+						 identifier",
+					)
+				})?,
 				Extension.get("version").and_then(Value::as_str).unwrap_or(""),
 			)
 			.await?,

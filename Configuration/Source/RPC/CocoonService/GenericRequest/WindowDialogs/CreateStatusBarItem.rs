@@ -30,12 +30,10 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
-	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
-
 	match Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
 
-		json!({ "id": ID, "text": Text, "tooltip": M!(Params |> Key("tooltip") |> Texted |> Or("") |> Genic) }),
+		json!({ "id": ID, "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic), "tooltip": M!(Params |> Key("tooltip") |> Texted |> Or("") |> Genic) }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

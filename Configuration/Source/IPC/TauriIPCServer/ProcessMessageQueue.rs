@@ -65,12 +65,9 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 		}
 	}
 
-	let Remaining =
-		Server.message_queue.lock().map(|queue| queue.len()).unwrap_or(0);
-
 	dev_log!(
 		"ipc",
 		"[TauriIPCServer] Message queue processed, {} messages remaining",
-		Remaining
+		Server.message_queue.lock().map(|queue| queue.len()).unwrap_or(0)
 	);
 }

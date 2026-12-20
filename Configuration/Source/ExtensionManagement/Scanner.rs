@@ -305,13 +305,11 @@ pub async fn ScanDirectoryForExtensions(
 					// js-profile-table) publish English-only manifests with no
 					// placeholders - surfacing a warning there is misleading
 					// because the UI renders correctly with the raw fields.
-					let ManifestUsesPlaceholders =
-						ManifestContainsNLSPlaceholders(&ManifestValue);
 
 					match LoadNLSBundle(
 						&RunTime,
 						&PotentialExtensionPath,
-						ManifestUsesPlaceholders,
+						ManifestContainsNLSPlaceholders(&ManifestValue),
 					)
 					.await
 					{
@@ -565,7 +563,7 @@ async fn LoadNLSBundle(
 	let mut Resolved = Map::with_capacity(Object.len());
 
 	for (Key, RawValue) in Object {
-		let Text = match RawValue.as_str() {
+		match match RawValue.as_str() {
 			Some(s) => Some(s.to_string()),
 
 			_ => {
@@ -580,9 +578,7 @@ async fn LoadNLSBundle(
 					_ => None,
 				}
 			},
-		};
-
-		match Text {
+		} {
 			Some(t) => {
 				Resolved.insert(Key.clone(), Value::String(t));
 			},

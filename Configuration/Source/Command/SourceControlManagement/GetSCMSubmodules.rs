@@ -88,10 +88,8 @@ pub async fn GetSCMSubmodules(
 
 			let mut Field = Rest.split_whitespace();
 
-			let Commit = Field.next().unwrap_or("").to_string();
-
 			json!({
-				"commit": Commit,
+				"commit": Field.next().unwrap_or("").to_string(),
 				"path": Field.next().unwrap_or("").to_string(),
 				"ref": Line
 				.find('(')

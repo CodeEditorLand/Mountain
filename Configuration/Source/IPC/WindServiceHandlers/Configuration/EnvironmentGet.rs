@@ -38,11 +38,9 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Environment key must be a string".to_string())?;
 
-	let value = std::env::var(key).map_err(|Error| {
-		format!("Failed to get environment variable: {}", Error)
-	})?;
-
 	dev_log!("config", "env_get: {}", key);
 
-	Ok(json!(value))
+	Ok(json!(std::env::var(key).map_err(|Error| {
+		format!("Failed to get environment variable: {}", Error)
+	})?))
 }

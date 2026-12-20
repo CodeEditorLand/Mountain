@@ -95,11 +95,12 @@ pub fn Referenced(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 		let Text =
 			M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
-		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
-
 		let mut Found = Collector { Names:&mut Names };
 
-		syn::visit::Visit::visit_file(&mut Found, &Parsed);
+		syn::visit::Visit::visit_file(
+			&mut Found,
+			&M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue)),
+		);
 	}
 
 	match Names.is_empty() {

@@ -356,22 +356,14 @@ pub fn Fn() {
 	// back to defaults when the build ran outside that script.
 	// -------------------------------------------------------------------------
 	{
-		let NamedProfile = option_env!("Profile").unwrap_or("unknown");
-
-		let Workbench = option_env!("Pack").unwrap_or("Unknown");
-
-		let Bundle = option_env!("Bundle").unwrap_or("");
-
-		let Compiler = option_env!("Compiler").unwrap_or("default");
-
 		dev_log!(
 			"lifecycle",
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
-			NamedProfile,
-			Workbench,
-			Bundle,
-			Compiler
+			option_env!("Profile").unwrap_or("unknown"),
+			option_env!("Pack").unwrap_or("Unknown"),
+			option_env!("Bundle").unwrap_or(""),
+			option_env!("Compiler").unwrap_or("default")
 		);
 	}
 
@@ -386,7 +378,9 @@ pub fn Fn() {
 	// -------------------------------------------------------------------------
 	TraceStep!("[Boot] [Runtime] Building Tokio runtime...");
 
-	let Runtime = match tokio::runtime::Builder::new_multi_thread()
+	TraceStep!("[Boot] [Runtime] Tokio runtime built.");
+
+	(match tokio::runtime::Builder::new_multi_thread()
 		.enable_all()
 		.build()
 	{
@@ -395,17 +389,15 @@ pub fn Fn() {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
+
 				Error
 			);
 
 			return;
 		},
-	};
-
-	TraceStep!("[Boot] [Runtime] Tokio runtime built.");
-
-	Runtime.block_on(async {
+	}).block_on(async {
 		// ---------------------------------------------------------------------
 		// [Boot] [Args] Terminal queries (using CLIQuery module): `--version`
 		// and `--help` print and exit before telemetry or window work.
@@ -483,7 +475,9 @@ pub fn Fn() {
 				let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 				for (Index, Path) in InitialFolderPaths.iter().enumerate() {
-					let URI = M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
+
+
+					match WorkSpaceFolderStateDTO::New(M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
 						dev_log!(
 							"lifecycle",
 
@@ -493,15 +487,11 @@ pub fn Fn() {
 						);
 
 						continue;
-					}));
-
-					let Name = Path
+					})), Path
 						.file_name()
 						.and_then(|N| N.to_str())
 						.map(str::to_string)
-						.unwrap_or_else(|| Path.display().to_string());
-
-					match WorkSpaceFolderStateDTO::New(URI, Name, Index) {
+						.unwrap_or_else(|| Path.display().to_string()), Index) {
 						Ok(Dto) => Folders.push(Dto),
 						Err(Error) => {
 							dev_log!(
@@ -1201,7 +1191,8 @@ pub fn Fn() {
 			])
 			.build(tauri::generate_context!());
 
-		let App = M!(Take_Ok(Built, App, Error, {
+
+		M!(Take_Ok(Built, App, Error, {
 			dev_log!(
 				"lifecycle",
 
@@ -1211,9 +1202,7 @@ pub fn Fn() {
 			);
 
 			return;
-		}));
-
-		App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
+		})).run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
 				// Debug-only: log selected lifecycle events
 				if cfg!(debug_assertions) {
 					match &event {

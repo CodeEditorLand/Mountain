@@ -51,10 +51,12 @@ pub(crate) fn Fn(
 	let nonce = aead::Nonce::assume_unique_for_key({
 		let Eliminated:[u8; 12] = {
 			let Eliminated:&[u8] = &encrypted.nonce;
+
 			Eliminated
 		}
 		.try_into()
 		.map_err(|_| "Invalid nonce length".to_string())?;
+
 		Eliminated
 	});
 

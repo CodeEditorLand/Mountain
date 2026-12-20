@@ -642,11 +642,10 @@ fn Default_(
 	Name:&Ident,
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
-	let Any = Operation.Parameter.iter().any(|Each| Each.Default.is_some());
-
-	let All = Operation.Parameter.iter().all(|Each| Each.Default.is_some());
-
-	match (Any, All) {
+	match (
+		Operation.Parameter.iter().any(|Each| Each.Default.is_some()),
+		Operation.Parameter.iter().all(|Each| Each.Default.is_some()),
+	) {
 		(false, _) => return Ok(Token::new()),
 
 		(true, false) => {

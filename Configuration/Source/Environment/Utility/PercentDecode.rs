@@ -31,9 +31,7 @@ pub fn Fn(Input:&str) -> String {
 		if Bytes[I] == b'%' && I + 2 < Bytes.len() {
 			let High = HexDigit(Bytes[I + 1]);
 
-			let Low = HexDigit(Bytes[I + 2]);
-
-			match (High, Low) {
+			match (High, HexDigit(Bytes[I + 2])) {
 				(Some(H), Some(L)) => {
 					DecodedBytes.push(H * 16 + L);
 

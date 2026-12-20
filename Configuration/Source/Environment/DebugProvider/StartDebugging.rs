@@ -220,7 +220,7 @@ pub(crate) async fn Fn(
 	// workbench would land on the "session not found" path even though
 	// the adapter is alive and listening.
 
-	let Registered = Environment
+	match Environment
 		.ApplicationState
 		.Feature
 		.Debug
@@ -234,15 +234,15 @@ pub(crate) async fn Fn(
 			SideCarIdentifier:TargetSideCar.clone(),
 
 			StdinSender:AdapterStdinSender,
-		});
-
-	match Registered {
+		}) {
 		Err(RegError) => {
 			dev_log!(
 				"exthost",
+
 				"warn: [DebugProvider] Failed to register session '{}' in \
 				 DebugState: {}",
 				SessionID,
+
 				RegError
 			);
 		},
@@ -256,32 +256,34 @@ pub(crate) async fn Fn(
 	// payload mirrors VS Code's wire shape - extensions read
 	// `id`, `type`, `name`, and `configuration` off the session
 	// object passed to the listener.
-	let StartedMethod = format!(
-		"{}$onDidStartDebugSession",
-		Target::Enum::ExtHostDebug.GetTargetPrefix()
-	);
-
-	let StartedSession = json!({
-		"configuration": ResolvedConfig.clone(),
-		"id": SessionID.clone(),
-		"name": M!(ResolvedConfig |> Key("name") |> Texted |> Or(DebugType.as_str())),
-		"type": DebugType.clone(),
-	});
 
 	match IPCProvider
 		.SendNotificationToSideCar(
 			TargetSideCar.clone(),
-			StartedMethod,
-			json!([StartedSession]),
+
+			format!(
+		"{}$onDidStartDebugSession",
+
+		Target::Enum::ExtHostDebug.GetTargetPrefix()
+	),
+
+			json!([json!({
+		"configuration": ResolvedConfig.clone(),
+		"id": SessionID.clone(),
+		"name": M!(ResolvedConfig |> Key("name") |> Texted |> Or(DebugType.as_str())),
+		"type": DebugType.clone(),
+	})]),
 		)
 		.await
 	{
 		Err(error) => {
 			dev_log!(
 				"exthost",
+
 				"warn: [DebugProvider] StartDebugging notification failed for \
 				 '{}': {:?}",
 				SessionID,
+
 				error
 			);
 		},

@@ -46,9 +46,8 @@ pub async fn GetUserKeybindings(
 ) -> Result<Value, String> {
 	dev_log!("keybinding", "getting user keybindings for UI");
 
-	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
-
-	Ok(json!({ "keybindings": (match RunTime.Run(ReadFile(M!(ApplicationHandle
+	Ok(
+		json!({ "keybindings": (match ApplicationHandle.state::<Arc<Runtime>>().inner().clone().Run(ReadFile(M!(ApplicationHandle
 		.path()
 		.app_config_dir()
 
@@ -84,5 +83,6 @@ pub async fn GetUserKeybindings(
 
 		// Absent file is the normal first-run state.
 		Err(_) => Vec::new(),
-	}) }))
+	}) }),
+	)
 }

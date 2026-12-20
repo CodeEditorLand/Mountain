@@ -237,21 +237,26 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 		)
 	})?;
 
-	let Bytes = reqwest::Client::builder()
-		.user_agent(format!("Land/{}", Current_Version()))
-		.build()
-		.map_err(|Error| format!("update: client build failed: {Error}"))?
-		.get(Url)
-		.send()
-		.await
-		.map_err(|Error| format!("update: asset download failed: {Error}"))?
-		.bytes()
-		.await
-		.map_err(|Error| format!("update: asset body unreadable: {Error}"))?;
-
 	let Target = Directory.join(&SafeName);
 
-	tokio::fs::write(&Target, &Bytes).await.map_err(|Error| {
+	tokio::fs::write(
+		&Target,
+		&reqwest::Client::builder()
+			.user_agent(format!("Land/{}", Current_Version()))
+			.build()
+			.map_err(|Error| format!("update: client build failed: {Error}"))?
+			.get(Url)
+			.send()
+			.await
+			.map_err(|Error| format!("update: asset download failed: {Error}"))?
+			.bytes()
+			.await
+			.map_err(|Error| {
+				format!("update: asset body unreadable: {Error}")
+			})?,
+	)
+	.await
+	.map_err(|Error| {
 		format!("update: writing {} failed: {Error}", Target.display())
 	})?;
 
@@ -268,9 +273,7 @@ pub fn Cached_Installer() -> Option<PathBuf> {
 		.filter_map(|Each| Each.ok())
 		.filter(|Each| Each.path().is_file())
 		.filter_map(|Each| {
-			let Modified = Each.metadata().ok()?.modified().ok()?;
-
-			Some((Modified, Each.path()))
+			Some((Each.metadata().ok()?.modified().ok()?, Each.path()))
 		})
 		.max_by(|Left, Right| Left.0.cmp(&Right.0))
 		.map(|(_, Path)| Path)

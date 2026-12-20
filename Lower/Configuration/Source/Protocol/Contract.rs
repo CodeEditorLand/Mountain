@@ -82,12 +82,17 @@ pub fn Fn(
 	let Ours:BTreeSet<String> =
 		Provider.iter().map(|Each| Each.Wire.clone()).collect();
 
-	let MountainOnly:Vec<String> =
-		Ours.difference(&Declared).cloned().collect();
+	Ok((
+		{
+			let Eliminated:Vec<String> =
+				Ours.difference(&Declared).cloned().collect();
+			Eliminated
+		},
+		{
+			let Eliminated:Vec<String> =
+				Declared.difference(&Ours).cloned().collect();
 
-	Ok((MountainOnly, {
-		let Eliminated:Vec<String> =
-			Declared.difference(&Ours).cloned().collect();
-		Eliminated
-	}))
+			Eliminated
+		},
+	))
 }

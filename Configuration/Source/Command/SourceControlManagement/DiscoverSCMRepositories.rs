@@ -58,14 +58,12 @@ pub async fn DiscoverSCMRepositories(
 	let Repositories:Vec<Value> = Roots
 		.into_iter()
 		.map(|Root| {
-			let Name = Root
+			json!({
+				"name": Root
 				.file_name()
 				.and_then(|Each| Each.to_str())
 				.unwrap_or("")
-				.to_string();
-
-			json!({
-				"name": Name,
+				.to_string(),
 				"root": Root.to_string_lossy(),
 			})
 		})

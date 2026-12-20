@@ -77,12 +77,6 @@ pub async fn Fn(
 		Request.tree_item_handle
 	);
 
-	let Parameters = json!({
-		"handle": Handle,
-		"treeItemHandle": Request.tree_item_handle,
-		"viewId": Request.view_id,
-	});
-
 	// 15 s timeout: matches the Wind path. Cold tree-view scans on a
 	// multi-repo workspace (npm, gitlens) can exceed 5 s on first
 	// expansion. Empty response is returned on real hang so callers
@@ -90,7 +84,11 @@ pub async fn Fn(
 	let Reply = match SendRequest(
 		"cocoon-main",
 		"$provideTreeChildren".to_string(),
-		Parameters,
+		json!({
+			"handle": Handle,
+			"treeItemHandle": Request.tree_item_handle,
+			"viewId": Request.view_id,
+		}),
 		15000,
 	)
 	.await

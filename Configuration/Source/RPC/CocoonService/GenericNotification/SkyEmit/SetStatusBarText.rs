@@ -18,13 +18,11 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Update a status-bar item's text through `sky://statusbar/update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ItemID = M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 
 		"sky://statusbar/update",
 
-		json!({ "id": ItemID, "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }),
+		json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic), "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }),
 	);
 }

@@ -253,15 +253,16 @@ pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
 			continue;
 		}
 
-		let Body:Value = match Response.json().await {
-			Ok(Body) => Body,
+		if let Some(Extension) = To_Extension(&{
+			let Eliminated:Value = match Response.json().await {
+				Ok(Body) => Body,
 
-			Err(_) => {
-				continue;
-			},
-		};
-
-		if let Some(Extension) = To_Extension(&Body) {
+				Err(_) => {
+					continue;
+				},
+			};
+			Eliminated
+		}) {
 			Out.push(Extension);
 		}
 	}

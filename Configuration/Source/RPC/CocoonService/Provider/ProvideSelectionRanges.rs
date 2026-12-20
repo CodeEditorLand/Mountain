@@ -40,19 +40,23 @@ pub async fn Fn(
 ) -> Result<Response<ProvideSelectionRangesResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing selection ranges");
 
-	let DocumentURI = Url::parse(
-		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
-	)
-	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let Forward = Service.Environment.ProvideSelectionRanges(
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+		{
+			let Eliminated:Vec<Position::Struct> = Request
+				.positions
+				.iter()
+				.map(|P| {
+					Position::Struct { Column:P.character, LineNumber:P.line }
+				})
+				.collect();
 
-	let Forward = Service.Environment.ProvideSelectionRanges(DocumentURI, {
-		let Eliminated:Vec<Position::Struct> = Request
-			.positions
-			.iter()
-			.map(|P| Position::Struct { Column:P.character, LineNumber:P.line })
-			.collect();
-		Eliminated
-	});
+			Eliminated
+		},
+	);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideSelectionRanges", Forward).await,

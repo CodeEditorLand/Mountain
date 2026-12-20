@@ -185,19 +185,17 @@ impl CustomEditor::Trait for MountainEnvironment {
 			.inner()
 			.clone();
 
-		let RPCParameters = json!([
-			json!({
-				"resource": { "external": ResourceURI.to_string() },
-				"viewType": ViewType,
-			}),
-			0
-		]);
-
 		match ProxyCocoon(
 			&run_time,
 			Target::Enum::ExtHostCustomEditors,
 			"onSaveCustomDocument",
-			RPCParameters,
+			json!([
+				json!({
+					"resource": { "external": ResourceURI.to_string() },
+					"viewType": ViewType,
+				}),
+				0
+			]),
 			30_000,
 		)
 		.await

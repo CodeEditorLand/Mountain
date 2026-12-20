@@ -114,6 +114,7 @@ async fn UpdateConfigurationValueAndNotify(
 		match {
 			let Eliminated:Arc<dyn IPC::Provider::Trait> =
 				run_time.Environment.Require();
+
 			Eliminated
 		}
 		.SendNotificationToSideCar(

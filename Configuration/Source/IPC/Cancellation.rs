@@ -237,9 +237,8 @@ pub fn Admit(
 	// The in-flight count is tracked on the server: counting a tree by
 	// scanning it was O(in-flight) on every correlated request, and the
 	// sync `bbtree::BBTreeMap` has no `len()`.
-	let InFlightCount = Server.inflight_count.load(Ordering::Acquire);
 
-	if InFlightCount >= InflightLimit {
+	if Server.inflight_count.load(Ordering::Acquire) >= InflightLimit {
 		dev_log!(
 			"ipc",
 			"warn: [Cancellation] in-flight registry reached {} entries - \
@@ -328,11 +327,11 @@ pub fn BindCurrent(Target:Target) {
 	// per-request lock is taken.
 	let Slot = Registry.read(&ID, |_, Entry| Entry.Bound.clone());
 
-	let Slot = M!(Let_Some(Slot, Slot, {
+	match M!(Let_Some(Slot, Slot, {
 		return;
-	}));
-
-	match Slot.lock() {
+	}))
+	.lock()
+	{
 		Ok(mut Guard) => {
 			*Guard = Target;
 		},

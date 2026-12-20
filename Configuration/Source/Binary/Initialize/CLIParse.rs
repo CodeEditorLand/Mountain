@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 pub fn Parse() -> Option<PathBuf> {
 	{
 		let Eliminated:Vec<String> = std::env::args().collect();
+
 		Eliminated
 	}
 	.iter()
@@ -147,9 +148,7 @@ pub fn ParseWorkSpaceFolders() -> Vec<PathBuf> {
 			.unwrap_or(true)
 			&& let Ok(Cwd) = std::env::current_dir()
 		{
-			let IsFilesystemRoot = Cwd.parent().is_none();
-
-			if !IsFilesystemRoot {
+			if !Cwd.parent().is_none() {
 				Collected.push(WalkUpToProjectRoot(&Cwd));
 			}
 		}

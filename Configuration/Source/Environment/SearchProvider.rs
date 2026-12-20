@@ -691,17 +691,15 @@ impl Search::Trait for MountainEnvironment {
 					}
 
 					let Batch:Vec<Value> = {
-						let Guard = match Matches.lock() {
+						(match Matches.lock() {
 							Ok(Guard) => Guard,
 
 							Err(Poisoned) => Poisoned.into_inner(),
-						};
-
-						Guard
-							.iter()
-							.skip(Emitted)
-							.map(|Each| json!(Each))
-							.collect()
+						})
+						.iter()
+						.skip(Emitted)
+						.map(|Each| json!(Each))
+						.collect()
 					};
 
 					if !Batch.is_empty() {
@@ -720,7 +718,8 @@ impl Search::Trait for MountainEnvironment {
 		// the async executor would pin a tokio worker thread for the
 		// whole search AND make the task abort in `search:cancel`
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
-		let WalkResult = tokio::task::spawn_blocking(move || {
+
+		match tokio::task::spawn_blocking(move || {
 			for Folder in Folders {
 				if CancelFlag.as_ref().is_some_and(|F| {
 					F.load(std::sync::atomic::Ordering::Relaxed)
@@ -738,8 +737,6 @@ impl Search::Trait for MountainEnvironment {
 						// Symlinks: follow by default.
 						WalkBuilderInst.follow_links(FollowSymlinks);
 
-						let Walker = WalkBuilderInst.build_parallel();
-
 						let Matcher = WalkMatcher.clone();
 
 						let AllMatchesWalker = AllMatchesRef.clone();
@@ -752,7 +749,7 @@ impl Search::Trait for MountainEnvironment {
 
 						let CancelFlag = CancelFlag.clone();
 
-						Walker.run(move || {
+						WalkBuilderInst.build_parallel().run(move || {
 							let mut Searcher = SearcherBuilder::new()
 								.line_number(true)
 								.before_context(BeforeContext)
@@ -896,9 +893,8 @@ impl Search::Trait for MountainEnvironment {
 				}
 			}
 		})
-		.await;
-
-		match WalkResult {
+		.await
+		{
 			Err(Error) => {
 				dev_log!(
 					"search",

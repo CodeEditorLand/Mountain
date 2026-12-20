@@ -237,13 +237,20 @@ mod Test {
 				.expect("restore thread panicked")
 		);
 
-		let Title = Observer.read("explorer", |_, View| View.Title.clone());
+		assert_eq!(
+			Observer
+				.read("explorer", |_, View| View.Title.clone())
+				.flatten()
+				.as_deref(),
+			Some("Explorer")
+		);
 
-		let Description =
-			Observer.read("explorer", |_, View| View.Description.clone());
-
-		assert_eq!(Title.flatten().as_deref(), Some("Explorer"));
-
-		assert_eq!(Description.flatten().as_deref(), Some("Files"));
+		assert_eq!(
+			Observer
+				.read("explorer", |_, View| View.Description.clone())
+				.flatten()
+				.as_deref(),
+			Some("Files")
+		);
 	}
 }

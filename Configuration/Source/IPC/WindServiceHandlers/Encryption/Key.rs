@@ -42,13 +42,15 @@ pub fn Fn() -> Result<[u8; 32], String> {
 /// Computes `SHA-256("Land-Encryption-v1" + machine_id)`, or `None` when no
 /// machine id is available.
 fn ComputeKey() -> Option<[u8; 32]> {
-	let Input = format!("Land-Encryption-v1{}", ReadMachineID()?);
-
-	let Hash = digest(&SHA256, Input.as_bytes());
-
 	let mut Key = [0u8; 32];
 
-	Key.copy_from_slice(Hash.as_ref());
+	Key.copy_from_slice(
+		digest(
+			&SHA256,
+			format!("Land-Encryption-v1{}", ReadMachineID()?).as_bytes(),
+		)
+		.as_ref(),
+	);
 
 	Some(Key)
 }

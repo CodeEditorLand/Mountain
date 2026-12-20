@@ -208,9 +208,7 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 
 		let mode = metadata.permissions().mode();
 
-		let ro = mode & 0o222 == 0;
-
-		(ro, Some(mode & 0o777))
+		(mode & 0o222 == 0, Some(mode & 0o777))
 	};
 
 	#[cfg(not(unix))]
@@ -249,9 +247,7 @@ async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 
 	dev_log!("nativebus", "file:delete {}", path);
 
-	let metadata = tokio::fs::metadata(&path).await.ok();
-
-	match metadata {
+	match tokio::fs::metadata(&path).await.ok() {
 		Some(meta) => {
 			if meta.is_dir() {
 				tokio::fs::remove_dir_all(&path).await.map_err(|e| {
@@ -405,6 +401,7 @@ async fn HandleTerminal(
 					.state::<Arc<ApplicationRunTime>>()
 					.inner()
 					.clone();
+
 				Eliminated
 			}
 			.Environment

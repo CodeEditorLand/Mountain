@@ -150,13 +150,12 @@ fn DropQueue(SideCarIdentifier:&str) -> usize {
 
 /// Waits for the sidecar connection, then drains the queue in order.
 async fn Flush(SideCarIdentifier:String) {
-	let Connected = Client::WaitForClientConnection::Fn(
+	if !Client::WaitForClientConnection::Fn(
 		&SideCarIdentifier,
 		WaitBudgetMilliseconds,
 	)
-	.await;
-
-	if !Connected {
+	.await
+	{
 		let Dropped = DropQueue(&SideCarIdentifier);
 
 		if Dropped > 0 {

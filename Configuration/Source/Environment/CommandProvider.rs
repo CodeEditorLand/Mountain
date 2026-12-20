@@ -308,17 +308,16 @@ impl Executor::Trait for MountainEnvironment {
 				// immediately - callers never await a meaningful
 				// result from renderer commands. The event is caught by Sky's
 				// `InstallCommands.ts` bridge.
-				let IsRendererCommand = CommandIdentifier
-					.starts_with("workbench.action.")
+
+				if CommandIdentifier.starts_with("workbench.action.")
 					|| CommandIdentifier.starts_with("workbench.debug.")
 					|| CommandIdentifier.starts_with("workbench.scm.")
 					|| CommandIdentifier.starts_with("workbench.view.")
 					|| CommandIdentifier.starts_with("editor.action.")
 					|| CommandIdentifier.starts_with("vscode.diff")
 					|| CommandIdentifier.starts_with("vscode.preview")
-					|| CommandIdentifier.starts_with("vscode.openFolder");
-
-				if IsRendererCommand {
+					|| CommandIdentifier.starts_with("vscode.openFolder")
+				{
 					use tauri::Emitter;
 
 					// Re-use Sky's existing `sky://command/execute` channel so
@@ -408,15 +407,14 @@ impl Executor::Trait for MountainEnvironment {
 						CommandIdentifier
 					);
 
-					let ActivationResult = Client::SendRequest::Fn(
+					match Client::SendRequest::Fn(
 						&"cocoon-main".to_string(),
 						"$activateByEvent".to_string(),
 						json!({ "activationEvent": format!("onCommand:{}", CommandIdentifier) }),
 						30_000,
 					)
-					.await;
-
-					match ActivationResult {
+					.await
+					{
 						Err(Error) => {
 							dev_log!(
 								"commands",

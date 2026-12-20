@@ -21,13 +21,11 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 
-	let Method = M!(Params |> Key("method") |> Texted |> Or("") |> Genic);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 
 		"sky://webview/message",
 
-		json!({ "method": Method, "panelId": PanelID, "params": M!(Params |> Key("params") |> Clone |> Null) }),
+		json!({ "method": M!(Params |> Key("method") |> Texted |> Or("") |> Genic), "panelId": PanelID, "params": M!(Params |> Key("params") |> Clone |> Null) }),
 	);
 }

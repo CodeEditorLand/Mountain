@@ -91,13 +91,12 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 	fn visit_expr_field(&mut self, Node:&'ast syn::ExprField) {
 		// `Parameters.get` is a method call, but a field access on the same
 		// binding is still a codec read; record it so a rename is visible.
-		let Receiver = match &*Node.base {
+
+		match match &*Node.base {
 			syn::Expr::Path(Each) => Each.path.is_ident("Parameters"),
 
 			_ => false,
-		};
-
-		match Receiver {
+		} {
 			true => {
 				let Text = Node.member.to_token_stream().to_string();
 

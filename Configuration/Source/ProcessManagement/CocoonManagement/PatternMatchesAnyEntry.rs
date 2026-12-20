@@ -14,9 +14,7 @@
 
 /// Returns true when any entry matches the `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
-	let HasWildcard = Pattern.contains('*') || Pattern.contains('?');
-
-	if !HasWildcard {
+	if !(Pattern.contains('*') || Pattern.contains('?')) {
 		return Entries.iter().any(|E| E == Pattern);
 	}
 

@@ -28,11 +28,9 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ItemID = M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic);
-
 	match Environment
 		.ApplicationHandle
-		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }))
+		.emit("sky://statusbar/update", json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic), "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }))
 
 	{
 		Ok(()) => {

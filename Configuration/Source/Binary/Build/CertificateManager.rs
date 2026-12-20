@@ -295,11 +295,9 @@ impl CertificateManager {
 	) -> Result<Arc<ServerConfig>> {
 		// Check cache first
 		{
-			let Cached = self.server_certs.read(hostname, |_, cert_data| {
+			match self.server_certs.read(hostname, |_, cert_data| {
 				(cert_data.cert_pem.clone(), cert_data.server_config.clone())
-			});
-
-			match Cached {
+			}) {
 				Some((CertPem, ServerConfig)) => {
 					// Check if certificate is still valid
 					if !self.ShouldRenew(&CertPem) {
@@ -408,8 +406,6 @@ impl CertificateManager {
 		// and display.
 		let cert_der:Vec<u8> = server_cert_der.to_vec();
 
-		let key_der:Vec<u8> = server_key_der.to_vec();
-
 		// Clone for cert info extraction
 		let cert_der_for_info = cert_der.clone();
 
@@ -420,7 +416,11 @@ impl CertificateManager {
 		// Parse private key - owned data
 
 		let private_key = PrivateKeyDer::Pkcs8(
-			PrivatePkcs8KeyDer::try_from(key_der).map_err(|e| {
+			PrivatePkcs8KeyDer::try_from({
+				let Eliminated:Vec<u8> = server_key_der.to_vec();
+				Eliminated
+			})
+			.map_err(|e| {
 				anyhow::anyhow!("Failed to parse private key: {}", e)
 			})?,
 		);
@@ -488,24 +488,23 @@ impl CertificateManager {
 			anyhow::anyhow!("Failed to create keyring entry: {}", e)
 		})?;
 
-		let cert = match keyring_entry_cert.get_password() {
-			Ok(s) => s.into_bytes(),
-
-			Err(KeyringError::NoEntry) => return Ok(None),
-
-			Err(e) => return Err(e.into()),
-		};
-
-		let key = keyring_entry_key
-			.get_password()
-			.map_err(|e| {
-				anyhow::anyhow!("Failed to load CA key from keyring: {}", e)
-			})?
-			.into_bytes();
-
 		dev_log!("security", "CA certificate loaded from keyring");
 
-		Ok(Some((cert, key)))
+		Ok(Some((
+			match keyring_entry_cert.get_password() {
+				Ok(s) => s.into_bytes(),
+
+				Err(KeyringError::NoEntry) => return Ok(None),
+
+				Err(e) => return Err(e.into()),
+			},
+			keyring_entry_key
+				.get_password()
+				.map_err(|e| {
+					anyhow::anyhow!("Failed to load CA key from keyring: {}", e)
+				})?
+				.into_bytes(),
+		)))
 	}
 
 	/// Save CA certificate and key to keyring

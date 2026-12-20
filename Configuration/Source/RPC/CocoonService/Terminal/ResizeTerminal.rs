@@ -51,6 +51,7 @@ pub async fn Fn(
 	match {
 		let Eliminated:std::sync::Arc<dyn Terminal::Provider::Trait> =
 			Service.Environment.Require();
+
 		Eliminated
 	}
 	.ResizeTerminal(TerminalID.into(), Cols, Rows)

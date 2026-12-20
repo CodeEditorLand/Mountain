@@ -58,16 +58,14 @@ pub async fn Fn(
 		Request.pattern
 	);
 
-	let QueryValue = json!({
+	let Results = Service
+		.Environment
+		.TextSearch(json!({
 		"isCaseSensitive": false,
 		"isRegExp": false,
 		"isWordMatch": false,
 		"pattern": Request.pattern,
-	});
-
-	let Results = Service
-		.Environment
-		.TextSearch(QueryValue, json!({
+	}), json!({
 		"exclude": if Request.exclude.is_empty() { Value::Null } else { json!(Request.exclude) },
 		"include": if Request.include.is_empty() { Value::Null } else { json!(Request.include) },
 		"maxResults": 1000,

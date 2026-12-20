@@ -128,11 +128,9 @@ pub fn Managed(Raw:&Value) -> Value {
 	}
 
 	for Block in PresentBlocks {
-		let Present = Result.keys().any(|Key| {
+		if !Result.keys().any(|Key| {
 			Key.as_str() == Block || Key.starts_with(&format!("{Block}."))
-		});
-
-		if !Present {
+		}) {
 			Result.insert(Block.to_string(), Value::String("{}".to_string()));
 		}
 	}

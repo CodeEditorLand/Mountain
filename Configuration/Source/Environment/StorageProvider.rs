@@ -140,6 +140,7 @@ impl StorageWriteDebouncer {
 							let Eliminated:HashMap<String, Value> = StorageMap
 								.range_cloned::<String, _>(..)
 								.collect();
+
 							Eliminated
 						})
 						.await;
@@ -255,12 +256,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		Key:&str,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
-
 		dev_log!(
 			"storage",
 			"[StorageProvider] Getting value from {} scope for key: {}",
-			ScopeName,
+			(if IsGlobalScope { "Global" } else { "Workspace" }),
 			Key
 		);
 
@@ -431,12 +430,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		IsGlobalScope:bool,
 	) -> Result<Value, Error_Common::Enum> {
-		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
-
 		dev_log!(
 			"storage-verbose",
 			"[StorageProvider] Getting all values from {} scope.",
-			ScopeName
+			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
 		let StorageMap = if IsGlobalScope {
@@ -470,12 +467,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		FullState:Value,
 	) -> Result<(), Error_Common::Enum> {
-		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
-
 		dev_log!(
 			"storage-verbose",
 			"[StorageProvider] Setting all values for {} scope.",
-			ScopeName
+			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
 		let DeserializedState:HashMap<String, Value> =

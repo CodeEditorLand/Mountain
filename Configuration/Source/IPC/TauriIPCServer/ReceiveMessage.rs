@@ -98,9 +98,7 @@ fn BoundRegistry(Name:&str, Guard:&mut HashSet<(String, String)>) {
 /// True when the incoming envelope carries the `Cancel` variant, either as
 /// the typed command `Kind` or as the Cocoon `Type: "cancel"` request type.
 fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
-	let Kind = M!(Message.data |> Key("Kind") |> Texted);
-
-	match Kind {
+	match M!(Message.data |> Key("Kind") |> Texted) {
 		Some("Cancel") => true,
 
 		_ => {
@@ -244,14 +242,14 @@ pub(crate) async fn Fn(
 				// a spawned subprocess. A request that was admitted but has no
 				// cooperative stop is flagged and finishes; the completion
 				// below still settles the caller so it cannot hang.
-				let Stopped = crate::IPC::Cancellation::Consume(
+
+				match crate::IPC::Cancellation::Consume(
 					&app_handle,
 					&Message.channel,
 					&ID,
 				)
-				.await;
-
-				match Stopped {
+				.await
+				{
 					true => {
 						dev_log!(
 							"ipc",
@@ -272,30 +270,31 @@ pub(crate) async fn Fn(
 					},
 				}
 
-				let Completion = TauriIPCMessage {
-					channel:Message.channel.clone(),
+				match ipc_server
+					.EmitMessage(&TauriIPCMessage {
+						channel:Message.channel.clone(),
 
-					data:serde_json::json!({
-						"Cancelled": true,
-						"CorrelationId": ID,
-						"Error": "cancelled",
-						"Success": false,
-						"Timestamp": M!(std::time::SystemTime::now()
-							.duration_since(std::time::UNIX_EPOCH)
-							|> Map(|Each| Each.as_millis() as u64)
-							|> Default),
-						"Type": "response",
-					}),
+						data:serde_json::json!({
+							"Cancelled": true,
+							"CorrelationId": ID,
+							"Error": "cancelled",
+							"Success": false,
+							"Timestamp": M!(std::time::SystemTime::now()
+								.duration_since(std::time::UNIX_EPOCH)
+								|> Map(|Each| Each.as_millis() as u64)
+								|> Default),
+							"Type": "response",
+						}),
 
-					sender:Some("mountain".to_string()),
+						sender:Some("mountain".to_string()),
 
-					timestamp:M!(std::time::SystemTime::now()
+						timestamp:M!(std::time::SystemTime::now()
 						.duration_since(std::time::UNIX_EPOCH)
 						|> Map(|Each| Each.as_millis() as u64)
 						|> Default),
-				};
-
-				match ipc_server.EmitMessage(&Completion).await {
+					})
+					.await
+				{
 					Err(e) => {
 						dev_log!(
 							"ipc",

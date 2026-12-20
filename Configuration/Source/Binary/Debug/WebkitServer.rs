@@ -230,17 +230,16 @@ fn HandleConnection(
 		loop {
 			let mut line = String::new();
 
-			let n = reader.read_line(&mut line)?;
-
-			if n == 0 || line == "\r\n" {
+			if reader.read_line(&mut line)? == 0 || line == "\r\n" {
 				break;
 			}
 
 			match line.find(':') {
 				Some(idx) => {
-					let name = line[..idx].trim().to_uppercase();
-
-					headers.insert(name, line[idx + 1..].trim().to_string());
+					headers.insert(
+						line[..idx].trim().to_uppercase(),
+						line[idx + 1..].trim().to_string(),
+					);
 				},
 
 				None => {},
@@ -353,9 +352,7 @@ fn HandleConnection(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing js field")
 			})?;
 
-			let Target = parsed_body["target"].as_str().unwrap_or("renderer");
-
-			match Target {
+			match parsed_body["target"].as_str().unwrap_or("renderer") {
 				"extension-host" | "eh" | "cocoon" => {
 					ProxyToCocoon("POST", "/execute", &body)
 				},
@@ -450,8 +447,6 @@ fn HandleConnection(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let args = M!(parsed_body |> Key("args") |> Clone |> Or(json!([])));
-
 			let js = format!(
 				r#"(async function(){{
                     try {{
@@ -474,7 +469,7 @@ fn HandleConnection(
                       return JSON.stringify({{ ok: true, result: result ?? null }});
                     }} catch (e) {{ return JSON.stringify({{ ok:false, error: String(e?.stack||e) }}); }}
                 }})()"#,
-				args,
+				M!(parsed_body |> Key("args") |> Clone |> Or(json!([]))),
 				json!(id)
 			);
 
@@ -619,6 +614,7 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 	(200, {
 		let Eliminated:Value = serde_json::from_str(body_str)
 			.unwrap_or_else(|_| json!({"raw": body_str}));
+
 		Eliminated
 	})
 }

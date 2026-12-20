@@ -52,6 +52,7 @@ pub async fn Fn(
 
 	{
 		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+
 		Eliminated
 	}
 	.WriteFile(&PathBuf::from(path), content.as_bytes().to_vec(), true, true)

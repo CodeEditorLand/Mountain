@@ -120,10 +120,7 @@ fn Path_ContainsSegment(Path:&str, Needle:&str) -> bool {
 		while let Some(Hit) = Path[Start..].find(Needle) {
 			let Index = Start + Hit;
 
-			let PreviousIsSep =
-				Index == 0 || matches!(Bytes[Index - 1], b'/' | b'\\');
-
-			if PreviousIsSep
+			if (Index == 0 || matches!(Bytes[Index - 1], b'/' | b'\\'))
 				&& (match Bytes.get(Index + NeedleBytes.len()) {
 					None => true,
 

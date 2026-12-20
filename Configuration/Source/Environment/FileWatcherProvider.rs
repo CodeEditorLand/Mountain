@@ -374,11 +374,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			(Root.clone(), IsRecursive, Pattern.clone());
 
 		{
-			let Primary = state
+			match state
 				.DedupIndex
-				.read(&DedupKeyValue, |_, PrimaryHandle| PrimaryHandle.clone());
-
-			match Primary {
+				.read(&DedupKeyValue, |_, PrimaryHandle| PrimaryHandle.clone())
+			{
 				Some(PrimaryHandle) => {
 					let _ = state.Aliases.update_or_insert(
 						PrimaryHandle.clone(),
@@ -572,14 +571,13 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			Err(error) => {
 				let ErrorString = error.to_string().to_lowercase();
 
-				let IsBenignAbsent = ErrorString.contains("no path was found")
+				if ErrorString.contains("no path was found")
 					|| ErrorString.contains("no such file or directory")
 					|| ErrorString.contains("entity not found")
 					|| ErrorString.contains("path not found")
 					|| ErrorString.contains("os error 2")
-					|| !Root.exists();
-
-				if IsBenignAbsent {
+					|| !Root.exists()
+				{
 					dev_log!(
 						"filewatcher",
 						"[FileWatcherProvider] watch path absent (deferred) \
@@ -628,18 +626,15 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// Step 1: alias removal. If the handle was aliased to a primary,
 		// just remove it from the alias list and the lookup map. The OS
 		// watcher stays alive because the primary still owns it.
-		let MaybePrimary = state.HandleToPrimary.remove(&Handle);
 
-		match MaybePrimary {
+		match state.HandleToPrimary.remove(&Handle) {
 			Some(PrimaryHandle) => {
-				let Empty =
-					state.Aliases.update(&PrimaryHandle, |_, AliasList| {
-						AliasList.retain(|EntryHandle| EntryHandle != &Handle);
+				if state.Aliases.update(&PrimaryHandle, |_, AliasList| {
+					AliasList.retain(|EntryHandle| EntryHandle != &Handle);
 
-						AliasList.is_empty()
-					});
-
-				if Empty == Some(true) {
+					AliasList.is_empty()
+				}) == Some(true)
+				{
 					state.Aliases.remove(&PrimaryHandle);
 				}
 
@@ -662,9 +657,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// callers requesting a primary unregister while aliases still
 		// exist is unusual but not fatal; the alias entries simply
 		// stop receiving events.
-		let Removed = state.Entries.remove(&Handle).is_some();
 
-		if Removed {
+		if state.Entries.remove(&Handle).is_some() {
 			dev_log!(
 				"filewatcher",
 				"[FileWatcherProvider] Unregistered watcher handle={}",

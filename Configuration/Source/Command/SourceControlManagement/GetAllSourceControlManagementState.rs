@@ -40,15 +40,13 @@ pub async fn GetAllSourceControlManagementState(
 		.range_cloned::<u64, _>(..)
 		.collect::<std::collections::HashMap<_, _>>();
 
-	let Groups = State
+	Ok(json!({
+		"groups": State
 		.Feature
 		.Markers
 		.SourceControlManagementGroups
 		.range_cloned::<u64, _>(..)
-		.collect::<std::collections::HashMap<_, _>>();
-
-	Ok(json!({
-		"groups": Groups,
+		.collect::<std::collections::HashMap<_, _>>(),
 		"providers": Providers,
 		"resources": State
 		.Feature

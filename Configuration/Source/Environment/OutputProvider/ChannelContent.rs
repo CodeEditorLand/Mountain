@@ -138,7 +138,7 @@ fn AppendToChannel_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Mutated = Channels.update(ChannelIdentifier, |_, ChannelState| {
+	match Channels.update(ChannelIdentifier, |_, ChannelState| {
 		// Enforce total buffer size limit of 10MB per channel to
 		// prevent unbounded memory growth from excessive output
 		// accumulation.
@@ -155,9 +155,7 @@ where
 		}
 
 		ChannelState.Buffer.push_str(Value);
-	});
-
-	match Mutated {
+	}) {
 		Some(()) => {
 			// Build the payload after the latch is released: copying the
 			// appended text into JSON inside the update closure held the

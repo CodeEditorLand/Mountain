@@ -42,9 +42,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			|> Default
 	);
 
-	let PathBuf = std::path::Path::new(&Path);
-
-	if PathBuf.is_dir() {
+	if std::path::Path::new(&Path).is_dir() {
 		if Recursive {
 			tokio::fs::remove_dir_all(&Path).await
 		} else {

@@ -526,7 +526,8 @@ impl CocoonServiceImpl {
 						Some((scheme, _)) => {
 							// RFC 3986 scheme = ALPHA *( ALPHA / DIGIT / "+" /
 							// "-" / "." )
-							let is_scheme = scheme
+
+							if !(scheme
 								.as_bytes()
 								.first()
 								.is_some_and(|B| B.is_ascii_alphabetic())
@@ -535,9 +536,7 @@ impl CocoonServiceImpl {
 										|| B == b'+'
 										|| B == b'-'
 										|| B == b'.'
-								});
-
-							if !is_scheme {
+								})) {
 								// Colon inside a bare relative path - treat as
 								// a path
 								value

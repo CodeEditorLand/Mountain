@@ -85,10 +85,9 @@ pub async fn Fn(
 		let ExistingCount = Folders.len();
 
 		for (Index, Addition) in Request.additions.iter().enumerate() {
-			let URI =
-				Addition.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-			match url::Url::parse(URI) {
+			match url::Url::parse(
+				Addition.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+			) {
 				Ok(Parsed) => {
 					match WorkSpaceFolderStateDTO::New(
 						Parsed,

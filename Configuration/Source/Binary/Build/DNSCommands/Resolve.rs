@@ -54,9 +54,7 @@ pub fn dns_resolve(
 		});
 	}
 
-	let allowlist = vec!["update.editor.land."];
-
-	let is_allowed = allowlist.iter().any(|d| {
+	if !vec!["update.editor.land."].iter().any(|d| {
 		let test_domain = if domain.ends_with('.') {
 			domain.clone()
 		} else {
@@ -64,9 +62,7 @@ pub fn dns_resolve(
 		};
 
 		test_domain == *d || test_domain.ends_with(d)
-	});
-
-	if !is_allowed {
+	}) {
 		return Ok(DNSResolutionResult {
 			addresses:vec![],
 			domain:domain.clone(),

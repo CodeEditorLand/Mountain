@@ -89,11 +89,10 @@ pub async fn GetSCMBranches(
 			// treats an `origin/` prefix with no upstream as remote, so a
 			// local branch named `origin/...` without an upstream is
 			// misclassified.
-			let IsRemote = Upstream.is_none() && Name.starts_with("origin/");
 
 			json!({
 				"isCurrent": IsCurrent,
-				"isRemote": IsRemote,
+				"isRemote": (Upstream.is_none() && Name.starts_with("origin/")),
 				"name": Name,
 				"upstream": Upstream,
 			})

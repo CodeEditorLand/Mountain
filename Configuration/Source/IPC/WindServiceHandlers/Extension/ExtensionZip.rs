@@ -82,16 +82,19 @@ fn Add_Directory(
 						format!("extensions:zip: start_file failed: {Error}")
 					})?;
 
-				let Bytes = std::fs::read(&Path).map_err(|Error| {
-					format!(
-						"extensions:zip: reading {} failed: {Error}",
-						Path.display()
-					)
-				})?;
-
-				Writer.write_all(&Bytes).map_err(|Error| {
-					format!("extensions:zip: writing {} failed: {Error}", Name)
-				})?;
+				Writer
+					.write_all(&std::fs::read(&Path).map_err(|Error| {
+						format!(
+							"extensions:zip: reading {} failed: {Error}",
+							Path.display()
+						)
+					})?)
+					.map_err(|Error| {
+						format!(
+							"extensions:zip: writing {} failed: {Error}",
+							Name
+						)
+					})?;
 			},
 
 			_ => {},

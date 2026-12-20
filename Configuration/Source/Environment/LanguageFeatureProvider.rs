@@ -40,8 +40,9 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 /// Registers and unregisters language providers.
 mod Registration;
 
-/// Resolves the matching provider registration for a document.
-mod ProviderLookup;
+/// Resolves the matching provider registration for a document and exposes the
+/// generated `Water_Generated` surface/row resolution.
+pub mod ProviderLookup;
 
 /// Dispatches each LSP feature method to its child module.
 mod FeatureMethods;

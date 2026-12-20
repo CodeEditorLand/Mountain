@@ -79,14 +79,15 @@ pub async fn Fn(
 		.map(|V| V.is_object())
 		.unwrap_or(false)
 	{
-		let Query = Arguments.remove(0);
-
-		let Options = Arguments.first().cloned().unwrap_or(Value::Null);
-
 		let ClientID =
 			Arguments.get(1).and_then(Value::as_str).map(str::to_owned);
 
-		(Query, Options, ClientID, Arguments.get(2).and_then(Value::as_u64))
+		(
+			Arguments.remove(0),
+			Arguments.first().cloned().unwrap_or(Value::Null),
+			ClientID,
+			Arguments.get(2).and_then(Value::as_u64),
+		)
 	} else {
 		match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned) {
 			Some(Pattern) => {
@@ -175,7 +176,6 @@ pub async fn Fn(
 	// the options payload (`__searchId`). The provider's synchronous
 	// ripgrep walk polls the flag per entry - the task-level abort below
 	// only lands at an await point, which the walk never reaches.
-	let CancelFlag = Arc::new(std::sync::atomic::AtomicBool::new(false));
 
 	let CancellationFlags = RunTime
 		.Environment
@@ -184,7 +184,8 @@ pub async fn Fn(
 		.SearchCancellationFlags
 		.clone();
 
-	let _ = CancellationFlags.insert(SearchID, CancelFlag);
+	let _ = CancellationFlags
+		.insert(SearchID, Arc::new(std::sync::atomic::AtomicBool::new(false)));
 
 	// Publish the internal id so a `Cancel` envelope naming this request's
 	// correlation id can flip the flag the ripgrep walk polls per entry - and

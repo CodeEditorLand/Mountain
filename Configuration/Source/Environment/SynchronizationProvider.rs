@@ -173,15 +173,6 @@ impl Synchronization::Trait for MountainEnvironment {
 				}
 			})?;
 
-		let Data = Envelope.get("data").cloned().ok_or_else(|| {
-			Error_Common::Enum::IPCError {
-				Description:format!(
-					"sync snapshot {} has no data field",
-					Target.display()
-				),
-			}
-		})?;
-
 		dev_log!(
 			"workingcopy",
 			"[SyncProvider] PullUserData read {} bytes from {}",
@@ -189,6 +180,13 @@ impl Synchronization::Trait for MountainEnvironment {
 			Target.display()
 		);
 
-		Ok(Data)
+		Ok(Envelope.get("data").cloned().ok_or_else(|| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"sync snapshot {} has no data field",
+					Target.display()
+				),
+			}
+		})?)
 	}
 }

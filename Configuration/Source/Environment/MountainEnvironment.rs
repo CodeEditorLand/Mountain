@@ -459,14 +459,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				},
 
 				Err(Error) => {
-					let Name =
-						M!(Extension |> Key("name") |> Texted |> Or("?"));
-
 					dev_log!(
 						"lifecycle",
 						"warn: [ExtensionManagementService] Failed to parse \
 						 extension '{}': {}",
-						Name,
+						M!(Extension |> Key("name") |> Texted |> Or("?")),
 						Error
 					);
 				},
@@ -514,15 +511,12 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				std::ops::ControlFlow::Continue(())
 			});
 
-		let SerializedCount =
-			Extensions.iter().filter(|v| !v.is_null()).count();
-
 		dev_log!(
 			"lifecycle",
 			"[MountainEnvironment] GetExtensions: ScannedExtensions map={} \
 			 entries, serialized={} non-null",
 			GuardLen,
-			SerializedCount
+			Extensions.iter().filter(|v| !v.is_null()).count()
 		);
 
 		Ok(Extensions)
@@ -630,6 +624,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 									.iter()
 									.map(|e| Value::String(e.clone()))
 									.collect();
+
 								Eliminated
 							}),
 						);

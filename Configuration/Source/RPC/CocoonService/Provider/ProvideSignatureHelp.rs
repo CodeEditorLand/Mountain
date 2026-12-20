@@ -41,15 +41,13 @@ pub async fn Fn(
 ) -> Result<Response<ProvideSignatureHelpResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] Providing signature help");
 
-	let DocumentURI = Url::parse(
-		Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
-	)
-	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
-
 	let Position_ = Request.position.as_ref();
 
 	let Forward = Service.Environment.ProvideSignatureHelp(
-		DocumentURI,
+		Url::parse(
+			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+		)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
 		Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 

@@ -40,17 +40,17 @@ pub async fn Fn(
 		let First = M!(Arguments |> First |> Clone |> Default);
 
 		if First.is_object() {
-			let ID = M!(First |> Key("id") |> Numbered |> Default);
-
-			let C = M!(First |> Key("cols") |> Numbered |> Or(80)) as u16;
-
-			(ID, C, M!(First |> Key("rows") |> Numbered |> Or(24)) as u16)
+			(
+				M!(First |> Key("id") |> Numbered |> Default),
+				M!(First |> Key("cols") |> Numbered |> Or(80)) as u16,
+				M!(First |> Key("rows") |> Numbered |> Or(24)) as u16,
+			)
 		} else {
-			let ID = ArgU64(&Arguments, 0);
-
-			let C = ArgU64Or(&Arguments, 1, 80) as u16;
-
-			(ID, C, ArgU64Or(&Arguments, 2, 24) as u16)
+			(
+				ArgU64(&Arguments, 0),
+				ArgU64Or(&Arguments, 1, 80) as u16,
+				ArgU64Or(&Arguments, 2, 24) as u16,
+			)
 		}
 	};
 

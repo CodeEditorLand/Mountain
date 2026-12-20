@@ -267,3 +267,7 @@ unexpected_cfgs = { level = "warn", check-cfg = [
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "ProviderLookup"
+path = "Test/ProviderLookup.rs"

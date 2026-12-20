@@ -26,14 +26,10 @@ pub fn Fn(
 
 	ProvType:ProviderType::Enum,
 ) {
-	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0)) as u32;
-
-	let Selector = M!(Params |> Key("language_selector") |> Texted |> Or("*"));
-
 	Service.RegisterProvider(
-		Handle,
+		M!(Params |> Key("handle") |> Numbered |> Or(0)) as u32,
 		ProvType,
-		Selector,
+		M!(Params |> Key("language_selector") |> Texted |> Or("*")),
 		M!(Params |> Key("extension_id") |> Texted |> Or("")),
 	);
 }

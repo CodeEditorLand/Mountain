@@ -40,16 +40,14 @@ pub async fn Fn(
 		.get_webview_window("main")
 		.ok_or_else(|| String::from("openAuxiliaryWindow: no main window"))?;
 
-	let Url = Main.url().map_err(|Error| {
-		format!("openAuxiliaryWindow: main URL unavailable: {Error}")
-	})?;
-
 	let Label = format!("aux-{}", NEXT_AUX.fetch_add(1, Ordering::Relaxed));
 
 	let _Window = WebviewWindowBuilder::new(
 		&ApplicationHandle,
 		&Label,
-		WebviewUrl::External(Url),
+		WebviewUrl::External(Main.url().map_err(|Error| {
+			format!("openAuxiliaryWindow: main URL unavailable: {Error}")
+		})?),
 	)
 	.title("Land")
 	.inner_size(1280.0, 800.0)

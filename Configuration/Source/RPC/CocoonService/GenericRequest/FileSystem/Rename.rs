@@ -20,10 +20,11 @@ use Vine::Generated::GenericResponse;
 
 /// Rename the `from` path to `to`.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let From = M!(Params |> Key("from") |> Texted |> Or(""));
-
-	match tokio::fs::rename(From, M!(Params |> Key("to") |> Texted |> Or("")))
-		.await
+	match tokio::fs::rename(
+		M!(Params |> Key("from") |> Texted |> Or("")),
+		M!(Params |> Key("to") |> Texted |> Or("")),
+	)
+	.await
 	{
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 

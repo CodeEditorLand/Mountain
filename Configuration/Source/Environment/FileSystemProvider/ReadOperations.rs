@@ -48,15 +48,18 @@ pub(super) async fn ReadFileImpl(
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a file, not a directory
-	let metadata = fs::metadata(path).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(
-			error,
-			path.clone(),
-			"ReadFile.Stat",
-		)
-	})?;
 
-	if metadata.is_dir() {
+	if fs::metadata(path)
+		.await
+		.map_err(|error| {
+			Error_Common::Enum::FromStandardIOError(
+				error,
+				path.clone(),
+				"ReadFile.Stat",
+			)
+		})?
+		.is_dir()
+	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!("Cannot read directory as file: {}", path.display()),
@@ -188,12 +191,10 @@ pub(super) async fn ReadDirectoryImpl(
 				"ReadDirectory.NextEntry",
 			)
 		})? {
-		let file_name = entry_result.file_name().to_string_lossy().into_owned();
-
 		// Determine file type including symbolic link detection
 
 		entries.push((
-			file_name,
+			entry_result.file_name().to_string_lossy().into_owned(),
 			match entry_result.file_type().await {
 				Ok(ft) => {
 					if ft.is_symlink() {

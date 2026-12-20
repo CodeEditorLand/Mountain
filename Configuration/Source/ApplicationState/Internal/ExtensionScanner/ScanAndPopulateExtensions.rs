@@ -72,21 +72,17 @@ pub async fn Fn(
 					.await
 					{
 						Ok(Some(CachedMap)) => {
-							let CachedLen = CachedMap.len();
-
-							let PostWriteCount = {
-								_State.ScannedExtensions.SetAll(CachedMap);
-
-								_State.ScannedExtensions.Count()
-							};
-
 							dev_log!(
 								"extensions",
 								"[ExtensionScanner] Cache hit: {} extensions \
 								 loaded in <50ms (live scan skipped). State \
 								 has {} entries.",
-								CachedLen,
-								PostWriteCount
+								CachedMap.len(),
+								({
+									_State.ScannedExtensions.SetAll(CachedMap);
+
+									_State.ScannedExtensions.Count()
+								})
 							);
 
 							// The pre-baked manifest covers every bundled
@@ -277,6 +273,7 @@ pub async fn Fn(
 												.ok()
 											})
 											.collect();
+
 										Eliminated
 									},
 									Vec::new(),
@@ -287,7 +284,11 @@ pub async fn Fn(
 								// sidebar so
 								// the @installed view picks up the late merge.
 								for (Identifier, Description) in &Merged {
-									let Location = M!(Description
+									match BackgroundHandle.emit(
+										"sky://extensions/installed",
+										json!({
+											"identifier": Identifier,
+											"location": M!(Description
 										.ExtensionLocation
 										|> Str
 										|> Map(str::to_string)
@@ -296,13 +297,7 @@ pub async fn Fn(
 											|> Key("path")
 											|> Texted
 											|> Map(str::to_string)))
-										|> Default);
-
-									match BackgroundHandle.emit(
-										"sky://extensions/installed",
-										json!({
-											"identifier": Identifier,
-											"location": Location,
+										|> Default),
 											"version": Description.Version,
 										}),
 									) {
@@ -436,6 +431,7 @@ pub async fn Fn(
 				}
 			})
 			.collect();
+
 		Eliminated
 	})
 	.await;
@@ -479,22 +475,19 @@ pub async fn Fn(
 	// lock once for a pointer-swap so concurrent GetExtensions calls are not
 	// blocked during the N-insert loop (which was previously holding the lock
 	// for 100-500 ms on a cold filesystem with 94+ extensions).
-	let AllLen = All.len();
-
-	let PostWriteCount = {
-		_State.ScannedExtensions.SetAll(All); // move - no clone needed
-
-		_State.ScannedExtensions.Count()
-	};
 
 	dev_log!(
 		"extensions",
 		"[ExtensionScanner] Complete: {} extensions ({} paths ok, {} failed). \
 		 State has {} entries.",
-		AllLen,
+		All.len(),
 		SuccessfulScans,
 		FailedScans,
-		PostWriteCount
+		({
+			_State.ScannedExtensions.SetAll(All); // move - no clone needed
+
+			_State.ScannedExtensions.Count()
+		})
 	);
 
 	// Invalidate any getInstalled responses cached against the previous

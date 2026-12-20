@@ -71,12 +71,11 @@ impl CommandRelay for SkyCommandRelay {
 	/// Returns an error string when no `main` webview exists or the emit
 	/// fails.
 	fn Execute(&self, Id:&str, Args:Value) -> Result<(), String> {
-		let Window =
-			self.ApplicationHandle.get_webview_window("main").ok_or_else(
-				|| format!("relay '{}': no main webview to emit on", Id),
-			)?;
-
-		Window
+		self.ApplicationHandle
+			.get_webview_window("main")
+			.ok_or_else(|| {
+				format!("relay '{}': no main webview to emit on", Id)
+			})?
 			.emit("sky://command/execute", json!({ "args": Args, "id": Id }))
 			.map_err(|Error| format!("relay '{}' to Sky failed: {}", Id, Error))
 	}

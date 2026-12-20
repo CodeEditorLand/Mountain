@@ -111,12 +111,9 @@ impl ConfigurationBridge {
 		// Convert to Wind format using the service adapter
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
-		let wind_config =
-			service_adapter.ConvertToWindConfiguration(mountain_config).await?;
-
 		dev_log!("config", "[ConfigurationBridge] Wind configuration ready");
 
-		Ok(wind_config)
+		Ok(service_adapter.ConvertToWindConfiguration(mountain_config).await?)
 	}
 
 	/// Update configuration from Wind frontend
@@ -301,16 +298,6 @@ impl ConfigurationBridge {
 			"[ConfigurationBridge] Converting Wind config to Mountain format"
 		);
 
-		let machine_id = self.GenerateMachineID().await.unwrap_or_else(|e| {
-			dev_log!(
-				"config",
-				"warn: [ConfigurationBridge] Failed to generate machine ID: {}",
-				e
-			);
-
-			"wind-machine-fallback".to_string()
-		});
-
 		Ok(serde_json::json!({
 			"app_root": wind_config.app_root,
 			"arch": wind_config.arch,
@@ -318,7 +305,17 @@ impl ConfigurationBridge {
 			"home_dir": wind_config.profiles.home,
 			"is_packaged": wind_config.is_packaged,
 			"log_level": wind_config.log_level,
-			"machine_id": machine_id,
+			"machine_id": self.GenerateMachineID().await.unwrap_or_else(|e| {
+			dev_log!(
+				"config",
+
+				"warn: [ConfigurationBridge] Failed to generate machine ID: {}",
+
+				e
+			);
+
+			"wind-machine-fallback".to_string()
+		}),
 			"platform": wind_config.platform,
 			"session_id": self.GenerateSessionID().await.unwrap_or_else(|e| {
 			dev_log!(
@@ -554,12 +551,11 @@ impl ConfigurationBridge {
 		}
 
 		// Fallback: Generate a unique ID based on hostname and timestamp
-		let hostname = M!(M!(hostname::get() |> Context("Failed to get hostname"))?
-				|> Lossy);
 
 		Ok(format!(
 			"fallback-{}-{}",
-			hostname,
+			M!(M!(hostname::get() |> Context("Failed to get hostname"))?
+				|> Lossy),
 			M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
@@ -670,11 +666,6 @@ pub async fn get_configuration_data(
 			let mountain_config = bridge.GetMountainConfiguration().await?;
 
 			// Shape the configuration for the Wind frontend
-			let config_data = serde_json::json!({
-				"application": mountain_config.clone(),
-				"profile": mountain_config.clone(),
-				"workspace": mountain_config.clone()
-			});
 
 			dev_log!(
 				"config",
@@ -682,7 +673,11 @@ pub async fn get_configuration_data(
 				 successfully"
 			);
 
-			Ok(config_data)
+			Ok(serde_json::json!({
+				"application": mountain_config.clone(),
+				"profile": mountain_config.clone(),
+				"workspace": mountain_config.clone()
+			}))
 		},
 
 		None => Err("ApplicationRunTime not found".to_string()),

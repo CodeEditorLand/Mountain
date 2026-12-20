@@ -30,10 +30,11 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
-
 	match Environment
-		.ExecuteCommand(CommandID, M!(Params |> Key("arg") |> Clone |> Null))
+		.ExecuteCommand(
+			M!(Params |> Key("id") |> Texted |> Or("") |> Genic),
+			M!(Params |> Key("arg") |> Clone |> Null),
+		)
 		.await
 	{
 		Ok(V) => super::super::FileSystem::Ok::Fn(RequestID, &V),

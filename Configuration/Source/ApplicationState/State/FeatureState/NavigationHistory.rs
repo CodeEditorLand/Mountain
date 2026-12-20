@@ -59,9 +59,7 @@ impl Default for NavigationHistoryState {
 impl NavigationHistoryState {
 	/// Returns `true` if there is a previous location to navigate to.
 	pub fn CanGoBack(&self) -> bool {
-		let Stack = self.Stack.lock().len();
-
-		Stack > 0 && (*self.Index.lock()) > 0
+		self.Stack.lock().len() > 0 && (*self.Index.lock()) > 0
 	}
 
 	/// Returns `true` if there is a next location to navigate to.

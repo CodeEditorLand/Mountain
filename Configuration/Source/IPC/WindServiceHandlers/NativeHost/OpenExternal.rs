@@ -60,14 +60,13 @@ pub async fn Fn(
 	// If so, forward the URI to Cocoon so the extension can handle it.
 	let url_scheme = url_str.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
-	let registered_opener = RunTime
+	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.ExternalURIOpeners
-		.read(&url_scheme, |_, Opener| Opener.clone());
-
-	match registered_opener {
+		.read(&url_scheme, |_, Opener| Opener.clone())
+	{
 		Some(Reg) => {
 			dev_log!(
 				"lifecycle",
@@ -138,9 +137,7 @@ pub async fn Fn(
 		return Ok(Value::Bool(false));
 	}
 
-	let IsKnownScheme = AllowedSchemes.contains(&Scheme.as_str());
-
-	if !IsKnownScheme {
+	if !AllowedSchemes.contains(&Scheme.as_str()) {
 		dev_log!(
 			"lifecycle",
 			"[OpenExternal] unknown scheme '{}' - forwarding to OS anyway",
@@ -197,9 +194,7 @@ pub async fn Fn(
 		let mut last_error = String::new();
 
 		for handler in handlers.iter() {
-			let result = Command::new(handler).arg(url_str).output();
-
-			match result {
+			match Command::new(handler).arg(url_str).output() {
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", handler);
 

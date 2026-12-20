@@ -52,6 +52,7 @@ pub async fn Fn(
 
 	{
 		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+
 		Eliminated
 	}
 	.Copy(&PathBuf::from(source), &PathBuf::from(destination), false)

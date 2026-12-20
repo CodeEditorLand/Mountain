@@ -29,10 +29,7 @@ use serde_json::Value;
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
-	let MethodOpt =
-		Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string());
-
-	match MethodOpt {
+	match Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string()) {
 		None => {
 			Err("cocoon:request requires method string in slot 0".to_string())
 		},

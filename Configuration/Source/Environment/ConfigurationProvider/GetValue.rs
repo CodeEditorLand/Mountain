@@ -106,12 +106,13 @@ pub(super) async fn GetConfigurationValue(
 						Some(section_path) => {
 							// Check if the language block overrides this
 							// specific section key.
-							let top_key = section_path
-								.split('.')
-								.next()
-								.unwrap_or(section_path);
 
-							match lang_block.get(top_key) {
+							match lang_block.get(
+								section_path
+									.split('.')
+									.next()
+									.unwrap_or(section_path),
+							) {
 								Some(lang_value) => {
 									let remainder:Vec<&str> = section_path
 										.splitn(2, '.')

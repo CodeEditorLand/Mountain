@@ -546,24 +546,25 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let LeaderNotify = Arc::new(Notify::new());
 
-		let RoleResolved:SingleFlightRole = {
-			let Existing = FindFilesInFlight()
-				.update_or_insert(
-					CacheKey.clone(),
-					LeaderNotify.clone(),
-					|_, Existing, _| Existing.clone(),
-				)
-				.ok()
-				.flatten();
+		let LeaderNotify:Arc<Notify> = match {
+			let Eliminated:SingleFlightRole = {
+				let Existing = FindFilesInFlight()
+					.update_or_insert(
+						CacheKey.clone(),
+						LeaderNotify.clone(),
+						|_, Existing, _| Existing.clone(),
+					)
+					.ok()
+					.flatten();
 
-			match Existing {
-				Some(Existing) => SingleFlightRole::Follower(Existing),
+				match Existing {
+					Some(Existing) => SingleFlightRole::Follower(Existing),
 
-				None => SingleFlightRole::Leader(LeaderNotify),
-			}
-		};
-
-		let LeaderNotify:Arc<Notify> = match RoleResolved {
+					None => SingleFlightRole::Leader(LeaderNotify),
+				}
+			};
+			Eliminated
+		} {
 			SingleFlightRole::Follower(WaitNotify) => {
 				dev_log!(
 					"workspaces",
@@ -879,9 +880,8 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			// the dual emit is safe (event lands in renderer for the
 			// same-document case; on-disk writes happen for closed
 			// files only).
-			let IsOpen = DocumentMirror.Get(&URIString).is_some();
 
-			if !IsOpen {
+			if !DocumentMirror.Get(&URIString).is_some() {
 				match ApplyEditsToDisk(&URIString, &TextEdits).await {
 					Err(Error) => {
 						AnyFailure = true;
@@ -978,11 +978,8 @@ async fn ApplyEditsToDisk(
 
 		let NewText = M!(Edit |> Key("newText") |> Texted |> Or("") |> Genic);
 
-		let StartOffset =
-			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar);
-
 		WithOffsets.push((
-			StartOffset,
+			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar),
 			LinePosToOffset(&LineOffsets, &Original, EndLine, EndChar),
 			NewText,
 		));

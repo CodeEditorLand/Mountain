@@ -58,7 +58,7 @@ pub async fn Fn(
 
 	let RawArg = M!(Arguments |> First |> Clone |> Default);
 
-	let WorkSpacePath = match RawArg.as_object() {
+	match match RawArg.as_object() {
 		Some(URIObj) => {
 			// Serialised `vscode.URI` - prefer the `path` field.
 			M!(URIObj |> Key("path") |> Texted |> Map(str::to_string)).or_else(
@@ -87,9 +87,7 @@ pub async fn Fn(
 				}
 			})
 		},
-	};
-
-	match WorkSpacePath {
+	} {
 		Some(FilePath) => {
 			let FilePathBuf = std::path::PathBuf::from(&FilePath);
 
@@ -98,6 +96,7 @@ pub async fn Fn(
 					match {
 						let Eliminated:Result<serde_json::Value, _> =
 							serde_json::from_str(&Contents);
+
 						Eliminated
 					} {
 						Ok(Workspace) => {
@@ -171,6 +170,7 @@ pub async fn Fn(
 								})
 
 								|> Default);
+
 									Eliminated
 								},
 							);

@@ -39,7 +39,7 @@ pub async fn Fn(
 
 	let Handle = ApplicationHandle.clone();
 
-	let Joined = tokio::task::spawn_blocking(move || -> Option<String> {
+	match tokio::task::spawn_blocking(move || -> Option<String> {
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
 		match DefaultPath.as_deref() {
@@ -52,9 +52,8 @@ pub async fn Fn(
 
 		Builder.blocking_save_file().map(|P| P.to_string())
 	})
-	.await;
-
-	match Joined {
+	.await
+	{
 		Ok(Some(Path)) => Ok(json!({ "canceled": false, "filePath": Path })),
 
 		Ok(None) => Ok(json!({ "canceled": true })),

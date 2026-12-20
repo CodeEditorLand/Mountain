@@ -87,12 +87,11 @@ fn CommandOpenFile(
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Open File...");
 
-		let DialogResult = RunTime
+		match RunTime
 			.Run(ShowOpenDialog::Fn(None))
 			.await
-			.map_err(|Error| Error.to_string())?;
-
-		match DialogResult {
+			.map_err(|Error| Error.to_string())?
+		{
 			Some(Paths) => {
 				match Paths.first() {
 					Some(Path) => {
@@ -147,15 +146,16 @@ fn CommandFormatDocument(
 		let Options = json!({ "insertSpaces": true, "tabSize": 4 });
 
 		// 1. Get the formatting edits from the language feature provider.
-		let LanguageProvider:Arc<dyn Registry::Trait> =
-			RunTime.Environment.Require();
 
-		let EditsOption = LanguageProvider
-			.ProvideDocumentFormattingEdits(URI.clone(), Options)
-			.await
-			.map_err(|Error| Error.to_string())?;
-
-		match EditsOption {
+		match {
+			let Eliminated:Arc<dyn Registry::Trait> =
+				RunTime.Environment.Require();
+			Eliminated
+		}
+		.ProvideDocumentFormattingEdits(URI.clone(), Options)
+		.await
+		.map_err(|Error| Error.to_string())?
+		{
 			Some(Edits) => {
 				if Edits.is_empty() {
 					dev_log!(
@@ -167,17 +167,6 @@ fn CommandFormatDocument(
 				}
 
 				// 2. Convert the text edits into a WorkspaceEdit.
-				let WorkspaceEdit = Struct {
-					Edits:vec![(
-						serde_json::to_value(&URI)
-							.map_err(|Error| Error.to_string())?,
-						Edits
-							.into_iter()
-							.map(serde_json::to_value)
-							.collect::<Result<Vec<_>, _>>()
-							.map_err(|Error| Error.to_string())?,
-					)],
-				};
 
 				// 3. Apply the workspace edit.
 				dev_log!(
@@ -186,7 +175,17 @@ fn CommandFormatDocument(
 				);
 
 				RunTime
-					.Run(ApplyEdit::Fn(WorkspaceEdit))
+					.Run(ApplyEdit::Fn(Struct {
+						Edits:vec![(
+							serde_json::to_value(&URI)
+								.map_err(|Error| Error.to_string())?,
+							Edits
+								.into_iter()
+								.map(serde_json::to_value)
+								.collect::<Result<Vec<_>, _>>()
+								.map_err(|Error| Error.to_string())?,
+						)],
+					}))
 					.await
 					.map_err(|Error| Error.to_string())?;
 			},
@@ -409,17 +408,11 @@ fn CommandVSCodeOpen(
 					None => {
 						match M!(Object |> Key("scheme") |> Texted) {
 							Some(Scheme) if !Scheme.is_empty() => {
-								let Authority = M!(Object |> Key("authority") |> Texted |> Or(""));
-
-								let Path = M!(Object |> Key("path") |> Texted |> Or(""));
-
-								let Query = M!(Object |> Key("query") |> Texted |> Or(""));
-
 								Hosted::URL::Build(
 									Scheme,
-									Authority,
-									Path,
-									Query,
+									M!(Object |> Key("authority") |> Texted |> Or("")),
+									M!(Object |> Key("path") |> Texted |> Or("")),
+									M!(Object |> Key("query") |> Texted |> Or("")),
 									M!(Object |> Key("fragment") |> Texted |> Or("")),
 								)
 							},
@@ -458,10 +451,7 @@ fn CommandVSCodeOpen(
 			return Err("vscode.open requires a URI".to_string());
 		}
 
-		let IsFileLike =
-			URIString.starts_with("file:") || URIString.starts_with('/');
-
-		if IsFileLike {
+		if URIString.starts_with("file:") || URIString.starts_with('/') {
 			match ApplicationHandle.emit(
 				"sky://window/showTextDocument",
 				json!({ "uri": URIString }),
@@ -499,6 +489,7 @@ fn CommandVSCodeOpen(
 					} else {
 						Some(("xdg-open", vec![URIString.clone()]))
 					};
+
 				Eliminated
 			} {
 				Some((Bin, Args)) => {

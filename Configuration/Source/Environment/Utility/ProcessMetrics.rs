@@ -117,22 +117,23 @@ pub fn ResidentMegabytes() -> f64 {
 pub fn CpuPercent() -> f64 {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = match Command::new("ps")
-			.args(["-o", "%cpu=", "-p", &std::process::id().to_string()])
-			.output()
-		{
-			Ok(Output) => Output,
+		return String::from_utf8_lossy(
+			&(match Command::new("ps")
+				.args(["-o", "%cpu=", "-p", &std::process::id().to_string()])
+				.output()
+			{
+				Ok(Output) => Output,
 
-			Err(_) => {
-				return 0.0;
-			},
-		};
-
-		return String::from_utf8_lossy(&Output.stdout)
-			.split_whitespace()
-			.next()
-			.and_then(|Value| Value.parse::<f64>().ok())
-			.unwrap_or(0.0);
+				Err(_) => {
+					return 0.0;
+				},
+			})
+			.stdout,
+		)
+		.split_whitespace()
+		.next()
+		.and_then(|Value| Value.parse::<f64>().ok())
+		.unwrap_or(0.0);
 	}
 
 	#[cfg(target_os = "linux")]

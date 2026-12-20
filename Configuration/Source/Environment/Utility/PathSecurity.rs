@@ -126,7 +126,7 @@ pub fn Fn(
 	let CanonicalPathToCheck = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
-	let IsAllowed = FoldersGuard.iter().any(|Folder| {
+	if FoldersGuard.iter().any(|Folder| {
 		let FolderPath =
 			M!(Take_Ok_Or(Folder.URI.to_file_path(), P, _, return false));
 
@@ -139,9 +139,7 @@ pub fn Fn(
 			|| PathToCheck.starts_with(&CanonicalFolderPath)
 			|| CanonicalPathToCheck.starts_with(&FolderPath)
 			|| CanonicalPathToCheck.starts_with(&CanonicalFolderPath)
-	});
-
-	if IsAllowed {
+	}) {
 		Ok(())
 	} else {
 		// Surface the comparison details so a workspace-mismatch bug
@@ -315,12 +313,10 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 					];
 
 					for Root in BundleRoots {
-						let Normalised =
-							Cache::PathCanon::Canonicalize::Fn(&Root)
-								.unwrap_or(Root.clone());
-
-						if Candidate.starts_with(&Normalised)
-							|| PathToCheck.starts_with(&Root)
+						if Candidate.starts_with(
+							&Cache::PathCanon::Canonicalize::Fn(&Root)
+								.unwrap_or(Root.clone()),
+						) || PathToCheck.starts_with(&Root)
 						{
 							return true;
 						}

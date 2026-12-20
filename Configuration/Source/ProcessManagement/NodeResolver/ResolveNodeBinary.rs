@@ -47,9 +47,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 
 	let Found = ResolveUncached::Fn(ApplicationHandle);
 
-	let Version = QueryNodeVersion::Fn(&Found.Path);
-
-	match &Version {
+	match &QueryNodeVersion::Fn(&Found.Path) {
 		Some(Reported) => {
 			dev_log!(
 				"cocoon",

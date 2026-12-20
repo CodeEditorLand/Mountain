@@ -35,15 +35,13 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 		.map(|D| D.as_millis() as u64)
 		.unwrap_or(0);
 
-	let Ctime = Metadata
+	json!({
+		"ctime": Metadata
 		.created()
 		.ok()
 		.and_then(|T| T.duration_since(std::time::UNIX_EPOCH).ok())
 		.map(|D| D.as_millis() as u64)
-		.unwrap_or(Mtime);
-
-	json!({
-		"ctime": Ctime,
+		.unwrap_or(Mtime),
 		"mtime": Mtime,
 		"size": Size,
 		"type": FileType

@@ -122,7 +122,13 @@ pub mod Path;
 /// without it.
 #[cfg(feature = "Water_Generated")]
 pub mod Generated {
+	use Common::LanguageFeature::DTO::ProviderType;
+
 	include!("../Generated/Module.rs");
+
+	/// Generated `ProviderType` -> VS Code surface map
+	/// (`Configuration/Generated/ILanguageFeaturesService.rs`).
+	include!("../Generated/ILanguageFeaturesService.rs");
 
 	/// Active tile table emitted by Water
 	/// (`Configuration/Generated/Matrix.rs`).

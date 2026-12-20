@@ -89,13 +89,11 @@ pub async fn GetSCMRepositoryStatus(
 			Ok((0, Out, _)) => {
 				let mut Field = Out.split_whitespace();
 
-				let Behind = Field
-					.next()
-					.and_then(|Each| Each.parse::<u64>().ok())
-					.unwrap_or(0);
-
 				(
-					Behind,
+					Field
+						.next()
+						.and_then(|Each| Each.parse::<u64>().ok())
+						.unwrap_or(0),
 					Field
 						.next()
 						.and_then(|Each| Each.parse::<u64>().ok())
@@ -108,21 +106,23 @@ pub async fn GetSCMRepositoryStatus(
 
 	let StatusArgs:Vec<String> = vec!["status".into(), "--porcelain=v1".into()];
 
-	let Changed =
-		match RunGit::Fn("scm:status:porcelain", &StatusArgs, Some(&Cwd)).await
+	let RemoteArgs:Vec<String> =
+		vec!["remote".into(), "get-url".into(), "origin".into()];
+
+	Ok(json!({
+		"ahead": Ahead,
+		"behind": Behind,
+		"branch": Branch,
+		"changed": (match RunGit::Fn("scm:status:porcelain", &StatusArgs, Some(&Cwd)).await
 		{
 			Ok((0, Out, _)) => {
 				Out.lines().filter(|Line| !Line.trim().is_empty()).count()
 			},
 
 			_ => 0,
-		};
-
-	let RemoteArgs:Vec<String> =
-		vec!["remote".into(), "get-url".into(), "origin".into()];
-
-	let Remote =
-		match RunGit::Fn("scm:status:remote", &RemoteArgs, Some(&Cwd)).await {
+		}),
+		"detached": Detached,
+		"remote": (match RunGit::Fn("scm:status:remote", &RemoteArgs, Some(&Cwd)).await {
 			Ok((0, Out, _)) => {
 				let Url = Out.trim();
 
@@ -134,15 +134,7 @@ pub async fn GetSCMRepositoryStatus(
 			},
 
 			_ => None,
-		};
-
-	Ok(json!({
-		"ahead": Ahead,
-		"behind": Behind,
-		"branch": Branch,
-		"changed": Changed,
-		"detached": Detached,
-		"remote": Remote,
+		}),
 		"repository": Cwd,
 	}))
 }

@@ -77,10 +77,8 @@ pub async fn GetSCMTags(
 
 			let Name = Field.next().unwrap_or("").trim().to_string();
 
-			let Commit = Field.next().unwrap_or("").trim().to_string();
-
 			json!({
-				"commit": Commit,
+				"commit": Field.next().unwrap_or("").trim().to_string(),
 				"date": Field.next().unwrap_or("").trim().to_string(),
 				"name": Name,
 			})

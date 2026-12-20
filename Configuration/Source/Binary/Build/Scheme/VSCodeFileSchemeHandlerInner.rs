@@ -167,7 +167,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// / Linux absolute-path roots and serve straight from disk instead of
 	// trying to resolve them against `Sky/Target/` (where they do not
 	// exist).
-	let IsAbsoluteOSPath = [
+
+	if [
 		"Volumes/",
 		"Users/",
 		"Library/",
@@ -185,12 +186,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		"root/",
 	]
 	.iter()
-	.any(|Prefix| CleanPath.starts_with(Prefix));
-
-	if IsAbsoluteOSPath {
+	.any(|Prefix| CleanPath.starts_with(Prefix))
+	{
 		let AbsolutePath = format!("/{}", CleanPath);
-
-		let FilesystemPath = std::path::Path::new(&AbsolutePath);
 
 		dev_log!(
 			"scheme-assets",
@@ -205,7 +203,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		// `Accept-Encoding: br`. The open itself is the existence
 		// probe - `NotFound` is the miss path, so no separate
 		// `exists()` / `is_file()` stat() pair runs per request.
-		match Cache::AssetMemoryMap::LoadOrInsert::Fn(FilesystemPath) {
+		match Cache::AssetMemoryMap::LoadOrInsert::Fn(std::path::Path::new(
+			&AbsolutePath,
+		)) {
 			Ok(Entry) => {
 				let CacheControl = CacheControlFor(&CleanPath);
 
@@ -300,9 +300,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// Resolve against the frontendDist directory
 	// In production: embedded in the binary via asset_resolver
 	// In debug: fall back to filesystem read from Sky/Target
-	let AssetResult = AppHandle.asset_resolver().get(CleanPath.clone());
 
-	match AssetResult {
+	match AppHandle.asset_resolver().get(CleanPath.clone()) {
 		Some(Asset) => {
 			let Mime = MIMEFromExtension::Fn(&CleanPath);
 

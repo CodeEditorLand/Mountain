@@ -57,9 +57,11 @@ pub async fn Fn(
 		.iter()
 		.enumerate()
 		.filter_map(|(Index, F)| {
-			let URI = F.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
-
-			url::Url::parse(URI).ok().and_then(|Parsed| {
+			url::Url::parse(
+				F.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
+			)
+			.ok()
+			.and_then(|Parsed| {
 				WorkSpaceFolderStateDTO::New(Parsed, F.name.clone(), Index).ok()
 			})
 		})

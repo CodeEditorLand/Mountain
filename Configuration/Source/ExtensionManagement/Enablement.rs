@@ -206,7 +206,7 @@ pub fn Sync(Environment:&MountainEnvironment) {
 fn Extension_Value(Environment:&MountainEnvironment, Id:&str) -> Option<Value> {
 	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
-	let Found = match Collection.Get(Id) {
+	(match Collection.Get(Id) {
 		Some(Each) => Some(Each),
 
 		None => {
@@ -216,9 +216,8 @@ fn Extension_Value(Environment:&MountainEnvironment, Id:&str) -> Option<Value> {
 				.find(|(Key, _)| Key.eq_ignore_ascii_case(Id))
 				.map(|(_, Each)| Each)
 		},
-	};
-
-	Found.and_then(|Each| serde_json::to_value(Each).ok())
+	})
+	.and_then(|Each| serde_json::to_value(Each).ok())
 }
 
 /// Read ids from a JSON string, array of `{id}` or array of strings.

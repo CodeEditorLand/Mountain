@@ -354,15 +354,13 @@ pub(super) fn CollectDefaultConfigurations(
 			));
 
 			for (DottedKey, Schema) in properties {
-				let default =
-					M!(Let_Some(M!(Schema |> Key("default")), default, {
-						continue;
-					}));
-
 				InsertDottedDefault(
 					&mut default_config,
 					DottedKey,
-					default.clone(),
+					M!(Let_Some(M!(Schema |> Key("default")), default, {
+						continue;
+					}))
+					.clone(),
 				);
 			}
 		}

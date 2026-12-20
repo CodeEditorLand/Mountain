@@ -39,35 +39,37 @@ pub async fn Fn(
 		Request.text
 	);
 
-	let Entry = Struct {
-		AccessibilityInformation:None,
+	match Service
+		.Environment
+		.SetStatusBarEntry(Struct {
+			AccessibilityInformation:None,
 
-		BackgroundColor:None,
+			BackgroundColor:None,
 
-		Color:None,
+			Color:None,
 
-		Command:None,
+			Command:None,
 
-		EntryIdentifier:Request.item_id.clone(),
+			EntryIdentifier:Request.item_id.clone(),
 
-		ExtensionIdentifier:String::new(),
+			ExtensionIdentifier:String::new(),
 
-		HasTooltipProvider:false,
+			HasTooltipProvider:false,
 
-		IsAlignedLeft:true,
+			IsAlignedLeft:true,
 
-		ItemIdentifier:Request.item_id.clone(),
+			ItemIdentifier:Request.item_id.clone(),
 
-		Name:None,
+			Name:None,
 
-		Priority:None,
+			Priority:None,
 
-		Text:Request.text.clone(),
+			Text:Request.text.clone(),
 
-		Tooltip:None,
-	};
-
-	match Service.Environment.SetStatusBarEntry(Entry).await {
+			Tooltip:None,
+		})
+		.await
+	{
 		Ok(()) => {},
 
 		Err(Error) => {

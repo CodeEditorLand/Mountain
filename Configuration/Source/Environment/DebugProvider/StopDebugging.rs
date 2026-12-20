@@ -97,6 +97,7 @@ pub(crate) async fn Fn(
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
 		Eliminated
 	}
 	.SendNotificationToSideCar(

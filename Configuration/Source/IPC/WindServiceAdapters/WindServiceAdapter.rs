@@ -134,14 +134,19 @@ impl Struct {
 	pub async fn GetFileService(&self) -> Result<WindFileService, String> {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind file service");
 
-		let file_system_reader:Arc<dyn Reader::Trait> =
-			self.runtime.Environment.Require();
+		Ok(WindFileService::new(
+			{
+				let Eliminated:Arc<dyn Reader::Trait> =
+					self.runtime.Environment.Require();
+				Eliminated
+			},
+			{
+				let Eliminated:Arc<dyn Writer::Trait> =
+					self.runtime.Environment.Require();
 
-		Ok(WindFileService::new(file_system_reader, {
-			let Eliminated:Arc<dyn Writer::Trait> =
-				self.runtime.Environment.Require();
-			Eliminated
-		}))
+				Eliminated
+			},
+		))
 	}
 
 	/// Builds the Wind storage service from the runtime's storage provider.
@@ -155,6 +160,7 @@ impl Struct {
 		Ok(WindStorageService::new({
 			let Eliminated:Arc<dyn Storage::Provider::Trait> =
 				self.runtime.Environment.Require();
+
 			Eliminated
 		}))
 	}
@@ -174,6 +180,7 @@ impl Struct {
 		Ok(WindConfigurationService::new({
 			let Eliminated:Arc<dyn Configuration::Provider::Trait> =
 				self.runtime.Environment.Require();
+
 			Eliminated
 		}))
 	}

@@ -59,6 +59,7 @@ pub async fn Fn(
 	{
 		let Eliminated:Arc<dyn Configuration::Provider::Trait> =
 			RunTime.Environment.Require();
+
 		Eliminated
 	}
 	.UpdateConfigurationValue(

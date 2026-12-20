@@ -35,19 +35,15 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = M!(
-		Arguments
-			|> First
-			|> Texted
-			|> Require("workingCopy:setDirty requires uri")
-	)?;
-
-	RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.WorkingCopy
-		.SetDirty(URI, ArgBoolTrue(&Arguments, 1));
+	RunTime.Environment.ApplicationState.Feature.WorkingCopy.SetDirty(
+		M!(
+			Arguments
+				|> First
+				|> Texted
+				|> Require("workingCopy:setDirty requires uri")
+		)?,
+		ArgBoolTrue(&Arguments, 1),
+	);
 
 	Ok(Value::Null)
 }

@@ -201,14 +201,9 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 /// `(ExtensionID, Variable, Value)`. Missing fields surface as empty strings;
 /// the dispatcher discards calls whose ExtensionID is empty.
 pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
-	let ExtensionID =
-		M!(Payload |> Key("extensionId") |> Texted |> Or("") |> Genic);
-
-	let Variable = M!(Payload |> Key("variable") |> Texted |> Or("") |> Genic);
-
 	(
-		ExtensionID,
-		Variable,
+		M!(Payload |> Key("extensionId") |> Texted |> Or("") |> Genic),
+		M!(Payload |> Key("variable") |> Texted |> Or("") |> Genic),
 		M!(Payload |> Key("value") |> Texted |> Or("") |> Genic),
 	)
 }

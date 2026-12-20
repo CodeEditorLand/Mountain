@@ -73,15 +73,17 @@ pub async fn Fn(
 		.ProviderRegistration
 		.RegisterProvider(Handle, DTO);
 
-	let CreateData = json!({
-		"extensionId": Request.extension_id,
-		"handle": Handle,
-		"id": Request.scm_id,
-		"label": Request.scm_id,
-		"rootUri": null,
-	});
-
-	match Service.Environment.CreateSourceControl(CreateData).await {
+	match Service
+		.Environment
+		.CreateSourceControl(json!({
+			"extensionId": Request.extension_id,
+			"handle": Handle,
+			"id": Request.scm_id,
+			"label": Request.scm_id,
+			"rootUri": null,
+		}))
+		.await
+	{
 		Ok(_) => {},
 
 		Err(Error) => {

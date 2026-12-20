@@ -50,6 +50,7 @@ pub(super) async fn NotifyModelAdded(
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
 		Eliminated
 	}
 	.SendNotificationToSideCar(
@@ -128,6 +129,7 @@ pub(super) async fn NotifyModelChanged(
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
 		Eliminated
 	}
 	.SendNotificationToSideCar(
@@ -163,6 +165,7 @@ pub(super) async fn NotifyModelSaved(
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
 		Eliminated
 	}
 	.SendNotificationToSideCar(
@@ -198,6 +201,7 @@ pub(super) async fn NotifyModelRemoved(
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
 		Eliminated
 	}
 	.SendNotificationToSideCar(

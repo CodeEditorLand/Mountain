@@ -189,15 +189,13 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 					});
 
 				tokio::spawn(async move {
-					let Notification = serde_json::json!({
-						"handle": H2,
-						"message": Parsed,
-					});
-
 					match crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"webview.message".to_string(),
-						Notification,
+						serde_json::json!({
+							"handle": H2,
+							"message": Parsed,
+						}),
 					)
 					.await
 					{

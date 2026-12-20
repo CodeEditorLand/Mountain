@@ -31,11 +31,10 @@ pub async fn Fn(
 		Request.data.len()
 	);
 
-	let DataString = String::from_utf8_lossy(&Request.data).to_string();
-
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/data",
-		json!({ "data": DataString, "id": Request.terminal_id }),
+
+		json!({ "data": String::from_utf8_lossy(&Request.data).to_string(), "id": Request.terminal_id }),
 	);
 
 	Ok(Response::new(Empty {}))

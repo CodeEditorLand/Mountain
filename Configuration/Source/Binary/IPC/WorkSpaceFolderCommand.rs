@@ -88,30 +88,28 @@ pub async fn MountainWorkSpaceOpenFolder(
 		Vec::with_capacity(paths.len());
 
 	for (Index, Raw) in paths.iter().enumerate() {
-		let URI = if Raw.starts_with("file:") {
-			Url::parse(Raw).map_err(|Error| {
-				format!("Invalid file URL {}: {}", Raw, Error)
-			})?
-		} else {
-			let Path = PathBuf::from(Raw);
-
-			M!(Guard(
-				Path.is_dir(),
-				format!("Not a directory: {}", Path.display())
-			));
-
-			let Canonical = Path.canonicalize().unwrap_or(Path.clone());
-
-			Url::from_directory_path(&Canonical).map_err(|()| {
-				format!(
-					"Failed to build directory URL for {}",
-					Canonical.display()
-				)
-			})?
-		};
-
 		Folders.push(WorkSpaceFolderStateDTO::New(
-			URI,
+			if Raw.starts_with("file:") {
+				Url::parse(Raw).map_err(|Error| {
+					format!("Invalid file URL {}: {}", Raw, Error)
+				})?
+			} else {
+				let Path = PathBuf::from(Raw);
+
+				M!(Guard(
+					Path.is_dir(),
+					format!("Not a directory: {}", Path.display())
+				));
+
+				let Canonical = Path.canonicalize().unwrap_or(Path.clone());
+
+				Url::from_directory_path(&Canonical).map_err(|()| {
+					format!(
+						"Failed to build directory URL for {}",
+						Canonical.display()
+					)
+				})?
+			},
 			PathBuf::from(Raw)
 				.file_name()
 				.and_then(|N| N.to_str())

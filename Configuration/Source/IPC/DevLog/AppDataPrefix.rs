@@ -105,11 +105,10 @@ fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 
 		let IsDigit = Ch.is_ascii_digit();
 
-		let NeedBreak = !Current.is_empty()
+		if !Current.is_empty()
 			&& ((IsUpper && !PrevWasUpper)
-				|| (IsDigit != PrevWasDigit && !Current.is_empty()));
-
-		if NeedBreak {
+				|| (IsDigit != PrevWasDigit && !Current.is_empty()))
+		{
 			Words.push(std::mem::take(&mut Current));
 		}
 

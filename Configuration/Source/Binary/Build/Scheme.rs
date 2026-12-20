@@ -315,16 +315,15 @@ fn BuildCachedResponse(entry:CacheEntry) -> Response<Vec<u8>> {
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
 pub fn RegisterLandService(name:&str, port:u16) {
-	let registry = M!(Let_Some(GetServiceRegistry(), registry, {
+	M!(Let_Some(GetServiceRegistry(), registry, {
 		dev_log!(
 			"lifecycle",
 			"error: [Scheme] Service registry not initialized"
 		);
 
 		return;
-	}));
-
-	registry.register(name.to_string(), port, Some("/health".to_string()));
+	}))
+	.register(name.to_string(), port, Some("/health".to_string()));
 
 	dev_log!("lifecycle", "[Scheme] Registered service: {} -> {}", name, port);
 }

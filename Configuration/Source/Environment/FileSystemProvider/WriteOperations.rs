@@ -125,16 +125,17 @@ pub(super) async fn CreateDirectoryImpl(
 	match path.parent().filter(|p| !p.as_os_str().is_empty()) {
 		Some(parent_path) => {
 			if fs::try_exists(parent_path).await.unwrap_or(false) {
-				let parent_metadata =
-					fs::metadata(parent_path).await.map_err(|error| {
+				if fs::metadata(parent_path)
+					.await
+					.map_err(|error| {
 						Error_Common::Enum::FromStandardIOError(
 							error,
 							parent_path.to_path_buf(),
 							"CreateDirectory.ParentStat",
 						)
-					})?;
-
-				if parent_metadata.is_file() {
+					})?
+					.is_file()
+				{
 					return Err(Error_Common::Enum::InvalidArgument {
 						ArgumentName:"Path".to_string(),
 						Reason:format!(
@@ -150,13 +151,12 @@ pub(super) async fn CreateDirectoryImpl(
 		None => {},
 	}
 
-	let operation = if recursive {
+	(if recursive {
 		fs::create_dir_all(path).await
 	} else {
 		fs::create_dir(path).await
-	};
-
-	operation.map_err(|error| {
+	})
+	.map_err(|error| {
 		Error_Common::Enum::FromStandardIOError(
 			error,
 			path.clone(),
@@ -186,7 +186,7 @@ pub(super) async fn DeleteImpl(
 	// `use_trash` is ignored; deletion is direct.
 	match fs::metadata(path).await {
 		Ok(metadata) => {
-			let operation = if metadata.is_dir() {
+			(if metadata.is_dir() {
 				if recursive {
 					fs::remove_dir_all(path).await
 				} else {
@@ -194,9 +194,8 @@ pub(super) async fn DeleteImpl(
 				}
 			} else {
 				fs::remove_file(path).await
-			};
-
-			operation.map_err(|error| {
+			})
+			.map_err(|error| {
 				Error_Common::Enum::FromStandardIOError(
 					error,
 					path.clone(),

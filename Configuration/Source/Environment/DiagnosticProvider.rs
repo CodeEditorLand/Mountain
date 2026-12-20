@@ -123,7 +123,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			ChangedURIKeys.push(URIKey.clone());
 
-			let MarkersForEvent = match MarkersOption {
+			ChangedEntries.push(json!({
+				"markers": (match MarkersOption {
 				Some(Markers) => {
 					if Markers.is_empty() {
 						let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
@@ -136,7 +137,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 						let _ = DiagnosticsMap.update_or_insert(
 							Owner.clone(),
+
 							std::collections::HashMap::new(),
+
 							|_, OwnerMap, _| {
 								OwnerMap.insert(URIKey.clone(), Markers);
 							},
@@ -153,10 +156,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 					Vec::new()
 				},
-			};
-
-			ChangedEntries.push(json!({
-				"markers": MarkersForEvent,
+			}),
 				"uri": URIKey,
 			}));
 		}

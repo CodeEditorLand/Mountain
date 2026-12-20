@@ -19,12 +19,9 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Unregisters a command from notification parameters, discarding the result.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ExtensionID =
-		M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
-
 	let _ = Environment
 		.UnregisterCommand(
-			ExtensionID,
+			M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic),
 			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
 		)
 		.await;

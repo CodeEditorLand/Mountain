@@ -99,7 +99,6 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		Sync.UpdateSyncStatus().await;
 
 		// Per-cycle metrics for the dev log.
-		let sync_duration = sync_start.elapsed();
 
 		dev_log!(
 			"ipc",
@@ -107,7 +106,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			 errors, {:.2}ms",
 			success_count,
 			error_count,
-			sync_duration.as_millis()
+			sync_start.elapsed().as_millis()
 		);
 	}
 }

@@ -163,9 +163,11 @@ async fn LaunchAndConnectAir(
 		return Ok(());
 	}));
 
-	let AirPID = Child.id();
-
-	dev_log!("grpc", "[AirStart] Air spawned successfully (pid={:?})", AirPID);
+	dev_log!(
+		"grpc",
+		"[AirStart] Air spawned successfully (pid={:?})",
+		Child.id()
+	);
 
 	// Drain Air's stdout/stderr into Mountain's dev log so the user
 	// can diagnose Air-side issues from a single log stream.
@@ -216,12 +218,11 @@ async fn LaunchAndConnectAir(
 
 	// Connect via Vine. Air's gRPC server takes ~150 ms to become
 	// listenable; ConnectToSideCar handles the retry loop.
-	let SideCarIdentifier = "air-main".to_string();
 
 	let Address = format!("http://{}", AirGRPCAddress);
 
 	match Vine::Client::ConnectToSideCar::Fn(
-		SideCarIdentifier.clone(),
+		"air-main".to_string().clone(),
 		Address.clone(),
 	)
 	.await

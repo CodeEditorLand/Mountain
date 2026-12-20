@@ -67,12 +67,10 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 		// interaction could reach the install handler (lifecycle phase
 		// Ready). Firing `"*"` would over-activate lazy extensions.
 		for Event in ["onStartupFinished"] {
-			let ActivationParameters = json!({ "activationEvent": Event });
-
 			match crate::Vine::Client::SendRequest::Fn(
 				&CocoonSideCarIdentifier.to_string(),
 				"$activateByEvent".to_string(),
-				ActivationParameters,
+				json!({ "activationEvent": Event }),
 				CocoonDeltaTimeoutMilliseconds,
 			)
 			.await

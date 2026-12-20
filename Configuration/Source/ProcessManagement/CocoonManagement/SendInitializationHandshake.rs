@@ -50,7 +50,13 @@ pub(crate) async fn Fn(
 	sleep(Duration::from_millis(200)).await;
 
 	// Construct initialization payload
-	let MainInitializationData =
+
+	// Send initialization request with timeout
+
+	// Validate handshake response
+	match crate::Vine::Client::SendRequest::Fn(
+		SideCarIdentifier,
+		"InitializeExtensionHost".to_string(),
 		InitializationData::ConstructExtensionHostInitializationData(
 			Environment,
 		)
@@ -62,15 +68,7 @@ pub(crate) async fn Fn(
 					Error
 				),
 			}
-		})?;
-
-	// Send initialization request with timeout
-
-	// Validate handshake response
-	match crate::Vine::Client::SendRequest::Fn(
-		SideCarIdentifier,
-		"InitializeExtensionHost".to_string(),
-		MainInitializationData,
+		})?,
 		super::HandshakeTimeoutMilliseconds,
 	)
 	.await

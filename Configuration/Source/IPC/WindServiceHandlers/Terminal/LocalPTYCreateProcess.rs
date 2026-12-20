@@ -36,9 +36,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	match TerminalCreate(RunTime, Arguments).await {
 		Ok(Response) => {
-			let TerminalIDOption = M!(Response |> Key("id") |> Numbered);
-
-			match TerminalIDOption {
+			match M!(Response |> Key("id") |> Numbered) {
 				Some(TerminalID) if TerminalID > 0 => {
 					Ok(serde_json::json!(TerminalID))
 				},

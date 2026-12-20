@@ -326,6 +326,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		TerminalState.PTYMaster = Some({
 			let Eliminated: crate::ApplicationState::DTO::TerminalStateDTO::PtyMasterHandle = Arc::new(Mutex::new(PtyPair.master));
+
 			Eliminated
 		});
 
@@ -519,6 +520,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			match {
 				let Eliminated:Arc<dyn IPC::Provider::Trait> =
 					EnvironmentClone.Require();
+
 				Eliminated
 			}
 			.SendNotificationToSideCar(
@@ -730,7 +732,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			TerminalID
 		);
 
-		let SenderOption = self
+		match self
 			.ApplicationState
 			.Feature
 			.Terminals
@@ -738,9 +740,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.read(&TerminalID, |_, TerminalArc| {
 				TerminalArc.lock().PTYInputTransmitter.clone()
 			})
-			.flatten();
-
-		match SenderOption {
+			.flatten()
+		{
 			Some(Sender) => {
 				Sender.send(Text).await.map_err(|Error| {
 					Error_Common::Enum::IPCError {

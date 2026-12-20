@@ -204,11 +204,10 @@ pub(super) async fn UpdateConfigurationValue(
 					// {...} }`
 					let ScopeKey = format!("[{}]", LangID);
 
-					let LangScope = RootMap
+					match RootMap
 						.entry(ScopeKey.clone())
-						.or_insert_with(|| Value::Object(Map::new()));
-
-					match LangScope {
+						.or_insert_with(|| Value::Object(Map::new()))
+					{
 						Value::Object(LangMap) => {
 							if value.is_null() {
 								LangMap.remove(&key);

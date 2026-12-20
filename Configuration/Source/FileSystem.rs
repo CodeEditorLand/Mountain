@@ -283,6 +283,7 @@ impl TreeView::Provider::Trait for Struct {
 							)
 						})
 						.collect();
+
 					Eliminated
 				});
 			},

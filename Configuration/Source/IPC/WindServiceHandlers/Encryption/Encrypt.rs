@@ -46,11 +46,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.map_err(|E| format!("encrypt key: {E:?}"))?,
 	);
 
-	let Rng = SystemRandom::new();
-
 	let mut NonceBytes = [0u8; 12];
 
-	Rng.fill(&mut NonceBytes).map_err(|E| format!("encrypt rng: {E:?}"))?;
+	SystemRandom::new()
+		.fill(&mut NonceBytes)
+		.map_err(|E| format!("encrypt rng: {E:?}"))?;
 
 	let NonceVal = Nonce::assume_unique_for_key(NonceBytes);
 

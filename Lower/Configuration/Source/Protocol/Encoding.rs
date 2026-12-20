@@ -55,6 +55,7 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 			&{
 				let Eliminated:Vec<proc_macro2::TokenTree> =
 					Node.mac.tokens.clone().into_iter().collect();
+
 				Eliminated
 			},
 			self.Keys,
@@ -75,6 +76,7 @@ fn Keys(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
 					&{
 						let Eliminated:Vec<proc_macro2::TokenTree> =
 							Group.stream().into_iter().collect();
+
 						Eliminated
 					},
 					Out,

@@ -39,14 +39,12 @@ pub async fn Fn(
 	let provider:Arc<dyn Configuration::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let config = provider
+	dev_log!("config", "workbench config retrieved");
+
+	Ok(provider
 		.GetConfigurationValue(None, Overrides::Struct::default())
 		.await
 		.map_err(|Error| {
 			format!("Failed to get workbench configuration: {}", Error)
-		})?;
-
-	dev_log!("config", "workbench config retrieved");
-
-	Ok(config)
+		})?)
 }

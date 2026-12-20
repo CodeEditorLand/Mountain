@@ -93,11 +93,9 @@ impl State {
 	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 
-		let sender = guard.remove(id);
-
 		dev_log!("window", "[UIState] Pending UI request removed: {}", id);
 
-		sender
+		guard.remove(id)
 	}
 
 	/// Clears all pending user interface requests.

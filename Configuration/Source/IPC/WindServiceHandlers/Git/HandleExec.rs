@@ -41,14 +41,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				);
 			}));
 
-			let Argv =
-				M!(Obj |> Key("Arguments") |> Map(AsStringArray) |> Default);
-
-			let Cwd = M!(Obj |> Key("cwd") |> Texted |> Or("") |> Genic);
-
 			(
-				Argv,
-				Cwd,
+				M!(Obj |> Key("Arguments") |> Map(AsStringArray) |> Default),
+				M!(Obj |> Key("cwd") |> Texted |> Or("") |> Genic),
 				M!(Obj |> Key("operationId") |> Texted |> Or("") |> Genic),
 			)
 		},

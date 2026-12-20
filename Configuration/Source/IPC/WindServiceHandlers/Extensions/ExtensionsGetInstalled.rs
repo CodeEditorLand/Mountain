@@ -118,15 +118,12 @@ pub async fn Fn(
 		match InstalledCache[CacheSlot].lock().as_ref() {
 			Some((Generation, Cached)) => {
 				if *Generation == GenerationAtRead {
-					let Count =
-						M!(Cached |> Arrayed |> Map(|A| A.len()) |> Default);
-
 					dev_log!(
 						"extensions",
 						"extensions:getInstalled type={:?} returning {} \
 						 entries (cache hit, generation {})",
 						TypeFilter,
-						Count,
+						M!(Cached |> Arrayed |> Map(|A| A.len()) |> Default),
 						GenerationAtRead
 					);
 

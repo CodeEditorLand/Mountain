@@ -86,12 +86,11 @@ pub(crate) async fn Fn(
 	}
 
 	// Time the change for the log line below.
-	let change_duration = change_start.elapsed();
 
 	dev_log!(
 		"ipc",
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
-		change_duration.as_millis(),
+		change_start.elapsed().as_millis(),
 		change.change_id
 	);
 
