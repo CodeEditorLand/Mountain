@@ -44,7 +44,7 @@ pub(super) fn Configure_Tauri(
 		return Ok(());
 	}
 
-	let Version = Connective::Environment::Package_Boilerplate(Directives)?;
+	let Version = Compositional::Environment::Package_Boilerplate(Directives)?;
 
 	Directives.Watch("tauri.conf.json");
 
@@ -153,7 +153,7 @@ pub(super) fn Configure_Tauri(
 			// cargo links. Derive the collision from the manifest's own
 			// binary name and route the resource beside it instead of
 			// hardcoding a debug-only exception.
-			let BinaryName = Connective::Environment::Binary_Name(
+			let BinaryName = Compositional::Environment::Binary_Name(
 				std::path::Path::new("Cargo.toml"),
 			)
 			.unwrap_or_else(|| String::from("Mountain"));

@@ -32,7 +32,11 @@ pub(super) fn PrewarmEnvironment(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Out(
 		"Environment.rs",
-		&Connective::Environment::Prewarm(Directives, Environment, Discovered),
+		&Compositional::Environment::Prewarm(
+			Directives,
+			Environment,
+			Discovered,
+		),
 	)?;
 
 	Ok(())
