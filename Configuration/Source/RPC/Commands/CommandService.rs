@@ -1,26 +1,31 @@
 //! # Mountain::RPC::Commands::CommandService: command registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Command registration and execution service backed by an in-memory
-//! `commands` map, with `new`/`Default`.
+//! - `Struct`: command registry backed by a private `HashMap<String, String>`.
+//! - `new() -> Self` and `Default`: create an empty registry.
+//! - `MUST NOT` expose the map: `commands` is private and has no accessor
+//!   (mechanism: private field).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: registry only; execution validation belongs to
-//!   `CommandValidation`.
+//! - Does not register, find or execute commands: no method reads or writes
+//!   `commands`.
+//! - Does not validate input: that belongs to `CommandValidation`.
 use std::collections::HashMap;
 
-/// Command registration and execution service.
+/// Command registry backed by a private `commands` map.
 pub struct Struct {
+	/// In-memory command map; no method reads or writes it.
 	commands:HashMap<String, String>,
 }
 
-/// Creates a new command service.
 impl Struct {
+	/// Creates a new empty command registry.
 	pub fn new() -> Self { Self { commands:HashMap::new() } }
 }
 
 impl Default for Struct {
+	/// Returns an empty command registry.
 	fn default() -> Self { Self::new() }
 }

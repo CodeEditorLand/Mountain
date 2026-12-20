@@ -1,21 +1,24 @@
 //! # Mountain::RPC::Commands::CommandValidation: validation placeholder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Command-input validation service handle; currently a placeholder `Struct`
-//! with `new`/`Default`.
+//! - `Struct`: unit handle for command-input validation.
+//! - `new() -> Self` and `Default`: construct the handle.
+//! - `MUST NOT` perform validation: the type has no validation method
+//!   (mechanism: unit struct with only constructors).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: no validation logic yet.
-/// Command validation service handle.
+//! - Does not validate any command input: no check exists to call.
+/// Command validation handle; a unit struct with no validation logic.
 pub struct Struct;
 
-/// Creates a new `Struct`.
 impl Struct {
+	/// Creates a new validation handle.
 	pub fn new() -> Self { Self {} }
 }
 
 impl Default for Struct {
+	/// Returns a validation handle.
 	fn default() -> Self { Self::new() }
 }
