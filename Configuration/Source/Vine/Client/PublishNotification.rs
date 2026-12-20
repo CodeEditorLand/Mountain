@@ -1,20 +1,44 @@
-//! # Mountain::Vine::Client::PublishNotification: no-op fan-out stub
+//! # Mountain::Vine::Client::PublishNotification: fan out one notification
 //!
 //! ## Contract
 //!
-//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>) -> ()`: accepts the
-//!   arguments and returns without publishing, logging or touching state.
-//! - `MUST NOT` have an effect: the body is empty.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>)`: builds a
+//!   `Vine::Client::NotificationFrame::Struct` with a fresh sequence,
+//!   `Vine::DevLog::Now::Fn()` timestamp and direction `Outbound`, and sends
+//!   it on `Vine::Client::Shared::NOTIFICATION_BROADCAST` so every
+//!   `SubscribeNotifications` receiver sees it.
+//! - `MUST NOT` stall the producer: the broadcast `send` result is discarded
+//!   (no receivers simply drops the frame).
 //!
 //! ## Limits
 //!
-//! - Does not delegate to `Vine::Client::PublishNotification` (whose signature
-//!   also takes a direction) and does not reach broadcast subscribers; callers
-//!   needing fan-out use the Vine crate directly.
-//! - Nothing in Mountain calls this function; it is kept only for path
-//!   compatibility.
+//! - Does not send anything on the wire; use `SendNotification` for the gRPC
+//!   call (which publishes its own frame after the send succeeds).
+//! - Does not report dropped frames or lagging subscribers; Vine's recv loops
+//!   call `ReportNotificationLag` for that.
 
 use serde_json::Value;
 
-/// Accepts notification arguments and does nothing.
-pub fn Fn(_SideCarIdentifier:&str, _Method:&str, _Parameters:&Value) {}
+use Vine::{
+	Client::{NotificationFrame, Shared},
+	DevLog,
+};
+
+/// Publishes one outgoing notification frame on Vine's broadcast channel.
+pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
+	let Frame = NotificationFrame::Struct {
+		Direction:NotificationFrame::Direction::Outbound,
+
+		Method:Method.to_string(),
+
+		Parameters:Parameters.clone(),
+
+		Sequence:NotificationFrame::NextSequence(),
+
+		SideCarIdentifier:SideCarIdentifier.to_string(),
+
+		TimestampNanos:DevLog::Now::Fn(),
+	};
+
+	let _ = Shared::NOTIFICATION_BROADCAST.send(Frame);
+}

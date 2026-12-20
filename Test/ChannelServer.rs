@@ -25,8 +25,9 @@
 //!   unknown channel with `Unknown channel: <name>`.
 //! - `Workbench_Requested_Channels_Are_Registered`: every channel Rest's
 //!   compiled workbench requests via `getChannel("<name>")` is registered in
-//!   `Registry::CHANNELS` or documented in `Registry::KNOWN_UNSERVED` (no
-//!   undocumented gap).
+//!   `Registry::CHANNELS` (Mountain-served), listed in
+//!   `Registry::RENDERER_CHANNELS` (renderer-registered) or documented in
+//!   `Registry::KNOWN_UNSERVED` (no undocumented gap).
 //! - `Vanilla_IpcClient_Round_Trip`: drives Rest's real `IPCClient`/
 //!   `ChannelClient` (Node fixture `Test/Fixtures/ChannelClientRoundTrip.mjs`)
 //!   through the Rust `Server`: echo call resolves, unknown method and unknown
@@ -944,18 +945,25 @@ fn Workbench_Requested_Channels_Are_Registered() {
 	let Mut_Unserved:Vec<&str> =
 		Registry::KNOWN_UNSERVED.iter().map(|Row| Row.0).collect();
 
+	let Renderer_Owned:Vec<&str> = Registry::RENDERER_CHANNELS
+		.iter()
+		.map(|Row| Row.0)
+		.collect();
+
 	let Mut_Gaps:Vec<&str> = Requested
 		.iter()
 		.map(String::as_str)
 		.filter(|Name| {
-			!Registry::Has_Channel(Name) && !Mut_Unserved.contains(Name)
+			!Registry::Has_Channel(Name)
+				&& !Renderer_Owned.contains(Name)
+				&& !Mut_Unserved.contains(Name)
 		})
 		.collect();
 
 	assert!(
 		Mut_Gaps.is_empty(),
-		"undocumented workbench channels requested but not in Registry::CHANNELS \
-		 or Registry::KNOWN_UNSERVED: {:?}",
+		"undocumented workbench channels requested but not in Registry::CHANNELS, \
+		 Registry::RENDERER_CHANNELS or Registry::KNOWN_UNSERVED: {:?}",
 		Mut_Gaps
 	);
 
@@ -963,6 +971,14 @@ fn Workbench_Requested_Channels_Are_Registered() {
 		assert!(
 			!Registry::Has_Channel(Name),
 			"KNOWN_UNSERVED channel {} must not be registered",
+			Name
+		);
+	}
+
+	for (Name, _) in Registry::RENDERER_CHANNELS {
+		assert!(
+			!Registry::Has_Channel(Name),
+			"renderer-owned channel {} must not be served by Mountain",
 			Name
 		);
 	}

@@ -23,8 +23,10 @@
 //!   `update` onto `UpdateQueue` and stamps `LastBroadcast` in seconds.
 //! - `GetSyncStatus(&self) -> SyncStatus` and `GetCurrentUIState(&self) ->
 //!   UIStateSynchronization`: clone the stored state.
-//! - `StartSynchronization(self: Arc<Self>) -> Result<(), String>`: returns
-//!   `Ok(())` without spawning a task.
+//! - `StartSynchronization(self: Arc<Self>) -> Result<(), String>`: spawns the
+//!   document-sync (`SynchronizeDocuments`), UI-state (`SynchronizeUIState`)
+//!   and real-time update (`BroadcastRealTimeUpdates`) loops as background
+//!   tasks and returns `Ok(())`.
 //! - `RegisterCommands(_app:&mut tauri::App) -> Result<(), Box<dyn Error>>`:
 //!   logs and returns `Ok(())` without registering a command.
 //! - `InitializeWindAdvancedSync(app_handle:&tauri::AppHandle,
@@ -39,9 +41,10 @@
 //!
 //! ## Limits
 //!
-//! - `StartSynchronization` is a stub: it spawns nothing, so the private
-//!   `SynchronizeDocuments`, `SynchronizeUIState` and
-//!   `BroadcastRealTimeUpdates` loops have no caller.
+//! - The three sync loops run until the process exits; no stop handle is
+//!   returned. `BroadcastRealTimeUpdates` is a no-op while no subscriber is
+//!   registered, and `SynchronizeUIState` only re-reads Mountain's own UI
+//!   state (Wind pushes UI state through the update queue).
 //! - `RegisterCommands` registers nothing; the commands are registered by the
 //!   Tauri handler list.
 //! - A poisoned mutex is recovered by taking the inner guard (`Locked`), so a
@@ -351,11 +354,25 @@ impl WindAdvancedSync {
 }
 
 impl WindAdvancedSync {
-	/// Returns `Ok(())` without starting a task; the polling loops are stubs.
+	/// Spawns the document, UI-state and real-time update sync loops.
 	pub async fn StartSynchronization(self: Arc<Self>) -> Result<(), String> {
-		// Polling loops are stub implementations with all actual logic
-		// commented out. Do not spawn them until real implementations
-		// land - they would only burn CPU and flood the dev log.
+		dev_log!(
+			"ipc",
+			"[WindAdvancedSync] Starting document/UI/update sync loops"
+		);
+
+		let Documents = self.clone();
+
+		tokio::spawn(async move { Documents.SynchronizeDocuments().await });
+
+		let Ui = self.clone();
+
+		tokio::spawn(async move { Ui.SynchronizeUIState().await });
+
+		let Updates = self.clone();
+
+		tokio::spawn(async move { Updates.BroadcastRealTimeUpdates().await });
+
 		Ok(())
 	}
 
@@ -371,7 +388,7 @@ impl WindAdvancedSync {
 		loop {
 			interval.tick().await;
 
-			dev_log!("ipc", "[WindAdvancedSync] Synchronizing UI state");
+			dev_log!("ipc-verbose", "[WindAdvancedSync] Synchronizing UI state");
 
 			// Get UI state from Wind
 			let ui_state = self.GetUIState().await;

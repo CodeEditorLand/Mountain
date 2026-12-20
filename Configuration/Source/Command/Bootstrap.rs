@@ -16,8 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate registered commands: the validation step only logs, and
-//!   `ValidateCommandParameters` is not called.
+//! - `ValidateCommandParameters` runs at execution time in
+//!   `Environment::CommandProvider::ExecuteCommand`; the registration step
+//!   validates nothing beyond the handler table.
 //! - Tree-view registration ignores the `insert` result; a duplicate view id
 //!   overwrites silently.
 
@@ -508,27 +509,118 @@ fn CommandVSCodeOpen(
 	})
 }
 
-/// Parameter-validation stub: returns `Ok(())` for every command name.
+/// Validates the argument shape of a native command before its handler runs.
 ///
-/// Not called by `RegisterNativeCommands`; the match arms are placeholders
-/// for per-command checks.
-fn ValidateCommandParameters(
+/// `CommandProvider::ExecuteCommand` calls this for every `Native` handler and
+/// refuses invalid arguments with `CommandExecution` naming the command.
+///
+/// # Errors
+///
+/// Returns a message naming the command and the expected argument shape when
+/// the argument does not satisfy the command's contract.
+pub(crate) fn ValidateCommandParameters(
 	CommandName:&str,
 
-	Arguments:&Value,
+	Argument:&Value,
 ) -> Result<(), String> {
 	match CommandName {
-		"mountain.openFile"
-		| super::Registry::Id::workbench_action_files_openFile => {
-			// No specific validation needed for open file
-			Ok(())
+		super::Registry::Id::vscode_open | super::Registry::Id::vscode_openFolder => {
+			match Argument {
+				Value::String(Text) if !Text.is_empty() => Ok(()),
+
+				Value::Object(Object) => {
+					let Has_URI_Field = [
+						"external",
+						"path",
+						"scheme",
+						"authority",
+						"query",
+						"fragment",
+					]
+					.iter()
+					.any(|Key| {
+						Object
+							.get(*Key)
+							.is_some_and(|Each| Each.is_string() || Each.is_null())
+					});
+
+					if Has_URI_Field {
+						Ok(())
+					} else {
+						Err(format!(
+							"{} requires a URI (non-empty string or URI \
+							 components object with external/path/scheme)",
+							CommandName
+						))
+					}
+				},
+
+				_ => {
+					Err(format!(
+						"{} requires a URI (non-empty string or URI components \
+						 object)",
+						CommandName
+					))
+				},
+			}
 		},
 
-		super::Registry::Id::editor_action_formatDocument => {
-			// Ensure there's an active document
-			Ok(())
+		super::Registry::Id::setContext => match Argument {
+			Value::String(Key) if !Key.is_empty() => Ok(()),
+
+			_ => {
+				Err("setContext requires a non-empty string context key".to_string())
+			},
 		},
 
+		super::Registry::Id::workbench_action_files_save => match Argument {
+			Value::Null => Ok(()),
+
+			Value::String(Text) if !Text.is_empty() => Ok(()),
+
+			Value::Array(Items) => match Items.first() {
+				None | Some(Value::String(_)) => Ok(()),
+
+				_ => Err(
+					"workbench.action.files.save requires a URI string argument"
+						.to_string(),
+				),
+			},
+
+			Value::Object(Object) => {
+				let Has_URI = ["external", "uri", "path"]
+					.iter()
+					.any(|Key| Object.get(*Key).is_some_and(Value::is_string));
+
+				if Has_URI {
+					Ok(())
+				} else {
+					Err(
+						"workbench.action.files.save requires \
+						 { external | uri | path }"
+							.to_string(),
+					)
+				}
+			},
+
+			_ => {
+				Err(
+					"workbench.action.files.save requires a URI string, [uri] \
+					 or { external | uri }"
+						.to_string(),
+				)
+			},
+		},
+
+		// Parameterless native commands: any argument is ignored.
+		"mountain.helloWorld"
+		| "mountain.openFile"
+		| super::Registry::Id::workbench_action_files_openFile
+		| super::Registry::Id::editor_action_formatDocument
+		| super::Registry::Id::workbench_action_reloadWindow => Ok(()),
+
+		// Unknown/proxied commands have no local parameter contract; the
+		// registry lookup decides whether a handler exists.
 		_ => Ok(()),
 	}
 }
@@ -660,10 +752,12 @@ pub fn RegisterNativeCommands(
 	);
 
 	// --- Command Validation ---
-	dev_log!("commands", "[Bootstrap] Validating registered commands...");
-
-	// Validation is not implemented: the log below records the step without
-	// checking anything.
+	dev_log!(
+		"commands",
+		"[Bootstrap] Command validation runs at execution time \
+		 (ValidateCommandParameters); {} native commands registered.",
+		CommandCount
+	);
 
 	// --- Tree View Provider Registration ---
 	dev_log!(
@@ -722,4 +816,70 @@ pub fn RegisterNativeCommands(
 	);
 
 	Ok(())
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
+		use crate::Command::Registry::Id;
+
+		assert_eq!(
+			ValidateCommandParameters(Id::vscode_open, &json!("file:///tmp/a.rs")),
+			Ok(())
+		);
+
+		assert_eq!(
+			ValidateCommandParameters(
+				Id::vscode_open,
+				&json!({ "external": "file:///tmp/a.rs" })
+			),
+			Ok(())
+		);
+
+		assert!(ValidateCommandParameters(Id::vscode_open, &json!("")).is_err());
+
+		assert!(ValidateCommandParameters(Id::vscode_open, &json!(null)).is_err());
+
+		assert!(ValidateCommandParameters(Id::vscode_open, &json!({})).is_err());
+
+		assert_eq!(
+			ValidateCommandParameters(Id::setContext, &json!("inDebugMode")),
+			Ok(())
+		);
+
+		assert!(ValidateCommandParameters(Id::setContext, &json!("")).is_err());
+
+		assert!(ValidateCommandParameters(Id::setContext, &json!(42)).is_err());
+
+		assert_eq!(
+			ValidateCommandParameters(Id::workbench_action_files_save, &json!(null)),
+			Ok(())
+		);
+
+		assert_eq!(
+			ValidateCommandParameters(
+				Id::workbench_action_files_save,
+				&json!({ "external": "file:///tmp/a.rs" })
+			),
+			Ok(())
+		);
+
+		assert!(
+			ValidateCommandParameters(Id::workbench_action_files_save, &json!(7))
+				.is_err()
+		);
+
+		assert_eq!(
+			ValidateCommandParameters(Id::editor_action_formatDocument, &json!(null)),
+			Ok(())
+		);
+
+		assert_eq!(
+			ValidateCommandParameters("mountain.helloWorld", &json!({})),
+			Ok(())
+		);
+	}
 }

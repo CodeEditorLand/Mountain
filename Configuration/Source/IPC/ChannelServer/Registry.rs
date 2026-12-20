@@ -37,7 +37,7 @@ use tauri::AppHandle;
 use super::StorageChannel;
 
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
-pub const CHANNELS:[(&str, &str); 54] = [
+pub const CHANNELS:[(&str, &str); 56] = [
 	("auth", "auth"),
 	("configuration", "configuration"),
 	("debug", "debug"),
@@ -73,6 +73,7 @@ pub const CHANNELS:[(&str, &str); 54] = [
 	("output", "output"),
 	("policy", "policy"),
 	("process", "process"),
+	("profileStorageListener", "profileStorageListener"),
 	("remoteextensionsenvironment", "remoteextensionsenvironment"),
 	("request", "request"),
 	("search", "search"),
@@ -91,37 +92,33 @@ pub const CHANNELS:[(&str, &str); 54] = [
 	("userDataAutoSync", "userDataAutoSync"),
 	("userDataProfiles", "userDataProfiles"),
 	("watcher", "watcher"),
+	("webview", "webview"),
 	("workspaces", "workspaces"),
 ];
 
-/// Channels the vanilla workbench requests from `IMainProcessService` that
-/// Mountain does not serve yet (each entry documents why). Kept explicit so
-/// the requested-channel gate fails only on an undocumented channel.
-pub const KNOWN_UNSERVED:[(&str, &str); 5] = [
+/// Channels the vanilla workbench requests that Mountain does not serve and
+/// that are not renderer-registered; empty now that `webview` and
+/// `profileStorageListener` are served.
+pub const KNOWN_UNSERVED:&[(&str, &str)] = &[];
+
+/// Channels the vanilla workbench registers on its own process side
+/// (`registerChannel`); Mountain never serves them as a server, so the
+/// requested-channel gate accepts them as renderer-owned.
+pub const RENDERER_CHANNELS:&[(&str, &str)] = &[
 	(
 		"extensionRecommendationNotification",
-		"shared-process extension recommendation channel; Mountain has no \
-		 recommendation service yet",
-	),
-	(
-		"profileStorageListener",
-		"shared-process profile-storage change listener; Mountain has no profile \
-		 storage change broadcast yet",
+		"renderer registers it on the shared-process service (extension \
+		 recommendation notifications)",
 	),
 	(
 		"urlHandler",
-		"renderer-registered url handler channel (Mountain -> renderer); \
-		 Mountain's ChannelClient does not call it yet",
+		"renderer registers it on the main-process service; Mountain calls \
+		 it through ChannelServer::Request_Client",
 	),
 	(
 		"userDataSyncUtil",
-		"shared-process user-data sync formatting helper; Mountain has no \
-		 settings sync yet",
-	),
-	(
-		"webview",
-		"main-process WebviewChannel; Mountain has no main-process webview \
-		 management yet",
+		"renderer registers it on the shared-process service (user-data sync \
+		 helpers)",
 	),
 ];
 

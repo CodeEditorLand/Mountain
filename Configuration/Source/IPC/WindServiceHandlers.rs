@@ -71,6 +71,9 @@ pub mod Label;
 
 pub mod Lifecycle;
 
+/// Registered logger registry for `logger:registerLogger` / `getRegisteredLoggers`.
+pub mod LoggerRegistry;
+
 pub mod ManagedSettings;
 
 pub mod Model;
@@ -106,6 +109,9 @@ pub mod Workspaces;
 pub mod DispatchMatch;
 
 pub mod Utilities;
+
+/// Main-process `webview` channel (find-in-frame forwarding).
+pub mod Webview;
 
 // Thin forwarding wrappers: all dispatch logic lives in DispatchMatch.rs.
 

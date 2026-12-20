@@ -758,27 +758,91 @@ pub async fn mountain_ipc_invoke(
 				return Discard::Ack(Reason::New("Logger:Forwarded"));
 			},
 
-			Store::Vocabulary::IPC::Logger_Log | Store::Vocabulary::IPC::Logger_Info | Store::Vocabulary::IPC::Logger_Debug | Store::Vocabulary::IPC::Logger_Trace
-			| Store::Vocabulary::IPC::Logger_Flush | Store::Vocabulary::IPC::Logger_Set_Level
-			| Store::Vocabulary::IPC::Logger_Create_Logger | Store::Vocabulary::IPC::Logger_Register_Logger
-			| Store::Vocabulary::IPC::Logger_Deregister_Logger | Store::Vocabulary::IPC::Logger_Get_Registered_Loggers
-			| Store::Vocabulary::IPC::Logger_Set_Visibility
-			// Legacy log-service stubs: VS Code 1.87+ calls `log:registerLogger`
-			// / `log:createLogger` (short prefix) in addition to the `logger:*`
-			// family. Both are registered in Channel.rs so the "registered but no
-			// dispatch arm" error fired on every boot. Stub-ack here alongside the
-			// logger:* group.
-			| Store::Vocabulary::IPC::Log_Register_Logger | Store::Vocabulary::IPC::Log_Create_Logger
-			// Command registry stubs: side effects handled via gRPC
-			| Store::Vocabulary::IPC::Commands_Register_Command | Store::Vocabulary::IPC::Commands_Unregister_Command
-			| Store::Vocabulary::IPC::Commands_On_Did_Register_Command | Store::Vocabulary::IPC::Commands_On_Did_Execute_Command
-			// Configuration event stub
-			| Store::Vocabulary::IPC::Configuration_On_Did_Change
-			// Workspace event stubs: change delivery via Tauri events
-			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
-			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
+			// Logger message methods (hot path: every console.* becomes one
+			// IPC call): forward to `vscode-log` at the matching level.
+			Store::Vocabulary::IPC::Logger_Log | Store::Vocabulary::IPC::Logger_Info
+			| Store::Vocabulary::IPC::Logger_Debug | Store::Vocabulary::IPC::Logger_Trace => {
+				let Level = command.trim_start_matches("logger:");
 
-				return Discard::Ack(Reason::New("Stub:FastPathAck"));
+				let Message = LoggerMessage(&Arguments);
+
+				if !Message.is_empty() {
+					match Level {
+						"debug" => dev_log!("vscode-log", "[DEBUG] {}", Message),
+
+						"trace" => dev_log!("vscode-log", "[TRACE] {}", Message),
+
+						_ => dev_log!("vscode-log", "{}", Message),
+					}
+				}
+
+				return Discard::Ack(Reason::New("Logger:Forwarded"));
+			},
+
+			Store::Vocabulary::IPC::Logger_Flush => {
+				log::logger().flush();
+
+				return Discard::Ack(Reason::New("Logger:Flushed"));
+			},
+
+			Store::Vocabulary::IPC::Logger_Set_Level => {
+				Apply_Log_Level(&Arguments);
+
+				return Discard::Ack(Reason::New("Logger:LevelApplied"));
+			},
+
+			Store::Vocabulary::IPC::Logger_Create_Logger
+			| Store::Vocabulary::IPC::Logger_Register_Logger
+			| Store::Vocabulary::IPC::Log_Register_Logger
+			| Store::Vocabulary::IPC::Log_Create_Logger => {
+				LoggerRegistry::Register_From_Arguments(&Arguments);
+
+				return Discard::Ack(Reason::New("Logger:Registered"));
+			},
+
+			Store::Vocabulary::IPC::Logger_Deregister_Logger => {
+				LoggerRegistry::Deregister_From_Arguments(&Arguments);
+
+				return Discard::Ack(Reason::New("Logger:Deregistered"));
+			},
+
+			Store::Vocabulary::IPC::Logger_Get_Registered_Loggers => {
+				return Ok(json!(LoggerRegistry::List()));
+			},
+
+			Store::Vocabulary::IPC::Logger_Set_Visibility => {
+				return Discard::Ack(Reason::New("Logger:VisibilityAck"));
+			},
+
+			// Command registry notifications from Wind/Sky: the commands
+			// themselves live on the renderer/Cocoon side; Mountain records
+			// the notification and acks it.
+			Store::Vocabulary::IPC::Commands_Register_Command
+			| Store::Vocabulary::IPC::Commands_Unregister_Command => {
+				dev_log!("commands-verbose", "[Commands] {}", command);
+
+				return Discard::Ack(Reason::New("Commands:RegistryAck"));
+			},
+
+			Store::Vocabulary::IPC::Commands_On_Did_Register_Command
+			| Store::Vocabulary::IPC::Commands_On_Did_Execute_Command => {
+				return Discard::Ack(Reason::New("Commands:EventAck"));
+			},
+
+			// Configuration/workspace change notifications inbound from the
+			// renderer: acked explicitly (the renderer already owns the new
+			// value; Mountain emits its own change events when it mutates).
+			Store::Vocabulary::IPC::Configuration_On_Did_Change => {
+				dev_log!("config-verbose", "[Configuration] onDidChange");
+
+				return Discard::Ack(Reason::New("Configuration:EventAck"));
+			},
+
+			Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
+			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
+				dev_log!("workspaces-verbose", "[Workspaces] {}", command);
+
+				return Discard::Ack(Reason::New("Workspaces:EventAck"));
 			},
 
 			// Storage event + lifecycle Null-acks (storage:optimize
@@ -1199,9 +1263,11 @@ pub async fn mountain_ipc_invoke(
 				Discard::Ack(Reason::New("Logger:LevelApplied"))
 			},
 
-			// Return an empty array so the VS Code Output view can
-			// iterate the result without crashing on null.
-			Store::Vocabulary::IPC::Logger_Get_Registered_Loggers => Ok(json!([])),
+			// Return the registered logger resources so the VS Code Output
+			// view can iterate the result without crashing on null.
+			Store::Vocabulary::IPC::Logger_Get_Registered_Loggers => {
+				Ok(json!(LoggerRegistry::List()))
+			},
 
 			// File system commands - use native handlers with URI support.
 			//
@@ -1574,6 +1640,30 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("grove:") => {
 				Grove::Route(&command, &Arguments)
 					.unwrap_or_else(|| Err(format!("Unhandled grove command: {}", command)))
+			},
+
+			// Main-process `webview` channel (R5): find-in-frame requests are
+			// forwarded to the renderer as Tauri events; the renderer bridge
+			// performs the find and publishes `onFoundInFrame`.
+			command if command.starts_with("webview:") => {
+				Webview::Route(&ApplicationHandle, &command, &Arguments)
+					.unwrap_or_else(|| {
+						Err(format!(
+							"Method not found: webview.{}",
+							command.trim_start_matches("webview:")
+						))
+					})
+			},
+
+			// Profile-storage change listener: event-only channel
+			// (`onDidChange` is delivered through ChannelServer listeners);
+			// direct calls have no handler.
+			command if command.starts_with("profileStorageListener:") => {
+				Err(format!(
+					"Method not found: profileStorageListener.{} (event-only \
+					 channel)",
+					command.trim_start_matches("profileStorageListener:")
+				))
 			},
 
 			// Download channel - routed through Download
@@ -3738,6 +3828,55 @@ pub async fn mountain_ipc_invoke(
 	}
 
 	Result
+}
+
+/// Joins `logger:*` message arguments into one string: the first argument is
+/// the logger id, the rest are the message parts; a single string argument is
+/// the message itself.
+fn LoggerMessage(Arguments:&[Value]) -> String {
+	if Arguments.len() >= 2 {
+		let Tail:Vec<String> = Arguments
+			.iter()
+			.skip(1)
+			.filter_map(|Each| {
+				Each
+					.as_str()
+					.map(str::to_owned)
+					.or_else(|| serde_json::to_string(Each).ok())
+			})
+			.collect();
+
+		Tail.join(" ")
+	} else {
+		Arguments
+			.first()
+			.and_then(|Each| Each.as_str().map(str::to_owned))
+			.unwrap_or_default()
+	}
+}
+
+/// Maps VS Code's LogLevel enum (Off=0, Trace=1, Debug=2, Info=3, Warning=4,
+/// Error=5) onto the runtime log filter.
+fn Apply_Log_Level(Arguments:&[Value]) {
+	let Level = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+
+	let Filter = match Level {
+		0 => log::LevelFilter::Off,
+
+		1 => log::LevelFilter::Trace,
+
+		2 => log::LevelFilter::Debug,
+
+		3 => log::LevelFilter::Info,
+
+		4 => log::LevelFilter::Warn,
+
+		5 => log::LevelFilter::Error,
+
+		_ => log::LevelFilter::Info,
+	};
+
+	log::set_max_level(Filter);
 }
 
 /// Logs handler registration and returns `Ok(())`; handlers are registered by

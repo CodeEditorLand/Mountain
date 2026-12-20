@@ -37,7 +37,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	loop {
 		interval.tick().await;
 
-		dev_log!("lifecycle", "Synchronizing documents");
+		dev_log!("ipc-verbose", "Synchronizing documents");
 
 		// Circuit breaker: slow the interval after repeated apply failures.
 		let sync_start = std::time::Instant::now();
@@ -101,7 +101,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		// Per-cycle metrics for the dev log.
 
 		dev_log!(
-			"ipc",
+			"ipc-verbose",
 			"[WindAdvancedSync] Document sync completed: {} success, {} \
 			 errors, {:.2}ms",
 			success_count,

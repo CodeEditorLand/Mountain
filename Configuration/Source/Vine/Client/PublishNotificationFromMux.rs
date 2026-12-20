@@ -1,19 +1,23 @@
-//! # Mountain::Vine::Client::PublishNotificationFromMux: no-op mux stub
+//! # Mountain::Vine::Client::PublishNotificationFromMux: mux notification fan-out
 //!
 //! ## Contract
 //!
-//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>) -> ()`: accepts the
-//!   arguments and returns without publishing.
-//! - `MUST NOT` have an effect: the body is empty.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>)`: delegates to
+//!   `Vine::Client::PublishNotification::Fn` with direction `Outbound`, so
+//!   multiplexer-received notifications fan out on Vine's broadcast channel
+//!   like every other outgoing frame.
+//! - `MUST` keep the same broadcast semantics as `PublishNotification`
+//!   (fresh sequence, timestamp, dropped when no receiver).
 //!
 //! ## Limits
 //!
-//! - Does not delegate to a Vine multiplexer; notifications fan out through the
-//!   canonical Vine broadcast owned by the Vine crate.
-//! - Nothing in Mountain calls this function; it is kept only for path
-//!   compatibility.
+//! - Does not read from the multiplexer itself; the multiplexer calls this
+//!   after decoding a frame.
+//! - Does not report dropped frames or lagging subscribers.
 
 use serde_json::Value;
 
-/// Accepts multiplexer notification arguments and does nothing.
-pub(crate) fn Fn(_SideCarIdentifier:&str, _Method:&str, _Parameters:&Value) {}
+/// Publishes one multiplexer notification frame on Vine's broadcast channel.
+pub(crate) fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
+	super::PublishNotification::Fn(SideCarIdentifier, Method, Parameters);
+}

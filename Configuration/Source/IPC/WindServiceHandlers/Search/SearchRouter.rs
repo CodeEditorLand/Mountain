@@ -6,8 +6,9 @@
 //!   String>>`: dispatches `search:findInFiles`, `:textSearch`, `:searchText`
 //!   to `FindInFiles`; `search:findFiles`, `:fileSearch`, `:searchFile` to
 //!   `FindFiles`; `search:cancel` sets the cancellation flag and aborts the
-//!   active task; `search:clearCache` and `search:onDidChangeResult` are
-//!   stub-acks returning `null`.
+//!   active task; `search:clearCache` drops the find-files cache
+//!   (`WorkspaceProvider::ClearFindFilesCache`) and acks; `search:onDidChangeResult`
+//!   is the result-change subscription ack.
 //! - Refuses any other command by returning `None` (mechanism: `match` `_ =>
 //!   None`); `search:cancel` without an id is logged and ignored.
 //!
@@ -15,7 +16,8 @@
 //!
 //! - `search:cancel` returns `null` even when the id is unknown or already
 //!   finished; it does not report cancellation outcome.
-//! - Stub-acks perform no cache or result work.
+//! - `search:onDidChangeResult` only acks the subscription: result-change
+//!   events are pushed by the renderer/Cocoon search services, not Mountain.
 
 use std::sync::Arc;
 
@@ -119,12 +121,29 @@ pub(crate) async fn route(
 			)))
 		},
 
-		Store::Vocabulary::IPC::Search_Clear_Cache
-		| Store::Vocabulary::IPC::Search_On_Did_Change_Result => {
-			dev_log!("search", "{} (stub-ack)", _command);
+		Store::Vocabulary::IPC::Search_Clear_Cache => {
+			crate::Environment::WorkspaceProvider::ClearFindFilesCache();
+
+			dev_log!(
+				"search",
+				"{} cleared the find-files cache",
+				Store::Vocabulary::IPC::Search_Clear_Cache
+			);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
-				"Search:SearchRouter",
+				"Search:CacheCleared",
+			)))
+		},
+
+		Store::Vocabulary::IPC::Search_On_Did_Change_Result => {
+			dev_log!(
+				"search-verbose",
+				"{} subscription ack",
+				Store::Vocabulary::IPC::Search_On_Did_Change_Result
+			);
+
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Search:EventAck",
 			)))
 		},
 

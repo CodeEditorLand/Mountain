@@ -156,6 +156,22 @@ impl Executor::Trait for MountainEnvironment {
 					CommandIdentifier
 				);
 
+				// Validate the argument shape before running the handler:
+				// a missing URI / context key / save target refuses with
+				// `CommandExecution` instead of reaching the handler and
+				// failing later (or silently succeeding).
+				crate::Command::Bootstrap::ValidateCommandParameters(
+					&CommandIdentifier,
+					&Argument,
+				)
+				.map_err(|Reason| {
+					Error_Common::Enum::CommandExecution {
+						CommandIdentifier:CommandIdentifier.clone(),
+
+						Reason,
+					}
+				})?;
+
 				let RunTime:Arc<ApplicationRunTime> = self
 					.ApplicationHandle
 					.state::<Arc<ApplicationRunTime>>()
