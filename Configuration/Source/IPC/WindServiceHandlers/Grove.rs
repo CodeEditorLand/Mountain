@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Route(Command: &str, Arguments: &[Value]) -> Option<Result<Value, String>>`:
-//!   dispatches the Grove Spine commands:
-//!   - `grove:registerService`: parses a `ServiceRegistration` payload
-//!     (`{name, service_type, version, endpoint, capabilities, metadata}`, as
-//!     an object at `Arguments[0]` or a JSON string holding it) and answers a
+//! - `Route(Command: &str, Arguments: &[Value]) -> Option<Result<Value,
+//!   String>>`: dispatches the Grove Spine commands:
+//!   - `grove:registerService`: parses a `ServiceRegistration` payload (`{name,
+//!     service_type, version, endpoint, capabilities, metadata}`, as an object
+//!     at `Arguments[0]` or a JSON string holding it) and answers a
 //!     `ServiceRegistrationResult` (`{success, service_id, error, timestamp}`)
 //!     with a fresh `service_id`;
-//!   - `grove:updateService`: `{serviceId, registration}` replaces a
-//!     registered service's registration;
+//!   - `grove:updateService`: `{serviceId, registration}` replaces a registered
+//!     service's registration;
 //!   - `grove:heartbeat`: `{serviceId, timestamp?}` refreshes `last_seen`;
 //!   - `grove:unregisterService`: `{serviceId}` removes the service;
 //!   - `grove:getServiceInfo`: `{serviceId}` returns the stored registration or
@@ -133,7 +133,10 @@ fn Normalize_Service_Type(Value:Option<&Value>) -> Result<String, String> {
 			}
 		},
 
-		_ => Err("registration.service_type must be a string or number".to_string()),
+		_ => {
+			Err("registration.service_type must be a string or number"
+				.to_string())
+		},
 	}
 }
 
@@ -147,16 +150,15 @@ fn Normalize_Registration(Raw:&Value) -> Result<Value, String> {
 		.get("name")
 		.and_then(Value::as_str)
 		.filter(|Name| !Name.is_empty())
-		.ok_or_else(|| "registration.name must be a non-empty string".to_string())?
+		.ok_or_else(|| {
+			"registration.name must be a non-empty string".to_string()
+		})?
 		.to_string();
 
 	let Service_Type = Normalize_Service_Type(Object.get("service_type"))?;
 
-	let Version = Object
-		.get("version")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Version =
+		Object.get("version").and_then(Value::as_str).unwrap_or("").to_string();
 
 	let Endpoint = Object
 		.get("endpoint")
@@ -171,18 +173,17 @@ fn Normalize_Registration(Raw:&Value) -> Result<Value, String> {
 			Items
 				.iter()
 				.map(|Item| {
-					Item
-						.as_str()
-						.map(str::to_string)
-						.ok_or_else(|| {
-							"registration.capabilities must be strings".to_string()
-						})
+					Item.as_str().map(str::to_string).ok_or_else(|| {
+						"registration.capabilities must be strings".to_string()
+					})
 				})
 				.collect::<Result<Vec<String>, String>>()?
 		},
 
 		_ => {
-			return Err("registration.capabilities must be an array".to_string());
+			return Err(
+				"registration.capabilities must be an array".to_string()
+			);
 		},
 	};
 
@@ -261,7 +262,9 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 	let Registration = match Normalize_Registration(Raw) {
 		Ok(Registration) => Registration,
 
-		Err(Error) => return Ok(Result_Of(false, Some(Service_ID), Some(Error))),
+		Err(Error) => {
+			return Ok(Result_Of(false, Some(Service_ID), Some(Error)));
+		},
 	};
 
 	let Ok(mut Services) = Registry().lock() else {
@@ -281,11 +284,13 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 			Ok(Result_Of(true, Some(Service_ID), None))
 		},
 
-		None => Ok(Result_Of(
-			false,
-			Some(Service_ID.clone()),
-			Some(format!("Unknown service: {}", Service_ID)),
-		)),
+		None => {
+			Ok(Result_Of(
+				false,
+				Some(Service_ID.clone()),
+				Some(format!("Unknown service: {}", Service_ID)),
+			))
+		},
 	}
 }
 
@@ -322,11 +327,13 @@ fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
 			Ok(Result_Of(true, Some(Service_ID), None))
 		},
 
-		None => Ok(Result_Of(
-			false,
-			Some(Service_ID.clone()),
-			Some(format!("Unknown service: {}", Service_ID)),
-		)),
+		None => {
+			Ok(Result_Of(
+				false,
+				Some(Service_ID.clone()),
+				Some(format!("Unknown service: {}", Service_ID)),
+			))
+		},
 	}
 }
 
@@ -359,11 +366,13 @@ fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
 	match Services.remove(&Service_ID) {
 		Some(_) => Ok(Result_Of(true, Some(Service_ID), None)),
 
-		None => Ok(Result_Of(
-			false,
-			Some(Service_ID.clone()),
-			Some(format!("Unknown service: {}", Service_ID)),
-		)),
+		None => {
+			Ok(Result_Of(
+				false,
+				Some(Service_ID.clone()),
+				Some(format!("Unknown service: {}", Service_ID)),
+			))
+		},
 	}
 }
 
@@ -377,10 +386,9 @@ fn Get_Service_Info(Arguments:&[Value]) -> Result<Value, String> {
 		return Err("getServiceInfo payload requires serviceId".to_string());
 	};
 
-	let Stored = Registry()
-		.lock()
-		.ok()
-		.and_then(|Services| Services.get(&Service_ID).map(|Entry| Entry.Registration.clone()));
+	let Stored = Registry().lock().ok().and_then(|Services| {
+		Services.get(&Service_ID).map(|Entry| Entry.Registration.clone())
+	});
 
 	Ok(Stored.unwrap_or_else(|| {
 		json!({
@@ -400,10 +408,8 @@ fn Get_All_Services() -> Result<Value, String> {
 		return Err("grove registry lock poisoned".to_string());
 	};
 
-	let List:Vec<Value> = Services
-		.values()
-		.map(|Entry| Entry.Registration.clone())
-		.collect();
+	let List:Vec<Value> =
+		Services.values().map(|Entry| Entry.Registration.clone()).collect();
 
 	Ok(json!(List))
 }

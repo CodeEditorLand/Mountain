@@ -17,8 +17,8 @@
 //!   `Node`/`None`/`CocoonNode`/`WebSocketDirect`/`[ExtensionHost]`, spawns
 //!   Cocoon, skips shims, localhost, window and channel server, and neither
 //!   launches the server nor loads the embedded protocol.
-//! - `Sidecar_Smoke_R3`: the `Sidecar`, `Sky` (R3a) and `Bundled` (R3b)
-//!   presets validate as `Tauri`/static-family/`CocoonNode`/`TauriIPC`/
+//! - `Sidecar_Smoke_R3`: the `Sidecar`, `Sky` (R3a) and `Bundled` (R3b) presets
+//!   validate as `Tauri`/static-family/`CocoonNode`/`TauriIPC`/
 //!   `Static,ExtensionHost`, spawn Cocoon, use shims, localhost, window and the
 //!   channel server, build the `index.html` URL, and the Cocoon bootstrap entry
 //!   (`Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`) exists.
@@ -35,8 +35,8 @@
 //!   `GroveWasm`/`TauriIPC`/`Static,ExtensionHost` (no Cocoon node sidecar,
 //!   shims/localhost/window/channel server on, `index.html` URL); `GroveWeb`
 //!   (R18) validates as `Browser`/`Bundled`/`GroveWasm`/`WebSocketDirect`/
-//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window,
-//!   no channel server).
+//!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window, no
+//!   channel server).
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
 //!   bootstrap bundle is missing.
 //!
@@ -333,8 +333,11 @@ fn Cocoon_Bootstrap_Paths() -> Vec<std::path::PathBuf> {
 	let mut Candidates = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
-		Candidates
-			.push(Cwd.join("../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js"));
+		Candidates.push(
+			Cwd.join(
+				"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+			),
+		);
 
 		Candidates.push(Cwd.join(
 			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
@@ -359,7 +362,8 @@ fn Sidecar_Smoke_R3() {
 		("Sky", Workbench::Enum::Sky),
 		("Bundled", Workbench::Enum::Bundled),
 	] {
-		let Route = Route::Preset(Name).unwrap_or_else(|| panic!("preset {Name}"));
+		let Route =
+			Route::Preset(Name).unwrap_or_else(|| panic!("preset {Name}"));
 
 		assert_eq!(Validate(&Route), Ok(()), "{Name} must validate");
 
@@ -367,7 +371,11 @@ fn Sidecar_Smoke_R3() {
 
 		assert_eq!(Route.Workbench, Workbench_Value, "{Name}");
 
-		assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::CocoonNode, "{Name}");
+		assert_eq!(
+			Route.ExtensionHost,
+			ExtensionHost::Enum::CocoonNode,
+			"{Name}"
+		);
 
 		assert_eq!(Route.Transport, Transport::Enum::TauriIPC, "{Name}");
 
@@ -386,7 +394,8 @@ fn Sidecar_Smoke_R3() {
 		assert!(Route::Opens_Window(&Route), "{Name}");
 
 		// Sky keeps the legacy TauriMainProcessService bridge; the vanilla
-		// TauriIPC workbench routes (Sidecar/Bundled) use the R5 channel server.
+		// TauriIPC workbench routes (Sidecar/Bundled) use the R5 channel
+		// server.
 		if Workbench_Value == Workbench::Enum::Sky {
 			assert!(!Route::Uses_Channel_Server(&Route), "{Name}");
 		} else {
@@ -456,7 +465,8 @@ fn Ipc_Smoke_R5() {
 
 #[test]
 fn Embedded_Minimal_Smoke_R30_R31() {
-	let Embedded = From_Pairs(&[("LandRoute", "Embedded")]).expect("embedded route");
+	let Embedded =
+		From_Pairs(&[("LandRoute", "Embedded")]).expect("embedded route");
 
 	assert_eq!(Validate(&Embedded), Ok(()));
 
@@ -491,7 +501,8 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 		"R30 uses WebviewUrl::App"
 	);
 
-	let Minimal = From_Pairs(&[("LandRoute", "Minimal")]).expect("minimal route");
+	let Minimal =
+		From_Pairs(&[("LandRoute", "Minimal")]).expect("minimal route");
 
 	assert_eq!(Validate(&Minimal), Ok(()));
 
@@ -560,7 +571,8 @@ fn Grove_Smoke_R6_R18() {
 		"http://localhost:4000/index.html"
 	);
 
-	let R18 = From_Pairs(&[("LandRoute", "GroveWeb")]).expect("grove web route");
+	let R18 =
+		From_Pairs(&[("LandRoute", "GroveWeb")]).expect("grove web route");
 
 	assert_eq!(Validate(&R18), Ok(()));
 
@@ -577,10 +589,7 @@ fn Grove_Smoke_R6_R18() {
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
-	assert!(
-		!Route::Spawns_Cocoon(&R18),
-		"R18 has no Node sidecar"
-	);
+	assert!(!Route::Spawns_Cocoon(&R18), "R18 has no Node sidecar");
 
 	assert!(!Route::Uses_Localhost(&R18));
 

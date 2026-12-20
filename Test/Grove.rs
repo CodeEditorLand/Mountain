@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Grove_Register_Answers_Service_Registration_Result`: `grove:registerService`
-//!   with Grove's `ServiceRegistration` payload answers
+//! - `Grove_Register_Answers_Service_Registration_Result`:
+//!   `grove:registerService` with Grove's `ServiceRegistration` payload answers
 //!   `{success, service_id, error, timestamp}` (`success: true`, fresh
 //!   `service_id`, `error: null`, `timestamp > 0`); numeric `service_type` and
 //!   JSON-string payloads are accepted.
@@ -51,12 +51,12 @@ fn Call(Command:&str, Arguments:&[Value]) -> Value {
 #[test]
 fn Grove_Register_Answers_Service_Registration_Result() {
 	let Registration = json!({
+		"capabilities": ["wasm-runtime", "native-rust", "cocoon-compatible"],
+		"endpoint": "127.0.0.1:50050",
+		"metadata": { "auto_reconnect": true, "features": ["wasm", "native", "ipc"], "host_type": "grove" },
 		"name": "grove-wasm-register-test",
 		"service_type": "ExtensionHost",
 		"version": "0.1.0",
-		"endpoint": "127.0.0.1:50050",
-		"capabilities": ["wasm-runtime", "native-rust", "cocoon-compatible"],
-		"metadata": { "features": ["wasm", "native", "ipc"], "host_type": "grove", "auto_reconnect": true },
 	});
 
 	let Reply = Call("grove:registerService", &[Registration.clone()]);
@@ -65,9 +65,8 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 
 	assert_eq!(Reply["error"], json!(null), "{Reply}");
 
-	let Service_ID = Reply["service_id"]
-		.as_str()
-		.expect("service_id must be a string");
+	let Service_ID =
+		Reply["service_id"].as_str().expect("service_id must be a string");
 
 	assert!(Service_ID.starts_with("grove-"), "{Service_ID}");
 
@@ -75,12 +74,12 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 
 	// Numeric service_type (0 = ExtensionHost) is accepted too.
 	let Numeric = json!({
+		"capabilities": [],
+		"endpoint": "127.0.0.1:50050",
+		"metadata": null,
 		"name": "grove-wasm-numeric-test",
 		"service_type": 0,
 		"version": "0.1.0",
-		"endpoint": "127.0.0.1:50050",
-		"capabilities": [],
-		"metadata": null,
 	});
 
 	let Numeric_Reply = Call("grove:registerService", &[Numeric]);
@@ -90,12 +89,12 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 	// A JSON string carrying the registration payload is accepted too.
 	let Encoded = json!(
 		json!({
+			"capabilities": [],
+			"endpoint": "127.0.0.1:50050",
+			"metadata": null,
 			"name": "grove-wasm-string-test",
 			"service_type": "ExtensionHost",
 			"version": "0.1.0",
-			"endpoint": "127.0.0.1:50050",
-			"capabilities": [],
-			"metadata": null,
 		})
 		.to_string()
 	);
@@ -104,10 +103,8 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 
 	assert_eq!(String_Reply["success"], json!(true), "{String_Reply}");
 
-	let _ = Call(
-		"grove:unregisterService",
-		&[json!({ "serviceId": Service_ID })],
-	);
+	let _ =
+		Call("grove:unregisterService", &[json!({ "serviceId": Service_ID })]);
 }
 
 #[test]
@@ -118,7 +115,8 @@ fn Grove_Rejects_Malformed_Registration() {
 
 	assert!(Missing["error"].as_str().is_some_and(|E| !E.is_empty()));
 
-	let No_Name = Call("grove:registerService", &[json!({ "version": "1.0.0" })]);
+	let No_Name =
+		Call("grove:registerService", &[json!({ "version": "1.0.0" })]);
 
 	assert_eq!(No_Name["success"], json!(false));
 
@@ -148,25 +146,24 @@ fn Grove_Rejects_Malformed_Registration() {
 #[test]
 fn Grove_Service_Lifecycle() {
 	let Registration = json!({
+		"capabilities": ["wasm-runtime"],
+		"endpoint": "127.0.0.1:50050",
+		"metadata": { "host_type": "grove" },
 		"name": "grove-wasm-lifecycle-test",
 		"service_type": "ExtensionHost",
 		"version": "0.1.0",
-		"endpoint": "127.0.0.1:50050",
-		"capabilities": ["wasm-runtime"],
-		"metadata": { "host_type": "grove" },
 	});
 
 	let Registered = Call("grove:registerService", &[Registration.clone()]);
 
-	let Service_ID = Registered["service_id"]
-		.as_str()
-		.expect("service_id")
-		.to_string();
+	let Service_ID =
+		Registered["service_id"].as_str().expect("service_id").to_string();
 
 	assert_eq!(Registered["success"], json!(true));
 
 	// getServiceInfo returns the stored registration.
-	let Info = Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
+	let Info =
+		Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
 
 	assert_eq!(Info["name"], json!("grove-wasm-lifecycle-test"));
 
@@ -180,21 +177,22 @@ fn Grove_Service_Lifecycle() {
 	let Updated = Call(
 		"grove:updateService",
 		&[json!({
-			"serviceId": Service_ID,
 			"registration": {
+				"capabilities": ["wasm-runtime", "native-rust"],
+				"endpoint": "127.0.0.1:50051",
+				"metadata": { "host_type": "grove", "updated": true },
 				"name": "grove-wasm-lifecycle-test",
 				"service_type": "ExtensionHost",
 				"version": "0.2.0",
-				"endpoint": "127.0.0.1:50051",
-				"capabilities": ["wasm-runtime", "native-rust"],
-				"metadata": { "host_type": "grove", "updated": true },
 			},
+			"serviceId": Service_ID,
 		})],
 	);
 
 	assert_eq!(Updated["success"], json!(true), "{Updated}");
 
-	let Info_After = Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
+	let Info_After =
+		Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
 
 	assert_eq!(Info_After["version"], json!("0.2.0"));
 
@@ -223,12 +221,14 @@ fn Grove_Service_Lifecycle() {
 	assert!(Listed, "{All}");
 
 	// unregisterService removes it.
-	let Removed = Call("grove:unregisterService", &[json!({ "serviceId": Service_ID })]);
+	let Removed =
+		Call("grove:unregisterService", &[json!({ "serviceId": Service_ID })]);
 
 	assert_eq!(Removed["success"], json!(true), "{Removed}");
 
 	// getServiceInfo falls back to the Grove placeholder.
-	let Placeholder = Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
+	let Placeholder =
+		Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
 
 	assert_eq!(Placeholder["name"], json!(Service_ID));
 
@@ -242,15 +242,15 @@ fn Grove_Service_Lifecycle() {
 	assert_eq!(After["success"], json!(false));
 
 	assert!(
-		After["error"]
-			.as_str()
-			.is_some_and(|E| E.contains("Unknown service"))
+		After["error"].as_str().is_some_and(|E| E.contains("Unknown service"))
 	);
 
 	// updateService on an unknown id refuses.
 	let Unknown_Update = Call(
 		"grove:updateService",
-		&[json!({ "serviceId": "grove-missing", "registration": Registration })],
+		&[
+			json!({ "registration": Registration, "serviceId": "grove-missing" }),
+		],
 	);
 
 	assert_eq!(Unknown_Update["success"], json!(false));
@@ -303,7 +303,8 @@ fn Grove_Spine_Effect_Domain() {
 	);
 
 	assert!(
-		Grove_Effect::CreateEffect::<tauri::Wry>("storage:get", json!({})).is_none(),
+		Grove_Effect::CreateEffect::<tauri::Wry>("storage:get", json!({}))
+			.is_none(),
 		"non-grove method must not match the Grove effect domain"
 	);
 }

@@ -858,6 +858,7 @@ fn Vanilla_IpcClient_Round_Trip() {
 /// Recursively collects every `getChannel("<name>")` channel name under `Dir`.
 fn Collect_Requested_Channels(
 	Dir:&std::path::Path,
+
 	Names:&mut std::collections::BTreeSet<String>,
 ) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
@@ -940,10 +941,8 @@ fn Workbench_Requested_Channels_Are_Registered() {
 		Requested
 	);
 
-	let Mut_Unserved:Vec<&str> = Registry::KNOWN_UNSERVED
-		.iter()
-		.map(|Row| Row.0)
-		.collect();
+	let Mut_Unserved:Vec<&str> =
+		Registry::KNOWN_UNSERVED.iter().map(|Row| Row.0).collect();
 
 	let Mut_Gaps:Vec<&str> = Requested
 		.iter()

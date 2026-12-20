@@ -431,8 +431,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 						Some(List) => List.push(Handle.clone()),
 
 						None => {
-							let _ = Guard
-								.insert(PrimaryHandle.clone(), vec![Handle.clone()]);
+							let _ = Guard.insert(
+								PrimaryHandle.clone(),
+								vec![Handle.clone()],
+							);
 						},
 					}
 				}
@@ -535,7 +537,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 					if match entry.LastSeen.get(&key) {
 						Some(previous)
-							if now.duration_since(*previous) < DebounceWindow =>
+							if now.duration_since(*previous)
+								< DebounceWindow =>
 						{
 							false
 						},
@@ -595,13 +598,17 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				if let Ok(mut Guard) = state.Entries.lock() {
 					let _ = Guard.insert(
 						Handle.clone(),
-						WatcherEntry { LastSeen:HashMap::new(), Watcher:watcher },
+						WatcherEntry {
+							LastSeen:HashMap::new(),
+							Watcher:watcher,
+						},
 					);
 				}
 
 				if let Ok(mut Guard) = state.DedupIndex.lock() {
 					if !Guard.contains_key(&DedupKeyValue) {
-						let _ = Guard.insert(DedupKeyValue.clone(), Handle.clone());
+						let _ =
+							Guard.insert(DedupKeyValue.clone(), Handle.clone());
 					}
 				}
 
@@ -763,8 +770,11 @@ mod Test {
 		let Dedup:Arc<Mutex<BBTreeMap<DedupKey, String>>> =
 			Arc::new(Mutex::new(BBTreeMap::new()));
 
-		let Key:DedupKey =
-			(PathBuf::from("/tmp/land-watcher-test"), true, Some("**/*.rs".to_string()));
+		let Key:DedupKey = (
+			PathBuf::from("/tmp/land-watcher-test"),
+			true,
+			Some("**/*.rs".to_string()),
+		);
 
 		{
 			let mut Guard = Dedup.lock().expect("dedup lock");
@@ -788,7 +798,8 @@ mod Test {
 		{
 			let mut Guard = Aliases.lock().expect("aliases lock");
 
-			let _ = Guard.insert("primary".to_string(), vec!["alias".to_string()]);
+			let _ =
+				Guard.insert("primary".to_string(), vec!["alias".to_string()]);
 
 			assert_eq!(
 				Guard.get("primary").map(Vec::len),

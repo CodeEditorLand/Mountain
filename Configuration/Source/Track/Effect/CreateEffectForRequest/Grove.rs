@@ -29,11 +29,10 @@ use tauri::Runtime;
 use crate::Track::Effect::MappedEffectType::MappedEffect;
 
 /// Returns whether `MethodName` is a `grove:*` service registry method.
-pub fn Matches(MethodName:&str) -> bool {
-	MethodName.starts_with("grove:")
-}
+pub fn Matches(MethodName:&str) -> bool { MethodName.starts_with("grove:") }
 
-/// Builds the effect for a `grove:*` method, or returns `None` when not matched.
+/// Builds the effect for a `grove:*` method, or returns `None` when not
+/// matched.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
@@ -47,6 +46,8 @@ pub fn CreateEffect<R:Runtime>(
 
 	effect!(run_time, {
 		crate::IPC::WindServiceHandlers::Grove::Route(&Method, &[Parameters])
-			.unwrap_or_else(|| Err(format!("Unhandled grove command: {}", Method)))
+			.unwrap_or_else(|| {
+				Err(format!("Unhandled grove command: {}", Method))
+			})
 	})
 }

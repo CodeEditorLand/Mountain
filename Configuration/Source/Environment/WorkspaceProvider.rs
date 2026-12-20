@@ -109,10 +109,11 @@ struct FindFilesCacheEntry {
 /// keys (`FindFilesCacheKey` holds `Vec<PathBuf>`/`String`), so the map lives
 /// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
 /// lock is never held across an `.await`.
-fn FindFilesCache() -> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>
-{
-	static Cache:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>> =
-		OnceLock::new();
+fn FindFilesCache()
+-> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> {
+	static Cache:OnceLock<
+		Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>,
+	> = OnceLock::new();
 
 	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
@@ -154,7 +155,8 @@ fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 	let Cache = FindFilesCache().lock().ok()?;
 
 	Cache.get(Key).and_then(|Entry| {
-		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL).then(|| Entry.Result.clone())
+		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
+			.then(|| Entry.Result.clone())
 	})
 }
 
@@ -178,7 +180,8 @@ pub fn ClearFindFilesCache() {
 /// extension boot with a ~67% cache hit rate; the misses fired before the
 /// first walker for a given key populated the cache, so each re-walked the
 /// same tree. The leader walks once, followers await and read the cache.
-fn FindFilesInFlight() -> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
+fn FindFilesInFlight()
+-> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
 	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
 		OnceLock::new();
 
@@ -510,15 +513,19 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let LeaderNotify:Arc<Notify> = match {
 			let Eliminated:SingleFlightRole = {
 				let Existing = match FindFilesInFlight().lock() {
-					Ok(mut Guard) => match Guard.get(&CacheKey) {
-						Some(Existing) => Some(Existing.clone()),
+					Ok(mut Guard) => {
+						match Guard.get(&CacheKey) {
+							Some(Existing) => Some(Existing.clone()),
 
-						None => {
-							let _ = Guard
-								.insert(CacheKey.clone(), LeaderNotify.clone());
+							None => {
+								let _ = Guard.insert(
+									CacheKey.clone(),
+									LeaderNotify.clone(),
+								);
 
-							None
-						},
+								None
+							},
+						}
 					},
 
 					Err(_) => None,

@@ -990,7 +990,8 @@ pub fn Uses_Localhost(Route:&Struct) -> bool {
 /// `Workbench` is not `None`; Browser/Node/Electron shells never build a Tauri
 /// window).
 pub fn Opens_Window(Route:&Struct) -> bool {
-	Route.Shell == Shell::Enum::Tauri && Route.Workbench != Workbench::Enum::None
+	Route.Shell == Shell::Enum::Tauri
+		&& Route.Workbench != Workbench::Enum::None
 }
 
 /// Whether the route serves the vanilla `IMainProcessService`/`ChannelClient`

@@ -70,7 +70,8 @@ struct CachedSettingsValue {
 /// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
 /// keys (`PathBuf`), so the map lives behind a `std::sync::Mutex` (the same
 /// class fixed in Grove/Cache/Air). The lock is never held across an `.await`.
-fn SettingsFileCache() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>> {
+fn SettingsFileCache() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>
+{
 	static Cache:OnceLock<Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>> =
 		OnceLock::new();
 
@@ -102,8 +103,7 @@ pub(super) async fn ReadAndParseConfigurationFile(
 					if Entry.StoredAt.elapsed()
 						< Duration::from_millis(
 							SettingsFileCacheTTLMilliseconds,
-						)
-					{
+						) {
 						return Ok(Entry.Parsed.clone());
 					}
 				}
