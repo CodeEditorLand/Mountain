@@ -3,19 +3,20 @@
 //! ## Contract
 //!
 //! - `ConstructSandboxConfiguration(<ApplicationHandle>, <ApplicationState>) ->
-//!   Result<Value, Common::Enum>`: builds the `ISandboxConfiguration` payload
-//!   for Sky (host paths, platform/arch mapping, versions, machine/session
-//!   ids, user env, storage paths, profiles and product configuration).
-//! - `ConstructExtensionHostInitializationData(<Environment>) ->
-//!   Result<Value, Common::Enum>`: builds the `IExtensionHostInitData` payload
-//!   for Cocoon (environment URLs, enabled extensions, workspace folders,
-//!   telemetry ids and version/quality/commit).
+//!   Result<Value, Error_Common::Enum>`: builds the `ISandboxConfiguration`
+//!   payload for Sky (host paths, platform/arch mapping, versions,
+//!   machine/session ids, user env, storage paths, profiles and product
+//!   configuration).
+//! - `ConstructExtensionHostInitializationData(<Environment>) -> Result<Value,
+//!   Error_Common::Enum>`: builds the `IExtensionHostInitData` payload for
+//!   Cocoon (environment URLs, enabled extensions, workspace folders, telemetry
+//!   ids and version/quality/commit).
 //! - `SessionID() -> &'static str`: returns the process-wide session UUID,
 //!   generated once on first access.
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
 //! - Refuses unresolvable host directories, paths or URLs by returning
-//!   `Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
+//!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
 //!   propagating it (mechanism: `Result` and `?`).
 //!
@@ -57,7 +58,7 @@ static MachineCache:OnceLock<String> = OnceLock::new();
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	ExtensionManagement,
 	ExtensionManagement::Trait as _,
 	Workspace,
@@ -161,13 +162,13 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::ConfigurationLoad` when a host directory cannot be
-/// resolved or the workspace identifier fails.
+/// Returns `Error_Common::Enum::ConfigurationLoad` when a host directory cannot
+/// be resolved or the workspace identifier fails.
 pub async fn ConstructSandboxConfiguration(
 	ApplicationHandle:&AppHandle<Wry>,
 
 	ApplicationState:&Arc<ApplicationState>,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
@@ -176,7 +177,7 @@ pub async fn ConstructSandboxConfiguration(
 	let PathResolver = ApplicationHandle.path();
 
 	let AppRootURI = PathResolver.resource_dir().map_err(|Error| {
-		Common::Enum::ConfigurationLoad {
+		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
 				Error
@@ -185,7 +186,7 @@ pub async fn ConstructSandboxConfiguration(
 	})?;
 
 	let AppDataDir = PathResolver.app_data_dir().map_err(|Error| {
-		Common::Enum::ConfigurationLoad {
+		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
 				Error
@@ -194,7 +195,7 @@ pub async fn ConstructSandboxConfiguration(
 	})?;
 
 	let HomeDir = PathResolver.home_dir().map_err(|Error| {
-		Common::Enum::ConfigurationLoad {
+		Error_Common::Enum::ConfigurationLoad {
 			Description:format!("Failed to resolve home directory: {}", Error),
 		}
 	})?;
@@ -477,12 +478,12 @@ pub async fn ConstructSandboxConfiguration(
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum::ConfigurationLoad` when AppRoot, app data, log
+/// Returns `Error_Common::Enum::ConfigurationLoad` when AppRoot, app data, log
 /// directory or a directory URL cannot be resolved, and propagates extension
 /// or workspace provider errors.
 pub async fn ConstructExtensionHostInitializationData(
 	Environment:&MountainEnvironment,
-) -> Result<Value, Common::Enum> {
+) -> Result<Value, Error_Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
@@ -626,7 +627,7 @@ pub async fn ConstructExtensionHostInitializationData(
 			None
 		})
 		.ok_or_else(|| {
-			Common::Enum::ConfigurationLoad {
+			Error_Common::Enum::ConfigurationLoad {
 				Description:"Could not resolve AppRoot from resource_dir, \
 				             ../Resources, or ../../../Sky/Target"
 					.to_string(),
@@ -634,11 +635,11 @@ pub async fn ConstructExtensionHostInitializationData(
 		})?;
 
 	let AppData = PathResolver.app_data_dir().map_err(|Error| {
-		Common::Enum::ConfigurationLoad { Description:Error.to_string() }
+		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
 	let LogsLocation = PathResolver.app_log_dir().map_err(|Error| {
-		Common::Enum::ConfigurationLoad { Description:Error.to_string() }
+		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
 	let GlobalStorage = AppData.join("User/globalStorage");
@@ -648,9 +649,9 @@ pub async fn ConstructExtensionHostInitializationData(
 	// `Url::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
 	let DirectoryURL =
-		|Path:&std::path::Path| -> Result<url::Url, Common::Enum> {
+		|Path:&std::path::Path| -> Result<url::Url, Error_Common::Enum> {
 			url::Url::from_directory_path(Path).map_err(|()| {
-				Common::Enum::ConfigurationLoad {
+				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Failed to build directory URL for {}",
 						Path.display()

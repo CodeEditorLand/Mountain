@@ -11,8 +11,8 @@
 //!   parameters (200 ms initial, 2 s ceiling, 30 s budget), handshake and
 //!   health constants, and the global `CocoonState`/`CocoonHealth`/`CocoonPID`.
 //! - `InitializeCocoon(<ApplicationHandle>, <Environment>) -> Result<(),
-//!   Common::Enum>`: skips spawning on `Spawn=0|false` or a gated-off build,
-//!   otherwise launches the sidecar.
+//!   Error_Common::Enum>`: skips spawning on `Spawn=0|false` or a gated-off
+//!   build, otherwise launches the sidecar.
 //! - `HardKillCocoon()`: force-terminates the stored child after shutdown.
 //! - `GetCocoonPID() -> Option<u32>`, `Record_Exit(<Code>, <Signal>)` and
 //!   `Last_Exit() -> Option<(Option<i32>, Option<String>)>`: read the mirrored
@@ -35,7 +35,7 @@
 use std::sync::{Arc, OnceLock};
 
 use once_cell::sync::Lazy;
-use Common::Error::Common;
+use Common::Error::Common as Error_Common;
 use tauri::AppHandle;
 use tokio::sync::Mutex;
 
@@ -292,7 +292,7 @@ pub async fn InitializeCocoon(
 	ApplicationHandle:&AppHandle,
 
 	Environment:&Arc<MountainEnvironment>,
-) -> Result<(), Common::Enum> {
+) -> Result<(), Error_Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."

@@ -40,7 +40,8 @@ pub fn Fn(Line:&str) -> Option<String> {
 mod Tests {
 	use super::Fn;
 
-	/// Asserts a `[DEV:BOOTSTRAP-STAGE]` prefix yields `Some("bootstrap-stage")`.
+	/// Asserts a `[DEV:BOOTSTRAP-STAGE]` prefix yields
+	/// `Some("bootstrap-stage")`.
 	#[test]
 	fn StripsKnownTag() {
 		assert_eq!(
