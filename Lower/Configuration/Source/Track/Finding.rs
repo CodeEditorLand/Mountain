@@ -1,33 +1,30 @@
 //! # Track::Finding: one disagreement the derivation could prove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A kind, the domain it belongs to, the operation it names, and the sentence
-//! that says what was observed.
+//! - `Struct`: one observed disagreement - its kind, domain, subject and the
+//!   sentence that says what was observed.
+//! - `MUST` report only: no field routes or repairs a handler (mechanism: a
+//!   value type with no behaviour).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A derivation that carries only the happy path cannot be qualified: the
-//! interesting output of reading a dispatcher is where its lists disagree.
-//! Findings are reported, never repaired, so activating a route stays a visible
-//! decision rather than a build-time side effect.
-//!
-//! ## What it refuses
-//!
-//! - A verdict: the record states the discrepancy; whether it is a defect is a
-//!   separate decision.
-//! - An activation: an unclaimed handler is reported, never routed.
+//! - Nothing at this level: declaration file; `Derive` fills the fields.
+//! - States the discrepancy; whether it is a defect is a separate decision.
 
 /// One observed disagreement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-	/// `Unimplemented` or `Unclaimed`.
+	/// The finding kind: `Unimplemented`, `Unclaimed`, `Shadowed`,
+	/// `Unresolved` or `NoLocalCheckObserved`.
 	pub Kind:String,
 
-	/// The domain the finding belongs to.
+	/// The domain the finding belongs to: a Track domain, or `FileSystem.Stat`
+	/// for a stat realisation.
 	pub Domain:String,
 
-	/// The operation it names.
+	/// The subject it names: an operation, or the realisation name for
+	/// `NoLocalCheckObserved`.
 	pub Subject:String,
 
 	/// What was observed, in one sentence.

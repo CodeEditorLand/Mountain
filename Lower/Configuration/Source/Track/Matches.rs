@@ -1,21 +1,20 @@
 //! # Track::Matches: the predicate one domain states
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The tail expression of a domain's `Matches`, read as a recursive predicate.
+//! - `Fn(Source) -> Result<Predicate::Enum, String>`: the tail expression of
+//!   the domain's `Matches`, read with `Forms::Fn`.
+//! - `MUST` treat a body that is not a single expression as `Unsupported`,
+//!   never take the tail of a longer body (mechanism: `match` on
+//!   `stmts.as_slice()`).
+//! - Refuses a module with no `Matches` function by returning `Err` (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The claimed set is the predicate's meaning, and it is the only part of the
-//! dispatcher that is stated as a condition rather than as a list. Reading it
-//! as a condition is what lets `register_*_provider` be recorded as a
-//! conjunction instead of being lost.
-//!
-//! ## What it refuses
-//!
-//! - A silent `true`: a body this reader cannot classify becomes `Unsupported`,
-//!   which evaluates to `Unknown`.
-//! - A panic: a missing function or a missing tail expression is an error.
+//! - Does not model a statement before the tail expression; the predicate
+//!   becomes `Unsupported` instead.
+//! - An empty body is `Unsupported("no tail expression")`, not an error.
 
 use super::{Forms, Predicate};
 

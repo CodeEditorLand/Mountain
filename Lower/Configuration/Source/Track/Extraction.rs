@@ -1,23 +1,16 @@
 //! # Track::Extraction: was the whole predicate understood
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether every part of a predicate was read, independent of whether its
-//! accepted set can be listed.
+//! - `Fn(Form) -> bool`: whether every part of the predicate was read.
+//! - `MUST` answer `false` for `Unsupported` and for any `All`/`Any` with an
+//!   unreadable part (mechanism: `match`).
+//! - A negation is as readable as its operand (mechanism: `Fn(One)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two very different failures were one boolean. `Extraction` answers "did the
-//! reader understand this condition"; `Enumeration` answers "can every accepted
-//! name be listed". A prefix is understood and not enumerable; an unreadable
-//! call is neither. Conflating them makes a reader either refuse a sound
-//! predicate or trust an unsound one.
-//!
-//! ## What it refuses
-//!
-//! - An unreadable condition: it is not understood, whatever else is known.
-//! - A guess: a negation of a understood form is understood; a negation of an
-//!   unreadable one is not.
+//! - Says nothing about whether the accepted set can be listed; `Enumeration`
+//!   owns that.
 
 use super::Predicate;
 

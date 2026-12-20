@@ -1,21 +1,16 @@
 //! # Track::Patterns: the string literals a pattern names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The literals of one pattern, including every case of an or-pattern and
-//! unwrapping parentheses.
+//! - `Fn(Pattern) -> Vec<String>`: the string literals one pattern names,
+//!   including every case of an or-pattern and unwrapping parentheses.
+//! - `MUST` return nothing for a binding, a wildcard or a non-string literal
+//!   (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A match arm can claim several methods at once - `"a" | "b" => ...` - and the
-//! derivation needs each name separately, because a claim and a handler are
-//! compared one method at a time.
-//!
-//! ## What it refuses
-//!
-//! - A binding pattern read as a name: only string literals are returned, so a
-//!   `Some(Value)` or a wildcard contributes nothing.
-//! - A guess: a non-literal pattern is empty, not a placeholder.
+//! - Only literal, or and paren patterns contribute; a range, a guard or a
+//!   binding is empty rather than a placeholder.
 
 /// The string literals one pattern names.
 pub fn Fn(Pattern:&syn::Pat) -> Vec<String> {

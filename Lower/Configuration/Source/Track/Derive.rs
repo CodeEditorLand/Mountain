@@ -1,24 +1,28 @@
 //! # Track::Derive: the model, read from the dispatcher's own source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks the `Try!` sequence, reads each domain, compares its claims with its
-//! handlers, and collects the disagreements that can be proven.
+//! - `Fn(Root) -> Result<Record::Struct, Vec<String>>`: reads the dispatcher,
+//!   walks the `Try!`/`TryDeclining!` chain, reads each domain's `Matches` and
+//!   `CreateEffect`, and returns the domains, findings, registration table,
+//!   stat realisations, delegate surface and input list.
+//! - Refuses a module dispatched with `TryDeclining!` that does not declare
+//!   `DECLINING`, and one that declares it but is dispatched with `Try!`, by
+//!   returning `Err` (mechanism: `match` on `(Step.Declining, Declares)`).
+//! - Refuses a registration wire the registration predicate does not accept by
+//!   returning `Err` (mechanism: `match` on `Evaluate::Fn`).
+//! - `MUST` leave `Unclaimed` empty when the predicate was not fully read
+//!   (`Extraction` false), so an empty list is never a proof (mechanism:
+//!   `match`).
+//! - `MUST` report `Unimplemented`, `Unclaimed`, `Shadowed`/`Unresolved` and
+//!   `NoLocalCheckObserved` as findings; it never repairs them.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This is the one place that turns Mountain's dispatch source into a record a
-//! generator and a test can both read. It owns no vocabulary of its own: the
-//! order comes from the macros, the claims from `Matches`, the implemented set
-//! from `CreateEffect`, and the decline convention from both the dispatch macro
-//! and the module's own declaration.
-//!
-//! ## What it refuses
-//!
-//! - A disagreement between the two spellings of the decline convention.
-//! - A finding from a partial claim: `Unclaimed` is empty when the predicate
-//!   accepts a set nobody enumerated, because the comparison would be a guess.
-//! - A registration its own predicate does not accept.
+//! - Does not resolve reachability for a predicate that evaluates to `Unknown`;
+//!   it reports `Unresolved`.
+//! - Reports the disagreements it can prove from syntax; a claim it cannot read
+//!   is not compared.
 
 use std::path::Path;
 

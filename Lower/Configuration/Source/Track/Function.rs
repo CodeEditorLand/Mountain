@@ -1,21 +1,16 @@
 //! # Track::Function: one named function in a file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The first `fn` whose identifier matches the requested name.
+//! - `Fn(Source, Name) -> Option<&syn::ItemFn>`: the first top-level `fn` in
+//!   the file whose identifier is `Name`.
+//! - Refuses a missing name by returning `None` (mechanism: `Option`).
+//! - `MUST` look the function up by name, not by position.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Matches` and `CreateEffect` are the two functions every domain module
-//! exports, and `Fn` is the dispatcher's entry. The names are fixed by the
-//! `Try!` macro, so the reader looks them up by name rather than by position.
-//!
-//! ## What it refuses
-//!
-//! - A positional guess: a module with the functions in a different order reads
-//!   the same.
-//! - A hidden miss: the caller reports the missing name; this function only
-//!   answers `None`.
+//! - Free functions only: an impl method is not found (mechanism: scans
+//!   `syn::Item::Fn`).
 
 /// One named function in a file.
 pub fn Fn<'a>(Source:&'a syn::File, Name:&str) -> Option<&'a syn::ItemFn> {

@@ -1,26 +1,24 @@
 //! # Track::Forms: one expression as a recursive predicate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The expression reader: a comparison with a literal becomes `Exact`, a
-//! `starts_with` becomes `Prefix`, an `ends_with` becomes `Suffix`, `&&` and
-//! `||` become `All` and `Any`, `!` becomes `Not`, a `match` on the method name
-//! becomes an `Any` of its literal arms, and everything else becomes
-//! `Unsupported` with its source text.
+//! - `Fn(Expression) -> Predicate::Enum`: reads one expression as a recursive
+//!   predicate - `==` between the `MethodName` binding and a string literal
+//!   becomes `Exact`, `starts_with`/`ends_with` on it become `Prefix`/`Suffix`,
+//!   `&&` and `||` become `All` and `Any`, `!` becomes `Not`, a `match` whose
+//!   literal arms return `true` becomes `Any` of them, and anything else
+//!   becomes `Unsupported` with its source text.
+//! - `MUST` keep an unreadable condition as `Unsupported`, which evaluates to
+//!   `Unknown` (mechanism: `match`).
+//! - Refuses a `match` arm with a guard, a wildcard arm other than `_ =>
+//!   false`, and a literal arm whose body is not `true`, by making the whole
+//!   match `Unsupported` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The domains state their claims in three shapes - a match, a boolean chain,
-//! and a combination of both - and a reader that understands only one of them
-//! silently under-reports the others.
-//!
-//! ## What it refuses
-//!
-//! - A widened form: an unreadable condition never becomes a prefix or a
-//!   rejection; it becomes `Unsupported` and evaluates to `Unknown`.
-//! - A guessed literal: only a string literal on the other side of `==` counts.
-//! - A match arm that returns `false`: a negative literal arm is a claim this
-//!   reader does not express, so the whole match becomes `Unsupported`.
+//! - Does not evaluate a condition; `Evaluate` does.
+//! - A comparison other than `==`, a method call other than `starts_with` or
+//!   `ends_with` on `MethodName`, and any other operator are `Unsupported`.
 //!
 //! Implementation detail: `MatchForms`, `Body`, `IsMethod`, `Literal` and
 //! `Render` are private and used by `Fn` alone.

@@ -1,22 +1,24 @@
 //! # Track::Step: one dispatcher step, as written
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A domain's module name and whether the dispatcher invokes it with
-//! `TryDeclining!` instead of `Try!`.
+//! - `Struct`: one dispatcher step - the domain's module `Name` and
+//!   `Declining`, whether the dispatcher invokes it with `TryDeclining!`
+//!   instead of `Try!`.
+//! - `MUST` keep `Declining` beside `Name`: `Try!` means "you claimed it, so
+//!   you must answer" and `TryDeclining!` means "you may hand it on", and the
+//!   derivation checks the flag against the module's own `DECLINING`
+//!   declaration (mechanism: `Derive` matches on `(Step.Declining, Declares)`).
+//! - `MUST` preserve step order: the sequence is a list, not a set, because
+//!   precedence is the semantics (mechanism: `Order` returns
+//!   `Vec<Step::Struct>` in source order).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The two macros are the two conventions, and the convention is part of the
-//! step: `Try!` means "you claimed it, so you must answer", `TryDeclining!`
-//! means "you may hand it on". Recording the convention beside the name is what
-//! lets the derivation check it against the module's own declaration.
-//!
-//! ## What it refuses
-//!
-//! - A set: the order is a list, because precedence is the semantics.
+//! - Nothing at this level: declaration file; `Order` fills the steps from the
+//!   dispatcher and `Derive` compares the flag with the module.
 
-/// One step in the `Try!` sequence.
+/// One dispatcher step, `Try!` or `TryDeclining!`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
 	/// The domain's module name.

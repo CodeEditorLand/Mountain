@@ -1,26 +1,20 @@
 //! # Track::Predicate: the closed grammar a domain's `Matches` can state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The recursive form of one Track domain's claim: an exact method, a prefix, a
-//! suffix, a conjunction, a disjunction, a negation, or a condition this
-//! vocabulary does not classify.
+//! - `Enum`: the recursive form of one domain's claim - `Exact`, `Prefix`,
+//!   `Suffix`, `All`, `Any`, `Not`, or `Unsupported` with the source text of a
+//!   condition this vocabulary does not classify.
+//! - `MUST` keep `All` and `Any` structure, because `(A && B)` and `(A || B)`
+//!   accept different sets (mechanism: recursive `Vec<Enum>`).
+//! - `MUST NOT` offer an accepting default: there is no empty variant, and
+//!   `Unsupported` evaluates to `Unknown` (mechanism: the variants and
+//!   `Evaluate`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `LanguageFeatures` claims every method that starts with `register_` *and*
-//! ends with `_provider`. A flat list of exact names cannot state that, and a
-//! reader that records it as "other" and then treats "other" as "accepts
-//! nothing" manufactures a false finding: the domain is reported as claiming
-//! nothing while it claims a whole namespace. A recursive form states the claim
-//! and lets the evaluation refuse to answer for a condition it could not read.
-//!
-//! ## What it refuses
-//!
-//! - A flattened conjunction: `All` and `Any` keep their structure, because `(A
-//!   && B)` and `(A || B)` accept different sets.
-//! - A default form: there is no "empty" variant, so a reader cannot record a
-//!   predicate it did not understand as an accepting one.
+//! - Nothing at this level: declaration file; `Forms` produces the form, and
+//!   `Evaluate` and `Enumeration` interpret it.
 
 /// One form a domain's `Matches` accepts.
 #[derive(Debug, Clone, PartialEq, Eq)]

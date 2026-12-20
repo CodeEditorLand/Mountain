@@ -1,21 +1,18 @@
 //! # Track::Find: the outer `match MethodName` of a block
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one `match` statement whose subject is the method-name binding.
+//! - `Fn(Statements) -> Option<&syn::ExprMatch>`: the first top-level `match`
+//!   statement in a block whose subject is the `MethodName` binding.
+//! - Refuses a block with no such match by returning `None` (mechanism:
+//!   `Option`); it does not fall back to the first match.
+//! - `MUST NOT` read an inner match or a match on another subject (mechanism:
+//!   the top-level statement scan and `IsMethod`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A handler body may contain further matches - on a parameter, on a provider
-//! kind, on a nested result. Only the outer match is the operation dispatch,
-//! and selecting it by subject is what keeps an inner match from being read as
-//! a second set of wire methods.
-//!
-//! ## What it refuses
-//!
-//! - A text search: the subject is a syntax node, not a substring.
-//! - A fallback to the first match: a block with no match on the method name
-//!   answers `None`.
+//! - Reads top-level statements only; a match nested inside an expression is
+//!   not found.
 
 /// The outer `match MethodName` of one block.
 pub fn Fn<'a>(Statements:&'a [syn::Stmt]) -> Option<&'a syn::ExprMatch> {

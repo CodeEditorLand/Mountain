@@ -1,25 +1,23 @@
 //! # Track::Generate: the record as ordinary Rust
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits the four queries a consumer needs - dispatch order, decline
-//! convention, predicate, provider registration - plus the findings, as plain
-//! functions returning plain values.
+//! - `Fn(Model) -> Result<String, String>`: lowers one record into formatted
+//!   Rust source exposing `Order`, `Declining`, `Predicate`, `Provider`,
+//!   `Finding`, `Realization` and `Delegate`.
+//! - `MUST` parse the generated tokens and pretty-print them; generated Rust
+//!   that does not parse is returned as `Err` (mechanism: `syn::parse2` +
+//!   `Result`).
+//! - `MUST` emit one provider row per registration row, with `_ => None` for
+//!   any other wire, so a wire the table does not hold is not registered.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A generated `match` on the wire name is what replaces thirty-four
-//! hand-maintained arms. The predicates are emitted as values rather than as
-//! nested `if` chains so a test can compare the derived predicate with the
-//! handwritten `Matches` without parsing generated control flow.
+//! - Does not compare the generated functions with any handwritten counterpart.
+//! - The generated source assumes `Common::LanguageFeature::DTO::ProviderType`
+//!   and `crate::Track::Predicate::Enum` resolve at its include site.
 //!
-//! ## What it refuses
-//!
-//! - A table entry with no row: a wire the derivation did not observe is not
-//!   registered.
-//! - Unformatted output: the tokens are parsed and pretty-printed, so a
-//!   generation defect is one build message instead of a rustc error pointing
-//!   into a generated file.
+//! Implementation detail: `Form` is private and used by `Fn` alone.
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;

@@ -1,26 +1,30 @@
 //! # Track::Observation: the derived model as an export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serialises one derived model into the shape the shared contract names
-//! `TrackObservation/v1`: the producer, the source inputs with their content
-//! digests, the domains, the bindings, the findings and the outstanding
-//! demands.
+//! - `SCHEMA`: the schema name this export is written against.
+//! - `Fn(Root, Model, Upstream) -> Result<String, String>`: serialises one
+//!   derived model as `TrackObservation/v1` JSON - producer, inputs with size
+//!   and SHA-256 digest, domains, bindings, findings, demands, and the channel,
+//!   contract, dispatch, event, feature, file type, policy, priority, lifetime,
+//!   lookup and representation sections.
+//! - `MUST` give every input its content digest, and fail rather than omit a
+//!   row when an input file is missing (mechanism: `Result` + `?`).
+//! - Refuses a capability, codec, encoding, contract or channel derivation
+//!   error by returning `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build script may materialise local code, but it must not write files
-//! into another Element. An export is a separate, explicit act: a person or a
-//! parent build runs the command and hands Maintain the result. Maintain does
-//! the cross-Element join; Mountain only states what its own source says.
+//! - The `FileType`, `Dispatch`, `Feature`, `Policy`, `Event` and `Priority`
+//!   sections degrade to `{"State": "Unavailable"}` instead of failing the
+//!   export.
+//! - The `Contract` and `Channel` sections are `Unavailable` when their source
+//!   file is absent, and the capability section demands reconciliation when no
+//!   Editor path was supplied.
+//! - `NoLocalCheckObserved` and `Unresolved` findings become demands; other
+//!   finding kinds are only listed.
 //!
-//! ## What it refuses
-//!
-//! - An unverifiable source claim: every input carries a content digest, so a
-//!   consumer can tell whether the observation still describes the tree.
-//! - A silent absence: a missing input file is an error, never an omitted row.
-//! - An inferred authority: `NoLocalCheckObserved` is reported as it is, and
-//!   the missing qualification becomes a demand rather than an assumption.
+//! Implementation detail: `Digest` is private and used by `Fn` alone.
 
 use std::path::Path;
 

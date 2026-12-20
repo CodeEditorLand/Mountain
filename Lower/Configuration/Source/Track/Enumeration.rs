@@ -1,23 +1,18 @@
 //! # Track::Enumeration: can every accepted name be listed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the set a predicate accepts is finite and nameable from the form
-//! alone.
+//! - `Fn(Form) -> bool`: whether the set of names the predicate accepts can be
+//!   listed from the form alone - true for `Exact`, and for `All`/`Any` whose
+//!   every part is enumerable.
+//! - `MUST` answer `false` for `Prefix`, `Suffix`, `Not` and `Unsupported`
+//!   (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A prefix accepts an unbounded set, and that is not a defect: it is a claim
-//! about a namespace. What it does mean is that an empty "unclaimed" list is
-//! not proof that every handler is reachable. Membership for a particular name
-//! is still decidable - that is `Evaluate` - so the two questions must be
-//! answered separately.
-//!
-//! ## What it refuses
-//!
-//! - An optimistic reading: a conjunction of exact names is finite; anything
-//!   touching a prefix, a suffix or a negation is not.
-//! - An unreadable form counted as finite.
+//! - Does not decide membership for one name; `Evaluate` does.
+//! - A prefix accepts an unbounded set and is not a defect; `false` here means
+//!   "cannot be listed", never "rejects".
 
 use super::Predicate;
 

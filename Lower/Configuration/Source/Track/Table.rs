@@ -1,29 +1,44 @@
 //! # Track::Table: the provider registration table, read from its declaration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the `REGISTRATION` const of the registration module - an array of
-//! `(wire, ProviderType::Enum::Kind)` pairs - and returns the ordered rows.
+//! - `Fn(Source) -> Result<Vec<Provider::Struct>, String>`: finds the
+//!   `REGISTRATION` const, requires an array (or a reference to one) of `(wire,
+//!   ProviderType::Enum::<Kind>)` pairs, and returns the rows in source order
+//!   with `Realization` set to `CreateProviderEffect`.
+//! - `MUST` read each row structurally from the parsed file, not from text
+//!   (mechanism: `syn` expressions).
+//! - Refuses a missing `REGISTRATION` const, a value that is not an array, a
+//!   row that is not a two-element tuple, a non-string wire, a provider path
+//!   other than `ProviderType::Enum::<Kind>`, a duplicate wire, and an empty
+//!   table by returning `Err` (mechanism: `Result` and `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Thirty-four arms used to state one decision thirty-four times. The table
-//! states it once, and the dispatch is generated from it. Reading the table
-//! structurally is what lets the derivation check every row against the
-//! predicate that claims it, so a row can never be silently unclaimed.
+//! - Does not validate that the provider kind is an existing
+//!   `ProviderType::Enum` variant; it records the final path segment as
+//!   written.
+//! - Does not check the const's type or visibility, and the first
+//!   `REGISTRATION` const found wins.
+//! - Does not verify that the registration predicate accepts each row; `Derive`
+//!   does.
 //!
-//! ## What it refuses
+//! Because: the table is the single declaration of wire to provider kind, so
+//! reading it structurally lets the derivation check every row against the
+//! registration predicate.
 //!
-//! - A duplicate wire: two rows for one method is an ambiguity, not a table.
-//! - A non-literal wire or a non-enum provider: the row is an error naming it.
-//! - An empty table: a registration module with no row is a mistake.
-//! - A different path: only `ProviderType::Enum::<Kind>` is a provider kind.
+//! Implementation detail: `Constant` is private and used by `Fn` alone.
 
 use std::collections::BTreeSet;
 
 use super::Provider;
 
 /// The rows of one `REGISTRATION` table.
+///
+/// # Errors
+///
+/// Returns a message when `REGISTRATION` is missing, is not an array, has a
+/// malformed row, names a duplicate wire, or declares no row.
 pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 	let Expression = Constant(Source)?;
 
@@ -125,7 +140,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 	}
 }
 
-/// The expression one const declares.
+/// The expression the `REGISTRATION` const declares.
 fn Constant(Source:&syn::File) -> Result<&syn::Expr, String> {
 	for Each in &Source.items {
 		let syn::Item::Const(Value) = Each else {

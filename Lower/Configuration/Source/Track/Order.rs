@@ -1,21 +1,20 @@
 //! # Track::Order: the `Try!` sequence, in source order
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `Try!(Domain)` and `TryDeclining!(Domain)` invocation in the
-//! dispatcher's `Fn`, in the order they appear.
+//! - `Fn(Source) -> Result<Vec<Step::Struct>, Vec<String>>`: every `Try!` and
+//!   `TryDeclining!` invocation in the dispatcher's `Fn`, in source order, with
+//!   its decline flag.
+//! - Refuses a macro body that is not a single identifier, a dispatcher with no
+//!   `Fn`, and a dispatcher with no step, by returning `Err` (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Precedence is the first domain whose predicate accepts a method wins, so the
-//! sequence is behaviour and not formatting. Reading it from the macro
-//! invocations means a reordered chain is visible in the derived record without
-//! anyone re-reading the file.
-//!
-//! ## What it refuses
-//!
-//! - An unnamed step: a `Try!` whose body is not one identifier is an error.
-//! - An empty sequence: a dispatcher with no steps is not a dispatcher.
+//! - Reads the top-level statements of `Fn` only; a step inside a nested block
+//!   is not seen.
+//! - Recognises a bare `Try!`/`TryDeclining!` path only; a qualified path is
+//!   skipped.
 
 use super::Step;
 

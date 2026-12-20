@@ -1,22 +1,17 @@
 //! # Track::Declines: whether a module may hand a method on
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the module declares `pub const DECLINING: bool = true`.
+//! - `Fn(Source) -> bool`: whether the module declares `DECLINING` as the
+//!   boolean literal `true`.
+//! - `MUST` answer `false` for an absent declaration (mechanism: the final
+//!   `false`), and for a value that is not a boolean literal (mechanism:
+//!   `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Try!` treats `None` as a failure - "you claimed it, so you must answer" -
-//! and `TryDeclining!` treats it as "not mine". A domain that intercepts
-//! selectively needs the second convention, and the convention has to be stated
-//! where the domain lives, not only where it is dispatched, so that a reader of
-//! the module knows which contract its `None` follows.
-//!
-//! ## What it refuses
-//!
-//! - A default yes: an absent declaration is `false`, so silence means "must
-//!   answer".
-//! - A non-literal value: only a boolean literal is a declaration.
+//! - Does not check the const's type or visibility; the first `DECLINING` const
+//!   found decides.
 
 /// Whether the module declares that it may decline a claimed method.
 pub fn Fn(Source:&syn::File) -> bool {

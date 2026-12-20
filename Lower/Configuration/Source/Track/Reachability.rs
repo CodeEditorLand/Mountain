@@ -1,27 +1,32 @@
 //! # Track::Reachability: can an implemented operation actually be reached
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! For every operation a domain implements, whether an earlier domain in the
-//! dispatch chain claims it and refuses to hand it on.
+//! - `Struct`: one operation whose reachability is not the default - its
+//!   domain, operation, state (`Shadowed` or `Unresolved`), and the earlier
+//!   domain responsible (`By`).
+//! - `Fn(Domains) -> Vec<Struct>`: for every operation of every domain, reports
+//!   the earlier non-declining domain that claims it: `True` yields `Shadowed`,
+//!   `Unknown` yields `Unresolved`, and `False` is skipped.
+//! - `MUST` stop at the first earlier domain that claims the operation without
+//!   declining (mechanism: `Earlier` returns on the first match).
+//! - `MUST NOT` let a declining domain shadow: a domain with `Declining` true
+//!   is skipped even when its predicate is `True` or `Unknown` (mechanism:
+//!   `match Each.Declining`).
+//! - Refuses to call an unreadable claim reachable: an earlier `Unknown`
+//!   predicate that does not decline yields `Unresolved`, not omission
+//!   (mechanism: `match` on `Evaluation::Enum`).
+//! - `MUST` report only non-reachable answers: an empty list means no shadowing
+//!   was found, never that every arm was proven reachable (mechanism: `Fn`
+//!   pushes only on `Some` from `Earlier`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Precedence is the semantics: the first domain whose predicate accepts a
-//! method wins. So an arm in a later domain is dead when an earlier domain
-//! claims the same method and cannot decline - and the arm looks perfectly
-//! reachable when the module is read on its own. That is the defect class this
-//! record exists for, and it cannot be found from one file.
+//! - Does not resolve a runtime condition; a predicate `Evaluate` cannot decide
+//!   is reported `Unresolved`.
+//! - Nothing else at this level: `Derive` turns the rows into findings.
 //!
-//! ## What it refuses
-//!
-//! - A verdict from an unreadable claim: an earlier domain whose predicate is
-//!   `Unknown` for the operation and which does not decline leaves the answer
-//!   `Unresolved`, not "reachable".
-//! - A guess about a declining domain: a domain that may decline can always
-//!   hand the method on, so it never shadows.
-//! - A clean bill of health: only the non-reachable answers are recorded, so an
-//!   empty list means "no shadowing was found", never "everything was proven".
+//! Implementation detail: `Earlier` is private and used by `Fn` alone.
 
 use super::{Domain, Evaluate, Evaluation};
 
@@ -41,7 +46,7 @@ pub struct Struct {
 	pub By:String,
 }
 
-/// The operations that an earlier domain prevents, or may prevent.
+/// Returns the operations an earlier domain shadows or may shadow.
 pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
 	let mut Out:Vec<Struct> = Vec::new();
 
@@ -68,7 +73,8 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
 	Out
 }
 
-/// The first earlier domain that claims an operation, with the answer.
+/// The first earlier domain that claims an operation without declining, with
+/// its state.
 fn Earlier(
 	Domains:&[Domain::Struct],
 

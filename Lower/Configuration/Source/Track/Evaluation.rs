@@ -1,20 +1,16 @@
 //! # Track::Evaluation: the three answers a predicate can give
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Accepts, rejects, or cannot decide.
+//! - `Enum`: the three answers an evaluation can give - `True`, `False` and
+//!   `Unknown`.
+//! - `MUST NOT` collapse `Unknown` into `False`: the type keeps them distinct
+//!   (mechanism: separate enum variants).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A two-valued answer forces every unreadable condition into "rejects", and
-//! that is how a claim turns into a false finding: `Shim::Matches` asks a
-//! runtime gate, so its predicate accepts an unknown set. `Unknown` is the only
-//! honest answer, and it is the one that stops a reader from asserting that a
-//! handler is unreachable.
-//!
-//! ## What it refuses
-//!
-//! - A boolean: `Unknown` cannot be spelled as `false`.
+//! - Nothing at this level: declaration file; `Evaluate` produces the value and
+//!   `Derive` compares it.
 
 /// The answer an evaluation can give.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

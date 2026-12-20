@@ -1,23 +1,27 @@
 //! # Track::Arms: the operations a handler implements
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every string literal in the pattern position of the outer
-//! `match MethodName` inside a domain's `CreateEffect`.
+//! - `Fn(Source) -> Result<Vec<String>, String>`: the operations one
+//!   `CreateEffect` implements - the wire names of the module's `REGISTRATION`
+//!   table when it declares one, otherwise the string literals in the pattern
+//!   position of the outer `match MethodName`.
+//! - `MUST` read the arms from parsed syntax (mechanism: `Patterns::Fn`); a
+//!   wildcard contributes nothing.
+//! - Refuses a module with neither a registration table nor a `CreateEffect`
+//!   function by returning `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The arm list is the implemented set. Comparing it with the predicate's
-//! claims is the whole point of the derivation, so it has to be read from
-//! syntax - not from a comment, and not from a list someone typed beside the
-//! match.
-//!
-//! ## What it refuses
-//!
-//! - An inner match: only the outer `match MethodName` is read.
-//! - A wildcard as an operation: `_` contributes nothing.
+//! - A `CreateEffect` with no outer `match MethodName` yields an empty list,
+//!   not an error.
+//! - Reads the top-level statements of the body only; an inner match is never
+//!   read.
 
-/// The operations one `CreateEffect` body implements.
+/// The operations one domain module implements.
+///
+/// A module that declares a registration table states them there; otherwise
+/// they are the arm literals of its `CreateEffect`.
 pub fn Fn(Source:&syn::File) -> Result<Vec<String>, String> {
 	// A module that declares the registration table states its operations
 	// there. The absence of an outer match is then a different declaration,

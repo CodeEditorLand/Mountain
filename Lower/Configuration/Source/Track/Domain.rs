@@ -1,24 +1,21 @@
 //! # Track::Domain: one domain as the dispatcher runs it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A domain's name, its position, whether it may decline, the recursive
-//! predicate its `Matches` states, the operations its handler implements, and
-//! the two disagreements between those lists.
+//! - `Struct`: one domain - its name, position, decline convention, recursive
+//!   predicate, implemented operations, extraction and enumeration flags, and
+//!   the two disagreements between predicate and handler.
+//! - `MUST` keep claimed and implemented separate (`Unimplemented` versus
+//!   `Unclaimed`), because their disagreement is the finding (mechanism:
+//!   separate fields).
+//! - `Unclaimed` MUST be read together with `Extraction`: an empty list is not
+//!   proof when `Extraction` is false (mechanism: `Derive` leaves it empty).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Four lists decide what a method name becomes: precedence, the predicate, the
-//! handler arms, and the decline convention. Three are stated in different
-//! files and the fourth is stated nowhere, so the behaviour is not readable
-//! from any one of them. One record per domain is the readable form.
-//!
-//! ## What it refuses
-//!
-//! - A merged operation list: claimed and implemented stay separate, because
-//!   their disagreement is the finding.
-//! - A verdict from a partial predicate: `Partial` marks a claim whose accepted
-//!   set cannot be enumerated, so an empty `Unclaimed` is not proof.
+//! - Nothing at this level: declaration file; `Derive` fills the fields.
+//! - `Enumeration` false means the accepted set cannot be listed from the
+//!   predicate, not that the predicate is unreadable.
 
 use super::Predicate;
 

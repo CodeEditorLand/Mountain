@@ -1,20 +1,24 @@
 //! # Track::Record: one derived model
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every domain in dispatch order, the language provider registration table,
-//! and the findings the derivation could prove.
+//! - `Struct`: one derived Track model - domains in dispatch order, the
+//!   provider registration table in source order, the findings the derivation
+//!   could prove, the stat realisations, the Cocoon delegation surface, and
+//!   every file the derivation read.
+//! - `MUST` keep `Domain` in dispatch order and `Provider` in source order
+//!   (mechanism: `Derive` iterates steps in order and `Table` preserves array
+//!   order).
+//! - `MUST` list in `Input` every file the derivation read, relative to
+//!   Mountain's root, so the build script can watch each one (mechanism:
+//!   `Derive` appends every read path; `Build/Model` watches `Input`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The generator and the tests read the same record. Keeping it as a value
-//! rather than as tokens means a test can assert a finding without parsing
-//! generated source.
-//!
-//! ## What it refuses
-//!
-//! - A partial record: every domain the dispatcher names is present, or the
-//!   derivation failed.
+//! - Nothing at this level: declaration file; `Derive` fills every field and
+//!   returns `Err` rather than a partial record when the derivation fails.
+//! - Does not enforce field order or completeness in the type; those are
+//!   `Derive`'s obligations.
 
 use super::{Domain, Finding, Provider};
 
@@ -30,7 +34,7 @@ pub struct Struct {
 	/// The disagreements the derivation could prove.
 	pub Finding:Vec<Finding::Struct>,
 
-	/// The realisations of `FileSystem.Stat`, one per wire path.
+	/// The realisations of `FileSystem.Stat`, one per realisation source.
 	pub Realization:Vec<crate::Protocol::Realization::Struct>,
 
 	/// The delegation surface of the Cocoon service.

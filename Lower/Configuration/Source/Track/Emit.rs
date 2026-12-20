@@ -1,22 +1,21 @@
 //! # Track::Emit: derive, then lower
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one call a build script makes: read the tree, produce the generated
-//! source.
+//! - `Struct`: one emission - the generated source and the files it was derived
+//!   from.
+//! - `Fn(Root) -> Result<Struct, String>`: derives the model with `Derive::Fn`,
+//!   lowers it with `Generate::Fn`, and returns the text with the input list.
+//! - Refuses a derivation or generation error, including an empty dispatch
+//!   sequence, by returning the messages as `Err` (mechanism: `Result<Struct,
+//!   String>`); nothing is written.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A build script should hold only the parts that are about building - where
-//! the root is and where the output goes. The decision about what the model
-//! contains belongs in a library function a test can call, because a build
-//! script cannot be unit-tested and a wrong model is the most likely reason a
-//! consumer fails.
-//!
-//! ## What it refuses
-//!
-//! - A partial emission: a derivation error is returned as text, never written.
-//! - A silent empty model: an empty dispatch sequence is a derivation error.
+//! - Does not write the output or emit `rerun-if-changed` directives; the build
+//!   script owns both.
+//! - A derivation error is flattened to one joined string; the individual
+//!   messages are not preserved as a list.
 
 use std::path::Path;
 

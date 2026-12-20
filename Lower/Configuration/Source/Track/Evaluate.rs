@@ -1,22 +1,20 @@
 //! # Track::Evaluate: one predicate against one method name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks a recursive predicate and returns `True`, `False` or `Unknown`.
+//! - `Fn(Form, Method) -> Evaluation::Enum`: evaluates one predicate against
+//!   one method name.
+//! - `MUST` answer `False` from `All` as soon as one part is `False`, even when
+//!   another part is `Unknown`, and `True` from `Any` as soon as one part is
+//!   `True` (mechanism: `match` arms inside the loop).
+//! - `MUST` answer `Unknown` for `Unsupported` and for any form that touches an
+//!   unreadable part without a decided answer (mechanism: `match`).
+//! - A negation of `Unknown` is `Unknown` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The derivation needs to ask "does this domain claim this method?" without
-//! ever guessing. A conjunction is `False` as soon as one part is `False` even
-//! when another part is unreadable; a disjunction is `True` as soon as one part
-//! is `True`; anything else that touches an unreadable part is `Unknown`.
-//!
-//! ## What it refuses
-//!
-//! - A short-circuit that hides the unknown: `All` and `Any` only answer
-//!   `True`/`False` when every part they depend on was read.
-//! - An interpretation of `Unsupported`: it is `Unknown` for every method,
-//!   never a prefix and never a rejection.
+//! - Does not resolve a runtime condition; anything outside the predicate
+//!   grammar is `Unknown`.
 
 use super::{Evaluation, Predicate};
 

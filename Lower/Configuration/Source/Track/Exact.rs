@@ -1,28 +1,19 @@
 //! # Track::Exact: the method names a predicate provably accepts
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The names a predicate accepts, taken from the string literals it mentions
-//! and retained only when the whole predicate evaluates to `True` for them.
+//! - `Fn(Form) -> Vec<String>`: the string literals the form mentions, kept
+//!   only when `Evaluate::Fn(Form, Name)` is `True`.
+//! - `MUST NOT` report a name under a negation or in a rejecting branch
+//!   (mechanism: the `Evaluate` filter).
+//! - A `Prefix` or `Suffix` contributes no candidate (mechanism: `Collect`).
+//! - A duplicated literal is kept once, at its first occurrence (mechanism:
+//!   `Collect`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A literal appearing in a predicate is a *candidate*, not a member of its
-//! denotation. `!MethodName.eq("excluded")` mentions `excluded` and rejects it;
-//! a contradiction mentions names it cannot accept. Collecting literals
-//! directly reports an excluded operation as claimed, and then reports a
-//! handler for it as unimplemented - a finding manufactured by the reader.
-//!
-//! The algorithm is therefore two steps: collect finite candidates, evaluate
-//! the complete predicate for each, keep the proven ones.
-//!
-//! ## What it refuses
-//!
-//! - A name under a negation: it is a candidate that fails the evaluation.
-//! - An enumerated prefix: a prefix claims a set this function cannot name, so
-//!   it contributes no candidate and the domain is marked partial instead.
-//! - A duplicated name: the first occurrence is kept, so the record reads like
-//!   the source.
+//! - The list is the finite candidates that survived evaluation, not the
+//!   predicate's denotation; a prefix's accepted set is never listed.
 
 use super::{Evaluate, Evaluation, Predicate};
 

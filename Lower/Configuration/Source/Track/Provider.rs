@@ -1,22 +1,20 @@
 //! # Track::Provider: one language-feature registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A wire method name, the provider kind it selects, and the helper that
-//! realises the registration.
+//! - `Struct`: one registration mapping - the wire method name, the provider
+//!   kind it selects, and the helper that realises the registration.
+//! - `MUST` keep the wire name and provider kind in separate fields: the kind
+//!   is read from the registration table, never derived from the wire name
+//!   (mechanism: separate `Wire` and `Provider` fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Thirty-four arms state one decision: the wire name and the provider kind.
-//! The table is what the generator emits; `Realization` records that the
-//! runtime implementation is unchanged, so a reader can tell a generated
-//! dispatch table from a rewritten registration.
-//!
-//! ## What it refuses
-//!
-//! - An invented provider: the kind is read from the source, never derived from
-//!   the wire name by convention.
-//! - A silent default: a wire with no row is not registered.
+//! - Nothing at this level: declaration file; `Table` fills the rows from
+//!   `REGISTRATION` and `Generate` lowers them into the lookup.
+//! - Does not validate that `Provider` names an existing `ProviderType::Enum`
+//!   variant or that `Realization` names an existing helper: both are plain
+//!   `String` fields.
 
 /// One registration mapping.
 #[derive(Debug, Clone, PartialEq, Eq)]
