@@ -1780,6 +1780,39 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// Browser view group channel: single Tauri webview, no Electron views.
+			command if command.starts_with("browserViewGroup:") => {
+				BrowserViewGroup::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: browserViewGroup.{}",
+
+						command.trim_start_matches("browserViewGroup:")
+					))
+				})
+			},
+
+			// Extension gallery manifest channel: process-local setter.
+			command if command.starts_with("extensionGalleryManifest:") => {
+				ExtensionGalleryManifest::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: extensionGalleryManifest.{}",
+
+						command.trim_start_matches("extensionGalleryManifest:")
+					))
+				})
+			},
+
+			// V8 inspector profiling channel: process-local start/stop timestamps.
+			command if command.starts_with("v8InspectProfiling:") => {
+				V8InspectProfiling::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: v8InspectProfiling.{}",
+
+						command.trim_start_matches("v8InspectProfiling:")
+					))
+				})
+			},
+
 			// Test results channel: process-local results list.
 			command if command.starts_with("test:") => {
 				TestResults::Route(&command, &Arguments).unwrap_or_else(|| {

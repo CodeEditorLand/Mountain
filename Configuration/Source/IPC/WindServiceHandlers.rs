@@ -123,6 +123,15 @@ pub mod Telemetry;
 /// Test result channel (`test`).
 pub mod TestResults;
 
+/// Browser view group channel (`browserViewGroup`).
+pub mod BrowserViewGroup;
+
+/// Extension gallery manifest channel (`extensionGalleryManifest`).
+pub mod ExtensionGalleryManifest;
+
+/// V8 inspector profiling channel (`v8InspectProfiling`).
+pub mod V8InspectProfiling;
+
 pub mod Terminal;
 
 pub mod Themes;
