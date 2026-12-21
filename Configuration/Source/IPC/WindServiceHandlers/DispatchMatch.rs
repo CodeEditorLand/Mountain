@@ -1780,6 +1780,17 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// Test results channel: process-local results list.
+			command if command.starts_with("test:") => {
+				TestResults::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: test.{}",
+
+						command.trim_start_matches("test:")
+					))
+				})
+			},
+
 			// Download channel - routed through Download
 			command if command.starts_with("download:") => {
 				Download::route(&command, Arguments)

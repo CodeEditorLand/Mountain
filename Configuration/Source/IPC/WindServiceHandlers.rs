@@ -120,6 +120,9 @@ pub mod Storage;
 /// Telemetry appender channels (`telemetryAppender`, `customEndpointTelemetry`).
 pub mod Telemetry;
 
+/// Test result channel (`test`).
+pub mod TestResults;
+
 pub mod Terminal;
 
 pub mod Themes;
