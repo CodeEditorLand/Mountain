@@ -58,7 +58,7 @@
 		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky --force",
 		"devUrl": null,
 		"features": [],
-		"frontendDist": "../Sky/Target",
+		"frontendDist": null,
 		"runner": "cargo"
 	},
 	"bundle": {
@@ -131,6 +131,9 @@
 			"../Rest/Target/Microsoft/VSCode/extensions.manifest.json": "extensions.manifest.json",
 			"../Rest/Target/Microsoft/VSCode/node_modules.asar": "Static/Application/node_modules.asar",
 			"../Rest/Target/Microsoft/VSCode/out/vs": "Static/Application/vs",
+			"../Sky/Target/Favicon": "Favicon",
+			"../Sky/Target/Isolation": "Isolation",
+			"../Sky/Target/Manifest.json": "Manifest.json",
 			"../Sky/Target/_astro": "_astro",
 			"../Sky/Target/index.html": "index.html",
 			"../Sky/Target/product.json": "product.json",
