@@ -125,32 +125,34 @@ pub struct Summary {
 impl Summary {
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {
-		self.Forbidden_Refs.is_empty()
-			&& self.Research_Files.is_empty()
-			&& self.Research_Deps.is_empty()
-			&& self.Local_Ledgers.is_empty()
-			&& self.Facades.is_empty()
-			&& self.Silent == 0
-			&& self.Unclassified.is_empty()
+		Common::Boundary::Passed_Base(
+			&self.Forbidden_Refs,
+			&self.Research_Files,
+			&self.Research_Deps,
+			&self.Local_Ledgers,
+			&self.Facades,
+			self.Silent,
+			self.Plane_Declared,
+		) && self.Unclassified.is_empty()
 			&& self.Generated_Candidate_Rows == 0
 			&& self.Unpromoted_Generated_Rows == 0
 			&& self.Uncorroborated_ProductTiles.is_empty()
-			&& self.Plane_Declared
 	}
 
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(
-			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
-			 {} facades {}; generated rows {} candidate {}; productTiles {} \
-			 classified {} unpromoted {} corroborated {} promoted {} \
-			 uncorroborated {}; unclassified {}; silent {}; plane {}",
-			self.Files_Scanned,
-			self.Forbidden_Refs.len(),
-			self.Research_Files.len(),
-			self.Research_Deps.len(),
-			self.Local_Ledgers.len(),
-			self.Facades.len(),
+			"{}; generated rows {} candidate {}; productTiles {} classified {} \
+			 unpromoted {} corroborated {} promoted {} uncorroborated {}; \
+			 unclassified {}; silent {}; plane {}",
+			Common::Boundary::Detail_Prefix(
+				self.Files_Scanned,
+				self.Forbidden_Refs.len(),
+				self.Research_Files.len(),
+				self.Research_Deps.len(),
+				self.Local_Ledgers.len(),
+				self.Facades.len(),
+			),
 			self.Generated_Rows,
 			self.Generated_Candidate_Rows,
 			self.Switch_ProductTiles,

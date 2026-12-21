@@ -37,45 +37,11 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Mountain::{
-	Boundary::{self, Deps_Of, Facades_Of, Scan_Text},
+	Boundary::{self},
 	Generated::Index::Surfaces::SURFACES,
 };
 
-#[test]
-fn Facades_Of_Reports_Pub_Use_Lines() {
-	let Text = "pub use crate::X;\n	pub use Other::Y as Z;\nuse crate::Q;\n// pub use in comment\n";
-
-	let Hits = Facades_Of(Text);
-
-	assert_eq!(Hits.len(), 2, "{Hits:?}");
-
-	assert_eq!(Hits[0].0, 1);
-
-	assert_eq!(Hits[1].0, 2);
-}
-
-#[test]
-fn Scan_Text_Ignores_Comments_And_Names_Code_Hits() {
-	let Text = "// Policy.json in a comment\nlet a = \"Schema.json\";\nlet b = load(\"Keys.json\");\nlet c = \"Protocol.json\";\n";
-
-	assert_eq!(
-		Scan_Text(Text),
-		vec![(2, "Schema.json"), (3, "Keys.json"), (4, "Protocol.json"),]
-	);
-}
-
-#[test]
-fn Deps_Of_Reports_Only_Forbidden_Product_Dependencies() {
-	let Manifest = "[package]\nname = \"Mountain\"\n\n[dependencies]\nCommon = { workspace = true }\nWater = { workspace = true }\n\n[build-dependencies]\nMaintain = { workspace = true }\n\n[dev-dependencies]\nSchema = { workspace = true }\n";
-
-	assert_eq!(
-		Deps_Of(Manifest),
-		vec![
-			"[dependencies]:Water".to_string(),
-			"[dev-dependencies]:Schema".to_string(),
-		]
-	);
-}
+Common::Boundary_Helper_Tests!(Mountain);
 
 #[test]
 fn Current_Tree_Reports_Boundary_State() {

@@ -208,8 +208,14 @@ pub fn AppLifecycleSetup(
 
 	// Route branch: `Workbench=Server` launches the vanilla Node server
 	// (`serve.js --start-server`) before the window loads and points the
-	// webview at its URL; every other route leaves `ServerURL` empty.
-	let ServerURL = if crate::Route::Server_Branch(&Route) {
+	// webview at its URL. `Workbench=RemoteWeb` does the same when no
+	// `LandRemoteURL` is set: the window then loads the local server instead
+	// of an empty URL. Every other route leaves `ServerURL` empty.
+	let Needs_Server = crate::Route::Server_Branch(&Route)
+		|| (crate::Route::Workbench::As_Str(Route.Workbench) == "RemoteWeb"
+			&& crate::Route::Remote_URL().is_empty());
+
+	let ServerURL = if Needs_Server {
 		#[cfg(feature = "RouteServer")]
 		{
 			dev_log!(

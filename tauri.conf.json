@@ -58,7 +58,7 @@
 		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky --force",
 		"devUrl": null,
 		"features": [],
-		"frontendDist": "http://127.0.0.1:8129/",
+		"frontendDist": "http://localhost:8129/",
 		"runner": "cargo"
 	},
 	"bundle": {
@@ -125,16 +125,6 @@
 			"minimumSystemVersion": "10.15"
 		},
 		"publisher": "PlayForm",
-		"resources": {
-			"../Rest/Target/Microsoft/VSCode/extensions": "Server/Target/Microsoft/VSCode/extensions",
-			"../Rest/Target/Microsoft/VSCode/extensions.manifest.json": "Server/Target/Microsoft/VSCode/extensions.manifest.json",
-			"../Rest/Target/Microsoft/VSCode/node_modules": "Server/Target/Microsoft/VSCode/node_modules",
-			"../Rest/Target/Microsoft/VSCode/out": "Server/Target/Microsoft/VSCode/out",
-			"../Rest/Target/Microsoft/VSCode/package.json": "Server/Target/Microsoft/VSCode/package.json",
-			"../Rest/Target/Microsoft/VSCode/product.json": "Server/Target/Microsoft/VSCode/product.json",
-			"../Rest/Target/Microsoft/VSCode/resources/server": "Server/Target/Microsoft/VSCode/resources/server",
-			"../Rest/Target/Microsoft/VSCode/serve.js": "Server/Target/Microsoft/VSCode/serve.js"
-		},
 		"shortDescription": "",
 		"targets": [
 			"app"
