@@ -17,7 +17,11 @@ const protocol = {
 		const bytes = message?.buffer ?? message;
 
 		process.stdout.write(
-			"SEND " + Buffer.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)).toString("hex") + "\n",
+			"SEND " +
+				Buffer.from(
+					bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
+				).toString("hex") +
+				"\n",
 		);
 	},
 	onMessage(listener) {
@@ -47,7 +51,9 @@ const client = new IPCClient(protocol, "renderer");
 
 const channel = client.getChannel("test");
 
-console.log("RESULT " + JSON.stringify(await channel.call("echo", ["hello", 42])));
+console.log(
+	"RESULT " + JSON.stringify(await channel.call("echo", ["hello", 42])),
+);
 
 try {
 	await channel.call("missing", []);

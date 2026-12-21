@@ -441,6 +441,7 @@ pub fn Fn() {
 				std::process::exit(1);
 			},
 		}
+
 		{
 			crate::CLI::Run::Outcome::Enum::Launch { Folder, Workspace } => {
 				(Folder, Workspace)

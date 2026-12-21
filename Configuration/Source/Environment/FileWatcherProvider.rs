@@ -805,6 +805,7 @@ mod Test {
 			let mut Guard = {
 				let Eliminated:Arc<Mutex<BBTreeMap<String, Vec<String>>>> =
 					Arc::new(Mutex::new(BBTreeMap::new()));
+
 				Eliminated
 			}
 			.lock()

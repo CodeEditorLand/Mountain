@@ -270,6 +270,7 @@ pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 					.map_err(|Error| {
 						format!("vql: invalid object json: {Error}")
 					})?;
+
 				Eliminated
 			}))
 		},

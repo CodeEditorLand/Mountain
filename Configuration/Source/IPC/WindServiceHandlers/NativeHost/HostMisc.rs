@@ -243,6 +243,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 			.and_then(Value::as_array)
 			.cloned()
 			.unwrap_or_default();
+
 		Eliminated
 	} {
 		let Path =

@@ -98,6 +98,7 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 	if let Some(ApplicationHandle) = ApplicationHandle {
 		if let Ok(Path) = {
 			let Eliminated:PathResolver<Wry> = ApplicationHandle.path().clone();
+
 			Eliminated
 		}
 		.resolve(ServerServeProbe, BaseDirectory::Resource)

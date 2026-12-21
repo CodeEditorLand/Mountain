@@ -4214,6 +4214,7 @@ fn LoggerMessage(Arguments:&[Value]) -> String {
 						.or_else(|| serde_json::to_string(Each).ok())
 				})
 				.collect();
+
 			Eliminated
 		}
 		.join(" ")

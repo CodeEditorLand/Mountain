@@ -74,6 +74,7 @@ pub(crate) fn Fn(
 				if IsDir
 					&& Depth + 1 < {
 						let Eliminated:usize = 3;
+
 						Eliminated
 					} {
 					Stack.push((Path, Depth + 1));

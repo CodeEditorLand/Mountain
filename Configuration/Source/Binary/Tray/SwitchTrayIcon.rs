@@ -40,6 +40,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 				env!("CARGO_MANIFEST_DIR"),
 				"/icons/32x32.png"
 			));
+
 			Eliminated
 		},
 
@@ -48,6 +49,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 				env!("CARGO_MANIFEST_DIR"),
 				"/icons/32x32.png"
 			));
+
 			Eliminated
 		},
 	};

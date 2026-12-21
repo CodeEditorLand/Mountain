@@ -41,6 +41,7 @@ pub fn Fn() -> Result<Value, String> {
 				kCGEventSourceStateHIDSystemState,
 				{
 					let Eliminated:u32 = 10;
+
 					Eliminated
 				},
 			);
@@ -49,6 +50,7 @@ pub fn Fn() -> Result<Value, String> {
 				kCGEventSourceStateHIDSystemState,
 				{
 					let Eliminated:u32 = 1;
+
 					Eliminated
 				},
 			))
