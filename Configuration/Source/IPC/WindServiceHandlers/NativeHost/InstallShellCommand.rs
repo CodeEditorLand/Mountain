@@ -121,8 +121,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 				// AppleScript's `quoted form of` for safe shell quoting - no
 				// interpolation into script source.
 
-				let Stage =
-					std::env::temp_dir().join(format!("land-wrapper-{}.sh", std::process::id()));
+				let Stage = std::env::temp_dir()
+					.join(format!("land-wrapper-{}.sh", std::process::id()));
 
 				if Write(&Stage, &Wrapper).is_ok() {
 					let Installed = tokio::process::Command::new("osascript")
@@ -130,6 +130,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 						.env("SH_DST", Target.as_os_str())
 						.args([
 							"-e",
+
 							"do shell script (\"install -m 755 \" & quoted form of (system attribute \"SH_SRC\") & \" \" & quoted form of (system attribute \"SH_DST\")) with administrator privileges",
 						])
 						.status()

@@ -1164,8 +1164,8 @@ pub fn Initial_URL_With(
 ///   else `<ServerURL>/...` when `ServerURL` is set, else the localhost
 ///   `index.html` fallback.
 /// - `Workbench=Embedded`: empty (the caller uses `WebviewUrl::App`).
-/// - otherwise: `<DevURL>/index.html` (or `<DevURL>/?<Query>`) when `DevURL`
-///   is non-empty, else `<LocalhostURL>/index.html` (or
+/// - otherwise: `<DevURL>/index.html` (or `<DevURL>/?<Query>`) when `DevURL` is
+///   non-empty, else `<LocalhostURL>/index.html` (or
 ///   `<LocalhostURL>/?<Query>`).
 pub fn Initial_URL_With_Dev(
 	Route:&Struct,
@@ -1188,11 +1188,8 @@ pub fn Initial_URL_With_Dev(
 		}
 	};
 
-	let LocalBase = if !DevURL.trim().is_empty() {
-		DevURL.trim()
-	} else {
-		LocalhostURL
-	};
+	let LocalBase =
+		if !DevURL.trim().is_empty() { DevURL.trim() } else { LocalhostURL };
 
 	match Route.Workbench {
 		Workbench::Enum::Server => With_Query(ServerURL),

@@ -333,7 +333,9 @@ pub(crate) async fn route(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&ApplicationHandle,
+
 						Common::IPC::SkyEvent::Enum::TerminalCreate.AsStr(),
+
 						json!({ "id": StartID, "name": StartName, "pid": StartPID }),
 					);
 				}

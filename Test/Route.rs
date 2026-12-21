@@ -839,14 +839,7 @@ fn Dev_URL_Overrides_The_Localhost_Window() {
 	);
 
 	assert_eq!(
-		Initial_URL_With_Dev(
-			&Static,
-			"http://localhost:4000",
-			"",
-			"",
-			"",
-			""
-		),
+		Initial_URL_With_Dev(&Static, "http://localhost:4000", "", "", "", ""),
 		"http://localhost:4000/index.html"
 	);
 
