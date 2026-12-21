@@ -15,16 +15,21 @@
 //!   handlers); this channel's policy registry is empty.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `policy:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"policy:serialize" => Some(Ok(json!({}))),
 
-		"policy:registerPolicyChange" => Some(Store::Discard::Ack(
-			Store::Discard::Reason::New("Policy:ChangeRegistered"),
-		)),
+		"policy:registerPolicyChange" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Policy:ChangeRegistered",
+			)))
+		},
 
 		_ => None,
 	}

@@ -1023,9 +1023,9 @@ pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 ///
 /// - `electron-service` (R7): `Shell=Electron` - no Tauri window; the Electron
 ///   host owns the renderer and the `ElectronIPC` transport.
-/// - `headless-service` (R33, HeadlessWorker): `Shell=Node` or
-///   `Workbench=None` - no window; Vine gRPC/Cocoon (when `RouteCocoon`) and
-///   Air run as the service.
+/// - `headless-service` (R33, HeadlessWorker): `Shell=Node` or `Workbench=None`
+///   - no window; Vine gRPC/Cocoon (when `RouteCocoon`) and Air run as the
+///   service.
 /// - `server-window` (R2): `Workbench=Server` - `ServerManagement` launches the
 ///   vanilla Node server and the window loads its URL.
 /// - `remote-window` (R12): `Workbench=RemoteWeb` - the window loads
@@ -1036,8 +1036,8 @@ pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 ///   shims + channel server, no Cocoon sidecar.
 /// - `static-window` (R4): `Workbench=Static`, `ExtensionHost=None` - window +
 ///   localhost shims + channel server, no extension host.
-/// - `ipc-window` (R5): remaining Tauri window routes that serve the R5
-///   channel server (`Uses_Channel_Server`).
+/// - `ipc-window` (R5): remaining Tauri window routes that serve the R5 channel
+///   server (`Uses_Channel_Server`).
 /// - `window`: any other Tauri window route.
 pub fn Runtime_Path(Route:&Struct) -> &'static str {
 	if Route.Shell == Shell::Enum::Electron {

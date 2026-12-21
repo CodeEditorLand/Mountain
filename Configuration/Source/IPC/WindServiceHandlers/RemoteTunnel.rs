@@ -4,7 +4,8 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
 //!   `remoteTunnel:*` with the disconnected state:
-//!   - `getTunnelStatus`, `initialize`, `startTunnel` → `{ type: "disconnected" }`;
+//!   - `getTunnelStatus`, `initialize`, `startTunnel` → `{ type: "disconnected"
+//!     }`;
 //!   - `getMode` → `{ active: false }`;
 //!   - `stopTunnel` acks `RemoteTunnel:Stopped`;
 //!   - `getTunnelName`, `getAccount`, `getSessionToken` → `null`;
@@ -17,10 +18,13 @@
 //! - Does not connect to any tunnel service or hold credentials.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `remoteTunnel:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"remoteTunnel:getTunnelStatus"
 		| "remoteTunnel:initialize"
@@ -28,9 +32,11 @@ pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>>
 
 		"remoteTunnel:getMode" => Some(Ok(json!({ "active": false }))),
 
-		"remoteTunnel:stopTunnel" => Some(Store::Discard::Ack(
-			Store::Discard::Reason::New("RemoteTunnel:Stopped"),
-		)),
+		"remoteTunnel:stopTunnel" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"RemoteTunnel:Stopped",
+			)))
+		},
 
 		"remoteTunnel:getTunnelName"
 		| "remoteTunnel:getAccount"
@@ -47,7 +53,9 @@ mod Test {
 	#[test]
 	fn RemoteTunnel_Reports_Disconnected() {
 		assert_eq!(
-			Route("remoteTunnel:getTunnelStatus", &[]).expect("status arm").unwrap(),
+			Route("remoteTunnel:getTunnelStatus", &[])
+				.expect("status arm")
+				.unwrap(),
 			json!({ "type": "disconnected" })
 		);
 
@@ -61,7 +69,9 @@ mod Test {
 		);
 
 		assert_eq!(
-			Route("remoteTunnel:getAccount", &[]).expect("account arm").unwrap(),
+			Route("remoteTunnel:getAccount", &[])
+				.expect("account arm")
+				.unwrap(),
 			Value::Null
 		);
 

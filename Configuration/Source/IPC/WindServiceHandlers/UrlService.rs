@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Route(RunTime, Command, Arguments) -> Option<Result<Value, String>>`:
-//!   - `url:open(resource, options)`: builds the URI from a string or a
-//!     `{ scheme, authority, path, query, fragment }` object and opens it via
+//!   - `url:open(resource, options)`: builds the URI from a string or a `{
+//!     scheme, authority, path, query, fragment }` object and opens it via
 //!     `NativeHost::OpenExternal` (registered extension openers first, then the
 //!     platform opener); an empty or unparseable resource returns `false`;
 //!   - `url:create(options)`: returns the URI string from the same builder
@@ -49,11 +49,9 @@ pub(crate) fn Local_Route(
 				Some(Uri) => Ok(Value::String(Uri)),
 
 				None => {
-					Err(
-						"url.create: expected a URI string or { scheme, \
+					Err("url.create: expected a URI string or { scheme, \
 						 authority, path, query, fragment }"
-							.to_string(),
-					)
+						.to_string())
 				},
 			})
 		},
@@ -97,14 +95,17 @@ pub async fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Local_Route_Creates_And_Registers() {
 		let Created = Local_Route(
 			"url:create",
-			&[json!({ "scheme": "vscode", "authority": "file", "path": "/tmp/a.rs" })],
+			&[
+				json!({ "authority": "file", "path": "/tmp/a.rs", "scheme": "vscode" }),
+			],
 		)
 		.expect("create arm")
 		.expect("create ok");

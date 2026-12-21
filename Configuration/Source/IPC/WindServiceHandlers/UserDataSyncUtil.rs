@@ -10,8 +10,8 @@
 //!   - `userDataSyncUtil:resolveFormattingOptions()`: the default formatting
 //!     options `{ eol: "\n", insertSpaces: true, tabSize: 4 }`;
 //!   - unknown `userDataSyncUtil:*` commands return `None`.
-//! - `MUST` return the documented defaults rather than reading or mutating
-//!   user configuration.
+//! - `MUST` return the documented defaults rather than reading or mutating user
+//!   configuration.
 //!
 //! ## Limits
 //!
@@ -19,20 +19,25 @@
 //!   values are the host defaults.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `userDataSyncUtil:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"userDataSyncUtil:resolveDefaultIgnoredSettings" => Some(Ok(json!([]))),
 
 		"userDataSyncUtil:resolveUserKeybindings" => Some(Ok(json!({}))),
 
-		"userDataSyncUtil:resolveFormattingOptions" => Some(Ok(json!({
-			"eol": "\n",
-			"insertSpaces": true,
-			"tabSize": 4,
-		}))),
+		"userDataSyncUtil:resolveFormattingOptions" => {
+			Some(Ok(json!({
+				"eol": "\n",
+				"insertSpaces": true,
+				"tabSize": 4,
+			})))
+		},
 
 		_ => None,
 	}

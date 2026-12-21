@@ -6,8 +6,8 @@
 //!   `extensionTipsService:*`:
 //!   - `getImportantExecutableBasedTips`, `getOtherExecutableBasedTips`,
 //!     `getAllWorkSpacesTips`, `getConfigBasedTips`,
-//!     `getImportantExecutableBasedTipsForExecutable`: `[]` (no tips provider is
-//!     configured in this host);
+//!     `getImportantExecutableBasedTipsForExecutable`: `[]` (no tips provider
+//!     is configured in this host);
 //!   - unknown `extensionTipsService:*` commands return `None`.
 //! - `MUST` report empty tip lists rather than inventing recommendations.
 //!
@@ -16,10 +16,13 @@
 //! - Does not scan workspaces, executables or configuration for extension tips.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `extensionTipsService:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"extensionTipsService:getImportantExecutableBasedTips"
 		| "extensionTipsService:getOtherExecutableBasedTips"
@@ -48,7 +51,10 @@ mod Test {
 		] {
 			let Command = format!("extensionTipsService:{Method}");
 
-			assert_eq!(Route(&Command, &[]).expect("tips arm").unwrap(), json!([]));
+			assert_eq!(
+				Route(&Command, &[]).expect("tips arm").unwrap(),
+				json!([])
+			);
 		}
 
 		assert!(Route("extensionTipsService:unknown", &[]).is_none());

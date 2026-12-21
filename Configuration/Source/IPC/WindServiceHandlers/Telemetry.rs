@@ -27,7 +27,10 @@ use serde_json::Value;
 use crate::dev_log;
 
 /// Dispatches one telemetry appender command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"telemetryAppender:log" => {
 			let Event = Arguments
@@ -75,8 +78,9 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Telemetry_Appender_Forwards_To_Log() {
@@ -86,7 +90,9 @@ mod Test {
 				.is_ok()
 		);
 
-		assert!(Route("telemetryAppender:flush", &[]).expect("flush arm").is_ok());
+		assert!(
+			Route("telemetryAppender:flush", &[]).expect("flush arm").is_ok()
+		);
 
 		assert!(
 			Route(

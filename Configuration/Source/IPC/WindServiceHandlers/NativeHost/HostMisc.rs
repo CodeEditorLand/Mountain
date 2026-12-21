@@ -26,10 +26,10 @@
 //!   socks, pac } }`; refuses a `scutil` failure and is unsupported on other
 //!   hosts.
 //! - `Resolve_Proxy_With_Package(Arguments)`: parses `scutil --proxy` and
-//!   answers the Chromium-style proxy list for the URL in `Arguments[0]`:
-//!   `[{ kind: "PROXY", host: "host:port" }]` (HTTPS/HTTP/SOCKS by scheme and
-//!   availability) or `[{ kind: "DIRECT" }]`; refuses a `scutil` failure and
-//!   is unsupported on other hosts.
+//!   answers the Chromium-style proxy list for the URL in `Arguments[0]`: `[{
+//!   kind: "PROXY", host: "host:port" }]` (HTTPS/HTTP/SOCKS by scheme and
+//!   availability) or `[{ kind: "DIRECT" }]`; refuses a `scutil` failure and is
+//!   unsupported on other hosts.
 //! - `MUST` return `{ "supported": true, "clicked": false }` without running
 //!   `osascript` when `title` is empty on macOS (mechanism: early return on
 //!   `Title.is_empty()`).
@@ -378,11 +378,13 @@ pub fn Read_Proxy_Config_With_Package() -> Result<Value, String> {
 
 		let Endpoint = |Host_Key:&str, Port_Key:&str, Enable_Key:&str| {
 			match Flag(Enable_Key) {
-				true => json!({
-					"enabled": true,
-					"host": Fields.get(Host_Key).cloned().unwrap_or_default(),
-					"port": Fields.get(Port_Key).and_then(|Each| Each.parse::<u16>().ok()).unwrap_or(0),
-				}),
+				true => {
+					json!({
+						"enabled": true,
+						"host": Fields.get(Host_Key).cloned().unwrap_or_default(),
+						"port": Fields.get(Port_Key).and_then(|Each| Each.parse::<u16>().ok()).unwrap_or(0),
+					})
+				},
 
 				false => json!({ "enabled": false }),
 			}
@@ -423,8 +425,8 @@ fn Scutil_Proxy_Output() -> Result<String, String> {
 		.arg("--proxy")
 		.output()
 		.map_err(|Error| {
-			format!("nativeHost: running scutil --proxy failed: {Error}")
-		})?;
+		format!("nativeHost: running scutil --proxy failed: {Error}")
+	})?;
 
 	if !Output.status.success() {
 		return Err(format!(
@@ -438,7 +440,9 @@ fn Scutil_Proxy_Output() -> Result<String, String> {
 
 /// Parses `scutil --proxy` output into `Key -> Value` rows
 /// (`HTTPEnable : 1` -> `("HTTPEnable", "1")`).
-fn Scutil_Proxy_Fields(Text:&str) -> std::collections::BTreeMap<String, String> {
+fn Scutil_Proxy_Fields(
+	Text:&str,
+) -> std::collections::BTreeMap<String, String> {
 	let mut Fields = std::collections::BTreeMap::new();
 
 	for Line in Text.lines() {
@@ -460,7 +464,10 @@ fn Scutil_Proxy_Fields(Text:&str) -> std::collections::BTreeMap<String, String> 
 
 /// The Chromium-style proxy list for `Url` from parsed `scutil --proxy`
 /// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.
-fn Proxy_Entries(Fields:&std::collections::BTreeMap<String, String>, Url:&str) -> Vec<Value> {
+fn Proxy_Entries(
+	Fields:&std::collections::BTreeMap<String, String>,
+	Url:&str,
+) -> Vec<Value> {
 	let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");
 
 	let Entry = |Host_Key:&str, Port_Key:&str| {
@@ -478,17 +485,14 @@ fn Proxy_Entries(Fields:&std::collections::BTreeMap<String, String>, Url:&str) -
 		}))
 	};
 
-	let Https = Flag("HTTPSEnable")
-		.then(|| Entry("HTTPSProxy", "HTTPSPort"))
-		.flatten();
+	let Https =
+		Flag("HTTPSEnable").then(|| Entry("HTTPSProxy", "HTTPSPort")).flatten();
 
-	let Http = Flag("HTTPEnable")
-		.then(|| Entry("HTTPProxy", "HTTPPort"))
-		.flatten();
+	let Http =
+		Flag("HTTPEnable").then(|| Entry("HTTPProxy", "HTTPPort")).flatten();
 
-	let Socks = Flag("SOCKSEnable")
-		.then(|| Entry("SOCKSProxy", "SOCKSPort"))
-		.flatten();
+	let Socks =
+		Flag("SOCKSEnable").then(|| Entry("SOCKSProxy", "SOCKSPort")).flatten();
 
 	let Chosen = match Url.starts_with("https://") {
 		true => Https.or(Http).or(Socks),
@@ -509,16 +513,11 @@ fn Proxy_Entries(Fields:&std::collections::BTreeMap<String, String>, Url:&str) -
 /// # Errors
 ///
 /// Returns `Err` when `scutil` fails or this host is not macOS.
-pub fn Resolve_Proxy_With_Package(
-	Arguments:&[Value],
-) -> Result<Value, String> {
+pub fn Resolve_Proxy_With_Package(Arguments:&[Value]) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Url = Arguments
-			.first()
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Url =
+			Arguments.first().and_then(Value::as_str).unwrap_or("").to_string();
 
 		let Output = Scutil_Proxy_Output()?;
 
@@ -586,7 +585,10 @@ mod Test {
 
 		let Fields = Scutil_Proxy_Fields(Sample);
 
-		assert_eq!(Fields.get("HTTPProxy").map(String::as_str), Some("10.0.0.1"));
+		assert_eq!(
+			Fields.get("HTTPProxy").map(String::as_str),
+			Some("10.0.0.1")
+		);
 
 		assert_eq!(
 			Proxy_Entries(&Fields, "https://example.com"),

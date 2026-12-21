@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
-//!   `checksum:checksum` with the lowercase hex SHA-256 of the string
-//!   argument (`Err("checksum: argument 0 must be a string")` otherwise);
-//!   unknown `checksum:*` commands return `None`.
-//! - `Digest(Text) -> String`: lowercase hex SHA-256 (inline-tested against
-//!   the FIPS 180-4 `"abc"` vector).
+//!   `checksum:checksum` with the lowercase hex SHA-256 of the string argument
+//!   (`Err("checksum: argument 0 must be a string")` otherwise); unknown
+//!   `checksum:*` commands return `None`.
+//! - `Digest(Text) -> String`: lowercase hex SHA-256 (inline-tested against the
+//!   FIPS 180-4 `"abc"` vector).
 //!
 //! ## Limits
 //!
@@ -24,7 +24,10 @@ pub fn Digest(Text:&str) -> String {
 }
 
 /// Dispatches one `checksum:*` command, or `None` for an unknown command.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	if Command != "checksum:checksum" {
 		return None;
 	}
@@ -37,8 +40,9 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Checksum_Returns_Sha256_Hex() {
@@ -53,7 +57,9 @@ mod Test {
 
 		assert_eq!(
 			Value_,
-			json!("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+			json!(
+				"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+			)
 		);
 
 		assert!(

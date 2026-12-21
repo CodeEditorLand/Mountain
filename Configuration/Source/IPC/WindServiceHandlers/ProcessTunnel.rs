@@ -17,26 +17,35 @@
 //! - Does not open or manage a network tunnel; the tunnel id is always empty.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `process` tunnel command, or `None` when not a tunnel method.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"process:createTunnel" => Some(Ok(json!({ "id": "" }))),
 
 		"process:startTunnel" => Some(Ok(json!({}))),
 
-		"process:setAddress" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"ProcessTunnel:SetAddress",
-		))),
+		"process:setAddress" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"ProcessTunnel:SetAddress",
+			)))
+		},
 
-		"process:setTunnelInUse" => Some(Store::Discard::Ack(
-			Store::Discard::Reason::New("ProcessTunnel:SetTunnelInUse"),
-		)),
+		"process:setTunnelInUse" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"ProcessTunnel:SetTunnelInUse",
+			)))
+		},
 
-		"process:destroyTunnel" => Some(Store::Discard::Ack(
-			Store::Discard::Reason::New("ProcessTunnel:DestroyTunnel"),
-		)),
+		"process:destroyTunnel" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"ProcessTunnel:DestroyTunnel",
+			)))
+		},
 
 		_ => None,
 	}

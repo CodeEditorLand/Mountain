@@ -5,8 +5,8 @@
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
 //!   `browserViewGroup:getBrowserViews` with an empty JSON array and returns
 //!   `None` for every other command.
-//! - `MUST` return `[]` because Mountain hosts one Tauri webview per window
-//!   and has no Electron `BrowserView` instances to list (mechanism: no view
+//! - `MUST` return `[]` because Mountain hosts one Tauri webview per window and
+//!   has no Electron `BrowserView` instances to list (mechanism: no view
 //!   registry exists).
 //!
 //! ## Limits
@@ -15,10 +15,13 @@
 //!   are not part of the channel's declared surface.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `browserViewGroup:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"browserViewGroup:getBrowserViews" => Some(Ok(json!([]))),
 

@@ -16,18 +16,23 @@
 //! - Does not spawn a child utility process; there is no worker registry.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `utilityProcessWorker:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"utilityProcessWorker:createWorker" => {
 			Some(Ok(json!({ "reason": { "code": 0 } })))
 		},
 
-		"utilityProcessWorker:disposeWorker" => Some(Store::Discard::Ack(
-			Store::Discard::Reason::New("UtilityProcessWorker:Disposed"),
-		)),
+		"utilityProcessWorker:disposeWorker" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UtilityProcessWorker:Disposed",
+			)))
+		},
 
 		_ => None,
 	}

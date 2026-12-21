@@ -23,7 +23,7 @@
 //!   files; those arrays are empty by design here.
 //! - CPU usage percentages are not reported (only the CPU count).
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Memory totals in bytes from one refreshed `sysinfo` system snapshot:
 /// `(total, used, free, available)`. Returns `None` when `System::new()` fails.
@@ -41,40 +41,48 @@ fn Memory() -> Option<(u64, u64, u64, u64)> {
 }
 
 /// Dispatches one `diagnostics:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"diagnostics:getSystemInfo" => {
 			let (Total, Used, Free, _) = Memory().unwrap_or((0, 0, 0, 0));
 
-			let Cpus = sysinfo::System::new().map(|Sys| Sys.cpus().len()).unwrap_or(0);
+			let Cpus =
+				sysinfo::System::new().map(|Sys| Sys.cpus().len()).unwrap_or(0);
 
 			Some(Ok(json!({
-				"os": {
-					"type": std::env::consts::OS,
-					"arch": std::env::consts::ARCH,
-					"release": sysinfo::System::kernel_version().unwrap_or_default(),
-					"version": sysinfo::System::os_version().unwrap_or_default(),
-					"hostname": sysinfo::System::host_name().unwrap_or_default(),
-				},
 				"cpus": Cpus,
 				"memory": {
+					"freeBytes": Free,
 					"totalBytes": Total,
 					"usedBytes": Used,
-					"freeBytes": Free,
+				},
+				"os": {
+					"arch": std::env::consts::ARCH,
+					"hostname": sysinfo::System::host_name().unwrap_or_default(),
+					"release": sysinfo::System::kernel_version().unwrap_or_default(),
+					"type": std::env::consts::OS,
+					"version": sysinfo::System::os_version().unwrap_or_default(),
 				},
 				"pid": std::process::id(),
 			})))
 		},
 
 		"diagnostics:getPerformanceInfo" => {
-			let (Total, Used, Free, Available) = Memory().unwrap_or((0, 0, 0, 0));
+			let (Total, Used, Free, Available) =
+				Memory().unwrap_or((0, 0, 0, 0));
 
 			let Resident = sysinfo::get_current_pid()
 				.ok()
 				.and_then(|PID| {
 					let mut Sys = sysinfo::System::new().ok()?;
 
-					Sys.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[PID]), true);
+					Sys.refresh_processes(
+						sysinfo::ProcessesToUpdate::Some(&[PID]),
+						true,
+					);
 
 					Sys.process(PID).map(|Process| Process.memory())
 				})
@@ -82,14 +90,14 @@ pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>>
 
 			Some(Ok(json!({
 				"memory": {
+					"availableBytes": Available,
+					"freeBytes": Free,
 					"totalBytes": Total,
 					"usedBytes": Used,
-					"freeBytes": Free,
-					"availableBytes": Available,
 				},
 				"process": {
-					"pid": std::process::id(),
 					"memoryBytes": Resident,
+					"pid": std::process::id(),
 				},
 			})))
 		},
@@ -100,11 +108,13 @@ pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>>
 			Some(Ok(json!({ "extensions": [] })))
 		},
 
-		"diagnostics:reportWorkspaceStats" => Some(Ok(json!({
-			"configFiles": [],
-			"fileTypes": [],
-			"launchConfigFiles": [],
-		}))),
+		"diagnostics:reportWorkspaceStats" => {
+			Some(Ok(json!({
+				"configFiles": [],
+				"fileTypes": [],
+				"launchConfigFiles": [],
+			})))
+		},
 
 		_ => None,
 	}
@@ -135,7 +145,9 @@ mod Test {
 		assert!(Perf["process"]["memoryBytes"].is_u64());
 
 		assert_eq!(
-			Route("diagnostics:getDiagnostics", &[]).expect("diagnostics arm").unwrap(),
+			Route("diagnostics:getDiagnostics", &[])
+				.expect("diagnostics arm")
+				.unwrap(),
 			json!([])
 		);
 

@@ -620,11 +620,10 @@ cargo check -p Mountain --no-default-features --features MistNative --offline
 
 The full `cargo test -p Mountain` suite is green (lib + all test targets
 including `Route`, `RouteGenerated`, `RouteSmoke`, `ChannelServer`, `Grove`,
-`FeatureGates` and `FirstLaunch`). `Test/FirstLaunch.rs` launches a built
-`.app` when present and asserts the first-launch log has no `asset not found` /
+`FeatureGates` and `FirstLaunch`). `Test/FirstLaunch.rs` launches a built `.app`
+when present and asserts the first-launch log has no `asset not found` /
 `panicked` / `[ERROR]` lines (skips when no bundle exists). Shell scripts are
-limited to `Run.sh` / `prepublishOnly.sh` by the repository ShellAllowlist
-gate.
+limited to `Run.sh` / `prepublishOnly.sh` by the repository ShellAllowlist gate.
 
 ### Run 🚀
 

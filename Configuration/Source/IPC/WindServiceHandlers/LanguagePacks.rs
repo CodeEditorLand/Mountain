@@ -18,16 +18,20 @@
 //! - Does not download, install or resolve language packs.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `languagePacks:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
-		"languagePacks:getAvailableLanguages" | "languagePacks:getInstalledLanguages" => {
-			Some(Ok(json!([])))
-		},
+		"languagePacks:getAvailableLanguages"
+		| "languagePacks:getInstalledLanguages" => Some(Ok(json!([]))),
 
-		"languagePacks:getBuiltInExtensionTranslationsUri" => Some(Ok(Value::Null)),
+		"languagePacks:getBuiltInExtensionTranslationsUri" => {
+			Some(Ok(Value::Null))
+		},
 
 		_ => None,
 	}
@@ -40,12 +44,16 @@ mod Test {
 	#[test]
 	fn LanguagePacks_Reports_No_Packs() {
 		assert_eq!(
-			Route("languagePacks:getAvailableLanguages", &[]).expect("available arm").unwrap(),
+			Route("languagePacks:getAvailableLanguages", &[])
+				.expect("available arm")
+				.unwrap(),
 			json!([])
 		);
 
 		assert_eq!(
-			Route("languagePacks:getInstalledLanguages", &[]).expect("installed arm").unwrap(),
+			Route("languagePacks:getInstalledLanguages", &[])
+				.expect("installed arm")
+				.unwrap(),
 			json!([])
 		);
 

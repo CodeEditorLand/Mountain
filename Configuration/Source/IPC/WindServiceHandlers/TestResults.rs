@@ -18,7 +18,8 @@
 //! - Does not order, dedupe or validate results; each `addResult` appends
 //!   whatever JSON value it is given.
 //! - Not shared across processes or windows.
-//! - A poisoned mutex returns an error naming the command rather than panicking.
+//! - A poisoned mutex returns an error naming the command rather than
+//!   panicking.
 
 use std::sync::{Mutex, OnceLock};
 
@@ -26,13 +27,16 @@ use serde_json::Value;
 
 /// The process-local test results list.
 fn Results() -> &'static Mutex<Vec<Value>> {
-	static Store: OnceLock<Mutex<Vec<Value>>> = OnceLock::new();
+	static Store:OnceLock<Mutex<Vec<Value>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(Vec::new()))
 }
 
 /// Dispatches one `test:*` command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"test:addResult" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -47,15 +51,23 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 				},
 
 				Err(_) => {
-					Some(Err("test:addResult: result store poisoned".to_string()))
+					Some(Err(
+						"test:addResult: result store poisoned".to_string()
+					))
 				},
 			}
 		},
 
-		"test:getResults" => match Results().lock() {
-			Ok(Rows) => Some(Ok(Value::Array(Rows.clone()))),
+		"test:getResults" => {
+			match Results().lock() {
+				Ok(Rows) => Some(Ok(Value::Array(Rows.clone()))),
 
-			Err(_) => Some(Err("test:getResults: result store poisoned".to_string())),
+				Err(_) => {
+					Some(Err(
+						"test:getResults: result store poisoned".to_string()
+					))
+				},
+			}
 		},
 
 		"test:clearResults" => {
@@ -74,19 +86,30 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn TestResults_Adds_Gets_And_Clears() {
 		assert!(Route("test:clearResults", &[]).expect("clear arm").is_ok());
 
-		assert!(Route("test:getResults", &[]).expect("get arm").unwrap().as_array().unwrap().is_empty());
+		assert!(
+			Route("test:getResults", &[])
+				.expect("get arm")
+				.unwrap()
+				.as_array()
+				.unwrap()
+				.is_empty()
+		);
 
 		assert!(
-			Route("test:addResult", &[json!({ "id": "run-1", "passed": true })])
-				.expect("add arm")
-				.is_ok()
+			Route(
+				"test:addResult",
+				&[json!({ "id": "run-1", "passed": true })]
+			)
+			.expect("add arm")
+			.is_ok()
 		);
 
 		let Rows = Route("test:getResults", &[]).expect("get arm").unwrap();
@@ -97,7 +120,14 @@ mod Test {
 
 		assert!(Route("test:clearResults", &[]).expect("clear arm").is_ok());
 
-		assert!(Route("test:getResults", &[]).expect("get arm").unwrap().as_array().unwrap().is_empty());
+		assert!(
+			Route("test:getResults", &[])
+				.expect("get arm")
+				.unwrap()
+				.as_array()
+				.unwrap()
+				.is_empty()
+		);
 
 		assert!(Route("test:unknown", &[]).is_none());
 	}

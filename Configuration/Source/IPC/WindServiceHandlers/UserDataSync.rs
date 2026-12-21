@@ -26,10 +26,13 @@
 //! - Does not contact any sync store, sign in an account or persist machines.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"userDataSync:_getInitialData" => Some(Ok(json!([0, [], null]))),
 
@@ -39,37 +42,50 @@ pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>>
 			Some(Ok(json!(false)))
 		},
 
-		"userDataSync:accept" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:Accept",
-		))),
-
-		"userDataSync:replace" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:Replace",
-		))),
-
-		"userDataSync:reset" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:Reset",
-		))),
-
-		"userDataSync:stop" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:Stop",
-		))),
-
-		"userDataSync:pull" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:Pull",
-		))),
-
-		"userDataSync:turnOn" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:TurnOn",
-		))),
-
-		"userDataSync:turnOff" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"UserDataSync:TurnOff",
-		))),
-
-		"userDataSyncAccount:_getInitialData" | "userDataSyncAccount:getAccount" => {
-			Some(Ok(Value::Null))
+		"userDataSync:accept" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:Accept",
+			)))
 		},
+
+		"userDataSync:replace" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:Replace",
+			)))
+		},
+
+		"userDataSync:reset" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:Reset",
+			)))
+		},
+
+		"userDataSync:stop" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:Stop",
+			)))
+		},
+
+		"userDataSync:pull" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:Pull",
+			)))
+		},
+
+		"userDataSync:turnOn" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:TurnOn",
+			)))
+		},
+
+		"userDataSync:turnOff" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:TurnOff",
+			)))
+		},
+
+		"userDataSyncAccount:_getInitialData"
+		| "userDataSyncAccount:getAccount" => Some(Ok(Value::Null)),
 
 		"userDataSyncStoreManagement:_getInitialData" => Some(Ok(Value::Null)),
 
@@ -142,12 +158,16 @@ mod Test {
 	#[test]
 	fn UserDataSync_Reports_No_Provider() {
 		assert_eq!(
-			Route("userDataSync:_getInitialData", &[]).expect("initial arm").unwrap(),
+			Route("userDataSync:_getInitialData", &[])
+				.expect("initial arm")
+				.unwrap(),
 			json!([0, [], null])
 		);
 
 		assert_eq!(
-			Route("userDataSync:hasPreviouslySynced", &[]).expect("synced arm").unwrap(),
+			Route("userDataSync:hasPreviouslySynced", &[])
+				.expect("synced arm")
+				.unwrap(),
 			json!(false)
 		);
 
@@ -158,7 +178,9 @@ mod Test {
 		);
 
 		assert_eq!(
-			Route("userDataSyncAccount:getAccount", &[]).expect("account arm").unwrap(),
+			Route("userDataSyncAccount:getAccount", &[])
+				.expect("account arm")
+				.unwrap(),
 			Value::Null
 		);
 
@@ -170,18 +192,25 @@ mod Test {
 		);
 
 		assert!(
-			Route("userDataAutoSync:turnOn", &[]).expect("autosync arm").is_ok()
+			Route("userDataAutoSync:turnOn", &[])
+				.expect("autosync arm")
+				.is_ok()
 		);
 
 		assert_eq!(
-			Route("userDataSyncMachines:getMachines", &[]).expect("machines arm").unwrap(),
+			Route("userDataSyncMachines:getMachines", &[])
+				.expect("machines arm")
+				.unwrap(),
 			json!([])
 		);
 
 		assert_eq!(
-			Route("IUserDataSyncResourceProviderService:getLocalSyncedProfiles", &[])
-				.expect("provider arm")
-				.unwrap(),
+			Route(
+				"IUserDataSyncResourceProviderService:getLocalSyncedProfiles",
+				&[]
+			)
+			.expect("provider arm")
+			.unwrap(),
 			json!([])
 		);
 

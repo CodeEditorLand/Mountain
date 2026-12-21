@@ -38,7 +38,10 @@ use super::StorageChannel;
 
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
 pub const CHANNELS:[(&str, &str); 76] = [
-	("IUserDataSyncResourceProviderService", "IUserDataSyncResourceProviderService"),
+	(
+		"IUserDataSyncResourceProviderService",
+		"IUserDataSyncResourceProviderService",
+	),
 	("NativeMcpDiscoveryHelper", "NativeMcpDiscoveryHelper"),
 	("auth", "auth"),
 	("browserViewGroup", "browserViewGroup"),
@@ -124,13 +127,11 @@ pub const KNOWN_UNSERVED:&[(&str, &str)] = &[];
 /// Channels the vanilla workbench registers on its own process side
 /// (`registerChannel`); Mountain never serves them as a server, so the
 /// requested-channel gate accepts them as renderer-owned.
-pub const RENDERER_CHANNELS:&[(&str, &str)] = &[
-	(
-		"extensionRecommendationNotification",
-		"renderer registers it on the shared-process service (extension \
+pub const RENDERER_CHANNELS:&[(&str, &str)] = &[(
+	"extensionRecommendationNotification",
+	"renderer registers it on the shared-process service (extension \
 		 recommendation notifications)",
-	),
-];
+)];
 
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]

@@ -19,35 +19,50 @@
 use serde_json::Value;
 
 /// Dispatches one `playwright:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
-		"playwright:__initialize" => Some(Store::Discard::Ack(
-			Store::Discard::Reason::New("Playwright:Initialized"),
-		)),
-
-		"playwright:click" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"Playwright:Clicked",
-		))),
-
-		"playwright:hover" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"Playwright:Hovered",
-		))),
-
-		"playwright:drag" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"Playwright:Dragged",
-		))),
-
-		"playwright:fill" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"Playwright:Filled",
-		))),
-
-		"playwright:select" => Some(Store::Discard::Ack(Store::Discard::Reason::New(
-			"Playwright:Selected",
-		))),
-
-		"playwright:screenshot" | "playwright:snapshot" | "playwright:evaluate" => {
-			Some(Ok(Value::Null))
+		"playwright:__initialize" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Initialized",
+			)))
 		},
+
+		"playwright:click" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Clicked",
+			)))
+		},
+
+		"playwright:hover" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Hovered",
+			)))
+		},
+
+		"playwright:drag" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Dragged",
+			)))
+		},
+
+		"playwright:fill" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Filled",
+			)))
+		},
+
+		"playwright:select" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Selected",
+			)))
+		},
+
+		"playwright:screenshot"
+		| "playwright:snapshot"
+		| "playwright:evaluate" => Some(Ok(Value::Null)),
 
 		_ => None,
 	}
@@ -66,7 +81,9 @@ mod Test {
 		assert!(Route("playwright:click", &[]).expect("click arm").is_ok());
 
 		assert_eq!(
-			Route("playwright:screenshot", &[]).expect("screenshot arm").unwrap(),
+			Route("playwright:screenshot", &[])
+				.expect("screenshot arm")
+				.unwrap(),
 			Value::Null
 		);
 

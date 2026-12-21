@@ -1738,6 +1738,7 @@ pub async fn mountain_ipc_invoke(
 			// stays owned by its constant arm below.
 			command
 				if command.starts_with("url:")
+
 					&& command != Store::Vocabulary::IPC::Url_Register_External_Uri_Opener =>
 			{
 				UrlService::Route(RunTime.clone(), &command, &Arguments)
@@ -1791,11 +1792,13 @@ pub async fn mountain_ipc_invoke(
 			// Telemetry appender channels: local log forwarding only.
 			command
 				if command.starts_with("telemetryAppender:")
+
 					|| command.starts_with("customEndpointTelemetry:") =>
 			{
 				Telemetry::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: {}",
+
 						command.replacen(':', ".", 1)
 					))
 				})
@@ -1848,10 +1851,15 @@ pub async fn mountain_ipc_invoke(
 			// User data sync family: no account/provider configured.
 			command
 				if command.starts_with("userDataSync:")
+
 					|| command.starts_with("userDataSyncAccount:")
+
 					|| command.starts_with("userDataSyncStoreManagement:")
+
 					|| command.starts_with("userDataAutoSync:")
+
 					|| command.starts_with("userDataSyncMachines:")
+
 					|| command.starts_with("IUserDataSyncResourceProviderService:") =>
 			{
 				UserDataSync::Route(&command, &Arguments).unwrap_or_else(|| {

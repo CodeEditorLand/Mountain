@@ -11,8 +11,8 @@
 //!   captured output has no `asset not found`, `panicked` or `[ERROR]` lines,
 //!   and the log is non-empty. Passes without a bundle (CI without a built
 //!   app).
-//! - `MUST` kill the spawned process before returning (mechanism:
-//!   `Child::kill` + `Child::wait`).
+//! - `MUST` kill the spawned process before returning (mechanism: `Child::kill`
+//!   + `Child::wait`).
 //!
 //! ## Limits
 //!
@@ -22,8 +22,8 @@
 //!   handler reloads the webview if a process actually dies. The test asserts
 //!   at most one occurrence (more means a webview was recreated or a real
 //!   termination happened).
-//! - Only checks the first 12 s of stdout/stderr, not the OS log file, and
-//!   does not drive the UI.
+//! - Only checks the first 12 s of stdout/stderr, not the OS log file, and does
+//!   not drive the UI.
 //! - Replaces the former `Test/FirstLaunch.sh` script, which the repository
 //!   ShellAllowlist gate disallows (`Run.sh`/`prepublishOnly.sh` only).
 
@@ -97,7 +97,8 @@ fn First_Launch_Opens_Index() {
 
 		let Text = std::fs::read_to_string(&Log).unwrap_or_default();
 
-		if Text.contains("tiny_http") && Start.elapsed() >= Duration::from_secs(3)
+		if Text.contains("tiny_http")
+			&& Start.elapsed() >= Duration::from_secs(3)
 		{
 			break;
 		}

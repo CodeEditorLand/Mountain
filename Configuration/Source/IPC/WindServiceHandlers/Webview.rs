@@ -22,8 +22,8 @@
 //!   - any other `webview:*` command returns `None`.
 //! - `Ignore_Menu_Shortcuts()`, `Context_Menu_Visible()`, `Reference()`: read
 //!   the stored state (used by the inline test and window code).
-//! - `Event_Of(Command, Arguments) -> Option<(&'static str, Value)>`: builds the
-//!   event name and payload for a forwarded command (pure; tested inline).
+//! - `Event_Of(Command, Arguments) -> Option<(&'static str, Value)>`: builds
+//!   the event name and payload for a forwarded command (pure; tested inline).
 //! - `MUST` emit before acking so the renderer sees the request in order.
 //! - Refuses an emit failure by returning `Err("<command> emit failed: ...")`.
 //!
@@ -37,7 +37,8 @@
 //!   renderer owns the actual menu/context-menu/reference presentation.
 
 use std::sync::{
-	Mutex, OnceLock,
+	Mutex,
+	OnceLock,
 	atomic::{AtomicBool, Ordering},
 };
 
@@ -127,7 +128,8 @@ pub(crate) fn State_Route(
 ) -> Option<Result<Value, String>> {
 	match Command {
 		"webview:setIgnoreMenuShortcuts" => {
-			let Flag = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
+			let Flag =
+				Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
 			Ignore_Menu_Shortcuts_Flag.store(Flag, Ordering::Relaxed);
 
@@ -137,7 +139,8 @@ pub(crate) fn State_Route(
 		},
 
 		"webview:setContextMenuVisible" => {
-			let Flag = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
+			let Flag =
+				Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
 			Context_Menu_Visible_Flag.store(Flag, Ordering::Relaxed);
 

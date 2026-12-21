@@ -6,12 +6,12 @@
 //!   `"prefix:method"` string literal in `Element/Wind/Source/IPC/Channel.ts`
 //!   whose prefix is a registered `Registry::CHANNELS` prefix is handled
 //!   method-exactly by Mountain's handler sources (`DispatchMatch.rs` plus
-//!   every `.rs` under `IPC/WindServiceHandlers/`): the exact
-//!   `"prefix:method"` literal appears, or the method is matched as a tuple
-//!   `("prefix", "method")`, or the bare `"method"` literal appears (module
-//!   `trim_start_matches` dispatch), or a referenced
-//!   `Store::Vocabulary::IPC` constant equals the command. The event-only
-//!   channel `profileStorageListener` (`onDidChange`) is allowed because its
+//!   every `.rs` under `IPC/WindServiceHandlers/`): the exact `"prefix:method"`
+//!   literal appears, or the method is matched as a tuple `("prefix",
+//!   "method")`, or the bare `"method"` literal appears (module
+//!   `trim_start_matches` dispatch), or a referenced `Store::Vocabulary::IPC`
+//!   constant equals the command. The event-only channel
+//!   `profileStorageListener` (`onDidChange`) is allowed because its
 //!   `DispatchMatch` arm returns an explicit typed `Method not found
 //!   (event-only channel)`.
 //! - `MUST` check at least 280 Wind commands (guards against a vacuous pass).
@@ -25,8 +25,7 @@
 //!   `Workbench_Requested_Channels_Are_Registered` gate covers channel
 //!   registration).
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use Mountain::IPC::ChannelServer::Registry;
 
@@ -68,9 +67,9 @@ fn Commands(Text:&str) -> Vec<String> {
 		if let Some((Prefix, Method)) = Literal.split_once(':') {
 			let Valid = |Part:&str| {
 				!Part.is_empty()
-					&& Part
-						.bytes()
-						.all(|Byte| Byte.is_ascii_alphanumeric() || Byte == b'_')
+					&& Part.bytes().all(|Byte| {
+						Byte.is_ascii_alphanumeric() || Byte == b'_'
+					})
 			};
 
 			if Valid(Prefix) && Valid(Method) {
@@ -201,10 +200,11 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 	)
 	.expect("Wind Channel.ts");
 
-	let Dispatch = std::fs::read_to_string(
-		Root.join("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"),
-	)
-	.expect("DispatchMatch.rs");
+	let Dispatch =
+		std::fs::read_to_string(Root.join(
+			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
+		))
+		.expect("DispatchMatch.rs");
 
 	let Sources = format!(
 		"{Dispatch}\n{}",
@@ -218,10 +218,10 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 	)
 	.expect("Vocabulary.rs");
 
-	let Served: BTreeSet<&str> =
+	let Served:BTreeSet<&str> =
 		Registry::CHANNELS.iter().map(|Row| Row.1).collect();
 
-	let Values: std::collections::BTreeMap<String, String> =
+	let Values:std::collections::BTreeMap<String, String> =
 		Vocabulary(&Vocabulary_Text).into_iter().collect();
 
 	let mut Used_Constants = BTreeSet::new();
@@ -264,19 +264,16 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 		let By_Literal = Sources.contains(&format!("\"{Command}\""));
 
-		let By_Tuple = Sources
-			.contains(&format!("(\"{Prefix}\", \"{Method}\")"));
+		let By_Tuple =
+			Sources.contains(&format!("(\"{Prefix}\", \"{Method}\")"));
 
 		let By_Method_Literal = Sources.contains(&format!("\"{Method}\""));
 
 		let By_Constant = Used_Constants.iter().any(|Name| {
-			Values
-				.get(Name)
-				.is_some_and(|Value_| Value_ == &Command)
+			Values.get(Name).is_some_and(|Value_| Value_ == &Command)
 		});
 
-		let By_Event_Only =
-			Event_Only && Prefix == "profileStorageListener";
+		let By_Event_Only = Event_Only && Prefix == "profileStorageListener";
 
 		if !(By_Literal
 			|| By_Tuple

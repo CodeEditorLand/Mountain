@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
-//!   `extensionGalleryManifest:setExtensionGalleryManifest(manifest)` by storing
-//!   the argument (or `null` when absent) in a process-local
+//!   `extensionGalleryManifest:setExtensionGalleryManifest(manifest)` by
+//!   storing the argument (or `null` when absent) in a process-local
 //!   `OnceLock<Mutex<Option<Value>>>` and acking
 //!   `ExtensionGalleryManifest:Set`; unknown `extensionGalleryManifest:*`
 //!   commands return `None`.
@@ -15,7 +15,8 @@
 //! - Does not fetch, validate or resolve the manifest against the gallery.
 //! - The channel's declared surface exposes only the setter; there is no getter
 //!   here.
-//! - A poisoned mutex returns an error naming the command rather than panicking.
+//! - A poisoned mutex returns an error naming the command rather than
+//!   panicking.
 
 use std::sync::{Mutex, OnceLock};
 
@@ -23,13 +24,16 @@ use serde_json::Value;
 
 /// The process-local extension gallery manifest.
 fn Manifest() -> &'static Mutex<Option<Value>> {
-	static Store: OnceLock<Mutex<Option<Value>>> = OnceLock::new();
+	static Store:OnceLock<Mutex<Option<Value>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(None))
 }
 
 /// Dispatches one `extensionGalleryManifest:*` command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"extensionGalleryManifest:setExtensionGalleryManifest" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -43,9 +47,12 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 					)))
 				},
 
-				Err(_) => Some(Err(
-					"extensionGalleryManifest: manifest store poisoned".to_string()
-				)),
+				Err(_) => {
+					Some(Err(
+						"extensionGalleryManifest: manifest store poisoned"
+							.to_string(),
+					))
+				},
 			}
 		},
 
@@ -55,8 +62,9 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn ExtensionGalleryManifest_Stores_The_Manifest() {

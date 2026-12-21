@@ -6,8 +6,8 @@
 //!   `languageDetection:*`:
 //!   - `languageDetection:detectLanguage(content)`: `null` (no detection model
 //!     is configured in this host);
-//!   - `languageDetection:provideLanguageDetectionHints()`:
-//!     `{ fileExtensions: { extensions: [] } }` (no language hints);
+//!   - `languageDetection:provideLanguageDetectionHints()`: `{ fileExtensions:
+//!     { extensions: [] } }` (no language hints);
 //!   - unknown `languageDetection:*` commands return `None`.
 //! - `MUST` return `null`/empty hints rather than guessing a language.
 //!
@@ -16,10 +16,13 @@
 //! - Does not run any language-detection model or extension mapping.
 //! - Arguments are ignored.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Dispatches one `languageDetection:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"languageDetection:detectLanguage" => Some(Ok(Value::Null)),
 

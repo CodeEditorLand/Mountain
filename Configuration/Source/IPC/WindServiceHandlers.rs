@@ -117,7 +117,8 @@ pub mod Sky;
 
 pub mod Storage;
 
-/// Telemetry appender channels (`telemetryAppender`, `customEndpointTelemetry`).
+/// Telemetry appender channels (`telemetryAppender`,
+/// `customEndpointTelemetry`).
 pub mod Telemetry;
 
 /// Test result channel (`test`).

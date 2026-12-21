@@ -4,8 +4,8 @@
 //!
 //! - `Resolve_Serve_Script(ApplicationHandle: &AppHandle) -> Result<PathBuf,
 //!   Error_Common::Enum>`: returns the first existing candidate among the Tauri
-//!   resource path, executable-relative dev paths (including a walk-up from
-//!   the executable to the monorepo root probing
+//!   resource path, executable-relative dev paths (including a walk-up from the
+//!   executable to the monorepo root probing
 //!   `Element/Rest/Target/Microsoft/VSCode/serve.js` and
 //!   `Rest/Target/Microsoft/VSCode/serve.js`) and cwd-relative paths for
 //!   `Rest/Target/Microsoft/VSCode/serve.js`; refuses a missing entry with
@@ -132,9 +132,8 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 					At.join("Element/Rest/Target/Microsoft/VSCode/serve.js"),
 				);
 
-				Candidates.push(
-					At.join("Rest/Target/Microsoft/VSCode/serve.js"),
-				);
+				Candidates
+					.push(At.join("Rest/Target/Microsoft/VSCode/serve.js"));
 
 				Ancestor = At.parent();
 			}

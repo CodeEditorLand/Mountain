@@ -28,8 +28,8 @@
 //! - Does not open log files or route per-logger output; `logger:*` message
 //!   methods still forward to Mountain's `vscode-log` channel.
 //! - Does not validate the resource shape beyond the logger name.
-//! - Visibility is stored per logger name and does not hide or filter
-//!   forwarded `vscode-log` lines (Mountain has a single log channel).
+//! - Visibility is stored per logger name and does not hide or filter forwarded
+//!   `vscode-log` lines (Mountain has a single log channel).
 
 use std::{
 	collections::BTreeMap,
@@ -96,10 +96,7 @@ pub fn Set_Visibility(Name:String, Visible:bool) {
 
 /// Returns the recorded visibility for `Name`, if any.
 pub fn Visibility(Name:&str) -> Option<bool> {
-	Visibility_Map()
-		.lock()
-		.ok()
-		.and_then(|Map| Map.get(Name).copied())
+	Visibility_Map().lock().ok().and_then(|Map| Map.get(Name).copied())
 }
 
 /// Reads `(logger, visible)` from `setVisibility` arguments, stores it, and
@@ -126,10 +123,7 @@ pub fn Set_Visibility_From_Arguments(
 		return None;
 	};
 
-	let Visible = Arguments
-		.get(1)
-		.and_then(Value::as_bool)
-		.unwrap_or(true);
+	let Visible = Arguments.get(1).and_then(Value::as_bool).unwrap_or(true);
 
 	Set_Visibility(Name.clone(), Visible);
 
@@ -206,7 +200,10 @@ mod Test {
 		assert_eq!(List().len(), 1);
 
 		assert_eq!(
-			Set_Visibility_From_Arguments(&[json!({ "id": "window" }), json!(false)]),
+			Set_Visibility_From_Arguments(&[
+				json!({ "id": "window" }),
+				json!(false)
+			]),
 			Some(("window".to_string(), false))
 		);
 

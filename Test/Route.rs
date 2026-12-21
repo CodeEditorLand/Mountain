@@ -624,12 +624,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		(
 			"Embedded",
 			"embedded-window",
-			&[
-				"RouteWindow",
-				"RouteEmbedded",
-				"RouteIpc",
-				"RouteCocoon",
-			],
+			&["RouteWindow", "RouteEmbedded", "RouteIpc", "RouteCocoon"],
 			true,
 			true,
 			true,
@@ -738,11 +733,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 			"{Name}: required features"
 		);
 
-		assert_eq!(
-			Route::Opens_Window(&Route),
-			Window,
-			"{Name}: opens window"
-		);
+		assert_eq!(Route::Opens_Window(&Route), Window, "{Name}: opens window");
 
 		assert_eq!(
 			Route::Spawns_Cocoon(&Route),

@@ -15,8 +15,12 @@
 
 use serde_json::Value;
 
-/// Dispatches one `sharedWebContentExtractor:*` command, or `None` when unknown.
-pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+/// Dispatches one `sharedWebContentExtractor:*` command, or `None` when
+/// unknown.
+pub fn Route(
+	Command:&str,
+	_Arguments:&[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"sharedWebContentExtractor:readImage" => Some(Ok(Value::Null)),
 
@@ -31,9 +35,12 @@ mod Test {
 	#[test]
 	fn SharedWebContentExtractor_Reports_No_Image() {
 		assert_eq!(
-			Route("sharedWebContentExtractor:readImage", &[serde_json::json!("u")])
-				.expect("readImage arm")
-				.unwrap(),
+			Route(
+				"sharedWebContentExtractor:readImage",
+				&[serde_json::json!("u")]
+			)
+			.expect("readImage arm")
+			.unwrap(),
 			Value::Null
 		);
 
