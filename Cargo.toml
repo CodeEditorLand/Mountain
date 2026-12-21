@@ -345,3 +345,7 @@ path = "Test/FeatureGates.rs"
 [[test]]
 name = "FirstLaunch"
 path = "Test/FirstLaunch.rs"
+
+[[test]]
+name = "ChannelCoverage"
+path = "Test/ChannelCoverage.rs"
