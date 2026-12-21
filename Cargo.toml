@@ -283,8 +283,14 @@ targets = [
 	"aarch64-apple-darwin",
 ]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(mobile)"] }
+[lints.rust.unexpected_cfgs]
+level = "warn"
+check-cfg = [
+	"cfg(mobile)",
+	"cfg(land_cap_command_relay)",
+	"cfg(land_cap_document_service)",
+	"cfg(land_cap_window)",
+]
 
 [[test]]
 name = "Assembly"
