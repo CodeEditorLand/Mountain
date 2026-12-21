@@ -126,9 +126,6 @@
 		},
 		"publisher": "PlayForm",
 		"shortDescription": "",
-		"targets": [
-			"app"
-		],
 		"windows": {
 			"allowDowngrades": true,
 			"certificateThumbprint": null,
