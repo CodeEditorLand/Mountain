@@ -132,6 +132,9 @@ pub mod ExtensionGalleryManifest;
 /// V8 inspector profiling channel (`v8InspectProfiling`).
 pub mod V8InspectProfiling;
 
+/// Diagnostics channel (`diagnostics`).
+pub mod Diagnostics;
+
 pub mod Terminal;
 
 pub mod Themes;

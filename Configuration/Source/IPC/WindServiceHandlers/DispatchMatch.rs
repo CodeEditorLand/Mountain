@@ -1780,6 +1780,17 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// Diagnostics channel: real system/performance info via sysinfo.
+			command if command.starts_with("diagnostics:") => {
+				Diagnostics::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: diagnostics.{}",
+
+						command.trim_start_matches("diagnostics:")
+					))
+				})
+			},
+
 			// Browser view group channel: single Tauri webview, no Electron views.
 			command if command.starts_with("browserViewGroup:") => {
 				BrowserViewGroup::Route(&command, &Arguments).unwrap_or_else(|| {
