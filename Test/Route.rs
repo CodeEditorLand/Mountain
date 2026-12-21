@@ -21,6 +21,10 @@
 //!   `Spawns_Cocoon`, `Uses_Shims`, `Uses_Localhost` and `Initial_URL` pick the
 //!   right boot action per route (Server launches the server + URL, Static
 //!   skips Cocoon, Embedded uses the asset protocol, etc.).
+//! - `Dev_URL_Overrides_The_Localhost_Window`: a non-empty `LandDevURL` wins
+//!   over `LocalhostURL` for the static/sky/bundled window (with or without
+//!   `folder=...`), while Server still loads its server URL and Embedded still
+//!   returns the empty `WebviewUrl::App` target.
 //! - `Server_Args_And_URL`: the vanilla server flags and URL are exact.
 //!
 //! ## Limits
@@ -44,6 +48,7 @@ use Mountain::Route::{
 	ExtensionHost,
 	From_Pairs,
 	Initial_URL,
+	Initial_URL_With_Dev,
 	Overlay_Route,
 	Preset,
 	Profile_Route,
@@ -802,5 +807,72 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 			""
 		),
 		"https://remote.example/"
+	);
+}
+
+#[test]
+fn Dev_URL_Overrides_The_Localhost_Window() {
+	let Static = Preset("Static").unwrap();
+
+	assert_eq!(
+		Initial_URL_With_Dev(
+			&Static,
+			"http://localhost:4000",
+			"",
+			"",
+			"http://127.0.0.1:8129",
+			""
+		),
+		"http://127.0.0.1:8129/index.html"
+	);
+
+	assert_eq!(
+		Initial_URL_With_Dev(
+			&Static,
+			"http://localhost:4000",
+			"",
+			"",
+			"http://127.0.0.1:8129/",
+			"folder=%2Ftmp"
+		),
+		"http://127.0.0.1:8129/?folder=%2Ftmp"
+	);
+
+	assert_eq!(
+		Initial_URL_With_Dev(
+			&Static,
+			"http://localhost:4000",
+			"",
+			"",
+			"",
+			""
+		),
+		"http://localhost:4000/index.html"
+	);
+
+	let Server = Preset("Server").unwrap();
+
+	assert_eq!(
+		Initial_URL_With_Dev(
+			&Server,
+			"http://localhost:4000",
+			"http://127.0.0.1:8129/",
+			"",
+			"http://127.0.0.1:8129",
+			""
+		),
+		"http://127.0.0.1:8129/"
+	);
+
+	assert_eq!(
+		Initial_URL_With_Dev(
+			&Preset("Embedded").unwrap(),
+			"http://localhost:4000",
+			"",
+			"",
+			"http://127.0.0.1:8129",
+			""
+		),
+		""
 	);
 }

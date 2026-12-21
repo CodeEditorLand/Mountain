@@ -30,6 +30,10 @@
 //!   `Bundled` or `Embedded`; `Server`/`RemoteWeb`/`None` skip the Wind/Sky
 //!   shims), `Uses_Localhost` (`Workbench` is not `Embedded`), and
 //!   `Initial_URL(Route, LocalhostURL, ServerURL, Query)`.
+//! - `Dev_URL() -> String`: reads `LandDevURL` (trimmed, empty when unset);
+//!   `Initial_URL`/`Initial_URL_With` load `<LandDevURL>/index.html` (or
+//!   `<LandDevURL>/?<Query>`) for the static/sky/bundled workbench when set,
+//!   bypassing the localhost plugin's embedded asset map.
 //! - `MUST NOT` duplicate the dimension spellings: every consumer reads
 //!   `Route::Struct` resolved once at boot.
 //!
@@ -1120,16 +1124,17 @@ pub fn Remote_URL() -> String {
 		.unwrap_or_default()
 }
 
-/// Builds the webview URL for `Route`; `Query` is `""` or `"folder=..."`.
-///
-/// - `Workbench=Server`: the vanilla server URL (`<ServerURL>/?<Query>` or
-///   `<ServerURL>/`).
-/// - `Workbench=RemoteWeb`: `<RemoteURL>/?<Query>` when `RemoteURL` is set,
-///   else `<ServerURL>/...` when `ServerURL` is set, else the localhost
-///   `index.html` fallback.
-/// - `Workbench=Embedded`: empty (the caller uses `WebviewUrl::App`).
-/// - otherwise: `<LocalhostURL>/?<Query>` when `Query` is non-empty, else
-///   `<LocalhostURL>/index.html` (current behaviour).
+/// Live debug server URL from `LandDevURL` (trimmed; empty when unset).
+pub fn Dev_URL() -> String {
+	std::env::var("LandDevURL")
+		.ok()
+		.map(|Value| Value.trim().to_string())
+		.filter(|Value| !Value.is_empty())
+		.unwrap_or_default()
+}
+
+/// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`
+/// and `LandDevURL` for the static/sky/bundled workbench.
 pub fn Initial_URL_With(
 	Route:&Struct,
 
@@ -1141,12 +1146,52 @@ pub fn Initial_URL_With(
 
 	Query:&str,
 ) -> String {
+	Initial_URL_With_Dev(
+		Route,
+		LocalhostURL,
+		ServerURL,
+		RemoteURL,
+		&Dev_URL(),
+		Query,
+	)
+}
+
+/// Builds the webview URL for `Route` with explicit `RemoteURL` and `DevURL`.
+///
+/// - `Workbench=Server`: the vanilla server URL (`<ServerURL>/?<Query>` or
+///   `<ServerURL>/`).
+/// - `Workbench=RemoteWeb`: `<RemoteURL>/?<Query>` when `RemoteURL` is set,
+///   else `<ServerURL>/...` when `ServerURL` is set, else the localhost
+///   `index.html` fallback.
+/// - `Workbench=Embedded`: empty (the caller uses `WebviewUrl::App`).
+/// - otherwise: `<DevURL>/index.html` (or `<DevURL>/?<Query>`) when `DevURL`
+///   is non-empty, else `<LocalhostURL>/index.html` (or
+///   `<LocalhostURL>/?<Query>`).
+pub fn Initial_URL_With_Dev(
+	Route:&Struct,
+
+	LocalhostURL:&str,
+
+	ServerURL:&str,
+
+	RemoteURL:&str,
+
+	DevURL:&str,
+
+	Query:&str,
+) -> String {
 	let With_Query = |Base:&str| {
 		if Query.is_empty() {
 			format!("{}/", Base.trim_end_matches('/'))
 		} else {
 			format!("{}/?{}", Base.trim_end_matches('/'), Query)
 		}
+	};
+
+	let LocalBase = if !DevURL.trim().is_empty() {
+		DevURL.trim()
+	} else {
+		LocalhostURL
 	};
 
 	match Route.Workbench {
@@ -1168,15 +1213,16 @@ pub fn Initial_URL_With(
 
 		_ => {
 			if Query.is_empty() {
-				format!("{}/index.html", LocalhostURL.trim_end_matches('/'))
+				format!("{}/index.html", LocalBase.trim_end_matches('/'))
 			} else {
-				format!("{}/?{}", LocalhostURL.trim_end_matches('/'), Query)
+				format!("{}/?{}", LocalBase.trim_end_matches('/'), Query)
 			}
 		},
 	}
 }
 
-/// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`.
+/// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`
+/// and `LandDevURL` for the static/sky/bundled workbench.
 pub fn Initial_URL(
 	Route:&Struct,
 

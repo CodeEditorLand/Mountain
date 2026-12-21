@@ -6,7 +6,8 @@
 //!   Result<WebviewWindow<Wry>, Box<dyn Error>>`: builds the hidden `main`
 //!   webview window at the route's initial target (`WebviewUrl::App` for
 //!   `Workbench=Embedded`, the vanilla server URL for `Workbench=Server`,
-//!   otherwise the localhost URL), installs the diagnostic and Cmd+Z/Cmd+Y
+//!   otherwise the localhost URL - or `LandDevURL` when set, see
+//!   `Route::Initial_URL`), installs the diagnostic and Cmd+Z/Cmd+Y
 //!   initialization scripts, applies the macOS overlay titlebar or
 //!   Windows/Linux borderless decoration, and enables devtools hooks when
 //!   `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`) or
