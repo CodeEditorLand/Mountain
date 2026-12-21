@@ -6,8 +6,10 @@
 //!   `DedupState`, `EmitOTLPSpan`, `FlushDedup`, `InitEager`, `IsBenignEnoent`,
 //!   `IsEnabled`, `IsShort`, `NowNano`, `SessionTimestamp` and `WriteToFile`.
 //! - `dev_log!(Tag, Format, Args...)`: prints `[DEV:<TAG>] <message>` to stderr
-//!   and mirrors it to the session file sink when `cfg!(debug_assertions)` and
-//!   `IsEnabled::Fn(Tag)` hold.
+//!   and mirrors it to the session file sink only when the `DevLog` Cargo
+//!   feature is on (the build script emits it for the `debug` profile) and
+//!   `IsEnabled::Fn(Tag)` holds; without the feature the macro expands to
+//!   nothing, so a product build carries no dev logging at all.
 //! - `MUST` under `Trace=short` alias the app-data prefix and suppress
 //!   consecutive duplicate keys with a `(xN)` tail emitted on key change or
 //!   `FlushDedup::Fn`.
@@ -18,8 +20,9 @@
 //!
 //! - Nothing at this level: declaration file; each helper owns its own
 //!   behaviour.
-//! - In release builds the macro body is still compiled but gated on
-//!   `cfg!(debug_assertions)`; it performs no formatting or I/O at runtime.
+//! - Without the `DevLog` feature the macro body is absent (empty expansion);
+//!   the helper modules stay declared for `SessionTimestamp` and the
+//!   telemetry-gated paths.
 //! Schema index: this file declares its children and owns only the exported
 //! `dev_log!` macro.
 
