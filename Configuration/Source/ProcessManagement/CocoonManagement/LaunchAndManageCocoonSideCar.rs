@@ -45,7 +45,7 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
-	let SideCarIdentifier = super::CocoonSideCarIdentifier.to_string();
+	let SideCarIdentifier = crate::Relay::TARGET.to_string();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 

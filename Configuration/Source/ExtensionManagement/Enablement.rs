@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Disabled(<Environment>) -> Vec<String>`: reads the global and workspace
-//!   memento at `extensionsIdentifiers/disabled` and returns lowercased,
-//!   sorted, deduplicated ids.
+//!   memento at the generated `DisabledExtensionsStoragePath` key and returns
+//!   lowercased, sorted, deduplicated ids.
 //! - `IsDisabled(<Environment>, <ID>) -> bool`: case-insensitive membership in
 //!   `Disabled`.
 //! - `Parse(<Value>) -> Vec<String>`: parses a JSON string, array of `{id}` or
@@ -43,9 +43,6 @@ use serde_json::{Value, json};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-/// The storage key VS Code's extension enablement services write.
-pub const DisabledKey:&str = "extensionsIdentifiers/disabled";
-
 /// The disabled set the extension host was last given.
 static Applied:Mutex<Option<Vec<String>>> = Mutex::new(None);
 
@@ -54,14 +51,12 @@ pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for Value in [
-		Environment
-			.ApplicationState
-			.Configuration
-			.GetGlobalMementoValue(DisabledKey),
-		Environment
-			.ApplicationState
-			.Configuration
-			.GetWorkSpaceMementoValue(DisabledKey),
+		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
+			crate::Constants::DisabledExtensionsStoragePath,
+		),
+		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
+			crate::Constants::DisabledExtensionsStoragePath,
+		),
 	] {
 		match Value {
 			Some(Each) => collect(&Each, &mut Out),
@@ -107,7 +102,7 @@ pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 		serde_json::to_string(&Serialized).unwrap_or_else(|_| "[]".to_string());
 
 	Environment.ApplicationState.Configuration.SetGlobalMementoValue(
-		DisabledKey.to_string(),
+		crate::Constants::DisabledExtensionsStoragePath.to_string(),
 		Value::String(Text.clone()),
 	);
 
@@ -117,7 +112,7 @@ pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 	let _ = Provider
 		.UpdateStorageValue(
 			true,
-			DisabledKey.to_string(),
+			crate::Constants::DisabledExtensionsStoragePath.to_string(),
 			Some(Value::String(Text)),
 		)
 		.await;

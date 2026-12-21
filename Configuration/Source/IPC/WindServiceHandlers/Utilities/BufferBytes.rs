@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Content:&Value) -> Result<Vec<u8>, String>`: decodes a file-write
-//!   payload into bytes: a plain string (UTF-8), an array of byte numbers,
-//!   `{ buffer: [u8...] }` or `{ buffer: "<base64>" }`; falls back to the JSON
+//!   payload into bytes: a plain string (UTF-8), an array of byte numbers, `{
+//!   buffer: [u8...] }` or `{ buffer: "<base64>" }`; falls back to the JSON
 //!   serialisation of an object without `buffer`; refuses anything else with
 //!   `"File content must be a string or VSBuffer"`.
 //!
@@ -39,26 +39,36 @@ pub fn Fn(Content:&Value) -> Result<Vec<u8>, String> {
 
 	if let Some(Obj) = Content.as_object() {
 		return match Obj.get("buffer") {
-			Some(Buffer) => match Buffer.as_array() {
-				Some(Arr) => Ok(Arr
-					.iter()
-					.filter_map(|V| V.as_u64().map(|N| N as u8))
-					.collect()),
-
-				None => match Buffer.as_str() {
-					Some(S) => {
-						Ok(base64::engine::general_purpose::STANDARD
-							.decode(S)
-							.unwrap_or_else(|_| S.as_bytes().to_vec()))
+			Some(Buffer) => {
+				match Buffer.as_array() {
+					Some(Arr) => {
+						Ok(Arr
+							.iter()
+							.filter_map(|V| V.as_u64().map(|N| N as u8))
+							.collect())
 					},
 
-					None => Err("Unsupported buffer format".to_string()),
-				},
+					None => {
+						match Buffer.as_str() {
+							Some(S) => {
+								Ok(base64::engine::general_purpose::STANDARD
+									.decode(S)
+									.unwrap_or_else(|_| S.as_bytes().to_vec()))
+							},
+
+							None => {
+								Err("Unsupported buffer format".to_string())
+							},
+						}
+					},
+				}
 			},
 
-			None => Ok(serde_json::to_string(Content)
-				.unwrap_or_default()
-				.into_bytes()),
+			None => {
+				Ok(serde_json::to_string(Content)
+					.unwrap_or_default()
+					.into_bytes())
+			},
 		};
 	}
 

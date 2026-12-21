@@ -149,11 +149,10 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
-	let contents = args
-		.get(1)
-		.ok_or("file:write missing contents")?;
+	let contents = args.get(1).ok_or("file:write missing contents")?;
 
-	let Bytes = crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(contents)?;
+	let Bytes =
+		crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(contents)?;
 
 	dev_log!("nativebus", "file:write {} ({} bytes)", path, Bytes.len());
 

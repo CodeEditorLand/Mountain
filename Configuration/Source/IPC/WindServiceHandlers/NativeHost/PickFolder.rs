@@ -162,11 +162,13 @@ pub async fn Fn(
 					Some(Window) => {
 						match Window.url() {
 							Ok(CurrentURL) => {
-								// `tauri://localhost` has an opaque origin: `origin()`
-								// serialises as "null", so building the target from it
-								// produced `null/?folder=...` and navigation failed with
-								// "relative URL without a base". Mutate the current URL
-								// instead - same scheme/host/path, query `folder=<path>`.
+								// `tauri://localhost` has an opaque origin:
+								// `origin()` serialises as "null", so building
+								// the target from it produced `null/?folder=...
+								// ` and navigation failed with "relative URL
+								// without a base". Mutate the current URL
+								// instead - same scheme/host/path, query
+								// `folder=<path>`.
 								let mut Target = CurrentURL.clone();
 
 								Target.set_query(Some(

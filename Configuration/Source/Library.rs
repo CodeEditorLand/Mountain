@@ -186,6 +186,12 @@ pub mod AgentDirectories {
 	include!("Generated/AgentDirectories.rs");
 }
 
+/// Upstream constants reflected by the build from Rest's `constants` fact
+/// (`Configuration/Source/Generated/Constants.rs`).
+pub mod Constants {
+	include!("Generated/Constants.rs");
+}
+
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`

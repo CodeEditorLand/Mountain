@@ -20,7 +20,8 @@
 //!     `UserDataSyncMachines:<Method>`;
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
 //!     `getMachineId` ack `IUserDataSyncResourceProviderService:GetMachineId`;
-//!     `resolveContent` ack `IUserDataSyncResourceProviderService:ResolveContent`;
+//!     `resolveContent` ack
+//!     `IUserDataSyncResourceProviderService:ResolveContent`;
 //!   - unknown commands under these prefixes return `None`.
 //! - `MUST` report the no-account/no-provider state rather than inventing sync
 //!   data or accounts.
@@ -265,12 +266,9 @@ mod Test {
 		);
 
 		assert_eq!(
-			Route(
-				"IUserDataSyncResourceProviderService:resolveContent",
-				&[]
-			)
-			.expect("provider resolve arm")
-			.unwrap(),
+			Route("IUserDataSyncResourceProviderService:resolveContent", &[])
+				.expect("provider resolve arm")
+				.unwrap(),
 			Value::Null
 		);
 

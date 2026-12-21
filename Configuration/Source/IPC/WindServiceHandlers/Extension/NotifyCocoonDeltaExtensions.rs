@@ -19,10 +19,6 @@ use serde_json::{Value, json};
 
 use crate::{Vine, dev_log};
 
-/// Cocoon sidecar identifier; matches
-/// `CocoonManagement::CocoonSideCarIdentifier`.
-const CocoonSideCarIdentifier:&str = "cocoon-main";
-
 /// Timeout for fire-and-forget `$deltaExtensions` notifications; long
 /// enough to survive a busy Cocoon but short enough that install
 /// feedback isn't blocked on a stalled extension host.
@@ -33,7 +29,7 @@ const CocoonDeltaTimeoutMilliseconds:u64 = 10_000;
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendRequest::Fn(
-			&CocoonSideCarIdentifier.to_string(),
+			&crate::Relay::TARGET.to_string(),
 			"$deltaExtensions".to_string(),
 			json!({
 				"toAdd": ToAdd,
@@ -68,7 +64,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 		// Ready). Firing `"*"` would over-activate lazy extensions.
 		for Event in ["onStartupFinished"] {
 			match crate::Vine::Client::SendRequest::Fn(
-				&CocoonSideCarIdentifier.to_string(),
+				&crate::Relay::TARGET.to_string(),
 				"$activateByEvent".to_string(),
 				json!({ "activationEvent": Event }),
 				CocoonDeltaTimeoutMilliseconds,
