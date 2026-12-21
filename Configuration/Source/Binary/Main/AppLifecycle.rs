@@ -621,15 +621,18 @@ pub fn AppLifecycleSetup(
 			))]
 			Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
 
-			// Agent directories VS Code probes for (create to avoid stat errors)
+			// Agent directories VS Code probes for (create to avoid stat
+			// errors). The paths and their per-row switches live in
+			// `Common::Agent::Directory`; no path is listed here.
 			#[cfg(any(
 				feature = "RouteWindow",
 				feature = "RouteServer",
 				feature = "RouteEmbedded"
 			))]
 			{
-				Dirs.push(HomeDir.join(".claude/agents"));
-				Dirs.push(HomeDir.join(".copilot/agents"));
+				for Entry in Common::Agent::Directory::Creatable() {
+					Dirs.push(HomeDir.join(Entry.Path));
+				}
 			}
 
 			for Directory in &Dirs {

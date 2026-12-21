@@ -3,34 +3,32 @@
 //! ## Contract
 //!
 //! - `Fn(Path) -> bool`: `true` when `Path` contains any substring in
-//!   `BenignEnoentSubstrings`.
+//!   `BenignEnoentSubstrings` or any benign substring of
+//!   `Common::Agent::Directory` (the agent and prompt family).
 //! - `MUST` treat the listed editor, extension, storage, config and
 //!   external-editor probe paths as benign `ENOENT` noise.
+//! - `MUST` read the agent-family substrings from `Common::Agent::Directory`,
+//!   never from a second list (mechanism: the table iteration in `Fn`).
 //!
 //! ## Limits
 //!
 //! - Substring match only: no filesystem access, path normalisation or platform
 //!   awareness.
 //! - The list is static; paths outside it return `false`.
+//! - Ignores an agent row's toggle: a switched-off directory is still benign
+//!   when the editor probes it, or the switch would only replace quiet `ENOENT`
+//!   noise with noisy `ENOENT` noise.
 //! Implementation detail: `BenignEnoentSubstrings` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
 
-/// Path substrings recognised as optional probes.
+/// Path substrings recognised as optional probes, outside the agent family.
 const BenignEnoentSubstrings:&[&str] = &[
-	"/.claude",
 	"/.vscode",
-	".claude/agents",
-	".claude/settings.json",
-	".claude/settings.local.json",
-	".copilot/agents",
-	".github/copilot",
-	".github/agents",
 	".vscode/settings.json",
 	".vscode/launch.json",
 	".vscode/extensions.json",
 	".vscode/tasks.json",
 	".vscode/mcp.json",
-	".mcp.json",
 	"agentPlugins",
 	"agent-plugins",
 	"chatEditingSessions",
@@ -86,4 +84,6 @@ const BenignEnoentSubstrings:&[&str] = &[
 /// Whether `Path` contains any substring listed as an optional probe.
 pub fn Fn(Path:&str) -> bool {
 	BenignEnoentSubstrings.iter().any(|Needle| Path.contains(Needle))
+		|| Common::Agent::Directory::Benign()
+			.any(|Needle| Path.contains(Needle))
 }

@@ -176,18 +176,13 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 
 	dev_log!("nativebus", "file:stat {}", path);
 
-	let metadata = tokio::fs::metadata(&path)
-		.await
-		.map_err(|e| {
-			if e.kind() == std::io::ErrorKind::NotFound {
-				format!(
-					"file:stat: {} resource not found (path: {})",
-					e, path
-				)
-			} else {
-				format!("file:stat failed for {}: {}", path, e)
-			}
-		})?;
+	let metadata = tokio::fs::metadata(&path).await.map_err(|e| {
+		if e.kind() == std::io::ErrorKind::NotFound {
+			format!("file:stat: {} resource not found (path: {})", e, path)
+		} else {
+			format!("file:stat failed for {}: {}", path, e)
+		}
+	})?;
 
 	let is_file = metadata.is_file();
 
