@@ -199,6 +199,23 @@ pub fn Fn<R:Runtime>(
 		};
 	}
 
+	// Refuse a method no domain claims before walking the chain. The claim
+	// table is derived from the domains' own `Matches` predicates, so this
+	// pre-check cannot reject a method a domain would accept.
+	if !crate::EffectClaims::Claimed(MethodName) {
+		dev_log!(
+			"ipc",
+			"warn: [EffectCreation] Unknown method: {}",
+			MethodName
+		);
+
+		return Finish(
+			MethodName,
+			EffectStart,
+			Err(format!("Unknown method: {}", MethodName)),
+		);
+	}
+
 	TryDeclining!(Shim);
 
 	Try!(FileSystem);

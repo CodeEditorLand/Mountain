@@ -46,12 +46,6 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "configuration:environmentGet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/EnvironmentGet.rs",
-			"Module": "Configuration::EnvironmentGet"
-		},
-		{
-			"FunctionName": "Fn",
 			"WireName": "configuration:get",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs",
 			"Module": "Configuration::Get"
@@ -67,6 +61,30 @@
 			"WireName": "configuration:workbench",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/Workbench.rs",
 			"Module": "Configuration::Workbench"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "decorations:clear",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsClear.rs",
+			"Module": "UI::DecorationsClear"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "decorations:get",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsGet.rs",
+			"Module": "UI::DecorationsGet"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "decorations:getMany",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsGetMany.rs",
+			"Module": "UI::DecorationsGetMany"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "decorations:set",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsSet.rs",
+			"Module": "UI::DecorationsSet"
 		},
 		{
 			"FunctionName": "Route",
@@ -91,6 +109,12 @@
 			"WireName": "encryption:key",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Encryption/Key.rs",
 			"Module": "Encryption::Key"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "environment:get",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/EnvironmentGet.rs",
+			"Module": "Configuration::EnvironmentGet"
 		},
 		{
 			"FunctionName": "Fn",
@@ -142,43 +166,31 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extensionHost:debugServiceClose",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/DebugServiceClose.rs",
-			"Module": "ExtensionHost::DebugServiceClose"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "extensionHost:debugServiceReload",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/DebugServiceReload.rs",
-			"Module": "ExtensionHost::DebugServiceReload"
-		},
-		{
-			"FunctionName": "Fn",
 			"WireName": "extensionHost:starterCreate",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/StarterCreate.rs",
 			"Module": "ExtensionHost::StarterCreate"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extensionHost:starterGetExitInfo",
+			"WireName": "extensionHostStarter:getExitInfo",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/StarterGetExitInfo.rs",
 			"Module": "ExtensionHost::StarterGetExitInfo"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extensionHost:starterKill",
+			"WireName": "extensionHostStarter:kill",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/StarterKill.rs",
 			"Module": "ExtensionHost::StarterKill"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extensionHost:starterStart",
+			"WireName": "extensionHostStarter:start",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/StarterStart.rs",
 			"Module": "ExtensionHost::StarterStart"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extensionHost:starterWaitForExit",
+			"WireName": "extensionHostStarter:waitForExit",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/StarterWaitForExit.rs",
 			"Module": "ExtensionHost::StarterWaitForExit"
 		},
@@ -199,6 +211,18 @@
 			"WireName": "extensionTipsService",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionTipsService.rs",
 			"Module": "ExtensionTipsService"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "extensionhostdebugservice:close",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/DebugServiceClose.rs",
+			"Module": "ExtensionHost::DebugServiceClose"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "extensionhostdebugservice:reload",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/DebugServiceReload.rs",
+			"Module": "ExtensionHost::DebugServiceReload"
 		},
 		{
 			"FunctionName": "Fn",
@@ -232,67 +256,85 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileCopy",
+			"WireName": "file:copy",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileCopy.rs",
 			"Module": "FileSystem::Managed::FileCopy"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileDelete",
+			"WireName": "file:delete",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileDelete.rs",
 			"Module": "FileSystem::Managed::FileDelete"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileExists",
+			"WireName": "file:exists",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileExists.rs",
 			"Module": "FileSystem::Managed::FileExists"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileMkdir",
+			"WireName": "file:mkdir",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileMkdir.rs",
 			"Module": "FileSystem::Managed::FileMkdir"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileMove",
+			"WireName": "file:move",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileMove.rs",
 			"Module": "FileSystem::Managed::FileMove"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileRead",
+			"WireName": "file:read",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileRead.rs",
 			"Module": "FileSystem::Managed::FileRead"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileReadBinary",
+			"WireName": "file:readBinary",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileReadBinary.rs",
 			"Module": "FileSystem::Managed::FileReadBinary"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileReaddir",
+			"WireName": "file:readdir",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileReaddir.rs",
 			"Module": "FileSystem::Managed::FileReaddir"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileStat",
+			"WireName": "file:realpath",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileRealpath.rs",
+			"Module": "FileSystem::Native::FileRealpath"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "file:stat",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileStat.rs",
 			"Module": "FileSystem::Managed::FileStat"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileWrite",
+			"WireName": "file:unwatch",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileUnwatch.rs",
+			"Module": "FileSystem::Native::FileUnwatch"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "file:watch",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileWatch.rs",
+			"Module": "FileSystem::Native::FileWatch"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "file:write",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileWrite.rs",
 			"Module": "FileSystem::Managed::FileWrite"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:managed:fileWriteBinary",
+			"WireName": "file:writeBinary",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileWriteBinary.rs",
 			"Module": "FileSystem::Managed::FileWriteBinary"
 		},
@@ -352,12 +394,6 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "fileSystem:native:fileRealpath",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileRealpath.rs",
-			"Module": "FileSystem::Native::FileRealpath"
-		},
-		{
-			"FunctionName": "Fn",
 			"WireName": "fileSystem:native:fileRenameAtomic",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileRenameAtomic.rs",
 			"Module": "FileSystem::Native::FileRenameAtomic"
@@ -373,18 +409,6 @@
 			"WireName": "fileSystem:native:fileStatNative",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileStatNative.rs",
 			"Module": "FileSystem::Native::FileStatNative"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "fileSystem:native:fileUnwatch",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileUnwatch.rs",
-			"Module": "FileSystem::Native::FileUnwatch"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "fileSystem:native:fileWatch",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileWatch.rs",
-			"Module": "FileSystem::Native::FileWatch"
 		},
 		{
 			"FunctionName": "Fn",
@@ -507,10 +531,106 @@
 			"Module": "Grove"
 		},
 		{
+			"FunctionName": "Fn",
+			"WireName": "history:canGoBack",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryCanGoBack.rs",
+			"Module": "Navigation::HistoryCanGoBack"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "history:canGoForward",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryCanGoForward.rs",
+			"Module": "Navigation::HistoryCanGoForward"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "history:clear",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryClear.rs",
+			"Module": "Navigation::HistoryClear"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "history:getStack",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryGetStack.rs",
+			"Module": "Navigation::HistoryGetStack"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "history:goBack",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryGoBack.rs",
+			"Module": "Navigation::HistoryGoBack"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "history:goForward",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryGoForward.rs",
+			"Module": "Navigation::HistoryGoForward"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "history:push",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryPush.rs",
+			"Module": "Navigation::HistoryPush"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "keybinding:add",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingAdd.rs",
+			"Module": "UI::KeybindingAdd"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "keybinding:evaluateWhen",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingEvaluateWhen.rs",
+			"Module": "UI::KeybindingEvaluateWhen"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "keybinding:getAll",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingGetAll.rs",
+			"Module": "UI::KeybindingGetAll"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "keybinding:lookup",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingLookup.rs",
+			"Module": "UI::KeybindingLookup"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "keybinding:remove",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingRemove.rs",
+			"Module": "UI::KeybindingRemove"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "keybinding:resolve",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingResolve.rs",
+			"Module": "UI::KeybindingResolve"
+		},
+		{
 			"FunctionName": "Route",
 			"WireName": "keyboardLayout",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/KeyboardLayout.rs",
 			"Module": "KeyboardLayout"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "label:getBase",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/LabelGetBase.rs",
+			"Module": "Navigation::LabelGetBase"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "label:getUri",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/LabelGetURI.rs",
+			"Module": "Navigation::LabelGetURI"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "label:getWorkspace",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/LabelGetWorkSpace.rs",
+			"Module": "Navigation::LabelGetWorkSpace"
 		},
 		{
 			"FunctionName": "Route",
@@ -529,6 +649,54 @@
 			"WireName": "lifecycle:advancePhase",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Lifecycle/LifecycleAdvancePhase.rs",
 			"Module": "Lifecycle::LifecycleAdvancePhase"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "lifecycle:getPhase",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleGetPhase.rs",
+			"Module": "UI::LifecycleGetPhase"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "lifecycle:requestShutdown",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleRequestShutdown.rs",
+			"Module": "UI::LifecycleRequestShutdown"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "lifecycle:whenPhase",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleWhenPhase.rs",
+			"Module": "UI::LifecycleWhenPhase"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "localPty:createProcess",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYCreateProcess.rs",
+			"Module": "Terminal::LocalPTYCreateProcess"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "localPty:freePortKillProcess",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYFreePortKillProcess.rs",
+			"Module": "Terminal::LocalPTYFreePortKillProcess"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "localPty:getEnvironment",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYGetEnvironment.rs",
+			"Module": "Terminal::LocalPTYGetEnvironment"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "localPty:getProfiles",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYGetProfiles.rs",
+			"Module": "Terminal::LocalPTYGetProfiles"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "localPty:resize",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYResize.rs",
+			"Module": "Terminal::LocalPTYResize"
 		},
 		{
 			"FunctionName": "Route",
@@ -583,24 +751,6 @@
 			"WireName": "model:open",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelOpen.rs",
 			"Module": "Model::ModelOpen"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "model:textfileRead",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileRead.rs",
-			"Module": "Model::TextfileRead"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "model:textfileSave",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileSave.rs",
-			"Module": "Model::TextfileSave"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "model:textfileWrite",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileWrite.rs",
-			"Module": "Model::TextfileWrite"
 		},
 		{
 			"FunctionName": "Fn",
@@ -760,7 +910,7 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "nativeHost:isFullscreen",
+			"WireName": "nativeHost:isFullScreen",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/IsFullscreen.rs",
 			"Module": "NativeHost::IsFullscreen"
 		},
@@ -976,63 +1126,27 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "navigation:historyCanGoBack",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryCanGoBack.rs",
-			"Module": "Navigation::HistoryCanGoBack"
+			"WireName": "notification:endProgress",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationEndProgress.rs",
+			"Module": "UI::NotificationEndProgress"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "navigation:historyCanGoForward",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryCanGoForward.rs",
-			"Module": "Navigation::HistoryCanGoForward"
+			"WireName": "notification:show",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationShow.rs",
+			"Module": "UI::NotificationShow"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "navigation:historyClear",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryClear.rs",
-			"Module": "Navigation::HistoryClear"
+			"WireName": "notification:showProgress",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationShowProgress.rs",
+			"Module": "UI::NotificationShowProgress"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "navigation:historyGetStack",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryGetStack.rs",
-			"Module": "Navigation::HistoryGetStack"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "navigation:historyGoBack",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryGoBack.rs",
-			"Module": "Navigation::HistoryGoBack"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "navigation:historyGoForward",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryGoForward.rs",
-			"Module": "Navigation::HistoryGoForward"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "navigation:historyPush",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryPush.rs",
-			"Module": "Navigation::HistoryPush"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "navigation:labelGetBase",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/LabelGetBase.rs",
-			"Module": "Navigation::LabelGetBase"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "navigation:labelGetURI",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/LabelGetURI.rs",
-			"Module": "Navigation::LabelGetURI"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "navigation:labelGetWorkSpace",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/LabelGetWorkSpace.rs",
-			"Module": "Navigation::LabelGetWorkSpace"
+			"WireName": "notification:updateProgress",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationUpdateProgress.rs",
+			"Module": "UI::NotificationUpdateProgress"
 		},
 		{
 			"FunctionName": "Fn",
@@ -1093,6 +1207,36 @@
 			"WireName": "processTunnel",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ProcessTunnel.rs",
 			"Module": "ProcessTunnel"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "progress:begin",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressBegin.rs",
+			"Module": "UI::ProgressBegin"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "progress:end",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressEnd.rs",
+			"Module": "UI::ProgressEnd"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "progress:report",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressReport.rs",
+			"Module": "UI::ProgressReport"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "quickInput:showInputBox",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/QuickInputShowInputBox.rs",
+			"Module": "UI::QuickInputShowInputBox"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "quickInput:showQuickPick",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/QuickInputShowQuickPick.rs",
+			"Module": "UI::QuickInputShowQuickPick"
 		},
 		{
 			"FunctionName": "Route",
@@ -1204,39 +1348,9 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "terminal:localPTYCreateProcess",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYCreateProcess.rs",
-			"Module": "Terminal::LocalPTYCreateProcess"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "terminal:localPTYFreePortKillProcess",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYFreePortKillProcess.rs",
-			"Module": "Terminal::LocalPTYFreePortKillProcess"
-		},
-		{
-			"FunctionName": "Fn",
 			"WireName": "terminal:localPTYGetDefaultShell",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYGetDefaultShell.rs",
 			"Module": "Terminal::LocalPTYGetDefaultShell"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "terminal:localPTYGetEnvironment",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYGetEnvironment.rs",
-			"Module": "Terminal::LocalPTYGetEnvironment"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "terminal:localPTYGetProfiles",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYGetProfiles.rs",
-			"Module": "Terminal::LocalPTYGetProfiles"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "terminal:localPTYResize",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYResize.rs",
-			"Module": "Terminal::LocalPTYResize"
 		},
 		{
 			"FunctionName": "Fn",
@@ -1270,207 +1384,45 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "treeView",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/TreeView.rs",
-			"Module": "TreeView"
+			"WireName": "textFile:read",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileRead.rs",
+			"Module": "Model::TextfileRead"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "uI:decorationsClear",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsClear.rs",
-			"Module": "UI::DecorationsClear"
+			"WireName": "textFile:save",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileSave.rs",
+			"Module": "Model::TextfileSave"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "uI:decorationsGet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsGet.rs",
-			"Module": "UI::DecorationsGet"
+			"WireName": "textFile:write",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileWrite.rs",
+			"Module": "Model::TextfileWrite"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "uI:decorationsGetMany",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsGetMany.rs",
-			"Module": "UI::DecorationsGetMany"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:decorationsSet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsSet.rs",
-			"Module": "UI::DecorationsSet"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:keybindingAdd",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingAdd.rs",
-			"Module": "UI::KeybindingAdd"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:keybindingEvaluateWhen",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingEvaluateWhen.rs",
-			"Module": "UI::KeybindingEvaluateWhen"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:keybindingGetAll",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingGetAll.rs",
-			"Module": "UI::KeybindingGetAll"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:keybindingLookup",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingLookup.rs",
-			"Module": "UI::KeybindingLookup"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:keybindingRemove",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingRemove.rs",
-			"Module": "UI::KeybindingRemove"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:keybindingResolve",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingResolve.rs",
-			"Module": "UI::KeybindingResolve"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:lifecycleGetPhase",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleGetPhase.rs",
-			"Module": "UI::LifecycleGetPhase"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:lifecycleRequestShutdown",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleRequestShutdown.rs",
-			"Module": "UI::LifecycleRequestShutdown"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:lifecycleWhenPhase",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleWhenPhase.rs",
-			"Module": "UI::LifecycleWhenPhase"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:notificationEndProgress",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationEndProgress.rs",
-			"Module": "UI::NotificationEndProgress"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:notificationShow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationShow.rs",
-			"Module": "UI::NotificationShow"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:notificationShowProgress",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationShowProgress.rs",
-			"Module": "UI::NotificationShowProgress"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:notificationUpdateProgress",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationUpdateProgress.rs",
-			"Module": "UI::NotificationUpdateProgress"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:progressBegin",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressBegin.rs",
-			"Module": "UI::ProgressBegin"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:progressEnd",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressEnd.rs",
-			"Module": "UI::ProgressEnd"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:progressReport",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressReport.rs",
-			"Module": "UI::ProgressReport"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:quickInputShowInputBox",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/QuickInputShowInputBox.rs",
-			"Module": "UI::QuickInputShowInputBox"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:quickInputShowQuickPick",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/QuickInputShowQuickPick.rs",
-			"Module": "UI::QuickInputShowQuickPick"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:themesGetActive",
+			"WireName": "themes:getActive",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ThemesGetActive.rs",
 			"Module": "UI::ThemesGetActive"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "uI:themesList",
+			"WireName": "themes:list",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ThemesList.rs",
 			"Module": "UI::ThemesList"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "uI:themesSet",
+			"WireName": "themes:set",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ThemesSet.rs",
 			"Module": "UI::ThemesSet"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "uI:workSpacesAddFolder",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesAddFolder.rs",
-			"Module": "UI::WorkSpacesAddFolder"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workSpacesGetFolders",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesGetFolders.rs",
-			"Module": "UI::WorkSpacesGetFolders"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workSpacesGetName",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesGetName.rs",
-			"Module": "UI::WorkSpacesGetName"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workSpacesRemoveFolder",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesRemoveFolder.rs",
-			"Module": "UI::WorkSpacesRemoveFolder"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workingCopyGetAllDirty",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopyGetAllDirty.rs",
-			"Module": "UI::WorkingCopyGetAllDirty"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workingCopyGetDirtyCount",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopyGetDirtyCount.rs",
-			"Module": "UI::WorkingCopyGetDirtyCount"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workingCopyIsDirty",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopyIsDirty.rs",
-			"Module": "UI::WorkingCopyIsDirty"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "uI:workingCopySetDirty",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopySetDirty.rs",
-			"Module": "UI::WorkingCopySetDirty"
+			"WireName": "treeView",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/TreeView.rs",
+			"Module": "TreeView"
 		},
 		{
 			"FunctionName": "Route",
@@ -1483,6 +1435,12 @@
 			"WireName": "uRLService",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/URLService.rs",
 			"Module": "URLService"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "update:_getInitialState",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Update/GetInitialState.rs",
+			"Module": "Update::GetInitialState"
 		},
 		{
 			"FunctionName": "Fn",
@@ -1501,12 +1459,6 @@
 			"WireName": "update:downloadUpdate",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Update/DownloadUpdate.rs",
 			"Module": "Update::DownloadUpdate"
-		},
-		{
-			"FunctionName": "Fn",
-			"WireName": "update:getInitialState",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Update/GetInitialState.rs",
-			"Module": "Update::GetInitialState"
 		},
 		{
 			"FunctionName": "Fn",
@@ -1672,21 +1624,69 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "workspaces:createUntitledWorkSpace",
+			"WireName": "workingCopy:getAllDirty",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopyGetAllDirty.rs",
+			"Module": "UI::WorkingCopyGetAllDirty"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workingCopy:getDirtyCount",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopyGetDirtyCount.rs",
+			"Module": "UI::WorkingCopyGetDirtyCount"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workingCopy:isDirty",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopyIsDirty.rs",
+			"Module": "UI::WorkingCopyIsDirty"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workingCopy:setDirty",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopySetDirty.rs",
+			"Module": "UI::WorkingCopySetDirty"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workspaces:addFolder",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesAddFolder.rs",
+			"Module": "UI::WorkSpacesAddFolder"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workspaces:createUntitledWorkspace",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/CreateUntitledWorkSpace.rs",
 			"Module": "Workspaces::CreateUntitledWorkSpace"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "workspaces:deleteUntitledWorkSpace",
+			"WireName": "workspaces:deleteUntitledWorkspace",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/DeleteUntitledWorkSpace.rs",
 			"Module": "Workspaces::DeleteUntitledWorkSpace"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "workspaces:enterWorkSpace",
+			"WireName": "workspaces:enterWorkspace",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/EnterWorkSpace.rs",
 			"Module": "Workspaces::EnterWorkSpace"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workspaces:getFolders",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesGetFolders.rs",
+			"Module": "UI::WorkSpacesGetFolders"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workspaces:getName",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesGetName.rs",
+			"Module": "UI::WorkSpacesGetName"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "workspaces:removeFolder",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesRemoveFolder.rs",
+			"Module": "UI::WorkSpacesRemoveFolder"
 		}
 	]
 }

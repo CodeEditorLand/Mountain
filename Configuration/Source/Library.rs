@@ -198,6 +198,12 @@ pub mod Lifecycle {
 	include!("Generated/Lifecycle.rs");
 }
 
+/// Effect claim table derived by the build from Rest's `effectClaims` fact
+/// (`Configuration/Source/Generated/EffectClaims.rs`).
+pub mod EffectClaims {
+	include!("Generated/EffectClaims.rs");
+}
+
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`
