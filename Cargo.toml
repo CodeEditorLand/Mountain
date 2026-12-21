@@ -26,6 +26,11 @@ Store = { workspace = true }
 # a build that cannot start.
 tauri = { workspace = true, features = [
 	"compression",
+	# Embed frontendDist assets and serve them through the custom protocol.
+	# The Tauri CLI would add this feature for `tauri build`, but workspace
+	# inheritance prevents it from rewriting the list; Mountain has no devUrl,
+	# so the asset protocol is always the right mode.
+	"custom-protocol",
 	"devtools",
 	"image-png",
 	"rustls-tls",
