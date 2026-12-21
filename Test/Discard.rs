@@ -11,10 +11,10 @@
 //!   alone.
 //! - `Vocabulary_Is_Derived_And_Traceable`: asserts the build-emitted
 //!   `Configuration/Source/IPC/Generated/DiscardVocabulary.json`
-//!   (`Codegen::Sync::Discard` <- `Derive::Discard::Extract`) is non-empty,
-//!   has `Total` equal to its row count, carries the producer stamp, and every
-//!   row names an existing handler file with a non-empty reason in
-//!   `(Reason, File)` order.
+//!   (`Codegen::Sync::Discard` <- `Derive::Discard::Extract`) is non-empty, has
+//!   `Total` equal to its row count, carries the producer stamp, and every row
+//!   names an existing handler file with a non-empty reason in `(Reason, File)`
+//!   order.
 //!
 //! ## Limits
 //!
@@ -121,8 +121,9 @@ fn Typed_Acks_Are_Present() {
 
 /// Asserts the derived discard vocabulary is present, well-formed and sorted.
 ///
-/// The vocabulary is emitted by `Maintain Codegen Sync` (`Codegen::Sync::Discard`)
-/// from `Derive::Discard::Extract` over the handler tree; this gate only reads it.
+/// The vocabulary is emitted by `Maintain Codegen Sync`
+/// (`Codegen::Sync::Discard`) from `Derive::Discard::Extract` over the handler
+/// tree; this gate only reads it.
 #[test]
 fn Vocabulary_Is_Derived_And_Traceable() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -156,7 +157,8 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 		"producer stamp"
 	);
 
-	let Prefix = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/";
+	let Prefix =
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/";
 
 	let mut Previous:Option<(String, String)> = None;
 

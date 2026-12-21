@@ -36,6 +36,7 @@ use std::{
 
 use serde_json::Value;
 use zip::ZipArchive;
+use Common::Probe::Vsix::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
@@ -95,12 +96,6 @@ pub enum InstallError {
 	#[error("Filesystem error during install: {0}")]
 	FilesystemIO(String),
 }
-
-/// Archive path of the extension manifest.
-const ManifestEntry:&str = "extension/package.json";
-
-/// Archive prefix stripped from extracted payload entries.
-const PayloadPrefix:&str = "extension/";
 
 /// Open `VsixPath` and install its payload under `InstallRoot`. On success the
 /// caller receives the new identifier, install directory, and a DTO ready

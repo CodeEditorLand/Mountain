@@ -292,9 +292,12 @@ pub async fn ConstructSandboxConfiguration(
 		"id".to_string(),
 		json!(Common::Profile::Layout::DefaultProfileID),
 	);
+
 	DefaultProfileMap.insert("isDefault".to_string(), json!(true));
+
 	DefaultProfileMap
 		.insert("location".to_string(), FileURI(UserProfile.clone()));
+
 	DefaultProfileMap.insert(
 		"name".to_string(),
 		json!(Common::Profile::Layout::DefaultProfileName),

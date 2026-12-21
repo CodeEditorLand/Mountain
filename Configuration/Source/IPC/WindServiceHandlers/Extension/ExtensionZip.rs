@@ -235,7 +235,12 @@ pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
 		})?,
 	);
 
-	Add_Directory(&mut Writer, Source, Source, "extension/")?;
+	Add_Directory(
+		&mut Writer,
+		Source,
+		Source,
+		Common::Probe::Vsix::PayloadPrefix,
+	)?;
 
 	Writer.finish().map_err(|Error| {
 		format!(
