@@ -49,18 +49,19 @@ pub mod SessionTimestamp;
 
 pub mod WriteToFile;
 
-/// Tag-gated dev log; the body is gated on `cfg!(debug_assertions)` so release
-/// builds do no runtime work (LLVM dead-codes the format, `IsEnabled` and
-/// file-sink path).
+/// Tag-gated dev log; the body is gated on the `DevLog` Cargo feature so a
+/// product/release build has no dev logging compiled in at all (the build
+/// script emits `DevLog` only when the Cargo profile is `debug`).
 ///
 /// Under `Trace=short` it aliases the long Tauri app-data prefix to `$APP` and
 /// collapses consecutive duplicates with a `(xN)` tail.
+#[cfg(feature = "DevLog")]
 #[macro_export]
 macro_rules! dev_log {
 
 	($Tag:expr, $($Argument:tt)*) => {
 
-		if cfg!(debug_assertions) && $crate::IPC::DevLog::IsEnabled::Fn($Tag) {
+		if $crate::IPC::DevLog::IsEnabled::Fn($Tag) {
 
 			let RawMessage = format!("{}", format_args!($($Argument)*));
 
@@ -131,6 +132,15 @@ macro_rules! dev_log {
 			}
 		}
 	};
+}
+
+/// Product/release build: no dev logging exists at all - the macro expands to
+/// nothing, so no format string, argument evaluation, stderr write or file
+/// sink survives compilation.
+#[cfg(not(feature = "DevLog"))]
+#[macro_export]
+macro_rules! dev_log {
+	($Tag:expr, $($Argument:tt)*) => {};
 }
 
 // `otel_span!` is defined in `crate::Diagnostics` (macro-exported at the crate

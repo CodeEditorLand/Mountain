@@ -475,7 +475,8 @@ pub fn AppLifecycleSetup(
 		// Same path InitializationData publishes as `logsPath`
 		// (`<app_data_dir>/logs/<session stamp>`): the workbench writes and
 		// stats under it, so the created `window1` dir must live there, not in
-		// Tauri's `app_log_dir()`.
+		// Tauri's `app_log_dir()`. Only the window route creates `window1`.
+		#[cfg(feature = "RouteWindow")]
 		let LogDir = AppDataDir
 			.join("logs")
 			.join(crate::IPC::DevLog::SessionTimestamp::Fn());
@@ -585,8 +586,10 @@ pub fn AppLifecycleSetup(
 		}
 
 		tauri::async_runtime::spawn_blocking(move || {
-			// Every directory VS Code may stat or readdir during startup
-			let Dirs = [
+			// Every directory VS Code may stat or readdir during startup.
+			// Route-specific directories are feature-gated so a Server-only
+			// or headless build never creates window/app-shell paths.
+			let mut Dirs:Vec<std::path::PathBuf> = vec![
 				// User profile directories
 				AppDataDir.join("User"),
 				AppDataDir.join("User/globalStorage"),
@@ -602,18 +605,32 @@ pub fn AppLifecycleSetup(
 					"CachedConfigurations/defaults/\
 					 __default__profile__-configurationDefaultsOverrides",
 				),
-				// Log directories - VS Code stats
-				// {logsPath}/window1/output_{timestamp}
-				LogDir.join("window1"),
-				// System extensions directory - VS Code scans
-				// appRoot/../extensions which resolves to
-				// /Static/Application/extensions (mapped to Sky Target).
-				SkyTargetDir.join("Static/Application/extensions"),
-				// Agent directories VS Code probes for (create to avoid stat
-				// errors)
-				HomeDir.join(".claude/agents"),
-				HomeDir.join(".copilot/agents"),
 			];
+
+			// Log directories - VS Code stats {logsPath}/window1/output_{ts}
+			#[cfg(feature = "RouteWindow")]
+			Dirs.push(LogDir.join("window1"));
+
+			// System extensions directory - VS Code scans
+			// appRoot/../extensions which resolves to
+			// /Static/Application/extensions (mapped to Sky Target).
+			#[cfg(any(
+				feature = "RouteWindow",
+				feature = "RouteServer",
+				feature = "RouteEmbedded"
+			))]
+			Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
+
+			// Agent directories VS Code probes for (create to avoid stat errors)
+			#[cfg(any(
+				feature = "RouteWindow",
+				feature = "RouteServer",
+				feature = "RouteEmbedded"
+			))]
+			{
+				Dirs.push(HomeDir.join(".claude/agents"));
+				Dirs.push(HomeDir.join(".copilot/agents"));
+			}
 
 			for Directory in &Dirs {
 				match std::fs::create_dir_all(Directory) {

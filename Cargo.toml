@@ -119,6 +119,11 @@ Development = []
 scm-support = []
 terminals = []
 
+# Dev logging (`dev_log!`, `[DEV:*]` stderr + session file sink). Emitted by the
+# build script only for the Cargo `debug` profile; a product/release build has
+# no dev logging compiled in at all.
+DevLog = []
+
 # Tier flags
 TierExtensionScanParallel = []
 TierFileSystemLayer4 = []
