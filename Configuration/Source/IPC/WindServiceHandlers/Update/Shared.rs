@@ -19,6 +19,9 @@
 //!   in the cache.
 //! - `Is_Cached(&Path) -> bool`: whether the path starts with the cache
 //!   directory.
+//! - `Open_Installer() -> Result<(), String>`: opens the newest cached
+//!   installer after the cache-containment check; refuses an empty cache, a
+//!   path outside the cache or an opener failure.
 //! - `MUST` route every update handler through these helpers so they agree on
 //!   what "latest" means and where a download lands.
 //! - Refuses a feed that is unreachable, non-success or without `tag_name` with
@@ -282,3 +285,31 @@ pub fn Cached_Installer() -> Option<PathBuf> {
 /// Whether `Path` is inside the update cache, so `ApplyUpdate` and
 /// `QuitAndInstall` never open an arbitrary file.
 pub fn Is_Cached(Path:&Path) -> bool { Path.starts_with(Cache_Directory()) }
+
+/// Open the newest cached installer after the cache-containment check.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the cache holds no installer, the chosen path is
+/// outside the cache, or the platform opener rejects it.
+pub fn Open_Installer() -> Result<(), String> {
+	let Installer = Cached_Installer().ok_or_else(|| {
+		format!(
+			"update: no downloaded installer in {}",
+			Cache_Directory().display()
+		)
+	})?;
+
+	if !Is_Cached(&Installer) {
+		return Err(format!(
+			"update: {} is outside the update cache",
+			Installer.display()
+		));
+	}
+
+	open::that_detached(&Installer).map_err(|Error| {
+		format!("update: opening {} failed: {Error}", Installer.display())
+	})?;
+
+	Ok(())
+}

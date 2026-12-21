@@ -21,7 +21,7 @@
 
 use serde_json::Value;
 
-use super::Shared::{Cache_Directory, Cached_Installer, Is_Cached};
+use super::Shared::Open_Installer;
 
 /// Opens the newest cached installer and returns `null`.
 ///
@@ -30,23 +30,7 @@ use super::Shared::{Cache_Directory, Cached_Installer, Is_Cached};
 /// Returns `Err(String)` when the cache holds no installer, the chosen path is
 /// outside the cache, or the platform opener rejects it.
 pub async fn Fn() -> Result<Value, String> {
-	let Installer = Cached_Installer().ok_or_else(|| {
-		format!(
-			"update: no downloaded installer in {}",
-			Cache_Directory().display()
-		)
-	})?;
-
-	if !Is_Cached(&Installer) {
-		return Err(format!(
-			"update: {} is outside the update cache",
-			Installer.display()
-		));
-	}
-
-	open::that_detached(&Installer).map_err(|Error| {
-		format!("update: opening {} failed: {Error}", Installer.display())
-	})?;
+	Open_Installer()?;
 
 	Store::Discard::Ack(Store::Discard::Reason::New("Update:QuitAndInstall"))
 }

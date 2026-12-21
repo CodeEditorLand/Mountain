@@ -28,13 +28,5 @@ use std::path::Path;
 /// Returns `Err` with one message naming `Path` when the file cannot be read or
 /// does not parse as Rust.
 pub fn Fn(Path:&Path) -> Result<syn::File, Vec<String>> {
-	let Text = M!(Take_Ok(std::fs::read_to_string(Path), Each, Each, {
-		return Err(vec![format!("{}: {Each}", Path.display())]);
-	}));
-
-	match syn::parse_file(&Text) {
-		Ok(Each) => Ok(Each),
-
-		Err(Each) => Err(vec![format!("{}: {Each}", Path.display())]),
-	}
+	Hosted::Code::Parse(Path)
 }

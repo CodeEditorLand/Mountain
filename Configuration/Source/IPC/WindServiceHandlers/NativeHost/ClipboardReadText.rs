@@ -14,13 +14,9 @@
 //!   clipboard payload; all answer `""`.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
+use serde_json::Value;
 
 /// Reads clipboard text, or `""` when the clipboard is unavailable.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	match arboard::Clipboard::new() {
-		Ok(mut Cb) => Ok(json!(M!(Cb.get_text() |> Default))),
-
-		Err(_) => Ok(json!("")),
-	}
+	Ok(super::ClipboardText::Read())
 }

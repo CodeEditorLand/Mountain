@@ -26,6 +26,9 @@ pub mod ClipboardReadImage;
 
 pub mod ClipboardReadText;
 
+/// Shared `arboard` clipboard text read/write helpers.
+pub mod ClipboardText;
+
 pub mod ClipboardTriggerPaste;
 
 pub mod ClipboardWriteBuffer;

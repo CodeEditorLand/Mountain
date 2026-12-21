@@ -15,8 +15,10 @@
 //!   changes, forcing Cargo to recompile Mountain instead of copying a binary
 //!   that embedded the previous `tauri.conf.json` (R24 ordering).
 //! - `MUST` emit `cargo:rustc-env=LAND_BUILD_ROUTE=<preset>` from the build's
-//!   `LandPreset` env (default `Sidecar`) so the packaged app opens the route
-//!   it was built for when no `LandRoute`/`LandProfile` env overrides it.
+//!   `LandPreset` env (default `Sidecar`; the legacy `Electron` preset maps
+//!   to `Sidecar` so the Tauri app keeps its window) so the packaged app opens
+//!   the route it was built for when no `LandRoute`/`LandProfile` env
+//!   overrides it.
 //! - `MUST` skip `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or
 //!   `tauri_build::is_dev()` holds, so resource paths are not validated then.
 //!
@@ -45,12 +47,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// The route the build was configured for is baked into the binary so the
 	// packaged app launches that route when no runtime env overrides it. The
 	// build driver passes the preset name (`Server`, `Sidecar`, ...); a plain
-	// `cargo build` keeps the default route.
-	let BuildRoute = std::env::var("LandPreset")
+	// `cargo build` keeps the default route. The legacy `Electron` preset
+	// (`Shell=Electron`, `Workbench=Desktop`) expects an external Electron
+	// host and skips Mountain's own window; the Tauri app that carries the
+	// desktop workbench page runs the `Sidecar` route instead.
+	let Preset = std::env::var("LandPreset")
 		.ok()
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty())
 		.unwrap_or_else(|| String::from("Sidecar"));
+
+	let BuildRoute = match Preset.as_str() {
+		"Electron" => String::from("Sidecar"),
+
+		_ => Preset,
+	};
 
 	println!("cargo:rustc-env=LAND_BUILD_ROUTE={BuildRoute}");
 

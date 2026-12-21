@@ -2,112 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Predicate::Enum, &str) -> Evaluation::Enum`: evaluates `Exact`,
-//!   `Prefix` and `Suffix` directly; `All` is `False` on the first `False` and
-//!   `Unknown` if any part is `Unknown`; `Any` is `True` on the first `True`
-//!   and `Unknown` if any part is `Unknown`; `Not` flips `True`/`False` and
-//!   preserves `Unknown`.
+//! - `Fn(&Predicate::Enum, &str) -> Evaluation::Enum`: delegates to
+//!   `Hosted::Predicate::Evaluate::Fn`.
 //! - `MUST` answer `Unknown` for `Unsupported` for every method.
-//! - Refuses to hide an unknown: `All` and `Any` return a definite answer only
-//!   when every part they depend on was read (mechanism: `match` with the
-//!   `Unknown` flag).
 //!
 //! ## Limits
 //!
 //! - Does not interpret `Unsupported`; it is never a prefix and never a
 //!   rejection.
-//!
-//! Because: the derived model is evidence only if it can be asked a question,
-//! and a two-valued answer would turn an unreadable condition into a false
-//! finding.
 
 use super::{Evaluation, Predicate};
 
 /// Evaluate one form against one method name.
 pub fn Fn(Form:&Predicate::Enum, Method:&str) -> Evaluation::Enum {
-	match Form {
-		Predicate::Enum::Exact(Text) => {
-			match Text == Method {
-				true => Evaluation::Enum::True,
-
-				false => Evaluation::Enum::False,
-			}
-		},
-
-		Predicate::Enum::Prefix(Text) => {
-			match Method.starts_with(Text.as_str()) {
-				true => Evaluation::Enum::True,
-
-				false => Evaluation::Enum::False,
-			}
-		},
-
-		Predicate::Enum::Suffix(Text) => {
-			match Method.ends_with(Text.as_str()) {
-				true => Evaluation::Enum::True,
-
-				false => Evaluation::Enum::False,
-			}
-		},
-
-		Predicate::Enum::All(Each) => {
-			let mut Unknown = false;
-
-			for One in Each {
-				match Fn(One, Method) {
-					Evaluation::Enum::False => {
-						return Evaluation::Enum::False;
-					},
-
-					Evaluation::Enum::Unknown => {
-						Unknown = true;
-					},
-
-					Evaluation::Enum::True => {},
-				}
-			}
-
-			match Unknown {
-				true => Evaluation::Enum::Unknown,
-
-				false => Evaluation::Enum::True,
-			}
-		},
-
-		Predicate::Enum::Any(Each) => {
-			let mut Unknown = false;
-
-			for One in Each {
-				match Fn(One, Method) {
-					Evaluation::Enum::True => {
-						return Evaluation::Enum::True;
-					},
-
-					Evaluation::Enum::Unknown => {
-						Unknown = true;
-					},
-
-					Evaluation::Enum::False => {},
-				}
-			}
-
-			match Unknown {
-				true => Evaluation::Enum::Unknown,
-
-				false => Evaluation::Enum::False,
-			}
-		},
-
-		Predicate::Enum::Not(One) => {
-			match Fn(One, Method) {
-				Evaluation::Enum::True => Evaluation::Enum::False,
-
-				Evaluation::Enum::False => Evaluation::Enum::True,
-
-				Evaluation::Enum::Unknown => Evaluation::Enum::Unknown,
-			}
-		},
-
-		Predicate::Enum::Unsupported(_) => Evaluation::Enum::Unknown,
-	}
+	Hosted::Predicate::Evaluate::Fn(Form, Method)
 }

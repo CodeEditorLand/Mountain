@@ -23,7 +23,7 @@
 //! Implementation detail: `MatchForms`, `Body`, `IsMethod`, `Literal` and
 //! `Render` are private and used by `Fn` alone.
 
-use super::Predicate;
+use super::{Find::IsMethod, Predicate};
 
 /// The predicate forms one expression states.
 pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
@@ -191,21 +191,6 @@ fn Body(Expression:&syn::Expr) -> Option<bool> {
 		},
 
 		_ => None,
-	}
-}
-
-/// Whether an expression is the method-name binding.
-fn IsMethod(Expression:&syn::Expr) -> bool {
-	match Expression {
-		syn::Expr::Path(Each) => {
-			match Each.path.segments.last() {
-				Some(Value) => Value.ident == "MethodName",
-
-				None => false,
-			}
-		},
-
-		_ => false,
 	}
 }
 

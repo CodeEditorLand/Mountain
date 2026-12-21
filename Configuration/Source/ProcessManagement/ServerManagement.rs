@@ -4,12 +4,13 @@
 //!
 //! - `Resolve_Serve_Script(ApplicationHandle: &AppHandle) -> Result<PathBuf,
 //!   Error_Common::Enum>`: returns the first existing candidate among the Tauri
-//!   resource path, executable-relative dev paths (including a walk-up from the
-//!   executable to the monorepo root probing
-//!   `Element/Rest/Target/Microsoft/VSCode/serve.js` and
-//!   `Rest/Target/Microsoft/VSCode/serve.js`) and cwd-relative paths for
-//!   `Rest/Target/Microsoft/VSCode/serve.js`; refuses a missing entry with
-//!   `FileSystemNotFound` naming the tried paths and the build command.
+//!   resource path (`Server/Target/Microsoft/VSCode/serve.js`), the
+//!   executable-relative dev paths (including a walk-up from the executable
+//!   to the monorepo root probing `Element/Rest/Target/Microsoft/VSCode/serve.js`
+//!   and `Rest/Target/Microsoft/VSCode/serve.js`) and the cwd-relative paths
+//!   for `Element/Rest/Target/Microsoft/VSCode/serve.js`; refuses a missing
+//!   entry with `FileSystemNotFound` naming the tried paths and the build
+//!   command.
 //! - `Port() -> u16`: `LandServerPort` when set and parseable, else a free
 //!   loopback port from `portpicker::pick_unused_port()`.
 //! - `Data_Dir(ApplicationHandle: &AppHandle) -> PathBuf`: `LandServerDataDir`
@@ -57,8 +58,11 @@ use tokio::process::Command;
 
 use crate::{ProcessManagement::NodeResolver, dev_log};
 
-/// Relative probe to the Rest tree's vanilla server entry.
-const RestServeProbe:&str = "../Rest/Target/Microsoft/VSCode/serve.js";
+/// Bundled resource path to the server tree's vanilla server entry
+/// (`Contents/Resources/Server/Target/Microsoft/VSCode/serve.js`). The
+/// resource root is `Server/`, not `Rest/`, because `tauri_build` copies
+/// resources under `Target/<profile>/` where `Rest` is the executable file.
+const ServerServeProbe:&str = "Server/Target/Microsoft/VSCode/serve.js";
 
 /// Timeout for the server health check in seconds.
 const HealthTimeoutSeconds:u64 = 60;
@@ -88,14 +92,13 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	// 1) Tauri bundled resource:
-	//    Resources/Rest/Target/Microsoft/VSCode/serve.js
+	//    Resources/Server/Target/Microsoft/VSCode/serve.js
 	if let Some(ApplicationHandle) = ApplicationHandle {
 		let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
-		if let Ok(Path) = path_resolver.resolve(
-			RestServeProbe.trim_start_matches("../"),
-			BaseDirectory::Resource,
-		) {
+		if let Ok(Path) =
+			path_resolver.resolve(ServerServeProbe, BaseDirectory::Resource)
+		{
 			Candidates.push(Path);
 		}
 	}
@@ -115,7 +118,7 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 			));
 
 			Candidates.push(
-				Dir.join("../Resources/Rest/Target/Microsoft/VSCode/serve.js"),
+				Dir.join("../Resources/Server/Target/Microsoft/VSCode/serve.js"),
 			);
 
 			// Walk up from the executable (bundle `.app/Contents/MacOS` or

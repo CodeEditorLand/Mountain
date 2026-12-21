@@ -12,7 +12,7 @@
 //!
 //! - Reuses the general clipboard rather than macOS's separate find pasteboard.
 
-use serde_json::{Value, json};
+use serde_json::Value;
 
 /// Returns the clipboard text, or an empty string on failure.
 ///
@@ -20,9 +20,5 @@ use serde_json::{Value, json};
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	match arboard::Clipboard::new() {
-		Ok(mut Cb) => Ok(json!(M!(Cb.get_text() |> Default))),
-
-		Err(_) => Ok(json!("")),
-	}
+	Ok(super::ClipboardText::Read())
 }
