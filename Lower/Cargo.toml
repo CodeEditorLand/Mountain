@@ -10,6 +10,7 @@ path = "Configuration/Source/ObservationMain.rs"
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 edition.workspace = true
 license-file.workspace = true
 name = "Lower"
@@ -32,3 +33,7 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 syn = { workspace = true, features = ["full", "visit"] }
+
+[build-dependencies]
+Compositional = { workspace = true }
+Identity = { workspace = true }
