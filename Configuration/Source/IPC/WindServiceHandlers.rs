@@ -155,6 +155,21 @@ pub mod SharedWebContentExtractor;
 /// `IUserDataSyncResourceProviderService`).
 pub mod UserDataSync;
 
+/// Policy channel (`policy`).
+pub mod Policy;
+
+/// Utility process worker channel (`utilityProcessWorker`).
+pub mod UtilityProcessWorker;
+
+/// Process tunnel methods on the `process` channel.
+pub mod ProcessTunnel;
+
+/// Remote tunnel channel (`remoteTunnel`).
+pub mod RemoteTunnel;
+
+/// Playwright automation channel (`playwright`).
+pub mod Playwright;
+
 pub mod Terminal;
 
 pub mod Themes;

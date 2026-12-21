@@ -1780,6 +1780,50 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// Policy channel: empty policy registry.
+			command if command.starts_with("policy:") => {
+				Policy::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: policy.{}",
+
+						command.trim_start_matches("policy:")
+					))
+				})
+			},
+
+			// Utility process worker channel: accepted with no worker process.
+			command if command.starts_with("utilityProcessWorker:") => {
+				UtilityProcessWorker::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: utilityProcessWorker.{}",
+
+						command.trim_start_matches("utilityProcessWorker:")
+					))
+				})
+			},
+
+			// Remote tunnel channel: disconnected state.
+			command if command.starts_with("remoteTunnel:") => {
+				RemoteTunnel::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: remoteTunnel.{}",
+
+						command.trim_start_matches("remoteTunnel:")
+					))
+				})
+			},
+
+			// Playwright automation channel: no automation engine attached.
+			command if command.starts_with("playwright:") => {
+				Playwright::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: playwright.{}",
+
+						command.trim_start_matches("playwright:")
+					))
+				})
+			},
+
 			// User data sync family: no account/provider configured.
 			command
 				if command.starts_with("userDataSync:")
@@ -2612,6 +2656,13 @@ pub async fn mountain_ipc_invoke(
 			// for the "About" dialog. Most values are also in
 			// ISandboxConfiguration but Wind may request them independently
 			// after boot.
+			"process:createTunnel"
+			| "process:startTunnel"
+			| "process:setAddress"
+			| "process:setTunnelInUse"
+			| "process:destroyTunnel" => ProcessTunnel::Route(&command, &Arguments)
+				.unwrap_or_else(|| Err(format!("Method not found: {command}"))),
+
 			Store::Vocabulary::IPC::Process_Get_Platform => {
 				Ok(json!(match std::env::consts::OS {
 					"windows" => "win32",

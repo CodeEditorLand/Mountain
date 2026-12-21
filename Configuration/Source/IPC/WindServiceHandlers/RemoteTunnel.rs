@@ -1,0 +1,70 @@
+//! # Mountain::IPC::WindServiceHandlers::RemoteTunnel: remote tunnel channel
+//!
+//! ## Contract
+//!
+//! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
+//!   `remoteTunnel:*` with the disconnected state:
+//!   - `getTunnelStatus`, `initialize`, `startTunnel` → `{ type: "disconnected" }`;
+//!   - `getMode` → `{ active: false }`;
+//!   - `stopTunnel` acks `RemoteTunnel:Stopped`;
+//!   - `getTunnelName`, `getAccount`, `getSessionToken` → `null`;
+//!   - unknown `remoteTunnel:*` commands return `None`.
+//! - `MUST` report the disconnected state rather than inventing a tunnel or
+//!   account.
+//!
+//! ## Limits
+//!
+//! - Does not connect to any tunnel service or hold credentials.
+//! - Arguments are ignored.
+
+use serde_json::{json, Value};
+
+/// Dispatches one `remoteTunnel:*` command, or `None` when unknown.
+pub fn Route(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+	match Command {
+		"remoteTunnel:getTunnelStatus"
+		| "remoteTunnel:initialize"
+		| "remoteTunnel:startTunnel" => Some(Ok(json!({ "type": "disconnected" }))),
+
+		"remoteTunnel:getMode" => Some(Ok(json!({ "active": false }))),
+
+		"remoteTunnel:stopTunnel" => Some(Store::Discard::Ack(
+			Store::Discard::Reason::New("RemoteTunnel:Stopped"),
+		)),
+
+		"remoteTunnel:getTunnelName"
+		| "remoteTunnel:getAccount"
+		| "remoteTunnel:getSessionToken" => Some(Ok(Value::Null)),
+
+		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn RemoteTunnel_Reports_Disconnected() {
+		assert_eq!(
+			Route("remoteTunnel:getTunnelStatus", &[]).expect("status arm").unwrap(),
+			json!({ "type": "disconnected" })
+		);
+
+		assert_eq!(
+			Route("remoteTunnel:getMode", &[]).expect("mode arm").unwrap(),
+			json!({ "active": false })
+		);
+
+		assert!(
+			Route("remoteTunnel:stopTunnel", &[]).expect("stop arm").is_ok()
+		);
+
+		assert_eq!(
+			Route("remoteTunnel:getAccount", &[]).expect("account arm").unwrap(),
+			Value::Null
+		);
+
+		assert!(Route("remoteTunnel:unknown", &[]).is_none());
+	}
+}
