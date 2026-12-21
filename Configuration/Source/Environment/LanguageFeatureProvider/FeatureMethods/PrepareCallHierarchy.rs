@@ -37,29 +37,15 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	super::Forward::Request_Method(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::CallHierarchy,
+		&document_uri,
+		"$prepareCallHierarchyItems",
+		vec![
+			json!({ "$mid": 1, "external": document_uri.to_string() }),
+			json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber }),
+		],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProviderMethod::Fn(
-				Environment,
-
-				&registration,
-
-				"$prepareCallHierarchyItems",
-
-				vec![json!(registration.Handle), json!({ "$mid": 1, "external": document_uri.to_string() }), json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber })],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

@@ -35,29 +35,12 @@ pub(crate) async fn Fn(
 
 	resource_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	super::Forward::Request_Method(
 		Environment,
-		&resource_uri,
 		ProviderType::Enum::FileDecoration,
+		&resource_uri,
+		"$provideFileDecoration",
+		vec![json!({ "external": resource_uri.to_string(), "$mid": 1 })],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProviderMethod::Fn(
-				Environment,
-				&registration,
-				"$provideFileDecoration",
-				vec![
-					json!(registration.Handle),
-					json!({ "external": resource_uri.to_string(), "$mid": 1 }),
-				],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

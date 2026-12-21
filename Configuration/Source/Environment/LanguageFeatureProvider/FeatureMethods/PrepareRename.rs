@@ -38,30 +38,15 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	super::Forward::Request_Method(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::Rename,
+		&document_uri,
+		"$resolveRenameLocation",
+		vec![
+			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+			json!(position_dto),
+		],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProviderMethod::Fn(
-				Environment,
-				&registration,
-				"$resolveRenameLocation",
-				vec![
-					json!(registration.Handle),
-					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-					json!(position_dto),
-				],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

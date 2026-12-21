@@ -15,10 +15,9 @@
 //!   changes, forcing Cargo to recompile Mountain instead of copying a binary
 //!   that embedded the previous `tauri.conf.json` (R24 ordering).
 //! - `MUST` emit `cargo:rustc-env=LAND_BUILD_ROUTE=<preset>` from the build's
-//!   `LandPreset` env (default `Sidecar`; the legacy `Electron` preset maps
-//!   to `Sidecar` so the Tauri app keeps its window) so the packaged app opens
-//!   the route it was built for when no `LandRoute`/`LandProfile` env
-//!   overrides it.
+//!   `LandPreset` env (default `Sidecar`; the legacy `Electron` preset maps to
+//!   `Sidecar` so the Tauri app keeps its window) so the packaged app opens the
+//!   route it was built for when no `LandRoute`/`LandProfile` env overrides it.
 //! - `MUST` skip `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or
 //!   `tauri_build::is_dev()` holds, so resource paths are not validated then.
 //!

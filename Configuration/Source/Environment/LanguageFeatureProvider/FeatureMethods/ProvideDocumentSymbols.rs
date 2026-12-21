@@ -33,28 +33,11 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	super::Forward::Request(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::DocumentSymbol,
+		&document_uri,
+		vec![json!({ "external": document_uri.to_string(), "$mid": 1 })],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProvider::Fn(
-				Environment,
-				&registration,
-				vec![
-					json!(registration.Handle),
-					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-				],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

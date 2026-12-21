@@ -37,29 +37,14 @@ pub(crate) async fn Fn(
 
 	positions:Vec<Position::Struct>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	super::Forward::Request(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::SelectionRange,
+		&document_uri,
+		vec![
+			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+			json!(positions),
+		],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProvider::Fn(
-				Environment,
-				&registration,
-				vec![
-					json!(registration.Handle),
-					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-					json!(positions),
-				],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

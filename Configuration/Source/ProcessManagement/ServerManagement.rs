@@ -5,8 +5,8 @@
 //! - `Resolve_Serve_Script(ApplicationHandle: &AppHandle) -> Result<PathBuf,
 //!   Error_Common::Enum>`: returns the first existing candidate among the Tauri
 //!   resource path (`Server/Target/Microsoft/VSCode/serve.js`), the
-//!   executable-relative dev paths (including a walk-up from the executable
-//!   to the monorepo root probing `Element/Rest/Target/Microsoft/VSCode/serve.js`
+//!   executable-relative dev paths (including a walk-up from the executable to
+//!   the monorepo root probing `Element/Rest/Target/Microsoft/VSCode/serve.js`
 //!   and `Rest/Target/Microsoft/VSCode/serve.js`) and the cwd-relative paths
 //!   for `Element/Rest/Target/Microsoft/VSCode/serve.js`; refuses a missing
 //!   entry with `FileSystemNotFound` naming the tried paths and the build
@@ -118,7 +118,9 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 			));
 
 			Candidates.push(
-				Dir.join("../Resources/Server/Target/Microsoft/VSCode/serve.js"),
+				Dir.join(
+					"../Resources/Server/Target/Microsoft/VSCode/serve.js",
+				),
 			);
 
 			// Walk up from the executable (bundle `.app/Contents/MacOS` or

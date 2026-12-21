@@ -43,40 +43,26 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	let Some(response) = super::Forward::Request(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::Definition,
+		&document_uri,
+		vec![
+			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+			json!(position_dto),
+		],
 	)
-	.await?;
+	.await?
+	else {
+		return Ok(None);
+	};
 
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProvider::Fn(
-				Environment,
-				&registration,
-				vec![
-					json!(registration.Handle),
-					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-					json!(position_dto),
-				],
-			)
-			.await?;
-
-			if response.is_null() {
-				Ok(None)
-			} else {
-				serde_json::from_value(response).map_err(|error| {
-					Error_Common::Enum::SerializationError {
-						Description:format!(
-							"Failed to deserialize Vec<Location::Struct>: {}",
-							error
-						),
-					}
-				})
-			}
-		},
-
-		None => Ok(None),
-	}
+	serde_json::from_value(response).map_err(|error| {
+		Error_Common::Enum::SerializationError {
+			Description:format!(
+				"Failed to deserialize Vec<Location::Struct>: {}",
+				error
+			),
+		}
+	})
 }

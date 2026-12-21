@@ -47,25 +47,11 @@ pub(crate) async fn Fn(
 		}
 	));
 
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	super::Forward::Request(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::TypeHierarchy,
+		&document_uri,
+		vec![item_dto],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			let response = super::InvokeProvider::Fn(
-				Environment,
-				&registration,
-				vec![json!(registration.Handle), item_dto],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

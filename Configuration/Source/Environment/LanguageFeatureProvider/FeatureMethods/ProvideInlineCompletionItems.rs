@@ -42,39 +42,18 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let provider = super::super::ProviderLookup::GetMatchingProvider(
+	// `$provideInlineCompletions` is the exact
+	// `ExtHostLanguageFeaturesShape` method name.
+	super::Forward::Request_Method(
 		Environment,
-		&document_uri,
 		ProviderType::Enum::InlineCompletion,
+		&document_uri,
+		"$provideInlineCompletions",
+		vec![
+			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+			json!({ "line": position_dto.LineNumber, "character": position_dto.Column }),
+			context_dto,
+		],
 	)
-	.await?;
-
-	match provider {
-		Some(registration) => {
-			// `$provideInlineCompletions` is the exact
-			// `ExtHostLanguageFeaturesShape` method name.
-			let response = super::InvokeProviderMethod::Fn(
-				Environment,
-
-				&registration,
-
-				"$provideInlineCompletions",
-
-				vec![
-					json!(registration.Handle),
-
-					json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
-					json!({ "line": position_dto.LineNumber, "character": position_dto.Column }),
-
-					context_dto,
-				],
-			)
-			.await?;
-
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
-		},
-
-		None => Ok(None),
-	}
+	.await
 }

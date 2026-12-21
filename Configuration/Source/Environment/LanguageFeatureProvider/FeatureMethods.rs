@@ -19,6 +19,9 @@
 /// Invokes a registered language provider over reverse-RPC.
 pub mod InvokeProvider;
 
+/// One provider request: lookup, invoke and null check.
+pub mod Forward;
+
 /// Invokes a registered language provider with an explicit method name.
 pub mod InvokeProviderMethod;
 
