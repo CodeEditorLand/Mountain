@@ -58,7 +58,7 @@
 		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky --force",
 		"devUrl": null,
 		"features": [],
-		"frontendDist": null,
+		"frontendDist": "../Sky/Target",
 		"runner": "cargo"
 	},
 	"bundle": {
