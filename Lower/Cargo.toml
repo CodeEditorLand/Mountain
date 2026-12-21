@@ -35,5 +35,4 @@ sha2 = { workspace = true }
 syn = { workspace = true, features = ["full", "visit"] }
 
 [build-dependencies]
-Compositional = { workspace = true }
 Identity = { workspace = true }
