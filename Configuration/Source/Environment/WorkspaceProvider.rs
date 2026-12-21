@@ -46,7 +46,11 @@ use serde_json::Value;
 use tokio::sync::Notify;
 use url::Url;
 
-use super::{MountainEnvironment::MountainEnvironment, Utility};
+use super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+	Utility::TextEdit::{ComputeLineOffsets, LinePosToOffset},
+};
 use crate::{
 	Environment::Utility::GlobPattern::{
 		ExtractGlobPattern,
@@ -1001,61 +1005,6 @@ async fn ApplyEditsToDisk(
 	})?;
 
 	Ok(())
-}
-
-/// Pre-compute the byte offset of the start of every line.
-fn ComputeLineOffsets(Source:&str) -> Vec<usize> {
-	let mut Offsets = Vec::with_capacity(Source.len() / 40 + 1);
-
-	Offsets.push(0);
-
-	for (Index, Byte) in Source.bytes().enumerate() {
-		if Byte == b'\n' {
-			Offsets.push(Index + 1);
-		}
-	}
-
-	Offsets
-}
-
-/// Resolve `(line, character)` to an absolute byte offset. Character is
-/// counted in **UTF-16 code units** to match VS Code's
-/// `Range`/`Position` semantics. Falls back gracefully when line/char
-/// is past EOF.
-fn LinePosToOffset(
-	LineOffsets:&[usize],
-
-	Source:&str,
-
-	Line:usize,
-
-	Character:usize,
-) -> usize {
-	if Line >= LineOffsets.len() {
-		return Source.len();
-	}
-
-	let LineStart = LineOffsets[Line];
-
-	let LineEnd = if Line + 1 < LineOffsets.len() {
-		LineOffsets[Line + 1].saturating_sub(1)
-	} else {
-		Source.len()
-	};
-
-	let LineText = &Source[LineStart..LineEnd.min(Source.len())];
-
-	let mut Utf16Count:usize = 0;
-
-	for (ByteOffset, Char) in LineText.char_indices() {
-		if Utf16Count >= Character {
-			return LineStart + ByteOffset;
-		}
-
-		Utf16Count += Char.len_utf16();
-	}
-
-	LineStart + LineText.len()
 }
 
 #[cfg(test)]
