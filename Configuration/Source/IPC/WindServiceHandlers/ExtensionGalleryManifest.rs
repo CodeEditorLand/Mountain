@@ -32,6 +32,7 @@ fn Manifest() -> &'static Mutex<Option<Value>> {
 /// Dispatches one `extensionGalleryManifest:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {

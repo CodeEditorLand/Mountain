@@ -466,6 +466,7 @@ fn Scutil_Proxy_Fields(
 /// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.
 fn Proxy_Entries(
 	Fields:&std::collections::BTreeMap<String, String>,
+
 	Url:&str,
 ) -> Vec<Value> {
 	let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");

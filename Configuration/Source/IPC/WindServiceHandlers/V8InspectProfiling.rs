@@ -37,6 +37,7 @@ fn Started() -> &'static Mutex<Option<Instant>> {
 /// Dispatches one `v8InspectProfiling:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {

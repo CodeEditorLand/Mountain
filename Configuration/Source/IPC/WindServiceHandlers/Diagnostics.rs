@@ -43,6 +43,7 @@ fn Memory() -> Option<(u64, u64, u64, u64)> {
 /// Dispatches one `diagnostics:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {

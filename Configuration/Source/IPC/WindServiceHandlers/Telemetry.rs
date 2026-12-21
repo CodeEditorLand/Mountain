@@ -29,6 +29,7 @@ use crate::dev_log;
 /// Dispatches one telemetry appender command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {
