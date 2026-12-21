@@ -26,10 +26,6 @@ use tauri::AppHandle;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-/// Default gRPC address used for Air (`[::1]:50053`), mirroring Air's
-/// `DefaultBindAddress`.
-const AirGRPCAddress:&str = "[::1]:50053";
-
 /// Spawns and connects to the Air daemon sidecar.
 ///
 /// Spawn is gated on the `AirIntegration` Cargo feature and the `Spawn` env
@@ -139,11 +135,11 @@ async fn LaunchAndConnectAir(
 	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
 	let SpawnResult = tokio::process::Command::new(&BinaryPath)
 		.env("VINE_AUTH_TOKEN", Vine::Security::SessionToken())
-		.env("AIR_GRPC_ADDRESS", AirGRPCAddress)
+		.env("AIR_GRPC_ADDRESS", Vine::Policy::AirAddress)
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 		// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
 		// for the AirClient-side convention.
-		.env("AIR_GRPC_BIND_ADDRESS", AirGRPCAddress)
+		.env("AIR_GRPC_BIND_ADDRESS", Vine::Policy::AirAddress)
 		.env(
 			"AIR_LOG_DIR",
 			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
@@ -221,7 +217,7 @@ async fn LaunchAndConnectAir(
 	// Connect via Vine. Air's gRPC server takes ~150 ms to become
 	// listenable; ConnectToSideCar handles the retry loop.
 
-	let Address = format!("http://{}", AirGRPCAddress);
+	let Address = format!("http://{}", Vine::Policy::AirAddress);
 
 	match Vine::Client::ConnectToSideCar::Fn(
 		"air-main".to_string().clone(),

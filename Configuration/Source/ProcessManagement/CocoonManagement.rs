@@ -96,8 +96,6 @@ pub mod SpawnRestartHandler;
 pub mod SweepStaleCocoon;
 
 /// Sidecar identifier used for Vine RPC calls to the Cocoon extension host.
-const CocoonSideCarIdentifier:&str = "cocoon-main";
-
 /// Parses a prewarmed `Network*Port` string into a `u16` at compile time,
 /// falling back to `Default` when absent, empty, non-numeric or above
 /// `u16::MAX`.
