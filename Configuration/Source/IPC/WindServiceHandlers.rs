@@ -150,6 +150,11 @@ pub mod UserDataSyncUtil;
 /// Shared web content extractor channel (`sharedWebContentExtractor`).
 pub mod SharedWebContentExtractor;
 
+/// User data sync family (`userDataSync`, `userDataSyncAccount`,
+/// `userDataSyncStoreManagement`, `userDataAutoSync`, `userDataSyncMachines`,
+/// `IUserDataSyncResourceProviderService`).
+pub mod UserDataSync;
+
 pub mod Terminal;
 
 pub mod Themes;

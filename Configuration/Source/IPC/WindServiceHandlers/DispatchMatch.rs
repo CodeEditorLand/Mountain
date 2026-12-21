@@ -1780,6 +1780,24 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// User data sync family: no account/provider configured.
+			command
+				if command.starts_with("userDataSync:")
+					|| command.starts_with("userDataSyncAccount:")
+					|| command.starts_with("userDataSyncStoreManagement:")
+					|| command.starts_with("userDataAutoSync:")
+					|| command.starts_with("userDataSyncMachines:")
+					|| command.starts_with("IUserDataSyncResourceProviderService:") =>
+			{
+				UserDataSync::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: {}",
+
+						command.replacen(':', ".", 1)
+					))
+				})
+			},
+
 			// User data sync util channel: documented defaults.
 			command if command.starts_with("userDataSyncUtil:") => {
 				UserDataSyncUtil::Route(&command, &Arguments).unwrap_or_else(|| {
