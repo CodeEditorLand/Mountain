@@ -415,7 +415,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// tool, safe to read/stat.
 	match std::env::var("HOME") {
 		Ok(Home) => {
-			for Suffix in [".gitkraken", ".gk", ".copilot", ".config/git"] {
+			for Suffix in Common::Probe::ToolState::Table {
 				let ToolRoot = PathBuf::from(&Home).join(Suffix);
 
 				if Candidate.starts_with(&ToolRoot)
