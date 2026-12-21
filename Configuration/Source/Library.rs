@@ -192,6 +192,12 @@ pub mod Constants {
 	include!("Generated/Constants.rs");
 }
 
+/// Upstream lifecycle phases reflected by the build from Rest's
+/// `lifecyclePhase` fact (`Configuration/Source/Generated/Lifecycle.rs`).
+pub mod Lifecycle {
+	include!("Generated/Lifecycle.rs");
+}
+
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`

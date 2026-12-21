@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Phase`: `u8` phase number: 1 Starting, 2 Ready, 3 Restored, 4 Eventually.
+//! - `Phase`: `u8` phase number taken from the generated `Lifecycle` consts
+//!   (`Starting`, `Ready`, `Restored`, `Eventually`).
 //! - `GetPhase() -> Phase`: returns the current phase.
 //! - `SetPhase(<NewPhase>) -> ()`: advances only when `<NewPhase>` is greater
 //!   than the current phase, then wakes all `PhaseNotify` waiters.
@@ -21,10 +22,14 @@ use parking_lot::Mutex;
 use tokio::sync::Notify;
 use Common::IPC::SkyEvent;
 
-use crate::{IPC::SkyEmit::LogSkyEmit, dev_log};
+use crate::{
+	IPC::SkyEmit::LogSkyEmit,
+	Lifecycle::{Eventually, Ready, Restored, Starting},
+	dev_log,
+};
 
-/// Application lifecycle phases (mirrors VS Code LifecyclePhase).
-/// 1 = Starting, 2 = Ready, 3 = Restored, 4 = Eventually
+/// Application lifecycle phases (mirrors VS Code LifecyclePhase), derived
+/// from the generated `Lifecycle` consts.
 pub type Phase = u8;
 
 /// Tracks the current application lifecycle phase.
@@ -32,7 +37,7 @@ pub type Phase = u8;
 /// can await it instead of polling at 100 ms intervals.
 #[derive(Clone)]
 pub struct LifecyclePhaseState {
-	/// Current lifecycle phase, starting at 1.
+	/// Current lifecycle phase, starting at `Starting`.
 	CurrentPhase:Arc<Mutex<Phase>>,
 
 	/// Fired (notify_waiters) on every forward phase transition.
@@ -44,11 +49,11 @@ impl Default for LifecyclePhaseState {
 		dev_log!(
 			"lifecycle",
 			"[LifecyclePhaseState] Initializing default lifecycle state \
-			 (phase 1: Starting)..."
+			 (phase Starting)..."
 		);
 
 		Self {
-			CurrentPhase:Arc::new(Mutex::new(1)),
+			CurrentPhase:Arc::new(Mutex::new(Starting)),
 
 			PhaseNotify:Arc::new(Notify::new()),
 		}
@@ -101,13 +106,13 @@ impl LifecyclePhaseState {
 		self.SetPhase(NewPhase);
 
 		let Label = match NewPhase {
-			1 => "Starting",
+			Starting => "Starting",
 
-			2 => "Ready",
+			Ready => "Ready",
 
-			3 => "Restored",
+			Restored => "Restored",
 
-			4 => "Eventually",
+			Eventually => "Eventually",
 
 			_ => "Unknown",
 		};

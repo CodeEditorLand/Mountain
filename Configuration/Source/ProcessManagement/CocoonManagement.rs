@@ -134,7 +134,8 @@ const fn Port(Value:Option<&str>, Default:u16) -> u16 {
 /// The Cocoon gRPC port; `NetworkCocoonPort` overrides the 50052 default at
 /// compile time so parallel sessions can pick distinct ports without editing
 /// code.
-const CocoonGRPCPort:u16 = Port(option_env!("NetworkCocoonPort"), 50052);
+const CocoonGRPCPort:u16 =
+	Port(option_env!("NetworkCocoonPort"), Vine::Policy::CocoonPort);
 
 /// Per-spawn WebSocket port cell, filled once by `InitializeWsConfig`.
 static CocoonWSPortCell:OnceLock<u16> = OnceLock::new();
@@ -174,7 +175,8 @@ pub fn WSSecretHex() -> String {
 
 /// The Mountain gRPC port; `NetworkMountainPort` overrides the 50051 default
 /// at compile time.
-const MountainGRPCPort:u16 = Port(option_env!("NetworkMountainPort"), 50051);
+const MountainGRPCPort:u16 =
+	Port(option_env!("NetworkMountainPort"), Vine::Policy::MountainPort);
 
 /// Initial delay in milliseconds for the Mountain -> Cocoon gRPC handshake
 /// retry loop.
