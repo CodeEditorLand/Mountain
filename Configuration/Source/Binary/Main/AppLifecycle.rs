@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `AppLifecycleSetup(<App>, <AppHandle>, <LocalhostUrl>, <Scheduler>,
+//! - `AppLifecycleSetup(<App>, <AppHandle>, <LocalhostURL>, <Scheduler>,
 //!   <State>) -> Result<(), Box<dyn Error>>`: runs the setup sequence:
 //!   localhost URL registration, tray, command registration, IPC server, main
 //!   window, menu, debug DevTools/DebugServer, CloseRequested intercept,
@@ -105,6 +105,14 @@ pub fn AppLifecycleSetup(
 	app_state:Arc<ApplicationState>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
+
+	crate::otel_event!(
+		"mountain:lifecycle:phase",
+		&[
+			("lifecycle.phase", "setup"),
+			("lifecycle.transition", "boot->setup")
+		]
+	);
 
 	#[cfg(feature = "DebugREPL")]
 	{
@@ -796,6 +804,7 @@ pub fn AppLifecycleSetup(
 	tauri::async_runtime::spawn(async move {
 		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
 
+		#[cfg(feature = "Telemetry")]
 		let PostSetupStart = crate::IPC::DevLog::NowNano::Fn();
 
 		let AppStateForSetup = PostSetupEnvironment.ApplicationState.clone();
@@ -828,6 +837,7 @@ pub fn AppLifecycleSetup(
 				// activated the extension. The second pass below repairs
 				// this without disturbing the existing initial merge
 				// that the rest of bootstrap depends on.
+				#[cfg(feature = "Telemetry")]
 				let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
@@ -836,6 +846,7 @@ pub fn AppLifecycleSetup(
 			},
 			async {
 				// [Extensions] [ScanPaths]
+				#[cfg(feature = "Telemetry")]
 				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
 
 				let _ = ScanPathConfigure(&AppStateForSetup);
@@ -869,6 +880,7 @@ pub fn AppLifecycleSetup(
 				// preserved because the merge order is Default → User →
 				// Workspace and the cached User/Workspace JSON
 				// files are re-read each call.
+				#[cfg(feature = "Telemetry")]
 				let ConfigRemergeStart = crate::IPC::DevLog::NowNano::Fn();
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
@@ -882,6 +894,7 @@ pub fn AppLifecycleSetup(
 				// [Vine] [gRPC]
 				#[cfg(feature = "RouteCocoon")]
 				{
+					#[cfg(feature = "Telemetry")]
 					let VineStart = crate::IPC::DevLog::NowNano::Fn();
 
 					let _ = VineStartFn(
@@ -931,6 +944,7 @@ pub fn AppLifecycleSetup(
 						 (workbench will run without extensions)"
 					);
 				} else {
+					#[cfg(feature = "Telemetry")]
 					let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
 
 					let _ = CocoonStartFn(
@@ -955,6 +969,7 @@ pub fn AppLifecycleSetup(
 						"[Air] [Start] Disable=true: Air spawn SKIPPED"
 					);
 				} else {
+					#[cfg(feature = "Telemetry")]
 					let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
 
 					let _ =
@@ -974,6 +989,14 @@ pub fn AppLifecycleSetup(
 			.Feature
 			.Lifecycle
 			.AdvanceAndBroadcast(2, &PostSetupAppHandle);
+
+		crate::otel_event!(
+			"mountain:lifecycle:phase",
+			&[
+				("lifecycle.phase", "ready"),
+				("lifecycle.transition", "starting->ready")
+			]
+		);
 
 		// Schedule a background transition to Restored (3), then Eventually
 		// (4). Sky/Wind are the authoritative signal - they call
@@ -1009,6 +1032,14 @@ pub fn AppLifecycleSetup(
 				);
 
 				LifecycleStateClone.AdvanceAndBroadcast(3, &AppHandleForPhase);
+
+				crate::otel_event!(
+					"mountain:lifecycle:phase",
+					&[
+						("lifecycle.phase", "restored"),
+						("lifecycle.transition", "fallback")
+					]
+				);
 			}
 
 			tokio::time::sleep(tokio::time::Duration::from_millis(15_000))
@@ -1024,6 +1055,14 @@ pub fn AppLifecycleSetup(
 				);
 
 				LifecycleStateClone.AdvanceAndBroadcast(4, &AppHandleForPhase);
+
+				crate::otel_event!(
+					"mountain:lifecycle:phase",
+					&[
+						("lifecycle.phase", "eventually"),
+						("lifecycle.transition", "fallback")
+					]
+				);
 			}
 		});
 

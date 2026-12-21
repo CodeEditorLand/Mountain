@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ParseLandURI(<Uri>) -> Result<(String, String), String>`: splits a
+//! - `ParseLandURI(<URI>) -> Result<(String, String), String>`: splits a
 //!   `land://` URI into domain and path.
 //! - `LandSchemeHandler(<Request>) -> Response`: routes `land://` requests to
 //!   the registered local service through `LandSchemeHandler::Fn`.

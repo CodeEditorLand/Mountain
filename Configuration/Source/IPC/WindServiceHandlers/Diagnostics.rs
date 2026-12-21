@@ -50,11 +50,11 @@ pub fn Route(
 		"diagnostics:getSystemInfo" => {
 			let (Total, Used, Free, _) = Memory().unwrap_or((0, 0, 0, 0));
 
-			let Cpus =
+			let CPUs =
 				sysinfo::System::new().map(|Sys| Sys.cpus().len()).unwrap_or(0);
 
 			Some(Ok(json!({
-				"cpus": Cpus,
+				"cpus": CPUs,
 				"memory": {
 					"freeBytes": Free,
 					"totalBytes": Total,

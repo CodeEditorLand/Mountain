@@ -524,7 +524,7 @@ pub(crate) fn ValidateCommandParameters(
 	Argument:&Value,
 ) -> Result<(), String> {
 	match CommandName {
-		super::Registry::Id::vscode_open | super::Registry::Id::vscode_openFolder => {
+		super::Registry::ID::vscode_open | super::Registry::ID::vscode_openFolder => {
 			match Argument {
 				Value::String(Text) if !Text.is_empty() => Ok(()),
 
@@ -570,7 +570,7 @@ pub(crate) fn ValidateCommandParameters(
 			}
 		},
 
-		super::Registry::Id::setContext => match Argument {
+		super::Registry::ID::setContext => match Argument {
 			Value::String(Key) if !Key.is_empty() => Ok(()),
 
 			_ => {
@@ -578,7 +578,7 @@ pub(crate) fn ValidateCommandParameters(
 			},
 		},
 
-		super::Registry::Id::workbench_action_files_save => match Argument {
+		super::Registry::ID::workbench_action_files_save => match Argument {
 			Value::Null => Ok(()),
 
 			Value::String(Text) if !Text.is_empty() => Ok(()),
@@ -620,9 +620,9 @@ pub(crate) fn ValidateCommandParameters(
 		// Parameterless native commands: any argument is ignored.
 		"mountain.helloWorld"
 		| "mountain.openFile"
-		| super::Registry::Id::workbench_action_files_openFile
-		| super::Registry::Id::editor_action_formatDocument
-		| super::Registry::Id::workbench_action_reloadWindow => Ok(()),
+		| super::Registry::ID::workbench_action_files_openFile
+		| super::Registry::ID::editor_action_formatDocument
+		| super::Registry::ID::workbench_action_reloadWindow => Ok(()),
 
 		// Unknown/proxied commands have no local parameter contract; the
 		// registry lookup decides whether a handler exists.
@@ -829,11 +829,11 @@ mod Test {
 
 	#[test]
 	fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
-		use crate::Command::Registry::Id;
+		use crate::Command::Registry::ID;
 
 		assert_eq!(
 			ValidateCommandParameters(
-				Id::vscode_open,
+				ID::vscode_open,
 				&json!("file:///tmp/a.rs")
 			),
 			Ok(())
@@ -841,36 +841,36 @@ mod Test {
 
 		assert_eq!(
 			ValidateCommandParameters(
-				Id::vscode_open,
+				ID::vscode_open,
 				&json!({ "external": "file:///tmp/a.rs" })
 			),
 			Ok(())
 		);
 
 		assert!(
-			ValidateCommandParameters(Id::vscode_open, &json!("")).is_err()
+			ValidateCommandParameters(ID::vscode_open, &json!("")).is_err()
 		);
 
 		assert!(
-			ValidateCommandParameters(Id::vscode_open, &json!(null)).is_err()
+			ValidateCommandParameters(ID::vscode_open, &json!(null)).is_err()
 		);
 
 		assert!(
-			ValidateCommandParameters(Id::vscode_open, &json!({})).is_err()
+			ValidateCommandParameters(ID::vscode_open, &json!({})).is_err()
 		);
 
 		assert_eq!(
-			ValidateCommandParameters(Id::setContext, &json!("inDebugMode")),
+			ValidateCommandParameters(ID::setContext, &json!("inDebugMode")),
 			Ok(())
 		);
 
-		assert!(ValidateCommandParameters(Id::setContext, &json!("")).is_err());
+		assert!(ValidateCommandParameters(ID::setContext, &json!("")).is_err());
 
-		assert!(ValidateCommandParameters(Id::setContext, &json!(42)).is_err());
+		assert!(ValidateCommandParameters(ID::setContext, &json!(42)).is_err());
 
 		assert_eq!(
 			ValidateCommandParameters(
-				Id::workbench_action_files_save,
+				ID::workbench_action_files_save,
 				&json!(null)
 			),
 			Ok(())
@@ -878,7 +878,7 @@ mod Test {
 
 		assert_eq!(
 			ValidateCommandParameters(
-				Id::workbench_action_files_save,
+				ID::workbench_action_files_save,
 				&json!({ "external": "file:///tmp/a.rs" })
 			),
 			Ok(())
@@ -886,7 +886,7 @@ mod Test {
 
 		assert!(
 			ValidateCommandParameters(
-				Id::workbench_action_files_save,
+				ID::workbench_action_files_save,
 				&json!(7)
 			)
 			.is_err()
@@ -894,7 +894,7 @@ mod Test {
 
 		assert_eq!(
 			ValidateCommandParameters(
-				Id::editor_action_formatDocument,
+				ID::editor_action_formatDocument,
 				&json!(null)
 			),
 			Ok(())

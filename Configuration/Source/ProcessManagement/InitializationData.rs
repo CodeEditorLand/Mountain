@@ -499,14 +499,14 @@ pub async fn ConstructExtensionHostInitializationData(
 	let ExtensionsDTO:Vec<Value> = ExtensionsDTO
 		.into_iter()
 		.filter(|Each| {
-			let Id = Each
+			let ID = Each
 				.get("identifier")
 				.and_then(|Each| Each.get("value"))
 				.and_then(|Each| Each.as_str())
 				.unwrap_or("")
 				.to_lowercase();
 
-			!Disabled.iter().any(|Each| Each == &Id)
+			!Disabled.iter().any(|Each| Each == &ID)
 		})
 		.collect();
 

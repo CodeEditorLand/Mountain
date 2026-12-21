@@ -11,8 +11,8 @@
 //! - `MUST` under `Trace=short` alias the app-data prefix and suppress
 //!   consecutive duplicate keys with a `(xN)` tail emitted on key change or
 //!   `FlushDedup::Fn`.
-//! - `otel_span!(Name, Start, Attrs...)`: forwards start/end nanoseconds and
-//!   attributes to `EmitOTLPSpan::Fn`.
+//! - `otel_span!` lives in `Diagnostics` (the standardized cfg-gated layer);
+//!   `EmitOTLPSpan::Fn` remains the OTLP emission path it calls.
 //!
 //! ## Limits
 //!
@@ -21,7 +21,7 @@
 //! - In release builds the macro body is still compiled but gated on
 //!   `cfg!(debug_assertions)`; it performs no formatting or I/O at runtime.
 //! Schema index: this file declares its children and owns only the exported
-//! `dev_log!` and `otel_span!` macros.
+//! `dev_log!` macro.
 
 pub mod AliasPath;
 
@@ -133,28 +133,6 @@ macro_rules! dev_log {
 	};
 }
 
-/// Convenience macro: emit an OTLP span for an IPC handler.
-///
-/// The three-argument form passes attributes; the two-argument form passes an
-/// empty slice. Usage:
-/// `otel_span!("file:readFile", StartNano, &[("path", &Path)]);`
-#[macro_export]
-macro_rules! otel_span {
-	($Name:expr, $Start:expr, $Attrs:expr) => {
-		$crate::IPC::DevLog::EmitOTLPSpan::Fn(
-			$Name,
-			$Start,
-			$crate::IPC::DevLog::NowNano::Fn(),
-			$Attrs,
-		)
-	};
-
-	($Name:expr, $Start:expr) => {
-		$crate::IPC::DevLog::EmitOTLPSpan::Fn(
-			$Name,
-			$Start,
-			$crate::IPC::DevLog::NowNano::Fn(),
-			&[],
-		)
-	};
-}
+// `otel_span!` is defined in `crate::Diagnostics` (macro-exported at the crate
+// root) and emits through `EmitOTLPSpan::Fn` when the `Telemetry` feature and
+// runtime `Trace` gate allow it.

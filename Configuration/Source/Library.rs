@@ -53,6 +53,11 @@ pub mod CLI;
 /// provided capabilities.
 pub mod Assembly;
 
+/// Standardized cfg-gated instrumentation: `debug_log!`,
+/// `ResearchPreview!`, `otel_span!` and `otel_event!`.
+#[macro_use]
+pub mod Diagnostics;
+
 /// Centralized, thread-safe application state managed by Tauri.
 #[macro_use]
 pub mod IPC;

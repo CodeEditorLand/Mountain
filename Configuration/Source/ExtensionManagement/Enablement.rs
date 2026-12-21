@@ -5,11 +5,11 @@
 //! - `Disabled(<Environment>) -> Vec<String>`: reads the global and workspace
 //!   memento at `extensionsIdentifiers/disabled` and returns lowercased,
 //!   sorted, deduplicated ids.
-//! - `IsDisabled(<Environment>, <Id>) -> bool`: case-insensitive membership in
+//! - `IsDisabled(<Environment>, <ID>) -> bool`: case-insensitive membership in
 //!   `Disabled`.
 //! - `Parse(<Value>) -> Vec<String>`: parses a JSON string, array of `{id}` or
 //!   array of strings into lowercased, sorted, deduplicated ids.
-//! - `SetDisabled(<Environment>, <Ids>)`: writes `[{id}]` JSON under the
+//! - `SetDisabled(<Environment>, <IDs>)`: writes `[{id}]` JSON under the
 //!   storage key to the global memento and the storage provider.
 //! - `Remember(<Environment>)`: records the current disabled set as the host's
 //!   last-applied state.
@@ -78,8 +78,8 @@ pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
 }
 
 /// Whether one extension identifier is disabled.
-pub fn IsDisabled(Environment:&MountainEnvironment, Id:&str) -> bool {
-	let Lower = Id.to_lowercase();
+pub fn IsDisabled(Environment:&MountainEnvironment, ID:&str) -> bool {
+	let Lower = ID.to_lowercase();
 
 	Disabled(Environment).iter().any(|Each| Each == &Lower)
 }
@@ -99,9 +99,9 @@ pub fn Parse(Value:&Value) -> Vec<String> {
 
 /// Persist the disabled list under the storage key and update the global
 /// memento and storage provider.
-pub async fn SetDisabled(Environment:&MountainEnvironment, Ids:&[String]) {
+pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 	let Serialized =
-		json!(Ids.iter().map(|Id| json!({ "id": Id })).collect::<Vec<_>>());
+		json!(IDs.iter().map(|ID| json!({ "id": ID })).collect::<Vec<_>>());
 
 	let Text =
 		serde_json::to_string(&Serialized).unwrap_or_else(|_| "[]".to_string());
@@ -162,9 +162,9 @@ pub fn Sync(Environment:&MountainEnvironment) {
 
 	let mut ToAdd:Vec<Value> = Vec::new();
 
-	for Id in &New {
-		if !Old.contains(Id) {
-			match Extension_Value(Environment, Id) {
+	for ID in &New {
+		if !Old.contains(ID) {
+			match Extension_Value(Environment, ID) {
 				Some(Each) => ToRemove.push(Each),
 
 				None => {},
@@ -172,9 +172,9 @@ pub fn Sync(Environment:&MountainEnvironment) {
 		}
 	}
 
-	for Id in &Old {
-		if !New.contains(Id) {
-			match Extension_Value(Environment, Id) {
+	for ID in &Old {
+		if !New.contains(ID) {
+			match Extension_Value(Environment, ID) {
 				Some(Each) => ToAdd.push(Each),
 
 				None => {},
@@ -203,17 +203,17 @@ pub fn Sync(Environment:&MountainEnvironment) {
 
 /// The serialized descriptor for one scanned extension, matched
 /// case-insensitively.
-fn Extension_Value(Environment:&MountainEnvironment, Id:&str) -> Option<Value> {
+fn Extension_Value(Environment:&MountainEnvironment, ID:&str) -> Option<Value> {
 	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
-	(match Collection.Get(Id) {
+	(match Collection.Get(ID) {
 		Some(Each) => Some(Each),
 
 		None => {
 			Collection
 				.GetAll()
 				.into_iter()
-				.find(|(Key, _)| Key.eq_ignore_ascii_case(Id))
+				.find(|(Key, _)| Key.eq_ignore_ascii_case(ID))
 				.map(|(_, Each)| Each)
 		},
 	})
@@ -234,11 +234,11 @@ fn collect(Value:&Value, Out:&mut Vec<String>) {
 		Value::Array(Items) => {
 			for Item in Items {
 				match Item.get("id").and_then(|Each| Each.as_str()) {
-					Some(Id) => Out.push(Id.to_lowercase()),
+					Some(ID) => Out.push(ID.to_lowercase()),
 
 					None => {
 						match Item.as_str() {
-							Some(Id) => Out.push(Id.to_lowercase()),
+							Some(ID) => Out.push(ID.to_lowercase()),
 
 							None => {},
 						}

@@ -24,14 +24,8 @@
 use std::sync::Arc;
 
 use tauri::Manager;
-// ============ Feature Flags ============
-#[cfg(feature = "Telemetry")]
-use opentelemetry::{KeyValue, global};
-#[cfg(feature = "Telemetry")]
-use opentelemetry::trace::Tracer;
-#[cfg(feature = "Telemetry")]
-use opentelemetry::trace::Span;
 
+// ============ Feature Flags ============
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
@@ -100,7 +94,10 @@ pub fn BuildWithConfig(
 	config:StateBuildConfig,
 ) -> Result<ApplicationState, String> {
 	#[cfg(feature = "Telemetry")]
-	let span = global::tracer("StateBuild").start("Build");
+	let BuildStart = crate::Diagnostics::NowNano();
+
+	#[cfg(feature = "Telemetry")]
+	let mut Validation = "none";
 
 	dev_log!("lifecycle", "[StateBuild] Initializing application state");
 
@@ -111,7 +108,9 @@ pub fn BuildWithConfig(
 	// Validate required capabilities if strict mode enabled
 	if config.strict_validation {
 		#[cfg(feature = "Telemetry")]
-		span.set_attribute(KeyValue::new("validation", "strict"));
+		{
+			Validation = "strict";
+		}
 
 		match ValidateCapabilities(&Environment) {
 			Err(err) => {
@@ -121,8 +120,13 @@ pub fn BuildWithConfig(
 					err
 				);
 
-				#[cfg(feature = "Telemetry")]
-				span.set_attribute(KeyValue::new("error", err.clone()));
+				crate::otel_event!(
+					"lifecycle:state:build:error",
+					&[
+						("lifecycle.phase", "state_build"),
+						("error", err.as_str())
+					]
+				);
 
 				return Err(format!("Capability validation failed: {}", err));
 			},
@@ -139,12 +143,16 @@ pub fn BuildWithConfig(
 	// Create state with injected capabilities
 	let state = ApplicationState::default();
 
-	#[cfg(feature = "Telemetry")]
-	{
-		span.add_event("state_initialized", vec![]);
+	crate::otel_event!(
+		"lifecycle:state:initialized",
+		&[("lifecycle.phase", "state_build")]
+	);
 
-		span.end();
-	}
+	crate::otel_span!(
+		"lifecycle:state:build",
+		BuildStart,
+		&[("lifecycle.phase", "state_build"), ("validation", Validation)]
+	);
 
 	dev_log!(
 		"lifecycle",

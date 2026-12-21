@@ -19,7 +19,7 @@
 //!   `--start-server --host 127.0.0.1 --port <p> --without-connection-token
 //!   --accept-server-license-terms --server-data-dir <dir>`.
 //! - `URL(Port: u16) -> String`: `http://127.0.0.1:<p>/`.
-//! - `Wait_Healthy(Url: &str, Timeout: Duration) -> Result<(), String>`: polls
+//! - `Wait_Healthy(URL: &str, Timeout: Duration) -> Result<(), String>`: polls
 //!   HTTP GET until a 2xx/3xx response or the timeout; refuses with the last
 //!   error text.
 //! - `Fn(ApplicationHandle: &AppHandle) -> Result<String, Error_Common::Enum>`:
@@ -82,7 +82,7 @@ struct ServerState {
 
 	Pid:Option<u32>,
 
-	Url:Option<String>,
+	URL:Option<String>,
 }
 
 /// Shared vanilla-server process state.
@@ -266,13 +266,13 @@ pub fn Args(Port:u16, DataDir:&Path) -> Vec<String> {
 /// Server URL for `Port`.
 pub fn URL(Port:u16) -> String { format!("http://127.0.0.1:{}/", Port) }
 
-/// Polls `Url` until a 2xx/3xx response or the timeout.
+/// Polls `URL` until a 2xx/3xx response or the timeout.
 ///
 /// # Errors
 ///
 /// Returns the last request error or `health timeout after <n>s` when the
 /// server never answers.
-pub async fn Wait_Healthy(Url:&str, Timeout:Duration) -> Result<(), String> {
+pub async fn Wait_Healthy(URL:&str, Timeout:Duration) -> Result<(), String> {
 	let Client = reqwest::Client::builder()
 		.timeout(Duration::from_millis(1000))
 		.build()
@@ -283,7 +283,7 @@ pub async fn Wait_Healthy(Url:&str, Timeout:Duration) -> Result<(), String> {
 	let mut LastError = String::from("no response");
 
 	while Instant::now() < Deadline {
-		match Client.get(Url).send().await {
+		match Client.get(URL).send().await {
 			Ok(Response) => {
 				let Status = Response.status();
 
@@ -306,7 +306,7 @@ pub async fn Wait_Healthy(Url:&str, Timeout:Duration) -> Result<(), String> {
 	Err(format!(
 		"server health timeout after {}s at {} ({})",
 		Timeout.as_secs(),
-		Url,
+		URL,
 		LastError
 	))
 }
@@ -398,7 +398,7 @@ pub(crate) async fn Fn(
 
 	Forward_IO(&mut ChildProcess);
 
-	let ServerUrl = URL(Port);
+	let ServerURL = URL(Port);
 
 	{
 		let mut State = ServerState.lock().expect("server state lock");
@@ -407,7 +407,7 @@ pub(crate) async fn Fn(
 
 		State.Pid = Pid;
 
-		State.Url = Some(ServerUrl.clone());
+		State.URL = Some(ServerURL.clone());
 	}
 
 	dev_log!(
@@ -415,11 +415,11 @@ pub(crate) async fn Fn(
 		"[ServerManagement] Spawned vanilla server pid={:?} port={} url={}",
 		Pid,
 		Port,
-		ServerUrl
+		ServerURL
 	);
 
 	if let Err(Cause) =
-		Wait_Healthy(&ServerUrl, Duration::from_secs(HealthTimeoutSeconds))
+		Wait_Healthy(&ServerURL, Duration::from_secs(HealthTimeoutSeconds))
 			.await
 	{
 		Stop();
@@ -435,10 +435,10 @@ pub(crate) async fn Fn(
 	dev_log!(
 		"lifecycle",
 		"[ServerManagement] Vanilla server healthy at {}",
-		ServerUrl
+		ServerURL
 	);
 
-	Ok(ServerUrl)
+	Ok(ServerURL)
 }
 
 /// Kills the stored vanilla server child, if any.
@@ -461,15 +461,15 @@ pub fn Stop() {
 
 	State.Pid = None;
 
-	State.Url = None;
+	State.URL = None;
 }
 
 /// Current server PID and URL, when running.
 pub fn Status() -> Option<(u32, String)> {
 	let State = ServerState.lock().ok()?;
 
-	match (State.Pid, State.Url.as_ref()) {
-		(Some(Pid), Some(Url)) => Some((Pid, Url.clone())),
+	match (State.Pid, State.URL.as_ref()) {
+		(Some(Pid), Some(URL)) => Some((Pid, URL.clone())),
 
 		_ => None,
 	}

@@ -23,7 +23,7 @@
 /// Shared utilities (param parsing, proxy helpers).
 pub mod Utilities;
 
-/// Shim interception layer — gets first crack at every gRPC method.
+/// Shim interception layer - gets first crack at every gRPC method.
 pub mod Shim;
 
 /// Authentication effect constructors.
@@ -142,6 +142,12 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Result<MappedEffect, String> {
+	#[cfg(feature = "Telemetry")]
+	let EffectStart = crate::Diagnostics::NowNano();
+
+	#[cfg(not(feature = "Telemetry"))]
+	let EffectStart = 0u64;
+
 	macro_rules! Try {
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
@@ -152,17 +158,21 @@ pub fn Fn<R:Runtime>(
 				// compile.
 				match $Module::CreateEffect::<R>(MethodName, Parameters) {
 					Some(Result) => {
-						return Result;
+						return Finish(MethodName, EffectStart, Result);
 					},
 
 					None => {},
 				}
 
-				return Err(format!(
-					"{}: {} matched method but did not return a handler",
+				return Finish(
 					MethodName,
-					stringify!($Module)
-				));
+					EffectStart,
+					Err(format!(
+						"{}: {} matched method but did not return a handler",
+						MethodName,
+						stringify!($Module)
+					)),
+				);
 			}
 		};
 	}
@@ -180,7 +190,7 @@ pub fn Fn<R:Runtime>(
 				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
 				{
 					Some(Result) => {
-						return Result;
+						return Finish(MethodName, EffectStart, Result);
 					},
 
 					None => {},
@@ -247,5 +257,33 @@ pub fn Fn<R:Runtime>(
 
 	dev_log!("ipc", "warn: [EffectCreation] Unknown method: {}", MethodName);
 
-	Err(format!("Unknown method: {}", MethodName))
+	Finish(
+		MethodName,
+		EffectStart,
+		Err(format!("Unknown method: {}", MethodName)),
+	)
+}
+
+/// Record the `mountain:track:effect` span for one outcome and pass the
+/// outcome through; the span compiles out when `Telemetry` is off.
+#[inline]
+fn Finish(
+	MethodName:&str,
+
+	Start:u64,
+
+	Outcome:Result<MappedEffect, String>,
+) -> Result<MappedEffect, String> {
+	let _ = (MethodName, Start);
+
+	crate::otel_span!(
+		"mountain:track:effect",
+		Start,
+		&[
+			("track.method", MethodName),
+			("track.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
+		]
+	);
+
+	Outcome
 }

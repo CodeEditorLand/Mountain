@@ -101,21 +101,21 @@ fn Copy_Directory(
 
 /// Every extension identifier an argument list names: bare strings, `id`
 /// fields or `identifier.id` envelopes (flat or inside one array).
-fn Ids_From_Args(Arguments:&[Value]) -> Vec<String> {
+fn IDs_From_Args(Arguments:&[Value]) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in Arguments {
 		match Each {
-			Value::String(Id) => Out.push(Id.clone()),
+			Value::String(ID) => Out.push(ID.clone()),
 
 			Value::Array(Items) => {
 				for Item in Items {
 					match Item {
-						Value::String(Id) => Out.push(Id.clone()),
+						Value::String(ID) => Out.push(ID.clone()),
 
 						Other => {
-							if let Some(Id) = Id_From_Value(Other) {
-								Out.push(Id);
+							if let Some(ID) = Id_From_Value(Other) {
+								Out.push(ID);
 							}
 						},
 					}
@@ -123,8 +123,8 @@ fn Ids_From_Args(Arguments:&[Value]) -> Vec<String> {
 			},
 
 			Other => {
-				if let Some(Id) = Id_From_Value(Other) {
-					Out.push(Id);
+				if let Some(ID) = Id_From_Value(Other) {
+					Out.push(ID);
 				}
 			},
 		}
@@ -137,7 +137,7 @@ fn Ids_From_Args(Arguments:&[Value]) -> Vec<String> {
 /// `identifier.id` envelope.
 fn Id_From_Value(Value:&Value) -> Option<String> {
 	match Value {
-		Value::String(Id) => Some(Id.clone()),
+		Value::String(ID) => Some(ID.clone()),
 
 		Other => {
 			Other
@@ -174,7 +174,7 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 /// The current platform in VS Code's `TargetPlatform` spelling
 /// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
 fn Platform_Target() -> String {
-	let Os = match std::env::consts::OS {
+	let OS = match std::env::consts::OS {
 		"macos" => "darwin",
 
 		"windows" => "win32",
@@ -190,7 +190,7 @@ fn Platform_Target() -> String {
 		Other => Other,
 	};
 
-	format!("{Os}-{Arch}")
+	format!("{OS}-{Arch}")
 }
 
 /// Download one gallery extension's VSIX and install it through the local
@@ -370,7 +370,7 @@ pub(crate) async fn route(
 			// Gallery queries: one registry entry per named identifier.
 			Store::Vocabulary::IPC::Extensions_Query
 			| Store::Vocabulary::IPC::Extensions_Get_Extensions => {
-				let Ids = Ids_From_Args(&Arguments);
+				let IDs = IDs_From_Args(&Arguments);
 
 				dev_log!(
 					"extensions",
@@ -379,10 +379,10 @@ pub(crate) async fn route(
 
 					command,
 
-					Ids.len()
+					IDs.len()
 				);
 
-				match crate::ExtensionManagement::Gallery::Query(&Ids).await {
+				match crate::ExtensionManagement::Gallery::Query(&IDs).await {
 					Ok(Entries) => Some(Ok(Value::Array(Entries))),
 
 					Err(Why) => Some(Err(Why)),
@@ -441,7 +441,7 @@ pub(crate) async fn route(
 			// disabled-extension list here so Mountain can keep the extension
 			// host in step with the UI.
 			Store::Vocabulary::IPC::Extensions_Set_Disabled => {
-				let Ids = crate::ExtensionManagement::Enablement::Parse(
+				let IDs = crate::ExtensionManagement::Enablement::Parse(
 					Arguments.first().unwrap_or(&Value::Null),
 				);
 
@@ -450,13 +450,13 @@ pub(crate) async fn route(
 
 					"extensions:setDisabled count={}",
 
-					Ids.len()
+					IDs.len()
 				);
 
 				crate::ExtensionManagement::Enablement::SetDisabled(
 					&RunTime.Environment,
 
-					&Ids,
+					&IDs,
 				)
 				.await;
 
@@ -494,7 +494,7 @@ pub(crate) async fn route(
 				);
 
 				match crate::ExtensionManagement::Gallery::Download(&Identifier, &Version).await {
-					Ok(Uri) => Some(Ok(Uri)),
+					Ok(URI) => Some(Ok(URI)),
 
 					Err(Why) => Some(Err(Why)),
 				}
@@ -570,14 +570,14 @@ pub(crate) async fn route(
 				);
 
 				match crate::ExtensionManagement::Gallery::Download(&ExtID, "").await {
-					Ok(Uri) => {
+					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn(
 								ApplicationHandle.clone(),
 
 								RunTime.clone(),
 
-								vec![Uri],
+								vec![URI],
 							)
 							.await,
 						)
@@ -590,9 +590,9 @@ pub(crate) async fn route(
 			// `extensions:updateMetadata`: query the registry for the named
 			// extensions and return the first entry.
 			Store::Vocabulary::IPC::Extensions_Update_Metadata => {
-				let Ids = Ids_From_Args(&Arguments);
+				let IDs = IDs_From_Args(&Arguments);
 
-				if Ids.is_empty() {
+				if IDs.is_empty() {
 					return Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")));
 				}
 
@@ -603,10 +603,10 @@ pub(crate) async fn route(
 
 					command,
 
-					Ids.len()
+					IDs.len()
 				);
 
-				match crate::ExtensionManagement::Gallery::Query(&Ids).await {
+				match crate::ExtensionManagement::Gallery::Query(&IDs).await {
 					Ok(Entries) => Some(Ok(Entries
 						.into_iter()
 						.next()
@@ -854,14 +854,14 @@ pub(crate) async fn route(
 				let Source = std::path::PathBuf::from(Location);
 
 				match crate::IPC::WindServiceHandlers::Extension::ExtensionZip::Directory_To_Vsix(&Source) {
-					Ok(Uri) => {
+					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn(
 								ApplicationHandle.clone(),
 
 								RunTime.clone(),
 
-								vec![Uri],
+								vec![URI],
 							)
 							.await,
 						)

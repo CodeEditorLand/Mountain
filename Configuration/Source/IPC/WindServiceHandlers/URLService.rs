@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UrlService: `url` service channel
+//! # Mountain::IPC::WindServiceHandlers::URLService: `url` service channel
 //!
 //! ## Contract
 //!
@@ -29,7 +29,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::UrlHandler::Create_URI;
+use super::URLHandler::Create_URI;
 use crate::{
 	IPC::WindServiceHandlers::NativeHost::OpenExternal,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -46,7 +46,7 @@ pub(crate) fn Local_Route(
 			let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
 			Some(match Create_URI(&Options) {
-				Some(Uri) => Ok(Value::String(Uri)),
+				Some(URI) => Ok(Value::String(URI)),
 
 				None => {
 					Err("url.create: expected a URI string or { scheme, \
@@ -82,11 +82,11 @@ pub async fn Route(
 		"url:open" => {
 			let Resource = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let Some(Uri) = Create_URI(&Resource) else {
+			let Some(URI) = Create_URI(&Resource) else {
 				return Some(Ok(Value::Bool(false)));
 			};
 
-			Some(OpenExternal::Fn(RunTime, vec![Value::String(Uri)]).await)
+			Some(OpenExternal::Fn(RunTime, vec![Value::String(URI)]).await)
 		},
 
 		_ => None,

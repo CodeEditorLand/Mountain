@@ -15,9 +15,9 @@
 //!   `sky://terminal/create` and `$acceptTerminalOpened` are emitted about 20
 //!   ms after spawn; exit removes the state, drops the replay buffer and emits
 //!   `sky://terminal/exit` plus Cocoon notifications.
-//! - `SendTextToTerminal(<Id>, <Text>)`, `DisposeTerminal(<Id>)`,
-//!   `ShowTerminal(<Id>, <PreserveFocus>)`, `HideTerminal(<Id>)`,
-//!   `GetTerminalProcessID(<Id>)` and `ResizeTerminal(<Id>, <Columns>, <Rows>)`
+//! - `SendTextToTerminal(<ID>, <Text>)`, `DisposeTerminal(<ID>)`,
+//!   `ShowTerminal(<ID>, <PreserveFocus>)`, `HideTerminal(<ID>)`,
+//!   `GetTerminalProcessID(<ID>)` and `ResizeTerminal(<ID>, <Columns>, <Rows>)`
 //!   implement the trait surface.
 //! - `MUST` strip `VSCODE_*` and `ELECTRON_*` variables from the child
 //!   environment (mechanism: `filter` on `std::env::vars()`).

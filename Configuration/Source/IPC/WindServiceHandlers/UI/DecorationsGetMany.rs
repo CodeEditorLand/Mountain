@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uris:Vec<String> = M!(Arguments
+	let URIs:Vec<String> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
@@ -37,7 +37,7 @@ pub async fn Fn(
 
 	let mut Result = serde_json::Map::new();
 
-	for URI in &Uris {
+	for URI in &URIs {
 		match RunTime
 			.Environment
 			.ApplicationState

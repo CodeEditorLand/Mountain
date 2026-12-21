@@ -132,7 +132,7 @@ pub async fn Latest_Release() -> Result<Value, String> {
 		.and_then(Value::as_str)
 		.ok_or_else(|| String::from("update: release body has no tag_name"))?;
 
-	let Url = Body.get("html_url").and_then(Value::as_str).unwrap_or("");
+	let URL = Body.get("html_url").and_then(Value::as_str).unwrap_or("");
 
 	let Published =
 		Body.get("published_at").and_then(Value::as_str).unwrap_or("");
@@ -145,12 +145,12 @@ pub async fn Latest_Release() -> Result<Value, String> {
 				.filter_map(|Each| {
 					let Name = Each.get("name")?.as_str()?;
 
-					let Url = Each.get("browser_download_url")?.as_str()?;
+					let URL = Each.get("browser_download_url")?.as_str()?;
 
 					Some(serde_json::json!({
 						"name": Name,
 						"size": Each.get("size").and_then(Value::as_u64).unwrap_or(0),
-						"url": Url,
+						"url": URL,
 					}))
 				})
 				.collect()
@@ -161,7 +161,7 @@ pub async fn Latest_Release() -> Result<Value, String> {
 		"assets": Assets,
 		"publishedAt": Published,
 		"tag": Tag,
-		"url": Url,
+		"url": URL,
 	}))
 }
 
@@ -171,7 +171,7 @@ pub async fn Latest_Release() -> Result<Value, String> {
 ///
 /// The returned name is lowercased; matching is a substring test.
 pub fn Platform_Asset(Assets:&[Value]) -> Option<(String, String)> {
-	let Os = match std::env::consts::OS {
+	let OS = match std::env::consts::OS {
 		"macos" => ["macos", "darwin", "osx", "apple"],
 
 		"windows" => ["windows", "win", "msi", "exe"],
@@ -194,16 +194,16 @@ pub fn Platform_Asset(Assets:&[Value]) -> Option<(String, String)> {
 		.filter_map(|Each| {
 			let Name = Each.get("name")?.as_str()?;
 
-			let Url = Each.get("url")?.as_str()?;
+			let URL = Each.get("url")?.as_str()?;
 
 			let Name = Lower(Name);
 
-			let OsMatch = Os.iter().any(|Token| Name.contains(Token));
+			let OSMatch = OS.iter().any(|Token| Name.contains(Token));
 
 			let ArchMatch = Arch.iter().any(|Token| Name.contains(Token));
 
-			match OsMatch && ArchMatch {
-				true => Some((Name, Url.to_string())),
+			match OSMatch && ArchMatch {
+				true => Some((Name, URL.to_string())),
 
 				false => None,
 			}
@@ -218,7 +218,7 @@ pub fn Cache_Directory() -> PathBuf {
 		.join("updates")
 }
 
-/// Fetch `Url` into the cache directory under `Name`, returning the file path.
+/// Fetch `URL` into the cache directory under `Name`, returning the file path.
 ///
 /// The bytes are fetched whole before anything is written; the file name is
 /// the last `/` segment of `Name` with spaces replaced by `-`.
@@ -228,7 +228,7 @@ pub fn Cache_Directory() -> PathBuf {
 /// Returns `Err(String)` when the cache directory cannot be created, the HTTP
 /// client cannot be built, the download fails or its body is unreadable, or
 /// the write fails.
-pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
+pub async fn Download_Asset(Name:&str, URL:&str) -> Result<PathBuf, String> {
 	let SafeName = Name.rsplit('/').next().unwrap_or(Name).replace(' ', "-");
 
 	let Directory = Cache_Directory();
@@ -248,7 +248,7 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 			.user_agent(format!("Land/{}", Current_Version()))
 			.build()
 			.map_err(|Error| format!("update: client build failed: {Error}"))?
-			.get(Url)
+			.get(URL)
 			.send()
 			.await
 			.map_err(|Error| format!("update: asset download failed: {Error}"))?

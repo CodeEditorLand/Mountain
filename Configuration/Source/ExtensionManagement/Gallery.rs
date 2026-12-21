@@ -5,7 +5,7 @@
 //! - `Search(<Query>, <Offset>, <Size>) -> Result<Value, String>`: queries the
 //!   Open VSX search endpoint and returns `{galleryExtensions, total}`; a blank
 //!   query returns an empty result without a request.
-//! - `Query(<Ids>) -> Result<Vec<Value>, String>`: fetches one registry entry
+//! - `Query(<IDs>) -> Result<Vec<Value>, String>`: fetches one registry entry
 //!   per `publisher.name` identifier, skipping unknown or malformed ids.
 //! - `Download(<Identifier>, <Version>) -> Result<Value, String>`: fetches
 //!   metadata and whole VSIX bytes, writes them under
@@ -223,11 +223,11 @@ pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 ///
 /// Returns an error string when the client cannot be built or a request fails
 /// to send; per-id non-success responses and unreadable bodies are skipped.
-pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
+pub async fn Query(IDs:&[String]) -> Result<Vec<Value>, String> {
 	let mut Out:Vec<Value> = Vec::new();
 
-	for Id in Ids {
-		let Trimmed = Id.trim();
+	for ID in IDs {
+		let Trimmed = ID.trim();
 
 		if Trimmed.is_empty() {
 			continue;
@@ -294,13 +294,13 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 		},
 	};
 
-	let MetaUrl = match Version.trim().is_empty() {
+	let MetaURL = match Version.trim().is_empty() {
 		true => format!("{Service}/{Publisher}/{Name}/latest"),
 
 		false => format!("{Service}/{Publisher}/{Name}/{}", Version.trim()),
 	};
 
-	let Response = Client()?.get(&MetaUrl).send().await.map_err(|Error| {
+	let Response = Client()?.get(&MetaURL).send().await.map_err(|Error| {
 		format!("gallery: metadata request failed: {Error}")
 	})?;
 
@@ -322,7 +322,7 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 		.unwrap_or(Version)
 		.to_string();
 
-	let DownloadUrl = Meta
+	let DownloadURL = Meta
 		.get("files")
 		.and_then(|Files| Files.get("download"))
 		.and_then(Value::as_str)
@@ -332,7 +332,7 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 		.to_string();
 
 	let Bytes = Client()?
-		.get(&DownloadUrl)
+		.get(&DownloadURL)
 		.send()
 		.await
 		.map_err(|Error| format!("gallery: download request failed: {Error}"))?

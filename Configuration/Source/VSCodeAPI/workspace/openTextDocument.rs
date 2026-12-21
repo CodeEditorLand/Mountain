@@ -73,8 +73,8 @@ pub fn Relay(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	match Uri_Of(&Parsed) {
-		Some(Uri) => {
-			Ok(json!({ "event":EVENT, "payload":{ "uri":Uri } }).to_string())
+		Some(URI) => {
+			Ok(json!({ "event":EVENT, "payload":{ "uri":URI } }).to_string())
 		},
 
 		None => Ok("null".to_string()),

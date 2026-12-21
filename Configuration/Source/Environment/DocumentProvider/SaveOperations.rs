@@ -271,7 +271,7 @@ pub(super) async fn SaveAllDocuments(
 	);
 
 	let uris_to_save:Vec<Url> = {
-		let mut Uris = Vec::new();
+		let mut URIs = Vec::new();
 
 		let _ = Environment
 			.ApplicationState
@@ -290,12 +290,12 @@ pub(super) async fn SaveAllDocuments(
 				return std::ops::ControlFlow::Continue(());
 			}
 
-			Uris.push(document.URI.clone());
+			URIs.push(document.URI.clone());
 
 			std::ops::ControlFlow::Continue(())
 		});
 
-		Uris
+		URIs
 	};
 
 	let mut results = Vec::with_capacity(uris_to_save.len());

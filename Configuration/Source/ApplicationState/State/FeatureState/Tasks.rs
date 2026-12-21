@@ -5,12 +5,12 @@
 //! - `TaskExecutionState`: holds `ActiveExecutions` (run-ID -> task definition
 //!   JSON) and the `NextExecutionID` counter behind `Arc`.
 //! - `NextID() -> u64`: returns the current counter value and increments it.
-//! - `Insert(<Id>, <Definition>) -> ()`: stores or replaces the definition for
-//!   `<Id>`.
-//! - `Get(<Id>) -> Option<Value>`: clone of the stored definition.
-//! - `Remove(<Id>) -> ()`: drops the entry for `<Id>`.
+//! - `Insert(<ID>, <Definition>) -> ()`: stores or replaces the definition for
+//!   `<ID>`.
+//! - `Get(<ID>) -> Option<Value>`: clone of the stored definition.
+//! - `Remove(<ID>) -> ()`: drops the entry for `<ID>`.
 //! - `MUST` start `NextExecutionID` at 1 in `Default`.
-//! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
+//! - Refuses an unknown `<ID>`: `Get` returns `None` (mechanism: `Option`).
 //!
 //! ## Limits
 //!

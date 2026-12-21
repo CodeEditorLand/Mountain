@@ -212,9 +212,9 @@ fn From_Pairs_Applies_Field_Overrides() {
 
 	assert_eq!(Validate(&By_Profile), Ok(()));
 
-	let By_Preset = From_Pairs(&[("LandRoute", "Ipc")]).expect("preset");
+	let By_Preset = From_Pairs(&[("LandRoute", "IPC")]).expect("preset");
 
-	assert_eq!(By_Preset.Route, "Ipc");
+	assert_eq!(By_Preset.Route, "IPC");
 
 	assert_eq!(By_Preset.Transport, Transport::Enum::TauriChannel);
 
@@ -391,11 +391,11 @@ fn Branches_Select_The_Route_Actions() {
 
 	assert!(!Route::Uses_Localhost(&Minimal));
 
-	let Ipc = Preset("Ipc").expect("ipc");
+	let IPC = Preset("IPC").expect("ipc");
 
-	assert!(Route::Spawns_Cocoon(&Ipc));
+	assert!(Route::Spawns_Cocoon(&IPC));
 
-	assert_eq!(Ipc.Transport, Transport::Enum::TauriChannel);
+	assert_eq!(IPC.Transport, Transport::Enum::TauriChannel);
 
 	let Headless = Preset("Headless").expect("headless");
 
@@ -559,7 +559,7 @@ fn Required_Features_Cover_Route_Branches() {
 	);
 
 	assert_eq!(
-		Route::Required_Features(&Preset("Ipc").unwrap()),
+		Route::Required_Features(&Preset("IPC").unwrap()),
 		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
 
@@ -610,7 +610,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 			false,
 		),
 		(
-			"Ipc",
+			"IPC",
 			"ipc-window",
 			&["RouteWindow", "RouteIPC", "RouteCocoon"],
 			true,

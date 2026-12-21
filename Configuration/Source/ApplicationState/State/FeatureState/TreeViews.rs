@@ -4,16 +4,16 @@
 //!
 //! - `TreeViewState`: holds `ActiveTreeViews`, a `BBTreeMap<String,
 //!   TreeViewStateDTO>` keyed by view id behind `Arc`.
-//! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and `Get(<Id>) ->
+//! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and `Get(<ID>) ->
 //!   Option<TreeViewStateDTO>`: clones of the stored views.
-//! - `AddOrUpdate(<Id>, <TreeView>) -> ()`, `Remove(<Id>) -> ()`, `Clear() ->
-//!   ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate and report
+//! - `AddOrUpdate(<ID>, <TreeView>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
+//!   ()`, `Count() -> usize` and `Contains(<ID>) -> bool`: mutate and report
 //!   the table.
-//! - `SetVisible(<Id>, <Visible>) -> ()`: flips `IsVisible` on the entry under
-//!   `<Id>`; a no-op when the view is not registered.
+//! - `SetVisible(<ID>, <Visible>) -> ()`: flips `IsVisible` on the entry under
+//!   `<ID>`; a no-op when the view is not registered.
 //! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
 //!   the stored view.
-//! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
+//! - Refuses an unknown `<ID>`: `Get` returns `None` (mechanism: `Option`).
 //!
 //! ## Limits
 //!

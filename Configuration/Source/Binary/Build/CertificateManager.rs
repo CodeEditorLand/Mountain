@@ -962,8 +962,8 @@ fn SanNames(Names:&[x509_parser::extensions::GeneralName<'_>]) -> Vec<String> {
 		.iter()
 		.filter_map(|Each| {
 			match Each {
-				x509_parser::extensions::GeneralName::DNSName(Dns) => {
-					Some(Dns.to_string())
+				x509_parser::extensions::GeneralName::DNSName(DNS) => {
+					Some(DNS.to_string())
 				},
 
 				x509_parser::extensions::GeneralName::IPAddress(Address) => {

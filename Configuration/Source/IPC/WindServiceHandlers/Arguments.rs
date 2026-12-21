@@ -31,14 +31,14 @@ pub fn Text(
 /// Extracts an identifier from a string or `{ id | name }` object.
 pub fn Id_Of(Value:&Value) -> Option<String> {
 	match Value {
-		Value::String(Id) if !Id.is_empty() => Some(Id.clone()),
+		Value::String(ID) if !ID.is_empty() => Some(ID.clone()),
 
 		Value::Object(Object) => {
 			Object
 				.get("id")
 				.or_else(|| Object.get("name"))
 				.and_then(Value::as_str)
-				.filter(|Id| !Id.is_empty())
+				.filter(|ID| !ID.is_empty())
 				.map(str::to_string)
 		},
 

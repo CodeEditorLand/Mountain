@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `AppendToChannel(<Env>, <ChannelId>, <Value>) -> Result<(),
+//! - `AppendToChannel(<Env>, <ChannelID>, <Value>) -> Result<(),
 //!   Error_Common::Enum>`: rejects values over 1 MB, appends to the channel
 //!   buffer, trims the head when the buffer would exceed 10 MB, then emits
 //!   `OutputAppend`.
-//! - `ReplaceChannelContent(<Env>, <ChannelId>, <Value>) -> Result<(),
+//! - `ReplaceChannelContent(<Env>, <ChannelID>, <Value>) -> Result<(),
 //!   Error_Common::Enum>`: replaces the buffer and emits `OutputReplace`.
-//! - `ClearChannel(<Env>, <ChannelId>) -> Result<(), Error_Common::Enum>`:
+//! - `ClearChannel(<Env>, <ChannelID>) -> Result<(), Error_Common::Enum>`:
 //!   clears the buffer and emits `OutputClear`.
 //! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
 //!   the helper returns the payload out of `update` and emits after it; the

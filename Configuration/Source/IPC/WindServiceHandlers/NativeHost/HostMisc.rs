@@ -486,19 +486,19 @@ fn Proxy_Entries(
 		}))
 	};
 
-	let Https =
+	let HTTPS =
 		Flag("HTTPSEnable").then(|| Entry("HTTPSProxy", "HTTPSPort")).flatten();
 
-	let Http =
+	let HTTP =
 		Flag("HTTPEnable").then(|| Entry("HTTPProxy", "HTTPPort")).flatten();
 
 	let Socks =
 		Flag("SOCKSEnable").then(|| Entry("SOCKSProxy", "SOCKSPort")).flatten();
 
 	let Chosen = match Url.starts_with("https://") {
-		true => Https.or(Http).or(Socks),
+		true => HTTPS.or(HTTP).or(Socks),
 
-		false => Http.or(Socks).or(Https),
+		false => HTTP.or(Socks).or(HTTPS),
 	};
 
 	match Chosen {

@@ -124,12 +124,12 @@ pub async fn GetSCMRepositoryStatus(
 		"detached": Detached,
 		"remote": (match RunGit::Fn("scm:status:remote", &RemoteArgs, Some(&Cwd)).await {
 			Ok((0, Out, _)) => {
-				let Url = Out.trim();
+				let URL = Out.trim();
 
-				match Url.is_empty() {
+				match URL.is_empty() {
 					true => None,
 
-					false => Some(Url.to_string()),
+					false => Some(URL.to_string()),
 				}
 			},
 

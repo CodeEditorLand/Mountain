@@ -22,7 +22,7 @@
 //!   `Static,ExtensionHost`, spawn Cocoon, use shims, localhost, window and the
 //!   channel server, build the `index.html` URL, and the Cocoon bootstrap entry
 //!   (`Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`) exists.
-//! - `Ipc_Smoke_R5`: the `Ipc` route validates as `Tauri`/`Bundled`/
+//! - `IPC_Smoke_R5`: the `IPC` route validates as `Tauri`/`Bundled`/
 //!   `CocoonNode`/`TauriChannel`/`[IPC]`, spawns Cocoon, uses shims, localhost,
 //!   window and the R5 channel server, and builds the `index.html` URL.
 //! - `Embedded_Minimal_Smoke_R30_R31`: `Embedded` (R30) validates as
@@ -32,9 +32,9 @@
 //!   `TauriIPC`/`[Static]` with the embedded asset protocol, no Cocoon, no
 //!   localhost plugin and an empty initial URL (Tauri asset target).
 //! - `Grove_Smoke_R6_R18`: `Grove` (R6) validates as `Tauri`/`Static`/
-//!   `GroveWasm`/`TauriIPC`/`Static,ExtensionHost` (no Cocoon node sidecar,
+//!   `GroveWASM`/`TauriIPC`/`Static,ExtensionHost` (no Cocoon node sidecar,
 //!   shims/localhost/window/channel server on, `index.html` URL); `GroveWeb`
-//!   (R18) validates as `Browser`/`Bundled`/`GroveWasm`/`WebSocketDirect`/
+//!   (R18) validates as `Browser`/`Bundled`/`GroveWASM`/`WebSocketDirect`/
 //!   `Static,ExtensionHost` (no Node sidecar, no localhost, no Tauri window, no
 //!   channel server).
 //! - `Worker_Smoke_R10`: `Worker` validates as `Tauri`/`Static`/`WebWorker`/
@@ -150,7 +150,7 @@ fn Server_Smoke_R1_R2() {
 
 	let Args = ServerManagement::Args(Port, &Data_Dir);
 
-	let Url = ServerManagement::URL(Port);
+	let URL = ServerManagement::URL(Port);
 
 	let Script_Dir = Script.parent().expect("serve.js parent").to_path_buf();
 
@@ -189,13 +189,13 @@ fn Server_Smoke_R1_R2() {
 		.expect("tokio runtime");
 
 	Runtime
-		.block_on(ServerManagement::Wait_Healthy(&Url, Duration::from_secs(60)))
+		.block_on(ServerManagement::Wait_Healthy(&URL, Duration::from_secs(60)))
 		.expect("vanilla server must become healthy");
 
 	Runtime.block_on(async {
 		let Client = reqwest::Client::new();
 
-		let Root = Client.get(&Url).send().await.expect("GET / must answer");
+		let Root = Client.get(&URL).send().await.expect("GET / must answer");
 
 		assert_eq!(Root.status().as_u16(), 200, "GET / status");
 
@@ -216,7 +216,7 @@ fn Server_Smoke_R1_R2() {
 			"/static/out/vs/code/browser/workbench/workbench.css",
 		] {
 			let Response = Client
-				.get(format!("{}{}", Url.trim_end_matches('/'), Path))
+				.get(format!("{}{}", URL.trim_end_matches('/'), Path))
 				.send()
 				.await
 				.unwrap_or_else(|Error| panic!("GET {Path}: {Error}"));
@@ -448,8 +448,8 @@ fn Sidecar_Smoke_R3() {
 }
 
 #[test]
-fn Ipc_Smoke_R5() {
-	let Route = From_Pairs(&[("LandRoute", "Ipc")]).expect("ipc route");
+fn IPC_Smoke_R5() {
+	let Route = From_Pairs(&[("LandRoute", "IPC")]).expect("ipc route");
 
 	assert_eq!(Validate(&Route), Ok(()));
 
@@ -602,7 +602,7 @@ fn Grove_Smoke_R6_R18() {
 
 	assert_eq!(R6.Workbench, Workbench::Enum::Static);
 
-	assert_eq!(R6.ExtensionHost, ExtensionHost::Enum::GroveWasm);
+	assert_eq!(R6.ExtensionHost, ExtensionHost::Enum::GroveWASM);
 
 	assert_eq!(R6.Transport, Transport::Enum::TauriIPC);
 
@@ -638,7 +638,7 @@ fn Grove_Smoke_R6_R18() {
 
 	assert_eq!(R18.Workbench, Workbench::Enum::Bundled);
 
-	assert_eq!(R18.ExtensionHost, ExtensionHost::Enum::GroveWasm);
+	assert_eq!(R18.ExtensionHost, ExtensionHost::Enum::GroveWASM);
 
 	assert_eq!(R18.Transport, Transport::Enum::WebSocketDirect);
 

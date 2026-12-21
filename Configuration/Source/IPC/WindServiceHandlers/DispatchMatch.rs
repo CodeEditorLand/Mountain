@@ -1723,7 +1723,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			command if command.starts_with("urlHandler:") => {
-				UrlHandler::Route(&command, &Arguments).unwrap_or_else(|| {
+				URLHandler::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: urlHandler.{}",
 
@@ -1741,7 +1741,7 @@ pub async fn mountain_ipc_invoke(
 
 					&& command != Store::Vocabulary::IPC::Url_Register_External_Uri_Opener =>
 			{
-				UrlService::Route(RunTime.clone(), &command, &Arguments)
+				URLService::Route(RunTime.clone(), &command, &Arguments)
 					.await
 					.unwrap_or_else(|| {
 						Err(format!(
@@ -1761,7 +1761,7 @@ pub async fn mountain_ipc_invoke(
 
 					|| command.starts_with("NativeMcpDiscoveryHelper:") =>
 			{
-				Mcp::Route(&command, &Arguments).unwrap_or_else(|| {
+				MCP::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: {}",
 

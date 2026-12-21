@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Set::Fn(<Env>, <MessageId>, <Text>) -> Result<(), Common::Enum>` emits
+//! - `Set::Fn(<Env>, <MessageID>, <Text>) -> Result<(), Common::Enum>` emits
 //!   `StatusBarSetMessage` with `{ id, text }`.
-//! - `Dispose::Fn(<Env>, <MessageId>) -> Result<(), Common::Enum>` emits
+//! - `Dispose::Fn(<Env>, <MessageID>) -> Result<(), Common::Enum>` emits
 //!   `StatusBarDisposeMessage` with `{ id }`.
 //! - `MUST` emit through the Tauri handle; emit failures map to
 //!   `UserInterfaceInteraction` (mechanism: `Result`).

@@ -4,22 +4,22 @@
 //!
 //! - `WebviewState`: holds `ActiveWebviews`, a `BBTreeMap<String,
 //!   WebviewStateDTO>` keyed by view id behind `Arc`.
-//! - `GetAll() -> HashMap<String, WebviewStateDTO>` and `Get(<Id>) ->
+//! - `GetAll() -> HashMap<String, WebviewStateDTO>` and `Get(<ID>) ->
 //!   Option<WebviewStateDTO>`: clones of the stored panels.
-//! - `AddOrUpdate(<Id>, <Webview>) -> ()`, `Remove(<Id>) -> ()`, `Clear() ->
-//!   ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate and report
+//! - `AddOrUpdate(<ID>, <Webview>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
+//!   ()`, `Count() -> usize` and `Contains(<ID>) -> bool`: mutate and report
 //!   the table.
-//! - `MarkReady(<Id>) -> bool` and `SetHtml(<Id>, <Html>) -> bool`: apply the
-//!   change to the entry under `<Id>` and report whether it was present.
-//! - `GetHtml(<Id>) -> Option<String>`: the stored HTML for `<Id>`.
+//! - `MarkReady(<ID>) -> bool` and `SetHTML(<ID>, <HTML>) -> bool`: apply the
+//!   change to the entry under `<ID>` and report whether it was present.
+//! - `GetHTML(<ID>) -> Option<String>`: the stored HTML for `<ID>`.
 //! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
 //!   the stored panel.
-//! - Refuses an unknown `<Id>`: `Get` and `GetHtml` return `None`, `MarkReady`
-//!   and `SetHtml` return `false` (mechanism: `Option`, `bool`).
+//! - Refuses an unknown `<ID>`: `Get` and `GetHTML` return `None`, `MarkReady`
+//!   and `SetHTML` return `false` (mechanism: `Option`, `bool`).
 //!
 //! ## Limits
 //!
-//! - `MarkReady` and `SetHtml` do not create a missing entry;
+//! - `MarkReady` and `SetHTML` do not create a missing entry;
 //!   `BBTreeMap::update` yields no entry for an unknown id.
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
@@ -120,16 +120,16 @@ impl WebviewState {
 
 	/// Stores the webview `id`'s last HTML content; answers whether the id
 	/// was present.
-	pub fn SetHtml(&self, id:&str, Html:String) -> bool {
+	pub fn SetHTML(&self, id:&str, HTML:String) -> bool {
 		self.ActiveWebviews
 			.update(id, |_, Webview| {
-				Webview.UpdateHtml(Html.clone());
+				Webview.UpdateHTML(HTML.clone());
 			})
 			.is_some()
 	}
 
 	/// The last HTML stored for the webview `id`, if any.
-	pub fn GetHtml(&self, id:&str) -> Option<String> {
-		self.ActiveWebviews.read(id, |_, Webview| Webview.Html.clone())
+	pub fn GetHTML(&self, id:&str) -> Option<String> {
+		self.ActiveWebviews.read(id, |_, Webview| Webview.HTML.clone())
 	}
 }

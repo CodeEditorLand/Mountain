@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `RevealChannel(<Env>, <ChannelId>, <PreserveFocus>) -> Result<(),
+//! - `RevealChannel(<Env>, <ChannelID>, <PreserveFocus>) -> Result<(),
 //!   Error_Common::Enum>`: sets `IsVisible = true` and emits `OutputReveal`
 //!   with `preserveFocus`.
-//! - `CloseChannel(<Env>, <ChannelId>) -> Result<(), Error_Common::Enum>`: sets
+//! - `CloseChannel(<Env>, <ChannelID>) -> Result<(), Error_Common::Enum>`: sets
 //!   `IsVisible = false` and emits `OutputReveal` with `preserveFocus: true`
 //!   and `visible: false`.
 //! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:

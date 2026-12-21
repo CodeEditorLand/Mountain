@@ -56,7 +56,14 @@ pub async fn DispatchSideCarRequest<R:Runtime>(
 		MethodName
 	);
 
-	match CreateEffectForRequest(&ApplicationHandle, &MethodName, Parameters) {
+	#[cfg(feature = "Telemetry")]
+	let RPCStart = crate::Diagnostics::NowNano();
+
+	let Outcome = match CreateEffectForRequest(
+		&ApplicationHandle,
+		&MethodName,
+		Parameters,
+	) {
 		Ok(EffectFn) => EffectFn(RunTime).await,
 
 		Err(Error) => {
@@ -70,5 +77,17 @@ pub async fn DispatchSideCarRequest<R:Runtime>(
 
 			Err(Error)
 		},
-	}
+	};
+
+	crate::otel_span!(
+		"mountain:rpc:handler",
+		RPCStart,
+		&[
+			("rpc.sidecar", SideCarIdentifier),
+			("rpc.method", MethodName.as_str()),
+			("rpc.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
+		]
+	);
+
+	Outcome
 }

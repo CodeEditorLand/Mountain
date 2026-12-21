@@ -91,7 +91,7 @@ pub mod ManagedSettings;
 
 /// MCP management channels (`mcpManagement`, `mcpWorkbenchManagement`,
 /// `mcpGalleryManifest`, `NativeMcpDiscoveryHelper`).
-pub mod Mcp;
+pub mod MCP;
 
 pub mod Model;
 
@@ -182,10 +182,10 @@ pub mod TreeView;
 pub mod Update;
 
 /// URL handler channel (`urlHandler`).
-pub mod UrlHandler;
+pub mod URLHandler;
 
 /// URL service channel (`url`: `open`, `create`, `registerHandler`).
-pub mod UrlService;
+pub mod URLService;
 
 /// User data profiles channel (`userDataProfiles`).
 pub mod UserDataProfiles;

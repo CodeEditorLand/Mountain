@@ -119,7 +119,8 @@ pub fn ParseWorkSpaceFolders(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 		.into_iter()
 		.filter_map(|Path| {
 			if !Path.is_dir() {
-				eprintln!(
+				crate::debug_log!(
+					"workspace",
 					"[LandFix:WsInit] Skipping non-directory workspace \
 					 folder: {}",
 					Path.display()

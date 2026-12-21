@@ -92,7 +92,12 @@ pub fn Install() {
 
 	let Listener =
 		M!(Take_Ok(TcpListener::bind(("127.0.0.1", Port)), It, Cause, {
-			eprintln!("[DebugREPL] bind 127.0.0.1:{Port}: {Cause}");
+			crate::ResearchPreview!(
+				"repl",
+				"bind 127.0.0.1:{}: {}",
+				Port,
+				Cause
+			);
 
 			return;
 		}));

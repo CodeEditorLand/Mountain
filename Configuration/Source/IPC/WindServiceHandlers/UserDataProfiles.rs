@@ -63,7 +63,7 @@ impl Registry {
 	fn List(&self) -> Vec<Value> {
 		self.Order
 			.iter()
-			.filter_map(|Id| self.Profiles.get(Id).cloned())
+			.filter_map(|ID| self.Profiles.get(ID).cloned())
 			.collect()
 	}
 }
@@ -104,13 +104,13 @@ pub fn Clear() {
 	}
 }
 
-/// Builds a profile object for `Id`.
-fn Profile_Of(Id:&str, Name:&str, Transient:bool) -> Value {
+/// Builds a profile object for `ID`.
+fn Profile_Of(ID:&str, Name:&str, Transient:bool) -> Value {
 	json!({
-		"id": Id,
+		"id": ID,
 		"isDefault": false,
 		"location": {
-			"path": format!("{}/{}", Profiles_Root(), Id),
+			"path": format!("{}/{}", Profiles_Root(), ID),
 			"scheme": "file",
 		},
 		"name": Name,
@@ -150,23 +150,23 @@ pub fn Route(
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
 
-			let Id = uuid::Uuid::new_v4().simple().to_string();
+			let ID = uuid::Uuid::new_v4().simple().to_string();
 
-			let Profile = Profile_Of(&Id, &Name, Transient);
+			let Profile = Profile_Of(&ID, &Name, Transient);
 
-			let _ = Guard.Profiles.insert(Id.clone(), Profile.clone());
+			let _ = Guard.Profiles.insert(ID.clone(), Profile.clone());
 
-			Guard.Order.push(Id.clone());
+			Guard.Order.push(ID.clone());
 
 			if Transient {
-				Guard.Transient.push(Id);
+				Guard.Transient.push(ID);
 			}
 
 			Some(Ok(Profile))
 		},
 
 		"createProfile" => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
 			else {
 				return Some(Err(
 					"createProfile: id must be a non-empty string".to_string(),
@@ -176,12 +176,12 @@ pub fn Route(
 			let Name = Arguments
 				.get(1)
 				.and_then(super::Arguments::Name_Of)
-				.unwrap_or_else(|| Id.clone());
+				.unwrap_or_else(|| ID.clone());
 
-			if Guard.Profiles.contains_key(&Id) {
+			if Guard.Profiles.contains_key(&ID) {
 				return Some(Err(format!(
 					"createProfile: profile '{}' already exists",
-					Id
+					ID
 				)));
 			}
 
@@ -191,7 +191,7 @@ pub fn Route(
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
 
-			let mut Profile = Profile_Of(&Id, &Name, Transient);
+			let mut Profile = Profile_Of(&ID, &Name, Transient);
 
 			if let Some(Workspace) = Arguments
 				.get(3)
@@ -202,25 +202,25 @@ pub fn Route(
 
 				let _ = Guard
 					.Workspace_Profiles
-					.insert(Workspace.to_string(), Id.clone());
+					.insert(Workspace.to_string(), ID.clone());
 			}
 
-			let _ = Guard.Profiles.insert(Id.clone(), Profile.clone());
+			let _ = Guard.Profiles.insert(ID.clone(), Profile.clone());
 
-			Guard.Order.push(Id.clone());
+			Guard.Order.push(ID.clone());
 
 			if Transient {
-				Guard.Transient.push(Id);
+				Guard.Transient.push(ID);
 			}
 
 			Some(Ok(Profile))
 		},
 
 		"createTransientProfile" => {
-			let Id = uuid::Uuid::new_v4().simple().to_string();
+			let ID = uuid::Uuid::new_v4().simple().to_string();
 
 			let mut Profile =
-				Profile_Of(&Id, &format!("Transient {}", Id), true);
+				Profile_Of(&ID, &format!("Transient {}", ID), true);
 
 			if let Some(Workspace) = Arguments
 				.first()
@@ -231,14 +231,14 @@ pub fn Route(
 
 				let _ = Guard
 					.Workspace_Profiles
-					.insert(Workspace.to_string(), Id.clone());
+					.insert(Workspace.to_string(), ID.clone());
 			}
 
-			let _ = Guard.Profiles.insert(Id.clone(), Profile.clone());
+			let _ = Guard.Profiles.insert(ID.clone(), Profile.clone());
 
-			Guard.Order.push(Id.clone());
+			Guard.Order.push(ID.clone());
 
-			Guard.Transient.push(Id);
+			Guard.Transient.push(ID);
 
 			Some(Ok(Profile))
 		},
@@ -256,14 +256,14 @@ pub fn Route(
 				));
 			};
 
-			let Some(Id) = Arguments.get(1).and_then(super::Arguments::Id_Of)
+			let Some(ID) = Arguments.get(1).and_then(super::Arguments::Id_Of)
 			else {
 				return Some(Err(
 					"setProfileForWorkspace: profile id required".to_string(),
 				));
 			};
 
-			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), Id);
+			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), ID);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"UserDataProfiles:WorkspaceProfileSet",
@@ -271,24 +271,24 @@ pub fn Route(
 		},
 
 		"removeProfile" => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
 			else {
 				return Some(Err(
 					"removeProfile: profile id required".to_string()
 				));
 			};
 
-			if Id == "default" {
+			if ID == "default" {
 				return Some(Err("removeProfile: default profile is \
 					unremovable"
 					.to_string()));
 			}
 
-			let _ = Guard.Profiles.remove(&Id);
+			let _ = Guard.Profiles.remove(&ID);
 
-			Guard.Order.retain(|Each| Each != &Id);
+			Guard.Order.retain(|Each| Each != &ID);
 
-			Guard.Transient.retain(|Each| Each != &Id);
+			Guard.Transient.retain(|Each| Each != &ID);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"UserDataProfiles:Removed",
@@ -296,17 +296,17 @@ pub fn Route(
 		},
 
 		"updateProfile" => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
 			else {
 				return Some(Err(
 					"updateProfile: profile id required".to_string()
 				));
 			};
 
-			let Some(Stored) = Guard.Profiles.get(&Id).cloned() else {
+			let Some(Stored) = Guard.Profiles.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateProfile: profile '{}' not found",
-					Id
+					ID
 				)));
 			};
 
@@ -326,7 +326,7 @@ pub fn Route(
 				Updated["workspaces"] = Value::Array(Workspaces.clone());
 			}
 
-			let _ = Guard.Profiles.insert(Id, Updated.clone());
+			let _ = Guard.Profiles.insert(ID, Updated.clone());
 
 			Some(Ok(Updated))
 		},
@@ -342,10 +342,10 @@ pub fn Route(
 		"cleanUp" | "cleanUpTransientProfiles" => {
 			let Transient = Guard.Transient.clone();
 
-			for Id in Transient {
-				let _ = Guard.Profiles.remove(&Id);
+			for ID in Transient {
+				let _ = Guard.Profiles.remove(&ID);
 
-				Guard.Order.retain(|Each| Each != &Id);
+				Guard.Order.retain(|Each| Each != &ID);
 			}
 
 			Guard.Transient.clear();
@@ -372,7 +372,7 @@ mod Test {
 				.expect("named arm")
 				.expect("named ok");
 
-		let Id = Named["id"].as_str().expect("id").to_string();
+		let ID = Named["id"].as_str().expect("id").to_string();
 
 		assert_eq!(Named["name"], json!("Work"));
 
@@ -387,14 +387,14 @@ mod Test {
 		);
 
 		assert!(
-			Route("userDataProfiles:createProfile", &[json!(Id), json!("Dup")])
+			Route("userDataProfiles:createProfile", &[json!(ID), json!("Dup")])
 				.expect("dup arm")
 				.is_err()
 		);
 
 		let Updated = Route(
 			"userDataProfiles:updateProfile",
-			&[json!({ "id": Id }), json!({ "name": "Work 2" })],
+			&[json!({ "id": ID }), json!({ "name": "Work 2" })],
 		)
 		.expect("update arm")
 		.expect("update ok");
@@ -430,7 +430,7 @@ mod Test {
 			"default + Work remain after transient cleanup"
 		);
 
-		Route("userDataProfiles:removeProfile", &[json!(Id)])
+		Route("userDataProfiles:removeProfile", &[json!(ID)])
 			.expect("remove arm")
 			.expect("remove ok");
 

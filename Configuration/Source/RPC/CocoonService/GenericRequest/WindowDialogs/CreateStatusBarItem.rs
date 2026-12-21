@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   emits `sky://statusbar/set-entry` with `{id, text, tooltip}` and replies
-//!   `{ "itemId": <Id> }`.
+//!   `{ "itemId": <ID> }`.
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"statusbar.createItem: <Error>"` (mechanism: `match`).
 //!

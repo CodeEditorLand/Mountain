@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Env>, <MessageId>, <Text>) -> Result<(), Error_Common::Enum>`: logs
+//! - `Fn(<Env>, <MessageID>, <Text>) -> Result<(), Error_Common::Enum>`: logs
 //!   and emits `StatusBarSetMessage` with `{ id, text }`.
 //! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).

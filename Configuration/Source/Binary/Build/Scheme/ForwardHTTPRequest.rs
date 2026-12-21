@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Url>, <Request>, <Method>) -> Result<(u16, Vec<u8>, HashMap<String,
+//! - `Fn(<URL>, <Request>, <Method>) -> Result<(u16, Vec<u8>, HashMap<String,
 //!   String>), String>`: parses host, port and path, drops hop-by-hop headers,
 //!   connects over raw TCP on a spawned thread with its own Tokio runtime,
 //!   writes the request and body, reads the response, and parses it through

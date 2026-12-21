@@ -191,5 +191,5 @@ fn Memory() -> f64 {
 
 /// CPU share of the Mountain process, as a percentage.
 fn Processor() -> f64 {
-	crate::Environment::Utility::ProcessMetrics::CpuPercent()
+	crate::Environment::Utility::ProcessMetrics::CPUPercent()
 }

@@ -6,8 +6,8 @@
 //!   Error_Common::Enum>`: applies the `title` option to the webview window and
 //!   `ActiveWebviews` state, emits `WebviewOptionsChanged` with `{Handle,
 //!   Options}` and records a `webview.setOptions` span.
-//! - `SetWebviewHTMLImpl(<Environment>, <Handle>, <Html>) -> Result<(),
-//!   Error_Common::Enum>`: stores `Html` via `Webviews.SetHtml`, emits
+//! - `SetWebviewHTMLImpl(<Environment>, <Handle>, <HTML>) -> Result<(),
+//!   Error_Common::Enum>`: stores `HTML` via `Webviews.SetHTML`, emits
 //!   `WebviewSetHTML` with `{handle, html}` on the window and records a
 //!   `webview.setHtml` span.
 //! - `MUST` emit `WebviewOptionsChanged` even when the window is missing.
@@ -184,7 +184,7 @@ async fn SetWebviewHTMLInner(
 	);
 
 	// Capture the HTML on the webview state so reveal can re-serve it.
-	env.ApplicationState.Feature.Webviews.SetHtml(&handle, html.clone());
+	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone());
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {

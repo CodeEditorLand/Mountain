@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `GetChildren(<Env>, <ViewId>, <ElementHandle>) -> Result<Vec<Value>,
+//! - `GetChildren(<Env>, <ViewID>, <ElementHandle>) -> Result<Vec<Value>,
 //!   Error_Common::Enum>`: uses the view's native `Provider` when present;
 //!   otherwise reverse-calls the sidecar `$getChildren` with a 10 s timeout and
 //!   parses `Vec<Value>`.
-//! - `GetTreeItem(<Env>, <ViewId>, <ElementHandle>) -> Result<Value,
+//! - `GetTreeItem(<Env>, <ViewID>, <ElementHandle>) -> Result<Value,
 //!   Error_Common::Enum>`: uses the native provider when present; otherwise
 //!   reverse-calls the sidecar `$getTreeItem` with a 5 s timeout and returns
 //!   the raw reply.

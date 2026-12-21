@@ -5,11 +5,11 @@
 //! - Declares the DTO children `TestControllerState`, `TestProviderState`,
 //!   `TestResult`, `TestRun` and `TestRunStatus`, and implements
 //!   `Testing::Trait` for `MountainEnvironment`.
-//! - `RegisterTestController(<ControllerId>, <Label>) -> Result<(),
+//! - `RegisterTestController(<ControllerID>, <Label>) -> Result<(),
 //!   Error_Common::Enum>`: stores a controller with sidecar `cocoon-main`,
 //!   `IsActive: true` and supported types `unit`/`integration`, then emits
 //!   `TestRegistered`.
-//! - `RunTests(<ControllerId>, <Request>) -> Result<(), Error_Common::Enum>`:
+//! - `RunTests(<ControllerID>, <Request>) -> Result<(), Error_Common::Enum>`:
 //!   looks up the controller, mints a UUID run id, records a `Queued` run,
 //!   emits `TestRunStarted`, and either runs it through `RunProxiedTests` or
 //!   marks it `Skipped` when no sidecar is attached.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `CommandRelay` declares `Execute(&self, Id, Args) -> Result<(), String>`:
+//! - `CommandRelay` declares `Execute(&self, ID, Args) -> Result<(), String>`:
 //!   hands a command id and JSON arguments to whichever surface owns it;
 //!   implementors own the transport and callers own the id.
 //! - `SkyCommandRelay::New(ApplicationHandle) -> SkyCommandRelay`: builds the
@@ -38,12 +38,12 @@ use tauri::{AppHandle, Emitter, Manager, Wry};
 ///
 /// Implementors own the transport. Callers own the id.
 pub trait CommandRelay: Send + Sync {
-	/// Hands `Id`, with `Args`, to whichever surface owns it.
+	/// Hands `ID`, with `Args`, to whichever surface owns it.
 	///
 	/// # Errors
 	///
 	/// Returns an error string when the surface cannot accept the command.
-	fn Execute(&self, Id:&str, Args:Value) -> Result<(), String>;
+	fn Execute(&self, ID:&str, Args:Value) -> Result<(), String>;
 }
 
 /// Relay for a composition that carries a Sky workbench.
@@ -70,13 +70,13 @@ impl CommandRelay for SkyCommandRelay {
 	///
 	/// Returns an error string when no `main` webview exists or the emit
 	/// fails.
-	fn Execute(&self, Id:&str, Args:Value) -> Result<(), String> {
+	fn Execute(&self, ID:&str, Args:Value) -> Result<(), String> {
 		self.ApplicationHandle
 			.get_webview_window("main")
 			.ok_or_else(|| {
-				format!("relay '{}': no main webview to emit on", Id)
+				format!("relay '{}': no main webview to emit on", ID)
 			})?
-			.emit("sky://command/execute", json!({ "args": Args, "id": Id }))
-			.map_err(|Error| format!("relay '{}' to Sky failed: {}", Id, Error))
+			.emit("sky://command/execute", json!({ "args": Args, "id": ID }))
+			.map_err(|Error| format!("relay '{}' to Sky failed: {}", ID, Error))
 	}
 }

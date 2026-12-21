@@ -136,7 +136,7 @@ async fn CreateWebviewPanelInner(
 
 		Handle:handle.clone(),
 
-		Html:String::new(),
+		HTML:String::new(),
 
 		IsActive:true,
 
@@ -390,11 +390,11 @@ async fn RevealWebviewPanelInner(
 
 			// Re-serve the stored HTML so a restored panel paints its last
 			// content without waiting for the extension to set it again.
-			match env.ApplicationState.Feature.Webviews.GetHtml(&handle) {
-				Some(StoredHtml) if !StoredHtml.is_empty() => {
+			match env.ApplicationState.Feature.Webviews.GetHTML(&handle) {
+				Some(StoredHTML) if !StoredHTML.is_empty() => {
 					let _ = env.ApplicationHandle.emit::<Value>(
 						SkyEvent::Enum::WebviewSetHTML.AsStr(),
-						json!({ "handle": handle, "html": StoredHtml }),
+						json!({ "handle": handle, "html": StoredHTML }),
 					);
 				},
 

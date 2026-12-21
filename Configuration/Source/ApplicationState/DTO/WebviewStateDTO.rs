@@ -4,18 +4,18 @@
 //!
 //! - `New(<Handle>, <ViewType>, <Title>, <ContentOptions>, <PanelOptions>,
 //!   <SideCarIdentifier>, <ExtensionIdentifier>) -> Result<WebviewStateDTO,
-//!   String>`: creates an inactive, hidden, not-ready panel with empty `Html`.
-//! - `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHtml`, `MarkReady`:
+//!   String>`: creates an inactive, hidden, not-ready panel with empty `HTML`.
+//! - `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHTML`, `MarkReady`:
 //!   mutate panel state; `UpdateTitle` enforces the title cap.
 //! - `IsDisplayed() -> bool`: true when the panel is visible or focused.
-//! - `MUST` serialise camelCase fields and keep `Html` for re-serving on
+//! - `MUST` serialise camelCase fields and keep `HTML` for re-serving on
 //!   reveal.
 //! - Refuses a handle, view type, sidecar or extension identifier over 128
 //!   bytes and a title over 256 bytes (mechanism: `Result` with `String`).
 //!
 //! ## Limits
 //!
-//! - `UpdateHtml` does not validate or bound the HTML string.
+//! - `UpdateHTML` does not validate or bound the HTML string.
 
 use Common::Webview::DTO;
 use serde::{Deserialize, Serialize};
@@ -79,8 +79,12 @@ pub struct WebviewStateDTO {
 
 	/// The last HTML set for this Webview panel; re-served on reveal so a
 	/// restored panel paints its content without waiting for the extension.
-	#[serde(default, skip_serializing_if = "String::is_empty")]
-	pub Html:String,
+	#[serde(
+		default,
+		skip_serializing_if = "String::is_empty",
+		rename = "html"
+	)]
+	pub HTML:String,
 }
 
 impl WebviewStateDTO {
@@ -149,7 +153,7 @@ impl WebviewStateDTO {
 			ContentOptions,
 			ExtensionIdentifier,
 			Handle,
-			Html:String::new(),
+			HTML:String::new(),
 			IsActive:false,
 			IsVisible:false,
 			PanelOptions,
@@ -194,5 +198,5 @@ impl WebviewStateDTO {
 	pub fn MarkReady(&mut self) { self.Ready = true; }
 
 	/// Stores the panel's last HTML content (re-served on reveal).
-	pub fn UpdateHtml(&mut self, Html:String) { self.Html = Html; }
+	pub fn UpdateHTML(&mut self, HTML:String) { self.HTML = HTML; }
 }

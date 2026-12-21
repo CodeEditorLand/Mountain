@@ -328,14 +328,14 @@ pub(crate) async fn route(
 
 			// Hot-exit backup check - query real dirty state from WorkingCopy.
 			Store::Vocabulary::IPC::Workspaces_Get_Dirty_Workspaces => {
-				let DirtyUris = RunTime
+				let DirtyURIs = RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.WorkingCopy
 					.GetAllDirty();
 
-				Some(Ok(serde_json::json!(DirtyUris)))
+				Some(Ok(serde_json::json!(DirtyURIs)))
 			},
 		},
 

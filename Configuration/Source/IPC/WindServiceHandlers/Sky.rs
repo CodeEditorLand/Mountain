@@ -406,7 +406,7 @@ pub async fn Fn(
 			continue;
 		}
 
-		let Uris:Vec<String> = MarkersByURI.keys().cloned().collect();
+		let URIs:Vec<String> = MarkersByURI.keys().cloned().collect();
 
 		let ChangedEntries:Vec<serde_json::Value> = MarkersByURI
 			.iter()
@@ -420,7 +420,7 @@ pub async fn Fn(
 				"sky://diagnostics/changed",
 				serde_json::json!({
 					"Owner": Owner,
-					"Uris": Uris,
+					"Uris": URIs,
 					"changedURIs": ChangedEntries,
 					"owner": Owner,
 				}),

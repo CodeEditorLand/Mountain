@@ -7,13 +7,13 @@
 //!   prompts keyed by request id behind `Arc`.
 //! - `GetPendingRequests() -> Vec<String>`: the ids currently awaiting a
 //!   response.
-//! - `AddPendingRequest(<Id>, <Sender>) -> ()`: stores `<Sender>` under `<Id>`,
+//! - `AddPendingRequest(<ID>, <Sender>) -> ()`: stores `<Sender>` under `<ID>`,
 //!   replacing any previous sender.
-//! - `RemovePendingRequest(<Id>) -> Option<Sender>`: takes the sender out so
+//! - `RemovePendingRequest(<ID>) -> Option<Sender>`: takes the sender out so
 //!   the caller can answer the request.
-//! - `ClearAll() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`:
+//! - `ClearAll() -> ()`, `Count() -> usize` and `Contains(<ID>) -> bool`:
 //!   mutate and report the table.
-//! - Refuses an absent `<Id>`: `RemovePendingRequest` returns `None`
+//! - Refuses an absent `<ID>`: `RemovePendingRequest` returns `None`
 //!   (mechanism: `Option`).
 //!
 //! ## Limits

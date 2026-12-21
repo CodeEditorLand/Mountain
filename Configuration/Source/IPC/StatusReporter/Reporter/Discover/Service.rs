@@ -219,5 +219,5 @@ fn Memory(_Service:&str) -> f64 {
 
 /// Processor share as a percentage. Same process-wide sample as `Memory`.
 fn Processor(_Service:&str) -> f64 {
-	crate::Environment::Utility::ProcessMetrics::CpuPercent()
+	crate::Environment::Utility::ProcessMetrics::CPUPercent()
 }

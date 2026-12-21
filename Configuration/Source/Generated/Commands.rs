@@ -4738,13 +4738,13 @@ pub const ALL: &[(&str, &str)] = &[
     ("~remote.helpPanel", "browser"),
 ];
 /// Returns `true` when any row's first field equals `Id`.
-pub fn Known(Id: &str) -> bool {
-    ALL.iter().any(|(Each, _)| *Each == Id)
+pub fn Known(ID: &str) -> bool {
+    ALL.iter().any(|(Each, _)| *Each == ID)
 }
 /// Command ids as constants, named from the id with non-alphanumeric
 /// characters replaced by `_`.
 #[allow(non_upper_case_globals)]
-pub mod Id {
+pub mod ID {
     pub const _home_alice_repo_report_md: &str = "/home/alice/repo/report.md";
     pub const _owned_report_zip: &str = "/owned/report.zip";
     pub const _127_0_0_1_8445: &str = "127.0.0.1:8445";

@@ -859,7 +859,7 @@ The default profile itself must carry **all 13 URI fields** - including
 objects, because VS Code calls `.with(...)` on every one without a null check.
 
 To avoid hitting `json!` macro recursion limits, all sub-objects
-(`ProfilesSection`, `ProductConfig`, `NlsSection`, `OsSection`) are pre-built as
+(`ProfilesSection`, `ProductConfig`, `NlsSection`, `OSSection`) are pre-built as
 `serde_json::Value` bindings before the main `json!({...})` call.
 
 ---

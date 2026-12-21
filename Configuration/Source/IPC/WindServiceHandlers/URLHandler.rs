@@ -1,10 +1,10 @@
-//! # Mountain::IPC::WindServiceHandlers::UrlHandler: URL handler channel
+//! # Mountain::IPC::WindServiceHandlers::URLHandler: URL handler channel
 //!
 //! ## Contract
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
 //!   `urlHandler` channel methods the vanilla workbench uses:
-//!   - `urlHandler:registerHandler` → ack `UrlHandler:Registered` (the handler
+//!   - `urlHandler:registerHandler` → ack `URLHandler:Registered` (the handler
 //!     itself lives on the renderer side; Mountain records the registration);
 //!   - `urlHandler:create(options)` → builds `<scheme>://<authority><path>`
 //!     plus `?<query>` / `#<fragment>` from a URI string or an options object
@@ -13,7 +13,7 @@
 //!   - `urlHandler:open(uri)` → opens an `http`/`https`/`mailto`/`vscode` URI
 //!     with the platform opener (`open`, `cmd /c start`, `xdg-open`), returning
 //!     `true` when spawned; empty, non-string or `file://` URIs return `false`;
-//!   - `urlHandler:handleURL(uri, options)` → ack `UrlHandler:Handled`;
+//!   - `urlHandler:handleURL(uri, options)` → ack `URLHandler:Handled`;
 //!   - unknown `urlHandler:*` commands return `None`.
 //! - `Create_URI(Options) -> Option<String>`: pure builder used by `Route` and
 //!   the inline test.
@@ -35,7 +35,7 @@ use crate::dev_log;
 /// query, fragment }` options.
 pub fn Create_URI(Options:&Value) -> Option<String> {
 	match Options {
-		Value::String(Uri) if !Uri.is_empty() => Some(Uri.clone()),
+		Value::String(URI) if !URI.is_empty() => Some(URI.clone()),
 
 		Value::Object(Object) => {
 			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
@@ -55,38 +55,38 @@ pub fn Create_URI(Options:&Value) -> Option<String> {
 			let Fragment =
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-			let mut Uri = format!("{}://{}{}", Scheme, Authority, Path);
+			let mut URI = format!("{}://{}{}", Scheme, Authority, Path);
 
 			if !Query.is_empty() {
-				Uri.push('?');
+				URI.push('?');
 
-				Uri.push_str(Query);
+				URI.push_str(Query);
 			}
 
 			if !Fragment.is_empty() {
-				Uri.push('#');
+				URI.push('#');
 
-				Uri.push_str(Fragment);
+				URI.push_str(Fragment);
 			}
 
-			Some(Uri)
+			Some(URI)
 		},
 
 		_ => None,
 	}
 }
 
-/// Opens `Uri` with the platform opener; refuses empty and `file://` URIs.
-fn Open_URI(Uri:&str) -> Result<bool, String> {
-	let Scheme = Uri.splitn(2, ':').next().unwrap_or("").to_lowercase();
+/// Opens `URI` with the platform opener; refuses empty and `file://` URIs.
+fn Open_URI(URI:&str) -> Result<bool, String> {
+	let Scheme = URI.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
-	if Uri.is_empty() || Scheme.is_empty() || Scheme == "file" {
+	if URI.is_empty() || Scheme.is_empty() || Scheme == "file" {
 		return Ok(false);
 	}
 
-	dev_log!("lifecycle", "urlHandler.open: {}", Uri);
+	dev_log!("lifecycle", "urlHandler.open: {}", URI);
 
-	super::PlatformOpener::Open_Detached(Uri).map(|_| true)
+	super::PlatformOpener::Open_Detached(URI).map(|_| true)
 }
 
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.
@@ -104,7 +104,7 @@ pub fn Route(
 
 		"urlHandler:create" => {
 			Some(match Arguments.first().and_then(Create_URI) {
-				Some(Uri) => Ok(Value::String(Uri)),
+				Some(URI) => Ok(Value::String(URI)),
 
 				None => Err(
 					"urlHandler.create: expected a URI string or { scheme, \
@@ -115,11 +115,11 @@ pub fn Route(
 		},
 
 		"urlHandler:open" => {
-			let Some(Uri) = Arguments.first().and_then(Value::as_str) else {
+			let Some(URI) = Arguments.first().and_then(Value::as_str) else {
 				return Some(Ok(Value::Bool(false)));
 			};
 
-			Some(Open_URI(Uri).map(Value::Bool))
+			Some(Open_URI(URI).map(Value::Bool))
 		},
 
 		"urlHandler:handleURL" => {

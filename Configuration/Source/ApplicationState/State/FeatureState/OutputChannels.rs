@@ -6,14 +6,14 @@
 //!   OutputChannelStateDTO>` keyed by channel id behind `Arc`.
 //! - `GetAll() -> HashMap<String, OutputChannelStateDTO>`: clones every stored
 //!   channel.
-//! - `Get(<Id>) -> Option<OutputChannelStateDTO>`: clones the channel under
-//!   `<Id>`, or `None` when absent.
-//! - `AddOrUpdate(<Id>, <Channel>) -> ()`: inserts or replaces the channel.
-//! - `Remove(<Id>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
-//!   `Contains(<Id>) -> bool`: mutate and report the table.
+//! - `Get(<ID>) -> Option<OutputChannelStateDTO>`: clones the channel under
+//!   `<ID>`, or `None` when absent.
+//! - `AddOrUpdate(<ID>, <Channel>) -> ()`: inserts or replaces the channel.
+//! - `Remove(<ID>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
+//!   `Contains(<ID>) -> bool`: mutate and report the table.
 //! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
 //!   the stored channel.
-//! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
+//! - Refuses an unknown `<ID>`: `Get` returns `None` (mechanism: `Option`).
 //!
 //! ## Limits
 //!

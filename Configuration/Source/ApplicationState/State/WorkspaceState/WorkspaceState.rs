@@ -169,21 +169,21 @@ impl State {
 
 		let Old = guard.clone();
 
-		let OldUris:std::collections::HashSet<String> =
+		let OldURIs:std::collections::HashSet<String> =
 			Old.iter().map(|F| F.URI.to_string()).collect();
 
-		let NewUris:std::collections::HashSet<String> =
+		let NewURIs:std::collections::HashSet<String> =
 			folders.iter().map(|F| F.URI.to_string()).collect();
 
 		let Added:Vec<WorkSpaceFolderStateDTO> = folders
 			.iter()
-			.filter(|F| !OldUris.contains(&F.URI.to_string()))
+			.filter(|F| !OldURIs.contains(&F.URI.to_string()))
 			.cloned()
 			.collect();
 
 		let Removed:Vec<WorkSpaceFolderStateDTO> = Old
 			.iter()
-			.filter(|F| !NewUris.contains(&F.URI.to_string()))
+			.filter(|F| !NewURIs.contains(&F.URI.to_string()))
 			.cloned()
 			.collect();
 

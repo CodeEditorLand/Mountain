@@ -265,19 +265,35 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 /// Generated `Native` replay -> `Relay` `Passthrough` fallback). Without the
 /// generated tree it falls back to `Handle` (manual tiles) and `Relay::Relay`.
 pub fn Dispatch(Surface:&str, Args:&str) -> Result<String, String> {
-	#[cfg(feature = "Water_Generated")]
-	{
-		return crate::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-			Surface, Args,
-		);
-	}
+	#[cfg(feature = "Telemetry")]
+	let DispatchStart = crate::Diagnostics::NowNano();
 
-	#[cfg(not(feature = "Water_Generated"))]
-	{
-		if let Some(Result) = Handle(Surface, Args) {
-			return Result;
+	let Outcome = {
+		#[cfg(feature = "Water_Generated")]
+		{
+			crate::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+				Surface, Args,
+			)
 		}
 
-		crate::Relay::Relay(Surface, Args)
-	}
+		#[cfg(not(feature = "Water_Generated"))]
+		{
+			if let Some(Result) = Handle(Surface, Args) {
+				Result
+			} else {
+				crate::Relay::Relay(Surface, Args)
+			}
+		}
+	};
+
+	crate::otel_span!(
+		"mountain:tile:dispatch",
+		DispatchStart,
+		&[
+			("tile.surface", Surface),
+			("tile.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
+		]
+	);
+
+	Outcome
 }

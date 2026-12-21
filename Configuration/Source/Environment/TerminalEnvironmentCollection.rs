@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Replace` / `Append` / `Prepend(<ExtensionId>, <Variable>, <Value>)`:
+//! - `Replace` / `Append` / `Prepend(<ExtensionID>, <Variable>, <Value>)`:
 //!   upsert the extension's collection and record a `Mutator` of that kind for
 //!   `<Variable>`.
-//! - `Delete(<ExtensionId>, <Variable>)` / `Clear(<ExtensionId>)`: remove one
+//! - `Delete(<ExtensionID>, <Variable>)` / `Clear(<ExtensionID>)`: remove one
 //!   mutation or all mutations for the extension; unknown ids are a no-op.
-//! - `SetPersistent(<ExtensionId>, <Persistent>)` /
-//!   `SetDescription(<ExtensionId>, <Description>)`: set collection metadata.
+//! - `SetPersistent(<ExtensionID>, <Persistent>)` /
+//!   `SetDescription(<ExtensionID>, <Description>)`: set collection metadata.
 //! - `ApplyToEnvironment(<Map>)`: snapshots the registry and applies every
 //!   mutation to `<Map>` in snapshot iteration order (`Replace`, `Append` or
 //!   `Prepend` against the map's current value).

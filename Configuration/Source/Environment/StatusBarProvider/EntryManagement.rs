@@ -5,7 +5,7 @@
 //! - `SetStatusBarEntryImpl(<Env>, <Entry>) -> Result<(), Error_Common::Enum>`:
 //!   inserts `Entry` into `ActiveStatusBarItems` keyed by `EntryIdentifier` and
 //!   emits `StatusBarSetEntry` with the wire payload.
-//! - `DisposeStatusBarEntryImpl(<Env>, <EntryId>) -> Result<(),
+//! - `DisposeStatusBarEntryImpl(<Env>, <EntryID>) -> Result<(),
 //!   Error_Common::Enum>`: removes the entry and emits `StatusBarDisposeEntry`.
 //! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).

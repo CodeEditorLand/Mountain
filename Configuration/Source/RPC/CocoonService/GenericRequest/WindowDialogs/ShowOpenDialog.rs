@@ -50,12 +50,12 @@ pub async fn Fn(
 		.await
 	{
 		Ok(Some(Paths)) => {
-			let Uris:Vec<String> = Paths
+			let URIs:Vec<String> = Paths
 				.iter()
 				.map(|P| format!("file://{}", P.display()))
 				.collect();
 
-			super::super::FileSystem::Ok::Fn(RequestID, &json!(Uris))
+			super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))
 		},
 
 		Ok(None) => {

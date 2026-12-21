@@ -222,6 +222,9 @@ pub async fn Fn(
 
 	let RequestID = Request.request_identifier;
 
+	#[cfg(feature = "Telemetry")]
+	let RequestStart = crate::Diagnostics::NowNano();
+
 	dev_log!(
 		"cocoon",
 		"[CocoonService] generic request: method={} id={}",
@@ -249,17 +252,28 @@ pub async fn Fn(
 				Request.method
 			);
 
-			return Ok(FileSystem::Err::Fn(
+			let Response = Ok(FileSystem::Err::Fn(
 				RequestID,
 				-32601,
 				format!("Method '{}' not found", Request.method),
 			));
+
+			crate::otel_span!(
+				"mountain:exthost:request",
+				RequestStart,
+				&[
+					("exthost.method", Request.method.as_str()),
+					("exthost.outcome", "unknown"),
+				]
+			);
+
+			return Response;
 		},
 	};
 
 	let Environment = &Service.Environment;
 
-	Ok(match Route {
+	let Response = Ok(match Route {
 		Route::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
 		Route::FsWriteFile => {
@@ -611,5 +625,16 @@ pub async fn Fn(
 				},
 			}
 		},
-	})
+	});
+
+	crate::otel_span!(
+		"mountain:exthost:request",
+		RequestStart,
+		&[
+			("exthost.method", Request.method.as_str()),
+			("exthost.outcome", if Response.is_ok() { "ok" } else { "err" }),
+		]
+	);
+
+	Response
 }

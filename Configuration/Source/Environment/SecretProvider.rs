@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `GetSecret(<ExtensionId>, <Key>) -> Result<Option<String>,
+//! - `GetSecret(<ExtensionID>, <Key>) -> Result<Option<String>,
 //!   Error_Common::Enum>`: reads the keyring entry under service
-//!   `<app>.<ExtensionId>` and key `<Key>`; `NoEntry` returns `Ok(None)`.
-//! - `StoreSecret(<ExtensionId>, <Key>, <Value>) -> Result<(),
+//!   `<app>.<ExtensionID>` and key `<Key>`; `NoEntry` returns `Ok(None)`.
+//! - `StoreSecret(<ExtensionID>, <Key>, <Value>) -> Result<(),
 //!   Error_Common::Enum>`: writes the password to that entry.
-//! - `DeleteSecret(<ExtensionId>, <Key>) -> Result<(), Error_Common::Enum>`:
+//! - `DeleteSecret(<ExtensionID>, <Key>) -> Result<(), Error_Common::Enum>`:
 //!   deletes the credential; `NoEntry` is treated as success.
 //! - `MUST NOT` log secret values: only the extension identifier and key are
 //!   logged (mechanism: the `dev_log!` call sites).

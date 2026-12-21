@@ -64,7 +64,7 @@ pub async fn Fn() -> Result<Value, String> {
 				.cloned()
 				.unwrap_or_default();
 
-			let (Name, Url) = match Platform_Asset(&Assets) {
+			let (Name, URL) = match Platform_Asset(&Assets) {
 				Some(Found) => Found,
 
 				None => {
@@ -82,7 +82,7 @@ pub async fn Fn() -> Result<Value, String> {
 				},
 			};
 
-			match Download_Asset(&Name, &Url).await {
+			match Download_Asset(&Name, &URL).await {
 				Ok(Path) => {
 					Ok(json!({
 						"explicit": true,

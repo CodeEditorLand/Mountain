@@ -933,11 +933,11 @@ impl ConnectionPool {
 
 		let mut stale_ids:Vec<String> = Vec::new();
 
-		let _ = self.ActiveConnection.scan::<String, ()>(.., |Id, Handle| {
+		let _ = self.ActiveConnection.scan::<String, ()>(.., |ID, Handle| {
 			if now.duration_since(Handle.last_used) > stale_threshold
 				|| !Handle.IsHealthy()
 			{
-				stale_ids.push(Id.clone());
+				stale_ids.push(ID.clone());
 			}
 
 			std::ops::ControlFlow::Continue(())

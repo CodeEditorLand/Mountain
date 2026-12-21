@@ -124,7 +124,7 @@ fn ComputeOSProperties() -> Value {
 		None => {},
 	}
 
-	let Cpus:Vec<Value> = M!(Sys.as_ref().map(|Sys| {
+	let CPUs:Vec<Value> = M!(Sys.as_ref().map(|Sys| {
 		Sys.cpus()
 			.iter()
 			.map(|CPU| {
@@ -138,7 +138,7 @@ fn ComputeOSProperties() -> Value {
 
 	json!({
 		"arch": std::env::consts::ARCH,
-		"cpus": Cpus,
+		"cpus": CPUs,
 		"platform": std::env::consts::OS,
 		"release": Release,
 		"type": OSType

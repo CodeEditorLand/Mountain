@@ -166,8 +166,8 @@ fn Serialize_Into(Out:&mut Vec<u8>, Value:&Value) {
 			}
 		},
 
-		Value::Object(Json) => {
-			let Text = Json.to_string();
+		Value::Object(JSON) => {
+			let Text = JSON.to_string();
 
 			Out.push(DataType::Object);
 
@@ -266,12 +266,12 @@ pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 				format!("vql: invalid object utf8: {Error}")
 			})?;
 
-			let Json:serde_json::Value =
+			let JSON:serde_json::Value =
 				serde_json::from_str(Text).map_err(|Error| {
 					format!("vql: invalid object json: {Error}")
 				})?;
 
-			Ok(Value::Object(Json))
+			Ok(Value::Object(JSON))
 		},
 
 		DataType::Int => {
@@ -315,8 +315,8 @@ pub fn Read_Frame(Bytes:&[u8]) -> Result<(Value, Value), String> {
 }
 
 /// Maps a JSON value to its VQL form the way JS `serialize` would encode it.
-pub fn From_JSON(Json:&serde_json::Value) -> Value {
-	match Json {
+pub fn From_JSON(JSON:&serde_json::Value) -> Value {
+	match JSON {
 		serde_json::Value::String(Text) => Value::String(Text.clone()),
 
 		serde_json::Value::Array(Items) => {
@@ -330,7 +330,7 @@ pub fn From_JSON(Json:&serde_json::Value) -> Value {
 				}
 			}
 
-			Value::Object(Json.clone())
+			Value::Object(JSON.clone())
 		},
 
 		Other => Value::Object(Other.clone()),
@@ -358,7 +358,7 @@ pub fn To_JSON(Vql:&Value) -> serde_json::Value {
 			serde_json::Value::Array(Items.iter().map(To_JSON).collect())
 		},
 
-		Value::Object(Json) => Json.clone(),
+		Value::Object(JSON) => JSON.clone(),
 
 		Value::Int(Number) => serde_json::Value::from(*Number),
 	}

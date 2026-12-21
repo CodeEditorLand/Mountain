@@ -42,9 +42,9 @@ use Mountain::{
 	},
 };
 
-/// The expected relay instruction for `Uri`.
-fn Instruction(Uri:&str) -> String {
-	serde_json::json!({ "event":EVENT, "payload":{ "uri":Uri } }).to_string()
+/// The expected relay instruction for `URI`.
+fn Instruction(URI:&str) -> String {
+	serde_json::json!({ "event":EVENT, "payload":{ "uri":URI } }).to_string()
 }
 
 #[test]

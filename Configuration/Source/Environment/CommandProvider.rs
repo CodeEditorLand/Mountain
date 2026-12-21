@@ -6,13 +6,13 @@
 //!   up in the registry and dispatches to a native Rust handler, a sidecar
 //!   proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
 //!   `Capability/CommandRelay` is composed.
-//! - `ExecuteCommand(<Id>, <Argument>) -> Result<Value, Error_Common::Enum>`:
+//! - `ExecuteCommand(<ID>, <Argument>) -> Result<Value, Error_Common::Enum>`:
 //!   returns the handler result, a `{"success": true}` ack for relay commands,
 //!   or `Value::Null` for recognized no-op commands.
 //! - `MUST` treat view-action auto-commands, workbench-internal no-ops and
 //!   activation-race commands as silent no-ops.
 //! - `MUST` retry once after lazy activation: send `$activateByEvent`
-//!   `onCommand:<Id>` to `cocoon-main`, yield 20 ms, then re-read the registry.
+//!   `onCommand:<ID>` to `cocoon-main`, yield 20 ms, then re-read the registry.
 //! - Refuses unknown command ids when no no-op fallback or contributing
 //!   extension applies (mechanism: `Result` returning `CommandNotFound`).
 //!

@@ -28,7 +28,7 @@
 //!   `Registry::CHANNELS` (Mountain-served), listed in
 //!   `Registry::RENDERER_CHANNELS` (renderer-registered) or documented in
 //!   `Registry::KNOWN_UNSERVED` (no undocumented gap).
-//! - `Vanilla_IpcClient_Round_Trip`: drives Rest's real `IPCClient`/
+//! - `Vanilla_IPCClient_Round_Trip`: drives Rest's real `IPCClient`/
 //!   `ChannelClient` (Node fixture `Test/Fixtures/ChannelClientRoundTrip.mjs`)
 //!   through the Rust `Server`: echo call resolves, unknown method and unknown
 //!   channel reject, and a published `storage.onDidChangeStorage` event
@@ -36,7 +36,7 @@
 //!
 //! ## Limits
 //!
-//! - `Vanilla_IpcClient_Round_Trip` requires `node` on PATH and the Rest tree
+//! - `Vanilla_IPCClient_Round_Trip` requires `node` on PATH and the Rest tree
 //!   (`Element/Rest/Target/Microsoft/VSCode/out/vs/base/parts/ipc/common/ipc.
 //!   js`); it fails with the tried paths when the tree is missing (no silent
 //!   skip).
@@ -626,7 +626,7 @@ fn Registry_Maps_Vanilla_Channels() {
 }
 
 /// Finds Rest's compiled `ipc.js` and `buffer.js` (cwd or exe relative).
-fn Rest_Ipc_Paths() -> Option<(PathBuf, PathBuf)> {
+fn Rest_IPC_Paths() -> Option<(PathBuf, PathBuf)> {
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
@@ -645,12 +645,12 @@ fn Rest_Ipc_Paths() -> Option<(PathBuf, PathBuf)> {
 	}
 
 	for Root in Roots {
-		let Ipc = Root.join("parts/ipc/common/ipc.js");
+		let IPC = Root.join("parts/ipc/common/ipc.js");
 
 		let Buffer = Root.join("common/buffer.js");
 
-		if Ipc.is_file() && Buffer.is_file() {
-			return Some((Ipc, Buffer));
+		if IPC.is_file() && Buffer.is_file() {
+			return Some((IPC, Buffer));
 		}
 	}
 
@@ -658,8 +658,8 @@ fn Rest_Ipc_Paths() -> Option<(PathBuf, PathBuf)> {
 }
 
 #[test]
-fn Vanilla_IpcClient_Round_Trip() {
-	let Some((Ipc_Path, Buffer_Path)) = Rest_Ipc_Paths() else {
+fn Vanilla_IPCClient_Round_Trip() {
+	let Some((IPC_Path, Buffer_Path)) = Rest_IPC_Paths() else {
 		panic!(
 			"Rest compiled ipc.js/buffer.js not found (build the Rest tree before \
 			 running the R5 channel round-trip gate)"
@@ -671,7 +671,7 @@ fn Vanilla_IpcClient_Round_Trip() {
 
 	let mut Child = Command::new("node")
 		.arg(&Fixture)
-		.arg(&Ipc_Path)
+		.arg(&IPC_Path)
 		.arg(&Buffer_Path)
 		.stdin(Stdio::piped())
 		.stdout(Stdio::piped())

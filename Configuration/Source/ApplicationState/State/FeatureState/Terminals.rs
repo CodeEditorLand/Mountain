@@ -8,17 +8,17 @@
 //!   `AutoReplies` rules behind `Arc`.
 //! - `GetNextTerminalIdentifier() -> u64`: returns the current counter value
 //!   and increments it.
-//! - `GetAll() -> HashMap<u64, TerminalStateDTO>` and `Get(<Id>) ->
+//! - `GetAll() -> HashMap<u64, TerminalStateDTO>` and `Get(<ID>) ->
 //!   Option<TerminalStateDTO>`: clones taken under each terminal's mutex;
-//!   `GetArc(<Id>) -> Option<Arc<Mutex<TerminalStateDTO>>>` returns the shared
+//!   `GetArc(<ID>) -> Option<Arc<Mutex<TerminalStateDTO>>>` returns the shared
 //!   handle itself.
-//! - `AddOrUpdate(<Id>, <Terminal>) -> ()`: wraps `<Terminal>` in a new
-//!   `Arc<Mutex<_>>`, replacing any previous handle for `<Id>`.
-//! - `Remove(<Id>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
-//!   `Contains(<Id>) -> bool`: mutate and report the table.
+//! - `AddOrUpdate(<ID>, <Terminal>) -> ()`: wraps `<Terminal>` in a new
+//!   `Arc<Mutex<_>>`, replacing any previous handle for `<ID>`.
+//! - `Remove(<ID>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
+//!   `Contains(<ID>) -> bool`: mutate and report the table.
 //! - `MUST` keep `RevivedIDMap` untouched here: this type never reads or
 //!   removes its entries, so consumers own the pop-on-read discipline.
-//! - Refuses an unknown `<Id>`: `Get` and `GetArc` return `None` (mechanism:
+//! - Refuses an unknown `<ID>`: `Get` and `GetArc` return `None` (mechanism:
 //!   `Option`).
 //!
 //! ## Limits

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Includes `Generated/Commands.rs`: `DIGEST`, `COUNT`, `ALL`, `Known(Id)`
-//!   and the `Id::*` constants derived from `Store::Command` in
+//! - Includes `Generated/Commands.rs`: `DIGEST`, `COUNT`, `ALL`, `Known(ID)`
+//!   and the `ID::*` constants derived from `Store::Command` in
 //!   `Knowledge.redb`.
 //! - Includes `Generated/Routes.rs`: `ROUTE_DIGEST`, `ROUTES_BASE`,
 //!   `ROUTES_CommandRelay` and `Routes()` derived from `Store::Route` in

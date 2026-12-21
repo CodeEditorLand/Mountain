@@ -17,7 +17,7 @@
 //!   replaces `ScannedExtensions` with the parsed DTOs keyed by
 //!   `Identifier.value` (falling back to `Name`), and skips empty keys.
 //! - `GetExtensions() -> Result<Vec<Value>, Error_Common::Enum>` /
-//!   `GetExtension(<Id>) -> Result<Option<Value>, Error_Common::Enum>`: read
+//!   `GetExtension(<ID>) -> Result<Option<Value>, Error_Common::Enum>`: read
 //!   the scanned map; `GetExtension` rebuilds the JSON object field by field.
 //! - `MUST` treat unreadable or unparseable `package.json` files as skips: they
 //!   are logged and do not abort the scan (mechanism: `match` arms).

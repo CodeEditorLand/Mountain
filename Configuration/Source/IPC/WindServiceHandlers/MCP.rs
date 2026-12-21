@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Mcp: MCP management channels
+//! # Mountain::IPC::WindServiceHandlers::MCP: MCP management channels
 //!
 //! ## Contract
 //!
@@ -52,14 +52,14 @@ impl Registry {
 	fn List(&self) -> Vec<Value> {
 		self.Order
 			.iter()
-			.filter_map(|Id| self.Installed.get(Id).cloned())
+			.filter_map(|ID| self.Installed.get(ID).cloned())
 			.collect()
 	}
 
-	fn Remove(&mut self, Id:&str) {
-		let _ = self.Installed.remove(Id);
+	fn Remove(&mut self, ID:&str) {
+		let _ = self.Installed.remove(ID);
 
-		self.Order.retain(|Each| Each != Id);
+		self.Order.retain(|Each| Each != ID);
 	}
 }
 
@@ -83,23 +83,23 @@ fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
 		return Err("install: server must be an object".to_string());
 	};
 
-	let Id = Object
+	let ID = Object
 		.get("id")
 		.or_else(|| Object.get("name"))
 		.and_then(Value::as_str)
-		.filter(|Id| !Id.is_empty())
+		.filter(|ID| !ID.is_empty())
 		.map(str::to_string)
 		.unwrap_or_else(|| uuid::Uuid::new_v4().simple().to_string());
 
-	let _ = Object.insert("id".to_string(), json!(Id));
+	let _ = Object.insert("id".to_string(), json!(ID));
 
 	let Stored = Value::Object(Object);
 
-	if !Guard.Installed.contains_key(&Id) {
-		Guard.Order.push(Id.clone());
+	if !Guard.Installed.contains_key(&ID) {
+		Guard.Order.push(ID.clone());
 	}
 
-	let _ = Guard.Installed.insert(Id, Stored.clone());
+	let _ = Guard.Installed.insert(ID, Stored.clone());
 
 	Ok(Stored)
 }
@@ -156,14 +156,14 @@ pub fn Route(
 
 		("mcpManagement", "uninstall")
 		| ("mcpWorkbenchManagement", "uninstall") => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
 			else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
 				));
 			};
 
-			Guard.Remove(&Id);
+			Guard.Remove(&ID);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"Mcp:Uninstalled",
@@ -171,17 +171,17 @@ pub fn Route(
 		},
 
 		("mcpManagement", "updateMetadata") => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
 			else {
 				return Some(Err(
 					"updateMetadata: server id or name required".to_string()
 				));
 			};
 
-			let Some(Stored) = Guard.Installed.get(&Id).cloned() else {
+			let Some(Stored) = Guard.Installed.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateMetadata: server '{}' not installed",
-					Id
+					ID
 				)));
 			};
 
@@ -197,7 +197,7 @@ pub fn Route(
 				}
 			}
 
-			let _ = Guard.Installed.insert(Id, Updated.clone());
+			let _ = Guard.Installed.insert(ID, Updated.clone());
 
 			Some(Ok(Updated))
 		},

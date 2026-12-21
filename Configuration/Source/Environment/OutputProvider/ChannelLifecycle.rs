@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `RegisterChannel(<Env>, <Name>, <LanguageId>) -> Result<String,
+//! - `RegisterChannel(<Env>, <Name>, <LanguageID>) -> Result<String,
 //!   Error_Common::Enum>`: validates the name (non-empty, at most 256 bytes)
 //!   and language id (at most 64 bytes), inserts an `OutputChannelStateDTO`
 //!   under the channel name when absent, emits `OutputCreate`, and returns the
 //!   name as the channel identifier.
-//! - `DisposeChannel(<Env>, <ChannelId>) -> Result<(), Error_Common::Enum>`:
+//! - `DisposeChannel(<Env>, <ChannelID>) -> Result<(), Error_Common::Enum>`:
 //!   removes the channel and emits `OutputDispose`.
 //! - Refuses an empty or overlong name or an overlong language id with
 //!   `InvalidArgument`; emit failures map to `UserInterfaceInteraction`

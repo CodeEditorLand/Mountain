@@ -5,7 +5,7 @@
 //! - Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
 //!   (`Server`, `Static`, `Bundled`, `Sky`, `Embedded`, `RemoteWeb`, `Desktop`,
 //!   `None`), `ExtensionHost` (`ServerNode`, `CocoonNode`, `CocoonInProcess`,
-//!   `GroveWasm`, `WebWorker`, `None`), `Transport` (`ServerWS`, `TauriIPC`,
+//!   `GroveWASM`, `WebWorker`, `None`), `Transport` (`ServerWS`, `TauriIPC`,
 //!   `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `ElectronIPC`, `None`)
 //!   and `Compile` (list of Rest/Sky flavours).
 //! - `Struct` is the resolved route record: `Route` (preset name), the four
@@ -187,7 +187,7 @@ pub mod ExtensionHost {
 		CocoonInProcess,
 
 		/// Grove WASM extension host (optional, parity unfinished).
-		GroveWasm,
+		GroveWASM,
 
 		/// `extensionHostWorker.js` (web extensions only).
 		WebWorker,
@@ -205,7 +205,7 @@ pub mod ExtensionHost {
 
 			Enum::CocoonInProcess => "CocoonInProcess",
 
-			Enum::GroveWasm => "GroveWasm",
+			Enum::GroveWASM => "GroveWASM",
 
 			Enum::WebWorker => "WebWorker",
 
@@ -222,7 +222,7 @@ pub mod ExtensionHost {
 
 			"CocoonInProcess" => Some(Enum::CocoonInProcess),
 
-			"GroveWasm" => Some(Enum::GroveWasm),
+			"GroveWASM" => Some(Enum::GroveWASM),
 
 			"WebWorker" => Some(Enum::WebWorker),
 
@@ -305,7 +305,7 @@ pub mod Transport {
 /// A resolved route record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
-	/// Preset name (e.g. `Sidecar`, `Server`, `Static`, `Ipc`).
+	/// Preset name (e.g. `Sidecar`, `Server`, `Static`, `IPC`).
 	pub Route:String,
 
 	/// Shell dimension.
@@ -347,7 +347,7 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 		"Grove",
 		"Tauri",
 		"Static",
-		"GroveWasm",
+		"GroveWASM",
 		"TauriIPC",
 		"Static,ExtensionHost",
 	),
@@ -355,7 +355,7 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 		"GroveWeb",
 		"Browser",
 		"Bundled",
-		"GroveWasm",
+		"GroveWASM",
 		"WebSocketDirect",
 		"Static,ExtensionHost",
 	),
@@ -375,7 +375,7 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 		"WebSocketDirect",
 		"Static,ExtensionHostWorker",
 	),
-	("Ipc", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
+	("IPC", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
 	("Remote", "Tauri", "RemoteWeb", "ServerNode", "ServerWS", "Static"),
 	("Server", "Tauri", "Server", "ServerNode", "ServerWS", "Server"),
@@ -476,7 +476,7 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("debug-bundled", "Bundled"),
 	("debug-embedded", "Embedded"),
 	("debug-headless", "Headless"),
-	("debug-ipc", "Ipc"),
+	("debug-ipc", "IPC"),
 	("debug-minimal", "Minimal"),
 	("debug-remote", "Remote"),
 	("debug-server", "Server"),
@@ -487,7 +487,7 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("production-bundled", "Bundled"),
 	("production-embedded", "Embedded"),
 	("production-headless", "Headless"),
-	("production-ipc", "Ipc"),
+	("production-ipc", "IPC"),
 	("production-minimal", "Minimal"),
 	("production-remote", "Remote"),
 	("production-server", "Server"),
@@ -495,7 +495,7 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("production-sky", "Sky"),
 	("production-worker", "Worker"),
 	("release-embedded", "Embedded"),
-	("release-ipc", "Ipc"),
+	("release-ipc", "IPC"),
 ];
 
 /// Maps a build profile name onto its preset; `None` for an unknown profile.
@@ -606,7 +606,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 	if let Some(Text) = Lookup("LandExtensionHost") {
 		Route.ExtensionHost = ExtensionHost::From_Str(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandExtensionHost={}: unknown extension host (allowed: ServerNode, CocoonNode, CocoonInProcess, GroveWasm, WebWorker, None)",
+				"Invalid_Route: LandExtensionHost={}: unknown extension host (allowed: ServerNode, CocoonNode, CocoonInProcess, GroveWASM, WebWorker, None)",
 
 				Text
 			)
@@ -865,7 +865,7 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		match Route.ExtensionHost {
 			ExtensionHost::Enum::CocoonNode
 			| ExtensionHost::Enum::CocoonInProcess
-			| ExtensionHost::Enum::GroveWasm => {
+			| ExtensionHost::Enum::GroveWASM => {
 				if !(Has("ExtensionHost") || Has("IPC")) {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost={} requires Compile=ExtensionHost or IPC",

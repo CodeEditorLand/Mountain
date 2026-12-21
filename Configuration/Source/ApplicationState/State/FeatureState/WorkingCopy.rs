@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `WorkingCopyState`: holds `DirtyUris`, the set of URIs with unsaved
+//! - `WorkingCopyState`: holds `DirtyURIs`, the set of URIs with unsaved
 //!   changes behind `Arc<Mutex<HashSet<String>>>`.
 //! - `SetDirty(<URI>, <Dirty>) -> ()`: inserts `<URI>` when `<Dirty>` is
 //!   `true`, removes it otherwise.
@@ -28,7 +28,7 @@ use crate::dev_log;
 #[derive(Clone)]
 pub struct WorkingCopyState {
 	/// URIs currently marked dirty, behind a shared mutex.
-	DirtyUris:Arc<Mutex<HashSet<String>>>,
+	DirtyURIs:Arc<Mutex<HashSet<String>>>,
 }
 
 impl Default for WorkingCopyState {
@@ -38,19 +38,19 @@ impl Default for WorkingCopyState {
 			"[WorkingCopyState] Initializing default working-copy state..."
 		);
 
-		Self { DirtyUris:Arc::new(Mutex::new(HashSet::new())) }
+		Self { DirtyURIs:Arc::new(Mutex::new(HashSet::new())) }
 	}
 }
 
 impl WorkingCopyState {
 	/// Returns `true` if the given URI has unsaved changes.
 	pub fn IsDirty(&self, URI:&str) -> bool {
-		self.DirtyUris.lock().contains(URI)
+		self.DirtyURIs.lock().contains(URI)
 	}
 
 	/// Mark a URI as dirty or clean.
 	pub fn SetDirty(&self, URI:&str, Dirty:bool) {
-		let mut Guard = self.DirtyUris.lock();
+		let mut Guard = self.DirtyURIs.lock();
 
 		if Dirty {
 			Guard.insert(URI.to_owned());
@@ -73,9 +73,9 @@ impl WorkingCopyState {
 
 	/// Return all URIs with unsaved changes.
 	pub fn GetAllDirty(&self) -> Vec<String> {
-		self.DirtyUris.lock().iter().cloned().collect()
+		self.DirtyURIs.lock().iter().cloned().collect()
 	}
 
 	/// Return the count of resources with unsaved changes.
-	pub fn GetDirtyCount(&self) -> usize { self.DirtyUris.lock().len() }
+	pub fn GetDirtyCount(&self) -> usize { self.DirtyURIs.lock().len() }
 }

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Service>, <ChannelId>, <Inbound>, <OutTx>) -> ()`: spawns a task that
+//! - `Fn(<Service>, <ChannelID>, <Inbound>, <OutTx>) -> ()`: spawns a task that
 //!   reads `Envelope` frames from `Inbound`; notifications go to
 //!   `GenericNotification::Dispatcher::Fn`, requests go to
 //!   `GenericRequest::Dispatcher::Fn` and their responses are pushed through

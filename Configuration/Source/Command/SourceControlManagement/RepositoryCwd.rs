@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(State) -> Result<String, String>`: resolves the working directory with
-//!   no `RootUri`, so the first workspace folder is chosen.
-//! - `Resolve(State, RootUri) -> Result<String, String>`: returns the local
-//!   path of the first workspace folder whose file path and `RootUri` file path
+//!   no `RootURI`, so the first workspace folder is chosen.
+//! - `Resolve(State, RootURI) -> Result<String, String>`: returns the local
+//!   path of the first workspace folder whose file path and `RootURI` file path
 //!   contain one another (either direction), else the first workspace folder.
 //! - Refuses a missing workspace folder list or a chosen folder whose URI is
 //!   not a file URI with `"No workspace folder open - SCM commands require a
@@ -14,11 +14,11 @@
 //!
 //! ## Limits
 //!
-//! - `Fn` never supplies a `RootUri`; a provider's own root is not consulted,
+//! - `Fn` never supplies a `RootURI`; a provider's own root is not consulted,
 //!   so a multi-root workspace always runs git in the first folder.
 //! - Path containment is a plain `starts_with` on file paths, not a canonical
 //!   or symlink-resolved comparison.
-//! - A `RootUri` that is not a file URI matches no folder and falls back to the
+//! - A `RootURI` that is not a file URI matches no folder and falls back to the
 //!   first folder instead of refusing.
 
 use std::sync::Arc;
@@ -37,7 +37,7 @@ pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 }
 
 /// Returns the working directory for SCM git subprocesses, preferring the
-/// first workspace folder whose file path and `RootUri` file path contain one
+/// first workspace folder whose file path and `RootURI` file path contain one
 /// another.
 ///
 /// # Errors
@@ -47,11 +47,11 @@ pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 pub fn Resolve(
 	State:&Arc<ApplicationState>,
 
-	RootUri:Option<&url::Url>,
+	RootURI:Option<&url::Url>,
 ) -> Result<String, String> {
 	let Folders = State.Workspace.GetWorkSpaceFolders();
 
-	let Chosen = RootUri
+	let Chosen = RootURI
 		.and_then(|Wanted| {
 			Folders.iter().find(|Folder| {
 				Folder

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<App>, <Id>, <Code>)`: looks `<Id>` up in the generated terminal
+//! - `Fn(<App>, <ID>, <Code>)`: looks `<ID>` up in the generated terminal
 //!   registry (`Generated/Terminals.rs`, emitted from `Store::Terminal`), logs
 //!   the row and its cleanup order, then exits with `<Code>` via `App.exit` and
 //!   `std::process::exit`.
-//! - `MUST` log an unknown `<Id>` as a warning and still exit with `<Code>`
+//! - `MUST` log an unknown `<ID>` as a warning and still exit with `<Code>`
 //!   (mechanism: the `match` arms fall through to the exit calls).
 //! - `MUST` be the exit path for lifecycle shutdown and `nativeHost:exit`.
 //!
@@ -20,11 +20,11 @@
 
 include!("../../Generated/Terminals.rs");
 
-/// Logs the terminal row for `Id` and exits the process with `Code`.
+/// Logs the terminal row for `ID` and exits the process with `Code`.
 ///
-/// An unknown `Id` is logged as a warning before the exit calls still run.
-pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
-	match Terminal(Id) {
+/// An unknown `ID` is logged as a warning before the exit calls still run.
+pub fn Fn(App:&tauri::AppHandle, ID:&str, Code:i32) {
+	match Terminal(ID) {
 		Some(One) => {
 			dev_log!(
 				"lifecycle",
@@ -43,7 +43,7 @@ pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 				"lifecycle",
 				"warn: [Exit] unknown terminal `{}`; refusing an unmodelled \
 				 exit",
-				Id
+				ID
 			)
 		},
 	}

@@ -431,7 +431,7 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse();
 
-		let CliOutcome = match crate::CLI::Run::Fn(Parsed.Verb) {
+		let CLIOutcome = match crate::CLI::Run::Fn(Parsed.Verb) {
 			Ok(Each) => Each,
 
 			Err(Cause) => {
@@ -441,7 +441,7 @@ pub fn Fn() {
 			},
 		};
 
-		let (_InitialFolders, _WorkSpaceConfigurationPath) = match CliOutcome
+		let (_InitialFolders, _WorkSpaceConfigurationPath) = match CLIOutcome
 		{
 			crate::CLI::Run::Outcome::Enum::Launch { Folder, Workspace } => {
 				(Folder, Workspace)

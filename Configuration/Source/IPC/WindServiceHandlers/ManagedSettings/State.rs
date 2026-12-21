@@ -33,10 +33,10 @@ use parking_lot::Mutex;
 use serde_json::{Map, Value};
 
 /// macOS CFPreferences application id for GitHub Copilot managed preferences.
-const MacOsBundle:&str = "com.github.copilot";
+const MacOSBundle:&str = "com.github.copilot";
 
 /// macOS managed-preferences file path, read when the user domain has no key.
-const MacOsManagedPlist:&str =
+const MacOSManagedPlist:&str =
 	"/Library/Managed Preferences/com.github.copilot.plist";
 
 /// Windows registry root for GitHub Copilot policies.
@@ -134,7 +134,7 @@ pub fn Managed() -> Value {
 /// Read one watched definition from the OS-native policy store.
 #[cfg(target_os = "macos")]
 pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
-	for Domain in [MacOsBundle, MacOsManagedPlist] {
+	for Domain in [MacOSBundle, MacOSManagedPlist] {
 		let Ok(Output) = std::process::Command::new("defaults")
 			.args(["read", Domain, Key])
 			.output()

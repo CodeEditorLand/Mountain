@@ -6,7 +6,7 @@
 //!   resident)` bytes for the current process from `ps` (macOS), `tasklist`
 //!   (Windows) or `/proc/self/statm` (Linux); `None` when the probe fails.
 //! - `ResidentMegabytes() -> f64`: resident bytes in MiB, `0.0` on failure.
-//! - `CpuPercent() -> f64`: average CPU percentage since process start (`ps -o
+//! - `CPUPercent() -> f64`: average CPU percentage since process start (`ps -o
 //!   %cpu=` on macOS, `/proc/self/stat` over `/proc/uptime` on Linux), `0.0` on
 //!   failure or unsupported platforms.
 //! - Refuses a failed probe or unsupported platform with `None` or `0.0`
@@ -18,7 +18,7 @@
 //!   `0`.
 //! - CPU is an average since process start, not an instantaneous sample; Linux
 //!   assumes 100 clock ticks per second and 4096-byte pages.
-//! - `CpuPercent` returns `0.0` on Windows.
+//! - `CPUPercent` returns `0.0` on Windows.
 //! - Shells out to `ps`/`tasklist` on macOS and Windows.
 //!
 //! Because: one probe feeds both process memory queries and status metrics.
@@ -114,7 +114,7 @@ pub fn ResidentMegabytes() -> f64 {
 /// Average CPU share of the current process as a percentage since it started
 /// (`ps -o %cpu=` on macOS, `/proc/self/stat` ticks over `/proc/uptime` on
 /// Linux; `0.0` elsewhere or on a failed probe).
-pub fn CpuPercent() -> f64 {
+pub fn CPUPercent() -> f64 {
 	#[cfg(target_os = "macos")]
 	{
 		return String::from_utf8_lossy(
