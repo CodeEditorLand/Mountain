@@ -811,7 +811,9 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			Store::Vocabulary::IPC::Logger_Set_Visibility => {
-				return Discard::Ack(Reason::New("Logger:VisibilityAck"));
+				LoggerRegistry::Set_Visibility_From_Arguments(&Arguments);
+
+				return Discard::Ack(Reason::New("Logger:VisibilityApplied"));
 			},
 
 			// Command registry notifications from Wind/Sky: the commands
