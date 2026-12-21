@@ -9,6 +9,8 @@
 //!   variables, plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
 //! - `MUST NOT` pass `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket`
 //!   is `Disabled` or the picked port is `0`.
+//! - The forwarded `Trace`/`Record` key spellings come from
+//!   `Common::Probe::Diagnostics`; the allowlist never re-types them.
 //!
 //! ## Limits
 //!
@@ -17,6 +19,8 @@
 //! - Does not guarantee `COCOON_WS_PORT` is non-zero when port picking fails.
 
 use std::collections::HashMap;
+
+use Common::Probe::Diagnostics;
 
 /// Builds and returns the environment map passed to the Cocoon child process.
 pub(crate) fn Fn() -> HashMap<String, String> {
@@ -49,8 +53,8 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		"Spawn",
 		"Render",
 		"Walk",
-		"Trace",
-		"Record",
+		Diagnostics::Variable_Trace,
+		Diagnostics::Variable_Record,
 		"Profile",
 		"Diagnose",
 		"Resolve",

@@ -8,7 +8,9 @@
 //!     }`;
 //!   - `getMode` → `{ active: false }`;
 //!   - `stopTunnel` acks `RemoteTunnel:Stopped`;
-//!   - `getTunnelName`, `getAccount`, `getSessionToken` → `null`;
+//!   - `getTunnelName`, `getAccount`, `getSessionToken` ack
+//!     `RemoteTunnel:GetTunnelName`, `RemoteTunnel:GetAccount`,
+//!     `RemoteTunnel:GetSessionToken` (each yielding `null`);
 //!   - unknown `remoteTunnel:*` commands return `None`.
 //! - `MUST` report the disconnected state rather than inventing a tunnel or
 //!   account.
@@ -39,9 +41,23 @@ pub fn Route(
 			)))
 		},
 
-		"remoteTunnel:getTunnelName"
-		| "remoteTunnel:getAccount"
-		| "remoteTunnel:getSessionToken" => Some(Ok(Value::Null)),
+		"remoteTunnel:getTunnelName" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"RemoteTunnel:GetTunnelName",
+			)))
+		},
+
+		"remoteTunnel:getAccount" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"RemoteTunnel:GetAccount",
+			)))
+		},
+
+		"remoteTunnel:getSessionToken" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"RemoteTunnel:GetSessionToken",
+			)))
+		},
 
 		_ => None,
 	}
@@ -70,8 +86,22 @@ mod Test {
 		);
 
 		assert_eq!(
+			Route("remoteTunnel:getTunnelName", &[])
+				.expect("tunnel name arm")
+				.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
 			Route("remoteTunnel:getAccount", &[])
 				.expect("account arm")
+				.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
+			Route("remoteTunnel:getSessionToken", &[])
+				.expect("session token arm")
 				.unwrap(),
 			Value::Null
 		);

@@ -11,6 +11,9 @@
 //!   (`Lodge` or the Fiddee root `extensions` plus legacy `~/.land/extensions`
 //!   when it is a directory), platform-separated `Extend` entries and the
 //!   `Probe` development path.
+//! - `MUST` read the built-in relative paths, the `extensions`/`.land` path
+//!   segments and the `Skip`/`Ship`/`Lodge`/`Extend`/`Probe` env keys from
+//!   `Common::Probe::ExtensionScan`, never re-type the literals.
 //! - `MUST` expand a leading `~/` in `Ship`, `Lodge`, `Extend` and `Probe`
 //!   values; `Extend` splits on `;` on Windows and `:` elsewhere and skips
 //!   empty segments.
@@ -31,6 +34,8 @@
 //! `ScanPathConfigure`.
 
 use std::path::PathBuf;
+
+use Common::Probe::ExtensionScan;
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
@@ -56,8 +61,7 @@ pub fn ScanPathConfigure(
 
 	// Skip all built-in extensions when `Skip` is `1` or `true`. User scan
 	// paths still run so VSIX-installed extensions remain visible.
-	let SkipBuiltins =
-		matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"));
+	let SkipBuiltins = ExtensionScan::IsEnabled(ExtensionScan::SkipEnvKey);
 
 	if SkipBuiltins {
 		dev_log!(
@@ -76,7 +80,7 @@ pub fn ScanPathConfigure(
 	// relative probing chain. Useful for CI builds where the bundle layout
 	// differs from both the `.app` convention and the repo layout.
 	if !SkipBuiltins {
-		match std::env::var("Ship") {
+		match std::env::var(ExtensionScan::ShipEnvKey) {
 			Ok(Override) => {
 				let OverridePath = ExpandUserPath(&Override);
 
@@ -141,8 +145,8 @@ pub fn ScanPathConfigure(
 						// bundle.resources maps them to
 						// "Static/Application/extensions" (single source
 						// layout).
-						let StaticAppExtPath = Parent
-							.join("../Resources/Static/Application/extensions");
+						let StaticAppExtPath =
+							Parent.join(ExtensionScan::StaticApplicationPath);
 
 						if StaticAppExtPath.exists() {
 							let StaticAppExtPath = Normalize(StaticAppExtPath);
@@ -161,8 +165,9 @@ pub fn ScanPathConfigure(
 						// backward compat while the tauri.conf.json resources
 						// remap takes effect). Only added when it exists so a
 						// stale path is not scanned or logged as configured.
-						let ResourcesPath =
-							Normalize(Parent.join("../Resources/extensions"));
+						let ResourcesPath = Normalize(
+							Parent.join(ExtensionScan::ResourcesPath),
+						);
 
 						if ResourcesPath.exists() {
 							dev_log!(
@@ -178,7 +183,7 @@ pub fn ScanPathConfigure(
 						// VS Code-style bundle layout:
 						// `.app/Contents/Resources/app/extensions`.
 						let ResourcesAppPath = Normalize(
-							Parent.join("../Resources/app/extensions"),
+							Parent.join(ExtensionScan::ResourcesAppPath),
 						);
 
 						dev_log!(
@@ -191,7 +196,8 @@ pub fn ScanPathConfigure(
 
 						// Local `extensions` directory beside the executable
 						// (Target/debug/extensions in a debug build).
-						let LocalPath = Parent.join("extensions");
+						let LocalPath =
+							Parent.join(ExtensionScan::ExtensionsDirectoryName);
 
 						dev_log!(
 							"extensions",
@@ -213,9 +219,8 @@ pub fn ScanPathConfigure(
 						//
 						// Sky Target path: where CopyVSCodeAssets copies
 						// built-in extensions during the Sky build.
-						let SkyTargetPath = Parent.join(
-							"../../../Sky/Target/Static/Application/extensions",
-						);
+						let SkyTargetPath =
+							Parent.join(ExtensionScan::SkyTargetPath);
 
 						if SkyTargetPath.exists() {
 							let SkyTargetPath = Normalize(SkyTargetPath);
@@ -233,10 +238,8 @@ pub fn ScanPathConfigure(
 						// VS Code dependency path: built-in extensions from the
 						// VS Code source checkout - avoids requiring a copy
 						// step.
-						let DependencyPath = Parent.join(
-							"../../../../Dependency/Microsoft/Dependency/\
-							 Editor/extensions",
-						);
+						let DependencyPath =
+							Parent.join(ExtensionScan::DependencyPath);
 
 						if DependencyPath.exists() {
 							dev_log!(
@@ -266,7 +269,7 @@ pub fn ScanPathConfigure(
 	// per-workspace sandboxes, shared caches on CI, or running against a test
 	// extensions set without polluting the user's real profile. The default
 	// root comes from `Utilities::FiddeeRoot`.
-	match std::env::var("Lodge") {
+	match std::env::var(ExtensionScan::LodgeEnvKey) {
 		Ok(UserOverride) => {
 			let OverridePath = ExpandUserPath(&UserOverride);
 
@@ -282,7 +285,7 @@ pub fn ScanPathConfigure(
 		Err(_) => {
 			let UserExtensionPath =
 				crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-					.join("extensions");
+					.join(ExtensionScan::ExtensionsDirectoryName);
 
 			dev_log!(
 				"extensions",
@@ -300,7 +303,9 @@ pub fn ScanPathConfigure(
 			// directory is missing, nothing is pushed.
 			match dirs::home_dir() {
 				Some(Home) => {
-					let LandLegacy = Home.join(".land").join("extensions");
+					let LandLegacy = Home
+						.join(ExtensionScan::LegacyUserRoot)
+						.join(ExtensionScan::ExtensionsDirectoryName);
 
 					if LandLegacy.is_dir() {
 						dev_log!(
@@ -322,7 +327,7 @@ pub fn ScanPathConfigure(
 	// Additional paths via `Extend`. Mirrors
 	// VS Code's `--extensions-dir=<a>:<b>:<c>` CLI. Platform-separator:
 	// semicolon on Windows (matches PATHEXT), colon elsewhere.
-	match std::env::var("Extend") {
+	match std::env::var(ExtensionScan::ExtendEnvKey) {
 		Ok(Extras) => {
 			let Separator = if cfg!(target_os = "windows") { ';' } else { ':' };
 
@@ -352,7 +357,7 @@ pub fn ScanPathConfigure(
 	// `--extensionDevelopmentPath=<dir>`. Extensions here always load
 	// regardless of enablement state; kept separate from user-scope so a
 	// broken dev extension doesn't persist into the user's profile.
-	match std::env::var("Probe") {
+	match std::env::var(ExtensionScan::ProbeEnvKey) {
 		Ok(DevExtensions) => {
 			let DevPath = ExpandUserPath(&DevExtensions);
 

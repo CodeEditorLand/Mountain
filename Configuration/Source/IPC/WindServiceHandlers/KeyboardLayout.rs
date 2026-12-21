@@ -5,8 +5,11 @@
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
 //!   `keyboardLayout:getKeyboardLayoutData` with `{ keyboardLayoutInfo: {
 //!   model, layout, variant, options, rules }, keyboardMapping: {} }` read from
-//!   the platform's current input source; unknown `keyboardLayout:*` commands
-//!   return `None`.
+//!   the platform's current input source;
+//!   - `keyboardLayout:setWaylandKeymapDefault` acks
+//!     `KeyboardLayout:SetWaylandKeymapDefault` (yielding `null`; a no-op on
+//!     platforms without a Wayland keymap);
+//!   - unknown `keyboardLayout:*` commands return `None`.
 //! - `Info_From(InputSource, Lang) -> Value`: pure mapping used by `Route` and
 //!   the inline test: `com.apple.keylayout.<Name>` maps to `layout =
 //!   <name>.to_lowercase()` with `model = "mac"`; otherwise `LANG`'s language
@@ -95,7 +98,9 @@ pub fn Route(
 	if Command == "keyboardLayout:setWaylandKeymapDefault" {
 		// Wayland-only Electron-main setting: acknowledged as a no-op on
 		// every other platform (macOS/Windows have no Wayland keymap).
-		return Some(Ok(Value::Null));
+		return Some(Store::Discard::Ack(Store::Discard::Reason::New(
+			"KeyboardLayout:SetWaylandKeymapDefault",
+		)));
 	}
 
 	if Command != "keyboardLayout:getKeyboardLayoutData" {
@@ -130,5 +135,15 @@ mod Test {
 		assert_eq!(Default["keyboardLayoutInfo"]["layout"], json!("us"));
 
 		assert_eq!(Default["keyboardLayoutInfo"]["variant"], json!(""));
+	}
+
+	#[test]
+	fn SetWaylandKeymapDefault_Acks_Null() {
+		assert_eq!(
+			Route("keyboardLayout:setWaylandKeymapDefault", &[])
+				.expect("wayland arm")
+				.unwrap(),
+			Value::Null
+		);
 	}
 }

@@ -10,6 +10,9 @@
 //! - Refuses an empty path, an untrusted workspace, or a path outside the
 //!   registered folders with `Error_Common::Enum::FileSystemPermissionDenied`
 //!   (mechanism: `Result`/`match`).
+//! - `MUST` read every trusted-system list from the `Common::Probe` policy
+//!   tables (`Bundle`, `OsInfo`, `Root`, `Scratch`, `Segment`, `ToolState`),
+//!   never re-list (mechanism: `IsTrustedSystemPath` iterates those tables).
 //!
 //! ## Limits
 //!
@@ -17,7 +20,8 @@
 //! - Allows every path when the workspace is trusted but no folder is
 //!   registered.
 //! - The trusted-system allow-list is environment and path-segment based; it
-//!   does not resolve symlinks beyond best-effort canonicalisation.
+//!   does not resolve symlinks beyond best-effort canonicalisation, and its
+//!   rows live in `Common::Probe`.
 
 use std::path::{Path, PathBuf};
 
@@ -182,27 +186,26 @@ pub fn Fn(
 ///   agent plugins, global storage, and any other FIDDEE-owned state that lives
 ///   outside the VS Code-style profile tree. Resolved through the
 ///   `Utilities::FiddeeRoot` atom.
-/// - `$HOME/.land/**` - legacy alias kept for forward-compat reads of
-///   pre-rename install trees so existing user data stays reachable until the
-///   next install migrates it.
-/// - The Mountain executable's own `extensions/`, `../Resources/extensions/`,
-///   `../Resources/app/extensions/`, and
-///   `../Resources/Static/Application/extensions/` neighbours - built-in
-///   extension roots that ship inside the `.app` bundle.
-/// - Application-support trees (`$HOME/Library/Application Support`,
-///   `$XDG_CONFIG_HOME` or `~/.config`, `$XDG_DATA_HOME` or `~/.local/share`)
-///   only when the path contains a `land.editor.*` segment.
-/// - `${TMPDIR}` + `/tmp`, `/private/tmp`, `/var/tmp` - scratch dirs language
-///   servers write their port-handoff / socket / lock files to. `TMPDIR` on
-///   macOS points at `/var/folders/.../T/` but extensions hardcode
-///   `/tmp/<tool>` directly.
-/// - Third-party tool state under `$HOME/{.gitkraken,.gk,.copilot,
-///   .config/git}` - probed by GitLens, copilot-chat, etc. Application state,
-///   not user content.
-/// - Bundled build-output segment matches (`Sky/Target`, `Rest/Target`,
-///   `Dependency/Microsoft/Dependency/Editor/{extensions,out,product.json}`)
-///   and the fixed list of read-only POSIX OS-info files (`/etc/os-release`,
-///   `/proc/version`, etc.).
+/// - `$HOME/.land/**` (`Common::Probe::Root::Legacy`) - legacy alias kept for
+///   forward-compat reads of pre-rename install trees so existing user data
+///   stays reachable until the next install migrates it.
+/// - The executable-relative bundle roots in `Common::Probe::Bundle::Table`
+///   (`extensions/`, `../Resources/extensions/`, ...) - built-in extension
+///   roots that ship inside the `.app` bundle.
+/// - The application-support trees in `Common::Probe::Root::Table`
+///   (`$HOME/Library/Application Support`, `$XDG_CONFIG_HOME` or `~/.config`,
+///   `$XDG_DATA_HOME` or `~/.local/share`) only when the path contains a
+///   `Common::Probe::Root::SegmentPrefix` segment.
+/// - `${TMPDIR}` + `Common::Probe::Scratch::Table` (`/tmp`, `/private/tmp`,
+///   `/var/tmp`) - scratch dirs language servers write their port-handoff /
+///   socket / lock files to. `TMPDIR` on macOS points at `/var/folders/.../T/`
+///   but extensions hardcode `/tmp/<tool>` directly.
+/// - The third-party tool state roots in `Common::Probe::ToolState::Table` -
+///   probed by GitLens, copilot-chat, etc. Application state, not user content.
+/// - The bundled build-output segment patterns in
+///   `Common::Probe::Segment::Table` (`Sky/Target`, `Rest/Target`, ...) and the
+///   read-only POSIX OS-info files in `Common::Probe::OsInfo::Table`
+///   (`/etc/os-release`, `/proc/version`, ...).
 ///
 /// Anything outside this list still flows through the workspace-folder
 /// check. The set is intentionally narrow: it unblocks Land's *own*
@@ -248,7 +251,8 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			// recently-opened state under `~/.land`. Reads stay allow-listed
 			// so existing data remains visible until the user reinstalls or
 			// migrates to `~/.fcd`.
-			let LandRoot = PathBuf::from(&Home).join(".land");
+			let LandRoot =
+				PathBuf::from(&Home).join(Common::Probe::Root::Legacy);
 
 			if Candidate.starts_with(&LandRoot)
 				|| PathToCheck.starts_with(&LandRoot)
@@ -257,38 +261,19 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			}
 
 			// macOS / Linux Application-Support trees that host Land's
-			// per-profile state. `land.editor.*` prefix matches every build
-			// profile variant.
-			let MacAppSupport =
-				PathBuf::from(&Home).join("Library/Application Support");
+			// per-profile state. Only directories carrying a
+			// `land.editor.*` segment are trusted so we never expose every
+			// unrelated file under `$HOME/Library/Application Support`.
+			for Suffix in Common::Probe::Root::Table {
+				let RootPath =
+					Common::Probe::Root::Resolve(Path::new(&Home), Suffix);
 
-			if (Candidate.starts_with(&MacAppSupport)
-				|| PathToCheck.starts_with(&MacAppSupport))
-				&& ContainsLandEditorSegment(PathToCheck)
-			{
-				return true;
-			}
-
-			let XdgConfig = std::env::var("XDG_CONFIG_HOME")
-				.map(PathBuf::from)
-				.unwrap_or_else(|_| PathBuf::from(&Home).join(".config"));
-
-			if (Candidate.starts_with(&XdgConfig)
-				|| PathToCheck.starts_with(&XdgConfig))
-				&& ContainsLandEditorSegment(PathToCheck)
-			{
-				return true;
-			}
-
-			let XdgData = std::env::var("XDG_DATA_HOME")
-				.map(PathBuf::from)
-				.unwrap_or_else(|_| PathBuf::from(&Home).join(".local/share"));
-
-			if (Candidate.starts_with(&XdgData)
-				|| PathToCheck.starts_with(&XdgData))
-				&& ContainsLandEditorSegment(PathToCheck)
-			{
-				return true;
+				if (Candidate.starts_with(&RootPath)
+					|| PathToCheck.starts_with(&RootPath))
+					&& ContainsLandEditorSegment(PathToCheck)
+				{
+					return true;
+				}
 			}
 		},
 
@@ -299,20 +284,9 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		Ok(Exe) => {
 			match Exe.parent() {
 				Some(ExeParent) => {
-					let BundleRoots = [
-						ExeParent.join("extensions"),
-						ExeParent.join("../Resources/extensions"),
-						ExeParent.join("../Resources/app/extensions"),
-						// Canonical bundle layout: tauri.conf.json maps Sky's
-						// Static/Application/extensions into
-						// Contents/Resources/Static/Application/extensions.
-						// This is the path ScanPathConfigure adds first and it
-						// must bypass the workspace-folder gate.
-						ExeParent
-							.join("../Resources/Static/Application/extensions"),
-					];
+					for Suffix in Common::Probe::Bundle::Table {
+						let Root = ExeParent.join(Suffix);
 
-					for Root in BundleRoots {
 						if Candidate.starts_with(
 							&Cache::PathCanon::Canonicalize::Fn(&Root)
 								.unwrap_or(Root.clone()),
@@ -334,42 +308,15 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// layouts where the scanner reaches the bundle root via relative hops
 	// from the Mountain executable directory - canonicalising already
 	// resolves that, but we also fall back to a path-segment match so a
-	// missing file (first-boot probe) still clears the check.
-	if ContainsPathSegments(
-		PathToCheck,
-		&["Sky", "Target", "Static", "Application", "extensions"],
-	) || ContainsPathSegments(
-		PathToCheck,
-		&["Dependency", "Microsoft", "Dependency", "Editor", "extensions"],
-	) {
-		return true;
-	}
-
-	// Sky's Target tree as a whole is build output Land controls (product.json,
-	// nls bundles, package.json, workbench bundle artifacts). gitlens reads
-	// `Sky/Target/product.json` to detect the host product; the workbench reads
-	// its own bundled metadata. None of these are user content - allowing the
-	// whole `Sky/Target/` subtree mirrors the bundled-extension carve-out
-	// above and keeps third-party probes from getting "outside workspace"
-	// rejections for files Land itself shipped.
-
-	if ContainsPathSegments(PathToCheck, &["Sky", "Target"])
-		|| ContainsPathSegments(PathToCheck, &["Rest", "Target"])
-		|| ContainsPathSegments(
-			PathToCheck,
-			&["Dependency", "Microsoft", "Dependency", "Editor", "out"],
-		)
-		|| ContainsPathSegments(
-			PathToCheck,
-			&[
-				"Dependency",
-				"Microsoft",
-				"Dependency",
-				"Editor",
-				"product.json",
-			],
-		) {
-		return true;
+	// missing file (first-boot probe) still clears the check. Sky's Target
+	// tree as a whole is build output Land controls (product.json, nls
+	// bundles, package.json, workbench bundle artifacts); gitlens reads
+	// `Sky/Target/product.json` to detect the host product and the workbench
+	// reads its own bundled metadata. None of these are user content.
+	for Segments in Common::Probe::Segment::Table {
+		if ContainsPathSegments(PathToCheck, *Segments) {
+			return true;
+		}
 	}
 
 	match std::env::var("TMPDIR") {
@@ -397,7 +344,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// host, which already has unconstrained process-level filesystem
 	// access - the sandbox only gates IPC round-trips through Mountain,
 	// not the extension's own `fs.writeFileSync`.
-	for Root in ["/tmp", "/private/tmp", "/var/tmp"] {
+	for Root in Common::Probe::Scratch::Table {
 		let RootPath = PathBuf::from(Root);
 
 		if Candidate.starts_with(&RootPath)
@@ -435,43 +382,26 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// are world-readable system files - the workspace-folder check
 	// rejects them as "outside workspace" but there's no plausible
 	// abuse vector. Match by full equality to keep the carve-out tight.
-	for SystemFile in [
-		"/etc/os-release",
-		"/etc/lsb-release",
-		"/etc/system-release",
-		"/etc/redhat-release",
-		"/etc/SuSE-release",
-		"/etc/debian_version",
-		"/etc/alpine-release",
-		"/etc/machine-id",
-		"/etc/timezone",
-		"/etc/localtime",
-		"/proc/version",
-		"/proc/cpuinfo",
-		"/proc/meminfo",
-		"/proc/self/status",
-		"/proc/self/cgroup",
-	] {
-		let SysPath = PathBuf::from(SystemFile);
-
-		if Candidate == SysPath || PathToCheck == SysPath {
-			return true;
-		}
+	if Common::Probe::OsInfo::Fn(&Candidate)
+		|| Common::Probe::OsInfo::Fn(PathToCheck)
+	{
+		return true;
 	}
 
 	false
 }
 
 /// True when `path` contains a path component whose name starts with
-/// `land.editor.`. Used to tighten the Application-Support / XDG checks so
-/// we only trust directories that Land itself provisioned, not every file
-/// under `$HOME/Library/Application Support`.
+/// `Common::Probe::Root::SegmentPrefix`. Used to tighten the
+/// Application-Support / XDG checks so we only trust directories that Land
+/// itself provisioned, not every file under `$HOME/Library/Application
+/// Support`.
 fn ContainsLandEditorSegment(path:&Path) -> bool {
 	path.components().any(|Component| {
 		Component
 			.as_os_str()
 			.to_str()
-			.map(|Name| Name.starts_with("land.editor."))
+			.map(|Name| Name.starts_with(Common::Probe::Root::SegmentPrefix))
 			.unwrap_or(false)
 	})
 }

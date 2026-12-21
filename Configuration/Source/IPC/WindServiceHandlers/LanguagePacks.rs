@@ -9,9 +9,11 @@
 //!   - `languagePacks:getInstalledLanguages()`: `[]` (no language packs are
 //!     installed);
 //!   - `languagePacks:getBuiltInExtensionTranslationsUri(locale, extension)`:
-//!     `null` (no built-in translation bundle ships with the host);
+//!     ack `LanguagePacks:GetBuiltInExtensionTranslationsUri` (null value; no
+//!     built-in translation bundle ships with the host);
 //!   - unknown `languagePacks:*` commands return `None`.
-//! - `MUST` report empty lists/null rather than inventing locale data.
+//! - `MUST` report empty lists/null acknowledgement rather than inventing
+//!   locale data.
 //!
 //! ## Limits
 //!
@@ -31,7 +33,9 @@ pub fn Route(
 		| "languagePacks:getInstalledLanguages" => Some(Ok(json!([]))),
 
 		"languagePacks:getBuiltInExtensionTranslationsUri" => {
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"LanguagePacks:GetBuiltInExtensionTranslationsUri",
+			)))
 		},
 
 		_ => None,

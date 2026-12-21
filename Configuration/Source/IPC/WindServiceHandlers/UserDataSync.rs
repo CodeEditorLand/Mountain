@@ -4,19 +4,23 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
 //!   user data sync family with the no-provider state:
-//!   - `userDataSync:_getInitialData` → `[0, [], null]`; `resolveContent` →
-//!     `null`; `hasPreviouslySynced`/`hasLocalData` → `false`;
-//!     `accept`/`replace`/`reset`/`stop`/`pull`/`turnOn`/`turnOff` ack
+//!   - `userDataSync:_getInitialData` → `[0, [], null]`; `resolveContent` ack
+//!     `UserDataSync:ResolveContent`; `hasPreviouslySynced`/`hasLocalData` →
+//!     `false`; `accept`/`replace`/`reset`/`stop`/`pull`/`turnOn`/`turnOff` ack
 //!     `UserDataSync:<Method>`;
-//!   - `userDataSyncAccount:_getInitialData`/`getAccount` → `null`;
-//!   - `userDataSyncStoreManagement:_getInitialData` → `null`;
+//!   - `userDataSyncAccount:_getInitialData` ack
+//!     `UserDataSyncAccount:GetInitialData`; `getAccount` ack
+//!     `UserDataSyncAccount:GetAccount`;
+//!   - `userDataSyncStoreManagement:_getInitialData` ack
+//!     `UserDataSyncStoreManagement:GetInitialData`;
 //!   - `userDataAutoSync:triggerSync`/`turnOn`/`turnOff` ack
 //!     `UserDataAutoSync:<Method>`;
 //!   - `userDataSyncMachines:getMachines` → `[]`; `addCurrentMachine`/
 //!     `removeCurrentMachine`/`renameMachine`/`setEnablements` ack
 //!     `UserDataSyncMachines:<Method>`;
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
-//!     `getMachineId`/`resolveContent` → `null`;
+//!     `getMachineId` ack `IUserDataSyncResourceProviderService:GetMachineId`;
+//!     `resolveContent` ack `IUserDataSyncResourceProviderService:ResolveContent`;
 //!   - unknown commands under these prefixes return `None`.
 //! - `MUST` report the no-account/no-provider state rather than inventing sync
 //!   data or accounts.
@@ -37,7 +41,11 @@ pub fn Route(
 	match Command {
 		"userDataSync:_getInitialData" => Some(Ok(json!([0, [], null]))),
 
-		"userDataSync:resolveContent" => Some(Ok(Value::Null)),
+		"userDataSync:resolveContent" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSync:ResolveContent",
+			)))
+		},
 
 		"userDataSync:hasPreviouslySynced" | "userDataSync:hasLocalData" => {
 			Some(Ok(json!(false)))
@@ -85,10 +93,23 @@ pub fn Route(
 			)))
 		},
 
-		"userDataSyncAccount:_getInitialData"
-		| "userDataSyncAccount:getAccount" => Some(Ok(Value::Null)),
+		"userDataSyncAccount:_getInitialData" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSyncAccount:GetInitialData",
+			)))
+		},
 
-		"userDataSyncStoreManagement:_getInitialData" => Some(Ok(Value::Null)),
+		"userDataSyncAccount:getAccount" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSyncAccount:GetAccount",
+			)))
+		},
+
+		"userDataSyncStoreManagement:_getInitialData" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataSyncStoreManagement:GetInitialData",
+			)))
+		},
 
 		"userDataAutoSync:triggerSync" => {
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
@@ -143,9 +164,16 @@ pub fn Route(
 			Some(Ok(json!([])))
 		},
 
-		"IUserDataSyncResourceProviderService:getMachineId"
-		| "IUserDataSyncResourceProviderService:resolveContent" => {
-			Some(Ok(Value::Null))
+		"IUserDataSyncResourceProviderService:getMachineId" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"IUserDataSyncResourceProviderService:GetMachineId",
+			)))
+		},
+
+		"IUserDataSyncResourceProviderService:resolveContent" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"IUserDataSyncResourceProviderService:ResolveContent",
+			)))
 		},
 
 		_ => None,
@@ -176,6 +204,20 @@ mod Test {
 			Route("userDataSync:accept", &[json!({})])
 				.expect("accept arm")
 				.is_ok()
+		);
+
+		assert_eq!(
+			Route("userDataSync:resolveContent", &[])
+				.expect("resolve arm")
+				.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
+			Route("userDataSyncAccount:_getInitialData", &[])
+				.expect("account initial arm")
+				.unwrap(),
+			Value::Null
 		);
 
 		assert_eq!(
@@ -219,6 +261,16 @@ mod Test {
 			Route("IUserDataSyncResourceProviderService:getMachineId", &[])
 				.expect("machine id arm")
 				.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
+			Route(
+				"IUserDataSyncResourceProviderService:resolveContent",
+				&[]
+			)
+			.expect("provider resolve arm")
+			.unwrap(),
 			Value::Null
 		);
 

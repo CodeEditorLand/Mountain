@@ -6,9 +6,10 @@
 //!   `logs/<session stamp>` and flushes the buffered writer per line.
 //! - `InitFileSink() -> &'static Mutex<Option<BufWriter<File>>>`: lazily
 //!   creates the sink, writes a startup header, and returns the shared slot.
-//! - `MUST` enable the sink when `Record` is `1`, `true`, `yes` or `on`, or
-//!   when `Record` is unset and both debug assertions and any `Trace` value
-//!   hold.
+//! - `MUST` enable the sink when `Record`
+//!   (`Common::Probe::Diagnostics::Variable_Record`) is `1`, `true`, `yes` or
+//!   `on`, or when `Record` is unset and both debug assertions and any `Trace`
+//!   (`Common::Probe::Diagnostics::Variable_Trace`) value hold.
 //! - `MUST` fall back to the temp directory under `land-editor-logs` when
 //!   `AppDataPrefix::Fn()` is `None`.
 //! - Refuses a sink when `Record` disables it, directory creation fails or the
@@ -20,7 +21,8 @@
 //! - Write and flush errors are ignored after the sink opens.
 //! - The sink decision is cached in `FileSinkEnabled` on first call.
 //! - The file name `Mountain.dev.log` and the `Record`/`Trace` environment
-//!   spellings are external contracts.
+//!   spellings are external contracts; the spellings are owned by
+//!   `Common::Probe::Diagnostics`.
 
 use std::{
 	fs::{File, OpenOptions, create_dir_all},
@@ -28,6 +30,8 @@ use std::{
 	path::PathBuf,
 	sync::{Mutex, OnceLock},
 };
+
+use Common::Probe::Diagnostics;
 
 use crate::IPC::DevLog::{AppDataPrefix, IsEnabled, IsShort, SessionTimestamp};
 
@@ -118,9 +122,12 @@ fn FileSinkEnabled() -> bool {
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
 	*Enabled.get_or_init(|| {
-		match std::env::var("Record") {
+		match std::env::var(Diagnostics::Variable_Record) {
 			Ok(Value) => matches!(Value.as_str(), "1" | "true" | "yes" | "on"),
-			Err(_) => cfg!(debug_assertions) && std::env::var("Trace").is_ok(),
+			Err(_) => {
+				cfg!(debug_assertions)
+					&& std::env::var(Diagnostics::Variable_Trace).is_ok()
+			},
 		}
 	})
 }

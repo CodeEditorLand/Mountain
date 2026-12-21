@@ -2,20 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: tries
-//!   `FNM_MULTISHELL_PATH/bin/<node>`, then
-//!   `$HOME/.local/share/fnm/current/bin/<node>` and
-//!   `$HOME/Library/Caches/fnm_multishells/current/bin/<node>`; returns the
+//! - `Fn() -> Option<ResolvedNode::Struct>`: tries the `Fnm` rows of
+//!   `Common::Probe::ToolInstall` in order - `FNM_MULTISHELL_PATH/bin/<node>`,
+//!   then `$HOME/.local/share/fnm/current/bin/<node>` and
+//!   `$HOME/Library/Caches/fnm_multishells/current/bin/<node>` - returning the
 //!   first existing candidate with `NodeSource::Fnm`.
+//! - `MUST` read its candidate directories from `Common::Probe::ToolInstall`,
+//!   never a local list (mechanism: `ToolInstall::Rows(ToolInstall::Fnm)`).
 //! - Refuses a missing multishell path, missing `HOME`, or missing candidates
-//!   by returning `None` (mechanism: `Option`/`?` and `exists()`).
+//!   by returning `None` (mechanism: `Option` and `exists()`).
 //!
 //! ## Limits
 //!
 //! - Does not invoke fnm or read its version configuration; it checks existence
 //!   only.
 
-use std::path::PathBuf;
+use Common::Probe::ToolInstall;
 
 use crate::ProcessManagement::NodeResolver::{
 	NodeExecutableName,
@@ -25,32 +27,12 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	match std::env::var("FNM_MULTISHELL_PATH") {
-		Ok(Multishell) => {
-			let Candidate = PathBuf::from(Multishell)
-				.join("bin")
-				.join(NodeExecutableName::Fn());
+	for Row in ToolInstall::Rows(ToolInstall::Fnm) {
+		let Some(Directory) = ToolInstall::Dir(Row) else {
+			continue;
+		};
 
-			if Candidate.exists() {
-				return Some(ResolvedNode::Struct {
-					Path:Candidate,
-					Source:NodeSource::Enum::Fnm,
-				});
-			}
-		},
-
-		Err(_) => {},
-	}
-
-	let Home = std::env::var("HOME").ok()?;
-
-	for Relative in [
-		"/.local/share/fnm/current/bin",
-		"/Library/Caches/fnm_multishells/current/bin",
-	] {
-		let Candidate = PathBuf::from(&Home)
-			.join(Relative.trim_start_matches('/'))
-			.join(NodeExecutableName::Fn());
+		let Candidate = Directory.join(NodeExecutableName::Fn());
 
 		if Candidate.exists() {
 			return Some(ResolvedNode::Struct {

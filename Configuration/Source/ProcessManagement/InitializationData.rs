@@ -15,6 +15,8 @@
 //!   generated once on first access.
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
+//! - `MUST` read every default-profile path from `Common::Profile::Layout`
+//!   (mechanism: `Layout::Resources` and the layout path constants).
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -264,7 +266,7 @@ pub async fn ConstructSandboxConfiguration(
 	// Build the `profiles` section outside the main `json!` call to avoid
 	// exceeding the macro's recursion limit (default 64). Each nested json!
 	// call here is shallow enough to compile without issue.
-	let UserProfile = AppDataDir.join("User");
+	let UserProfile = AppDataDir.join(Common::Profile::Layout::UserDir);
 
 	// Helper closure: build a `URIComponents` JSON object for a filesystem
 	// path.
@@ -278,27 +280,31 @@ pub async fn ConstructSandboxConfiguration(
 		})
 	};
 
-	let DefaultProfile = json!({
-		"agentPluginsHome": FileURI(UserProfile.join("agent-plugins")),
-		"cacheHome": FileURI(UserProfile.join("profiles/.cache/__default__profile__")),
-		"extensionsResource": FileURI(UserProfile.join("extensions.json")),
-		"globalStorageHome": FileURI(UserProfile.join("globalStorage")),
-		"id": "__default__profile__",
-		"isDefault": true,
-		"keybindingsResource": FileURI(UserProfile.join("keybindings.json")),
-		"languageModelsResource": FileURI(UserProfile.join("chatLanguageModels.json")),
-		"location": FileURI(UserProfile.clone()),
-		"mcpResource": FileURI(UserProfile.join("mcp.json")),
-		"name": "Default",
-		"promptsHome": FileURI(UserProfile.join("prompts")),
-		"settingsResource": FileURI(UserProfile.join("settings.json")),
-		"snippetsHome": FileURI(UserProfile.join("snippets")),
-		"tasksResource": FileURI(UserProfile.join("tasks.json"))
-	});
+	// Every default-profile resource path comes from `Common::Profile::Layout`.
+	let mut DefaultProfileMap = serde_json::Map::new();
+
+	for (Key, Path) in Common::Profile::Layout::Resources {
+		DefaultProfileMap
+			.insert((*Key).to_string(), FileURI(AppDataDir.join(Path)));
+	}
+
+	DefaultProfileMap.insert(
+		"id".to_string(),
+		json!(Common::Profile::Layout::DefaultProfileID),
+	);
+	DefaultProfileMap.insert("isDefault".to_string(), json!(true));
+	DefaultProfileMap
+		.insert("location".to_string(), FileURI(UserProfile.clone()));
+	DefaultProfileMap.insert(
+		"name".to_string(),
+		json!(Common::Profile::Layout::DefaultProfileName),
+	);
+
+	let DefaultProfile = Value::Object(DefaultProfileMap);
 
 	let ProfilesSection = json!({
 		"all": [DefaultProfile.clone()],
-		"home": FileURI(UserProfile.join("profiles")),
+		"home": FileURI(AppDataDir.join(Common::Profile::Layout::ProfilesDir)),
 		"profile": DefaultProfile
 	});
 
@@ -634,9 +640,10 @@ pub async fn ConstructExtensionHostInitializationData(
 		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
-	let GlobalStorage = AppData.join("User/globalStorage");
+	let GlobalStorage = AppData.join(Common::Profile::Layout::GlobalStorageDir);
 
-	let WorkSpaceStorage = AppData.join("User/workspaceStorage");
+	let WorkSpaceStorage =
+		AppData.join(Common::Profile::Layout::WorkspaceStorageDir);
 
 	// `Url::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.

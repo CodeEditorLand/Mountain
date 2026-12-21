@@ -1026,11 +1026,38 @@ pub async fn mountain_ipc_invoke(
 			// Mountain backend: the browser-view service (no embedded browser
 			// host in Tauri) and Electron's main storage `getValue` (mapped
 			// onto the workspace storage reader).
-			"browserView:updateWindowConfiguration" => Ok(Value::Null),
+			"browserView:updateWindowConfiguration" => {
+				Discard::Ack(Reason::New("BrowserView:UpdateWindowConfiguration"))
+			},
+
+			// Native MCP discovery environment: VS Code's
+			// `NativeMcpDiscoveryHelper:load` feeds the discovery adapters
+			// (homedir/platform/config dirs). Returning a partial object made
+			// `URI.revive(undefined)` throw in `getFilePath`.
+			"NativeMcpDiscoveryHelper:load" => {
+				let Home = std::env::var("HOME")
+					.or_else(|_| std::env::var("USERPROFILE"))
+					.unwrap_or_default();
+
+				let Platform = if cfg!(target_os = "macos") {
+					1
+				} else if cfg!(target_os = "windows") {
+					3
+				} else {
+					2
+				};
+
+				Ok(json!({
+					"platform": Platform,
+					"homedir": { "scheme": "file", "path": Home },
+				}))
+			},
 
 			// Electron-main metered-connection flag: no browser connection in
 			// Tauri, so every setter is acknowledged as a no-op.
-			command if command.starts_with("meteredConnection:") => Ok(Value::Null),
+			command if command.starts_with("meteredConnection:") => {
+				Discard::Ack(Reason::New("MeteredConnection:SetIsBrowserConnectionMetered"))
+			},
 
 			"storage:getValue" => {
 				let Key = Arguments
@@ -1044,7 +1071,7 @@ pub async fn mountain_ipc_invoke(
 						StorageGet(RunTime.clone(), vec![Value::String(Key)]).await
 					},
 
-					None => Ok(Value::Null),
+					None => Discard::Ack(Reason::New("Storage:GetValue:MissingKey")),
 				}
 			},
 

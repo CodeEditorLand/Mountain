@@ -7,9 +7,12 @@
 //!   installed shells.
 //! - `MUST` skip non-existent shells and deduplicate paths already added.
 //! - `MUST` ignore a missing or unreadable `/etc/shells`.
+//! - `MUST` read the Unix shell list, `/etc/shells` path, `/bin/sh` fallback
+//!   and Windows profile rows from `Common::Probe::Terminal`, never re-list
+//!   them.
 //! - On Unix `MUST` mark a profile default when its path equals `$SHELL`
-//!   (fallback `/bin/sh`); on Windows `MUST` mark only the first existing shell
-//!   default.
+//!   (fallback `UnixShellFallback`); on Windows `MUST` mark only the first
+//!   existing shell default.
 //!
 //! ## Limits
 //!
@@ -19,6 +22,7 @@
 //! - Never returns `Err`.
 
 use serde_json::{Value, json};
+use Common::Probe::Terminal;
 
 use crate::dev_log;
 
@@ -28,28 +32,10 @@ pub async fn Fn() -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		let DefaultShell =
-			std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+		let DefaultShell = std::env::var(Terminal::ShellVariable)
+			.unwrap_or_else(|_| Terminal::UnixShellFallback.to_string());
 
-		let UnixShells = [
-			"/bin/zsh",
-			"/bin/bash",
-			"/bin/sh",
-			"/usr/bin/zsh",
-			"/usr/bin/bash",
-			"/usr/bin/fish",
-			"/usr/local/bin/fish",
-			"/usr/local/bin/zsh",
-			"/usr/local/bin/bash",
-			"/bin/dash",
-			"/usr/bin/ksh",
-			"/usr/bin/tcsh",
-			"/bin/csh",
-			"/usr/bin/pwsh",
-			"/usr/local/bin/pwsh",
-		];
-
-		for Shell in &UnixShells {
+		for Shell in Terminal::UnixShells {
 			if std::path::Path::new(Shell).exists() {
 				let Name = std::path::Path::new(Shell)
 					.file_name()
@@ -67,7 +53,7 @@ pub async fn Fn() -> Result<Value, String> {
 			}
 		}
 
-		match std::fs::read_to_string("/etc/shells") {
+		match std::fs::read_to_string(Terminal::ShellsFile) {
 			Ok(ShellsFile) => {
 				for Line in ShellsFile.lines() {
 					let Trimmed = Line.trim();
@@ -101,70 +87,19 @@ pub async fn Fn() -> Result<Value, String> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let SystemRoot = std::env::var("SystemRoot")
-			.unwrap_or_else(|_| "C:\\Windows".to_string());
-
-		let ProgramFiles = std::env::var("ProgramFiles")
-			.unwrap_or_else(|_| "C:\\Program Files".to_string());
-
-		let WindowsShells:Vec<(&str, String, Vec<&str>)> = vec![
-			(
-				"PowerShell",
-				format!(
-					"{}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-					SystemRoot
-				),
-				vec!["-NoLogo"],
-			),
-			(
-				"PowerShell 7",
-				format!("{}\\PowerShell\\7\\pwsh.exe", ProgramFiles),
-				vec!["-NoLogo"],
-			),
-			(
-				"Command Prompt",
-				format!("{}\\System32\\cmd.exe", SystemRoot),
-				vec![],
-			),
-			(
-				"Git Bash",
-				format!("{}\\Git\\bin\\bash.exe", ProgramFiles),
-				vec!["--login", "-i"],
-			),
-			(
-				"Git Bash (User)",
-				format!(
-					"{}\\Programs\\Git\\bin\\bash.exe",
-					std::env::var("LOCALAPPDATA").unwrap_or_else(|_| {
-						"C:\\Users\\User\\AppData\\Local".to_string()
-					})
-				),
-				vec!["--login", "-i"],
-			),
-			("WSL", format!("{}\\System32\\wsl.exe", SystemRoot), vec![]),
-			(
-				"MSYS2",
-				"C:\\msys64\\usr\\bin\\bash.exe".to_string(),
-				vec!["--login", "-i"],
-			),
-			(
-				"Cygwin",
-				"C:\\cygwin64\\bin\\bash.exe".to_string(),
-				vec!["--login", "-i"],
-			),
-		];
-
 		let mut IsFirstFound = true;
 
-		for (Name, Path, Args) in &WindowsShells {
-			if std::path::Path::new(Path).exists() {
+		for Row in Terminal::WindowsShells {
+			let Path = Terminal::WindowsPath(Row);
+
+			if std::path::Path::new(&Path).exists() {
 				Profiles.push(json!({
-					"args": Args,
+					"args": Row.Args,
 					"env": {},
 					"icon": "terminal",
 					"isDefault": IsFirstFound,
 					"path": Path,
-					"profileName": Name
+					"profileName": Row.Name
 				}));
 
 				IsFirstFound = false;

@@ -5,7 +5,8 @@
 //! - `Fn(<ApplicationDataDirectory>, <IsGlobalScope>, <WorkSpaceIdentifier>) ->
 //!   PathBuf`: returns `{AppData}/User/globalStorage.json` for global scope and
 //!   `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json` for
-//!   workspace scope.
+//!   workspace scope, reading every path fragment from
+//!   `Common::Profile::Layout`.
 //! - `MUST` sanitise the workspace identifier to alphanumeric characters,
 //!   hyphens and underscores, replacing other characters with `_`.
 //!
@@ -15,6 +16,8 @@
 //!   create it.
 
 use std::path::Path;
+
+use Common::Profile::Layout;
 
 use crate::dev_log;
 
@@ -27,10 +30,8 @@ pub fn Fn(
 
 	WorkSpaceIdentifier:&str,
 ) -> std::path::PathBuf {
-	let user_storage_base_path = ApplicationDataDirectory.join("User");
-
 	if IsGlobalScope {
-		let path = user_storage_base_path.join("globalStorage.json");
+		let path = ApplicationDataDirectory.join(Layout::GlobalStorageFile);
 
 		dev_log!(
 			"storage",
@@ -46,10 +47,10 @@ pub fn Fn(
 			"_",
 		);
 
-		let path = user_storage_base_path
-			.join("workspaceStorage")
+		let path = ApplicationDataDirectory
+			.join(Layout::WorkspaceStorageDir)
 			.join(&segment)
-			.join("storage.json");
+			.join(Layout::WorkspaceStorageFile);
 
 		dev_log!(
 			"storage",

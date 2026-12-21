@@ -162,15 +162,24 @@ pub async fn Fn(
 					Some(Window) => {
 						match Window.url() {
 							Ok(CurrentURL) => {
-								let NewURL = format!(
-									"{}/?{}",
-									CurrentURL.origin().unicode_serialization(),
-									url::form_urlencoded::Serializer::new(
+								// `tauri://localhost` has an opaque origin: `origin()`
+								// serialises as "null", so building the target from it
+								// produced `null/?folder=...` and navigation failed with
+								// "relative URL without a base". Mutate the current URL
+								// instead - same scheme/host/path, query `folder=<path>`.
+								let mut Target = CurrentURL.clone();
+
+								Target.set_query(Some(
+									&url::form_urlencoded::Serializer::new(
 										String::new(),
 									)
 									.append_pair("folder", &PathStr)
-									.finish()
-								);
+									.finish(),
+								));
+
+								Target.set_fragment(None);
+
+								let NewURL = Target.to_string();
 
 								dev_log!("folder", "navigating: {}", NewURL);
 

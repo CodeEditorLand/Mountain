@@ -4,10 +4,12 @@
 //!
 //! - `Fn() -> Result<Value, String>`: returns the default shell path as a JSON
 //!   string.
-//! - `MUST` prefer `$SHELL` on Unix, then `/bin/zsh`, `/bin/bash`, `/bin/sh`,
-//!   then `/bin/sh`.
+//! - `MUST` prefer `$SHELL` on Unix, then the shared
+//!   `Common::Probe::Terminal::UnixFallbackShells` order, then
+//!   `UnixShellFallback`.
 //! - `MUST` prefer installed PowerShell 7 on Windows, then stock Windows
-//!   PowerShell.
+//!   PowerShell; the paths come from the shared `Common::Probe::Terminal`
+//!   Windows profile rows.
 //!
 //! ## Limits
 //!
@@ -17,44 +19,37 @@
 //! - Never returns `Err`.
 
 use serde_json::{Value, json};
+use Common::Probe::Terminal;
 
 /// Returns the default shell path for the current platform.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
-		Ok(json!(std::env::var("SHELL").unwrap_or_else(|_| {
-			for Path in &["/bin/zsh", "/bin/bash", "/bin/sh"] {
+		Ok(json!(std::env::var(Terminal::ShellVariable).unwrap_or_else(|_| {
+			for Path in Terminal::UnixFallbackShells {
 				if std::path::Path::new(Path).exists() {
 					return Path.to_string();
 				}
 			}
 
-			"/bin/sh".to_string()
+			Terminal::UnixShellFallback.to_string()
 		})))
 	}
 
 	#[cfg(target_os = "windows")]
 	{
-		let SystemRoot = std::env::var("SystemRoot")
-			.unwrap_or_else(|_| "C:\\Windows".to_string());
-
-		let PwshPath = format!(
-			"{}\\PowerShell\\7\\pwsh.exe",
-			M!(std::env::var("ProgramFiles") |> Default)
-		);
+		let PwshPath =
+			Terminal::WindowsPathWithFallback(&Terminal::PowerShell7Row, "");
 
 		if std::path::Path::new(&PwshPath).exists() {
 			return Ok(json!(PwshPath));
 		}
 
-		Ok(json!(format!(
-			"{}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-			SystemRoot
-		)))
+		Ok(json!(Terminal::WindowsPath(&Terminal::PowerShellRow)))
 	}
 
 	#[cfg(not(any(unix, target_os = "windows")))]
 	{
-		Ok(json!("/bin/sh"))
+		Ok(json!(Terminal::UnixShellFallback))
 	}
 }

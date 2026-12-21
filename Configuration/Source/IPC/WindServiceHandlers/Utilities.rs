@@ -42,6 +42,9 @@ pub mod MetadataEncoding;
 /// Converts VS Code `URI` arguments to platform-native paths.
 pub mod PathExtraction;
 
+/// Decodes a file-write payload (string, byte array, `{ buffer }`) into bytes.
+pub mod BufferBytes;
+
 /// Persists recently-opened workspaces and files.
 pub mod RecentlyOpened;
 

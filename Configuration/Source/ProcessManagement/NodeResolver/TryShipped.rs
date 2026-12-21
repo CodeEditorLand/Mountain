@@ -2,10 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::Struct>`: tries the Tauri
-//!   resource `Node/bin/node` (`Node/node.exe` on Windows), then the same
-//!   relative path beside the executable, then a sibling `node`/`node.exe`
-//!   sidecar, returning the first existing layout with `NodeSource::Shipped`.
+//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::Struct>`: tries the
+//!   `Shipped` resource row of `Common::Probe::ToolInstall` (`Node/bin/node`,
+//!   `Node/node.exe` on Windows), then the same relative path beside the
+//!   executable, then the `ExecutableRelative` sidecar (`node`/`node.exe`),
+//!   returning the first existing layout with `NodeSource::Shipped`.
+//! - `MUST` read its relative paths from `Common::Probe::ToolInstall`, never a
+//!   local literal (mechanism: `ToolInstall::ShippedResource` and
+//!   `ToolInstall::ShippedSidecar`).
 //! - Refuses when all three layouts are missing by returning `None` (mechanism:
 //!   `exists()` checks).
 //!
@@ -13,19 +17,22 @@
 //!
 //! - Does not check the binary's version or executability.
 
+use Common::Probe::ToolInstall;
 use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 
-use crate::ProcessManagement::NodeResolver::{NodeSource, ResolvedNode};
+use crate::ProcessManagement::NodeResolver::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};
 
 /// Returns the first existing bundled or sidecar Node binary.
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
 ) -> Option<ResolvedNode::Struct> {
-	let RelativeToResource = if cfg!(target_os = "windows") {
-		"Node/node.exe"
-	} else {
-		"Node/bin/node"
-	};
+	let ExecutableName = NodeExecutableName::Fn();
+
+	let RelativeToResource = ToolInstall::ShippedResource(ExecutableName)?;
 
 	match ApplicationHandle
 		.path()
@@ -60,8 +67,8 @@ pub fn Fn<R:Runtime>(
 	// the main executable as `node` (not in a `Node/bin/` subdirectory).
 	// Matches `externalBin: ["Binary/node"]` in tauri.conf.json.
 
-	let SidecarNode = ExecutableDirectory
-		.join(if cfg!(target_os = "windows") { "node.exe" } else { "node" });
+	let SidecarNode =
+		ExecutableDirectory.join(ToolInstall::ShippedSidecar(ExecutableName)?);
 
 	if SidecarNode.exists() {
 		return Some(ResolvedNode::Struct {

@@ -146,8 +146,9 @@ async fn LaunchAndConnectAir(
 		.env("AIR_GRPC_BIND_ADDRESS", AirGRPCAddress)
 		.env(
 			"AIR_LOG_DIR",
-			std::env::var("AIR_LOG_DIR")
-				.unwrap_or_else(|_| "/tmp/air-log".to_string()),
+			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
+				format!("{}/air-log", Common::Probe::Scratch::Tmp)
+			}),
 		)
 		.stdin(std::process::Stdio::null())
 		.stdout(std::process::Stdio::piped())

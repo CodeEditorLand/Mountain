@@ -96,7 +96,7 @@ impl Keybinding::Trait for MountainEnvironment {
 					),
 				}
 			})?
-			.join("keybindings.json");
+			.join(Common::Profile::Layout::KeybindingsFile);
 
 		// Cache key: dynamic-entry revision plus the user file's metadata.
 		// A stat is far cheaper than reading and parsing the file, and a

@@ -2,10 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: tries `NVM_BIN/<node>`, then walks
-//!   `$NVM_DIR` (or `$HOME/.nvm`) `versions/node` and picks the
-//!   lexicographically largest `<version>/bin/<node>`, returning
+//! - `Fn() -> Option<ResolvedNode::Struct>`: tries the `Nvm` row of
+//!   `Common::Probe::ToolInstall` (`NVM_BIN/<node>`), then walks the
+//!   `NvmVersions` row (`$NVM_DIR` or `$HOME/.nvm`, then `versions/node`) and
+//!   picks the lexicographically largest `<version>/bin/<node>`, returning
 //!   `NodeSource::Nvm`.
+//! - `MUST` read its install roots from `Common::Probe::ToolInstall`, never a
+//!   local literal (mechanism: `ToolInstall::FirstDir` on `Nvm` and
+//!   `NvmVersions`).
 //! - Refuses missing `NVM_BIN`/`NVM_DIR`/`HOME` or no installed version by
 //!   returning `None` (mechanism: `Option`/`?` and `read_dir`).
 //!
@@ -17,6 +21,8 @@
 
 use std::path::PathBuf;
 
+use Common::Probe::ToolInstall;
+
 use crate::ProcessManagement::NodeResolver::{
 	NodeExecutableName,
 	NodeSource,
@@ -26,30 +32,18 @@ use crate::ProcessManagement::NodeResolver::{
 /// Returns nvm's active Node binary or the lexicographically largest installed
 /// one.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	match std::env::var("NVM_BIN") {
-		Ok(NvmBin) => {
-			let Candidate =
-				PathBuf::from(NvmBin).join(NodeExecutableName::Fn());
+	if let Some(ActiveBin) = ToolInstall::FirstDir(ToolInstall::Nvm) {
+		let Candidate = ActiveBin.join(NodeExecutableName::Fn());
 
-			if Candidate.exists() {
-				return Some(ResolvedNode::Struct {
-					Path:Candidate,
-					Source:NodeSource::Enum::Nvm,
-				});
-			}
-		},
-
-		Err(_) => {},
+		if Candidate.exists() {
+			return Some(ResolvedNode::Struct {
+				Path:Candidate,
+				Source:NodeSource::Enum::Nvm,
+			});
+		}
 	}
 
-	let NvmDir = std::env::var("NVM_DIR").ok().or_else(|| {
-		std::env::var("HOME").ok().map(|H| {
-			PathBuf::from(H).join(".nvm").to_string_lossy().into_owned()
-		})
-	})?;
-
-	let VersionsDirectory =
-		PathBuf::from(&NvmDir).join("versions").join("node");
+	let VersionsDirectory = ToolInstall::FirstDir(ToolInstall::NvmVersions)?;
 
 	let Entries = std::fs::read_dir(&VersionsDirectory).ok()?;
 

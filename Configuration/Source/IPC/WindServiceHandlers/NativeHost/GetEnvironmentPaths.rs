@@ -6,7 +6,8 @@
 //!   Result<Value, String>`: returns `userDataDir`, `logsPath`
 //!   (`<userDataDir>/logs/<SessionTimestamp>`), `homeDir`, `tmpDir`,
 //!   `builtinExtensionsPath` (first existing non-user extension scan path,
-//!   lossy string) and `devLog` (`Trace` env value or `null`); creates
+//!   lossy string) and `devLog` (`Trace` env value, owned by
+//!   `Common::Probe::Diagnostics::Variable_Trace`, or `null`); creates
 //!   `<logsPath>/window1` before returning.
 //! - `MUST` propagate `app_data_dir` and `home_dir` resolver failures as `Err`
 //!   rather than returning empty paths (mechanism: `Result` via
@@ -28,6 +29,7 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
+use Common::Probe::Diagnostics;
 
 /// Returns the resolved boot paths and creates the session log directory.
 ///
@@ -99,7 +101,8 @@ pub async fn Fn(
 		HomeDir.display()
 	);
 
-	let DevLogEnvironmentValue = M!(std::env::var("Trace") |> Default);
+	let DevLogEnvironmentValue =
+		M!(std::env::var(Diagnostics::Variable_Trace) |> Default);
 
 	Ok(json!({
 		"builtinExtensionsPath": BuiltinExtensions,

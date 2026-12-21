@@ -4,12 +4,14 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
 //!   `languageDetection:*`:
-//!   - `languageDetection:detectLanguage(content)`: `null` (no detection model
-//!     is configured in this host);
+//!   - `languageDetection:detectLanguage(content)`: ack
+//!     `LanguageDetection:DetectLanguage` (null value; no detection model is
+//!     configured in this host);
 //!   - `languageDetection:provideLanguageDetectionHints()`: `{ fileExtensions:
 //!     { extensions: [] } }` (no language hints);
 //!   - unknown `languageDetection:*` commands return `None`.
-//! - `MUST` return `null`/empty hints rather than guessing a language.
+//! - `MUST` return the null acknowledgement/empty hints rather than guessing a
+//!   language.
 //!
 //! ## Limits
 //!
@@ -25,7 +27,11 @@ pub fn Route(
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {
-		"languageDetection:detectLanguage" => Some(Ok(Value::Null)),
+		"languageDetection:detectLanguage" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"LanguageDetection:DetectLanguage",
+			)))
+		},
 
 		"languageDetection:provideLanguageDetectionHints" => {
 			Some(Ok(json!({ "fileExtensions": { "extensions": [] } })))

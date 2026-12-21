@@ -2,27 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: checks `/opt/homebrew/bin/node`,
-//!   `/usr/local/bin/node` and `/home/linuxbrew/.linuxbrew/bin/node` in order
-//!   and returns the first existing one with `NodeSource::Homebrew`.
+//! - `Fn() -> Option<ResolvedNode::Struct>`: checks the `Homebrew` rows of
+//!   `Common::Probe::ToolInstall` (`/opt/homebrew/bin`, `/usr/local/bin`,
+//!   `/home/linuxbrew/.linuxbrew/bin`) in order and returns the first existing
+//!   `<dir>/<node>` with `NodeSource::Homebrew`.
+//! - `MUST` read its candidate directories from `Common::Probe::ToolInstall`,
+//!   never a local list (mechanism:
+//!   `ToolInstall::Rows(ToolInstall::Homebrew)`).
 //! - Refuses when none exists by returning `None` (mechanism: `exists()`).
 //!
 //! ## Limits
 //!
 //! - Does not query `brew` or consider custom Homebrew prefixes.
 
-use std::path::PathBuf;
+use Common::Probe::ToolInstall;
 
-use crate::ProcessManagement::NodeResolver::{NodeSource, ResolvedNode};
+use crate::ProcessManagement::NodeResolver::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};
 
 /// Returns the first existing Homebrew Node binary.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	for Candidate in [
-		"/opt/homebrew/bin/node",
-		"/usr/local/bin/node",
-		"/home/linuxbrew/.linuxbrew/bin/node",
-	] {
-		let Path = PathBuf::from(Candidate);
+	for Row in ToolInstall::Rows(ToolInstall::Homebrew) {
+		let Path = ToolInstall::Dir(Row)?.join(NodeExecutableName::Fn());
 
 		if Path.exists() {
 			return Some(ResolvedNode::Struct {

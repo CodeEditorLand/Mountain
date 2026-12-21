@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> String`: returns the `Base::Const` value when set; otherwise
-//!   `$HOME/Library/Application Support/Land` on macOS,
-//!   `$HOME/.local/share/Land` on Linux, and `/tmp/Land` when `HOME` is unset
-//!   or the target OS has no arm.
+//!   `<Root::Resolve($HOME, MacAppSupport)>/Land` on macOS,
+//!   `<Root::Resolve($HOME, XdgData)>/Land` on Linux, and `<Scratch::Tmp>/Land`
+//!   when `HOME` is unset or the target OS has no arm.
 //!
 //! ## Limits
 //!
@@ -23,17 +23,31 @@ pub fn Fn() -> String {
 		None => {},
 	}
 
-	match std::env::var("HOME") {
+	match std::env::var(Common::Probe::ToolInstall::HomeEnv) {
 		Ok(Home) => {
+			let HomePath = std::path::Path::new(&Home);
+
 			#[cfg(target_os = "macos")]
-			return format!("{}/Library/Application Support/Land", Home);
+			return Common::Probe::Root::Resolve(
+				HomePath,
+				Common::Probe::Root::MacAppSupport,
+			)
+			.join(Common::Probe::Root::AppName)
+			.to_string_lossy()
+			.into_owned();
 
 			#[cfg(target_os = "linux")]
-			return format!("{}/.local/share/Land", Home);
+			return Common::Probe::Root::Resolve(
+				HomePath,
+				Common::Probe::Root::XdgData,
+			)
+			.join(Common::Probe::Root::AppName)
+			.to_string_lossy()
+			.into_owned();
 		},
 
 		Err(_) => {},
 	}
 
-	"/tmp/Land".to_string()
+	format!("{}/{}", Common::Probe::Scratch::Tmp, Common::Probe::Root::AppName)
 }

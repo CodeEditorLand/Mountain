@@ -53,6 +53,9 @@
 //! - `ResearchPreview` / `DebugREPL`: truthy enables `ResearchPreview!`.
 //! - `Trace=research` or `Trace=research-preview` enables `ResearchPreview!`
 //!   without the environment flag.
+//! - The variable spellings (`Trace`, `RUST_LOG`, `DebugLog`,
+//!   `ResearchPreview`) are owned by `Common::Probe::Diagnostics`; these gates
+//!   reference its constants rather than re-typing the literals.
 
 #[cfg(feature = "Telemetry")]
 use crate::Binary::Build::Telemetry::Constants;
@@ -85,7 +88,7 @@ pub fn EnvTruthy(Name:&str) -> bool {
 	feature = "Telemetry"
 ))]
 pub fn TraceAllows(Tag:&str, DefaultWhenUnset:bool) -> bool {
-	match std::env::var("Trace") {
+	match std::env::var(Common::Probe::Diagnostics::Variable_Trace) {
 		Err(_) => DefaultWhenUnset,
 
 		Ok(Value) => {
@@ -137,11 +140,13 @@ pub fn DebugEnabled(Tag:&str) -> bool {
 		return false;
 	}
 
-	if EnvTruthy("DebugLog") || TraceTagEnabled(Tag) {
+	if EnvTruthy(Common::Probe::Diagnostics::Variable_DebugLog)
+		|| TraceTagEnabled(Tag)
+	{
 		return true;
 	}
 
-	match std::env::var("RUST_LOG")
+	match std::env::var(Common::Probe::Diagnostics::Variable_RUST_LOG)
 		.ok()
 		.and_then(|Value| Value.parse::<log::LevelFilter>().ok())
 	{
@@ -164,7 +169,7 @@ pub fn ResearchPreviewEnabled() -> bool {
 		return false;
 	}
 
-	EnvTruthy("ResearchPreview")
+	EnvTruthy(Common::Probe::Diagnostics::Variable_ResearchPreview)
 		|| EnvTruthy("DebugREPL")
 		|| TraceTagEnabled("research-preview")
 		|| TraceTagEnabled("research")

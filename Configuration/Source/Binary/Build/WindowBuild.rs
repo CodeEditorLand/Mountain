@@ -9,7 +9,9 @@
 //!   otherwise the localhost URL), installs the diagnostic and Cmd+Z/Cmd+Y
 //!   initialization scripts, applies the macOS overlay titlebar or
 //!   Windows/Linux borderless decoration, and enables devtools hooks when
-//!   `Inspect` or `DebugServer` is set in debug builds.
+//!   `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`) or
+//!   `DebugServer` (`Common::Probe::DebugServer::Variable`) is set in debug
+//!   builds.
 //! - `FolderQuery() -> String`: returns `folder=<encoded>` from
 //!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
 //!   `Route::Initial_URL` turns it into the route-specific URL.
@@ -204,7 +206,7 @@ pub fn WindowBuild(
 	// external inspectors (Safari/Web Inspector) can attach.
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var("Inspect")
+		if std::env::var(Common::Probe::Diagnostics::Variable_Inspect)
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
 		{
@@ -214,7 +216,7 @@ pub fn WindowBuild(
 
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var("DebugServer")
+		if std::env::var(Common::Probe::DebugServer::Variable)
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
 		{

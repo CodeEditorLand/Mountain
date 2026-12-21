@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
-//!   `sharedWebContentExtractor:readImage` with `null` (no shared web content
-//!   extractor is available in this host) and returns `None` for every other
-//!   command.
-//! - `MUST` return `null` rather than fabricating image bytes.
+//!   `sharedWebContentExtractor:readImage` with the typed acknowledgement
+//!   `SharedWebContentExtractor:ReadImage` (yielding `null`; no shared web
+//!   content extractor is available in this host) and returns `None` for every
+//!   other command.
+//! - `MUST` acknowledge with `null` rather than fabricating image bytes.
 //!
 //! ## Limits
 //!
@@ -23,7 +24,11 @@ pub fn Route(
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {
-		"sharedWebContentExtractor:readImage" => Some(Ok(Value::Null)),
+		"sharedWebContentExtractor:readImage" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"SharedWebContentExtractor:ReadImage",
+			)))
+		},
 
 		_ => None,
 	}

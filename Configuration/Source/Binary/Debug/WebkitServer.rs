@@ -14,9 +14,10 @@
 //!   Cocoon-targeted requests proxy to `DebugServerPortCocoon` (default 9934).
 //! - Refuses release builds by not compiling (mechanism:
 //!   `#[cfg(debug_assertions)]` in `Debug.rs`), `DebugServer` off or unknown
-//!   values by not starting the listener (mechanism: `ParseMode`), and
-//!   malformed request lines/bodies or missing parameters with `io::Error` or
-//!   `400` JSON errors (mechanism: `Result`/`match`).
+//!   values by not starting the listener (mechanism:
+//!   `Common::Probe::DebugServer::Mode`), and malformed request lines/bodies or
+//!   missing parameters with `io::Error` or `400` JSON errors (mechanism:
+//!   `Result`/`match`).
 //!
 //! ## Limits
 //!
@@ -37,83 +38,11 @@ use once_cell::sync::Lazy;
 use serde_json::{Value, json};
 use tauri::{WebviewWindow, Wry};
 use url::Url;
+use Common::Probe::DebugServer;
 
 /// Global storage for the webview window used by the debug server.
 static Window:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
 	Lazy::new(|| Mutex::new(None));
-
-/// Parsed Mountain-layer activation mode. See module docs for the matrix.
-#[derive(Copy, Clone, Debug)]
-enum LayerMode {
-	/// Server disabled.
-	Off,
-
-	/// Mountain layer only.
-	Mountain,
-
-	/// Cocoon layer only; Mountain only stores the window.
-	Cocoon,
-
-	/// Both layers enabled.
-	Both,
-}
-
-/// Parses the `DebugServer` environment variable into a `LayerMode`, defaulting
-/// to `Off`.
-fn ParseMode() -> LayerMode {
-	match std::env::var("DebugServer").ok().as_deref().map(str::trim) {
-		None | Some("") | Some("0") | Some("false") | Some("off")
-		| Some("no") => LayerMode::Off,
-
-		Some(v) => {
-			let v = v.to_ascii_lowercase();
-
-			match v.as_str() {
-				"mountain" | "m" | "native" | "rust" => LayerMode::Mountain,
-
-				"cocoon" | "c" | "eh" | "extension-host" | "node" => {
-					LayerMode::Cocoon
-				},
-
-				"both" | "all" | "dual" => LayerMode::Both,
-
-				// Legacy compat: 1/true/on enables Mountain-only.
-				"1" | "true" | "on" | "yes" => LayerMode::Mountain,
-
-				_ => LayerMode::Off,
-			}
-		},
-	}
-}
-
-/// Returns `true` when the mode includes the Mountain layer.
-fn MountainEnabled(m:LayerMode) -> bool {
-	matches!(m, LayerMode::Mountain | LayerMode::Both)
-}
-
-/// Returns `true` when the mode includes the Cocoon layer.
-fn CocoonEnabled(m:LayerMode) -> bool {
-	matches!(m, LayerMode::Cocoon | LayerMode::Both)
-}
-
-/// Returns the Mountain listener port from `DebugServerPortMountain`, then
-/// `DebugServerPort`, defaulting to 9933.
-fn MountainPort() -> u16 {
-	std::env::var("DebugServerPortMountain")
-		.or_else(|_| std::env::var("DebugServerPort"))
-		.ok()
-		.and_then(|p| p.parse().ok())
-		.unwrap_or(9933)
-}
-
-/// Returns the Cocoon proxy port from `DebugServerPortCocoon`, defaulting to
-/// 9934.
-fn CocoonPort() -> u16 {
-	std::env::var("DebugServerPortCocoon")
-		.ok()
-		.and_then(|p| p.parse().ok())
-		.unwrap_or(9934)
-}
 
 /// Installs the Mountain-layer debug server and stores a reference to the
 /// renderer webview window. Called once during app setup in debug builds.
@@ -130,17 +59,17 @@ pub fn install(window:&WebviewWindow<Wry>) {
 	*guard = Some(Arc::new(window.clone()));
 	drop(guard);
 
-	let mode = ParseMode();
+	let mode = DebugServer::Mode();
 
-	if MountainEnabled(mode) {
+	if DebugServer::MountainEnabled(mode) {
 		std::thread::spawn(|| StartServer());
 	}
 
-	if CocoonEnabled(mode) {
+	if DebugServer::CocoonEnabled(mode) {
 		eprintln!(
 			"[WebkitDebug] Cocoon layer requested (port {}). Cocoon must \
 			 start its own listener.",
-			CocoonPort()
+			DebugServer::CocoonPort()
 		);
 	}
 }
@@ -148,7 +77,7 @@ pub fn install(window:&WebviewWindow<Wry>) {
 /// Main server loop listening for TCP connections; logs and returns when the
 /// listener cannot bind.
 fn StartServer() {
-	let port = MountainPort();
+	let port = DebugServer::MountainPort();
 
 	let listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", port)), l, e, {
 		eprintln!("[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}", port, e);
@@ -160,7 +89,7 @@ fn StartServer() {
 		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \
 		 (mode={:?})",
 		port,
-		ParseMode()
+		DebugServer::Mode()
 	);
 
 	for stream in listener.incoming() {
@@ -290,7 +219,7 @@ fn HandleConnection(
 						"command","vscode/diff","extensions(proxy)","layers"
 					],
 					"layer": "mountain",
-					"mode": format!("{:?}", ParseMode()),
+					"mode": format!("{:?}", DebugServer::Mode()),
 					"pid": std::process::id(),
 					"version": env!("CARGO_PKG_VERSION"),
 				}),
@@ -301,9 +230,9 @@ fn HandleConnection(
 			(
 				200,
 				json!({
-					"cocoon":   { "enabled": CocoonEnabled(ParseMode()),   "port": CocoonPort()   },
-					"mode": format!("{:?}", ParseMode()),
-					"mountain": { "enabled": MountainEnabled(ParseMode()), "port": MountainPort() },
+					"cocoon":   { "enabled": DebugServer::CocoonEnabled(DebugServer::Mode()),   "port": DebugServer::CocoonPort()   },
+					"mode": format!("{:?}", DebugServer::Mode()),
+					"mountain": { "enabled": DebugServer::MountainEnabled(DebugServer::Mode()), "port": DebugServer::MountainPort() },
 				}),
 			)
 		},
@@ -562,7 +491,7 @@ fn EvalJS(
 fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 	use std::net::{SocketAddr, TcpStream};
 
-	let port = CocoonPort();
+	let port = DebugServer::CocoonPort();
 
 	let addr = SocketAddr::from(([127, 0, 0, 1], port));
 

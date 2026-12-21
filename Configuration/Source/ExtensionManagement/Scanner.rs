@@ -26,8 +26,12 @@
 //!   it returns `Ok(Vec::new())`.
 //! - NLS resolution is best-effort; unresolved placeholders stay literal.
 //! - Later extensions overwrite earlier defaults for the same dotted key.
-//! - Denies top-level `types`, `out`, `node_modules`, `test`, `.vscode-test`
-//!   and `.git`, and test-only extensions unless `Test=1` or `Test=true`.
+//! - Denies the top-level directory names in
+//!   `Common::Probe::ExtensionScan::DenyList` and the test-only extensions in
+//!   `Common::Probe::ExtensionScan::TestOnlyExtensions` unless the `Test`
+//!   switch is enabled (`1` or `true`).
+//! - Reads the `Test` and `Lodge` environment keys and the `extensions` /
+//!   `.land` path segments from `Common::Probe::ExtensionScan`, never re-lists.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -39,6 +43,7 @@ use Common::{
 		ReadDirectory::Fn as ReadDirectory,
 		ReadFile::Fn as ReadFile,
 	},
+	Probe::ExtensionScan,
 };
 use futures::future::join_all;
 use serde_json::{Map, Value};
@@ -54,43 +59,20 @@ use crate::{
 	dev_log,
 };
 
-/// Directory names that are never extensions themselves even though they
-/// sit at the top level of `extensions/`. VS Code's shipped tree keeps
-/// TypeScript type declarations in `types/`, build output in `out/`, and a
-/// flat `node_modules/` for shared dependencies. Scanning into those emits
-/// noise like `[ExtensionScanner] Could not read package.json at
-/// .../out/package.json` on every boot; callers use `ExtensionScanDenyList` to
-/// skip them without losing the ability to scan *nested* `node_modules` inside
-/// a real extension (e.g. a language server's bundled deps).
-const ExtensionScanDenyList:&[&str] =
-	&["types", "out", "node_modules", "test", ".vscode-test", ".git"];
-
-/// Test-only extensions that only serve the upstream VS Code test harness.
-/// Excluded unless `Test=1` is set, because they
-/// pollute the registry with events nobody listens for and drag down boot
-/// time on every user session.
-const TestOnlyExtensions:&[&str] = &[
-	"vscode-api-tests",
-	"vscode-test-resolver",
-	"vscode-colorize-tests",
-	"vscode-colorize-perf-tests",
-	"vscode-notebook-tests",
-];
-
 /// Returns true when the `Test` environment variable enables test-only
 /// extensions (`1` or `true`).
 fn IncludeTestExtensions() -> bool {
-	matches!(std::env::var("Test").as_deref(), Ok("1") | Ok("true"))
+	ExtensionScan::IsEnabled(ExtensionScan::TestEnvKey)
 }
 
 /// Returns true when a top-level directory name is in the scan deny list.
 fn IsDeniedDirectory(Name:&str) -> bool {
-	ExtensionScanDenyList.iter().any(|Denied| *Denied == Name)
+	ExtensionScan::DenyList.iter().any(|Denied| *Denied == Name)
 }
 
 /// Returns true when an extension directory name is a test-only extension.
 fn IsTestOnlyExtension(Name:&str) -> bool {
-	TestOnlyExtensions.iter().any(|TestOnly| *TestOnly == Name)
+	ExtensionScan::TestOnlyExtensions.iter().any(|TestOnly| *TestOnly == Name)
 }
 
 /// Return `true` if the given scan path represents a user-writable extension
@@ -116,7 +98,7 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	));
 
 	// `${Lodge}` explicit override takes priority.
-	match std::env::var("Lodge") {
+	match std::env::var(ExtensionScan::LodgeEnvKey) {
 		Ok(Override) => {
 			if !Override.is_empty()
 				&& Normalised == std::path::PathBuf::from(&Override)
@@ -135,7 +117,7 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 
 	if Normalised
 		== crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-			.join("extensions")
+			.join(ExtensionScan::ExtensionsDirectoryName)
 	{
 		return true;
 	}
@@ -149,7 +131,11 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// a user-scope root so the classifier matches the scan-path config.
 	match dirs::home_dir() {
 		Some(Home) => {
-			if Normalised == Home.join(".land").join("extensions") {
+			if Normalised
+				== Home
+					.join(ExtensionScan::LegacyUserRoot)
+					.join(ExtensionScan::ExtensionsDirectoryName)
+			{
 				return true;
 			}
 		},

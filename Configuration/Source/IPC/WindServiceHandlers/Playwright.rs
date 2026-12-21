@@ -6,10 +6,12 @@
 //!   `playwright:*`:
 //!   - `__initialize`, `click`, `hover`, `drag`, `fill`, `select` ack
 //!     `Playwright:<Method>`;
-//!   - `screenshot`, `snapshot`, `evaluate` → `null` (no automation engine is
-//!     attached);
+//!   - `screenshot`, `snapshot`, `evaluate` ack `Playwright:Screenshot`,
+//!     `Playwright:Snapshot`, `Playwright:Evaluate` (each yielding `null`; no
+//!     automation engine is attached);
 //!   - unknown `playwright:*` commands return `None`.
-//! - `MUST` return `null` rather than fabricating screenshots or snapshots.
+//! - `MUST` acknowledge with `null` rather than fabricating screenshots or
+//!   snapshots.
 //!
 //! ## Limits
 //!
@@ -61,9 +63,23 @@ pub fn Route(
 			)))
 		},
 
-		"playwright:screenshot"
-		| "playwright:snapshot"
-		| "playwright:evaluate" => Some(Ok(Value::Null)),
+		"playwright:screenshot" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Screenshot",
+			)))
+		},
+
+		"playwright:snapshot" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Snapshot",
+			)))
+		},
+
+		"playwright:evaluate" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Playwright:Evaluate",
+			)))
+		},
 
 		_ => None,
 	}
@@ -85,6 +101,11 @@ mod Test {
 			Route("playwright:screenshot", &[])
 				.expect("screenshot arm")
 				.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
+			Route("playwright:snapshot", &[]).expect("snapshot arm").unwrap(),
 			Value::Null
 		);
 

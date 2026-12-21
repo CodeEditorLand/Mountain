@@ -9,10 +9,15 @@
 //!   userdata directories, memento hydration, environment/runtime creation,
 //!   status reporter, advanced features, Wind sync and async post-setup
 //!   services.
+//! - `MUST` seed `Common::Profile::Layout::TrustSettingKey` (`false`) into the
+//!   user settings file when absent so workspace trust does not disable in-repo
+//!   built-in extensions.
 //! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
-//! - `Disable=true` (env `Disable`, case-insensitive) skips the CloseRequested
-//!   intercept and the Cocoon/Air sidecar spawns; non-critical setup failures
-//!   are logged and startup continues.
+//! - `Disable=true` (env `Common::Probe::Diagnostics::Variable_Disable`,
+//!   case-insensitive) skips the CloseRequested intercept and the Cocoon/Air
+//!   sidecar spawns; non-critical setup failures are logged and startup
+//!   continues. `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`)
+//!   gates debug-build DevTools auto-open.
 //!
 //! ## Limits
 //!
@@ -41,7 +46,7 @@ use crate::Binary::Debug::WebkitServer;
 /// Code paths are NOT removed - just skipped at runtime so a clean
 /// `Disable=` env var (or `Disable=false`) restores stock behaviour.
 fn IsLandDisabled() -> bool {
-	std::env::var("Disable")
+	std::env::var(Common::Probe::Diagnostics::Variable_Disable)
 		.map(|Value| Value.eq_ignore_ascii_case("true"))
 		.unwrap_or(false)
 }
@@ -356,7 +361,7 @@ pub fn AppLifecycleSetup(
 	// work when needed.
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var("Inspect")
+		if std::env::var(Common::Probe::Diagnostics::Variable_Inspect)
 			.map(|Value| !Value.is_empty() && Value != "0")
 			.unwrap_or(false)
 		{
@@ -379,26 +384,16 @@ pub fn AppLifecycleSetup(
 
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var("DebugServer")
-			.map(|v| v != "0" && !v.is_empty())
-			.unwrap_or(false)
-		{
-			// DebugServer values: mountain | cocoon | both | 1 (= mountain,
-			// legacy). Mountain port: DebugServerPort or
-			// DebugServerPortMountain (default 9933). Cocoon port:
-			// DebugServerPortCocoon (default 9934) - started inside the
-			// Cocoon extension-host process from its own bootstrap path.
+		if Common::Probe::DebugServer::Active() {
+			// The DebugServer surface (mode aliases, variable names, default
+			// ports) lives in `Common::Probe::DebugServer`.
 			dev_log!(
 				"lifecycle",
-				"[Debug] [Webkit] DebugServer mode={} Mountain-port={} \
+				"[Debug] [Webkit] DebugServer mode={:?} Mountain-port={} \
 				 Cocoon-port={}",
-				std::env::var("DebugServer")
-					.unwrap_or_else(|_| "(unset)".into()),
-				std::env::var("DebugServerPortMountain")
-					.or_else(|_| std::env::var("DebugServerPort"))
-					.unwrap_or_else(|_| "9933".into()),
-				std::env::var("DebugServerPortCocoon")
-					.unwrap_or_else(|_| "9934".into())
+				Common::Probe::DebugServer::Mode(),
+				Common::Probe::DebugServer::MountainPort(),
+				Common::Probe::DebugServer::CocoonPort()
 			);
 
 			WebkitServer::install(
@@ -545,7 +540,7 @@ pub fn AppLifecycleSetup(
 
 		// Set GlobalMementoPath now that we know the real Tauri app data dir
 		let GlobalMementoFile =
-			AppDataDir.join("User/globalStorage/global.json");
+			AppDataDir.join(Common::Profile::Layout::GlobalStateFile);
 
 		{
 			let mut Path = app_state.GlobalMementoPath.lock();
@@ -662,12 +657,15 @@ pub fn AppLifecycleSetup(
 			// a personal editor, not a multi-user sandbox. Users can opt
 			// back in by flipping this key in their User/settings.json.
 			{
-				let SettingsPath = AppDataDir.join("User/settings.json");
+				let SettingsPath =
+					AppDataDir.join(Common::Profile::Layout::SettingsFile);
 
 				let Current = std::fs::read_to_string(&SettingsPath)
 					.unwrap_or_else(|_| "{}".to_string());
 
-				if !Current.contains("\"security.workspace.trust.enabled\"") {
+				let TrustKey = Common::Profile::Layout::TrustSettingKey;
+
+				if !Current.contains(&format!("\"{TrustKey}\"")) {
 					match serde_json::from_str::<serde_json::Value>(&Current) {
 						Ok(mut Parsed) => {
 							if !Parsed.is_object() {
@@ -677,8 +675,7 @@ pub fn AppLifecycleSetup(
 							match Parsed.as_object_mut() {
 								Some(Obj) => {
 									Obj.insert(
-										"security.workspace.trust.enabled"
-											.to_string(),
+										TrustKey.to_string(),
 										serde_json::Value::Bool(false),
 									);
 								},
@@ -695,9 +692,8 @@ pub fn AppLifecycleSetup(
 
 									dev_log!(
 										"lifecycle",
-										"[Lifecycle] [Dirs] Injected default \
-										 'security.workspace.trust.\
-										 enabled=false' into {}",
+										"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
+										TrustKey,
 										SettingsPath.display()
 									);
 								},

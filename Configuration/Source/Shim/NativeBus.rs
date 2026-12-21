@@ -51,6 +51,13 @@ pub async fn handle(
 ) -> Result<Value, String> {
 	match method {
 		// ── File System - direct tokio::fs ──
+		// `file:readdir` is matched before `file:read` because the wire name
+		// `file:read` is a prefix of `file:readdir`; the generic read arm must
+		// not swallow the directory listing.
+		m if m.starts_with(Store::Vocabulary::IPC::File_Readdir) => {
+			HandleFileReaddir(args).await
+		},
+
 		m if m.starts_with(Store::Vocabulary::IPC::File_Read) => {
 			HandleFileRead(args).await
 		},
@@ -69,10 +76,6 @@ pub async fn handle(
 
 		m if m.starts_with(Store::Vocabulary::IPC::File_Mkdir) => {
 			HandleFileMkdir(args).await
-		},
-
-		m if m.starts_with(Store::Vocabulary::IPC::File_Readdir) => {
-			HandleFileReaddir(args).await
 		},
 
 		// ── Terminal - direct PTY ──
@@ -136,20 +139,23 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 	Ok(json!({ "buffer": B64.encode(&bytes) }))
 }
 
-/// Writes the string at arg 1 to the path at arg 0 and returns `null`.
+/// Writes the content at arg 1 (decoded by `Utilities::BufferBytes`: string,
+/// byte array or `{ buffer }`) to the path at arg 0 and returns `null`.
 ///
 /// # Errors
 ///
-/// Returns `Err` when the path or contents are missing, or the write fails.
+/// Returns `Err` when the path or contents are missing or unsupported, or the
+/// write fails.
 async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
 	let contents = args
 		.get(1)
-		.and_then(|v| v.as_str())
 		.ok_or("file:write missing contents")?;
 
-	dev_log!("nativebus", "file:write {} ({} bytes)", path, contents.len());
+	let Bytes = crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(contents)?;
+
+	dev_log!("nativebus", "file:write {} ({} bytes)", path, Bytes.len());
 
 	// Create the parent directory best-effort, like the native `file:write`
 	// handler: VS Code's log service writes into `logs/<ts>/window1/output_*`
@@ -158,7 +164,7 @@ async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 		tokio::fs::create_dir_all(Parent).await.ok();
 	}
 
-	tokio::fs::write(&path, contents)
+	tokio::fs::write(&path, &Bytes)
 		.await
 		.map_err(|e| format!("file:write failed for {}: {}", path, e))?;
 

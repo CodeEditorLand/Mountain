@@ -21,27 +21,40 @@ use std::path::PathBuf;
 /// Upper bound on the size of `managed-settings.json` read into the process.
 pub const MaxSize:u64 = 1024 * 1024;
 
+/// The managed-settings file name.
+const ManagedFileName:&str = "managed-settings.json";
+
+/// The macOS managed-settings directory.
+const MacDirectory:&str = "/Library/Application Support/GitHubCopilot";
+
+/// The Linux managed-settings directory.
+const LinuxDirectory:&str = "/etc/github-copilot";
+
+/// The Windows vendor directory name.
+const WindowsVendor:&str = "GitHubCopilot";
+
+/// The Windows `ProgramFiles` fallback.
+const WindowsProgramFiles:&str = "C:\\Program Files";
+
 /// The platform's well-known managed-settings file path.
 pub fn ManagedFile() -> PathBuf {
 	#[cfg(target_os = "macos")]
 	{
-		PathBuf::from(
-			"/Library/Application Support/GitHubCopilot/managed-settings.json",
-		)
+		PathBuf::from(MacDirectory).join(ManagedFileName)
 	}
 
 	#[cfg(target_os = "linux")]
 	{
-		PathBuf::from("/etc/github-copilot/managed-settings.json")
+		PathBuf::from(LinuxDirectory).join(ManagedFileName)
 	}
 
 	#[cfg(target_os = "windows")]
 	{
 		std::env::var_os("ProgramFiles")
 			.map(PathBuf::from)
-			.unwrap_or_else(|| PathBuf::from("C:\\Program Files"))
-			.join("GitHubCopilot")
-			.join("managed-settings.json")
+			.unwrap_or_else(|| PathBuf::from(WindowsProgramFiles))
+			.join(WindowsVendor)
+			.join(ManagedFileName)
 	}
 
 	#[cfg(not(any(
@@ -50,6 +63,6 @@ pub fn ManagedFile() -> PathBuf {
 		target_os = "windows"
 	)))]
 	{
-		PathBuf::from("/etc/github-copilot/managed-settings.json")
+		PathBuf::from(LinuxDirectory).join(ManagedFileName)
 	}
 }

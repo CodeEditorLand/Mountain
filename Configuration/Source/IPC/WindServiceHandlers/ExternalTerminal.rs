@@ -10,8 +10,10 @@
 //!   `linux = TERMINAL` (default `/usr/bin/x-terminal-emulator`), `osx =
 //!   iTerm.app` when iTerm is installed else `Terminal.app`; empty values fall
 //!   back to the defaults.
-//! - `MUST` probe `COMSPEC`, `TERMINAL` and `/Applications/iTerm.app` (or
-//!   `/Applications/iTerm2.app`) on every call.
+//! - `MUST` probe `COMSPEC`, `TERMINAL` and the shared
+//!   `Common::Probe::Terminal::ITermProbes` on every call; the default
+//!   commands, bundle names and probe paths come from
+//!   `Common::Probe::Terminal`.
 //!
 //! ## Limits
 //!
@@ -20,6 +22,7 @@
 //! - Does not validate that the configured terminal exists or is executable.
 
 use serde_json::{Value, json};
+use Common::Probe::Terminal;
 
 /// Builds the `{ windows, linux, osx }` defaults from environment probes.
 pub fn Defaults_From(
@@ -32,14 +35,15 @@ pub fn Defaults_From(
 	let Windows = ComSpec
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
-		.unwrap_or("cmd.exe");
+		.unwrap_or(Terminal::DefaultWindowsCommand);
 
 	let Linux = Terminal
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
-		.unwrap_or("/usr/bin/x-terminal-emulator");
+		.unwrap_or(Terminal::DefaultLinuxCommand);
 
-	let Osx = if Has_ITerm { "iTerm.app" } else { "Terminal.app" };
+	let Osx =
+		if Has_ITerm { Terminal::ITermApp } else { Terminal::TerminalApp };
 
 	json!({ "linux": Linux, "osx": Osx, "windows": Windows })
 }
@@ -54,14 +58,19 @@ pub fn Route(
 		return None;
 	}
 
-	let ComSpec = std::env::var("COMSPEC").ok();
+	let ComSpec = std::env::var(Terminal::ComSpecVariable).ok();
 
-	let Terminal = std::env::var("TERMINAL").ok();
+	let TerminalCommand = std::env::var(Terminal::TerminalVariable).ok();
 
-	let Has_ITerm = std::path::Path::new("/Applications/iTerm.app").exists()
-		|| std::path::Path::new("/Applications/iTerm2.app").exists();
+	let Has_ITerm = Terminal::ITermProbes
+		.iter()
+		.any(|Path| std::path::Path::new(Path).exists());
 
-	Some(Ok(Defaults_From(ComSpec.as_deref(), Terminal.as_deref(), Has_ITerm)))
+	Some(Ok(Defaults_From(
+		ComSpec.as_deref(),
+		TerminalCommand.as_deref(),
+		Has_ITerm,
+	)))
 }
 
 #[cfg(test)]

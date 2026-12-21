@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<&'static str>`: resolves entries under
-//!   `~/Library/Application Support` whose name starts with `land.editor.` and
-//!   contains `mountain`.
+//! - `Fn() -> Option<&'static str>`: resolves entries under the macOS
+//!   app-support root (`Common::Probe::Root::MacAppSupport`) whose name starts
+//!   with `Common::Probe::Root::SegmentPrefix` and contains
+//!   `Common::Probe::Root::MountainSegment`.
 //! - `MUST` prefer an entry ending with the binary signature built from
 //!   `CARGO_PKG_NAME`, else return the first matching entry.
 //! - `MUST` cache the first resolved prefix in `Resolved` and stop retrying
@@ -15,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - The base path is macOS-specific (`~/Library/Application Support`); other
-//!   platforms return `None` unless that directory exists.
+//! - The base path is macOS-specific (`Common::Probe::Root::MacAppSupport`);
+//!   other platforms return `None` unless that directory exists.
 //! - A miss is retried on every call until a prefix resolves; there is no
 //!   backoff or attempt cap.
 //! - `Resolved` is never cleared; a wrong first match is permanent for the
@@ -35,8 +36,8 @@ static Resolved:OnceLock<String> = OnceLock::new();
 /// Guard allowing retries until the first successful resolution.
 static Retry:Mutex<bool> = Mutex::new(true);
 
-/// Resolve and cache the Mountain app-data directory under
-/// `~/Library/Application Support`, or return `None` when unavailable.
+/// Resolve and cache the Mountain app-data directory under the macOS
+/// app-support root, or return `None` when unavailable.
 pub fn Fn() -> Option<&'static str> {
 	match Resolved.get() {
 		Some(S) => {
@@ -126,11 +127,15 @@ fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 	Words.into_iter().filter(|Word| !Word.is_empty()).collect()
 }
 
-/// Scan the app-data base directory for a `land.editor.*mountain` entry,
-/// preferring one that ends with the binary signature.
+/// Scan the app-data base directory for a `SegmentPrefix*MountainSegment`
+/// entry, preferring one that ends with the binary signature.
 fn DetectAppDataPrefix() -> Option<String> {
-	let Base =
-		format!("{}/Library/Application Support", std::env::var("HOME").ok()?);
+	let Home = std::env::var(Common::Probe::ToolInstall::HomeEnv).ok()?;
+
+	let Base = Common::Probe::Root::Resolve(
+		std::path::Path::new(&Home),
+		Common::Probe::Root::MacAppSupport,
+	);
 
 	let Signature = BinarySignature();
 
@@ -143,18 +148,21 @@ fn DetectAppDataPrefix() -> Option<String> {
 
 				let Name = Name.to_string_lossy().into_owned();
 
-				if !Name.starts_with("land.editor.")
-					|| !Name.contains("mountain")
+				if !Name.starts_with(Common::Probe::Root::SegmentPrefix)
+					|| !Name.contains(Common::Probe::Root::MountainSegment)
 				{
 					continue;
 				}
 
+				let Candidate = Base.join(&Name);
+
 				if Name.ends_with(&Signature) {
-					return Some(format!("{}/{}", Base, Name));
+					return Some(Candidate.to_string_lossy().into_owned());
 				}
 
 				if FirstMatchingMountain.is_none() {
-					FirstMatchingMountain = Some(format!("{}/{}", Base, Name));
+					FirstMatchingMountain =
+						Some(Candidate.to_string_lossy().into_owned());
 				}
 			}
 		},
