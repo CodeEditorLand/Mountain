@@ -38,7 +38,6 @@ pub fn Order() -> &'static [&'static str] {
         "WindowUI",
         "Webview",
         "Debug",
-        "SCM",
         "Workspace",
         "Secrets",
         "Clipboard",
@@ -71,7 +70,6 @@ pub fn Declining(Name: &str) -> Option<bool> {
         "WindowUI" => Some(false),
         "Webview" => Some(false),
         "Debug" => Some(false),
-        "SCM" => Some(false),
         "Workspace" => Some(false),
         "Secrets" => Some(false),
         "Clipboard" => Some(false),
@@ -253,15 +251,6 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 crate::Track::Predicate::Enum::Unsupported(
                     String::from(
                         "crate :: EffectClaims :: Claims (\"Debug\") . contains (& MethodName)",
-                    ),
-                ),
-            )
-        }
-        "SCM" => {
-            Some(
-                crate::Track::Predicate::Enum::Unsupported(
-                    String::from(
-                        "crate :: EffectClaims :: Matches (\"SCM\" , MethodName)",
                     ),
                 ),
             )
@@ -512,14 +501,6 @@ pub fn Finding() -> &'static [(&'static str, &'static str, &'static str)] {
         ("Unresolved", "Debug", "Debug.Start"),
         ("Unresolved", "Debug", "Debug.RegisterConfigurationProvider"),
         ("Unresolved", "Debug", "Debug.Stop"),
-        ("Unresolved", "SCM", "$scm:createSourceControl"),
-        ("Unresolved", "SCM", "$scm:updateSourceControl"),
-        ("Unresolved", "SCM", "$scm:updateGroup"),
-        ("Unresolved", "SCM", "$scm:registerInputBox"),
-        ("Unresolved", "SCM", "vscode.diff"),
-        ("Unresolved", "SCM", "$scm:openDiff"),
-        ("Unresolved", "SCM", "git.openChange"),
-        ("Unresolved", "SCM", "git.openFile"),
         ("Unresolved", "Workspace", "applyEdit"),
         ("Unresolved", "Workspace", "showTextDocument"),
         ("Unresolved", "Workspace", "window.revealRange"),

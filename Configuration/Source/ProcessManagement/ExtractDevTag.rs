@@ -7,6 +7,9 @@
 //!   `A-Z`, `-`, `_`.
 //! - Refuses bare stdout, an empty tag, or a tag with any other character by
 //!   returning `None` (mechanism: `Option`/`?` and the character check).
+//! - Without the `DevLog` Cargo feature the parser compiles to a constant
+//!   `None`: the `[DEV:` literal does not survive into a product build, so
+//!   every Cocoon line falls back to the catch-all `cocoon` tag.
 //!
 //! ## Limits
 //!
@@ -15,6 +18,7 @@
 //! - Ignores any text after the closing `]`.
 
 /// Extracts and lowercases the `[DEV:<TAG>]` tag from a Cocoon stdout line.
+#[cfg(feature = "DevLog")]
 pub fn Fn(Line:&str) -> Option<String> {
 	let Stripped = Line.strip_prefix("[DEV:")?;
 
@@ -34,9 +38,14 @@ pub fn Fn(Line:&str) -> Option<String> {
 	Some(TagUpper.to_ascii_lowercase())
 }
 
+/// Without the `DevLog` feature no `[DEV:<TAG>]` line is recognised; the
+/// caller's catch-all `cocoon` tag applies to every line.
+#[cfg(not(feature = "DevLog"))]
+pub fn Fn(_Line:&str) -> Option<String> { None }
+
 /// Proves `Fn` strips known uppercase tags, rejects plain text, and rejects
 /// malformed or empty tags.
-#[cfg(test)]
+#[cfg(all(test, feature = "DevLog"))]
 mod Tests {
 	use super::Fn;
 

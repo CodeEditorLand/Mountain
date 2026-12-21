@@ -50,6 +50,12 @@ pub mod NowNano;
 
 pub mod SessionTimestamp;
 
+#[cfg(feature = "DevLog")]
+#[path = "DevLog/WriteToFile.rs"]
+pub mod WriteToFile;
+
+#[cfg(not(feature = "DevLog"))]
+#[path = "DevLog/WriteToFileStub.rs"]
 pub mod WriteToFile;
 
 /// Tag-gated dev log; the body is gated on the `DevLog` Cargo feature so a
