@@ -1020,7 +1020,7 @@ pub async fn mountain_ipc_invoke(
 		if ResultSender.send(Compositional::Trigger! {
 			Match: command.as_str(),
 
-			
+
 			Rows: {
 			// Electron-main channels the desktop workbench calls that have no
 			// Mountain backend: the browser-view service (no embedded browser
