@@ -585,11 +585,21 @@ fn Registry_Maps_Vanilla_Channels() {
 
 	assert_eq!(Registry::Prefix("localFilesystem"), Some("file"));
 
-	assert_eq!(Registry::Prefix("diagnostics"), Some("diagnostic"));
+	assert_eq!(Registry::Prefix("diagnostics"), Some("diagnostics"));
 
 	assert_eq!(Registry::Prefix("storage"), Some("storage"));
 
-	assert_eq!(Registry::Prefix("telemetryAppender"), Some("telemetry"));
+	assert_eq!(
+		Registry::Prefix("telemetryAppender"),
+		Some("telemetryAppender")
+	);
+
+	assert_eq!(Registry::Prefix("userDataSyncUtil"), Some("userDataSyncUtil"));
+
+	assert_eq!(
+		Registry::Prefix("IUserDataSyncResourceProviderService"),
+		Some("IUserDataSyncResourceProviderService")
+	);
 
 	assert_eq!(
 		Registry::Method("localFilesystem", "stat"),
@@ -597,8 +607,13 @@ fn Registry_Maps_Vanilla_Channels() {
 	);
 
 	assert_eq!(
-		Registry::Method("diagnostics", "log"),
-		Some("diagnostic:log".to_string())
+		Registry::Method("diagnostics", "getSystemInfo"),
+		Some("diagnostics:getSystemInfo".to_string())
+	);
+
+	assert_eq!(
+		Registry::Method("telemetryAppender", "log"),
+		Some("telemetryAppender:log".to_string())
 	);
 
 	assert!(Registry::Has_Channel("storage"));
