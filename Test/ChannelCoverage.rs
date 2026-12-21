@@ -4,16 +4,22 @@
 //!
 //! - `Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler`: every
 //!   `"prefix:method"` string literal in `Element/Wind/Source/IPC/Channel.ts`
-//!   whose prefix is a registered `Registry::CHANNELS` prefix is handled by
-//!   `DispatchMatch.rs`: the prefix has a `starts_with("prefix:")` arm, or the
-//!   exact command is a `Store::Vocabulary::IPC` constant value referenced by
-//!   an arm, or a literal `"prefix:method"` pattern exists.
+//!   whose prefix is a registered `Registry::CHANNELS` prefix is handled
+//!   method-exactly by Mountain's handler sources (`DispatchMatch.rs` plus
+//!   every `.rs` under `IPC/WindServiceHandlers/`): the exact
+//!   `"prefix:method"` literal appears, or the method is matched as a tuple
+//!   `("prefix", "method")`, or the bare `"method"` literal appears (module
+//!   `trim_start_matches` dispatch), or a referenced
+//!   `Store::Vocabulary::IPC` constant equals the command. The event-only
+//!   channel `profileStorageListener` (`onDidChange`) is allowed because its
+//!   `DispatchMatch` arm returns an explicit typed `Method not found
+//!   (event-only channel)`.
 //! - `MUST` check at least 280 Wind commands (guards against a vacuous pass).
 //!
 //! ## Limits
 //!
-//! - Text scan of `Channel.ts`, `DispatchMatch.rs` and `Vocabulary.rs`;
-//!   comments count as references.
+//! - Text scan of `Channel.ts`, `DispatchMatch.rs`, handler modules and
+//!   `Vocabulary.rs`; comments count as references.
 //! - Only commands whose prefix is registered in `Registry::CHANNELS` are
 //!   checked; unserved-prefix commands are ignored here (the
 //!   `Workbench_Requested_Channels_Are_Registered` gate covers channel
@@ -44,6 +50,12 @@ fn Commands(Text:&str) -> Vec<String> {
 		let mut End = Start;
 
 		while End < Bytes.len() && Bytes[End] != b'"' {
+			if Bytes[End] == b'\\' {
+				End += 2;
+
+				continue;
+			}
+
 			End += 1;
 		}
 
@@ -73,6 +85,7 @@ fn Commands(Text:&str) -> Vec<String> {
 }
 
 /// Every prefix with a `starts_with("prefix:")` guard in `Text`.
+#[allow(dead_code)]
 fn Starts_With_Prefixes(Text:&str) -> BTreeSet<String> {
 	let mut Out = BTreeSet::new();
 
@@ -152,6 +165,31 @@ fn Vocabulary(Text:&str) -> Vec<(String, String)> {
 	Out
 }
 
+/// Concatenates every `.rs` file under `Dir` (recursive).
+fn Handler_Sources(Dir:&Path) -> String {
+	let mut Out = String::new();
+
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return Out;
+	};
+
+	for Entry in Entries.flatten() {
+		let At = Entry.path();
+
+		if At.is_dir() {
+			Out.push_str(&Handler_Sources(&At));
+		} else if At.extension().is_some_and(|Extension| Extension == "rs") {
+			if let Ok(Text) = std::fs::read_to_string(&At) {
+				Out.push_str(&Text);
+
+				Out.push('\n');
+			}
+		}
+	}
+
+	Out
+}
+
 #[test]
 fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -168,6 +206,13 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 	)
 	.expect("DispatchMatch.rs");
 
+	let Sources = format!(
+		"{Dispatch}\n{}",
+		Handler_Sources(
+			&Root.join("Configuration/Source/IPC/WindServiceHandlers")
+		)
+	);
+
 	let Vocabulary_Text = std::fs::read_to_string(
 		Land.join("Substrate/Store/Source/Vocabulary.rs"),
 	)
@@ -175,8 +220,6 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 	let Served: BTreeSet<&str> =
 		Registry::CHANNELS.iter().map(|Row| Row.1).collect();
-
-	let Prefixes = Starts_With_Prefixes(&Dispatch);
 
 	let Values: std::collections::BTreeMap<String, String> =
 		Vocabulary(&Vocabulary_Text).into_iter().collect();
@@ -187,20 +230,20 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 	let mut Index = 0;
 
-	while let Some(Offset) = Dispatch[Index..].find(Const_Marker) {
+	while let Some(Offset) = Sources[Index..].find(Const_Marker) {
 		let Start = Index + Offset + Const_Marker.len();
 
-		let End = Dispatch[Start..]
+		let End = Sources[Start..]
 			.find(|Char:char| !(Char.is_ascii_alphanumeric() || Char == '_'))
 			.map(|Offset| Start + Offset)
-			.unwrap_or(Dispatch.len());
+			.unwrap_or(Sources.len());
 
-		Used_Constants.insert(Dispatch[Start..End].to_string());
+		Used_Constants.insert(Sources[Start..End].to_string());
 
 		Index = End;
 	}
 
-	let Literals:BTreeSet<String> = Commands(&Dispatch).into_iter().collect();
+	let Event_Only = Dispatch.contains("event-only channel");
 
 	let Wind_Commands = Commands(&Wind);
 
@@ -209,7 +252,7 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 	let mut Unhandled:Vec<String> = Vec::new();
 
 	for Command in Wind_Commands {
-		let Some((Prefix, _)) = Command.split_once(':') else {
+		let Some((Prefix, Method)) = Command.split_once(':') else {
 			continue;
 		};
 
@@ -219,9 +262,12 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 		Checked += 1;
 
-		let By_Prefix = Prefixes.contains(Prefix);
+		let By_Literal = Sources.contains(&format!("\"{Command}\""));
 
-		let By_Literal = Literals.contains(&Command);
+		let By_Tuple = Sources
+			.contains(&format!("(\"{Prefix}\", \"{Method}\")"));
+
+		let By_Method_Literal = Sources.contains(&format!("\"{Method}\""));
 
 		let By_Constant = Used_Constants.iter().any(|Name| {
 			Values
@@ -229,7 +275,15 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 				.is_some_and(|Value_| Value_ == &Command)
 		});
 
-		if !(By_Prefix || By_Literal || By_Constant) {
+		let By_Event_Only =
+			Event_Only && Prefix == "profileStorageListener";
+
+		if !(By_Literal
+			|| By_Tuple
+			|| By_Method_Literal
+			|| By_Constant
+			|| By_Event_Only)
+		{
 			Unhandled.push(Command);
 		}
 	}
