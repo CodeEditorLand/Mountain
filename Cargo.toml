@@ -332,3 +332,7 @@ path = "Test/RouteGenerated.rs"
 [[test]]
 name = "Grove"
 path = "Test/Grove.rs"
+
+[[test]]
+name = "FeatureGates"
+path = "Test/FeatureGates.rs"
