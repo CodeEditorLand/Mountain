@@ -82,14 +82,10 @@ default = [
 	# resolved `.env.Land*` values; keeping them out of `default` makes the
 	# build script the single authority for what compiles in.
 	"ExtensionHost",
-	# Route-branch gates: part of `default` so the product build compiles every
-	# branch; lean route builds omit the branches they never execute
-	# (`--no-default-features --features MistNative,RouteServer`, ...).
-	"RouteServer",
-	"RouteWindow",
-	"RouteEmbedded",
-	"RouteIpc",
-	"RouteCocoon",
+	# Route-branch gates are emitted by Build.rs from the resolved preset
+	# (`Route::Preset_Row` -> `Emit_Route_Features`), so the build script is
+	# the single authority for which branch compiles in; a plain `cargo
+	# build/test` with no `LandPreset` gets all five.
 ]
 AirIntegration = ["dep:Air"]
 Debug = []
