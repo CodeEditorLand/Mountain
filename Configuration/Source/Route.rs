@@ -1017,6 +1017,68 @@ pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 	Features
 }
 
+/// The runtime path a build takes for `Route`, named after the variant
+/// campaign families:
+///
+/// - `electron-service` (R7): `Shell=Electron` - no Tauri window; the Electron
+///   host owns the renderer and the `ElectronIPC` transport.
+/// - `headless-service` (R33, HeadlessWorker): `Shell=Node` or
+///   `Workbench=None` - no window; Vine gRPC/Cocoon (when `RouteCocoon`) and
+///   Air run as the service.
+/// - `server-window` (R2): `Workbench=Server` - `ServerManagement` launches the
+///   vanilla Node server and the window loads its URL.
+/// - `remote-window` (R12): `Workbench=RemoteWeb` - the window loads
+///   `LandRemoteURL` (then server URL, then localhost fallback).
+/// - `embedded-window` (R30/R31): `Workbench=Embedded` - the window loads
+///   `WebviewUrl::App("index.html")` from the bundled assets.
+/// - `worker-window` (R10): `ExtensionHost=WebWorker` - window + localhost
+///   shims + channel server, no Cocoon sidecar.
+/// - `static-window` (R4): `Workbench=Static`, `ExtensionHost=None` - window +
+///   localhost shims + channel server, no extension host.
+/// - `ipc-window` (R5): remaining Tauri window routes that serve the R5
+///   channel server (`Uses_Channel_Server`).
+/// - `window`: any other Tauri window route.
+pub fn Runtime_Path(Route:&Struct) -> &'static str {
+	if Route.Shell == Shell::Enum::Electron {
+		return "electron-service";
+	}
+
+	if Route.Shell == Shell::Enum::Node
+		|| Route.Workbench == Workbench::Enum::None
+	{
+		return "headless-service";
+	}
+
+	if Server_Branch(Route) {
+		return "server-window";
+	}
+
+	if Route.Workbench == Workbench::Enum::RemoteWeb {
+		return "remote-window";
+	}
+
+	if Embedded_Branch(Route) {
+		return "embedded-window";
+	}
+
+	if Route.ExtensionHost == ExtensionHost::Enum::WebWorker {
+		return "worker-window";
+	}
+
+	if Route.Workbench == Workbench::Enum::Static
+		&& Route.ExtensionHost == ExtensionHost::Enum::None
+		&& Uses_Channel_Server(Route)
+	{
+		return "static-window";
+	}
+
+	if Uses_Channel_Server(Route) {
+		return "ipc-window";
+	}
+
+	"window"
+}
+
 /// Whether the route needs Mountain's localhost HTTP plugin (`Shell=Tauri`
 /// with `Static`, `Sky` or `Bundled` workbench); `Embedded` loads Tauri assets,
 /// `Server` loads the Node server URL, and Browser/Node/Electron shells have no

@@ -472,6 +472,14 @@ pub fn Fn() {
 			crate::Route::Describe(&Route)
 		);
 
+		dev_log!(
+			"lifecycle",
+
+			"[Boot] [Route] path={}",
+
+			crate::Route::Runtime_Path(&Route)
+		);
+
 		// ---------------------------------------------------------------------
 		// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 		// Constants so spawned children (Cocoon Node, Sky webview)

@@ -578,3 +578,239 @@ fn Required_Features_Cover_Route_Branches() {
 		vec!["RouteCocoon"]
 	);
 }
+
+#[test]
+fn Variant_Campaign_Features_And_Runtime_Paths() {
+	// (preset, runtime path, required features, opens window, spawns cocoon,
+	// channel server, localhost plugin, shims, server branch, embedded branch)
+	type Case = (
+		&'static str,
+		&'static str,
+		&'static [&'static str],
+		bool,
+		bool,
+		bool,
+		bool,
+		bool,
+		bool,
+		bool,
+	);
+
+	let Cases:[Case; 9] = [
+		(
+			"Server",
+			"server-window",
+			&["RouteServer", "RouteWindow"],
+			true,
+			false,
+			false,
+			false,
+			false,
+			true,
+			false,
+		),
+		(
+			"Ipc",
+			"ipc-window",
+			&["RouteWindow", "RouteIpc", "RouteCocoon"],
+			true,
+			true,
+			true,
+			true,
+			true,
+			false,
+			false,
+		),
+		(
+			"Embedded",
+			"embedded-window",
+			&[
+				"RouteWindow",
+				"RouteEmbedded",
+				"RouteIpc",
+				"RouteCocoon",
+			],
+			true,
+			true,
+			true,
+			false,
+			true,
+			false,
+			true,
+		),
+		(
+			"Minimal",
+			"embedded-window",
+			&["RouteWindow", "RouteEmbedded", "RouteIpc"],
+			true,
+			false,
+			true,
+			false,
+			true,
+			false,
+			true,
+		),
+		(
+			"Headless",
+			"headless-service",
+			&["RouteCocoon"],
+			false,
+			true,
+			false,
+			false,
+			false,
+			false,
+			false,
+		),
+		(
+			"Worker",
+			"worker-window",
+			&["RouteWindow", "RouteIpc"],
+			true,
+			false,
+			true,
+			true,
+			true,
+			false,
+			false,
+		),
+		(
+			"Remote",
+			"remote-window",
+			&["RouteWindow"],
+			true,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+		),
+		(
+			"Electron",
+			"electron-service",
+			&[],
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+		),
+		(
+			"Static",
+			"static-window",
+			&["RouteWindow", "RouteIpc"],
+			true,
+			false,
+			true,
+			true,
+			true,
+			false,
+			false,
+		),
+	];
+
+	for (
+		Name,
+		Path,
+		Features,
+		Window,
+		Cocoon,
+		Channel,
+		Localhost,
+		Shims,
+		Server,
+		Embedded,
+	) in Cases
+	{
+		let Route =
+			Preset(Name).unwrap_or_else(|| panic!("{Name}: preset missing"));
+
+		assert_eq!(Validate(&Route), Ok(()), "{Name}: route must validate");
+
+		assert_eq!(Route::Runtime_Path(&Route), Path, "{Name}: runtime path");
+
+		assert_eq!(
+			Route::Required_Features(&Route),
+			Features,
+			"{Name}: required features"
+		);
+
+		assert_eq!(
+			Route::Opens_Window(&Route),
+			Window,
+			"{Name}: opens window"
+		);
+
+		assert_eq!(
+			Route::Spawns_Cocoon(&Route),
+			Cocoon,
+			"{Name}: spawns cocoon"
+		);
+
+		assert_eq!(
+			Route::Uses_Channel_Server(&Route),
+			Channel,
+			"{Name}: channel server"
+		);
+
+		assert_eq!(
+			Route::Uses_Localhost(&Route),
+			Localhost,
+			"{Name}: localhost plugin"
+		);
+
+		assert_eq!(Route::Uses_Shims(&Route), Shims, "{Name}: shims");
+
+		assert_eq!(
+			Route::Server_Branch(&Route),
+			Server,
+			"{Name}: server branch"
+		);
+
+		assert_eq!(
+			Route::Embedded_Branch(&Route),
+			Embedded,
+			"{Name}: embedded branch"
+		);
+	}
+
+	// Embedded/Minimal window target is WebviewUrl::App (empty Initial_URL).
+	for Name in ["Embedded", "Minimal"] {
+		let Route = Preset(Name).unwrap();
+
+		assert_eq!(
+			Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
+			"",
+			"{Name}: embedded target uses WebviewUrl::App"
+		);
+	}
+
+	// Server loads the vanilla server URL; Remote prefers LandRemoteURL.
+	let Server = Preset("Server").unwrap();
+
+	assert_eq!(
+		Route::Initial_URL(
+			&Server,
+			"http://localhost:4000",
+			"http://127.0.0.1:9000/",
+			""
+		),
+		"http://127.0.0.1:9000/"
+	);
+
+	let Remote = Preset("Remote").unwrap();
+
+	assert_eq!(
+		Route::Initial_URL_With(
+			&Remote,
+			"http://localhost:4000",
+			"",
+			"https://remote.example/",
+			""
+		),
+		"https://remote.example/"
+	);
+}

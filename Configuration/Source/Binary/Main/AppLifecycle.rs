@@ -269,9 +269,25 @@ pub fn AppLifecycleSetup(
 				);
 			}
 		} else {
+			let Path = crate::Route::Runtime_Path(&Route);
+
 			dev_log!(
 				"lifecycle",
-				"[Route] Workbench=None (headless): main window SKIPPED"
+				"[Route] path={} (Shell={}, Workbench={}): main window \
+				 SKIPPED{}",
+				Path,
+				crate::Route::Shell::As_Str(Route.Shell),
+				crate::Route::Workbench::As_Str(Route.Workbench),
+				match Path {
+					"electron-service" =>
+						" (Electron host owns the renderer and ElectronIPC \
+						 transport)",
+
+					"headless-service" =>
+						" (headless service: Vine gRPC/Cocoon + Air only)",
+
+					_ => "",
+				}
 			);
 
 			None
