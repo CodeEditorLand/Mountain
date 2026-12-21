@@ -456,23 +456,24 @@ fn Initial_URL_Follows_The_Route() {
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 
-	let Embedded = Preset("Embedded").expect("embedded");
-
 	assert_eq!(
-		Initial_URL(&Embedded, "http://localhost:4000", "", "folder=%2Ftmp"),
+		Initial_URL(
+			&Preset("Embedded").expect("embedded"),
+			"http://localhost:4000",
+			"",
+			"folder=%2Ftmp"
+		),
 		""
 	);
 }
 
 #[test]
 fn Server_Args_And_URL() {
-	let Args = Mountain::ProcessManagement::ServerManagement::Args(
-		8129,
-		std::path::Path::new("/tmp/land-server"),
-	);
-
 	assert_eq!(
-		Args,
+		Mountain::ProcessManagement::ServerManagement::Args(
+			8129,
+			std::path::Path::new("/tmp/land-server"),
+		),
 		vec![
 			"--start-server".to_string(),
 			"--host".to_string(),
@@ -792,11 +793,9 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		"http://127.0.0.1:9000/"
 	);
 
-	let Remote = Preset("Remote").unwrap();
-
 	assert_eq!(
 		Route::Initial_URL_With(
-			&Remote,
+			&Preset("Remote").unwrap(),
 			"http://localhost:4000",
 			"",
 			"https://remote.example/",

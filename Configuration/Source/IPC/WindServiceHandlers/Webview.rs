@@ -128,10 +128,10 @@ pub(crate) fn State_Route(
 ) -> Option<Result<Value, String>> {
 	match Command {
 		"webview:setIgnoreMenuShortcuts" => {
-			let Flag =
-				Arguments.first().and_then(Value::as_bool).unwrap_or(false);
-
-			Ignore_Menu_Shortcuts_Flag.store(Flag, Ordering::Relaxed);
+			Ignore_Menu_Shortcuts_Flag.store(
+				Arguments.first().and_then(Value::as_bool).unwrap_or(false),
+				Ordering::Relaxed,
+			);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"Webview:MenuShortcuts",
@@ -139,10 +139,10 @@ pub(crate) fn State_Route(
 		},
 
 		"webview:setContextMenuVisible" => {
-			let Flag =
-				Arguments.first().and_then(Value::as_bool).unwrap_or(false);
-
-			Context_Menu_Visible_Flag.store(Flag, Ordering::Relaxed);
+			Context_Menu_Visible_Flag.store(
+				Arguments.first().and_then(Value::as_bool).unwrap_or(false),
+				Ordering::Relaxed,
+			);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"Webview:ContextMenu",

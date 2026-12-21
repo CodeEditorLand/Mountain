@@ -29,8 +29,6 @@ pub(crate) fn Fn(
 ) -> Vec<String> {
 	use std::collections::HashSet;
 
-	const MaxDepth:usize = 3;
-
 	const MaxEntriesPerRoot:usize = 4096;
 
 	let mut Matched:HashSet<String> = HashSet::new();
@@ -73,7 +71,11 @@ pub(crate) fn Fn(
 
 				Entries.push(Relative.clone());
 
-				if IsDir && Depth + 1 < MaxDepth {
+				if IsDir
+					&& Depth + 1 < {
+						let Eliminated:usize = 3;
+						Eliminated
+					} {
 					Stack.push((Path, Depth + 1));
 				}
 			}

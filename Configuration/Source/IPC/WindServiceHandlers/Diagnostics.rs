@@ -50,11 +50,8 @@ pub fn Route(
 		"diagnostics:getSystemInfo" => {
 			let (Total, Used, Free, _) = Memory().unwrap_or((0, 0, 0, 0));
 
-			let CPUs =
-				sysinfo::System::new().map(|Sys| Sys.cpus().len()).unwrap_or(0);
-
 			Some(Ok(json!({
-				"cpus": CPUs,
+				"cpus": sysinfo::System::new().map(|Sys| Sys.cpus().len()).unwrap_or(0),
 				"memory": {
 					"freeBytes": Free,
 					"totalBytes": Total,
@@ -75,7 +72,15 @@ pub fn Route(
 			let (Total, Used, Free, Available) =
 				Memory().unwrap_or((0, 0, 0, 0));
 
-			let Resident = sysinfo::get_current_pid()
+			Some(Ok(json!({
+				"memory": {
+					"availableBytes": Available,
+					"freeBytes": Free,
+					"totalBytes": Total,
+					"usedBytes": Used,
+				},
+				"process": {
+					"memoryBytes": sysinfo::get_current_pid()
 				.ok()
 				.and_then(|PID| {
 					let mut Sys = sysinfo::System::new().ok()?;
@@ -87,17 +92,7 @@ pub fn Route(
 
 					Sys.process(PID).map(|Process| Process.memory())
 				})
-				.unwrap_or(0);
-
-			Some(Ok(json!({
-				"memory": {
-					"availableBytes": Available,
-					"freeBytes": Free,
-					"totalBytes": Total,
-					"usedBytes": Used,
-				},
-				"process": {
-					"memoryBytes": Resident,
+				.unwrap_or(0),
 					"pid": std::process::id(),
 				},
 			})))

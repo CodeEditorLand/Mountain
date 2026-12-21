@@ -218,11 +218,11 @@ pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 			*Pos += Length;
 
-			let Text = std::str::from_utf8(Slice)
-				.map_err(|Error| format!("vql: invalid utf8: {Error}"))?
-				.to_string();
-
-			Ok(Value::String(Text))
+			Ok(Value::String(
+				std::str::from_utf8(Slice)
+					.map_err(|Error| format!("vql: invalid utf8: {Error}"))?
+					.to_string(),
+			))
 		},
 
 		DataType::Buffer | DataType::VSBuffer => {
@@ -262,23 +262,19 @@ pub fn Deserialize(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 			*Pos += Length;
 
-			let Text = std::str::from_utf8(Slice).map_err(|Error| {
-				format!("vql: invalid object utf8: {Error}")
-			})?;
-
-			let JSON:serde_json::Value =
-				serde_json::from_str(Text).map_err(|Error| {
-					format!("vql: invalid object json: {Error}")
-				})?;
-
-			Ok(Value::Object(JSON))
+			Ok(Value::Object({
+				let Eliminated:serde_json::Value =
+					serde_json::from_str(std::str::from_utf8(Slice).map_err(
+						|Error| format!("vql: invalid object utf8: {Error}"),
+					)?)
+					.map_err(|Error| {
+						format!("vql: invalid object json: {Error}")
+					})?;
+				Eliminated
+			}))
 		},
 
-		DataType::Int => {
-			let Number = Read_Varint(Bytes, Pos)?;
-
-			Ok(Value::Int(Number as i64))
-		},
+		DataType::Int => Ok(Value::Int(Read_Varint(Bytes, Pos)? as i64)),
 
 		Other => Err(format!("vql: unknown data type {Other}")),
 	}
@@ -305,13 +301,14 @@ pub fn Read_Frame(Bytes:&[u8]) -> Result<(Value, Value), String> {
 
 	let Header = Deserialize(Bytes, &mut Pos)?;
 
-	let Body = if Pos >= Bytes.len() {
-		Value::Undefined
-	} else {
-		Deserialize(Bytes, &mut Pos)?
-	};
-
-	Ok((Header, Body))
+	Ok((
+		Header,
+		if Pos >= Bytes.len() {
+			Value::Undefined
+		} else {
+			Deserialize(Bytes, &mut Pos)?
+		},
+	))
 }
 
 /// Maps a JSON value to its VQL form the way JS `serialize` would encode it.

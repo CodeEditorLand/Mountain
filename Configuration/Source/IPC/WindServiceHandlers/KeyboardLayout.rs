@@ -126,9 +126,10 @@ mod Test {
 
 		assert_eq!(Mac["keyboardMapping"], json!({}));
 
-		let German = Info_From("", "de_DE.UTF-8");
-
-		assert_eq!(German["keyboardLayoutInfo"]["layout"], json!("de"));
+		assert_eq!(
+			Info_From("", "de_DE.UTF-8")["keyboardLayoutInfo"]["layout"],
+			json!("de")
+		);
 
 		let Default = Info_From("", "");
 

@@ -301,11 +301,13 @@ fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 	for Surface in Tiles {
 		assert!(Mountain::Tile::Known(Surface), "{Surface}");
 
-		let Result = Mountain::Tile::Handle(Surface, r#"["x"]"#)
-			.expect("manual tile")
-			.expect("tile result");
-
-		assert!(!Result.is_empty(), "{Surface}");
+		assert!(
+			!Mountain::Tile::Handle(Surface, r#"["x"]"#)
+				.expect("manual tile")
+				.expect("tile result")
+				.is_empty(),
+			"{Surface}"
+		);
 	}
 
 	assert!(Mountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
@@ -469,15 +471,13 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 		.find(|Item| Item.Surface == "VSCodeAPI/debug/addBreakpoints")
 		.expect("native handler");
 
-	let Native =
+	assert_eq!(
 		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			Handler.Surface,
 			Handler.Args,
 		)
-		.expect("native replay");
-
-	assert_eq!(
-		Native, Handler.Result,
+		.expect("native replay"),
+		Handler.Result,
 		"native replay must keep precedence over Relay"
 	);
 
@@ -521,12 +521,11 @@ fn Every_Generated_Surface_Has_An_Owner() {
 	let mut Count = 0usize;
 
 	for Row in Mountain::Generated::Index::Surfaces::SURFACES {
-		let Owned = Mountain::Tile::Known(Row.Surface)
-			|| Row.Surface.starts_with(Mountain::RPC::Family::PREFIX)
-			|| Mountain::Relay::Handle(Row.Surface, "[]").is_some();
-
 		assert!(
-			Owned || Row.Provider == "Native",
+			(Mountain::Tile::Known(Row.Surface)
+				|| Row.Surface.starts_with(Mountain::RPC::Family::PREFIX)
+				|| Mountain::Relay::Handle(Row.Surface, "[]").is_some())
+				|| Row.Provider == "Native",
 			"{} ({}) has no tile owner",
 			Row.Surface,
 			Row.Provider
@@ -576,9 +575,9 @@ fn Tile_Dispatch_Is_The_Runtime_Boundary() {
 
 #[test]
 fn Tile_Path_Scheme_Round_Trips_Manual_Files() {
-	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	let Errors = Mountain::Tile::Path_Errors(Root);
+	let Errors = Mountain::Tile::Path_Errors(std::path::Path::new(env!(
+		"CARGO_MANIFEST_DIR"
+	)));
 
 	assert!(Errors.is_empty(), "{Errors:?}");
 }

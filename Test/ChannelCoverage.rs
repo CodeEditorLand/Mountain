@@ -96,9 +96,9 @@ fn Starts_With_Prefixes(Text:&str) -> BTreeSet<String> {
 		let Start = Index + Offset + Marker.len();
 
 		if let Some(End) = Text[Start..].find('"') {
-			let Literal = &Text[Start..Start + End];
-
-			if let Some((Prefix, _)) = Literal.split_once(':') {
+			if let Some((Prefix, _)) =
+				(&Text[Start..Start + End]).split_once(':')
+			{
 				Out.insert(Prefix.to_string());
 			}
 
@@ -154,9 +154,7 @@ fn Vocabulary(Text:&str) -> Vec<(String, String)> {
 			break;
 		};
 
-		let Value_ = Text[Value_Start..Value_Start + End].to_string();
-
-		Out.push((Name, Value_));
+		Out.push((Name, Text[Value_Start..Value_Start + End].to_string()));
 
 		Index = Value_Start + End + 1;
 	}
@@ -264,22 +262,15 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 		let By_Literal = Sources.contains(&format!("\"{Command}\""));
 
-		let By_Tuple =
-			Sources.contains(&format!("(\"{Prefix}\", \"{Method}\")"));
-
-		let By_Method_Literal = Sources.contains(&format!("\"{Method}\""));
-
 		let By_Constant = Used_Constants.iter().any(|Name| {
 			Values.get(Name).is_some_and(|Value_| Value_ == &Command)
 		});
 
-		let By_Event_Only = Event_Only && Prefix == "profileStorageListener";
-
 		if !(By_Literal
-			|| By_Tuple
-			|| By_Method_Literal
+			|| Sources.contains(&format!("(\"{Prefix}\", \"{Method}\")"))
+			|| Sources.contains(&format!("\"{Method}\""))
 			|| By_Constant
-			|| By_Event_Only)
+			|| (Event_Only && Prefix == "profileStorageListener"))
 		{
 			Unhandled.push(Command);
 		}

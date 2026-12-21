@@ -35,11 +35,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			let Payload = (Arguments)
-				.get(1)
-				.cloned()
-				.unwrap_or(::serde_json::Value::Null);
-
 			// Boot-race guard: the renderer can dispatch `cocoon:request`
 			// before Cocoon's gRPC handshake completes. 5000 ms
 			// chosen because the bundled-electron boot trace shows
@@ -54,7 +49,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			crate::Vine::Client::SendRequest::Fn(
 				"cocoon-main",
 				Method.clone(),
-				Payload,
+				(Arguments)
+					.get(1)
+					.cloned()
+					.unwrap_or(::serde_json::Value::Null),
 				30_000,
 			)
 			.await

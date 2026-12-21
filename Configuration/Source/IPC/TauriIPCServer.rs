@@ -1254,7 +1254,7 @@ impl PermissionManager {
 	/// Seed the seven standard permissions and the `user`/`developer`/`admin`
 	/// roles. Idempotent: duplicate inserts are ignored.
 	pub fn Seed_Defaults(&self) {
-		let standard_permissions = [
+		for (name, description) in [
 			("file.read", "Read file operations"),
 			("file.write", "Write file operations"),
 			("config.read", "Read configuration"),
@@ -1262,9 +1262,7 @@ impl PermissionManager {
 			("storage.read", "Read storage"),
 			("storage.write", "Write storage"),
 			("system.external", "Access external system resources"),
-		];
-
-		for (name, description) in standard_permissions {
+		] {
 			let _ = self.permissions.insert(
 				name.to_string(),
 				Permission {

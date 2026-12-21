@@ -327,10 +327,10 @@ fn ParseModelChangeBatches(
 				continue;
 			}
 
-			let BatchVersion =
-				Batch.get("version").and_then(Value::as_i64).unwrap_or(Version);
-
-			Parsed.push((BatchVersion, Changes));
+			Parsed.push((
+				Batch.get("version").and_then(Value::as_i64).unwrap_or(Version),
+				Changes,
+			));
 		}
 
 		return match Parsed.is_empty() {
@@ -367,12 +367,9 @@ fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
 				let EndLine =
 					Range.get("endLineNumber")?.as_i64()?.saturating_sub(1);
 
-				let EndColumn =
-					Range.get("endColumn")?.as_i64()?.saturating_sub(1);
-
 				Some(json!({
 					"range": {
-						"endColumn": EndColumn,
+						"endColumn": Range.get("endColumn")?.as_i64()?.saturating_sub(1),
 						"endLineNumber": EndLine,
 						"startColumn": StartColumn,
 						"startLineNumber": StartLine,
@@ -920,8 +917,6 @@ pub async fn mountain_ipc_invoke(
 
 	let CommandPriority = ResolveChannelPriority(&command);
 
-	let Scheduler = RunTime.Scheduler.clone();
-
 	let (ResultSender, ResultReceiver) =
 		tokio::sync::oneshot::channel::<Result<Value, String>>();
 
@@ -934,7 +929,7 @@ pub async fn mountain_ipc_invoke(
 	// Bound to a name so the cancellation scope can wrap it without
 	// re-indenting the match below.
 
-	Scheduler.Submit(
+	RunTime.Scheduler.clone().Submit(
 		crate::IPC::Cancellation::Scoped(
 			Cancellation.Scope.clone(),
 
@@ -4178,9 +4173,7 @@ pub async fn mountain_ipc_invoke(
 	// Skip for high-frequency silenced calls to avoid thousands of spans
 	// per session (logger, file I/O, storage polling).
 	if !IsHighFrequencyCommand {
-		let IsErr = Result.is_err();
-
-		let SpanName = match IsErr {
+		let SpanName = match Result.is_err() {
 			true => format!("land:mountain:ipc:{}:error", command),
 
 			false => format!("land:mountain:ipc:{}", command),
@@ -4211,17 +4204,19 @@ pub async fn mountain_ipc_invoke(
 /// the message itself.
 fn LoggerMessage(Arguments:&[Value]) -> String {
 	if Arguments.len() >= 2 {
-		let Tail:Vec<String> = Arguments
-			.iter()
-			.skip(1)
-			.filter_map(|Each| {
-				Each.as_str()
-					.map(str::to_owned)
-					.or_else(|| serde_json::to_string(Each).ok())
-			})
-			.collect();
-
-		Tail.join(" ")
+		{
+			let Eliminated:Vec<String> = Arguments
+				.iter()
+				.skip(1)
+				.filter_map(|Each| {
+					Each.as_str()
+						.map(str::to_owned)
+						.or_else(|| serde_json::to_string(Each).ok())
+				})
+				.collect();
+			Eliminated
+		}
+		.join(" ")
 	} else {
 		Arguments
 			.first()
@@ -4233,25 +4228,23 @@ fn LoggerMessage(Arguments:&[Value]) -> String {
 /// Maps VS Code's LogLevel enum (Off=0, Trace=1, Debug=2, Info=3, Warning=4,
 /// Error=5) onto the runtime log filter.
 fn Apply_Log_Level(Arguments:&[Value]) {
-	let Level = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+	log::set_max_level(
+		match Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3) {
+			0 => log::LevelFilter::Off,
 
-	let Filter = match Level {
-		0 => log::LevelFilter::Off,
+			1 => log::LevelFilter::Trace,
 
-		1 => log::LevelFilter::Trace,
+			2 => log::LevelFilter::Debug,
 
-		2 => log::LevelFilter::Debug,
+			3 => log::LevelFilter::Info,
 
-		3 => log::LevelFilter::Info,
+			4 => log::LevelFilter::Warn,
 
-		4 => log::LevelFilter::Warn,
+			5 => log::LevelFilter::Error,
 
-		5 => log::LevelFilter::Error,
-
-		_ => log::LevelFilter::Info,
-	};
-
-	log::set_max_level(Filter);
+			_ => log::LevelFilter::Info,
+		},
+	);
 }
 
 /// Logs handler registration and returns `Ok(())`; handlers are registered by

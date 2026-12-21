@@ -561,11 +561,6 @@ pub async fn ConstructExtensionHostInitializationData(
 		// Extract logging scalars before FoldersWire is moved - avoids clone.
 		let FolderCount = FoldersWire.len();
 
-		let FolderSample = FoldersWire
-			.first()
-			.map(|F| F.to_string())
-			.unwrap_or_else(|| "<none>".into());
-
 		let IsEmpty = Guard.is_empty();
 
 		drop(Guard); // guard released; no await points follow inside this block
@@ -574,7 +569,10 @@ pub async fn ConstructExtensionHostInitializationData(
 			"cocoon",
 			"[InitializationData] FoldersWire count={} sample0={}",
 			FolderCount,
-			FolderSample
+			FoldersWire
+				.first()
+				.map(|F| F.to_string())
+				.unwrap_or_else(|| "<none>".into())
 		);
 
 		if IsEmpty {
@@ -643,8 +641,6 @@ pub async fn ConstructExtensionHostInitializationData(
 		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
-	let GlobalStorage = AppData.join(Common::Profile::Layout::GlobalStorageDir);
-
 	let WorkSpaceStorage =
 		AppData.join(Common::Profile::Layout::WorkspaceStorageDir);
 
@@ -695,7 +691,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"extensionTestsLocationURI": Value::Null,
 
-			"globalStorageHome": DirectoryURL(&GlobalStorage)?,
+			"globalStorageHome": DirectoryURL(&AppData.join(Common::Profile::Layout::GlobalStorageDir))?,
 
 			"isExtensionDevelopmentDebug": false,
 

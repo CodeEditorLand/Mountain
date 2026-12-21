@@ -156,9 +156,7 @@ pub fn Decode(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 	if Expect_Context {
 		let mut Pos = 0usize;
 
-		let Context = VQL::Deserialize(Bytes, &mut Pos)?;
-
-		return Ok(Frame::Context(Context));
+		return Ok(Frame::Context(VQL::Deserialize(Bytes, &mut Pos)?));
 	}
 
 	let (Header, Body) = VQL::Read_Frame(Bytes)?;

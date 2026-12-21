@@ -57,9 +57,9 @@ pub fn Relay(Surface:&str, Args:&str) -> Result<String, String> {
 pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	use crate::Generated::Index::Surfaces::SURFACES;
 
-	let Row = SURFACES.iter().find(|Row| Row.Surface == Surface)?;
-
-	if Row.Provider != "Passthrough" {
+	if SURFACES.iter().find(|Row| Row.Surface == Surface)?.Provider
+		!= "Passthrough"
+	{
 		return None;
 	}
 

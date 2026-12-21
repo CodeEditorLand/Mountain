@@ -178,84 +178,68 @@ struct Generated_Lookup;
 
 impl Lookup for Generated_Lookup {
 	fn Resolves_Dispatch(&self, Row:&Dispatch_Row) -> bool {
-		let By_Surface = Find_Dispatch(Row.Surface).is_some_and(|Found| {
+		if !Find_Dispatch(Row.Surface).is_some_and(|Found| {
 			Found.Surface == Row.Surface
 				&& Found.Shape == Row.Shape
 				&& Found.Method == Row.Method
-		});
-
-		if !By_Surface {
+		}) {
 			return false;
 		}
 
-		let By_Pair =
-			Dispatch_Method(Row.Shape, Row.Method).is_some_and(|Found| {
-				Found.Surface == Row.Surface
-					&& Found.Shape == Row.Shape
-					&& Found.Method == Row.Method
-			});
-
-		if !By_Pair {
+		if !Dispatch_Method(Row.Shape, Row.Method).is_some_and(|Found| {
+			Found.Surface == Row.Surface
+				&& Found.Shape == Row.Shape
+				&& Found.Method == Row.Method
+		}) {
 			return false;
 		}
 
-		let Resolved = matches!(
+		matches!(
 			Adapter::Resolve(Row.Surface),
 
 			Adapter::Outcome::Handler { Dispatch: Some(Found), .. }
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Method == Row.Method
-		);
-
-		let Resolved_Method = matches!(
+		) && matches!(
 			Adapter::Resolve_Method(Row.Shape, Row.Method),
 
 			Adapter::Outcome::Handler { Dispatch: Some(Found), .. }
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Method == Row.Method
-		);
-
-		Resolved && Resolved_Method
+		)
 	}
 
 	fn Resolves_Gap(&self, Row:&Gap) -> bool {
-		let By_Surface = Find_Gap(Row.Surface).is_some_and(|Found| {
+		if !Find_Gap(Row.Surface).is_some_and(|Found| {
 			Found.Surface == Row.Surface
 				&& Found.Shape == Row.Shape
 				&& Found.Reason == Row.Reason
-		});
-
-		let By_Shape = Gap_Shape(Row.Shape).is_some_and(|Found| {
+		}) || !Gap_Shape(Row.Shape).is_some_and(|Found| {
 			Found.Surface == Row.Surface
 				&& Found.Shape == Row.Shape
 				&& Found.Reason == Row.Reason
-		});
-
-		if !By_Surface || !By_Shape || !Gap_Known(Row.Surface) {
+		}) || !Gap_Known(Row.Surface)
+		{
 			return false;
 		}
 
-		let Resolved = matches!(
+		matches!(
 			Adapter::Resolve(Row.Surface),
 
 			Adapter::Outcome::Gap(Found)
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Reason == Row.Reason
-		);
-
-		let Resolved_Method = matches!(
+		) && matches!(
 			Adapter::Resolve_Method(Row.Shape, "$missing"),
 
 			Adapter::Outcome::Gap(Found)
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Reason == Row.Reason
-		);
-
-		Resolved && Resolved_Method
+		)
 	}
 }
 

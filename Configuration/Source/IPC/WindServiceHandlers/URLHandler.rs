@@ -44,9 +44,6 @@ pub fn Create_URI(Options:&Value) -> Option<String> {
 				return None;
 			}
 
-			let Authority =
-				Object.get("authority").and_then(Value::as_str).unwrap_or("");
-
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			let Query =
@@ -55,7 +52,12 @@ pub fn Create_URI(Options:&Value) -> Option<String> {
 			let Fragment =
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-			let mut URI = format!("{}://{}{}", Scheme, Authority, Path);
+			let mut URI = format!(
+				"{}://{}{}",
+				Scheme,
+				Object.get("authority").and_then(Value::as_str).unwrap_or(""),
+				Path
+			);
 
 			if !Query.is_empty() {
 				URI.push('?');

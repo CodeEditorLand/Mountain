@@ -37,15 +37,10 @@ pub fn Defaults_From(
 		.filter(|Value| !Value.is_empty())
 		.unwrap_or(Terminal::DefaultWindowsCommand);
 
-	let Linux = Terminal
+	json!({ "linux": Terminal
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
-		.unwrap_or(Terminal::DefaultLinuxCommand);
-
-	let Osx =
-		if Has_ITerm { Terminal::ITermApp } else { Terminal::TerminalApp };
-
-	json!({ "linux": Linux, "osx": Osx, "windows": Windows })
+		.unwrap_or(Terminal::DefaultLinuxCommand), "osx": (if Has_ITerm { Terminal::ITermApp } else { Terminal::TerminalApp }), "windows": Windows })
 }
 
 /// Dispatches one `externalTerminal:*` command, or `None` when unknown.
@@ -62,14 +57,12 @@ pub fn Route(
 
 	let TerminalCommand = std::env::var(Terminal::TerminalVariable).ok();
 
-	let Has_ITerm = Terminal::ITermProbes
-		.iter()
-		.any(|Path| std::path::Path::new(Path).exists());
-
 	Some(Ok(Defaults_From(
 		ComSpec.as_deref(),
 		TerminalCommand.as_deref(),
-		Has_ITerm,
+		Terminal::ITermProbes
+			.iter()
+			.any(|Path| std::path::Path::new(Path).exists()),
 	)))
 }
 

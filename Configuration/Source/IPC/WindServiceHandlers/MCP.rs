@@ -215,7 +215,7 @@ pub fn Route(
 				);
 			};
 
-			let Latest = Guard
+			Some(Ok(Guard
 				.Manifest
 				.as_ref()
 				.and_then(|Manifest| {
@@ -234,9 +234,7 @@ pub fn Route(
 						},
 					)
 				})
-				.unwrap_or(Value::Null);
-
-			Some(Ok(Latest))
+				.unwrap_or(Value::Null)))
 		},
 
 		("mcpGalleryManifest", "setMcpGalleryManifest") => {
@@ -267,14 +265,15 @@ mod Test {
 	fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
 		Clear();
 
-		let Installed = Route(
-			"mcpManagement:install",
-			&[json!({ "command": "npx", "name": "filesystem" })],
-		)
-		.expect("install arm")
-		.expect("install ok");
-
-		assert_eq!(Installed["id"], json!("filesystem"));
+		assert_eq!(
+			Route(
+				"mcpManagement:install",
+				&[json!({ "command": "npx", "name": "filesystem" })],
+			)
+			.expect("install arm")
+			.expect("install ok")["id"],
+			json!("filesystem")
+		);
 
 		assert_eq!(
 			Route("mcpManagement:getInstalled", &[])
@@ -296,14 +295,15 @@ mod Test {
 			1
 		);
 
-		let Updated = Route(
-			"mcpManagement:updateMetadata",
-			&[json!("filesystem"), json!({ "version": "1.2.3" })],
-		)
-		.expect("update arm")
-		.expect("update ok");
-
-		assert_eq!(Updated["version"], json!("1.2.3"));
+		assert_eq!(
+			Route(
+				"mcpManagement:updateMetadata",
+				&[json!("filesystem"), json!({ "version": "1.2.3" })],
+			)
+			.expect("update arm")
+			.expect("update ok")["version"],
+			json!("1.2.3")
+		);
 
 		Route(
 			"mcpGalleryManifest:setMcpGalleryManifest",
@@ -314,11 +314,12 @@ mod Test {
 		.expect("manifest arm")
 		.expect("manifest ok");
 
-		let Latest = Route("mcpManagement:getLatest", &[json!("filesystem")])
-			.expect("latest arm")
-			.expect("latest ok");
-
-		assert_eq!(Latest["version"], json!("2.0.0"));
+		assert_eq!(
+			Route("mcpManagement:getLatest", &[json!("filesystem")])
+				.expect("latest arm")
+				.expect("latest ok")["version"],
+			json!("2.0.0")
+		);
 
 		assert_eq!(
 			Route("mcpManagement:getLatest", &[json!("missing")])

@@ -52,12 +52,10 @@ mod Test {
 			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 		);
 
-		let Value_ = Route("checksum:checksum", &[json!("abc")])
-			.expect("checksum arm")
-			.expect("checksum ok");
-
 		assert_eq!(
-			Value_,
+			Route("checksum:checksum", &[json!("abc")])
+				.expect("checksum arm")
+				.expect("checksum ok"),
 			json!(
 				"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 			)

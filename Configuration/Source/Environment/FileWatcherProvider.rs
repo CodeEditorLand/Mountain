@@ -174,8 +174,6 @@ impl WatcherState {
 
 						let PathRef = &Path;
 
-						let ApplicationHandle = &env_clone.ApplicationHandle;
-
 						let IPCProvider = &ipc_provider;
 
 						// Send every recipient's notification concurrently:
@@ -213,7 +211,7 @@ impl WatcherState {
 									);
 								}
 
-								match ApplicationHandle.emit(
+								match (&env_clone.ApplicationHandle).emit(
 									SkyEvent::Enum::VFSFileChange.AsStr(),
 									&Payload,
 								) {
@@ -402,13 +400,12 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
 		{
-			let Already_Registered = state
+			if state
 				.Entries
 				.lock()
 				.map(|Guard| Guard.contains_key(&Handle))
-				.unwrap_or(false);
-
-			if Already_Registered {
+				.unwrap_or(false)
+			{
 				dev_log!(
 					"filewatcher",
 					"[FileWatcherProvider] handle={} already registered; \
@@ -804,11 +801,14 @@ mod Test {
 			assert!(Guard.is_empty());
 		}
 
-		let Aliases:Arc<Mutex<BBTreeMap<String, Vec<String>>>> =
-			Arc::new(Mutex::new(BBTreeMap::new()));
-
 		{
-			let mut Guard = Aliases.lock().expect("aliases lock");
+			let mut Guard = {
+				let Eliminated:Arc<Mutex<BBTreeMap<String, Vec<String>>>> =
+					Arc::new(Mutex::new(BBTreeMap::new()));
+				Eliminated
+			}
+			.lock()
+			.expect("aliases lock");
 
 			let _ =
 				Guard.insert("primary".to_string(), vec!["alias".to_string()]);

@@ -51,8 +51,6 @@ pub async fn RegisterExtensionKeybindings(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Registry = &RunTime.Environment.ApplicationState.Feature.Keybindings;
-
 	let Entries:Vec<Value> = match Keybindings {
 		Value::Array(Item) => Item,
 
@@ -78,12 +76,13 @@ pub async fn RegisterExtensionKeybindings(
 				let When =
 					M!(Entry |> Key("when") |> Texted |> Map(str::to_owned));
 
-				Registry.AddKeybindingFromSource(
-					Command.to_owned(),
-					Key.to_owned(),
-					When,
-					ExtensionIdentifier.clone(),
-				);
+				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
+					.AddKeybindingFromSource(
+						Command.to_owned(),
+						Key.to_owned(),
+						When,
+						ExtensionIdentifier.clone(),
+					);
 
 				Registered += 1;
 			},

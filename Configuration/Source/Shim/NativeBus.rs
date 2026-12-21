@@ -132,11 +132,9 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 
 	dev_log!("nativebus", "file:read {}", path);
 
-	let bytes = tokio::fs::read(&path)
+	Ok(json!({ "buffer": B64.encode(&tokio::fs::read(&path)
 		.await
-		.map_err(|e| format!("file:read failed for {}: {}", path, e))?;
-
-	Ok(json!({ "buffer": B64.encode(&bytes) }))
+		.map_err(|e| format!("file:read failed for {}: {}", path, e))?) }))
 }
 
 /// Writes the content at arg 1 (decoded by `Utilities::BufferBytes`: string,
@@ -149,10 +147,9 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
-	let contents = args.get(1).ok_or("file:write missing contents")?;
-
-	let Bytes =
-		crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(contents)?;
+	let Bytes = crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(
+		args.get(1).ok_or("file:write missing contents")?,
+	)?;
 
 	dev_log!("nativebus", "file:write {} ({} bytes)", path, Bytes.len());
 
@@ -343,15 +340,16 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 		#[cfg(not(unix))]
 		let is_symlink = false;
 
-		let EntryType = if is_symlink {
-			64
-		} else if is_dir {
-			2
-		} else {
-			1
-		};
-
-		result.push(json!([name, EntryType]));
+		result.push(json!([
+			name,
+			(if is_symlink {
+				64
+			} else if is_dir {
+				2
+			} else {
+				1
+			})
+		]));
 	}
 
 	Ok(json!(result))

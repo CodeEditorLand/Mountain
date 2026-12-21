@@ -641,7 +641,9 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 ///
 /// Returns the `From_Pairs` refusal naming the offending field.
 pub fn From_Env() -> Result<Struct, String> {
-	let Keys = [
+	let mut Owned:BBTreeMap<&str, String> = BBTreeMap::new();
+
+	for Key in [
 		"LandRoute",
 		"LandProfile",
 		"LandShell",
@@ -649,11 +651,7 @@ pub fn From_Env() -> Result<Struct, String> {
 		"LandExtensionHost",
 		"LandTransport",
 		"LandCompile",
-	];
-
-	let mut Owned:BBTreeMap<&str, String> = BBTreeMap::new();
-
-	for Key in Keys {
+	] {
 		if let Ok(Value) = std::env::var(Key) {
 			if !Value.is_empty() {
 				Owned.insert(Key, Value);

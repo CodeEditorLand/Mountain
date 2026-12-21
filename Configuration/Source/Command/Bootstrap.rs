@@ -529,7 +529,8 @@ pub(crate) fn ValidateCommandParameters(
 				Value::String(Text) if !Text.is_empty() => Ok(()),
 
 				Value::Object(Object) => {
-					let Has_URI_Field = [
+
+					if [
 						"external",
 
 						"path",
@@ -547,9 +548,7 @@ pub(crate) fn ValidateCommandParameters(
 						Object
 							.get(*Key)
 							.is_some_and(|Each| Each.is_string() || Each.is_null())
-					});
-
-					if Has_URI_Field {
+					}) {
 						Ok(())
 					} else {
 						Err(format!(
@@ -593,11 +592,10 @@ pub(crate) fn ValidateCommandParameters(
 			},
 
 			Value::Object(Object) => {
-				let Has_URI = ["external", "uri", "path"]
-					.iter()
-					.any(|Key| Object.get(*Key).is_some_and(Value::is_string));
 
-				if Has_URI {
+				if ["external", "uri", "path"]
+					.iter()
+					.any(|Key| Object.get(*Key).is_some_and(Value::is_string)) {
 					Ok(())
 				} else {
 					Err(

@@ -82,11 +82,6 @@ fn Struct_Of(Row:&Row, Name:&str) -> Result<Struct, String> {
 		},
 	};
 
-	let Transport_Value =
-		Transport::From_Str(Row.Transport).ok_or_else(|| {
-			format!("{}: unknown Transport {}", Row.ID, Row.Transport)
-		})?;
-
 	let Compile:Vec<String> = Row
 		.Compile
 		.split(',')
@@ -103,7 +98,9 @@ fn Struct_Of(Row:&Row, Name:&str) -> Result<Struct, String> {
 
 		ExtensionHost:ExtensionHost_Value,
 
-		Transport:Transport_Value,
+		Transport:Transport::From_Str(Row.Transport).ok_or_else(|| {
+			format!("{}: unknown Transport {}", Row.ID, Row.Transport)
+		})?,
 
 		Compile,
 	})
@@ -135,13 +132,11 @@ fn Generated_Route_Rows_Have_A_Matching_Preset() {
 			Row.ID
 		);
 
-		let Matching = Route::PRESETS.iter().any(|Preset_Row| {
-			Preset(Preset_Row.0)
-				.is_some_and(|Mountain| Same_Dims(&Mountain, &Generated))
-		});
-
 		assert!(
-			Matching,
+			Route::PRESETS.iter().any(|Preset_Row| {
+				Preset(Preset_Row.0)
+					.is_some_and(|Mountain| Same_Dims(&Mountain, &Generated))
+			}),
 			"generated route {} ({:?}/{:?}/{:?}/{:?}/{:?}) must match a Mountain preset",
 			Row.ID,
 			Generated.Shell,
@@ -282,19 +277,28 @@ fn Generated_Valid_Combinations_Pass_Mountain_Validate() {
 
 #[test]
 fn Generated_Invariants_Name_A_Field() {
-	let Fields =
-		["Shell=", "Workbench=", "ExtensionHost=", "Transport=", "Compile="];
-
 	assert!(INVARIANTS.len() > 0, "generated invariants must not be empty");
 
 	for Invariant in INVARIANTS {
-		let Rest =
-			Invariant.strip_prefix("Invalid_Route: ").unwrap_or_else(|| {
-				panic!("invariant must start with Invalid_Route: {Invariant}")
-			});
-
 		assert!(
-			Fields.iter().any(|Field| Rest.starts_with(Field)),
+			[
+				"Shell=",
+				"Workbench=",
+				"ExtensionHost=",
+				"Transport=",
+				"Compile="
+			]
+			.iter()
+			.any(|Field| {
+				Invariant
+					.strip_prefix("Invalid_Route: ")
+					.unwrap_or_else(|| {
+						panic!(
+							"invariant must start with Invalid_Route: {Invariant}"
+						)
+					})
+					.starts_with(Field)
+			}),
 			"invariant must name a dimension field: {Invariant}"
 		);
 	}

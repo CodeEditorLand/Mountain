@@ -60,7 +60,7 @@ pub fn Split(Surface:&str) -> Option<(&str, &str)> {
 pub fn Resolve(Shape:&str, Method:&str) -> String {
 	let Surface = format!("{}{}/{}", PREFIX, Shape, Method);
 
-	let Body = match Resolve_Method(Shape, Method) {
+	(match Resolve_Method(Shape, Method) {
 		Outcome::Handler { Handler, Dispatch } => {
 			serde_json::json!({
 				"dispatch":Dispatch.is_some(),
@@ -93,14 +93,13 @@ pub fn Resolve(Shape:&str, Method:&str) -> String {
 				"surface":Surface,
 			})
 		},
-	};
-
-	Body.to_string()
+	})
+	.to_string()
 }
 
 /// Classifies a shape-level `ExtHostRPC/<Shape>` surface and renders JSON.
 pub fn Resolve_Surface(Surface:&str) -> String {
-	let Body = match Dispatch_Resolve(Surface) {
+	(match Dispatch_Resolve(Surface) {
 		Outcome::Handler { Handler, Dispatch } => {
 			serde_json::json!({
 				"dispatch":Dispatch.is_some(),
@@ -133,9 +132,8 @@ pub fn Resolve_Surface(Surface:&str) -> String {
 				"surface":Surface,
 			})
 		},
-	};
-
-	Body.to_string()
+	})
+	.to_string()
 }
 
 /// Handles any `ExtHostRPC/<Shape>` or `ExtHostRPC/<Shape>/$<method>` surface.

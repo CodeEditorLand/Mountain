@@ -222,9 +222,11 @@ fn Route_Features_Gate_Code() {
 			Feature
 		);
 
-		let Sites = Counts.get(*Feature).copied().unwrap_or(0);
-
-		assert!(Sites > 0, "route feature {} gates no cfg site", Feature);
+		assert!(
+			Counts.get(*Feature).copied().unwrap_or(0) > 0,
+			"route feature {} gates no cfg site",
+			Feature
+		);
 	}
 }
 

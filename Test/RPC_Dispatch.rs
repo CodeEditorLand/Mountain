@@ -89,12 +89,14 @@ fn All_Dispatch_Rows_Resolve() {
 		assert_eq!(Found.Shape, Row.Shape);
 		assert_eq!(Found.Method, Row.Method);
 
-		let By_Pair = Generated::RPC::Dispatch_Method(Row.Shape, Row.Method)
-			.unwrap_or_else(|| {
-				panic!("dispatch method {} {}", Row.Shape, Row.Method)
-			});
-
-		assert_eq!(By_Pair.Surface, Row.Surface);
+		assert_eq!(
+			Generated::RPC::Dispatch_Method(Row.Shape, Row.Method)
+				.unwrap_or_else(|| {
+					panic!("dispatch method {} {}", Row.Shape, Row.Method)
+				})
+				.Surface,
+			Row.Surface
+		);
 
 		Assert_Handler(
 			Dispatch::Resolve(Row.Surface),
@@ -265,14 +267,12 @@ fn Handler_And_Method_Rows_Resolve() {
 /// Asserts malformed and unknown surfaces are explicitly discarded.
 #[test]
 fn Unknown_Surfaces_Discard() {
-	let Cases = [
+	for (Surface, Reason) in [
 		("not-an-rpc", "Malformed_Surface"),
 		("ExtHostRPC/MainThreadWorkspaceShape/extra", "Malformed_Surface"),
 		("ExtHostRPC/NoSuchShape", "Unknown_Surface"),
 		("ExtHostRPC/MainThreadWorkspaceShape/$missing", "Unknown_Method"),
-	];
-
-	for (Surface, Reason) in Cases {
+	] {
 		match Dispatch::Resolve(Surface) {
 			Dispatch::Outcome::Discard(Actual) => {
 				assert_eq!(Actual, Reason, "discard reason for {Surface}");

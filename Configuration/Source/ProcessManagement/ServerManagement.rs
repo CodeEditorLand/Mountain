@@ -96,10 +96,11 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 	// 1) Tauri bundled resource:
 	//    Resources/Server/Target/Microsoft/VSCode/serve.js
 	if let Some(ApplicationHandle) = ApplicationHandle {
-		let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
-
-		if let Ok(Path) =
-			path_resolver.resolve(ServerServeProbe, BaseDirectory::Resource)
+		if let Ok(Path) = {
+			let Eliminated:PathResolver<Wry> = ApplicationHandle.path().clone();
+			Eliminated
+		}
+		.resolve(ServerServeProbe, BaseDirectory::Resource)
 		{
 			Candidates.push(Path);
 		}

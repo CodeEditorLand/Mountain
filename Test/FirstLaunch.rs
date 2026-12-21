@@ -95,9 +95,9 @@ fn First_Launch_Opens_Index() {
 			break;
 		}
 
-		let Text = std::fs::read_to_string(&Log).unwrap_or_default();
-
-		if Text.contains("tiny_http")
+		if std::fs::read_to_string(&Log)
+			.unwrap_or_default()
+			.contains("tiny_http")
 			&& Start.elapsed() >= Duration::from_secs(3)
 		{
 			break;

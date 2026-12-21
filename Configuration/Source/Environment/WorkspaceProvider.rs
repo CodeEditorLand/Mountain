@@ -156,9 +156,7 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
-	let Cache = FindFilesCache().lock().ok()?;
-
-	Cache.get(Key).and_then(|Entry| {
+	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
 		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
 			.then(|| Entry.Result.clone())
 	})
@@ -1029,9 +1027,10 @@ mod Test {
 			UseIgnoreFiles:false,
 		};
 
-		let File = Url::parse("file:///tmp/land-a.rs").expect("url");
-
-		FindFilesCachePut(Key.clone(), vec![File]);
+		FindFilesCachePut(
+			Key.clone(),
+			vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
+		);
 
 		assert_eq!(
 			FindFilesCacheGet(&Key).map(|Results| Results.len()),

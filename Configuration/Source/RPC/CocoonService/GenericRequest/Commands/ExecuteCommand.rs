@@ -46,18 +46,23 @@ pub async fn Fn(
 	let Parsed:Value =
 		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
-	let Command_ID =
-		Parsed.get("command").and_then(Value::as_str).unwrap_or("").to_string();
-
-	let Args = Parsed
-		.get("args")
-		.cloned()
-		.and_then(|Value| {
-			Value.as_array().and_then(|Items| Items.first().cloned())
-		})
-		.unwrap_or(Value::Null);
-
-	match Environment.ExecuteCommand(Command_ID, Args).await {
+	match Environment
+		.ExecuteCommand(
+			Parsed
+				.get("command")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string(),
+			Parsed
+				.get("args")
+				.cloned()
+				.and_then(|Value| {
+					Value.as_array().and_then(|Items| Items.first().cloned())
+				})
+				.unwrap_or(Value::Null),
+		)
+		.await
+	{
 		Ok(V) => {
 			super::super::FileSystem::Ok::Fn(RequestID, &json!({ "result": V }))
 		},

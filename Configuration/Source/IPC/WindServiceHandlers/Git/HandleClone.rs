@@ -36,16 +36,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let TargetPath = ArgString(&Arguments, 2);
 
-	let Reference =
-		Arguments.get(3).and_then(Value::as_str).map(str::to_string);
-
 	if CloneURL.is_empty() || TargetPath.is_empty() {
 		return Err("git:clone requires cloneUrl and targetPath".to_string());
 	}
 
 	let mut Argv:Vec<String> = vec!["clone".to_string()];
 
-	match Reference {
+	match Arguments.get(3).and_then(Value::as_str).map(str::to_string) {
 		Some(Ref) => {
 			Argv.push("--branch".to_string());
 

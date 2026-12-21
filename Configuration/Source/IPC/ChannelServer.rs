@@ -189,13 +189,13 @@ pub async fn MountainChannelFrame(
 			Command,
 			..
 		} => {
-			let Reply = {
-				let mut Guard = Shared.lock().await;
+			Ok(ChannelReply {
+				frame:{
+					let mut Guard = Shared.lock().await;
 
-				Guard.Finish_EventListen(ID, &Channel, &Command)
-			};
-
-			Ok(ChannelReply { frame:Reply })
+					Guard.Finish_EventListen(ID, &Channel, &Command)
+				},
+			})
 		},
 	}
 }

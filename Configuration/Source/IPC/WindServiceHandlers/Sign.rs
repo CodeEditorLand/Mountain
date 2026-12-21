@@ -77,11 +77,9 @@ fn Hmac_Sha256(Key:&[u8], Value:&[u8]) -> [u8; 32] {
 
 	Outer.update(Inner_Hash);
 
-	let Mut = Outer.finalize();
-
 	let mut Out = [0u8; 32];
 
-	Out.copy_from_slice(&Mut);
+	Out.copy_from_slice(&Outer.finalize());
 
 	Out
 }
@@ -102,9 +100,10 @@ pub fn Sign_With(Key:&[u8], Value:&str) -> String {
 
 /// Verifies `Signature` against `Value` under `Key`, in either argument order.
 pub fn Validate_With(Key:&[u8], Value:&str, Signature:&str) -> bool {
-	let Forward = Sign_With(Key, Value);
-
-	if Constant_Time_Equal(Forward.as_bytes(), Signature.as_bytes()) {
+	if Constant_Time_Equal(
+		Sign_With(Key, Value).as_bytes(),
+		Signature.as_bytes(),
+	) {
 		return true;
 	}
 
@@ -234,9 +233,7 @@ mod Test {
 			])
 		);
 
-		let Message = New_Message_With("value", "abc123");
-
-		assert_eq!(Message, "value:abc123");
+		assert_eq!(New_Message_With("value", "abc123"), "value:abc123");
 	}
 
 	#[test]
@@ -247,28 +244,31 @@ mod Test {
 
 		assert!(Signed.is_string());
 
-		let Message = Route("sign:createNewMessage", &[json!("payload")])
-			.expect("message arm")
-			.expect("message ok");
+		assert!(
+			Route("sign:createNewMessage", &[json!("payload")])
+				.expect("message arm")
+				.expect("message ok")
+				.as_str()
+				.expect("message string")
+				.starts_with("payload:")
+		);
 
-		let Message = Message.as_str().expect("message string");
+		assert_eq!(
+			Route("sign:validate", &[json!("payload"), Signed.clone()])
+				.expect("validate arm")
+				.expect("validate ok"),
+			json!(true)
+		);
 
-		assert!(Message.starts_with("payload:"));
-
-		let Valid = Route("sign:validate", &[json!("payload"), Signed.clone()])
+		assert_eq!(
+			Route(
+				"sign:validate",
+				&[json!("payload"), json!("not-a-signature")],
+			)
 			.expect("validate arm")
-			.expect("validate ok");
-
-		assert_eq!(Valid, json!(true));
-
-		let Invalid = Route(
-			"sign:validate",
-			&[json!("payload"), json!("not-a-signature")],
-		)
-		.expect("validate arm")
-		.expect("validate ok");
-
-		assert_eq!(Invalid, json!(false));
+			.expect("validate ok"),
+			json!(false)
+		);
 
 		assert!(Route("sign:unknown", &[]).is_none());
 

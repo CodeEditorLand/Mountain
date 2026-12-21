@@ -245,15 +245,13 @@ pub async fn Call(
 		return Ok(Reply { Value:Outcome.Value, Events });
 	}
 
-	let Method_Name = Method(Channel, Command)
-		.ok_or_else(|| format!("Unknown channel: {}", Channel))?;
-
-	let Value = crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
-		ApplicationHandle.clone(),
-		Method_Name,
-		Arguments_Of(Arg),
-	)
-	.await?;
-
-	Ok(Reply::Plain(Value))
+	Ok(Reply::Plain(
+		crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
+			ApplicationHandle.clone(),
+			Method(Channel, Command)
+				.ok_or_else(|| format!("Unknown channel: {}", Channel))?,
+			Arguments_Of(Arg),
+		)
+		.await?,
+	))
 }

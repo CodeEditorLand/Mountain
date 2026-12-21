@@ -66,26 +66,6 @@ pub fn WindowBuild(
 	// that destructive round-trip.
 	let Query = FolderQuery();
 
-	let InitialTarget = if crate::Route::Embedded_Branch(Route) {
-		#[cfg(feature = "RouteEmbedded")]
-		{
-			WebviewUrl::App("index.html".into())
-		}
-
-		#[cfg(not(feature = "RouteEmbedded"))]
-		{
-			return Err(
-				"Route Workbench=Embedded requires the RouteEmbedded feature"
-					.into(),
-			);
-		}
-	} else {
-		let InitialURL =
-			crate::Route::Initial_URL(Route, &LocalhostURL, &ServerURL, &Query);
-
-		WebviewUrl::External(InitialURL.parse::<tauri::Url>()?)
-	};
-
 	// Configure window builder with base settings.
 	//
 	// `visible(false)` is the hidden-until-ready pattern. Tauri's default
@@ -116,7 +96,25 @@ pub fn WindowBuild(
 	// is blocked.
 
 	let mut WindowBuilder =
-		WebviewWindowBuilder::new(Application, "main", InitialTarget)
+		WebviewWindowBuilder::new(Application, "main", if crate::Route::Embedded_Branch(Route) {
+		#[cfg(feature = "RouteEmbedded")]
+		{
+			WebviewUrl::App("index.html".into())
+		}
+
+		#[cfg(not(feature = "RouteEmbedded"))]
+		{
+			return Err(
+				"Route Workbench=Embedded requires the RouteEmbedded feature"
+					.into(),
+			);
+		}
+	} else {
+		let InitialURL =
+			crate::Route::Initial_URL(Route, &LocalhostURL, &ServerURL, &Query);
+
+		WebviewUrl::External(InitialURL.parse::<tauri::Url>()?)
+	})
 			.use_https_scheme(false)
 			.initialization_script(r#"(function() {
 		if (window.__MOUNTAIN_TAURI_DIAG) { return; }
@@ -256,6 +254,13 @@ pub fn WindowBuild(
 
 				window.addEventListener("unhandledrejection", function(event) {
 					var Reason = event.reason;
+
+					// VS Code treats a cancelled promise as an expected outcome
+					// (`isCancellationError`): a cancelled search or request must
+					// not be reported as a console error.
+					if (Reason && Reason.name === "Canceled" && Reason.message === "Canceled") {
+						return;
+					}
 
 					var Detail =
 						Reason && Reason.stack

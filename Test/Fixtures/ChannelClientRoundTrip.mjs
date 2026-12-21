@@ -16,11 +16,8 @@ const protocol = {
 	send(message) {
 		const bytes = message?.buffer ?? message;
 
-		const array =
-			bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-
 		process.stdout.write(
-			"SEND " + Buffer.from(array).toString("hex") + "\n",
+			"SEND " + Buffer.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)).toString("hex") + "\n",
 		);
 	},
 	onMessage(listener) {
@@ -41,9 +38,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 
 	if (!hex) return;
 
-	const bytes = Uint8Array.from(Buffer.from(hex, "hex"));
-
-	const message = VSBuffer.wrap(bytes);
+	const message = VSBuffer.wrap(Uint8Array.from(Buffer.from(hex, "hex")));
 
 	for (const listener of listeners) listener(message);
 });
@@ -52,9 +47,7 @@ const client = new IPCClient(protocol, "renderer");
 
 const channel = client.getChannel("test");
 
-const echoed = await channel.call("echo", ["hello", 42]);
-
-console.log("RESULT " + JSON.stringify(echoed));
+console.log("RESULT " + JSON.stringify(await channel.call("echo", ["hello", 42])));
 
 try {
 	await channel.call("missing", []);

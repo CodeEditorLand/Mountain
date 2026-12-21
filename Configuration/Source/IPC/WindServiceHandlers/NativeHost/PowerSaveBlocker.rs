@@ -93,15 +93,15 @@ pub fn Start() -> Result<Value, String> {
 /// `nativeHost:stopPowerSaveBlocker`: kills the blocker child named by
 /// argument 0 and answers whether one was running.
 pub fn Stop(Arguments:&[Value]) -> Result<Value, String> {
-	let ID = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(0);
-
 	let mut Guard = match Table().lock() {
 		Ok(Guard) => Guard,
 
 		Err(Poisoned) => Poisoned.into_inner(),
 	};
 
-	match Guard.iter().position(|(Known, _)| *Known == ID) {
+	match Guard.iter().position(|(Known, _)| {
+		*Known == Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(0)
+	}) {
 		Some(Index) => {
 			let (_, mut Child) = Guard.remove(Index);
 

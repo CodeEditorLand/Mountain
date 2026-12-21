@@ -131,8 +131,6 @@ pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	};
 
-	let Marks = Arguments.get(1).cloned().unwrap_or(Value::Array(vec![]));
-
 	let Sender = match Table().lock() {
 		Ok(mut Guard) => Guard.remove(&RequestID),
 
@@ -141,7 +139,9 @@ pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	match Sender {
 		Some(Sender) => {
-			let _ = Sender.send(Marks);
+			let _ = Sender.send(
+				Arguments.get(1).cloned().unwrap_or(Value::Array(vec![])),
+			);
 		},
 
 		None => {

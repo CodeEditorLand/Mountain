@@ -468,11 +468,9 @@ where
 		.map(|(_, Session)| Session)
 		.collect();
 
-	let Count = Active.len();
-
 	Emit("collaboration-sessions-update", &Active)?;
 
-	Ok(Count)
+	Ok(Active.len())
 }
 
 /// Proves `PublishActiveSessions` completes when its emit listener re-enters

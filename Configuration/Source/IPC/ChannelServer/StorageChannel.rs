@@ -219,10 +219,9 @@ pub async fn Call(
 				})?
 				.unwrap_or(Value::Null);
 
-			let Expected =
-				Arg.get("expectedValue").cloned().unwrap_or(Value::Null);
-
-			if Current != Expected {
+			if Current
+				!= Arg.get("expectedValue").cloned().unwrap_or(Value::Null)
+			{
 				return Ok(Outcome {
 					Value:json!({ "currentValue": Current, "swapped": false }),
 

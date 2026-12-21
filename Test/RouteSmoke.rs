@@ -215,13 +215,17 @@ fn Server_Smoke_R1_R2() {
 			"/static/out/vs/code/browser/workbench/workbench.js",
 			"/static/out/vs/code/browser/workbench/workbench.css",
 		] {
-			let Response = Client
-				.get(format!("{}{}", URL.trim_end_matches('/'), Path))
-				.send()
-				.await
-				.unwrap_or_else(|Error| panic!("GET {Path}: {Error}"));
-
-			assert_eq!(Response.status().as_u16(), 200, "GET {Path} status");
+			assert_eq!(
+				Client
+					.get(format!("{}{}", URL.trim_end_matches('/'), Path))
+					.send()
+					.await
+					.unwrap_or_else(|Error| panic!("GET {Path}: {Error}"))
+					.status()
+					.as_u16(),
+				200,
+				"GET {Path} status"
+			);
 		}
 	});
 
@@ -569,24 +573,20 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Prod = Parse_Config(
-		&std::fs::read_to_string(Root.join("tauri.conf.prod.json"))
-			.expect("tauri.conf.prod.json"),
-	);
-
 	assert_eq!(
-		Prod["build"]["frontendDist"],
+		Parse_Config(
+			&std::fs::read_to_string(Root.join("tauri.conf.prod.json"))
+				.expect("tauri.conf.prod.json"),
+		)["build"]["frontendDist"],
 		serde_json::json!("../Sky/Target"),
 		"embedded host must point frontendDist at ../Sky/Target"
 	);
 
-	let Dev = Parse_Config(
-		&std::fs::read_to_string(Root.join("tauri.conf.json"))
-			.expect("tauri.conf.json"),
-	);
-
 	assert_eq!(
-		Dev["build"]["frontendDist"],
+		Parse_Config(
+			&std::fs::read_to_string(Root.join("tauri.conf.json"))
+				.expect("tauri.conf.json"),
+		)["build"]["frontendDist"],
 		serde_json::Value::Null,
 		"dev config keeps frontendDist null (Maintain patches it per host)"
 	);

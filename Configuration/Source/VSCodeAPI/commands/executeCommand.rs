@@ -62,29 +62,30 @@ pub const FALLBACK_TIMEOUT_MS:u64 = 30_000;
 fn Parts_Of(Args:&Value) -> (String, Value) {
 	match Args {
 		Value::Object(Object) => {
-			let ID = Object
-				.get("command")
-				.or_else(|| Object.get("commandId"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
 			let Args = Object
 				.get("args")
 				.or_else(|| Object.get("arguments"))
 				.cloned()
 				.unwrap_or(Value::Null);
 
-			(ID, Args)
+			(
+				Object
+					.get("command")
+					.or_else(|| Object.get("commandId"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				Args,
+			)
 		},
 
 		Value::Array(Items) => {
-			let ID =
-				Items.first().and_then(Value::as_str).unwrap_or("").to_string();
-
 			let Args = Items.get(1).cloned().unwrap_or(Value::Null);
 
-			(ID, Args)
+			(
+				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
+				Args,
+			)
 		},
 
 		_ => (String::new(), Value::Null),

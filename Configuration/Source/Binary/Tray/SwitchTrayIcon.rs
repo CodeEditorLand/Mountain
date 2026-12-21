@@ -34,16 +34,22 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		IsDarkMode
 	);
 
-	const DarkIconBytes:&[u8] =
-		include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/icons/32x32.png"));
-
-	const LightIconBytes:&[u8] =
-		include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/icons/32x32.png"));
-
 	let IconBytes = match IsDarkMode {
-		true => DarkIconBytes,
+		true => {
+			let Eliminated:&[u8] = include_bytes!(concat!(
+				env!("CARGO_MANIFEST_DIR"),
+				"/icons/32x32.png"
+			));
+			Eliminated
+		},
 
-		false => LightIconBytes,
+		false => {
+			let Eliminated:&[u8] = include_bytes!(concat!(
+				env!("CARGO_MANIFEST_DIR"),
+				"/icons/32x32.png"
+			));
+			Eliminated
+		},
 	};
 
 	match App.tray_by_id("tray") {

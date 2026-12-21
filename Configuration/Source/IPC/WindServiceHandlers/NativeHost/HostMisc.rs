@@ -219,9 +219,6 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 		.and_then(Path_From_Value)
 		.ok_or_else(|| String::from("createZipFile requires a zipPath"))?;
 
-	let Files:Vec<Value> =
-		Arguments.get(1).and_then(Value::as_array).cloned().unwrap_or_default();
-
 	if let Some(Parent) = Target.parent() {
 		let _ = std::fs::create_dir_all(Parent);
 	}
@@ -240,7 +237,14 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 	let mut Skipped:Vec<Value> = Vec::new();
 
-	for Entry in Files {
+	for Entry in {
+		let Eliminated:Vec<Value> = Arguments
+			.get(1)
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default();
+		Eliminated
+	} {
 		let Path =
 			Entry.get("path").and_then(Value::as_str).unwrap_or("").to_string();
 
@@ -495,13 +499,11 @@ fn Proxy_Entries(
 	let Socks =
 		Flag("SOCKSEnable").then(|| Entry("SOCKSProxy", "SOCKSPort")).flatten();
 
-	let Chosen = match Url.starts_with("https://") {
+	match match Url.starts_with("https://") {
 		true => HTTPS.or(HTTP).or(Socks),
 
 		false => HTTP.or(Socks).or(HTTPS),
-	};
-
-	match Chosen {
+	} {
 		Some(Entry_) => vec![Entry_],
 
 		None => vec![json!({ "kind": "DIRECT" })],
@@ -517,14 +519,14 @@ fn Proxy_Entries(
 pub fn Resolve_Proxy_With_Package(Arguments:&[Value]) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Url =
-			Arguments.first().and_then(Value::as_str).unwrap_or("").to_string();
-
-		let Output = Scutil_Proxy_Output()?;
-
-		let Fields = Scutil_Proxy_Fields(&Output);
-
-		Ok(json!(Proxy_Entries(&Fields, &Url)))
+		Ok(json!(Proxy_Entries(
+			&Scutil_Proxy_Fields(&Scutil_Proxy_Output()?),
+			&Arguments
+				.first()
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		)))
 	}
 
 	#[cfg(not(target_os = "macos"))]
@@ -571,7 +573,8 @@ mod Test {
 
 	#[test]
 	fn Proxy_Fields_And_Entries_Resolve() {
-		let Sample = "\
+		let Fields = Scutil_Proxy_Fields(
+			"\
 <dictionary> {
   HTTPEnable : 1
   HTTPPort : 8080
@@ -582,9 +585,8 @@ mod Test {
   ProxyAutoConfigEnable : 0
   ProxyAutoDiscoveryEnable : 1
   SOCKSEnable : 0
-}";
-
-		let Fields = Scutil_Proxy_Fields(Sample);
+}",
+		);
 
 		assert_eq!(
 			Fields.get("HTTPProxy").map(String::as_str),
@@ -601,10 +603,11 @@ mod Test {
 			vec![json!({ "host": "10.0.0.1:8080", "kind": "PROXY" })]
 		);
 
-		let Direct = Scutil_Proxy_Fields("HTTPEnable : 0\n");
-
 		assert_eq!(
-			Proxy_Entries(&Direct, "https://example.com"),
+			Proxy_Entries(
+				&Scutil_Proxy_Fields("HTTPEnable : 0\n"),
+				"https://example.com"
+			),
 			vec![json!({ "kind": "DIRECT" })]
 		);
 	}

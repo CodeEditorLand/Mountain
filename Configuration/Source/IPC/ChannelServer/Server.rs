@@ -159,9 +159,7 @@ impl Server {
 	/// Returns a protocol error for a malformed frame, an unknown frame type or
 	/// an unexpected context frame.
 	pub fn Begin(&mut self, Frame:&[u8]) -> Result<Begin, String> {
-		let Expect_Context = self.Context.is_none();
-
-		let Decoded = Protocol::Decode(Frame, Expect_Context)?;
+		let Decoded = Protocol::Decode(Frame, self.Context.is_none())?;
 
 		match Decoded {
 			Frame::Context(Context) => {
@@ -220,13 +218,14 @@ impl Server {
 					ResponseType::PromiseError => {
 						let Error = VQL::To_JSON(&Data);
 
-						let Message = Error
-							.get("message")
-							.and_then(Value::as_str)
-							.map(str::to_string)
-							.unwrap_or_else(|| Error.to_string());
-
-						self.Client_Responses.insert(ID, Err(Message));
+						self.Client_Responses.insert(
+							ID,
+							Err(Error
+								.get("message")
+								.and_then(Value::as_str)
+								.map(str::to_string)
+								.unwrap_or_else(|| Error.to_string())),
+						);
 					},
 
 					ResponseType::PromiseErrorObj => {
@@ -260,13 +259,15 @@ impl Server {
 			Ok(Value) => Protocol::Encode_Promise_Success(ID, &Value),
 
 			Err(Message) => {
-				let Name = match Message.starts_with("Unknown channel") {
-					true => "Unknown channel",
+				Protocol::Encode_Promise_Error(
+					ID,
+					match Message.starts_with("Unknown channel") {
+						true => "Unknown channel",
 
-					false => "Error",
-				};
-
-				Protocol::Encode_Promise_Error(ID, Name, &Message)
+						false => "Error",
+					},
+					&Message,
+				)
 			},
 		}
 	}

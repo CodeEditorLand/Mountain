@@ -314,16 +314,17 @@ fn Server_Context_Then_Initialize() {
 
 	assert!(Server.Context().is_none());
 
-	let Reply = match Server
-		.Begin(&Hex_Bytes("010872656e646572657200"))
-		.expect("begin")
-	{
-		Begin::Reply(Bytes) => Bytes,
+	assert_eq!(
+		(match Server
+			.Begin(&Hex_Bytes("010872656e646572657200"))
+			.expect("begin")
+		{
+			Begin::Reply(Bytes) => Bytes,
 
-		Other => panic!("expected initialize reply, got {Other:?}"),
-	};
-
-	assert_eq!(Reply, Protocol::Encode_Initialize());
+			Other => panic!("expected initialize reply, got {Other:?}"),
+		}),
+		Protocol::Encode_Initialize()
+	);
 
 	assert!(Server.Initialized());
 
@@ -485,9 +486,12 @@ fn Server_EventListen_And_Publish() {
 
 	assert!(Server.Publish("storage", "onOtherEvent", &json!({})).is_empty());
 
-	let Dispose = Protocol::Encode_Cancel(RequestType::EventDispose, 1);
-
-	assert_eq!(Server.Begin(&Dispose).expect("dispose"), Begin::None);
+	assert_eq!(
+		Server
+			.Begin(&Protocol::Encode_Cancel(RequestType::EventDispose, 1))
+			.expect("dispose"),
+		Begin::None
+	);
 
 	assert_eq!(Server.Listener_Count(), 0);
 
@@ -560,12 +564,18 @@ fn Server_Client_Request_Round_Trip() {
 		Other => panic!("expected client request, got {Other:?}"),
 	}
 
-	let Answer = VQL::Write_Frame(
-		&VQL::Header(vec![VQL::Int(ResponseType::PromiseSuccess), VQL::Int(0)]),
-		&VQL::From_JSON(&json!({ "ok": true })),
+	assert_eq!(
+		Server
+			.Begin(&VQL::Write_Frame(
+				&VQL::Header(vec![
+					VQL::Int(ResponseType::PromiseSuccess),
+					VQL::Int(0)
+				]),
+				&VQL::From_JSON(&json!({ "ok": true })),
+			))
+			.expect("client answer"),
+		Begin::None
 	);
-
-	assert_eq!(Server.Begin(&Answer).expect("client answer"), Begin::None);
 
 	assert_eq!(Server.Take_Client_Response(0), Some(Ok(json!({ "ok": true }))));
 
@@ -723,11 +733,11 @@ fn Vanilla_IPCClient_Round_Trip() {
 	let mut Published = false;
 
 	while Instant::now() < Deadline {
-		let Remaining = Deadline
-			.saturating_duration_since(Instant::now())
-			.min(Duration::from_millis(200));
-
-		let Ok((Is_Error, Line)) = Lines_Rx.recv_timeout(Remaining) else {
+		let Ok((Is_Error, Line)) = Lines_Rx.recv_timeout(
+			Deadline
+				.saturating_duration_since(Instant::now())
+				.min(Duration::from_millis(200)),
+		) else {
 			if Child.try_wait().ok().flatten().is_some() {
 				break;
 			}
@@ -757,27 +767,29 @@ fn Vanilla_IPCClient_Round_Trip() {
 				Begin::Call { ID, Kind, Channel, Command, Arg } => {
 					match Kind {
 						CallKind::Promise => {
-							let Result =
-								match (Channel.as_str(), Command.as_str()) {
-									("test", "echo") => Ok(Arg),
+							writeln!(
+								Stdin,
+								"RECV {}",
+								Bytes_Hex(&Server.Finish_Promise(
+									ID,
+									match (Channel.as_str(), Command.as_str()) {
+										("test", "echo") => Ok(Arg),
 
-									("test", "missing") => {
-										Err("Method not found: test.missing"
+										("test", "missing") => {
+											Err("Method not found: test.missing"
 											.to_string())
-									},
+										},
 
-									(Other_Channel, _) => {
-										Err(format!(
-											"Unknown channel: {}",
-											Other_Channel
-										))
-									},
-								};
-
-							let Frame = Server.Finish_Promise(ID, Result);
-
-							writeln!(Stdin, "RECV {}", Bytes_Hex(&Frame))
-								.expect("write");
+										(Other_Channel, _) => {
+											Err(format!(
+												"Unknown channel: {}",
+												Other_Channel
+											))
+										},
+									}
+								))
+							)
+							.expect("write");
 						},
 
 						CallKind::EventListen => {
@@ -822,22 +834,6 @@ fn Vanilla_IPCClient_Round_Trip() {
 		}
 	}
 
-	let Exit_Deadline = Instant::now() + Duration::from_secs(3);
-
-	let Status = loop {
-		match Child.try_wait().expect("try_wait") {
-			Some(Status) => break Status,
-
-			None if Instant::now() >= Exit_Deadline => {
-				let _ = Child.kill();
-
-				break Child.wait().expect("wait child");
-			},
-
-			None => std::thread::sleep(Duration::from_millis(50)),
-		}
-	};
-
 	assert_eq!(
 		Echo_Result.as_deref(),
 		Some(r#"["hello",42]"#),
@@ -868,7 +864,25 @@ fn Vanilla_IPCClient_Round_Trip() {
 		"event count; stderr: {Stderr_Log}"
 	);
 
-	assert!(Status.success(), "fixture exit; stderr: {Stderr_Log}");
+	assert!(
+		(loop {
+			match Child.try_wait().expect("try_wait") {
+				Some(Status) => break Status,
+
+				None if Instant::now()
+					>= (Instant::now() + Duration::from_secs(3)) =>
+				{
+					let _ = Child.kill();
+
+					break Child.wait().expect("wait child");
+				},
+
+				None => std::thread::sleep(Duration::from_millis(50)),
+			}
+		})
+		.success(),
+		"fixture exit; stderr: {Stderr_Log}"
+	);
 }
 
 /// Recursively collects every `getChannel("<name>")` channel name under `Dir`.

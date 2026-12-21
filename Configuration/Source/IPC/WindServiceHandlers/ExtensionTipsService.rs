@@ -50,10 +50,10 @@ mod Test {
 			"getConfigBasedTips",
 			"getImportantExecutableBasedTipsForExecutable",
 		] {
-			let Command = format!("extensionTipsService:{Method}");
-
 			assert_eq!(
-				Route(&Command, &[]).expect("tips arm").unwrap(),
+				Route(&format!("extensionTipsService:{Method}"), &[])
+					.expect("tips arm")
+					.unwrap(),
 				json!([])
 			);
 		}

@@ -252,12 +252,6 @@ pub async fn Fn(
 				Request.method
 			);
 
-			let Response = Ok(FileSystem::Err::Fn(
-				RequestID,
-				-32601,
-				format!("Method '{}' not found", Request.method),
-			));
-
 			crate::otel_span!(
 				"mountain:exthost:request",
 				RequestStart,
@@ -267,7 +261,11 @@ pub async fn Fn(
 				]
 			);
 
-			return Response;
+			return Ok(FileSystem::Err::Fn(
+				RequestID,
+				-32601,
+				format!("Method '{}' not found", Request.method),
+			));
 		},
 	};
 

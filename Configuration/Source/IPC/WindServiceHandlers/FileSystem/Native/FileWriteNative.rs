@@ -47,10 +47,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
-	let Content = Arguments.get(1).ok_or("Missing file content")?;
-
-	let Bytes =
-		crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(Content)?;
+	let Bytes = crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(
+		Arguments.get(1).ok_or("Missing file content")?,
+	)?;
 
 	match std::path::Path::new(&Path).parent() {
 		Some(Parent) => {

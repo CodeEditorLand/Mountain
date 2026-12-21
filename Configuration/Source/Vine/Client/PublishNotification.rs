@@ -25,7 +25,7 @@ use Vine::{
 
 /// Publishes one outgoing notification frame on Vine's broadcast channel.
 pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
-	let Frame = NotificationFrame::Struct {
+	let _ = Shared::NOTIFICATION_BROADCAST.send(NotificationFrame::Struct {
 		Direction:NotificationFrame::Direction::Outbound,
 
 		Method:Method.to_string(),
@@ -37,9 +37,7 @@ pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
 		SideCarIdentifier:SideCarIdentifier.to_string(),
 
 		TimestampNanos:DevLog::Now::Fn(),
-	};
-
-	let _ = Shared::NOTIFICATION_BROADCAST.send(Frame);
+	});
 }
 
 #[cfg(test)]

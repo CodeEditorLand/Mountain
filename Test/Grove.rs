@@ -212,13 +212,13 @@ fn Grove_Service_Lifecycle() {
 	// getAllServices contains the registration.
 	let All = Call("grove:getAllServices", &[json!({})]);
 
-	let Listed = All
-		.as_array()
-		.expect("getAllServices must answer an array")
-		.iter()
-		.any(|Entry| Entry["name"] == json!("grove-wasm-lifecycle-test"));
-
-	assert!(Listed, "{All}");
+	assert!(
+		All.as_array()
+			.expect("getAllServices must answer an array")
+			.iter()
+			.any(|Entry| Entry["name"] == json!("grove-wasm-lifecycle-test")),
+		"{All}"
+	);
 
 	// unregisterService removes it.
 	let Removed =

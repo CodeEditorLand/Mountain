@@ -47,23 +47,22 @@ pub async fn Fn(
 
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
-			let Args_JSON = serde_json::to_string(&Arguments)
-				.unwrap_or_else(|_| "[]".to_string());
-
-			let Instruction = crate::Tile::Dispatch(
-				crate::VSCodeAPI::commands::executeCommand::SURFACE,
-				&Args_JSON,
-			)
-			.unwrap_or_else(|_| "{}".to_string());
-
-			let Parsed:Value =
-				serde_json::from_str(&Instruction).unwrap_or(Value::Null);
-
-			Parsed
-				.get("command")
-				.and_then(Value::as_str)
-				.unwrap_or(Text)
-				.to_string()
+			{
+				let Eliminated:Value = serde_json::from_str(
+					&crate::Tile::Dispatch(
+						crate::VSCodeAPI::commands::executeCommand::SURFACE,
+						&serde_json::to_string(&Arguments)
+							.unwrap_or_else(|_| "[]".to_string()),
+					)
+					.unwrap_or_else(|_| "{}".to_string()),
+				)
+				.unwrap_or(Value::Null);
+				Eliminated
+			}
+			.get("command")
+			.and_then(Value::as_str)
+			.unwrap_or(Text)
+			.to_string()
 		},
 
 		None => {

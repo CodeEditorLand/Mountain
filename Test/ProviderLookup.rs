@@ -170,16 +170,19 @@ fn GeneratedTableMatchesMapAndDictionary() {
 		assert_eq!(Row.Match, *Match, "matrix match for {Surface}");
 	}
 
-	let NativeRows =
-		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count();
-
-	let PassthroughRows = GeneratedRows
-		.iter()
-		.filter(|Row| Row.Provider == "Passthrough")
-		.count();
-
-	assert_eq!(NativeRows, 28, "Native row count");
-	assert_eq!(PassthroughRows, 374, "Passthrough row count");
+	assert_eq!(
+		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count(),
+		28,
+		"Native row count"
+	);
+	assert_eq!(
+		GeneratedRows
+			.iter()
+			.filter(|Row| Row.Provider == "Passthrough")
+			.count(),
+		374,
+		"Passthrough row count"
+	);
 	assert_eq!(
 		Generated::Index::Surfaces::NATIVE.len(),
 		28,
@@ -236,14 +239,15 @@ fn ParityReceiptCounts() {
 
 		let Declared = Counts.get("declared").and_then(Value::as_u64);
 
-		let Observed = Counts.get("observed").and_then(Value::as_u64);
-
 		let Unexercised = Counts.get("unexercised").and_then(Value::as_u64);
 
 		assert_eq!(Declared, Some(404), "{Relative} declared");
 
 		assert_eq!(
-			Observed.and_then(|Item| Unexercised.map(|Other| Item + Other)),
+			Counts
+				.get("observed")
+				.and_then(Value::as_u64)
+				.and_then(|Item| Unexercised.map(|Other| Item + Other)),
 			Declared,
 			"{Relative} observed + unexercised == declared"
 		);
@@ -438,14 +442,6 @@ fn ReceiptValue() -> Value {
 		})
 		.collect();
 
-	let MapFiles =
-		Map.get("files").and_then(Value::as_array).expect("map files");
-
-	let ShortcutRows = Shortcuts
-		.get("shortcuts")
-		.and_then(Value::as_array)
-		.expect("shortcuts");
-
 	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
 
 	let NativeRows =
@@ -460,18 +456,51 @@ fn ReceiptValue() -> Value {
 
 	let Generated = Config.join("Generated");
 
-	let GeneratedFiles = Hosted::Walk::Files_Any_Result(&Generated, &[])
-		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
-		.len();
-
-	let GeneratedRsFiles = Hosted::Walk::Files_Any_Result(&Generated, &["rs"])
-		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
-		.len();
-
 	let OverrideSurfacesList:Vec<&str> =
 		OverrideSurfaces::SURFACES.iter().map(|Row| Row.Surface).collect();
 
-	let Digests = json!({
+	json!({
+		"counts": {
+			"dictionarySurfaces": DictionarySurfaces.len(),
+			"dictionaryUnique": DictionaryUnique.len(),
+			"featureMapEntries": FeatureKeys.len(),
+			"generatedFiles": Hosted::Walk::Files_Any_Result(&Generated, &[])
+		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
+		.len(),
+			"generatedNativeRows": NativeRows,
+			"generatedPassthroughRows": PassthroughRows,
+			"generatedRows": GeneratedRows.len(),
+			"generatedRsFiles": Hosted::Walk::Files_Any_Result(&Generated, &["rs"])
+		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
+		.len(),
+			"mapRows": Map.get("files").and_then(Value::as_array).expect("map files").len(),
+			"nativeHandlers": Generated::Index::Surfaces::NATIVE.len(),
+			"overrideRows": OverrideSurfaces::SURFACES.len(),
+			"schemaApi": Schema
+				.get("api")
+				.and_then(Value::as_array)
+				.expect("schema api")
+				.len(),
+			"schemaFields": FieldNames.len(),
+			"schemaInterfaceMethods": Interface
+				.get("methods")
+				.and_then(Value::as_array)
+				.expect("schema interface methods")
+				.len(),
+			"schemaInterfaces": Interfaces.len(),
+			"schemaMethods": Schema
+				.get("methods")
+				.and_then(Value::as_array)
+				.expect("schema methods")
+				.len(),
+			"shortcuts": Shortcuts
+		.get("shortcuts")
+		.and_then(Value::as_array)
+		.expect("shortcuts").len(),
+			"unmappedSchemaFields": UnmappedFields.len(),
+			"unmappedSchemaSymbols": UnmappedSymbols.len(),
+		},
+		"digests": json!({
 		"Configuration/Generated/Contract.rs": Digest(
 			&Config.join("Generated/Contract.rs")
 		),
@@ -500,43 +529,7 @@ fn ReceiptValue() -> Value {
 		"Map/Mountain.json": Digest(&WaterTarget().join("Map/Mountain.json")),
 		"Schema.json": Digest(&WaterTarget().join("Schema.json")),
 		"Shortcuts.json": Digest(&WaterTarget().join("Shortcuts.json")),
-	});
-
-	json!({
-		"counts": {
-			"dictionarySurfaces": DictionarySurfaces.len(),
-			"dictionaryUnique": DictionaryUnique.len(),
-			"featureMapEntries": FeatureKeys.len(),
-			"generatedFiles": GeneratedFiles,
-			"generatedNativeRows": NativeRows,
-			"generatedPassthroughRows": PassthroughRows,
-			"generatedRows": GeneratedRows.len(),
-			"generatedRsFiles": GeneratedRsFiles,
-			"mapRows": MapFiles.len(),
-			"nativeHandlers": Generated::Index::Surfaces::NATIVE.len(),
-			"overrideRows": OverrideSurfaces::SURFACES.len(),
-			"schemaApi": Schema
-				.get("api")
-				.and_then(Value::as_array)
-				.expect("schema api")
-				.len(),
-			"schemaFields": FieldNames.len(),
-			"schemaInterfaceMethods": Interface
-				.get("methods")
-				.and_then(Value::as_array)
-				.expect("schema interface methods")
-				.len(),
-			"schemaInterfaces": Interfaces.len(),
-			"schemaMethods": Schema
-				.get("methods")
-				.and_then(Value::as_array)
-				.expect("schema methods")
-				.len(),
-			"shortcuts": ShortcutRows.len(),
-			"unmappedSchemaFields": UnmappedFields.len(),
-			"unmappedSchemaSymbols": UnmappedSymbols.len(),
-		},
-		"digests": Digests,
+	}),
 		"overrideSurfaces": OverrideSurfacesList,
 		"status": "verified",
 		"unmappedSchemaFields": UnmappedFields,
@@ -638,9 +631,11 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 	assert_eq!(MethodSurfaces.len(), 35, "schema language surface count");
 
-	let API = Schema.get("api").and_then(Value::as_array).expect("schema api");
-
-	assert_eq!(API.len(), 156, "schema api count");
+	assert_eq!(
+		Schema.get("api").and_then(Value::as_array).expect("schema api").len(),
+		156,
+		"schema api count"
+	);
 
 	// Dictionary and map carry the same 403 surfaces;
 	// the generated product table holds the 402 ProductTile subset.
@@ -676,13 +671,17 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 
 		let Match = File.get("match").and_then(Value::as_str).unwrap();
 
-		let Candidate = File.get("candidate").and_then(Value::as_str).unwrap();
+		assert_eq!(
+			File.get("candidate").and_then(Value::as_str).unwrap(),
+			Surface,
+			"map candidate for {Surface}"
+		);
 
-		let Score = File.get("score").and_then(Value::as_u64).unwrap();
-
-		assert_eq!(Candidate, Surface, "map candidate for {Surface}");
-
-		assert_eq!(Score, 1, "map score for {Surface}");
+		assert_eq!(
+			File.get("score").and_then(Value::as_u64).unwrap(),
+			1,
+			"map score for {Surface}"
+		);
 
 		assert_eq!(Match, "exact", "map match for {Surface}");
 
@@ -809,17 +808,20 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		"generated equals dictionary product subset"
 	);
 
-	let NativeRows =
-		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count();
+	assert_eq!(
+		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count(),
+		28,
+		"Native row count"
+	);
 
-	let PassthroughRows = GeneratedRows
-		.iter()
-		.filter(|Row| Row.Provider == "Passthrough")
-		.count();
-
-	assert_eq!(NativeRows, 28, "Native row count");
-
-	assert_eq!(PassthroughRows, 374, "Passthrough row count");
+	assert_eq!(
+		GeneratedRows
+			.iter()
+			.filter(|Row| Row.Provider == "Passthrough")
+			.count(),
+		374,
+		"Passthrough row count"
+	);
 
 	// Every schema language method surface resolves through map, dictionary
 	// and generated tables with the same identity.
@@ -1067,13 +1069,13 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 	);
 
 	for Handler in NativeHandlers {
-		let Row = Generated::Index::Contract::Registry::Find(Handler.Surface)
-			.unwrap_or_else(|| {
-				panic!("Native handler surface missing {}", Handler.Surface)
-			});
-
 		assert_eq!(
-			Row.Provider, "Native",
+			Generated::Index::Contract::Registry::Find(Handler.Surface)
+				.unwrap_or_else(|| {
+					panic!("Native handler surface missing {}", Handler.Surface)
+				})
+				.Provider,
+			"Native",
 			"Native handler provider for {}",
 			Handler.Surface
 		);
@@ -1342,9 +1344,11 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 
 	fs::write(&Receipt, format!("{AgainText}\n")).expect("write receipt again");
 
-	let Second = fs::read(&Receipt).expect("read receipt again");
-
-	assert_eq!(First, Second, "receipt bytes are deterministic");
+	assert_eq!(
+		First,
+		fs::read(&Receipt).expect("read receipt again"),
+		"receipt bytes are deterministic"
+	);
 
 	let Written:Value =
 		serde_json::from_slice(&First).expect("parse written receipt");

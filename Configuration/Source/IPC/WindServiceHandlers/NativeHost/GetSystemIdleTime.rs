@@ -36,19 +36,21 @@ pub fn Fn() -> Result<Value, String> {
 
 		const kCGEventSourceStateHIDSystemState:i32 = 1;
 
-		const kCGEventKeyDown:u32 = 10;
-
-		const kCGEventLeftMouseDown:u32 = 1;
-
 		let Idle = unsafe {
 			let Key = CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-				kCGEventKeyDown,
+				{
+					let Eliminated:u32 = 10;
+					Eliminated
+				},
 			);
 
 			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-				kCGEventLeftMouseDown,
+				{
+					let Eliminated:u32 = 1;
+					Eliminated
+				},
 			))
 		};
 

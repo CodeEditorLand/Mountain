@@ -101,16 +101,17 @@ mod Test {
 
 	#[test]
 	fn Local_Route_Creates_And_Registers() {
-		let Created = Local_Route(
-			"url:create",
-			&[
-				json!({ "authority": "file", "path": "/tmp/a.rs", "scheme": "vscode" }),
-			],
-		)
-		.expect("create arm")
-		.expect("create ok");
-
-		assert_eq!(Created, json!("vscode://file/tmp/a.rs"));
+		assert_eq!(
+			Local_Route(
+				"url:create",
+				&[
+					json!({ "authority": "file", "path": "/tmp/a.rs", "scheme": "vscode" }),
+				],
+			)
+			.expect("create arm")
+			.expect("create ok"),
+			json!("vscode://file/tmp/a.rs")
+		);
 
 		assert!(
 			Local_Route("url:create", &[json!({ "path": "/tmp" })])

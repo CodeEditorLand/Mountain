@@ -45,8 +45,6 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
-	let SideCarIdentifier = crate::Relay::TARGET.to_string();
-
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
 	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
@@ -102,7 +100,7 @@ pub(crate) async fn Fn(
 		"cocoon",
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
 		 self-handshaking over RPCProtocol",
-		SideCarIdentifier
+		crate::Relay::TARGET.to_string()
 	);
 
 	// Store process handle for health monitoring and management

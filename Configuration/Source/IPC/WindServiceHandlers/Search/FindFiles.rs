@@ -49,11 +49,6 @@ pub async fn Fn(
 		"search:findFiles requires include pattern in slot 0".to_string()
 	})?;
 
-	let ExcludePattern = Arguments.get(1).cloned().filter(|V| !V.is_null());
-
-	let MaxResults =
-		Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize);
-
 	let UseIgnoreFiles = ArgBoolTrue(&Arguments, 3);
 
 	let FollowSymlinks = ArgBool(&Arguments, 4);
@@ -71,8 +66,8 @@ pub async fn Fn(
 			.Environment
 			.FindFilesInWorkSpace(
 				IncludePattern,
-				ExcludePattern,
-				MaxResults,
+				Arguments.get(1).cloned().filter(|V| !V.is_null()),
+				Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize),
 				UseIgnoreFiles,
 				FollowSymlinks,
 			)

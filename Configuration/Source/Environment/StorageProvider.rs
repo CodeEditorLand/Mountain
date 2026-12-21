@@ -123,15 +123,13 @@ impl StorageWriteDebouncer {
 						.lock()
 						.unwrap_or_else(|e| e.into_inner());
 
-					let Item = Guard.take();
-
 					// Clear the flag AFTER taking the data so a concurrent
 					// Queue() call can't sneak in between store(false) and
 					// take(), see the item as "already taken", and schedule
 					// a second flush that writes nothing.
 					Debouncer.FlushScheduled.store(false, Ordering::Release);
 
-					Item
+					Guard.take()
 				};
 
 				match Item {

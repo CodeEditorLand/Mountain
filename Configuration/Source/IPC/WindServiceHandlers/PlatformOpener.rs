@@ -24,15 +24,13 @@ use crate::dev_log;
 
 /// Spawns the platform opener for `URI` without waiting for exit status.
 pub fn Open_Detached(URI:&str) -> Result<(), String> {
-	let Spawn = if cfg!(target_os = "macos") {
+	match if cfg!(target_os = "macos") {
 		std::process::Command::new("open").arg(URI).spawn()
 	} else if cfg!(target_os = "windows") {
 		std::process::Command::new("cmd").args(["/C", "start", "", URI]).spawn()
 	} else {
 		std::process::Command::new("xdg-open").arg(URI).spawn()
-	};
-
-	match Spawn {
+	} {
 		Ok(_) => Ok(()),
 
 		Err(Error) => Err(format!("Failed to execute open command: {}", Error)),

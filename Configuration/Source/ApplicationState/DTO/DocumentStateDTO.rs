@@ -607,35 +607,43 @@ mod Test {
 		)
 		.unwrap();
 
-		let SingleLine = json!([{
-			"range": {
-				"endColumn": 4,
-				"endLineNumber": 1,
-				"startColumn": 0,
-				"startLineNumber": 1
-			},
-			"text": "BETA"
-		}]);
-
 		assert_eq!(
-			Document.ApplyChanges(2, &SingleLine, true).unwrap(),
+			Document
+				.ApplyChanges(
+					2,
+					&json!([{
+						"range": {
+							"endColumn": 4,
+							"endLineNumber": 1,
+							"startColumn": 0,
+							"startLineNumber": 1
+						},
+						"text": "BETA"
+					}]),
+					true
+				)
+				.unwrap(),
 			ApplyOutcome::Applied
 		);
 
 		assert_eq!(Document.Lines, vec!["alpha", "BETA", "gamma"]);
 
-		let MultiLine = json!([{
-			"range": {
-				"endColumn": 4,
-				"endLineNumber": 1,
-				"startColumn": 5,
-				"startLineNumber": 0
-			},
-			"text": "\nX"
-		}]);
-
 		assert_eq!(
-			Document.ApplyChanges(3, &MultiLine, true).unwrap(),
+			Document
+				.ApplyChanges(
+					3,
+					&json!([{
+						"range": {
+							"endColumn": 4,
+							"endLineNumber": 1,
+							"startColumn": 5,
+							"startLineNumber": 0
+						},
+						"text": "\nX"
+					}]),
+					true
+				)
+				.unwrap(),
 			ApplyOutcome::Applied
 		);
 

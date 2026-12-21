@@ -245,14 +245,12 @@ pub fn AppLifecycleSetup(
 
 			let Started =
 				std::thread::spawn(move || -> Result<String, String> {
-					let Runtime = tokio::runtime::Builder::new_current_thread()
+					tokio::runtime::Builder::new_current_thread()
 						.enable_all()
 						.build()
 						.map_err(|Error| {
 							format!("ServerManagement runtime: {Error}")
-						})?;
-
-					Runtime
+						})?
 						.block_on(
 							crate::ProcessManagement::ServerManagement::Fn(
 								&AppForServer,

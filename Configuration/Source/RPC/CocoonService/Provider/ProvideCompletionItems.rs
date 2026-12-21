@@ -57,12 +57,6 @@ pub async fn Fn(
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = Position::Struct {
-		Column:Position_.map(|P| P.character).unwrap_or(0),
-
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-	};
-
 	let ContextDTO = CompletionContext::Struct {
 		TriggerCharacter:match Request.trigger_character.is_empty() {
 			true => None,
@@ -75,7 +69,11 @@ pub async fn Fn(
 
 	let Forward = Service.Environment.ProvideCompletions(
 		DocumentURI,
-		PositionDTO_,
+		Position::Struct {
+			Column:Position_.map(|P| P.character).unwrap_or(0),
+
+			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
+		},
 		ContextDTO,
 		None,
 	);

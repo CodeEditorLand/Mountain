@@ -61,13 +61,11 @@ pub fn Route(
 		"v8InspectProfiling:stopProfiling" => {
 			match Started().lock() {
 				Ok(mut Slot) => {
-					let Elapsed = Slot
+					Some(Ok(json!({
+						"endTime": Slot
 						.take()
 						.map(|Start| Start.elapsed().as_millis() as u64)
-						.unwrap_or(0);
-
-					Some(Ok(json!({
-						"endTime": Elapsed,
+						.unwrap_or(0),
 						"nodes": [],
 						"samples": [],
 						"startTime": 0,

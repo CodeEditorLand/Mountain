@@ -108,7 +108,18 @@ pub async fn Fn(
 	// scheme is still forwarded to the OS default handler.
 	let Scheme = url_str.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
-	let AllowedSchemes = [
+	if Scheme == "file" || Scheme.is_empty() || !url_str.contains(':') {
+		dev_log!(
+			"lifecycle",
+			"warn: [OpenExternal] blocked scheme '{}' for uri '{}'",
+			Scheme,
+			url_str
+		);
+
+		return Ok(Value::Bool(false));
+	}
+
+	if ![
 		"http",
 		"https",
 		"mailto",
@@ -124,20 +135,9 @@ pub async fn Fn(
 		"zoommtg",
 		"tel",
 		"callto",
-	];
-
-	if Scheme == "file" || Scheme.is_empty() || !url_str.contains(':') {
-		dev_log!(
-			"lifecycle",
-			"warn: [OpenExternal] blocked scheme '{}' for uri '{}'",
-			Scheme,
-			url_str
-		);
-
-		return Ok(Value::Bool(false));
-	}
-
-	if !AllowedSchemes.contains(&Scheme.as_str()) {
+	]
+	.contains(&Scheme.as_str())
+	{
 		dev_log!(
 			"lifecycle",
 			"[OpenExternal] unknown scheme '{}' - forwarding to OS anyway",

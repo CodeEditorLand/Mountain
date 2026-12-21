@@ -36,11 +36,12 @@ mod Test {
 
 	#[test]
 	fn BrowserViewGroup_Reports_No_Views() {
-		let Rows = Route("browserViewGroup:getBrowserViews", &[])
-			.expect("getBrowserViews arm")
-			.expect("ok");
-
-		assert_eq!(Rows, json!([]));
+		assert_eq!(
+			Route("browserViewGroup:getBrowserViews", &[])
+				.expect("getBrowserViews arm")
+				.expect("ok"),
+			json!([])
+		);
 
 		assert!(Route("browserViewGroup:unknown", &[]).is_none());
 	}

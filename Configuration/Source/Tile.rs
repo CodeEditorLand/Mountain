@@ -97,9 +97,12 @@ pub fn Evidence_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 	}
 
 	for (Index, Rows) in Family_Evidence().iter().enumerate() {
-		let Label = if Index == 0 { "RPC::Family" } else { "Relay" };
-
-		Check_Rows(Label, Rows, MountainRoot, &mut Out);
+		Check_Rows(
+			if Index == 0 { "RPC::Family" } else { "Relay" },
+			Rows,
+			MountainRoot,
+			&mut Out,
+		);
 	}
 
 	Out
@@ -165,9 +168,7 @@ fn Check_Rows(
 			continue;
 		}
 
-		let Desc = Rest[Line_Text.len()..].trim();
-
-		if Desc.is_empty() {
+		if Rest[Line_Text.len()..].trim().is_empty() {
 			Out.push(format!(
 				"{}: evidence row has no symbol description: {}",
 				Label, Row
@@ -184,9 +185,7 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 	for Surface in TILES {
 		let Relative = crate::Path::SourceFile(Surface);
 
-		let Path = MountainRoot.join(&Relative);
-
-		if !Path.is_file() {
+		if !MountainRoot.join(&Relative).is_file() {
 			Out.push(format!(
 				"{}: missing manual tile file: {}",
 				Surface, Relative

@@ -392,14 +392,15 @@ mod Test {
 				.is_err()
 		);
 
-		let Updated = Route(
-			"userDataProfiles:updateProfile",
-			&[json!({ "id": ID }), json!({ "name": "Work 2" })],
-		)
-		.expect("update arm")
-		.expect("update ok");
-
-		assert_eq!(Updated["name"], json!("Work 2"));
+		assert_eq!(
+			Route(
+				"userDataProfiles:updateProfile",
+				&[json!({ "id": ID }), json!({ "name": "Work 2" })],
+			)
+			.expect("update arm")
+			.expect("update ok")["name"],
+			json!("Work 2")
+		);
 
 		assert!(
 			Route("userDataProfiles:removeProfile", &[json!("default")])
@@ -407,25 +408,27 @@ mod Test {
 				.is_err()
 		);
 
-		let Transient = Route(
-			"userDataProfiles:createTransientProfile",
-			&[json!("file:///tmp/ws")],
-		)
-		.expect("transient arm")
-		.expect("transient ok");
-
-		assert_eq!(Transient["transient"], json!(true));
+		assert_eq!(
+			Route(
+				"userDataProfiles:createTransientProfile",
+				&[json!("file:///tmp/ws")],
+			)
+			.expect("transient arm")
+			.expect("transient ok")["transient"],
+			json!(true)
+		);
 
 		Route("userDataProfiles:cleanUpTransientProfiles", &[])
 			.expect("cleanup arm")
 			.expect("cleanup ok");
 
-		let Remaining = Route("userDataProfiles:getProfiles", &[])
-			.expect("list arm")
-			.expect("list ok");
-
 		assert_eq!(
-			Remaining.as_array().expect("array").len(),
+			Route("userDataProfiles:getProfiles", &[])
+				.expect("list arm")
+				.expect("list ok")
+				.as_array()
+				.expect("array")
+				.len(),
 			2,
 			"default + Work remain after transient cleanup"
 		);

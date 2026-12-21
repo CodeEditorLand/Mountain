@@ -352,19 +352,18 @@ fn Route_Gate_Fails_On_Silent_Null() {
 fn Write_Route(WaterDir:&Path, Classified:&[&str], Gap:&[&str]) {
 	std::fs::create_dir_all(WaterDir).expect("create water dir");
 
-	let Value = json!({
-		"route": {
-			"control": [],
-			"gap": Gap,
-			"observed": Classified,
-			"policySkipped": [],
-			"unobservable": [],
-		}
-	});
-
 	std::fs::write(
 		WaterDir.join("Coverage.json"),
-		serde_json::to_string(&Value).expect("route JSON"),
+		serde_json::to_string(&json!({
+			"route": {
+				"control": [],
+				"gap": Gap,
+				"observed": Classified,
+				"policySkipped": [],
+				"unobservable": [],
+			}
+		}))
+		.expect("route JSON"),
 	)
 	.expect("write route partition");
 }
@@ -384,15 +383,16 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 
 	std::fs::create_dir_all(&Dispatch_Dir).expect("create temp dispatch dir");
 
-	let Actual = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("Configuration")
-		.join("Source")
-		.join("IPC")
-		.join("WindServiceHandlers")
-		.join("DispatchMatch.rs");
-
-	std::fs::copy(&Actual, Dispatch_Dir.join("DispatchMatch.rs"))
-		.expect("copy DispatchMatch.rs");
+	std::fs::copy(
+		&Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("Configuration")
+			.join("Source")
+			.join("IPC")
+			.join("WindServiceHandlers")
+			.join("DispatchMatch.rs"),
+		Dispatch_Dir.join("DispatchMatch.rs"),
+	)
+	.expect("copy DispatchMatch.rs");
 
 	let Classified:Vec<&str> = SURFACES
 		.iter()
@@ -513,9 +513,11 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 	if Expected.is_empty() {
 		assert!(Summary.Passed(), "{Detail}");
 
-		let Check_Detail = Gate::Check(Root, &Water).expect("gate passes");
-
-		assert_eq!(Check_Detail, Detail, "Check detail equals Report detail");
+		assert_eq!(
+			Gate::Check(Root, &Water).expect("gate passes"),
+			Detail,
+			"Check detail equals Report detail"
+		);
 	} else {
 		assert!(!Summary.Passed(), "{Detail}");
 

@@ -251,15 +251,15 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		Summary.Files_Scanned += 1;
 
 		for (Line, Token) in Scan_Text(&Text) {
-			let Relative = Path
-				.strip_prefix(MountainRoot)
-				.unwrap_or(Path)
-				.display()
-				.to_string();
-
-			Summary
-				.Forbidden_Refs
-				.push(format!("{}:{}: {}", Relative, Line, Token));
+			Summary.Forbidden_Refs.push(format!(
+				"{}:{}: {}",
+				Path.strip_prefix(MountainRoot)
+					.unwrap_or(Path)
+					.display()
+					.to_string(),
+				Line,
+				Token
+			));
 		}
 
 		if Path
@@ -292,15 +292,13 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Summary.Research_Files = Research;
 
-	let Manifest = std::fs::read_to_string(MountainRoot.join("Cargo.toml"))
-		.map_err(|Error| format!("boundary: Cargo.toml: {Error}"))?;
-
-	Summary.Research_Deps = Deps_Of(&Manifest);
+	Summary.Research_Deps = Deps_Of(
+		&std::fs::read_to_string(MountainRoot.join("Cargo.toml"))
+			.map_err(|Error| format!("boundary: Cargo.toml: {Error}"))?,
+	);
 
 	for Name in ["Classification.json", "RouteState.json"] {
-		let Path = Configuration.join(Name);
-
-		if Path.is_file() {
+		if Configuration.join(Name).is_file() {
 			Summary.Local_Ledgers.push(Name.to_string());
 		}
 	}
@@ -377,25 +375,20 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 					.and_then(serde_json::Value::as_str)
 					.unwrap_or("");
 
-				let Corroborated_Flag = Item
-					.get("Corroborated")
-					.and_then(serde_json::Value::as_bool)
-					.unwrap_or(false);
-
-				let Gate = Item
-					.get("Gate")
-					.and_then(serde_json::Value::as_bool)
-					.unwrap_or(false);
-
-				let To = Item
-					.get("To")
-					.and_then(serde_json::Value::as_str)
-					.unwrap_or("");
-
 				if !Surface.is_empty()
-					&& Corroborated_Flag
-					&& Gate
-					&& To == "ProductTile"
+					&& Item
+						.get("Corroborated")
+						.and_then(serde_json::Value::as_bool)
+						.unwrap_or(false)
+					&& Item
+						.get("Gate")
+						.and_then(serde_json::Value::as_bool)
+						.unwrap_or(false)
+					&& Item
+						.get("To")
+						.and_then(serde_json::Value::as_str)
+						.unwrap_or("")
+						== "ProductTile"
 				{
 					Promoted.insert(Surface.to_string());
 				}
@@ -427,10 +420,10 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		})
 		.count();
 
-	let Readme = std::fs::read_to_string(MountainRoot.join("README.md"))
-		.map_err(|Error| format!("boundary: README.md: {Error}"))?;
-
-	Summary.Plane_Declared = Readme.contains("Product plane");
+	Summary.Plane_Declared =
+		std::fs::read_to_string(MountainRoot.join("README.md"))
+			.map_err(|Error| format!("boundary: README.md: {Error}"))?
+			.contains("Product plane");
 
 	let Classified = Gate::Route_Classified(WaterDir)?;
 

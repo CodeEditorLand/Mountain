@@ -34,12 +34,14 @@ pub fn Route(
 ) -> Option<Result<Value, String>> {
 	match Command {
 		"telemetryAppender:log" => {
-			let Event = Arguments
-				.first()
-				.map(|Each| Each.to_string())
-				.unwrap_or_else(|| "null".to_string());
-
-			dev_log!("telemetry", "[Telemetry] log {}", Event);
+			dev_log!(
+				"telemetry",
+				"[Telemetry] log {}",
+				Arguments
+					.first()
+					.map(|Each| Each.to_string())
+					.unwrap_or_else(|| "null".to_string())
+			);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"Telemetry:Logged",
@@ -54,19 +56,21 @@ pub fn Route(
 
 		"customEndpointTelemetry:publicLog"
 		| "customEndpointTelemetry:publicLogError" => {
-			let Method = Command.trim_start_matches("customEndpointTelemetry:");
-
-			let Name = Arguments
-				.first()
-				.and_then(Value::as_str)
-				.unwrap_or("<unnamed>");
-
 			let Data = Arguments
 				.get(1)
 				.map(|Each| Each.to_string())
 				.unwrap_or_else(|| "null".to_string());
 
-			dev_log!("telemetry", "[Telemetry] {} {} {}", Method, Name, Data);
+			dev_log!(
+				"telemetry",
+				"[Telemetry] {} {} {}",
+				Command.trim_start_matches("customEndpointTelemetry:"),
+				Arguments
+					.first()
+					.and_then(Value::as_str)
+					.unwrap_or("<unnamed>"),
+				Data
+			);
 
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
 				"Telemetry:CustomEndpoint",

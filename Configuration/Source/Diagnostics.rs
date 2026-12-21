@@ -186,9 +186,7 @@ pub fn TelemetryEnabled(Name:&str) -> bool {
 		return false;
 	}
 
-	let Tag = SpanTag(Name);
-
-	TraceAllows(Tag, true) || TraceAllows(Name, false)
+	TraceAllows(SpanTag(Name), true) || TraceAllows(Name, false)
 }
 
 /// Write one `debug_log!` line in the `dev_log!` format to stderr and the

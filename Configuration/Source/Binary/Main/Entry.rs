@@ -431,7 +431,8 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse();
 
-		let CLIOutcome = match crate::CLI::Run::Fn(Parsed.Verb) {
+
+		let (_InitialFolders, _WorkSpaceConfigurationPath) = match match crate::CLI::Run::Fn(Parsed.Verb) {
 			Ok(Each) => Each,
 
 			Err(Cause) => {
@@ -439,9 +440,7 @@ pub fn Fn() {
 
 				std::process::exit(1);
 			},
-		};
-
-		let (_InitialFolders, _WorkSpaceConfigurationPath) = match CLIOutcome
+		}
 		{
 			crate::CLI::Run::Outcome::Enum::Launch { Folder, Workspace } => {
 				(Folder, Workspace)

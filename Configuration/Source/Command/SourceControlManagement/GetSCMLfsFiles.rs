@@ -85,8 +85,6 @@ pub async fn GetSCMLfsFiles(
 			// The status column is `*` (downloaded) or `-` (pointer only).
 			let Marker = Field.next().unwrap_or("-");
 
-			let Downloaded = Marker.contains('*');
-
 			// The path is the rest of the line so paths with spaces survive.
 			let Path = Line
 				.splitn(3, char::is_whitespace)
@@ -100,7 +98,7 @@ pub async fn GetSCMLfsFiles(
 
 				false => {
 					Some(json!({
-						"downloaded": Downloaded,
+						"downloaded": Marker.contains('*'),
 						"oid": Oid,
 						"path": Path,
 					}))

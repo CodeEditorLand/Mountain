@@ -160,12 +160,6 @@ fn Normalize_Registration(Raw:&Value) -> Result<Value, String> {
 	let Version =
 		Object.get("version").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Endpoint = Object
-		.get("endpoint")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
-
 	let Capabilities:Vec<String> = match Object.get("capabilities") {
 		None | Some(Value::Null) => Vec::new(),
 
@@ -187,12 +181,14 @@ fn Normalize_Registration(Raw:&Value) -> Result<Value, String> {
 		},
 	};
 
-	let Metadata = Object.get("metadata").cloned().unwrap_or(Value::Null);
-
 	Ok(json!({
 		"capabilities": Capabilities,
-		"endpoint": Endpoint,
-		"metadata": Metadata,
+		"endpoint": Object
+		.get("endpoint")
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string(),
+		"metadata": Object.get("metadata").cloned().unwrap_or(Value::Null),
 		"name": Name,
 		"service_type": Service_Type,
 		"version": Version,

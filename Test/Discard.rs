@@ -83,10 +83,10 @@ fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
 		Typed += Scan.Typed;
 
 		if Scan.Silent > 0 {
-			let Relative =
-				Path.strip_prefix(&Root).unwrap_or(Path).display().to_string();
-
-			SilentFiles.push((Relative, Scan.Silent));
+			SilentFiles.push((
+				Path.strip_prefix(&Root).unwrap_or(Path).display().to_string(),
+				Scan.Silent,
+			));
 		}
 	}
 
@@ -157,9 +157,6 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 		"producer stamp"
 	);
 
-	let Prefix =
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/";
-
 	let mut Previous:Option<(String, String)> = None;
 
 	for Row in Rows {
@@ -170,14 +167,15 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 		assert!(!Reason.is_empty(), "empty Reason in {File}");
 
 		assert!(
-			File.starts_with(Prefix),
+			File.starts_with(
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/"
+			),
 			"File outside the handler tree: {File}"
 		);
 
-		let Relative = File.strip_prefix("Element/Mountain/").unwrap_or(&File);
-
 		assert!(
-			Root.join(Relative).is_file(),
+			Root.join(File.strip_prefix("Element/Mountain/").unwrap_or(&File))
+				.is_file(),
 			"vocabulary file must exist: {File}"
 		);
 
