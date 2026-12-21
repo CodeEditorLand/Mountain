@@ -341,3 +341,7 @@ path = "Test/Grove.rs"
 [[test]]
 name = "FeatureGates"
 path = "Test/FeatureGates.rs"
+
+[[test]]
+name = "FirstLaunch"
+path = "Test/FirstLaunch.rs"

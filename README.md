@@ -613,15 +613,18 @@ cargo test -p Mountain \
   --test Discard --test OpenTextDocument --test TileCohort \
   --test Boundary --test RPC_Route_Gate --test ProviderLookup --test RPC_Dispatch
 
-# Full Mountain gate chain (all 13 gate targets + minimal-feature build)
-bash Test/Gate.sh
+# Full gate chain: every test target, then the minimal-feature build
+cargo test -p Mountain --offline
+cargo check -p Mountain --no-default-features --features MistNative --offline
 ```
 
-The full `cargo test -p Mountain` suite is green (lib 85, 13 gate targets
+The full `cargo test -p Mountain` suite is green (lib + all test targets
 including `Route`, `RouteGenerated`, `RouteSmoke`, `ChannelServer`, `Grove`,
-inline 13/1 ignored). `Test/Gate.sh` runs the same gate targets plus
-`cargo check -p Mountain --no-default-features --features MistNative --offline`
-and prints one receipt line per gate.
+`FeatureGates` and `FirstLaunch`). `Test/FirstLaunch.rs` launches a built
+`.app` when present and asserts the first-launch log has no `asset not found` /
+`panicked` / `[ERROR]` lines (skips when no bundle exists). Shell scripts are
+limited to `Run.sh` / `prepublishOnly.sh` by the repository ShellAllowlist
+gate.
 
 ### Run 🚀
 

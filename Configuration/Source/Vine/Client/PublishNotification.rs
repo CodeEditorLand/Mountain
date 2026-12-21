@@ -18,9 +18,10 @@
 //!   call `ReportNotificationLag` for that.
 
 use serde_json::Value;
-use Vine::{Client::NotificationFrame, DevLog};
-
-use super::Shared;
+use Vine::{
+	Client::{NotificationFrame, Shared},
+	DevLog,
+};
 
 /// Publishes one outgoing notification frame on Vine's broadcast channel.
 pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {

@@ -265,7 +265,9 @@ pub fn Route(
 
 			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), Id);
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataProfiles:WorkspaceProfileSet",
+			)))
 		},
 
 		"removeProfile" => {
@@ -288,7 +290,9 @@ pub fn Route(
 
 			Guard.Transient.retain(|Each| Each != &Id);
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataProfiles:Removed",
+			)))
 		},
 
 		"updateProfile" => {
@@ -330,7 +334,9 @@ pub fn Route(
 		"resetWorkspaces" => {
 			Guard.Workspace_Profiles.clear();
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataProfiles:WorkspacesReset",
+			)))
 		},
 
 		"cleanUp" | "cleanUpTransientProfiles" => {
@@ -344,7 +350,9 @@ pub fn Route(
 
 			Guard.Transient.clear();
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"UserDataProfiles:CleanedUp",
+			)))
 		},
 
 		_ => None,

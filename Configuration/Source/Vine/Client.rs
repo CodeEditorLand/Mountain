@@ -5,9 +5,10 @@
 //! - Declares the Vine client children: `CheckSideCarHealth`,
 //!   `ConnectToSideCar`, `DisconnectFromSideCar`, `IsClientConnected`,
 //!   `IsShuttingDown`, `MarkShutdown`, `PublishNotification`,
-//!   `PublishNotificationFromMux`, `SendNotification`, `SendRequest`, `Shared`,
+//!   `PublishNotificationFromMux`, `SendNotification`, `SendRequest`,
 //!   `SubscribeNotifications`, `SubscriberCount`, `TryConnectSingle` and
-//!   `WaitForClientConnection`.
+//!   `WaitForClientConnection`. Shared client state is reached directly at
+//!   `Vine::Client::Shared` (no Mountain facade).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits
@@ -47,9 +48,6 @@ pub mod SendNotification;
 
 /// Sends a request to the sidecar and awaits a response.
 pub mod SendRequest;
-
-/// Path-preserving placeholder for the canonical shared client state.
-pub mod Shared;
 
 /// Subscribes to the notification broadcast channel.
 pub mod SubscribeNotifications;

@@ -165,7 +165,9 @@ pub fn Route(
 
 			Guard.Remove(&Id);
 
-			Some(Ok(Value::Null))
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Mcp:Uninstalled",
+			)))
 		},
 
 		("mcpManagement", "updateMetadata") => {
