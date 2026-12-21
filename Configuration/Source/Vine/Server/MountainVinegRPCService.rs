@@ -319,7 +319,7 @@ impl Vine::Host::IPCProvider for VineIPCProvider {
 }
 
 impl Vine::Host::ApplicationStateAccess for MountainVinegRPCService {
-	fn EmbedderName(&self) -> &'static str { "Mountain" }
+	fn EmbedderName(&self) -> &'static str { crate::TauriConfig::ProductName }
 }
 
 impl Vine::Host::VineHost for MountainVinegRPCService {

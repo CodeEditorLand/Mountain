@@ -169,7 +169,7 @@ pub fn WindowBuild(
 			// reaches WKWebView's content and the textarea picks up
 			// keyboard input immediately.
 			.accept_first_mouse(true)
-			.title("Mountain")
+			.title(crate::TauriConfig::ProductName)
 			.resizable(true)
 			.inner_size(1400.0, 900.0)
 			.shadow(true)

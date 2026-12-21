@@ -192,6 +192,12 @@ pub mod Constants {
 	include!("Generated/Constants.rs");
 }
 
+/// Tauri configuration values reflected by the build from Rest's
+/// `tauriConfig` fact (`Configuration/Source/Generated/TauriConfig.rs`).
+pub mod TauriConfig {
+	include!("Generated/TauriConfig.rs");
+}
+
 /// Upstream lifecycle phases reflected by the build from Rest's
 /// `lifecyclePhase` fact (`Configuration/Source/Generated/Lifecycle.rs`).
 pub mod Lifecycle {

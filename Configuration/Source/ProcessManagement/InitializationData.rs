@@ -679,7 +679,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"appLanguage": "en",
 
-			"appName": "Mountain",
+			"appName": crate::TauriConfig::ProductName,
 
 			"appRoot": DirectoryURL(&AppRoot)?,
 
