@@ -26,4 +26,5 @@ pub mod InitializationData;
 pub mod NodeResolver;
 
 /// Vanilla Node server lifecycle for the `Workbench=Server` route.
+#[cfg(feature = "RouteServer")]
 pub mod ServerManagement;

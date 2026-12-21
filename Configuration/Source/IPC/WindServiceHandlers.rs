@@ -34,6 +34,9 @@
 
 pub mod Cocoon;
 
+/// Shared channel-argument helpers (`Text`, `Id_Of`, `Name_Of`).
+pub mod Arguments;
+
 pub mod Commands;
 
 pub mod Configuration;
@@ -98,6 +101,9 @@ pub mod Navigation;
 pub mod Notification;
 
 pub mod Output;
+
+/// Shared OS URI opener (`Open_Detached`, `Open_And_Wait`).
+pub mod PlatformOpener;
 
 pub mod Search;
 

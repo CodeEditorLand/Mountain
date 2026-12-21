@@ -563,8 +563,23 @@ cargo build --release -p Mountain
 ```bash
 # Default: ExtensionHostCocoon, MistNative, AirIntegration, terminals,
 # debug-protocol, scm-support, child-processes, Development,
-# Water_Generated, Water_Override, ExtensionHost
+# Water_Generated, Water_Override, ExtensionHost,
+# RouteServer, RouteWindow, RouteEmbedded, RouteIpc, RouteCocoon
 cargo build --release
+
+# Route-branch gates (all part of `default`; lean builds omit branches they
+# never execute). A route branch that is compiled out logs/returns an explicit
+# refusal instead of failing silently:
+#   RouteServer   - Workbench=Server sidecar host (ProcessManagement::ServerManagement)
+#   RouteWindow   - Tauri window builder (Binary::Build::WindowBuild)
+#   RouteEmbedded - Tauri asset-protocol workbench branch (R30/R31)
+#   RouteIpc      - R5 vanilla ChannelServer over MountainChannelFrame
+#   RouteCocoon   - Vine gRPC server, RPC::CocoonService, Binary::Service::VineStart
+cargo build --release --no-default-features --features "MistNative,RouteServer,RouteWindow"
+cargo build --release --no-default-features --features "MistNative,RouteIpc,RouteWindow"
+cargo build --release --no-default-features --features "MistNative,RouteCocoon,RouteWindow,RouteEmbedded"
+# Headless (no window, no server, no channel server, no gRPC server)
+cargo build --release --no-default-features --features "MistNative"
 
 # Water_Generated and Water_Override are part of `default`: the product build
 # compiles the ProductTile generated tree (`Contract`/`Surfaces`/`RPC`/

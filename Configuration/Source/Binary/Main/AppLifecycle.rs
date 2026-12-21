@@ -51,7 +51,6 @@ use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
 	// Binary submodule imports
 	Binary::Build::AppMenu::SetAppMenu,
-	Binary::Build::WindowBuild::WindowBuild,
 	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
 	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
 	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister,
@@ -62,11 +61,14 @@ use crate::{
 	Binary::Service::AirStart::Fn as AirStartFn,
 	Binary::Service::CocoonStart::Fn as CocoonStartFn,
 	Binary::Service::ConfigurationInitialize::Fn as ConfigurationInitializeFn,
-	Binary::Service::VineStart::Fn as VineStartFn,
 	Binary::Tray::EnableTray as EnableTrayFn,
 	Environment::MountainEnvironment::MountainEnvironment,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
+#[cfg(feature = "RouteWindow")]
+use crate::Binary::Build::WindowBuild::WindowBuild;
+#[cfg(feature = "RouteCocoon")]
+use crate::Binary::Service::VineStart::Fn as VineStartFn;
 
 /// Logs a lifecycle checkpoint through `dev_log!`.
 macro_rules! TraceStep {
@@ -208,30 +210,59 @@ pub fn AppLifecycleSetup(
 	// (`serve.js --start-server`) before the window loads and points the
 	// webview at its URL; every other route leaves `ServerURL` empty.
 	let ServerURL = if crate::Route::Server_Branch(&Route) {
-		dev_log!(
-			"lifecycle",
-			"[Route] [Server] Workbench=Server: launching vanilla Node server..."
-		);
+		#[cfg(feature = "RouteServer")]
+		{
+			dev_log!(
+				"lifecycle",
+				"[Route] [Server] Workbench=Server: launching vanilla Node \
+				 server..."
+			);
 
-		let Started = tauri::async_runtime::block_on(
-			crate::ProcessManagement::ServerManagement::Fn(
-				&app_handle_for_setup,
-			),
-		)?;
+			let Started = tauri::async_runtime::block_on(
+				crate::ProcessManagement::ServerManagement::Fn(
+					&app_handle_for_setup,
+				),
+			)?;
 
-		dev_log!(
-			"lifecycle",
-			"[Route] [Server] Vanilla server URL={}",
+			dev_log!(
+				"lifecycle",
+				"[Route] [Server] Vanilla server URL={}",
+				Started
+			);
+
 			Started
-		);
+		}
 
-		Started
+		#[cfg(not(feature = "RouteServer"))]
+		{
+			dev_log!(
+				"lifecycle",
+				"error: [Route] [Server] Workbench=Server requires the \
+				 RouteServer feature; build with RouteServer or pick another \
+				 LandWorkbench"
+			);
+
+			String::new()
+		}
 	} else {
 		String::new()
 	};
 
-	let MainWindow = if crate::Route::Opens_Window(&Route) {
-		Some(WindowBuild(app, localhost_url.clone(), ServerURL, &Route)?)
+	let MainWindow:Option<tauri::WebviewWindow<tauri::Wry>> =
+		if crate::Route::Opens_Window(&Route) {
+		#[cfg(feature = "RouteWindow")]
+		{
+			Some(WindowBuild(app, localhost_url.clone(), ServerURL, &Route)?)
+		}
+
+		#[cfg(not(feature = "RouteWindow"))]
+		{
+			return Err(
+				"Route requires a window but WindowBuild is not compiled \
+				 (enable the RouteWindow feature)"
+					.into(),
+			);
+		}
 	} else {
 		dev_log!(
 			"lifecycle",
@@ -800,16 +831,29 @@ pub fn AppLifecycleSetup(
 			},
 			async {
 				// [Vine] [gRPC]
-				let VineStart = crate::IPC::DevLog::NowNano::Fn();
+				#[cfg(feature = "RouteCocoon")]
+				{
+					let VineStart = crate::IPC::DevLog::NowNano::Fn();
 
-				let _ = VineStartFn(
-					PostSetupAppHandle.clone(),
-					"127.0.0.1:50051".to_string(),
-					"127.0.0.1:50052".to_string(),
-				)
-				.await;
+					let _ = VineStartFn(
+						PostSetupAppHandle.clone(),
+						"127.0.0.1:50051".to_string(),
+						"127.0.0.1:50052".to_string(),
+					)
+					.await;
 
-				otel_span!("lifecycle:vine:start", VineStart);
+					otel_span!("lifecycle:vine:start", VineStart);
+				}
+
+				#[cfg(not(feature = "RouteCocoon"))]
+				{
+					let _ = &PostSetupAppHandle;
+
+					dev_log!(
+						"lifecycle",
+						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
+					);
+				}
 			}
 		);
 

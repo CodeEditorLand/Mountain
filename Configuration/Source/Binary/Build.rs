@@ -19,6 +19,7 @@
 pub mod TauriBuild;
 
 /// Configure and create the primary application window.
+#[cfg(feature = "RouteWindow")]
 pub mod WindowBuild;
 
 /// Tauri logging plugin builder with Stdout, log-file and Webview targets.

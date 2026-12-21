@@ -20,7 +20,8 @@
 //! own.
 
 /// CocoonService: tonic gRPC server exposing the full extension-host API
-/// surface.
+/// surface (compiled with `RouteCocoon`; lean non-Cocoon route builds omit it).
+#[cfg(feature = "RouteCocoon")]
 pub mod CocoonService;
 
 /// Command-registration service and its DTOs.

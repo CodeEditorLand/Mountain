@@ -65,7 +65,18 @@ pub fn WindowBuild(
 	let Query = FolderQuery();
 
 	let InitialTarget = if crate::Route::Embedded_Branch(Route) {
-		WebviewUrl::App("index.html".into())
+		#[cfg(feature = "RouteEmbedded")]
+		{
+			WebviewUrl::App("index.html".into())
+		}
+
+		#[cfg(not(feature = "RouteEmbedded"))]
+		{
+			return Err(
+				"Route Workbench=Embedded requires the RouteEmbedded feature"
+					.into(),
+			);
+		}
 	} else {
 		let InitialURL =
 			crate::Route::Initial_URL(Route, &LocalhostURL, &ServerURL, &Query);

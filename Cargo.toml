@@ -127,7 +127,31 @@ default = [
 	# resolved `.env.Land*` values; keeping them out of `default` makes the
 	# build script the single authority for what compiles in.
 	"ExtensionHost",
+	# Route-branch gates: part of `default` so the product build compiles every
+	# branch; lean route builds omit the branches they never execute
+	# (`--no-default-features --features MistNative,RouteServer`, ...).
+	"RouteServer",
+	"RouteWindow",
+	"RouteEmbedded",
+	"RouteIpc",
+	"RouteCocoon",
 ]
+
+# Route-branch compilation gates (see `default`):
+# - `RouteServer`: `Workbench=Server` sidecar host (`ProcessManagement::ServerManagement`).
+# - `RouteWindow`: Tauri window builder (`Binary::Build::WindowBuild`); headless builds omit it.
+# - `RouteEmbedded`: Tauri asset-protocol workbench branch (R30/R31).
+# - `RouteIpc`: R5 vanilla `IPC::ChannelServer` over `MountainChannelFrame`.
+# - `RouteCocoon`: Vine gRPC server (`Vine::Server`, `RPC::CocoonService`, `Binary::Service::VineStart`).
+RouteServer = []
+
+RouteWindow = []
+
+RouteEmbedded = []
+
+RouteIpc = []
+
+RouteCocoon = []
 
 ExtensionHostCocoon = []
 

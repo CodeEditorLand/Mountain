@@ -119,40 +119,6 @@ fn Profile_Of(Id:&str, Name:&str, Transient:bool) -> Value {
 	})
 }
 
-/// Extracts the profile id from a string or `{ id }` object.
-fn Id_Of(Value:&Value) -> Option<String> {
-	match Value {
-		Value::String(Id) if !Id.is_empty() => Some(Id.clone()),
-
-		Value::Object(Object) => {
-			Object
-				.get("id")
-				.and_then(Value::as_str)
-				.filter(|Id| !Id.is_empty())
-				.map(str::to_string)
-		},
-
-		_ => None,
-	}
-}
-
-/// Extracts the profile name from a string or `{ name }` object.
-fn Name_Of(Value:&Value) -> Option<String> {
-	match Value {
-		Value::String(Name) if !Name.is_empty() => Some(Name.clone()),
-
-		Value::Object(Object) => {
-			Object
-				.get("name")
-				.and_then(Value::as_str)
-				.filter(|Name| !Name.is_empty())
-				.map(str::to_string)
-		},
-
-		_ => None,
-	}
-}
-
 /// Dispatches one `userDataProfiles:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -168,7 +134,7 @@ pub fn Route(
 		"getProfiles" => Some(Ok(Value::Array(Guard.List()))),
 
 		"createNamedProfile" => {
-			let Some(Name) = Arguments.first().and_then(Name_Of) else {
+			let Some(Name) = Arguments.first().and_then(super::Arguments::Name_Of) else {
 				return Some(Err(
 					"createNamedProfile: name must be a non-empty string"
 						.to_string(),
@@ -197,7 +163,7 @@ pub fn Route(
 		},
 
 		"createProfile" => {
-			let Some(Id) = Arguments.first().and_then(Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 				return Some(Err(
 					"createProfile: id must be a non-empty string".to_string(),
 				));
@@ -205,7 +171,7 @@ pub fn Route(
 
 			let Name = Arguments
 				.get(1)
-				.and_then(Name_Of)
+				.and_then(super::Arguments::Name_Of)
 				.unwrap_or_else(|| Id.clone());
 
 			if Guard.Profiles.contains_key(&Id) {
@@ -286,7 +252,7 @@ pub fn Route(
 				));
 			};
 
-			let Some(Id) = Arguments.get(1).and_then(Id_Of) else {
+			let Some(Id) = Arguments.get(1).and_then(super::Arguments::Id_Of) else {
 				return Some(Err(
 					"setProfileForWorkspace: profile id required".to_string(),
 				));
@@ -298,7 +264,7 @@ pub fn Route(
 		},
 
 		"removeProfile" => {
-			let Some(Id) = Arguments.first().and_then(Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 				return Some(Err(
 					"removeProfile: profile id required".to_string()
 				));
@@ -320,7 +286,7 @@ pub fn Route(
 		},
 
 		"updateProfile" => {
-			let Some(Id) = Arguments.first().and_then(Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 				return Some(Err(
 					"updateProfile: profile id required".to_string()
 				));
@@ -335,7 +301,7 @@ pub fn Route(
 
 			let mut Updated = Stored;
 
-			if let Some(Name) = Arguments.get(1).and_then(Name_Of) {
+			if let Some(Name) = Arguments.get(1).and_then(super::Arguments::Name_Of) {
 				Updated["name"] = json!(Name);
 			}
 

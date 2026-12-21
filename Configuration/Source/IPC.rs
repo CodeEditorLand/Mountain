@@ -22,6 +22,7 @@ pub mod Common;
 pub mod TauriIPCServer;
 
 /// R5 vanilla `ChannelServer` over the `MountainChannelFrame` wire contract.
+#[cfg(feature = "RouteIpc")]
 pub mod ChannelServer;
 
 pub mod AdvancedFeatures;

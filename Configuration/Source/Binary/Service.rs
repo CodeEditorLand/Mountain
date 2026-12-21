@@ -17,6 +17,7 @@
 //! own.
 
 /// Starts the Vine gRPC server at the primary and secondary addresses.
+#[cfg(feature = "RouteCocoon")]
 pub mod VineStart;
 
 /// Initialises and starts the Cocoon extension-host sidecar.

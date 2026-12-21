@@ -67,28 +67,9 @@ pub fn Clear() {
 	}
 }
 
-/// Extracts the logger name from `Arguments[0]` (string or object
-/// `name`/`id`).
-fn Name_Of(Arguments:&[Value]) -> Option<String> {
-	match Arguments.first()? {
-		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
-
-		Value::Object(Object) => {
-			Object
-				.get("name")
-				.or_else(|| Object.get("id"))
-				.and_then(Value::as_str)
-				.filter(|Name| !Name.is_empty())
-				.map(str::to_string)
-		},
-
-		_ => None,
-	}
-}
-
 /// Registers a logger from `registerLogger`/`createLogger` arguments.
 pub fn Register_From_Arguments(Arguments:&[Value]) {
-	let Some(Name) = Name_Of(Arguments) else {
+	let Some(Name) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 		dev_log!(
 			"vscode-log",
 			"warn: [LoggerRegistry] register/createLogger without a logger name"
@@ -110,7 +91,7 @@ pub fn Register_From_Arguments(Arguments:&[Value]) {
 
 /// Deregisters a logger from `deregisterLogger` arguments.
 pub fn Deregister_From_Arguments(Arguments:&[Value]) {
-	let Some(Name) = Name_Of(Arguments) else {
+	let Some(Name) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 		dev_log!(
 			"vscode-log",
 			"warn: [LoggerRegistry] deregisterLogger without a logger name"

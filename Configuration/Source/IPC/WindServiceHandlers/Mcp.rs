@@ -77,24 +77,6 @@ pub fn Clear() {
 	}
 }
 
-/// Extracts a server id from a string or `{ id | name }` object.
-fn Id_Of(Value:&Value) -> Option<String> {
-	match Value {
-		Value::String(Id) if !Id.is_empty() => Some(Id.clone()),
-
-		Value::Object(Object) => {
-			Object
-				.get("id")
-				.or_else(|| Object.get("name"))
-				.and_then(Value::as_str)
-				.filter(|Id| !Id.is_empty())
-				.map(str::to_string)
-		},
-
-		_ => None,
-	}
-}
-
 /// Stores `Server` under its id and returns the stored object.
 fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
 	let Value::Object(mut Object) = Server else {
@@ -173,7 +155,7 @@ pub fn Route(
 
 		("mcpManagement", "uninstall")
 		| ("mcpWorkbenchManagement", "uninstall") => {
-			let Some(Id) = Arguments.first().and_then(Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
 				));
@@ -185,7 +167,7 @@ pub fn Route(
 		},
 
 		("mcpManagement", "updateMetadata") => {
-			let Some(Id) = Arguments.first().and_then(Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 				return Some(Err(
 					"updateMetadata: server id or name required".to_string()
 				));
@@ -220,7 +202,7 @@ pub fn Route(
 		},
 
 		("mcpManagement", "getLatest") => {
-			let Some(Name) = Arguments.first().and_then(Id_Of) else {
+			let Some(Name) = Arguments.first().and_then(super::Arguments::Id_Of) else {
 				return Some(
 					Err("getLatest: server name required".to_string()),
 				);

@@ -86,19 +86,7 @@ fn Open_URI(Uri:&str) -> Result<bool, String> {
 
 	dev_log!("lifecycle", "urlHandler.open: {}", Uri);
 
-	let Spawn = if cfg!(target_os = "macos") {
-		std::process::Command::new("open").arg(Uri).spawn()
-	} else if cfg!(target_os = "windows") {
-		std::process::Command::new("cmd").args(["/C", "start", "", Uri]).spawn()
-	} else {
-		std::process::Command::new("xdg-open").arg(Uri).spawn()
-	};
-
-	match Spawn {
-		Ok(_) => Ok(true),
-
-		Err(Error) => Err(format!("urlHandler.open: opener failed: {}", Error)),
-	}
+	super::PlatformOpener::Open_Detached(Uri).map(|_| true)
 }
 
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.

@@ -145,76 +145,10 @@ pub async fn Fn(
 		);
 	}
 
-	#[cfg(target_os = "macos")]
+	if let Err(Error) =
+		crate::IPC::WindServiceHandlers::PlatformOpener::Open_And_Wait(url_str)
 	{
-		use std::process::Command;
-
-		let result =
-			Command::new("open").arg(url_str).output().map_err(|Error| {
-				format!("Failed to execute open command: {}", Error)
-			})?;
-
-		M!(Guard(
-			result.status.success(),
-			format!(
-				"Failed to open URL: {}",
-				String::from_utf8_lossy(&result.stderr)
-			)
-		));
-	}
-
-	#[cfg(target_os = "windows")]
-	{
-		use std::process::Command;
-
-		let result = Command::new("cmd")
-			.arg("/c")
-			.arg("start")
-			.arg(url_str)
-			.output()
-			.map_err(|Error| {
-				format!("Failed to execute start command: {}", Error)
-			})?;
-
-		M!(Guard(
-			result.status.success(),
-			format!(
-				"Failed to open URL: {}",
-				String::from_utf8_lossy(&result.stderr)
-			)
-		));
-	}
-
-	#[cfg(target_os = "linux")]
-	{
-		use std::process::Command;
-
-		let handlers = ["xdg-open", "gnome-open", "kde-open", "x-www-browser"];
-
-		let mut last_error = String::new();
-
-		for handler in handlers.iter() {
-			match Command::new(handler).arg(url_str).output() {
-				Ok(output) if output.status.success() => {
-					dev_log!("lifecycle", "opened with {}", handler);
-
-					break;
-				},
-
-				Err(e) => {
-					last_error = e.to_string();
-
-					continue;
-				},
-
-				_ => continue,
-			}
-		}
-
-		M!(Guard(
-			last_error.is_empty(),
-			format!("Failed to open URL with any handler: {}", last_error)
-		));
+		return Err(Error);
 	}
 
 	dev_log!("lifecycle", "opened URL: {}", url_str);

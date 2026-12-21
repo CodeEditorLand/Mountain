@@ -16,4 +16,5 @@
 pub mod Client;
 
 /// gRPC server implementations for Mountain services.
+#[cfg(feature = "RouteCocoon")]
 pub mod Server;

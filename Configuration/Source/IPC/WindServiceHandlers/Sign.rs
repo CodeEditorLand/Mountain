@@ -156,19 +156,6 @@ pub fn Key() -> &'static Vec<u8> {
 	})
 }
 
-/// Reads a string argument or `Err` naming the method and position.
-fn Text_Argument(
-	Method:&str,
-
-	Arguments:&[Value],
-
-	Index:usize,
-) -> Result<String, String> {
-	Arguments.get(Index).and_then(Value::as_str).map(str::to_string).ok_or_else(
-		|| format!("{}: argument {} must be a string", Method, Index),
-	)
-}
-
 /// Dispatches one `sign:*` command, or `None` for an unknown command.
 pub fn Route(
 	Command:&str,
@@ -179,13 +166,13 @@ pub fn Route(
 	match Method {
 		"sign" => {
 			Some(
-				Text_Argument(Method, Arguments, 0)
+				super::Arguments::Text(Arguments, 0, Method)
 					.map(|Value| Value::String(Sign_With(Key(), &Value))),
 			)
 		},
 
 		"createNewMessage" => {
-			Some(Text_Argument(Method, Arguments, 0).map(|Value| {
+			Some(super::Arguments::Text(Arguments, 0, Method).map(|Value| {
 				let Nonce = format!("{:016x}", rand::random::<u64>());
 
 				Value::String(New_Message_With(&Value, &Nonce))
@@ -193,13 +180,13 @@ pub fn Route(
 		},
 
 		"validate" => {
-			let Value = match Text_Argument(Method, Arguments, 0) {
+			let Value = match super::Arguments::Text(Arguments, 0, Method) {
 				Ok(Value) => Value,
 
 				Err(Error) => return Some(Err(Error)),
 			};
 
-			let Signature = match Text_Argument(Method, Arguments, 1) {
+			let Signature = match super::Arguments::Text(Arguments, 1, Method) {
 				Ok(Signature) => Signature,
 
 				Err(Error) => return Some(Err(Error)),
