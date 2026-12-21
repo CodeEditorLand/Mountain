@@ -337,7 +337,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 			})?;
 
 		match Value.get("schema").and_then(serde_json::Value::as_str) {
-			Some("RouteState/0.1.0") => {},
+			Some("RouteState/0.0.1") => {},
 
 			Other => {
 				return Err(format!(

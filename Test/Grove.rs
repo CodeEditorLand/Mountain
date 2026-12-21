@@ -56,7 +56,7 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 		"metadata": { "auto_reconnect": true, "features": ["wasm", "native", "ipc"], "host_type": "grove" },
 		"name": "grove-wasm-register-test",
 		"service_type": "ExtensionHost",
-		"version": "0.1.0",
+		"version": "0.0.1",
 	});
 
 	let Reply = Call("grove:registerService", &[Registration.clone()]);
@@ -79,7 +79,7 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 		"metadata": null,
 		"name": "grove-wasm-numeric-test",
 		"service_type": 0,
-		"version": "0.1.0",
+		"version": "0.0.1",
 	});
 
 	let Numeric_Reply = Call("grove:registerService", &[Numeric]);
@@ -94,7 +94,7 @@ fn Grove_Register_Answers_Service_Registration_Result() {
 			"metadata": null,
 			"name": "grove-wasm-string-test",
 			"service_type": "ExtensionHost",
-			"version": "0.1.0",
+			"version": "0.0.1",
 		})
 		.to_string()
 	);
@@ -151,7 +151,7 @@ fn Grove_Service_Lifecycle() {
 		"metadata": { "host_type": "grove" },
 		"name": "grove-wasm-lifecycle-test",
 		"service_type": "ExtensionHost",
-		"version": "0.1.0",
+		"version": "0.0.1",
 	});
 
 	let Registered = Call("grove:registerService", &[Registration.clone()]);
@@ -169,7 +169,7 @@ fn Grove_Service_Lifecycle() {
 
 	assert_eq!(Info["service_type"], json!("ExtensionHost"));
 
-	assert_eq!(Info["version"], json!("0.1.0"));
+	assert_eq!(Info["version"], json!("0.0.1"));
 
 	assert_eq!(Info["capabilities"], json!(["wasm-runtime"]));
 
