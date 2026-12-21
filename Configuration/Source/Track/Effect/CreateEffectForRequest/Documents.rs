@@ -19,11 +19,7 @@
 
 /// Returns `true` when `MethodName` is `Document.Save` or `Document.SaveAs`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Document.Save" | "Document.SaveAs" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Documents").contains(&MethodName)
 }
 
 use std::sync::Arc;

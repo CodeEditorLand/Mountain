@@ -29,7 +29,7 @@
 
 /// Returns whether `MethodName` is a terminal method.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName.starts_with("$terminal:") || MethodName.starts_with("Terminal.")
+	crate::EffectClaims::Matches("Terminal", MethodName)
 }
 
 use std::sync::Arc;

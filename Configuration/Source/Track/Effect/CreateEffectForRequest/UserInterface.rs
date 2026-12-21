@@ -29,7 +29,7 @@
 
 /// Returns whether `MethodName` is a user-interface method.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName.starts_with("UserInterface.")
+	crate::EffectClaims::Matches("UserInterface", MethodName)
 }
 
 use std::sync::Arc;

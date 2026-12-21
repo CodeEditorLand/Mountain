@@ -95,132 +95,82 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
         }
         "FileSystem" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.ReadFile")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.WriteFile")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.ReadDirectory")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.Stat")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.CreateDirectory")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.Delete")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.Rename")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileSystem.Copy")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("openDocument")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("readFile")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("stat"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"FileSystem\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Configuration" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("config.get")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("config.update")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Configuration.Inspect")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Configuration.Update"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Configuration\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "TreeView" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate ::Track::Predicate::Enum::Prefix(String::from("$tree:")),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("tree."))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"TreeView\" , MethodName)",
+                    ),
                 ),
             )
         }
         "Commands" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("executeCommand")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Command.Execute")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Command.GetAll"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Commands\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Terminal" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Prefix(String::from("$terminal:")),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("Terminal."))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"Terminal\" , MethodName)",
+                    ),
                 ),
             )
         }
         "Diagnostics" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Diagnostic.Set")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Diagnostic.Clear"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Diagnostics\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Documents" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Document.Save")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Document.SaveAs"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Documents\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "FileWatcher" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileWatcher.Watch")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileWatcher.Unwatch")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileWatcher.WatchStatus")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileWatcher.Register")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("FileWatcher.Unregister"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"FileWatcher\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Keybinding" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Keybinding.GetResolved"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Keybinding\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
@@ -237,191 +187,154 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
         }
         "Languages" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Languages.GetAll"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Languages\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Search" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate ::Track::Predicate::Enum::Exact(String::from("findFiles")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("findTextInFiles")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Search.TextSearch"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Search\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Storage" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Storage.Get")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Storage.Set")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Storage.GetItems"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Storage\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "StatusBar" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate ::Track::Predicate::Enum::Any(vec![crate
-                        ::Track::Predicate::Enum::Prefix(String::from("$statusBar:")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("$setStatusBarMessage"))]),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("$disposeStatusBarMessage"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"StatusBar\" , MethodName)",
+                    ),
                 ),
             )
         }
         "UserInterface" => {
-            Some(crate::Track::Predicate::Enum::Prefix(String::from("UserInterface.")))
+            Some(
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"UserInterface\" , MethodName)",
+                    ),
+                ),
+            )
         }
         "WindowUI" => {
-            Some(crate::Track::Predicate::Enum::Prefix(String::from("Window.")))
+            Some(
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"WindowUI\" , MethodName)",
+                    ),
+                ),
+            )
         }
         "Webview" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate ::Track::Predicate::Enum::Any(vec![crate
-                        ::Track::Predicate::Enum::Exact(String::from("$resolveCustomEditor")),
-                        crate
-                        ::Track::Predicate::Enum::Prefix(String::from("$webview:"))]),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("webview."))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"Webview\" , MethodName)",
+                    ),
                 ),
             )
         }
         "Debug" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("debug.dap-response")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Debug.Start")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Debug.RegisterConfigurationProvider")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("Debug.Stop"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Debug\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "SCM" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate ::Track::Predicate::Enum::Any(vec![crate
-                        ::Track::Predicate::Enum::Exact(String::from("vscode.diff")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("$scm:openDiff"))]),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("$scm:"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"SCM\" , MethodName)",
+                    ),
                 ),
             )
         }
         "Workspace" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate ::Track::Predicate::Enum::Exact(String::from("applyEdit")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("showTextDocument")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("$updateWorkspaceFolders")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Workspace.RequestResourceTrust")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Workspace.IsResourceTrusted")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Workspace.Save")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Workspace.SaveAs")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("saveAll")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Workspace.SaveAll"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Workspace\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Secrets" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("secrets.get")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("secrets.store")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("secrets.delete"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Secrets\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Clipboard" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Clipboard.Read")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Clipboard.Write"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Clipboard\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "NativeHost" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("NativeHost.OpenExternal"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"NativeHost\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
-        "Grove" => Some(crate::Track::Predicate::Enum::Prefix(String::from("grove:"))),
-        "Git" => Some(crate::Track::Predicate::Enum::Exact(String::from("$gitExec"))),
+        "Grove" => {
+            Some(
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Matches (\"Grove\" , MethodName)",
+                    ),
+                ),
+            )
+        }
+        "Git" => {
+            Some(
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Git\") . contains (& MethodName)",
+                    ),
+                ),
+            )
+        }
         "Task" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Task.Fetch")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Task.Execute")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("terminate_task")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Task.Terminate"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Task\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
         "Authentication" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Authentication.GetSession")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Authentication.GetAccounts")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("Authentication.OnSessionsChange"))
-                    ],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from(
+                        "crate :: EffectClaims :: Claims (\"Authentication\") . contains (& MethodName)",
+                    ),
                 ),
             )
         }
@@ -494,16 +407,143 @@ pub fn Provider(MethodName: &str) -> Option<ProviderType::Enum> {
 /// `(kind, domain, subject)`.
 pub fn Finding() -> &'static [(&'static str, &'static str, &'static str)] {
     &[
-        ("Unimplemented", "FileSystem", "openDocument"),
-        ("Unimplemented", "FileSystem", "readFile"),
-        ("Unimplemented", "FileSystem", "stat"),
-        ("Unimplemented", "FileWatcher", "FileWatcher.Watch"),
-        ("Unimplemented", "FileWatcher", "FileWatcher.Unwatch"),
-        ("Unimplemented", "FileWatcher", "FileWatcher.WatchStatus"),
-        ("Unclaimed", "StatusBar", "setStatusBarText"),
-        ("Unclaimed", "SCM", "git.openChange"),
-        ("Unclaimed", "SCM", "git.openFile"),
-        ("Unclaimed", "Workspace", "window.revealRange"),
+        ("Unresolved", "Configuration", "config.get"),
+        ("Unresolved", "Configuration", "config.update"),
+        ("Unresolved", "Configuration", "Configuration.Inspect"),
+        ("Unresolved", "Configuration", "Configuration.Update"),
+        ("Unresolved", "TreeView", "$tree:register"),
+        ("Unresolved", "TreeView", "tree.register"),
+        ("Unresolved", "TreeView", "tree.unregister"),
+        ("Unresolved", "TreeView", "tree.dispose"),
+        ("Unresolved", "TreeView", "tree.reveal"),
+        ("Unresolved", "Commands", "executeCommand"),
+        ("Unresolved", "Commands", "Command.Execute"),
+        ("Unresolved", "Commands", "Command.GetAll"),
+        ("Unresolved", "Terminal", "$terminal:create"),
+        ("Unresolved", "Terminal", "$terminal:sendText"),
+        ("Unresolved", "Terminal", "$terminal:dispose"),
+        ("Unresolved", "Terminal", "Terminal.Resize"),
+        ("Unresolved", "Terminal", "$terminal:resize"),
+        ("Unresolved", "Terminal", "Terminal.GetProcessId"),
+        ("Unresolved", "Terminal", "$terminal:show"),
+        ("Unresolved", "Terminal", "Terminal.Show"),
+        ("Unresolved", "Terminal", "$terminal:hide"),
+        ("Unresolved", "Terminal", "Terminal.Hide"),
+        ("Unresolved", "Diagnostics", "Diagnostic.Set"),
+        ("Unresolved", "Diagnostics", "Diagnostic.Clear"),
+        ("Unresolved", "Documents", "Document.Save"),
+        ("Unresolved", "Documents", "Document.SaveAs"),
+        ("Unresolved", "FileWatcher", "FileWatcher.Register"),
+        ("Unresolved", "FileWatcher", "FileWatcher.Unregister"),
+        ("Unresolved", "Keybinding", "Keybinding.GetResolved"),
+        ("Unresolved", "LanguageFeatures", "register_hover_provider"),
+        ("Unresolved", "LanguageFeatures", "register_completion_item_provider"),
+        ("Unresolved", "LanguageFeatures", "register_definition_provider"),
+        ("Unresolved", "LanguageFeatures", "register_reference_provider"),
+        ("Unresolved", "LanguageFeatures", "register_code_actions_provider"),
+        ("Unresolved", "LanguageFeatures", "register_document_highlight_provider"),
+        ("Unresolved", "LanguageFeatures", "register_document_symbol_provider"),
+        ("Unresolved", "LanguageFeatures", "register_work_space_symbol_provider"),
+        ("Unresolved", "LanguageFeatures", "register_rename_provider"),
+        ("Unresolved", "LanguageFeatures", "register_document_formatting_provider"),
+        (
+            "Unresolved",
+            "LanguageFeatures",
+            "register_document_range_formatting_provider",
+        ),
+        ("Unresolved", "LanguageFeatures", "register_on_type_formatting_provider"),
+        ("Unresolved", "LanguageFeatures", "register_signature_help_provider"),
+        ("Unresolved", "LanguageFeatures", "register_code_lens_provider"),
+        ("Unresolved", "LanguageFeatures", "register_folding_range_provider"),
+        ("Unresolved", "LanguageFeatures", "register_selection_range_provider"),
+        ("Unresolved", "LanguageFeatures", "register_semantic_tokens_provider"),
+        ("Unresolved", "LanguageFeatures", "register_inlay_hints_provider"),
+        ("Unresolved", "LanguageFeatures", "register_type_hierarchy_provider"),
+        ("Unresolved", "LanguageFeatures", "register_call_hierarchy_provider"),
+        ("Unresolved", "LanguageFeatures", "register_linked_editing_range_provider"),
+        ("Unresolved", "LanguageFeatures", "register_document_link_provider"),
+        ("Unresolved", "LanguageFeatures", "register_color_provider"),
+        ("Unresolved", "LanguageFeatures", "register_implementation_provider"),
+        ("Unresolved", "LanguageFeatures", "register_type_definition_provider"),
+        ("Unresolved", "LanguageFeatures", "register_declaration_provider"),
+        ("Unresolved", "LanguageFeatures", "register_evaluatable_expression_provider"),
+        ("Unresolved", "LanguageFeatures", "register_inline_values_provider"),
+        ("Unresolved", "LanguageFeatures", "register_inline_completion_item_provider"),
+        ("Unresolved", "LanguageFeatures", "register_inline_edit_provider"),
+        ("Unresolved", "LanguageFeatures", "register_multi_document_highlight_provider"),
+        ("Unresolved", "LanguageFeatures", "register_mapped_edits_provider"),
+        ("Unresolved", "LanguageFeatures", "register_document_paste_edit_provider"),
+        ("Unresolved", "LanguageFeatures", "register_document_drop_edit_provider"),
+        ("Unresolved", "Languages", "Languages.GetAll"),
+        ("Unresolved", "Search", "findFiles"),
+        ("Unresolved", "Search", "findTextInFiles"),
+        ("Unresolved", "Search", "Search.TextSearch"),
+        ("Unresolved", "Storage", "Storage.Get"),
+        ("Unresolved", "Storage", "Storage.Set"),
+        ("Unresolved", "Storage", "Storage.GetItems"),
+        ("Unresolved", "StatusBar", "$statusBar:set"),
+        ("Unresolved", "StatusBar", "$statusBar:dispose"),
+        ("Unresolved", "StatusBar", "setStatusBarText"),
+        ("Unresolved", "StatusBar", "$setStatusBarMessage"),
+        ("Unresolved", "StatusBar", "$disposeStatusBarMessage"),
+        ("Unresolved", "UserInterface", "UserInterface.ShowMessage"),
+        ("Unresolved", "UserInterface", "UserInterface.ShowQuickPick"),
+        ("Unresolved", "UserInterface", "UserInterface.ShowInputBox"),
+        ("Unresolved", "UserInterface", "UserInterface.ShowOpenDialog"),
+        ("Unresolved", "UserInterface", "UserInterface.ShowSaveDialog"),
+        ("Unresolved", "WindowUI", "Window.ShowMessage"),
+        ("Unresolved", "WindowUI", "Window.ShowQuickPick"),
+        ("Unresolved", "WindowUI", "Window.ShowInputBox"),
+        ("Unresolved", "WindowUI", "Window.ShowOpenDialog"),
+        ("Unresolved", "WindowUI", "Window.ShowSaveDialog"),
+        ("Unresolved", "Webview", "$webview:create"),
+        ("Unresolved", "Webview", "webview.create"),
+        ("Unresolved", "Webview", "webview.setHtml"),
+        ("Unresolved", "Webview", "webview.setOptions"),
+        ("Unresolved", "Webview", "webview.postMessage"),
+        ("Unresolved", "Webview", "webview.reveal"),
+        ("Unresolved", "Webview", "webview.dispose"),
+        ("Unresolved", "Webview", "webview.registerView"),
+        ("Unresolved", "Webview", "webview.unregisterView"),
+        ("Unresolved", "Webview", "webview.registerCustomEditor"),
+        ("Unresolved", "Webview", "webview.unregisterCustomEditor"),
+        ("Unresolved", "Webview", "$resolveCustomEditor"),
+        ("Unresolved", "Debug", "debug.dap-response"),
+        ("Unresolved", "Debug", "Debug.Start"),
+        ("Unresolved", "Debug", "Debug.RegisterConfigurationProvider"),
+        ("Unresolved", "Debug", "Debug.Stop"),
+        ("Unresolved", "SCM", "$scm:createSourceControl"),
+        ("Unresolved", "SCM", "$scm:updateSourceControl"),
+        ("Unresolved", "SCM", "$scm:updateGroup"),
+        ("Unresolved", "SCM", "$scm:registerInputBox"),
+        ("Unresolved", "SCM", "vscode.diff"),
+        ("Unresolved", "SCM", "$scm:openDiff"),
+        ("Unresolved", "SCM", "git.openChange"),
+        ("Unresolved", "SCM", "git.openFile"),
+        ("Unresolved", "Workspace", "applyEdit"),
+        ("Unresolved", "Workspace", "showTextDocument"),
+        ("Unresolved", "Workspace", "window.revealRange"),
+        ("Unresolved", "Workspace", "Workspace.RequestResourceTrust"),
+        ("Unresolved", "Workspace", "Workspace.IsResourceTrusted"),
+        ("Unresolved", "Workspace", "$updateWorkspaceFolders"),
+        ("Unresolved", "Workspace", "Workspace.Save"),
+        ("Unresolved", "Workspace", "Workspace.SaveAs"),
+        ("Unresolved", "Workspace", "saveAll"),
+        ("Unresolved", "Workspace", "Workspace.SaveAll"),
+        ("Unresolved", "Secrets", "secrets.get"),
+        ("Unresolved", "Secrets", "secrets.store"),
+        ("Unresolved", "Secrets", "secrets.delete"),
+        ("Unresolved", "Clipboard", "Clipboard.Read"),
+        ("Unresolved", "Clipboard", "Clipboard.Write"),
+        ("Unresolved", "NativeHost", "NativeHost.OpenExternal"),
+        ("Unresolved", "Git", "$gitExec"),
+        ("Unresolved", "Task", "Task.Fetch"),
+        ("Unresolved", "Task", "Task.Execute"),
+        ("Unresolved", "Task", "terminate_task"),
+        ("Unresolved", "Task", "Task.Terminate"),
+        ("Unresolved", "Authentication", "Authentication.GetSession"),
+        ("Unresolved", "Authentication", "Authentication.GetAccounts"),
+        ("Unresolved", "Authentication", "Authentication.OnSessionsChange"),
         ("NoLocalCheckObserved", "FileSystem.Stat", "NativeIPC"),
         ("NoLocalCheckObserved", "FileSystem.Stat", "CocoonRPC"),
     ]

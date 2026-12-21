@@ -20,11 +20,7 @@
 
 /// Returns `true` when `MethodName` is `NativeHost.OpenExternal`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"NativeHost.OpenExternal" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("NativeHost").contains(&MethodName)
 }
 
 use serde_json::{Value, json};

@@ -20,14 +20,7 @@
 
 /// Returns `true` when `MethodName` is one of the four debug methods.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"debug.dap-response"
-		| "Debug.Start"
-		| "Debug.RegisterConfigurationProvider"
-		| "Debug.Stop" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Debug").contains(&MethodName)
 }
 
 use std::sync::Arc;

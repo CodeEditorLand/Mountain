@@ -26,11 +26,7 @@
 
 /// Returns whether `MethodName` is one of the extension-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Storage.Get" | "Storage.Set" | "Storage.GetItems" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Storage").contains(&MethodName)
 }
 
 use std::sync::Arc;

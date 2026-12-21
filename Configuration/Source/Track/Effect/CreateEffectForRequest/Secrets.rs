@@ -28,11 +28,7 @@
 
 /// Returns whether `MethodName` is one of the secret-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"secrets.get" | "secrets.store" | "secrets.delete" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Secrets").contains(&MethodName)
 }
 
 use std::sync::Arc;

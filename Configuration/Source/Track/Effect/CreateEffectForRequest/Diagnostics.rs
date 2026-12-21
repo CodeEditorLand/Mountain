@@ -20,11 +20,7 @@
 /// Returns `true` when `MethodName` is `Diagnostic.Set` or
 /// `Diagnostic.Clear`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Diagnostic.Set" | "Diagnostic.Clear" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Diagnostics").contains(&MethodName)
 }
 
 use std::sync::Arc;

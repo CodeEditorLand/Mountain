@@ -20,15 +20,7 @@
 
 /// Returns `true` when `MethodName` is one of the five file-watcher methods.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"FileWatcher.Watch"
-		| "FileWatcher.Unwatch"
-		| "FileWatcher.WatchStatus"
-		| "FileWatcher.Register"
-		| "FileWatcher.Unregister" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("FileWatcher").contains(&MethodName)
 }
 
 use std::sync::Arc;

@@ -33,7 +33,7 @@
 /// Returns whether `MethodName` is a window method.
 pub fn Matches(MethodName:&str) -> bool {
 	// Matches every Window.* method; only the arms in CreateEffect handle it.
-	MethodName.starts_with("Window.")
+	crate::EffectClaims::Matches("WindowUI", MethodName)
 }
 
 use std::sync::Arc;

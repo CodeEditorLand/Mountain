@@ -21,12 +21,8 @@
 Table! {
 	Table = Subscriptions,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "0177cdbf2306440066eed0e8861e1377afa5709c5d601dd55520c7e31ea61fe4",
+	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 	Lookup = Known,
 	Rows = [
-		("cfg:CommandRelay", "Capability/CommandRelay", "Cfg", "land_cap_command_relay"),
-		("cfg:DocumentService", "Capability/DocumentService", "Cfg", "land_cap_document_service"),
-		("cfg:Window", "Capability/Window", "Cfg", "land_cap_window"),
-		("projection:Rails", "Capability/CommandRelay", "Projection", "Rails.md"),
 	],
 }

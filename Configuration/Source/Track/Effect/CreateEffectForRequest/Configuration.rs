@@ -22,14 +22,7 @@
 /// Returns `true` when `MethodName` is `config.get`, `config.update`,
 /// `Configuration.Inspect` or `Configuration.Update`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"config.get"
-		| "config.update"
-		| "Configuration.Inspect"
-		| "Configuration.Update" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Configuration").contains(&MethodName)
 }
 
 use std::sync::Arc;

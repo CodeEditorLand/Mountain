@@ -23,11 +23,7 @@
 /// Returns `true` when `MethodName` is `executeCommand`, `Command.Execute` or
 /// `Command.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"executeCommand" | "Command.Execute" | "Command.GetAll" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Commands").contains(&MethodName)
 }
 
 use std::sync::Arc;

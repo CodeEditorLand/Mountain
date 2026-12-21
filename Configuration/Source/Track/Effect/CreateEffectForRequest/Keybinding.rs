@@ -15,11 +15,7 @@
 
 /// Returns `true` when `MethodName` is `Keybinding.GetResolved`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Keybinding.GetResolved" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Keybinding").contains(&MethodName)
 }
 
 use std::sync::Arc;

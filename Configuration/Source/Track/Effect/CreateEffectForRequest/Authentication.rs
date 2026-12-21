@@ -22,13 +22,7 @@
 /// Returns `true` when `MethodName` is one of the three authentication
 /// methods.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Authentication.GetSession"
-		| "Authentication.GetAccounts"
-		| "Authentication.OnSessionsChange" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Authentication").contains(&MethodName)
 }
 
 use Common::IPC::DTO::Target;

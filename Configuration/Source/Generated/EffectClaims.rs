@@ -44,8 +44,7 @@ pub const Rows:&[(&str, &str, &str)] = &[
 	("Git", "$gitExec", "Exact"),
 	("Grove", "grove:", "Prefix"),
 	("Keybinding", "Keybinding.GetResolved", "Exact"),
-	("LanguageFeatures", "register_", "Prefix"),
-	("LanguageFeatures", "_provider", "Suffix"),
+	("LanguageFeatures", "*", "Gate"),
 	("Languages", "Languages.GetAll", "Exact"),
 	("NativeHost", "NativeHost.OpenExternal", "Exact"),
 	("SCM", "vscode.diff", "Exact"),
@@ -114,6 +113,52 @@ pub fn Claims(Domain:&str) -> &'static [&'static str] {
 		"Workspace" => &["applyEdit", "showTextDocument", "$updateWorkspaceFolders", "Workspace.RequestResourceTrust", "Workspace.IsResourceTrusted", "Workspace.Save", "Workspace.SaveAs", "saveAll", "Workspace.SaveAll"],
 		_ => &[],
 	}
+}
+
+/// The `(method, kind)` claims `Domain` makes.
+pub fn Kinds(Domain:&str) -> &'static [(&'static str, &'static str)] {
+	match Domain {
+		"Authentication" => &[("Authentication.GetSession", "Exact"), ("Authentication.GetAccounts", "Exact"), ("Authentication.OnSessionsChange", "Exact")],
+		"Clipboard" => &[("Clipboard.Read", "Exact"), ("Clipboard.Write", "Exact")],
+		"Commands" => &[("executeCommand", "Exact"), ("Command.Execute", "Exact"), ("Command.GetAll", "Exact")],
+		"Configuration" => &[("config.get", "Exact"), ("config.update", "Exact"), ("Configuration.Inspect", "Exact"), ("Configuration.Update", "Exact")],
+		"Debug" => &[("debug.dap-response", "Exact"), ("Debug.Start", "Exact"), ("Debug.RegisterConfigurationProvider", "Exact"), ("Debug.Stop", "Exact")],
+		"Diagnostics" => &[("Diagnostic.Set", "Exact"), ("Diagnostic.Clear", "Exact")],
+		"Documents" => &[("Document.Save", "Exact"), ("Document.SaveAs", "Exact")],
+		"FileSystem" => &[("FileSystem.ReadFile", "Exact"), ("FileSystem.WriteFile", "Exact"), ("FileSystem.ReadDirectory", "Exact"), ("FileSystem.Stat", "Exact"), ("FileSystem.CreateDirectory", "Exact"), ("FileSystem.Delete", "Exact"), ("FileSystem.Rename", "Exact"), ("FileSystem.Copy", "Exact"), ("openDocument", "Exact"), ("readFile", "Exact"), ("stat", "Exact")],
+		"FileWatcher" => &[("FileWatcher.Watch", "Exact"), ("FileWatcher.Unwatch", "Exact"), ("FileWatcher.WatchStatus", "Exact"), ("FileWatcher.Register", "Exact"), ("FileWatcher.Unregister", "Exact")],
+		"Git" => &[("$gitExec", "Exact")],
+		"Grove" => &[("grove:", "Prefix")],
+		"Keybinding" => &[("Keybinding.GetResolved", "Exact")],
+		"LanguageFeatures" => &[("*", "Gate")],
+		"Languages" => &[("Languages.GetAll", "Exact")],
+		"NativeHost" => &[("NativeHost.OpenExternal", "Exact")],
+		"SCM" => &[("vscode.diff", "Exact"), ("$scm:openDiff", "Exact"), ("$scm:", "Prefix")],
+		"Search" => &[("findFiles", "Exact"), ("findTextInFiles", "Exact"), ("Search.TextSearch", "Exact")],
+		"Secrets" => &[("secrets.get", "Exact"), ("secrets.store", "Exact"), ("secrets.delete", "Exact")],
+		"Shim" => &[("*", "Gate")],
+		"StatusBar" => &[("$statusBar:", "Prefix"), ("$setStatusBarMessage", "Exact"), ("$disposeStatusBarMessage", "Exact")],
+		"Storage" => &[("Storage.Get", "Exact"), ("Storage.Set", "Exact"), ("Storage.GetItems", "Exact")],
+		"Task" => &[("Task.Fetch", "Exact"), ("Task.Execute", "Exact"), ("terminate_task", "Exact"), ("Task.Terminate", "Exact")],
+		"Terminal" => &[("$terminal:", "Prefix"), ("Terminal.", "Prefix")],
+		"TreeView" => &[("$tree:", "Prefix"), ("tree.", "Prefix")],
+		"UserInterface" => &[("UserInterface.", "Prefix")],
+		"Webview" => &[("$resolveCustomEditor", "Exact"), ("$webview:", "Prefix"), ("webview.", "Prefix")],
+		"WindowUI" => &[("Window.", "Prefix")],
+		"Workspace" => &[("applyEdit", "Exact"), ("showTextDocument", "Exact"), ("$updateWorkspaceFolders", "Exact"), ("Workspace.RequestResourceTrust", "Exact"), ("Workspace.IsResourceTrusted", "Exact"), ("Workspace.Save", "Exact"), ("Workspace.SaveAs", "Exact"), ("saveAll", "Exact"), ("Workspace.SaveAll", "Exact")],
+		_ => &[],
+	}
+}
+
+/// Whether `Domain` claims `MethodName` under its claim kind.
+pub fn Matches(Domain:&str, MethodName:&str) -> bool {
+	Kinds(Domain).iter().any(|(Method, Kind)| match *Kind {
+		"Exact" => *Method == MethodName,
+		"Prefix" => MethodName.starts_with(Method),
+		"Suffix" => MethodName.ends_with(Method),
+		"Gate" => true,
+		_ => false,
+	})
 }
 
 /// Whether any domain claims `MethodName`.

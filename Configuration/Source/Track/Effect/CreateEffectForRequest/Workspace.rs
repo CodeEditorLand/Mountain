@@ -37,19 +37,7 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"applyEdit"
-		| "showTextDocument"
-		| "$updateWorkspaceFolders"
-		| "Workspace.RequestResourceTrust"
-		| "Workspace.IsResourceTrusted"
-		| "Workspace.Save"
-		| "Workspace.SaveAs"
-		| "saveAll"
-		| "Workspace.SaveAll" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Workspace").contains(&MethodName)
 }
 
 use std::sync::Arc;

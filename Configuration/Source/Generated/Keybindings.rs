@@ -21,7 +21,7 @@
 Table! {
 	Table = Keybindings,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "c0aae50b3c3b9ed269e28e348f3e67e8c22e40f796548716e3887cb711be8352",
+	Digest = "a5c1eb0f7655c75095567854c1ab15485d2c5425ca27d1b3794ef1dd0b39a7ce",
 	Lookup = For,
 	Rows = [
 		("breadcrumbs.focusNext", "KeyCode.RightArrow", "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)", ""),
@@ -74,8 +74,8 @@ Table! {
 		("list.expand", "KeyCode.RightArrow", "ContextKeyExpr.and(WorkbenchListFocusContextKey, ContextKeyExpr.or(WorkbenchTreeElementCanExpand, WorkbenchTreeElementHasChild))", ""),
 		("list.expandSelectionDown", "KeyMod.Shift | KeyCode.DownArrow", "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)", ""),
 		("list.expandSelectionUp", "KeyMod.Shift | KeyCode.UpArrow", "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)", ""),
-		("list.find.replInputFocus", "KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyF", "ContextKeyExpr.equals('view', REPL_VIEW_ID)", ""),
 		("list.find", "KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyF", "ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchListSupportsFind)", ""),
+		("list.find.replInputFocus", "KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyF", "ContextKeyExpr.equals('view', REPL_VIEW_ID)", ""),
 		("list.focusAnyDown", "KeyMod.Alt | KeyCode.DownArrow", "WorkbenchListFocusContextKey", ""),
 		("list.focusAnyFirst", "KeyMod.Alt | KeyCode.Home", "WorkbenchListFocusContextKey", ""),
 		("list.focusAnyLast", "KeyMod.Alt | KeyCode.End", "WorkbenchListFocusContextKey", ""),

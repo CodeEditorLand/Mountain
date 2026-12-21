@@ -29,7 +29,9 @@ use tauri::Runtime;
 use crate::Track::Effect::MappedEffectType::MappedEffect;
 
 /// Returns whether `MethodName` is a `grove:*` service registry method.
-pub fn Matches(MethodName:&str) -> bool { MethodName.starts_with("grove:") }
+pub fn Matches(MethodName:&str) -> bool {
+	crate::EffectClaims::Matches("Grove", MethodName)
+}
 
 /// Builds the effect for a `grove:*` method, or returns `None` when not
 /// matched.

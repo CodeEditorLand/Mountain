@@ -16,26 +16,10 @@
 // - A route naming an unknown or uncompiled capability fails the build.
 //
 
-pub const ROUTE_DIGEST: &str = "91ddfc9f6f760f5006c3147ba7093c0977f1720b89c648c89f5e3fcf8f5807dc";
-pub const ROUTES_BASE: &[(&str, &str, &str, &str)] = &[
-    ("editor.action.formatDocument", "FormatDocument", "", "Routed"),
-    ("setContext", "SetContext", "", "Routed"),
-    ("vscode.open", "VSCodeOpen", "", "Routed"),
-    ("vscode.openFolder", "VSCodeOpen", "", "Routed"),
-    ("workbench.action.files.openFile", "OpenFile", "", "Routed"),
-    ("workbench.action.files.save", "SaveDocument", "", "Routed"),
-    ("workbench.action.reloadWindow", "ReloadWindow", "", "Routed"),
-];
-#[Rail::when("Capability/CommandRelay")]
-pub const ROUTES_CommandRelay: &[(&str, &str, &str, &str)] = &[
-    ("workbench.action.closeActiveEditor", "CloseDocument", "CommandRelay", "Routed"),
-    ("workbench.action.openWalkthrough", "OpenWalkthrough", "CommandRelay", "Routed"),
-];
-#[Rail::unless("Capability/CommandRelay")]
-pub const ROUTES_CommandRelay: &[(&str, &str, &str, &str)] = &[];
+pub const ROUTE_DIGEST: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+pub const ROUTES_BASE: &[(&str, &str, &str, &str)] = &[];
 pub fn Routes() -> Vec<(&'static str, &'static str, &'static str, &'static str)> {
     let mut Out: Vec<(&'static str, &'static str, &'static str, &'static str)> = ROUTES_BASE
         .to_vec();
-    Out.extend_from_slice(ROUTES_CommandRelay);
     Out
 }

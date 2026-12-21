@@ -34,9 +34,7 @@
 
 /// Returns whether `MethodName` is a webview method.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName == "$resolveCustomEditor"
-		|| MethodName.starts_with("$webview:")
-		|| MethodName.starts_with("webview.")
+	crate::EffectClaims::Matches("Webview", MethodName)
 }
 
 use std::sync::Arc;

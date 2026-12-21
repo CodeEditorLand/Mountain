@@ -21,11 +21,7 @@
 
 /// Returns `true` when `MethodName` is `Languages.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Languages.GetAll" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Languages").contains(&MethodName)
 }
 
 use std::{collections::HashMap, sync::Arc};

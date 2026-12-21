@@ -26,13 +26,7 @@
 
 /// Returns whether `MethodName` is one of the task methods.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Task.Fetch" | "Task.Execute" | "terminate_task" | "Task.Terminate" => {
-			true
-		},
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Task").contains(&MethodName)
 }
 
 use Common::IPC::DTO::Target;

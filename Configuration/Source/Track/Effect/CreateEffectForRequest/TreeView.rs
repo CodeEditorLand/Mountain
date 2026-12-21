@@ -29,7 +29,7 @@
 
 /// Returns whether `MethodName` is a tree-view method.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName.starts_with("$tree:") || MethodName.starts_with("tree.")
+	crate::EffectClaims::Matches("TreeView", MethodName)
 }
 
 use std::sync::Arc;

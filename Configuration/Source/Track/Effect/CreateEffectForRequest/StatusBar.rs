@@ -26,9 +26,7 @@
 
 /// Returns whether `MethodName` is a status-bar method.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName.starts_with("$statusBar:")
-		|| MethodName == "$setStatusBarMessage"
-		|| MethodName == "$disposeStatusBarMessage"
+	crate::EffectClaims::Matches("StatusBar", MethodName)
 }
 
 use std::sync::Arc;

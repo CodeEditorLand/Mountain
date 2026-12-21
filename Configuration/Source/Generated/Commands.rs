@@ -18,32 +18,11 @@
 //   ordering is guaranteed.
 //
 
-pub const DIGEST: &str = "d26f1983814cecf4dc7a7888f067d7fe54cea8051cb95762da79961cbc9cb9cb";
-pub const COUNT: usize = 4676usize;
+pub const DIGEST: &str = "ed0dadc5ae379e86d1e559238f4f4dd1cd6bf941ec6212ed545ce58ab6e12bb6";
+pub const COUNT: usize = 3906usize;
 pub const ALL: &[(&str, &str)] = &[
-    ("/home/alice/repo/report.md", "browser"),
-    ("/owned/report.zip", "browser"),
-    ("127.0.0.1:8445", "browser"),
-    ("127.0.0.1:8446", "browser"),
-    ("@provider=%6fpenai:gpt-5.6-sol", "both"),
-    ("@provider=anthropic:claude-opus-4.6", "browser"),
-    ("@provider=copilot:claude-opus-4.6", "browser"),
-    ("@provider=openai:gpt-5.6-sol", "both"),
-    ("@provider=openai:gpt-5.6-sol", "browser"),
-    ("@provider=openai:gpt-5.6-sol", "node"),
-    ("@provider=openai:gpt-5.6-sol", "unknown"),
-    ("@provider=vscode-proxy:gpt-5.6-sol", "browser"),
-    ("@provider=vscode-proxy:gpt-5.6-sol", "node"),
-    ("Example-0.5B-Instruct", "node"),
-    ("Future/gpt-10.2", "node"),
-    ("GitHub.copilot-chat", "browser"),
     ("GitHub.copilot-chat", "node"),
     ("GitHub.copilot-chat#copilotWelcome", "both"),
-    ("MAI-Code-1.1-Flash", "node"),
-    ("MAI-Code-1.1-Flash-On-Device:2", "node"),
-    ("PUB.Deprecated", "unknown"),
-    ("Work/gpt-6.1-sol", "node"),
-    ("[y](command:test.injected", "browser"),
     ("_.auxiliarybar.newcontainer", "browser"),
     ("_.panel.newcontainer", "browser"),
     ("_.sidebar.newcontainer", "browser"),
@@ -213,25 +192,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("_workbench.removeFromRecentlyOpened", "browser"),
     ("_workbench.revertAllDirty", "browser"),
     ("_workbench.whenAccountPolicySettled", "browser"),
-    ("a.ts2315", "both"),
-    ("aa.txt", "browser"),
-    ("ab.txt", "browser"),
     ("accessibility.announcement.help", "browser"),
     ("accessibility.voice.keywordActivation", "both"),
-    ("acme.acme-chat-kit", "browser"),
-    ("acme.agent-tools", "browser"),
-    ("acme.agent-tools/mcp", "browser"),
-    ("acme.tools", "browser"),
-    ("acme.tools/servers", "browser"),
     ("actionList.remove", "browser"),
-    ("active.container", "browser"),
-    ("activeSessionView.background", "browser"),
-    ("activeSessionView.foreground", "browser"),
     ("additionalComposites.action", "browser"),
-    ("agent-host-copilotcli:gpt-5.3-codex", "both"),
-    ("agent-host-copilotcli:gpt-5.6-sol", "both"),
-    ("agent-host-mcp:/Server%20One/https%3A%2F%2Fmcp.example.com", "browser"),
-    ("agent-host-mcp:remote/GitHub/https://api.example/mcp", "browser"),
     ("agentFeedback.comment.delete", "browser"),
     ("agentFeedback.comment.edit", "browser"),
     ("agentFeedback.comment.hide", "browser"),
@@ -263,12 +227,8 @@ pub const ALL: &[(&str, &str)] = &[
     ("agentHostModePicker.mode", "browser"),
     ("agentHostModePicker.permissions", "browser"),
     ("agentPlugin.agentHost.enableContainer", "browser"),
-    ("agentPlugin.client.disable.global", "browser"),
-    ("agentPlugin.client.enable.global", "browser"),
-    ("agentPlugin.client.enable.session", "browser"),
     ("agentPlugin.editor.update", "browser"),
     ("agentPlugin.manage", "browser"),
-    ("agentPlugin.runtime.disable.global", "browser"),
     ("agentPlugin.update", "browser"),
     ("agentPluginRecommendations.dismissed", "browser"),
     ("agentSession.archive", "browser"),
@@ -297,18 +257,12 @@ pub const ALL: &[(&str, &str)] = &[
     ("agentSessionsViewer.refresh", "browser"),
     ("agentStatus.sparkle.dropdown", "browser"),
     ("agentic.workbench.view.sessionsContainer", "browser"),
-    ("agents.background", "browser"),
     ("agents.openSessionInVSCode", "unknown"),
     ("agents.openVSCodeWindow", "both"),
     ("agents.returnToVSCodeEditor", "both"),
     ("agents.sessionsGrid", "browser"),
     ("agents.shouldShowReturnToVSCodeEditor", "both"),
     ("agentsBanner.hideGraphic", "browser"),
-    ("agentsChatInput.background", "browser"),
-    ("agentsChatInput.border", "browser"),
-    ("agentsChatInput.focusBorder", "browser"),
-    ("agentsChatInput.foreground", "browser"),
-    ("agentsPanel.border", "browser"),
     ("agentsVoice.cancelActiveRequest", "browser"),
     ("agentsVoice.connecting", "browser"),
     ("agentsVoice.disconnect", "browser"),
@@ -323,7 +277,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("agentsVoice.toggleMute", "both"),
     ("agentsWindowExtensions.runtimeAction", "browser"),
     ("agentsWindowExtensions.uninstall", "browser"),
-    ("ai21/jamba-large-1.7", "browser"),
     ("aiCustomization.copyPath", "browser"),
     ("aiCustomization.deleteFile", "browser"),
     ("aiCustomization.disableItem", "browser"),
@@ -342,35 +295,12 @@ pub const ALL: &[(&str, &str)] = &[
     ("aiCustomizationManagement.revealInOS", "browser"),
     ("aiCustomizationManagement.runPrompt", "browser"),
     ("aiCustomizationManagement.uninstallPlugin", "browser"),
-    ("aion-labs/aion-3.0", "node"),
-    ("allow-always-rules:[\"Edit(//repo/nested/src/app.ts)\"]", "node"),
-    ("allow-always-rules:[\"Edit(//repo/src/app.ts)\"]", "node"),
-    ("allow-always-rules:[\"Read(//repo/nested/src/app.ts)\"]", "node"),
-    ("allow-always-rules:[\"Read(//repo/src/app.ts)\"]", "node"),
-    ("allow-always-rules:[\"WebFetch(*.example.com)\"]", "both"),
-    ("allow-session-rules:[\"Edit(//repo/nested/src/app.ts)\"]", "node"),
-    ("allow-session-rules:[\"Edit(//repo/src/app.ts)\"]", "node"),
-    ("allow-session-rules:[\"Read(//repo/nested/src/app.ts)\"]", "node"),
-    ("allow-session-rules:[\"Read(//repo/src/app.ts)\"]", "node"),
-    ("allow-session-rules:[\"WebFetch(example.com)\"]", "browser"),
     ("anthropic.claude-code", "both"),
-    ("api:test.ext.submenu", "browser"),
     ("appRootWarning.banner", "unknown"),
-    ("appearanceCustomization.appearance", "browser"),
     ("applyChangesToParentRepo.openFolder", "browser"),
     ("artifactIntegration.open", "browser"),
-    ("artifacts.option", "browser"),
-    ("artifacts.showAll", "browser"),
     ("automation.addRepository", "browser"),
     ("automation.noGitRepositories", "browser"),
-    (
-        "azureml://registries/azureml/models/MAI-Code-1.1-Flash-On-Device/versions/2",
-        "node",
-    ),
-    ("b.txt", "browser"),
-    ("ba.txt", "browser"),
-    ("bar", "both"),
-    ("bb.txt", "browser"),
     ("breadcrumbs.copyPath", "browser"),
     ("breadcrumbs.focus", "browser"),
     ("breadcrumbs.focusAndSelect", "browser"),
@@ -391,19 +321,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("browser.history.delete", "unknown"),
     ("browser.toggleFavorite", "unknown"),
     ("browserView.chatAgentTools", "unknown"),
-    ("button.background", "browser"),
-    ("button.foreground", "browser"),
-    ("c.txt", "browser"),
-    ("ca.txt", "browser"),
     ("callStack.collapse", "browser"),
     ("callStackWidget.goToFile", "browser"),
     ("canvas.retryExtensionConsent", "both"),
-    ("cb.txt", "browser"),
-    ("changes.option", "browser"),
     ("changeset.review", "browser"),
-    ("charts.green", "browser"),
-    ("charts.purple", "browser"),
-    ("charts.yellow", "browser"),
     ("chat.action.focus", "browser"),
     ("chat.advanced.debug.disableRepoInfoTelemetry", "both"),
     ("chat.agentFeedback.editorOverlay", "browser"),
@@ -417,12 +338,8 @@ pub const ALL: &[(&str, &str)] = &[
     ("chat.agentHost.worktreeSendChoice.control", "browser"),
     ("chat.agentHostEditorActivity", "unknown"),
     ("chat.agentSessionReady", "browser"),
-    ("chat.agentsParallelWork", "browser"),
-    ("chat.agentsParallelWork", "unknown"),
     ("chat.agentsWindow.titleBarEntry", "unknown"),
     ("chat.agentsWindowBanner", "unknown"),
-    ("chat.appWindowScreenshotSystemWideKeybinding", "unknown"),
-    ("chat.automations.cloud.enabled", "browser"),
     ("chat.builtinTools", "both"),
     ("chat.changesPill", "browser"),
     ("chat.chatOutlineCreator", "browser"),
@@ -488,9 +405,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("chat.sessionWorkingSet.undoAll", "browser"),
     ("chat.sessionWorkingSet.viewAll", "browser"),
     ("chat.statusBarEntry", "browser"),
-    ("chat.test.copy", "browser"),
     ("chat.toolOutput.save", "browser"),
-    ("chat.tools.autoApprove", "browser"),
     ("chat.tools.eligibleForAutoApproval", "both"),
     ("chat.tools.global.autoApprove", "both"),
     ("chat.tools.terminal.autoApprove", "both"),
@@ -522,43 +437,13 @@ pub const ALL: &[(&str, &str)] = &[
     ("chatEditor.action.showAccessibleDiffView", "browser"),
     ("chatEditor.action.toggleDiff", "browser"),
     ("chatResources.showAboveInput", "browser"),
-    ("claude-haiku-3.5", "node"),
-    ("claude-haiku-4.5", "both"),
-    ("claude-haiku-4.5", "browser"),
-    ("claude-haiku-4.5", "node"),
-    ("claude-haiku-4.6", "node"),
-    ("claude-haiku-5.5", "browser"),
-    ("claude-opus-4.5", "node"),
-    ("claude-opus-4.6", "both"),
-    ("claude-opus-4.6", "browser"),
-    ("claude-opus-4.6", "node"),
-    ("claude-opus-4.7", "node"),
-    ("claude-opus-4.8", "browser"),
-    ("claude-opus-4.8", "node"),
-    ("claude-opus-5.5", "browser"),
-    ("claude-opus-5.5", "node"),
-    ("claude-sonnet-3.5", "node"),
-    ("claude-sonnet-4.5", "browser"),
-    ("claude-sonnet-4.5", "node"),
-    ("claude-sonnet-4.6", "browser"),
-    ("claude-sonnet-4.6", "node"),
     ("cleanSearchEditorState", "browser"),
     ("closeReferenceSearch", "browser"),
     ("cloudSandbox.creation", "browser"),
     ("codelens.showLensesInCurrentLine", "browser"),
-    ("codex-model:openai:gpt-5.6-sol", "node"),
     ("codex.openAgentCustomizations", "browser"),
     ("codex.signOutOfChatGPT", "browser"),
     ("codex.statusBarEntry", "browser"),
-    ("col-1.srv", "both"),
-    ("col-1.srv-a", "both"),
-    ("col-1.srv-b", "both"),
-    ("col-2.srv", "both"),
-    ("col-2.srv-a", "both"),
-    ("col-2.srv-b", "both"),
-    ("col-2.srv-c", "both"),
-    ("col-3.srv", "both"),
-    ("collection.A", "both"),
     ("com.apple.inputmethod.Korean.2SetKorean", "browser"),
     ("com.apple.inputmethod.Kotoeri.Japanese", "browser"),
     ("com.apple.inputmethod.Kotoeri.Roman", "browser"),
@@ -583,37 +468,14 @@ pub const ALL: &[(&str, &str)] = &[
     ("com.github.copilot", "both"),
     ("com.google.inputmethod.Japanese.Roman", "browser"),
     ("com.sogou.inputmethod.sogou.pinyin", "browser"),
-    ("command_without_keybinding", "browser"),
     ("comments.collapse", "browser"),
     ("comments.expand", "browser"),
     ("comments.input.contentProvider", "browser"),
     ("comments.reply", "browser"),
-    ("confetti.color1", "both"),
-    ("confetti.color2", "both"),
-    ("confetti.color3", "both"),
-    ("confetti.color4", "both"),
-    ("confetti.color5", "both"),
-    ("confetti.color6", "both"),
-    ("connectorRecommendation.linear", "browser"),
-    ("connectorRecommendation.notion", "browser"),
-    ("contextual.disabled", "browser"),
-    ("contextual.first", "browser"),
-    ("contextual.hidden", "browser"),
-    ("contextual.only", "browser"),
-    ("contextual.second", "browser"),
-    ("contextual.shortcut", "browser"),
     ("copilot.configSlash", "browser"),
-    ("copilot.null", "browser"),
-    ("copilot.null.local", "browser"),
     ("copilot.promoNotification", "browser"),
     ("copilot.quotaStatus", "browser"),
     ("css.editor.codeLens", "browser"),
-    ("current.setup", "browser"),
-    ("cursor-workspace.0", "browser"),
-    ("customendpoint/Pool/deepseek-v4.1-flash", "node"),
-    ("data:img-1/first.png", "browser"),
-    ("data:img-2/second.png", "browser"),
-    ("data:img-3/third.png", "browser"),
     ("debug.action.goToDisassemblyAddress", "browser"),
     ("debug.action.openDisassemblyView", "browser"),
     ("debug.action.toggleDisassemblyViewSourceCode", "browser"),
@@ -638,6 +500,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("debug.installAdditionalDebuggers", "browser"),
     ("debug.jumpToCursor", "browser"),
     ("debug.openBreakpointToSide", "browser"),
+    ("debug.openLaunchConfiguration", "browser"),
     ("debug.openView", "browser"),
     ("debug.removeBreakpoint", "browser"),
     ("debug.removeRecentDynamicConfiguration", "browser"),
@@ -653,15 +516,11 @@ pub const ALL: &[(&str, &str)] = &[
     ("debug.toggleExceptionBreakpoints", "browser"),
     ("debug.toggleHexValueFormat", "browser"),
     ("debug.toggleReplIgnoreFocus", "browser"),
-    ("deepseek-v4.1-flash", "node"),
     ("details.back", "browser"),
     ("developer.onboarding.copyTryoutLink", "browser"),
     ("diffEditor.collapseAllUnchangedRegions", "browser"),
     ("diffEditor.exitCompareMove", "browser"),
     ("diffEditor.revert", "browser"),
-    ("diffEditor.setViewMode.automatic", "browser"),
-    ("diffEditor.setViewMode.inline", "browser"),
-    ("diffEditor.setViewMode.sideBySide", "browser"),
     ("diffEditor.showAllUnchangedRegions", "browser"),
     ("diffEditor.switchSide", "browser"),
     ("diffEditor.toggleCollapseUnchangedRegions", "browser"),
@@ -670,7 +529,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("diffEditor.viewMode.inlineTemporary", "browser"),
     ("diffeditor.contrib.toggleWordWrapController", "browser"),
     ("diffreview.close", "browser"),
-    ("editor.action.accessibleView", "browser"),
     ("editor.action.addCommentLine", "browser"),
     ("editor.action.addCursorsToBottom", "browser"),
     ("editor.action.addCursorsToTop", "browser"),
@@ -862,7 +720,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("editor.action.wordHighlight.next", "browser"),
     ("editor.action.wordHighlight.prev", "browser"),
     ("editor.action.wordHighlight.trigger", "browser"),
-    ("editor.background", "browser"),
     ("editor.cancelOperation", "browser"),
     ("editor.changeDropType", "browser"),
     ("editor.changePasteType", "browser"),
@@ -964,7 +821,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("editor.foldAllExcept", "browser"),
     ("editor.foldAllMarkerRegions", "browser"),
     ("editor.foldRecursively", "browser"),
-    ("editor.foreground", "browser"),
     ("editor.gotoNextFold", "browser"),
     ("editor.gotoNextSymbolFromResult", "browser"),
     ("editor.gotoNextSymbolFromResult.cancel", "browser"),
@@ -1004,11 +860,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("editorType.openOriginal", "browser"),
     ("editorWindow.worktree.folderLocation", "browser"),
     ("emergencyAlert.banner", "unknown"),
-    ("empty.container", "browser"),
-    ("eslint.status", "browser"),
-    ("example-1.1-lite", "browser"),
-    ("example-5.5", "browser"),
-    ("example-5.6-sol", "browser"),
     ("explorer.download", "browser"),
     ("explorer.newFile", "browser"),
     ("explorer.newFolder", "browser"),
@@ -1016,26 +867,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("explorer.openToSide", "browser"),
     ("explorer.openWith", "browser"),
     ("explorer.upload", "browser"),
-    ("ext.foo.srv", "browser"),
-    ("ext.github.copilot/mcp", "browser"),
-    ("extension.action", "browser"),
-    ("extension.allowed", "browser"),
-    ("extension.bad", "node"),
     ("extension.bisect.next", "browser"),
     ("extension.bisect.start", "browser"),
     ("extension.bisect.stop", "browser"),
-    ("extension.denied", "browser"),
-    ("extension.exp", "node"),
-    ("extension.js-debug.debugTerminal", "browser"),
-    ("extension.kept", "browser"),
     ("extension.open", "browser"),
-    ("extension.panel", "browser"),
-    ("extension.server", "browser"),
-    ("extension.status", "browser"),
-    ("extension.test", "browser"),
-    ("extension.view", "browser"),
-    ("extension:acme.acme-chat-kit", "browser"),
-    ("extension:acme.tools", "browser"),
     ("extensions.chat.toolsContribution", "browser"),
     ("extensions.disableAIGlobally", "browser"),
     ("extensions.disableAIInWorkspace", "browser"),
@@ -1050,56 +885,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("extensions.manage", "browser"),
     ("extensions.recommendedList", "browser"),
     ("extensions.uninstall", "browser"),
-    ("file.ts", "browser"),
-    (
-        "file:///Users/connor/.vscode-oss-dev-dev/agentPlugins/19ff2ac36f2/.mcp.json#mcp=azure",
-        "node",
-    ),
-    (
-        "file:///Users/connor/.vscode-oss-dev/agentPlugins/file-azure-skills/19ff2ac36f2/.mcp.json#mcp=azure",
-        "node",
-    ),
-    ("file:///Users/me/vscode.worktrees/rebase-none/.github/agents/other.md", "browser"),
-    ("file:///Users/me/vscode/.github/agents/sessions.md", "browser"),
-    ("file:///a.ts", "browser"),
-    ("file:///a.ts", "node"),
-    ("file:///agent.md", "browser"),
-    ("file:///agents/planner.agent.md", "browser"),
-    ("file:///agents/reviewer.agent.md", "browser"),
-    ("file:///b.ts", "browser"),
-    ("file:///cached.ts", "node"),
-    ("file:///other.agent.md", "browser"),
-    ("file:///plugin-a/agents/helper.md", "node"),
-    ("file:///plugin-a/agents/reviewer.md", "node"),
-    ("file:///plugin/skills/my-skill/SKILL.md", "node"),
-    ("file:///repo/a.ts", "browser"),
-    ("file:///repo/added.ts", "node"),
-    ("file:///repo/base.ts", "browser"),
-    ("file:///repo/cached.ts", "node"),
-    ("file:///repo/changeset.ts", "browser"),
-    ("file:///repo/created.ts", "browser"),
-    ("file:///repo/file.ts", "browser"),
-    ("file:///repo/fixed.ts", "node"),
-    ("file:///repo/old.ts", "browser"),
-    ("file:///repo/src/index.ts", "browser"),
-    ("file:///required.agent.md", "browser"),
-    ("file:///reviewer.agent.md", "browser"),
-    ("file:///skills/design-prep/SKILL.md", "browser"),
-    ("file:///test.txt", "both"),
-    ("file:///test/changed.ts", "node"),
-    ("file:///test/custom-agent.md", "both"),
-    ("file:///wd/a.ts", "node"),
-    ("file:///wd/b.ts", "node"),
-    ("file:///wd/cached.ts", "node"),
-    ("file:///wd/live.ts", "node"),
-    ("file:///workspace/.agents/skills/launch/SKILL.md", "browser"),
-    ("file:///workspace/.github/agents/draft.agent.md", "browser"),
-    ("file:///workspace/.github/agents/learn-writer.agent.md", "browser"),
-    ("file:///workspace/.github/agents/reviewer.agent.md", "browser"),
-    ("file:///workspace/.mcp.json#mcp=search", "node"),
-    ("file:///workspace/agents/team-agent.agent.md", "browser"),
-    ("file:///workspace/data.agent.md", "both"),
-    ("file:///x.ts", "node"),
     ("fileWorkingCopy.overwrite", "both"),
     ("fileWorkingCopy.retry", "both"),
     ("fileWorkingCopy.revert", "both"),
@@ -1112,118 +897,17 @@ pub const ALL: &[(&str, &str)] = &[
     ("filesExplorer.cut", "browser"),
     ("filesExplorer.openFilePreserveFocus", "browser"),
     ("filesExplorer.paste", "browser"),
-    ("fixture.agent", "browser"),
-    ("fixture.autopilotStatus", "browser"),
-    ("fixture.branch", "browser"),
-    ("fixture.changes", "browser"),
-    ("fixture.connectionStatus", "browser"),
-    ("fixture.createPlugin", "browser"),
-    ("fixture.customView", "browser"),
-    ("fixture.editorTabs.newUntitledFile", "browser"),
-    ("fixture.iconLabel", "browser"),
-    ("fixture.iconOnlyLabel", "browser"),
-    ("fixture.languageStatusCommand", "browser"),
-    ("fixture.manageRemoteEnvironments", "unknown"),
-    ("fixture.mode", "browser"),
-    ("fixture.model", "browser"),
-    ("fixture.modelPicker", "browser"),
-    ("fixture.notification", "browser"),
-    ("fixture.permissions", "browser"),
-    ("fixture.pullRequest", "browser"),
-    ("fixture.secondaryPermission", "browser"),
-    ("fixture.terminalTool", "browser"),
-    ("fixture.textStatus", "browser"),
-    ("fixture.voiceControl", "browser"),
-    ("fixture.warningStatus", "browser"),
-    ("fixture.worktree", "browser"),
-    ("foo", "both"),
     ("formatter.conflict", "browser"),
-    ("gallery.custom", "both"),
-    ("gallery.default", "both"),
-    ("gemini-2.0-flash", "node"),
-    ("gemini-2.5-pro", "node"),
-    ("gemini-3.8-flash", "browser"),
-    ("gemini/gemini-2.5-pro", "browser"),
-    ("generated-image-a1b2c3d4e5f6.jpg", "browser"),
-    ("git.clone", "browser"),
-    ("github-context:https://github.com/microsoft/vscode/issues/123", "browser"),
-    ("github-context:https://github.com/microsoft/vscode/issues/334548", "browser"),
-    ("github-context:https://github.com/microsoft/vscode/issues/347977", "browser"),
-    ("github-context:https://github.com/microsoft/vscode/pull/1", "browser"),
-    ("github-context:https://github.com/microsoft/vscode/pull/334544", "browser"),
-    ("github-context:https://github.com/microsoft/vscode/pull/345729", "browser"),
-    ("github-context:https://github.com/o/r/pull/1", "both"),
-    ("github.copilot-chat", "both"),
     ("github.copilot-chat", "browser"),
-    ("github.copilot-chat/GitHub", "browser"),
-    ("github.copilot.chat.cloudSessions.openIssue", "browser"),
-    ("github.copilot.chat.cloudSessions.openPullRequest", "browser"),
-    ("github.copilot.chat.cloudSessions.openRepository", "browser"),
     ("github.copilot.gptLive", "browser"),
     ("github.linkPresentation.authenticationRequired", "browser"),
-    ("github.pullRequest", "node"),
     ("google.gemini-cli-vscode-ide-companion", "both"),
     ("google.geminicodeassist", "both"),
-    ("gpt-10.2", "node"),
-    ("gpt-3.5", "browser"),
-    ("gpt-3.5-turbo", "browser"),
-    ("gpt-4.1", "browser"),
-    ("gpt-5.1", "node"),
-    ("gpt-5.1-codex", "node"),
-    ("gpt-5.1-codex-mini", "node"),
-    ("gpt-5.3-codex", "browser"),
-    ("gpt-5.3-codex", "node"),
-    ("gpt-5.4-mini", "both"),
-    ("gpt-5.4-mini", "browser"),
-    ("gpt-5.4-mini", "node"),
-    ("gpt-5.4-nano", "node"),
-    ("gpt-5.5", "both"),
-    ("gpt-5.5", "browser"),
-    ("gpt-5.5", "node"),
-    ("gpt-5.6", "browser"),
-    ("gpt-5.6", "node"),
     ("gpt-5.6-luna", "browser"),
-    ("gpt-5.6-luna", "node"),
-    ("gpt-5.6-luna-responsive", "browser"),
-    ("gpt-5.6-sol", "both"),
-    ("gpt-5.6-sol", "browser"),
-    ("gpt-5.6-sol", "node"),
-    ("gpt-5.6-sol", "unknown"),
-    ("gpt-5.6-sol-fast", "browser"),
-    ("gpt-5.6-terra", "node"),
-    ("gpt-6.1-sol", "node"),
-    ("gpt-image-2.5-flare", "node"),
-    ("gpt-image-2.5-sunburst", "node"),
-    ("grok-4.5", "node"),
-    ("grok-4.6", "node"),
-    ("grok-4.7", "browser"),
     ("harness.githubFeed", "browser"),
     ("hexEditor.hexedit", "browser"),
     ("history.showNext", "browser"),
     ("history.showPrevious", "browser"),
-    ("https://api.mcp.github.com/v0.1/servers", "both"),
-    ("https://example.com/dashboard", "browser"),
-    ("https://github.com/microsoft/other/issues/42", "browser"),
-    ("https://github.com/microsoft/vscode/issues/123", "browser"),
-    ("https://github.com/microsoft/vscode/issues/334061", "both"),
-    ("https://github.com/microsoft/vscode/issues/43", "browser"),
-    ("https://github.com/microsoft/vscode/pull/12", "browser"),
-    ("https://github.com/other/vscode/issues/42", "browser"),
-    ("https://marketplace.example.com/{publisher}/{name}/{version}/{path}", "both"),
-    ("https://marketplace.test/_apis/public/gallery/extensionquery", "both"),
-    (
-        "https://marketplace.test/_apis/public/gallery/publishers/{publisher}/extensions/{name}/latest",
-        "both",
-    ),
-    (
-        "https://marketplace.test/statistics/{publisher}/{name}/{version}/{statTypeName}",
-        "both",
-    ),
-    ("https://marketplace/items?itemName={publisher}.{name}", "both"),
-    ("https://marketplace/public/items?itemName={publisher}.{name}", "both"),
-    ("https://other-registry.test/servers", "both"),
-    ("https://registry.test/servers", "both"),
-    ("https://registry.test/servers/{name}", "both"),
     ("iconSelectBox.reset", "browser"),
     ("imageCarousel.cancelMarkUp", "browser"),
     ("imageCarousel.download", "browser"),
@@ -1235,12 +919,8 @@ pub const ALL: &[(&str, &str)] = &[
     ("imagePreview.selectZoomLevel", "both"),
     ("imagePreview.zoomIn", "browser"),
     ("imagePreview.zoomOut", "browser"),
-    ("image_gen.imagegen", "browser"),
-    ("injected.command", "browser"),
     ("inlayHints.startReadingLineWithHint", "browser"),
     ("inlayHints.stopReadingLineWithHint", "browser"),
-    ("inlineChat.accept", "browser"),
-    ("inlineChat.discard", "browser"),
     ("inlineChat.dismissEditorAffordance", "browser"),
     ("inlineChat.fixDiagnostics", "browser"),
     ("inlineChat.focus", "browser"),
@@ -1267,7 +947,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("join.closeStorage", "unknown"),
     ("join.deleteFilesInSandboxTempDir", "both"),
     ("join.disconnectRemote", "both"),
-    ("join.disconnectRemote", "browser"),
     ("join.drainExtensionLocks", "both"),
     ("join.extensionDevelopment", "unknown"),
     ("join.fileWorkingCopyManager", "both"),
@@ -1278,7 +957,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("join.voiceTranscriptStore", "both"),
     ("join.workingCopyBackups", "unknown"),
     ("join.workingCopyHistory", "both"),
-    ("json.schema", "browser"),
     ("keybinding.entry.template", "browser"),
     ("keyboard.waylandKeymap", "both"),
     ("langugage.update.donotask", "unknown"),
@@ -1321,81 +999,18 @@ pub const ALL: &[(&str, &str)] = &[
     ("list.toggleFindMode", "browser"),
     ("list.toggleSelection", "browser"),
     ("list.triggerTypeNavigation", "browser"),
-    ("llama3.2:latest", "browser"),
     ("lm.addLanguageModelsProviderGroup", "browser"),
     ("lm.migrateLanguageModelsProviderGroup", "browser"),
     ("loadedScripts.collapse", "browser"),
-    ("local.setup", "browser"),
-    ("local.signIn", "browser"),
     ("localModel.cancel", "browser"),
     ("localModel.pause", "browser"),
     ("localModel.status", "browser"),
     ("localModel.stopNow", "browser"),
-    ("mae-3.5-turbo", "browser"),
-    ("mae-4.1", "browser"),
-    ("mai-code-1.1-flash", "node"),
-    ("mai-code-1.1-flash-local", "browser"),
-    ("mai-code-1.1-flash-local", "node"),
     ("mainThreadWebview-markdown.preview", "browser"),
     ("mainThreadWebview-simpleBrowser.view", "browser"),
-    ("malicious.extensionA", "browser"),
-    ("malicious.extensionB", "browser"),
-    ("manage.ssh", "browser"),
-    ("managementModalFixture.browse", "browser"),
-    ("managementModalFixture.createSkill", "browser"),
     ("markdownEditor.nudge.editorTypeDropdown", "browser"),
-    (
-        "mcp-top-level:copilot:session-1:fs#skill=skill%3A%2F%2Fdemo%2Frelease-notes%2FSKILL.md",
-        "node",
-    ),
-    ("mcp.config.usrlocal.delayed", "browser"),
-    ("mcp.config.usrlocal.disabled", "browser"),
-    ("mcp.config.usrlocal.folder", "browser"),
-    ("mcp.config.usrlocal.input", "browser"),
-    ("mcp.config.usrlocal.installed", "browser"),
-    ("mcp.config.usrlocal.null-env", "browser"),
-    ("mcp.config.usrlocal.partial", "browser"),
-    ("mcp.config.usrlocal.reactive", "browser"),
-    ("mcp.config.usrlocal.runtime", "browser"),
-    ("mcp.config.usrlocal.server", "browser"),
-    ("mcp.config.usrlocal.user", "browser"),
-    ("mcp.config.workspace.workspace", "browser"),
-    ("mcp.config.ws", "browser"),
-    ("mcp.config.ws0.cwd", "browser"),
-    ("mcp.config.ws0.demo", "browser"),
-    ("mcp.config.ws0.disabled", "browser"),
-    ("mcp.config.ws0.folder", "browser"),
-    ("mcp.config.ws0.gallery", "browser"),
-    ("mcp.config.ws0.gallery-disabled-version", "browser"),
-    ("mcp.config.ws0.gallery-version", "browser"),
-    ("mcp.config.ws0.http-server", "browser"),
-    ("mcp.config.ws0.input", "browser"),
-    ("mcp.config.ws0.my-server", "browser"),
-    ("mcp.config.ws0.needs-input", "browser"),
-    ("mcp.config.ws0.partial", "browser"),
-    ("mcp.config.ws0.remote-browser", "browser"),
-    ("mcp.config.ws0.same", "both"),
-    ("mcp.config.ws0.same", "browser"),
-    ("mcp.config.ws0.server", "browser"),
-    ("mcp.config.ws0.sse", "browser"),
-    ("mcp.config.ws0.supported", "browser"),
-    ("mcp.config.ws0.unsupported", "browser"),
-    ("mcp.config.ws0.version", "browser"),
-    ("mcp.config.ws1.demo", "browser"),
-    ("mcp.config.ws1.other", "browser"),
     ("mcp.launchError.openConfig", "both"),
-    ("mcp:io.example/demo:1.0.0", "browser"),
-    ("mcpApp.tool.colliding", "browser"),
-    ("mcpApp.tool.first", "browser"),
-    ("mcpApp.tool.peer", "browser"),
-    ("mcpApp.tool.root", "browser"),
-    ("mcpApp.tool.search", "browser"),
-    ("mcpApp.tool.second", "browser"),
-    ("mcpApp.tool.shared", "browser"),
-    ("mcpApp.tool.sibling", "browser"),
-    ("mcpApp.tool.task", "browser"),
     ("mcpBadSchema.show", "both"),
-    ("mcpGallery.default", "both"),
     ("mcpServer.disableForWorkspace", "browser"),
     ("mcpServer.disableGlobally", "browser"),
     ("mcpServer.enableForWorkspace", "browser"),
@@ -1431,12 +1046,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("mergeEditor.toggleBetweenInputs", "browser"),
     ("model.entry.template", "browser"),
     ("modelRouterForm.keepChanges", "browser"),
-    ("models/gemini-3.1-pro-preview", "both"),
     ("ms-python.vscode-python-envs", "both"),
     ("ms-python.vscode-python-envs", "browser"),
     ("ms-toolsai.jupyter", "browser"),
     ("ms-vscode.hexeditor", "browser"),
-    ("ms-vscode.visualization-runner", "both"),
     ("ms-vscode.vscode-chat-customizations-evaluations", "browser"),
     ("multiDiffEditor.collapseAll", "browser"),
     ("multiDiffEditor.expandAll", "browser"),
@@ -1445,16 +1058,8 @@ pub const ALL: &[(&str, &str)] = &[
     ("multiDiffEditor.goToNextChange", "browser"),
     ("multiDiffEditor.goToPreviousChange", "browser"),
     ("multiDiffEditor.openLayoutDebug", "browser"),
-    ("multiDiffEditor.positionFileListLeft", "browser"),
-    ("multiDiffEditor.positionFileListRight", "browser"),
     ("multiDiffEditor.toggleFileList", "both"),
-    ("multiDiffEditor.toggleFileList", "browser"),
     ("multiDiffEditor.toggleSyncSplitView", "browser"),
-    ("multiDiffEditor.viewFileListAsList", "browser"),
-    ("multiDiffEditor.viewFileListAsTree", "browser"),
-    ("my-server:/home/bob/demo.mp4", "browser"),
-    ("my_publisher.my_extension", "unknown"),
-    ("nest.txt", "browser"),
     ("nestedChatFolderPicker.openFolder", "browser"),
     ("newSession.worktreeSendChoice", "browser"),
     ("newSessionWorkspacePicker.quickChat", "browser"),
@@ -1602,7 +1207,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("notification.clear", "browser"),
     ("notification.collapse", "browser"),
     ("notification.expand", "browser"),
-    ("notification.link.0", "browser"),
     ("notification.toggle", "browser"),
     ("notifications.clearAll", "browser"),
     ("notifications.focusFirstToast", "browser"),
@@ -1616,21 +1220,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("notifications.toggleDoNotDisturbMode", "browser"),
     ("notifications.toggleDoNotDisturbModeBySource", "browser"),
     ("notifications.toggleList", "browser"),
-    ("nullextensiondescription.byokUtilityModelHint", "browser"),
-    ("old.setup", "browser"),
     ("openEditors.closeAll", "browser"),
     ("openEditors.newUntitledFile", "browser"),
     ("openReference", "browser"),
     ("openai.chatgpt", "both"),
-    ("openrouter/aion-labs/aion-3.0", "both"),
-    ("openrouter/aion-labs/aion-3.0", "browser"),
-    ("opus-4.7", "browser"),
-    ("opus-4.7", "node"),
-    ("other.codebase", "browser"),
-    ("other.pack", "browser"),
-    ("other.poc", "both"),
-    ("other.replacement", "both"),
-    ("other.semanticSearch", "browser"),
     ("outline.collapse", "browser"),
     ("outline.expand", "browser"),
     ("outline.filterOnType", "browser"),
@@ -1640,7 +1233,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("outline.sortByName", "browser"),
     ("outline.sortByPosition", "browser"),
     ("output.editor.contrib.filterController", "browser"),
-    ("parallelWork.blocker", "browser"),
     ("perf.event.profiling", "browser"),
     ("perf.insta.printAsyncCycles", "browser"),
     ("perf.insta.printTraces", "browser"),
@@ -1648,56 +1240,12 @@ pub const ALL: &[(&str, &str)] = &[
     ("planReviewFeedback.action.clearAll", "browser"),
     ("planReviewFeedback.action.submit", "browser"),
     ("planReviewFeedback.navigation.bearings", "browser"),
-    ("platform.mcpGallery", "both"),
-    ("plugin.file:///plugins/docs", "browser"),
-    ("plugin.foo.srv", "browser"),
     ("plugin.installFromSource", "browser"),
-    ("plugin.test/server", "browser"),
-    ("plugin:file:///home/.copilot/plugins/azure", "browser"),
-    ("portsTableTest.stop", "browser"),
-    ("prettier.formatOnSave", "browser"),
-    ("prettier.status", "browser"),
     ("problems.action.copy", "both"),
     ("problems.action.copyMessage", "both"),
     ("problems.action.copyRelatedInformationMessage", "both"),
     ("problems.action.open", "both"),
     ("problems.action.openToSide", "both"),
-    ("problemsWarningIcon.foreground", "browser"),
-    ("progress.cancel", "both"),
-    ("pub.a", "both"),
-    ("pub.a", "browser"),
-    ("pub.alpha", "browser"),
-    ("pub.b", "browser"),
-    ("pub.builtinTools", "browser"),
-    ("pub.c", "browser"),
-    ("pub.commandsOnly", "browser"),
-    ("pub.deprecated", "unknown"),
-    ("pub.disabledByUser", "browser"),
-    ("pub.disabledGlobally", "browser"),
-    ("pub.eslint", "browser"),
-    ("pub.ext", "browser"),
-    ("pub.extension-name", "both"),
-    ("pub.legacy", "unknown"),
-    ("pub.migrated", "unknown"),
-    ("pub.migration", "unknown"),
-    ("pub.name", "node"),
-    ("pub.name2", "node"),
-    ("pub.new", "browser"),
-    ("pub.publisher", "unknown"),
-    ("pub.python", "browser"),
-    ("pub.replacement", "unknown"),
-    ("pub.tools", "browser"),
-    ("pub.toolsWithViews", "browser"),
-    ("pub.zeta", "browser"),
-    ("publisher.extension", "both"),
-    ("publisher.extension", "browser"),
-    ("publisher.extension.tool", "browser"),
-    ("publisher.extension/server", "browser"),
-    ("publisher.name", "both"),
-    ("publisher.name", "browser"),
-    ("publisher.new", "both"),
-    ("quickChat.local", "browser"),
-    ("quickChat.remote", "browser"),
     ("quickDiff.base.switch", "browser"),
     ("quickInput.accept", "browser"),
     ("quickInput.acceptInBackground", "browser"),
@@ -1720,12 +1268,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("refactorPreview.groupByType", "browser"),
     ("refactorPreview.toggleCheckedState", "browser"),
     ("refactorPreview.toggleGrouping", "browser"),
-    ("registryLeakCheck.test.command", "both"),
-    ("registryLeakCheck.test.duplicate", "both"),
-    ("registryLeakCheck.test.duplicateCommand", "both"),
-    ("registryLeakCheck.test.implicit", "both"),
-    ("registryLeakCheck.test.keybinding", "both"),
-    ("registryLeakCheck.test.order", "both"),
     ("remote.tunnel.closeCommandPalette", "browser"),
     ("remote.tunnel.closeInline", "browser"),
     ("remote.tunnel.copyAddressCommandPalette", "browser"),
@@ -1804,7 +1346,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sendLater.oneHour", "browser"),
     ("sendLater.sendNow", "browser"),
     ("sendLater.tomorrowMorning", "browser"),
-    ("server#skill=skill%3A%2F%2Freview%2FSKILL.md", "node"),
     ("sessionChatPills.copyIssue", "browser"),
     ("sessionChatPills.copyPullRequest", "browser"),
     ("sessionChatPills.openPullRequestChanges", "browser"),
@@ -1890,9 +1431,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.chat.replacePromptTemplatePlaceholder", "browser"),
     ("sessions.chatBackgroundTint", "browser"),
     ("sessions.chatCompositeBar.addChat", "both"),
-    ("sessions.chatCompositeBar.addChat", "browser"),
     ("sessions.chatCompositeBar.close", "both"),
-    ("sessions.chatCompositeBar.close", "browser"),
     ("sessions.chatCompositeBar.closeAllChats", "browser"),
     ("sessions.chatCompositeBar.closeChat", "both"),
     ("sessions.chatCompositeBar.closeOtherChats", "both"),
@@ -1902,9 +1441,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.chatCompositeBar.renameChat", "both"),
     ("sessions.chatCompositeBar.reopenLastClosedChat", "browser"),
     ("sessions.chatCompositeBar.toggleMaximize", "both"),
-    ("sessions.chatCompositeBar.toggleMaximize", "browser"),
     ("sessions.chatCompositeBar.togglePin", "both"),
-    ("sessions.chatCompositeBar.togglePin", "browser"),
     ("sessions.chatCompositeBar.togglePinChat", "both"),
     ("sessions.chatPills.references", "browser"),
     ("sessions.chatWindow.closeEditorArea", "browser"),
@@ -1926,7 +1463,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.compareAgents", "browser"),
     ("sessions.compareModels", "both"),
     ("sessions.connectRemote", "both"),
-    ("sessions.connectRemote", "browser"),
     ("sessions.connectionDiagnostics", "browser"),
     ("sessions.contrib.agentHost.isAgentHostSession", "browser"),
     ("sessions.contrib.agentHostAgentPicker", "browser"),
@@ -2004,8 +1540,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.customization.plugins", "browser"),
     ("sessions.customization.skills", "browser"),
     ("sessions.customization.tools", "browser"),
-    ("sessions.customizations.showLess", "browser"),
-    ("sessions.customizations.showMore", "browser"),
     ("sessions.customizationsDebugLog", "browser"),
     ("sessions.debug.chatPills.copyArtifactPath", "browser"),
     ("sessions.debug.showFakeChatPills", "browser"),
@@ -2030,22 +1564,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.files.action.findInFolder", "browser"),
     ("sessions.files.explorer", "both"),
     ("sessions.files.explorer.empty", "browser"),
-    ("sessions.fixture.addTab.browser", "browser"),
-    ("sessions.fixture.addTab.canvas", "browser"),
-    ("sessions.fixture.addTab.changes", "browser"),
-    ("sessions.fixture.addTab.files", "browser"),
-    ("sessions.fixture.closeChat", "browser"),
-    ("sessions.fixture.editorHeaderAction", "browser"),
-    ("sessions.fixture.editorHeaderAddFileTabAction", "browser"),
-    ("sessions.fixture.editorHeaderHideEditorAction", "browser"),
-    ("sessions.fixture.editorHeaderSecondaryAction", "browser"),
-    ("sessions.fixture.editorHeaderSecondaryOverflowAction", "browser"),
-    ("sessions.fixture.editorHeaderToggleDetailsAction", "browser"),
-    ("sessions.fixture.layout.panel", "browser"),
-    ("sessions.fixture.layout.sidePanel", "browser"),
-    ("sessions.fixture.terminal", "browser"),
     ("sessions.focusActiveSession", "both"),
-    ("sessions.focusEnvironmentPicker", "browser"),
     ("sessions.focusNewSessionBranchPicker", "both"),
     ("sessions.focusNewSessionEnvironmentPicker", "both"),
     ("sessions.focusNewSessionHarnessPicker", "both"),
@@ -2054,13 +1573,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.focusNextChatGroup", "both"),
     ("sessions.focusPreviousChatGroup", "both"),
     ("sessions.focusSessionSyncAction", "both"),
-    ("sessions.focusWorkspacePicker", "browser"),
     ("sessions.getStarted.checklist", "both"),
     ("sessions.getStarted.reset", "browser"),
     ("sessions.getStarted.show", "browser"),
     ("sessions.getStarted.showMe", "both"),
-    ("sessions.getStarted.showMe.automation", "browser"),
-    ("sessions.getStarted.showMe.keepChanges", "browser"),
     ("sessions.goBack", "browser"),
     ("sessions.goForward", "browser"),
     ("sessions.groups.edit", "browser"),
@@ -2101,7 +1617,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.onboarding.newSessionViewV3", "browser"),
     ("sessions.onboarding.parallelTasks", "browser"),
     ("sessions.openActiveChatInChatWindow", "browser"),
-    ("sessions.openAgentsWindowSystemWideKeybinding", "unknown"),
     ("sessions.openComparison", "both"),
     ("sessions.openCustomizationsAtLocation", "browser"),
     ("sessions.openInChatWindow", "browser"),
@@ -2112,7 +1627,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.openSessionLinkOpener", "browser"),
     ("sessions.pending.actions", "browser"),
     ("sessions.pending.open", "browser"),
-    ("sessions.pin", "browser"),
     ("sessions.ports.openSandboxDesktop", "both"),
     ("sessions.ports.viewDesktop", "browser"),
     ("sessions.quickSwitchNextChat", "browser"),
@@ -2123,7 +1637,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.removeComparisonFromGroup", "browser"),
     ("sessions.removeFromGroup", "browser"),
     ("sessions.removeSectionFromGroup", "browser"),
-    ("sessions.rename", "browser"),
     ("sessions.renameFocusedGroup", "browser"),
     ("sessions.renameGroupAction", "browser"),
     ("sessions.reopenLastClosedItem", "browser"),
@@ -2153,13 +1666,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessions.showSessionsPicker.navigatePrevious", "browser"),
     ("sessions.splitChatGroupDown", "both"),
     ("sessions.splitChatGroupRight", "both"),
-    ("sessions.test.apply", "browser"),
-    ("sessions.test.mockAgentHostGroup", "unknown"),
-    ("sessions.test.mockChatAgent", "unknown"),
-    ("sessions.test.mockLanguageModel", "unknown"),
-    ("sessions.test.mockTerminalBackend", "unknown"),
-    ("sessions.test.newChatInSession", "browser"),
-    ("sessions.test.open", "browser"),
     ("sessions.tunnelHost.toggleSharing", "unknown"),
     ("sessions.tunnelHost.toggleSharingFromAgents", "both"),
     ("sessions.updateSessionFoldersWithChats", "browser"),
@@ -2217,8 +1723,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("sessionsViewPane.inboxSnooze", "browser"),
     ("sessionsViewPane.markAllInSectionRead", "browser"),
     ("sessionsViewPane.markAllNestedRead", "browser"),
-    ("sessionsViewPane.moveChatDown", "browser"),
-    ("sessionsViewPane.moveChatUp", "browser"),
     ("sessionsViewPane.navigateNextSession", "browser"),
     ("sessionsViewPane.navigatePreviousSession", "browser"),
     ("sessionsViewPane.noApplicationFilters", "browser"),
@@ -2282,12 +1786,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("settings.switchToJSON", "browser"),
     ("settings.text.template", "browser"),
     ("settings.toc.entry", "browser"),
-    ("sideBar.foreground", "browser"),
     ("signals.sounds.help", "browser"),
-    ("someone.anyFileViewer", "browser"),
-    ("someone.markdownViewer", "browser"),
-    ("sonnet-4.6", "browser"),
-    ("spellChecker.limit", "browser"),
     ("sshHostKey.forget", "unknown"),
     ("status.editor.mode", "browser"),
     ("status.host", "browser"),
@@ -2297,7 +1796,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("statusBar.entry.showTooltip", "browser"),
     ("statusBar.entry.toggleTooltip", "browser"),
     ("store.contrib.stickyScrollController", "browser"),
-    ("t10.subitem", "unknown"),
     ("telemetry.editStats.details.enabled", "browser"),
     ("telemetry.editStats.enabled", "both"),
     ("telemetry.enableCrashReporter", "both"),
@@ -2334,7 +1832,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("terminal.devMode", "browser"),
     ("terminal.env", "browser"),
     ("terminal.find", "browser"),
-    ("terminal.focus", "browser"),
     ("terminal.git-diff", "browser"),
     ("terminal.git-log", "browser"),
     ("terminal.git-status", "browser"),
@@ -2361,203 +1858,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("terminal.typeAhead", "browser"),
     ("terminal.unattendedRestartParticipant", "browser"),
     ("terminalCopilotCli.hintAction", "browser"),
-    ("test", "both"),
-    ("test.action", "browser"),
-    ("test.add", "browser"),
-    ("test.agentHostSandboxSource", "both"),
-    ("test.agentSessionLinkPresentation", "browser"),
-    ("test.agentsExample", "unknown"),
-    ("test.alternativeEditor", "browser"),
-    ("test.anotherNotebookSource", "browser"),
-    ("test.attachAppWindowScreenshot", "unknown"),
-    ("test.authentication", "both"),
-    ("test.autoExperimentalSettings", "browser"),
-    ("test.automatic", "browser"),
-    ("test.automation", "node"),
-    ("test.automation.agent", "browser"),
-    ("test.automation.executionMode", "browser"),
-    ("test.batchedAssignments", "browser"),
-    ("test.browser", "browser"),
-    ("test.browserEditor", "unknown"),
-    ("test.cancelledStartup", "browser"),
-    ("test.canvas", "browser"),
-    ("test.canvas.kusto", "browser"),
-    ("test.changes", "browser"),
-    ("test.chatAction", "browser"),
-    ("test.chatInputPicker", "browser"),
-    ("test.chatPartAnchor", "browser"),
-    ("test.chatScheme", "browser"),
-    ("test.clippedView", "browser"),
-    ("test.clippedViewPaneContainer", "browser"),
-    ("test.close", "browser"),
-    ("test.command", "browser"),
-    ("test.compareModels", "browser"),
-    ("test.componentEditor", "browser"),
-    ("test.conditionalEditor", "browser"),
-    ("test.connect", "browser"),
-    ("test.connectedTabs.newEditor", "browser"),
-    ("test.container", "browser"),
-    ("test.core.editorTitleAction", "browser"),
-    ("test.coreFiles", "browser"),
-    ("test.current", "browser"),
-    ("test.customScheme", "browser"),
-    ("test.customView", "browser"),
-    ("test.customView", "unknown"),
-    ("test.customizations", "browser"),
-    ("test.default", "browser"),
-    ("test.details", "browser"),
-    ("test.diffOnly", "browser"),
-    ("test.diffable", "browser"),
-    ("test.editor", "browser"),
-    ("test.editorHeader.action", "browser"),
-    ("test.emptyGlob", "browser"),
-    ("test.emptyGlobEditor", "browser"),
-    ("test.emptyRelative", "browser"),
-    ("test.example", "node"),
-    ("test.exclusiveDiff", "browser"),
-    ("test.ext.disabledLayout", "browser"),
-    ("test.ext.dynamic", "browser"),
-    ("test.ext.editorTitleAction", "browser"),
-    ("test.extension", "both"),
-    ("test.extension", "browser"),
-    ("test.extension1", "both"),
-    ("test.extension2", "both"),
-    ("test.extensionContributedAction", "browser"),
-    ("test.extensionFiles", "browser"),
-    ("test.failure", "browser"),
-    ("test.falsyAssignments", "browser"),
-    ("test.fileOnly", "browser"),
-    ("test.fileOnlySupport", "browser"),
-    ("test.files", "browser"),
-    ("test.filterViewPaneContainer", "browser"),
-    ("test.first", "browser"),
-    ("test.fooEditor", "browser"),
-    ("test.fooExtensionSupport", "browser"),
-    ("test.generateCommitMessage", "browser"),
-    ("test.github", "browser"),
-    ("test.globalCustomization", "browser"),
-    ("test.guardedCommand", "browser"),
-    ("test.guided", "browser"),
-    ("test.harnessPicker", "browser"),
-    ("test.hiddenDefaults", "both"),
-    ("test.hideCanvasSession", "browser"),
-    ("test.htmlEditor", "browser"),
-    ("test.imagePreview", "browser"),
-    ("test.inbox", "browser"),
-    ("test.inbox", "unknown"),
-    ("test.isolationOperation", "node"),
-    ("test.issue", "browser"),
-    ("test.keepHunk", "browser"),
-    ("test.kernel", "browser"),
-    ("test.keyedExperimentalSettings", "browser"),
-    ("test.kusto", "browser"),
-    ("test.lateTool", "browser"),
-    ("test.layout.debug", "browser"),
-    ("test.layout.default", "browser"),
-    ("test.layout.review", "browser"),
-    ("test.lazy", "browser"),
-    ("test.lazyTryout", "browser"),
-    ("test.linkPresentation", "browser"),
-    ("test.linkPresentations", "browser"),
-    ("test.localViewOption", "browser"),
-    ("test.longLabel", "browser"),
-    ("test.longWords", "browser"),
-    ("test.mainWindowSessionHost.editor", "browser"),
-    ("test.mainWindowSessionHost.input", "browser"),
-    ("test.manage", "browser"),
-    ("test.markdown", "browser"),
-    ("test.markdownAndTable", "browser"),
-    ("test.markdownEditor", "browser"),
-    ("test.mergedViewPaneContainer", "browser"),
-    ("test.missingTarget", "browser"),
-    ("test.modalAction", "browser"),
-    ("test.modalButton", "browser"),
-    ("test.modePicker", "browser"),
-    ("test.modelPicker", "browser"),
-    ("test.multiPriority", "browser"),
-    ("test.multiReg", "browser"),
-    ("test.newSessionNavigation", "browser"),
-    ("test.notDiffable", "browser"),
-    ("test.notebook", "browser"),
-    ("test.notebookSource", "browser"),
-    ("test.notice", "browser"),
-    ("test.openFullOutput", "browser"),
-    ("test.openSetting", "browser"),
-    ("test.other", "browser"),
-    ("test.otherAgentsExample", "unknown"),
-    ("test.otherBell", "browser"),
-    ("test.otherCustomView", "unknown"),
-    ("test.otherTryout", "browser"),
-    ("test.otherView", "browser"),
-    ("test.overriddenAutoExperimentalSettings", "browser"),
-    ("test.panel", "browser"),
-    ("test.participant", "both"),
-    ("test.participant", "browser"),
-    ("test.pause", "browser"),
-    ("test.pdfEditor", "browser"),
-    ("test.permissions", "browser"),
-    ("test.persistentFooterAction", "browser"),
-    ("test.picker", "browser"),
-    ("test.policyHelper", "browser"),
-    ("test.privateTour", "browser"),
-    ("test.pullRequest", "browser"),
-    ("test.pullRequests", "browser"),
-    ("test.readmeEditor", "browser"),
-    ("test.rebuildNotificationsMenu", "browser"),
-    ("test.referenceAccessibleView", "browser"),
-    ("test.reject", "browser"),
-    ("test.relative", "browser"),
-    ("test.removeCanvasFromSidebar", "browser"),
-    ("test.replaceWithFoo", "browser"),
-    ("test.repositoryPicker", "browser"),
-    ("test.resolvedStartupExperimentalSettings", "browser"),
-    ("test.runMultiple", "browser"),
-    ("test.sample", "browser"),
-    ("test.schemeOnlyEditor", "browser"),
-    ("test.scopedCommand", "browser"),
-    ("test.search", "browser"),
-    ("test.searchEditor", "browser"),
-    ("test.second", "browser"),
-    ("test.secondary", "browser"),
-    ("test.send", "browser"),
-    ("test.sendLater", "browser"),
-    ("test.sequence", "browser"),
-    ("test.server", "browser"),
-    ("test.sessionAction", "browser"),
-    ("test.sessionTool", "browser"),
-    ("test.sessionWorkingDirectoryOperation", "node"),
-    ("test.sessions", "browser"),
-    ("test.sessionsPart.other", "browser"),
-    ("test.sessionsPart.recording", "browser"),
-    ("test.sidePanel", "browser"),
-    ("test.signIn", "browser"),
-    ("test.sizeLimitedEditor", "browser"),
-    ("test.skills", "browser"),
-    ("test.source", "both"),
-    ("test.source", "browser"),
-    ("test.source2", "both"),
-    ("test.specificOptional", "browser"),
-    ("test.ssh", "browser"),
-    ("test.startupExperimentalSettings", "browser"),
-    ("test.status", "browser"),
-    ("test.terminal", "browser"),
-    ("test.text", "browser"),
-    ("test.toggleSidePanel", "browser"),
-    ("test.tryout", "browser"),
-    ("test.universalOptional", "browser"),
-    ("test.untitledOnly", "browser"),
-    ("test.upgrade", "browser"),
-    ("test.uploadFile", "browser"),
-    ("test.usePromo", "browser"),
-    ("test.versionsPicker", "browser"),
-    ("test.view", "browser"),
-    ("test.viewPaneContainer", "browser"),
-    ("test.viewsService.container", "browser"),
-    ("test.viewsService.openContainer", "browser"),
-    ("test.viewsService.titleAreaContainer", "browser"),
-    ("test.whitespaceGlob", "browser"),
-    ("test.wiredStartupExperimentalSettings", "browser"),
-    ("test2", "both"),
     ("testing.callStack.debug", "browser"),
     ("testing.callStack.run", "browser"),
     ("testing.collapsePeekStack", "browser"),
@@ -2569,7 +1869,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("testing.stopContinuousRunFromExtension", "both"),
     ("testing.toggleInlineCoverage", "browser"),
     ("testing.toggleTestingPeekHistory", "browser"),
-    ("textLink.foreground", "browser"),
     ("themeUpdated.noThanks", "browser"),
     ("themeUpdated.tryItOut", "browser"),
     ("timeline.compareSelected", "browser"),
@@ -2577,7 +1876,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("timeline.refresh", "browser"),
     ("timeline.showWorkspaceTimeline", "browser"),
     ("timeline.toggleFollowActiveEditor", "browser"),
-    ("tip.agentMode", "browser"),
     ("tip.agentsWindow", "browser"),
     ("tip.attachFiles", "browser"),
     ("tip.autoAcceptDelay", "browser"),
@@ -2588,26 +1886,16 @@ pub const ALL: &[(&str, &str)] = &[
     ("tip.createAgent", "browser"),
     ("tip.createPrompt", "browser"),
     ("tip.createSkill", "browser"),
-    ("tip.customAgent", "browser"),
-    ("tip.customInstructions", "browser"),
     ("tip.defaultPermissions", "browser"),
-    ("tip.enable", "browser"),
-    ("tip.enabled", "browser"),
-    ("tip.experiment", "browser"),
-    ("tip.first", "browser"),
     ("tip.forkConversation", "browser"),
     ("tip.init", "browser"),
     ("tip.mermaid", "browser"),
     ("tip.messageQueueing", "browser"),
-    ("tip.ordinary", "browser"),
     ("tip.planMode", "browser"),
-    ("tip.second", "browser"),
     ("tip.sendInBackground", "browser"),
     ("tip.sendLater", "browser"),
-    ("tip.skill", "browser"),
     ("tip.subagents", "browser"),
     ("tip.switchToAuto", "browser"),
-    ("tip.test", "browser"),
     ("tip.thinkingPhrases", "browser"),
     ("tip.troubleshoot", "browser"),
     ("tip.undoChanges", "browser"),
@@ -2619,10 +1907,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("toolbar.toggle.pickReactions", "browser"),
     ("toolbar.toggle.reaction", "browser"),
     ("tree.toggleStickyScroll", "browser"),
-    ("typescript.projectLoading", "browser"),
-    ("typescript.projectStatus", "browser"),
-    ("typescript.version", "browser"),
-    ("unrelated.shared", "browser"),
     ("unstartedSessionPrompt.copy", "browser"),
     ("unstartedSessionPrompt.restore", "browser"),
     ("update.cancelling", "browser"),
@@ -2639,17 +1923,8 @@ pub const ALL: &[(&str, &str)] = &[
     ("update.showUpdateInfo", "browser"),
     ("update.showUpdateReleaseNotes", "browser"),
     ("update.updating", "browser"),
-    ("user.GitHub", "browser"),
-    ("user.my-server", "browser"),
-    ("user.off", "browser"),
-    ("user.workspace-disabled", "browser"),
     ("variables.collapse", "browser"),
     ("vendor.entry.template", "browser"),
-    ("view.a", "browser"),
-    ("view.b", "browser"),
-    ("view.custom", "browser"),
-    ("view.main", "browser"),
-    ("view.peer", "browser"),
     ("views.moveViewDown", "browser"),
     ("views.moveViewLeft", "browser"),
     ("views.moveViewRight", "browser"),
@@ -2660,29 +1935,16 @@ pub const ALL: &[(&str, &str)] = &[
     ("voiceTranscripts.refresh", "browser"),
     ("vs.actions.empty", "both"),
     ("vs.actions.separator", "both"),
-    ("vs.actions.separator", "browser"),
     ("vs.editor.contrib.zoneWidget", "browser"),
     ("vs.editor.nullLanguage", "both"),
-    ("vscode-agent-host://env/file/-/project/shot.png", "both"),
-    ("vscode-on-device/MAI-Code-1.1-Flash", "browser"),
-    ("vscode-on-device/MAI-Code-1.1-Flash", "node"),
-    ("vscode-on-device/Qwen3.5-4B-Q4-K-M", "node"),
-    ("vscode-on-device/mai-code-1.1-flash", "node"),
     ("vscode.agent-host-terminal", "browser"),
     ("vscode.agentFeedback", "browser"),
     ("vscode.agentMerge", "both"),
-    ("vscode.agentMerge", "node"),
     ("vscode.audioPreview", "both"),
     ("vscode.automation", "both"),
-    ("vscode.byok/copilotcli/customendpoint/Example", "node"),
-    ("vscode.byok/copilotcli/customendpoint/My%2FGroup", "both"),
-    ("vscode.byok/copilotcli/customendpoint/Other", "node"),
-    ("vscode.byok/copilotcli/openai/Example", "node"),
     ("vscode.changes", "both"),
     ("vscode.changes", "browser"),
-    ("vscode.clickElement", "browser"),
-    ("vscode.createJupyterNotebook", "browser"),
-    ("vscode.deleteAll", "browser"),
+    ("vscode.collapseView", "browser"),
     ("vscode.diff", "both"),
     ("vscode.diff", "browser"),
     ("vscode.editorChat.start", "both"),
@@ -2714,6 +1976,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("vscode.executeStructuralDiffProvider", "both"),
     ("vscode.executeTypeDefinitionProvider", "both"),
     ("vscode.executeWorkspaceSymbolProvider", "both"),
+    ("vscode.expandView", "browser"),
     ("vscode.experimental.editSession.continue", "both"),
     ("vscode.experimental.executeDeclarationProvider_recursive", "both"),
     ("vscode.experimental.executeDefinitionProvider_recursive", "both"),
@@ -2722,17 +1985,11 @@ pub const ALL: &[(&str, &str)] = &[
     ("vscode.experimental.executeReferenceProvider", "both"),
     ("vscode.experimental.executeTypeDefinitionProvider_recursive", "both"),
     ("vscode.extensionPromptFileProvider", "both"),
-    ("vscode.file", "both"),
-    ("vscode.file", "browser"),
     ("vscode.getEditorLayout", "browser"),
-    ("vscode.implicit.file", "browser"),
     ("vscode.implicit.selection", "browser"),
-    ("vscode.implicit.string", "browser"),
     ("vscode.markdown.editor", "browser"),
     ("vscode.markdown.preview.editor", "browser"),
     ("vscode.menubar.separator", "unknown"),
-    ("vscode.model-router/copilotcli/daily", "browser"),
-    ("vscode.model-router/copilotcli/review", "browser"),
     ("vscode.moveViews", "browser"),
     ("vscode.newWindow", "browser"),
     ("vscode.notebook.variable", "browser"),
@@ -2747,7 +2004,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("vscode.prepareCallHierarchy", "both"),
     ("vscode.prepareRename", "both"),
     ("vscode.prepareTypeHierarchy", "both"),
-    ("vscode.problems", "browser"),
     ("vscode.provideDocumentRangeSemanticTokens", "both"),
     ("vscode.provideDocumentRangeSemanticTokensLegend", "both"),
     ("vscode.provideDocumentSemanticTokens", "both"),
@@ -2756,13 +2012,10 @@ pub const ALL: &[(&str, &str)] = &[
     ("vscode.provideOutgoingCalls", "both"),
     ("vscode.provideSubtypes", "both"),
     ("vscode.provideSupertypes", "both"),
-    ("vscode.readFile", "browser"),
     ("vscode.removeFromRecentlyOpened", "browser"),
     ("vscode.resolveNotebookContentProviders", "both"),
     ("vscode.revealTest", "browser"),
     ("vscode.revealTestInExplorer", "both"),
-    ("vscode.runTask", "browser"),
-    ("vscode.runTests", "browser"),
     ("vscode.runTestsById", "browser"),
     ("vscode.selection", "browser"),
     ("vscode.setEditorLayout", "browser"),
@@ -2770,12 +2023,11 @@ pub const ALL: &[(&str, &str)] = &[
     ("vscode.stopContinuousTestRun", "both"),
     ("vscode.testing.getControllersWithTests", "browser"),
     ("vscode.testing.getTestsInFile", "browser"),
-    ("vscode.toolSearch", "browser"),
+    ("vscode.toggleViewExpansion", "browser"),
     ("vscode.videoPreview", "both"),
     ("vscode.vscode-theme-seti-vs-seti", "browser"),
     ("walkthroughs.selectStep", "browser"),
     ("watch.collapse", "browser"),
-    ("web.nav", "browser"),
     ("welcome.banner", "browser"),
     ("welcome.goBack", "browser"),
     ("welcome.markStepComplete", "browser"),
@@ -2832,18 +2084,14 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.agentSessions.separateTestFiles", "browser"),
     ("workbench.action.agentSessions.setChangesListViewMode", "browser"),
     ("workbench.action.agentSessions.setChangesTreeViewMode", "browser"),
-    ("workbench.action.agentSessions.setSessionActivityBarPosition.docked", "browser"),
-    ("workbench.action.agentSessions.setSessionActivityBarPosition.floating", "browser"),
     ("workbench.action.agentSessions.showMainEditorPart", "browser"),
     ("workbench.action.agentSessions.showPinnedCanvasSessionInList", "unknown"),
     ("workbench.action.agentSessions.swapChatAndSidePanelWidths", "browser"),
-    ("workbench.action.agentSessions.toggleAutoHideSessionsList", "browser"),
     ("workbench.action.agentSessions.toggleCanvasPinnedToSidebar", "unknown"),
     ("workbench.action.agentSessions.toggleDetails", "browser"),
     ("workbench.action.agentSessions.toggleDiffEditorWordWrap", "browser"),
     ("workbench.action.agentSessions.toggleEditorWordWrap", "browser"),
     ("workbench.action.agentSessions.toggleFloatingDetails", "browser"),
-    ("workbench.action.agentSessions.togglePanelAlignment", "browser"),
     ("workbench.action.agentSessions.toggleSessionActivityBar", "browser"),
     ("workbench.action.agentSessions.toggleSessionActivityBarFixedColumn", "browser"),
     ("workbench.action.agentSessions.toggleSessionActivityBarLayoutActions", "browser"),
@@ -2861,8 +2109,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.agentsView.newSessionInSameFolder", "browser"),
     ("workbench.action.agentsView.toggleChatPart", "browser"),
     ("workbench.action.agentsWindowExtensions.backToList", "browser"),
-    ("workbench.action.alignPanelCenter", "browser"),
-    ("workbench.action.alignPanelJustify", "browser"),
     ("workbench.action.alignQuickInputCenter", "browser"),
     ("workbench.action.alignQuickInputTop", "browser"),
     ("workbench.action.alternativeAcceptSelectedQuickOpenItem", "browser"),
@@ -2906,7 +2152,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.chat.attach.instructions", "browser"),
     ("workbench.action.chat.attachAppWindowScreenshot", "both"),
     ("workbench.action.chat.attachContext", "both"),
-    ("workbench.action.chat.attachContext", "browser"),
     ("workbench.action.chat.attachFile", "browser"),
     ("workbench.action.chat.attachFolder", "browser"),
     ("workbench.action.chat.attachPinnedEditors", "browser"),
@@ -2940,8 +2185,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.chat.copyImagePath", "browser"),
     ("workbench.action.chat.copyItem", "browser"),
     ("workbench.action.chat.copyKatexMathSource", "browser"),
-    ("workbench.action.chat.copyLink", "browser"),
-    ("workbench.action.chat.copyResponse", "browser"),
     ("workbench.action.chat.copySessionLink", "browser"),
     ("workbench.action.chat.createPlugin", "browser"),
     ("workbench.action.chat.debugAgentHostInDevTools", "unknown"),
@@ -3103,7 +2346,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.chat.save-as-agent", "browser"),
     ("workbench.action.chat.save-as-instructions", "browser"),
     ("workbench.action.chat.save-as-prompt", "browser"),
-    ("workbench.action.chat.saveResources", "browser"),
     ("workbench.action.chat.selectSpeechToTextMicrophone", "browser"),
     ("workbench.action.chat.sendPendingImmediately", "browser"),
     ("workbench.action.chat.sendToNewChat", "browser"),
@@ -3469,7 +2711,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.onboarding.tryFeature", "both"),
     ("workbench.action.openAccessibilitySettings", "browser"),
     ("workbench.action.openAgentsWindow", "both"),
-    ("workbench.action.openAgentsWindow", "unknown"),
     ("workbench.action.openApplicationSettingsJson", "browser"),
     ("workbench.action.openChat", "browser"),
     ("workbench.action.openChatToSide", "browser"),
@@ -3527,7 +2768,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.output.addCompoundLog", "browser"),
     ("workbench.action.output.remove", "browser"),
     ("workbench.action.output.toggleOutput", "browser"),
-    ("workbench.action.panel.align", "browser"),
     ("workbench.action.panel.toggleShowLabels", "browser"),
     ("workbench.action.pauseSocketWriting", "both"),
     ("workbench.action.pinEditor", "browser"),
@@ -3679,8 +2919,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.action.terminal.chat.focusTerminalByExecutionId", "browser"),
     ("workbench.action.terminal.chat.focusTerminalById", "browser"),
     ("workbench.action.terminal.goToRecentDirectory", "browser"),
-    ("workbench.action.terminal.newWithProfile", "both"),
-    ("workbench.action.terminal.newWithProfile", "browser"),
     ("workbench.action.terminal.openNativeConsole", "unknown"),
     ("workbench.action.terminal.runRecentCommand", "browser"),
     ("workbench.action.terminal.toggleTerminal", "browser"),
@@ -3753,9 +2991,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.agentSessions.action.copyIssueUrl", "browser"),
     ("workbench.agentSessions.action.copyPullRequestUrl", "browser"),
     ("workbench.agentSessions.action.openIssue", "both"),
-    ("workbench.agentSessions.action.openIssue", "browser"),
     ("workbench.agentSessions.action.openPullRequest", "both"),
-    ("workbench.agentSessions.action.openPullRequest", "browser"),
     ("workbench.agentSessions.action.openPullRequestChanges", "both"),
     ("workbench.agentSessions.action.viewChanges", "both"),
     ("workbench.agentSessions.changes.collapseUnchangedRegions", "browser"),
@@ -4019,6 +3255,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.contrib.externalUriResolver", "browser"),
     ("workbench.contrib.fileEditorWorkingCopyEditorHandler", "browser"),
     ("workbench.contrib.fileUriLabel", "browser"),
+    ("workbench.contrib.findFilesIgnoreSettingMigration", "browser"),
     ("workbench.contrib.folderLocationPersistence", "unknown"),
     ("workbench.contrib.folderLocationStatusBar", "browser"),
     ("workbench.contrib.folderLocationTitleBadge", "browser"),
@@ -4184,7 +3421,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.contrib.sessionWorkspacesExperimentTrigger", "browser"),
     ("workbench.contrib.sessions.activeSessionActionContextKeys", "browser"),
     ("workbench.contrib.sessions.changesActivity", "browser"),
-    ("workbench.contrib.sessions.changesHeaderChangesetOperation.commit", "browser"),
     ("workbench.contrib.sessions.changesHeaderChangesetOperationsAction", "browser"),
     ("workbench.contrib.sessions.changesMultiDiffSourceResolver", "browser"),
     ("workbench.contrib.sessions.changesStatsCache", "browser"),
@@ -4351,7 +3587,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.debug.viewlet.action.viewMemory", "browser"),
     ("workbench.debug.watchExpressionsView", "both"),
     ("workbench.debug.welcome", "browser"),
-    ("workbench.dialog.choice.0", "browser"),
     ("workbench.editSessions.actions.delete", "browser"),
     ("workbench.editSessions.actions.deleteAll", "browser"),
     ("workbench.editSessions.actions.resetAuth", "browser"),
@@ -4395,7 +3630,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.editor.viewEditor", "browser"),
     ("workbench.editor.walkThroughPart", "browser"),
     ("workbench.editor.workspaceTrust", "browser"),
-    ("workbench.editorNotRestorable", "both"),
     ("workbench.editorNotRestorable", "browser"),
     ("workbench.editorinputs.browser", "both"),
     ("workbench.editorinputs.replEditorInput", "browser"),
@@ -4586,7 +3820,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.notebook.layout.webview.reset", "browser"),
     ("workbench.notebook.variables", "browser"),
     ("workbench.panel.chat.updateRequired", "both"),
-    ("workbench.panel.chat.view.copilot", "browser"),
     ("workbench.panel.comments", "browser"),
     ("workbench.panel.markers", "both"),
     ("workbench.panel.markers.view", "both"),
@@ -4606,8 +3839,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.profiles.actions.manageProfiles", "browser"),
     ("workbench.profiles.actions.resetWorkspaces", "browser"),
     ("workbench.remote.action.closeUnusedPorts", "unknown"),
-    ("workbench.remoteTunnel.actions.turnOff", "unknown"),
-    ("workbench.remoteTunnel.actions.turnOn", "unknown"),
     ("workbench.runtimeExtensions.input", "both"),
     ("workbench.scm", "both"),
     ("workbench.scm.action.focusNextInput", "browser"),
@@ -4659,19 +3890,15 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.userDataSync.actions.turnOn", "browser"),
     ("workbench.view.agentSessions.changes", "both"),
     ("workbench.view.agentSessions.changesContainer", "both"),
-    ("workbench.view.agents", "browser"),
     ("workbench.view.debug", "both"),
     ("workbench.view.editSessions", "both"),
     ("workbench.view.explorer", "both"),
-    ("workbench.view.explorer", "browser"),
     ("workbench.view.extension.copilot-chat", "browser"),
     ("workbench.view.extensions", "both"),
     ("workbench.view.extensions", "unknown"),
     ("workbench.view.remote", "browser"),
     ("workbench.view.scm", "both"),
-    ("workbench.view.scm", "browser"),
     ("workbench.view.search", "both"),
-    ("workbench.view.search", "browser"),
     ("workbench.view.sessionPorts", "both"),
     ("workbench.view.sync", "both"),
     ("workbench.view.voiceTranscripts", "browser"),
@@ -4705,16 +3932,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("workbench.views.sync.conflicts", "both"),
     ("workench.action.disableEmptyEditorHint", "browser"),
     ("workench.action.disableTerminalInitialHint", "browser"),
-    ("workspace-dot-mcp.0", "both"),
-    ("workspace-dot-mcp.0", "browser"),
-    ("workspace-dot-mcp.0.disabled", "browser"),
-    ("workspace-dot-mcp.0.root", "browser"),
-    ("workspace-dot-mcp.0.same", "both"),
-    ("workspace-dot-mcp.0.same", "browser"),
-    ("workspace-dot-mcp.1.same", "both"),
-    ("workspace-dot-mcp.2", "both"),
-    ("workspace:file:///user/AgentsWorkspaces/Agents.code-workspace", "browser"),
-    ("workspace:file:///user/AgentsWorkspaces/Empty.code-workspace", "browser"),
     ("workspaceEditor.addFolder", "browser"),
     ("workspaceEditor.removeFolder", "browser"),
     ("workspaceEditor.setDefaultFolder", "browser"),
@@ -4724,20 +3941,15 @@ pub const ALL: &[(&str, &str)] = &[
     ("workspacePicker.sessionWorkspace.edit", "browser"),
     ("workspacePicker.sessionWorkspace.openInEditor", "browser"),
     ("workspacePicker.sessionWorkspace.remove", "browser"),
-    ("workspacePicker.workspace.0", "browser"),
-    ("workspacePicker.workspace.1", "browser"),
-    ("workspacePicker.workspace.2", "browser"),
     ("workspaces.dontPromptToOpen", "browser"),
     ("worktreeCleanup.filterMachine", "browser"),
     ("worktreeCleanup.filterWorkspace", "browser"),
-    ("wscfg.srv", "browser"),
-    ("wsdot.srv", "browser"),
     ("wsl.openDocs", "browser"),
     ("~remote.forwardedPorts", "both"),
     ("~remote.forwardedPortsContainer", "both"),
     ("~remote.helpPanel", "browser"),
 ];
-/// Returns `true` when any row's first field equals `Id`.
+/// Returns `true` when any row's first field equals `ID`.
 pub fn Known(ID: &str) -> bool {
     ALL.iter().any(|(Each, _)| *Each == ID)
 }
@@ -4745,24 +3957,8 @@ pub fn Known(ID: &str) -> bool {
 /// characters replaced by `_`.
 #[allow(non_upper_case_globals)]
 pub mod ID {
-    pub const _home_alice_repo_report_md: &str = "/home/alice/repo/report.md";
-    pub const _owned_report_zip: &str = "/owned/report.zip";
-    pub const _127_0_0_1_8445: &str = "127.0.0.1:8445";
-    pub const _127_0_0_1_8446: &str = "127.0.0.1:8446";
-    pub const _provider__6fpenai_gpt_5_6_sol: &str = "@provider=%6fpenai:gpt-5.6-sol";
-    pub const _provider_anthropic_claude_opus_4_6: &str = "@provider=anthropic:claude-opus-4.6";
-    pub const _provider_copilot_claude_opus_4_6: &str = "@provider=copilot:claude-opus-4.6";
-    pub const _provider_openai_gpt_5_6_sol: &str = "@provider=openai:gpt-5.6-sol";
-    pub const _provider_vscode_proxy_gpt_5_6_sol: &str = "@provider=vscode-proxy:gpt-5.6-sol";
-    pub const Example_0_5B_Instruct: &str = "Example-0.5B-Instruct";
-    pub const Future_gpt_10_2: &str = "Future/gpt-10.2";
     pub const GitHub_copilot_chat: &str = "GitHub.copilot-chat";
     pub const GitHub_copilot_chat_copilotWelcome: &str = "GitHub.copilot-chat#copilotWelcome";
-    pub const MAI_Code_1_1_Flash: &str = "MAI-Code-1.1-Flash";
-    pub const MAI_Code_1_1_Flash_On_Device_2: &str = "MAI-Code-1.1-Flash-On-Device:2";
-    pub const PUB_Deprecated: &str = "PUB.Deprecated";
-    pub const Work_gpt_6_1_sol: &str = "Work/gpt-6.1-sol";
-    pub const _y__command_test_injected: &str = "[y](command:test.injected";
     pub const __auxiliarybar_newcontainer: &str = "_.auxiliarybar.newcontainer";
     pub const __panel_newcontainer: &str = "_.panel.newcontainer";
     pub const __sidebar_newcontainer: &str = "_.sidebar.newcontainer";
@@ -4904,25 +4100,10 @@ pub mod ID {
     pub const _workbench_removeFromRecentlyOpened: &str = "_workbench.removeFromRecentlyOpened";
     pub const _workbench_revertAllDirty: &str = "_workbench.revertAllDirty";
     pub const _workbench_whenAccountPolicySettled: &str = "_workbench.whenAccountPolicySettled";
-    pub const a_ts2315: &str = "a.ts2315";
-    pub const aa_txt: &str = "aa.txt";
-    pub const ab_txt: &str = "ab.txt";
     pub const accessibility_announcement_help: &str = "accessibility.announcement.help";
     pub const accessibility_voice_keywordActivation: &str = "accessibility.voice.keywordActivation";
-    pub const acme_acme_chat_kit: &str = "acme.acme-chat-kit";
-    pub const acme_agent_tools: &str = "acme.agent-tools";
-    pub const acme_agent_tools_mcp: &str = "acme.agent-tools/mcp";
-    pub const acme_tools: &str = "acme.tools";
-    pub const acme_tools_servers: &str = "acme.tools/servers";
     pub const actionList_remove: &str = "actionList.remove";
-    pub const active_container: &str = "active.container";
-    pub const activeSessionView_background: &str = "activeSessionView.background";
-    pub const activeSessionView_foreground: &str = "activeSessionView.foreground";
     pub const additionalComposites_action: &str = "additionalComposites.action";
-    pub const agent_host_copilotcli_gpt_5_3_codex: &str = "agent-host-copilotcli:gpt-5.3-codex";
-    pub const agent_host_copilotcli_gpt_5_6_sol: &str = "agent-host-copilotcli:gpt-5.6-sol";
-    pub const agent_host_mcp__Server_20One_https_3A_2F_2Fmcp_example_com: &str = "agent-host-mcp:/Server%20One/https%3A%2F%2Fmcp.example.com";
-    pub const agent_host_mcp_remote_GitHub_https___api_example_mcp: &str = "agent-host-mcp:remote/GitHub/https://api.example/mcp";
     pub const agentFeedback_comment_delete: &str = "agentFeedback.comment.delete";
     pub const agentFeedback_comment_edit: &str = "agentFeedback.comment.edit";
     pub const agentFeedback_comment_hide: &str = "agentFeedback.comment.hide";
@@ -4954,12 +4135,8 @@ pub mod ID {
     pub const agentHostModePicker_mode: &str = "agentHostModePicker.mode";
     pub const agentHostModePicker_permissions: &str = "agentHostModePicker.permissions";
     pub const agentPlugin_agentHost_enableContainer: &str = "agentPlugin.agentHost.enableContainer";
-    pub const agentPlugin_client_disable_global: &str = "agentPlugin.client.disable.global";
-    pub const agentPlugin_client_enable_global: &str = "agentPlugin.client.enable.global";
-    pub const agentPlugin_client_enable_session: &str = "agentPlugin.client.enable.session";
     pub const agentPlugin_editor_update: &str = "agentPlugin.editor.update";
     pub const agentPlugin_manage: &str = "agentPlugin.manage";
-    pub const agentPlugin_runtime_disable_global: &str = "agentPlugin.runtime.disable.global";
     pub const agentPlugin_update: &str = "agentPlugin.update";
     pub const agentPluginRecommendations_dismissed: &str = "agentPluginRecommendations.dismissed";
     pub const agentSession_archive: &str = "agentSession.archive";
@@ -4988,18 +4165,12 @@ pub mod ID {
     pub const agentSessionsViewer_refresh: &str = "agentSessionsViewer.refresh";
     pub const agentStatus_sparkle_dropdown: &str = "agentStatus.sparkle.dropdown";
     pub const agentic_workbench_view_sessionsContainer: &str = "agentic.workbench.view.sessionsContainer";
-    pub const agents_background: &str = "agents.background";
     pub const agents_openSessionInVSCode: &str = "agents.openSessionInVSCode";
     pub const agents_openVSCodeWindow: &str = "agents.openVSCodeWindow";
     pub const agents_returnToVSCodeEditor: &str = "agents.returnToVSCodeEditor";
     pub const agents_sessionsGrid: &str = "agents.sessionsGrid";
     pub const agents_shouldShowReturnToVSCodeEditor: &str = "agents.shouldShowReturnToVSCodeEditor";
     pub const agentsBanner_hideGraphic: &str = "agentsBanner.hideGraphic";
-    pub const agentsChatInput_background: &str = "agentsChatInput.background";
-    pub const agentsChatInput_border: &str = "agentsChatInput.border";
-    pub const agentsChatInput_focusBorder: &str = "agentsChatInput.focusBorder";
-    pub const agentsChatInput_foreground: &str = "agentsChatInput.foreground";
-    pub const agentsPanel_border: &str = "agentsPanel.border";
     pub const agentsVoice_cancelActiveRequest: &str = "agentsVoice.cancelActiveRequest";
     pub const agentsVoice_connecting: &str = "agentsVoice.connecting";
     pub const agentsVoice_disconnect: &str = "agentsVoice.disconnect";
@@ -5014,7 +4185,6 @@ pub mod ID {
     pub const agentsVoice_toggleMute: &str = "agentsVoice.toggleMute";
     pub const agentsWindowExtensions_runtimeAction: &str = "agentsWindowExtensions.runtimeAction";
     pub const agentsWindowExtensions_uninstall: &str = "agentsWindowExtensions.uninstall";
-    pub const ai21_jamba_large_1_7: &str = "ai21/jamba-large-1.7";
     pub const aiCustomization_copyPath: &str = "aiCustomization.copyPath";
     pub const aiCustomization_deleteFile: &str = "aiCustomization.deleteFile";
     pub const aiCustomization_disableItem: &str = "aiCustomization.disableItem";
@@ -5033,32 +4203,12 @@ pub mod ID {
     pub const aiCustomizationManagement_revealInOS: &str = "aiCustomizationManagement.revealInOS";
     pub const aiCustomizationManagement_runPrompt: &str = "aiCustomizationManagement.runPrompt";
     pub const aiCustomizationManagement_uninstallPlugin: &str = "aiCustomizationManagement.uninstallPlugin";
-    pub const aion_labs_aion_3_0: &str = "aion-labs/aion-3.0";
-    pub const allow_always_rules___Edit___repo_nested_src_app_ts___: &str = "allow-always-rules:[\"Edit(//repo/nested/src/app.ts)\"]";
-    pub const allow_always_rules___Edit___repo_src_app_ts___: &str = "allow-always-rules:[\"Edit(//repo/src/app.ts)\"]";
-    pub const allow_always_rules___Read___repo_nested_src_app_ts___: &str = "allow-always-rules:[\"Read(//repo/nested/src/app.ts)\"]";
-    pub const allow_always_rules___Read___repo_src_app_ts___: &str = "allow-always-rules:[\"Read(//repo/src/app.ts)\"]";
-    pub const allow_always_rules___WebFetch___example_com___: &str = "allow-always-rules:[\"WebFetch(*.example.com)\"]";
-    pub const allow_session_rules___Edit___repo_nested_src_app_ts___: &str = "allow-session-rules:[\"Edit(//repo/nested/src/app.ts)\"]";
-    pub const allow_session_rules___Edit___repo_src_app_ts___: &str = "allow-session-rules:[\"Edit(//repo/src/app.ts)\"]";
-    pub const allow_session_rules___Read___repo_nested_src_app_ts___: &str = "allow-session-rules:[\"Read(//repo/nested/src/app.ts)\"]";
-    pub const allow_session_rules___Read___repo_src_app_ts___: &str = "allow-session-rules:[\"Read(//repo/src/app.ts)\"]";
-    pub const allow_session_rules___WebFetch_example_com___: &str = "allow-session-rules:[\"WebFetch(example.com)\"]";
     pub const anthropic_claude_code: &str = "anthropic.claude-code";
-    pub const api_test_ext_submenu: &str = "api:test.ext.submenu";
     pub const appRootWarning_banner: &str = "appRootWarning.banner";
-    pub const appearanceCustomization_appearance: &str = "appearanceCustomization.appearance";
     pub const applyChangesToParentRepo_openFolder: &str = "applyChangesToParentRepo.openFolder";
     pub const artifactIntegration_open: &str = "artifactIntegration.open";
-    pub const artifacts_option: &str = "artifacts.option";
-    pub const artifacts_showAll: &str = "artifacts.showAll";
     pub const automation_addRepository: &str = "automation.addRepository";
     pub const automation_noGitRepositories: &str = "automation.noGitRepositories";
-    pub const azureml___registries_azureml_models_MAI_Code_1_1_Flash_On_Device_versions_2: &str = "azureml://registries/azureml/models/MAI-Code-1.1-Flash-On-Device/versions/2";
-    pub const b_txt: &str = "b.txt";
-    pub const ba_txt: &str = "ba.txt";
-    pub const bar: &str = "bar";
-    pub const bb_txt: &str = "bb.txt";
     pub const breadcrumbs_copyPath: &str = "breadcrumbs.copyPath";
     pub const breadcrumbs_focus: &str = "breadcrumbs.focus";
     pub const breadcrumbs_focusAndSelect: &str = "breadcrumbs.focusAndSelect";
@@ -5079,19 +4229,10 @@ pub mod ID {
     pub const browser_history_delete: &str = "browser.history.delete";
     pub const browser_toggleFavorite: &str = "browser.toggleFavorite";
     pub const browserView_chatAgentTools: &str = "browserView.chatAgentTools";
-    pub const button_background: &str = "button.background";
-    pub const button_foreground: &str = "button.foreground";
-    pub const c_txt: &str = "c.txt";
-    pub const ca_txt: &str = "ca.txt";
     pub const callStack_collapse: &str = "callStack.collapse";
     pub const callStackWidget_goToFile: &str = "callStackWidget.goToFile";
     pub const canvas_retryExtensionConsent: &str = "canvas.retryExtensionConsent";
-    pub const cb_txt: &str = "cb.txt";
-    pub const changes_option: &str = "changes.option";
     pub const changeset_review: &str = "changeset.review";
-    pub const charts_green: &str = "charts.green";
-    pub const charts_purple: &str = "charts.purple";
-    pub const charts_yellow: &str = "charts.yellow";
     pub const chat_action_focus: &str = "chat.action.focus";
     pub const chat_advanced_debug_disableRepoInfoTelemetry: &str = "chat.advanced.debug.disableRepoInfoTelemetry";
     pub const chat_agentFeedback_editorOverlay: &str = "chat.agentFeedback.editorOverlay";
@@ -5105,11 +4246,8 @@ pub mod ID {
     pub const chat_agentHost_worktreeSendChoice_control: &str = "chat.agentHost.worktreeSendChoice.control";
     pub const chat_agentHostEditorActivity: &str = "chat.agentHostEditorActivity";
     pub const chat_agentSessionReady: &str = "chat.agentSessionReady";
-    pub const chat_agentsParallelWork: &str = "chat.agentsParallelWork";
     pub const chat_agentsWindow_titleBarEntry: &str = "chat.agentsWindow.titleBarEntry";
     pub const chat_agentsWindowBanner: &str = "chat.agentsWindowBanner";
-    pub const chat_appWindowScreenshotSystemWideKeybinding: &str = "chat.appWindowScreenshotSystemWideKeybinding";
-    pub const chat_automations_cloud_enabled: &str = "chat.automations.cloud.enabled";
     pub const chat_builtinTools: &str = "chat.builtinTools";
     pub const chat_changesPill: &str = "chat.changesPill";
     pub const chat_chatOutlineCreator: &str = "chat.chatOutlineCreator";
@@ -5175,9 +4313,7 @@ pub mod ID {
     pub const chat_sessionWorkingSet_undoAll: &str = "chat.sessionWorkingSet.undoAll";
     pub const chat_sessionWorkingSet_viewAll: &str = "chat.sessionWorkingSet.viewAll";
     pub const chat_statusBarEntry: &str = "chat.statusBarEntry";
-    pub const chat_test_copy: &str = "chat.test.copy";
     pub const chat_toolOutput_save: &str = "chat.toolOutput.save";
-    pub const chat_tools_autoApprove: &str = "chat.tools.autoApprove";
     pub const chat_tools_eligibleForAutoApproval: &str = "chat.tools.eligibleForAutoApproval";
     pub const chat_tools_global_autoApprove: &str = "chat.tools.global.autoApprove";
     pub const chat_tools_terminal_autoApprove: &str = "chat.tools.terminal.autoApprove";
@@ -5209,35 +4345,13 @@ pub mod ID {
     pub const chatEditor_action_showAccessibleDiffView: &str = "chatEditor.action.showAccessibleDiffView";
     pub const chatEditor_action_toggleDiff: &str = "chatEditor.action.toggleDiff";
     pub const chatResources_showAboveInput: &str = "chatResources.showAboveInput";
-    pub const claude_haiku_3_5: &str = "claude-haiku-3.5";
-    pub const claude_haiku_4_5: &str = "claude-haiku-4.5";
-    pub const claude_haiku_4_6: &str = "claude-haiku-4.6";
-    pub const claude_haiku_5_5: &str = "claude-haiku-5.5";
-    pub const claude_opus_4_5: &str = "claude-opus-4.5";
-    pub const claude_opus_4_6: &str = "claude-opus-4.6";
-    pub const claude_opus_4_7: &str = "claude-opus-4.7";
-    pub const claude_opus_4_8: &str = "claude-opus-4.8";
-    pub const claude_opus_5_5: &str = "claude-opus-5.5";
-    pub const claude_sonnet_3_5: &str = "claude-sonnet-3.5";
-    pub const claude_sonnet_4_5: &str = "claude-sonnet-4.5";
-    pub const claude_sonnet_4_6: &str = "claude-sonnet-4.6";
     pub const cleanSearchEditorState: &str = "cleanSearchEditorState";
     pub const closeReferenceSearch: &str = "closeReferenceSearch";
     pub const cloudSandbox_creation: &str = "cloudSandbox.creation";
     pub const codelens_showLensesInCurrentLine: &str = "codelens.showLensesInCurrentLine";
-    pub const codex_model_openai_gpt_5_6_sol: &str = "codex-model:openai:gpt-5.6-sol";
     pub const codex_openAgentCustomizations: &str = "codex.openAgentCustomizations";
     pub const codex_signOutOfChatGPT: &str = "codex.signOutOfChatGPT";
     pub const codex_statusBarEntry: &str = "codex.statusBarEntry";
-    pub const col_1_srv: &str = "col-1.srv";
-    pub const col_1_srv_a: &str = "col-1.srv-a";
-    pub const col_1_srv_b: &str = "col-1.srv-b";
-    pub const col_2_srv: &str = "col-2.srv";
-    pub const col_2_srv_a: &str = "col-2.srv-a";
-    pub const col_2_srv_b: &str = "col-2.srv-b";
-    pub const col_2_srv_c: &str = "col-2.srv-c";
-    pub const col_3_srv: &str = "col-3.srv";
-    pub const collection_A: &str = "collection.A";
     pub const com_apple_inputmethod_Korean_2SetKorean: &str = "com.apple.inputmethod.Korean.2SetKorean";
     pub const com_apple_inputmethod_Kotoeri_Japanese: &str = "com.apple.inputmethod.Kotoeri.Japanese";
     pub const com_apple_inputmethod_Kotoeri_Roman: &str = "com.apple.inputmethod.Kotoeri.Roman";
@@ -5262,37 +4376,14 @@ pub mod ID {
     pub const com_github_copilot: &str = "com.github.copilot";
     pub const com_google_inputmethod_Japanese_Roman: &str = "com.google.inputmethod.Japanese.Roman";
     pub const com_sogou_inputmethod_sogou_pinyin: &str = "com.sogou.inputmethod.sogou.pinyin";
-    pub const command_without_keybinding: &str = "command_without_keybinding";
     pub const comments_collapse: &str = "comments.collapse";
     pub const comments_expand: &str = "comments.expand";
     pub const comments_input_contentProvider: &str = "comments.input.contentProvider";
     pub const comments_reply: &str = "comments.reply";
-    pub const confetti_color1: &str = "confetti.color1";
-    pub const confetti_color2: &str = "confetti.color2";
-    pub const confetti_color3: &str = "confetti.color3";
-    pub const confetti_color4: &str = "confetti.color4";
-    pub const confetti_color5: &str = "confetti.color5";
-    pub const confetti_color6: &str = "confetti.color6";
-    pub const connectorRecommendation_linear: &str = "connectorRecommendation.linear";
-    pub const connectorRecommendation_notion: &str = "connectorRecommendation.notion";
-    pub const contextual_disabled: &str = "contextual.disabled";
-    pub const contextual_first: &str = "contextual.first";
-    pub const contextual_hidden: &str = "contextual.hidden";
-    pub const contextual_only: &str = "contextual.only";
-    pub const contextual_second: &str = "contextual.second";
-    pub const contextual_shortcut: &str = "contextual.shortcut";
     pub const copilot_configSlash: &str = "copilot.configSlash";
-    pub const copilot_null: &str = "copilot.null";
-    pub const copilot_null_local: &str = "copilot.null.local";
     pub const copilot_promoNotification: &str = "copilot.promoNotification";
     pub const copilot_quotaStatus: &str = "copilot.quotaStatus";
     pub const css_editor_codeLens: &str = "css.editor.codeLens";
-    pub const current_setup: &str = "current.setup";
-    pub const cursor_workspace_0: &str = "cursor-workspace.0";
-    pub const customendpoint_Pool_deepseek_v4_1_flash: &str = "customendpoint/Pool/deepseek-v4.1-flash";
-    pub const data_img_1_first_png: &str = "data:img-1/first.png";
-    pub const data_img_2_second_png: &str = "data:img-2/second.png";
-    pub const data_img_3_third_png: &str = "data:img-3/third.png";
     pub const debug_action_goToDisassemblyAddress: &str = "debug.action.goToDisassemblyAddress";
     pub const debug_action_openDisassemblyView: &str = "debug.action.openDisassemblyView";
     pub const debug_action_toggleDisassemblyViewSourceCode: &str = "debug.action.toggleDisassemblyViewSourceCode";
@@ -5317,6 +4408,7 @@ pub mod ID {
     pub const debug_installAdditionalDebuggers: &str = "debug.installAdditionalDebuggers";
     pub const debug_jumpToCursor: &str = "debug.jumpToCursor";
     pub const debug_openBreakpointToSide: &str = "debug.openBreakpointToSide";
+    pub const debug_openLaunchConfiguration: &str = "debug.openLaunchConfiguration";
     pub const debug_openView: &str = "debug.openView";
     pub const debug_removeBreakpoint: &str = "debug.removeBreakpoint";
     pub const debug_removeRecentDynamicConfiguration: &str = "debug.removeRecentDynamicConfiguration";
@@ -5332,15 +4424,11 @@ pub mod ID {
     pub const debug_toggleExceptionBreakpoints: &str = "debug.toggleExceptionBreakpoints";
     pub const debug_toggleHexValueFormat: &str = "debug.toggleHexValueFormat";
     pub const debug_toggleReplIgnoreFocus: &str = "debug.toggleReplIgnoreFocus";
-    pub const deepseek_v4_1_flash: &str = "deepseek-v4.1-flash";
     pub const details_back: &str = "details.back";
     pub const developer_onboarding_copyTryoutLink: &str = "developer.onboarding.copyTryoutLink";
     pub const diffEditor_collapseAllUnchangedRegions: &str = "diffEditor.collapseAllUnchangedRegions";
     pub const diffEditor_exitCompareMove: &str = "diffEditor.exitCompareMove";
     pub const diffEditor_revert: &str = "diffEditor.revert";
-    pub const diffEditor_setViewMode_automatic: &str = "diffEditor.setViewMode.automatic";
-    pub const diffEditor_setViewMode_inline: &str = "diffEditor.setViewMode.inline";
-    pub const diffEditor_setViewMode_sideBySide: &str = "diffEditor.setViewMode.sideBySide";
     pub const diffEditor_showAllUnchangedRegions: &str = "diffEditor.showAllUnchangedRegions";
     pub const diffEditor_switchSide: &str = "diffEditor.switchSide";
     pub const diffEditor_toggleCollapseUnchangedRegions: &str = "diffEditor.toggleCollapseUnchangedRegions";
@@ -5349,7 +4437,6 @@ pub mod ID {
     pub const diffEditor_viewMode_inlineTemporary: &str = "diffEditor.viewMode.inlineTemporary";
     pub const diffeditor_contrib_toggleWordWrapController: &str = "diffeditor.contrib.toggleWordWrapController";
     pub const diffreview_close: &str = "diffreview.close";
-    pub const editor_action_accessibleView: &str = "editor.action.accessibleView";
     pub const editor_action_addCommentLine: &str = "editor.action.addCommentLine";
     pub const editor_action_addCursorsToBottom: &str = "editor.action.addCursorsToBottom";
     pub const editor_action_addCursorsToTop: &str = "editor.action.addCursorsToTop";
@@ -5531,7 +4618,6 @@ pub mod ID {
     pub const editor_action_wordHighlight_next: &str = "editor.action.wordHighlight.next";
     pub const editor_action_wordHighlight_prev: &str = "editor.action.wordHighlight.prev";
     pub const editor_action_wordHighlight_trigger: &str = "editor.action.wordHighlight.trigger";
-    pub const editor_background: &str = "editor.background";
     pub const editor_cancelOperation: &str = "editor.cancelOperation";
     pub const editor_changeDropType: &str = "editor.changeDropType";
     pub const editor_changePasteType: &str = "editor.changePasteType";
@@ -5633,7 +4719,6 @@ pub mod ID {
     pub const editor_foldAllExcept: &str = "editor.foldAllExcept";
     pub const editor_foldAllMarkerRegions: &str = "editor.foldAllMarkerRegions";
     pub const editor_foldRecursively: &str = "editor.foldRecursively";
-    pub const editor_foreground: &str = "editor.foreground";
     pub const editor_gotoNextFold: &str = "editor.gotoNextFold";
     pub const editor_gotoNextSymbolFromResult: &str = "editor.gotoNextSymbolFromResult";
     pub const editor_gotoNextSymbolFromResult_cancel: &str = "editor.gotoNextSymbolFromResult.cancel";
@@ -5673,11 +4758,6 @@ pub mod ID {
     pub const editorType_openOriginal: &str = "editorType.openOriginal";
     pub const editorWindow_worktree_folderLocation: &str = "editorWindow.worktree.folderLocation";
     pub const emergencyAlert_banner: &str = "emergencyAlert.banner";
-    pub const empty_container: &str = "empty.container";
-    pub const eslint_status: &str = "eslint.status";
-    pub const example_1_1_lite: &str = "example-1.1-lite";
-    pub const example_5_5: &str = "example-5.5";
-    pub const example_5_6_sol: &str = "example-5.6-sol";
     pub const explorer_download: &str = "explorer.download";
     pub const explorer_newFile: &str = "explorer.newFile";
     pub const explorer_newFolder: &str = "explorer.newFolder";
@@ -5685,26 +4765,10 @@ pub mod ID {
     pub const explorer_openToSide: &str = "explorer.openToSide";
     pub const explorer_openWith: &str = "explorer.openWith";
     pub const explorer_upload: &str = "explorer.upload";
-    pub const ext_foo_srv: &str = "ext.foo.srv";
-    pub const ext_github_copilot_mcp: &str = "ext.github.copilot/mcp";
-    pub const extension_action: &str = "extension.action";
-    pub const extension_allowed: &str = "extension.allowed";
-    pub const extension_bad: &str = "extension.bad";
     pub const extension_bisect_next: &str = "extension.bisect.next";
     pub const extension_bisect_start: &str = "extension.bisect.start";
     pub const extension_bisect_stop: &str = "extension.bisect.stop";
-    pub const extension_denied: &str = "extension.denied";
-    pub const extension_exp: &str = "extension.exp";
-    pub const extension_js_debug_debugTerminal: &str = "extension.js-debug.debugTerminal";
-    pub const extension_kept: &str = "extension.kept";
     pub const extension_open: &str = "extension.open";
-    pub const extension_panel: &str = "extension.panel";
-    pub const extension_server: &str = "extension.server";
-    pub const extension_status: &str = "extension.status";
-    pub const extension_test: &str = "extension.test";
-    pub const extension_view: &str = "extension.view";
-    pub const extension_acme_acme_chat_kit: &str = "extension:acme.acme-chat-kit";
-    pub const extension_acme_tools: &str = "extension:acme.tools";
     pub const extensions_chat_toolsContribution: &str = "extensions.chat.toolsContribution";
     pub const extensions_disableAIGlobally: &str = "extensions.disableAIGlobally";
     pub const extensions_disableAIInWorkspace: &str = "extensions.disableAIInWorkspace";
@@ -5719,49 +4783,6 @@ pub mod ID {
     pub const extensions_manage: &str = "extensions.manage";
     pub const extensions_recommendedList: &str = "extensions.recommendedList";
     pub const extensions_uninstall: &str = "extensions.uninstall";
-    pub const file_ts: &str = "file.ts";
-    pub const file____Users_connor__vscode_oss_dev_dev_agentPlugins_19ff2ac36f2__mcp_json_mcp_azure: &str = "file:///Users/connor/.vscode-oss-dev-dev/agentPlugins/19ff2ac36f2/.mcp.json#mcp=azure";
-    pub const file____Users_connor__vscode_oss_dev_agentPlugins_file_azure_skills_19ff2ac36f2__mcp_json_mcp_azure: &str = "file:///Users/connor/.vscode-oss-dev/agentPlugins/file-azure-skills/19ff2ac36f2/.mcp.json#mcp=azure";
-    pub const file____Users_me_vscode_worktrees_rebase_none__github_agents_other_md: &str = "file:///Users/me/vscode.worktrees/rebase-none/.github/agents/other.md";
-    pub const file____Users_me_vscode__github_agents_sessions_md: &str = "file:///Users/me/vscode/.github/agents/sessions.md";
-    pub const file____a_ts: &str = "file:///a.ts";
-    pub const file____agent_md: &str = "file:///agent.md";
-    pub const file____agents_planner_agent_md: &str = "file:///agents/planner.agent.md";
-    pub const file____agents_reviewer_agent_md: &str = "file:///agents/reviewer.agent.md";
-    pub const file____b_ts: &str = "file:///b.ts";
-    pub const file____cached_ts: &str = "file:///cached.ts";
-    pub const file____other_agent_md: &str = "file:///other.agent.md";
-    pub const file____plugin_a_agents_helper_md: &str = "file:///plugin-a/agents/helper.md";
-    pub const file____plugin_a_agents_reviewer_md: &str = "file:///plugin-a/agents/reviewer.md";
-    pub const file____plugin_skills_my_skill_SKILL_md: &str = "file:///plugin/skills/my-skill/SKILL.md";
-    pub const file____repo_a_ts: &str = "file:///repo/a.ts";
-    pub const file____repo_added_ts: &str = "file:///repo/added.ts";
-    pub const file____repo_base_ts: &str = "file:///repo/base.ts";
-    pub const file____repo_cached_ts: &str = "file:///repo/cached.ts";
-    pub const file____repo_changeset_ts: &str = "file:///repo/changeset.ts";
-    pub const file____repo_created_ts: &str = "file:///repo/created.ts";
-    pub const file____repo_file_ts: &str = "file:///repo/file.ts";
-    pub const file____repo_fixed_ts: &str = "file:///repo/fixed.ts";
-    pub const file____repo_old_ts: &str = "file:///repo/old.ts";
-    pub const file____repo_src_index_ts: &str = "file:///repo/src/index.ts";
-    pub const file____required_agent_md: &str = "file:///required.agent.md";
-    pub const file____reviewer_agent_md: &str = "file:///reviewer.agent.md";
-    pub const file____skills_design_prep_SKILL_md: &str = "file:///skills/design-prep/SKILL.md";
-    pub const file____test_txt: &str = "file:///test.txt";
-    pub const file____test_changed_ts: &str = "file:///test/changed.ts";
-    pub const file____test_custom_agent_md: &str = "file:///test/custom-agent.md";
-    pub const file____wd_a_ts: &str = "file:///wd/a.ts";
-    pub const file____wd_b_ts: &str = "file:///wd/b.ts";
-    pub const file____wd_cached_ts: &str = "file:///wd/cached.ts";
-    pub const file____wd_live_ts: &str = "file:///wd/live.ts";
-    pub const file____workspace__agents_skills_launch_SKILL_md: &str = "file:///workspace/.agents/skills/launch/SKILL.md";
-    pub const file____workspace__github_agents_draft_agent_md: &str = "file:///workspace/.github/agents/draft.agent.md";
-    pub const file____workspace__github_agents_learn_writer_agent_md: &str = "file:///workspace/.github/agents/learn-writer.agent.md";
-    pub const file____workspace__github_agents_reviewer_agent_md: &str = "file:///workspace/.github/agents/reviewer.agent.md";
-    pub const file____workspace__mcp_json_mcp_search: &str = "file:///workspace/.mcp.json#mcp=search";
-    pub const file____workspace_agents_team_agent_agent_md: &str = "file:///workspace/agents/team-agent.agent.md";
-    pub const file____workspace_data_agent_md: &str = "file:///workspace/data.agent.md";
-    pub const file____x_ts: &str = "file:///x.ts";
     pub const fileWorkingCopy_overwrite: &str = "fileWorkingCopy.overwrite";
     pub const fileWorkingCopy_retry: &str = "fileWorkingCopy.retry";
     pub const fileWorkingCopy_revert: &str = "fileWorkingCopy.revert";
@@ -5774,101 +4795,17 @@ pub mod ID {
     pub const filesExplorer_cut: &str = "filesExplorer.cut";
     pub const filesExplorer_openFilePreserveFocus: &str = "filesExplorer.openFilePreserveFocus";
     pub const filesExplorer_paste: &str = "filesExplorer.paste";
-    pub const fixture_agent: &str = "fixture.agent";
-    pub const fixture_autopilotStatus: &str = "fixture.autopilotStatus";
-    pub const fixture_branch: &str = "fixture.branch";
-    pub const fixture_changes: &str = "fixture.changes";
-    pub const fixture_connectionStatus: &str = "fixture.connectionStatus";
-    pub const fixture_createPlugin: &str = "fixture.createPlugin";
-    pub const fixture_customView: &str = "fixture.customView";
-    pub const fixture_editorTabs_newUntitledFile: &str = "fixture.editorTabs.newUntitledFile";
-    pub const fixture_iconLabel: &str = "fixture.iconLabel";
-    pub const fixture_iconOnlyLabel: &str = "fixture.iconOnlyLabel";
-    pub const fixture_languageStatusCommand: &str = "fixture.languageStatusCommand";
-    pub const fixture_manageRemoteEnvironments: &str = "fixture.manageRemoteEnvironments";
-    pub const fixture_mode: &str = "fixture.mode";
-    pub const fixture_model: &str = "fixture.model";
-    pub const fixture_modelPicker: &str = "fixture.modelPicker";
-    pub const fixture_notification: &str = "fixture.notification";
-    pub const fixture_permissions: &str = "fixture.permissions";
-    pub const fixture_pullRequest: &str = "fixture.pullRequest";
-    pub const fixture_secondaryPermission: &str = "fixture.secondaryPermission";
-    pub const fixture_terminalTool: &str = "fixture.terminalTool";
-    pub const fixture_textStatus: &str = "fixture.textStatus";
-    pub const fixture_voiceControl: &str = "fixture.voiceControl";
-    pub const fixture_warningStatus: &str = "fixture.warningStatus";
-    pub const fixture_worktree: &str = "fixture.worktree";
-    pub const foo: &str = "foo";
     pub const formatter_conflict: &str = "formatter.conflict";
-    pub const gallery_custom: &str = "gallery.custom";
-    pub const gallery_default: &str = "gallery.default";
-    pub const gemini_2_0_flash: &str = "gemini-2.0-flash";
-    pub const gemini_2_5_pro: &str = "gemini-2.5-pro";
-    pub const gemini_3_8_flash: &str = "gemini-3.8-flash";
-    pub const gemini_gemini_2_5_pro: &str = "gemini/gemini-2.5-pro";
-    pub const generated_image_a1b2c3d4e5f6_jpg: &str = "generated-image-a1b2c3d4e5f6.jpg";
-    pub const git_clone: &str = "git.clone";
-    pub const github_context_https___github_com_microsoft_vscode_issues_123: &str = "github-context:https://github.com/microsoft/vscode/issues/123";
-    pub const github_context_https___github_com_microsoft_vscode_issues_334548: &str = "github-context:https://github.com/microsoft/vscode/issues/334548";
-    pub const github_context_https___github_com_microsoft_vscode_issues_347977: &str = "github-context:https://github.com/microsoft/vscode/issues/347977";
-    pub const github_context_https___github_com_microsoft_vscode_pull_1: &str = "github-context:https://github.com/microsoft/vscode/pull/1";
-    pub const github_context_https___github_com_microsoft_vscode_pull_334544: &str = "github-context:https://github.com/microsoft/vscode/pull/334544";
-    pub const github_context_https___github_com_microsoft_vscode_pull_345729: &str = "github-context:https://github.com/microsoft/vscode/pull/345729";
-    pub const github_context_https___github_com_o_r_pull_1: &str = "github-context:https://github.com/o/r/pull/1";
     pub const github_copilot_chat: &str = "github.copilot-chat";
-    pub const github_copilot_chat_GitHub: &str = "github.copilot-chat/GitHub";
-    pub const github_copilot_chat_cloudSessions_openIssue: &str = "github.copilot.chat.cloudSessions.openIssue";
-    pub const github_copilot_chat_cloudSessions_openPullRequest: &str = "github.copilot.chat.cloudSessions.openPullRequest";
-    pub const github_copilot_chat_cloudSessions_openRepository: &str = "github.copilot.chat.cloudSessions.openRepository";
     pub const github_copilot_gptLive: &str = "github.copilot.gptLive";
     pub const github_linkPresentation_authenticationRequired: &str = "github.linkPresentation.authenticationRequired";
-    pub const github_pullRequest: &str = "github.pullRequest";
     pub const google_gemini_cli_vscode_ide_companion: &str = "google.gemini-cli-vscode-ide-companion";
     pub const google_geminicodeassist: &str = "google.geminicodeassist";
-    pub const gpt_10_2: &str = "gpt-10.2";
-    pub const gpt_3_5: &str = "gpt-3.5";
-    pub const gpt_3_5_turbo: &str = "gpt-3.5-turbo";
-    pub const gpt_4_1: &str = "gpt-4.1";
-    pub const gpt_5_1: &str = "gpt-5.1";
-    pub const gpt_5_1_codex: &str = "gpt-5.1-codex";
-    pub const gpt_5_1_codex_mini: &str = "gpt-5.1-codex-mini";
-    pub const gpt_5_3_codex: &str = "gpt-5.3-codex";
-    pub const gpt_5_4_mini: &str = "gpt-5.4-mini";
-    pub const gpt_5_4_nano: &str = "gpt-5.4-nano";
-    pub const gpt_5_5: &str = "gpt-5.5";
-    pub const gpt_5_6: &str = "gpt-5.6";
     pub const gpt_5_6_luna: &str = "gpt-5.6-luna";
-    pub const gpt_5_6_luna_responsive: &str = "gpt-5.6-luna-responsive";
-    pub const gpt_5_6_sol: &str = "gpt-5.6-sol";
-    pub const gpt_5_6_sol_fast: &str = "gpt-5.6-sol-fast";
-    pub const gpt_5_6_terra: &str = "gpt-5.6-terra";
-    pub const gpt_6_1_sol: &str = "gpt-6.1-sol";
-    pub const gpt_image_2_5_flare: &str = "gpt-image-2.5-flare";
-    pub const gpt_image_2_5_sunburst: &str = "gpt-image-2.5-sunburst";
-    pub const grok_4_5: &str = "grok-4.5";
-    pub const grok_4_6: &str = "grok-4.6";
-    pub const grok_4_7: &str = "grok-4.7";
     pub const harness_githubFeed: &str = "harness.githubFeed";
     pub const hexEditor_hexedit: &str = "hexEditor.hexedit";
     pub const history_showNext: &str = "history.showNext";
     pub const history_showPrevious: &str = "history.showPrevious";
-    pub const https___api_mcp_github_com_v0_1_servers: &str = "https://api.mcp.github.com/v0.1/servers";
-    pub const https___example_com_dashboard: &str = "https://example.com/dashboard";
-    pub const https___github_com_microsoft_other_issues_42: &str = "https://github.com/microsoft/other/issues/42";
-    pub const https___github_com_microsoft_vscode_issues_123: &str = "https://github.com/microsoft/vscode/issues/123";
-    pub const https___github_com_microsoft_vscode_issues_334061: &str = "https://github.com/microsoft/vscode/issues/334061";
-    pub const https___github_com_microsoft_vscode_issues_43: &str = "https://github.com/microsoft/vscode/issues/43";
-    pub const https___github_com_microsoft_vscode_pull_12: &str = "https://github.com/microsoft/vscode/pull/12";
-    pub const https___github_com_other_vscode_issues_42: &str = "https://github.com/other/vscode/issues/42";
-    pub const https___marketplace_example_com__publisher___name___version___path_: &str = "https://marketplace.example.com/{publisher}/{name}/{version}/{path}";
-    pub const https___marketplace_test__apis_public_gallery_extensionquery: &str = "https://marketplace.test/_apis/public/gallery/extensionquery";
-    pub const https___marketplace_test__apis_public_gallery_publishers__publisher__extensions__name__latest: &str = "https://marketplace.test/_apis/public/gallery/publishers/{publisher}/extensions/{name}/latest";
-    pub const https___marketplace_test_statistics__publisher___name___version___statTypeName_: &str = "https://marketplace.test/statistics/{publisher}/{name}/{version}/{statTypeName}";
-    pub const https___marketplace_items_itemName__publisher___name_: &str = "https://marketplace/items?itemName={publisher}.{name}";
-    pub const https___marketplace_public_items_itemName__publisher___name_: &str = "https://marketplace/public/items?itemName={publisher}.{name}";
-    pub const https___other_registry_test_servers: &str = "https://other-registry.test/servers";
-    pub const https___registry_test_servers: &str = "https://registry.test/servers";
-    pub const https___registry_test_servers__name_: &str = "https://registry.test/servers/{name}";
     pub const iconSelectBox_reset: &str = "iconSelectBox.reset";
     pub const imageCarousel_cancelMarkUp: &str = "imageCarousel.cancelMarkUp";
     pub const imageCarousel_download: &str = "imageCarousel.download";
@@ -5880,12 +4817,8 @@ pub mod ID {
     pub const imagePreview_selectZoomLevel: &str = "imagePreview.selectZoomLevel";
     pub const imagePreview_zoomIn: &str = "imagePreview.zoomIn";
     pub const imagePreview_zoomOut: &str = "imagePreview.zoomOut";
-    pub const image_gen_imagegen: &str = "image_gen.imagegen";
-    pub const injected_command: &str = "injected.command";
     pub const inlayHints_startReadingLineWithHint: &str = "inlayHints.startReadingLineWithHint";
     pub const inlayHints_stopReadingLineWithHint: &str = "inlayHints.stopReadingLineWithHint";
-    pub const inlineChat_accept: &str = "inlineChat.accept";
-    pub const inlineChat_discard: &str = "inlineChat.discard";
     pub const inlineChat_dismissEditorAffordance: &str = "inlineChat.dismissEditorAffordance";
     pub const inlineChat_fixDiagnostics: &str = "inlineChat.fixDiagnostics";
     pub const inlineChat_focus: &str = "inlineChat.focus";
@@ -5921,7 +4854,6 @@ pub mod ID {
     pub const join_voiceTranscriptStore: &str = "join.voiceTranscriptStore";
     pub const join_workingCopyBackups: &str = "join.workingCopyBackups";
     pub const join_workingCopyHistory: &str = "join.workingCopyHistory";
-    pub const json_schema: &str = "json.schema";
     pub const keybinding_entry_template: &str = "keybinding.entry.template";
     pub const keyboard_waylandKeymap: &str = "keyboard.waylandKeymap";
     pub const langugage_update_donotask: &str = "langugage.update.donotask";
@@ -5964,76 +4896,18 @@ pub mod ID {
     pub const list_toggleFindMode: &str = "list.toggleFindMode";
     pub const list_toggleSelection: &str = "list.toggleSelection";
     pub const list_triggerTypeNavigation: &str = "list.triggerTypeNavigation";
-    pub const llama3_2_latest: &str = "llama3.2:latest";
     pub const lm_addLanguageModelsProviderGroup: &str = "lm.addLanguageModelsProviderGroup";
     pub const lm_migrateLanguageModelsProviderGroup: &str = "lm.migrateLanguageModelsProviderGroup";
     pub const loadedScripts_collapse: &str = "loadedScripts.collapse";
-    pub const local_setup: &str = "local.setup";
-    pub const local_signIn: &str = "local.signIn";
     pub const localModel_cancel: &str = "localModel.cancel";
     pub const localModel_pause: &str = "localModel.pause";
     pub const localModel_status: &str = "localModel.status";
     pub const localModel_stopNow: &str = "localModel.stopNow";
-    pub const mae_3_5_turbo: &str = "mae-3.5-turbo";
-    pub const mae_4_1: &str = "mae-4.1";
-    pub const mai_code_1_1_flash: &str = "mai-code-1.1-flash";
-    pub const mai_code_1_1_flash_local: &str = "mai-code-1.1-flash-local";
     pub const mainThreadWebview_markdown_preview: &str = "mainThreadWebview-markdown.preview";
     pub const mainThreadWebview_simpleBrowser_view: &str = "mainThreadWebview-simpleBrowser.view";
-    pub const malicious_extensionA: &str = "malicious.extensionA";
-    pub const malicious_extensionB: &str = "malicious.extensionB";
-    pub const manage_ssh: &str = "manage.ssh";
-    pub const managementModalFixture_browse: &str = "managementModalFixture.browse";
-    pub const managementModalFixture_createSkill: &str = "managementModalFixture.createSkill";
     pub const markdownEditor_nudge_editorTypeDropdown: &str = "markdownEditor.nudge.editorTypeDropdown";
-    pub const mcp_top_level_copilot_session_1_fs_skill_skill_3A_2F_2Fdemo_2Frelease_notes_2FSKILL_md: &str = "mcp-top-level:copilot:session-1:fs#skill=skill%3A%2F%2Fdemo%2Frelease-notes%2FSKILL.md";
-    pub const mcp_config_usrlocal_delayed: &str = "mcp.config.usrlocal.delayed";
-    pub const mcp_config_usrlocal_disabled: &str = "mcp.config.usrlocal.disabled";
-    pub const mcp_config_usrlocal_folder: &str = "mcp.config.usrlocal.folder";
-    pub const mcp_config_usrlocal_input: &str = "mcp.config.usrlocal.input";
-    pub const mcp_config_usrlocal_installed: &str = "mcp.config.usrlocal.installed";
-    pub const mcp_config_usrlocal_null_env: &str = "mcp.config.usrlocal.null-env";
-    pub const mcp_config_usrlocal_partial: &str = "mcp.config.usrlocal.partial";
-    pub const mcp_config_usrlocal_reactive: &str = "mcp.config.usrlocal.reactive";
-    pub const mcp_config_usrlocal_runtime: &str = "mcp.config.usrlocal.runtime";
-    pub const mcp_config_usrlocal_server: &str = "mcp.config.usrlocal.server";
-    pub const mcp_config_usrlocal_user: &str = "mcp.config.usrlocal.user";
-    pub const mcp_config_workspace_workspace: &str = "mcp.config.workspace.workspace";
-    pub const mcp_config_ws: &str = "mcp.config.ws";
-    pub const mcp_config_ws0_cwd: &str = "mcp.config.ws0.cwd";
-    pub const mcp_config_ws0_demo: &str = "mcp.config.ws0.demo";
-    pub const mcp_config_ws0_disabled: &str = "mcp.config.ws0.disabled";
-    pub const mcp_config_ws0_folder: &str = "mcp.config.ws0.folder";
-    pub const mcp_config_ws0_gallery: &str = "mcp.config.ws0.gallery";
-    pub const mcp_config_ws0_gallery_disabled_version: &str = "mcp.config.ws0.gallery-disabled-version";
-    pub const mcp_config_ws0_gallery_version: &str = "mcp.config.ws0.gallery-version";
-    pub const mcp_config_ws0_http_server: &str = "mcp.config.ws0.http-server";
-    pub const mcp_config_ws0_input: &str = "mcp.config.ws0.input";
-    pub const mcp_config_ws0_my_server: &str = "mcp.config.ws0.my-server";
-    pub const mcp_config_ws0_needs_input: &str = "mcp.config.ws0.needs-input";
-    pub const mcp_config_ws0_partial: &str = "mcp.config.ws0.partial";
-    pub const mcp_config_ws0_remote_browser: &str = "mcp.config.ws0.remote-browser";
-    pub const mcp_config_ws0_same: &str = "mcp.config.ws0.same";
-    pub const mcp_config_ws0_server: &str = "mcp.config.ws0.server";
-    pub const mcp_config_ws0_sse: &str = "mcp.config.ws0.sse";
-    pub const mcp_config_ws0_supported: &str = "mcp.config.ws0.supported";
-    pub const mcp_config_ws0_unsupported: &str = "mcp.config.ws0.unsupported";
-    pub const mcp_config_ws0_version: &str = "mcp.config.ws0.version";
-    pub const mcp_config_ws1_demo: &str = "mcp.config.ws1.demo";
-    pub const mcp_config_ws1_other: &str = "mcp.config.ws1.other";
     pub const mcp_launchError_openConfig: &str = "mcp.launchError.openConfig";
-    pub const mcp_io_example_demo_1_0_0: &str = "mcp:io.example/demo:1.0.0";
-    pub const mcpApp_tool_colliding: &str = "mcpApp.tool.colliding";
-    pub const mcpApp_tool_first: &str = "mcpApp.tool.first";
-    pub const mcpApp_tool_peer: &str = "mcpApp.tool.peer";
-    pub const mcpApp_tool_root: &str = "mcpApp.tool.root";
-    pub const mcpApp_tool_search: &str = "mcpApp.tool.search";
-    pub const mcpApp_tool_second: &str = "mcpApp.tool.second";
-    pub const mcpApp_tool_shared: &str = "mcpApp.tool.shared";
-    pub const mcpApp_tool_sibling: &str = "mcpApp.tool.sibling";
-    pub const mcpApp_tool_task: &str = "mcpApp.tool.task";
     pub const mcpBadSchema_show: &str = "mcpBadSchema.show";
-    pub const mcpGallery_default: &str = "mcpGallery.default";
     pub const mcpServer_disableForWorkspace: &str = "mcpServer.disableForWorkspace";
     pub const mcpServer_disableGlobally: &str = "mcpServer.disableGlobally";
     pub const mcpServer_enableForWorkspace: &str = "mcpServer.enableForWorkspace";
@@ -6069,11 +4943,9 @@ pub mod ID {
     pub const mergeEditor_toggleBetweenInputs: &str = "mergeEditor.toggleBetweenInputs";
     pub const model_entry_template: &str = "model.entry.template";
     pub const modelRouterForm_keepChanges: &str = "modelRouterForm.keepChanges";
-    pub const models_gemini_3_1_pro_preview: &str = "models/gemini-3.1-pro-preview";
     pub const ms_python_vscode_python_envs: &str = "ms-python.vscode-python-envs";
     pub const ms_toolsai_jupyter: &str = "ms-toolsai.jupyter";
     pub const ms_vscode_hexeditor: &str = "ms-vscode.hexeditor";
-    pub const ms_vscode_visualization_runner: &str = "ms-vscode.visualization-runner";
     pub const ms_vscode_vscode_chat_customizations_evaluations: &str = "ms-vscode.vscode-chat-customizations-evaluations";
     pub const multiDiffEditor_collapseAll: &str = "multiDiffEditor.collapseAll";
     pub const multiDiffEditor_expandAll: &str = "multiDiffEditor.expandAll";
@@ -6082,15 +4954,8 @@ pub mod ID {
     pub const multiDiffEditor_goToNextChange: &str = "multiDiffEditor.goToNextChange";
     pub const multiDiffEditor_goToPreviousChange: &str = "multiDiffEditor.goToPreviousChange";
     pub const multiDiffEditor_openLayoutDebug: &str = "multiDiffEditor.openLayoutDebug";
-    pub const multiDiffEditor_positionFileListLeft: &str = "multiDiffEditor.positionFileListLeft";
-    pub const multiDiffEditor_positionFileListRight: &str = "multiDiffEditor.positionFileListRight";
     pub const multiDiffEditor_toggleFileList: &str = "multiDiffEditor.toggleFileList";
     pub const multiDiffEditor_toggleSyncSplitView: &str = "multiDiffEditor.toggleSyncSplitView";
-    pub const multiDiffEditor_viewFileListAsList: &str = "multiDiffEditor.viewFileListAsList";
-    pub const multiDiffEditor_viewFileListAsTree: &str = "multiDiffEditor.viewFileListAsTree";
-    pub const my_server__home_bob_demo_mp4: &str = "my-server:/home/bob/demo.mp4";
-    pub const my_publisher_my_extension: &str = "my_publisher.my_extension";
-    pub const nest_txt: &str = "nest.txt";
     pub const nestedChatFolderPicker_openFolder: &str = "nestedChatFolderPicker.openFolder";
     pub const newSession_worktreeSendChoice: &str = "newSession.worktreeSendChoice";
     pub const newSessionWorkspacePicker_quickChat: &str = "newSessionWorkspacePicker.quickChat";
@@ -6238,7 +5103,6 @@ pub mod ID {
     pub const notification_clear: &str = "notification.clear";
     pub const notification_collapse: &str = "notification.collapse";
     pub const notification_expand: &str = "notification.expand";
-    pub const notification_link_0: &str = "notification.link.0";
     pub const notification_toggle: &str = "notification.toggle";
     pub const notifications_clearAll: &str = "notifications.clearAll";
     pub const notifications_focusFirstToast: &str = "notifications.focusFirstToast";
@@ -6252,19 +5116,10 @@ pub mod ID {
     pub const notifications_toggleDoNotDisturbMode: &str = "notifications.toggleDoNotDisturbMode";
     pub const notifications_toggleDoNotDisturbModeBySource: &str = "notifications.toggleDoNotDisturbModeBySource";
     pub const notifications_toggleList: &str = "notifications.toggleList";
-    pub const nullextensiondescription_byokUtilityModelHint: &str = "nullextensiondescription.byokUtilityModelHint";
-    pub const old_setup: &str = "old.setup";
     pub const openEditors_closeAll: &str = "openEditors.closeAll";
     pub const openEditors_newUntitledFile: &str = "openEditors.newUntitledFile";
     pub const openReference: &str = "openReference";
     pub const openai_chatgpt: &str = "openai.chatgpt";
-    pub const openrouter_aion_labs_aion_3_0: &str = "openrouter/aion-labs/aion-3.0";
-    pub const opus_4_7: &str = "opus-4.7";
-    pub const other_codebase: &str = "other.codebase";
-    pub const other_pack: &str = "other.pack";
-    pub const other_poc: &str = "other.poc";
-    pub const other_replacement: &str = "other.replacement";
-    pub const other_semanticSearch: &str = "other.semanticSearch";
     pub const outline_collapse: &str = "outline.collapse";
     pub const outline_expand: &str = "outline.expand";
     pub const outline_filterOnType: &str = "outline.filterOnType";
@@ -6274,7 +5129,6 @@ pub mod ID {
     pub const outline_sortByName: &str = "outline.sortByName";
     pub const outline_sortByPosition: &str = "outline.sortByPosition";
     pub const output_editor_contrib_filterController: &str = "output.editor.contrib.filterController";
-    pub const parallelWork_blocker: &str = "parallelWork.blocker";
     pub const perf_event_profiling: &str = "perf.event.profiling";
     pub const perf_insta_printAsyncCycles: &str = "perf.insta.printAsyncCycles";
     pub const perf_insta_printTraces: &str = "perf.insta.printTraces";
@@ -6282,53 +5136,12 @@ pub mod ID {
     pub const planReviewFeedback_action_clearAll: &str = "planReviewFeedback.action.clearAll";
     pub const planReviewFeedback_action_submit: &str = "planReviewFeedback.action.submit";
     pub const planReviewFeedback_navigation_bearings: &str = "planReviewFeedback.navigation.bearings";
-    pub const platform_mcpGallery: &str = "platform.mcpGallery";
-    pub const plugin_file____plugins_docs: &str = "plugin.file:///plugins/docs";
-    pub const plugin_foo_srv: &str = "plugin.foo.srv";
     pub const plugin_installFromSource: &str = "plugin.installFromSource";
-    pub const plugin_test_server: &str = "plugin.test/server";
-    pub const plugin_file____home__copilot_plugins_azure: &str = "plugin:file:///home/.copilot/plugins/azure";
-    pub const portsTableTest_stop: &str = "portsTableTest.stop";
-    pub const prettier_formatOnSave: &str = "prettier.formatOnSave";
-    pub const prettier_status: &str = "prettier.status";
     pub const problems_action_copy: &str = "problems.action.copy";
     pub const problems_action_copyMessage: &str = "problems.action.copyMessage";
     pub const problems_action_copyRelatedInformationMessage: &str = "problems.action.copyRelatedInformationMessage";
     pub const problems_action_open: &str = "problems.action.open";
     pub const problems_action_openToSide: &str = "problems.action.openToSide";
-    pub const problemsWarningIcon_foreground: &str = "problemsWarningIcon.foreground";
-    pub const progress_cancel: &str = "progress.cancel";
-    pub const pub_a: &str = "pub.a";
-    pub const pub_alpha: &str = "pub.alpha";
-    pub const pub_b: &str = "pub.b";
-    pub const pub_builtinTools: &str = "pub.builtinTools";
-    pub const pub_c: &str = "pub.c";
-    pub const pub_commandsOnly: &str = "pub.commandsOnly";
-    pub const pub_deprecated: &str = "pub.deprecated";
-    pub const pub_disabledByUser: &str = "pub.disabledByUser";
-    pub const pub_disabledGlobally: &str = "pub.disabledGlobally";
-    pub const pub_eslint: &str = "pub.eslint";
-    pub const pub_ext: &str = "pub.ext";
-    pub const pub_extension_name: &str = "pub.extension-name";
-    pub const pub_legacy: &str = "pub.legacy";
-    pub const pub_migrated: &str = "pub.migrated";
-    pub const pub_migration: &str = "pub.migration";
-    pub const pub_name: &str = "pub.name";
-    pub const pub_name2: &str = "pub.name2";
-    pub const pub_new: &str = "pub.new";
-    pub const pub_publisher: &str = "pub.publisher";
-    pub const pub_python: &str = "pub.python";
-    pub const pub_replacement: &str = "pub.replacement";
-    pub const pub_tools: &str = "pub.tools";
-    pub const pub_toolsWithViews: &str = "pub.toolsWithViews";
-    pub const pub_zeta: &str = "pub.zeta";
-    pub const publisher_extension: &str = "publisher.extension";
-    pub const publisher_extension_tool: &str = "publisher.extension.tool";
-    pub const publisher_extension_server: &str = "publisher.extension/server";
-    pub const publisher_name: &str = "publisher.name";
-    pub const publisher_new: &str = "publisher.new";
-    pub const quickChat_local: &str = "quickChat.local";
-    pub const quickChat_remote: &str = "quickChat.remote";
     pub const quickDiff_base_switch: &str = "quickDiff.base.switch";
     pub const quickInput_accept: &str = "quickInput.accept";
     pub const quickInput_acceptInBackground: &str = "quickInput.acceptInBackground";
@@ -6351,12 +5164,6 @@ pub mod ID {
     pub const refactorPreview_groupByType: &str = "refactorPreview.groupByType";
     pub const refactorPreview_toggleCheckedState: &str = "refactorPreview.toggleCheckedState";
     pub const refactorPreview_toggleGrouping: &str = "refactorPreview.toggleGrouping";
-    pub const registryLeakCheck_test_command: &str = "registryLeakCheck.test.command";
-    pub const registryLeakCheck_test_duplicate: &str = "registryLeakCheck.test.duplicate";
-    pub const registryLeakCheck_test_duplicateCommand: &str = "registryLeakCheck.test.duplicateCommand";
-    pub const registryLeakCheck_test_implicit: &str = "registryLeakCheck.test.implicit";
-    pub const registryLeakCheck_test_keybinding: &str = "registryLeakCheck.test.keybinding";
-    pub const registryLeakCheck_test_order: &str = "registryLeakCheck.test.order";
     pub const remote_tunnel_closeCommandPalette: &str = "remote.tunnel.closeCommandPalette";
     pub const remote_tunnel_closeInline: &str = "remote.tunnel.closeInline";
     pub const remote_tunnel_copyAddressCommandPalette: &str = "remote.tunnel.copyAddressCommandPalette";
@@ -6435,7 +5242,6 @@ pub mod ID {
     pub const sendLater_oneHour: &str = "sendLater.oneHour";
     pub const sendLater_sendNow: &str = "sendLater.sendNow";
     pub const sendLater_tomorrowMorning: &str = "sendLater.tomorrowMorning";
-    pub const server_skill_skill_3A_2F_2Freview_2FSKILL_md: &str = "server#skill=skill%3A%2F%2Freview%2FSKILL.md";
     pub const sessionChatPills_copyIssue: &str = "sessionChatPills.copyIssue";
     pub const sessionChatPills_copyPullRequest: &str = "sessionChatPills.copyPullRequest";
     pub const sessionChatPills_openPullRequestChanges: &str = "sessionChatPills.openPullRequestChanges";
@@ -6630,8 +5436,6 @@ pub mod ID {
     pub const sessions_customization_plugins: &str = "sessions.customization.plugins";
     pub const sessions_customization_skills: &str = "sessions.customization.skills";
     pub const sessions_customization_tools: &str = "sessions.customization.tools";
-    pub const sessions_customizations_showLess: &str = "sessions.customizations.showLess";
-    pub const sessions_customizations_showMore: &str = "sessions.customizations.showMore";
     pub const sessions_customizationsDebugLog: &str = "sessions.customizationsDebugLog";
     pub const sessions_debug_chatPills_copyArtifactPath: &str = "sessions.debug.chatPills.copyArtifactPath";
     pub const sessions_debug_showFakeChatPills: &str = "sessions.debug.showFakeChatPills";
@@ -6656,22 +5460,7 @@ pub mod ID {
     pub const sessions_files_action_findInFolder: &str = "sessions.files.action.findInFolder";
     pub const sessions_files_explorer: &str = "sessions.files.explorer";
     pub const sessions_files_explorer_empty: &str = "sessions.files.explorer.empty";
-    pub const sessions_fixture_addTab_browser: &str = "sessions.fixture.addTab.browser";
-    pub const sessions_fixture_addTab_canvas: &str = "sessions.fixture.addTab.canvas";
-    pub const sessions_fixture_addTab_changes: &str = "sessions.fixture.addTab.changes";
-    pub const sessions_fixture_addTab_files: &str = "sessions.fixture.addTab.files";
-    pub const sessions_fixture_closeChat: &str = "sessions.fixture.closeChat";
-    pub const sessions_fixture_editorHeaderAction: &str = "sessions.fixture.editorHeaderAction";
-    pub const sessions_fixture_editorHeaderAddFileTabAction: &str = "sessions.fixture.editorHeaderAddFileTabAction";
-    pub const sessions_fixture_editorHeaderHideEditorAction: &str = "sessions.fixture.editorHeaderHideEditorAction";
-    pub const sessions_fixture_editorHeaderSecondaryAction: &str = "sessions.fixture.editorHeaderSecondaryAction";
-    pub const sessions_fixture_editorHeaderSecondaryOverflowAction: &str = "sessions.fixture.editorHeaderSecondaryOverflowAction";
-    pub const sessions_fixture_editorHeaderToggleDetailsAction: &str = "sessions.fixture.editorHeaderToggleDetailsAction";
-    pub const sessions_fixture_layout_panel: &str = "sessions.fixture.layout.panel";
-    pub const sessions_fixture_layout_sidePanel: &str = "sessions.fixture.layout.sidePanel";
-    pub const sessions_fixture_terminal: &str = "sessions.fixture.terminal";
     pub const sessions_focusActiveSession: &str = "sessions.focusActiveSession";
-    pub const sessions_focusEnvironmentPicker: &str = "sessions.focusEnvironmentPicker";
     pub const sessions_focusNewSessionBranchPicker: &str = "sessions.focusNewSessionBranchPicker";
     pub const sessions_focusNewSessionEnvironmentPicker: &str = "sessions.focusNewSessionEnvironmentPicker";
     pub const sessions_focusNewSessionHarnessPicker: &str = "sessions.focusNewSessionHarnessPicker";
@@ -6680,13 +5469,10 @@ pub mod ID {
     pub const sessions_focusNextChatGroup: &str = "sessions.focusNextChatGroup";
     pub const sessions_focusPreviousChatGroup: &str = "sessions.focusPreviousChatGroup";
     pub const sessions_focusSessionSyncAction: &str = "sessions.focusSessionSyncAction";
-    pub const sessions_focusWorkspacePicker: &str = "sessions.focusWorkspacePicker";
     pub const sessions_getStarted_checklist: &str = "sessions.getStarted.checklist";
     pub const sessions_getStarted_reset: &str = "sessions.getStarted.reset";
     pub const sessions_getStarted_show: &str = "sessions.getStarted.show";
     pub const sessions_getStarted_showMe: &str = "sessions.getStarted.showMe";
-    pub const sessions_getStarted_showMe_automation: &str = "sessions.getStarted.showMe.automation";
-    pub const sessions_getStarted_showMe_keepChanges: &str = "sessions.getStarted.showMe.keepChanges";
     pub const sessions_goBack: &str = "sessions.goBack";
     pub const sessions_goForward: &str = "sessions.goForward";
     pub const sessions_groups_edit: &str = "sessions.groups.edit";
@@ -6727,7 +5513,6 @@ pub mod ID {
     pub const sessions_onboarding_newSessionViewV3: &str = "sessions.onboarding.newSessionViewV3";
     pub const sessions_onboarding_parallelTasks: &str = "sessions.onboarding.parallelTasks";
     pub const sessions_openActiveChatInChatWindow: &str = "sessions.openActiveChatInChatWindow";
-    pub const sessions_openAgentsWindowSystemWideKeybinding: &str = "sessions.openAgentsWindowSystemWideKeybinding";
     pub const sessions_openComparison: &str = "sessions.openComparison";
     pub const sessions_openCustomizationsAtLocation: &str = "sessions.openCustomizationsAtLocation";
     pub const sessions_openInChatWindow: &str = "sessions.openInChatWindow";
@@ -6738,7 +5523,6 @@ pub mod ID {
     pub const sessions_openSessionLinkOpener: &str = "sessions.openSessionLinkOpener";
     pub const sessions_pending_actions: &str = "sessions.pending.actions";
     pub const sessions_pending_open: &str = "sessions.pending.open";
-    pub const sessions_pin: &str = "sessions.pin";
     pub const sessions_ports_openSandboxDesktop: &str = "sessions.ports.openSandboxDesktop";
     pub const sessions_ports_viewDesktop: &str = "sessions.ports.viewDesktop";
     pub const sessions_quickSwitchNextChat: &str = "sessions.quickSwitchNextChat";
@@ -6749,7 +5533,6 @@ pub mod ID {
     pub const sessions_removeComparisonFromGroup: &str = "sessions.removeComparisonFromGroup";
     pub const sessions_removeFromGroup: &str = "sessions.removeFromGroup";
     pub const sessions_removeSectionFromGroup: &str = "sessions.removeSectionFromGroup";
-    pub const sessions_rename: &str = "sessions.rename";
     pub const sessions_renameFocusedGroup: &str = "sessions.renameFocusedGroup";
     pub const sessions_renameGroupAction: &str = "sessions.renameGroupAction";
     pub const sessions_reopenLastClosedItem: &str = "sessions.reopenLastClosedItem";
@@ -6779,13 +5562,6 @@ pub mod ID {
     pub const sessions_showSessionsPicker_navigatePrevious: &str = "sessions.showSessionsPicker.navigatePrevious";
     pub const sessions_splitChatGroupDown: &str = "sessions.splitChatGroupDown";
     pub const sessions_splitChatGroupRight: &str = "sessions.splitChatGroupRight";
-    pub const sessions_test_apply: &str = "sessions.test.apply";
-    pub const sessions_test_mockAgentHostGroup: &str = "sessions.test.mockAgentHostGroup";
-    pub const sessions_test_mockChatAgent: &str = "sessions.test.mockChatAgent";
-    pub const sessions_test_mockLanguageModel: &str = "sessions.test.mockLanguageModel";
-    pub const sessions_test_mockTerminalBackend: &str = "sessions.test.mockTerminalBackend";
-    pub const sessions_test_newChatInSession: &str = "sessions.test.newChatInSession";
-    pub const sessions_test_open: &str = "sessions.test.open";
     pub const sessions_tunnelHost_toggleSharing: &str = "sessions.tunnelHost.toggleSharing";
     pub const sessions_tunnelHost_toggleSharingFromAgents: &str = "sessions.tunnelHost.toggleSharingFromAgents";
     pub const sessions_updateSessionFoldersWithChats: &str = "sessions.updateSessionFoldersWithChats";
@@ -6843,8 +5619,6 @@ pub mod ID {
     pub const sessionsViewPane_inboxSnooze: &str = "sessionsViewPane.inboxSnooze";
     pub const sessionsViewPane_markAllInSectionRead: &str = "sessionsViewPane.markAllInSectionRead";
     pub const sessionsViewPane_markAllNestedRead: &str = "sessionsViewPane.markAllNestedRead";
-    pub const sessionsViewPane_moveChatDown: &str = "sessionsViewPane.moveChatDown";
-    pub const sessionsViewPane_moveChatUp: &str = "sessionsViewPane.moveChatUp";
     pub const sessionsViewPane_navigateNextSession: &str = "sessionsViewPane.navigateNextSession";
     pub const sessionsViewPane_navigatePreviousSession: &str = "sessionsViewPane.navigatePreviousSession";
     pub const sessionsViewPane_noApplicationFilters: &str = "sessionsViewPane.noApplicationFilters";
@@ -6908,12 +5682,7 @@ pub mod ID {
     pub const settings_switchToJSON: &str = "settings.switchToJSON";
     pub const settings_text_template: &str = "settings.text.template";
     pub const settings_toc_entry: &str = "settings.toc.entry";
-    pub const sideBar_foreground: &str = "sideBar.foreground";
     pub const signals_sounds_help: &str = "signals.sounds.help";
-    pub const someone_anyFileViewer: &str = "someone.anyFileViewer";
-    pub const someone_markdownViewer: &str = "someone.markdownViewer";
-    pub const sonnet_4_6: &str = "sonnet-4.6";
-    pub const spellChecker_limit: &str = "spellChecker.limit";
     pub const sshHostKey_forget: &str = "sshHostKey.forget";
     pub const status_editor_mode: &str = "status.editor.mode";
     pub const status_host: &str = "status.host";
@@ -6923,7 +5692,6 @@ pub mod ID {
     pub const statusBar_entry_showTooltip: &str = "statusBar.entry.showTooltip";
     pub const statusBar_entry_toggleTooltip: &str = "statusBar.entry.toggleTooltip";
     pub const store_contrib_stickyScrollController: &str = "store.contrib.stickyScrollController";
-    pub const t10_subitem: &str = "t10.subitem";
     pub const telemetry_editStats_details_enabled: &str = "telemetry.editStats.details.enabled";
     pub const telemetry_editStats_enabled: &str = "telemetry.editStats.enabled";
     pub const telemetry_enableCrashReporter: &str = "telemetry.enableCrashReporter";
@@ -6960,7 +5728,6 @@ pub mod ID {
     pub const terminal_devMode: &str = "terminal.devMode";
     pub const terminal_env: &str = "terminal.env";
     pub const terminal_find: &str = "terminal.find";
-    pub const terminal_focus: &str = "terminal.focus";
     pub const terminal_git_diff: &str = "terminal.git-diff";
     pub const terminal_git_log: &str = "terminal.git-log";
     pub const terminal_git_status: &str = "terminal.git-status";
@@ -6987,198 +5754,6 @@ pub mod ID {
     pub const terminal_typeAhead: &str = "terminal.typeAhead";
     pub const terminal_unattendedRestartParticipant: &str = "terminal.unattendedRestartParticipant";
     pub const terminalCopilotCli_hintAction: &str = "terminalCopilotCli.hintAction";
-    pub const test: &str = "test";
-    pub const test_action: &str = "test.action";
-    pub const test_add: &str = "test.add";
-    pub const test_agentHostSandboxSource: &str = "test.agentHostSandboxSource";
-    pub const test_agentSessionLinkPresentation: &str = "test.agentSessionLinkPresentation";
-    pub const test_agentsExample: &str = "test.agentsExample";
-    pub const test_alternativeEditor: &str = "test.alternativeEditor";
-    pub const test_anotherNotebookSource: &str = "test.anotherNotebookSource";
-    pub const test_attachAppWindowScreenshot: &str = "test.attachAppWindowScreenshot";
-    pub const test_authentication: &str = "test.authentication";
-    pub const test_autoExperimentalSettings: &str = "test.autoExperimentalSettings";
-    pub const test_automatic: &str = "test.automatic";
-    pub const test_automation: &str = "test.automation";
-    pub const test_automation_agent: &str = "test.automation.agent";
-    pub const test_automation_executionMode: &str = "test.automation.executionMode";
-    pub const test_batchedAssignments: &str = "test.batchedAssignments";
-    pub const test_browser: &str = "test.browser";
-    pub const test_browserEditor: &str = "test.browserEditor";
-    pub const test_cancelledStartup: &str = "test.cancelledStartup";
-    pub const test_canvas: &str = "test.canvas";
-    pub const test_canvas_kusto: &str = "test.canvas.kusto";
-    pub const test_changes: &str = "test.changes";
-    pub const test_chatAction: &str = "test.chatAction";
-    pub const test_chatInputPicker: &str = "test.chatInputPicker";
-    pub const test_chatPartAnchor: &str = "test.chatPartAnchor";
-    pub const test_chatScheme: &str = "test.chatScheme";
-    pub const test_clippedView: &str = "test.clippedView";
-    pub const test_clippedViewPaneContainer: &str = "test.clippedViewPaneContainer";
-    pub const test_close: &str = "test.close";
-    pub const test_command: &str = "test.command";
-    pub const test_compareModels: &str = "test.compareModels";
-    pub const test_componentEditor: &str = "test.componentEditor";
-    pub const test_conditionalEditor: &str = "test.conditionalEditor";
-    pub const test_connect: &str = "test.connect";
-    pub const test_connectedTabs_newEditor: &str = "test.connectedTabs.newEditor";
-    pub const test_container: &str = "test.container";
-    pub const test_core_editorTitleAction: &str = "test.core.editorTitleAction";
-    pub const test_coreFiles: &str = "test.coreFiles";
-    pub const test_current: &str = "test.current";
-    pub const test_customScheme: &str = "test.customScheme";
-    pub const test_customView: &str = "test.customView";
-    pub const test_customizations: &str = "test.customizations";
-    pub const test_default: &str = "test.default";
-    pub const test_details: &str = "test.details";
-    pub const test_diffOnly: &str = "test.diffOnly";
-    pub const test_diffable: &str = "test.diffable";
-    pub const test_editor: &str = "test.editor";
-    pub const test_editorHeader_action: &str = "test.editorHeader.action";
-    pub const test_emptyGlob: &str = "test.emptyGlob";
-    pub const test_emptyGlobEditor: &str = "test.emptyGlobEditor";
-    pub const test_emptyRelative: &str = "test.emptyRelative";
-    pub const test_example: &str = "test.example";
-    pub const test_exclusiveDiff: &str = "test.exclusiveDiff";
-    pub const test_ext_disabledLayout: &str = "test.ext.disabledLayout";
-    pub const test_ext_dynamic: &str = "test.ext.dynamic";
-    pub const test_ext_editorTitleAction: &str = "test.ext.editorTitleAction";
-    pub const test_extension: &str = "test.extension";
-    pub const test_extension1: &str = "test.extension1";
-    pub const test_extension2: &str = "test.extension2";
-    pub const test_extensionContributedAction: &str = "test.extensionContributedAction";
-    pub const test_extensionFiles: &str = "test.extensionFiles";
-    pub const test_failure: &str = "test.failure";
-    pub const test_falsyAssignments: &str = "test.falsyAssignments";
-    pub const test_fileOnly: &str = "test.fileOnly";
-    pub const test_fileOnlySupport: &str = "test.fileOnlySupport";
-    pub const test_files: &str = "test.files";
-    pub const test_filterViewPaneContainer: &str = "test.filterViewPaneContainer";
-    pub const test_first: &str = "test.first";
-    pub const test_fooEditor: &str = "test.fooEditor";
-    pub const test_fooExtensionSupport: &str = "test.fooExtensionSupport";
-    pub const test_generateCommitMessage: &str = "test.generateCommitMessage";
-    pub const test_github: &str = "test.github";
-    pub const test_globalCustomization: &str = "test.globalCustomization";
-    pub const test_guardedCommand: &str = "test.guardedCommand";
-    pub const test_guided: &str = "test.guided";
-    pub const test_harnessPicker: &str = "test.harnessPicker";
-    pub const test_hiddenDefaults: &str = "test.hiddenDefaults";
-    pub const test_hideCanvasSession: &str = "test.hideCanvasSession";
-    pub const test_htmlEditor: &str = "test.htmlEditor";
-    pub const test_imagePreview: &str = "test.imagePreview";
-    pub const test_inbox: &str = "test.inbox";
-    pub const test_isolationOperation: &str = "test.isolationOperation";
-    pub const test_issue: &str = "test.issue";
-    pub const test_keepHunk: &str = "test.keepHunk";
-    pub const test_kernel: &str = "test.kernel";
-    pub const test_keyedExperimentalSettings: &str = "test.keyedExperimentalSettings";
-    pub const test_kusto: &str = "test.kusto";
-    pub const test_lateTool: &str = "test.lateTool";
-    pub const test_layout_debug: &str = "test.layout.debug";
-    pub const test_layout_default: &str = "test.layout.default";
-    pub const test_layout_review: &str = "test.layout.review";
-    pub const test_lazy: &str = "test.lazy";
-    pub const test_lazyTryout: &str = "test.lazyTryout";
-    pub const test_linkPresentation: &str = "test.linkPresentation";
-    pub const test_linkPresentations: &str = "test.linkPresentations";
-    pub const test_localViewOption: &str = "test.localViewOption";
-    pub const test_longLabel: &str = "test.longLabel";
-    pub const test_longWords: &str = "test.longWords";
-    pub const test_mainWindowSessionHost_editor: &str = "test.mainWindowSessionHost.editor";
-    pub const test_mainWindowSessionHost_input: &str = "test.mainWindowSessionHost.input";
-    pub const test_manage: &str = "test.manage";
-    pub const test_markdown: &str = "test.markdown";
-    pub const test_markdownAndTable: &str = "test.markdownAndTable";
-    pub const test_markdownEditor: &str = "test.markdownEditor";
-    pub const test_mergedViewPaneContainer: &str = "test.mergedViewPaneContainer";
-    pub const test_missingTarget: &str = "test.missingTarget";
-    pub const test_modalAction: &str = "test.modalAction";
-    pub const test_modalButton: &str = "test.modalButton";
-    pub const test_modePicker: &str = "test.modePicker";
-    pub const test_modelPicker: &str = "test.modelPicker";
-    pub const test_multiPriority: &str = "test.multiPriority";
-    pub const test_multiReg: &str = "test.multiReg";
-    pub const test_newSessionNavigation: &str = "test.newSessionNavigation";
-    pub const test_notDiffable: &str = "test.notDiffable";
-    pub const test_notebook: &str = "test.notebook";
-    pub const test_notebookSource: &str = "test.notebookSource";
-    pub const test_notice: &str = "test.notice";
-    pub const test_openFullOutput: &str = "test.openFullOutput";
-    pub const test_openSetting: &str = "test.openSetting";
-    pub const test_other: &str = "test.other";
-    pub const test_otherAgentsExample: &str = "test.otherAgentsExample";
-    pub const test_otherBell: &str = "test.otherBell";
-    pub const test_otherCustomView: &str = "test.otherCustomView";
-    pub const test_otherTryout: &str = "test.otherTryout";
-    pub const test_otherView: &str = "test.otherView";
-    pub const test_overriddenAutoExperimentalSettings: &str = "test.overriddenAutoExperimentalSettings";
-    pub const test_panel: &str = "test.panel";
-    pub const test_participant: &str = "test.participant";
-    pub const test_pause: &str = "test.pause";
-    pub const test_pdfEditor: &str = "test.pdfEditor";
-    pub const test_permissions: &str = "test.permissions";
-    pub const test_persistentFooterAction: &str = "test.persistentFooterAction";
-    pub const test_picker: &str = "test.picker";
-    pub const test_policyHelper: &str = "test.policyHelper";
-    pub const test_privateTour: &str = "test.privateTour";
-    pub const test_pullRequest: &str = "test.pullRequest";
-    pub const test_pullRequests: &str = "test.pullRequests";
-    pub const test_readmeEditor: &str = "test.readmeEditor";
-    pub const test_rebuildNotificationsMenu: &str = "test.rebuildNotificationsMenu";
-    pub const test_referenceAccessibleView: &str = "test.referenceAccessibleView";
-    pub const test_reject: &str = "test.reject";
-    pub const test_relative: &str = "test.relative";
-    pub const test_removeCanvasFromSidebar: &str = "test.removeCanvasFromSidebar";
-    pub const test_replaceWithFoo: &str = "test.replaceWithFoo";
-    pub const test_repositoryPicker: &str = "test.repositoryPicker";
-    pub const test_resolvedStartupExperimentalSettings: &str = "test.resolvedStartupExperimentalSettings";
-    pub const test_runMultiple: &str = "test.runMultiple";
-    pub const test_sample: &str = "test.sample";
-    pub const test_schemeOnlyEditor: &str = "test.schemeOnlyEditor";
-    pub const test_scopedCommand: &str = "test.scopedCommand";
-    pub const test_search: &str = "test.search";
-    pub const test_searchEditor: &str = "test.searchEditor";
-    pub const test_second: &str = "test.second";
-    pub const test_secondary: &str = "test.secondary";
-    pub const test_send: &str = "test.send";
-    pub const test_sendLater: &str = "test.sendLater";
-    pub const test_sequence: &str = "test.sequence";
-    pub const test_server: &str = "test.server";
-    pub const test_sessionAction: &str = "test.sessionAction";
-    pub const test_sessionTool: &str = "test.sessionTool";
-    pub const test_sessionWorkingDirectoryOperation: &str = "test.sessionWorkingDirectoryOperation";
-    pub const test_sessions: &str = "test.sessions";
-    pub const test_sessionsPart_other: &str = "test.sessionsPart.other";
-    pub const test_sessionsPart_recording: &str = "test.sessionsPart.recording";
-    pub const test_sidePanel: &str = "test.sidePanel";
-    pub const test_signIn: &str = "test.signIn";
-    pub const test_sizeLimitedEditor: &str = "test.sizeLimitedEditor";
-    pub const test_skills: &str = "test.skills";
-    pub const test_source: &str = "test.source";
-    pub const test_source2: &str = "test.source2";
-    pub const test_specificOptional: &str = "test.specificOptional";
-    pub const test_ssh: &str = "test.ssh";
-    pub const test_startupExperimentalSettings: &str = "test.startupExperimentalSettings";
-    pub const test_status: &str = "test.status";
-    pub const test_terminal: &str = "test.terminal";
-    pub const test_text: &str = "test.text";
-    pub const test_toggleSidePanel: &str = "test.toggleSidePanel";
-    pub const test_tryout: &str = "test.tryout";
-    pub const test_universalOptional: &str = "test.universalOptional";
-    pub const test_untitledOnly: &str = "test.untitledOnly";
-    pub const test_upgrade: &str = "test.upgrade";
-    pub const test_uploadFile: &str = "test.uploadFile";
-    pub const test_usePromo: &str = "test.usePromo";
-    pub const test_versionsPicker: &str = "test.versionsPicker";
-    pub const test_view: &str = "test.view";
-    pub const test_viewPaneContainer: &str = "test.viewPaneContainer";
-    pub const test_viewsService_container: &str = "test.viewsService.container";
-    pub const test_viewsService_openContainer: &str = "test.viewsService.openContainer";
-    pub const test_viewsService_titleAreaContainer: &str = "test.viewsService.titleAreaContainer";
-    pub const test_whitespaceGlob: &str = "test.whitespaceGlob";
-    pub const test_wiredStartupExperimentalSettings: &str = "test.wiredStartupExperimentalSettings";
-    pub const test2: &str = "test2";
     pub const testing_callStack_debug: &str = "testing.callStack.debug";
     pub const testing_callStack_run: &str = "testing.callStack.run";
     pub const testing_collapsePeekStack: &str = "testing.collapsePeekStack";
@@ -7190,7 +5765,6 @@ pub mod ID {
     pub const testing_stopContinuousRunFromExtension: &str = "testing.stopContinuousRunFromExtension";
     pub const testing_toggleInlineCoverage: &str = "testing.toggleInlineCoverage";
     pub const testing_toggleTestingPeekHistory: &str = "testing.toggleTestingPeekHistory";
-    pub const textLink_foreground: &str = "textLink.foreground";
     pub const themeUpdated_noThanks: &str = "themeUpdated.noThanks";
     pub const themeUpdated_tryItOut: &str = "themeUpdated.tryItOut";
     pub const timeline_compareSelected: &str = "timeline.compareSelected";
@@ -7198,7 +5772,6 @@ pub mod ID {
     pub const timeline_refresh: &str = "timeline.refresh";
     pub const timeline_showWorkspaceTimeline: &str = "timeline.showWorkspaceTimeline";
     pub const timeline_toggleFollowActiveEditor: &str = "timeline.toggleFollowActiveEditor";
-    pub const tip_agentMode: &str = "tip.agentMode";
     pub const tip_agentsWindow: &str = "tip.agentsWindow";
     pub const tip_attachFiles: &str = "tip.attachFiles";
     pub const tip_autoAcceptDelay: &str = "tip.autoAcceptDelay";
@@ -7209,26 +5782,16 @@ pub mod ID {
     pub const tip_createAgent: &str = "tip.createAgent";
     pub const tip_createPrompt: &str = "tip.createPrompt";
     pub const tip_createSkill: &str = "tip.createSkill";
-    pub const tip_customAgent: &str = "tip.customAgent";
-    pub const tip_customInstructions: &str = "tip.customInstructions";
     pub const tip_defaultPermissions: &str = "tip.defaultPermissions";
-    pub const tip_enable: &str = "tip.enable";
-    pub const tip_enabled: &str = "tip.enabled";
-    pub const tip_experiment: &str = "tip.experiment";
-    pub const tip_first: &str = "tip.first";
     pub const tip_forkConversation: &str = "tip.forkConversation";
     pub const tip_init: &str = "tip.init";
     pub const tip_mermaid: &str = "tip.mermaid";
     pub const tip_messageQueueing: &str = "tip.messageQueueing";
-    pub const tip_ordinary: &str = "tip.ordinary";
     pub const tip_planMode: &str = "tip.planMode";
-    pub const tip_second: &str = "tip.second";
     pub const tip_sendInBackground: &str = "tip.sendInBackground";
     pub const tip_sendLater: &str = "tip.sendLater";
-    pub const tip_skill: &str = "tip.skill";
     pub const tip_subagents: &str = "tip.subagents";
     pub const tip_switchToAuto: &str = "tip.switchToAuto";
-    pub const tip_test: &str = "tip.test";
     pub const tip_thinkingPhrases: &str = "tip.thinkingPhrases";
     pub const tip_troubleshoot: &str = "tip.troubleshoot";
     pub const tip_undoChanges: &str = "tip.undoChanges";
@@ -7240,10 +5803,6 @@ pub mod ID {
     pub const toolbar_toggle_pickReactions: &str = "toolbar.toggle.pickReactions";
     pub const toolbar_toggle_reaction: &str = "toolbar.toggle.reaction";
     pub const tree_toggleStickyScroll: &str = "tree.toggleStickyScroll";
-    pub const typescript_projectLoading: &str = "typescript.projectLoading";
-    pub const typescript_projectStatus: &str = "typescript.projectStatus";
-    pub const typescript_version: &str = "typescript.version";
-    pub const unrelated_shared: &str = "unrelated.shared";
     pub const unstartedSessionPrompt_copy: &str = "unstartedSessionPrompt.copy";
     pub const unstartedSessionPrompt_restore: &str = "unstartedSessionPrompt.restore";
     pub const update_cancelling: &str = "update.cancelling";
@@ -7260,17 +5819,8 @@ pub mod ID {
     pub const update_showUpdateInfo: &str = "update.showUpdateInfo";
     pub const update_showUpdateReleaseNotes: &str = "update.showUpdateReleaseNotes";
     pub const update_updating: &str = "update.updating";
-    pub const user_GitHub: &str = "user.GitHub";
-    pub const user_my_server: &str = "user.my-server";
-    pub const user_off: &str = "user.off";
-    pub const user_workspace_disabled: &str = "user.workspace-disabled";
     pub const variables_collapse: &str = "variables.collapse";
     pub const vendor_entry_template: &str = "vendor.entry.template";
-    pub const view_a: &str = "view.a";
-    pub const view_b: &str = "view.b";
-    pub const view_custom: &str = "view.custom";
-    pub const view_main: &str = "view.main";
-    pub const view_peer: &str = "view.peer";
     pub const views_moveViewDown: &str = "views.moveViewDown";
     pub const views_moveViewLeft: &str = "views.moveViewLeft";
     pub const views_moveViewRight: &str = "views.moveViewRight";
@@ -7283,23 +5833,13 @@ pub mod ID {
     pub const vs_actions_separator: &str = "vs.actions.separator";
     pub const vs_editor_contrib_zoneWidget: &str = "vs.editor.contrib.zoneWidget";
     pub const vs_editor_nullLanguage: &str = "vs.editor.nullLanguage";
-    pub const vscode_agent_host___env_file___project_shot_png: &str = "vscode-agent-host://env/file/-/project/shot.png";
-    pub const vscode_on_device_MAI_Code_1_1_Flash: &str = "vscode-on-device/MAI-Code-1.1-Flash";
-    pub const vscode_on_device_Qwen3_5_4B_Q4_K_M: &str = "vscode-on-device/Qwen3.5-4B-Q4-K-M";
-    pub const vscode_on_device_mai_code_1_1_flash: &str = "vscode-on-device/mai-code-1.1-flash";
     pub const vscode_agent_host_terminal: &str = "vscode.agent-host-terminal";
     pub const vscode_agentFeedback: &str = "vscode.agentFeedback";
     pub const vscode_agentMerge: &str = "vscode.agentMerge";
     pub const vscode_audioPreview: &str = "vscode.audioPreview";
     pub const vscode_automation: &str = "vscode.automation";
-    pub const vscode_byok_copilotcli_customendpoint_Example: &str = "vscode.byok/copilotcli/customendpoint/Example";
-    pub const vscode_byok_copilotcli_customendpoint_My_2FGroup: &str = "vscode.byok/copilotcli/customendpoint/My%2FGroup";
-    pub const vscode_byok_copilotcli_customendpoint_Other: &str = "vscode.byok/copilotcli/customendpoint/Other";
-    pub const vscode_byok_copilotcli_openai_Example: &str = "vscode.byok/copilotcli/openai/Example";
     pub const vscode_changes: &str = "vscode.changes";
-    pub const vscode_clickElement: &str = "vscode.clickElement";
-    pub const vscode_createJupyterNotebook: &str = "vscode.createJupyterNotebook";
-    pub const vscode_deleteAll: &str = "vscode.deleteAll";
+    pub const vscode_collapseView: &str = "vscode.collapseView";
     pub const vscode_diff: &str = "vscode.diff";
     pub const vscode_editorChat_start: &str = "vscode.editorChat.start";
     pub const vscode_executeCodeActionProvider: &str = "vscode.executeCodeActionProvider";
@@ -7330,6 +5870,7 @@ pub mod ID {
     pub const vscode_executeStructuralDiffProvider: &str = "vscode.executeStructuralDiffProvider";
     pub const vscode_executeTypeDefinitionProvider: &str = "vscode.executeTypeDefinitionProvider";
     pub const vscode_executeWorkspaceSymbolProvider: &str = "vscode.executeWorkspaceSymbolProvider";
+    pub const vscode_expandView: &str = "vscode.expandView";
     pub const vscode_experimental_editSession_continue: &str = "vscode.experimental.editSession.continue";
     pub const vscode_experimental_executeDeclarationProvider_recursive: &str = "vscode.experimental.executeDeclarationProvider_recursive";
     pub const vscode_experimental_executeDefinitionProvider_recursive: &str = "vscode.experimental.executeDefinitionProvider_recursive";
@@ -7338,16 +5879,11 @@ pub mod ID {
     pub const vscode_experimental_executeReferenceProvider: &str = "vscode.experimental.executeReferenceProvider";
     pub const vscode_experimental_executeTypeDefinitionProvider_recursive: &str = "vscode.experimental.executeTypeDefinitionProvider_recursive";
     pub const vscode_extensionPromptFileProvider: &str = "vscode.extensionPromptFileProvider";
-    pub const vscode_file: &str = "vscode.file";
     pub const vscode_getEditorLayout: &str = "vscode.getEditorLayout";
-    pub const vscode_implicit_file: &str = "vscode.implicit.file";
     pub const vscode_implicit_selection: &str = "vscode.implicit.selection";
-    pub const vscode_implicit_string: &str = "vscode.implicit.string";
     pub const vscode_markdown_editor: &str = "vscode.markdown.editor";
     pub const vscode_markdown_preview_editor: &str = "vscode.markdown.preview.editor";
     pub const vscode_menubar_separator: &str = "vscode.menubar.separator";
-    pub const vscode_model_router_copilotcli_daily: &str = "vscode.model-router/copilotcli/daily";
-    pub const vscode_model_router_copilotcli_review: &str = "vscode.model-router/copilotcli/review";
     pub const vscode_moveViews: &str = "vscode.moveViews";
     pub const vscode_newWindow: &str = "vscode.newWindow";
     pub const vscode_notebook_variable: &str = "vscode.notebook.variable";
@@ -7361,7 +5897,6 @@ pub mod ID {
     pub const vscode_prepareCallHierarchy: &str = "vscode.prepareCallHierarchy";
     pub const vscode_prepareRename: &str = "vscode.prepareRename";
     pub const vscode_prepareTypeHierarchy: &str = "vscode.prepareTypeHierarchy";
-    pub const vscode_problems: &str = "vscode.problems";
     pub const vscode_provideDocumentRangeSemanticTokens: &str = "vscode.provideDocumentRangeSemanticTokens";
     pub const vscode_provideDocumentRangeSemanticTokensLegend: &str = "vscode.provideDocumentRangeSemanticTokensLegend";
     pub const vscode_provideDocumentSemanticTokens: &str = "vscode.provideDocumentSemanticTokens";
@@ -7370,13 +5905,10 @@ pub mod ID {
     pub const vscode_provideOutgoingCalls: &str = "vscode.provideOutgoingCalls";
     pub const vscode_provideSubtypes: &str = "vscode.provideSubtypes";
     pub const vscode_provideSupertypes: &str = "vscode.provideSupertypes";
-    pub const vscode_readFile: &str = "vscode.readFile";
     pub const vscode_removeFromRecentlyOpened: &str = "vscode.removeFromRecentlyOpened";
     pub const vscode_resolveNotebookContentProviders: &str = "vscode.resolveNotebookContentProviders";
     pub const vscode_revealTest: &str = "vscode.revealTest";
     pub const vscode_revealTestInExplorer: &str = "vscode.revealTestInExplorer";
-    pub const vscode_runTask: &str = "vscode.runTask";
-    pub const vscode_runTests: &str = "vscode.runTests";
     pub const vscode_runTestsById: &str = "vscode.runTestsById";
     pub const vscode_selection: &str = "vscode.selection";
     pub const vscode_setEditorLayout: &str = "vscode.setEditorLayout";
@@ -7384,12 +5916,11 @@ pub mod ID {
     pub const vscode_stopContinuousTestRun: &str = "vscode.stopContinuousTestRun";
     pub const vscode_testing_getControllersWithTests: &str = "vscode.testing.getControllersWithTests";
     pub const vscode_testing_getTestsInFile: &str = "vscode.testing.getTestsInFile";
-    pub const vscode_toolSearch: &str = "vscode.toolSearch";
+    pub const vscode_toggleViewExpansion: &str = "vscode.toggleViewExpansion";
     pub const vscode_videoPreview: &str = "vscode.videoPreview";
     pub const vscode_vscode_theme_seti_vs_seti: &str = "vscode.vscode-theme-seti-vs-seti";
     pub const walkthroughs_selectStep: &str = "walkthroughs.selectStep";
     pub const watch_collapse: &str = "watch.collapse";
-    pub const web_nav: &str = "web.nav";
     pub const welcome_banner: &str = "welcome.banner";
     pub const welcome_goBack: &str = "welcome.goBack";
     pub const welcome_markStepComplete: &str = "welcome.markStepComplete";
@@ -7446,18 +5977,14 @@ pub mod ID {
     pub const workbench_action_agentSessions_separateTestFiles: &str = "workbench.action.agentSessions.separateTestFiles";
     pub const workbench_action_agentSessions_setChangesListViewMode: &str = "workbench.action.agentSessions.setChangesListViewMode";
     pub const workbench_action_agentSessions_setChangesTreeViewMode: &str = "workbench.action.agentSessions.setChangesTreeViewMode";
-    pub const workbench_action_agentSessions_setSessionActivityBarPosition_docked: &str = "workbench.action.agentSessions.setSessionActivityBarPosition.docked";
-    pub const workbench_action_agentSessions_setSessionActivityBarPosition_floating: &str = "workbench.action.agentSessions.setSessionActivityBarPosition.floating";
     pub const workbench_action_agentSessions_showMainEditorPart: &str = "workbench.action.agentSessions.showMainEditorPart";
     pub const workbench_action_agentSessions_showPinnedCanvasSessionInList: &str = "workbench.action.agentSessions.showPinnedCanvasSessionInList";
     pub const workbench_action_agentSessions_swapChatAndSidePanelWidths: &str = "workbench.action.agentSessions.swapChatAndSidePanelWidths";
-    pub const workbench_action_agentSessions_toggleAutoHideSessionsList: &str = "workbench.action.agentSessions.toggleAutoHideSessionsList";
     pub const workbench_action_agentSessions_toggleCanvasPinnedToSidebar: &str = "workbench.action.agentSessions.toggleCanvasPinnedToSidebar";
     pub const workbench_action_agentSessions_toggleDetails: &str = "workbench.action.agentSessions.toggleDetails";
     pub const workbench_action_agentSessions_toggleDiffEditorWordWrap: &str = "workbench.action.agentSessions.toggleDiffEditorWordWrap";
     pub const workbench_action_agentSessions_toggleEditorWordWrap: &str = "workbench.action.agentSessions.toggleEditorWordWrap";
     pub const workbench_action_agentSessions_toggleFloatingDetails: &str = "workbench.action.agentSessions.toggleFloatingDetails";
-    pub const workbench_action_agentSessions_togglePanelAlignment: &str = "workbench.action.agentSessions.togglePanelAlignment";
     pub const workbench_action_agentSessions_toggleSessionActivityBar: &str = "workbench.action.agentSessions.toggleSessionActivityBar";
     pub const workbench_action_agentSessions_toggleSessionActivityBarFixedColumn: &str = "workbench.action.agentSessions.toggleSessionActivityBarFixedColumn";
     pub const workbench_action_agentSessions_toggleSessionActivityBarLayoutActions: &str = "workbench.action.agentSessions.toggleSessionActivityBarLayoutActions";
@@ -7475,8 +6002,6 @@ pub mod ID {
     pub const workbench_action_agentsView_newSessionInSameFolder: &str = "workbench.action.agentsView.newSessionInSameFolder";
     pub const workbench_action_agentsView_toggleChatPart: &str = "workbench.action.agentsView.toggleChatPart";
     pub const workbench_action_agentsWindowExtensions_backToList: &str = "workbench.action.agentsWindowExtensions.backToList";
-    pub const workbench_action_alignPanelCenter: &str = "workbench.action.alignPanelCenter";
-    pub const workbench_action_alignPanelJustify: &str = "workbench.action.alignPanelJustify";
     pub const workbench_action_alignQuickInputCenter: &str = "workbench.action.alignQuickInputCenter";
     pub const workbench_action_alignQuickInputTop: &str = "workbench.action.alignQuickInputTop";
     pub const workbench_action_alternativeAcceptSelectedQuickOpenItem: &str = "workbench.action.alternativeAcceptSelectedQuickOpenItem";
@@ -7553,8 +6078,6 @@ pub mod ID {
     pub const workbench_action_chat_copyImagePath: &str = "workbench.action.chat.copyImagePath";
     pub const workbench_action_chat_copyItem: &str = "workbench.action.chat.copyItem";
     pub const workbench_action_chat_copyKatexMathSource: &str = "workbench.action.chat.copyKatexMathSource";
-    pub const workbench_action_chat_copyLink: &str = "workbench.action.chat.copyLink";
-    pub const workbench_action_chat_copyResponse: &str = "workbench.action.chat.copyResponse";
     pub const workbench_action_chat_copySessionLink: &str = "workbench.action.chat.copySessionLink";
     pub const workbench_action_chat_createPlugin: &str = "workbench.action.chat.createPlugin";
     pub const workbench_action_chat_debugAgentHostInDevTools: &str = "workbench.action.chat.debugAgentHostInDevTools";
@@ -7716,7 +6239,6 @@ pub mod ID {
     pub const workbench_action_chat_save_as_agent: &str = "workbench.action.chat.save-as-agent";
     pub const workbench_action_chat_save_as_instructions: &str = "workbench.action.chat.save-as-instructions";
     pub const workbench_action_chat_save_as_prompt: &str = "workbench.action.chat.save-as-prompt";
-    pub const workbench_action_chat_saveResources: &str = "workbench.action.chat.saveResources";
     pub const workbench_action_chat_selectSpeechToTextMicrophone: &str = "workbench.action.chat.selectSpeechToTextMicrophone";
     pub const workbench_action_chat_sendPendingImmediately: &str = "workbench.action.chat.sendPendingImmediately";
     pub const workbench_action_chat_sendToNewChat: &str = "workbench.action.chat.sendToNewChat";
@@ -8134,7 +6656,6 @@ pub mod ID {
     pub const workbench_action_output_addCompoundLog: &str = "workbench.action.output.addCompoundLog";
     pub const workbench_action_output_remove: &str = "workbench.action.output.remove";
     pub const workbench_action_output_toggleOutput: &str = "workbench.action.output.toggleOutput";
-    pub const workbench_action_panel_align: &str = "workbench.action.panel.align";
     pub const workbench_action_panel_toggleShowLabels: &str = "workbench.action.panel.toggleShowLabels";
     pub const workbench_action_pauseSocketWriting: &str = "workbench.action.pauseSocketWriting";
     pub const workbench_action_pinEditor: &str = "workbench.action.pinEditor";
@@ -8286,7 +6807,6 @@ pub mod ID {
     pub const workbench_action_terminal_chat_focusTerminalByExecutionId: &str = "workbench.action.terminal.chat.focusTerminalByExecutionId";
     pub const workbench_action_terminal_chat_focusTerminalById: &str = "workbench.action.terminal.chat.focusTerminalById";
     pub const workbench_action_terminal_goToRecentDirectory: &str = "workbench.action.terminal.goToRecentDirectory";
-    pub const workbench_action_terminal_newWithProfile: &str = "workbench.action.terminal.newWithProfile";
     pub const workbench_action_terminal_openNativeConsole: &str = "workbench.action.terminal.openNativeConsole";
     pub const workbench_action_terminal_runRecentCommand: &str = "workbench.action.terminal.runRecentCommand";
     pub const workbench_action_terminal_toggleTerminal: &str = "workbench.action.terminal.toggleTerminal";
@@ -8618,6 +7138,7 @@ pub mod ID {
     pub const workbench_contrib_externalUriResolver: &str = "workbench.contrib.externalUriResolver";
     pub const workbench_contrib_fileEditorWorkingCopyEditorHandler: &str = "workbench.contrib.fileEditorWorkingCopyEditorHandler";
     pub const workbench_contrib_fileUriLabel: &str = "workbench.contrib.fileUriLabel";
+    pub const workbench_contrib_findFilesIgnoreSettingMigration: &str = "workbench.contrib.findFilesIgnoreSettingMigration";
     pub const workbench_contrib_folderLocationPersistence: &str = "workbench.contrib.folderLocationPersistence";
     pub const workbench_contrib_folderLocationStatusBar: &str = "workbench.contrib.folderLocationStatusBar";
     pub const workbench_contrib_folderLocationTitleBadge: &str = "workbench.contrib.folderLocationTitleBadge";
@@ -8782,7 +7303,6 @@ pub mod ID {
     pub const workbench_contrib_sessionWorkspacesExperimentTrigger: &str = "workbench.contrib.sessionWorkspacesExperimentTrigger";
     pub const workbench_contrib_sessions_activeSessionActionContextKeys: &str = "workbench.contrib.sessions.activeSessionActionContextKeys";
     pub const workbench_contrib_sessions_changesActivity: &str = "workbench.contrib.sessions.changesActivity";
-    pub const workbench_contrib_sessions_changesHeaderChangesetOperation_commit: &str = "workbench.contrib.sessions.changesHeaderChangesetOperation.commit";
     pub const workbench_contrib_sessions_changesHeaderChangesetOperationsAction: &str = "workbench.contrib.sessions.changesHeaderChangesetOperationsAction";
     pub const workbench_contrib_sessions_changesMultiDiffSourceResolver: &str = "workbench.contrib.sessions.changesMultiDiffSourceResolver";
     pub const workbench_contrib_sessions_changesStatsCache: &str = "workbench.contrib.sessions.changesStatsCache";
@@ -8949,7 +7469,6 @@ pub mod ID {
     pub const workbench_debug_viewlet_action_viewMemory: &str = "workbench.debug.viewlet.action.viewMemory";
     pub const workbench_debug_watchExpressionsView: &str = "workbench.debug.watchExpressionsView";
     pub const workbench_debug_welcome: &str = "workbench.debug.welcome";
-    pub const workbench_dialog_choice_0: &str = "workbench.dialog.choice.0";
     pub const workbench_editSessions_actions_delete: &str = "workbench.editSessions.actions.delete";
     pub const workbench_editSessions_actions_deleteAll: &str = "workbench.editSessions.actions.deleteAll";
     pub const workbench_editSessions_actions_resetAuth: &str = "workbench.editSessions.actions.resetAuth";
@@ -9173,7 +7692,6 @@ pub mod ID {
     pub const workbench_notebook_layout_webview_reset: &str = "workbench.notebook.layout.webview.reset";
     pub const workbench_notebook_variables: &str = "workbench.notebook.variables";
     pub const workbench_panel_chat_updateRequired: &str = "workbench.panel.chat.updateRequired";
-    pub const workbench_panel_chat_view_copilot: &str = "workbench.panel.chat.view.copilot";
     pub const workbench_panel_comments: &str = "workbench.panel.comments";
     pub const workbench_panel_markers: &str = "workbench.panel.markers";
     pub const workbench_panel_markers_view: &str = "workbench.panel.markers.view";
@@ -9193,8 +7711,6 @@ pub mod ID {
     pub const workbench_profiles_actions_manageProfiles: &str = "workbench.profiles.actions.manageProfiles";
     pub const workbench_profiles_actions_resetWorkspaces: &str = "workbench.profiles.actions.resetWorkspaces";
     pub const workbench_remote_action_closeUnusedPorts: &str = "workbench.remote.action.closeUnusedPorts";
-    pub const workbench_remoteTunnel_actions_turnOff: &str = "workbench.remoteTunnel.actions.turnOff";
-    pub const workbench_remoteTunnel_actions_turnOn: &str = "workbench.remoteTunnel.actions.turnOn";
     pub const workbench_runtimeExtensions_input: &str = "workbench.runtimeExtensions.input";
     pub const workbench_scm: &str = "workbench.scm";
     pub const workbench_scm_action_focusNextInput: &str = "workbench.scm.action.focusNextInput";
@@ -9245,7 +7761,6 @@ pub mod ID {
     pub const workbench_userDataSync_actions_turnOn: &str = "workbench.userDataSync.actions.turnOn";
     pub const workbench_view_agentSessions_changes: &str = "workbench.view.agentSessions.changes";
     pub const workbench_view_agentSessions_changesContainer: &str = "workbench.view.agentSessions.changesContainer";
-    pub const workbench_view_agents: &str = "workbench.view.agents";
     pub const workbench_view_debug: &str = "workbench.view.debug";
     pub const workbench_view_editSessions: &str = "workbench.view.editSessions";
     pub const workbench_view_explorer: &str = "workbench.view.explorer";
@@ -9287,14 +7802,6 @@ pub mod ID {
     pub const workbench_views_sync_conflicts: &str = "workbench.views.sync.conflicts";
     pub const workench_action_disableEmptyEditorHint: &str = "workench.action.disableEmptyEditorHint";
     pub const workench_action_disableTerminalInitialHint: &str = "workench.action.disableTerminalInitialHint";
-    pub const workspace_dot_mcp_0: &str = "workspace-dot-mcp.0";
-    pub const workspace_dot_mcp_0_disabled: &str = "workspace-dot-mcp.0.disabled";
-    pub const workspace_dot_mcp_0_root: &str = "workspace-dot-mcp.0.root";
-    pub const workspace_dot_mcp_0_same: &str = "workspace-dot-mcp.0.same";
-    pub const workspace_dot_mcp_1_same: &str = "workspace-dot-mcp.1.same";
-    pub const workspace_dot_mcp_2: &str = "workspace-dot-mcp.2";
-    pub const workspace_file____user_AgentsWorkspaces_Agents_code_workspace: &str = "workspace:file:///user/AgentsWorkspaces/Agents.code-workspace";
-    pub const workspace_file____user_AgentsWorkspaces_Empty_code_workspace: &str = "workspace:file:///user/AgentsWorkspaces/Empty.code-workspace";
     pub const workspaceEditor_addFolder: &str = "workspaceEditor.addFolder";
     pub const workspaceEditor_removeFolder: &str = "workspaceEditor.removeFolder";
     pub const workspaceEditor_setDefaultFolder: &str = "workspaceEditor.setDefaultFolder";
@@ -9304,14 +7811,9 @@ pub mod ID {
     pub const workspacePicker_sessionWorkspace_edit: &str = "workspacePicker.sessionWorkspace.edit";
     pub const workspacePicker_sessionWorkspace_openInEditor: &str = "workspacePicker.sessionWorkspace.openInEditor";
     pub const workspacePicker_sessionWorkspace_remove: &str = "workspacePicker.sessionWorkspace.remove";
-    pub const workspacePicker_workspace_0: &str = "workspacePicker.workspace.0";
-    pub const workspacePicker_workspace_1: &str = "workspacePicker.workspace.1";
-    pub const workspacePicker_workspace_2: &str = "workspacePicker.workspace.2";
     pub const workspaces_dontPromptToOpen: &str = "workspaces.dontPromptToOpen";
     pub const worktreeCleanup_filterMachine: &str = "worktreeCleanup.filterMachine";
     pub const worktreeCleanup_filterWorkspace: &str = "worktreeCleanup.filterWorkspace";
-    pub const wscfg_srv: &str = "wscfg.srv";
-    pub const wsdot_srv: &str = "wsdot.srv";
     pub const wsl_openDocs: &str = "wsl.openDocs";
     pub const _remote_forwardedPorts: &str = "~remote.forwardedPorts";
     pub const _remote_forwardedPortsContainer: &str = "~remote.forwardedPortsContainer";

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true only for `Clipboard.Read` and
-//!   `Clipboard.Write`.
+//! - `Matches(&str) -> bool`: true only for the methods generated
+//!   `EffectClaims::Claims("Clipboard")` lists (currently `Clipboard.Read` and
+//!   `Clipboard.Write`); the list is derived, not hand-listed here.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the read or write effect.
 //! - Both directions MUST run `arboard` inside `spawn_blocking` so a
@@ -20,11 +21,7 @@
 /// Returns `true` when `MethodName` is `Clipboard.Read` or
 /// `Clipboard.Write`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"Clipboard.Read" | "Clipboard.Write" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Clipboard").contains(&MethodName)
 }
 
 use serde_json::{Value, json};

@@ -19,7 +19,9 @@
 //!   output.
 
 /// Returns `true` when `MethodName` is `$gitExec`.
-pub fn Matches(MethodName:&str) -> bool { MethodName == "$gitExec" }
+pub fn Matches(MethodName:&str) -> bool {
+	crate::EffectClaims::Claims("Git").contains(&MethodName)
+}
 
 use std::time::Duration;
 

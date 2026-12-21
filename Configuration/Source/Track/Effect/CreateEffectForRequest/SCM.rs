@@ -24,9 +24,7 @@
 /// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
 /// starts with `$scm:`.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName == "vscode.diff"
-		|| MethodName == "$scm:openDiff"
-		|| MethodName.starts_with("$scm:")
+	crate::EffectClaims::Matches("SCM", MethodName)
 }
 
 use std::sync::Arc;

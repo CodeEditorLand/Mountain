@@ -23,11 +23,7 @@
 /// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
 /// `Search.TextSearch`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"findFiles" | "findTextInFiles" | "Search.TextSearch" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("Search").contains(&MethodName)
 }
 
 use std::sync::Arc;

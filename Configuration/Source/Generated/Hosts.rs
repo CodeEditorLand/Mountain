@@ -21,12 +21,8 @@
 Table! {
 	Table = Hosts,
 	Tuple = (&str, &str, &str),
-	Digest = "4ab9c2f6cf2f407c9d2abfd2d879f78bb70ff80d13b0e535a33360786b32a4ef",
+	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 	Lookup = Known,
 	Rows = [
-		("Node", "Element/Rest/Target/Microsoft/VSCode", ""),
-		("Sky", "/Static/Application", ""),
-		("Tauri", "Contents/Resources", ""),
-		("Tauri-Embed", "Contents/Resources", "../Sky/Target"),
 	],
 }

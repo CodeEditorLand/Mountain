@@ -26,22 +26,7 @@
 /// Returns `true` when `MethodName` is a `FileSystem.*` method or one of the
 /// folded aliases `openDocument`, `readFile` and `stat`.
 pub fn Matches(MethodName:&str) -> bool {
-	match MethodName {
-		"FileSystem.ReadFile"
-		| "FileSystem.WriteFile"
-		| "FileSystem.ReadDirectory"
-		| "FileSystem.Stat"
-		| "FileSystem.CreateDirectory"
-		| "FileSystem.Delete"
-		| "FileSystem.Rename"
-		| "FileSystem.Copy"
-		// Aliases folded from FileReadAlias to eliminate duplicate cold-path checks.
-		| "openDocument"
-		| "readFile"
-		| "stat" => true,
-
-		_ => false,
-	}
+	crate::EffectClaims::Claims("FileSystem").contains(&MethodName)
 }
 
 use std::sync::Arc;
