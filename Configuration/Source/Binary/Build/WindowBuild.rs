@@ -6,10 +6,10 @@
 //!   Result<WebviewWindow<Wry>, Box<dyn Error>>`: builds the hidden `main`
 //!   webview window at the route's initial target (`WebviewUrl::App` for
 //!   `Workbench=Embedded`, the vanilla server URL for `Workbench=Server`,
-//!   otherwise the localhost URL), installs the diagnostic, Cmd+Z/Cmd+Y and
-//!   titlebar drag-region initialization scripts, applies the macOS overlay
-//!   titlebar or Windows/Linux borderless decoration, and enables devtools
-//!   hooks when `Inspect` or `DebugServer` is set in debug builds.
+//!   otherwise the localhost URL), installs the diagnostic and Cmd+Z/Cmd+Y
+//!   initialization scripts, applies the macOS overlay titlebar or
+//!   Windows/Linux borderless decoration, and enables devtools hooks when
+//!   `Inspect` or `DebugServer` is set in debug builds.
 //! - `FolderQuery() -> String`: returns `folder=<encoded>` from
 //!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
 //!   `Route::Initial_URL` turns it into the route-specific URL.
@@ -153,56 +153,6 @@ pub fn WindowBuild(
 				if (e.key === 'y' || e.key === 'Y') { e.preventDefault(); }
 			}
 		}, true);
-	})();"#)
-			// Tauri drag-region bridge. The VS Code workbench draws its custom
-			// titlebar with `.titlebar-drag-region` and relies on Electron's
-			// `-webkit-app-region: drag` CSS to move the window; WKWebView
-			// ignores that property, so the titlebar is inert. Tauri's own
-			// window plugin (scripts/drag.js) already listens for
-			// `data-tauri-drag-region` and calls `plugin:window|start_dragging`
-			// (plus double-click maximize on macOS), so stamp that attribute
-			// on every drag-region element as the workbench mounts or
-			// recreates it. The observer runs in every route (Server, Static,
-			// Embedded, Sky) because the workbench DOM is owned by whichever
-			// origin the window loads.
-			.initialization_script(r#"(function() {
-		if (window.__MOUNTAIN_DRAG_REGION__) { return; }
-		window.__MOUNTAIN_DRAG_REGION__ = true;
-
-		const ATTRIBUTE = 'data-tauri-drag-region';
-		const SELECTOR = '.titlebar-drag-region';
-
-		const Stamp = (Node) => {
-			try {
-				if (!Node || Node.nodeType !== 1) { return; }
-				if (Node.matches && Node.matches(SELECTOR)) {
-					Node.setAttribute(ATTRIBUTE, '');
-				}
-				if (Node.querySelectorAll) {
-					const Found = Node.querySelectorAll(SELECTOR);
-					for (let Index = 0; Index < Found.length; Index++) {
-						Found[Index].setAttribute(ATTRIBUTE, '');
-					}
-				}
-			} catch {}
-		};
-
-		const Observer = new MutationObserver((Records) => {
-			for (const Record of Records) {
-				for (const Added of Record.addedNodes) { Stamp(Added); }
-			}
-		});
-
-		const Start = () => {
-			Stamp(document);
-			Observer.observe(document, { childList: true, subtree: true });
-		};
-
-		if (document.readyState === 'loading') {
-			document.addEventListener('DOMContentLoaded', Start, { once: true });
-		} else {
-			Start();
-		}
 	})();"#)
 			.zoom_hotkeys_enabled(true)
 			.browser_extensions_enabled(false)
