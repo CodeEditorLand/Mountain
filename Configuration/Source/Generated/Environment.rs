@@ -19,15 +19,16 @@
 //   `Network*` rows.
 //
 pub const ALL: &[(&str, &str)] = &[
-    ("Boot", "false"),
+    ("Boot", "true"),
     ("Capture", "true"),
     ("Disable", "false"),
     ("Emit", "true"),
     ("Install", "true"),
     ("NetworkCocoonPort", "50052"),
     ("NetworkMountainPort", "50051"),
-    ("Pack", ""),
+    ("Pack", "workbench"),
     ("Pipe", "http://127.0.0.1:4318"),
+    ("Product", "Static"),
     ("ProductApplicationName", "fiddee"),
     ("ProductCommit", "dev"),
     ("ProductDataFolderName", ".fiddee"),

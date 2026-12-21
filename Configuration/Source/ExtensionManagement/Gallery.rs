@@ -35,9 +35,6 @@ use std::{
 
 use serde_json::{Value, json};
 
-/// The registry root the workbench's gallery manifest names.
-const Service:&str = "https://open-vsx.org/api";
-
 /// The one HTTP client: one connection pool across gallery calls.
 fn Client() -> Result<&'static reqwest::Client, String> {
 	static Shared:OnceLock<reqwest::Client> = OnceLock::new();
@@ -176,8 +173,11 @@ pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
 	}
 
-	let mut Endpoint = url::Url::parse(&format!("{Service}/-/search"))
-		.map_err(|Error| format!("gallery: invalid search URL: {Error}"))?;
+	let mut Endpoint = url::Url::parse(&format!(
+		"{}/-/search",
+		Common::Probe::Gallery::Service
+	))
+	.map_err(|Error| format!("gallery: invalid search URL: {Error}"))?;
 
 	Endpoint
 		.query_pairs_mut()
@@ -242,7 +242,10 @@ pub async fn Query(IDs:&[String]) -> Result<Vec<Value>, String> {
 		};
 
 		let Response = Client()?
-			.get(format!("{Service}/{Publisher}/{Name}"))
+			.get(format!(
+				"{}/{Publisher}/{Name}",
+				Common::Probe::Gallery::Service
+			))
 			.send()
 			.await
 			.map_err(|Error| {
@@ -295,9 +298,20 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 	};
 
 	let MetaURL = match Version.trim().is_empty() {
-		true => format!("{Service}/{Publisher}/{Name}/latest"),
+		true => {
+			format!(
+				"{}/{Publisher}/{Name}/latest",
+				Common::Probe::Gallery::Service
+			)
+		},
 
-		false => format!("{Service}/{Publisher}/{Name}/{}", Version.trim()),
+		false => {
+			format!(
+				"{}/{Publisher}/{Name}/{}",
+				Common::Probe::Gallery::Service,
+				Version.trim()
+			)
+		},
 	};
 
 	let Response = Client()?.get(&MetaURL).send().await.map_err(|Error| {
