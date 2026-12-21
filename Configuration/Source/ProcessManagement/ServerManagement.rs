@@ -4,7 +4,10 @@
 //!
 //! - `Resolve_Serve_Script(ApplicationHandle: &AppHandle) -> Result<PathBuf,
 //!   Error_Common::Enum>`: returns the first existing candidate among the Tauri
-//!   resource path, executable-relative dev paths and cwd-relative paths for
+//!   resource path, executable-relative dev paths (including a walk-up from
+//!   the executable to the monorepo root probing
+//!   `Element/Rest/Target/Microsoft/VSCode/serve.js` and
+//!   `Rest/Target/Microsoft/VSCode/serve.js`) and cwd-relative paths for
 //!   `Rest/Target/Microsoft/VSCode/serve.js`; refuses a missing entry with
 //!   `FileSystemNotFound` naming the tried paths and the build command.
 //! - `Port() -> u16`: `LandServerPort` when set and parseable, else a free
@@ -114,6 +117,27 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 			Candidates.push(
 				Dir.join("../Resources/Rest/Target/Microsoft/VSCode/serve.js"),
 			);
+
+			// Walk up from the executable (bundle `.app/Contents/MacOS` or
+			// `Land/Target/<profile>`) to the monorepo root and probe the
+			// Element-relative Rest tree there.
+			let mut Ancestor = Some(Dir);
+
+			for _ in 0..10 {
+				let Some(At) = Ancestor else {
+					break;
+				};
+
+				Candidates.push(
+					At.join("Element/Rest/Target/Microsoft/VSCode/serve.js"),
+				);
+
+				Candidates.push(
+					At.join("Rest/Target/Microsoft/VSCode/serve.js"),
+				);
+
+				Ancestor = At.parent();
+			}
 		}
 	}
 
