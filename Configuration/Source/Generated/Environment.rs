@@ -28,6 +28,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("NetworkMountainPort", "50051"),
     ("Pack", ""),
     ("Pipe", "http://127.0.0.1:4318"),
+    ("Product", "Static"),
     ("ProductApplicationName", "fiddee"),
     ("ProductCommit", "dev"),
     ("ProductDataFolderName", ".fiddee"),
