@@ -1,3 +1,10 @@
+# =============================================================================
+# Git Ignore Configuration for Mountain/gen/apple
+# =============================================================================
+
+# Xcode user state
 xcuserdata/
+
+# Build output and external dependencies
 build/
 Externals/

@@ -1,22 +1,46 @@
 # =============================================================================
 # Git Ignore Configuration for Mountain
 # =============================================================================
-# This file tells Git which files to ignore.
-# Some patterns are "negated" (!) to re-include files that were excluded.
-#
-# IMPORTANT: GitHub has a 100MB hard limit per file. Even with LFS, files
-# over 100MB CANNOT be pushed. Use GitHub Releases for distribution.
-# =============================================================================
 
-# Prevent accidental commits of editor/refactor backup files
+# Build output
+/Target/
+Cargo.lock
+.turbo/
+
+# Rust formatter backup files
+*.rs.bk
+
+# Backup files
 *.backup
 
-# Ignore everything in Target by default
-/Target/*
-
-# ------------------------------ Documentation ------------------------------
+# Documentation build output (Documentation/Rust cargo target directory)
 Documentation/Rust/debug
 Documentation/Rust/release
 Documentation/Rust/.rustc_info.json
 Documentation/Rust/.rustdoc_fingerprint.json
 Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

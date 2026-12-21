@@ -1,19 +1,31 @@
-*.iml
+# =============================================================================
+# Git Ignore Configuration for Mountain/gen/android
+# =============================================================================
+
+# Android Gradle build output
 .gradle
+build
+/captures
+.externalNativeBuild
+.cxx
+
+# Local and signing properties (never commit)
 /local.properties
+local.properties
+key.properties
+
+# Generated Tauri Gradle files
+/.tauri
+/tauri.settings.gradle
+
+# IDE
+*.iml
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-key.properties
 
-/.tauri
-/tauri.settings.gradle
+# OS
+.DS_Store
