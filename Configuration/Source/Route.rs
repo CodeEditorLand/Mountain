@@ -984,6 +984,39 @@ pub fn Uses_Shims(Route:&Struct) -> bool {
 	)
 }
 
+/// Cargo features a build must enable to serve `Route`'s branches.
+///
+/// Maps the route's runtime decisions onto the `Route*` compilation gates so a
+/// build-matrix profile can pass exactly the features its route executes:
+/// `Server_Branch` → `RouteServer`, `Opens_Window` → `RouteWindow`,
+/// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIpc`,
+/// `Spawns_Cocoon` → `RouteCocoon`.
+pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
+	let mut Features:Vec<&'static str> = Vec::new();
+
+	if Server_Branch(Route) {
+		Features.push("RouteServer");
+	}
+
+	if Opens_Window(Route) {
+		Features.push("RouteWindow");
+	}
+
+	if Embedded_Branch(Route) {
+		Features.push("RouteEmbedded");
+	}
+
+	if Uses_Channel_Server(Route) {
+		Features.push("RouteIpc");
+	}
+
+	if Spawns_Cocoon(Route) {
+		Features.push("RouteCocoon");
+	}
+
+	Features
+}
+
 /// Whether the route needs Mountain's localhost HTTP plugin (`Shell=Tauri`
 /// with `Static`, `Sky` or `Bundled` workbench); `Embedded` loads Tauri assets,
 /// `Server` loads the Node server URL, and Browser/Node/Electron shells have no
