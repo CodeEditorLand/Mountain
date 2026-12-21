@@ -254,7 +254,12 @@ pub fn Fn<R:Runtime>(
 
 	Try!(Debug);
 
-	Try!(SCM);
+	// Generated routing: `EffectClaims::Domain` names the domain whose
+	// reflected claim accepts the method; SCM's `$scm:`/`vscode.diff` claims
+	// overlap no other domain, so the generated lookup is exact.
+	if crate::EffectClaims::Domain(MethodName) == Some("SCM") {
+		Try!(SCM);
+	}
 
 	Try!(Workspace);
 
