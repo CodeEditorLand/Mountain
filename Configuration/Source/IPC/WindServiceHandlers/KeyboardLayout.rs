@@ -92,6 +92,12 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+	if Command == "keyboardLayout:setWaylandKeymapDefault" {
+		// Wayland-only Electron-main setting: acknowledged as a no-op on
+		// every other platform (macOS/Windows have no Wayland keymap).
+		return Some(Ok(Value::Null));
+	}
+
 	if Command != "keyboardLayout:getKeyboardLayoutData" {
 		return None;
 	}

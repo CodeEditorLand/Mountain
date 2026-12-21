@@ -472,7 +472,13 @@ pub fn AppLifecycleSetup(
 
 		let AppDataDir = M!(PathResolver.app_data_dir() |> Default);
 
-		let LogDir = M!(PathResolver.app_log_dir() |> Default);
+		// Same path InitializationData publishes as `logsPath`
+		// (`<app_data_dir>/logs/<session stamp>`): the workbench writes and
+		// stats under it, so the created `window1` dir must live there, not in
+		// Tauri's `app_log_dir()`.
+		let LogDir = AppDataDir
+			.join("logs")
+			.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 		let HomeDir = M!(PathResolver.home_dir() |> Default);
 

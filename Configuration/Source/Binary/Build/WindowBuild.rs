@@ -253,7 +253,14 @@ pub fn WindowBuild(
 				});
 
 				window.addEventListener("unhandledrejection", function(event) {
-					pushLog("error", ["Unhandled rejection: " + String(event.reason)]);
+					var Reason = event.reason;
+
+					var Detail =
+						Reason && Reason.stack
+							? String(Reason) + "\n" + Reason.stack
+							: String(Reason);
+
+					pushLog("error", ["Unhandled rejection: " + Detail]);
 				});
 
 				window.addEventListener("securitypolicyviolation", function(event) {

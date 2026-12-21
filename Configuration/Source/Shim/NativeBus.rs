@@ -151,6 +151,13 @@ async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 
 	dev_log!("nativebus", "file:write {} ({} bytes)", path, contents.len());
 
+	// Create the parent directory best-effort, like the native `file:write`
+	// handler: VS Code's log service writes into `logs/<ts>/window1/output_*`
+	// directories it expects the host to have created.
+	if let Some(Parent) = std::path::Path::new(&path).parent() {
+		tokio::fs::create_dir_all(Parent).await.ok();
+	}
+
 	tokio::fs::write(&path, contents)
 		.await
 		.map_err(|e| format!("file:write failed for {}: {}", path, e))?;
@@ -171,7 +178,16 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 
 	let metadata = tokio::fs::metadata(&path)
 		.await
-		.map_err(|e| format!("file:stat failed for {}: {}", path, e))?;
+		.map_err(|e| {
+			if e.kind() == std::io::ErrorKind::NotFound {
+				format!(
+					"file:stat: {} resource not found (path: {})",
+					e, path
+				)
+			} else {
+				format!("file:stat failed for {}: {}", path, e)
+			}
+		})?;
 
 	let is_file = metadata.is_file();
 
@@ -217,6 +233,9 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 		(metadata.permissions().readonly(), None::<u32>);
 
 	let mut result = json!({
+		// Canonical VS Code `IStat` shape (same as the native `file:stat`
+		// handler): Wind's provider reads `type` (1 file, 2 directory,
+		// 64 symlink).
 		"ctime": created,
 		"isDirectory": is_dir,
 		"isFile": is_file,
@@ -224,6 +243,7 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 		"mtime": modified,
 		"readonly": readonly,
 		"size": size,
+		"type": if is_symlink { 64 } else if is_dir { 2 } else { 1 },
 	});
 
 	match permissions {
@@ -323,11 +343,15 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 		#[cfg(not(unix))]
 		let is_symlink = false;
 
-		result.push(json!({
-			"isDirectory": is_dir,
-			"isSymlink": is_symlink,
-			"name": name,
-		}));
+		let EntryType = if is_symlink {
+			64
+		} else if is_dir {
+			2
+		} else {
+			1
+		};
+
+		result.push(json!([name, EntryType]));
 	}
 
 	Ok(json!(result))

@@ -1028,6 +1028,10 @@ pub async fn mountain_ipc_invoke(
 			// onto the workspace storage reader).
 			"browserView:updateWindowConfiguration" => Ok(Value::Null),
 
+			// Electron-main metered-connection flag: no browser connection in
+			// Tauri, so every setter is acknowledged as a no-op.
+			command if command.starts_with("meteredConnection:") => Ok(Value::Null),
+
 			"storage:getValue" => {
 				let Key = Arguments
 					.first()
