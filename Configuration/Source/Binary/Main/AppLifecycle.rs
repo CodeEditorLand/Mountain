@@ -587,25 +587,14 @@ pub fn AppLifecycleSetup(
 
 		tauri::async_runtime::spawn_blocking(move || {
 			// Every directory VS Code may stat or readdir during startup.
-			// Route-specific directories are feature-gated so a Server-only
+			// The app-data layout is owned by `Common::Profile::Layout`;
+			// route-specific directories are feature-gated so a Server-only
 			// or headless build never creates window/app-shell paths.
-			let mut Dirs:Vec<std::path::PathBuf> = vec![
-				// User profile directories
-				AppDataDir.join("User"),
-				AppDataDir.join("User/globalStorage"),
-				AppDataDir.join("User/workspaceStorage"),
-				AppDataDir.join("User/workspaceStorage/vscode-chat-images"),
-				AppDataDir.join("User/extensions"),
-				AppDataDir.join("User/profiles/__default__profile__"),
-				AppDataDir.join("User/snippets"),
-				AppDataDir.join("User/prompts"),
-				AppDataDir.join("User/caches"),
-				// Configuration cache
-				AppDataDir.join(
-					"CachedConfigurations/defaults/\
-					 __default__profile__-configurationDefaultsOverrides",
-				),
-			];
+			let mut Dirs:Vec<std::path::PathBuf> =
+				Common::Profile::Layout::Dirs
+					.iter()
+					.map(|Each| AppDataDir.join(Each))
+					.collect();
 
 			// Log directories - VS Code stats {logsPath}/window1/output_{ts}
 			#[cfg(feature = "RouteWindow")]
@@ -652,17 +641,11 @@ pub fn AppLifecycleSetup(
 			}
 
 			// Default empty files VS Code reads on startup
-			let DefaultFiles:&[(&std::path::Path, &str)] = &[
-				(&AppDataDir.join("User/settings.json"), "{}"),
-				(&AppDataDir.join("User/keybindings.json"), "[]"),
-				(&AppDataDir.join("User/tasks.json"), "{}"),
-				(&AppDataDir.join("User/extensions.json"), "[]"),
-				(&AppDataDir.join("User/mcp.json"), "{}"),
-			];
+			for (Path, DefaultContent) in Common::Profile::Layout::Files {
+				let FilePath = AppDataDir.join(Path);
 
-			for (FilePath, DefaultContent) in DefaultFiles {
 				if !FilePath.exists() {
-					let _ = std::fs::write(FilePath, DefaultContent);
+					let _ = std::fs::write(&FilePath, DefaultContent);
 				}
 			}
 
