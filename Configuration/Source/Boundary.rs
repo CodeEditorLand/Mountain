@@ -58,38 +58,11 @@ use bbtree::unsync::BBTreeSet;
 
 /// Research/driver artifacts the product plane must never reference.
 #[cfg(feature = "Water_Generated")]
-pub const FORBIDDEN_TOKENS:[&str; 8] = [
-	"Keys.json",
-	"Keys.rs",
-	"Research/",
-	"Policy.json",
-	"Schema.json",
-	"Dictionary.json",
-	"Protocol.json",
-	"Shortcuts.json",
-];
+pub const FORBIDDEN_TOKENS:[&str; 8] = Common::Boundary::FORBIDDEN_TOKENS;
 
 /// Research/driver crates the product build must never depend on.
 #[cfg(feature = "Water_Generated")]
-pub const FORBIDDEN_DEPS:[&str; 17] = [
-	"Water",
-	"Schema",
-	"Policy",
-	"Extension",
-	"Harness",
-	"Oracle",
-	"Shock",
-	"Coverage",
-	"Parity",
-	"Reverse",
-	"Flow",
-	"Addon",
-	"Script",
-	"Compile",
-	"Keys",
-	"Research",
-	"Driver",
-];
+pub const FORBIDDEN_DEPS:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
 
 /// Product-plane boundary report.
 #[cfg(feature = "Water_Generated")]
@@ -198,66 +171,13 @@ impl Summary {
 /// `//` comments are not facts and are skipped.
 #[cfg(feature = "Water_Generated")]
 pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-	let mut Out = Vec::new();
-
-	for (Index, Line) in Text.lines().enumerate() {
-		let Trimmed = Line.trim_start();
-
-		if Trimmed.starts_with("//") {
-			continue;
-		}
-
-		let Code = match Line.find("//") {
-			Some(At) => &Line[..At],
-
-			None => Line,
-		};
-
-		for Token in FORBIDDEN_TOKENS {
-			if Code.contains(Token) {
-				Out.push((Index + 1, Token));
-			}
-		}
-	}
-
-	Out
+	Common::Boundary::Scan_Text(Text)
 }
 
 /// Forbidden dependency names declared in a Cargo manifest.
 #[cfg(feature = "Water_Generated")]
 pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	let mut Section = String::new();
-
-	for Line in Manifest.lines() {
-		let Trimmed = Line.trim();
-
-		if Trimmed.starts_with('[') && Trimmed.ends_with(']') {
-			Section = Trimmed.to_string();
-
-			continue;
-		}
-
-		if Section != "[dependencies]"
-			&& Section != "[build-dependencies]"
-			&& Section != "[dev-dependencies]"
-		{
-			continue;
-		}
-
-		let Some(Name) = Trimmed.split('=').next() else {
-			continue;
-		};
-
-		let Name = Name.trim();
-
-		if FORBIDDEN_DEPS.contains(&Name) {
-			Out.push(format!("{}:{}", Section, Name));
-		}
-	}
-
-	Out
+	Common::Boundary::Deps_Of(Manifest)
 }
 
 /// `pub use` facade lines found in product source, line-numbered.
@@ -266,64 +186,19 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 /// must not exist under `Configuration/Source`.
 #[cfg(feature = "Water_Generated")]
 pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-	let mut Out:Vec<(usize, String)> = Vec::new();
-
-	for (Index, Line) in Text.lines().enumerate() {
-		let Trimmed = Line.trim_start();
-
-		if Trimmed.starts_with("pub use ") {
-			Out.push((Index + 1, Trimmed.to_string()));
-		}
-	}
-
-	Out
+	Common::Boundary::Facades_Of(Text)
 }
 
 /// Collects files under `Dir` whose path contains one of `Names`.
 #[cfg(feature = "Water_Generated")]
 fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Named_Files(&Path, Names, Out);
-
-			continue;
-		}
-
-		let Name = Path
-			.file_name()
-			.and_then(|Item| Item.to_str())
-			.unwrap_or("")
-			.to_string();
-
-		if Names.contains(&Name.as_str()) {
-			Out.push(Path.display().to_string());
-		}
-	}
+	Common::Boundary::Named_Files(Dir, Names, Out);
 }
 
 /// Collects every `*.rs` under `Dir`, sorted.
 #[cfg(feature = "Water_Generated")]
 fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Rust_Files(&Path, Out);
-		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs")
-		{
-			Out.push(Path);
-		}
-	}
+	Common::Boundary::Rust_Files(Dir, Out);
 }
 
 /// Builds the boundary report for `MountainRoot` against `WaterDir`.

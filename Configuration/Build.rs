@@ -66,6 +66,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rerun-if-env-changed=LandPreset");
 
+	// The bundled server entry path the runtime launcher probes comes from
+	// the same host record (`Build::Host::Server_Entry`), not a hand-copied
+	// constant in the launcher.
+	let ServerEntry = Maintain::Build::Host::Server_Entry();
+
+	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
+
 	Maintain::Build::Mountain::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
