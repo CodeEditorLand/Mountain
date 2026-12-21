@@ -16,9 +16,12 @@
 //!
 //! ## Limits
 //!
-//! - `web content process terminated` is logged as a warning, not a failure:
-//!   it tracks the known `Static/Application` embedding gap owned by
-//!   Maintain/Sky, not the `index.html` asset lookup this smoke guards.
+//! - One `web content process terminated` line is expected and benign:
+//!   `tauri-runtime-wry` logs that string while installing its default
+//!   web-content-process-terminate handler at webview build time, and the
+//!   handler reloads the webview if a process actually dies. The test asserts
+//!   at most one occurrence (more means a webview was recreated or a real
+//!   termination happened).
 //! - Only checks the first 12 s of stdout/stderr, not the OS log file, and
 //!   does not drive the UI.
 //! - Replaces the former `Test/FirstLaunch.sh` script, which the repository
@@ -125,12 +128,18 @@ fn First_Launch_Opens_Index() {
 		);
 	}
 
-	if Text.contains("web content process terminated") {
-		eprintln!(
-			"[FirstLaunch] note: web content process terminated (known \
-			 Static/Application embedding gap)"
-		);
-	}
+	// R28: one occurrence is `tauri-runtime-wry`'s debug line emitted while
+	// installing the default terminate handler at webview build time; the
+	// handler reloads the webview if a WebContent process really dies.
+	let Terminations = Text.matches("web content process terminated").count();
+
+	assert!(
+		Terminations <= 1,
+		"web content process terminated logged {} times (expected at most \
+		 one benign build-time line):\n{}",
+		Terminations,
+		Text
+	);
 
 	assert!(!Text.is_empty(), "first-launch log is empty");
 }
