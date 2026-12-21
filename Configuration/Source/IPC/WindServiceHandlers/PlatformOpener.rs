@@ -9,8 +9,8 @@
 //!   checks its exit status: macOS `open`, Windows `cmd /c start`, Linux tries
 //!   `xdg-open`, `gnome-open`, `kde-open`, `x-www-browser` in order. Error
 //!   messages: `Failed to execute open command: <err>`, `Failed to open URL:
-//!   <stderr>`, `Failed to execute start command: <err>`,
-//!   `Failed to open URL with any handler: <err>`.
+//!   <stderr>`, `Failed to execute start command: <err>`, `Failed to open URL
+//!   with any handler: <err>`.
 //! - `MUST NOT` validate schemes: callers refuse `file://` and empty URIs.
 //!
 //! ## Limits
@@ -27,9 +27,7 @@ pub fn Open_Detached(Uri:&str) -> Result<(), String> {
 	let Spawn = if cfg!(target_os = "macos") {
 		std::process::Command::new("open").arg(Uri).spawn()
 	} else if cfg!(target_os = "windows") {
-		std::process::Command::new("cmd")
-			.args(["/C", "start", "", Uri])
-			.spawn()
+		std::process::Command::new("cmd").args(["/C", "start", "", Uri]).spawn()
 	} else {
 		std::process::Command::new("xdg-open").arg(Uri).spawn()
 	};
@@ -45,12 +43,10 @@ pub fn Open_Detached(Uri:&str) -> Result<(), String> {
 pub fn Open_And_Wait(Uri:&str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
-		let result = std::process::Command::new("open")
-			.arg(Uri)
-			.output()
-			.map_err(|Error| {
-				format!("Failed to execute open command: {}", Error)
-			})?;
+		let result =
+			std::process::Command::new("open").arg(Uri).output().map_err(
+				|Error| format!("Failed to execute open command: {}", Error),
+			)?;
 
 		if !result.status.success() {
 			return Err(format!(

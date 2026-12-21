@@ -250,27 +250,32 @@ pub fn AppLifecycleSetup(
 
 	let MainWindow:Option<tauri::WebviewWindow<tauri::Wry>> =
 		if crate::Route::Opens_Window(&Route) {
-		#[cfg(feature = "RouteWindow")]
-		{
-			Some(WindowBuild(app, localhost_url.clone(), ServerURL, &Route)?)
-		}
+			#[cfg(feature = "RouteWindow")]
+			{
+				Some(WindowBuild(
+					app,
+					localhost_url.clone(),
+					ServerURL,
+					&Route,
+				)?)
+			}
 
-		#[cfg(not(feature = "RouteWindow"))]
-		{
-			return Err(
-				"Route requires a window but WindowBuild is not compiled \
+			#[cfg(not(feature = "RouteWindow"))]
+			{
+				return Err(
+					"Route requires a window but WindowBuild is not compiled \
 				 (enable the RouteWindow feature)"
-					.into(),
+						.into(),
+				);
+			}
+		} else {
+			dev_log!(
+				"lifecycle",
+				"[Route] Workbench=None (headless): main window SKIPPED"
 			);
-		}
-	} else {
-		dev_log!(
-			"lifecycle",
-			"[Route] Workbench=None (headless): main window SKIPPED"
-		);
 
-		None
-	};
+			None
+		};
 
 	#[cfg(feature = "DebugREPL")]
 	{

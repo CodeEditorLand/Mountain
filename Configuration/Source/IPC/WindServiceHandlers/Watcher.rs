@@ -32,6 +32,7 @@ pub fn Verbose() -> bool { Verbose_Flag.load(Ordering::Relaxed) }
 /// Dispatches one `watcher:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {

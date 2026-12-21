@@ -107,6 +107,7 @@ fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
 /// Dispatches one MCP channel command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	let (Channel, Method) = Command.split_once(':')?;
@@ -155,7 +156,8 @@ pub fn Route(
 
 		("mcpManagement", "uninstall")
 		| ("mcpWorkbenchManagement", "uninstall") => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
 				));
@@ -167,7 +169,8 @@ pub fn Route(
 		},
 
 		("mcpManagement", "updateMetadata") => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			else {
 				return Some(Err(
 					"updateMetadata: server id or name required".to_string()
 				));
@@ -202,7 +205,9 @@ pub fn Route(
 		},
 
 		("mcpManagement", "getLatest") => {
-			let Some(Name) = Arguments.first().and_then(super::Arguments::Id_Of) else {
+			let Some(Name) =
+				Arguments.first().and_then(super::Arguments::Id_Of)
+			else {
 				return Some(
 					Err("getLatest: server name required".to_string()),
 				);

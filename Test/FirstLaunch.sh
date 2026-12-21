@@ -48,7 +48,7 @@ fi
 
 Log="${TMPDIR:-/tmp}/mountain-firstlaunch-$$.log"
 
-env -u LandRoute -u LandProfile "$Binary" > "$Log" 2>&1 &
+env -u LandRoute -u LandProfile "$Binary" >"$Log" 2>&1 &
 Pid=$!
 
 cleanup() {

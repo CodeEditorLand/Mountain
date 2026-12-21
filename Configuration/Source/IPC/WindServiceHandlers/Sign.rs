@@ -159,6 +159,7 @@ pub fn Key() -> &'static Vec<u8> {
 /// Dispatches one `sign:*` command, or `None` for an unknown command.
 pub fn Route(
 	Command:&str,
+
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	let Method = Command.trim_start_matches("sign:");

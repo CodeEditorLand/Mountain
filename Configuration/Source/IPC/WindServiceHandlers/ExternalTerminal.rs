@@ -47,6 +47,7 @@ pub fn Defaults_From(
 /// Dispatches one `externalTerminal:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	if Command != "externalTerminal:getDefaultTerminalForPlatforms" {

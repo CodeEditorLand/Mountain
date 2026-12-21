@@ -23,11 +23,9 @@ pub fn Text(
 
 	Method:&str,
 ) -> Result<String, String> {
-	Arguments
-		.get(Index)
-		.and_then(Value::as_str)
-		.map(str::to_string)
-		.ok_or_else(|| format!("{}: argument {} must be a string", Method, Index))
+	Arguments.get(Index).and_then(Value::as_str).map(str::to_string).ok_or_else(
+		|| format!("{}: argument {} must be a string", Method, Index),
+	)
 }
 
 /// Extracts an identifier from a string or `{ id | name }` object.
@@ -35,12 +33,14 @@ pub fn Id_Of(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(Id) if !Id.is_empty() => Some(Id.clone()),
 
-		Value::Object(Object) => Object
-			.get("id")
-			.or_else(|| Object.get("name"))
-			.and_then(Value::as_str)
-			.filter(|Id| !Id.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("id")
+				.or_else(|| Object.get("name"))
+				.and_then(Value::as_str)
+				.filter(|Id| !Id.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -51,11 +51,13 @@ pub fn Name_Of(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(Name) if !Name.is_empty() => Some(Name.clone()),
 
-		Value::Object(Object) => Object
-			.get("name")
-			.and_then(Value::as_str)
-			.filter(|Name| !Name.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("name")
+				.and_then(Value::as_str)
+				.filter(|Name| !Name.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -63,8 +65,9 @@ pub fn Name_Of(Value:&Value) -> Option<String> {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Text_Id_And_Name_Extract_Arguments() {
@@ -81,11 +84,17 @@ mod Test {
 			Some("filesystem".to_string())
 		);
 
-		assert_eq!(Id_Of(&json!({ "id": "a", "name": "b" })), Some("a".to_string()));
+		assert_eq!(
+			Id_Of(&json!({ "id": "a", "name": "b" })),
+			Some("a".to_string())
+		);
 
 		assert_eq!(Id_Of(&json!("")), None);
 
-		assert_eq!(Name_Of(&json!({ "id": "a", "name": "b" })), Some("b".to_string()));
+		assert_eq!(
+			Name_Of(&json!({ "id": "a", "name": "b" })),
+			Some("b".to_string())
+		);
 
 		assert_eq!(Name_Of(&json!({ "id": "a" })), None);
 	}

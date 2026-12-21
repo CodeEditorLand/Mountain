@@ -115,10 +115,8 @@ async fn MountainChannelFrame(
 ) -> Result<serde_json::Value, String> {
 	let _ = frame;
 
-	Err(
-		"ChannelServer is not compiled in this build (RouteIpc feature off)"
-			.to_string(),
-	)
+	Err("ChannelServer is not compiled in this build (RouteIpc feature off)"
+		.to_string())
 }
 
 // Note: Tauri commands are used with fully qualified paths in generate_handler
@@ -708,6 +706,7 @@ pub fn Fn() {
 						{
 							dev_log!(
 								"lifecycle",
+
 								"error: [Boot] [R5] ChannelServer is not \
 								 compiled (RouteIpc feature off); build \
 								 with RouteIpc for Transport={}",
@@ -1410,6 +1409,7 @@ pub fn Fn() {
 							#[cfg(not(feature = "RouteServer"))]
 							dev_log!(
 								"lifecycle",
+
 								"[Lifecycle] [Shutdown] No vanilla server to \
 								 stop (RouteServer feature off)"
 							);

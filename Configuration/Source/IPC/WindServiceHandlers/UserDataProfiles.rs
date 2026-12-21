@@ -122,6 +122,7 @@ fn Profile_Of(Id:&str, Name:&str, Transient:bool) -> Value {
 /// Dispatches one `userDataProfiles:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
+
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	let Method = Command.trim_start_matches("userDataProfiles:");
@@ -134,7 +135,9 @@ pub fn Route(
 		"getProfiles" => Some(Ok(Value::Array(Guard.List()))),
 
 		"createNamedProfile" => {
-			let Some(Name) = Arguments.first().and_then(super::Arguments::Name_Of) else {
+			let Some(Name) =
+				Arguments.first().and_then(super::Arguments::Name_Of)
+			else {
 				return Some(Err(
 					"createNamedProfile: name must be a non-empty string"
 						.to_string(),
@@ -163,7 +166,8 @@ pub fn Route(
 		},
 
 		"createProfile" => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			else {
 				return Some(Err(
 					"createProfile: id must be a non-empty string".to_string(),
 				));
@@ -252,7 +256,8 @@ pub fn Route(
 				));
 			};
 
-			let Some(Id) = Arguments.get(1).and_then(super::Arguments::Id_Of) else {
+			let Some(Id) = Arguments.get(1).and_then(super::Arguments::Id_Of)
+			else {
 				return Some(Err(
 					"setProfileForWorkspace: profile id required".to_string(),
 				));
@@ -264,7 +269,8 @@ pub fn Route(
 		},
 
 		"removeProfile" => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			else {
 				return Some(Err(
 					"removeProfile: profile id required".to_string()
 				));
@@ -286,7 +292,8 @@ pub fn Route(
 		},
 
 		"updateProfile" => {
-			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of) else {
+			let Some(Id) = Arguments.first().and_then(super::Arguments::Id_Of)
+			else {
 				return Some(Err(
 					"updateProfile: profile id required".to_string()
 				));
@@ -301,7 +308,9 @@ pub fn Route(
 
 			let mut Updated = Stored;
 
-			if let Some(Name) = Arguments.get(1).and_then(super::Arguments::Name_Of) {
+			if let Some(Name) =
+				Arguments.get(1).and_then(super::Arguments::Name_Of)
+			{
 				Updated["name"] = json!(Name);
 			}
 

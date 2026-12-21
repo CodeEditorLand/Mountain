@@ -60,13 +60,8 @@ const UNWIRED_ALLOWLIST:&[&str] = &[
 ];
 
 /// Route-branch features that must gate code and stay in `default`.
-const ROUTE_FEATURES:&[&str] = &[
-	"RouteCocoon",
-	"RouteEmbedded",
-	"RouteIpc",
-	"RouteServer",
-	"RouteWindow",
-];
+const ROUTE_FEATURES:&[&str] =
+	&["RouteCocoon", "RouteEmbedded", "RouteIpc", "RouteServer", "RouteWindow"];
 
 /// Reads `Cargo.toml` `[features]` keys plus `default` members.
 fn Features() -> (BTreeSet<String>, BTreeSet<String>) {
@@ -101,7 +96,9 @@ fn Features() -> (BTreeSet<String>, BTreeSet<String>) {
 		if In_Default {
 			if let Some(Start) = Trimmed.find('"') {
 				if let Some(End) = Trimmed[Start + 1..].find('"') {
-					Default.insert(Trimmed[Start + 1..Start + 1 + End].to_string());
+					Default.insert(
+						Trimmed[Start + 1..Start + 1 + End].to_string(),
+					);
 				}
 			}
 
@@ -149,13 +146,13 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 	}
 }
 
-/// Counts `feature = "..."` references per feature across `Configuration/Source`.
+/// Counts `feature = "..."` references per feature across
+/// `Configuration/Source`.
 fn Cfg_Features() -> BTreeMap<String, usize> {
 	let mut Files = Vec::new();
 
 	Rust_Files(
-		&Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("Configuration/Source"),
+		&Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source"),
 		&mut Files,
 	);
 
@@ -174,7 +171,8 @@ fn Cfg_Features() -> BTreeMap<String, usize> {
 			if let Some(End) = Text[Start..].find('"') {
 				let Name = &Text[Start..Start + End];
 
-				if !Name.is_empty() && Name.bytes().all(|Byte| Byte.is_ascii_graphic())
+				if !Name.is_empty()
+					&& Name.bytes().all(|Byte| Byte.is_ascii_graphic())
 				{
 					*Counts.entry(Name.to_string()).or_insert(0) += 1;
 				}
@@ -195,10 +193,8 @@ fn Every_Cfg_Feature_Is_Declared() {
 
 	let Counts = Cfg_Features();
 
-	let Undeclared:Vec<&String> = Counts
-		.keys()
-		.filter(|Name| !Declared.contains(*Name))
-		.collect();
+	let Undeclared:Vec<&String> =
+		Counts.keys().filter(|Name| !Declared.contains(*Name)).collect();
 
 	assert!(
 		Undeclared.is_empty(),
@@ -228,11 +224,7 @@ fn Route_Features_Gate_Code() {
 
 		let Sites = Counts.get(*Feature).copied().unwrap_or(0);
 
-		assert!(
-			Sites > 0,
-			"route feature {} gates no cfg site",
-			Feature
-		);
+		assert!(Sites > 0, "route feature {} gates no cfg site", Feature);
 	}
 }
 
@@ -248,10 +240,8 @@ fn Unwired_Features_Are_Documented() {
 		.cloned()
 		.collect();
 
-	let Allowed:BTreeSet<String> = UNWIRED_ALLOWLIST
-		.iter()
-		.map(|Name| Name.to_string())
-		.collect();
+	let Allowed:BTreeSet<String> =
+		UNWIRED_ALLOWLIST.iter().map(|Name| Name.to_string()).collect();
 
 	let New_Unwired:Vec<&String> = Unwired.difference(&Allowed).collect();
 
