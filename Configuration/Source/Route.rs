@@ -531,9 +531,10 @@ pub fn Overlay_Route(Overlay:&str) -> Option<Struct> {
 		.and_then(Preset)
 }
 
-/// Default route when no `LandRoute`/`LandProfile` is set (current product
-/// behaviour: Tauri shell, static workbench, Cocoon extension host, Tauri IPC).
-pub const DEFAULT_ROUTE:&str = "Sidecar";
+/// Default route when no `LandRoute`/`LandProfile` is set: the preset the
+/// build was configured for (`LandPreset` at build time, emitted as
+/// `LAND_BUILD_ROUTE` by the build script), else `Sidecar`.
+pub const DEFAULT_ROUTE:&str = env!("LAND_BUILD_ROUTE");
 
 /// Resolves a route from `(key, value)` pairs (pure; tests call this directly).
 ///

@@ -14,6 +14,9 @@
 //!   Cargo tracking that read. The hash changes whenever the effective config
 //!   changes, forcing Cargo to recompile Mountain instead of copying a binary
 //!   that embedded the previous `tauri.conf.json` (R24 ordering).
+//! - `MUST` emit `cargo:rustc-env=LAND_BUILD_ROUTE=<preset>` from the build's
+//!   `LandPreset` env (default `Sidecar`) so the packaged app opens the route
+//!   it was built for when no `LandRoute`/`LandProfile` env overrides it.
 //! - `MUST` skip `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or
 //!   `tauri_build::is_dev()` holds, so resource paths are not validated then.
 //!
@@ -38,6 +41,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let IsDev = tauri_build::is_dev();
+
+	// The route the build was configured for is baked into the binary so the
+	// packaged app launches that route when no runtime env overrides it. The
+	// build driver passes the preset name (`Server`, `Sidecar`, ...); a plain
+	// `cargo build` keeps the default route.
+	let BuildRoute = std::env::var("LandPreset")
+		.ok()
+		.map(|Each| Each.trim().to_string())
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or_else(|| String::from("Sidecar"));
+
+	println!("cargo:rustc-env=LAND_BUILD_ROUTE={BuildRoute}");
+
+	println!("cargo:rerun-if-env-changed=LandPreset");
 
 	Maintain::Build::Mountain::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
