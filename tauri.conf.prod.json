@@ -16,17 +16,10 @@
 			}
 		},
 		"trayIcon": null,
-		"windows": [
-			{
-				"height": 600,
-				"title": "Mountain",
-				"width": 800
-			}
-		],
+		"windows": [],
 		"withGlobalTauri": false
 	},
 	"build": {
-		// TODO: CHECK AUTOMATICALLY IF SHOULD COMPILE (last compile time < current commit (link current commit to last compile time))
 		"beforeBuildCommand": "pnpm run prepublishOnly --filter=@codeeditorland/sky",
 		"beforeBundleCommand": "",
 		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky",

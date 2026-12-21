@@ -491,3 +491,90 @@ fn Server_Args_And_URL() {
 		"http://127.0.0.1:8129/"
 	);
 }
+
+#[test]
+fn Required_Features_Cover_Route_Branches() {
+	let Route_Features = [
+		"RouteCocoon",
+		"RouteEmbedded",
+		"RouteIpc",
+		"RouteServer",
+		"RouteWindow",
+	];
+
+	for Row in Route::PRESETS {
+		let Preset_Route = Preset(Row.0).expect("preset exists");
+
+		let Required = Route::Required_Features(&Preset_Route);
+
+		assert_eq!(
+			Route::Server_Branch(&Preset_Route),
+			Required.contains(&"RouteServer"),
+			"{}: RouteServer gate mismatch",
+			Row.0
+		);
+
+		assert_eq!(
+			Route::Opens_Window(&Preset_Route),
+			Required.contains(&"RouteWindow"),
+			"{}: RouteWindow gate mismatch",
+			Row.0
+		);
+
+		assert_eq!(
+			Route::Embedded_Branch(&Preset_Route),
+			Required.contains(&"RouteEmbedded"),
+			"{}: RouteEmbedded gate mismatch",
+			Row.0
+		);
+
+		assert_eq!(
+			Route::Uses_Channel_Server(&Preset_Route),
+			Required.contains(&"RouteIpc"),
+			"{}: RouteIpc gate mismatch",
+			Row.0
+		);
+
+		assert_eq!(
+			Route::Spawns_Cocoon(&Preset_Route),
+			Required.contains(&"RouteCocoon"),
+			"{}: RouteCocoon gate mismatch",
+			Row.0
+		);
+
+		for Feature in &Required {
+			assert!(
+				Route_Features.contains(Feature),
+				"{}: required feature {} is not a Route* feature",
+				Row.0,
+				Feature
+			);
+		}
+	}
+
+	// Lean feature sets per route family (build-matrix profiles pass these).
+	assert_eq!(
+		Route::Required_Features(&Preset("Server").unwrap()),
+		vec!["RouteServer", "RouteWindow"]
+	);
+
+	assert_eq!(
+		Route::Required_Features(&Preset("Ipc").unwrap()),
+		vec!["RouteWindow", "RouteIpc", "RouteCocoon"]
+	);
+
+	assert_eq!(
+		Route::Required_Features(&Preset("Minimal").unwrap()),
+		vec!["RouteWindow", "RouteEmbedded", "RouteIpc"]
+	);
+
+	assert_eq!(
+		Route::Required_Features(&Preset("HeadlessWorker").unwrap()),
+		Vec::<&str>::new()
+	);
+
+	assert_eq!(
+		Route::Required_Features(&Preset("Headless").unwrap()),
+		vec!["RouteCocoon"]
+	);
+}
