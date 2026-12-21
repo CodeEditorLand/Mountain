@@ -1756,6 +1756,30 @@ pub async fn mountain_ipc_invoke(
 				))
 			},
 
+			// Checksum channel: SHA-256 hex of the string argument.
+			command if command.starts_with("checksum:") => {
+				Checksum::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: checksum.{}",
+
+						command.trim_start_matches("checksum:")
+					))
+				})
+			},
+
+			// Telemetry appender channels: local log forwarding only.
+			command
+				if command.starts_with("telemetryAppender:")
+					|| command.starts_with("customEndpointTelemetry:") =>
+			{
+				Telemetry::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: {}",
+						command.replacen(':', ".", 1)
+					))
+				})
+			},
+
 			// Download channel - routed through Download
 			command if command.starts_with("download:") => {
 				Download::route(&command, Arguments)

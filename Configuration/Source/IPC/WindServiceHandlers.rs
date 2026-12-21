@@ -37,6 +37,9 @@ pub mod Cocoon;
 /// Shared channel-argument helpers (`Text`, `Id_Of`, `Name_Of`).
 pub mod Arguments;
 
+/// Checksum channel (`checksum:checksum` → SHA-256 hex).
+pub mod Checksum;
+
 pub mod Commands;
 
 pub mod Configuration;
@@ -113,6 +116,9 @@ pub mod Sign;
 pub mod Sky;
 
 pub mod Storage;
+
+/// Telemetry appender channels (`telemetryAppender`, `customEndpointTelemetry`).
+pub mod Telemetry;
 
 pub mod Terminal;
 
