@@ -1,3 +1,20 @@
+# Lower - one projection of the behavioural IR into formatted Rust tokens.
+
+[package]
+authors.workspace = true
+build = "Configuration/Build.rs"
+description = "Lower ⬇️ - One projection of the behavioural IR into formatted Rust tokens."
+edition.workspace = true
+license.workspace = true
+name = "Lower"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
 [lib]
 name = "Lower"
 path = "Configuration/Source/Library.rs"
@@ -6,23 +23,12 @@ path = "Configuration/Source/Library.rs"
 name = "ObservationMain"
 path = "Configuration/Source/ObservationMain.rs"
 
-[lints]
-workspace = true
-
-[package]
-build = "Configuration/Build.rs"
-edition.workspace = true
-license-file.workspace = true
-name = "Lower"
-publish.workspace = true
-# `[workspace.package]` declares no `version`, so this member states its own
-# rather than inheriting a key the root does not have.
-version = "0.0.1"
-
 [dependencies]
-Lexeme = { workspace = true }
+# --- Workspace crates ---
 Hosted = { workspace = true }
+Lexeme = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 clap = { workspace = true }
 hex = { workspace = true }

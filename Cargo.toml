@@ -1,115 +1,65 @@
+# Mountain - the native Tauri backend for Land.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+build = "Configuration/Build.rs"
+default-run = "Mountain"
+description = "Mountain ⛰️ - The native Tauri backend for Land."
+edition.workspace = true
+include = [
+	"build.rs",
+	"capabilities/**/*",
+	"Cargo.toml",
+	"CHANGELOG.md",
+	"gen/**/*",
+	"icons/**/*",
+	"LICENSE",
+	"Mountain.key.pub",
+	"Proto/**/*",
+	"README.md",
+	"Configuration/Source/**/*",
+	"tauri.conf.json",
+	"Test/**/*",
+]
+license.workspace = true
+name = "Mountain"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
+default-target = "x86_64-unknown-linux-gnu"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
+# Mountain declares its own check-cfg names, so it does not inherit [lints].
+[lints.rust.unexpected_cfgs]
+check-cfg = [
+	"cfg(mobile)",
+	"cfg(land_cap_command_relay)",
+	"cfg(land_cap_document_service)",
+	"cfg(land_cap_window)",
+]
+level = "warn"
+
+[lib]
+crate-type = ["lib", "staticlib"]
+name = "Mountain"
+path = "Configuration/Source/Library.rs"
+
 [[bin]]
 name = "Mountain"
 path = "Configuration/Source/Main.rs"
-
-[build-dependencies]
-Maintain = { workspace = true }
-tauri-build = { workspace = true, features = [] }
-
-[dev-dependencies]
-tokio-test = { workspace = true }
-
-[dependencies]
-Lexeme = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Composite = { workspace = true }
-Console = { workspace = true }
-Rail = { workspace = true }
-Store = { workspace = true }
-
-# Two features used to sit in this list that tauri 2.13.0 does not define -
-# `land-emit-buffer` and `land-simd-json` - and no Rust source references either
-# of them. Their presence made cargo fail to resolve the whole workspace
-# ("tauri does not have that feature"), which blocked every crate in it,
-# including Maintain. Declaring a feature nobody implements is not a plan; it is
-# a build that cannot start.
-tauri = { workspace = true, features = [
-	"compression",
-	# Embed frontendDist assets and serve them through the custom protocol.
-	# The Tauri CLI would add this feature for `tauri build`, but workspace
-	# inheritance prevents it from rewriting the list; Mountain has no devUrl,
-	# so the asset protocol is always the right mode.
-	"custom-protocol",
-	"devtools",
-	"image-png",
-	"rustls-tls",
-	"tray-icon",
-	"wry",
-], default-features = false }
-
-tauri-plugin-dialog = { workspace = true }
-tauri-plugin-fs = { workspace = true }
-tauri-plugin-localhost = { workspace = true }
-tauri-plugin-log = { workspace = true }
-
-async-trait = { workspace = true }
-anyhow = { workspace = true }  # TODO: Added for error handling in CertificateManager
-arboard = { workspace = true }
-base64 = { workspace = true }
-bbtree = { workspace = true }
-chrono = { workspace = true, features = ["serde"] }
-Common = { workspace = true }
-dirs = { workspace = true }
-Echo = { workspace = true }
-Hosted = { workspace = true }
-Air = { workspace = true, optional = true }
-Cache = { workspace = true }
-Mist = { workspace = true }
-Vine = { workspace = true, features = ["multiplexer"] }
-futures = { workspace = true }
-futures-util = { workspace = true, features = ["sink", "std"] }
-globset = { workspace = true }
-grep-matcher = { workspace = true }
-grep-regex = { workspace = true }
-grep-searcher = { workspace = true }
-http = { workspace = true }
-ignore = { workspace = true }
-keyring = { workspace = true }
-keyring-core = { workspace = true }
-lazy_static = { workspace = true }
-log = { workspace = true }
-notify = { workspace = true }
-num_cpus = { workspace = true }
-once_cell = { workspace = true }
-memmap2 = { workspace = true }
-moka = { workspace = true }
-dunce = { workspace = true }
-dashmap = { workspace = true }
-open = { workspace = true }
-parking_lot = { workspace = true }
-portable-pty = { workspace = true }
-portpicker = { workspace = true }
-prost = { workspace = true }
-rand = { workspace = true }
-regex = { workspace = true }
-reqwest = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-sha2 = { workspace = true }
-sysinfo = { workspace = true }
-hostname = { workspace = true }
-thiserror = { workspace = true }
-tokio = { workspace = true, features = ["full"] }
-clap = { workspace = true }
-tokio-stream = { workspace = true }
-tokio-tungstenite = { workspace = true, features = ["rustls-tls-native-roots"] }
-tokio-util = { workspace = true, features = ["full"] }
-pem = { workspace = true }
-rcgen = { workspace = true }
-x509-parser = { workspace = true }
-rustls-pki-types = { workspace = true }
-rustls = { workspace = true }  # TODO: Added for TLS configuration in CertificateManager
-toml = { workspace = true }
-tonic = { workspace = true }
-tonic-prost = { workspace = true }
-url = { workspace = true, features = ["serde"] }
-uuid = { workspace = true, features = ["v4", "serde"] }
-flate2 = { workspace = true }
-crc32fast = { workspace = true }
-ring = { workspace = true }
-hex = { workspace = true }
-zip = { workspace = true }
 
 [features]
 default = [
@@ -141,6 +91,14 @@ default = [
 	"RouteIpc",
 	"RouteCocoon",
 ]
+AirIntegration = ["dep:Air"]
+Debug = []
+# Research-preview only: the in-process debugger (`Binary/DebugREPL.rs`),
+# started only when `DebugREPL=1` is in the environment. Off by default; no
+# product build carries it.
+DebugREPL = []
+ExtensionHostCocoon = []
+MistNative = []
 
 # Route-branch compilation gates (see `default`):
 # - `RouteServer`: `Workbench=Server` sidecar host (`ProcessManagement::ServerManagement`).
@@ -148,77 +106,42 @@ default = [
 # - `RouteEmbedded`: Tauri asset-protocol workbench branch (R30/R31).
 # - `RouteIpc`: R5 vanilla `IPC::ChannelServer` over `MountainChannelFrame`.
 # - `RouteCocoon`: Vine gRPC server (`Vine::Server`, `RPC::CocoonService`, `Binary::Service::VineStart`).
+RouteCocoon = []
+RouteEmbedded = []
+RouteIpc = []
 RouteServer = []
-
 RouteWindow = []
 
-RouteEmbedded = []
-
-RouteIpc = []
-
-RouteCocoon = []
-
-ExtensionHostCocoon = []
-
-# Water's generated tile tree (`Configuration/Generated/`, written by
-# `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): `Module.rs`,
-# `Surfaces.rs` (ProductTile rows), `RPC.rs`, `Contract.rs`, `Matrix.rs` and the
-# per-surface modules. Part of `default` so the product build compiles the
-# ProductTile contract; `--no-default-features` builds skip it.
-Water_Generated = []
-
-# Mountain's authored override tree (`Configuration/Override/`, indexed by
-# `Override/Module.rs` + `Override/Matrix.rs`): an override file wins over the
-# Water-generated file for the same surface. Implies `Water_Generated` because
-# the generated FeatureSurface map and tile tree are its fallback.
-Water_Override = ["Water_Generated"]
-
-# Research-preview only: the in-process debugger (`Binary/DebugREPL.rs`),
-# started only when `DebugREPL=1` is in the environment. Off by default; no
-# product build carries it.
-DebugREPL = []
-
-MistNative = []
-
-Debug = []
-
-AirIntegration = ["dep:Air"]
-
 # Feature flags for conditional compilation
-terminals = []
-
-debug-protocol = []
-
-scm-support = []
-
 child-processes = []
-
+debug-protocol = []
 Development = []
+scm-support = []
+terminals = []
 
 # Tier flags
 TierExtensionScanParallel = []
+TierFileSystemLayer4 = []
 TierFileWatcherLayer4 = []
 TierFindFilesLayer4 = []
 TierGlobNative = []
-TierFileSystemLayer4 = []
 TierRemoteProcedureCallSharedMemory = []
 
 # Subsystem features
-Terminal = []
-SCM = []
-LanguageFeatures = []
-Search = []
-OutputChannel = []
-NativeHost = []
-TreeView = []
-Storage = []
-Model = []
-Encryption = []
-Tasks = []
 Auth = []
+Encryption = []
 ExtensionHost = []
-
 FileSystem = []
+LanguageFeatures = []
+Model = []
+NativeHost = []
+OutputChannel = []
+SCM = []
+Search = []
+Storage = []
+Tasks = []
+Terminal = []
+TreeView = []
 
 # Shim tier (experimental)
 Shim = []
@@ -229,72 +152,169 @@ Shim = []
 # hold. `--features trace` compiles the measurement in.
 trace = []
 
-grove = []
-
-cocoon = []
-
-Telemetry = []
-
-Test = []
+# Water's generated tile tree (`Configuration/Generated/`, written by
+# `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): `Module.rs`,
+# `Surfaces.rs` (ProductTile rows), `RPC.rs`, `Contract.rs`, `Matrix.rs` and the
+# per-surface modules. Part of `default` so the product build compiles the
+# ProductTile contract; `--no-default-features` builds skip it.
+Water_Generated = []
+# Mountain's authored override tree (`Configuration/Override/`, indexed by
+# `Override/Module.rs` + `Override/Matrix.rs`): an override file wins over the
+# Water-generated file for the same surface. Implies `Water_Generated` because
+# the generated FeatureSurface map and tile tree are its fallback.
+Water_Override = ["Water_Generated"]
 
 # Tier-gating feature flags - each mirrors a name in build.rs::IsDeclaredTierFeature
+cocoon = []
+grove = []
+Telemetry = []
+Test = []
 
-[lib]
-name = "Mountain"
-path = "Configuration/Source/Library.rs"
-crate-type = ["lib", "staticlib"]
+[dependencies]
+# --- Workspace crates ---
+Air = { workspace = true, optional = true }
+Cache = { workspace = true }
+Common = { workspace = true }
+Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
+Console = { workspace = true }
+Echo = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Mist = { workspace = true }
+Rail = { workspace = true }
+Store = { workspace = true }
+Vine = { workspace = true, features = ["multiplexer"] }
 
-[package]
-build = "Configuration/Build.rs"
-autobenches = false
-autobins = false
-autoexamples = false
-autotests = false
-default-run = "Mountain"
-description = "Mountain ⛰️"
-edition = "2024"
-license-file = "LICENSE"
-name = "Mountain"
-publish = false
-include = [
-	"build.rs",
-	"capabilities/**/*",
-	"Cargo.toml",
-	"CHANGELOG.md",
-	"gen/**/*",
-	"icons/**/*",
-	"LICENSE",
-	"Mountain.key.pub",
-	"Proto/**/*",
-	"README.md",
-	"Configuration/Source/**/*",
-	"tauri.conf.json",
-	"Test/**/*",
-]
-version = "0.0.1"
+# --- External crates ---
+anyhow = { workspace = true }  # TODO: Added for error handling in CertificateManager
+arboard = { workspace = true }
+async-trait = { workspace = true }
+base64 = { workspace = true }
+bbtree = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+clap = { workspace = true }
+crc32fast = { workspace = true }
+dashmap = { workspace = true }
+dirs = { workspace = true }
+dunce = { workspace = true }
+flate2 = { workspace = true }
+futures = { workspace = true }
+futures-util = { workspace = true, features = ["sink", "std"] }
+globset = { workspace = true }
+grep-matcher = { workspace = true }
+grep-regex = { workspace = true }
+grep-searcher = { workspace = true }
+hex = { workspace = true }
+hostname = { workspace = true }
+http = { workspace = true }
+ignore = { workspace = true }
+keyring = { workspace = true }
+keyring-core = { workspace = true }
+lazy_static = { workspace = true }
+log = { workspace = true }
+memmap2 = { workspace = true }
+moka = { workspace = true }
+notify = { workspace = true }
+num_cpus = { workspace = true }
+once_cell = { workspace = true }
+open = { workspace = true }
+parking_lot = { workspace = true }
+pem = { workspace = true }
+portable-pty = { workspace = true }
+portpicker = { workspace = true }
+prost = { workspace = true }
+rand = { workspace = true }
+rcgen = { workspace = true }
+regex = { workspace = true }
+reqwest = { workspace = true }
+ring = { workspace = true }
+rustls = { workspace = true }  # TODO: Added for TLS configuration in CertificateManager
+rustls-pki-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sysinfo = { workspace = true }
+# Two features used to sit in this list that tauri 2.13.0 does not define -
+# `land-emit-buffer` and `land-simd-json` - and no Rust source references either
+# of them. Their presence made cargo fail to resolve the whole workspace
+# ("tauri does not have that feature"), which blocked every crate in it,
+# including Maintain. Declaring a feature nobody implements is not a plan; it is
+# a build that cannot start.
+tauri = { workspace = true, features = [
+	"compression",
+	# Embed frontendDist assets and serve them through the custom protocol.
+	# The Tauri CLI would add this feature for `tauri build`, but workspace
+	# inheritance prevents it from rewriting the list; Mountain has no devUrl,
+	# so the asset protocol is always the right mode.
+	"custom-protocol",
+	"devtools",
+	"image-png",
+	"rustls-tls",
+	"tray-icon",
+	"wry",
+], default-features = false }
+tauri-plugin-dialog = { workspace = true }
+tauri-plugin-fs = { workspace = true }
+tauri-plugin-localhost = { workspace = true }
+tauri-plugin-log = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+tokio-stream = { workspace = true }
+tokio-tungstenite = { workspace = true, features = ["rustls-tls-native-roots"] }
+tokio-util = { workspace = true, features = ["full"] }
+toml = { workspace = true }
+tonic = { workspace = true }
+tonic-prost = { workspace = true }
+url = { workspace = true, features = ["serde"] }
+uuid = { workspace = true, features = ["v4", "serde"] }
+x509-parser = { workspace = true }
+zip = { workspace = true }
 
-[package.metadata.docs.rs]
-cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
-all-features = true
-default-target = "x86_64-unknown-linux-gnu"
-targets = [
-	"x86_64-unknown-linux-gnu",
-	"x86_64-apple-darwin",
-	"aarch64-apple-darwin",
-]
+[build-dependencies]
+Maintain = { workspace = true }
+tauri-build = { workspace = true, features = [] }
 
-[lints.rust.unexpected_cfgs]
-level = "warn"
-check-cfg = [
-	"cfg(mobile)",
-	"cfg(land_cap_command_relay)",
-	"cfg(land_cap_document_service)",
-	"cfg(land_cap_window)",
-]
+[dev-dependencies]
+tokio-test = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
+
+[[test]]
+name = "ChannelCoverage"
+path = "Test/ChannelCoverage.rs"
+
+[[test]]
+name = "ChannelServer"
+path = "Test/ChannelServer.rs"
+
+[[test]]
+name = "Discard"
+path = "Test/Discard.rs"
+
+[[test]]
+name = "FeatureGates"
+path = "Test/FeatureGates.rs"
+
+[[test]]
+name = "FirstLaunch"
+path = "Test/FirstLaunch.rs"
+
+[[test]]
+name = "Grove"
+path = "Test/Grove.rs"
+
+[[test]]
+name = "OpenTextDocument"
+path = "Test/OpenTextDocument.rs"
 
 [[test]]
 name = "ProviderLookup"
@@ -309,49 +329,17 @@ name = "RPC_Route_Gate"
 path = "Test/RPC_Route_Gate.rs"
 
 [[test]]
-name = "Discard"
-path = "Test/Discard.rs"
-
-[[test]]
-name = "OpenTextDocument"
-path = "Test/OpenTextDocument.rs"
-
-[[test]]
-name = "TileCohort"
-path = "Test/TileCohort.rs"
-
-[[test]]
-name = "Boundary"
-path = "Test/Boundary.rs"
-
-[[test]]
 name = "Route"
 path = "Test/Route.rs"
-
-[[test]]
-name = "ChannelServer"
-path = "Test/ChannelServer.rs"
-
-[[test]]
-name = "RouteSmoke"
-path = "Test/RouteSmoke.rs"
 
 [[test]]
 name = "RouteGenerated"
 path = "Test/RouteGenerated.rs"
 
 [[test]]
-name = "Grove"
-path = "Test/Grove.rs"
+name = "RouteSmoke"
+path = "Test/RouteSmoke.rs"
 
 [[test]]
-name = "FeatureGates"
-path = "Test/FeatureGates.rs"
-
-[[test]]
-name = "FirstLaunch"
-path = "Test/FirstLaunch.rs"
-
-[[test]]
-name = "ChannelCoverage"
-path = "Test/ChannelCoverage.rs"
+name = "TileCohort"
+path = "Test/TileCohort.rs"
