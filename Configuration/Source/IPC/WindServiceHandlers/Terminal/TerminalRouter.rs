@@ -302,6 +302,42 @@ pub(crate) async fn route(
 				// renders.
 				dev_log!("terminal", "{} no-op (eager-spawn)", command);
 
+				// Re-emit `sky://terminal/create` here: the workbench calls
+				// `start` only after the LocalPty is in `_ptys` and the
+				// process-ready listener is attached (TerminalProcessManager
+				// registers `onProcessReady` before `await newProcess.start()`).
+				// The 20 ms deferred create emit in `CreateTerminal` can fire
+				// while the renderer is still busy booting - the first,
+				// layout-restored terminal then never sees `onProcessReady`,
+				// `ptyProcessReady` never resolves, and `localPty:resize` /
+				// `localPty:input` are never sent (blank pane, dropped keys).
+				// Emitting from `start` makes readiness delivery deterministic;
+				// a second `onProcessReady` for terminals whose create emit
+				// already landed is harmless (`Event.once` in
+				// `_createPtyProcessReadyPromise`).
+				let StartID = ArgU64(&Arguments, 0);
+
+				if StartID > 0 {
+					let (StartName, StartPID) = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ActiveTerminals
+						.read(&StartID, |_, State| {
+							let Guard = State.lock();
+
+							(Guard.Name.clone(), Guard.OSProcessIdentifier.unwrap_or(0))
+						})
+						.unwrap_or_else(|| (String::from("terminal"), 0));
+
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&ApplicationHandle,
+						Common::IPC::SkyEvent::Enum::TerminalCreate.AsStr(),
+						json!({ "id": StartID, "name": StartName, "pid": StartPID }),
+					);
+				}
+
 				Some(Store::Discard::Ack(Store::Discard::Reason::New("Terminal:TerminalRouter")))
 			},
 
