@@ -15,12 +15,21 @@
 //!   window's maximize state. `Set_Window_Ignore_Mouse_Events` forwards
 //!   `ArgBool(Arguments, 0)` to the main window's cursor-event toggle.
 //! - `Get_Media_Access_Status`, `Get_App_Windows`,
-//!   `Sync_System_Wide_Keybindings`, `Read_Proxy_Config_With_Package`,
-//!   `Resolve_Proxy_With_Package`, `Windows_Get_String_Reg_Key`,
+//!   `Sync_System_Wide_Keybindings`, `Windows_Get_String_Reg_Key`,
 //!   `Set_Window_Folder_Location`, `Set_Window_Assignment_Context`, `Tracing`,
 //!   `Profile_Renderer`: fixed stub answers (`"unknown"`, `{ "kind":
-//!   "systemPicker" }`, `{ "failed": [] }`, `[]`, and `null` for the remaining
+//!   "systemPicker" }`, `{ "failed": [] }`, and `null` for the remaining
 //!   calls).
+//! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy` and
+//!   answers `{ environment: {}, autoDetect, wpadDhcp: {}, wpadDns: {},
+//!   configuredPac: {}, pac: null, staticRules: [], platform: { http, https,
+//!   socks, pac } }`; refuses a `scutil` failure and is unsupported on other
+//!   hosts.
+//! - `Resolve_Proxy_With_Package(Arguments)`: parses `scutil --proxy` and
+//!   answers the Chromium-style proxy list for the URL in `Arguments[0]`:
+//!   `[{ kind: "PROXY", host: "host:port" }]` (HTTPS/HTTP/SOCKS by scheme and
+//!   availability) or `[{ kind: "DIRECT" }]`; refuses a `scutil` failure and
+//!   is unsupported on other hosts.
 //! - `MUST` return `{ "supported": true, "clicked": false }` without running
 //!   `osascript` when `title` is empty on macOS (mechanism: early return on
 //!   `Title.is_empty()`).
@@ -42,6 +51,9 @@
 //! - Zip creation is synchronous, so `Cancel_Zip_File` is a no-op.
 //! - Non-macOS toast support is not implemented.
 //! - The stub atoms do not query the platform.
+//! - Proxy parsing covers the `scutil --proxy` keys (HTTP/HTTPS/SOCKS enable,
+//!   host, port, PAC enable/URL, auto-discovery enable); environment proxy
+//!   variables and WPAD discovery results are not reported.
 //!
 //! Cohesive mechanism: HostMisc groups the remaining nativeHost atoms and
 //! their private toast state (`Live_Toasts`) and script/path helpers
@@ -348,13 +360,182 @@ pub fn Sync_System_Wide_Keybindings() -> Result<Value, String> {
 	Ok(json!({ "failed": [] }))
 }
 
-/// `nativeHost:readProxyConfigWithPackage`: no package-level proxy config.
+/// `nativeHost:readProxyConfigWithPackage`: reads the macOS system proxy
+/// configuration through `scutil --proxy` and answers the
+/// `@vscode/os-proxy-resolver` config shape.
+///
+/// # Errors
+///
+/// Returns `Err` when `scutil` fails or this host is not macOS.
 pub fn Read_Proxy_Config_With_Package() -> Result<Value, String> {
-	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+	#[cfg(target_os = "macos")]
+	{
+		let Output = Scutil_Proxy_Output()?;
+
+		let Fields = Scutil_Proxy_Fields(&Output);
+
+		let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");
+
+		let Endpoint = |Host_Key:&str, Port_Key:&str, Enable_Key:&str| {
+			match Flag(Enable_Key) {
+				true => json!({
+					"enabled": true,
+					"host": Fields.get(Host_Key).cloned().unwrap_or_default(),
+					"port": Fields.get(Port_Key).and_then(|Each| Each.parse::<u16>().ok()).unwrap_or(0),
+				}),
+
+				false => json!({ "enabled": false }),
+			}
+		};
+
+		Ok(json!({
+			"autoDetect": Flag("ProxyAutoDiscoveryEnable"),
+			"configuredPac": { "enabled": Flag("ProxyAutoConfigEnable") },
+			"environment": {},
+			"pac": match Flag("ProxyAutoConfigEnable") {
+				true => json!({ "content": null, "url": Fields.get("ProxyAutoConfigURLString").cloned().unwrap_or_default() }),
+				false => Value::Null,
+			},
+			"platform": {
+				"http": Endpoint("HTTPProxy", "HTTPPort", "HTTPEnable"),
+				"https": Endpoint("HTTPSProxy", "HTTPSPort", "HTTPSEnable"),
+				"pac": { "enabled": Flag("ProxyAutoConfigEnable") },
+				"socks": Endpoint("SOCKSProxy", "SOCKSPort", "SOCKSEnable"),
+			},
+			"staticRules": [],
+			"wpadDhcp": {},
+			"wpadDns": {},
+		}))
+	}
+
+	#[cfg(not(target_os = "macos"))]
+	{
+		Err(String::from(
+			"nativeHost:readProxyConfigWithPackage is only supported on macOS",
+		))
+	}
 }
 
-/// `nativeHost:resolveProxyWithPackage`: no proxy list resolved.
-pub fn Resolve_Proxy_With_Package() -> Result<Value, String> { Ok(json!([])) }
+/// Runs `scutil --proxy` and returns its stdout.
+#[cfg(target_os = "macos")]
+fn Scutil_Proxy_Output() -> Result<String, String> {
+	let Output = std::process::Command::new("scutil")
+		.arg("--proxy")
+		.output()
+		.map_err(|Error| {
+			format!("nativeHost: running scutil --proxy failed: {Error}")
+		})?;
+
+	if !Output.status.success() {
+		return Err(format!(
+			"nativeHost: scutil --proxy exited with {}",
+			Output.status
+		));
+	}
+
+	Ok(String::from_utf8_lossy(&Output.stdout).into_owned())
+}
+
+/// Parses `scutil --proxy` output into `Key -> Value` rows
+/// (`HTTPEnable : 1` -> `("HTTPEnable", "1")`).
+fn Scutil_Proxy_Fields(Text:&str) -> std::collections::BTreeMap<String, String> {
+	let mut Fields = std::collections::BTreeMap::new();
+
+	for Line in Text.lines() {
+		let Some((Key, Value_)) = Line.split_once(':') else {
+			continue;
+		};
+
+		let Key = Key.trim().to_string();
+
+		let Value_ = Value_.trim().to_string();
+
+		if !Key.is_empty() {
+			Fields.insert(Key, Value_);
+		}
+	}
+
+	Fields
+}
+
+/// The Chromium-style proxy list for `Url` from parsed `scutil --proxy`
+/// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.
+fn Proxy_Entries(Fields:&std::collections::BTreeMap<String, String>, Url:&str) -> Vec<Value> {
+	let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");
+
+	let Entry = |Host_Key:&str, Port_Key:&str| {
+		let Host = Fields.get(Host_Key).cloned().unwrap_or_default();
+
+		if Host.is_empty() {
+			return None;
+		}
+
+		let Port = Fields.get(Port_Key).cloned().unwrap_or_default();
+
+		Some(json!({
+			"host": match Port.is_empty() { true => Host, false => format!("{Host}:{Port}") },
+			"kind": "PROXY",
+		}))
+	};
+
+	let Https = Flag("HTTPSEnable")
+		.then(|| Entry("HTTPSProxy", "HTTPSPort"))
+		.flatten();
+
+	let Http = Flag("HTTPEnable")
+		.then(|| Entry("HTTPProxy", "HTTPPort"))
+		.flatten();
+
+	let Socks = Flag("SOCKSEnable")
+		.then(|| Entry("SOCKSProxy", "SOCKSPort"))
+		.flatten();
+
+	let Chosen = match Url.starts_with("https://") {
+		true => Https.or(Http).or(Socks),
+
+		false => Http.or(Socks).or(Https),
+	};
+
+	match Chosen {
+		Some(Entry_) => vec![Entry_],
+
+		None => vec![json!({ "kind": "DIRECT" })],
+	}
+}
+
+/// `nativeHost:resolveProxyWithPackage(url)`: resolves the macOS system proxy
+/// list for `Arguments[0]` through `scutil --proxy`.
+///
+/// # Errors
+///
+/// Returns `Err` when `scutil` fails or this host is not macOS.
+pub fn Resolve_Proxy_With_Package(
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	#[cfg(target_os = "macos")]
+	{
+		let Url = Arguments
+			.first()
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let Output = Scutil_Proxy_Output()?;
+
+		let Fields = Scutil_Proxy_Fields(&Output);
+
+		Ok(json!(Proxy_Entries(&Fields, &Url)))
+	}
+
+	#[cfg(not(target_os = "macos"))]
+	{
+		let _ = Arguments;
+
+		Err(String::from(
+			"nativeHost:resolveProxyWithPackage is only supported on macOS",
+		))
+	}
+}
 
 /// `nativeHost:windowsGetStringRegKey`: no registry value is read; always
 /// `null`.
@@ -380,4 +561,48 @@ pub fn Tracing() -> Result<Value, String> {
 /// `nativeHost:profileRenderer`: no V8 CPU profile is captured.
 pub fn Profile_Renderer() -> Result<Value, String> {
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	#[test]
+	fn Proxy_Fields_And_Entries_Resolve() {
+		let Sample = "\
+<dictionary> {
+  HTTPEnable : 1
+  HTTPPort : 8080
+  HTTPProxy : 10.0.0.1
+  HTTPSEnable : 1
+  HTTPSPort : 8443
+  HTTPSProxy : proxy.local
+  ProxyAutoConfigEnable : 0
+  ProxyAutoDiscoveryEnable : 1
+  SOCKSEnable : 0
+}";
+
+		let Fields = Scutil_Proxy_Fields(Sample);
+
+		assert_eq!(Fields.get("HTTPProxy").map(String::as_str), Some("10.0.0.1"));
+
+		assert_eq!(
+			Proxy_Entries(&Fields, "https://example.com"),
+			vec![json!({ "host": "proxy.local:8443", "kind": "PROXY" })]
+		);
+
+		assert_eq!(
+			Proxy_Entries(&Fields, "http://example.com"),
+			vec![json!({ "host": "10.0.0.1:8080", "kind": "PROXY" })]
+		);
+
+		let Direct = Scutil_Proxy_Fields("HTTPEnable : 0\n");
+
+		assert_eq!(
+			Proxy_Entries(&Direct, "https://example.com"),
+			vec![json!({ "kind": "DIRECT" })]
+		);
+	}
 }

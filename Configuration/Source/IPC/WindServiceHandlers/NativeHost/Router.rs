@@ -236,7 +236,7 @@ pub(crate) async fn route(
 			},
 
 			"nativeHost:resolveProxyWithPackage" => {
-				Some(NativeHost::HostMisc::Resolve_Proxy_With_Package())
+				Some(NativeHost::HostMisc::Resolve_Proxy_With_Package(&Arguments))
 			},
 
 			"nativeHost:windowsGetStringRegKey" => {
