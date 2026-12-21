@@ -990,7 +990,7 @@ pub fn Uses_Shims(Route:&Struct) -> bool {
 /// Maps the route's runtime decisions onto the `Route*` compilation gates so a
 /// build-matrix profile can pass exactly the features its route executes:
 /// `Server_Branch` → `RouteServer`, `Opens_Window` → `RouteWindow`,
-/// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIpc`,
+/// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIPC`,
 /// `Spawns_Cocoon` → `RouteCocoon`.
 pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 	let mut Features:Vec<&'static str> = Vec::new();
@@ -1008,7 +1008,7 @@ pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 	}
 
 	if Uses_Channel_Server(Route) {
-		Features.push("RouteIpc");
+		Features.push("RouteIPC");
 	}
 
 	if Spawns_Cocoon(Route) {

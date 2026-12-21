@@ -9,7 +9,7 @@
 //! - `Every_Cfg_Feature_Is_Declared`: a `cfg(feature)` naming an undeclared
 //!   feature fails the gate.
 //! - `Route_Features_Gate_Code`: each of `RouteServer`, `RouteWindow`,
-//!   `RouteEmbedded`, `RouteIpc`, `RouteCocoon` is in `default` and is
+//!   `RouteEmbedded`, `RouteIPC`, `RouteCocoon` is in `default` and is
 //!   referenced by at least one `cfg` site.
 //! - `Unwired_Features_Are_Documented`: declared features that gate no code
 //!   must be exactly the documented allowlist below (so a new empty feature
@@ -61,7 +61,7 @@ const UNWIRED_ALLOWLIST:&[&str] = &[
 
 /// Route-branch features that must gate code and stay in `default`.
 const ROUTE_FEATURES:&[&str] =
-	&["RouteCocoon", "RouteEmbedded", "RouteIpc", "RouteServer", "RouteWindow"];
+	&["RouteCocoon", "RouteEmbedded", "RouteIPC", "RouteServer", "RouteWindow"];
 
 /// Reads `Cargo.toml` `[features]` keys plus `default` members.
 fn Features() -> (BTreeSet<String>, BTreeSet<String>) {

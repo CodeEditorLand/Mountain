@@ -91,10 +91,10 @@ use super::AppLifecycle::AppLifecycleSetup;
 
 /// Tauri command `MountainChannelFrame` (R5 channel frame invoke).
 ///
-/// Delegates to `IPC::ChannelServer::MountainChannelFrame` when `RouteIpc` is
+/// Delegates to `IPC::ChannelServer::MountainChannelFrame` when `RouteIPC` is
 /// compiled; the command name stays `MountainChannelFrame` in every
 /// composition so the renderer's invoke target never changes.
-#[cfg(feature = "RouteIpc")]
+#[cfg(feature = "RouteIPC")]
 #[tauri::command]
 async fn MountainChannelFrame(
 	App:tauri::AppHandle,
@@ -104,9 +104,9 @@ async fn MountainChannelFrame(
 	crate::IPC::ChannelServer::MountainChannelFrame(App, frame).await
 }
 
-/// Tauri command `MountainChannelFrame` when `RouteIpc` is off: explicit error
+/// Tauri command `MountainChannelFrame` when `RouteIPC` is off: explicit error
 /// (the renderer promise rejects instead of hanging).
-#[cfg(not(feature = "RouteIpc"))]
+#[cfg(not(feature = "RouteIPC"))]
 #[tauri::command]
 async fn MountainChannelFrame(
 	_App:tauri::AppHandle,
@@ -115,7 +115,7 @@ async fn MountainChannelFrame(
 ) -> Result<serde_json::Value, String> {
 	let _ = frame;
 
-	Err("ChannelServer is not compiled in this build (RouteIpc feature off)"
+	Err("ChannelServer is not compiled in this build (RouteIPC feature off)"
 		.to_string())
 }
 
@@ -694,7 +694,7 @@ pub fn Fn() {
 					// [IPC] [ChannelServer] R5 vanilla ChannelServer state
 					// ---------------------------------------------------------
 					if crate::Route::Uses_Channel_Server(&RouteForClosure) {
-						#[cfg(feature = "RouteIpc")]
+						#[cfg(feature = "RouteIPC")]
 						{
 							app.manage(crate::IPC::ChannelServer::New_State());
 
@@ -710,14 +710,14 @@ pub fn Fn() {
 							);
 						}
 
-						#[cfg(not(feature = "RouteIpc"))]
+						#[cfg(not(feature = "RouteIPC"))]
 						{
 							dev_log!(
 								"lifecycle",
 
 								"error: [Boot] [R5] ChannelServer is not \
-								 compiled (RouteIpc feature off); build \
-								 with RouteIpc for Transport={}",
+								 compiled (RouteIPC feature off); build \
+								 with RouteIPC for Transport={}",
 								crate::Route::Transport::As_Str(
 									RouteForClosure.Transport
 								)

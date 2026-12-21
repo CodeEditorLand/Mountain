@@ -100,11 +100,11 @@ MistNative = []
 # - `RouteServer`: `Workbench=Server` sidecar host (`ProcessManagement::ServerManagement`).
 # - `RouteWindow`: Tauri window builder (`Binary::Build::WindowBuild`); headless builds omit it.
 # - `RouteEmbedded`: Tauri asset-protocol workbench branch (R30/R31).
-# - `RouteIpc`: R5 vanilla `IPC::ChannelServer` over `MountainChannelFrame`.
+# - `RouteIPC`: R5 vanilla `IPC::ChannelServer` over `MountainChannelFrame`.
 # - `RouteCocoon`: Vine gRPC server (`Vine::Server`, `RPC::CocoonService`, `Binary::Service::VineStart`).
 RouteCocoon = []
 RouteEmbedded = []
-RouteIpc = []
+RouteIPC = []
 RouteServer = []
 RouteWindow = []
 

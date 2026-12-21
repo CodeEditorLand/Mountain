@@ -497,7 +497,7 @@ fn Required_Features_Cover_Route_Branches() {
 	let Route_Features = [
 		"RouteCocoon",
 		"RouteEmbedded",
-		"RouteIpc",
+		"RouteIPC",
 		"RouteServer",
 		"RouteWindow",
 	];
@@ -530,8 +530,8 @@ fn Required_Features_Cover_Route_Branches() {
 
 		assert_eq!(
 			Route::Uses_Channel_Server(&Preset_Route),
-			Required.contains(&"RouteIpc"),
-			"{}: RouteIpc gate mismatch",
+			Required.contains(&"RouteIPC"),
+			"{}: RouteIPC gate mismatch",
 			Row.0
 		);
 
@@ -560,12 +560,12 @@ fn Required_Features_Cover_Route_Branches() {
 
 	assert_eq!(
 		Route::Required_Features(&Preset("Ipc").unwrap()),
-		vec!["RouteWindow", "RouteIpc", "RouteCocoon"]
+		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
 
 	assert_eq!(
 		Route::Required_Features(&Preset("Minimal").unwrap()),
-		vec!["RouteWindow", "RouteEmbedded", "RouteIpc"]
+		vec!["RouteWindow", "RouteEmbedded", "RouteIPC"]
 	);
 
 	assert_eq!(
@@ -612,7 +612,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		(
 			"Ipc",
 			"ipc-window",
-			&["RouteWindow", "RouteIpc", "RouteCocoon"],
+			&["RouteWindow", "RouteIPC", "RouteCocoon"],
 			true,
 			true,
 			true,
@@ -624,7 +624,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		(
 			"Embedded",
 			"embedded-window",
-			&["RouteWindow", "RouteEmbedded", "RouteIpc", "RouteCocoon"],
+			&["RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"],
 			true,
 			true,
 			true,
@@ -636,7 +636,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		(
 			"Minimal",
 			"embedded-window",
-			&["RouteWindow", "RouteEmbedded", "RouteIpc"],
+			&["RouteWindow", "RouteEmbedded", "RouteIPC"],
 			true,
 			false,
 			true,
@@ -660,7 +660,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		(
 			"Worker",
 			"worker-window",
-			&["RouteWindow", "RouteIpc"],
+			&["RouteWindow", "RouteIPC"],
 			true,
 			false,
 			true,
@@ -696,7 +696,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 		(
 			"Static",
 			"static-window",
-			&["RouteWindow", "RouteIpc"],
+			&["RouteWindow", "RouteIPC"],
 			true,
 			false,
 			true,

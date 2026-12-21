@@ -564,7 +564,7 @@ cargo build --release -p Mountain
 # Default: ExtensionHostCocoon, MistNative, AirIntegration, terminals,
 # debug-protocol, scm-support, child-processes, Development,
 # Water_Generated, Water_Override, ExtensionHost,
-# RouteServer, RouteWindow, RouteEmbedded, RouteIpc, RouteCocoon
+# RouteServer, RouteWindow, RouteEmbedded, RouteIPC, RouteCocoon
 cargo build --release
 
 # Route-branch gates (all part of `default`; lean builds omit branches they
@@ -573,10 +573,10 @@ cargo build --release
 #   RouteServer   - Workbench=Server sidecar host (ProcessManagement::ServerManagement)
 #   RouteWindow   - Tauri window builder (Binary::Build::WindowBuild)
 #   RouteEmbedded - Tauri asset-protocol workbench branch (R30/R31)
-#   RouteIpc      - R5 vanilla ChannelServer over MountainChannelFrame
+#   RouteIPC      - R5 vanilla ChannelServer over MountainChannelFrame
 #   RouteCocoon   - Vine gRPC server, RPC::CocoonService, Binary::Service::VineStart
 cargo build --release --no-default-features --features "MistNative,RouteServer,RouteWindow"
-cargo build --release --no-default-features --features "MistNative,RouteIpc,RouteWindow"
+cargo build --release --no-default-features --features "MistNative,RouteIPC,RouteWindow"
 cargo build --release --no-default-features --features "MistNative,RouteCocoon,RouteWindow,RouteEmbedded"
 # Headless (no window, no server, no channel server, no gRPC server)
 cargo build --release --no-default-features --features "MistNative"
