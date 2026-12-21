@@ -1020,7 +1020,30 @@ pub async fn mountain_ipc_invoke(
 		if ResultSender.send(Compositional::Trigger! {
 			Match: command.as_str(),
 
+			
 			Rows: {
+			// Electron-main channels the desktop workbench calls that have no
+			// Mountain backend: the browser-view service (no embedded browser
+			// host in Tauri) and Electron's main storage `getValue` (mapped
+			// onto the workspace storage reader).
+			"browserView:updateWindowConfiguration" => Ok(Value::Null),
+
+			"storage:getValue" => {
+				let Key = Arguments
+					.first()
+					.and_then(|Each| Each.get("key"))
+					.and_then(|Each| Each.as_str())
+					.map(str::to_owned);
+
+				match Key {
+					Some(Key) => {
+						StorageGet(RunTime.clone(), vec![Value::String(Key)]).await
+					},
+
+					None => Ok(Value::Null),
+				}
+			},
+
 			// =============================================================
 			// Tier gates - one prefix guard per subsystem family, evaluated
 			// BEFORE any Mountain-native arm so `Tier<Family>=Node` cleanly

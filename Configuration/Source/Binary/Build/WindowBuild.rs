@@ -218,51 +218,51 @@ pub fn WindowBuild(
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
 		{
-			WindowBuilder = WindowBuilder.on_page_load(|window, _payload| {
-				let _ = window.eval(
-					r#"(function() {
-					if (!window.__MOUNTAIN_DEBUG_CONSOLE) {
-						window.__MOUNTAIN_DEBUG_CONSOLE = [];
+			// Installed at document start (`initialization_script`), not after
+			// load: early script errors, CSP/TrustedTypes violations and
+			// unhandled rejections must reach the debug console buffer too.
+			WindowBuilder = WindowBuilder.initialization_script(
+				r#"(function() {
+				if (window.__MOUNTAIN_DEBUG_CONSOLE) { return; }
 
-						const origLog = console.log;
+				window.__MOUNTAIN_DEBUG_CONSOLE = [];
 
-						const origError = console.error;
-
-						const origWarn = console.warn;
-
-						const origInfo = console.info;
-
-						const origDebug = console.debug;
-
-						function pushLog(level, args) {
-							const argStrings = args.map(arg => {
-								if (typeof arg === 'object') {
-									try { return JSON.stringify(arg); } catch { return String(arg); }
-								} else {
-									return String(arg);
-								}
-							});
-
-							window.__MOUNTAIN_DEBUG_CONSOLE.push({ level, messages: argStrings, timestamp: Date.now() });
-
-							if (window.__MOUNTAIN_DEBUG_CONSOLE.length > 1000) {
-								window.__MOUNTAIN_DEBUG_CONSOLE = window.__MOUNTAIN_DEBUG_CONSOLE.slice(-1000);
-							}
+				function pushLog(level, args) {
+					var argStrings = Array.prototype.map.call(args, function(arg) {
+						if (typeof arg === "object") {
+							try { return JSON.stringify(arg); } catch (e) { return String(arg); }
 						}
-
-						console.log = function(...args) { pushLog('log', args); origLog.apply(console, args); };
-
-						console.error = function(...args) { pushLog('error', args); origError.apply(console, args); };
-
-						console.warn = function(...args) { pushLog('warn', args); origWarn.apply(console, args); };
-
-						console.info = function(...args) { pushLog('info', args); origInfo.apply(console, args); };
-
-						console.debug = function(...args) { pushLog('debug', args); origDebug.apply(console, args); };
+						return String(arg);
+					});
+					window.__MOUNTAIN_DEBUG_CONSOLE.push({ level: level, messages: argStrings, timestamp: Date.now() });
+					if (window.__MOUNTAIN_DEBUG_CONSOLE.length > 1000) {
+						window.__MOUNTAIN_DEBUG_CONSOLE = window.__MOUNTAIN_DEBUG_CONSOLE.slice(-1000);
 					}
-				})()"#,
-				);
-			});
+				}
+
+				["log", "error", "warn", "info", "debug"].forEach(function(level) {
+					var orig = console[level];
+					console[level] = function() {
+						pushLog(level, arguments);
+						if (orig) { orig.apply(console, arguments); }
+					};
+				});
+
+				window.addEventListener("error", function(event) {
+					pushLog("error", [event.message || String(event.error || "error")]);
+				});
+
+				window.addEventListener("unhandledrejection", function(event) {
+					pushLog("error", ["Unhandled rejection: " + String(event.reason)]);
+				});
+
+				window.addEventListener("securitypolicyviolation", function(event) {
+					pushLog("error", [
+						"Content Security Policy violation: " + event.violatedDirective + " blocked " + event.blockedURI + (event.sample ? " (" + event.sample.slice(0, 80) + ")" : "")
+					]);
+				});
+			})();"#,
+			);
 		}
 	}
 
@@ -298,7 +298,7 @@ fn FolderQuery() -> String {
 	// broadcast. Probe them in the same priority order the workbench
 	// itself uses in `getRecentlyOpenedWorkSpaces`.
 	let Probe = |Entry:&serde_json::Value| -> Option<String> {
-		// Mountain's own writer emits `{ uri: "file://…", label }` (see
+		// Mountain's own writer emits `{ uri: "file://...", label }` (see
 		// `RecentlyOpened.json` on a freshly closed window). VS Code's
 		// historical `folderUri` / `workspace.configPath` shapes are kept
 		// as fallbacks so imported profiles and third-party writers keep
