@@ -218,11 +218,30 @@ pub fn AppLifecycleSetup(
 				 server..."
 			);
 
-			let Started = tauri::async_runtime::block_on(
-				crate::ProcessManagement::ServerManagement::Fn(
-					&app_handle_for_setup,
-				),
-			)?;
+			// Setup runs inside Tauri's tokio runtime, so `block_on` here
+			// would panic ("Cannot start a runtime from within a runtime").
+			// Run the async server launcher on a dedicated thread with its
+			// own current-thread runtime and join the result.
+			let AppForServer = app_handle_for_setup.clone();
+
+			let Started = std::thread::spawn(move || -> Result<String, String> {
+				let Runtime = tokio::runtime::Builder::new_current_thread()
+					.enable_all()
+					.build()
+					.map_err(|Error| {
+						format!("ServerManagement runtime: {Error}")
+					})?;
+
+				Runtime
+					.block_on(
+						crate::ProcessManagement::ServerManagement::Fn(
+							&AppForServer,
+						),
+					)
+					.map_err(|Error| Error.to_string())
+			})
+			.join()
+			.map_err(|_| String::from("ServerManagement thread panicked"))??;
 
 			dev_log!(
 				"lifecycle",
