@@ -7,8 +7,10 @@
 //!   `Common::Agent::Directory` (the agent and prompt family).
 //! - `MUST` treat the listed editor, extension, storage, config and
 //!   external-editor probe paths as benign `ENOENT` noise.
-//! - `MUST` read the agent-family substrings from `Common::Agent::Directory`,
-//!   never from a second list (mechanism: the table iteration in `Fn`).
+//! - `MUST` read the agent-family substrings from the generated
+//!   `AgentDirectories` table (reflected by the build from Rest's
+//!   `promptLocations` fact), never from a second list (mechanism: the table
+//!   iteration in `Fn`).
 //!
 //! ## Limits
 //!
@@ -84,6 +86,5 @@ const BenignEnoentSubstrings:&[&str] = &[
 /// Whether `Path` contains any substring listed as an optional probe.
 pub fn Fn(Path:&str) -> bool {
 	BenignEnoentSubstrings.iter().any(|Needle| Path.contains(Needle))
-		|| Common::Agent::Directory::Benign()
-			.any(|Needle| Path.contains(Needle))
+		|| crate::AgentDirectories::Benign().any(|Needle| Path.contains(Needle))
 }

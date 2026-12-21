@@ -179,6 +179,13 @@ pub mod ExtHostRPC {
 	}
 }
 
+/// Agent and prompt directories reflected by the build from Rest's
+/// `promptLocations` fact
+/// (`Configuration/Source/Generated/AgentDirectories.rs`).
+pub mod AgentDirectories {
+	include!("Generated/AgentDirectories.rs");
+}
+
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`

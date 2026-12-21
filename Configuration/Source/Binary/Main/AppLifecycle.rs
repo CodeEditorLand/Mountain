@@ -622,15 +622,16 @@ pub fn AppLifecycleSetup(
 			Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
 
 			// Agent directories VS Code probes for (create to avoid stat
-			// errors). The paths and their per-row switches live in
-			// `Common::Agent::Directory`; no path is listed here.
+			// errors). The paths come from Rest's `promptLocations` fact,
+			// reflected into `Generated/AgentDirectories.rs` by the build;
+			// the policy and toggles live in `Common::Agent::Directory`.
 			#[cfg(any(
 				feature = "RouteWindow",
 				feature = "RouteServer",
 				feature = "RouteEmbedded"
 			))]
 			{
-				for Entry in Common::Agent::Directory::Creatable() {
+				for Entry in crate::AgentDirectories::Creatable() {
 					Dirs.push(HomeDir.join(Entry.Path));
 				}
 			}
