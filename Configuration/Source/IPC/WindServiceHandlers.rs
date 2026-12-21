@@ -135,6 +135,15 @@ pub mod V8InspectProfiling;
 /// Diagnostics channel (`diagnostics`).
 pub mod Diagnostics;
 
+/// Language pack channel (`languagePacks`).
+pub mod LanguagePacks;
+
+/// Extension tips channel (`extensionTipsService`).
+pub mod ExtensionTipsService;
+
+/// Language detection channel (`languageDetection`).
+pub mod LanguageDetection;
+
 pub mod Terminal;
 
 pub mod Themes;

@@ -1780,6 +1780,39 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// Language pack channel: no packs configured/installed.
+			command if command.starts_with("languagePacks:") => {
+				LanguagePacks::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: languagePacks.{}",
+
+						command.trim_start_matches("languagePacks:")
+					))
+				})
+			},
+
+			// Extension tips channel: no tips provider configured.
+			command if command.starts_with("extensionTipsService:") => {
+				ExtensionTipsService::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: extensionTipsService.{}",
+
+						command.trim_start_matches("extensionTipsService:")
+					))
+				})
+			},
+
+			// Language detection channel: no detection model configured.
+			command if command.starts_with("languageDetection:") => {
+				LanguageDetection::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: languageDetection.{}",
+
+						command.trim_start_matches("languageDetection:")
+					))
+				})
+			},
+
 			// Diagnostics channel: real system/performance info via sysinfo.
 			command if command.starts_with("diagnostics:") => {
 				Diagnostics::Route(&command, &Arguments).unwrap_or_else(|| {
