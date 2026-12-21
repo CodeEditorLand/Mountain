@@ -1730,6 +1730,25 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// URL service channel (`url`): `open` opens through registered
+			// extension openers or the platform opener; `create` builds the
+			// URI; `registerHandler` acks. `url:registerExternalUriOpener`
+			// stays owned by its constant arm below.
+			command
+				if command.starts_with("url:")
+					&& command != Store::Vocabulary::IPC::Url_Register_External_Uri_Opener =>
+			{
+				UrlService::Route(RunTime.clone(), &command, &Arguments)
+					.await
+					.unwrap_or_else(|| {
+						Err(format!(
+							"Method not found: url.{}",
+
+							command.trim_start_matches("url:")
+						))
+					})
+			},
+
 			command
 				if command.starts_with("mcpManagement:")
 

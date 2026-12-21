@@ -183,6 +183,9 @@ pub mod Update;
 /// URL handler channel (`urlHandler`).
 pub mod UrlHandler;
 
+/// URL service channel (`url`: `open`, `create`, `registerHandler`).
+pub mod UrlService;
+
 /// User data profiles channel (`userDataProfiles`).
 pub mod UserDataProfiles;
 
