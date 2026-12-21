@@ -196,7 +196,6 @@ bbtree = { workspace = true }
 chrono = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
 crc32fast = { workspace = true }
-dashmap = { workspace = true }
 dirs = { workspace = true }
 dunce = { workspace = true }
 flate2 = { workspace = true }
@@ -214,10 +213,7 @@ keyring = { workspace = true }
 keyring-core = { workspace = true }
 lazy_static = { workspace = true }
 log = { workspace = true }
-memmap2 = { workspace = true }
-moka = { workspace = true }
 notify = { workspace = true }
-num_cpus = { workspace = true }
 once_cell = { workspace = true }
 open = { workspace = true }
 parking_lot = { workspace = true }
@@ -262,7 +258,6 @@ tauri-plugin-log = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
 tokio-stream = { workspace = true }
-tokio-tungstenite = { workspace = true, features = ["rustls-tls-native-roots"] }
 tokio-util = { workspace = true, features = ["full"] }
 toml = { workspace = true }
 tonic = { workspace = true }
