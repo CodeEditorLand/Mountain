@@ -45,7 +45,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Browser/Bundled/GroveWasm/None",
+        ID: "Combination/Browser/Bundled/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Browser",
@@ -59,7 +59,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Browser/Bundled/GroveWasm/WebSocketDirect",
+        ID: "Combination/Browser/Bundled/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Browser",
@@ -157,7 +157,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Browser/Sky/GroveWasm/None",
+        ID: "Combination/Browser/Sky/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Browser",
@@ -171,7 +171,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Browser/Sky/GroveWasm/WebSocketDirect",
+        ID: "Combination/Browser/Sky/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Browser",
@@ -255,7 +255,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Browser/Static/GroveWasm/None",
+        ID: "Combination/Browser/Static/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Browser",
@@ -269,7 +269,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Browser/Static/GroveWasm/WebSocketDirect",
+        ID: "Combination/Browser/Static/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Browser",
@@ -395,7 +395,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/Bundled/GroveWasm/None",
+        ID: "Combination/Node/Bundled/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -409,7 +409,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/Bundled/GroveWasm/WebSocketDirect",
+        ID: "Combination/Node/Bundled/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -507,7 +507,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/None/GroveWasm/None",
+        ID: "Combination/Node/None/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -521,7 +521,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/None/GroveWasm/WebSocketDirect",
+        ID: "Combination/Node/None/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -619,7 +619,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/Sky/GroveWasm/None",
+        ID: "Combination/Node/Sky/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -633,7 +633,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/Sky/GroveWasm/WebSocketDirect",
+        ID: "Combination/Node/Sky/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -717,7 +717,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/Static/GroveWasm/None",
+        ID: "Combination/Node/Static/GroveWASM/None",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -731,7 +731,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Node/Static/GroveWasm/WebSocketDirect",
+        ID: "Combination/Node/Static/GroveWASM/WebSocketDirect",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Node",
@@ -829,7 +829,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Bundled/GroveWasm/TauriChannel",
+        ID: "Combination/Tauri/Bundled/GroveWASM/TauriChannel",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -843,7 +843,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Bundled/GroveWasm/TauriIPC",
+        ID: "Combination/Tauri/Bundled/GroveWASM/TauriIPC",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -969,7 +969,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Sky/GroveWasm/TauriChannel",
+        ID: "Combination/Tauri/Sky/GroveWASM/TauriChannel",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -983,7 +983,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Sky/GroveWasm/TauriEvents",
+        ID: "Combination/Tauri/Sky/GroveWASM/TauriEvents",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -997,7 +997,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Sky/GroveWasm/TauriIPC",
+        ID: "Combination/Tauri/Sky/GroveWASM/TauriIPC",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -1123,7 +1123,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Static/GroveWasm/TauriChannel",
+        ID: "Combination/Tauri/Static/GroveWASM/TauriChannel",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -1137,7 +1137,7 @@ pub const ROUTES: &[Row] = &[
         Evidence: "Variants-2026-12-18.md §8",
     },
     Row {
-        ID: "Combination/Tauri/Static/GroveWasm/TauriIPC",
+        ID: "Combination/Tauri/Static/GroveWASM/TauriIPC",
         Kind: "Combination",
         Route: "Combination",
         Shell: "Tauri",
@@ -1966,11 +1966,11 @@ pub const ROUTES: &[Row] = &[
 /// Sorted unique invariant refusal reasons for invalid combinations.
 pub const INVARIANTS: &[&str] = &[
     "Invalid_Route: ExtensionHost=CocoonNode: Workbench=Server requires ExtensionHost=ServerNode",
-    "Invalid_Route: ExtensionHost=GroveWasm: Workbench=Desktop requires ExtensionHost=ServerNode, CocoonNode or None",
-    "Invalid_Route: ExtensionHost=GroveWasm: Workbench=Server requires ExtensionHost=ServerNode",
+    "Invalid_Route: ExtensionHost=GroveWASM: Workbench=Desktop requires ExtensionHost=ServerNode, CocoonNode or None",
+    "Invalid_Route: ExtensionHost=GroveWASM: Workbench=Server requires ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=None: Workbench=Server requires ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=ServerNode: Workbench=Bundled cannot use ExtensionHost=ServerNode",
-    "Invalid_Route: ExtensionHost=ServerNode: Workbench=None requires ExtensionHost=CocoonNode, ExtensionHostWorker, GroveWasm or None",
+    "Invalid_Route: ExtensionHost=ServerNode: Workbench=None requires ExtensionHost=CocoonNode, ExtensionHostWorker, GroveWASM or None",
     "Invalid_Route: ExtensionHost=ServerNode: Workbench=Sky cannot use ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=ServerNode: Workbench=Static cannot use ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=WebWorker: Workbench=Desktop requires ExtensionHost=ServerNode, CocoonNode or None",
