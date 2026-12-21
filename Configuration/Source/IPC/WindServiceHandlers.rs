@@ -144,6 +144,12 @@ pub mod ExtensionTipsService;
 /// Language detection channel (`languageDetection`).
 pub mod LanguageDetection;
 
+/// User data sync util channel (`userDataSyncUtil`).
+pub mod UserDataSyncUtil;
+
+/// Shared web content extractor channel (`sharedWebContentExtractor`).
+pub mod SharedWebContentExtractor;
+
 pub mod Terminal;
 
 pub mod Themes;

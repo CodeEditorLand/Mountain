@@ -1780,6 +1780,28 @@ pub async fn mountain_ipc_invoke(
 				})
 			},
 
+			// User data sync util channel: documented defaults.
+			command if command.starts_with("userDataSyncUtil:") => {
+				UserDataSyncUtil::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: userDataSyncUtil.{}",
+
+						command.trim_start_matches("userDataSyncUtil:")
+					))
+				})
+			},
+
+			// Shared web content extractor channel: no extractor available.
+			command if command.starts_with("sharedWebContentExtractor:") => {
+				SharedWebContentExtractor::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: sharedWebContentExtractor.{}",
+
+						command.trim_start_matches("sharedWebContentExtractor:")
+					))
+				})
+			},
+
 			// Language pack channel: no packs configured/installed.
 			command if command.starts_with("languagePacks:") => {
 				LanguagePacks::Route(&command, &Arguments).unwrap_or_else(|| {
