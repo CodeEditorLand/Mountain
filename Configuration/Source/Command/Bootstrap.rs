@@ -135,8 +135,7 @@ fn CommandFormatDocument(
 
 		let URIString = (&RunTime.Environment.ApplicationState)
 			.Workspace
-			.ActiveDocumentURI
-			.lock()
+			.GetActiveDocumentURI()
 			.clone()
 			.ok_or("No active document URI found in state".to_string())?;
 
@@ -250,8 +249,7 @@ fn CommandSaveDocument(
 				.Environment
 				.ApplicationState
 				.Workspace
-				.ActiveDocumentURI
-				.lock()
+				.GetActiveDocumentURI()
 				.clone()
 				.ok_or("No active document URI found in state".to_string())?
 		})));
@@ -412,7 +410,7 @@ fn CommandVSCodeOpen(
 					None => {
 						match M!(Object |> Key("scheme") |> Texted) {
 							Some(Scheme) if !Scheme.is_empty() => {
-								Hosted::URL::Build(
+								Hosted::URL::Build::Fn(
 									Scheme,
 									M!(Object |> Key("authority") |> Texted |> Or("")),
 									M!(Object |> Key("path") |> Texted |> Or("")),
@@ -425,7 +423,7 @@ fn CommandVSCodeOpen(
 								match M!(Object |> Key("fsPath") |> Texted) {
 									Some(FSPath) => {
 										match FSPath.starts_with('/') {
-											true => Hosted::URL::File(FSPath),
+											true => Hosted::URL::File::Fn(FSPath),
 
 											false => FSPath.to_string(),
 										}
