@@ -6,9 +6,9 @@
 //!   (`Maintain::Build::Mountain::Fn`) and then `tauri_build::build()` unless
 //!   this is a doc build or a Tauri dev run.
 //! - `Scripts() -> Result<(), Box<dyn Error>>`: compiles every `.ts`/`.cts`
-//!   under `Configuration/Source` with esbuild into `OUT_DIR/<relative>.js`,
-//!   watching each source, so the crate can `include_str!` the emitted
-//!   JavaScript through `Script!`.
+//!   under `Configuration/Source` with the OXC pipeline into
+//!   `OUT_DIR/<relative>.js`, watching each source, so the crate can
+//!   `include_str!` the emitted JavaScript through `Script!`.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
 //!   composition live in `Maintain::Build::Mountain` (mechanism: one call).
 //! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` and a
@@ -128,19 +128,101 @@ fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-/// The esbuild binary to run: the workspace binary when present, else `esbuild`
-/// from `PATH` (the same preference as `Esbuild::Path`; the pnpm global shim
-/// can be a dangling link).
-fn Esbuild() -> std::path::PathBuf {
-	let Local = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("../..")
-		.join("node_modules/esbuild/bin/esbuild");
+/// Compile one TypeScript script to JavaScript with the OXC pipeline.
+fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
+	use oxc_allocator::Allocator;
+	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
+	use oxc_parser::Parser;
+	use oxc_semantic::SemanticBuilder;
+	use oxc_span::SourceType;
+	use oxc_transformer::{
+		EnvOptions, Module as OxcModule, TransformOptions, Transformer, TypeScriptOptions,
+	};
 
-	match Local.is_file() {
-		true => Local,
+	let Source = std::fs::read_to_string(File)?;
 
-		false => std::path::PathBuf::from("esbuild"),
+	let FilePath = File.display().to_string();
+
+	let Allocator = Allocator::default();
+
+	let Kind = SourceType::from_path(File).unwrap_or_else(|_| SourceType::mjs());
+
+	let Return = Parser::new(&Allocator, &Source, Kind).parse();
+
+	if !Return.diagnostics.is_empty() {
+		let Messages:Vec<String> =
+			Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {}: parse errors: {}",
+			FilePath,
+			Messages.join("; ")
+		)
+		.into());
 	}
+
+	let mut Program = Return.program;
+
+	Program.source_type = Kind;
+
+	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
+
+	if Semantic.diagnostics.has_errors() {
+		let Messages:Vec<String> =
+			Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {}: semantic errors: {}",
+			FilePath,
+			Messages.join("; ")
+		)
+		.into());
+	}
+
+	let Scoping = Semantic.semantic.into_scoping();
+
+	let mut Environment = EnvOptions::from_target("esnext").map_err(|Cause| {
+		format!("Cannot compile {}: unknown target esnext: {Cause}", FilePath)
+	})?;
+
+	Environment.module = OxcModule::Preserve;
+
+	let mut TypeScript = TypeScriptOptions::default();
+
+	TypeScript.only_remove_type_imports = false;
+
+	let Options = TransformOptions {
+		env:Environment,
+
+		typescript:TypeScript,
+
+		..TransformOptions::default()
+	};
+
+	let Built = Transformer::new(&Allocator, File, &Options)
+		.build_with_scoping(Scoping, &mut Program);
+
+	if Built.diagnostics.has_errors() {
+		let Messages:Vec<String> =
+			Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {}: transform errors: {}",
+			FilePath,
+			Messages.join("; ")
+		)
+		.into());
+	}
+
+	Ok(Codegen::new()
+		.with_options(CodegenOptions {
+			comments:CommentOptions::default(),
+
+			..CodegenOptions::default()
+		})
+		.with_source_type(Kind)
+		.build(&Program)
+		.code)
 }
 
 /// Compile every `.ts`/`.cts` under one directory, descending into
@@ -180,34 +262,9 @@ fn Walk(
 
 		println!("cargo:rerun-if-changed={}", Path.display());
 
-		let Status = std::process::Command::new(Esbuild())
-			.arg(&Path)
-			.arg("--target=esnext")
-			.arg(format!("--outfile={}", Out.display()))
-			.status();
+		let Code = Transpile(&Path)?;
 
-		match Status {
-			Ok(Status) if Status.success() => {},
-
-			Ok(Status) => {
-				return Err(format!(
-					"Cannot compile {}: esbuild exited with {}.",
-					Path.display(),
-					Status
-				)
-				.into());
-			},
-
-			Err(Cause) => {
-				return Err(format!(
-					"Cannot compile {}: esbuild is required and could not run \
-					 ({}).",
-					Path.display(),
-					Cause
-				)
-				.into());
-			},
-		}
+		std::fs::write(&Out, Code)?;
 	}
 
 	Ok(())
