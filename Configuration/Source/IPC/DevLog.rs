@@ -152,12 +152,14 @@ macro_rules! dev_log {
 }
 
 /// Product/release build: no dev logging exists at all - the macro expands to
-/// nothing, so no format string, argument evaluation, stderr write or file
-/// sink survives compilation.
+/// `()`, so no format string, argument evaluation, stderr write or file sink
+/// survives compilation while expression-position call sites stay valid.
 #[cfg(not(feature = "DevLog"))]
 #[macro_export]
 macro_rules! dev_log {
-	($Tag:expr, $($Argument:tt)*) => {};
+	($Tag:expr, $($Argument:tt)*) => {
+		()
+	};
 }
 
 // `otel_span!` is defined in `crate::Diagnostics` (macro-exported at the crate
