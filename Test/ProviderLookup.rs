@@ -78,7 +78,7 @@ fn WaterTarget() -> PathBuf {
 fn JSON(Relative:&str) -> Value {
 	let Path = WaterTarget().join(Relative);
 
-	Hosted::JSON::Read(&Path)
+	Hosted::JSON::Read::Fn(&Path)
 		.unwrap_or_else(|Error| panic!("read {}: {Error}", Path.display()))
 }
 
@@ -464,13 +464,13 @@ fn ReceiptValue() -> Value {
 			"dictionarySurfaces": DictionarySurfaces.len(),
 			"dictionaryUnique": DictionaryUnique.len(),
 			"featureMapEntries": FeatureKeys.len(),
-			"generatedFiles": Hosted::Walk::Files_Any_Result(&Generated, &[])
+			"generatedFiles": Hosted::Walk::FilesAnyResult::Fn(&Generated, &[])
 		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
 		.len(),
 			"generatedNativeRows": NativeRows,
 			"generatedPassthroughRows": PassthroughRows,
 			"generatedRows": GeneratedRows.len(),
-			"generatedRsFiles": Hosted::Walk::Files_Any_Result(&Generated, &["rs"])
+			"generatedRsFiles": Hosted::Walk::FilesAnyResult::Fn(&Generated, &["rs"])
 		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
 		.len(),
 			"mapRows": Map.get("files").and_then(Value::as_array).expect("map files").len(),
