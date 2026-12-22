@@ -97,11 +97,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	if !ApplicationState
-		.Workspace
-		.IsTrusted
-		.load(std::sync::atomic::Ordering::Relaxed)
-	{
+	if !ApplicationState.Workspace.GetTrustStatus() {
 		return Err(Error_Common::Enum::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Workspace is not trusted. File access is denied."
@@ -109,7 +105,7 @@ pub fn Fn(
 		});
 	}
 
-	let FoldersGuard = ApplicationState.Workspace.WorkSpaceFolders.lock();
+	let FoldersGuard = ApplicationState.Workspace.GetWorkSpaceFolders();
 
 	if FoldersGuard.is_empty() {
 		// Allow access if no folder is open, as operations are likely on

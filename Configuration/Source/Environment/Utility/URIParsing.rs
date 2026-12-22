@@ -87,7 +87,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 
 			let Fragment = M!(URIDTO |> Key("fragment") |> Texted |> Or(""));
 
-			let Reconstructed = Hosted::URL::Build(
+			let Reconstructed = Hosted::URL::Build::Fn(
 				&Scheme, &Authority, &Path, &Query, &Fragment,
 			);
 
