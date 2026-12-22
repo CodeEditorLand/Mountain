@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MUST` declare `WorkspaceState`, `ConfigurationState`, `ExtensionState`,
-//!   `FeatureState`, `UIState` and `ApplicationState`.
+//!   `FeatureState`, `UIState`, `TestProviderState` and `ApplicationState`.
 //!
 //! ## Limits
 //!
@@ -29,6 +29,10 @@ pub mod FeatureState;
 
 /// User interface request state.
 pub mod UIState;
+
+/// Aggregate test-provider state: controller registry and active-runs map
+/// behind a `tokio::sync::RwLock`.
+pub mod TestProviderState;
 
 /// Main ApplicationState container aggregating all sub-states.
 pub mod ApplicationState;
