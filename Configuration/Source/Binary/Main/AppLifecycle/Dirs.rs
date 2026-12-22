@@ -36,10 +36,7 @@ use super::Memento;
 /// when `LandDevURL` is set and non-empty. Returns `None` outside dev mode or
 /// when no ancestor holds `Element/Sky/Target`.
 fn DevSkyTargetDir() -> Option<std::path::PathBuf> {
-	if std::env::var("LandDevURL")
-		.map(|Value| Value.trim().is_empty())
-		.unwrap_or(true)
-	{
+	if crate::Route::Dev_URL().is_empty() {
 		return None;
 	}
 

@@ -55,10 +55,10 @@
 	"build": {
 		"beforeBuildCommand": "pnpm run prepublishOnly --filter=@codeeditorland/sky --force",
 		"beforeBundleCommand": "",
-		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky --force",
-		"devUrl": null,
+		"beforeDevCommand": "pnpm run Watch",
+		"devUrl": "https://127.0.0.1:8129/",
 		"features": [],
-		"frontendDist": "http://localhost:8129/",
+		"frontendDist": "../Sky/Target",
 		"runner": "cargo"
 	},
 	"bundle": {

@@ -22,8 +22,8 @@
 	"build": {
 		"beforeBuildCommand": "pnpm run prepublishOnly --filter=@codeeditorland/sky",
 		"beforeBundleCommand": "",
-		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky",
-		"devUrl": "http://localhost:9999",
+		"beforeDevCommand": "pnpm run Watch",
+		"devUrl": "https://127.0.0.1:8129/",
 		"features": [],
 		"frontendDist": "../Sky/Target",
 		"runner": "cargo"

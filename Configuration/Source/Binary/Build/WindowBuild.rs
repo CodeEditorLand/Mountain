@@ -75,10 +75,27 @@ pub fn WindowBuild(
 	// that destructive round-trip.
 	let Query = FolderQuery();
 
+	// A normal `tauri dev` session sets `build.devUrl`; `LandDevURL` remains the
+	// explicit override. Publish the configured URL so every later dev-path
+	// reader (Dirs, scheme handler, lifecycle) sees the same Rest provider.
+	let ConfiguredDevURL = Application
+		.config()
+		.build
+		.dev_url
+		.as_ref()
+		.map(|URL| URL.to_string())
+		.unwrap_or_default();
+
+	if crate::Route::Dev_URL().is_empty() && !ConfiguredDevURL.trim().is_empty() {
+		crate::Route::Set_Dev_URL(ConfiguredDevURL.trim());
+	}
+
+	let DevURL = crate::Route::Dev_URL();
+
 	// The live dev server (`LandDevURL`) is already serving the page, so the
 	// hidden-until-ready dance (phase 3 / 3 s safety timer) is skipped: the
 	// dev window is created visible and focused immediately.
-	let Dev = !crate::Route::Dev_URL().is_empty();
+	let Dev = !DevURL.is_empty();
 
 	// Configure window builder with base settings.
 	//
@@ -165,6 +182,33 @@ pub fn WindowBuild(
 	.shadow(true)
 	.visible(!Dev)
 	.focused(Dev);
+
+	// The Rest live provider is HTTPS with a loopback self-signed certificate.
+	// Keep Wry's default browser arguments and allow the local certificate in
+	// dev so `pnpm tauri dev` works without a shell-level env override.
+	#[cfg(target_os = "windows")]
+	{
+		if Dev && DevURL.trim().to_ascii_lowercase().starts_with("https://") {
+			let mut Args = String::from(
+				"--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+				 --autoplay-policy=no-user-gesture-required \
+				 --ignore-certificate-errors",
+			);
+
+			if let Ok(Extra) =
+				std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
+			{
+				let Extra = Extra.trim();
+
+				if !Extra.is_empty() {
+					Args.push(' ');
+					Args.push_str(Extra);
+				}
+			}
+
+			WindowBuilder = WindowBuilder.additional_browser_args(&Args);
+		}
+	}
 
 	#[cfg(target_os = "macos")]
 	{

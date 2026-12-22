@@ -622,9 +622,7 @@ fn AbsoluteOSPath(CleanPath:&str) -> String {
 /// mode the `ApplicationRoot` fallback reads `Static/Application/` files fresh
 /// and sends `Cache-Control: no-store` instead of the immutable policy below.
 fn Dev_Active() -> bool {
-	std::env::var("LandDevURL")
-		.map(|Value| !Value.trim().is_empty())
-		.unwrap_or(false)
+	!crate::Route::Dev_URL().is_empty()
 }
 
 /// Cache-Control policy for a resolved path: `no-store` for every response.

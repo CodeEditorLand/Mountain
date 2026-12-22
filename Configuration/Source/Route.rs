@@ -51,6 +51,8 @@
 //!   unless their matching dimensions hold (`TauriEvents` only with
 //!   `Workbench=Sky`, `Desktop` only with `Shell=Electron`).
 
+use std::sync::OnceLock;
+
 use bbtree::unsync::BBTreeMap;
 
 /// Who owns the window.
@@ -1126,12 +1128,27 @@ pub fn Remote_URL() -> String {
 		.unwrap_or_default()
 }
 
-/// Live debug server URL from `LandDevURL` (trimmed; empty when unset).
+/// Tauri `build.devUrl` fallback set by `WindowBuild` when `LandDevURL` is
+/// unset, so a normal `tauri dev` session reaches the Rest live provider.
+static Dev_URL_Fallback:OnceLock<String> = OnceLock::new();
+
+/// Publish the Tauri dev URL as the fallback for `Dev_URL`.
+pub fn Set_Dev_URL(Value:&str) {
+	let Value = Value.trim();
+
+	if !Value.is_empty() {
+		let _ = Dev_URL_Fallback.set(Value.to_string());
+	}
+}
+
+/// Live debug server URL from `LandDevURL` (trimmed; empty when unset),
+/// falling back to the Tauri `build.devUrl` captured by `Set_Dev_URL`.
 pub fn Dev_URL() -> String {
 	std::env::var("LandDevURL")
 		.ok()
 		.map(|Value| Value.trim().to_string())
 		.filter(|Value| !Value.is_empty())
+		.or_else(|| Dev_URL_Fallback.get().cloned())
 		.unwrap_or_default()
 }
 
