@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::VsixPathFromArgs: VSIX path extraction
+//! # Mountain::IPC::WindServiceHandlers::Extension::VSIXPathFromArgs: VSIX path extraction
 //!
 //! ## Contract
 //!

@@ -4,7 +4,7 @@
 //!
 //! - `MUST` declare `ExtensionGetManifest`, `ExtensionInstall`,
 //!   `ExtensionUninstall`, `ExtensionZIP`, `NotifyCocoonDeltaExtensions`,
-//!   `UserExtensionDirectory` and `VsixPathFromArgs`.
+//!   `UserExtensionDirectory` and `VSIXPathFromArgs`.
 //!
 //! ## Limits
 //!
@@ -34,4 +34,4 @@ pub mod NotifyCocoonDeltaExtensions;
 pub mod UserExtensionDirectory;
 
 /// Extracts a VSIX path from the first install argument.
-pub mod VsixPathFromArgs;
+pub mod VSIXPathFromArgs;

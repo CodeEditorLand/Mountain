@@ -5,20 +5,20 @@
 //! - `Fn(Extension) -> Result<Value, String>`: zips the directory at
 //!   `Extension["location"]` into `~/.fcd/cache/extensions/<name>.zip` and
 //!   answers its `file://` URI component.
-//! - `Directory_To_Vsix(Source) -> Result<Value, String>`: packages an unpacked
+//! - `Directory_To_VSIX(Source) -> Result<Value, String>`: packages an unpacked
 //!   extension directory under `extension/` into
 //!   `~/.fcd/cache/extensions/<name>.vsix` and answers its `file://` URI.
 //! - `MUST` fail rather than return a truncated archive on a read or write
 //!   error (mechanism: `Result`).
 //! - Refuses a missing or non-directory location and a missing `package.json`
-//!   in `Directory_To_Vsix` with error strings (mechanism: `Result`, `match`).
+//!   in `Directory_To_VSIX` with error strings (mechanism: `Result`, `match`).
 //!
 //! ## Limits
 //!
 //! - Does not delete or invalidate an existing archive with the same name.
 //! - Omits empty directories and file metadata beyond names and bytes.
 //!
-//! Cohesive mechanism: Add_Directory, Fn and Directory_To_Vsix share archive
+//! Cohesive mechanism: Add_Directory, Fn and Directory_To_VSIX share archive
 //! construction; splitting would duplicate directory walking.
 
 use std::{
@@ -182,7 +182,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 
 /// Packages an unpacked extension directory as a `.vsix` (entries under
 /// `extension/`) under `~/.fcd/cache/extensions/<name>.vsix` and answers its
-/// file URI; the result installs through the same `VsixInstaller` path as a
+/// file URI; the result installs through the same `VSIXInstaller` path as a
 /// downloaded VSIX.
 ///
 /// # Errors
@@ -190,7 +190,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 /// Returns an error string when `Source` is not a directory or lacks
 /// `package.json`, the cache directory or archive cannot be created, or a file
 /// cannot be added.
-pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
+pub fn Directory_To_VSIX(Source:&Path) -> Result<Value, String> {
 	if !Source.is_dir() {
 		return Err(format!(
 			"extensions:installFromLocation: {} is not a directory",
@@ -239,7 +239,7 @@ pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
 		&mut Writer,
 		Source,
 		Source,
-		Common::Probe::Vsix::PayloadPrefix,
+		Common::Probe::VSIX::PayloadPrefix,
 	)?;
 
 	Writer.finish().map_err(|Error| {

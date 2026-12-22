@@ -24,13 +24,13 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
 use crate::{
-	ExtensionManagement::VsixInstaller,
+	ExtensionManagement::VSIXInstaller,
 	IPC::{
 		URIComponents::FromFilePath::Fn as URIFromFilePath,
 		WindServiceHandlers::Extension::{
 			NotifyCocoonDeltaExtensions::Fn as NotifyCocoonDeltaExtensions,
 			UserExtensionDirectory::Fn as UserExtensionDirectory,
-			VsixPathFromArgs::Fn as VsixPathFromArgs,
+			VSIXPathFromArgs::Fn as VSIXPathFromArgs,
 		},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -42,7 +42,7 @@ use crate::{
 /// # Errors
 ///
 /// Returns an error string when the blocking install task fails to join or
-/// `VsixInstaller::InstallVsix` fails.
+/// `VSIXInstaller::InstallVSIX` fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -52,7 +52,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
-	let VsixPath = M!(Take_Some_Or(VsixPathFromArgs(&Args), Path, {
+	let VSIXPath = M!(Take_Some_Or(VSIXPathFromArgs(&Args), Path, {
 		dev_log!(
 			"extensions",
 			"extensions:install no-op: Arguments[0] missing or non-file URI"
@@ -65,11 +65,11 @@ pub async fn Fn(
 		));
 	}));
 
-	if VsixPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
+	if VSIXPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
 		dev_log!(
 			"extensions",
 			"extensions:install no-op: {} is not a .vsix",
-			VsixPath.display()
+			VSIXPath.display()
 		);
 
 		otel_span!("extensions:install:noop-not-vsix", OTELStart);
@@ -82,7 +82,7 @@ pub async fn Fn(
 	let InstallRoot = UserExtensionDirectory();
 
 	let Joined = M!(tokio::task::spawn_blocking(move || {
-		VsixInstaller::InstallVsix(&VsixPath, &InstallRoot)
+		VSIXInstaller::InstallVSIX(&VSIXPath, &InstallRoot)
 	})
 	.await
 	|> Context("extensions:install join error"))?;

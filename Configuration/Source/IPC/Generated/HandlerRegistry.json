@@ -148,15 +148,15 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extension:vsixPathFromArgs",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/VsixPathFromArgs.rs",
-			"Module": "Extension::VsixPathFromArgs"
+			"WireName": "extension:vSIXPathFromArgs",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/VSIXPathFromArgs.rs",
+			"Module": "Extension::VSIXPathFromArgs"
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "extension:zip",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/ExtensionZip.rs",
-			"Module": "Extension::ExtensionZip"
+			"WireName": "extension:zIP",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/ExtensionZIP.rs",
+			"Module": "Extension::ExtensionZIP"
 		},
 		{
 			"FunctionName": "Route",
@@ -778,9 +778,9 @@
 		},
 		{
 			"FunctionName": "Fn",
-			"WireName": "nativeHost:clipboardPng",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ClipboardPng.rs",
-			"Module": "NativeHost::ClipboardPng"
+			"WireName": "nativeHost:clipboardPNG",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ClipboardPNG.rs",
+			"Module": "NativeHost::ClipboardPNG"
 		},
 		{
 			"FunctionName": "Fn",

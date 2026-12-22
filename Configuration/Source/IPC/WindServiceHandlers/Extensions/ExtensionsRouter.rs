@@ -853,7 +853,7 @@ pub(crate) async fn route(
 
 				let Source = std::path::PathBuf::from(Location);
 
-				match crate::IPC::WindServiceHandlers::Extension::ExtensionZIP::Directory_To_Vsix(&Source) {
+				match crate::IPC::WindServiceHandlers::Extension::ExtensionZIP::Directory_To_VSIX(&Source) {
 					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn(

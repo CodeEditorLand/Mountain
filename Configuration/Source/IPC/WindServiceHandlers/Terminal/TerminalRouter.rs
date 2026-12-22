@@ -844,21 +844,21 @@ pub(crate) async fn route(
 
 			// Remaining localPty atoms.
 			"localPty:getCwd" => {
-				Some(Terminal::PtyMisc::Get_Cwd(RunTime.clone(), &Arguments))
+				Some(Terminal::PTYMisc::Get_Cwd(RunTime.clone(), &Arguments))
 			},
 
 			"localPty:getInitialCwd" => {
-				Some(Terminal::PtyMisc::Get_Initial_Cwd(RunTime.clone(), &Arguments))
+				Some(Terminal::PTYMisc::Get_Initial_Cwd(RunTime.clone(), &Arguments))
 			},
 
-			"localPty:clearBuffer" => Some(Terminal::PtyMisc::Clear_Buffer(&Arguments)),
+			"localPty:clearBuffer" => Some(Terminal::PTYMisc::Clear_Buffer(&Arguments)),
 
 			"localPty:sendSignal" => {
-				Some(Terminal::PtyMisc::Send_Signal(RunTime.clone(), &Arguments))
+				Some(Terminal::PTYMisc::Send_Signal(RunTime.clone(), &Arguments))
 			},
 
 			"localPty:shutdownAll" => {
-				Some(Terminal::PtyMisc::Shutdown_All(RunTime.clone()).await)
+				Some(Terminal::PTYMisc::Shutdown_All(RunTime.clone()).await)
 			},
 
 			"localPty:setParentWindow"
@@ -866,7 +866,7 @@ pub(crate) async fn route(
 			| "localPty:setUnicodeVersion"
 			| "localPty:requestDetachInstance"
 			| "localPty:acceptDetachInstanceReply"
-			| "localPty:getWslPath" => Some(Terminal::PtyMisc::Acknowledge()),
+			| "localPty:getWslPath" => Some(Terminal::PTYMisc::Acknowledge()),
 		},
 		Fallback: None,
 	}

@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
 use crate::{
-	ExtensionManagement::VsixInstaller,
+	ExtensionManagement::VSIXInstaller,
 	IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions::Fn as NotifyCocoonDeltaExtensions,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -33,7 +33,7 @@ use crate::{
 /// # Errors
 ///
 /// Returns an error string when the blocking uninstall task fails to join or
-/// `VsixInstaller::UninstallExtension` fails.
+/// `VSIXInstaller::UninstallExtension` fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -88,7 +88,7 @@ pub async fn Fn(
 			let DirectoryForBlocking = Directory.clone();
 
 			tokio::task::spawn_blocking(move || {
-				VsixInstaller::UninstallExtension(&DirectoryForBlocking)
+				VSIXInstaller::UninstallExtension(&DirectoryForBlocking)
 			})
 			.await
 			.map_err(|Error| {

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares `Scanner`, `Enablement`, `VsixInstaller` and
+//! - Schema index: declares `Scanner`, `Enablement`, `VSIXInstaller` and
 //!   `Gallery`; holds no definition of its own.
 //!
 //! ## Limits
@@ -21,7 +21,7 @@ pub mod Scanner;
 pub mod Enablement;
 
 /// VSIX extension archive installation and extraction.
-pub mod VsixInstaller;
+pub mod VSIXInstaller;
 
 /// Open VSX gallery client: search, query, download and control manifest.
 pub mod Gallery;

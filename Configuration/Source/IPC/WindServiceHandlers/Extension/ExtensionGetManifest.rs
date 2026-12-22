@@ -24,7 +24,7 @@ use crate::dev_log;
 /// Returns an error string when the path argument is missing or the manifest
 /// cannot be read.
 pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
-	let VsixPath = match Args.first() {
+	let VSIXPath = match Args.first() {
 		Some(Value::String(Path)) => Path.clone(),
 
 		Some(Obj) => {
@@ -34,17 +34,17 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		None => String::new(),
 	};
 
-	dev_log!("extensions", "extensions:getManifest vsix={}", VsixPath);
+	dev_log!("extensions", "extensions:getManifest vsix={}", VSIXPath);
 
-	if VsixPath.is_empty() {
+	if VSIXPath.is_empty() {
 		return Err(
 			"extensions:getManifest: missing VSIX path argument".to_string()
 		);
 	}
 
-	let Path = std::path::PathBuf::from(&VsixPath);
+	let Path = std::path::PathBuf::from(&VSIXPath);
 
-	match crate::ExtensionManagement::VsixInstaller::ReadFullManifest(&Path) {
+	match crate::ExtensionManagement::VSIXInstaller::ReadFullManifest(&Path) {
 		Ok(Manifest) => Ok(Manifest),
 
 		Err(Error) => {
@@ -52,7 +52,7 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 				"extensions",
 				"warn: [ExtensionGetManifest] extensions:getManifest failed \
 				 for '{}': {}",
-				VsixPath,
+				VSIXPath,
 				Error
 			);
 

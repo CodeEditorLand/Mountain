@@ -8,7 +8,7 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its handler.
-//! - `TerminalRouter` owns command dispatch; `PtyMisc` groups the remaining
+//! - `TerminalRouter` owns command dispatch; `PTYMisc` groups the remaining
 //!   `localPty` atoms.
 //!
 //! Schema index: this file declares its children and holds no definition of
@@ -32,7 +32,7 @@ pub mod LocalPTYGetProfiles;
 
 /// Remaining `localPty` atoms: cwd, clear buffer, signal, shutdown and
 /// acknowledge.
-pub mod PtyMisc;
+pub mod PTYMisc;
 
 pub mod ReviveTerminalProcesses;
 

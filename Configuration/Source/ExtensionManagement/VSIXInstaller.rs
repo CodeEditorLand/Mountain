@@ -1,8 +1,8 @@
-//! # Mountain::ExtensionManagement::VsixInstaller: VSIX archive installation
+//! # Mountain::ExtensionManagement::VSIXInstaller: VSIX archive installation
 //!
 //! ## Contract
 //!
-//! - `InstallVsix(<VsixPath>, <InstallRoot>) -> Result<InstallOutcome,
+//! - `InstallVSIX(<VSIXPath>, <InstallRoot>) -> Result<InstallOutcome,
 //!   InstallError>`: reads `extension/package.json` facts, installs the
 //!   `extension/` payload under `<InstallRoot>/<publisher>.<name>-<version>`,
 //!   reuses a valid existing install (healing executable bits) or wipes an
@@ -10,7 +10,7 @@
 //!   outcome.
 //! - `UninstallExtension(<InstallDir>) -> Result<(), InstallError>`:
 //!   recursively deletes the install directory; `Ok` when already absent.
-//! - `ReadFullManifest(<VsixPath>) -> Result<Value, InstallError>`: reads and
+//! - `ReadFullManifest(<VSIXPath>) -> Result<Value, InstallError>`: reads and
 //!   parses `extension/package.json` without extracting or resolving NLS.
 //! - `HealExecutableBits(<InstalledAt>)` (Unix): promotes executable bits on
 //!   files matching the bin-segment or executable-magic heuristic, skipping
@@ -36,7 +36,7 @@ use std::{
 
 use serde_json::Value;
 use zip::ZipArchive;
-use Common::Probe::Vsix::{ManifestEntry, PayloadPrefix};
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
@@ -97,7 +97,7 @@ pub enum InstallError {
 	FilesystemIO(String),
 }
 
-/// Open `VsixPath` and install its payload under `InstallRoot`. On success the
+/// Open `VSIXPath` and install its payload under `InstallRoot`. On success the
 /// caller receives the new identifier, install directory, and a DTO ready
 /// for `ScannedExtensionCollection::AddOrUpdate`.
 ///
@@ -105,17 +105,17 @@ pub enum InstallError {
 ///
 /// Returns `InstallError` for a missing source, archive/manifest failure, a
 /// missing manifest field, a rejected zip-slip entry or a filesystem failure.
-pub fn InstallVsix(
-	VsixPath:&Path,
+pub fn InstallVSIX(
+	VSIXPath:&Path,
 
 	InstallRoot:&Path,
 ) -> Result<InstallOutcome, InstallError> {
 	M!(Guard(
-		VsixPath.exists(),
-		InstallError::SourceMissing(VsixPath.to_path_buf())
+		VSIXPath.exists(),
+		InstallError::SourceMissing(VSIXPath.to_path_buf())
 	));
 
-	let Facts = ReadManifestFacts(VsixPath)?;
+	let Facts = ReadManifestFacts(VSIXPath)?;
 
 	let InstalledAt = InstallRoot
 		.join(format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version));
@@ -144,7 +144,7 @@ pub fn InstallVsix(
 
 				dev_log!(
 					"extensions",
-					"[VsixInstaller] Reinstall no-op - '{}' v{} already \
+					"[VSIXInstaller] Reinstall no-op - '{}' v{} already \
 					 present at {}",
 					Identifier,
 					Facts.Version,
@@ -165,7 +165,7 @@ pub fn InstallVsix(
 		// Corrupt / partial previous install - wipe and re-extract below.
 		dev_log!(
 			"extensions",
-			"[VsixInstaller] Existing install at {} is unreadable - wiping \
+			"[VSIXInstaller] Existing install at {} is unreadable - wiping \
 			 and reinstalling",
 			InstalledAt.display()
 		);
@@ -176,13 +176,13 @@ pub fn InstallVsix(
 
 	CreateParent(&InstalledAt)?;
 
-	ExtractPayload(VsixPath, &InstalledAt)?;
+	ExtractPayload(VSIXPath, &InstalledAt)?;
 
 	let Description = BuildDescription(&InstalledAt)?;
 
 	dev_log!(
 		"extensions",
-		"[VsixInstaller] Installed '{}' v{} at {}",
+		"[VSIXInstaller] Installed '{}' v{} at {}",
 		Identifier,
 		Facts.Version,
 		InstalledAt.display()
@@ -205,7 +205,7 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 	if !InstallDir.exists() {
 		dev_log!(
 			"extensions",
-			"[VsixInstaller] Uninstall skipped - {} already absent",
+			"[VSIXInstaller] Uninstall skipped - {} already absent",
 			InstallDir.display()
 		);
 
@@ -217,7 +217,7 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 
 	dev_log!(
 		"extensions",
-		"[VsixInstaller] Uninstalled {}",
+		"[VSIXInstaller] Uninstalled {}",
 		InstallDir.display()
 	);
 
@@ -227,8 +227,8 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 // --- Internals ----------------------------------------------------------
 
 /// Reads publisher, name and version from the archive manifest.
-fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
-	let Manifest = ReadFullManifest(VsixPath)?;
+fn ReadManifestFacts(VSIXPath:&Path) -> Result<ManifestFacts, InstallError> {
+	let Manifest = ReadFullManifest(VSIXPath)?;
 
 	let Publisher = ReadStringField(&Manifest, "publisher")?;
 
@@ -254,9 +254,9 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 /// Returns `InstallError::ArchiveRead` when the archive cannot be opened and
 /// `InstallError::ManifestMissing` when the manifest is absent, unreadable or
 /// not valid JSON.
-pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
+pub fn ReadFullManifest(VSIXPath:&Path) -> Result<Value, InstallError> {
 	let mut Archive = ZipArchive::new(
-		File::open(VsixPath)
+		File::open(VSIXPath)
 			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?,
 	)
 	.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
@@ -307,12 +307,12 @@ fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
 /// Extracts the `extension/` subtree of the archive into `InstalledAt`,
 /// rejecting zip-slip entries and promoting executable bits on Unix.
 fn ExtractPayload(
-	VsixPath:&Path,
+	VSIXPath:&Path,
 
 	InstalledAt:&Path,
 ) -> Result<(), InstallError> {
 	let mut Archive = ZipArchive::new(
-		File::open(VsixPath)
+		File::open(VSIXPath)
 			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?,
 	)
 	.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
@@ -583,7 +583,7 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	if Healed > 0 {
 		dev_log!(
 			"extensions",
-			"[VsixInstaller] Healed {} executable bit(s) under {}",
+			"[VSIXInstaller] Healed {} executable bit(s) under {}",
 			Healed,
 			InstalledAt.display()
 		);

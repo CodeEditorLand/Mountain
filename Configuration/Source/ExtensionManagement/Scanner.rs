@@ -111,7 +111,7 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	}
 
 	// `${HOME}/.fcd/extensions` is the default user-scope root - used by
-	// `VsixInstaller::InstallVsix` for local VSIX drops and by the scan
+	// `VSIXInstaller::InstallVSIX` for local VSIX drops and by the scan
 	// path list in `ScanPathConfigure`. Resolved through the
 	// `Utilities::FiddeeRoot` atom so the dotfile name lives in one place.
 
@@ -363,7 +363,7 @@ pub async fn ScanDirectoryForExtensions(
 							// Code bundle; user
 							// extensions live under
 							// `~/.fcd/extensions` (written by
-							// `VsixInstaller::InstallVsix`). Hardcoding `true`
+							// `VSIXInstaller::InstallVSIX`). Hardcoding `true`
 							// here (the previous behaviour) made every VSIX
 							// install appear under **Built-in** in the
 							// Extensions sidebar and left `@installed` empty
@@ -388,7 +388,7 @@ pub async fn ScanDirectoryForExtensions(
 							// without forcing the user to reinstall.
 							#[cfg(unix)]
 							if IsUserPath {
-								crate::ExtensionManagement::VsixInstaller::HealExecutableBits(&PotentialExtensionPath);
+								crate::ExtensionManagement::VSIXInstaller::HealExecutableBits(&PotentialExtensionPath);
 							}
 
 							dev_log!(

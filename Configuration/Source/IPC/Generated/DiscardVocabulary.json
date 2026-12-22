@@ -599,8 +599,8 @@
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYResize.rs"
 		},
 		{
-			"Reason": "Terminal:PtyMisc",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/PtyMisc.rs"
+			"Reason": "Terminal:PTYMisc",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/PTYMisc.rs"
 		},
 		{
 			"Reason": "Terminal:ReviveTerminalProcesses",
