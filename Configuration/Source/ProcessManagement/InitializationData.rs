@@ -371,6 +371,50 @@ pub async fn ConstructSandboxConfiguration(
 		"release": "22.0.0",
 	});
 
+	// The workbench's `IProductService` is the full product document, not a
+	// hand-picked subset: VS Code reads many upstream product fields
+	// unguarded (`builtInExtensionsEnabledWithAutoUpdates`, `quality`,
+	// `extensionsGallery`, ...). Read the same `product.json` the page loads
+	// from the application root (`Sky/Target/product.json` in dev,
+	// `Resources/product.json` in the bundle) and overlay the frozen
+	// identity fields so the identity cannot drift; the subset stays as the
+	// fallback when the file is missing or unreadable.
+	let IdentitySection = json!({
+		"applicationName": Product("applicationName", "ProductApplicationName"),
+		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
+		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
+		"nameLong": Product("nameLong", "ProductNameLong"),
+		"nameShort": Product("nameShort", "ProductNameShort"),
+		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
+		"version": Product("version", "ProductVersion"),
+	});
+
+	let ProductSection = match crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()
+	{
+		Some(Root) => {
+			let ProductPath = std::path::Path::new(&Root).join("product.json");
+
+			match std::fs::read_to_string(&ProductPath)
+				.ok()
+				.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
+			{
+				Some(Value::Object(mut Base)) => {
+					if let Some(Overlay) = IdentitySection.as_object() {
+						for (Key, Entry) in Overlay {
+							Base.insert(Key.clone(), Entry.clone());
+						}
+					}
+
+					Value::Object(Base)
+				},
+
+				_ => IdentitySection.clone(),
+			}
+		},
+
+		None => IdentitySection.clone(),
+	};
+
 	Ok(json!({
 		// During rapid startup/restart the "main" webview window may not
 		// exist yet; fall back to its known label instead of panicking.
@@ -447,15 +491,7 @@ pub async fn ConstructSandboxConfiguration(
 
 		// Pre-built above to keep this json! call under the macro recursion
 		// limit.
-		"productConfiguration": json!({
-		"applicationName": Product("applicationName", "ProductApplicationName"),
-		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
-		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
-		"nameLong": Product("nameLong", "ProductNameLong"),
-		"nameShort": Product("nameShort", "ProductNameShort"),
-		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
-		"version": Product("version", "ProductVersion"),
-	}),
+		"productConfiguration": ProductSection,
 
 		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
 
@@ -535,7 +571,7 @@ pub async fn ConstructExtensionHostInitializationData(
 	// two scalars needed for logging before moving `FoldersWire` into
 	// `WorkSpaceDTO` - no clone required.
 	let WorkSpaceDTO = {
-		let Guard = ApplicationState.Workspace.WorkSpaceFolders.lock();
+		let Guard = ApplicationState.Workspace.GetWorkSpaceFolders();
 
 		// Cocoon's `WorkSpaceNamespace/Index.ts` reads
 		// `ExtensionHostInitData.workspace.folders` at shim construction time,
@@ -579,10 +615,10 @@ pub async fn ConstructExtensionHostInitializationData(
 			Value::Null
 		} else {
 			json!({
-				"configuration": ApplicationState.Workspace.WorkSpaceConfigurationPath.lock().as_ref().map(|p| p.to_string_lossy()),
+				"configuration": ApplicationState.Workspace.GetConfigurationPath().as_ref().map(|p| p.to_string_lossy()),
 				"folders": FoldersWire, // moved in - zero extra allocation
 				"id": ApplicationState.GetWorkSpaceIdentifier()?,
-				"isUntitled": ApplicationState.Workspace.WorkSpaceConfigurationPath.lock().is_none(),
+				"isUntitled": ApplicationState.Workspace.GetConfigurationPath().is_none(),
 				"name": WorkSpaceName,
 				"transient": false
 			})
