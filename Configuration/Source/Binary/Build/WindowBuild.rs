@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `WindowBuild(<Application>, <LocalhostURL>, <ServerURL>, <Route>) ->
-//!   Result<WebviewWindow<Wry>, Box<dyn Error>>`: builds the hidden `main`
-//!   webview window at the route's initial target (`WebviewUrl::App` for
+//!   Result<WebviewWindow<Wry>, Box<dyn Error>>`: builds the `main` webview
+//!   window at the route's initial target (`WebviewUrl::App` for
 //!   `Workbench=Embedded`, the vanilla server URL for `Workbench=Server`,
 //!   otherwise the localhost URL - or `LandDevURL` when set, see
 //!   `Route::Initial_URL`), installs the diagnostic and Cmd+Z/Cmd+Y
@@ -12,7 +12,13 @@
 //!   Windows/Linux borderless decoration, and enables devtools hooks when
 //!   `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`) or
 //!   `DebugServer` (`Common::Probe::DebugServer::Variable`) is set in debug
-//!   builds.
+//!   builds. With `LandDevURL` set (the live dev server path) the window is
+//!   created visible and focused (`visible(!Dev)`, `focused(Dev)`), shown +
+//!   focused right after build, and the first click or key press reloads the
+//!   page once if the workbench never mounted (the dev server may still have
+//!   been starting when the webview navigated); otherwise it is
+//!   hidden-until-ready and `AppLifecycle` reveals it on phase 3 / the 3 s
+//!   safety timer.
 //! - `FolderQuery() -> String`: returns `folder=<encoded>` from
 //!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
 //!   `Route::Initial_URL` turns it into the route-specific URL.
@@ -22,8 +28,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not show the window, open DevTools automatically, or wait for the
-//!   frontend ready signal; `AppLifecycle` owns those steps.
+//! - Does not show the window in the hidden-until-ready path, open DevTools
+//!   automatically, or wait for the frontend ready signal; `AppLifecycle` owns
+//!   those steps (the `LandDevURL` dev path shows + focuses the window here).
 //! - `FolderQuery` reads only the first resolvable workspace entry.
 //!
 //! Implementation detail: `FolderQuery` is used only by `WindowBuild`.
@@ -66,6 +73,11 @@ pub fn WindowBuild(
 	// to the first). Using `?folder=...` in the initial URL skips
 	// that destructive round-trip.
 	let Query = FolderQuery();
+
+	// The live dev server (`LandDevURL`) is already serving the page, so the
+	// hidden-until-ready dance (phase 3 / 3 s safety timer) is skipped: the
+	// dev window is created visible and focused immediately.
+	let Dev = !crate::Route::Dev_URL().is_empty();
 
 	// Configure window builder with base settings.
 	//
@@ -174,7 +186,8 @@ pub fn WindowBuild(
 			.resizable(true)
 			.inner_size(1400.0, 900.0)
 			.shadow(true)
-			.visible(false);
+			.visible(!Dev)
+			.focused(Dev);
 
 	#[cfg(target_os = "macos")]
 	{
@@ -287,7 +300,39 @@ pub fn WindowBuild(
 	// `Inspect`, gated on `cfg(debug_assertions)`). Do not call
 	// `open_devtools()` here as well: that opens a second DevTools window.
 
-	Ok(WindowBuilder.build()?)
+	// Dev path: if the webview navigated before the dev server answered the
+	// page can stay blank; the first click or key press reloads it once
+	// (debounced) when the workbench never mounted.
+	if Dev {
+		WindowBuilder = WindowBuilder.initialization_script(
+			r#"(function() {
+				if (window.__LAND_DEV_CLICK_LOAD__) { return; }
+				window.__LAND_DEV_CLICK_LOAD__ = true;
+				var Last = 0;
+				var Retry = function() {
+					try {
+						if (document.querySelector(".monaco-workbench")) { return; }
+						var Now = Date.now();
+						if (Now - Last < 2000) { return; }
+						Last = Now;
+						window.location.reload();
+					} catch (e) {}
+				};
+				document.addEventListener("pointerdown", Retry, true);
+				document.addEventListener("keydown", Retry, true);
+			})();"#,
+		);
+	}
+
+	let Window = WindowBuilder.build()?;
+
+	if Dev {
+		let _ = Window.show();
+
+		let _ = Window.set_focus();
+	}
+
+	Ok(Window)
 }
 
 /// Builds the recent-folder query (`folder=<encoded>`), or `""` when
