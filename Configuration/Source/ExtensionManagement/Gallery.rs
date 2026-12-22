@@ -32,9 +32,9 @@
 //!   `TargetPlatform` spelling (`win32-x64`, `darwin-arm64`, ...).
 //! - `ControlManifest() -> Value`: returns the empty control-manifest shape.
 //! - `Now_Seconds() -> u64`: seconds since the Unix epoch, `0` on error.
-//! - Refuses an empty query/id, an unsafe identifier/version/platform segment
-//!   (`/`, `\`, `..`, control or Windows-reserved characters) and registry,
-//!   parse, missing-asset or write failures with `Err(String)` naming the step
+//! - Refuses an empty id, an unsafe identifier/version/platform segment (`/`,
+//!   `\`, `..`, control or Windows-reserved characters) and registry, parse,
+//!   missing-asset or write failures with `Err(String)` naming the step
 //!   (mechanism: `Result`/`map_err`).
 //!
 //! ## Limits

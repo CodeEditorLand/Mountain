@@ -5,23 +5,31 @@
 //! - `Initialize(<ApplicationHandle>, <MountainAddressString>,
 //!   <CocoonAddressString>) -> Result<(), VineError>`: validates both socket
 //!   addresses, retrieves `Arc<ApplicationRunTime>` from Tauri state, builds
-//!   `MountainVinegRPCService` and `CocoonServiceImpl`, and spawns a detached
-//!   tonic task serving both on `<MountainAddressString>` with a 4 MB message
-//!   limit.
-//! - `MUST` validate both addresses before spawning: non-empty, at most 256
-//!   characters, parseable; a port below 1024 only logs a warning.
+//!   `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both on
+//!   `<MountainAddressString>` through `Vine::Server::SpawnBindTask::Fn`
+//!   (route-aware `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
+//!   `Vine::Server::Constants::MaxConnections` and `ConnectionTimeout`) with a
+//!   4 MB message limit.
+//! - `MUST` validate both addresses before binding: non-empty, at most 256
+//!   characters, parseable, loopback; port `0` is accepted as ephemeral and a
+//!   port below 1024 only logs a warning.
+//! - `MUST` keep the session-token interceptor and the 4 MB message-size cap
+//!   on both services.
 //! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
 //!   remote Cocoon endpoint only.
 //! - Refuses an empty, overlong or unparseable address with `VineError`
-//!   (`InvalidMessageFormat` / `AddressParseError`) and a missing runtime with
-//!   `VineError::InternalLockError` (mechanism: `Result` + `match`).
+//!   (`InvalidMessageFormat` / `AddressParseError`), a route-refused address
+//!   or bind failure with the `SpawnBindTask::Bind` error, and a missing
+//!   runtime with `VineError::InternalLockError` (mechanism: `Result` +
+//!   `match`).
 //!
 //! ## Limits
 //!
-//! - Does not await server startup or report a later bind failure: the detached
-//!   task logs errors independently.
+//! - Does not await server shutdown: the spawned serve task logs transport
+//!   errors independently. A bind failure is returned before any task is
+//!   spawned.
 //! - Does not check that Cocoon is reachable on the validated Cocoon address.
-use std::{net::SocketAddr, sync::Arc};
+use std::sync::Arc;
 
 use tauri::{AppHandle, Manager};
 use tonic::{service::interceptor::InterceptedService, transport::Server};
@@ -40,87 +48,14 @@ use crate::{
 	dev_log,
 };
 
-/// Server configuration constants
-mod ServerConfig {
-	use std::time::Duration;
-
-	/// Default port for MountainService server
-	pub const DefaultMountainPort:u16 = 50051;
-
-	/// Default port for CocoonService server
-	pub const DefaultCocoonPort:u16 = 50052;
-
-	/// Maximum concurrent connections per server
-	pub const MaxConnections:usize = 100;
-
-	/// Connection timeout duration
-	pub const ConnectionTimeout:Duration = Duration::from_secs(30);
-
-	/// Default message size limit, kept in lockstep with the Vine client's
-	/// [`Vine::Client::Shared::Message::Const`] (4MB)
-	pub const MaxMessageSize:usize = Vine::Client::Shared::Message::Const;
-}
-
-/// Validates a socket address string and parses it into a `SocketAddr`.
-///
-/// # Errors
-///
-/// Returns `VineError::InvalidMessageFormat` when the address is empty or
-/// longer than 256 characters, and `VineError::AddressParseError` when it
-/// cannot be parsed.
-fn ValidateSocketAddress(
-	AddressString:&str,
-
-	ServerName:&str,
-) -> Result<SocketAddr, VineError> {
-	if AddressString.is_empty() {
-		return Err(VineError::InvalidMessageFormat(format!(
-			"{} address cannot be empty",
-			ServerName
-		)));
-	}
-
-	if AddressString.len() > 256 {
-		return Err(VineError::InvalidMessageFormat(format!(
-			"{} address exceeds maximum length (256 characters)",
-			ServerName
-		)));
-	}
-
-	match AddressString.parse::<SocketAddr>() {
-		Ok(addr) => {
-			// Loopback-only bind assertion.
-			if !addr.ip().is_loopback() {
-				return Err(VineError::InvalidMessageFormat(format!(
-					"{} may only bind a loopback address, got {}",
-					ServerName, addr
-				)));
-			}
-
-			// Validate port is within valid range
-			if addr.port() < 1024 {
-				dev_log!(
-					"grpc",
-					"warn: [VineServer] {} using privileged port {}, this may \
-					 require elevated privileges",
-					ServerName,
-					addr.port()
-				);
-			}
-
-			Ok(addr)
-		},
-
-		Err(e) => Err(VineError::AddressParseError(e)),
-	}
-}
-
 /// Initializes and starts the gRPC servers on detached tasks.
 ///
 /// Validates both addresses, retrieves `ApplicationRunTime` from Tauri state,
 /// builds `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both
-/// on the Mountain address. The Cocoon address is validated and logged only;
-/// Cocoon's own server is started by Cocoon.
+/// on the Mountain address through `Vine::Server::SpawnBindTask::Fn`, which
+/// applies the route bind assertion and the `ConnectionLimit::Limit` connection
+/// ceiling. The Cocoon address is validated and logged only; Cocoon's own
+/// server is started by Cocoon.
 ///
 /// # Errors
 ///
@@ -139,11 +74,15 @@ pub fn Initialize(
 	dev_log!("grpc", "initializing Vine gRPC servers");
 
 	// Validate and parse socket addresses
-	let MountainAddress =
-		ValidateSocketAddress(&MountainAddressString, "MountainService")?;
+	let MountainAddress = Vine::Server::ValidateSocketAddress::Fn(
+		&MountainAddressString,
+		"MountainService",
+	)?;
 
-	let CocoonAddress =
-		ValidateSocketAddress(&CocoonAddressString, "CocoonService")?;
+	let CocoonAddress = Vine::Server::ValidateSocketAddress::Fn(
+		&CocoonAddressString,
+		"CocoonService",
+	)?;
 
 	dev_log!(
 		"grpc",
@@ -226,47 +165,37 @@ pub fn Initialize(
 		Vine::Security::TLSEnabled()
 	);
 
-	// Spawn Mountain server to run in the background
-	let MountainServerName = MountainAddress.to_string();
+	// Add both services to the router, then let Vine's shared bind helper
+	// assert the address against the route policy, wrap the listener with
+	// `ConnectionLimit::Limit` (`Constants::MaxConnections` /
+	// `ConnectionTimeout`) and spawn the serve task.
+	let Router = Builder
+		.add_service(InterceptedService::new(
+			MountainServiceServer::new(MountainService)
+				.max_decoding_message_size(
+					Vine::Server::Constants::MaxMessageSize,
+				)
+				.max_encoding_message_size(
+					Vine::Server::Constants::MaxMessageSize,
+				),
+			Interceptor.clone(),
+		))
+		.add_service(InterceptedService::new(
+			CocoonServiceServer::new(cocoon_service_impl)
+				.max_decoding_message_size(
+					Vine::Server::Constants::MaxMessageSize,
+				)
+				.max_encoding_message_size(
+					Vine::Server::Constants::MaxMessageSize,
+				),
+			Interceptor,
+		));
 
-	tokio::spawn(async move {
-		dev_log!(
-			"grpc",
-			"[VineServer] Starting MountainService gRPC server on {}",
-			MountainServerName
-		);
-
-		match Builder
-			.add_service(InterceptedService::new(
-				MountainServiceServer::new(MountainService)
-					.max_decoding_message_size(ServerConfig::MaxMessageSize)
-					.max_encoding_message_size(ServerConfig::MaxMessageSize),
-				Interceptor.clone(),
-			))
-			.add_service(InterceptedService::new(
-				CocoonServiceServer::new(cocoon_service_impl)
-					.max_decoding_message_size(ServerConfig::MaxMessageSize)
-					.max_encoding_message_size(ServerConfig::MaxMessageSize),
-				Interceptor,
-			))
-			.serve(MountainAddress)
-			.await
-		{
-			Ok(_) => {
-				dev_log!(
-					"grpc",
-					"[VineServer] MountainService server shut down gracefully"
-				);
-			},
-			Err(e) => {
-				dev_log!(
-					"grpc",
-					"error: [VineServer] MountainService gRPC server error: {}",
-					e
-				);
-			},
-		}
-	});
+	let _ServerHandle = Vine::Server::SpawnBindTask::Fn(
+		"MountainService".to_string(),
+		MountainAddress,
+		Router,
+	)?;
 
 	// NOTE: CocoonServiceServer (CocoonServiceImpl: RunCancellable + generic
 	// envelope Provider handlers) is mounted on the SAME tonic router as
