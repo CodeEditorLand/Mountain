@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::EnhanceShellEnvironment: GUI-launch environment repair
+//! # LibraryMountain::Environment::Utility::EnhanceShellEnvironment: GUI-launch environment repair
 //!
 //! ## Contract
 //!

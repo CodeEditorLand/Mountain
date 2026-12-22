@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingResolve: resolve the best keybinding rule
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::KeybindingResolve: resolve the best keybinding rule
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown::DisposeTerminalsSafely: terminal disposal
+//! # LibraryMountain::RunTime::Shutdown::DisposeTerminalsSafely: terminal disposal
 //!
 //! ## Contract
 //!

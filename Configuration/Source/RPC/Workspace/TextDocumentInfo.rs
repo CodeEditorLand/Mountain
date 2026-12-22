@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Workspace::TextDocumentInfo: document metadata DTO
+//! # LibraryMountain::RPC::Workspace::TextDocumentInfo: document metadata DTO
 //!
 //! ## Contract
 //!

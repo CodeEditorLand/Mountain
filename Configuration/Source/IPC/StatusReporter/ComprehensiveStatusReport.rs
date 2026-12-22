@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::ComprehensiveStatusReport: combined status
+//! # LibraryMountain::IPC::StatusReporter::ComprehensiveStatusReport: combined status
 //!
 //! ## Contract
 //!

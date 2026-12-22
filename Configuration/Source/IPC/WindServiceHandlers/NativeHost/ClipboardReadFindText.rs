@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadFindText: read find text from clipboard
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadFindText: read find text from clipboard
 //!
 //! ## Contract
 //!

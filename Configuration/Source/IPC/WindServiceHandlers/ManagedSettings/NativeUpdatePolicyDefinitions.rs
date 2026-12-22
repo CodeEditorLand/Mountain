@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::NativeUpdatePolicyDefinitions: replace watched policy definitions
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::NativeUpdatePolicyDefinitions: replace watched policy definitions
 //!
 //! ## Contract
 //!

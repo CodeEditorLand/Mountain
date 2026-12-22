@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ChannelServer::VQL: vanilla `ipc.js` frame codec
+//! # LibraryMountain::IPC::ChannelServer::VQL: vanilla `ipc.js` frame codec
 //!
 //! ## Contract
 //!

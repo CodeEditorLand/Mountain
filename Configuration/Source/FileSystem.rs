@@ -1,4 +1,4 @@
-//! # Mountain::FileSystem: workspace file explorer
+//! # LibraryMountain::FileSystem: workspace file explorer
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Command::ServiceRegistry: registry command
+//! # LibraryMountain::IPC::StatusReporter::Command::ServiceRegistry: registry command
 //!
 //! ## Contract
 //!

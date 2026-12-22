@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCodeActions: code actions
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideCodeActions: code actions
 //!
 //! ## Contract
 //!

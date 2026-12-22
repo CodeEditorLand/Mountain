@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryNvm: nvm Node probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryNvm: nvm Node probe
 //!
 //! ## Contract
 //!

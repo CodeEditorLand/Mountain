@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleRequestShutdown: request shutdown through the exit funnel
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::LifecycleRequestShutdown: request shutdown through the exit funnel
 //!
 //! ## Contract
 //!

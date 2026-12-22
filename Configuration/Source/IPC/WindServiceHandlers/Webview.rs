@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Webview: main-process webview channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Webview: main-process webview channel
 //!
 //! ## Contract
 //!

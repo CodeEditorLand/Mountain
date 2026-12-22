@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ConfigurationState: configuration and memento state
+//! # LibraryMountain::ApplicationState::State::ConfigurationState: configuration and memento state
 //!
 //! ## Contract
 //!

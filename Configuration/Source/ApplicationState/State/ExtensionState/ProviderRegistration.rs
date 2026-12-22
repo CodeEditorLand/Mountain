@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ExtensionState::ProviderRegistration: language provider registry
+//! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration: language provider registry
 //!
 //! ## Contract
 //!

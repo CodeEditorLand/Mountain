@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::FilesToWait: `--wait` payload
+//! # LibraryMountain::IPC::WindServiceAdapters::FilesToWait: `--wait` payload
 //!
 //! ## Contract
 //!

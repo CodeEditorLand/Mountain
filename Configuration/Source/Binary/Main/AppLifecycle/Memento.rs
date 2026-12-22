@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Memento: global memento path and boot hydration
+//! # LibraryMountain::Binary::Main::AppLifecycle::Memento: global memento path and boot hydration
 //!
 //! ## Contract
 //!

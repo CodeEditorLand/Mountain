@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::WriteToFile: session file sink
+//! # LibraryMountain::IPC::DevLog::WriteToFile: session file sink
 //!
 //! ## Contract
 //!

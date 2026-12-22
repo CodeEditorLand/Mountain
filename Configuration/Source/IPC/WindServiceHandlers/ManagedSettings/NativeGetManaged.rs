@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::NativeGetManaged: return native managed settings
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::NativeGetManaged: return native managed settings
 //!
 //! ## Contract
 //!

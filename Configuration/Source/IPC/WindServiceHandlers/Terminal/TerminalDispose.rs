@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalDispose: close a PTY
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::TerminalDispose: close a PTY
 //!
 //! ## Contract
 //!

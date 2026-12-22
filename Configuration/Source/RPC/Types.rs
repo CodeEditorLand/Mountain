@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Types: shared RPC envelopes
+//! # LibraryMountain::RPC::Types: shared RPC envelopes
 //!
 //! ## Contract
 //!

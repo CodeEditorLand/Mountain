@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Initialize: pre-Tauri startup utilities
+//! # LibraryMountain::Binary::Initialize: pre-Tauri startup utilities
 //!
 //! ## Contract
 //!

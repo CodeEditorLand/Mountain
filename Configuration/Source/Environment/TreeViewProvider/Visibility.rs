@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider::Visibility: tree-view reveal and refresh
+//! # LibraryMountain::Environment::TreeViewProvider::Visibility: tree-view reveal and refresh
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Read::History: report ring
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Read::History: report ring
 //!
 //! ## Contract
 //!

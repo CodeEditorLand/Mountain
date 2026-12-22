@@ -1,4 +1,4 @@
-//! # Mountain::Relay: the generic `Passthrough` relay tile (Cocoon / ExtHost)
+//! # LibraryMountain::Relay: the generic `Passthrough` relay tile (Cocoon / ExtHost)
 //!
 //! ## Contract
 //!

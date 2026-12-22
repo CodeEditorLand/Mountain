@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMLfsFiles: LFS files command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMLfsFiles: LFS files command
 //!
 //! ## Contract
 //!

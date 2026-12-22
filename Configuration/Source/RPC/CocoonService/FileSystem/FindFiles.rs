@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::FindFiles: glob workspace files
+//! # LibraryMountain::RPC::CocoonService::FileSystem::FindFiles: glob workspace files
 //!
 //! ## Contract
 //!

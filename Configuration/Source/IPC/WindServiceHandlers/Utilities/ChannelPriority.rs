@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::ChannelPriority: command lane
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::ChannelPriority: command lane
 //!
 //! ## Contract
 //!

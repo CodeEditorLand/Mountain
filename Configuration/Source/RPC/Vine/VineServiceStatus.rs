@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Vine::VineServiceStatus: service health enum
+//! # LibraryMountain::RPC::Vine::VineServiceStatus: service health enum
 //!
 //! ## Contract
 //!

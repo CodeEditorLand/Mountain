@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings: managed-settings channels
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings: managed-settings channels
 //!
 //! ## Contract
 //!

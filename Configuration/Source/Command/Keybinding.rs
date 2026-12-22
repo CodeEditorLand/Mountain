@@ -1,4 +1,4 @@
-//! # Mountain::Command::Keybinding: Tauri keybinding commands
+//! # LibraryMountain::Command::Keybinding: Tauri keybinding commands
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Command: command handlers
+//! # LibraryMountain::RPC::CocoonService::Command: command handlers
 //!
 //! ## Contract
 //!

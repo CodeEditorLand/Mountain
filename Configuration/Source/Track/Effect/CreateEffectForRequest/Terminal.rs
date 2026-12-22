@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Terminal: terminal methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Terminal: terminal methods
 //!
 //! ## Contract
 //!

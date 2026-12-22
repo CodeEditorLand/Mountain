@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::MonitorCocoonHealthTask: Cocoon health monitor
+//! # LibraryMountain::ProcessManagement::CocoonManagement::MonitorCocoonHealthTask: Cocoon health monitor
 //!
 //! ## Contract
 //!

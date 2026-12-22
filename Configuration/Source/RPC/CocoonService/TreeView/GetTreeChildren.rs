@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::TreeView::GetTreeChildren: fetches tree children
+//! # LibraryMountain::RPC::CocoonService::TreeView::GetTreeChildren: fetches tree children
 //!
 //! ## Contract
 //!

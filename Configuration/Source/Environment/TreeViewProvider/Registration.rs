@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider::Registration: tree-view provider registration
+//! # LibraryMountain::Environment::TreeViewProvider::Registration: tree-view provider registration
 //!
 //! ## Contract
 //!

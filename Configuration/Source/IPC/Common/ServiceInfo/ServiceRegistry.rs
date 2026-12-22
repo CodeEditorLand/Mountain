@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ServiceInfo::ServiceRegistry: service registry
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry: service registry
 //!
 //! ## Contract
 //!

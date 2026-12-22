@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::WebviewStateDTO: webview panel state
+//! # LibraryMountain::ApplicationState::DTO::WebviewStateDTO: webview panel state
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::FindFreePort: free loopback port scan
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::FindFreePort: free loopback port scan
 //!
 //! ## Contract
 //!

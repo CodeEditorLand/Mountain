@@ -1,4 +1,4 @@
-//! # Mountain::ExtensionManagement::Scanner: extension discovery
+//! # LibraryMountain::ExtensionManagement::Scanner: extension discovery
 //!
 //! ## Contract
 //!
@@ -100,10 +100,15 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// `${Lodge}` explicit override takes priority.
 	match std::env::var(ExtensionScan::LodgeEnvKey) {
 		Ok(Override) => {
-			if !Override.is_empty()
-				&& Normalised == std::path::PathBuf::from(&Override)
-			{
-				return true;
+			if !Override.is_empty() {
+				let OverridePath = std::path::PathBuf::from(&Override);
+
+				let OverridePath =
+					OverridePath.canonicalize().unwrap_or(OverridePath);
+
+				if Normalised == OverridePath {
+					return true;
+				}
 			}
 		},
 
@@ -115,10 +120,16 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// path list in `ScanPathConfigure`. Resolved through the
 	// `Utilities::FiddeeRoot` atom so the dotfile name lives in one place.
 
-	if Normalised
-		== crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-			.join(ExtensionScan::ExtensionsDirectoryName)
-	{
+	// Canonicalise the root too: `Normalised` came from `canonicalize()`, which
+	// on Windows returns a `\\?\C:\...` verbatim path; comparing it against a
+	// plain `C:\...` root never matched and misclassified user extensions as
+	// built-in.
+	let UserRoot = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+		.join(ExtensionScan::ExtensionsDirectoryName);
+
+	let UserRoot = UserRoot.canonicalize().unwrap_or(UserRoot);
+
+	if Normalised == UserRoot {
 		return true;
 	}
 
@@ -131,11 +142,14 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// a user-scope root so the classifier matches the scan-path config.
 	match dirs::home_dir() {
 		Some(Home) => {
-			if Normalised
-				== Home
-					.join(ExtensionScan::LegacyUserRoot)
-					.join(ExtensionScan::ExtensionsDirectoryName)
-			{
+			let LegacyRoot = Home
+				.join(ExtensionScan::LegacyUserRoot)
+				.join(ExtensionScan::ExtensionsDirectoryName);
+
+			let LegacyRoot =
+				LegacyRoot.canonicalize().unwrap_or(LegacyRoot);
+
+			if Normalised == LegacyRoot {
 				return true;
 			}
 		},
@@ -329,14 +343,15 @@ pub async fn ScanDirectoryForExtensions(
 					) {
 						Ok(mut Description) => {
 							// Augment the description with its location on
-							// disk.
+							// disk: the canonical DTO form is a `file://` URL
+							// string without a trailing slash, matching
+							// `LoadFromCache` and `VSIXInstaller`.
 							Description.ExtensionLocation =
-								url::Url::from_directory_path(
-									&PotentialExtensionPath,
-								)
-								.ok()
-								.and_then(|Url| serde_json::to_value(Url).ok())
-								.unwrap_or(Value::Null);
+								Value::String(
+									crate::IPC::URIComponents::FromFilePath::URL(
+										&PotentialExtensionPath,
+									),
+								);
 
 							// Construct identifier from publisher.name if not
 							// set

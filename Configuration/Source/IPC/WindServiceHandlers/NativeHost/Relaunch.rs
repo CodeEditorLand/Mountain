@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Relaunch: restarts the process
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::Relaunch: restarts the process
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::IPCStatusReportingStartCommand: start IPC status reporting
+//! # LibraryMountain::Binary::IPC::IPCStatusReportingStartCommand: start IPC status reporting
 //!
 //! ## Contract
 //!

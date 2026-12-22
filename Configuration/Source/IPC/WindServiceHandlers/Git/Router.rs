@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Router: dispatch git wire methods
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Router: dispatch git wire methods
 //!
 //! ## Contract
 //!

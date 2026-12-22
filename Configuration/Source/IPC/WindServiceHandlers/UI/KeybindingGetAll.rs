@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingGetAll: return every dynamic keybinding
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::KeybindingGetAll: return every dynamic keybinding
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::Notification::TerminalEnvironmentCollection
+//! # LibraryMountain::Vine::Server::Notification::TerminalEnvironmentCollection
 //!
 //! ## Contract
 //!

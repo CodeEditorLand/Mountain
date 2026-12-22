@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteNative: write a file and notify Cocoon
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteNative: write a file and notify Cocoon
 //!
 //! ## Contract
 //!

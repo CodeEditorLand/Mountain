@@ -1,4 +1,4 @@
-//! # Mountain::Environment::StatusBarProvider::MessageManagement: temporary status-bar messages
+//! # LibraryMountain::Environment::StatusBarProvider::MessageManagement: temporary status-bar messages
 //!
 //! ## Contract
 //!

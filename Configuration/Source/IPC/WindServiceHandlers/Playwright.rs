@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Playwright: playwright channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Playwright: playwright channel
 //!
 //! ## Contract
 //!

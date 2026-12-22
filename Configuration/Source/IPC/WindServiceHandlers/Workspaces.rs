@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces: workspace mutation arms
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspaces: workspace mutation arms
 //!
 //! ## Contract
 //!

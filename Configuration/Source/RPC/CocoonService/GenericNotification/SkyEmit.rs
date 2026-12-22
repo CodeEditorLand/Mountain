@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::SkyEmit: sky-emit notifications
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::SkyEmit: sky-emit notifications
 //!
 //! ## Contract
 //!

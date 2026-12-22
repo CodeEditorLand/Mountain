@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme::MIMEFromExtension: extension MIME lookup
+//! # LibraryMountain::Binary::Build::Scheme::MIMEFromExtension: extension MIME lookup
 //!
 //! ## Contract
 //!

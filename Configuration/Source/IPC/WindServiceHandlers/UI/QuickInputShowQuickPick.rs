@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowQuickPick: show a quick pick list
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::QuickInputShowQuickPick: show a quick pick list
 //!
 //! ## Contract
 //!

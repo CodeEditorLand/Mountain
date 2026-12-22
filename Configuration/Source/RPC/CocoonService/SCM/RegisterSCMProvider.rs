@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::SCM::RegisterSCMProvider: SCM provider registration
+//! # LibraryMountain::RPC::CocoonService::SCM::RegisterSCMProvider: SCM provider registration
 //!
 //! ## Contract
 //!

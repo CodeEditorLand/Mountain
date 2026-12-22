@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::CopyFile: copy a file
+//! # LibraryMountain::RPC::CocoonService::FileSystem::CopyFile: copy a file
 //!
 //! ## Contract
 //!

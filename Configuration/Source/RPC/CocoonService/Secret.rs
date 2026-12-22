@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Secret: secret-storage handlers
+//! # LibraryMountain::RPC::CocoonService::Secret: secret-storage handlers
 //!
 //! ## Contract
 //!

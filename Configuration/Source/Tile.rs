@@ -1,4 +1,4 @@
-//! # Mountain::Tile: the manual tile registry
+//! # LibraryMountain::Tile: the manual tile registry
 //!
 //! ## Contract
 //!

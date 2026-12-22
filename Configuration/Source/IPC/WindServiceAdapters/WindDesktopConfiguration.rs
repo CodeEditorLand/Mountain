@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::WindDesktopConfiguration: desktop DTO
+//! # LibraryMountain::IPC::WindServiceAdapters::WindDesktopConfiguration: desktop DTO
 //!
 //! ## Contract
 //!

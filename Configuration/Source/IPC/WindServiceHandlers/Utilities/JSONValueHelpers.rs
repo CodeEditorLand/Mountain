@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::JSONValueHelpers: coercers
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::JSONValueHelpers: coercers
 //!
 //! ## Contract
 //!

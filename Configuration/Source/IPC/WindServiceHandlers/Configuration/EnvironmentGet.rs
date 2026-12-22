@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::EnvironmentGet: read
+//! # LibraryMountain::IPC::WindServiceHandlers::Configuration::EnvironmentGet: read
 //!
 //! ## Contract
 //!

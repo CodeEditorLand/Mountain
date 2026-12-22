@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputDispose: dispose an output channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputDispose: dispose an output channel
 //!
 //! ## Contract
 //!

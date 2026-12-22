@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Auth::RegisterAuthenticationProvider: provider registration
+//! # LibraryMountain::RPC::CocoonService::Auth::RegisterAuthenticationProvider: provider registration
 //!
 //! ## Contract
 //!

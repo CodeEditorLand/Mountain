@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ChannelServer::StorageChannel: vanilla `storage` channel adapter
+//! # LibraryMountain::IPC::ChannelServer::StorageChannel: vanilla `storage` channel adapter
 //!
 //! ## Contract
 //!

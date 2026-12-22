@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Initialize::LogLevel: application log level resolution
+//! # LibraryMountain::Binary::Initialize::LogLevel: application log level resolution
 //!
 //! ## Contract
 //!

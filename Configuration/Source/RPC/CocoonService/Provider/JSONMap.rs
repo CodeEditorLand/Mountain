@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::JSONMap: shared vscode JSON to proto mappers
+//! # LibraryMountain::RPC::CocoonService::Provider::JSONMap: shared vscode JSON to proto mappers
 //!
 //! ## Contract
 //!

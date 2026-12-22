@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Platform: report platform id
+//! # LibraryMountain::Binary::IPC::ProcessCommand::Platform: report platform id
 //!
 //! ## Contract
 //!

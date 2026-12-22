@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::RPCModelContentChangeDTO: one text-document change
+//! # LibraryMountain::ApplicationState::DTO::RPCModelContentChangeDTO: one text-document change
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Storage: storage methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Storage: storage methods
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Service::CocoonStart: Cocoon sidecar startup
+//! # LibraryMountain::Binary::Service::CocoonStart: Cocoon sidecar startup
 //!
 //! ## Contract
 //!

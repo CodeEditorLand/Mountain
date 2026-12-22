@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::DNSResolutionResult: resolution result
+//! # LibraryMountain::Binary::Build::DNSCommands::DNSResolutionResult: resolution result
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ApplicationState: aggregated application state
+//! # LibraryMountain::ApplicationState::State::ApplicationState: aggregated application state
 //!
 //! ## Contract
 //!

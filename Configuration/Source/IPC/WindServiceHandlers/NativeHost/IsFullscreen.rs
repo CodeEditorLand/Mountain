@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsFullscreen: main-window fullscreen query
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::IsFullscreen: main-window fullscreen query
 //!
 //! ## Contract
 //!

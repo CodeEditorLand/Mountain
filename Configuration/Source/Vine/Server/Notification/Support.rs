@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::Notification::Support: placeholder
+//! # LibraryMountain::Vine::Server::Notification::Support: placeholder
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ExtensionState::ScannedExtensions: scanned extension metadata
+//! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions: scanned extension metadata
 //!
 //! ## Contract
 //!

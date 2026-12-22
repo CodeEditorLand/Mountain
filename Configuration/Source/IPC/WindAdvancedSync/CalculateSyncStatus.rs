@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::CalculateSyncStatus: count documents
+//! # LibraryMountain::IPC::WindAdvancedSync::CalculateSyncStatus: count documents
 //! per sync state
 //!
 //! ## Contract

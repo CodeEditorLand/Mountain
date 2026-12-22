@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::Dispatcher: route notifications
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::Dispatcher: route notifications
 //!
 //! ## Contract
 //!

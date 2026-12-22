@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::ConnectionStatus: connection status slice
+//! # LibraryMountain::IPC::StatusReporter::ConnectionStatus: connection status slice
 //!
 //! ## Contract
 //!

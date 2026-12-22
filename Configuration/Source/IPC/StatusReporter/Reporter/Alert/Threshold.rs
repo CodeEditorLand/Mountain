@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Alert::Threshold: alert score
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Alert::Threshold: alert score
 //!
 //! ## Contract
 //!

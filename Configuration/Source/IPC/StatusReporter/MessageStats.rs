@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::MessageStats: channel counters
+//! # LibraryMountain::IPC::StatusReporter::MessageStats: channel counters
 //!
 //! ## Contract
 //!

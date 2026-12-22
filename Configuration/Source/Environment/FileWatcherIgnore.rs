@@ -1,4 +1,4 @@
-//! # Mountain::Environment::FileWatcherIgnore: file watcher ignore filter
+//! # LibraryMountain::Environment::FileWatcherIgnore: file watcher ignore filter
 //!
 //! ## Contract
 //!

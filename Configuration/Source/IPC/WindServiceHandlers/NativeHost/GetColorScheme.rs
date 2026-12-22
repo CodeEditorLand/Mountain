@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetColorScheme: OS colour scheme probe
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::GetColorScheme: OS colour scheme probe
 //!
 //! ## Contract
 //!

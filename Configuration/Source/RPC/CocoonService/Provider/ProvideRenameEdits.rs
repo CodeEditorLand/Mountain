@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideRenameEdits: rename edits
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideRenameEdits: rename edits
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC: frontend Tauri command surface
+//! # LibraryMountain::Binary::IPC: frontend Tauri command surface
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

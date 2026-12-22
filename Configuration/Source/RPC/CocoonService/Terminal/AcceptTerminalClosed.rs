@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalClosed: forwards terminal close
+//! # LibraryMountain::RPC::CocoonService::Terminal::AcceptTerminalClosed: forwards terminal close
 //!
 //! ## Contract
 //!

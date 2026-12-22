@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::PostSetup: detached async post-setup services
+//! # LibraryMountain::Binary::Main::AppLifecycle::PostSetup: detached async post-setup services
 //!
 //! ## Contract
 //!

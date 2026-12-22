@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::TestProviderState: aggregate test-provider state
+//! # LibraryMountain::ApplicationState::State::TestProviderState: aggregate test-provider state
 //!
 //! ## Contract
 //!

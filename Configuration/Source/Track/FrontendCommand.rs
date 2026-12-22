@@ -1,4 +1,4 @@
-//! # Mountain::Track::FrontendCommand: frontend command dispatcher
+//! # LibraryMountain::Track::FrontendCommand: frontend command dispatcher
 //!
 //! ## Contract
 //!

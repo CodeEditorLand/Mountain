@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMCommitHistory: commit log command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMCommitHistory: commit log command
 //!
 //! ## Contract
 //!

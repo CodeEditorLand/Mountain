@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::ErrorMapping: parking-lot mutex lock helper
+//! # LibraryMountain::Environment::Utility::ErrorMapping: parking-lot mutex lock helper
 //!
 //! ## Contract
 //!

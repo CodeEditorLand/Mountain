@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::StartPowerSaveBlocker: allocates an id
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::StartPowerSaveBlocker: allocates an id
 //!
 //! ## Contract
 //!

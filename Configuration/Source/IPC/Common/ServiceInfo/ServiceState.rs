@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ServiceInfo::ServiceState: service lifecycle states
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceState: service lifecycle states
 //!
 //! ## Contract
 //!

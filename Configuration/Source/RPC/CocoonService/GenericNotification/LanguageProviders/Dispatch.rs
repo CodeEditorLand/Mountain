@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch: map methods
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch: map methods
 //!
 //! ## Contract
 //!

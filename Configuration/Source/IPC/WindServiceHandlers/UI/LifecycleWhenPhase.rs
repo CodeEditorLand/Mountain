@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleWhenPhase: wait for a lifecycle phase
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::LifecycleWhenPhase: wait for a lifecycle phase
 //!
 //! ## Contract
 //!

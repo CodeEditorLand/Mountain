@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Base: base slot
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Base: base slot
 //!
 //! ## Contract
 //!

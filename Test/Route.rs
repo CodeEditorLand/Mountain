@@ -1,4 +1,4 @@
-//! # Mountain::Test::Route: build-organization route record tests
+//! # LibraryMountain::Test::Route: build-organization route record tests
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 	unused_mut
 )]
 
-use Mountain::Route::{
+use LibraryMountain::Route::{
 	self,
 	ExtensionHost,
 	From_Pairs,
@@ -475,7 +475,7 @@ fn Initial_URL_Follows_The_Route() {
 #[test]
 fn Server_Args_And_URL() {
 	assert_eq!(
-		Mountain::ProcessManagement::ServerManagement::Args(
+		LibraryMountain::ProcessManagement::ServerManagement::Args(
 			8129,
 			std::path::Path::new("/tmp/land-server"),
 		),
@@ -493,7 +493,7 @@ fn Server_Args_And_URL() {
 	);
 
 	assert_eq!(
-		Mountain::ProcessManagement::ServerManagement::URL(8129),
+		LibraryMountain::ProcessManagement::ServerManagement::URL(8129),
 		"http://127.0.0.1:8129/"
 	);
 }

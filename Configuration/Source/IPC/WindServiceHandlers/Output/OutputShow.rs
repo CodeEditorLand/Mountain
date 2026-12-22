@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputShow: show an output channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputShow: show an output channel
 //!
 //! ## Contract
 //!

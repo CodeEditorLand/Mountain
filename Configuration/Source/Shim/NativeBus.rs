@@ -1,4 +1,4 @@
-//! # Mountain::Shim::NativeBus: direct handlers for swallowed IPC methods
+//! # LibraryMountain::Shim::NativeBus: direct handlers for swallowed IPC methods
 //!
 //! ## Contract
 //!

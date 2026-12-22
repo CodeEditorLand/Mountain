@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideTypeHierarchySupertypes: lists supertypes for a type hierarchy item
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideTypeHierarchySupertypes: lists supertypes for a type hierarchy item
 //!
 //! ## Contract
 //!

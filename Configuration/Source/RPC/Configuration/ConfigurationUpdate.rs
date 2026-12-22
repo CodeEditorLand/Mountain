@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Configuration::ConfigurationUpdate: configuration update DTO
+//! # LibraryMountain::RPC::Configuration::ConfigurationUpdate: configuration update DTO
 //!
 //! ## Contract
 //!

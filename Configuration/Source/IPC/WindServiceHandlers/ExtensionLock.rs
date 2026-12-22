@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock: cross-window extension locks
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionLock: cross-window extension locks
 //!
 //! ## Contract
 //!

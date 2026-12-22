@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Gate: Land customisation disable gate
+//! # LibraryMountain::Binary::Main::AppLifecycle::Gate: Land customisation disable gate
 //!
 //! ## Contract
 //!

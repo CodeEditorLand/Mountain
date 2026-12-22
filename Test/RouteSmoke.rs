@@ -1,4 +1,4 @@
-//! # Mountain::Test::RouteSmoke: route smoke gates (R1/R2, R4, R33)
+//! # LibraryMountain::Test::RouteSmoke: route smoke gates (R1/R2, R4, R33)
 //!
 //! ## Contract
 //!
@@ -87,7 +87,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use Mountain::{
+use LibraryMountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
 		self,

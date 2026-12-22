@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMBlame: per-line blame command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMBlame: per-line blame command
 //!
 //! ## Contract
 //!

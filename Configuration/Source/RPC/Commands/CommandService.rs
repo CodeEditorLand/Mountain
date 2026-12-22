@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Commands::CommandService: command registry
+//! # LibraryMountain::RPC::Commands::CommandService: command registry
 //!
 //! ## Contract
 //!

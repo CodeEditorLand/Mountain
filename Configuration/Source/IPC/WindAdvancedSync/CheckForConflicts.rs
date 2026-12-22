@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::CheckForConflicts: reject conflicting
+//! # LibraryMountain::IPC::WindAdvancedSync::CheckForConflicts: reject conflicting
 //! changes
 //!
 //! ## Contract

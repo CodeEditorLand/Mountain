@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlayHints: provides inlay hints for a range
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlayHints: provides inlay hints for a range
 //!
 //! ## Contract
 //!

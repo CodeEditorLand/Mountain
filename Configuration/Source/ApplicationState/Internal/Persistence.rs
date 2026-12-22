@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Persistence: memento storage modules
+//! # LibraryMountain::ApplicationState::Internal::Persistence: memento storage modules
 //!
 //! ## Contract
 //!

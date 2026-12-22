@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleFetch: fetch the configured upstream
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleFetch: fetch the configured upstream
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Commands::CommandValidation: validation placeholder
+//! # LibraryMountain::RPC::Commands::CommandValidation: validation placeholder
 //!
 //! ## Contract
 //!

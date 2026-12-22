@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TestProvider::TestRun: active test run record
+//! # LibraryMountain::Environment::TestProvider::TestRun: active test run record
 //!
 //! ## Contract
 //!

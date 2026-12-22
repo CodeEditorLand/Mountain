@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGoForward: move forward in history
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::HistoryGoForward: move forward in history
 //!
 //! ## Contract
 //!

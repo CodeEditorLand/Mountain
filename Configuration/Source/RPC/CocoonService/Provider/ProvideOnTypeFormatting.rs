@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideOnTypeFormatting: on-type formatting
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideOnTypeFormatting: on-type formatting
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Health: boolean DNS health command
+//! # LibraryMountain::Binary::Build::DNSCommands::Health: boolean DNS health command
 //!
 //! ## Contract
 //!

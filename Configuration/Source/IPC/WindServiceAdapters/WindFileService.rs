@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::WindFileService: file service adapter
+//! # LibraryMountain::IPC::WindServiceAdapters::WindFileService: file service adapter
 //!
 //! ## Contract
 //!

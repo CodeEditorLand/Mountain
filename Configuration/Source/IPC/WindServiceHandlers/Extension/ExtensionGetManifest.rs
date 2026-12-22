@@ -1,10 +1,11 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionGetManifest: `extensions:getManifest` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::ExtensionGetManifest: `extensions:getManifest` handler
 //!
 //! ## Contract
 //!
 //! - `Fn(Args) -> Result<Value, String>`: reads the full manifest from the VSIX
-//!   at `Args[0]` (a path string or an object with `fsPath`/`path`) without
-//!   installing it.
+//!   at `Args[0]` (a path string or an object with `external`/`fsPath`/`path`)
+//!   without installing it; the shared `PathExtraction::Fn` decodes a
+//!   `file://` URI or Windows `/C:/...` URI path to a native path first.
 //! - Refuses a missing path with `"extensions:getManifest: missing VSIX path
 //!   argument"` and read failures with `"extensions:getManifest failed: ..."`
 //!   (mechanism: `Result`).
@@ -24,15 +25,15 @@ use crate::dev_log;
 /// Returns an error string when the path argument is missing or the manifest
 /// cannot be read.
 pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
-	let VSIXPath = match Args.first() {
-		Some(Value::String(Path)) => Path.clone(),
-
-		Some(Obj) => {
-			M!(Alias_Owned(Obj, "fsPath", "path", ""))
-		},
-
-		None => String::new(),
-	};
+	let VSIXPath = Args
+		.first()
+		.and_then(|Each| {
+			crate::IPC::WindServiceHandlers::Utilities::PathExtraction::Fn(
+				Each,
+			)
+			.ok()
+		})
+		.unwrap_or_default();
 
 	dev_log!("extensions", "extensions:getManifest vsix={}", VSIXPath);
 

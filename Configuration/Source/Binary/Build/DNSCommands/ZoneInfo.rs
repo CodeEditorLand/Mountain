@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::ZoneInfo: zone snapshot DTO
+//! # LibraryMountain::Binary::Build::DNSCommands::ZoneInfo: zone snapshot DTO
 //!
 //! ## Contract
 //!

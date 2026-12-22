@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension: extension-management IPC atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension: extension-management IPC atoms
 //!
 //! ## Contract
 //!

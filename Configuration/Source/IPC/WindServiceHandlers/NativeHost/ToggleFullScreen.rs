@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleFullScreen: toggles fullscreen
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ToggleFullScreen: toggles fullscreen
 //!
 //! ## Contract
 //!

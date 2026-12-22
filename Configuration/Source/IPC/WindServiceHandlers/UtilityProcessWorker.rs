@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UtilityProcessWorker: utility process worker channel
+//! # LibraryMountain::IPC::WindServiceHandlers::UtilityProcessWorker: utility process worker channel
 //!
 //! ## Contract
 //!

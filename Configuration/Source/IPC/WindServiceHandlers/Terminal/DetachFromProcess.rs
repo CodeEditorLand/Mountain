@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::DetachFromProcess: acknowledge PTY detach
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::DetachFromProcess: acknowledge PTY detach
 //!
 //! ## Contract
 //!

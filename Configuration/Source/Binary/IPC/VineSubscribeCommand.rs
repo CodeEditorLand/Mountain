@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::VineSubscribeCommand: Vine notification IPC commands
+//! # LibraryMountain::Binary::IPC::VineSubscribeCommand: Vine notification IPC commands
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ChannelServer::Protocol: vanilla IPC frame shapes
+//! # LibraryMountain::IPC::ChannelServer::Protocol: vanilla IPC frame shapes
 //!
 //! ## Contract
 //!

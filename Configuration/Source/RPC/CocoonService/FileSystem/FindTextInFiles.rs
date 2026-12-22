@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::FindTextInFiles: search text
+//! # LibraryMountain::RPC::CocoonService::FileSystem::FindTextInFiles: search text
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::TreeView: tree child lookup
+//! # LibraryMountain::IPC::WindServiceHandlers::TreeView: tree child lookup
 //!
 //! ## Contract
 //!

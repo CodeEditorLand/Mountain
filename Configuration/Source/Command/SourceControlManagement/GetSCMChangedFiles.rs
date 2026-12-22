@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMChangedFiles: changed files command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMChangedFiles: changed files command
 //!
 //! ## Contract
 //!

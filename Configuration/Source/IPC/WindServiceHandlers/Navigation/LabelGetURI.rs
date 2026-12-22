@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetURI: URI display label
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::LabelGetURI: URI display label
 //!
 //! ## Contract
 //!

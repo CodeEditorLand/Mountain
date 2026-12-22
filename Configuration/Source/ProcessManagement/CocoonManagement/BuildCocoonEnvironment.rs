@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::BuildCocoonEnvironment: Cocoon subprocess environment map
+//! # LibraryMountain::ProcessManagement::CocoonManagement::BuildCocoonEnvironment: Cocoon subprocess environment map
 //!
 //! ## Contract
 //!

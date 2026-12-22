@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::FileToOpenOrCreate: open/create URI
+//! # LibraryMountain::IPC::WindServiceAdapters::FileToOpenOrCreate: open/create URI
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Command::UnregisterCommand: command removal
+//! # LibraryMountain::RPC::CocoonService::Command::UnregisterCommand: command removal
 //!
 //! ## Contract
 //!

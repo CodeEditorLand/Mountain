@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model: model and textFile handler index
+//! # LibraryMountain::IPC::WindServiceHandlers::Model: model and textFile handler index
 //!
 //! ## Contract
 //!

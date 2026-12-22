@@ -1,4 +1,4 @@
-//! # Mountain::Environment::FileWatcherProvider: file watcher provider
+//! # LibraryMountain::Environment::FileWatcherProvider: file watcher provider
 //!
 //! ## Contract
 //!

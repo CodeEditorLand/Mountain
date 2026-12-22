@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentHighlights: document highlights
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideDocumentHighlights: document highlights
 //!
 //! ## Contract
 //!

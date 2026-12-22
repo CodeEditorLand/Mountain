@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme: custom URI scheme handlers
+//! # LibraryMountain::Binary::Build::Scheme: custom URI scheme handlers
 //!
 //! ## Contract
 //!
@@ -181,7 +181,7 @@ fn ShouldCache(path:&str) -> bool {
 /// # Examples
 ///
 /// ```rust
-/// # use Mountain::Binary::Build::Scheme::ParseLandURI;
+/// # use LibraryMountain::Binary::Build::Scheme::ParseLandURI;
 /// let (domain, path) =
 /// 	ParseLandURI("land://code.editor.land/api/status").unwrap();
 /// assert_eq!(domain, "code.editor.land");
@@ -350,7 +350,7 @@ pub fn GetLandPort(name:&str) -> Option<u16> {
 /// # Examples
 ///
 /// ```rust
-/// # use Mountain::Binary::Build::Scheme::LandSchemeHandlerAsync;
+/// # use LibraryMountain::Binary::Build::Scheme::LandSchemeHandlerAsync;
 /// tauri::Builder::default().register_asynchronous_uri_scheme_protocol(
 /// 	"fiddee",
 /// 	|_ctx, request, responder| {

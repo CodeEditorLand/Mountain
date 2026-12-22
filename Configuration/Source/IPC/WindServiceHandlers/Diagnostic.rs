@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Diagnostic: diagnostic wire handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Diagnostic: diagnostic wire handlers
 //!
 //! ## Contract
 //!

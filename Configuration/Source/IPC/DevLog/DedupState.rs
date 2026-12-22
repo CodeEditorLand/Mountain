@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::DedupState: consecutive-duplicate suppression
+//! # LibraryMountain::IPC::DevLog::DedupState: consecutive-duplicate suppression
 //!
 //! ## Contract
 //!
@@ -20,7 +20,7 @@
 use std::sync::Mutex;
 
 pub mod Record {
-	//! # Mountain::IPC::DevLog::DedupState::Record: one suppression slot
+	//! # LibraryMountain::IPC::DevLog::DedupState::Record: one suppression slot
 	//!
 	//! ## Contract
 	//!

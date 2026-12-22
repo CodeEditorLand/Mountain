@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyGetDirtyCount: count dirty URIs
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkingCopyGetDirtyCount: count dirty URIs
 //!
 //! ## Contract
 //!

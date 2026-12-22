@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetName: return the first folder name
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkSpacesGetName: return the first folder name
 //!
 //! ## Contract
 //!

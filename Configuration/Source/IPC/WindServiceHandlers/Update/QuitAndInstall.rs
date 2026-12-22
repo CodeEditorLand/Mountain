@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::QuitAndInstall: installer hand-off
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::QuitAndInstall: installer hand-off
 //!
 //! ## Contract
 //!

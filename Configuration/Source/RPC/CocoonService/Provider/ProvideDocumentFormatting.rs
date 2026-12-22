@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentFormatting: document formatting
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideDocumentFormatting: document formatting
 //!
 //! ## Contract
 //!

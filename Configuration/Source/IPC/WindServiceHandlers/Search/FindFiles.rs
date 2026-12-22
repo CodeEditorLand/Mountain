@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Search::FindFiles: find workspace files
+//! # LibraryMountain::IPC::WindServiceHandlers::Search::FindFiles: find workspace files
 //!
 //! ## Contract
 //!

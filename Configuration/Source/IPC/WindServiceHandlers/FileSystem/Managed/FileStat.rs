@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileStat
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Managed::FileStat
 //!
 //! ## Contract
 //!

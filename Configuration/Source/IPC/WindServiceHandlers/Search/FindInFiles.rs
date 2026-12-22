@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Search::FindInFiles: find text in files
+//! # LibraryMountain::IPC::WindServiceHandlers::Search::FindInFiles: find text in files
 //!
 //! ## Contract
 //!

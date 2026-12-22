@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Ensure: scaffold
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Ensure: scaffold
 //!
 //! ## Contract
 //!

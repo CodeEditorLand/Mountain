@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme::LandSchemeHandler: land:// request router
+//! # LibraryMountain::Binary::Build::Scheme::LandSchemeHandler: land:// request router
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window: window handlers
+//! # LibraryMountain::RPC::CocoonService::Window: window handlers
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Command: startup-registered commands
+//! # LibraryMountain::Command: startup-registered commands
 //!
 //! ## Contract
 //!

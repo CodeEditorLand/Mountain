@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::ForwardAllowList: allowlist DTO
+//! # LibraryMountain::Binary::Build::DNSCommands::ForwardAllowList: allowlist DTO
 //!
 //! ## Contract
 //!

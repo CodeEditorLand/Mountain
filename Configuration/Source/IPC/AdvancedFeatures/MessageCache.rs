@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::MessageCache
+//! # LibraryMountain::IPC::AdvancedFeatures::MessageCache
 //!
 //! ## Contract
 //!

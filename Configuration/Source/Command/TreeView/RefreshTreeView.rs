@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::RefreshTreeView: requests a tree-view refresh
+//! # LibraryMountain::Command::TreeView::RefreshTreeView: requests a tree-view refresh
 //!
 //! ## Contract
 //!

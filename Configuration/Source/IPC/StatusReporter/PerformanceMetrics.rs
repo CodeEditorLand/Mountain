@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::PerformanceMetrics: IPC metrics
+//! # LibraryMountain::IPC::StatusReporter::PerformanceMetrics: IPC metrics
 //!
 //! ## Contract
 //!

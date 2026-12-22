@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCompletionItems: completion items
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideCompletionItems: completion items
 //!
 //! ## Contract
 //!

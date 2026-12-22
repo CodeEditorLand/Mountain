@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryPush: push a history URI
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::HistoryPush: push a history URI
 //!
 //! ## Contract
 //!

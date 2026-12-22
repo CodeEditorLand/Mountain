@@ -1,4 +1,4 @@
-//! # Mountain::IPC: inter-process communication
+//! # LibraryMountain::IPC: inter-process communication
 //!
 //! ## Contract
 //!

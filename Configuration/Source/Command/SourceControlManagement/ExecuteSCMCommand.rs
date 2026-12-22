@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::ExecuteSCMCommand: git verb dispatch
+//! # LibraryMountain::Command::SourceControlManagement::ExecuteSCMCommand: git verb dispatch
 //!
 //! ## Contract
 //!

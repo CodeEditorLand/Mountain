@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build: Tauri builder and plugin configuration
+//! # LibraryMountain::Binary::Build: Tauri builder and plugin configuration
 //!
 //! ## Contract
 //!

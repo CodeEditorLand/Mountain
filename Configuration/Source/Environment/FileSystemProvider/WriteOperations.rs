@@ -1,4 +1,4 @@
-//! # Mountain::Environment::FileSystemProvider::WriteOperations: write ops
+//! # LibraryMountain::Environment::FileSystemProvider::WriteOperations: write ops
 //!
 //! ## Contract
 //!

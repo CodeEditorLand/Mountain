@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Workspace::WorkspaceService: workspace RPC handle
+//! # LibraryMountain::RPC::Workspace::WorkspaceService: workspace RPC handle
 //!
 //! ## Contract
 //!

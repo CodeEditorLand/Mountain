@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterLinkedEditingRangeProvider: linked-editing-range provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterLinkedEditingRangeProvider: linked-editing-range provider registration
 //!
 //! ## Contract
 //!

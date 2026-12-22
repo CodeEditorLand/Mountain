@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Generate::Report: status report
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Generate::Report: status report
 //!
 //! ## Contract
 //!

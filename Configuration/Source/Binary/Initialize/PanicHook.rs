@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Initialize::PanicHook: process-wide panic hook
+//! # LibraryMountain::Binary::Initialize::PanicHook: process-wide panic hook
 //!
 //! ## Contract
 //!

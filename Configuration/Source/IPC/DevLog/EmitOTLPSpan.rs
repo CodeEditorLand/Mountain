@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::EmitOTLPSpan: gated OTLP span emission
+//! # LibraryMountain::IPC::DevLog::EmitOTLPSpan: gated OTLP span emission
 //!
 //! ## Contract
 //!

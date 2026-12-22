@@ -1,4 +1,4 @@
-//! # Mountain::Route: the build-organization Route record and route branches
+//! # LibraryMountain::Route: the build-organization Route record and route branches
 //!
 //! ## Contract
 //!

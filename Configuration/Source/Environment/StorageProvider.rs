@@ -1,4 +1,4 @@
-//! # Mountain::Environment::StorageProvider: `Storage::Provider::Trait` over JSON memento files
+//! # LibraryMountain::Environment::StorageProvider: `Storage::Provider::Trait` over JSON memento files
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::NotificationShow: show a notification and return its id
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::NotificationShow: show a notification and return its id
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Serialization::URLSerializer: URL to JSON string
+//! # LibraryMountain::ApplicationState::Internal::Serialization::URLSerializer: URL to JSON string
 //!
 //! ## Contract
 //!

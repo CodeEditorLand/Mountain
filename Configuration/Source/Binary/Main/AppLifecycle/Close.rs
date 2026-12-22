@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Close: CloseRequested intercept
+//! # LibraryMountain::Binary::Main::AppLifecycle::Close: CloseRequested intercept
 //!
 //! ## Contract
 //!

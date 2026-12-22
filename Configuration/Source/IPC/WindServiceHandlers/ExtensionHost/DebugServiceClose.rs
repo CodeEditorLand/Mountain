@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceClose: `extensionhostdebugservice:close` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceClose: `extensionhostdebugservice:close` handler
 //!
 //! ## Contract
 //!

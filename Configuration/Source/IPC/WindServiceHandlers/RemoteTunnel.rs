@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::RemoteTunnel: remote tunnel channel
+//! # LibraryMountain::IPC::WindServiceHandlers::RemoteTunnel: remote tunnel channel
 //!
 //! ## Contract
 //!

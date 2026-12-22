@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Extension::ScanPathConfigure: populate extension scan paths
+//! # LibraryMountain::Binary::Extension::ScanPathConfigure: populate extension scan paths
 //!
 //! ## Contract
 //!

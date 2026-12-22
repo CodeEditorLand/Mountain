@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::IsShuttingDown: the client shutdown flag
+//! # LibraryMountain::Vine::Client::IsShuttingDown: the client shutdown flag
 //!
 //! ## Contract
 //!

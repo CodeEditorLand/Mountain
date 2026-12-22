@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowInputBox: show an input box
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::QuickInputShowInputBox: show an input box
 //!
 //! ## Contract
 //!

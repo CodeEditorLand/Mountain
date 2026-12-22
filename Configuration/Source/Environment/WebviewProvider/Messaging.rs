@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WebviewProvider::Messaging: webview message passing
+//! # LibraryMountain::Environment::WebviewProvider::Messaging: webview message passing
 //!
 //! ## Contract
 //!

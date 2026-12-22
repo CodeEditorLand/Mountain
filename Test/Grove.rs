@@ -1,4 +1,4 @@
-//! # Mountain::Test::Grove: Grove service registry command tests
+//! # LibraryMountain::Test::Grove: Grove service registry command tests
 //!
 //! ## Contract
 //!
@@ -38,7 +38,7 @@
 	unused_mut
 )]
 
-use Mountain::IPC::WindServiceHandlers::Grove::Route;
+use LibraryMountain::IPC::WindServiceHandlers::Grove::Route;
 use serde_json::{Value, json};
 
 /// Runs one `grove:*` command and unwraps its JSON reply.
@@ -285,7 +285,7 @@ fn Grove_Route_Table() {
 
 #[test]
 fn Grove_Spine_Effect_Domain() {
-	use Mountain::Track::Effect::CreateEffectForRequest::Grove as Grove_Effect;
+	use LibraryMountain::Track::Effect::CreateEffectForRequest::Grove as Grove_Effect;
 
 	assert!(Grove_Effect::Matches("grove:registerService"));
 

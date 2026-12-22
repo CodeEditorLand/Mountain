@@ -1,4 +1,4 @@
-//! # Mountain::Environment::KeybindingProvider: resolved keybinding assembly
+//! # LibraryMountain::Environment::KeybindingProvider: resolved keybinding assembly
 //!
 //! ## Contract
 //!

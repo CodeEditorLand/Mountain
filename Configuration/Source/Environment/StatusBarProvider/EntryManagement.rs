@@ -1,4 +1,4 @@
-//! # Mountain::Environment::StatusBarProvider::EntryManagement: status-bar entry creation and disposal
+//! # LibraryMountain::Environment::StatusBarProvider::EntryManagement: status-bar entry creation and disposal
 //!
 //! ## Contract
 //!

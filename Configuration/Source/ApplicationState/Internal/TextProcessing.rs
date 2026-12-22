@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::TextProcessing: line splitting and EOL detection
+//! # LibraryMountain::ApplicationState::Internal::TextProcessing: line splitting and EOL detection
 //!
 //! ## Contract
 //!

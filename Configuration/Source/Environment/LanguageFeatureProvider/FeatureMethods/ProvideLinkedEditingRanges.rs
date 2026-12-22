@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideLinkedEditingRanges: provides linked editing ranges at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideLinkedEditingRanges: provides linked editing ranges at a position
 //!
 //! ## Contract
 //!

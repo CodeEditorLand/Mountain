@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider: `TreeView::Provider::Trait` facade
+//! # LibraryMountain::Environment::TreeViewProvider: `TreeView::Provider::Trait` facade
 //!
 //! ## Contract
 //!

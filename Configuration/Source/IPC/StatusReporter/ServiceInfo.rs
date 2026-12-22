@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::ServiceInfo: service descriptor
+//! # LibraryMountain::IPC::StatusReporter::ServiceInfo: service descriptor
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::RevealTreeViewItem: reveals one tree item
+//! # LibraryMountain::Command::TreeView::RevealTreeViewItem: reveals one tree item
 //!
 //! ## Contract
 //!

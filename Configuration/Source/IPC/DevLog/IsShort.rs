@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::IsShort: the short-trace switch
+//! # LibraryMountain::IPC::DevLog::IsShort: the short-trace switch
 //!
 //! ## Contract
 //!

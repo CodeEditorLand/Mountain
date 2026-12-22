@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::RegisterDebugAdapterDescriptorFactory: register
+//! # LibraryMountain::Environment::DebugProvider::RegisterDebugAdapterDescriptorFactory: register
 //!
 //! ## Contract
 //!

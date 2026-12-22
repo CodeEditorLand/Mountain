@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Read::Service: one service
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Read::Service: one service
 //!
 //! ## Contract
 //!

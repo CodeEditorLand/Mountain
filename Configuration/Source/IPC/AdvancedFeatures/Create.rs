@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::Create: collaboration session command
+//! # LibraryMountain::IPC::AdvancedFeatures::Create: collaboration session command
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Entry::Parse: boot prelude, CLI and route parsing
+//! # LibraryMountain::Binary::Main::Entry::Parse: boot prelude, CLI and route parsing
 //!
 //! ## Contract
 //!

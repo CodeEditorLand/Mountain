@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog: open a native file or folder picker
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog: open a native file or folder picker
 //!
 //! ## Contract
 //!

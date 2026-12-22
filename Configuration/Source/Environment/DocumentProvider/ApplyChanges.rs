@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DocumentProvider::ApplyChanges: apply changes
+//! # LibraryMountain::Environment::DocumentProvider::ApplyChanges: apply changes
 //!
 //! ## Contract
 //!

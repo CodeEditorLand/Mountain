@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Telemetry::TelemetryService: OTEL service placeholder
+//! # LibraryMountain::RPC::Telemetry::TelemetryService: OTEL service placeholder
 //!
 //! ## Contract
 //!

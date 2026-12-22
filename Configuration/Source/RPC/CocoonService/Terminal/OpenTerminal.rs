@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::OpenTerminal: creates a terminal PTY
+//! # LibraryMountain::RPC::CocoonService::Terminal::OpenTerminal: creates a terminal PTY
 //!
 //! ## Contract
 //!

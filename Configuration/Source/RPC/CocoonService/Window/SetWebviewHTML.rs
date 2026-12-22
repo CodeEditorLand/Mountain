@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::SetWebviewHTML: sets webview HTML
+//! # LibraryMountain::RPC::CocoonService::Window::SetWebviewHTML: sets webview HTML
 //!
 //! ## Contract
 //!

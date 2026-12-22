@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::KeyboardLayout: native keyboard layout channel
+//! # LibraryMountain::IPC::WindServiceHandlers::KeyboardLayout: native keyboard layout channel
 //!
 //! ## Contract
 //!

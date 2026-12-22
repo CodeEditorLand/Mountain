@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::MappedEffectType: boxed effect type and macro
+//! # LibraryMountain::Track::Effect::MappedEffectType: boxed effect type and macro
 //!
 //! ## Contract
 //!

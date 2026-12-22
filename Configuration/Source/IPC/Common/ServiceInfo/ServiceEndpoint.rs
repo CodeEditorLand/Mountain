@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ServiceInfo::ServiceEndpoint
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceEndpoint
 //!
 //! ## Contract
 //!

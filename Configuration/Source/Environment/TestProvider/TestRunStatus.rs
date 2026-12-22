@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TestProvider::TestRunStatus: test lifecycle status enum
+//! # LibraryMountain::Environment::TestProvider::TestRunStatus: test lifecycle status enum
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::SCM::GitExec: git command execution handler
+//! # LibraryMountain::RPC::CocoonService::SCM::GitExec: git command execution handler
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk: best-effort memento load
+//! # LibraryMountain::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk: best-effort memento load
 //!
 //! ## Contract
 //!

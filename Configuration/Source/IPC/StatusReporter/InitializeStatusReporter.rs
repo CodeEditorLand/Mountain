@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::InitializeStatusReporter: reporter setup
+//! # LibraryMountain::IPC::StatusReporter::InitializeStatusReporter: reporter setup
 //!
 //! ## Contract
 //!

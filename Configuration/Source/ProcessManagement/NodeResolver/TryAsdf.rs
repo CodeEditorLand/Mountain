@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryAsdf: asdf Node probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryAsdf: asdf Node probe
 //!
 //! ## Contract
 //!

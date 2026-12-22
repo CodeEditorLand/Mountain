@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Prelude: setup preamble and localhost registration
+//! # LibraryMountain::Binary::Main::AppLifecycle::Prelude: setup preamble and localhost registration
 //!
 //! ## Contract
 //!

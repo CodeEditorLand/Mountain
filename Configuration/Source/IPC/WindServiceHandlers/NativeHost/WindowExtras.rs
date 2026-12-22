@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::WindowExtras: window-level nativeHost handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::WindowExtras: window-level nativeHost handlers
 //!
 //! ## Contract
 //!
@@ -129,12 +129,17 @@ pub fn Set_Application_Badge(
 		Some((Count, Label)) => {
 			let _ = Window.set_badge_count(Count);
 
+			#[cfg(target_os = "macos")]
 			let _ = Window.set_badge_label(Label);
+
+			#[cfg(not(target_os = "macos"))]
+			let _ = Label;
 		},
 
 		None => {
 			let _ = Window.set_badge_count(None);
 
+			#[cfg(target_os = "macos")]
 			let _ = Window.set_badge_label(None);
 		},
 	}

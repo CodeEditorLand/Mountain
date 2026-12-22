@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands: Mist DNS commands
+//! # LibraryMountain::Binary::Build::DNSCommands: Mist DNS commands
 //!
 //! ## Contract
 //!

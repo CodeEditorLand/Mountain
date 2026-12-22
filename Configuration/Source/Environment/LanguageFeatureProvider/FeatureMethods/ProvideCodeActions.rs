@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeActions: provides code actions for a range or selection
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeActions: provides code actions for a range or selection
 //!
 //! ## Contract
 //!

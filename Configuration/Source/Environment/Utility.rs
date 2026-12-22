@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility: cross-cutting provider utilities
+//! # LibraryMountain::Environment::Utility: cross-cutting provider utilities
 //!
 //! ## Contract
 //!

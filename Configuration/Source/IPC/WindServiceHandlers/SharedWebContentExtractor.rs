@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::SharedWebContentExtractor: web content extractor channel
+//! # LibraryMountain::IPC::WindServiceHandlers::SharedWebContentExtractor: web content extractor channel
 //!
 //! ## Contract
 //!

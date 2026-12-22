@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Documents: open document state
+//! # LibraryMountain::ApplicationState::State::FeatureState::Documents: open document state
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::Performance: performance stats command
+//! # LibraryMountain::IPC::AdvancedFeatures::Performance: performance stats command
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileWriteBinary
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Managed::FileWriteBinary
 //!
 //! ## Contract
 //!

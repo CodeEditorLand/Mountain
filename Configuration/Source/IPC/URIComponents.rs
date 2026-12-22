@@ -1,4 +1,4 @@
-//! # Mountain::IPC::URIComponents: VS Code URI payload builders
+//! # LibraryMountain::IPC::URIComponents: VS Code URI payload builders
 //!
 //! ## Contract
 //!

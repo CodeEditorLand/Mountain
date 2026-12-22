@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ShowQuickPick: quick pick prompt
+//! # LibraryMountain::RPC::CocoonService::Window::ShowQuickPick: quick pick prompt
 //!
 //! ## Contract
 //!

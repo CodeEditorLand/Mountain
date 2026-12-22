@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::MountainSandboxConfiguration: DTO
+//! # LibraryMountain::IPC::WindServiceAdapters::MountainSandboxConfiguration: DTO
 //!
 //! ## Contract
 //!

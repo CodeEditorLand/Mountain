@@ -1,4 +1,4 @@
-//! # Mountain::Track::Webview: guest webview message forwarding
+//! # LibraryMountain::Track::Webview: guest webview message forwarding
 //!
 //! ## Contract
 //!

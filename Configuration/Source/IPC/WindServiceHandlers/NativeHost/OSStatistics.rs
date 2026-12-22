@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSStatistics: returns memory and load averages
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::OSStatistics: returns memory and load averages
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::InitializeDefaults: seed the default
+//! # LibraryMountain::IPC::TauriIPCServer::InitializeDefaults: seed the default
 //! permission table
 //!
 //! ## Contract

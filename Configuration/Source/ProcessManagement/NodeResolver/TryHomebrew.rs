@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryHomebrew: Homebrew Node probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryHomebrew: Homebrew Node probe
 //!
 //! ## Contract
 //!

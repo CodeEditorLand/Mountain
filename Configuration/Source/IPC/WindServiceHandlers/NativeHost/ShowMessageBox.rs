@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowMessageBox: shows a modal dialog
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ShowMessageBox: shows a modal dialog
 //!
 //! ## Contract
 //!

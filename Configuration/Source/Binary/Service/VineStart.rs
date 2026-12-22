@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Service::VineStart: Vine gRPC server startup
+//! # LibraryMountain::Binary::Service::VineStart: Vine gRPC server startup
 //!
 //! ## Contract
 //!

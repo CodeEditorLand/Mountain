@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::SafeStateOperationWithTimeout: off-thread operation with a hard timeout
+//! # LibraryMountain::ApplicationState::Internal::Recovery::RecoverState::SafeStateOperationWithTimeout: off-thread operation with a hard timeout
 //!
 //! ## Contract
 //!

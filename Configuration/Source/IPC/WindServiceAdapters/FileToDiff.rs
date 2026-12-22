@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::FileToDiff: diff target URI
+//! # LibraryMountain::IPC::WindServiceAdapters::FileToDiff: diff target URI
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideReferences: provides reference locations at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideReferences: provides reference locations at a position
 //!
 //! ## Contract
 //!

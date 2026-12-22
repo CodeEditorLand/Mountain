@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetAll: return raw extension manifests
+//! # LibraryMountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetAll: return raw extension manifests
 //!
 //! ## Contract
 //!

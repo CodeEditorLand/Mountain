@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionGalleryManifest: gallery manifest channel
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionGalleryManifest: gallery manifest channel
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::CollaborationSession
+//! # LibraryMountain::IPC::AdvancedFeatures::CollaborationSession
 //!
 //! ## Contract
 //!

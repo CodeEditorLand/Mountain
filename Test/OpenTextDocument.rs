@@ -1,4 +1,4 @@
-//! # Mountain::Test::OpenTextDocument: `workspace.openTextDocument` tile tests
+//! # LibraryMountain::Test::OpenTextDocument: `workspace.openTextDocument` tile tests
 //!
 //! ## Contract
 //!
@@ -30,7 +30,7 @@
 	unused_mut
 )]
 
-use Mountain::{
+use LibraryMountain::{
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::workspace::openTextDocument::{
 		EVENT,

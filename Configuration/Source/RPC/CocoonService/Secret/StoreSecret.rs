@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Secret::StoreSecret: stores one secret
+//! # LibraryMountain::RPC::CocoonService::Secret::StoreSecret: stores one secret
 //!
 //! ## Contract
 //!

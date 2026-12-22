@@ -1,10 +1,11 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::VSIXPathFromArgs: VSIX path extraction
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::VSIXPathFromArgs: VSIX path extraction
 //!
 //! ## Contract
 //!
 //! - `Fn(Args) -> Option<PathBuf>`: extracts a filesystem path from `Args[0]`,
-//!   accepting a string or an object with `external` or `path`; a `file:` URI
-//!   is converted with `to_file_path`.
+//!   accepting a string or an object with `external` or `path`; a `file:`
+//!   URI, a Windows URI path (`/C:/...`) and a native path all go through
+//!   `FromFilePath::ToPath`.
 //! - Refuses a missing or malformed argument with `None` (mechanism: `Option`).
 //!
 //! ## Limits
@@ -32,19 +33,5 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 			|> Texted
 			|> Map(str::to_string))))?;
 
-	match url::Url::parse(&RawString) {
-		Ok(Parsed) => {
-			if Parsed.scheme() == "file" {
-				return Some(
-					Parsed
-						.to_file_path()
-						.unwrap_or_else(|_| PathBuf::from(Parsed.path())),
-				);
-			}
-		},
-
-		Err(_) => {},
-	}
-
-	Some(PathBuf::from(RawString))
+	Some(crate::IPC::URIComponents::FromFilePath::ToPath(&RawString))
 }

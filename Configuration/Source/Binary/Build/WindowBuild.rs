@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::WindowBuild: main window construction
+//! # LibraryMountain::Binary::Build::WindowBuild: main window construction
 //!
 //! ## Contract
 //!

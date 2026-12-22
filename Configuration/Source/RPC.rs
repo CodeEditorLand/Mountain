@@ -1,4 +1,4 @@
-//! # Mountain::RPC: gRPC services
+//! # LibraryMountain::RPC: gRPC services
 //!
 //! ## Contract
 //!

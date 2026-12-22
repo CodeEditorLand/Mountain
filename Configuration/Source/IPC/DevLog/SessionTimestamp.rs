@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::SessionTimestamp: cached session stamp
+//! # LibraryMountain::IPC::DevLog::SessionTimestamp: cached session stamp
 //!
 //! ## Contract
 //!

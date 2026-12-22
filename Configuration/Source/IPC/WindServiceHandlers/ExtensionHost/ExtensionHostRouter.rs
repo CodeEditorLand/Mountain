@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::ExtensionHostRouter: extension-host command router
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::ExtensionHostRouter: extension-host command router
 //!
 //! ## Contract
 //!

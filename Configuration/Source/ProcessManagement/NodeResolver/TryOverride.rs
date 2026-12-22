@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryOverride: Pick override probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryOverride: Pick override probe
 //!
 //! ## Contract
 //!

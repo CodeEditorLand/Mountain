@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::NodeExecutableName: Node binary filename
+//! # LibraryMountain::ProcessManagement::NodeResolver::NodeExecutableName: Node binary filename
 //!
 //! ## Contract
 //!

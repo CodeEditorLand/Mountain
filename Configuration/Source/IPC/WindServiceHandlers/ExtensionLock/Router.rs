@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Router: extension-lock
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionLock::Router: extension-lock
 //! command dispatch
 //!
 //! ## Contract

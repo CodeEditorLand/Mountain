@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::LocalhostURL: plugin URL
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::LocalhostURL: plugin URL
 //!
 //! ## Contract
 //!

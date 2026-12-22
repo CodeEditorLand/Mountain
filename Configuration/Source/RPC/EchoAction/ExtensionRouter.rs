@@ -1,4 +1,4 @@
-//! # Mountain::RPC::EchoAction::ExtensionRouter: extension-to-host lookup
+//! # LibraryMountain::RPC::EchoAction::ExtensionRouter: extension-to-host lookup
 //!
 //! ## Contract
 //!

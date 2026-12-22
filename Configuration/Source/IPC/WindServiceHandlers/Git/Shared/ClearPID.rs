@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::ClearPID: remove a finished PID
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared::ClearPID: remove a finished PID
 //!
 //! ## Contract
 //!

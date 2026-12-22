@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::WorkSpacesRouter: workspaces command router
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspaces::WorkSpacesRouter: workspaces command router
 //!
 //! ## Contract
 //!

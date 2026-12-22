@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::ExtensionDescriptionStateDTO: extension manifest state
+//! # LibraryMountain::ApplicationState::DTO::ExtensionDescriptionStateDTO: extension manifest state
 //!
 //! ## Contract
 //!
@@ -12,6 +12,10 @@
 //!   `IsBuiltin` to zero values.
 //! - `MUST` serialise `Name`, `Version` and `Publisher` even when empty because
 //!   the renderer reads them unconditionally.
+//! - `LocationOf`, `LocationPath` and `LocationURI` are the canonical readers
+//!   for `ExtensionLocation`: producers store a `file://` URL string, while
+//!   legacy `{ external }` / `{ href }` / `{ fsPath }` / `{ path }` objects are
+//!   accepted and converted to a native path or canonical URL.
 //! - Refuses a name over 128 bytes, version or publisher over 64 bytes, and
 //!   more than 100 activation events (mechanism: `Result` with `String`).
 //!
@@ -108,7 +112,9 @@ pub struct ExtensionDescriptionStateDTO {
 	pub IsUnderDevelopment:bool,
 
 	// --- Location & Activation ---
-	/// Installation location URI (set by scanner, not in package.json)
+	/// Installation location URI (set by scanner, not in package.json). The
+	/// canonical DTO value is a `file://` URL string; read it through
+	/// `LocationOf`/`LocationPath`/`LocationURI`.
 	#[serde(default)]
 	pub ExtensionLocation:Value,
 
@@ -336,4 +342,118 @@ impl ExtensionDescriptionStateDTO {
 
 		Ok(Description)
 	}
+}
+
+/// Reads the extension-location value from a serialized extension object,
+/// accepting both the camelCase DTO key and the PascalCase key `GetExtension`
+/// builds.
+pub fn LocationOf(Extension:&Value) -> Option<&Value> {
+	Extension
+		.get("extensionLocation")
+		.or_else(|| Extension.get("ExtensionLocation"))
+}
+
+/// Converts an `ExtensionLocation` value to a native filesystem path.
+///
+/// Accepts the canonical `file://` URL string, a legacy `{ external }` /
+/// `{ href }` / `{ fsPath }` / `{ path }` object and a bare path. A
+/// `{ authority, path }` object is combined into a UNC-style path before
+/// conversion.
+pub fn LocationPath(Location:&Value) -> Option<std::path::PathBuf> {
+	let (Authority, Text) = match Location {
+		Value::String(Text) => (None, Text.as_str()),
+
+		Value::Object(Map) => {
+			if let Some(External) =
+				Map.get("external").and_then(Value::as_str)
+			{
+				(None, External)
+			} else if let Some(Href) = Map.get("href").and_then(Value::as_str)
+			{
+				(None, Href)
+			} else if let Some(FsPath) =
+				Map.get("fsPath").and_then(Value::as_str)
+			{
+				(None, FsPath)
+			} else {
+				let Path = Map.get("path").and_then(Value::as_str)?;
+
+				let Authority = Map
+					.get("authority")
+					.and_then(Value::as_str)
+					.filter(|Each| !Each.is_empty());
+
+				(Authority, Path)
+			}
+		},
+
+		_ => return None,
+	};
+
+	let Combined;
+
+	let Text = match Authority {
+		Some(Authority) if Text.starts_with('/') => {
+			Combined = format!("//{Authority}{Text}");
+
+			Combined.as_str()
+		},
+
+		_ => Text,
+	};
+
+	Some(crate::IPC::URIComponents::FromFilePath::ToPath(Text))
+}
+
+/// Renders an `ExtensionLocation` value as a `file://` URL string.
+///
+/// An existing `file://` string (the canonical producer form) is returned
+/// unchanged; other shapes are converted through `LocationPath`.
+pub fn LocationURI(Location:&Value) -> Option<String> {
+	match Location {
+		Value::String(Text) if Text.starts_with("file://") => {
+			// Keep a canonical URL string as produced by the scanner; a
+			// malformed legacy `file://C:\...` falls through to the path
+			// conversion below.
+			if url::Url::parse(Text)
+				.ok()
+				.and_then(|Url| Url.to_file_path().ok())
+				.is_some()
+			{
+				return Some(Text.clone());
+			}
+		},
+
+		Value::Object(Map) => {
+			if let Some(External) =
+				Map.get("external").and_then(Value::as_str)
+			{
+				if External.starts_with("file://")
+					&& url::Url::parse(External)
+						.ok()
+						.and_then(|Url| Url.to_file_path().ok())
+						.is_some()
+				{
+					return Some(External.to_string());
+				}
+			}
+
+			if let Some(Href) = Map.get("href").and_then(Value::as_str) {
+				if Href.starts_with("file://")
+					&& url::Url::parse(Href)
+						.ok()
+						.and_then(|Url| Url.to_file_path().ok())
+						.is_some()
+				{
+					return Some(Href.to_string());
+				}
+			}
+		},
+
+		_ => {},
+	}
+
+	LocationPath(Location).map(|Path| {
+		crate::IPC::URIComponents::FromFilePath::URL(&Path)
+	})
 }

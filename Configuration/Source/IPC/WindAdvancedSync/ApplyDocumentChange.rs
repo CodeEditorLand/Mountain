@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::ApplyDocumentChange: apply one queued
+//! # LibraryMountain::IPC::WindAdvancedSync::ApplyDocumentChange: apply one queued
 //! document change
 //!
 //! ## Contract

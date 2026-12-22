@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Command::Start::Report: start emit loop
+//! # LibraryMountain::IPC::StatusReporter::Command::Start::Report: start emit loop
 //!
 //! ## Contract
 //!

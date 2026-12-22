@@ -1,4 +1,4 @@
-//! # Mountain::Environment::ConfigurationProvider::InspectValue: inspection
+//! # LibraryMountain::Environment::ConfigurationProvider::InspectValue: inspection
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::StatusBarProvider::Tooltip: dynamic status-bar tooltip resolution
+//! # LibraryMountain::Environment::StatusBarProvider::Tooltip: dynamic status-bar tooltip resolution
 //!
 //! ## Contract
 //!

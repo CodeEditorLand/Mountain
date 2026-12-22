@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal: schema index for terminal handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal: schema index for terminal handlers
 //!
 //! ## Contract
 //!

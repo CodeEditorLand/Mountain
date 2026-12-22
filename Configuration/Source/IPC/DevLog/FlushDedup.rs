@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::FlushDedup: flush the duplicate counter
+//! # LibraryMountain::IPC::DevLog::FlushDedup: flush the duplicate counter
 //!
 //! ## Contract
 //!

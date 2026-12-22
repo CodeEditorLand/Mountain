@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleClone: clone a repository
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleClone: clone a repository
 //!
 //! ## Contract
 //!

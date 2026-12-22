@@ -1,4 +1,4 @@
-//! # Mountain::Environment::SourceControlManagementProvider: `SourceControlManagement::Provider::Trait`
+//! # LibraryMountain::Environment::SourceControlManagementProvider: `SourceControlManagement::Provider::Trait`
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Debug::WebKitServer: debug HTTP server
+//! # LibraryMountain::Binary::Debug::WebKitServer: debug HTTP server
 //!
 //! ## Contract
 //!

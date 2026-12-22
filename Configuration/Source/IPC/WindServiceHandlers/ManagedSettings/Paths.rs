@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Paths: managed-settings file location and size cap
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::Paths: managed-settings file location and size cap
 //!
 //! ## Contract
 //!

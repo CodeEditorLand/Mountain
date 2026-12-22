@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Terminal: shell integration injection for the integrated terminal
+//! # LibraryMountain::Environment::Terminal: shell integration injection for the integrated terminal
 //!
 //! ## Contract
 //!

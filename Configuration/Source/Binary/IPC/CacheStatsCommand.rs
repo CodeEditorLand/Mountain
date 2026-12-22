@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::CacheStatsCommand: cache statistics command
+//! # LibraryMountain::Binary::IPC::CacheStatsCommand: cache statistics command
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetBase: last URI segment
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::LabelGetBase: last URI segment
 //!
 //! ## Contract
 //!

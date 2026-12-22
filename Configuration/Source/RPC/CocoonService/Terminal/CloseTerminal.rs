@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::CloseTerminal: disposes a terminal PTY
+//! # LibraryMountain::RPC::CocoonService::Terminal::CloseTerminal: disposes a terminal PTY
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::CocoonPayload: relay payload
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::CocoonPayload: relay payload
 //!
 //! ## Contract
 //!

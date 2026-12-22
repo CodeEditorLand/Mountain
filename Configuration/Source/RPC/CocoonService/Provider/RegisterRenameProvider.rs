@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterRenameProvider: rename provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterRenameProvider: rename provider registration
 //!
 //! ## Contract
 //!

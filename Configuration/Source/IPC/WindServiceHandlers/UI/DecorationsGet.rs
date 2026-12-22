@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGet: read one decoration
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::DecorationsGet: read one decoration
 //!
 //! ## Contract
 //!

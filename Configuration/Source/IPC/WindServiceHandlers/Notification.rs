@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Notification: notification command router
+//! # LibraryMountain::IPC::WindServiceHandlers::Notification: notification command router
 //!
 //! ## Contract
 //!

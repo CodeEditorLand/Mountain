@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::Completions: completions command implementation
+//! # LibraryMountain::Command::LanguageFeature::Completions: completions command implementation
 //!
 //! ## Contract
 //!

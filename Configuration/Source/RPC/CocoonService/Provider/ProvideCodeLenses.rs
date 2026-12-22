@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCodeLenses: code lenses
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideCodeLenses: code lenses
 //!
 //! ## Contract
 //!

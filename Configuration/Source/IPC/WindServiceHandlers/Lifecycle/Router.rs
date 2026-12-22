@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Lifecycle::Router: dispatch lifecycle wire methods
+//! # LibraryMountain::IPC::WindServiceHandlers::Lifecycle::Router: dispatch lifecycle wire methods
 //!
 //! ## Contract
 //!

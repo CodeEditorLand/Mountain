@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::TerminalInput: sends terminal input
+//! # LibraryMountain::RPC::CocoonService::Terminal::TerminalInput: sends terminal input
 //!
 //! ## Contract
 //!

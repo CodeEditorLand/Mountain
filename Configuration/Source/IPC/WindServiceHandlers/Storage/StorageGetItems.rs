@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGetItems: bulk read
+//! # LibraryMountain::IPC::WindServiceHandlers::Storage::StorageGetItems: bulk read
 //!
 //! ## Contract
 //!

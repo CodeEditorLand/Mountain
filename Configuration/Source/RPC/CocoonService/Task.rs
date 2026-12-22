@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Task: task handlers
+//! # LibraryMountain::RPC::CocoonService::Task: task handlers
 //!
 //! ## Contract
 //!

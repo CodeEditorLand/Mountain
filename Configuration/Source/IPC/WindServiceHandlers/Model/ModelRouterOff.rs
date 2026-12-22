@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouterOff: refuse document commands without the capability
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::ModelRouterOff: refuse document commands without the capability
 //!
 //! ## Contract
 //!

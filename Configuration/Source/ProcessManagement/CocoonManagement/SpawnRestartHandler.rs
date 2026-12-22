@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SpawnRestartHandler: Cocoon restart worker
+//! # LibraryMountain::ProcessManagement::CocoonManagement::SpawnRestartHandler: Cocoon restart worker
 //!
 //! ## Contract
 //!

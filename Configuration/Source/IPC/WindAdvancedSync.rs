@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync: document and UI-state sync state
+//! # LibraryMountain::IPC::WindAdvancedSync: document and UI-state sync state
 //!
 //! ## Contract
 //!

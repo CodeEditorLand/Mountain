@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Webview: webview methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview: webview methods
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::CloseWindow: destroy main window
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::CloseWindow: destroy main window
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideInlineCompletionItems: inline completions
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideInlineCompletionItems: inline completions
 //!
 //! ## Contract
 //!

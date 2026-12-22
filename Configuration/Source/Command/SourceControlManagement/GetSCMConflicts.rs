@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMConflicts: conflict list command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMConflicts: conflict list command
 //!
 //! ## Contract
 //!

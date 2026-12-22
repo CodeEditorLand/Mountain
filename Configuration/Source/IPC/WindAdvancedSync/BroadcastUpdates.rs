@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::BroadcastUpdates: emit updates to
+//! # LibraryMountain::IPC::WindAdvancedSync::BroadcastUpdates: emit updates to
 //! subscribers
 //!
 //! ## Contract

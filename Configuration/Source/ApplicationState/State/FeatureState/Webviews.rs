@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Webviews: webview panel table
+//! # LibraryMountain::ApplicationState::State::FeatureState::Webviews: webview panel table
 //!
 //! ## Contract
 //!

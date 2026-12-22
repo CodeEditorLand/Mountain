@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::SpawnChannelReadPump: detached channel read pump
+//! # LibraryMountain::RPC::CocoonService::SpawnChannelReadPump: detached channel read pump
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::LocalhostPlugin: localhost asset plugin
+//! # LibraryMountain::Binary::Build::LocalhostPlugin: localhost asset plugin
 //!
 //! ## Contract
 //!

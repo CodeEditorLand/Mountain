@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionTipsService: extension tips channel
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionTipsService: extension tips channel
 //!
 //! ## Contract
 //!

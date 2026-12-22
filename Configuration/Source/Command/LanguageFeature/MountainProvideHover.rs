@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideHover: hover command
+//! # LibraryMountain::Command::LanguageFeature::MountainProvideHover: hover command
 //!
 //! ## Contract
 //!

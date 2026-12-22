@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme::VSCodeWebviewSchemeHandlerInner: vscode-webview:// resolver
+//! # LibraryMountain::Binary::Build::Scheme::VSCodeWebviewSchemeHandlerInner: vscode-webview:// resolver
 //!
 //! ## Contract
 //!

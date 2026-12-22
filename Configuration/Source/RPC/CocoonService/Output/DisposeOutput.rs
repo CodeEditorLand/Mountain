@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Output::DisposeOutput: output channel disposal
+//! # LibraryMountain::RPC::CocoonService::Output::DisposeOutput: output channel disposal
 //!
 //! ## Contract
 //!

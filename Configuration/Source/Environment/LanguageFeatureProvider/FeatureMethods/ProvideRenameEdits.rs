@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideRenameEdits: provides workspace edits for renaming a symbol
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideRenameEdits: provides workspace edits for renaming a symbol
 //!
 //! ## Contract
 //!

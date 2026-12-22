@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::SpawnExecutableAdapter: spawn
+//! # LibraryMountain::Environment::DebugProvider::SpawnExecutableAdapter: spawn
 //!
 //! ## Contract
 //!

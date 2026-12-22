@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideWorkSpaceSymbols: workspace-symbol request handler
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideWorkSpaceSymbols: workspace-symbol request handler
 //!
 //! ## Contract
 //!

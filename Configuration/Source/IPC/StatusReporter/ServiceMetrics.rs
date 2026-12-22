@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::ServiceMetrics: per-service counters
+//! # LibraryMountain::IPC::StatusReporter::ServiceMetrics: per-service counters
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionInstall: `extensions:install` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::ExtensionInstall: `extensions:install` handler
 //!
 //! ## Contract
 //!
@@ -210,7 +210,9 @@ pub async fn Fn(
 		"sky://extensions/installed",
 		json!({
 			"identifier": Outcome.Identifier,
-			"location": Outcome.InstalledAt.to_string_lossy(),
+			"location": crate::IPC::URIComponents::FromFilePath::URL(
+				&Outcome.InstalledAt,
+			),
 			"version": Outcome.Version,
 		}),
 	) {

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::MergedConfigurationStateDTO: merged configuration view
+//! # LibraryMountain::ApplicationState::DTO::MergedConfigurationStateDTO: merged configuration view
 //!
 //! ## Contract
 //!

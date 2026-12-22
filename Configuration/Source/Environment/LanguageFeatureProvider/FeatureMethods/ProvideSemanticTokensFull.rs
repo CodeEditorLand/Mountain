@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSemanticTokensFull: provides full-document semantic tokens
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSemanticTokensFull: provides full-document semantic tokens
 //!
 //! ## Contract
 //!

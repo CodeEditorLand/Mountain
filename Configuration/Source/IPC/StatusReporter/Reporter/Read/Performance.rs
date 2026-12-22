@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Read::Performance: cached metrics
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Read::Performance: cached metrics
 //!
 //! ## Contract
 //!

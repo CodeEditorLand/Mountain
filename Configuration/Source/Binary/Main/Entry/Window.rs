@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Entry::Window: Tauri builder, schemes and invoke handler
+//! # LibraryMountain::Binary::Main::Entry::Window: Tauri builder, schemes and invoke handler
 //!
 //! ## Contract
 //!

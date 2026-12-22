@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Workspace::ApplyEdit: apply text edits
+//! # LibraryMountain::RPC::CocoonService::Workspace::ApplyEdit: apply text edits
 //!
 //! ## Contract
 //!

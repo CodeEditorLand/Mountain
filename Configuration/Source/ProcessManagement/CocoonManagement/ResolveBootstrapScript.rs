@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::ResolveBootstrapScript: locate the Cocoon entry
+//! # LibraryMountain::ProcessManagement::CocoonManagement::ResolveBootstrapScript: locate the Cocoon entry
 //!
 //! ## Contract
 //!

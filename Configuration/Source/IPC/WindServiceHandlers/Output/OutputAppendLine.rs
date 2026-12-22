@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputAppendLine: append an output line
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputAppendLine: append an output line
 //!
 //! ## Contract
 //!

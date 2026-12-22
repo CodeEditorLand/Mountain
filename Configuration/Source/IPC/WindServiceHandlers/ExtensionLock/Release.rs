@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Release: `extensionLock:release` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionLock::Release: `extensionLock:release` handler
 //!
 //! ## Contract
 //!

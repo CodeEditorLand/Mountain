@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ThemesSet: set the active color theme
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::ThemesSet: set the active color theme
 //!
 //! ## Contract
 //!

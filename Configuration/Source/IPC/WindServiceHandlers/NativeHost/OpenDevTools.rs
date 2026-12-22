@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenDevTools: opens the main window inspector
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::OpenDevTools: opens the main window inspector
 //!
 //! ## Contract
 //!

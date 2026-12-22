@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetWindowAlwaysOnTop: sets the flag
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::SetWindowAlwaysOnTop: sets the flag
 //!
 //! ## Contract
 //!

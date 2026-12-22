@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::ReviveTerminalProcesses: respawn saved terminals
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::ReviveTerminalProcesses: respawn saved terminals
 //!
 //! ## Contract
 //!

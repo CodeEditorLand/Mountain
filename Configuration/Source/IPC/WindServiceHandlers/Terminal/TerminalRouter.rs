@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalRouter: terminal command dispatch
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::TerminalRouter: terminal command dispatch
 //!
 //! ## Contract
 //!

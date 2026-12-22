@@ -21,38 +21,36 @@
 
 # **Mountain Binaries**&#x2001;📦&#x2001;Staged Executables for Bundling
 
-This directory, `Binary/`, serves as a temporary staging area for executables
-that are dynamically selected and prepared by the `Build.rs` orchestrator. It is
-essential for managing different application "flavours" that bundle specific
-sidecar runtimes.
+This directory, `Binary/`, is a temporary staging area for executables that
+`Maintain Build` selects and prepares. It supports application "flavours" that
+bundle specific sidecar runtimes.
 
 ## Purpose and Workflow
 
-The Land Code Editor is designed to support different underlying runtimes for
-its extension host, such as various versions of Node.js. It would be inefficient
-and create bloated installers to bundle every possible runtime into a single
-application.
+The Land Code Editor supports different runtimes for its extension host, such as
+various versions of Node.js. Bundling every possible runtime into one
+application would be inefficient and bloat the installer.
 
 To solve this, the `Binary/` directory is used as part of a "just-in-time"
 bundling process:
 
-1.  **Selection:** During the build process, the `Build.rs` script determines
-    which specific sidecar version is needed (e.g., `Node.js v22`) based on the
-    build arguments (`--node-version`).
-2.  **Staging:** The script copies the selected executable from the main
-    `SideCar/` repository (where all versions are stored) into this `Binary/`
-    directory. The copied file is always given a consistent, predictable name
-    (e.g., `node.exe` on Windows or `node` on Unix).
-3.  **Bundling:** The `tauri.conf.json` is dynamically configured to point its
-    `bundle.externalBin` to this staged file (e.g., `bin/node`). The Tauri
-    bundler then includes this single executable in the final application
-    installer.
-4.  **Cleanup:** After the Tauri build is complete, the `Build.rs` script
-    automatically cleans up this directory, removing the temporary binary.
+1.  **Selection:** During the build, `Maintain Build` reads the sidecar version
+    from `--NodeVersion` (or the `NODE_VERSION` environment variable), for
+    example `Node.js v22`.
+2.  **Staging:** The build copies the selected executable from
+    `Element/SideCar/<target-triple>/NODE/<version>/` into this `Binary/`
+    directory. The source is `node.exe` on Windows and `bin/node` on Unix. The
+    staged file is named `node-<target-triple>` (`node-<target-triple>.exe` on
+    Windows).
+3.  **Bundling:** The build updates `tauri.conf.json` so `bundle.externalBin`
+    points at `Binary/node`. Tauri then bundles the staged
+    `node-<target-triple>` file into the application installer.
+4.  **Cleanup:** The build restores `tauri.conf.json` and `Cargo.toml` when it
+    finishes. The staged binary under `Binary/` remains and is ignored by Git.
 
 This ensures that the final application installer is lean and contains only the
-one required sidecar runtime, while the source code remains clean and doesn't
-need to be polluted with temporary files.
+one required sidecar runtime. The source tree stays clean because the staged
+files are ignored by Git.
 
 > [!IMPORTANT]
 >

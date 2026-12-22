@@ -1,4 +1,4 @@
-//! # Mountain::Test::ChannelCoverage: Wind command table vs Mountain handlers
+//! # LibraryMountain::Test::ChannelCoverage: Wind command table vs Mountain handlers
 //!
 //! ## Contract
 //!
@@ -27,7 +27,7 @@
 
 use std::{collections::BTreeSet, path::Path};
 
-use Mountain::IPC::ChannelServer::Registry;
+use LibraryMountain::IPC::ChannelServer::Registry;
 
 /// Extracts every `"prefix:method"` literal from `Text`.
 fn Commands(Text:&str) -> Vec<String> {

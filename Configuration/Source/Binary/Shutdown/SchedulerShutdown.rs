@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Shutdown::SchedulerShutdown: scheduler shutdown
+//! # LibraryMountain::Binary::Shutdown::SchedulerShutdown: scheduler shutdown
 //!
 //! ## Contract
 //!

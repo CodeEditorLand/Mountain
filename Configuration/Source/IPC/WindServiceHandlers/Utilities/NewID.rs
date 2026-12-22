@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::NewID: monotonic ids
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::NewID: monotonic ids
 //!
 //! ## Contract
 //!

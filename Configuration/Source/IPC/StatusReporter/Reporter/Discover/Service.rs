@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Discover::Service: discovery pass
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service: discovery pass
 //!
 //! ## Contract
 //!

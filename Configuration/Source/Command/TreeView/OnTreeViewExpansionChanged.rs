@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::OnTreeViewExpansionChanged: reports a tree node expansion change
+//! # LibraryMountain::Command::TreeView::OnTreeViewExpansionChanged: reports a tree node expansion change
 //!
 //! ## Contract
 //!

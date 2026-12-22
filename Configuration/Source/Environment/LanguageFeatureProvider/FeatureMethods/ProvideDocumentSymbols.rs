@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentSymbols: lists document symbols (outline)
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentSymbols: lists document symbols (outline)
 //!
 //! ## Contract
 //!

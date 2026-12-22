@@ -1,4 +1,4 @@
-//! # Mountain::Environment::OutputProvider: `Output::Manager::Trait` facade
+//! # LibraryMountain::Environment::OutputProvider: `Output::Manager::Trait` facade
 //!
 //! ## Contract
 //!

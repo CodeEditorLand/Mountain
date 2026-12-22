@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::ExtensionMetadata: process-local extension metadata overrides
+//! # LibraryMountain::ApplicationState::State::FeatureState::ExtensionMetadata: process-local extension metadata overrides
 //!
 //! ## Contract
 //!

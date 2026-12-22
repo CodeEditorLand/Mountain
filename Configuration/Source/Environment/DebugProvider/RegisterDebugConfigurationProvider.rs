@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::RegisterDebugConfigurationProvider: register
+//! # LibraryMountain::Environment::DebugProvider::RegisterDebugConfigurationProvider: register
 //!
 //! ## Contract
 //!

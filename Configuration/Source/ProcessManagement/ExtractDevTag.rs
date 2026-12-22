@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::ExtractDevTag: Cocoon dev-log tag parser
+//! # LibraryMountain::ProcessManagement::ExtractDevTag: Cocoon dev-log tag parser
 //!
 //! ## Contract
 //!

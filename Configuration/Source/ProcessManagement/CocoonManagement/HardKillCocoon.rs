@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::HardKillCocoon: force-terminate Cocoon
+//! # LibraryMountain::ProcessManagement::CocoonManagement::HardKillCocoon: force-terminate Cocoon
 //!
 //! ## Contract
 //!

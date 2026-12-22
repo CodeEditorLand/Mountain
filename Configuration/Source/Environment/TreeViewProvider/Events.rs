@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider::Events: tree-view interaction events
+//! # LibraryMountain::Environment::TreeViewProvider::Events: tree-view interaction events
 //!
 //! ## Contract
 //!

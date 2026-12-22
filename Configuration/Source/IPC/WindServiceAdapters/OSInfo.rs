@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::OSInfo: minimal OS slice
+//! # LibraryMountain::IPC::WindServiceAdapters::OSInfo: minimal OS slice
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::LaunchAndManageCocoonSideCar: launch and wire Cocoon
+//! # LibraryMountain::ProcessManagement::CocoonManagement::LaunchAndManageCocoonSideCar: launch and wire Cocoon
 //!
 //! ## Contract
 //!

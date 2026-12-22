@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Label: dispatch label wire methods
+//! # LibraryMountain::IPC::WindServiceHandlers::Label: dispatch label wire methods
 //!
 //! ## Contract
 //!

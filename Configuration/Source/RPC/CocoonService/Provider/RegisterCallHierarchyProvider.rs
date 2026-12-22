@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterCallHierarchyProvider: call-hierarchy provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterCallHierarchyProvider: call-hierarchy provider registration
 //!
 //! ## Contract
 //!

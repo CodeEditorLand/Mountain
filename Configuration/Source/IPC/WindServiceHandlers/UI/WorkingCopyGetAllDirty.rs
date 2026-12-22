@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyGetAllDirty: list dirty URIs
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkingCopyGetAllDirty: list dirty URIs
 //!
 //! ## Contract
 //!

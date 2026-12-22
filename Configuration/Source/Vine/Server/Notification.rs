@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::Notification: Mountain-local atoms
+//! # LibraryMountain::Vine::Server::Notification: Mountain-local atoms
 //!
 //! ## Contract
 //!

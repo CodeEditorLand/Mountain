@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideFoldingRanges: folding ranges
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideFoldingRanges: folding ranges
 //!
 //! ## Contract
 //!

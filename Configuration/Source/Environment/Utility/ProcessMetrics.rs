@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::ProcessMetrics: process memory and CPU sampling
+//! # LibraryMountain::Environment::Utility::ProcessMetrics: process memory and CPU sampling
 //!
 //! ## Contract
 //!

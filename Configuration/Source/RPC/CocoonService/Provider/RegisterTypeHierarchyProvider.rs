@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterTypeHierarchyProvider: type-hierarchy provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterTypeHierarchyProvider: type-hierarchy provider registration
 //!
 //! ## Contract
 //!

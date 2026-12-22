@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Cocoon::Notify: one-way bridge
+//! # LibraryMountain::IPC::WindServiceHandlers::Cocoon::Notify: one-way bridge
 //!
 //! ## Contract
 //!

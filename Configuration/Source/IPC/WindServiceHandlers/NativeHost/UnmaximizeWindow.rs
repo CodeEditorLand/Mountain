@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::UnmaximizeWindow: unmaximizes and emits
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::UnmaximizeWindow: unmaximizes and emits
 //!
 //! ## Contract
 //!

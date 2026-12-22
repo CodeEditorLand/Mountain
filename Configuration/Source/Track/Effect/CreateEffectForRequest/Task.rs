@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Task: task methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Task: task methods
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::History: dispatch history wire methods
+//! # LibraryMountain::IPC::WindServiceHandlers::History: dispatch history wire methods
 //!
 //! ## Contract
 //!

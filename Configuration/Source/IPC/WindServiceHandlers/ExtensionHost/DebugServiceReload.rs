@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceReload: `extensionhostdebugservice:reload` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceReload: `extensionhostdebugservice:reload` handler
 //!
 //! ## Contract
 //!

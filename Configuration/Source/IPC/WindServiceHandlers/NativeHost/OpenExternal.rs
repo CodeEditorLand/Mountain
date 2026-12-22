@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenExternal: opens a URI via opener or OS
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::OpenExternal: opens a URI via opener or OS
 //!
 //! ## Contract
 //!

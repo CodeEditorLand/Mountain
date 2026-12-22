@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ReportProgress: updates progress
+//! # LibraryMountain::RPC::CocoonService::Window::ReportProgress: updates progress
 //!
 //! ## Contract
 //!

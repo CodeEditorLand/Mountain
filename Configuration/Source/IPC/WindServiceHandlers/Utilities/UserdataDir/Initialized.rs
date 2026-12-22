@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Initialized: flag
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Initialized: flag
 //!
 //! ## Contract
 //!

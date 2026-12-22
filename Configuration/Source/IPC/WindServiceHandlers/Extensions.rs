@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions: extension query handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Extensions: extension query handlers
 //!
 //! ## Contract
 //!

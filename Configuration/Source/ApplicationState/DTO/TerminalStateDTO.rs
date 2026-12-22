@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::TerminalStateDTO: terminal state and handles
+//! # LibraryMountain::ApplicationState::DTO::TerminalStateDTO: terminal state and handles
 //!
 //! ## Contract
 //!

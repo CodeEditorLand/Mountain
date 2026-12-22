@@ -1,4 +1,4 @@
-//! # Mountain::ExtensionManagement::VSIXInstaller: VSIX archive installation
+//! # LibraryMountain::ExtensionManagement::VSIXInstaller: VSIX archive installation
 //!
 //! ## Contract
 //!
@@ -619,10 +619,11 @@ fn BuildDescription(
 			InstallError::ManifestMissing(Error.to_string())
 		})?;
 
-	Description.ExtensionLocation = url::Url::from_directory_path(InstalledAt)
-		.ok()
-		.and_then(|Url| serde_json::to_value(Url).ok())
-		.unwrap_or(Value::Null);
+	// Canonical DTO value: a `file://` URL string without a trailing slash
+	// (never null), matching `Scanner` and `LoadFromCache`.
+	Description.ExtensionLocation = Value::String(
+		crate::IPC::URIComponents::FromFilePath::URL(InstalledAt),
+	);
 
 	if Description.Identifier == Value::Null
 		|| Description.Identifier == Value::Object(Default::default())

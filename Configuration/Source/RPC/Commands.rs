@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Commands: command-registration RPC service
+//! # LibraryMountain::RPC::Commands: command-registration RPC service
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputCreate: create an output channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputCreate: create an output channel
 //!
 //! ## Contract
 //!

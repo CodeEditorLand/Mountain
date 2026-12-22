@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::AliasPath: `$APP` path compression
+//! # LibraryMountain::IPC::DevLog::AliasPath: `$APP` path compression
 //!
 //! ## Contract
 //!

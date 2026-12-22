@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::PerformanceStatsCommand: performance statistics command
+//! # LibraryMountain::Binary::IPC::PerformanceStatsCommand: performance statistics command
 //!
 //! ## Contract
 //!

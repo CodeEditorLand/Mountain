@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::CocoonProcessState: Cocoon process lifecycle state
+//! # LibraryMountain::ProcessManagement::CocoonManagement::CocoonProcessState: Cocoon process lifecycle state
 //!
 //! ## Contract
 //!

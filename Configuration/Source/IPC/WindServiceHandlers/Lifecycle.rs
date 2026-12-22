@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Lifecycle: lifecycle wire handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Lifecycle: lifecycle wire handlers
 //!
 //! ## Contract
 //!

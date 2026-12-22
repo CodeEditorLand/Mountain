@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService: tonic extension-host service
+//! # LibraryMountain::RPC::CocoonService: tonic extension-host service
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelClose: close an open text model
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::ModelClose: close an open text model
 //!
 //! ## Contract
 //!

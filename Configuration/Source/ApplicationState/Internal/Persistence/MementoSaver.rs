@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoSaver: atomic memento save
+//! # LibraryMountain::ApplicationState::Internal::Persistence::MementoSaver: atomic memento save
 //!
 //! ## Contract
 //!

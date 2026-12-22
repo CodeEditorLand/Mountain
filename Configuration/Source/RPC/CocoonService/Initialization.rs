@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Initialization: extension-host init handlers
+//! # LibraryMountain::RPC::CocoonService::Initialization: extension-host init handlers
 //!
 //! ## Contract
 //!

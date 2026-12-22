@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingAdd: register a dynamic keybinding
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::KeybindingAdd: register a dynamic keybinding
 //!
 //! ## Contract
 //!

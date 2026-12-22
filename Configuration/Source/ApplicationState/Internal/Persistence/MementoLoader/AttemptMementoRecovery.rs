@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery: backup corrupted memento payloads
+//! # LibraryMountain::ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery: backup corrupted memento payloads
 //!
 //! ## Contract
 //!

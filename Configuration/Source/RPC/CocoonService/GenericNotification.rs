@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification: generic notifications
+//! # LibraryMountain::RPC::CocoonService::GenericNotification: generic notifications
 //!
 //! ## Contract
 //!

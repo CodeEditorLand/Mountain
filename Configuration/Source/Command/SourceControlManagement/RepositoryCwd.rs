@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::RepositoryCwd: resolves the working directory for SCM git subprocesses
+//! # LibraryMountain::Command::SourceControlManagement::RepositoryCwd: resolves the working directory for SCM git subprocesses
 //!
 //! ## Contract
 //!

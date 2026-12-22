@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry::HydrateRuntimeEnvironment: runtime env hydration
+//! # LibraryMountain::Binary::Build::Telemetry::HydrateRuntimeEnvironment: runtime env hydration
 //!
 //! ## Contract
 //!

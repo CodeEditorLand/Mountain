@@ -1,4 +1,4 @@
-//! # Mountain::Test::Discard: the silent-null gate over Mountain source
+//! # LibraryMountain::Test::Discard: the silent-null gate over Mountain source
 //!
 //! ## Contract
 //!

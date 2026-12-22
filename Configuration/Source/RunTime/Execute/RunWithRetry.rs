@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Execute::RunWithRetry: retrying effect execution
+//! # LibraryMountain::RunTime::Execute::RunWithRetry: retrying effect execution
 //!
 //! ## Contract
 //!

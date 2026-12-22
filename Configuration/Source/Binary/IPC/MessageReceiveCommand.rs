@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::MessageReceiveCommand: receive IPC messages
+//! # LibraryMountain::Binary::IPC::MessageReceiveCommand: receive IPC messages
 //!
 //! ## Contract
 //!

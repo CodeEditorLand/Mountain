@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Service::AirStart: Air daemon sidecar startup
+//! # LibraryMountain::Binary::Service::AirStart: Air daemon sidecar startup
 //!
 //! ## Contract
 //!

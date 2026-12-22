@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::Features: advanced IPC state
+//! # LibraryMountain::IPC::AdvancedFeatures::Features: advanced IPC state
 //!
 //! ## Contract
 //!

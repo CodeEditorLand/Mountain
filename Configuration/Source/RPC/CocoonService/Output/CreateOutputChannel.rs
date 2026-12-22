@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Output::CreateOutputChannel: output channel creation
+//! # LibraryMountain::RPC::CocoonService::Output::CreateOutputChannel: output channel creation
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Commands::Command: command definition DTO
+//! # LibraryMountain::RPC::Commands::Command: command definition DTO
 //!
 //! ## Contract
 //!

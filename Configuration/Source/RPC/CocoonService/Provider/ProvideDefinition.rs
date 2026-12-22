@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideDefinition: go to definition
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideDefinition: go to definition
 //!
 //! ## Contract
 //!

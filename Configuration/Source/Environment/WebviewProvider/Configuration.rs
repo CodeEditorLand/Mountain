@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WebviewProvider::Configuration: webview options and HTML
+//! # LibraryMountain::Environment::WebviewProvider::Configuration: webview options and HTML
 //!
 //! ## Contract
 //!

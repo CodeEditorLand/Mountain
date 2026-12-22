@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WebviewProvider::WebviewLifecycleState: webview lifecycle state
+//! # LibraryMountain::Environment::WebviewProvider::WebviewLifecycleState: webview lifecycle state
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::FindMatchingWorkSpaceContainsPatterns: workspace pattern matching
+//! # LibraryMountain::ProcessManagement::CocoonManagement::FindMatchingWorkSpaceContainsPatterns: workspace pattern matching
 //!
 //! ## Contract
 //!

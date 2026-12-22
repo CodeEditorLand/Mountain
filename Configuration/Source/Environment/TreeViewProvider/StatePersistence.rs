@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider::StatePersistence: tree-view state persistence
+//! # LibraryMountain::Environment::TreeViewProvider::StatePersistence: tree-view state persistence
 //!
 //! ## Contract
 //!

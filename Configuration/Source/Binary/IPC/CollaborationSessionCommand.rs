@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::CollaborationSessionCommand: collaboration session commands
+//! # LibraryMountain::Binary::IPC::CollaborationSessionCommand: collaboration session commands
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputReplace: replace output content
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputReplace: replace output content
 //!
 //! ## Contract
 //!

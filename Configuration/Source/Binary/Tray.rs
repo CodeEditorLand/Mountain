@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Tray: system tray integration
+//! # LibraryMountain::Binary::Tray: system tray integration
 //!
 //! ## Contract
 //!

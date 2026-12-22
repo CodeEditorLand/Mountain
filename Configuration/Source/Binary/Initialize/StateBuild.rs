@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Initialize::StateBuild: application state construction
+//! # LibraryMountain::Binary::Initialize::StateBuild: application state construction
 //!
 //! ## Contract
 //!

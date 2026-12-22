@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageSet: storage:set
+//! # LibraryMountain::IPC::WindServiceHandlers::Storage::StorageSet: storage:set
 //!
 //! ## Contract
 //!

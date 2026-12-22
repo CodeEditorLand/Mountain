@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry::Constants::Capture: the master telemetry kill switch
+//! # LibraryMountain::Binary::Build::Telemetry::Constants::Capture: the master telemetry kill switch
 //!
 //! ## Contract
 //!

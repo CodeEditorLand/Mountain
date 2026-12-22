@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::IsBenignEnoent: optional-probe path classifier
+//! # LibraryMountain::IPC::DevLog::IsBenignEnoent: optional-probe path classifier
 //!
 //! ## Contract
 //!

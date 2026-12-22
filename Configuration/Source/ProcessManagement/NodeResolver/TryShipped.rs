@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryShipped: bundled Node probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryShipped: bundled Node probe
 //!
 //! ## Contract
 //!

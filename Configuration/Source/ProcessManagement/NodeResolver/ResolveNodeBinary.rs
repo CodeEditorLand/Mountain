@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::ResolveNodeBinary: cached Node resolution
+//! # LibraryMountain::ProcessManagement::NodeResolver::ResolveNodeBinary: cached Node resolution
 //!
 //! ## Contract
 //!

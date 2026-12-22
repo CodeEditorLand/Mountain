@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Tray: tray command index shim
+//! # LibraryMountain::Binary::Main::Tray: tray command index shim
 //!
 //! ## Contract
 //!

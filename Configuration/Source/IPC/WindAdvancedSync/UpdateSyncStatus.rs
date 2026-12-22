@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::UpdateSyncStatus: recompute sync counters
+//! # LibraryMountain::IPC::WindAdvancedSync::UpdateSyncStatus: recompute sync counters
 //!
 //! ## Contract
 //!

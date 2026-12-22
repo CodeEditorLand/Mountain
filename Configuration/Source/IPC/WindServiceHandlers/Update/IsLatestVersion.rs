@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::IsLatestVersion: version check
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::IsLatestVersion: version check
 //!
 //! ## Contract
 //!

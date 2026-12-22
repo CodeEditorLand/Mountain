@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter: shared reporter state
+//! # LibraryMountain::IPC::StatusReporter::Reporter: shared reporter state
 //!
 //! ## Contract
 //!

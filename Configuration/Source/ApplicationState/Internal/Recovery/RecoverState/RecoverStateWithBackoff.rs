@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::RecoverStateWithBackoff: retry with exponential backoff
+//! # LibraryMountain::ApplicationState::Internal::Recovery::RecoverState::RecoverStateWithBackoff: retry with exponential backoff
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Router: route managed-settings commands
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::Router: route managed-settings commands
 //!
 //! ## Contract
 //!

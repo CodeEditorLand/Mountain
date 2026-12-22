@@ -1,4 +1,4 @@
-//! # Mountain::Environment::ConfigurationProvider::GetValue: cache read
+//! # LibraryMountain::Environment::ConfigurationProvider::GetValue: cache read
 //!
 //! ## Contract
 //!

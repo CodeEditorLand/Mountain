@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::HealthCommand::Process: shared-process health probe
+//! # LibraryMountain::Binary::IPC::HealthCommand::Process: shared-process health probe
 //!
 //! ## Contract
 //!

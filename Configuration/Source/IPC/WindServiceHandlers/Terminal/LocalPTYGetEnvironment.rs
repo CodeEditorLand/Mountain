@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetEnvironment: process environment map
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetEnvironment: process environment map
 //!
 //! ## Contract
 //!

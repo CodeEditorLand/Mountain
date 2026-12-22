@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::HealthCommand::Debug: debug service health probe
+//! # LibraryMountain::Binary::IPC::HealthCommand::Debug: debug service health probe
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Diagnostic::BootMarks: boot performance-mark round-trip
+//! # LibraryMountain::IPC::WindServiceHandlers::Diagnostic::BootMarks: boot performance-mark round-trip
 //!
 //! ## Contract
 //!

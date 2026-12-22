@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State: domain-specific state groups
+//! # LibraryMountain::ApplicationState::State: domain-specific state groups
 //!
 //! ## Contract
 //!

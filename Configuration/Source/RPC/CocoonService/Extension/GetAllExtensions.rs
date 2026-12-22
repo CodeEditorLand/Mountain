@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Extension::GetAllExtensions: list extensions
+//! # LibraryMountain::RPC::CocoonService::Extension::GetAllExtensions: list extensions
 //!
 //! ## Contract
 //!
@@ -6,9 +6,14 @@
 //!   Status>`: returns every scanned extension projected into the gRPC
 //!   `ExtensionInfo` shape (`id`, `display_name`, `version`, `is_active: true`,
 //!   `extension_path`).
-//! - `MUST` read `Identifier`, `Name`, `Version` and `ExtensionLocation` from
-//!   each scanned extension value and default missing fields to the empty
-//!   string.
+//! - `MUST` read `identifier`, `name`, `version` and `extensionLocation`
+//!   (camelCase serialized DTO keys, with the PascalCase spellings as
+//!   fallback) from each scanned extension value and default missing fields
+//!   to the empty string.
+//! - `ExtensionLocation` is read through
+//!   `ExtensionDescriptionStateDTO::LocationOf` / `LocationURI`, so both the
+//!   camelCase serialized DTO key and the PascalCase object key resolve and
+//!   legacy object shapes are converted to a canonical `file://` URL.
 //!
 //! ## Limits
 //!
@@ -38,14 +43,42 @@ pub async fn Fn(
 		extensions:Extensions
 			.iter()
 			.map(|Value| {
+				let Field = |Camel:&str, Pascal:&str| -> String {
+					Value
+						.get(Camel)
+						.or_else(|| Value.get(Pascal))
+						.and_then(serde_json::Value::as_str)
+						.unwrap_or("")
+						.to_string()
+				};
+
+				let Identifier = Value
+					.get("identifier")
+					.or_else(|| Value.get("Identifier"))
+					.and_then(|Identifier| {
+						Identifier
+							.get("value")
+							.and_then(serde_json::Value::as_str)
+							.or_else(|| Identifier.as_str())
+					})
+					.unwrap_or("")
+					.to_string();
+
 				ExtensionInfo {
-				display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
+				display_name:Field("name", "Name"),
 				extension_path:
-					M!(Value |> Key("ExtensionLocation") |> Texted |> Or(""))
-						.to_string(),
-				id:M!(Value |> Key("Identifier") |> Texted |> Or("") |> Genic),
+					crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationOf(
+						Value,
+					)
+					.and_then(|Location| {
+						crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationURI(
+							Location,
+						)
+					})
+					.unwrap_or_default(),
+				id:Identifier,
 				is_active:true,
-				version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
+				version:Field("version", "Version"),
 			}
 			})
 			.collect(),

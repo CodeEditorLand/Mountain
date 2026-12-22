@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::WindStorageService: storage adapter
+//! # LibraryMountain::IPC::WindServiceAdapters::WindStorageService: storage adapter
 //!
 //! ## Contract
 //!

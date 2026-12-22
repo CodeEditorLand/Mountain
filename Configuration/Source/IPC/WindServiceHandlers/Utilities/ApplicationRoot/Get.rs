@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get: read root
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get: read root
 //!
 //! ## Contract
 //!

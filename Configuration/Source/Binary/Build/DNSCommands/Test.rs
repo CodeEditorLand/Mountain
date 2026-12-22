@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Test: resolution test command
+//! # LibraryMountain::Binary::Build::DNSCommands::Test: resolution test command
 //!
 //! ## Contract
 //!

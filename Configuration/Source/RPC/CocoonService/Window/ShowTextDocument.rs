@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ShowTextDocument: open a document
+//! # LibraryMountain::RPC::CocoonService::Window::ShowTextDocument: open a document
 //!
 //! ## Contract
 //!

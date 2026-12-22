@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Params: extractors
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Utilities::Params: extractors
 //!
 //! ## Contract
 //!

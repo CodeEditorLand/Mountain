@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read: parse
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read: parse
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::FiddeeRoot: dotfile root
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::FiddeeRoot: dotfile root
 //!
 //! ## Contract
 //!

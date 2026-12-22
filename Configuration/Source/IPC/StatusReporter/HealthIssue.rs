@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::HealthIssue: one health finding
+//! # LibraryMountain::IPC::StatusReporter::HealthIssue: one health finding
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ShowProgress: start progress
+//! # LibraryMountain::RPC::CocoonService::Window::ShowProgress: start progress
 //!
 //! ## Contract
 //!

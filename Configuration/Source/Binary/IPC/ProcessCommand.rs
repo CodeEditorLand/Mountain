@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand: ProcessPolyfill bridge
+//! # LibraryMountain::Binary::IPC::ProcessCommand: ProcessPolyfill bridge
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

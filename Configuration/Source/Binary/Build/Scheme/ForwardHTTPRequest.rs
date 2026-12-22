@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme::ForwardHTTPRequest: local HTTP forwarding
+//! # LibraryMountain::Binary::Build::Scheme::ForwardHTTPRequest: local HTTP forwarding
 //!
 //! ## Contract
 //!

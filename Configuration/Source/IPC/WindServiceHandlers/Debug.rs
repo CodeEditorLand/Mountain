@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Debug: debug command router
+//! # LibraryMountain::IPC::WindServiceHandlers::Debug: debug command router
 //!
 //! ## Contract
 //!

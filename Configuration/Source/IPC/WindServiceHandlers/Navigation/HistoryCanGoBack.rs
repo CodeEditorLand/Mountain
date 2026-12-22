@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryCanGoBack: back-stack predicate
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::HistoryCanGoBack: back-stack predicate
 //!
 //! ## Contract
 //!

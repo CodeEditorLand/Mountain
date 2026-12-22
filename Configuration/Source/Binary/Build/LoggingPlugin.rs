@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::LoggingPlugin: logging plugin builder
+//! # LibraryMountain::Binary::Build::LoggingPlugin: logging plugin builder
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::StageSCMResource: stages or unstages one SCM resource
+//! # LibraryMountain::Command::SourceControlManagement::StageSCMResource: stages or unstages one SCM resource
 //!
 //! ## Contract
 //!

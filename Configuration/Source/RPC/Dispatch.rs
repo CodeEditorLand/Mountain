@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Dispatch: generated RPC surface classification
+//! # LibraryMountain::RPC::Dispatch: generated RPC surface classification
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::ConfigurationProvider::Loading: load and merge
+//! # LibraryMountain::Environment::ConfigurationProvider::Loading: load and merge
 //!
 //! ## Contract
 //!

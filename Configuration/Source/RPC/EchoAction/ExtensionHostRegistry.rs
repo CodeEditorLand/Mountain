@@ -1,4 +1,4 @@
-//! # Mountain::RPC::EchoAction::ExtensionHostRegistry: extension-to-host map
+//! # LibraryMountain::RPC::EchoAction::ExtensionHostRegistry: extension-to-host map
 //!
 //! ## Contract
 //!

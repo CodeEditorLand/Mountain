@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Cancellation: cooperative cancellation
+//! # LibraryMountain::IPC::Cancellation: cooperative cancellation
 //!
 //! ## Contract
 //!

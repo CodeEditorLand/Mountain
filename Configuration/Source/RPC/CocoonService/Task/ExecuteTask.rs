@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Task::ExecuteTask: forwards task execution
+//! # LibraryMountain::RPC::CocoonService::Task::ExecuteTask: forwards task execution
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::DeleteUntitledWorkSpace: untitled workspace deletion
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspaces::DeleteUntitledWorkSpace: untitled workspace deletion
 //!
 //! ## Contract
 //!

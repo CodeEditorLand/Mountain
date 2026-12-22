@@ -1,4 +1,4 @@
-//! # Mountain::Environment::UserInterfaceProvider: blocking UI operations
+//! # LibraryMountain::Environment::UserInterfaceProvider: blocking UI operations
 //!
 //! ## Contract
 //!

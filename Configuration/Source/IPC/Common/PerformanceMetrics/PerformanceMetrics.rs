@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::PerformanceMetrics::PerformanceMetrics
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics
 //!
 //! ## Contract
 //!

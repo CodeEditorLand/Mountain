@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown: graceful service shutdown
+//! # LibraryMountain::RunTime::Shutdown: graceful service shutdown
 //!
 //! ## Contract
 //!

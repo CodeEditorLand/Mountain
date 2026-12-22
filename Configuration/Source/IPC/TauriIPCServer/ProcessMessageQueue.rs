@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::ProcessMessageQueue: drain queued
+//! # LibraryMountain::IPC::TauriIPCServer::ProcessMessageQueue: drain queued
 //! messages to Wind
 //!
 //! ## Contract

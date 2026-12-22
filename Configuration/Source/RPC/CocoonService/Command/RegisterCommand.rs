@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Command::RegisterCommand: command registration
+//! # LibraryMountain::RPC::CocoonService::Command::RegisterCommand: command registration
 //!
 //! ## Contract
 //!

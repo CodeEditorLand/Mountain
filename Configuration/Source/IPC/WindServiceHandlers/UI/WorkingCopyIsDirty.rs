@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyIsDirty: report whether a URI is dirty
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkingCopyIsDirty: report whether a URI is dirty
 //!
 //! ## Contract
 //!

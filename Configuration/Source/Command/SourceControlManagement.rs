@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement: Tauri SCM commands
+//! # LibraryMountain::Command::SourceControlManagement: Tauri SCM commands
 //!
 //! ## Contract
 //!

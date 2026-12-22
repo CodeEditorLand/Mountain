@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Sky: boot-time event replay
+//! # LibraryMountain::IPC::WindServiceHandlers::Sky: boot-time event replay
 //!
 //! ## Contract
 //!

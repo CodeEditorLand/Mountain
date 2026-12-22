@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsClear: clear decorations
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::DecorationsClear: clear decorations
 //!
 //! ## Contract
 //!

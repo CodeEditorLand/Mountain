@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::ValidatePermission: RBAC check for one
+//! # LibraryMountain::IPC::TauriIPCServer::ValidatePermission: RBAC check for one
 //! operation
 //!
 //! ## Contract

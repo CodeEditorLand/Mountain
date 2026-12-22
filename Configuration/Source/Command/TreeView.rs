@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView: Tauri tree-view commands
+//! # LibraryMountain::Command::TreeView: Tauri tree-view commands
 //!
 //! ## Contract
 //!

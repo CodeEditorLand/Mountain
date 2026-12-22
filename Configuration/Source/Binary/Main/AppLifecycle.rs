@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle: Tauri setup hook orchestration
+//! # LibraryMountain::Binary::Main::AppLifecycle: Tauri setup hook orchestration
 //!
 //! ## Contract
 //!

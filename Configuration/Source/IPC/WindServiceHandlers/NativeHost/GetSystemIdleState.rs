@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleState: system idle state
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleState: system idle state
 //!
 //! ## Contract
 //!

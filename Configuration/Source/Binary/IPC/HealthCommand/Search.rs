@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::HealthCommand::Search: search service health probe
+//! # LibraryMountain::Binary::IPC::HealthCommand::Search: search service health probe
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ConfigurationDataCommand: configuration data commands
+//! # LibraryMountain::Binary::IPC::ConfigurationDataCommand: configuration data commands
 //!
 //! ## Contract
 //!

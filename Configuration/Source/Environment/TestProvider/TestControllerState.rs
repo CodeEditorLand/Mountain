@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TestProvider::TestControllerState: per-controller registration record
+//! # LibraryMountain::Environment::TestProvider::TestControllerState: per-controller registration record
 //!
 //! ## Contract
 //!

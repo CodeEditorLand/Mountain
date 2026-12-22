@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown::SaveApplicationState: state persistence
+//! # LibraryMountain::RunTime::Shutdown::SaveApplicationState: state persistence
 //!
 //! ## Contract
 //!

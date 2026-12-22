@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::PathSecurity: workspace path access validation
+//! # LibraryMountain::Environment::Utility::PathSecurity: workspace path access validation
 //!
 //! ## Contract
 //!
@@ -276,7 +276,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	match std::env::current_exe() {
@@ -383,7 +383,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	// Read-only POSIX OS-info files. Many extensions (csharp, ruby-lsp,

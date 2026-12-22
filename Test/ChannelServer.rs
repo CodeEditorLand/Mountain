@@ -1,4 +1,4 @@
-//! # Mountain::Test::ChannelServer: R5 `MountainChannelFrame` wire tests
+//! # LibraryMountain::Test::ChannelServer: R5 `MountainChannelFrame` wire tests
 //!
 //! ## Contract
 //!
@@ -62,7 +62,7 @@ use std::{
 };
 
 use serde_json::json;
-use Mountain::IPC::ChannelServer::{
+use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{self, Frame, RequestType, ResponseType},
 	Registry,
 	Server::{Begin, CallKind, Server},

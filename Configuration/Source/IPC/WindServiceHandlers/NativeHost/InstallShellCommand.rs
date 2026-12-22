@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::InstallShellCommand: CLI wrapper install
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::InstallShellCommand: CLI wrapper install
 //!
 //! ## Contract
 //!

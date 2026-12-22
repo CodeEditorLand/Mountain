@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TerminalEnvironmentCollection: global environment-variable mutation registry
+//! # LibraryMountain::Environment::TerminalEnvironmentCollection: global environment-variable mutation registry
 //!
 //! ## Contract
 //!

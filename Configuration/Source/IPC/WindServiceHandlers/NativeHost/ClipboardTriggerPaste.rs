@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardTriggerPaste: native paste trigger
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ClipboardTriggerPaste: native paste trigger
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::Commands::RegisterCommand: register
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::Commands::RegisterCommand: register
 //!
 //! ## Contract
 //!

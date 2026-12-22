@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Command::DiscoverServices: discovery
+//! # LibraryMountain::IPC::StatusReporter::Command::DiscoverServices: discovery
 //!
 //! ## Contract
 //!

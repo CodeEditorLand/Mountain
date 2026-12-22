@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::IPCStatusReport: basic IPC report
+//! # LibraryMountain::IPC::StatusReporter::IPCStatusReport: basic IPC report
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::DisconnectFromSideCar: disconnect from a sidecar
+//! # LibraryMountain::Vine::Client::DisconnectFromSideCar: disconnect from a sidecar
 //!
 //! ## Contract
 //!

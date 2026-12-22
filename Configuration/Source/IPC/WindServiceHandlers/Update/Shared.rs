@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::Shared: feed and cache
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::Shared: feed and cache
 //!
 //! ## Contract
 //!

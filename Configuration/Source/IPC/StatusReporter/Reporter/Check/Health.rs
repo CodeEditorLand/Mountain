@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Check::Health: health scoring
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Check::Health: health scoring
 //!
 //! ## Contract
 //!
@@ -23,7 +23,7 @@
 //! - Alert emit errors are logged, not returned.
 
 pub mod Now {
-	//! # Mountain::IPC::StatusReporter::Reporter::Check::Health::Now: clock
+	//! # LibraryMountain::IPC::StatusReporter::Reporter::Check::Health::Now: clock
 	//!
 	//! ## Contract
 	//!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled: return workbench-shaped installed extensions
+//! # LibraryMountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled: return workbench-shaped installed extensions
 //!
 //! ## Contract
 //!
@@ -218,8 +218,19 @@ pub async fn Fn(
 
 			let ID = format!("{}.{}", Publisher, Name);
 
-			let Location =
-				NormalizeURI(M!(Manifest |> Key("extensionLocation")));
+			// Read the DTO location through the shared helper so a legacy
+			// `{ path }`/`{ external }` object and the canonical `file://`
+			// string both arrive as a decodable URL string.
+			let RawLocation =
+				crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationOf(
+					&Manifest,
+				)
+				.and_then(
+					crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationURI,
+				)
+				.map(Value::String);
+
+			let Location = NormalizeURI(RawLocation.as_ref());
 
 			let mut Manifest = match Manifest {
 				Value::Object(_) => Manifest,

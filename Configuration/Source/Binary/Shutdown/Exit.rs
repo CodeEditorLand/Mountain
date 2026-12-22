@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Shutdown::Exit: the modelled exit funnel
+//! # LibraryMountain::Binary::Shutdown::Exit: the modelled exit funnel
 //!
 //! ## Contract
 //!

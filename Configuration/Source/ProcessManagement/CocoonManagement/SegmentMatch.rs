@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SegmentMatch: path segment matcher
+//! # LibraryMountain::ProcessManagement::CocoonManagement::SegmentMatch: path segment matcher
 //!
 //! ## Contract
 //!

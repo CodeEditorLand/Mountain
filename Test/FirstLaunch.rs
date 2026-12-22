@@ -1,4 +1,4 @@
-//! # Mountain::Test::FirstLaunch: packaged-app first-launch smoke
+//! # LibraryMountain::Test::FirstLaunch: packaged-app first-launch smoke
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::InitEager: eager dev-log sink init
+//! # LibraryMountain::IPC::DevLog::InitEager: eager dev-log sink init
 //!
 //! ## Contract
 //!

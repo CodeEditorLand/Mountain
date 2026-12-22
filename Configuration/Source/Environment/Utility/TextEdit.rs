@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::TextEdit: line-offset text position helpers
+//! # LibraryMountain::Environment::Utility::TextEdit: line-offset text position helpers
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RegisterPID: record a spawned PID
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared::RegisterPID: record a spawned PID
 //!
 //! ## Contract
 //!

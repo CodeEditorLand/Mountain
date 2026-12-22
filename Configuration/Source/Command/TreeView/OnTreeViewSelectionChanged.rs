@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::OnTreeViewSelectionChanged: reports a tree selection change
+//! # LibraryMountain::Command::TreeView::OnTreeViewSelectionChanged: reports a tree selection change
 //!
 //! ## Contract
 //!

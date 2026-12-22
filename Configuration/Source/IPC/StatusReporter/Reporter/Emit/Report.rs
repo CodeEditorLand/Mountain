@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Emit::Report: report to Sky
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Emit::Report: report to Sky
 //!
 //! ## Contract
 //!

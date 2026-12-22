@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::StartupTime::Init: record the bind instant
+//! # LibraryMountain::Binary::Build::DNSCommands::StartupTime::Init: record the bind instant
 //!
 //! ## Contract
 //!

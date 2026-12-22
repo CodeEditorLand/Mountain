@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::TreeView::RegisterTreeViewProvider: registers a tree-view provider
+//! # LibraryMountain::RPC::CocoonService::TreeView::RegisterTreeViewProvider: registers a tree-view provider
 //!
 //! ## Contract
 //!

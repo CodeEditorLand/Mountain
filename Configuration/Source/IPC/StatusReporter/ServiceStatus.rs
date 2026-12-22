@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::ServiceStatus: service lifecycle enum
+//! # LibraryMountain::IPC::StatusReporter::ServiceStatus: service lifecycle enum
 //!
 //! ## Contract
 //!

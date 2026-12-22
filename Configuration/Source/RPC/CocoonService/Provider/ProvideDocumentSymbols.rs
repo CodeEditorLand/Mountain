@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentSymbols: document symbols
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideDocumentSymbols: document symbols
 //!
 //! ## Contract
 //!

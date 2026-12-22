@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::CertificateManager: TLS certificate manager
+//! # LibraryMountain::Binary::Build::CertificateManager: TLS certificate manager
 //!
 //! ## Contract
 //!
@@ -135,7 +135,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let cert_manager = CertificateManager::new("myapp").await?;
 	/// # Ok(())
@@ -163,7 +163,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
@@ -280,7 +280,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
@@ -580,7 +580,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
@@ -620,7 +620,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
@@ -649,7 +649,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
@@ -673,7 +673,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
@@ -696,7 +696,7 @@ impl CertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
+	/// # use LibraryMountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;

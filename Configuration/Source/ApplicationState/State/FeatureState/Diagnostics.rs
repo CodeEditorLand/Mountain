@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Diagnostics: diagnostic markers by owner and resource
+//! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics: diagnostic markers by owner and resource
 //!
 //! ## Contract
 //!

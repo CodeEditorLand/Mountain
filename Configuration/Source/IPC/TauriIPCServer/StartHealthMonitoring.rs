@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::StartHealthMonitoring: per-connection
+//! # LibraryMountain::IPC::TauriIPCServer::StartHealthMonitoring: per-connection
 //! health tick
 //!
 //! ## Contract

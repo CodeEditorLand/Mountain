@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFoldingRanges: provides folding ranges for a document
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFoldingRanges: provides folding ranges for a document
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ChannelServer::Registry: vanilla channel to Mountain dispatch
+//! # LibraryMountain::IPC::ChannelServer::Registry: vanilla channel to Mountain dispatch
 //!
 //! ## Contract
 //!

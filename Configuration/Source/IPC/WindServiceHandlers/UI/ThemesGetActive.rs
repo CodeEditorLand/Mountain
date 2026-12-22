@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ThemesGetActive: report the active color theme
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::ThemesGetActive: report the active color theme
 //!
 //! ## Contract
 //!

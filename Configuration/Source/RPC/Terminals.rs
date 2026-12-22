@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Terminals: terminal-emulation placeholder
+//! # LibraryMountain::RPC::Terminals: terminal-emulation placeholder
 //!
 //! ## Contract
 //!

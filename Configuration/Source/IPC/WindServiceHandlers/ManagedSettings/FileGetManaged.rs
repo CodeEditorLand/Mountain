@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::FileGetManaged: normalized managed settings
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::FileGetManaged: normalized managed settings
 //!
 //! ## Contract
 //!

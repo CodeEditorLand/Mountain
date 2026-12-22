@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ExtensionState: extension state sub-stores
+//! # LibraryMountain::ApplicationState::State::ExtensionState: extension state sub-stores
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideSemanticTokensFull: semantic tokens
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideSemanticTokensFull: semantic tokens
 //!
 //! ## Contract
 //!

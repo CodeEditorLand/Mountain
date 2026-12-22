@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider: language feature provider facade
+//! # LibraryMountain::Environment::LanguageFeatureProvider: language feature provider facade
 //!
 //! ## Contract
 //!

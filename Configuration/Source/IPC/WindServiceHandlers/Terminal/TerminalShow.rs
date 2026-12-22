@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalShow: show a terminal
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::TerminalShow: show a terminal
 //!
 //! ## Contract
 //!

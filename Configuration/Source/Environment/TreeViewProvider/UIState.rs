@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider::UIState: tree-view UI property updates
+//! # LibraryMountain::Environment::TreeViewProvider::UIState: tree-view UI property updates
 //!
 //! ## Contract
 //!

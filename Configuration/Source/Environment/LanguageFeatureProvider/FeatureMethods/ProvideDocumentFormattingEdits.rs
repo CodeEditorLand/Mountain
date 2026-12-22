@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentFormattingEdits: provides whole-document formatting edits
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentFormattingEdits: provides whole-document formatting edits
 //!
 //! ## Contract
 //!

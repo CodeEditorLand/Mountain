@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsRunningUnderARM64Translation: Rosetta probe
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::IsRunningUnderARM64Translation: Rosetta probe
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Commands::GetAll: command listing
+//! # LibraryMountain::IPC::WindServiceHandlers::Commands::GetAll: command listing
 //!
 //! ## Contract
 //!

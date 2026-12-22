@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::PersistTreeView: persists tree-view state
+//! # LibraryMountain::Command::TreeView::PersistTreeView: persists tree-view state
 //!
 //! ## Contract
 //!

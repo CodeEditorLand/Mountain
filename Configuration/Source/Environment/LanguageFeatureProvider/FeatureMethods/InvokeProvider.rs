@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProvider: provider invocation over reverse-RPC
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProvider: provider invocation over reverse-RPC
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::EnterWorkSpace: enter a workspace file
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspaces::EnterWorkSpace: enter a workspace file
 //!
 //! ## Contract
 //!

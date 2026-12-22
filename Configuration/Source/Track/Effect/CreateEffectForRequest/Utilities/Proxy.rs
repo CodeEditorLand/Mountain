@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Proxy: Cocoon proxy
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Utilities::Proxy: Cocoon proxy
 //!
 //! ## Contract
 //!

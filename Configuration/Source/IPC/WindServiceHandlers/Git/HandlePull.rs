@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandlePull: fast-forward pull
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandlePull: fast-forward pull
 //!
 //! ## Contract
 //!

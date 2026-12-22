@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::WriteToFile (stub): compiled when `DevLog` is off
+//! # LibraryMountain::IPC::DevLog::WriteToFile (stub): compiled when `DevLog` is off
 //!
 //! ## Contract
 //!

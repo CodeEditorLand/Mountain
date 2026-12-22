@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::ReceiveMessage: envelope entry point for
+//! # LibraryMountain::IPC::TauriIPCServer::ReceiveMessage: envelope entry point for
 //! Wind IPC messages
 //!
 //! ## Contract

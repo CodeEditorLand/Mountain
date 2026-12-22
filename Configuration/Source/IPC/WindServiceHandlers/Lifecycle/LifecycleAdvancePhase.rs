@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Lifecycle::LifecycleAdvancePhase: advance and reveal
+//! # LibraryMountain::IPC::WindServiceHandlers::Lifecycle::LifecycleAdvancePhase: advance and reveal
 //!
 //! ## Contract
 //!

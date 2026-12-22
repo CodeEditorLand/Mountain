@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Extension: extension handlers
+//! # LibraryMountain::RPC::CocoonService::Extension: extension handlers
 //!
 //! ## Contract
 //!

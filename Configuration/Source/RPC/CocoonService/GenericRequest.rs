@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericRequest: request atoms
+//! # LibraryMountain::RPC::CocoonService::GenericRequest: request atoms
 //!
 //! ## Contract
 //!

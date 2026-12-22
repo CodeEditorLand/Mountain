@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Commands: command registry handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Commands: command registry handlers
 //!
 //! ## Contract
 //!

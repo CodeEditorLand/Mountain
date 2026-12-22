@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::WatchFile: register a watcher
+//! # LibraryMountain::RPC::CocoonService::FileSystem::WatchFile: register a watcher
 //!
 //! ## Contract
 //!

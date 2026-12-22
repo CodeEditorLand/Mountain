@@ -1,4 +1,4 @@
-//! # Mountain::Binary::DebugREPL: in-process debug REPL
+//! # LibraryMountain::Binary::DebugREPL: in-process debug REPL
 //!
 //! ## Contract
 //!

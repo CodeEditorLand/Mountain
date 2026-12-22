@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::StatusBar: status-bar methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::StatusBar: status-bar methods
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::MetadataEncoding: stat shape
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::MetadataEncoding: stat shape
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Track: central request dispatcher
+//! # LibraryMountain::Track: central request dispatcher
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Vine::VineConnectionInfo: gRPC connection DTO
+//! # LibraryMountain::RPC::Vine::VineConnectionInfo: gRPC connection DTO
 //!
 //! ## Contract
 //!

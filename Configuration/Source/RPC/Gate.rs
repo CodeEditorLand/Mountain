@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Gate: generated RPC route gate
+//! # LibraryMountain::RPC::Gate: generated RPC route gate
 //!
 //! ## Contract
 //!

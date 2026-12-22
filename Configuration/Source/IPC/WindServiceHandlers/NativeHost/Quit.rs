@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Quit: exits through the shutdown funnel
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::Quit: exits through the shutdown funnel
 //!
 //! ## Contract
 //!

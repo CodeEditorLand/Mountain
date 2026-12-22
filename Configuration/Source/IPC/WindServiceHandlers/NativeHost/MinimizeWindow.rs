@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::MinimizeWindow: minimize main window
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::MinimizeWindow: minimize main window
 //!
 //! ## Contract
 //!

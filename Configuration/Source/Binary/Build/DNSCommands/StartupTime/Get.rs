@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::StartupTime::Get: read the bind instant
+//! # LibraryMountain::Binary::Build::DNSCommands::StartupTime::Get: read the bind instant
 //!
 //! ## Contract
 //!

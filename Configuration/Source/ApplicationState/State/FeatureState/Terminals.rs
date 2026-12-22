@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Terminals: active terminal state
+//! # LibraryMountain::ApplicationState::State::FeatureState::Terminals: active terminal state
 //!
 //! ## Contract
 //!

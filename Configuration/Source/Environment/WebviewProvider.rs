@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WebviewProvider: webview provider trait implementation
+//! # LibraryMountain::Environment::WebviewProvider: webview provider trait implementation
 //!
 //! ## Contract
 //!

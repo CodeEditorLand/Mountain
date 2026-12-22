@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Cocoon::Request: two-way RPC bridge
+//! # LibraryMountain::IPC::WindServiceHandlers::Cocoon::Request: two-way RPC bridge
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters: Mountain -> Wind service bridge
+//! # LibraryMountain::IPC::WindServiceAdapters: Mountain -> Wind service bridge
 //!
 //! ## Contract
 //!

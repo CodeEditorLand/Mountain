@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetWebSocketConfig: WebSocket endpoints
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::GetWebSocketConfig: WebSocket endpoints
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterCodeLensProvider: code-lens provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterCodeLensProvider: code-lens provider registration
 //!
 //! ## Contract
 //!

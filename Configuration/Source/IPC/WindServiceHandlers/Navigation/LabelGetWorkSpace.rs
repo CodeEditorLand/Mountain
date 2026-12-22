@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetWorkSpace: workspace root label
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::LabelGetWorkSpace: workspace root label
 //!
 //! ## Contract
 //!

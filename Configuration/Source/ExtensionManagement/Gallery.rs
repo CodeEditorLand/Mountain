@@ -1,4 +1,4 @@
-//! # Mountain::ExtensionManagement::Gallery: Open VSX gallery client
+//! # LibraryMountain::ExtensionManagement::Gallery: Open VSX gallery client
 //!
 //! ## Contract
 //!

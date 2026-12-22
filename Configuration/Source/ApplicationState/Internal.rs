@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal: internal state utilities
+//! # LibraryMountain::ApplicationState::Internal: internal state utilities
 //!
 //! ## Contract
 //!

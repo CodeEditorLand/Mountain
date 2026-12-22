@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideReferences: find references
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideReferences: find references
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Track::Predicate: the closed grammar a domain's `Matches` can state
+//! # LibraryMountain::Track::Predicate: the closed grammar a domain's `Matches` can state
 //!
 //! ## Contract
 //!

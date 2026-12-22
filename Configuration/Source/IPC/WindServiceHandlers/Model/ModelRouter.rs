@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouter: route model and textFile commands
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::ModelRouter: route model and textFile commands
 //!
 //! ## Contract
 //!

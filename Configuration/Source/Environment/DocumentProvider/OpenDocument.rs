@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DocumentProvider::OpenDocument: open document
+//! # LibraryMountain::Environment::DocumentProvider::OpenDocument: open document
 //!
 //! ## Contract
 //!

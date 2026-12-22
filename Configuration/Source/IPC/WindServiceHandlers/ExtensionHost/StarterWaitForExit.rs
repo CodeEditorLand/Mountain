@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterWaitForExit: `extensionHostStarter:waitForExit` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::StarterWaitForExit: `extensionHostStarter:waitForExit` handler
 //!
 //! ## Contract
 //!

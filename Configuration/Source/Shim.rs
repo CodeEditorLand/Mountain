@@ -1,4 +1,4 @@
-//! # Mountain::Shim: deep-hook interception layer
+//! # LibraryMountain::Shim: deep-hook interception layer
 //!
 //! ## Contract
 //!

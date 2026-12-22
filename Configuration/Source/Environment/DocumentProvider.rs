@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DocumentProvider: document provider facade
+//! # LibraryMountain::Environment::DocumentProvider: document provider facade
 //!
 //! ## Contract
 //!

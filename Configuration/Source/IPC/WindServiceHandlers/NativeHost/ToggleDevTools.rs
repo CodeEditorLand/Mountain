@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleDevTools: toggles main devtools
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ToggleDevTools: toggles main devtools
 //!
 //! ## Contract
 //!

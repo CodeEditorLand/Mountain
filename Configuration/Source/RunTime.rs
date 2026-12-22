@@ -1,4 +1,4 @@
-//! # Mountain::RunTime: effect execution engine
+//! # LibraryMountain::RunTime: effect execution engine
 //!
 //! ## Contract
 //!

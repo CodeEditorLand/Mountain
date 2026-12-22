@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::ServerManagement: launch the vanilla Node server
+//! # LibraryMountain::ProcessManagement::ServerManagement: launch the vanilla Node server
 //!
 //! ## Contract
 //!

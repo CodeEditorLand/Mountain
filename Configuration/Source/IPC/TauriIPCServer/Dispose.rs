@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::Dispose: tear down the IPC server state
+//! # LibraryMountain::IPC::TauriIPCServer::Dispose: tear down the IPC server state
 //!
 //! ## Contract
 //!

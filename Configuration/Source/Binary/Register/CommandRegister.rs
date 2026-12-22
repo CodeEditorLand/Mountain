@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Register::CommandRegister: native command registration
+//! # LibraryMountain::Binary::Register::CommandRegister: native command registration
 //!
 //! ## Contract
 //!

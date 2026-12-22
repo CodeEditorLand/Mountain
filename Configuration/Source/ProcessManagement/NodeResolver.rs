@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver: Node binary resolution
+//! # LibraryMountain::ProcessManagement::NodeResolver: Node binary resolution
 //!
 //! ## Contract
 //!

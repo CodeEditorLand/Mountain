@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TreeViewProvider::DataAccess: tree-view data fetchers
+//! # LibraryMountain::Environment::TreeViewProvider::DataAccess: tree-view data fetchers
 //!
 //! ## Contract
 //!

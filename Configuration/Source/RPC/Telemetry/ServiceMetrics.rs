@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Telemetry::ServiceMetrics: metric snapshot DTO
+//! # LibraryMountain::RPC::Telemetry::ServiceMetrics: metric snapshot DTO
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::PTYMisc: remaining localPty atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::PTYMisc: remaining localPty atoms
 //!
 //! ## Contract
 //!

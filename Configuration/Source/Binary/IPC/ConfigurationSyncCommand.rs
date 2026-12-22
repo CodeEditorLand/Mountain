@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ConfigurationSyncCommand: configuration sync command
+//! # LibraryMountain::Binary::IPC::ConfigurationSyncCommand: configuration sync command
 //!
 //! ## Contract
 //!

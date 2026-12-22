@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::FileGetRaw: read raw managed settings
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::FileGetRaw: read raw managed settings
 //!
 //! ## Contract
 //!

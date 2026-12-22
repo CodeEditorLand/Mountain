@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::BroadcastRealTimeUpdates: 100 ms update
+//! # LibraryMountain::IPC::WindAdvancedSync::BroadcastRealTimeUpdates: 100 ms update
 //! broadcast loop
 //!
 //! ## Contract

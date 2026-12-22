@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunningProcesses: expose the PID registry
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared::RunningProcesses: expose the PID registry
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::EchoAction: extension-host submission gate
+//! # LibraryMountain::RPC::EchoAction: extension-host submission gate
 //!
 //! ## Contract
 //!

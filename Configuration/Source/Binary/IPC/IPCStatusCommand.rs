@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::IPCStatusCommand: IPC status command
+//! # LibraryMountain::Binary::IPC::IPCStatusCommand: IPC status command
 //!
 //! ## Contract
 //!

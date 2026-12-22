@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature: Tauri language-feature commands
+//! # LibraryMountain::Command::LanguageFeature: Tauri language-feature commands
 //!
 //! ## Contract
 //!

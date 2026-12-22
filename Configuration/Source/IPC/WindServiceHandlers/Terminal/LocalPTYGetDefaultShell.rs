@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetDefaultShell: default shell path
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetDefaultShell: default shell path
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericRequest::Commands
+//! # LibraryMountain::RPC::CocoonService::GenericRequest::Commands
 //!
 //! ## Contract
 //!

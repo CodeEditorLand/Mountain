@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ConnectionStatus: connection health tracking
+//! # LibraryMountain::IPC::Common::ConnectionStatus: connection health tracking
 //!
 //! ## Contract
 //!

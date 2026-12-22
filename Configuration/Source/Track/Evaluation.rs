@@ -1,4 +1,4 @@
-//! # Mountain::Track::Evaluation: the three answers a predicate can give
+//! # LibraryMountain::Track::Evaluation: the three answers a predicate can give
 //!
 //! ## Contract
 //!

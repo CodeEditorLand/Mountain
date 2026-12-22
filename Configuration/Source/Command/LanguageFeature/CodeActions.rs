@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::CodeActions: code-actions command implementation
+//! # LibraryMountain::Command::LanguageFeature::CodeActions: code-actions command implementation
 //!
 //! ## Contract
 //!

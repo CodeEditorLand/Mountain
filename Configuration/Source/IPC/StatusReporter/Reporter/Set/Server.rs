@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Set::Server: attach server
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Set::Server: attach server
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterCodeActionsProvider: code-actions provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterCodeActionsProvider: code-actions provider registration
 //!
 //! ## Contract
 //!

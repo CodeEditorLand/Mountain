@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::PowerSaveBlocker: power-save blocker atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::PowerSaveBlocker: power-save blocker atoms
 //!
 //! ## Contract
 //!

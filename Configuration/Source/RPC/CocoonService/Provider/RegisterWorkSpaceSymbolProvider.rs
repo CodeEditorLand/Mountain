@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterWorkSpaceSymbolProvider: workspace-symbol provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterWorkSpaceSymbolProvider: workspace-symbol provider registration
 //!
 //! ## Contract
 //!

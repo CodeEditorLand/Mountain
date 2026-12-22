@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsRouter: route extensions commands
+//! # LibraryMountain::IPC::WindServiceHandlers::Extensions::ExtensionsRouter: route extensions commands
 //!
 //! ## Contract
 //!
@@ -988,16 +988,11 @@ pub(crate) async fn route(
 			// (entries under `extension/`) and install it through the local
 			// VSIX path.
 			"extensions:installFromLocation" => {
-				let Location = Arguments.first().and_then(|Each| {
-					match Each {
-						Value::String(Path) => Some(Path.clone()),
-
-						Other => Other
-							.get("path")
-							.and_then(Value::as_str)
-							.map(str::to_string),
-					}
-				});
+				// `PathExtraction::Fn` decodes a `file://` URI, a Windows
+				// `/C:/...` URI path and a `{ path }` object to a native path.
+				let Location = Arguments
+					.first()
+					.and_then(|Each| PathExtraction::Fn(Each).ok());
 
 				let Location = match Location {
 					Some(Location) => Location,

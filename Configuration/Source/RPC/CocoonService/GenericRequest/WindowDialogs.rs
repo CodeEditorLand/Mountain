@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericRequest::WindowDialogs: window and dialog handlers
+//! # LibraryMountain::RPC::CocoonService::GenericRequest::WindowDialogs: window and dialog handlers
 //!
 //! ## Contract
 //!

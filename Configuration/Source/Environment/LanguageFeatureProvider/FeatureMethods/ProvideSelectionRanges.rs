@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSelectionRanges: provides selection ranges for positions
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSelectionRanges: provides selection ranges for positions
 //!
 //! ## Contract
 //!

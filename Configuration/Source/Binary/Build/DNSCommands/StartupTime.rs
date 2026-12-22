@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::StartupTime: when the DNS server bound
+//! # LibraryMountain::Binary::Build::DNSCommands::StartupTime: when the DNS server bound
 //!
 //! ## Contract
 //!

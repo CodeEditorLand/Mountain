@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageUpdateItems: bulk edit
+//! # LibraryMountain::IPC::WindServiceHandlers::Storage::StorageUpdateItems: bulk edit
 //!
 //! ## Contract
 //!

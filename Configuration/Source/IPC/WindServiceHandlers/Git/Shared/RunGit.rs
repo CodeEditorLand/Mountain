@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunGit: run one git subprocess
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared::RunGit: run one git subprocess
 //!
 //! ## Contract
 //!

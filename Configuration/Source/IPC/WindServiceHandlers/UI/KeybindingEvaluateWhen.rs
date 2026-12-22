@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingEvaluateWhen: evaluate a when clause
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::KeybindingEvaluateWhen: evaluate a when clause
 //!
 //! ## Contract
 //!

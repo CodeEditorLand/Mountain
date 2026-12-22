@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Secret::DeleteSecret: secret deletion handler
+//! # LibraryMountain::RPC::CocoonService::Secret::DeleteSecret: secret deletion handler
 //!
 //! ## Contract
 //!

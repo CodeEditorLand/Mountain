@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleIsAvailable: probe whether git is usable
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleIsAvailable: probe whether git is usable
 //!
 //! ## Contract
 //!

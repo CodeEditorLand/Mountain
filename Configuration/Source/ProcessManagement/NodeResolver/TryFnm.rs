@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryFnm: fnm Node probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryFnm: fnm Node probe
 //!
 //! ## Contract
 //!

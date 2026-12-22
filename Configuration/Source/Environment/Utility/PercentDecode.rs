@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::PercentDecode: `%XX` URI-path decoding
+//! # LibraryMountain::Environment::Utility::PercentDecode: `%XX` URI-path decoding
 //!
 //! ## Contract
 //!

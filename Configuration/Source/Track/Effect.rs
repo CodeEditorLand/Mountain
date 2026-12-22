@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect: effect creation and routing
+//! # LibraryMountain::Track::Effect: effect creation and routing
 //!
 //! ## Contract
 //!

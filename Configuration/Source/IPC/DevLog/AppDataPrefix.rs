@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::AppDataPrefix: app-data prefix resolution
+//! # LibraryMountain::IPC::DevLog::AppDataPrefix: app-data prefix resolution
 //!
 //! ## Contract
 //!

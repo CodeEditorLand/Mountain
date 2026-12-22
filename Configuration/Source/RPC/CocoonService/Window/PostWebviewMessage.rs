@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::PostWebviewMessage: posts a webview message
+//! # LibraryMountain::RPC::CocoonService::Window::PostWebviewMessage: posts a webview message
 //!
 //! ## Contract
 //!

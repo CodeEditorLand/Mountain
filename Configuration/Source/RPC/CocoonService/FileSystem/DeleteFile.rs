@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::DeleteFile: delete a path
+//! # LibraryMountain::RPC::CocoonService::FileSystem::DeleteFile: delete a path
 //!
 //! ## Contract
 //!

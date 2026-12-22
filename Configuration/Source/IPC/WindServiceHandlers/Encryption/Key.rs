@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption::Key: machine-stable encryption key derivation
+//! # LibraryMountain::IPC::WindServiceHandlers::Encryption::Key: machine-stable encryption key derivation
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme::VSCodeFileSchemeHandlerInner: vscode-file:// resolver
+//! # LibraryMountain::Binary::Build::Scheme::VSCodeFileSchemeHandlerInner: vscode-file:// resolver
 //!
 //! ## Contract
 //!

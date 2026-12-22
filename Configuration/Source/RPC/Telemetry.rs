@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Telemetry: OTEL telemetry RPC
+//! # LibraryMountain::RPC::Telemetry: OTEL telemetry RPC
 //!
 //! ## Contract
 //!

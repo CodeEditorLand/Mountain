@@ -1,4 +1,4 @@
-//! # Mountain::Environment::StatusBarProvider::MessageManagement::Dispose: dispose a temporary status-bar message
+//! # LibraryMountain::Environment::StatusBarProvider::MessageManagement::Dispose: dispose a temporary status-bar message
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::LifecyclePhase: where startup has reached
+//! # LibraryMountain::ApplicationState::State::FeatureState::LifecyclePhase: where startup has reached
 //!
 //! ## Contract
 //!

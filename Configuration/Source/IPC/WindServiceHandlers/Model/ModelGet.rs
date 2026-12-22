@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelGet: snapshot one open text model
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::ModelGet: snapshot one open text model
 //!
 //! ## Contract
 //!

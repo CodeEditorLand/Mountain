@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SpawnCocoonIOForwarders: Cocoon IO forwarders
+//! # LibraryMountain::ProcessManagement::CocoonManagement::SpawnCocoonIOForwarders: Cocoon IO forwarders
 //!
 //! ## Contract
 //!

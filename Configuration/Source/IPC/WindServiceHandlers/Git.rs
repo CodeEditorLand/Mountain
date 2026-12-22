@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git: local Git wire handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Git: local Git wire handlers
 //!
 //! ## Contract
 //!

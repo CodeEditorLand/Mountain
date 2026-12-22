@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::DebugOnce: one line per key, per process
+//! # LibraryMountain::IPC::DevLog::DebugOnce: one line per key, per process
 //!
 //! ## Contract
 //!

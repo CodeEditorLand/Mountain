@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetAllSourceControlManagementState: SCM snapshot
+//! # LibraryMountain::Command::SourceControlManagement::GetAllSourceControlManagementState: SCM snapshot
 //!
 //! ## Contract
 //!

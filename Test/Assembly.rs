@@ -1,10 +1,10 @@
-//! # Mountain::Test::Assembly: Element assembly declaration test
+//! # LibraryMountain::Test::Assembly: Element assembly declaration test
 //!
 //! ## Contract
 //!
 //! - `Compositional::Element_Assembly_Test!(Mountain, "Mountain")` expands the
 //!   single test `Assembly_Graph_Validates`.
-//! - `MUST` assert that `Mountain::Assembly::Graph()` folds and validates
+//! - `MUST` assert that `LibraryMountain::Assembly::Graph()` folds and validates
 //!   (`Graph.Nodes` non-empty and `Validate()` is `Ok`), `Materials()` and
 //!   `Addresses()` are non-empty, `Declaration().Check()` passes, and the
 //!   closure from `Node::Assembly("Mountain")` contains every material, every

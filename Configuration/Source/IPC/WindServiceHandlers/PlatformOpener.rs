@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::PlatformOpener: shared OS URI opener
+//! # LibraryMountain::IPC::WindServiceHandlers::PlatformOpener: shared OS URI opener
 //!
 //! ## Contract
 //!

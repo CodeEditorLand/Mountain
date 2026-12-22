@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsMaximized: main-window maximize query
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::IsMaximized: main-window maximize query
 //!
 //! ## Contract
 //!

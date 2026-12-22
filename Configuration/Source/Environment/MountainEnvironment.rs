@@ -1,4 +1,4 @@
-//! # Mountain::Environment::MountainEnvironment: dependency-injection container for Mountain
+//! # LibraryMountain::Environment::MountainEnvironment: dependency-injection container for Mountain
 //!
 //! ## Contract
 //!
@@ -261,8 +261,9 @@ impl MountainEnvironment {
 	/// Scans a single directory for installed extensions.
 	///
 	/// Walks each direct subdirectory looking for `package.json`. Parsed
-	/// packages are enriched with an `ExtensionLocation` field containing the
-	/// absolute path. Returns all successfully parsed packages; logs warnings
+	/// packages are enriched with an `extensionLocation` field containing the
+	/// canonical `file://` URL of the directory. Returns all successfully
+	/// parsed packages; logs warnings
 	/// for per-file read/parse failures without propagating them, while a
 	/// directory or entry read failure returns `FileSystemIO`.
 	///
@@ -320,7 +321,13 @@ impl MountainEnvironment {
 				let package_json_path = entry_path.join("package.json");
 
 				if package_json_path.exists() {
-					let ExtensionLocation = M!(entry_path |> Lossy);
+					// Canonical `file://` URL string under the camelCase DTO key;
+					// the previous PascalCase key was dropped by the DTO's
+					// `rename_all = "camelCase"` deserialisation.
+					let ExtensionLocation =
+						crate::IPC::URIComponents::FromFilePath::URL(
+							&entry_path,
+						);
 
 					match fs::read_to_string(&package_json_path) {
 						Ok(content) => {
@@ -330,7 +337,7 @@ impl MountainEnvironment {
 									match package_json.as_object_mut() {
 										Some(obj) => {
 											obj.insert(
-												"ExtensionLocation".to_string(),
+												"extensionLocation".to_string(),
 												Value::String(
 													ExtensionLocation,
 												),

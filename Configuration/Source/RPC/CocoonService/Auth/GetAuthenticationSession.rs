@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Auth::GetAuthenticationSession: session lookup
+//! # LibraryMountain::RPC::CocoonService::Auth::GetAuthenticationSession: session lookup
 //!
 //! ## Contract
 //!

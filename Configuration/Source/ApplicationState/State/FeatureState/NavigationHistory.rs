@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::NavigationHistory: the back and forward history
+//! # LibraryMountain::ApplicationState::State::FeatureState::NavigationHistory: the back and forward history
 //!
 //! ## Contract
 //!

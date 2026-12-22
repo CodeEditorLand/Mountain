@@ -1,4 +1,4 @@
-//! # Mountain::RPC::EchoAction::EchoActionServer: submission gate
+//! # LibraryMountain::RPC::EchoAction::EchoActionServer: submission gate
 //!
 //! ## Contract
 //!

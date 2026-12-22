@@ -1,4 +1,4 @@
-//! # Mountain::Diagnostics: standardized cfg-gated instrumentation
+//! # LibraryMountain::Diagnostics: standardized cfg-gated instrumentation
 //!
 //! ## Contract
 //!

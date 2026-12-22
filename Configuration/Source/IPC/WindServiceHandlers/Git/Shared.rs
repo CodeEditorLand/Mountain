@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared: shared git state and helpers
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared: shared git state and helpers
 //!
 //! ## Contract
 //!

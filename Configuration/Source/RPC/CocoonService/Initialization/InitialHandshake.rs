@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Initialization::InitialHandshake: ready ping
+//! # LibraryMountain::RPC::CocoonService::Initialization::InitialHandshake: ready ping
 //!
 //! ## Contract
 //!

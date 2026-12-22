@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Update::Performance: recompute the metrics
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance: recompute the metrics
 //!
 //! ## Contract
 //!

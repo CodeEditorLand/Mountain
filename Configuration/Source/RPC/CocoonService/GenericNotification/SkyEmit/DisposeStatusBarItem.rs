@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::SkyEmit::DisposeStatusBarItem: retire item
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::SkyEmit::DisposeStatusBarItem: retire item
 //!
 //! ## Contract
 //!

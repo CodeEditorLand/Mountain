@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::AppMenu: macOS Edit menu override
+//! # LibraryMountain::Binary::Build::AppMenu: macOS Edit menu override
 //!
 //! ## Contract
 //!

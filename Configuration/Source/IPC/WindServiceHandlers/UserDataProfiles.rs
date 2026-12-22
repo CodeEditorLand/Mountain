@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UserDataProfiles: profile channel
+//! # LibraryMountain::IPC::WindServiceHandlers::UserDataProfiles: profile channel
 //!
 //! ## Contract
 //!
@@ -69,10 +69,15 @@ impl Registry {
 }
 
 /// Location directory for profile data (informational; not created).
-fn Profiles_Root() -> String {
+fn Profiles_Root() -> std::path::PathBuf {
 	dirs::data_dir()
-		.map(|Data| Data.join("Land/profiles").to_string_lossy().to_string())
-		.unwrap_or_else(|| "profiles".to_string())
+		.map(|Data| Data.join("Land").join("profiles"))
+		.unwrap_or_else(|| std::path::PathBuf::from("profiles"))
+}
+
+/// Builds the `URIComponents` object for one profile directory.
+fn Profile_Location(Path:&std::path::Path) -> Value {
+	crate::IPC::URIComponents::FromFilePath::Fn(Path.to_string_lossy())
 }
 
 /// The built-in `default` profile.
@@ -80,10 +85,7 @@ fn Default_Profile() -> Value {
 	json!({
 		"id": "default",
 		"isDefault": true,
-		"location": {
-			"path": format!("{}/default", Profiles_Root()),
-			"scheme": "file",
-		},
+		"location": Profile_Location(&Profiles_Root().join("default")),
 		"name": "Default",
 		"transient": false,
 		"workspaces": [],
@@ -109,10 +111,7 @@ fn Profile_Of(ID:&str, Name:&str, Transient:bool) -> Value {
 	json!({
 		"id": ID,
 		"isDefault": false,
-		"location": {
-			"path": format!("{}/{}", Profiles_Root(), ID),
-			"scheme": "file",
-		},
+		"location": Profile_Location(&Profiles_Root().join(ID)),
 		"name": Name,
 		"transient": Transient,
 		"workspaces": [],

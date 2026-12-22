@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WorkspaceProvider: workspace and edit provider traits
+//! # LibraryMountain::Environment::WorkspaceProvider: workspace and edit provider traits
 //!
 //! ## Contract
 //!

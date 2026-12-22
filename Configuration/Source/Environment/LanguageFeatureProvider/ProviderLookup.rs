@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::ProviderLookup: provider lookup and selector matching
+//! # LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup: provider lookup and selector matching
 //!
 //! ## Contract
 //!

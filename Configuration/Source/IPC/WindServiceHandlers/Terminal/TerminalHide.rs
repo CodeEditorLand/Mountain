@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalHide: hide a terminal panel
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::TerminalHide: hide a terminal panel
 //!
 //! ## Contract
 //!

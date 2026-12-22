@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::PositionWindow: moves and resizes main window
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::PositionWindow: moves and resizes main window
 //!
 //! ## Contract
 //!

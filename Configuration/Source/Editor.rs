@@ -1,4 +1,4 @@
-//! # Mountain::Editor: the native editor primitives realised from the projection
+//! # LibraryMountain::Editor: the native editor primitives realised from the projection
 //!
 //! ## Contract
 //!
@@ -20,7 +20,7 @@
 //! Schema index: this file declares `Model` and holds no definition of its own.
 
 pub mod Model {
-	//! # Mountain::Editor::Model: the projection, expanded
+	//! # LibraryMountain::Editor::Model: the projection, expanded
 	//!
 	//! ## Contract
 	//!

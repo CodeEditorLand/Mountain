@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProviderMethod: invokes a provider under an explicit RPC method
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProviderMethod: invokes a provider under an explicit RPC method
 //!
 //! ## Contract
 //!

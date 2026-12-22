@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Extension::ExtensionPopulate: initial extension population
+//! # LibraryMountain::Binary::Extension::ExtensionPopulate: initial extension population
 //!
 //! ## Contract
 //!

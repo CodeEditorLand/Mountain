@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::PublishNotificationFromMux: mux notification fan-out
+//! # LibraryMountain::Vine::Client::PublishNotificationFromMux: mux notification fan-out
 //!
 //! ## Contract
 //!

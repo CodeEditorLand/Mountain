@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Checksum: checksum channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Checksum: checksum channel
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta: workspace folder delta dispatch
+//! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta: workspace folder delta dispatch
 //!
 //! ## Contract
 //!

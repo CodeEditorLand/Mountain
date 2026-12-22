@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ServiceInfo::ServicePerformance: counters
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServicePerformance: counters
 //!
 //! ## Contract
 //!

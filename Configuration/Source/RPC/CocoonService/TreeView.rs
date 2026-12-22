@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::TreeView: tree-view handlers
+//! # LibraryMountain::RPC::CocoonService::TreeView: tree-view handlers
 //!
 //! ## Contract
 //!

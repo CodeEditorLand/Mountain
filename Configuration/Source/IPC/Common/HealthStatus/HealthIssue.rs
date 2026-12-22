@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::HealthStatus::HealthIssue: health issue tags
+//! # LibraryMountain::IPC::Common::HealthStatus::HealthIssue: health issue tags
 //!
 //! ## Contract
 //!

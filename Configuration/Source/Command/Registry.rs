@@ -1,4 +1,4 @@
-//! # Mountain::Command::Registry: generated command catalogue and routes
+//! # LibraryMountain::Command::Registry: generated command catalogue and routes
 //!
 //! ## Contract
 //!

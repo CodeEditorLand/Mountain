@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::LanguagePacks: language pack channel
+//! # LibraryMountain::IPC::WindServiceHandlers::LanguagePacks: language pack channel
 //!
 //! ## Contract
 //!

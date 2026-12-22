@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::HealthStatus::HealthMonitor: health aggregation
+//! # LibraryMountain::IPC::Common::HealthStatus::HealthMonitor: health aggregation
 //!
 //! ## Contract
 //!

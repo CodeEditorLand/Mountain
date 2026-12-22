@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideReferences: references command
+//! # LibraryMountain::Command::LanguageFeature::MountainProvideReferences: references command
 //!
 //! ## Contract
 //!

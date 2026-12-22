@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::CheckForUpdates: update state
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::CheckForUpdates: update state
 //!
 //! ## Contract
 //!

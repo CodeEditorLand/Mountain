@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Command::AttemptRecovery: recovery command
+//! # LibraryMountain::IPC::StatusReporter::Command::AttemptRecovery: recovery command
 //!
 //! ## Contract
 //!

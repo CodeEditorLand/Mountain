@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Telemetry: telemetry appender channels
+//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry: telemetry appender channels
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Workspace::UpdateWorkSpaceFolders: update workspace folders
+//! # LibraryMountain::RPC::CocoonService::Workspace::UpdateWorkSpaceFolders: update workspace folders
 //!
 //! ## Contract
 //!

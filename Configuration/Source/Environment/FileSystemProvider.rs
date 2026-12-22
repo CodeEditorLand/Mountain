@@ -1,4 +1,4 @@
-//! # Mountain::Environment::FileSystemProvider: file system provider facade
+//! # LibraryMountain::Environment::FileSystemProvider: file system provider facade
 //!
 //! ## Contract
 //!

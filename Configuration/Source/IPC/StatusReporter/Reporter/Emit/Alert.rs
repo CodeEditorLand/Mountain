@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Emit::Alert: health alert emit
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Emit::Alert: health alert emit
 //!
 //! ## Contract
 //!

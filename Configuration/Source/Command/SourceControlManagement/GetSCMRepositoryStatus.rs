@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMRepositoryStatus: repository status
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMRepositoryStatus: repository status
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Allowlist: forward allowlist command
+//! # LibraryMountain::Binary::Build::DNSCommands::Allowlist: forward allowlist command
 //!
 //! ## Contract
 //!

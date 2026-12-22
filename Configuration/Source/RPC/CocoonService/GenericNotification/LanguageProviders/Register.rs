@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Register: register provider
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::LanguageProviders::Register: register provider
 //!
 //! ## Contract
 //!

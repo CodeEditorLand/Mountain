@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Service::ConfigurationInitialize: configuration load
+//! # LibraryMountain::Binary::Service::ConfigurationInitialize: configuration load
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterSemanticTokensProvider: semantic-tokens provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterSemanticTokensProvider: semantic-tokens provider registration
 //!
 //! ## Contract
 //!

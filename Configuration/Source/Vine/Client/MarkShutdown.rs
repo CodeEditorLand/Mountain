@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::MarkShutdown: flip shutdown flag
+//! # LibraryMountain::Vine::Client::MarkShutdown: flip shutdown flag
 //!
 //! ## Contract
 //!

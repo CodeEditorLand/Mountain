@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterGetExitInfo: `extensionHostStarter:getExitInfo` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::StarterGetExitInfo: `extensionHostStarter:getExitInfo` handler
 //!
 //! ## Contract
 //!

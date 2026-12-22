@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Initialize::PortSelector: localhost port selection
+//! # LibraryMountain::Binary::Initialize::PortSelector: localhost port selection
 //!
 //! ## Contract
 //!

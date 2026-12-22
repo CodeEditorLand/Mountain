@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures: performance and collaboration
+//! # LibraryMountain::IPC::AdvancedFeatures: performance and collaboration
 //!
 //! ## Contract
 //!

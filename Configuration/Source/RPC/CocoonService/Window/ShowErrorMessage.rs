@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ShowErrorMessage: show an error message
+//! # LibraryMountain::RPC::CocoonService::Window::ShowErrorMessage: show an error message
 //!
 //! ## Contract
 //!

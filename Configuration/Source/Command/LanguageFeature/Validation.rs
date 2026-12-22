@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::Validation: request validation
+//! # LibraryMountain::Command::LanguageFeature::Validation: request validation
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::AsStringArray: collect JSON strings
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared::AsStringArray: collect JSON strings
 //!
 //! ## Contract
 //!

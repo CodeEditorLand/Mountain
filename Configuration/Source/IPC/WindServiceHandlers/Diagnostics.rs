@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Diagnostics: diagnostics channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Diagnostics: diagnostics channel
 //!
 //! ## Contract
 //!

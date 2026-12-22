@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::GetTreeViewChildren: fetches a tree node's children
+//! # LibraryMountain::Command::TreeView::GetTreeViewChildren: fetches a tree node's children
 //!
 //! ## Contract
 //!

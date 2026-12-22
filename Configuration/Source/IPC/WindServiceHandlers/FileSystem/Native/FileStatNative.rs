@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileStatNative
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Native::FileStatNative
 //!
 //! ## Contract
 //!

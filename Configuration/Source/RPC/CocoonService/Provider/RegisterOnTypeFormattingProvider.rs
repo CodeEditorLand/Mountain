@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterOnTypeFormattingProvider: on-type-formatting provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterOnTypeFormattingProvider: on-type-formatting provider registration
 //!
 //! ## Contract
 //!

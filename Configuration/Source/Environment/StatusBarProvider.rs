@@ -1,4 +1,4 @@
-//! # Mountain::Environment::StatusBarProvider: `StatusBar::Provider::Trait` facade
+//! # LibraryMountain::Environment::StatusBarProvider: `StatusBar::Provider::Trait` facade
 //!
 //! ## Contract
 //!

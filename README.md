@@ -85,6 +85,19 @@ calls, a work-stealing scheduler (`Echo` 📣), and a `gRPC`-based sidecar
 protocol. The result: dialogs open in 2 ms instead of 200, and memory usage is a
 fraction of `Electron`'s.
 
+Mountain is what makes Land feel native. It opens the window, manages menus and
+dialogs, reads and writes files, runs the integrated terminal, and powers
+search, source control and debugging. It also keeps secrets in the operating
+system keychain and saves application state between sessions.
+
+For `VS Code` users, Mountain provides the backend services the workbench
+expects. The file explorer, settings, extension gallery, terminal, debugging and
+source control all talk to Mountain through `Wind` and `Vine`. The extension
+host runs beside it as `Cocoon`, which Mountain starts and supervises.
+
+Mountain also handles updates through `Air` 🪁 and keeps the editor's state safe
+when windows close or crash.
+
 The whole crate now lives under `Configuration/`: `Configuration/Source/` is the
 crate root, `Maintain::Build::Mountain`
 (`Element/Maintain/Configuration/Source/Build/Mountain.rs`) is the ordered build
@@ -117,131 +130,152 @@ writes into `Configuration/Source/Generated/`.
 
 ## Key Features ⛰️
 
-**Declarative Effect System** - Built on a `Rust` `ActionEffect` system defined
-in the `Common` 🧑🏻‍🏭 crate. Business logic is described as declarative, composable
-effects, executed by a central `ApplicationRunTime`. Every incoming request
-(from `Wind` 🍃, `Cocoon` 🦋, or internal triggers) maps to an effect that the
-runtime executes with retry and timeout semantics.
+- **Declarative Effect System.**
 
-**`gRPC`-Powered IPC** - Hosts a `tonic`-based `gRPC` server (`Vine` 🌿) on the
-loopback interface, on a configurable port (`NetworkCocoonPort`, default 50052;
-`NetworkMountainPort`, default 50051 - both in `.env.Land`), to provide a
-strongly-typed, high-performance communication channel for the `Cocoon` 🦋
-extension host. `Proto/Vine.proto` declares both sides: `MountainService`
-(`ProcessCocoonRequest`, `SendCocoonNotification`, `CancelOperation`,
-`OpenChannelFromCocoon`) and `CocoonService` (`ProcessMountainRequest`, provider
-registration, `OpenChannelFromMountain`, `InitialHandshake`,
-`InitExtensionHost`).
+    Built on a `Rust` `ActionEffect` system defined in the `Common` 🧑🏻‍🏭 crate.
+    Business logic is described as declarative, composable effects, executed by
+    a central `ApplicationRunTime`. Every incoming request (from `Wind` 🍃,
+    `Cocoon` 🦋, or internal triggers) maps to an effect that the runtime
+    executes with retry and timeout semantics.
 
-**Centralized State Management** - Utilizes a thread-safe, `Tauri`-managed
-`ApplicationState` as the single source of truth for the entire application's
-state, from open documents to provider registrations. State is persisted to disk
-via `Memento` save/load with corruption recovery and validation.
+- **`gRPC`-Powered IPC.**
 
-**Native PTY Management** - Implements a full-featured integrated terminal
-service by spawning and managing native pseudo-terminals (`PTY`) using the
-`portable-pty` crate, with shell integration scripts under
-`scripts/shell-integration/` (`bash.rc`, `zsh.zsh`, `fish.fish`), environment
-collection, and terminal state serialization for hot reload.
+    Hosts a `tonic`-based `gRPC` server (`Vine` 🌿) on the loopback interface,
+    on a configurable port (`NetworkCocoonPort`, default 50052;
+    `NetworkMountainPort`, default 50051 - both in `.env.Land`). It provides a
+    strongly-typed, high-performance communication channel for the `Cocoon` 🦋
+    extension host. `Proto/Vine.proto` declares both sides: `MountainService`
+    (`ProcessCocoonRequest`, `SendCocoonNotification`, `CancelOperation`,
+    `OpenChannelFromCocoon`) and `CocoonService` (`ProcessMountainRequest`,
+    provider registration, `OpenChannelFromMountain`, `InitialHandshake`,
+    `InitExtensionHost`).
 
-**Secure Storage Integration** - Leverages the native OS keychain via the
-`keyring` crate to securely store sensitive data like authentication tokens, API
-keys, and extension secrets.
+- **Centralized State Management.**
 
-**Robust Command Dispatching** -
-`Command/{Bootstrap, Composition, Registry, Relay}` composes the command surface
-and a central `Track` dispatcher routes all incoming requests from `Wind` 🍃,
-`Cocoon` 🦋, and `Webview` panels to the appropriate native `Environment`
-provider or `ActionEffect`, with permission validation and audit logging.
+    Utilizes a thread-safe, `Tauri`-managed `ApplicationState` as the single
+    source of truth for the entire application's state, from open documents to
+    provider registrations. State is persisted to disk via `Memento` save/load
+    with corruption recovery and validation.
 
-**Extension Management** -
-`ExtensionManagement/{Enablement, Gallery, Scanner, VsixInstaller}` covers
-discovery, manifest parsing, enablement and VSIX installation for VS
-Code-compatible extensions. Includes NLS (National Language Support) resolution
-and default configuration merging.
+- **Native PTY Management.**
 
-**Over-the-Air Updates** - Integrated update system using the `Air` 🪁 daemon
-for checking, downloading, and applying application updates with progress
-reporting and automatic restart. `Air` is an optional dependency: it compiles in
-only behind the `AirIntegration` feature (`AirIntegration = ["dep:Air"]`).
+    Implements a full-featured integrated terminal service by spawning and
+    managing native pseudo-terminals (`PTY`) using the `portable-pty` crate. It
+    includes shell integration scripts under `scripts/shell-integration/`
+    (`bash.rc`, `zsh.zsh`, `fish.fish`), environment collection, and terminal
+    state serialization for hot reload.
 
-**Work-Stealing Execution** - `Echo` 📣 is the work-stealing scheduler the
-runtime and the request path share, so a blocking native call on one task does
-not stall the others.
+- **Secure Storage Integration.**
 
-**Private Networking** - `Mist` 🌫️ gives Land its own private DNS so components
-find each other locally (`*.editor.land`), and a WebSocket transport for the
-optional direct `Sky`↔extension-host path (`TierWebSocket=WebSocket`, default
-`Disabled`). The Hickory-backed DNS server is opt-in: the `MistDNS` feature (off
-by default) compiles it in and `MistDNS=Enabled` starts it at runtime. The Mist
-WebSocket transport is likewise opt-in: the `MistWebSocket` feature compiles it
-in and `TierWebSocket=Mist` starts it at runtime.
+    Leverages the native OS keychain via the `keyring` crate to securely store
+    sensitive data like authentication tokens, API keys, and extension secrets.
 
-**Derived FeatureSurface Tree** - `Water_Generated` compiles the tile tree
-**Water** 💧 emits (`Configuration/Generated/`: `Contract.rs`, `Matrix.rs`,
-`Module.rs`, `Surfaces.rs`, `VSCodeAPI/`), and `ProviderLookup` consults
-`Generated::Matrix::TILE` between the manual provider match and the wildcard
-`Passthrough` fallback. `Water_Override` adds the authored overlay
-(`Configuration/Override/`, indexed by its own `Module.rs` + `Matrix.rs`): an
-override file wins over the generated file for the same surface. Both are off by
-default so a missing or stale tree never breaks the build.
+- **Robust Command Dispatching.**
 
-**Verified Parity** - `cargo check -p Mountain --features Water_Generated`
-passes with `Error::Common as Error_Common`, and
-`cargo test -p Mountain --test ProviderLookup --features Water_Generated` passes
-5/5 (`GeneratedTableMatchesMapAndDictionary`, `ParityReceiptCounts`,
-`OverrideAndNativeResolution`,
-`SchemaSymbolsResolveThroughGeneratedTableAndOverrides`,
-`MountainParityReceiptIsWrittenAndDeterministic`), writing
-`Element/Water/Target/receipts/Mountain.json` (`status: verified`: dictionary
-403 surfaces / 403 unique, map 403 exact rows, generated 402 rows = 28 Native /
-374 Passthrough across 410 files / 408 `.rs`, 29 feature-map entries, 28 Native
-handlers, 28 shortcuts, 2 overrides, 3 unmapped schema fields / 4 unmapped
-symbols, 12 input digests). The generated `Surfaces.rs` has 402 rows, all
-`State: ProductTile`, 0 candidate rows; generated `RPC.rs` has `COUNT` 172
-handlers, `METHOD_COUNT` 1037, `DISPATCH_COUNT` 565 and `GAP_COUNT` 3, matching
-`Vine`'s generated `RPC.rs`. Mountain gates pass 20/20: `RPC_Route_Gate` 7/7,
-`RPC_Dispatch` 4/4, `ProviderLookup` 5/5 and `Boundary` 4/4.
+    `Command/{Bootstrap, Composition, Registry, Relay}` composes the command
+    surface. A central `Track` dispatcher routes all incoming requests from
+    `Wind` 🍃, `Cocoon` 🦋, and `Webview` panels to the appropriate native
+    `Environment` provider or `ActionEffect`, with permission validation and
+    audit logging.
 
-**Path Scheme and Surface Walker** - `Configuration/Source/Path.rs` is the
-single owner of the mapping between a surface id and the three files that can
-carry it (`Configuration/Source/` manual, `Configuration/Override/` authored,
-`Configuration/Generated/` Water). `Configuration/Source/Surface.rs` is the
-forward pass over `Generated/<Name>.rs`: each file is a store (an unexpanded
-`Table!` invocation holding the rows) plus the walker that expands them into
-`TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the table's lookup; the expanded
-form is written to `OUT_DIR/Expanded/<Name>.rs` and folded back until the set
-settles.
+- **Extension Management.**
 
-**Build-Time Generation** - `Maintain::Build::Mountain` is one ordered pipeline:
-prewarm the environment from every `.env.Land*` overlay, emit tier defaults and
-tier features, ensure the extension manifest, emit the derived tables, then hand
-the Tauri configuration to `tauri_build::build()`. The emitters live beside it:
-`Maintain/Configuration/Source/Build/Mountain/Model.rs` (editor model, track
-model, protocol authority, notice),
-`Maintain/Configuration/Source/Build/Mountain/Registry.rs` (commands, routes,
-terminals), `Maintain/Configuration/Source/Build/Mountain/Cfg.rs` (cfg flags),
-`Maintain/Configuration/Source/Build/Mountain/Environment.rs` (env prewarm) and
-`Maintain/Configuration/Source/Build/Mountain/Tauri.rs`. Tables are written to
-`Configuration/Source/Generated/` - the source tree, beside the `include!`
-sites - never to Cargo's `OUT_DIR`.
+    `ExtensionManagement/{Enablement, Gallery, Scanner, VsixInstaller}` covers
+    discovery, manifest parsing, enablement and VSIX installation for `VS Code`
+    -compatible extensions. It includes NLS (National Language Support)
+    resolution and default configuration merging.
 
-**Projected Editor Primitives** - `Configuration/Source/Editor.rs` consumes the
-generated `Model` type and its operations, produced from the `Editor` plan in
-`Knowledge.redb` by the build script through `Lower::Plan`. `Lower/` is a macro
-over one string literal holding a `Land.BehaviouralIR/0` projection: it refuses
-anything it has no lowering for and emits the struct, its realised operations,
-and an `UNSUPPORTED` list naming the members it refused. It never reads a file,
-never parses TypeScript and never names OXC, which keeps the build closure free
-of `Maintain`.
+- **Over-the-Air Updates.**
 
-**Tier Gating** - Tier values arrive as build-time sentinels and are baked into
-`Generated/Environment.rs`; `LandFixTier` prints one ISO-timestamped boot banner
-listing every tier key the build discovered, and the `Shim` layer (`Gate`,
-`NativeBus`, `SwallowMap`) is gated behind the `TierShim` environment variable
-(default `None`, zero overhead). Tier features are declared in `Cargo.toml` and
-mirrored in `Maintain::Build::Mountain`
-(`Configuration/Source/Build/Mountain.rs`).
+    Integrated update system using the `Air` 🪁 daemon for checking,
+    downloading, and applying application updates with progress reporting and
+    automatic restart. `Air` is an optional dependency: it compiles in only
+    behind the `AirIntegration` feature (`AirIntegration = ["dep:Air"]`).
+
+- **Work-Stealing Execution.**
+
+    `Echo` 📣 is the work-stealing scheduler the runtime and the request path
+    share, so a blocking native call on one task does not stall the others.
+
+- **Private Networking.**
+
+    `Mist` 🌫️ gives Land its own private DNS so components find each other
+    locally (`*.editor.land`), and a WebSocket transport for the optional direct
+    `Sky`↔extension-host path (`TierWebSocket=WebSocket`, default `Disabled`).
+    The Hickory-backed DNS server is opt-in: the `MistDNS` feature (off by
+    default) compiles it in and `MistDNS=Enabled` starts it at runtime. The Mist
+    WebSocket transport is likewise opt-in: the `MistWebSocket` feature compiles
+    it in and `TierWebSocket=Mist` starts it at runtime.
+
+- **Derived FeatureSurface Tree.**
+
+    `Water_Generated` compiles the tile tree **Water** 💧 emits
+    (`Configuration/Generated/`: `Contract.rs`, `Matrix.rs`, `Module.rs`,
+    `Surfaces.rs`, `VSCodeAPI/`). `ProviderLookup` consults
+    `Generated::Matrix::TILE` between the manual provider match and the wildcard
+    `Passthrough` fallback. `Water_Override` adds the authored overlay
+    (`Configuration/Override/`, indexed by its own `Module.rs` + `Matrix.rs`):
+    an override file wins over the generated file for the same surface. Both are
+    off by default so a missing or stale tree never breaks the build.
+
+- **Verified Parity.**
+
+    `cargo check -p Mountain --features Water_Generated` passes with
+    `Error::Common as Error_Common`. The `ProviderLookup` suite verifies the
+    generated table against the map and dictionary, including native handlers
+    and overrides. It writes `Element/Water/Target/receipts/Mountain.json` with
+    `status: verified`. The generated `Surfaces.rs` has 402 rows, all
+    `State: ProductTile`, and 0 candidate rows. Generated `RPC.rs` matches
+    `Vine`'s generated `RPC.rs`. Mountain gates cover `RPC_Route_Gate`,
+    `RPC_Dispatch`, `ProviderLookup` and `Boundary`.
+
+- **Path Scheme and Surface Walker.**
+
+    `Configuration/Source/Path.rs` is the single owner of the mapping between a
+    surface id and the three files that can carry it (`Configuration/Source/`
+    manual, `Configuration/Override/` authored, `Configuration/Generated/`
+    Water). `Configuration/Source/Surface.rs` is the forward pass over
+    `Generated/<Name>.rs`. Each file is a store (an unexpanded `Table!`
+    invocation holding the rows) plus the walker that expands them into `TABLE`,
+    `DIGEST`, `COUNT`, `ALL`, `Walk` and the table's lookup. The expanded form
+    is written to `OUT_DIR/Expanded/<Name>.rs` and folded back until the set
+    settles.
+
+- **Build-Time Generation.**
+
+    `Maintain::Build::Mountain` is one ordered pipeline: prewarm the environment
+    from every `.env.Land*` overlay, emit tier defaults and tier features,
+    ensure the extension manifest, emit the derived tables, then hand the Tauri
+    configuration to `tauri_build::build()`. The emitters live beside it:
+    `Maintain/Configuration/Source/Build/Mountain/Model.rs` (editor model, track
+    model, protocol authority, notice),
+    `Maintain/Configuration/Source/Build/Mountain/Registry.rs` (commands,
+    routes, terminals), `Maintain/Configuration/Source/Build/Mountain/Cfg.rs`
+    (cfg flags), `Maintain/Configuration/Source/Build/Mountain/Environment.rs`
+    (env prewarm) and `Maintain/Configuration/Source/Build/Mountain/Tauri.rs`.
+    Tables are written to `Configuration/Source/Generated/` - the source tree,
+    beside the `include!` sites - never to Cargo's `OUT_DIR`.
+
+- **Projected Editor Primitives.**
+
+    `Configuration/Source/Editor.rs` consumes the generated `Model` type and its
+    operations, produced from the `Editor` plan in `Knowledge.redb` by the build
+    script through `Lower::Plan`. `Lower/` is a macro over one string literal
+    holding a `Land.BehaviouralIR/0` projection. It refuses anything it has no
+    lowering for and emits the struct, its realised operations, and an
+    `UNSUPPORTED` list naming the members it refused. It never reads a file,
+    never parses TypeScript and never names OXC, which keeps the build closure
+    free of `Maintain`.
+
+- **Tier Gating.**
+
+    Tier values arrive as build-time sentinels and are baked into
+    `Generated/Environment.rs`. `LandFixTier` prints one ISO-timestamped boot
+    banner listing every tier key the build discovered. The `Shim` layer
+    (`Gate`, `NativeBus`, `SwallowMap`) is gated behind the `TierShim`
+    environment variable (default `None`, zero overhead). Tier features are
+    declared in `Cargo.toml` and mirrored in `Maintain::Build::Mountain`
+    (`Configuration/Source/Build/Mountain.rs`).
 
 ---
 

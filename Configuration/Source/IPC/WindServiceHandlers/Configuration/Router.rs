@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Router: config dispatch
+//! # LibraryMountain::IPC::WindServiceHandlers::Configuration::Router: config dispatch
 //!
 //! ## Contract
 //!

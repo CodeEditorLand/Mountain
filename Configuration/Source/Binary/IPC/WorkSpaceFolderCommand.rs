@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::WorkSpaceFolderCommand: workspace folder IPC
+//! # LibraryMountain::Binary::IPC::WorkSpaceFolderCommand: workspace folder IPC
 //!
 //! ## Contract
 //!

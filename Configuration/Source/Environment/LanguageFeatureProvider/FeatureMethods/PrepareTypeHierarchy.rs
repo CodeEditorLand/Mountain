@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareTypeHierarchy: prepares a type hierarchy root
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareTypeHierarchy: prepares a type hierarchy root
 //!
 //! ## Contract
 //!

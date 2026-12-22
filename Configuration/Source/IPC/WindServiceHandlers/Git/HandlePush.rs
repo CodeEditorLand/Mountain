@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandlePush: push a repository
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandlePush: push a repository
 //!
 //! ## Contract
 //!

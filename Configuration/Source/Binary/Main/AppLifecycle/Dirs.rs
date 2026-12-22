@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Dirs: userdata directory preparation and static root resolution
+//! # LibraryMountain::Binary::Main::AppLifecycle::Dirs: userdata directory preparation and static root resolution
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::TextfileRead: read a text file from disk
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::TextfileRead: read a text file from disk
 //!
 //! ## Contract
 //!

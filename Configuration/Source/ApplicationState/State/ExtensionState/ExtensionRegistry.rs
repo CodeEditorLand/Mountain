@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ExtensionState::ExtensionRegistry: command and provider-handle registry
+//! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry: command and provider-handle registry
 //!
 //! ## Contract
 //!

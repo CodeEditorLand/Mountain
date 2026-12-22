@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetEnvironmentPaths: boot path bundle
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::GetEnvironmentPaths: boot path bundle
 //!
 //! ## Contract
 //!

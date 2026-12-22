@@ -1,4 +1,4 @@
-//! # Mountain::Environment::OutputProvider::ChannelVisibility: output channel visibility
+//! # LibraryMountain::Environment::OutputProvider::ChannelVisibility: output channel visibility
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSignatureHelp: provides signature help at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSignatureHelp: provides signature help at a position
 //!
 //! ## Contract
 //!

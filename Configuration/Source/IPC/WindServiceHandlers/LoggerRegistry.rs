@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::LoggerRegistry: registered loggers
+//! # LibraryMountain::IPC::WindServiceHandlers::LoggerRegistry: registered loggers
 //!
 //! ## Contract
 //!

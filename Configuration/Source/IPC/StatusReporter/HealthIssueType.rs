@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::HealthIssueType: issue type enum
+//! # LibraryMountain::IPC::StatusReporter::HealthIssueType: issue type enum
 //!
 //! ## Contract
 //!

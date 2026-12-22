@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement: Cocoon sidecar lifecycle
+//! # LibraryMountain::ProcessManagement::CocoonManagement: Cocoon sidecar lifecycle
 //!
 //! ## Contract
 //!

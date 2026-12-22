@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::CustomDocumentStateDTO: custom editor document state
+//! # LibraryMountain::ApplicationState::DTO::CustomDocumentStateDTO: custom editor document state
 //!
 //! ## Contract
 //!

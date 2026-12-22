@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Output: output-channel handlers
+//! # LibraryMountain::RPC::CocoonService::Output: output-channel handlers
 //!
 //! ## Contract
 //!

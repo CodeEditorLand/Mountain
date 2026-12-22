@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation: history and URI label handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation: history and URI label handlers
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WebviewProvider::WebviewMessage: webview message envelope
+//! # LibraryMountain::Environment::WebviewProvider::WebviewMessage: webview message envelope
 //!
 //! ## Contract
 //!

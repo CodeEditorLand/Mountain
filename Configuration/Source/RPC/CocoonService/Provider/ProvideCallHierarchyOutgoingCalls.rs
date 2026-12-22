@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideCallHierarchyOutgoingCalls: outgoing calls
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideCallHierarchyOutgoingCalls: outgoing calls
 //!
 //! ## Contract
 //!

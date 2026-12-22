@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::URLService: `url` service channel
+//! # LibraryMountain::IPC::WindServiceHandlers::URLService: `url` service channel
 //!
 //! ## Contract
 //!

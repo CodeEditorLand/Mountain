@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::State: native managed-settings state and policy reads
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::State: native managed-settings state and policy reads
 //!
 //! ## Contract
 //!

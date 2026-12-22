@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::CheckMinMajor: Node version warning
+//! # LibraryMountain::ProcessManagement::NodeResolver::CheckMinMajor: Node version warning
 //!
 //! ## Contract
 //!

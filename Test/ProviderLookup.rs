@@ -1,4 +1,4 @@
-//! # Mountain::Test::ProviderLookup: generated ProviderLookup parity test
+//! # LibraryMountain::Test::ProviderLookup: generated ProviderLookup parity test
 //!
 //! ## Contract
 //!
@@ -55,7 +55,7 @@ use std::{
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
-use Mountain::{
+use LibraryMountain::{
 	Environment::LanguageFeatureProvider::ProviderLookup,
 	Generated,
 };
@@ -1101,8 +1101,8 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 			Ok(Handler.Result.to_string())
 		);
 
-		if Mountain::Tile::Known(Handler.Surface) {
-			let Tile = Mountain::Tile::Handle(Handler.Surface, Handler.Args)
+		if LibraryMountain::Tile::Known(Handler.Surface) {
+			let Tile = LibraryMountain::Tile::Handle(Handler.Surface, Handler.Args)
 				.expect("manual tile")
 				.expect("tile result");
 

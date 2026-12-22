@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryVolta: Volta Node probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::TryVolta: Volta Node probe
 //!
 //! ## Contract
 //!

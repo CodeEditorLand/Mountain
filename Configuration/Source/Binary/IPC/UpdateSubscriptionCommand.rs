@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::UpdateSubscriptionCommand: update subscription command
+//! # LibraryMountain::Binary::IPC::UpdateSubscriptionCommand: update subscription command
 //!
 //! ## Contract
 //!

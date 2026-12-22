@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Workbench: workbench configuration handler
+//! # LibraryMountain::IPC::WindServiceHandlers::Configuration::Workbench: workbench configuration handler
 //!
 //! ## Contract
 //!

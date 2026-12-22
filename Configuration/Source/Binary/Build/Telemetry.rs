@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry: compile-time OTLP telemetry settings
+//! # LibraryMountain::Binary::Build::Telemetry: compile-time OTLP telemetry settings
 //!
 //! ## Contract
 //!

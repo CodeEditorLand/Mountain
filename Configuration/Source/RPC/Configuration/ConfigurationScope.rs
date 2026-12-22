@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Configuration::ConfigurationScope: config scope enum
+//! # LibraryMountain::RPC::Configuration::ConfigurationScope: config scope enum
 //!
 //! ## Contract
 //!

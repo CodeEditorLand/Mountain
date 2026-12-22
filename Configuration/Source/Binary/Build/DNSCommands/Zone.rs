@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Zone: static zone snapshot command
+//! # LibraryMountain::Binary::Build::DNSCommands::Zone: static zone snapshot command
 //!
 //! ## Contract
 //!

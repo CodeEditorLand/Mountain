@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::ServiceRegistry: local service registry
+//! # LibraryMountain::Binary::Build::ServiceRegistry: local service registry
 //!
 //! ## Contract
 //!
@@ -120,7 +120,7 @@ impl ServiceRegistry {
 	/// # Examples
 	///
 	/// ```rust
-	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
+	/// # use LibraryMountain::Binary::Build::ServiceRegistry::ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// registry.register(
 	/// 	"code.editor.land".to_string(),
@@ -147,7 +147,7 @@ impl ServiceRegistry {
 	/// # Examples
 	///
 	/// ```rust
-	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
+	/// # use LibraryMountain::Binary::Build::ServiceRegistry::ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// // Register with TLS enabled
 	/// registry.RegisterWithOptions(
@@ -241,7 +241,7 @@ impl ServiceRegistry {
 	/// # Examples
 	///
 	/// ```rust
-	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
+	/// # use LibraryMountain::Binary::Build::ServiceRegistry::ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// let service = registry.lookup("code.editor.land");
 	/// if let Some(svc) = service {

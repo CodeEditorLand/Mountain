@@ -1,4 +1,4 @@
-//! # Mountain::Environment::IPCProvider: IPC provider
+//! # LibraryMountain::Environment::IPCProvider: IPC provider
 //!
 //! ## Contract
 //!

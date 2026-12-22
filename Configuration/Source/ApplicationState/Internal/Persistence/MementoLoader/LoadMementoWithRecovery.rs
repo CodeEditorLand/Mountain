@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadMementoWithRecovery: fallible memento load
+//! # LibraryMountain::ApplicationState::Internal::Persistence::MementoLoader::LoadMementoWithRecovery: fallible memento load
 //!
 //! ## Contract
 //!

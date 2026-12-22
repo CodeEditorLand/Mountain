@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::CreateStatusBarItem: creates a status-bar item
+//! # LibraryMountain::RPC::CocoonService::Window::CreateStatusBarItem: creates a status-bar item
 //!
 //! ## Contract
 //!

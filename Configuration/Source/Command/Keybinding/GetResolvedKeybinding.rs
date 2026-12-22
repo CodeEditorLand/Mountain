@@ -1,4 +1,4 @@
-//! # Mountain::Command::Keybinding::GetResolvedKeybinding: resolved keybindings
+//! # LibraryMountain::Command::Keybinding::GetResolvedKeybinding: resolved keybindings
 //!
 //! ## Contract
 //!

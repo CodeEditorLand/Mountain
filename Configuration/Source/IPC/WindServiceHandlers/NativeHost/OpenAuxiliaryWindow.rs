@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenAuxiliaryWindow: opens an auxiliary window
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::OpenAuxiliaryWindow: opens an auxiliary window
 //!
 //! ## Contract
 //!

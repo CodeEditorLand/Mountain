@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Download: `download:download` wire handler
+//! # LibraryMountain::IPC::WindServiceHandlers::Download: `download:download` wire handler
 //!
 //! ## Contract
 //!

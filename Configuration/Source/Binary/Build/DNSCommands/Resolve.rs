@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Resolve: diagnostic resolve command
+//! # LibraryMountain::Binary::Build::DNSCommands::Resolve: diagnostic resolve command
 //!
 //! ## Contract
 //!

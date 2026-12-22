@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::DispatchMatch: Wind IPC routing table
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch: Wind IPC routing table
 //!
 //! ## Contract
 //!

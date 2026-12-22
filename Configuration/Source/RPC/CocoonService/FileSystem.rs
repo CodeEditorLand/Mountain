@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem: file-system handlers
+//! # LibraryMountain::RPC::CocoonService::FileSystem: file-system handlers
 //!
 //! ## Contract
 //!

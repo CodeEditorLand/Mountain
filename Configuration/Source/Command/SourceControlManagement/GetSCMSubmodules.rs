@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMSubmodules: lists the open repository's submodules
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMSubmodules: lists the open repository's submodules
 //!
 //! ## Contract
 //!

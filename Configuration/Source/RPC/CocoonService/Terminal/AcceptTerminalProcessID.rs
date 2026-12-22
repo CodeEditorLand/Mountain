@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessID: forwards terminal PID
+//! # LibraryMountain::RPC::CocoonService::Terminal::AcceptTerminalProcessID: forwards terminal PID
 //!
 //! ## Contract
 //!

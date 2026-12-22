@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native: native FS atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Native: native FS atoms
 //!
 //! ## Contract
 //!

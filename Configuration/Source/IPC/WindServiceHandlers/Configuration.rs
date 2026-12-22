@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration: config handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Configuration: config handlers
 //!
 //! ## Contract
 //!

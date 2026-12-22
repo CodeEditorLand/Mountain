@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::New: construct an empty sync state
+//! # LibraryMountain::IPC::WindAdvancedSync::New: construct an empty sync state
 //!
 //! ## Contract
 //!

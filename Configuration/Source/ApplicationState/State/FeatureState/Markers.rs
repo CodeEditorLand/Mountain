@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Markers: custom document, status bar and SCM state
+//! # LibraryMountain::ApplicationState::State::FeatureState::Markers: custom document, status bar and SCM state
 //!
 //! ## Contract
 //!

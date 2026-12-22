@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGetMany: bulk read decorations
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::DecorationsGetMany: bulk read decorations
 //!
 //! ## Contract
 //!

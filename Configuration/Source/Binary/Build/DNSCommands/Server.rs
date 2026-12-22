@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Server: server info command
+//! # LibraryMountain::Binary::Build::DNSCommands::Server: server info command
 //!
 //! ## Contract
 //!

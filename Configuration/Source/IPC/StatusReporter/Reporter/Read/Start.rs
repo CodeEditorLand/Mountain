@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Read::Start: start instant
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Read::Start: start instant
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::OutputChannels: output channel table
+//! # LibraryMountain::ApplicationState::State::FeatureState::OutputChannels: output channel table
 //!
 //! ## Contract
 //!

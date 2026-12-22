@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::Readdir: list a directory
+//! # LibraryMountain::RPC::CocoonService::FileSystem::Readdir: list a directory
 //!
 //! ## Contract
 //!

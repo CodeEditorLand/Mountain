@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMResourceChanges: provider resources
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMResourceChanges: provider resources
 //!
 //! ## Contract
 //!

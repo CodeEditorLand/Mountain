@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Commands::Execute: command execution
+//! # LibraryMountain::IPC::WindServiceHandlers::Commands::Execute: command execution
 //!
 //! ## Contract
 //!

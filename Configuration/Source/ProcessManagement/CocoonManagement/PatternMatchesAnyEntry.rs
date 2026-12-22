@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::PatternMatchesAnyEntry: workspace glob predicate
+//! # LibraryMountain::ProcessManagement::CocoonManagement::PatternMatchesAnyEntry: workspace glob predicate
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Services: environment, runtime and service registration
+//! # LibraryMountain::Binary::Main::AppLifecycle::Services: environment, runtime and service registration
 //!
 //! ## Contract
 //!

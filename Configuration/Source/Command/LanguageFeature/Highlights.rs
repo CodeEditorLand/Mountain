@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::Highlights: document-highlights command implementation
+//! # LibraryMountain::Command::LanguageFeature::Highlights: document-highlights command implementation
 //!
 //! ## Contract
 //!

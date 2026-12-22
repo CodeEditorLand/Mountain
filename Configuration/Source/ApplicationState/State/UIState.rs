@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::UIState: pending UI interactions
+//! # LibraryMountain::ApplicationState::State::UIState: pending UI interactions
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog: native dialog handler index
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeDialog: native dialog handler index
 //!
 //! ## Contract
 //!

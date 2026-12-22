@@ -1,4 +1,4 @@
-//! # Mountain::Test::RPC_Route_Gate: generated RPC route gate tests
+//! # LibraryMountain::Test::RPC_Route_Gate: generated RPC route gate tests
 //!
 //! ## Contract
 //!
@@ -47,7 +47,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
-use Mountain::{
+use LibraryMountain::{
 	Generated::{
 		Index::Surfaces::{Row as Surface_Row, SURFACES},
 		RPC::{Dispatch as Dispatch_Row, Gap},

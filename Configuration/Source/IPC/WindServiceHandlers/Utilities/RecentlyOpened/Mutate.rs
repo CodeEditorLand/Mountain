@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Mutate: rewrite
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Mutate: rewrite
 //!
 //! ## Contract
 //!

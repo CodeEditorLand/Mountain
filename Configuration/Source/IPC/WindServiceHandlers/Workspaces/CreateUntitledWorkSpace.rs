@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::CreateUntitledWorkSpace: untitled workspace creation
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspaces::CreateUntitledWorkSpace: untitled workspace creation
 //!
 //! ## Contract
 //!

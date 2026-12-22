@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingLookup: look up one dynamic keybinding
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::KeybindingLookup: look up one dynamic keybinding
 //!
 //! ## Contract
 //!

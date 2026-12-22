@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Sign: HMAC-SHA256 signing channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Sign: HMAC-SHA256 signing channel
 //!
 //! ## Contract
 //!

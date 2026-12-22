@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::SendNotification: fire-and-forget notification
+//! # LibraryMountain::Vine::Client::SendNotification: fire-and-forget notification
 //!
 //! ## Contract
 //!

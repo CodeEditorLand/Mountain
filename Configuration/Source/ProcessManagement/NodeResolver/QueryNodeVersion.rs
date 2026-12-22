@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::QueryNodeVersion: Node version probe
+//! # LibraryMountain::ProcessManagement::NodeResolver::QueryNodeVersion: Node version probe
 //!
 //! ## Contract
 //!

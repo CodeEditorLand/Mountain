@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Architecture: report CPU arch
+//! # LibraryMountain::Binary::IPC::ProcessCommand::Architecture: report CPU arch
 //!
 //! ## Contract
 //!

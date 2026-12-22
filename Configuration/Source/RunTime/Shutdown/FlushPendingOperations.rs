@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown::FlushPendingOperations: pending-request flush
+//! # LibraryMountain::RunTime::Shutdown::FlushPendingOperations: pending-request flush
 //!
 //! ## Contract
 //!

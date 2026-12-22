@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::SCM::UpdateSCMGroup: SCM group resource-state handler
+//! # LibraryMountain::RPC::CocoonService::SCM::UpdateSCMGroup: SCM group resource-state handler
 //!
 //! ## Contract
 //!

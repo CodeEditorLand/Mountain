@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SweepStaleCocoon: pre-boot port sweep
+//! # LibraryMountain::ProcessManagement::CocoonManagement::SweepStaleCocoon: pre-boot port sweep
 //!
 //! ## Contract
 //!

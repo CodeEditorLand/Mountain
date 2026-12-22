@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Window: main window build, reveal and debug hooks
+//! # LibraryMountain::Binary::Main::AppLifecycle::Window: main window build, reveal and debug hooks
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Shim: shim interceptor
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Shim: shim interceptor
 //!
 //! ## Contract
 //!

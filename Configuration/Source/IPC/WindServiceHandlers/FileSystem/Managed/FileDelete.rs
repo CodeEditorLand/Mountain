@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileDelete
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Managed::FileDelete
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server: gRPC server
+//! # LibraryMountain::Vine::Server: gRPC server
 //!
 //! ## Contract
 //!

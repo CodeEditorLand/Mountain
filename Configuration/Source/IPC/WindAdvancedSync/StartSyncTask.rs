@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::StartSyncTask: periodic sync-status tick
+//! # LibraryMountain::IPC::WindAdvancedSync::StartSyncTask: periodic sync-status tick
 //!
 //! ## Contract
 //!

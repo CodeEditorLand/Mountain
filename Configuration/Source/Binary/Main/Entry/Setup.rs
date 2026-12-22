@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Entry::Setup: Tauri setup hook body
+//! # LibraryMountain::Binary::Main::Entry::Setup: Tauri setup hook body
 //!
 //! ## Contract
 //!

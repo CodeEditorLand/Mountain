@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ShowInputBox: input box prompt
+//! # LibraryMountain::RPC::CocoonService::Window::ShowInputBox: input box prompt
 //!
 //! ## Contract
 //!

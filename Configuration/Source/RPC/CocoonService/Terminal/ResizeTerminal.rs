@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::ResizeTerminal: resizes a terminal
+//! # LibraryMountain::RPC::CocoonService::Terminal::ResizeTerminal: resizes a terminal
 //!
 //! ## Contract
 //!

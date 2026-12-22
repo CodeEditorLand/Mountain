@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Grove: Grove service registry commands
+//! # LibraryMountain::IPC::WindServiceHandlers::Grove: Grove service registry commands
 //!
 //! ## Contract
 //!

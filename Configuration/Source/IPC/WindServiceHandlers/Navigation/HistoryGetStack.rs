@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGetStack: history snapshot
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::HistoryGetStack: history snapshot
 //!
 //! ## Contract
 //!

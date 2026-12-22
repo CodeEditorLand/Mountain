@@ -1,4 +1,4 @@
-//! # Mountain::Environment::SearchProvider: `Search::Trait` over `grep-searcher`
+//! # LibraryMountain::Environment::SearchProvider: `Search::Trait` over `grep-searcher`
 //!
 //! ## Contract
 //!

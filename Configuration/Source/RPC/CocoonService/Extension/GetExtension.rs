@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Extension::GetExtension: fetch one extension
+//! # LibraryMountain::RPC::CocoonService::Extension::GetExtension: fetch one extension
 //!
 //! ## Contract
 //!
@@ -6,6 +6,9 @@
 //!   looks up a scanned extension by `extension_id` and projects it into
 //!   `ExtensionInfo` (`id`, `display_name`, `version`, `is_active: true`,
 //!   `extension_path`), defaulting missing fields to the empty string.
+//! - `extension_path` is read through
+//!   `ExtensionDescriptionStateDTO::LocationURI` (accepts the canonical
+//!   `file://` string and legacy object shapes).
 //! - `MUST` report the requested `extension_id` as `ExtensionInfo.id`.
 //! - Refuses an unknown id or a failed lookup by returning no `extension`
 //!   (mechanism: `.ok().flatten()` on `Result<Option<Value>, Common::Enum>`).
@@ -51,7 +54,16 @@ pub async fn Fn(
 	Ok(Response::new(GetExtensionResponse { extension:Found.map(|Value| {
 		ExtensionInfo {
 			display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
-			extension_path:M!(Value |> Key("ExtensionLocation") |> Texted |> Or("") |> Genic),
+			extension_path:
+				crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationOf(
+					&Value,
+				)
+				.and_then(|Location| {
+					crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationURI(
+						Location,
+					)
+				})
+				.unwrap_or_default(),
 			id:Request.extension_id,
 			is_active:true,
 			version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),

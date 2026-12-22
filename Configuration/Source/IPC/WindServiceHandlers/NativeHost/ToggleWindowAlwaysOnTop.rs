@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleWindowAlwaysOnTop: flips the flag
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ToggleWindowAlwaysOnTop: flips the flag
 //!
 //! ## Contract
 //!

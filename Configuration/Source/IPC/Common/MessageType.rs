@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::MessageType: IPC message types
+//! # LibraryMountain::IPC::Common::MessageType: IPC message types
 //!
 //! ## Contract
 //!

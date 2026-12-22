@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteImage: clipboard image write
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteImage: clipboard image write
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::StartDebugging: session start
+//! # LibraryMountain::Environment::DebugProvider::StartDebugging: session start
 //!
 //! ## Contract
 //!

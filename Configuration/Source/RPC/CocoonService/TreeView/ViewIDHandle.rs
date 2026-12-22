@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::TreeView::ViewIDHandle: hashes a view ID
+//! # LibraryMountain::RPC::CocoonService::TreeView::ViewIDHandle: hashes a view ID
 //!
 //! ## Contract
 //!

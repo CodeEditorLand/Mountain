@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Secrets: secret methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Secrets: secret methods
 //!
 //! ## Contract
 //!

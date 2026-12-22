@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::Status: health status command
+//! # LibraryMountain::Binary::Build::DNSCommands::Status: health status command
 //!
 //! ## Contract
 //!

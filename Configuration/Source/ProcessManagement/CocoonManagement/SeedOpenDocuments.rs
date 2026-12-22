@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SeedOpenDocuments: seed open documents
+//! # LibraryMountain::ProcessManagement::CocoonManagement::SeedOpenDocuments: seed open documents
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetProfiles: discover terminal profiles
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetProfiles: discover terminal profiles
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Recovery: state recovery
+//! # LibraryMountain::ApplicationState::Internal::Recovery: state recovery
 //!
 //! ## Contract
 //!

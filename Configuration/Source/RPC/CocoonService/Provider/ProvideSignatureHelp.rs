@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideSignatureHelp: signature help
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideSignatureHelp: signature help
 //!
 //! ## Contract
 //!

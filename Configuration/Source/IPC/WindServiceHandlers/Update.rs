@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update: update channel handler index
+//! # LibraryMountain::IPC::WindServiceHandlers::Update: update channel handler index
 //!
 //! ## Contract
 //!

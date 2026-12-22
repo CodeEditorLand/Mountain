@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Workspace::SaveAll: save all documents
+//! # LibraryMountain::RPC::CocoonService::Workspace::SaveAll: save all documents
 //!
 //! ## Contract
 //!

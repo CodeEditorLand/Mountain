@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Secret::GetSecret: secret retrieval handler
+//! # LibraryMountain::RPC::CocoonService::Secret::GetSecret: secret retrieval handler
 //!
 //! ## Contract
 //!

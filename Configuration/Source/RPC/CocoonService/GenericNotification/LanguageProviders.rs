@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders: provider notifications
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::LanguageProviders: provider notifications
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExternalTerminal: default terminal per platform
+//! # LibraryMountain::IPC::WindServiceHandlers::ExternalTerminal: default terminal per platform
 //!
 //! ## Contract
 //!

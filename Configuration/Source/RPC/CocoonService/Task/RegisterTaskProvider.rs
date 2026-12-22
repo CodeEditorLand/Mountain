@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Task::RegisterTaskProvider: registers a task provider
+//! # LibraryMountain::RPC::CocoonService::Task::RegisterTaskProvider: registers a task provider
 //!
 //! ## Contract
 //!

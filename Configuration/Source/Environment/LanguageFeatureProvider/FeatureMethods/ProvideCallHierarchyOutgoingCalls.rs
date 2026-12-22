@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCallHierarchyOutgoingCalls: lists outgoing calls for a call hierarchy item
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCallHierarchyOutgoingCalls: lists outgoing calls for a call hierarchy item
 //!
 //! ## Contract
 //!

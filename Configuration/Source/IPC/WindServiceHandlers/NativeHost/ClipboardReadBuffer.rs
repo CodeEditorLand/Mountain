@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadBuffer: read clipboard text as bytes
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadBuffer: read clipboard text as bytes
 //!
 //! ## Contract
 //!

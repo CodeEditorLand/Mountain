@@ -1,4 +1,4 @@
-//! # Mountain::Boundary: the product-plane boundary gate
+//! # LibraryMountain::Boundary: the product-plane boundary gate
 //!
 //! ## Contract
 //!

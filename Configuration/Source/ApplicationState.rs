@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState: shared state machine
+//! # LibraryMountain::ApplicationState: shared state machine
 //!
 //! ## Contract
 //!

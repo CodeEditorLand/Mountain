@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::WindConfigurationCommand: Wind desktop config IPC
+//! # LibraryMountain::Binary::IPC::WindConfigurationCommand: Wind desktop config IPC
 //!
 //! ## Contract
 //!

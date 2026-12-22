@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown::Shutdown: shutdown orchestrator
+//! # LibraryMountain::RunTime::Shutdown::Shutdown: shutdown orchestrator
 //!
 //! ## Contract
 //!

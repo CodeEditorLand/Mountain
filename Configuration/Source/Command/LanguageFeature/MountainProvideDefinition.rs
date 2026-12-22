@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideDefinition: definition command
+//! # LibraryMountain::Command::LanguageFeature::MountainProvideDefinition: definition command
 //!
 //! ## Contract
 //!

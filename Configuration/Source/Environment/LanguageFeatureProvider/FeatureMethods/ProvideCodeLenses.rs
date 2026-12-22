@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeLenses: provides code lenses for a document
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeLenses: provides code lenses for a document
 //!
 //! ## Contract
 //!

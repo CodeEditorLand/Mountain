@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry::Constants::Trace: the span filter
+//! # LibraryMountain::Binary::Build::Telemetry::Constants::Trace: the span filter
 //!
 //! ## Contract
 //!

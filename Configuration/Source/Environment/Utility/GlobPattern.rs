@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::GlobPattern: glob pattern extraction
+//! # LibraryMountain::Environment::Utility::GlobPattern: glob pattern extraction
 //!
 //! ## Contract
 //!

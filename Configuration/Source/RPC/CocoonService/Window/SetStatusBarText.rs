@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::SetStatusBarText: updates status-bar text
+//! # LibraryMountain::RPC::CocoonService::Window::SetStatusBarText: updates status-bar text
 //!
 //! ## Contract
 //!

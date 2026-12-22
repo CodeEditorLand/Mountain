@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::TakePID: consume a PID for cancel
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::Shared::TakePID: consume a PID for cancel
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMTags: lists the open repository's tags
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMTags: lists the open repository's tags
 //!
 //! ## Contract
 //!

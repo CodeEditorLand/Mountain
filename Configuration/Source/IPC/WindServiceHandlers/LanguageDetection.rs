@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::LanguageDetection: language detection channel
+//! # LibraryMountain::IPC::WindServiceHandlers::LanguageDetection: language detection channel
 //!
 //! ## Contract
 //!

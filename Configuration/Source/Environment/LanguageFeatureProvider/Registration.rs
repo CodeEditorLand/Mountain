@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::Registration: provider registration and unregistration
+//! # LibraryMountain::Environment::LanguageFeatureProvider::Registration: provider registration and unregistration
 //!
 //! ## Contract
 //!

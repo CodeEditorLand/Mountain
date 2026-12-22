@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Task::TerminateTask: forwards task termination
+//! # LibraryMountain::RPC::CocoonService::Task::TerminateTask: forwards task termination
 //!
 //! ## Contract
 //!

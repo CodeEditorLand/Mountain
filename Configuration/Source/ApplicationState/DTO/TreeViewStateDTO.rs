@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::TreeViewStateDTO: tree-view registration state
+//! # LibraryMountain::ApplicationState::DTO::TreeViewStateDTO: tree-view registration state
 //!
 //! ## Contract
 //!

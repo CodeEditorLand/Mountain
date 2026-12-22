@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowItemInFolder: reveals a path
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ShowItemInFolder: reveals a path
 //!
 //! ## Contract
 //!

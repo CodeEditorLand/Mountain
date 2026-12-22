@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::SendCommand: DAP command forwarding
+//! # LibraryMountain::Environment::DebugProvider::SendCommand: DAP command forwarding
 //!
 //! ## Contract
 //!

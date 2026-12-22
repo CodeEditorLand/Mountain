@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareRename: prepares a rename at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareRename: prepares a rename at a position
 //!
 //! ## Contract
 //!

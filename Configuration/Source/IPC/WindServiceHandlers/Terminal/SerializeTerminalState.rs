@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::SerializeTerminalState: snapshot active terminals
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::SerializeTerminalState: snapshot active terminals
 //!
 //! ## Contract
 //!

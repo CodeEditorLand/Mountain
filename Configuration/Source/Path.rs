@@ -1,4 +1,4 @@
-//! # Mountain::Path: the Source/Generated/Override path scheme
+//! # LibraryMountain::Path: the Source/Generated/Override path scheme
 //!
 //! ## Contract
 //!

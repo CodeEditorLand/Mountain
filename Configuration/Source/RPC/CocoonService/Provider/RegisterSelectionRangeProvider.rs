@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterSelectionRangeProvider: selection-range provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterSelectionRangeProvider: selection-range provider registration
 //!
 //! ## Contract
 //!

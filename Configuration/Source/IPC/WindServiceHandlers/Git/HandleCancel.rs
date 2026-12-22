@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleCancel: cancel a running git operation
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleCancel: cancel a running git operation
 //!
 //! ## Contract
 //!

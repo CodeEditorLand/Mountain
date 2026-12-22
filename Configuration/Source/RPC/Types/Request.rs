@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Types::Request: generic request envelope
+//! # LibraryMountain::RPC::Types::Request: generic request envelope
 //!
 //! ## Contract
 //!

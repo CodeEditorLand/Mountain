@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::PickFolder: picks a folder and navigates
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::PickFolder: picks a folder and navigates
 //!
 //! ## Contract
 //!

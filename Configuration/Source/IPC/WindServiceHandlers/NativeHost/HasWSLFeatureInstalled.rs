@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::HasWSLFeatureInstalled: WSL binary probe
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::HasWSLFeatureInstalled: WSL binary probe
 //!
 //! ## Contract
 //!

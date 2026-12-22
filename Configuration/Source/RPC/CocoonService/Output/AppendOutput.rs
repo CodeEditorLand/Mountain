@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Output::AppendOutput: append to an output channel
+//! # LibraryMountain::RPC::CocoonService::Output::AppendOutput: append to an output channel
 //!
 //! ## Contract
 //!

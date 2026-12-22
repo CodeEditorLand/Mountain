@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::SynchronizeDocuments: document-sync loop
+//! # LibraryMountain::IPC::WindAdvancedSync::SynchronizeDocuments: document-sync loop
 //!
 //! ## Contract
 //!

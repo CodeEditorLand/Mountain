@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::DNSHealthStatus: DNS health snapshot
+//! # LibraryMountain::Binary::Build::DNSCommands::DNSHealthStatus: DNS health snapshot
 //!
 //! ## Contract
 //!

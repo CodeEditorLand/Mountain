@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Debug::TraceLog: the step-tracing macro
+//! # LibraryMountain::Binary::Debug::TraceLog: the step-tracing macro
 //!
 //! ## Contract
 //!

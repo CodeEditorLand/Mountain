@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalSendText: write to a PTY
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::TerminalSendText: write to a PTY
 //!
 //! ## Contract
 //!

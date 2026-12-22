@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesRemoveFolder: remove workspace folders by URI
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkSpacesRemoveFolder: remove workspace folders by URI
 //!
 //! ## Contract
 //!

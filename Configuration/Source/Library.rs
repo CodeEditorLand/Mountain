@@ -1,4 +1,4 @@
-//! # Mountain::Library: native backend for Land
+//! # LibraryMountain::Library: native backend for Land
 //!
 //! ## Contract
 //!

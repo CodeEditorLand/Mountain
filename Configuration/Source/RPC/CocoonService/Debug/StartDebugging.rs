@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Debug::StartDebugging: open a debug session
+//! # LibraryMountain::RPC::CocoonService::Debug::StartDebugging: open a debug session
 //!
 //! ## Contract
 //!

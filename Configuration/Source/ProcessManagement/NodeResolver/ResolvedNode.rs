@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::ResolvedNode: resolved Node result
+//! # LibraryMountain::ProcessManagement::NodeResolver::ResolvedNode: resolved Node result
 //!
 //! ## Contract
 //!

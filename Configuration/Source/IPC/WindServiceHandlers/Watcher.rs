@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Watcher: watcher channel options
+//! # LibraryMountain::IPC::WindServiceHandlers::Watcher: watcher channel options
 //!
 //! ## Contract
 //!

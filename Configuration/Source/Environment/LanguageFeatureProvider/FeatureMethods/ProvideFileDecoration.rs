@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFileDecoration: provides file decoration for a resource URI
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFileDecoration: provides file decoration for a resource URI
 //!
 //! ## Contract
 //!

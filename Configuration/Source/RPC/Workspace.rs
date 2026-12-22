@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Workspace: workspace RPC declarations
+//! # LibraryMountain::RPC::Workspace: workspace RPC declarations
 //!
 //! ## Contract
 //!

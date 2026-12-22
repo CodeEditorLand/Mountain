@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Decorations: the decoration data per document
+//! # LibraryMountain::ApplicationState::State::FeatureState::Decorations: the decoration data per document
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Track::Projection: the derived dispatch model, expanded
+//! # LibraryMountain::Track::Projection: the derived dispatch model, expanded
 //!
 //! ## Contract
 //!

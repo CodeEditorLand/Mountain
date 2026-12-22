@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ChannelServer::Server: the R5 channel server state machine
+//! # LibraryMountain::IPC::ChannelServer::Server: the R5 channel server state machine
 //!
 //! ## Contract
 //!

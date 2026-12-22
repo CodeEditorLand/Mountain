@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TestProvider: `Testing::Trait` controller registry and run routing
+//! # LibraryMountain::Environment::TestProvider: `Testing::Trait` controller registry and run routing
 //!
 //! ## Contract
 //!

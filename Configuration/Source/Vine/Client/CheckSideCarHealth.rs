@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::CheckSideCarHealth: sidecar health check
+//! # LibraryMountain::Vine::Client::CheckSideCarHealth: sidecar health check
 //!
 //! ## Contract
 //!

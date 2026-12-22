@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterHoverProvider: hover provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterHoverProvider: hover provider registration
 //!
 //! ## Contract
 //!

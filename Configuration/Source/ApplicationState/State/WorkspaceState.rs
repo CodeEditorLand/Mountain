@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::WorkspaceState: workspace state namespace
+//! # LibraryMountain::ApplicationState::State::WorkspaceState: workspace state namespace
 //!
 //! ## Contract
 //!

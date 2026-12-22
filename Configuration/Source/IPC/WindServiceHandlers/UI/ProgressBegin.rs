@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ProgressBegin: begin a progress report
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::ProgressBegin: begin a progress report
 //!
 //! ## Contract
 //!

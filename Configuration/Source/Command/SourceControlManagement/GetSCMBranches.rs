@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMBranches: branch list command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMBranches: branch list command
 //!
 //! ## Contract
 //!

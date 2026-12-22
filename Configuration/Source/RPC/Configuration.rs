@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Configuration: configuration RPC service
+//! # LibraryMountain::RPC::Configuration: configuration RPC service
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Entry::Run: Tauri event loop and graceful shutdown
+//! # LibraryMountain::Binary::Main::Entry::Run: Tauri event loop and graceful shutdown
 //!
 //! ## Contract
 //!

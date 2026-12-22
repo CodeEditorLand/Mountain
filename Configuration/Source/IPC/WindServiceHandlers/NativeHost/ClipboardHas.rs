@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardHas: report clipboard presence
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ClipboardHas: report clipboard presence
 //!
 //! ## Contract
 //!

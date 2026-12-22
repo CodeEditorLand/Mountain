@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DiagnosticProvider: diagnostics provider
+//! # LibraryMountain::Environment::DiagnosticProvider: diagnostics provider
 //!
 //! ## Contract
 //!

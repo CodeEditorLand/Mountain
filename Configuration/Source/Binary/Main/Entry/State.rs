@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Entry::State: application state, workspace, scheduler and port
+//! # LibraryMountain::Binary::Main::Entry::State: application state, workspace, scheduler and port
 //!
 //! ## Contract
 //!

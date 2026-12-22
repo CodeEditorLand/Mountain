@@ -1,4 +1,4 @@
-//! # Mountain::Environment::SynchronizationProvider: local user-data snapshot sync
+//! # LibraryMountain::Environment::SynchronizationProvider: local user-data snapshot sync
 //!
 //! ## Contract
 //!

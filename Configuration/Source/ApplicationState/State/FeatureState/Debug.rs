@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Debug: debug session, provider and breakpoint state
+//! # LibraryMountain::ApplicationState::State::FeatureState::Debug: debug session, provider and breakpoint state
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterDefinitionProvider: definition provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterDefinitionProvider: definition provider registration
 //!
 //! ## Contract
 //!

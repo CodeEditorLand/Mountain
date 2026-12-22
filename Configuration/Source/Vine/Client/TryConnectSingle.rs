@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::TryConnectSingle: single connection attempt
+//! # LibraryMountain::Vine::Client::TryConnectSingle: single connection attempt
 //!
 //! ## Contract
 //!

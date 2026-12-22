@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement: sidecar process lifecycle
+//! # LibraryMountain::ProcessManagement: sidecar process lifecycle
 //!
 //! ## Contract
 //!

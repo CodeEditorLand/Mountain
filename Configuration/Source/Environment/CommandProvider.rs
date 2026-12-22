@@ -1,4 +1,4 @@
-//! # Mountain::Environment::CommandProvider: command execution provider
+//! # LibraryMountain::Environment::CommandProvider: command execution provider
 //!
 //! ## Contract
 //!

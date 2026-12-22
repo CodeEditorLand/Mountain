@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::SubscriberCount: active broadcast subscribers
+//! # LibraryMountain::Vine::Client::SubscriberCount: active broadcast subscribers
 //!
 //! ## Contract
 //!

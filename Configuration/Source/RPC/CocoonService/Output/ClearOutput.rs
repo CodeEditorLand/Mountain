@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Output::ClearOutput: clear an output channel
+//! # LibraryMountain::RPC::CocoonService::Output::ClearOutput: clear an output channel
 //!
 //! ## Contract
 //!

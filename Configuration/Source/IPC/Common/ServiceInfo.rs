@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ServiceInfo: service discovery and information
+//! # LibraryMountain::IPC::Common::ServiceInfo: service discovery and information
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterStart: `extensionHostStarter:start` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::StarterStart: `extensionHostStarter:start` handler
 //!
 //! ## Contract
 //!

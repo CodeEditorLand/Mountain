@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::SeverityLevel: issue severity enum
+//! # LibraryMountain::IPC::StatusReporter::SeverityLevel: issue severity enum
 //!
 //! ## Contract
 //!

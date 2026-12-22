@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Workspace::OpenDocument: open a document
+//! # LibraryMountain::RPC::CocoonService::Workspace::OpenDocument: open a document
 //!
 //! ## Contract
 //!

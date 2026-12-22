@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::Stat: inspect path metadata
+//! # LibraryMountain::RPC::CocoonService::FileSystem::Stat: inspect path metadata
 //!
 //! ## Contract
 //!

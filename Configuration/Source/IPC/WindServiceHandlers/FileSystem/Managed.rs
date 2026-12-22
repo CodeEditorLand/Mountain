@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed: managed FS atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Managed: managed FS atoms
 //!
 //! ## Contract
 //!

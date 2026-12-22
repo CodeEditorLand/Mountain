@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideTypeHierarchySupertypes: type supertypes
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideTypeHierarchySupertypes: type supertypes
 //!
 //! ## Contract
 //!

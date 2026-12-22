@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Environment: shell environment
+//! # LibraryMountain::Binary::IPC::ProcessCommand::Environment: shell environment
 //!
 //! ## Contract
 //!

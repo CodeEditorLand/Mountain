@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Tasks: active task execution registry
+//! # LibraryMountain::ApplicationState::State::FeatureState::Tasks: active task execution registry
 //!
 //! ## Contract
 //!

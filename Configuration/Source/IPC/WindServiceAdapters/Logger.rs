@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::Logger: logger resource entry
+//! # LibraryMountain::IPC::WindServiceAdapters::Logger: logger resource entry
 //!
 //! ## Contract
 //!

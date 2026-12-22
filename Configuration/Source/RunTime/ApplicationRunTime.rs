@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::ApplicationRunTime: Echo-backed runtime
+//! # LibraryMountain::RunTime::ApplicationRunTime: Echo-backed runtime
 //!
 //! ## Contract
 //!

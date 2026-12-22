@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterInlayHintsProvider: inlay-hints provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterInlayHintsProvider: inlay-hints provider registration
 //!
 //! ## Contract
 //!

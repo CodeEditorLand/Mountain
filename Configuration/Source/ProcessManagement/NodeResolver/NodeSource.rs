@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::NodeSource: Node probe identity
+//! # LibraryMountain::ProcessManagement::NodeResolver::NodeSource: Node probe identity
 //!
 //! ## Contract
 //!

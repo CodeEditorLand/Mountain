@@ -1,4 +1,4 @@
-//! # Mountain::IPC::URIComponents::StampMidURI: tag a URI payload for revival
+//! # LibraryMountain::IPC::URIComponents::StampMidURI: tag a URI payload for revival
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Test::RouteGenerated: generated Route table parity gate
+//! # LibraryMountain::Test::RouteGenerated: generated Route table parity gate
 //!
 //! ## Contract
 //!
@@ -44,7 +44,7 @@
 	unused_mut
 )]
 
-use Mountain::{
+use LibraryMountain::{
 	Generated::Index::Route::{COUNT, INVARIANTS, ROUTES, Row},
 	Route::{
 		self,

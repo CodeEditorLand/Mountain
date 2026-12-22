@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalOpened: forwards terminal open
+//! # LibraryMountain::RPC::CocoonService::Terminal::AcceptTerminalOpened: forwards terminal open
 //!
 //! ## Contract
 //!

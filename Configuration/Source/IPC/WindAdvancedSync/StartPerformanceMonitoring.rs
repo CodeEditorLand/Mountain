@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindAdvancedSync::StartPerformanceMonitoring: 10 s
+//! # LibraryMountain::IPC::WindAdvancedSync::StartPerformanceMonitoring: 10 s
 //! performance tick
 //!
 //! ## Contract

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::GetInitialState: idle state
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::GetInitialState: idle state
 //!
 //! ## Contract
 //!

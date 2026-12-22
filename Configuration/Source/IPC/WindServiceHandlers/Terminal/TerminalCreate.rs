@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalCreate: spawn a PTY
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::TerminalCreate: spawn a PTY
 //!
 //! ## Contract
 //!

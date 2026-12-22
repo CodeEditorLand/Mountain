@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Arguments: shared channel-argument helpers
+//! # LibraryMountain::IPC::WindServiceHandlers::Arguments: shared channel-argument helpers
 //!
 //! ## Contract
 //!

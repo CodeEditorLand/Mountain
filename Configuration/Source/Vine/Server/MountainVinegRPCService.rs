@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::MountainVinegRPCService: incoming Cocoon calls
+//! # LibraryMountain::Vine::Server::MountainVinegRPCService: incoming Cocoon calls
 //!
 //! ## Contract
 //!

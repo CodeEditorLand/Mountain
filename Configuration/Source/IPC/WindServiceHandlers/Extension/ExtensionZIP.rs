@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionZIP: extension zip and VSIX packaging
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::ExtensionZIP: extension zip and VSIX packaging
 //!
 //! ## Contract
 //!
@@ -117,25 +117,18 @@ fn Add_Directory(
 /// the cache directory or archive cannot be created, or a file cannot be
 /// added.
 pub fn Fn(Extension:&Value) -> Result<Value, String> {
-	let Location = Extension
+	let Source:PathBuf = Extension
 		.get("location")
 		.and_then(|Location| {
-			match Location {
-				Value::String(Path) => Some(Path.clone()),
-
-				Other => {
-					Other
-						.get("path")
-						.and_then(Value::as_str)
-						.map(str::to_string)
-				},
-			}
+			crate::IPC::WindServiceHandlers::Utilities::PathExtraction::Fn(
+				Location,
+			)
+			.ok()
 		})
+		.map(PathBuf::from)
 		.ok_or_else(|| {
 			String::from("extensions:zip requires an extension location")
 		})?;
-
-	let Source = PathBuf::from(&Location);
 
 	if !Source.is_dir() {
 		return Err(format!(

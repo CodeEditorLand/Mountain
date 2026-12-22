@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::WindEnvironmentService: env adapter
+//! # LibraryMountain::IPC::WindServiceAdapters::WindEnvironmentService: env adapter
 //!
 //! ## Contract
 //!

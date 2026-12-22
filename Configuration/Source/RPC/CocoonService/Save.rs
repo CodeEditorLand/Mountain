@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Save: save-participant handler
+//! # LibraryMountain::RPC::CocoonService::Save: save-participant handler
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage: persistent storage handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Storage: persistent storage handlers
 //!
 //! ## Contract
 //!

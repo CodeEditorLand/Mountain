@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::FocusWindow: focus main window
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::FocusWindow: focus main window
 //!
 //! ## Contract
 //!

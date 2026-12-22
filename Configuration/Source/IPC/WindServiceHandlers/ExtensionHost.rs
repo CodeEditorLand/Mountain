@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost: lifecycle handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost: lifecycle handlers
 //!
 //! ## Contract
 //!

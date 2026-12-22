@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Initialization::InitExtensionHost: ingest workspace folders
+//! # LibraryMountain::RPC::CocoonService::Initialization::InitExtensionHost: ingest workspace folders
 //!
 //! ## Contract
 //!

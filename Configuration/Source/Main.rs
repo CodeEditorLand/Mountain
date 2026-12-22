@@ -1,8 +1,8 @@
-//! # Mountain::Main: the binary target's own root
+//! # LibraryMountain::Main: the binary target's own root
 //!
 //! ## Contract
 //!
-//! - `main()`: calls `Mountain::main()` and nothing else.
+//! - `main()`: calls `LibraryMountain::main()` and nothing else.
 //! - `MUST NOT` define a second start-up path: the binary delegates to the
 //!   library entry point.
 //!
@@ -36,4 +36,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-fn main() { Mountain::main(); }
+fn main() { LibraryMountain::main(); }

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionUninstall: `extensions:uninstall` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::ExtensionUninstall: `extensions:uninstall` handler
 //!
 //! ## Contract
 //!
@@ -7,6 +7,9 @@
 //!   drops its registry entry, bumps the `getInstalled` scan generation,
 //!   notifies Cocoon of the removal, emits `sky://extensions/uninstalled` and
 //!   answers `true`.
+//! - The directory is read through `ExtensionDescriptionStateDTO::LocationPath`,
+//!   which accepts the canonical `file://` URL string and legacy
+//!   `{ path }`/`{ external }` objects on every platform.
 //! - Refuses a missing identifier with a `null` no-op, and uninstall/join
 //!   failures with error strings (mechanism: `Result`, `match`).
 //!
@@ -16,7 +19,7 @@
 //!   directory is deleted.
 //! - Emit failures are logged and do not fail the uninstall.
 
-use std::{path::PathBuf, sync::Arc};
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
@@ -78,10 +81,11 @@ pub async fn Fn(
 
 	let InstallDirectory = Descriptor
 		.as_ref()
-		.and_then(
-			|Description| M!(Description.ExtensionLocation |> Key("path") |> Texted),
-		)
-		.map(PathBuf::from);
+		.and_then(|Description| {
+			crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationPath(
+				&Description.ExtensionLocation,
+			)
+		});
 
 	match InstallDirectory.clone() {
 		Some(Directory) => {
@@ -128,7 +132,9 @@ pub async fn Fn(
 		"sky://extensions/uninstalled",
 		json!({
 			"identifier": Identifier,
-			"location": InstallDirectory.as_ref().map(|Value| M!(Value |> Lossy)),
+			"location": InstallDirectory.as_ref().map(|Directory| {
+				crate::IPC::URIComponents::FromFilePath::URL(Directory)
+			}),
 		}),
 	) {
 		Err(Error) => {

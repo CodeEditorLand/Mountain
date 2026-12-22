@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileExists
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Managed::FileExists
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::IPCCommands: IPC command index shim
+//! # LibraryMountain::Binary::Main::IPCCommands: IPC command index shim
 //!
 //! ## Contract
 //!

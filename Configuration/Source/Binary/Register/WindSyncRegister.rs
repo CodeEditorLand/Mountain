@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Register::WindSyncRegister: Wind advanced sync
+//! # LibraryMountain::Binary::Register::WindSyncRegister: Wind advanced sync
 //!
 //! ## Contract
 //!

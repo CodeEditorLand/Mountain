@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Table: process-wide
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionLock::Table: process-wide
 //! extension-lock table
 //!
 //! ## Contract

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::TestProvider::TestResult: per-test outcome record
+//! # LibraryMountain::Environment::TestProvider::TestResult: per-test outcome record
 //!
 //! ## Contract
 //!

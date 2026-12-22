@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Shutdown::RuntimeShutdown: runtime shutdown
+//! # LibraryMountain::Binary::Shutdown::RuntimeShutdown: runtime shutdown
 //!
 //! ## Contract
 //!

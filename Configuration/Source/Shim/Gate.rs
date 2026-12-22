@@ -1,4 +1,4 @@
-//! # Mountain::Shim::Gate: compile-time shim tier gates
+//! # LibraryMountain::Shim::Gate: compile-time shim tier gates
 //!
 //! ## Contract
 //!

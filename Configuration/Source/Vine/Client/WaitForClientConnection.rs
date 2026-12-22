@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::WaitForClientConnection: await handshake
+//! # LibraryMountain::Vine::Client::WaitForClientConnection: await handshake
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO: state DTOs
+//! # LibraryMountain::ApplicationState::DTO: state DTOs
 //!
 //! ## Contract
 //!

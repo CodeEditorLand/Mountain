@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterFoldingRangeProvider: folding-range provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterFoldingRangeProvider: folding-range provider registration
 //!
 //! ## Contract
 //!

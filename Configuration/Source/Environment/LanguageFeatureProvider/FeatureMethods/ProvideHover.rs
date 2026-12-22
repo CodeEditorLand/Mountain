@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideHover: provides hover information at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideHover: provides hover information at a position
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileRenameAtomic
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Native::FileRenameAtomic
 //!
 //! ## Contract
 //!

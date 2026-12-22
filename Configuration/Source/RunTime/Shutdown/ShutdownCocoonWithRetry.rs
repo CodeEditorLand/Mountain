@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown::ShutdownCocoonWithRetry: Cocoon shutdown
+//! # LibraryMountain::RunTime::Shutdown::ShutdownCocoonWithRetry: Cocoon shutdown
 //!
 //! ## Contract
 //!

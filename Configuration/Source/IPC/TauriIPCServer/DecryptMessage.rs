@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::DecryptMessage: verify, open and decode
+//! # LibraryMountain::IPC::TauriIPCServer::DecryptMessage: verify, open and decode
 //! one encrypted IPC envelope
 //!
 //! ## Contract

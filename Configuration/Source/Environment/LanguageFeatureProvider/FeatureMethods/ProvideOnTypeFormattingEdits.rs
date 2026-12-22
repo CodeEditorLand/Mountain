@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideOnTypeFormattingEdits: provides on-type formatting edits
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideOnTypeFormattingEdits: provides on-type formatting edits
 //!
 //! ## Contract
 //!

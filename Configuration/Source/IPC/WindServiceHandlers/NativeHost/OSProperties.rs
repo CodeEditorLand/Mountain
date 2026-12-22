@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSProperties: returns host properties
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::OSProperties: returns host properties
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesAddFolder: append a workspace folder
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkSpacesAddFolder: append a workspace folder
 //!
 //! ## Contract
 //!

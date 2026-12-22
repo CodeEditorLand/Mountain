@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::ExpandHome: home-directory expansion
+//! # LibraryMountain::ProcessManagement::NodeResolver::ExpandHome: home-directory expansion
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::RestoreWebviewPanels: restore persisted panels
+//! # LibraryMountain::ProcessManagement::CocoonManagement::RestoreWebviewPanels: restore persisted panels
 //!
 //! ## Contract
 //!

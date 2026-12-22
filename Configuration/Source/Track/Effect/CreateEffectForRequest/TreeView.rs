@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::TreeView: tree-view methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::TreeView: tree-view methods
 //!
 //! ## Contract
 //!

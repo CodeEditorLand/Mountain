@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentLinks: provides document links for a document
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentLinks: provides document links for a document
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Record::Error: count failure
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Record::Error: count failure
 //!
 //! ## Contract
 //!

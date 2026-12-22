@@ -1,4 +1,4 @@
-//! # Mountain::Shim::SwallowMap: pattern-matching decision engine
+//! # LibraryMountain::Shim::SwallowMap: pattern-matching decision engine
 //!
 //! ## Contract
 //!

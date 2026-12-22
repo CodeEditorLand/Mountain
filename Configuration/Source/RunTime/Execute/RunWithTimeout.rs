@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Execute::RunWithTimeout: timeout-bounded execution
+//! # LibraryMountain::RunTime::Execute::RunWithTimeout: timeout-bounded execution
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Exit: nativeHost exit funnel
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::Exit: nativeHost exit funnel
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideHover: hover content
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideHover: hover content
 //!
 //! ## Contract
 //!

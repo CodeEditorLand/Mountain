@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::MessageType::MessagePriority: priority ladder
+//! # LibraryMountain::IPC::Common::MessageType::MessagePriority: priority ladder
 //!
 //! ## Contract
 //!

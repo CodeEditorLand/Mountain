@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::ReadFile: read a file
+//! # LibraryMountain::RPC::CocoonService::FileSystem::ReadFile: read a file
 //!
 //! ## Contract
 //!

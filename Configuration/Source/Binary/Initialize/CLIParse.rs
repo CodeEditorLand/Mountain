@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Initialize::CLIParse: CLI workspace folder resolution
+//! # LibraryMountain::Binary::Initialize::CLIParse: CLI workspace folder resolution
 //!
 //! ## Contract
 //!

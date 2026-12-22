@@ -1,4 +1,4 @@
-//! # Mountain::Command::LanguageFeature::InvokeProvider: provider invocation helper
+//! # LibraryMountain::Command::LanguageFeature::InvokeProvider: provider invocation helper
 //!
 //! ## Contract
 //!

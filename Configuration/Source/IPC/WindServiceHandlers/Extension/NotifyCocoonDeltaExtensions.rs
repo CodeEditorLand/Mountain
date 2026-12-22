@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions: post-install Cocoon notification
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions: post-install Cocoon notification
 //!
 //! ## Contract
 //!

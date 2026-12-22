@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest: domain effect router
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest: domain effect router
 //!
 //! ## Contract
 //!

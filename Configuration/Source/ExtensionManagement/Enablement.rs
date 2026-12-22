@@ -1,4 +1,4 @@
-//! # Mountain::ExtensionManagement::Enablement: which extensions are turned off
+//! # LibraryMountain::ExtensionManagement::Enablement: which extensions are turned off
 //!
 //! ## Contract
 //!

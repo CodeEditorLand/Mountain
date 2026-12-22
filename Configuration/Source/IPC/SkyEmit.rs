@@ -1,4 +1,4 @@
-//! # Mountain::IPC::SkyEmit: logged Tauri emit wrapper
+//! # LibraryMountain::IPC::SkyEmit: logged Tauri emit wrapper
 //!
 //! ## Contract
 //!

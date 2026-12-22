@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentRangeFormattingProvider: range-formatting provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterDocumentRangeFormattingProvider: range-formatting provider registration
 //!
 //! ## Contract
 //!

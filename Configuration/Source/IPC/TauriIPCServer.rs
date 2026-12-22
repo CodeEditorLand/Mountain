@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer: Mountain<->Wind IPC bridge
+//! # LibraryMountain::IPC::TauriIPCServer: Mountain<->Wind IPC bridge
 //!
 //! ## Contract
 //!

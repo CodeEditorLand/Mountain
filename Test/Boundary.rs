@@ -1,4 +1,4 @@
-//! # Mountain::Test::Boundary: product-plane boundary gate tests
+//! # LibraryMountain::Test::Boundary: product-plane boundary gate tests
 //!
 //! ## Contract
 //!
@@ -36,7 +36,7 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
-use Mountain::{
+use LibraryMountain::{
 	Boundary::{self},
 	Generated::Index::Surfaces::SURFACES,
 };

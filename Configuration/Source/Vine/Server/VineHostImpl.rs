@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::VineHostImpl: renderer emitter and SCM markers
+//! # LibraryMountain::Vine::Server::VineHostImpl: renderer emitter and SCM markers
 //!
 //! ## Contract
 //!

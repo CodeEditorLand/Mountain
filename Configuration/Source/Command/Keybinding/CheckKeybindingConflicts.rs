@@ -1,4 +1,4 @@
-//! # Mountain::Command::Keybinding::CheckKeybindingConflicts: conflict check
+//! # LibraryMountain::Command::Keybinding::CheckKeybindingConflicts: conflict check
 //!
 //! ## Contract
 //!

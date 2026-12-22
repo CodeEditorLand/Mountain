@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::ApplyUpdate: open the installer
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::ApplyUpdate: open the installer
 //!
 //! ## Contract
 //!

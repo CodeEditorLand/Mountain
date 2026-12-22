@@ -1,4 +1,4 @@
-//! # Mountain::Environment::WebviewProvider::Lifecycle: webview panel lifecycle
+//! # LibraryMountain::Environment::WebviewProvider::Lifecycle: webview panel lifecycle
 //!
 //! ## Contract
 //!

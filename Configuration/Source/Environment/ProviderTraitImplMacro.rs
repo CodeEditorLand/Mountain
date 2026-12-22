@@ -1,4 +1,4 @@
-//! # Mountain::Environment::ProviderTraitImplMacro: `impl_provider!` macro
+//! # LibraryMountain::Environment::ProviderTraitImplMacro: `impl_provider!` macro
 //!
 //! ## Contract
 //!

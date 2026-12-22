@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::OutputChannelStateDTO: output channel state
+//! # LibraryMountain::ApplicationState::DTO::OutputChannelStateDTO: output channel state
 //!
 //! ## Contract
 //!

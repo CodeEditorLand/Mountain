@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ChannelServer: R5 vanilla `ChannelServer` over `MountainChannelFrame`
+//! # LibraryMountain::IPC::ChannelServer: R5 vanilla `ChannelServer` over `MountainChannelFrame`
 //!
 //! ## Contract
 //!

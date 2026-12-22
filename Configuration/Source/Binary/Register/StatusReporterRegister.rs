@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Register::StatusReporterRegister: status reporter
+//! # LibraryMountain::Binary::Register::StatusReporterRegister: status reporter
 //!
 //! ## Contract
 //!

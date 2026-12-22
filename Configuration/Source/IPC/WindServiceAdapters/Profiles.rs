@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::Profiles: profile-state slice
+//! # LibraryMountain::IPC::WindServiceAdapters::Profiles: profile-state slice
 //!
 //! ## Contract
 //!

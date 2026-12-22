@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterCompletionItemProvider: completion provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterCompletionItemProvider: completion provider registration
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::HealthCommand::ExtensionHost: extension host health probe
+//! # LibraryMountain::Binary::IPC::HealthCommand::ExtensionHost: extension host health probe
 //!
 //! ## Contract
 //!

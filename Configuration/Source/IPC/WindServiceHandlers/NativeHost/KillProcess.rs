@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::KillProcess: force-kill a process
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::KillProcess: force-kill a process
 //!
 //! ## Contract
 //!

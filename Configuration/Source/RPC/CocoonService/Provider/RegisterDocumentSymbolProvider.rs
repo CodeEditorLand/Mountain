@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentSymbolProvider: document-symbol provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterDocumentSymbolProvider: document-symbol provider registration
 //!
 //! ## Contract
 //!

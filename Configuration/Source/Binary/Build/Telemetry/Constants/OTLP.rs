@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry::Constants::OTLP: the per-tier OTLP switch
+//! # LibraryMountain::Binary::Build::Telemetry::Constants::OTLP: the per-tier OTLP switch
 //!
 //! ## Contract
 //!

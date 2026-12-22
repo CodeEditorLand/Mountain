@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::DownloadUpdate: fetch installer
+//! # LibraryMountain::IPC::WindServiceHandlers::Update::DownloadUpdate: fetch installer
 //!
 //! ## Contract
 //!

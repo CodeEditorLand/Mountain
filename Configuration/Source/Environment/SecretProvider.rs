@@ -1,4 +1,4 @@
-//! # Mountain::Environment::SecretProvider: `Secret::Provider::Trait` over the OS keyring
+//! # LibraryMountain::Environment::SecretProvider: `Secret::Provider::Trait` over the OS keyring
 //!
 //! ## Contract
 //!

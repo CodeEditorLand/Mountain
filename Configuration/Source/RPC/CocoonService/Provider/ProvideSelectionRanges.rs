@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::ProvideSelectionRanges: selection ranges
+//! # LibraryMountain::RPC::CocoonService::Provider::ProvideSelectionRanges: selection ranges
 //!
 //! ## Contract
 //!

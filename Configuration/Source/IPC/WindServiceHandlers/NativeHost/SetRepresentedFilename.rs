@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetRepresentedFilename: title proxy icon
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::SetRepresentedFilename: title proxy icon
 //!
 //! ## Contract
 //!

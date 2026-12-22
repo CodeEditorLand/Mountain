@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Set: one-time userdata directory write
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Set: one-time userdata directory write
 //!
 //! ## Contract
 //!

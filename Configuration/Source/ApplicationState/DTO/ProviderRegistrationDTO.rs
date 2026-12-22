@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::ProviderRegistrationDTO: language feature provider registration
+//! # LibraryMountain::ApplicationState::DTO::ProviderRegistrationDTO: language feature provider registration
 //!
 //! ## Contract
 //!

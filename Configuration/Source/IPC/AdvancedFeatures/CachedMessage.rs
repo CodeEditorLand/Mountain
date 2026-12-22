@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::CachedMessage: TTL cache entry
+//! # LibraryMountain::IPC::AdvancedFeatures::CachedMessage: TTL cache entry
 //!
 //! ## Contract
 //!

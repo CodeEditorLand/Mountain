@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGet: one
+//! # LibraryMountain::IPC::WindServiceHandlers::Extensions::ExtensionsGet: one
 //! extension by id
 //!
 //! ## Contract

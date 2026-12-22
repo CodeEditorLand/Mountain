@@ -1,4 +1,4 @@
-//! # Mountain::Command::Bootstrap: native command registration
+//! # LibraryMountain::Command::Bootstrap: native command registration
 //!
 //! ## Contract
 //!

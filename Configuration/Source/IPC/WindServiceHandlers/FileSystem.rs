@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem: FS handler tiers
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem: FS handler tiers
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::IPCProvider::Queue: offline notification queue
+//! # LibraryMountain::Environment::IPCProvider::Queue: offline notification queue
 //!
 //! ## Contract
 //!

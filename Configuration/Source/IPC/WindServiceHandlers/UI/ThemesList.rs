@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ThemesList: list the built-in color themes
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::ThemesList: list the built-in color themes
 //!
 //! ## Contract
 //!

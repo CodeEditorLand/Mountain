@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Command::ExecuteContributedCommand: command execution
+//! # LibraryMountain::RPC::CocoonService::Command::ExecuteContributedCommand: command execution
 //!
 //! ## Contract
 //!

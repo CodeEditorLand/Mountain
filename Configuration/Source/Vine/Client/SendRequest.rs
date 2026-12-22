@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::SendRequest: request and await a reply
+//! # LibraryMountain::Vine::Client::SendRequest: request and await a reply
 //!
 //! ## Contract
 //!

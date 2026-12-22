@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::NodeResolver::ResolveUncached: Node probe ladder
+//! # LibraryMountain::ProcessManagement::NodeResolver::ResolveUncached: Node probe ladder
 //!
 //! ## Contract
 //!

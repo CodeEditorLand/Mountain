@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::NowNano: wall-clock nanoseconds
+//! # LibraryMountain::IPC::DevLog::NowNano: wall-clock nanoseconds
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareCallHierarchy: prepares a call hierarchy root
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareCallHierarchy: prepares a call hierarchy root
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetMinimumSize: sets minimum window size
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::SetMinimumSize: sets minimum window size
 //!
 //! ## Contract
 //!

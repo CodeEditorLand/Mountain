@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceAdapters::WindServiceAdapter: service factory
+//! # LibraryMountain::IPC::WindServiceAdapters::WindServiceAdapter: service factory
 //!
 //! ## Contract
 //!

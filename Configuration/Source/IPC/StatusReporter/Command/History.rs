@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Command::History: status history command
+//! # LibraryMountain::IPC::StatusReporter::Command::History: status history command
 //!
 //! ## Contract
 //!

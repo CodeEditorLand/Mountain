@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetTitle: sets the main window title
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::SetTitle: sets the main window title
 //!
 //! ## Contract
 //!

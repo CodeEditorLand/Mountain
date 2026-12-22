@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYCreateProcess: id-only reply
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::LocalPTYCreateProcess: id-only reply
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Shutdown::ShutdownWithRecovery: recoverable shutdown
+//! # LibraryMountain::RunTime::Shutdown::ShutdownWithRecovery: recoverable shutdown
 //!
 //! ## Contract
 //!

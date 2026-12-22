@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Vine: Vine gRPC DTO declarations
+//! # LibraryMountain::RPC::Vine: Vine gRPC DTO declarations
 //!
 //! ## Contract
 //!

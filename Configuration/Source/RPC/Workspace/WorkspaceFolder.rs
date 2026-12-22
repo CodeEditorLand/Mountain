@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Workspace::WorkspaceFolder: workspace folder DTO
+//! # LibraryMountain::RPC::Workspace::WorkspaceFolder: workspace folder DTO
 //!
 //! ## Contract
 //!

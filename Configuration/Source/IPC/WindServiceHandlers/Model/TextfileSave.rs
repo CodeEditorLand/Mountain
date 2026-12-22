@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::TextfileSave: acknowledge a text-file save
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::TextfileSave: acknowledge a text-file save
 //!
 //! ## Contract
 //!

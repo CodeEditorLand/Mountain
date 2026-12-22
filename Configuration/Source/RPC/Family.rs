@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Family: the generic `ExtHostRPC/<Shape>/$method` tile
+//! # LibraryMountain::RPC::Family: the generic `ExtHostRPC/<Shape>/$method` tile
 //!
 //! ## Contract
 //!

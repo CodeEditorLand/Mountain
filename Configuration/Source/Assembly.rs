@@ -1,4 +1,4 @@
-//! # Mountain::Assembly: the Mountain Element's Composite assembly
+//! # LibraryMountain::Assembly: the Mountain Element's Composite assembly
 //!
 //! ## Contract
 //!

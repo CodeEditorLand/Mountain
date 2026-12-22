@@ -1,4 +1,4 @@
-//! # Mountain::Track::SideCarRequest: sidecar request dispatcher
+//! # LibraryMountain::Track::SideCarRequest: sidecar request dispatcher
 //!
 //! ## Contract
 //!

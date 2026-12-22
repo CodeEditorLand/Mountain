@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::WorkSpaceFolderStateDTO: workspace folder state
+//! # LibraryMountain::ApplicationState::DTO::WorkSpaceFolderStateDTO: workspace folder state
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::URIComponents::Normalize: coerce a raw field into a
+//! # LibraryMountain::IPC::URIComponents::Normalize: coerce a raw field into a
 //! tagged URI
 //!
 //! ## Contract

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteFindText: clipboard find-text write
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteFindText: clipboard find-text write
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Test::RPC_Dispatch: generated RPC dispatch adapter test
+//! # LibraryMountain::Test::RPC_Dispatch: generated RPC dispatch adapter test
 //!
 //! ## Contract
 //!
@@ -39,7 +39,7 @@
 	unused_mut
 )]
 
-use Mountain::{Generated, RPC::Dispatch};
+use LibraryMountain::{Generated, RPC::Dispatch};
 
 /// A dispatch row must resolve to a handler with the same dispatch row.
 fn Assert_Handler(Outcome:Dispatch::Outcome, Shape:&str, Method:Option<&str>) {

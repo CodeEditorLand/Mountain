@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::MCP: MCP management channels
+//! # LibraryMountain::IPC::WindServiceHandlers::MCP: MCP management channels
 //!
 //! ## Contract
 //!

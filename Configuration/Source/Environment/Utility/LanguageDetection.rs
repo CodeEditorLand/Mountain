@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::LanguageDetection: extension to language identifier
+//! # LibraryMountain::Environment::Utility::LanguageDetection: extension to language identifier
 //!
 //! ## Contract
 //!

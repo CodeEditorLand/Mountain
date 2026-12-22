@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::Router: storage command router
+//! # LibraryMountain::IPC::WindServiceHandlers::Storage::Router: storage command router
 //!
 //! ## Contract
 //!

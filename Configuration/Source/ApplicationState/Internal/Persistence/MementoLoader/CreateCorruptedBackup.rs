@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup: timestamped corrupted memento backup
+//! # LibraryMountain::ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup: timestamped corrupted memento backup
 //!
 //! ## Contract
 //!

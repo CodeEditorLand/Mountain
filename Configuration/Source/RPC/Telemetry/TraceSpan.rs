@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Telemetry::TraceSpan: OTEL span DTO
+//! # LibraryMountain::RPC::Telemetry::TraceSpan: OTEL span DTO
 //!
 //! ## Contract
 //!

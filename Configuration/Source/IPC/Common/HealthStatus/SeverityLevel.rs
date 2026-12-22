@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::HealthStatus::SeverityLevel: severity ladder
+//! # LibraryMountain::IPC::Common::HealthStatus::SeverityLevel: severity ladder
 //!
 //! ## Contract
 //!

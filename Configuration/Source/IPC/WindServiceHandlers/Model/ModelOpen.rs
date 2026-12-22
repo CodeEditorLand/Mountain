@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelOpen: open a text model from disk
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::ModelOpen: open a text model from disk
 //!
 //! ## Contract
 //!

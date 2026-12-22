@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ProcessTunnel: process tunnel methods
+//! # LibraryMountain::IPC::WindServiceHandlers::ProcessTunnel: process tunnel methods
 //!
 //! ## Contract
 //!

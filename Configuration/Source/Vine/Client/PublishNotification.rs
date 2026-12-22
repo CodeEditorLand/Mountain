@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::PublishNotification: fan out one notification
+//! # LibraryMountain::Vine::Client::PublishNotification: fan out one notification
 //!
 //! ## Contract
 //!

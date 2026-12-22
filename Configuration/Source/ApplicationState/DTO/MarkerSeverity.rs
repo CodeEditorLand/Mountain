@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::MarkerSeverity: diagnostic severity levels
+//! # LibraryMountain::ApplicationState::DTO::MarkerSeverity: diagnostic severity levels
 //!
 //! ## Contract
 //!

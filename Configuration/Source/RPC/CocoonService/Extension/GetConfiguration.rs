@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Extension::GetConfiguration: read configuration
+//! # LibraryMountain::RPC::CocoonService::Extension::GetConfiguration: read configuration
 //!
 //! ## Contract
 //!

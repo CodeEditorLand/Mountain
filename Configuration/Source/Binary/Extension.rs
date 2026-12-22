@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Extension: extension startup utilities
+//! # LibraryMountain::Binary::Extension: extension startup utilities
 //!
 //! ## Contract
 //!

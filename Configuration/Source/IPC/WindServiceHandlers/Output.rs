@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output: output channel handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Output: output channel handlers
 //!
 //! ## Contract
 //!

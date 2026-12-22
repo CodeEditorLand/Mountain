@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlineCompletionItems: provides inline completion items at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlineCompletionItems: provides inline completion items at a position
 //!
 //! ## Contract
 //!

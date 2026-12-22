@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot: static root
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot: static root
 //!
 //! ## Contract
 //!

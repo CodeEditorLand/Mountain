@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Reload: snapshots panels and reloads
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::Reload: snapshots panels and reloads
 //!
 //! ## Contract
 //!

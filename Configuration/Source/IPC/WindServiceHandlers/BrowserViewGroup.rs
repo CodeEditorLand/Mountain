@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::BrowserViewGroup: browser view group channel
+//! # LibraryMountain::IPC::WindServiceHandlers::BrowserViewGroup: browser view group channel
 //!
 //! ## Contract
 //!

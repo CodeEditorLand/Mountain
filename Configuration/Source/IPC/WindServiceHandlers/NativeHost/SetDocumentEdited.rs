@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetDocumentEdited: marks the title edited
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::SetDocumentEdited: marks the title edited
 //!
 //! ## Contract
 //!

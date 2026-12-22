@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::CreateWebviewPanel: creates a webview panel
+//! # LibraryMountain::RPC::CocoonService::Window::CreateWebviewPanel: creates a webview panel
 //!
 //! ## Contract
 //!

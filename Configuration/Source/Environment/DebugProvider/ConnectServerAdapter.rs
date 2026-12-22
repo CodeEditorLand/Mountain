@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::ConnectServerAdapter: TCP adapter
+//! # LibraryMountain::Environment::DebugProvider::ConnectServerAdapter: TCP adapter
 //!
 //! ## Contract
 //!

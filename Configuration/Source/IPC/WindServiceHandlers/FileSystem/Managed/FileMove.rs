@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileMove
+//! # LibraryMountain::IPC::WindServiceHandlers::FileSystem::Managed::FileMove
 //!
 //! ## Contract
 //!

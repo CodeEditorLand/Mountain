@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsIsActive: report whether an extension is present
+//! # LibraryMountain::IPC::WindServiceHandlers::Extensions::ExtensionsIsActive: report whether an extension is present
 //!
 //! ## Contract
 //!

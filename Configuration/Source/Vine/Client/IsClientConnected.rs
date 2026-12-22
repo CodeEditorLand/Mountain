@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::IsClientConnected: is a sidecar connected
+//! # LibraryMountain::Vine::Client::IsClientConnected: is a sidecar connected
 //!
 //! ## Contract
 //!

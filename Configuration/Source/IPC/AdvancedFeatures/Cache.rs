@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::Cache: cache statistics command
+//! # LibraryMountain::IPC::AdvancedFeatures::Cache: cache statistics command
 //!
 //! ## Contract
 //!

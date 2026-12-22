@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::UserInterface: UI methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::UserInterface: UI methods
 //!
 //! ## Contract
 //!

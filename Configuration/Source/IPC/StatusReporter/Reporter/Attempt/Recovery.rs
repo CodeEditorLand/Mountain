@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Attempt::Recovery: restart bridge
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Attempt::Recovery: restart bridge
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::TestResults: test result channel
+//! # LibraryMountain::IPC::WindServiceHandlers::TestResults: test result channel
 //!
 //! ## Contract
 //!

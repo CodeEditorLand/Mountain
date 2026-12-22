@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::State: composite feature state
+//! # LibraryMountain::ApplicationState::State::FeatureState::State: composite feature state
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI: schema index for UI IPC handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::UI: schema index for UI IPC handlers
 //!
 //! ## Contract
 //!

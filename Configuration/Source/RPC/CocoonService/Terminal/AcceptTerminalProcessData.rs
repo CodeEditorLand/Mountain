@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessData: forwards terminal output
+//! # LibraryMountain::RPC::CocoonService::Terminal::AcceptTerminalProcessData: forwards terminal output
 //!
 //! ## Contract
 //!

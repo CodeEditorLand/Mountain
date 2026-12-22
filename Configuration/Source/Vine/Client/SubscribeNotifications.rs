@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::SubscribeNotifications: subscribe to fan-out
+//! # LibraryMountain::Vine::Client::SubscribeNotifications: subscribe to fan-out
 //!
 //! ## Contract
 //!

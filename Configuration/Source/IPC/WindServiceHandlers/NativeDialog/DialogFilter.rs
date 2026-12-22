@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog::DialogFilter: dialog filter entry
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeDialog::DialogFilter: dialog filter entry
 //!
 //! ## Contract
 //!

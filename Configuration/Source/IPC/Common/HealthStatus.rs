@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::HealthStatus: health monitoring
+//! # LibraryMountain::IPC::Common::HealthStatus: health monitoring
 //!
 //! ## Contract
 //!

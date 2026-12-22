@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::ExtensionState::State: composite extension state
+//! # LibraryMountain::ApplicationState::State::ExtensionState::State: composite extension state
 //!
 //! ## Contract
 //!

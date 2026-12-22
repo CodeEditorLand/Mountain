@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::TreeViews: tree view table
+//! # LibraryMountain::ApplicationState::State::FeatureState::TreeViews: tree view table
 //!
 //! ## Contract
 //!

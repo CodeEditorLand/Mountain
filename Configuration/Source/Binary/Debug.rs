@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Debug: debug tracing infrastructure
+//! # LibraryMountain::Binary::Debug: debug tracing infrastructure
 //!
 //! ## Contract
 //!

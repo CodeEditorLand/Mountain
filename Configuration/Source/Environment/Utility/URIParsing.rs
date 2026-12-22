@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::URIParsing: wire URI parsing
+//! # LibraryMountain::Environment::Utility::URIParsing: wire URI parsing
 //!
 //! ## Contract
 //!

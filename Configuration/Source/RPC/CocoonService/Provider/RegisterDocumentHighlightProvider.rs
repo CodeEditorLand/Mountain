@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentHighlightProvider: document-highlight provider registration
+//! # LibraryMountain::RPC::CocoonService::Provider::RegisterDocumentHighlightProvider: document-highlight provider registration
 //!
 //! ## Contract
 //!

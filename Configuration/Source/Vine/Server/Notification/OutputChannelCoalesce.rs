@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::Notification::OutputChannelCoalesce
+//! # LibraryMountain::Vine::Server::Notification::OutputChannelCoalesce
 //!
 //! ## Contract
 //!

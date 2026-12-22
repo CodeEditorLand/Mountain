@@ -1,4 +1,4 @@
-//! # Mountain::Test::FeatureGates: Cargo feature honesty gate
+//! # LibraryMountain::Test::FeatureGates: Cargo feature honesty gate
 //!
 //! ## Contract
 //!

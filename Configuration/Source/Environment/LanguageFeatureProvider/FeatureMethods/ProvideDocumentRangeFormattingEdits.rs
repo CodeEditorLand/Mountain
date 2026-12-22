@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentRangeFormattingEdits: provides range formatting edits
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentRangeFormattingEdits: provides range formatting edits
 //!
 //! ## Contract
 //!

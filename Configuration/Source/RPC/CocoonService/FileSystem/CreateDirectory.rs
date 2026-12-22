@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::CreateDirectory: make a directory
+//! # LibraryMountain::RPC::CocoonService::FileSystem::CreateDirectory: make a directory
 //!
 //! ## Contract
 //!

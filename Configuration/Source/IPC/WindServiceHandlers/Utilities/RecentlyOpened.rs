@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened: recent list
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened: recent list
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Cocoon: Cocoon bridge atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::Cocoon: Cocoon bridge atoms
 //!
 //! ## Contract
 //!

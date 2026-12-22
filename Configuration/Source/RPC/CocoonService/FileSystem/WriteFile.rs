@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::WriteFile: write a file
+//! # LibraryMountain::RPC::CocoonService::FileSystem::WriteFile: write a file
 //!
 //! ## Contract
 //!

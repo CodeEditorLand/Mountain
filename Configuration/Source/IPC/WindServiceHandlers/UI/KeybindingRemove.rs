@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingRemove: remove dynamic keybindings for a command
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::KeybindingRemove: remove dynamic keybindings for a command
 //!
 //! ## Contract
 //!

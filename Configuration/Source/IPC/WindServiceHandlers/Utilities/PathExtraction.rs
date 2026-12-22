@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::PathExtraction: path decode
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::PathExtraction: path decode
 //!
 //! ## Contract
 //!

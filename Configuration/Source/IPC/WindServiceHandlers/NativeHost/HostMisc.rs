@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::HostMisc: remaining nativeHost atoms
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::HostMisc: remaining nativeHost atoms
 //!
 //! ## Contract
 //!

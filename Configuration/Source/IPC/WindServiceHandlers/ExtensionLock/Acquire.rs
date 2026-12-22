@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Acquire: `extensionLock:acquire` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionLock::Acquire: `extensionLock:acquire` handler
 //!
 //! ## Contract
 //!

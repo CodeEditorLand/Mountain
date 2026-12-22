@@ -1,4 +1,4 @@
-//! # Mountain::Binary: application startup layer
+//! # LibraryMountain::Binary: application startup layer
 //!
 //! ## Contract
 //!

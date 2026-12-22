@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Processes: child-process RPC placeholder
+//! # LibraryMountain::RPC::Processes: child-process RPC placeholder
 //!
 //! ## Contract
 //!

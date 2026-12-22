@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Shutdown: graceful shutdown sequences
+//! # LibraryMountain::Binary::Shutdown: graceful shutdown sequences
 //!
 //! ## Contract
 //!

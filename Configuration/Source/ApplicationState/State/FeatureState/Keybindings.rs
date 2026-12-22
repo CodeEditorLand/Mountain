@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::Keybindings: the registered keybindings
+//! # LibraryMountain::ApplicationState::State::FeatureState::Keybindings: the registered keybindings
 //!
 //! ## Contract
 //!

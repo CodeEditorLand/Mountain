@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::ServiceInfo::ServiceInfo: service descriptor
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceInfo: service descriptor
 //!
 //! ## Contract
 //!

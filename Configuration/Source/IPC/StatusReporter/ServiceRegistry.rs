@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::ServiceRegistry: service discovery registry
+//! # LibraryMountain::IPC::StatusReporter::ServiceRegistry: service discovery registry
 //!
 //! ## Contract
 //!

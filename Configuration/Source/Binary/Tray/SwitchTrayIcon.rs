@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Tray::SwitchTrayIcon: tray icon theme switch
+//! # LibraryMountain::Binary::Tray::SwitchTrayIcon: tray icon theme switch
 //!
 //! ## Contract
 //!

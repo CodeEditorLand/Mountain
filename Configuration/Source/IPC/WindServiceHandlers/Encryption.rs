@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption: secret encryption handlers
+//! # LibraryMountain::IPC::WindServiceHandlers::Encryption: secret encryption handlers
 //!
 //! ## Contract
 //!

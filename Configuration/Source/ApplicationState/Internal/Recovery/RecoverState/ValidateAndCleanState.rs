@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::ValidateAndCleanState: filter invalid state entries
+//! # LibraryMountain::ApplicationState::Internal::Recovery::RecoverState::ValidateAndCleanState: filter invalid state entries
 //!
 //! ## Contract
 //!

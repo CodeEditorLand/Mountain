@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry::Constants: build-time telemetry settings
+//! # LibraryMountain::Binary::Build::Telemetry::Constants: build-time telemetry settings
 //!
 //! ## Contract
 //!

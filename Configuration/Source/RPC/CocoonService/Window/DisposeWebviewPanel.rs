@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::DisposeWebviewPanel: emits webview disposal
+//! # LibraryMountain::RPC::CocoonService::Window::DisposeWebviewPanel: emits webview disposal
 //!
 //! ## Contract
 //!

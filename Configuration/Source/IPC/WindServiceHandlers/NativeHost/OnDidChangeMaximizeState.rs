@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OnDidChangeMaximizeState: maximize bridge
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::OnDidChangeMaximizeState: maximize bridge
 //!
 //! ## Contract
 //!

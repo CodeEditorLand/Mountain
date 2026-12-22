@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Telemetry::Constants::Endpoint: the OTLP collector endpoint
+//! # LibraryMountain::Binary::Build::Telemetry::Constants::Endpoint: the OTLP collector endpoint
 //!
 //! ## Contract
 //!

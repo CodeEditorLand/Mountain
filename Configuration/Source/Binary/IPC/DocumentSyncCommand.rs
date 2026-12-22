@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::DocumentSyncCommand: document sync commands
+//! # LibraryMountain::Binary::IPC::DocumentSyncCommand: document sync commands
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Search::SearchRouter: search command router
+//! # LibraryMountain::IPC::WindServiceHandlers::Search::SearchRouter: search command router
 //!
 //! ## Contract
 //!

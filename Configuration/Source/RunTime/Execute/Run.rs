@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Execute::Run: direct effect execution
+//! # LibraryMountain::RunTime::Execute::Run: direct effect execution
 //!
 //! ## Contract
 //!

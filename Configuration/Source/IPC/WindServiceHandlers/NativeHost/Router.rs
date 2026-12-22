@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Router: routes nativeHost commands
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::Router: routes nativeHost commands
 //!
 //! ## Contract
 //!

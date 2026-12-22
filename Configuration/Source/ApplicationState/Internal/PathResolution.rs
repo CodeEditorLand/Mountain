@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::PathResolution: memento path resolution
+//! # LibraryMountain::ApplicationState::Internal::PathResolution: memento path resolution
 //!
 //! ## Contract
 //!

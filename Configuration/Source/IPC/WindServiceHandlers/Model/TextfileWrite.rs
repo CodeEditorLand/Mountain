@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::TextfileWrite: write a text file to disk
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::TextfileWrite: write a text file to disk
 //!
 //! ## Contract
 //!

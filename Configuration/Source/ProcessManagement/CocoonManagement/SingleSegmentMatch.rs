@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SingleSegmentMatch: single-segment glob
+//! # LibraryMountain::ProcessManagement::CocoonManagement::SingleSegmentMatch: single-segment glob
 //!
 //! ## Contract
 //!

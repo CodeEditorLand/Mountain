@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::MessageType::IPCCommand: command request envelope
+//! # LibraryMountain::IPC::Common::MessageType::IPCCommand: command request envelope
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Cocoon::ExtensionHostMessage: relay
+//! # LibraryMountain::IPC::WindServiceHandlers::Cocoon::ExtensionHostMessage: relay
 //!
 //! ## Contract
 //!

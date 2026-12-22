@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryClear: clear navigation history
+//! # LibraryMountain::IPC::WindServiceHandlers::Navigation::HistoryClear: clear navigation history
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDefinition: provides definition locations at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDefinition: provides definition locations at a position
 //!
 //! ## Contract
 //!

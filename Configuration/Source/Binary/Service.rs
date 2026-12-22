@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Service: external service startup
+//! # LibraryMountain::Binary::Service: external service startup
 //!
 //! ## Contract
 //!

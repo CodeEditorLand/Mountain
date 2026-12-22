@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::CocoonManagement::FireWorkSpaceContainsEvents: workspace activation events
+//! # LibraryMountain::ProcessManagement::CocoonManagement::FireWorkSpaceContainsEvents: workspace activation events
 //!
 //! ## Contract
 //!

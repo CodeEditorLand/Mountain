@@ -1,4 +1,4 @@
-//! # Mountain::Command::Relay: the UI-side command bridge capability
+//! # LibraryMountain::Command::Relay: the UI-side command bridge capability
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevListCount: count commits in a range
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleRevListCount: count commits in a range
 //!
 //! ## Contract
 //!

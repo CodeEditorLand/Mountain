@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::DNSCommands::ZoneRecord: single zone record DTO
+//! # LibraryMountain::Binary::Build::DNSCommands::ZoneRecord: single zone record DTO
 //!
 //! ## Contract
 //!

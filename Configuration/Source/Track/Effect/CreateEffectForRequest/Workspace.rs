@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Workspace: workspace methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Workspace: workspace methods
 //!
 //! ## Contract
 //!

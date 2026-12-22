@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::MoveItemToTrash: move path to OS trash
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::MoveItemToTrash: move path to OS trash
 //!
 //! ## Contract
 //!

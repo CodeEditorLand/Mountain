@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client::ConnectToSideCar: connect to a sidecar
+//! # LibraryMountain::Vine::Client::ConnectToSideCar: connect to a sidecar
 //!
 //! ## Contract
 //!

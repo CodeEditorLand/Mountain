@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Debug::RegisterDebugAdapter: register a debug adapter
+//! # LibraryMountain::RPC::CocoonService::Debug::RegisterDebugAdapter: register a debug adapter
 //!
 //! ## Contract
 //!

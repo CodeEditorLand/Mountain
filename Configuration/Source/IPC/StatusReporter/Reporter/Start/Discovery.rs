@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Start::Discovery: discovery loop
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Start::Discovery: discovery loop
 //!
 //! ## Contract
 //!

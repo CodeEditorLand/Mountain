@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetFolders: list workspace folders
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::WorkSpacesGetFolders: list workspace folders
 //!
 //! ## Contract
 //!

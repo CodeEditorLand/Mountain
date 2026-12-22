@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Process: report PID
+//! # LibraryMountain::Binary::IPC::ProcessCommand::Process: report PID
 //!
 //! ## Contract
 //!

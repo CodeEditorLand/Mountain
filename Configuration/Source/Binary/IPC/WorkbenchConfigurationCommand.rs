@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::WorkbenchConfigurationCommand: workbench config IPC
+//! # LibraryMountain::Binary::IPC::WorkbenchConfigurationCommand: workbench config IPC
 //!
 //! ## Contract
 //!

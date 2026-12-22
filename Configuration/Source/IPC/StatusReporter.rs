@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter: IPC status observability
+//! # LibraryMountain::IPC::StatusReporter: IPC status observability
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Output::ShowOutput: output channel display
+//! # LibraryMountain::RPC::CocoonService::Output::ShowOutput: output channel display
 //!
 //! ## Contract
 //!

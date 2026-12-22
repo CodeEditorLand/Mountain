@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common::MessageType::IPCResponse: response envelope
+//! # LibraryMountain::IPC::Common::MessageType::IPCResponse: response envelope
 //!
 //! ## Contract
 //!

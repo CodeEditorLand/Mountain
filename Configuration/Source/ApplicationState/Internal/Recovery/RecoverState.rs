@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState: recovery primitives
+//! # LibraryMountain::ApplicationState::Internal::Recovery::RecoverState: recovery primitives
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities: shared handler utilities
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities: shared handler utilities
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Path: file path
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Path: file path
 //!
 //! ## Contract
 //!

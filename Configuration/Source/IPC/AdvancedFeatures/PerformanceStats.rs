@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::PerformanceStats
+//! # LibraryMountain::IPC::AdvancedFeatures::PerformanceStats
 //!
 //! ## Contract
 //!

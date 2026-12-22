@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Debug: DAP placeholder
+//! # LibraryMountain::RPC::Debug: DAP placeholder
 //!
 //! ## Contract
 //!

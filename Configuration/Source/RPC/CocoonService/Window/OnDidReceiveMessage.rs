@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::OnDidReceiveMessage: forwards webview messages
+//! # LibraryMountain::RPC::CocoonService::Window::OnDidReceiveMessage: forwards webview messages
 //!
 //! ## Contract
 //!

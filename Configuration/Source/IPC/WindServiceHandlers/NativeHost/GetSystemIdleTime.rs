@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleTime: system idle time
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleTime: system idle time
 //!
 //! ## Contract
 //!

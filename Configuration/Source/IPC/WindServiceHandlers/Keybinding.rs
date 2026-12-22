@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Keybinding: dispatch keybinding wire methods
+//! # LibraryMountain::IPC::WindServiceHandlers::Keybinding: dispatch keybinding wire methods
 //!
 //! ## Contract
 //!

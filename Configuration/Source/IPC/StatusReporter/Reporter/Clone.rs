@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Clone: shared handle clone
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Clone: shared handle clone
 //!
 //! ## Contract
 //!

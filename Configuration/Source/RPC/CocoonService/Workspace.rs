@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Workspace: workspace handlers
+//! # LibraryMountain::RPC::CocoonService::Workspace: workspace handlers
 //!
 //! ## Contract
 //!

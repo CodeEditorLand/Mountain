@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Command::ServiceInfo: lookup
+//! # LibraryMountain::IPC::StatusReporter::Command::ServiceInfo: lookup
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider: debug provider facade
+//! # LibraryMountain::Environment::DebugProvider: debug provider facade
 //!
 //! ## Contract
 //!

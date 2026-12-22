@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog: tag-filtered dev logging
+//! # LibraryMountain::IPC::DevLog: tag-filtered dev logging
 //!
 //! ## Contract
 //!

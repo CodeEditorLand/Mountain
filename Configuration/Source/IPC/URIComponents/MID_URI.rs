@@ -1,4 +1,4 @@
-//! # Mountain::IPC::URIComponents::MID_URI: `MarshalledID.URI` value
+//! # LibraryMountain::IPC::URIComponents::MID_URI: `MarshalledID.URI` value
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYResize: resize a PTY
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::LocalPTYResize: resize a PTY
 //!
 //! ## Contract
 //!

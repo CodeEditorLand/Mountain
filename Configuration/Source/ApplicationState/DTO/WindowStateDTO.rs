@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::WindowStateDTO: main-window state
+//! # LibraryMountain::ApplicationState::DTO::WindowStateDTO: main-window state
 //!
 //! ## Contract
 //!

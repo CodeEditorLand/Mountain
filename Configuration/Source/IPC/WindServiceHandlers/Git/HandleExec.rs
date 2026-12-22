@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleExec: run arbitrary git argv
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleExec: run arbitrary git argv
 //!
 //! ## Contract
 //!

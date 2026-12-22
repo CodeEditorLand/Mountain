@@ -1,4 +1,4 @@
-//! # Mountain::Track::UIRequest: UI request result handler
+//! # LibraryMountain::Track::UIRequest: UI request result handler
 //!
 //! ## Contract
 //!

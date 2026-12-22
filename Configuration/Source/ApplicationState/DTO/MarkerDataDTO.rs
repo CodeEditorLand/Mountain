@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::MarkerDataDTO: diagnostic marker
+//! # LibraryMountain::ApplicationState::DTO::MarkerDataDTO: diagnostic marker
 //!
 //! ## Contract
 //!

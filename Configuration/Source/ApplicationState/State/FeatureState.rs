@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState: feature state slices
+//! # LibraryMountain::ApplicationState::State::FeatureState: feature state slices
 //!
 //! ## Contract
 //!

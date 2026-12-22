@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowOpenDialog: delegates to NativeDialog
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ShowOpenDialog: delegates to NativeDialog
 //!
 //! ## Contract
 //!

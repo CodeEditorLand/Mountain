@@ -1,4 +1,4 @@
-//! # Mountain::IPC::AdvancedFeatures::InitializeAdvancedFeatures: bootstrap
+//! # LibraryMountain::IPC::AdvancedFeatures::InitializeAdvancedFeatures: bootstrap
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::HealthMonitor: health snapshot
+//! # LibraryMountain::IPC::StatusReporter::HealthMonitor: health snapshot
 //!
 //! ## Contract
 //!

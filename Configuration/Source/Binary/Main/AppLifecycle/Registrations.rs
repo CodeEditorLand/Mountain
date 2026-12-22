@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::AppLifecycle::Registrations: tray, command and IPC server registration
+//! # LibraryMountain::Binary::Main::AppLifecycle::Registrations: tray, command and IPC server registration
 //!
 //! ## Contract
 //!

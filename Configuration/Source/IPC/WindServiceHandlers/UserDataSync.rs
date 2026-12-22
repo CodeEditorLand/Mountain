@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UserDataSync: user data sync channels
+//! # LibraryMountain::IPC::WindServiceHandlers::UserDataSync: user data sync channels
 //!
 //! ## Contract
 //!

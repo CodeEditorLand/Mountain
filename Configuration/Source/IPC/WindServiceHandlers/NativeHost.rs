@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost: native OS handler index
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost: native OS handler index
 //!
 //! ## Contract
 //!

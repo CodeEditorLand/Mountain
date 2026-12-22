@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideWorkSpaceSymbols: provides workspace symbols for a query
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideWorkSpaceSymbols: provides workspace symbols for a query
 //!
 //! ## Contract
 //!

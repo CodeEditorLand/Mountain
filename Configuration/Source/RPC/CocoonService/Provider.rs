@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider: language-feature handler modules
+//! # LibraryMountain::RPC::CocoonService::Provider: language-feature handler modules
 //!
 //! ## Contract
 //!

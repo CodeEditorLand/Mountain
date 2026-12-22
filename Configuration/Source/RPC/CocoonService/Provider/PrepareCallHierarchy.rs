@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Provider::PrepareCallHierarchy: call-hierarchy root
+//! # LibraryMountain::RPC::CocoonService::Provider::PrepareCallHierarchy: call-hierarchy root
 //!
 //! ## Contract
 //!

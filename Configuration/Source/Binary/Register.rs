@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Register: startup registration steps
+//! # LibraryMountain::Binary::Register: startup registration steps
 //!
 //! ## Contract
 //!

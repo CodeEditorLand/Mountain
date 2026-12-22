@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Memory: process memory probe
+//! # LibraryMountain::Binary::IPC::ProcessCommand::Memory: process memory probe
 //!
 //! ## Contract
 //!

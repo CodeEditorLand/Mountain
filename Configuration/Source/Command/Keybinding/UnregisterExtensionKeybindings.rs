@@ -1,4 +1,4 @@
-//! # Mountain::Command::Keybinding::UnregisterExtensionKeybindings: extension keybindings
+//! # LibraryMountain::Command::Keybinding::UnregisterExtensionKeybindings: extension keybindings
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::RPCRangeDTO: line/column range
+//! # LibraryMountain::ApplicationState::DTO::RPCRangeDTO: line/column range
 //!
 //! ## Contract
 //!

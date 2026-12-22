@@ -1,4 +1,4 @@
-//! # Mountain::Track::Evaluate: one derived predicate against one method name
+//! # LibraryMountain::Track::Evaluate: one derived predicate against one method name
 //!
 //! ## Contract
 //!

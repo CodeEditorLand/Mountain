@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Tray::EnableTray: tray initialisation
+//! # LibraryMountain::Binary::Tray::EnableTray: tray initialisation
 //!
 //! ## Contract
 //!

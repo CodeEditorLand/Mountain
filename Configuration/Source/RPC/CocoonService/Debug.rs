@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Debug: debug-session handlers
+//! # LibraryMountain::RPC::CocoonService::Debug: debug-session handlers
 //!
 //! ## Contract
 //!

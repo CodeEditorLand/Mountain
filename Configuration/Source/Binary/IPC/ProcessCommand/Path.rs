@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Path: report executable path
+//! # LibraryMountain::Binary::IPC::ProcessCommand::Path: report executable path
 //!
 //! ## Contract
 //!

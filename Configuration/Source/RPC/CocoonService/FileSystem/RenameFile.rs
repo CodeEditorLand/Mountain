@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::FileSystem::RenameFile: rename a path
+//! # LibraryMountain::RPC::CocoonService::FileSystem::RenameFile: rename a path
 //!
 //! ## Contract
 //!

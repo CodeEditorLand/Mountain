@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideTypeHierarchySubtypes: lists subtypes for a type hierarchy item
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideTypeHierarchySubtypes: lists subtypes for a type hierarchy item
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::TauriIPCServer::SendMessage: queue or emit one IPC
+//! # LibraryMountain::IPC::TauriIPCServer::SendMessage: queue or emit one IPC
 //! message
 //!
 //! ## Contract

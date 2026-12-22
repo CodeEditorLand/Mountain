@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::DTO::DocumentStateDTO: in-memory text document state
+//! # LibraryMountain::ApplicationState::DTO::DocumentStateDTO: in-memory text document state
 //!
 //! ## Contract
 //!

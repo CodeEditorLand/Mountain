@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::ConnectPipeServerAdapter: pipe
+//! # LibraryMountain::Environment::DebugProvider::ConnectPipeServerAdapter: pipe
 //!
 //! ## Contract
 //!

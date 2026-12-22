@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters: parse dialog filter options
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters: parse dialog filter options
 //!
 //! ## Contract
 //!

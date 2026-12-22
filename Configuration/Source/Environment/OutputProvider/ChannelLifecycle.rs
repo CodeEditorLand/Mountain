@@ -1,4 +1,4 @@
-//! # Mountain::Environment::OutputProvider::ChannelLifecycle: output channel creation and disposal
+//! # LibraryMountain::Environment::OutputProvider::ChannelLifecycle: output channel creation and disposal
 //!
 //! ## Contract
 //!

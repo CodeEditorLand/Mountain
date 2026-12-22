@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsSet: store one decoration
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::DecorationsSet: store one decoration
 //!
 //! ## Contract
 //!

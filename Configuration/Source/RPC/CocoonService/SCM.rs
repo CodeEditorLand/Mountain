@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::SCM: source-control handlers
+//! # LibraryMountain::RPC::CocoonService::SCM: source-control handlers
 //!
 //! ## Contract
 //!

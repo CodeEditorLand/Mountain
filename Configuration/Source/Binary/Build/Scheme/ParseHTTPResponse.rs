@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Build::Scheme::ParseHTTPResponse: raw HTTP response parser
+//! # LibraryMountain::Binary::Build::Scheme::ParseHTTPResponse: raw HTTP response parser
 //!
 //! ## Contract
 //!

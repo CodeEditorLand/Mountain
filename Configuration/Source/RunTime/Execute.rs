@@ -1,4 +1,4 @@
-//! # Mountain::RunTime::Execute: effect-to-scheduler bridge
+//! # LibraryMountain::RunTime::Execute: effect-to-scheduler bridge
 //!
 //! ## Contract
 //!

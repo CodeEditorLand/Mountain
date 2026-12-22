@@ -1,4 +1,4 @@
-//! # Mountain::RPC::EchoAction::ResolveMethodPriority: wire-method lane map
+//! # LibraryMountain::RPC::EchoAction::ResolveMethodPriority: wire-method lane map
 //!
 //! ## Contract
 //!

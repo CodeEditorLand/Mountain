@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetWindows: single-window list
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::GetWindows: single-window list
 //!
 //! ## Contract
 //!

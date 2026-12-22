@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::UserExtensionDirectory: user extension install directory
+//! # LibraryMountain::IPC::WindServiceHandlers::Extension::UserExtensionDirectory: user extension install directory
 //!
 //! ## Contract
 //!

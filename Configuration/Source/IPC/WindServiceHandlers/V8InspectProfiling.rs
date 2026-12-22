@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::V8InspectProfiling: V8 inspector profiling channel
+//! # LibraryMountain::IPC::WindServiceHandlers::V8InspectProfiling: V8 inspector profiling channel
 //!
 //! ## Contract
 //!

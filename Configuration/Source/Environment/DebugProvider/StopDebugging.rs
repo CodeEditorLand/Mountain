@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DebugProvider::StopDebugging: session stop
+//! # LibraryMountain::Environment::DebugProvider::StopDebugging: session stop
 //!
 //! ## Contract
 //!

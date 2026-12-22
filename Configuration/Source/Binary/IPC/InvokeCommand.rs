@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::InvokeCommand: correlated IPC invoke command
+//! # LibraryMountain::Binary::IPC::InvokeCommand: correlated IPC invoke command
 //!
 //! ## Contract
 //!

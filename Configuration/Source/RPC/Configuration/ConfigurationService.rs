@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Configuration::ConfigurationService: configuration store
+//! # LibraryMountain::RPC::Configuration::ConfigurationService: configuration store
 //!
 //! ## Contract
 //!

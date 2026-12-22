@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption::Encrypt: `encryption:encrypt` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::Encryption::Encrypt: `encryption:encrypt` handler
 //!
 //! ## Contract
 //!

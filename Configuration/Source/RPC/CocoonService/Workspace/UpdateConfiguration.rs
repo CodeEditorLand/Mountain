@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Workspace::UpdateConfiguration: configuration change
+//! # LibraryMountain::RPC::CocoonService::Workspace::UpdateConfiguration: configuration change
 //!
 //! ## Contract
 //!

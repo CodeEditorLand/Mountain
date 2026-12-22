@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Client: Vine client atoms
+//! # LibraryMountain::Vine::Client: Vine client atoms
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::WindowUI: window methods
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::WindowUI: window methods
 //!
 //! ## Contract
 //!

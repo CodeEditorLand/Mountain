@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::RestoreTreeView: restores tree-view state
+//! # LibraryMountain::Command::TreeView::RestoreTreeView: restores tree-view state
 //!
 //! ## Contract
 //!

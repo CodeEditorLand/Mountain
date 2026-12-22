@@ -1,4 +1,4 @@
-//! # Mountain::RPC::SCM: source-control RPC placeholder
+//! # LibraryMountain::RPC::SCM: source-control RPC placeholder
 //!
 //! ## Contract
 //!

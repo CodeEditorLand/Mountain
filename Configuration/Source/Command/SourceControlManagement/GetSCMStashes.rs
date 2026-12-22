@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMStashes: stash list command
+//! # LibraryMountain::Command::SourceControlManagement::GetSCMStashes: stash list command
 //!
 //! ## Contract
 //!

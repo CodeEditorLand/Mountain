@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::DiscoverSCMRepositories: repository discovery
+//! # LibraryMountain::Command::SourceControlManagement::DiscoverSCMRepositories: repository discovery
 //!
 //! ## Contract
 //!

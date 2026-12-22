@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::ShowInformationMessage: show an info message
+//! # LibraryMountain::RPC::CocoonService::Window::ShowInformationMessage: show an info message
 //!
 //! ## Contract
 //!

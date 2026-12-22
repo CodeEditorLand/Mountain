@@ -1,4 +1,4 @@
-//! # Mountain::Environment: provider container
+//! # LibraryMountain::Environment: provider container
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Debug::StopDebugging: end a debug session
+//! # LibraryMountain::RPC::CocoonService::Debug::StopDebugging: end a debug session
 //!
 //! ## Contract
 //!

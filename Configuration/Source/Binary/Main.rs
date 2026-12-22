@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main: application orchestration
+//! # LibraryMountain::Binary::Main: application orchestration
 //!
 //! ## Contract
 //!

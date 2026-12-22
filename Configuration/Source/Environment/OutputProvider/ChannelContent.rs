@@ -1,4 +1,4 @@
-//! # Mountain::Environment::OutputProvider::ChannelContent: output channel content mutations
+//! # LibraryMountain::Environment::OutputProvider::ChannelContent: output channel content mutations
 //!
 //! ## Contract
 //!

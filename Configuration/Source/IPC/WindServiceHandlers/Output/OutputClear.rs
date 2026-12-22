@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputClear: clear an output channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputClear: clear an output channel
 //!
 //! ## Contract
 //!

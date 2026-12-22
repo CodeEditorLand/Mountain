@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputRouter: output command router
+//! # LibraryMountain::IPC::WindServiceHandlers::Output::OutputRouter: output command router
 //!
 //! ## Contract
 //!

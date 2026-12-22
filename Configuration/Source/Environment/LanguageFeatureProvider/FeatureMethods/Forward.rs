@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::Forward: one provider request
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::Forward: one provider request
 //!
 //! ## Contract
 //!

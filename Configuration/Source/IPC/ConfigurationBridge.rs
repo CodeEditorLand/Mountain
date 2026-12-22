@@ -1,4 +1,4 @@
-//! # Mountain::IPC::ConfigurationBridge: Wind/Mountain configuration sync
+//! # LibraryMountain::IPC::ConfigurationBridge: Wind/Mountain configuration sync
 //!
 //! ## Contract
 //!

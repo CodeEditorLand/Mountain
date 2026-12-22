@@ -1,4 +1,4 @@
-//! # Mountain::Environment::CustomEditorProvider: custom editor provider
+//! # LibraryMountain::Environment::CustomEditorProvider: custom editor provider
 //!
 //! ## Contract
 //!

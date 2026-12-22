@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::Serialization: URL helpers
+//! # LibraryMountain::ApplicationState::Internal::Serialization: URL helpers
 //!
 //! ## Contract
 //!

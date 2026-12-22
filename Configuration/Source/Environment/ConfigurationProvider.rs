@@ -1,4 +1,4 @@
-//! # Mountain::Environment::ConfigurationProvider: configuration provider
+//! # LibraryMountain::Environment::ConfigurationProvider: configuration provider
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Normalize: flatten managed settings into a dot-key bag
+//! # LibraryMountain::IPC::WindServiceHandlers::ManagedSettings::Normalize: flatten managed settings into a dot-key bag
 //!
 //! ## Contract
 //!

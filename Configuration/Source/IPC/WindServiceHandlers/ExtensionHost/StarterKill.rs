@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterKill: `extensionHostStarter:kill` handler
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionHost::StarterKill: `extensionHostStarter:kill` handler
 //!
 //! ## Contract
 //!

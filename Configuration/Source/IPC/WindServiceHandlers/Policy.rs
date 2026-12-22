@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Policy: policy channel
+//! # LibraryMountain::IPC::WindServiceHandlers::Policy: policy channel
 //!
 //! ## Contract
 //!

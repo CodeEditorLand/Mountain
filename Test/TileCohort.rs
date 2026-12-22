@@ -1,4 +1,4 @@
-//! # Mountain::Test::TileCohort: first tile cohort tests (Phase 1)
+//! # LibraryMountain::Test::TileCohort: first tile cohort tests (Phase 1)
 //!
 //! ## Contract
 //!
@@ -36,7 +36,7 @@
 )]
 
 use serde_json::{Value, json};
-use Mountain::{
+use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
@@ -288,7 +288,7 @@ fn MainThreadCommandsExecuteCommand_Resolves_Through_Generated_Dispatch() {
 
 #[test]
 fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
-	let Tiles = Mountain::Tile::TILES;
+	let Tiles = LibraryMountain::Tile::TILES;
 
 	assert_eq!(Tiles.len(), 5);
 
@@ -299,10 +299,10 @@ fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 	assert_eq!(Sorted, Tiles.to_vec(), "TILES must be sorted");
 
 	for Surface in Tiles {
-		assert!(Mountain::Tile::Known(Surface), "{Surface}");
+		assert!(LibraryMountain::Tile::Known(Surface), "{Surface}");
 
 		assert!(
-			!Mountain::Tile::Handle(Surface, r#"["x"]"#)
+			!LibraryMountain::Tile::Handle(Surface, r#"["x"]"#)
 				.expect("manual tile")
 				.expect("tile result")
 				.is_empty(),
@@ -310,10 +310,10 @@ fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 		);
 	}
 
-	assert!(Mountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
+	assert!(LibraryMountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
 
 	let Out =
-		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			"VSCodeAPI/workspace/openTextDocument",
 			r#"["file:///a.ts"]"#,
 		)
@@ -325,7 +325,7 @@ fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 #[test]
 fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 	let Body = Parsed(
-		&Mountain::Tile::Handle(
+		&LibraryMountain::Tile::Handle(
 			"ExtHostRPC/MainThreadWorkspaceShape/$checkExists",
 			r#"["file:///a.ts"]"#,
 		)
@@ -350,7 +350,7 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 	assert_eq!(Body["method"], json!("$checkExists"));
 
 	let Missing = Parsed(
-		&Mountain::Tile::Handle(
+		&LibraryMountain::Tile::Handle(
 			"ExtHostRPC/MainThreadWorkspaceShape/$missing",
 			"[]",
 		)
@@ -363,7 +363,7 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 	assert_eq!(Missing["reason"], json!("Unknown_Method"));
 
 	let Gap = Parsed(
-		&Mountain::Tile::Handle(
+		&LibraryMountain::Tile::Handle(
 			"ExtHostRPC/MainThreadThemingShape/$anything",
 			"[]",
 		)
@@ -376,7 +376,7 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 	assert_eq!(Gap["shape"], json!("MainThreadThemingShape"));
 
 	let Unknown = Parsed(
-		&Mountain::Tile::Handle("ExtHostRPC/NotAShape", "[]")
+		&LibraryMountain::Tile::Handle("ExtHostRPC/NotAShape", "[]")
 			.expect("rpc family")
 			.expect("rpc result"),
 	);
@@ -385,9 +385,9 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 
 	assert_eq!(Unknown["reason"], json!("Unknown_Surface"));
 
-	assert!(Mountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
+	assert!(LibraryMountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
 
-	let Error = Mountain::Tile::Handle(
+	let Error = LibraryMountain::Tile::Handle(
 		"ExtHostRPC/MainThreadWorkspaceShape/$checkExists",
 		"not json",
 	)
@@ -400,7 +400,7 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 #[test]
 fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 	let Body = Parsed(
-		&Mountain::Tile::Handle("ExtHostRPC/MainThreadCommandsShape", "[]")
+		&LibraryMountain::Tile::Handle("ExtHostRPC/MainThreadCommandsShape", "[]")
 			.expect("rpc family")
 			.expect("rpc result"),
 	);
@@ -419,7 +419,7 @@ fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 	assert_eq!(Body["provider"], json!("Passthrough"));
 
 	let Gap = Parsed(
-		&Mountain::Tile::Handle("ExtHostRPC/MainThreadThemingShape", "[]")
+		&LibraryMountain::Tile::Handle("ExtHostRPC/MainThreadThemingShape", "[]")
 			.expect("rpc family")
 			.expect("rpc result"),
 	);
@@ -432,7 +432,7 @@ fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 #[test]
 fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	let Body = Parsed(
-		&Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			"VSCodeAPI/workspace/applyEdit",
 			r#"[{"a":1}]"#,
 		)
@@ -450,7 +450,7 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	assert_eq!(Body["args"], json!([{ "a":1 }]));
 
 	let Node = Parsed(
-		&Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			"Node/fs",
 			"[]",
 		)
@@ -462,17 +462,17 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	assert_eq!(Node["provider"], json!("Cocoon"));
 
 	assert!(
-		Mountain::Relay::Handle("VSCodeAPI/debug/addBreakpoints", "[]")
+		LibraryMountain::Relay::Handle("VSCodeAPI/debug/addBreakpoints", "[]")
 			.is_none()
 	);
 
-	let Handler = Mountain::Generated::Index::Surfaces::NATIVE
+	let Handler = LibraryMountain::Generated::Index::Surfaces::NATIVE
 		.iter()
 		.find(|Item| Item.Surface == "VSCodeAPI/debug/addBreakpoints")
 		.expect("native handler");
 
 	assert_eq!(
-		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			Handler.Surface,
 			Handler.Args,
 		)
@@ -482,7 +482,7 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	);
 
 	let Error =
-		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			"Node/fs", "not json",
 		)
 		.expect_err("invalid args must refuse");
@@ -490,7 +490,7 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	assert!(Error.starts_with("Invalid_Args:"), "{Error}");
 
 	let Unknown =
-		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			"VSCodeAPI/unknown/x",
 			"[]",
 		)
@@ -498,20 +498,20 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 
 	assert!(Unknown.starts_with("Unknown_Surface:"), "{Unknown}");
 
-	assert!(!Mountain::Relay::EVIDENCE.is_empty());
+	assert!(!LibraryMountain::Relay::EVIDENCE.is_empty());
 }
 
 #[test]
 fn Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	for Surface in Mountain::Tile::TILES {
-		assert!(!Mountain::Tile::Evidence_Of(Surface).is_empty(), "{Surface}");
+	for Surface in LibraryMountain::Tile::TILES {
+		assert!(!LibraryMountain::Tile::Evidence_Of(Surface).is_empty(), "{Surface}");
 	}
 
-	assert!(Mountain::Tile::Evidence_Of("VSCodeAPI/unknown/x").is_empty());
+	assert!(LibraryMountain::Tile::Evidence_Of("VSCodeAPI/unknown/x").is_empty());
 
-	let Errors = Mountain::Tile::Evidence_Errors(Root);
+	let Errors = LibraryMountain::Tile::Evidence_Errors(Root);
 
 	assert!(Errors.is_empty(), "{Errors:?}");
 }
@@ -520,18 +520,18 @@ fn Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines() {
 fn Every_Generated_Surface_Has_An_Owner() {
 	let mut Count = 0usize;
 
-	for Row in Mountain::Generated::Index::Surfaces::SURFACES {
+	for Row in LibraryMountain::Generated::Index::Surfaces::SURFACES {
 		assert!(
-			(Mountain::Tile::Known(Row.Surface)
-				|| Row.Surface.starts_with(Mountain::RPC::Family::PREFIX)
-				|| Mountain::Relay::Handle(Row.Surface, "[]").is_some())
+			(LibraryMountain::Tile::Known(Row.Surface)
+				|| Row.Surface.starts_with(LibraryMountain::RPC::Family::PREFIX)
+				|| LibraryMountain::Relay::Handle(Row.Surface, "[]").is_some())
 				|| Row.Provider == "Native",
 			"{} ({}) has no tile owner",
 			Row.Surface,
 			Row.Provider
 		);
 
-		if let Err(Error) = Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		if let Err(Error) = LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			Row.Surface,
 			"[]",
 		) {
@@ -551,12 +551,12 @@ fn Every_Generated_Surface_Has_An_Owner() {
 #[test]
 fn Tile_Dispatch_Is_The_Runtime_Boundary() {
 	assert_eq!(
-		Mountain::Tile::Dispatch(
+		LibraryMountain::Tile::Dispatch(
 			"VSCodeAPI/workspace/openTextDocument",
 			r#"["file:///a.ts"]"#
 		)
 		.expect("dispatch"),
-		Mountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
 			"VSCodeAPI/workspace/openTextDocument",
 			r#"["file:///a.ts"]"#,
 		)
@@ -564,7 +564,7 @@ fn Tile_Dispatch_Is_The_Runtime_Boundary() {
 	);
 
 	let Relay = Parsed(
-		&Mountain::Tile::Dispatch("VSCodeAPI/workspace/applyEdit", "[]")
+		&LibraryMountain::Tile::Dispatch("VSCodeAPI/workspace/applyEdit", "[]")
 			.expect("relay fallback"),
 	);
 
@@ -575,7 +575,7 @@ fn Tile_Dispatch_Is_The_Runtime_Boundary() {
 
 #[test]
 fn Tile_Path_Scheme_Round_Trips_Manual_Files() {
-	let Errors = Mountain::Tile::Path_Errors(std::path::Path::new(env!(
+	let Errors = LibraryMountain::Tile::Path_Errors(std::path::Path::new(env!(
 		"CARGO_MANIFEST_DIR"
 	)));
 

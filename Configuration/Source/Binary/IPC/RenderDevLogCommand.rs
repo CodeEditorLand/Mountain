@@ -1,4 +1,4 @@
-//! # Mountain::Binary::IPC::RenderDevLogCommand: renderer dev-log bridge
+//! # LibraryMountain::Binary::IPC::RenderDevLogCommand: renderer dev-log bridge
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::Common: shared IPC abstractions
+//! # LibraryMountain::IPC::Common: shared IPC abstractions
 //!
 //! ## Contract
 //!

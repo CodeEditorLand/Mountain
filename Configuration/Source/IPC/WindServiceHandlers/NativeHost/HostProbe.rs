@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::HostProbe: host probes
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::HostProbe: host probes
 //!
 //! ## Contract
 //!

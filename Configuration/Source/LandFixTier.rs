@@ -1,4 +1,4 @@
-//! # Mountain::LandFixTier: boot tier banner
+//! # LibraryMountain::LandFixTier: boot tier banner
 //!
 //! ## Contract
 //!

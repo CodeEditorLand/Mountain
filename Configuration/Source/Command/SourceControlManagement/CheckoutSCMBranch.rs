@@ -1,4 +1,4 @@
-//! # Mountain::Command::SourceControlManagement::CheckoutSCMBranch: branch checkout command
+//! # LibraryMountain::Command::SourceControlManagement::CheckoutSCMBranch: branch checkout command
 //!
 //! ## Contract
 //!

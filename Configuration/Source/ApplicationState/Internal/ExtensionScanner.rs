@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::Internal::ExtensionScanner: extension scanning modules
+//! # LibraryMountain::ApplicationState::Internal::ExtensionScanner: extension scanning modules
 //!
 //! ## Contract
 //!

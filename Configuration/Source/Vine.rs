@@ -1,4 +1,4 @@
-//! # Mountain::Vine: gRPC communication
+//! # LibraryMountain::Vine: gRPC communication
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::ApplicationState::State::FeatureState::WorkingCopy: which documents are dirty
+//! # LibraryMountain::ApplicationState::State::FeatureState::WorkingCopy: which documents are dirty
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Window::OpenExternal: forwards external URI open
+//! # LibraryMountain::RPC::CocoonService::Window::OpenExternal: forwards external URI open
 //!
 //! ## Contract
 //!

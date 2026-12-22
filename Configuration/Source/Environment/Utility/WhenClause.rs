@@ -1,4 +1,4 @@
-//! # Mountain::Environment::Utility::WhenClause: when-clause parsing and evaluation
+//! # LibraryMountain::Environment::Utility::WhenClause: when-clause parsing and evaluation
 //!
 //! ## Contract
 //!

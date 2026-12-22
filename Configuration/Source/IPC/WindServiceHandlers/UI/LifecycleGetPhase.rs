@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleGetPhase: report the current lifecycle phase
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::LifecycleGetPhase: report the current lifecycle phase
 //!
 //! ## Contract
 //!

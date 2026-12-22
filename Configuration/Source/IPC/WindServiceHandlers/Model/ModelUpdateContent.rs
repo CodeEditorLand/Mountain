@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelUpdateContent: replace an open model's content
+//! # LibraryMountain::IPC::WindServiceHandlers::Model::ModelUpdateContent: replace an open model's content
 //!
 //! ## Contract
 //!

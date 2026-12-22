@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::Commands::UnregisterCommand: unregister
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::Commands::UnregisterCommand: unregister
 //!
 //! ## Contract
 //!

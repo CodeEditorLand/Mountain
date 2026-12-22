@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Auth: authentication handlers
+//! # LibraryMountain::RPC::CocoonService::Auth: authentication handlers
 //!
 //! ## Contract
 //!

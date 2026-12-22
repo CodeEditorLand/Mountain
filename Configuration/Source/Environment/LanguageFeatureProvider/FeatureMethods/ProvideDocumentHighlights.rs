@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentHighlights: provides document highlights at a position
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentHighlights: provides document highlights at a position
 //!
 //! ## Contract
 //!

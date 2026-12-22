@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Main::Entry: Mountain process entry point
+//! # LibraryMountain::Binary::Main::Entry: Mountain process entry point
 //!
 //! ## Contract
 //!

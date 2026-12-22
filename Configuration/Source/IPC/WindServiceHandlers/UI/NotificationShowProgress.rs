@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::NotificationShowProgress: begin a notification progress item
+//! # LibraryMountain::IPC::WindServiceHandlers::UI::NotificationShowProgress: begin a notification progress item
 //!
 //! ## Contract
 //!

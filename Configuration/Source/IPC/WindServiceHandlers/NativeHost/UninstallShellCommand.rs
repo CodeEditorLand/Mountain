@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::UninstallShellCommand: removes the CLI link
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::UninstallShellCommand: removes the CLI link
 //!
 //! ## Contract
 //!

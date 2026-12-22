@@ -1,4 +1,4 @@
-//! # Mountain::Workspace: path-preserving placeholder
+//! # LibraryMountain::Workspace: path-preserving placeholder
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::Initialization::CancelOperation: cancel by request id
+//! # LibraryMountain::RPC::CocoonService::Initialization::CancelOperation: cancel by request id
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods: feature method dispatch
+//! # LibraryMountain::Environment::LanguageFeatureProvider::FeatureMethods: feature method dispatch
 //!
 //! ## Contract
 //!

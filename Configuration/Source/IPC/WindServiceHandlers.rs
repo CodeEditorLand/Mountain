@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers: Wind IPC handler dispatcher
+//! # LibraryMountain::IPC::WindServiceHandlers: Wind IPC handler dispatcher
 //!
 //! ## Contract
 //!

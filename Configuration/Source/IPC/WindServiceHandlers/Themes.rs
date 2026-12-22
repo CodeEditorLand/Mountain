@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Themes: theme command dispatch
+//! # LibraryMountain::IPC::WindServiceHandlers::Themes: theme command dispatch
 //!
 //! ## Contract
 //!

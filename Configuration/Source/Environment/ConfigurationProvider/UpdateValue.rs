@@ -1,4 +1,4 @@
-//! # Mountain::Environment::ConfigurationProvider::UpdateValue: config writes
+//! # LibraryMountain::Environment::ConfigurationProvider::UpdateValue: config writes
 //!
 //! ## Contract
 //!

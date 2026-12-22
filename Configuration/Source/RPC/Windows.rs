@@ -1,4 +1,4 @@
-//! # Mountain::RPC::Windows: window-management placeholder
+//! # LibraryMountain::RPC::Windows: window-management placeholder
 //!
 //! ## Contract
 //!

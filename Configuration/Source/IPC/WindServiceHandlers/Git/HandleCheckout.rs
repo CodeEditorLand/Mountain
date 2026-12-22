@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleCheckout: check out a treeish
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleCheckout: check out a treeish
 //!
 //! ## Contract
 //!

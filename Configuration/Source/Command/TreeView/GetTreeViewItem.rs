@@ -1,4 +1,4 @@
-//! # Mountain::Command::TreeView::GetTreeViewItem: fetches one tree item's metadata
+//! # LibraryMountain::Command::TreeView::GetTreeViewItem: fetches one tree item's metadata
 //!
 //! ## Contract
 //!

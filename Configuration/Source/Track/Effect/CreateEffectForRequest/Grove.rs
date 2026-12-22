@@ -1,4 +1,4 @@
-//! # Mountain::Track::Effect::CreateEffectForRequest::Grove: Grove registry effects
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Grove: Grove registry effects
 //!
 //! ## Contract
 //!

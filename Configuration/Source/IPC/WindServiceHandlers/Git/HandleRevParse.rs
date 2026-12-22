@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevParse: resolve a ref to a hash
+//! # LibraryMountain::IPC::WindServiceHandlers::Git::HandleRevParse: resolve a ref to a hash
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::BufferBytes: file content bytes
+//! # LibraryMountain::IPC::WindServiceHandlers::Utilities::BufferBytes: file content bytes
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ResolveProxy: resolves a proxy PAC string
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ResolveProxy: resolves a proxy PAC string
 //!
 //! ## Contract
 //!

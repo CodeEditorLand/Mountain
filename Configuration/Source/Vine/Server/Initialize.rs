@@ -1,4 +1,4 @@
-//! # Mountain::Vine::Server::Initialize: start the gRPC servers
+//! # LibraryMountain::Vine::Server::Initialize: start the gRPC servers
 //!
 //! ## Contract
 //!

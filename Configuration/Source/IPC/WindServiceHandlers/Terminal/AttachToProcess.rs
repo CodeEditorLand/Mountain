@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::AttachToProcess: reattach to a PTY
+//! # LibraryMountain::IPC::WindServiceHandlers::Terminal::AttachToProcess: reattach to a PTY
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Mountain::IPC::StatusReporter::Reporter::Read::Registry: service registry
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Read::Registry: service registry
 //!
 //! ## Contract
 //!

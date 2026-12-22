@@ -1,4 +1,4 @@
-//! # Mountain::ProcessManagement::InitializationData: bootstrap payload builders
+//! # LibraryMountain::ProcessManagement::InitializationData: bootstrap payload builders
 //!
 //! ## Contract
 //!
@@ -269,15 +269,11 @@ pub async fn ConstructSandboxConfiguration(
 	let UserProfile = AppDataDir.join(Common::Profile::Layout::UserDir);
 
 	// Helper closure: build a `URIComponents` JSON object for a filesystem
-	// path.
+	// path. `FromFilePath::Fn` puts the path in URI form (Windows drive paths
+	// become `/C:/...`, UNC hosts go to `authority`), which `URI.revive` on
+	// the extension-host side expects.
 	let FileURI = |P:std::path::PathBuf| -> serde_json::Value {
-		json!({
-			"authority": "",
-			"fragment": "",
-			"path": P.to_string_lossy(),
-			"query": "",
-			"scheme": "file"
-		})
+		crate::IPC::URIComponents::FromFilePath::Fn(P.to_string_lossy())
 	};
 
 	// Every default-profile resource path comes from `Common::Profile::Layout`.

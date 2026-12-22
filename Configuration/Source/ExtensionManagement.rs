@@ -1,4 +1,4 @@
-//! # Mountain::ExtensionManagement: extension lifecycle
+//! # LibraryMountain::ExtensionManagement: extension lifecycle
 //!
 //! ## Contract
 //!

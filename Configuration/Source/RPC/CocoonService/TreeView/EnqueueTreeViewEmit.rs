@@ -1,4 +1,4 @@
-//! # Mountain::RPC::CocoonService::TreeView::EnqueueTreeViewEmit: batches tree-view emits
+//! # LibraryMountain::RPC::CocoonService::TreeView::EnqueueTreeViewEmit: batches tree-view emits
 //!
 //! ## Contract
 //!

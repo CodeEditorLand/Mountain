@@ -1,4 +1,4 @@
-//! # Mountain::Environment::DocumentProvider::Notifications: model events
+//! # LibraryMountain::Environment::DocumentProvider::Notifications: model events
 //!
 //! ## Contract
 //!

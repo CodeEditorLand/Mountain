@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageDelete: delete a global storage key
+//! # LibraryMountain::IPC::WindServiceHandlers::Storage::StorageDelete: delete a global storage key
 //!
 //! ## Contract
 //!

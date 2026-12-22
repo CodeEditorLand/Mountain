@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Register::AdvancedFeaturesRegister: advanced features
+//! # LibraryMountain::Binary::Register::AdvancedFeaturesRegister: advanced features
 //!
 //! ## Contract
 //!

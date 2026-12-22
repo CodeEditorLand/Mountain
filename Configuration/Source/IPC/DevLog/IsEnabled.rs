@@ -1,4 +1,4 @@
-//! # Mountain::IPC::DevLog::IsEnabled: `Trace` tag selection
+//! # LibraryMountain::IPC::DevLog::IsEnabled: `Trace` tag selection
 //!
 //! ## Contract
 //!

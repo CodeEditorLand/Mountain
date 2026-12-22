@@ -1,4 +1,4 @@
-//! # Mountain::Command::Keybinding::GetUserKeybindings: user keybindings
+//! # LibraryMountain::Command::Keybinding::GetUserKeybindings: user keybindings
 //!
 //! ## Contract
 //!

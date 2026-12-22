@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Update: config write
+//! # LibraryMountain::IPC::WindServiceHandlers::Configuration::Update: config write
 //!
 //! ## Contract
 //!

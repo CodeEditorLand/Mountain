@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ScreenCapture: captures the screen or a window
+//! # LibraryMountain::IPC::WindServiceHandlers::NativeHost::ScreenCapture: captures the screen or a window
 //!
 //! ## Contract
 //!

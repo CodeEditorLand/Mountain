@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Register::IPCServerRegister: IPC server registration
+//! # LibraryMountain::Binary::Register::IPCServerRegister: IPC server registration
 //!
 //! ## Contract
 //!
