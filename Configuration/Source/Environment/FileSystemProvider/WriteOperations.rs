@@ -9,6 +9,11 @@
 //! - `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash`
 //!   ignored), `RenameImpl`, `CopyImpl` (iterative directory copy, self-copy
 //!   refused) and `CreateFileImpl` perform their named operations.
+//! - `CreateFileImpl` forwards a path whose text carries a non-`file` URI
+//!   scheme to the extension-host provider through `Bridge::WriteFile` with
+//!   `{create: true, overwrite: false}` (mechanism: `Registry::SchemeOf`);
+//!   the Reader/Writer trait impls perform the same check for the other
+//!   operations before calling the local implementations.
 //! - `MUST` run `Utility::PathSecurity::Fn` on every path before disk access.
 //! - Refuses disallowed paths (mechanism: `Result` from path security), content
 //!   over 1 GB and a file parent for a directory (mechanism: `Result` returning
@@ -435,6 +440,27 @@ pub(super) async fn CreateFileImpl(
 
 	path:&PathBuf,
 ) -> Result<(), Error_Common::Enum> {
+	let Text = path.to_string_lossy();
+
+	if let Some(Scheme) = super::Registry::SchemeOf(&Text) {
+		let Registration = super::Registry::Lookup(&Scheme).ok_or_else(
+			|| Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Path".to_string(),
+
+				Reason:super::Registry::UnsupportedSchemeMessage(&Scheme),
+			},
+		)?;
+
+		return super::Bridge::WriteFile(
+			&Registration,
+			super::Registry::Components(&Text),
+			Vec::new(),
+			serde_json::json!({ "create": true, "overwrite": false }),
+		)
+		.await
+		.map_err(|Reason| Error_Common::Enum::IPCError { Description:Reason });
+	}
+
 	// Use WriteFile with an empty Vec, ensuring creation without overwrite.
 	// This ensures proper parent directory creation and path validation.
 	WriteFileImpl(env, path, vec![], true, false).await

@@ -58,7 +58,7 @@ use Common::{
 	Error::Common as Error_Common,
 	ExtensionManagement,
 	ExtensionManagement::Trait as _,
-	FileSystem::{Reader, Watcher, Writer},
+	FileSystem::{self, Reader, Watcher, Writer},
 	IPC,
 	IPC::Provider::Trait as _,
 	Keybinding,
@@ -679,6 +679,8 @@ impl_provider!(Document::Provider::Trait);
 impl_provider!(Diagnostic::Manager::Trait);
 
 // File System
+impl_provider!(FileSystem::Provider::Trait);
+
 impl_provider!(Reader::Trait);
 
 impl_provider!(Writer::Trait);

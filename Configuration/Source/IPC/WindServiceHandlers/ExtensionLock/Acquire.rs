@@ -8,7 +8,7 @@
 //! - `MUST` accept both the plain `[requestId, extensionId]` shape and the
 //!   desktop main-process proxy shape `[windowId, requestId, extensionId]`
 //!   (VS Code's `ProxyChannel.toService` prepends the window context to the
-//!   method arguments) (mechanism: `Request_Pair`).
+//!   method arguments) (mechanism: `Request_Triple`).
 //! - `Release_Window(<windowId>)`: releases every lock and waiter owned by one
 //!   window; the Binary window-close lifecycle calls it so a closed window
 //!   cannot keep an extension lock forever.
@@ -43,7 +43,10 @@ fn Request_Triple(
 	Arguments:&[Value],
 ) -> Option<(Option<String>, &str, &str)> {
 	let (WindowID, Request_Index, Extension_Index) = match Arguments.first() {
-		Some(Value::String(_)) => (None, 0, 1),
+		// The plain `[requestId, extensionId]` shape. A three-argument call is
+		// always the proxy shape, even when its window id is a string label
+		// such as `"main"` rather than a number.
+		Some(Value::String(_)) if Arguments.len() < 3 => (None, 0, 1),
 
 		Some(First) if Arguments.len() >= 3 => {
 			let WindowID = match First {

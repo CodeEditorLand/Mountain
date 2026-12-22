@@ -100,3 +100,58 @@ pub(super) fn Clear() {
 		Guard.clear();
 	}
 }
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+	use std::time::Duration;
+
+	/// Put stores, replaces and clears one pair; the key includes both parts.
+	#[test]
+	fn put_get_replace_and_clear() {
+		Clear();
+
+		assert_eq!(Get("ext", "view"), None);
+
+		Put("ext", "view", "<p>one</p>");
+
+		assert_eq!(Get("ext", "view"), Some("<p>one</p>".to_string()));
+
+		assert_eq!(Get("ext", "other"), None);
+
+		Put("ext", "view", "<p>two</p>");
+
+		assert_eq!(Get("ext", "view"), Some("<p>two</p>".to_string()));
+
+		Clear();
+
+		assert_eq!(Get("ext", "view"), None);
+	}
+
+	/// The bounded cache evicts the oldest insertion when a new pair arrives at
+	/// capacity.
+	#[test]
+	fn evicts_the_oldest_entry_at_capacity() {
+		Clear();
+
+		for Index in 0..CacheCapacity {
+			Put("ext", &format!("view-{Index}"), &format!("html-{Index}"));
+
+			if Index == 0 {
+				std::thread::sleep(Duration::from_millis(1));
+			}
+		}
+
+		Put("ext", "view-new", "html-new");
+
+		assert_eq!(Get("ext", "view-0"), None, "oldest entry is evicted");
+
+		assert_eq!(
+			Get("ext", "view-new"),
+			Some("html-new".to_string()),
+			"new entry is stored"
+		);
+
+		Clear();
+	}
+}

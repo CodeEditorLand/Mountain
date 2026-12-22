@@ -21,7 +21,9 @@
 //! - `MUST` answer awaited calls with typed values: `startPowerSaveBlocker`
 //!   returns a numeric id, `stopPowerSaveBlocker`/`closeTab`-style booleans
 //!   return real results, `getTunnels` returns stored tunnels, `getExtension`
-//!   reads the extension registry through `ExtensionManagement::Trait`,
+//!   reads the extension registry through `ExtensionManagement::Trait` and
+//!   maps it to the camelCase extension-description DTO extHost expects
+//!   (`identifier`, `extensionLocation`, `engines`, ...),
 //!   `fetchBuiltInBundleUri`/`fetchBundleContents` resolve the NLS bundle on
 //!   disk, `openBrowserTab` returns a tab DTO with an id, and
 //!   `computeDocumentDiff` computes a line range from the open documents.
@@ -2439,11 +2441,139 @@ pub fn CreateEffect<R:Runtime>(
 				let Provider:Arc<dyn ExtensionManagement::Trait> =
 					run_time.Environment.Require();
 
-				match Provider.GetExtension(ID).await {
-					Ok(Some(Extension)) => Ok(Extension),
+				let Extension = match Provider.GetExtension(ID).await {
+					Ok(Some(Extension)) => Extension,
 
-					_ => Ok(Value::Null),
+					_ => return Ok(Value::Null),
+				};
+
+				let Name = Extension
+					.get("Name")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Publisher = Extension
+					.get("Publisher")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Version = Extension
+					.get("Version")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let ExplicitIdentifier = Extension
+					.get("Identifier")
+					.and_then(|Identifier| Identifier.get("value"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Identifier = if ExplicitIdentifier.is_empty() {
+					if Publisher.is_empty() {
+						Name.clone()
+					} else {
+						format!("{}.{}", Publisher, Name)
+					}
+				} else {
+					ExplicitIdentifier
+				};
+
+				let LocationText = match Extension.get("ExtensionLocation") {
+					Some(Value::String(Text)) => Text.clone(),
+
+					Some(Value::Object(Object)) => Object
+						.get("external")
+						.or_else(|| Object.get("path"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string(),
+
+					_ => String::new(),
+				};
+
+				let Location = if LocationText.is_empty() {
+					Value::Null
+				} else {
+					crate::IPC::URIComponents::FromURL::Fn(&LocationText)
+				};
+
+				let mut Description = serde_json::Map::new();
+
+				Description.insert(
+					"identifier".to_string(),
+					json!({ "value": Identifier }),
+				);
+
+				Description.insert("name".to_string(), json!(Name));
+
+				Description.insert("displayName".to_string(), json!(Name));
+
+				Description.insert("publisher".to_string(), json!(Publisher));
+
+				Description.insert("version".to_string(), json!(Version));
+
+				Description.insert(
+					"engines".to_string(),
+					Extension
+						.get("Engines")
+						.cloned()
+						.unwrap_or_else(|| json!({ "vscode": "*" })),
+				);
+
+				Description.insert("extensionLocation".to_string(), Location);
+
+				Description.insert(
+					"isBuiltin".to_string(),
+					Extension
+						.get("IsBuiltin")
+						.cloned()
+						.unwrap_or_else(|| json!(false)),
+				);
+
+				Description.insert(
+					"isUnderDevelopment".to_string(),
+					Extension
+						.get("IsUnderDevelopment")
+						.cloned()
+						.unwrap_or_else(|| json!(false)),
+				);
+
+				if let Some(Main) = Extension.get("Main").and_then(Value::as_str) {
+					Description.insert("main".to_string(), json!(Main));
 				}
+
+				if let Some(Browser) =
+					Extension.get("Browser").and_then(Value::as_str)
+				{
+					Description.insert("browser".to_string(), json!(Browser));
+				}
+
+				if let Some(ModuleType) =
+					Extension.get("ModuleType").and_then(Value::as_str)
+				{
+					Description
+						.insert("moduleType".to_string(), json!(ModuleType));
+				}
+
+				if let Some(ActivationEvents) =
+					Extension.get("ActivationEvents").cloned()
+				{
+					Description.insert(
+						"activationEvents".to_string(),
+						ActivationEvents,
+					);
+				}
+
+				if let Some(Contributes) = Extension.get("Contributes").cloned() {
+					Description
+						.insert("contributes".to_string(), Contributes);
+				}
+
+				Ok(Value::Object(Description))
 			})
 		},
 

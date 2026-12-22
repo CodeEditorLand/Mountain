@@ -19,13 +19,21 @@
 //! - `MUST NOT` silently answer `null` for an unresolved method (mechanism:
 //!   both the explicit and fallback paths end in `Ok` or `Err`).
 //! - Routes MainThread provider-boundary methods (`registerUriHandler`,
-//!   `registerFileSystemProvider`, `registerTaskProvider`,
-//!   `registerTextDocumentContentProvider`, `registerDecorationProvider`,
-//!   `unregister*`) to `Providers::Acknowledge`, which logs and replies `{
-//!   "success": true }`; `asExternalUri` resolves through
-//!   `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange` and
-//!   its bare Relay spelling `onDidChange` are acknowledged through
+//!   `registerTaskProvider`, `registerTextDocumentContentProvider`,
+//!   `registerDecorationProvider`, `unregister*`) to `Providers::Acknowledge`,
+//!   which logs and replies `{ "success": true }`; `asExternalUri` resolves
+//!   through `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange`
+//!   and its bare Relay spelling `onDidChange` are acknowledged through
 //!   `Providers::DecorationsChanged`.
+//! - `MUST` route `registerFileSystemProvider`,
+//!   `MainThreadFileSystemShape.registerFileSystemProvider`,
+//!   `unregisterProvider`, `unregisterFileSystemProvider` and
+//!   `MainThreadFileSystemShape.unregisterProvider` to
+//!   `FileSystem::RegisterProvider` / `FileSystem::UnregisterProvider`, which
+//!   persist/remove the scheme → provider entry in
+//!   `Environment::FileSystemProvider::Registry` instead of merely
+//!   acknowledging (mechanism: `Route::RegisterFileSystemProvider` /
+//!   `Route::UnregisterFileSystemProvider`).
 //! - Refuses a failed file-system, command, secret or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //!
@@ -39,9 +47,12 @@
 //!   theoretically handle it.
 //! - The fallback does not normalise MainThread argument names beyond the SCM
 //!   bare-name rewrite owned by `Passthrough`.
-//! - Provider-boundary acknowledgements do not persist provider state; the
-//!   registries for URI handlers, decorations, content providers, task
-//!   providers and file-system providers live on the extension-host side.
+//! - Provider-boundary acknowledgements other than the file-system provider
+//!   routes do not persist provider state; the registries for URI handlers,
+//!   decorations, content providers and task providers live on the
+//!   extension-host side. File-system providers are recorded in Mountain's
+//!   `Registry` so non-`file` `fs.*`/`FileSystem.*` operations can be
+//!   forwarded to `ExtHostFileSystem`.
 //!
 //! Because: the legacy `process_mountain_request` endpoint multiplexes many
 //! Cocoon methods over one generic envelope.
@@ -205,6 +216,12 @@ enum Route {
 	/// Acknowledge a MainThread provider registration or unregistration.
 	ProviderAcknowledge,
 
+	/// Record an extension file-system provider registration.
+	RegisterFileSystemProvider,
+
+	/// Remove an extension file-system provider registration.
+	UnregisterFileSystemProvider,
+
 	/// Resolve a MainThread external URI to `UriComponents`.
 	AsExternalUri,
 
@@ -329,15 +346,16 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 			"MainThreadTaskShape.unregisterTaskProvider",
 			Route::ProviderAcknowledge,
 		),
-		("registerFileSystemProvider", Route::ProviderAcknowledge),
-		("unregisterProvider", Route::ProviderAcknowledge),
+		("registerFileSystemProvider", Route::RegisterFileSystemProvider),
+		("unregisterProvider", Route::UnregisterFileSystemProvider),
+		("unregisterFileSystemProvider", Route::UnregisterFileSystemProvider),
 		(
 			"MainThreadFileSystemShape.registerFileSystemProvider",
-			Route::ProviderAcknowledge,
+			Route::RegisterFileSystemProvider,
 		),
 		(
 			"MainThreadFileSystemShape.unregisterProvider",
-			Route::ProviderAcknowledge,
+			Route::UnregisterFileSystemProvider,
 		),
 		// ---- MainThread decoration change and external URI ----
 		("MainThreadDecorationsShape.onDidChange", Route::DecorationsChanged),
@@ -812,6 +830,14 @@ pub async fn Fn(
 				Params,
 				Environment,
 			)
+		},
+
+		Route::RegisterFileSystemProvider => {
+			FileSystem::RegisterProvider::Fn(RequestID, Params)
+		},
+
+		Route::UnregisterFileSystemProvider => {
+			FileSystem::UnregisterProvider::Fn(RequestID, Params)
 		},
 
 		Route::AsExternalUri => {

@@ -13,6 +13,16 @@
 //! - `ReadFile` MUST return an empty schema list for
 //!   `vscode://schemas-associations/`; `WriteFile` MUST accept only a
 //!   base64-encoded string and MUST refuse a byte array.
+//! - `FileSystem.ReadFile`, `WriteFile`, `ReadDirectory`, `Stat`,
+//!   `CreateDirectory`, `Delete`, `Rename` and `Copy` pass the request path to
+//!   the `Reader`/`Writer` trait impls unchanged; a path whose text carries a
+//!   non-`file` URI scheme is forwarded there to the extension-host provider
+//!   through `Environment::FileSystemProvider::Bridge` (mechanism: `StripFileURI`
+//!   leaves non-`file` schemes verbatim).
+//! - `ensureActivation` reports whether the scheme has a registered provider
+//!   (mechanism: `Registry::Lookup`) and still acknowledges so activation
+//!   requests do not stall; `onFileSystemChange` emits
+//!   `sky://vfs/fileChange` with `{handle, changes}`.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -278,18 +288,25 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// MainThreadFileSystemShape.$ensureActivation(scheme): no provider
-		// activation registry exists in Mountain; acknowledge so the
-		// extension host does not stall on a missing scheme.
+		// MainThreadFileSystemShape.$ensureActivation(scheme): report whether
+		// the scheme has a registered provider. A scheme is normally
+		// registered before the ext host awaits activation, but a missing
+		// entry is acknowledged rather than failed so activation requests do
+		// not stall while the registration notification is in flight.
 		"ensureActivation" => {
 			effect!(run_time, {
 				let Scheme = StrAt(&Parameters, 0);
 
+				let Registered = crate::Environment::FileSystemProvider::Registry::Lookup(
+					&Scheme,
+				)
+				.is_some();
+
 				dev_log!(
 					"fs",
-					"[ensureActivation] no filesystem provider registry for \
-					 scheme '{}'; acknowledged",
-					Scheme
+					"[ensureActivation] scheme '{}' registered={}; acknowledged",
+					Scheme,
+					Registered
 				);
 
 				Ok(json!(null))

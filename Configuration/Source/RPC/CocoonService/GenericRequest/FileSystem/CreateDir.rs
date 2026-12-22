@@ -5,6 +5,11 @@
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: creates the
 //!   directory named by `path` (object), a bare string, or the first positional
 //!   URI with any missing parents (mechanism: `tokio::fs::create_dir_all`).
+//! - A path with a non-`file` URI scheme is forwarded to the extension-host
+//!   provider through `Bridge::CreateDirectory` with `Recursive == true`; an
+//!   unregistered scheme returns `-32000` and `"fs.createDir: No file system
+//!   provider registered for scheme '<scheme>'"` (mechanism:
+//!   `Registry::SchemeOf` + `match`).
 //! - Refuses a failed creation: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and `"fs.createDir: <Error>"` (mechanism: `match`).
 //! - Refuses a partial tree: `create_dir_all` builds the whole chain or fails
@@ -19,11 +24,41 @@ use serde_json::Value;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+use crate::Environment::FileSystemProvider::{Bridge, Registry};
+
 /// Create a directory tree at the request's path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
-		&super::super::Parameters::Path(&Params),
-	);
+	let Raw = super::ProviderForward::Text(&Params, false);
+
+	if let Some(Scheme) = Registry::SchemeOf(&Raw) {
+		let Registration = match Bridge::RegistrationFor(&Scheme) {
+			Ok(Registration) => Registration,
+
+			Err(Message) => {
+				return super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.createDir",
+					Message,
+				);
+			},
+		};
+
+		let Resource = super::ProviderForward::Resource(&Params, &Raw);
+
+		return match Bridge::CreateDirectory(&Registration, Resource, true)
+			.await
+		{
+			Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
+
+			Err(Message) => super::ProviderForward::ForwardError(
+				RequestID,
+				"fs.createDir",
+				Message,
+			),
+		};
+	}
+
+	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
 
 	match tokio::fs::create_dir_all(&Path).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),

@@ -68,8 +68,8 @@
 //! - `extensions:setEnabled(<value>[, <scope>])` is the mirror write for the
 //!   `extensionsIdentifiers/enabled` override list through
 //!   `Enablement::SetEnabledScoped` (same scope mapping and `Sync`). The Rest
-//!   enablement bridge must forward the `extensionsIdentifiers/enabled`
-//!   storage key to this command for workspace re-enables to reach Mountain.
+//!   enablement bridge forwards the `extensionsIdentifiers/enabled` storage
+//!   key to this command.
 //! - `extensions:toggleApplicationScope(<local>, <profileLocation>)` flips
 //!   `isApplicationScoped` on the envelope and stores it in the metadata
 //!   store; built-ins and language packs (non-empty

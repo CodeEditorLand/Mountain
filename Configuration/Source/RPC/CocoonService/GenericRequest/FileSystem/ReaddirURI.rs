@@ -6,6 +6,11 @@
 //!   (object), a bare string, or the first positional URI as bare entry names
 //!   after decoding a `file://` URI or `UriComponents` object to a native
 //!   path.
+//! - A URI with a non-`file` scheme is forwarded to the extension-host
+//!   provider through `Bridge::ReadDirectory` and returned as sorted names; an
+//!   unregistered scheme returns `-32000` and `"readdir: No file system
+//!   provider registered for scheme '<scheme>'"` (mechanism:
+//!   `Registry::SchemeOf` + `match`).
 //! - `MUST` decode `file://` before reading (mechanism:
 //!   `FromFilePath::FromRequest`), so percent escapes and the Windows `/C:/...`
 //!   drive form become a real path.
@@ -24,11 +29,48 @@ use serde_json::Value;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+use crate::Environment::FileSystemProvider::{Bridge, Registry};
+
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(
-		&super::super::Parameters::Uri(&Params),
-	);
+	let Raw = super::ProviderForward::Text(&Params, true);
+
+	if let Some(Scheme) = Registry::SchemeOf(&Raw) {
+		let Registration = match Bridge::RegistrationFor(&Scheme) {
+			Ok(Registration) => Registration,
+
+			Err(Message) => {
+				return super::ProviderForward::ForwardError(
+					RequestID,
+					"readdir",
+					Message,
+				);
+			},
+		};
+
+		let Resource = super::ProviderForward::Resource(&Params, &Raw);
+
+		return match Bridge::ReadDirectory(&Registration, Resource).await {
+			Ok(Entries) => {
+				let mut Names:Vec<String> = Entries
+					.into_iter()
+					.map(|(Name, _)| Name)
+					.collect();
+
+				Names.sort();
+
+				super::Ok::Fn(RequestID, &Names)
+			},
+
+			Err(Message) => super::ProviderForward::ForwardError(
+				RequestID,
+				"readdir",
+				Message,
+			),
+		};
+	}
+
+	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
 
 	match tokio::fs::read_dir(&URI).await {
 		Ok(mut Entries) => {

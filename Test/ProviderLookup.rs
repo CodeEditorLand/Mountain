@@ -401,6 +401,32 @@ fn OverrideAndNativeResolution() {
 	);
 }
 
+/// Asserts a `Relay` override dispatches through the generic Cocoon relay.
+#[cfg(feature = "Water_Override")]
+#[test]
+fn Relay_Override_Dispatches_Through_Relay() {
+	let Surface = "VSCodeAPI/chat/createChatParticipant";
+
+	let Resolution = ProviderLookup::ResolveRow(Surface).expect("override row");
+
+	assert_eq!(Resolution.Provider, "Relay");
+
+	assert_eq!(Resolution.State, "Override");
+
+	let Body:Value = serde_json::from_str(
+		&ProviderLookup::Handle(Surface, "[]").expect("relay override"),
+	)
+	.expect("relay JSON");
+
+	assert_eq!(Body["provider"], json!("Cocoon"));
+
+	assert_eq!(Body["via"], json!("Vine"));
+
+	assert_eq!(Body["target"], json!("cocoon-main"));
+
+	assert_eq!(Body["surface"], json!(Surface));
+}
+
 /// Root of Mountain's checked-in generated/override trees.
 fn MountainConfig() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Configuration")

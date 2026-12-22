@@ -342,25 +342,37 @@ fn Search_Params(
 /// `getManifest`: the static product gallery object, a local VSIX manifest or
 /// a gallery extension's manifest read from its downloaded VSIX.
 async fn Manifest(Arguments:&[Value]) -> Result<Value, String> {
-	let Some(Identifier) = Arguments.first().and_then(Identifier_From_Value)
-	else {
-		if let Some(First) = Arguments.first() {
-			if let Ok(Path) =
-				crate::IPC::WindServiceHandlers::Utilities::PathExtraction::Fn(
-					First,
-				)
+	// A local VSIX path (bare string or path object) delegates to the
+	// extension manifest reader before identifier parsing, because every
+	// bare string also parses as an identifier.
+	if let Some(First) = Arguments.first() {
+		if let Ok(Path) =
+			crate::IPC::WindServiceHandlers::Utilities::PathExtraction::Fn(First)
+		{
+			if Path.to_lowercase().ends_with(".vsix")
+				|| std::path::Path::new(&Path).is_file()
 			{
-				if Path.to_lowercase().ends_with(".vsix")
-					|| std::path::Path::new(&Path).is_file()
-				{
-					return crate::IPC::WindServiceHandlers::Extension::ExtensionGetManifest::Fn(
-						Arguments.to_vec(),
-					)
-					.await;
-				}
+				return crate::IPC::WindServiceHandlers::Extension::ExtensionGetManifest::Fn(
+					Arguments.to_vec(),
+				)
+				.await;
 			}
 		}
+	}
 
+	// A bare string without a `publisher.name` dot names a manifest source
+	// rather than an extension id (for example the gallery itself), so it
+	// falls through to the static product gallery object.
+	let Identifier = Arguments
+		.first()
+		.and_then(Identifier_From_Value)
+		.filter(|Identifier| match Arguments.first() {
+			Some(Value::String(_)) => Identifier.contains('.'),
+
+			_ => true,
+		});
+
+	let Some(Identifier) = Identifier else {
 		return Product_Gallery().ok_or_else(|| {
 			String::from(
 				"extensionGallery:getManifest: product.json has no \

@@ -6,16 +6,18 @@
 //!   `product:*`:
 //!   - `product:getProductConfiguration()`: the full `product.json` document
 //!     from the application root, overlaid with the identity fields resolved
-//!     through `LandFixTier::Resolve` (`applicationName`, `commit`,
-//!     `dataFolderName`, `embedderIdentifier`, `nameLong`, `nameShort`,
-//!     `quality`, `serverApplicationName`, `sharedDataFolderName`,
-//!     `urlProtocol`, `version`); the overlay object alone when `product.json`
-//!     is absent, unreadable or not a JSON object;
+//!     from the frozen product descriptor (`Surface::Freezes`, preferring the
+//!     row matching `ProductFlavor`) and `LandFixTier::Resolve`
+//!     (`applicationName`, `commit`, `dataFolderName`, `embedderIdentifier`,
+//!     `nameLong`, `nameShort`, `quality`, `serverApplicationName`,
+//!     `sharedDataFolderName`, `urlProtocol`, `version`); the overlay object
+//!     alone when `product.json` is absent, unreadable or not a JSON object;
 //!   - `product:getSystemVersion()`: the host OS version string from
 //!     `sysinfo::System::os_version`, falling back to `std::env::consts::OS`;
 //!   - unknown `product:*` commands return `None`.
 //! - `MUST` preserve every non-identity product.json field
-//!   (`extensionEnabledApiProposals`, `extensionsGallery`, ...) verbatim.
+//!   (`extensionsGallery`, ...) verbatim and default
+//!   `extensionEnabledApiProposals` to `{}` when it is absent.
 //!
 //! ## Limits
 //!
@@ -42,12 +44,51 @@ const Identity_Fields:&[(&str, &str)] = &[
 	("version", "ProductVersion"),
 ];
 
-/// Resolves every identity field through the generated tier table.
+/// Unquotes one frozen JSON string literal, or returns it verbatim.
+fn Unquote(Raw:&str) -> String {
+	match serde_json::from_str::<String>(Raw) {
+		Ok(Text) => Text,
+
+		Err(_) => Raw.to_string(),
+	}
+}
+
+/// The frozen product identity value for `Field`, preferring the row that
+/// matches the `ProductFlavor` environment value.
+fn Frozen_Identity(Field:&str) -> Option<String> {
+	let Variant = std::env::var("ProductFlavor").unwrap_or_default();
+
+	let mut Fallback:Option<&'static str> = None;
+
+	for (_, Row_Variant, Kind, _, Row_Key, Raw, ..) in
+		crate::Surface::Freezes::ALL
+	{
+		if *Kind != "Product" || *Row_Key != Field {
+			continue;
+		}
+
+		if !Variant.is_empty() && *Row_Variant == Variant {
+			return Some(Unquote(Raw));
+		}
+
+		if Fallback.is_none() {
+			Fallback = Some(*Raw);
+		}
+	}
+
+	Fallback.map(Unquote)
+}
+
+/// Resolves every identity field through the frozen descriptor, then the
+/// generated tier table.
 fn Identity_Overlay() -> Map<String, Value> {
 	let mut Fields = Map::new();
 
 	for (Field, Tier_Key) in Identity_Fields {
-		if let Some(Resolved) = crate::LandFixTier::Resolve(Tier_Key) {
+		let Resolved = Frozen_Identity(Field)
+			.or_else(|| crate::LandFixTier::Resolve(*Tier_Key));
+
+		if let Some(Resolved) = Resolved {
 			Fields.insert((*Field).to_string(), Value::String(Resolved));
 		}
 	}
@@ -69,28 +110,26 @@ fn Product_Configuration() -> Value {
 			})
 			.and_then(|Text| serde_json::from_str::<Value>(&Text).ok());
 
-	match Document {
+	let mut Fields = match Document {
 		Some(Value::Object(mut Fields)) => {
 			for (Field, Resolved) in Overlay {
 				Fields.insert(Field, Resolved);
 			}
 
-			Value::Object(Fields)
-		},
-
-		_ => {
-			let mut Fields = Overlay;
-
-			// VS Code reads `extensionEnabledApiProposals` unguarded when
-			// matching enabled API proposals; the empty object keeps that
-			// read safe when product.json is missing.
 			Fields
-				.entry("extensionEnabledApiProposals".to_string())
-				.or_insert_with(|| json!({}));
-
-			Value::Object(Fields)
 		},
-	}
+
+		_ => Overlay,
+	};
+
+	// VS Code reads `extensionEnabledApiProposals` unguarded when matching
+	// enabled API proposals; the empty object keeps that read safe when
+	// product.json is missing or omits the field.
+	Fields
+		.entry("extensionEnabledApiProposals".to_string())
+		.or_insert_with(|| json!({}));
+
+	Value::Object(Fields)
 }
 
 /// The host OS version string, falling back to the OS name.

@@ -6,6 +6,11 @@
 //!   (object), a bare string, or the first positional URI as `{name, type}`
 //!   records where `2` is a directory and `1` is a file (VS Code `FileType`
 //!   numbers).
+//! - A path with a non-`file` URI scheme is forwarded to the extension-host
+//!   provider through `Bridge::ReadDirectory` and mapped with
+//!   `ProviderForward::DirectoryRecords`; an unregistered scheme returns
+//!   `-32000` and `"fs.listDir: No file system provider registered for scheme
+//!   '<scheme>'"` (mechanism: `Registry::SchemeOf` + `match`).
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"fs.listDir: <Error>"` (mechanism: `match`).
 //! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
@@ -22,11 +27,44 @@ use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+use crate::Environment::FileSystemProvider::{Bridge, Registry};
+
 /// List a directory as `{name, type}` records.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
-		&super::super::Parameters::Path(&Params),
-	);
+	let Raw = super::ProviderForward::Text(&Params, false);
+
+	if let Some(Scheme) = Registry::SchemeOf(&Raw) {
+		let Registration = match Bridge::RegistrationFor(&Scheme) {
+			Ok(Registration) => Registration,
+
+			Err(Message) => {
+				return super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.listDir",
+					Message,
+				);
+			},
+		};
+
+		let Resource = super::ProviderForward::Resource(&Params, &Raw);
+
+		return match Bridge::ReadDirectory(&Registration, Resource).await {
+			Ok(Entries) => {
+				let Records =
+					super::ProviderForward::DirectoryRecords(Entries);
+
+				super::Ok::Fn(RequestID, &Records)
+			},
+
+			Err(Message) => super::ProviderForward::ForwardError(
+				RequestID,
+				"fs.listDir",
+				Message,
+			),
+		};
+	}
+
+	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
 
 	match tokio::fs::read_dir(&Path).await {
 		Ok(mut Entries) => {

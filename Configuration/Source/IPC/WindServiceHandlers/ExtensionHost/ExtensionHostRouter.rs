@@ -121,6 +121,20 @@ fn Attach_Arguments(
 	(SessionID, Port, SubID, PID, DebugType)
 }
 
+/// The session id of a close/reload/terminate call: the first string
+/// argument, or the second when a window context was prepended.
+fn Session_Argument(Arguments:&[Value]) -> String {
+	if let Some(Text) = Arguments.first().and_then(Value::as_str) {
+		return Text.to_string();
+	}
+
+	Arguments
+		.get(1)
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string()
+}
+
 /// Routes extension host commands, returning `Some(result)` for handled
 /// commands and `None` otherwise.
 pub(crate) async fn route(
@@ -183,7 +197,7 @@ pub(crate) async fn route(
 
 			// Extension host debug service
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Reload => {
-				let SessionID = ArgString(&Arguments, 0);
+				let SessionID = Session_Argument(&Arguments);
 
 				dev_log!(
 					"exthost",
@@ -195,7 +209,7 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Close => {
-				let SessionID = ArgString(&Arguments, 0);
+				let SessionID = Session_Argument(&Arguments);
 
 				dev_log!(
 					"exthost",
@@ -270,7 +284,7 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Terminate_Session => {
-				let SessionID = ArgString(&Arguments, 0);
+				let SessionID = Session_Argument(&Arguments);
 
 				dev_log!(
 					"exthost",

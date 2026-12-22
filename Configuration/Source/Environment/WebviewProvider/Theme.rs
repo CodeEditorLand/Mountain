@@ -65,3 +65,23 @@ pub(super) async fn Kind(env:&MountainEnvironment) -> String {
 		},
 	}
 }
+
+#[cfg(test)]
+mod Test {
+	use super::Classify;
+
+	/// The theme-id heuristic is case-insensitive and ordered from the most
+	/// specific high-contrast spelling down to dark.
+	#[test]
+	fn classifies_theme_ids() {
+		assert_eq!(Classify("High Contrast Light"), "highContrastLight");
+
+		assert_eq!(Classify("Default High Contrast"), "highContrast");
+
+		assert_eq!(Classify("Visual Studio Light"), "light");
+
+		assert_eq!(Classify("Default Dark Modern"), "dark");
+
+		assert_eq!(Classify("Some Unknown Theme"), "dark");
+	}
+}

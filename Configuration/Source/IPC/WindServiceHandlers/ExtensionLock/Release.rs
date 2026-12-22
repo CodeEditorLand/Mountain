@@ -23,11 +23,13 @@ use super::Table::{GrantNext, Map};
 
 /// Reads `requestId` from either `[requestId]` or `[windowId, requestId]`.
 fn Request_ID(Arguments:&[Value]) -> Option<&str> {
-	match Arguments.first() {
-		Some(Value::String(ID)) => Some(ID.as_str()),
-
-		_ => Arguments.get(1).and_then(Value::as_str),
+	// A two-or-more-argument call is the proxy shape, even when its window id
+	// is a string label such as `"main"`.
+	if Arguments.len() >= 2 {
+		return Arguments.get(1).and_then(Value::as_str);
 	}
+
+	Arguments.first().and_then(Value::as_str)
 }
 
 /// Releases the lock or queue slot held by `Arguments[0]`.

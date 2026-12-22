@@ -6,6 +6,11 @@
 //!   `{is_directory, is_file, mtime, size, type}` for `path` (object), a bare
 //!   string, or the first positional URI, where `type` is `2` for a directory
 //!   and `1` otherwise.
+//! - A path with a non-`file` URI scheme is forwarded to the extension-host
+//!   provider through `Bridge::Stat` and mapped with
+//!   `ProviderForward::StatJson`; an unregistered scheme returns `-32000` and
+//!   `"fs.stat: No file system provider registered for scheme '<scheme>'"`
+//!   (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` report `mtime` in milliseconds since the Unix epoch, or `0` when
 //!   the time cannot be read (mechanism: `Default`).
 //! - Refuses a metadata failure: returns `FileSystem::Err::Fn` with code
@@ -23,11 +28,47 @@ use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+use crate::Environment::FileSystemProvider::{Bridge, Registry};
+
 /// Describe the path named by the request.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
-		&super::super::Parameters::Path(&Params),
-	);
+	let Raw = super::ProviderForward::Text(&Params, false);
+
+	if let Some(Scheme) = Registry::SchemeOf(&Raw) {
+		let Registration = match Bridge::RegistrationFor(&Scheme) {
+			Ok(Registration) => Registration,
+
+			Err(Message) => {
+				return super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.stat",
+					Message,
+				);
+			},
+		};
+
+		let Resource = super::ProviderForward::Resource(&Params, &Raw);
+
+		return match Bridge::Stat(&Registration, Resource).await {
+			Ok(Reply) => match super::ProviderForward::StatJson(&Reply) {
+				Ok(Json) => super::Ok::Fn(RequestID, &Json),
+
+				Err(Message) => super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.stat",
+					Message,
+				),
+			},
+
+			Err(Message) => super::ProviderForward::ForwardError(
+				RequestID,
+				"fs.stat",
+				Message,
+			),
+		};
+	}
+
+	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
 
 	match tokio::fs::metadata(&Path).await {
 		Ok(Meta) => {

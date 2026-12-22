@@ -615,13 +615,12 @@ impl Query_Options {
 
 			if !Version.is_empty() {
 				Out.ProductVersion = Version;
-				Out.Compatible = true;
 			}
 		}
 
 		if let Some(Compatible) = Object.get("compatible").and_then(Value::as_bool)
 		{
-			Out.Compatible = Compatible || !Out.ProductVersion.trim().is_empty();
+			Out.Compatible = Compatible;
 		}
 
 		let PreRelease = Object
@@ -779,7 +778,15 @@ fn Version_Candidates(Entry:&Value) -> Vec<Version_Candidate> {
 						}
 					},
 
-					_ => {},
+					// Open VSX may map a version to its timestamp string (or
+					// another scalar); the key is still the version.
+					_ => {
+						Push_Candidate(
+							&mut Out,
+							Key.as_str(),
+							&Value::Null,
+						);
+					},
 				}
 			}
 		},
@@ -1165,6 +1172,14 @@ fn To_Extension(
 
 	if !Is_Safe_Segment(Namespace) || !Is_Safe_Segment(Name) {
 		return None;
+	}
+
+	if Options.Filters_Compatibility() {
+		if let Some(Engines) = Entry.get("engines") {
+			if !Is_Engine_Compatible(Engines, &Options.ProductVersion) {
+				return None;
+			}
+		}
 	}
 
 	let Versions = Search_Versions(Entry, Preferred, Options);

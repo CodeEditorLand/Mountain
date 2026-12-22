@@ -459,14 +459,39 @@ fn Normalise_Platform(Raw:&str) -> Option<String> {
 	Some(Text)
 }
 
-/// The platform encoded in a gallery-cached VSIX file name
-/// (`<publisher>.<name>-<version>@<platform>.vsix`), when present.
+/// The platform encoded in a VSIX file name: gallery cache
+/// `<publisher>.<name>-<version>@<platform>.vsix` or VS Code's download
+/// `<publisher>.<name>-<version>-<platform>.vsix`.
 fn Platform_From_VSIX_Name(VSIXPath:&Path) -> Option<String> {
 	let Stem = VSIXPath.file_stem()?.to_str()?;
 
-	let (_, Platform) = Stem.rsplit_once('@')?;
+	if let Some((_, Platform)) = Stem.rsplit_once('@') {
+		if let Some(Platform) = Normalise_Platform(Platform) {
+			return Some(Platform);
+		}
+	}
 
-	Normalise_Platform(Platform)
+	// VS Code's own download naming uses `-<platform>.vsix`
+	// (`publisher.name-1.2.3-win32-x64.vsix`); try every dash suffix that
+	// looks like a concrete platform.
+	for (Index, _) in Stem.match_indices('-') {
+		let Candidate = Stem.get(Index + 1..)?;
+
+		let Platform = match Normalise_Platform(Candidate) {
+			Some(Platform) => Platform,
+
+			None => continue,
+		};
+
+		if ["win32-", "linux-", "darwin-", "alpine-", "freebsd-", "web"]
+			.iter()
+			.any(|Prefix| Platform.starts_with(Prefix))
+		{
+			return Some(Platform);
+		}
+	}
+
+	None
 }
 
 // --- Internals ----------------------------------------------------------
