@@ -6,9 +6,10 @@
 //!   allocates a terminal id, resolves the shell (`powershell.exe` on Windows;
 //!   `$SHELL` or `sh` elsewhere), opens a PTY with `portable-pty`, spawns the
 //!   shell with the inherited environment minus `VSCODE_*`/`ELECTRON_*`,
-//!   applies the `TerminalEnvironmentCollection` mutations and shell
-//!   integration, stores the state in `ActiveTerminals`, and returns `{ id,
-//!   name, pid }`.
+//!   applies the `TerminalEnvironmentCollection` mutations, sets the terminal
+//!   identity keys (`TERM=xterm-256color` on Unix, `TERM_PROGRAM`,
+//!   `COLORTERM=truecolor`) and shell integration, stores the state in
+//!   `ActiveTerminals`, and returns `{ id, name, pid }`.
 //! - `CreateTerminal` starts input, output (blocking read, coalesced chunks
 //!   fanned out to Cocoon `$acceptTerminalProcessData` and Sky
 //!   `sky://terminal/data`, kept in a 64 KB replay buffer) and exit tasks;
@@ -209,6 +210,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				})
 				.collect();
 
+		// Terminal identity keys upstream's workbench adds before the pty
+		// host spawns the shell (`addTerminalEnvironmentKeys`). A
+		// GUI-launched Mountain inherits neither from its launcher.
+		MergedEnvironment.insert("TERM_PROGRAM".into(), "vscode".into());
+
+		MergedEnvironment.insert("COLORTERM".into(), "truecolor".into());
+
 		// Apply every extension's registered EnvironmentVariableCollection
 		// mutations BEFORE shell integration so the integration's env
 		// (which extensions never see) takes precedence on conflicts -
@@ -216,6 +224,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		super::TerminalEnvironmentCollection::ApplyToEnvironment(
 			&mut MergedEnvironment,
 		);
+
+		// Match upstream's pty host (`node-pty` `name: 'xterm-256color'`):
+		// TERM in Mountain's own environment is whatever launched the app
+		// (often `dumb` from a supervisor or agent shell). A `dumb`
+		// terminal makes zsh's async prompt redraw (`zle .reset-prompt`)
+		// reprint the prompt on a new line instead of in place, which the
+		// user sees as two prompts on terminal startup. Give the shell a
+		// capable terminal type on Unix.
+		if !cfg!(windows) {
+			MergedEnvironment.insert("TERM".into(), "xterm-256color".into());
+		}
 
 		// Apply shell integration injection (OSC 633 command tracking).
 		// Mutates args and env vars before the PTY is spawned; no-op when

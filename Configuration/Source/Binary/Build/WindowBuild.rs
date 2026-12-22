@@ -130,44 +130,8 @@ pub fn WindowBuild(
 		WebviewUrl::External(InitialURL.parse::<tauri::Url>()?)
 	})
 			.use_https_scheme(false)
-			.initialization_script(r#"(function() {
-		if (window.__MOUNTAIN_TAURI_DIAG) { return; }
-
-		const Stamp = (Reason) => ({
-			at: Date.now(),
-			reason: Reason,
-			hasTAURI_INTERNALS: typeof window.__TAURI_INTERNALS__ === 'object' && window.__TAURI_INTERNALS__ !== null,
-			invokeOnInternals: typeof window.__TAURI_INTERNALS__?.invoke === 'function',
-			hasTAURI: typeof window.__TAURI__ === 'object' && window.__TAURI__ !== null,
-			invokeOnTauriCore: typeof window.__TAURI__?.core?.invoke === 'function',
-			invokeOnTauriDirect: typeof window.__TAURI__?.invoke === 'function',
-			hasIPCPostMessage: typeof window.ipc?.postMessage === 'function',
-			origin: window.location.origin,
-			url: window.location.href,
-		});
-
-		window.__MOUNTAIN_TAURI_DIAG = { initial: Stamp('initialization_script') };
-
-		try {
-
-			window.addEventListener('DOMContentLoaded', () => {
-				window.__MOUNTAIN_TAURI_DIAG.dom_content_loaded = Stamp('DOMContentLoaded');
-			});
-
-			window.addEventListener('load', () => {
-				window.__MOUNTAIN_TAURI_DIAG.load = Stamp('load');
-			});
-		} catch {}
-	})();"#)
-			.initialization_script(r#"(function() {
-		document.addEventListener('keydown', function(e) {
-			if (e.metaKey && !e.ctrlKey && !e.altKey) {
-				if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); }
-
-				if (e.key === 'y' || e.key === 'Y') { e.preventDefault(); }
-			}
-		}, true);
-	})();"#)
+			.initialization_script(Script!("Binary/Build/WindowBuild/TauriDiag"))
+			.initialization_script(Script!("Binary/Build/WindowBuild/UndoRedo"))
 			.zoom_hotkeys_enabled(true)
 			.browser_extensions_enabled(false)
 			// Dev path: a non-persistent WKWebsiteDataStore keeps the
@@ -243,60 +207,7 @@ pub fn WindowBuild(
 			// load: early script errors, CSP/TrustedTypes violations and
 			// unhandled rejections must reach the debug console buffer too.
 			WindowBuilder = WindowBuilder.initialization_script(
-				r#"(function() {
-				if (window.__MOUNTAIN_DEBUG_CONSOLE) { return; }
-
-				window.__MOUNTAIN_DEBUG_CONSOLE = [];
-
-				function pushLog(level, args) {
-					var argStrings = Array.prototype.map.call(args, function(arg) {
-						if (typeof arg === "object") {
-							try { return JSON.stringify(arg); } catch (e) { return String(arg); }
-						}
-						return String(arg);
-					});
-					window.__MOUNTAIN_DEBUG_CONSOLE.push({ level: level, messages: argStrings, timestamp: Date.now() });
-					if (window.__MOUNTAIN_DEBUG_CONSOLE.length > 1000) {
-						window.__MOUNTAIN_DEBUG_CONSOLE = window.__MOUNTAIN_DEBUG_CONSOLE.slice(-1000);
-					}
-				}
-
-				["log", "error", "warn", "info", "debug"].forEach(function(level) {
-					var orig = console[level];
-					console[level] = function() {
-						pushLog(level, arguments);
-						if (orig) { orig.apply(console, arguments); }
-					};
-				});
-
-				window.addEventListener("error", function(event) {
-					pushLog("error", [event.message || String(event.error || "error")]);
-				});
-
-				window.addEventListener("unhandledrejection", function(event) {
-					var Reason = event.reason;
-
-					// VS Code treats a cancelled promise as an expected outcome
-					// (`isCancellationError`): a cancelled search or request must
-					// not be reported as a console error.
-					if (Reason && Reason.name === "Canceled" && Reason.message === "Canceled") {
-						return;
-					}
-
-					var Detail =
-						Reason && Reason.stack
-							? String(Reason) + "\n" + Reason.stack
-							: String(Reason);
-
-					pushLog("error", ["Unhandled rejection: " + Detail]);
-				});
-
-				window.addEventListener("securitypolicyviolation", function(event) {
-					pushLog("error", [
-						"Content Security Policy violation: " + event.violatedDirective + " blocked " + event.blockedURI + (event.sample ? " (" + event.sample.slice(0, 80) + ")" : "")
-					]);
-				});
-			})();"#,
+				Script!("Binary/Build/WindowBuild/DebugConsole"),
 			);
 		}
 	}
@@ -312,22 +223,7 @@ pub fn WindowBuild(
 	// (debounced) when the workbench never mounted.
 	if Dev {
 		WindowBuilder = WindowBuilder.initialization_script(
-			r#"(function() {
-				if (window.__LAND_DEV_CLICK_LOAD__) { return; }
-				window.__LAND_DEV_CLICK_LOAD__ = true;
-				var Last = 0;
-				var Retry = function() {
-					try {
-						if (document.querySelector(".monaco-workbench")) { return; }
-						var Now = Date.now();
-						if (Now - Last < 2000) { return; }
-						Last = Now;
-						window.location.reload();
-					} catch (e) {}
-				};
-				document.addEventListener("pointerdown", Retry, true);
-				document.addEventListener("keydown", Retry, true);
-			})();"#,
+			Script!("Binary/Build/WindowBuild/DevClickReload"),
 		);
 	}
 

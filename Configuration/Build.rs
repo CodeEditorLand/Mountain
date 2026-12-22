@@ -5,6 +5,10 @@
 //! - `main()`: run the Maintain-owned Mountain build composition
 //!   (`Maintain::Build::Mountain::Fn`) and then `tauri_build::build()` unless
 //!   this is a doc build or a Tauri dev run.
+//! - `Scripts() -> Result<(), Box<dyn Error>>`: compiles every `.ts`/`.cts`
+//!   under `Configuration/Source` with esbuild into `OUT_DIR/<relative>.js`,
+//!   watching each source, so the crate can `include_str!` the emitted
+//!   JavaScript through `Script!`.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
 //!   composition live in `Maintain::Build::Mountain` (mechanism: one call).
 //! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` and a
@@ -73,6 +77,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
 
+	Scripts()?;
+
 	Maintain::Build::Mountain::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
@@ -96,6 +102,95 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	if std::env::var("CARGO_BUILDING_DOCS").is_err() && !IsDev {
 		tauri_build::build();
+	}
+
+	Ok(())
+}
+
+/// Compile every TypeScript script under `Configuration/Source` into
+/// `OUT_DIR/<relative>.js`.
+///
+/// A script is a `.ts`/`.cts` file beside the Rust module that places it
+/// (e.g. `Binary/Build/WindowBuild/TauriDiag.ts` beside `WindowBuild.rs`):
+/// real code, compiled by esbuild to the JavaScript the crate includes through
+/// `Script!`. The tree is walked, so adding a script needs no change here.
+fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
+	use std::path::PathBuf;
+
+	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("Configuration")
+		.join("Source");
+
+	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
+
+	Walk(&Source, &Source, &Target)?;
+
+	Ok(())
+}
+
+/// Compile every `.ts`/`.cts` under one directory, descending into
+/// subdirectories.
+fn Walk(
+	Root:&Path,
+	Dir:&Path,
+	Target:&Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+	for Each in std::fs::read_dir(Dir)? {
+		let Each = Each?;
+
+		let Path = Each.path();
+
+		if Path.is_dir() {
+			Walk(Root, &Path, Target)?;
+
+			continue;
+		}
+
+		let Extension = Path.extension().and_then(|Each| Each.to_str());
+
+		// `.ts` is a module script; `.cts` is a fragment placed inside a
+		// function body, where a top-level `return` is valid in CommonJS but
+		// rejected in an ECMAScript module.
+		if Extension != Some("ts") && Extension != Some("cts") {
+			continue;
+		}
+
+		let Out = Target.join(Path.strip_prefix(Root)?).with_extension("js");
+
+		if let Some(Parent) = Out.parent() {
+			std::fs::create_dir_all(Parent)?;
+		}
+
+		println!("cargo:rerun-if-changed={}", Path.display());
+
+		let Status = std::process::Command::new("esbuild")
+			.arg(&Path)
+			.arg("--target=esnext")
+			.arg(format!("--outfile={}", Out.display()))
+			.status();
+
+		match Status {
+			Ok(Status) if Status.success() => {},
+
+			Ok(Status) => {
+				return Err(format!(
+					"Cannot compile {}: esbuild exited with {}.",
+					Path.display(),
+					Status
+				)
+				.into());
+			},
+
+			Err(Cause) => {
+				return Err(format!(
+					"Cannot compile {}: esbuild is required and could not run \
+					 ({}).",
+					Path.display(),
+					Cause
+				)
+				.into());
+			},
+		}
 	}
 
 	Ok(())

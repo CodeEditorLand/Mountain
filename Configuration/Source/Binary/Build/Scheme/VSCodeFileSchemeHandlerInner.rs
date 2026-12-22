@@ -139,10 +139,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			CleanPath.trim_start_matches("Static/Application/")
 		);
 
-		let Body = format!(
-			"globalThis._LOAD_CSS_WORKER?.({:?}); export default {{}};",
-			LocalPath
-		);
+		let Body = Script!("Binary/Build/Scheme/CSSShim")
+			.replace("__LAND_CSS_URL__", &format!("{:?}", LocalPath));
 
 		dev_log!(
 			"scheme-assets",

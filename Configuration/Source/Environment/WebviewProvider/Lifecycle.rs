@@ -188,14 +188,17 @@ async fn CreateWebviewPanelInner(
 			}),
 	)
 	.title(title)
-	.initialization_script(&format!(
-		"window.__WEBVIEW_INITIAL_STATE__ = {};",
-		json!({
-			"Handle": handle,
-			"ViewType": view_type,
-			"Title": title_clone
-		})
-	))
+	.initialization_script(
+		&Script!("Environment/WebviewProvider/InitialState").replace(
+			"__LAND_INITIAL_STATE__",
+			&json!({
+				"Handle": handle,
+				"ViewType": view_type,
+				"Title": title_clone
+			})
+			.to_string(),
+		),
+	)
 	.build()
 	.map_err(|error| {
 		dev_log!(

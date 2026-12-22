@@ -11,7 +11,7 @@
 //!   registered folders with `Error_Common::Enum::FileSystemPermissionDenied`
 //!   (mechanism: `Result`/`match`).
 //! - `MUST` read every trusted-system list from the `Common::Probe` policy
-//!   tables (`Bundle`, `OsInfo`, `Root`, `Scratch`, `Segment`, `ToolState`),
+//!   tables (`Bundle`, `OSInfo`, `Root`, `Scratch`, `Segment`, `ToolState`),
 //!   never re-list (mechanism: `IsTrustedSystemPath` iterates those tables).
 //!
 //! ## Limits
@@ -200,7 +200,7 @@ pub fn Fn(
 ///   probed by GitLens, copilot-chat, etc. Application state, not user content.
 /// - The bundled build-output segment patterns in
 ///   `Common::Probe::Segment::Table` (`Sky/Target`, `Rest/Target`, ...) and the
-///   read-only POSIX OS-info files in `Common::Probe::OsInfo::Table`
+///   read-only POSIX OS-info files in `Common::Probe::OSInfo::Table`
 ///   (`/etc/os-release`, `/proc/version`, ...).
 ///
 /// Anything outside this list still flows through the workspace-folder
@@ -378,8 +378,8 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// are world-readable system files - the workspace-folder check
 	// rejects them as "outside workspace" but there's no plausible
 	// abuse vector. Match by full equality to keep the carve-out tight.
-	if Common::Probe::OsInfo::Fn(&Candidate)
-		|| Common::Probe::OsInfo::Fn(PathToCheck)
+	if Common::Probe::OSInfo::Fn(&Candidate)
+		|| Common::Probe::OSInfo::Fn(PathToCheck)
 	{
 		return true;
 	}

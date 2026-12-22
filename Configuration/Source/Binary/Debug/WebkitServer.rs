@@ -241,13 +241,7 @@ fn HandleConnection(
 		("GET", "/console") => {
 			match EvalJS(
 				window_opt,
-				r#"(function() {
-                const logs = window.__MOUNTAIN_DEBUG_CONSOLE || [];
-
-                window.__MOUNTAIN_DEBUG_CONSOLE = [];
-
-                return JSON.stringify(logs);
-            })()"#,
+				Script!("Binary/Debug/WebkitServer/Console"),
 			) {
 				Ok(value) => (200, json!({"logs": value})),
 
@@ -287,20 +281,16 @@ fn HandleConnection(
 				},
 
 				"iframe" => {
-					let wrapped = format!(
-						r#"(function() {{
-                            const ifr = document.querySelector({0});
-                            if (!ifr) return JSON.stringify({{ error: "iframe not found" }});
-                            try {{
-                                return JSON.stringify(ifr.contentWindow.eval({1}));
-                            }} catch (e) {{ return JSON.stringify({{ error: String(e) }}); }}
-                        }})()"#,
-						json!(format!(
-							"iframe#{}",
-							parsed_body["iframeId"].as_str().unwrap_or("")
-						)),
-						json!(js)
-					);
+					let wrapped = Script!("Binary/Debug/WebkitServer/IFrameExecute")
+						.replace(
+							"__LAND_IFRAME_SELECTOR__",
+							&json!(format!(
+								"iframe#{}",
+								parsed_body["iframeId"].as_str().unwrap_or("")
+							))
+							.to_string(),
+						)
+						.replace("__LAND_IFRAME_JS__", &json!(js).to_string());
 
 					match EvalJS(window_opt, &wrapped) {
 						Ok(v) => (200, json!({"result": v})),
@@ -326,20 +316,7 @@ fn HandleConnection(
 		("GET", "/iframes") => {
 			match EvalJS(
 				window_opt,
-				r#"(function() {
-                const frames = document.querySelectorAll(iframe);
-
-                const arr = [];
-
-                frames.forEach(f => {
-                    arr.push({
-                        src: f.src, id: f.id, name: f.name,
-                        contentWindow: !!f.contentWindow
-                    });
-                });
-
-                return JSON.stringify(arr);
-            })()"#,
+				Script!("Binary/Debug/WebkitServer/IFrames"),
 			) {
 				Ok(value) => (200, json!({"iframes": value})),
 
@@ -351,16 +328,7 @@ fn HandleConnection(
 		("GET", "/commands") => {
 			match EvalJS(
 				window_opt,
-				r#"(async function(){
-                try {
-
-                  const r = require(vs/platform/commands/common/commands);
-
-                  const all = r.CommandsRegistry.getCommands();
-
-                  return JSON.stringify(Array.from(all.keys()).slice(0, 5000));
-                } catch (e) { return JSON.stringify({error:String(e)}); }
-            })()"#,
+				Script!("Binary/Debug/WebkitServer/Commands"),
 			) {
 				Ok(v) => (200, json!({"commands": v})),
 
@@ -376,31 +344,13 @@ fn HandleConnection(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let js = format!(
-				r#"(async function(){{
-                    try {{
-                      const cs = require(vs/platform/commands/common/commands).CommandsRegistry;
-
-                      const svcID = require(vs/platform/instantiation/common/instantiation).IInstantiationService;
-
-                      const ws = (globalThis.MonacoEnvironment || globalThis).__workbench__;
-
-                      // Resolve through the workbench command service if available.
-                      const cmdSvc = ws?.commandService
-                        || ws?.services?.get?.(require(vs/platform/commands/common/commands).ICommandService);
-
-                      if (!cmdSvc) return JSON.stringify({{error:"command service unavailable"}});
-
-                      const args = {0};
-
-                      const result = await cmdSvc.executeCommand({1}, ...args);
-
-                      return JSON.stringify({{ ok: true, result: result ?? null }});
-                    }} catch (e) {{ return JSON.stringify({{ ok:false, error: String(e?.stack||e) }}); }}
-                }})()"#,
-				M!(parsed_body |> Key("args") |> Clone |> Or(json!([]))),
-				json!(id)
-			);
+			let js = Script!("Binary/Debug/WebkitServer/Command")
+				.replace(
+					"__LAND_COMMAND_ARGS__",
+					&M!(parsed_body |> Key("args") |> Clone |> Or(json!([])))
+						.to_string(),
+				)
+				.replace("__LAND_COMMAND_ID__", &json!(id).to_string());
 
 			match EvalJS(window_opt, &js) {
 				Ok(v) => (200, v),
@@ -420,24 +370,14 @@ fn HandleConnection(
 			if left.is_empty() || right.is_empty() {
 				(400, json!({"error":"left and right required"}))
 			} else {
-				let js = format!(
-					r#"(async function(){{
-                        try {{
-                          const URI = require(vs/base/common/uri).URI;
-
-                          const cmdSvc = (globalThis).__workbench__?.commandService;
-
-                          if (!cmdSvc) return JSON.stringify({{error:"command service unavailable"}});
-
-                          await cmdSvc.executeCommand(vscode.diff, URI.parse({0}), URI.parse({1}), {2});
-
-                          return JSON.stringify({{ok:true}});
-                        }} catch (e) {{ return JSON.stringify({{ok:false,error:String(e?.stack||e)}}); }}
-                    }})()"#,
-					json!(left),
-					json!(right),
-					json!(parsed_body["title"].as_str().unwrap_or("Diff"))
-				);
+				let js = Script!("Binary/Debug/WebkitServer/VSCodeDiff")
+					.replace("__LAND_LEFT__", &json!(left).to_string())
+					.replace("__LAND_RIGHT__", &json!(right).to_string())
+					.replace(
+						"__LAND_TITLE__",
+						&json!(parsed_body["title"].as_str().unwrap_or("Diff"))
+							.to_string(),
+					);
 
 				match EvalJS(window_opt, &js) {
 					Ok(v) => (200, v),

@@ -133,9 +133,12 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			// Write a minimal .zshrc that forwards to our integration script.
 
+			// Do not set `LAND_SHELL_INTEGRATION_ACTIVE` here: the
+			// integration script sets that guard itself before sourcing
+			// the user's `.zshrc`. Setting it first made `zsh.zsh` return
+			// immediately and the user's config never loaded.
 			if std::fs::write(&TmpDir.join(".zshrc"), format!(
-				"export LAND_ORIG_ZDOTDIR=\"{}\"\nexport \
-				 LAND_SHELL_INTEGRATION_ACTIVE=1\nsource \"{}\"\n",
+				"export LAND_ORIG_ZDOTDIR=\"{}\"\nsource \"{}\"\n",
 				M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default))).replace('"', "\\\""),
 
 				Script.to_string_lossy().replace('"', "\\\""),

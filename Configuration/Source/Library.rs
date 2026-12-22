@@ -8,6 +8,8 @@
 //!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`
 //!   and the feature-gated `Generated`/`Override` trees; owns `main`.
 //! - `main()`: calls `Binary::Main::Entry::Fn` and starts the application.
+//! - `Script!`: includes one compiled script from `OUT_DIR/<Path>.js` (the
+//!   build's esbuild output).
 //! - `MUST` keep the crate-wide `allow` list so PascalCase and `match` control
 //!   flow compile without per-file attributes.
 //!
@@ -41,6 +43,13 @@
 )]
 
 // Core Infrastructure
+
+/// Include one compiled script from `OUT_DIR/<Path>.js`.
+macro_rules! Script {
+	($Path:literal) => {
+		include_str!(concat!(env!("OUT_DIR"), "/", $Path, ".js"))
+	};
+}
 
 /// Crate-specific lexemes for Mountain's parameter extraction.
 #[macro_use]
