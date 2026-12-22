@@ -13,12 +13,13 @@
 //!   `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`) or
 //!   `DebugServer` (`Common::Probe::DebugServer::Variable`) is set in debug
 //!   builds. With `LandDevURL` set (the live dev server path) the window is
-//!   created visible and focused (`visible(!Dev)`, `focused(Dev)`), shown +
-//!   focused right after build, and the first click or key press reloads the
-//!   page once if the workbench never mounted (the dev server may still have
-//!   been starting when the webview navigated); otherwise it is
-//!   hidden-until-ready and `AppLifecycle` reveals it on phase 3 / the 3 s
-//!   safety timer.
+//!   created visible and focused (`visible(!Dev)`, `focused(Dev)`), built
+//!   incognito (`incognito(Dev)` - non-persistent `WKWebsiteDataStore`, no
+//!   WebView HTTP cache across dev launches), shown + focused right after
+//!   build, and the first click or key press reloads the page once if the
+//!   workbench never mounted (the dev server may still have been starting when
+//!   the webview navigated); otherwise it is hidden-until-ready and
+//!   `AppLifecycle` reveals it on phase 3 / the 3 s safety timer.
 //! - `FolderQuery() -> String`: returns `folder=<encoded>` from
 //!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
 //!   `Route::Initial_URL` turns it into the route-specific URL.
@@ -169,6 +170,12 @@ pub fn WindowBuild(
 	})();"#)
 			.zoom_hotkeys_enabled(true)
 			.browser_extensions_enabled(false)
+			// Dev path: a non-persistent WKWebsiteDataStore keeps the
+			// WebView HTTP cache and website data out of the process
+			// entirely, so a restarted dev app never serves stale modules
+			// or product.json from an earlier launch (the live dev server
+			// already sends Cache-Control: no-store).
+			.incognito(Dev)
 
 			// macOS first-responder: by default WKWebView swallows the
 			// first click on an unfocused window as a "make me key"
