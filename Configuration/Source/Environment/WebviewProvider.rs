@@ -18,7 +18,8 @@
 //!   view id, options, provider handle and sidecar; `RegisterWebviewPanelSerializer`
 //!   emits `sky://webview/registerSerializer` with the view type, provider
 //!   handle and sidecar. An emit failure propagates as `IPCError`.
-//! - `MUST NOT` implement webview behaviour in this file; child errors
+//! - `MUST NOT` implement panel/HTML/messaging behaviour in this file; the
+//!   registration events above are the only direct emits here. Child errors
 //!   propagate as `Error_Common::Enum`.
 //!
 //! ## Limits

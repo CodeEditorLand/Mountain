@@ -108,6 +108,10 @@ pub mod Output;
 /// Shared OS URI opener (`Open_Detached`, `Open_And_Wait`).
 pub mod PlatformOpener;
 
+/// Product channel (`product:getProductConfiguration`,
+/// `product:getSystemVersion`).
+pub mod Product;
+
 pub mod Search;
 
 /// HMAC-SHA256 signing channel (`sign`).

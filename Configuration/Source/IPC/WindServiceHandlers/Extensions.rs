@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `MUST` declare `ExtensionsGet`, `ExtensionsGetAll`,
-//!   `ExtensionsGetInstalled`, `ExtensionsIsActive` and `ExtensionsRouter`.
+//!   `ExtensionsGetInstalled`, `ExtensionsIsActive`, `ExtensionsRouter` and
+//!   `GalleryManifest`.
 //!
 //! ## Limits
 //!
@@ -22,3 +23,5 @@ pub mod ExtensionsGetInstalled;
 pub mod ExtensionsIsActive;
 
 pub mod ExtensionsRouter;
+
+pub mod GalleryManifest;

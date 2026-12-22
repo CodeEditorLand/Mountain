@@ -253,10 +253,15 @@ pub fn Apply_With(
 		Description.Source = Some(Text.to_string());
 	}
 
-	if let Some(Text) = Fields.get("targetPlatform").and_then(Value::as_str) {
-		if !Text.trim().is_empty() && Text != "undefined" && Text != "universal"
+	if Description.TargetPlatform.is_none() {
+		if let Some(Text) = Fields.get("targetPlatform").and_then(Value::as_str)
 		{
-			Description.TargetPlatform = Some(Text.to_string());
+			if !Text.trim().is_empty()
+				&& Text != "undefined"
+				&& Text != "universal"
+			{
+				Description.TargetPlatform = Some(Text.to_string());
+			}
 		}
 	}
 

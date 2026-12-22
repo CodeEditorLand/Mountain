@@ -759,6 +759,14 @@ pub(crate) async fn route(
 						&Arguments,
 					);
 
+				let RequestedVersion = Arguments
+					.get(1)
+					.and_then(Value::as_object)
+					.and_then(|Options| Options.get("version"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
 				dev_log!(
 					"extensions",
 
@@ -788,7 +796,7 @@ pub(crate) async fn route(
 					false => {
 						crate::ExtensionManagement::Gallery::Query_With_Options(
 							&IDs,
-							"",
+							&RequestedVersion,
 							&TargetPlatform,
 							&Options,
 						)
@@ -885,8 +893,8 @@ pub(crate) async fn route(
 
 				// Optional second argument: the workbench storage scope
 				// (`StorageScope.WORKSPACE = 1`) or its name. The Rest bridge
-				// currently sends only the value, which targets the global
-				// memento; a workspace-scoped write must not overwrite it.
+				// forwards `[value, scope]`, so a workspace-scoped write targets
+				// the workspace memento instead of overwriting the global list.
 				let Workspace = Scope_Is_Workspace(Arguments.get(1));
 
 				dev_log!(

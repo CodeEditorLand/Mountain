@@ -323,7 +323,17 @@ pub async fn Fn(
 					)
 					.unwrap_or(false);
 
-			let TargetPlatform = Read_String("targetPlatform")
+			let TargetPlatform = Manifest
+				.get("targetPlatform")
+				.and_then(Value::as_str)
+				.map(str::to_string)
+				.or_else(|| {
+					Stored
+						.as_ref()
+						.and_then(|Fields| Fields.get("targetPlatform"))
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				})
 				.filter(|Each| {
 					!Each.is_empty()
 						&& Each != "universal"

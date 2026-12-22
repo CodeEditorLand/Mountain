@@ -7,7 +7,7 @@
 //!   `extensionHostStarter:{createExtensionHost,start,kill,getExitInfo,
 //!   waitForExit}`, `cocoon:extensionHostMessage` and
 //!   `extensionhostdebugservice:{reload,close,attachSession,terminateSession}`.
-//! - `attachSession` registers a debug session with the given id when absent;
+//! - `attachSession` registers or updates a debug session with the given id;
 //!   `terminateSession` unregisters it; both ignore empty session ids.
 //! - `attachSession` accepts the positional `[sessionId, port, subId]` shape or
 //!   an object `{ sessionId|id, port, subId, pid, debugType|type }`; a supplied

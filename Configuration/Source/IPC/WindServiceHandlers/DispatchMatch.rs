@@ -19,9 +19,10 @@
 //! - `MUST` route the `cocoon:notify`/`cocoon:request` Node bridge,
 //!   `extension:*` compatibility aliases, `nativeDialog:*`,
 //!   `managedSettings:*`, `dialog:show*`/`showOpenDialog`/`showSaveDialog`
-//!   aliases and `workspace:find`/`workspace:findFiles` to their handlers;
-//!   result-bearing commands return structured values and intentional null
-//!   acknowledgements stay typed `Discard::Ack`.
+//!   aliases, `workspace:find`/`workspace:findFiles`, `product:*` and the
+//!   `extensionGallery:*`/`extensionsGallery:*` gallery families to their
+//!   handlers; result-bearing commands return structured values and
+//!   intentional null acknowledgements stay typed `Discard::Ack`.
 //!
 //! ## Limits
 //!
@@ -2050,6 +2051,35 @@ pub async fn mountain_ipc_invoke(
 						"Method not found: extensionGalleryManifest.{}",
 
 						command.trim_start_matches("extensionGalleryManifest:")
+					))
+				})
+			},
+
+			// Extension gallery channel family (`extensionGallery:*` /
+			// `extensionsGallery:*`): manifest and gallery service requests
+			// delegate to `ExtensionManagement::Gallery`.
+			command
+				if command.starts_with("extensionGallery:")
+					|| command.starts_with("extensionsGallery:") =>
+			{
+				Extensions::GalleryManifest::Route(&command, &Arguments)
+					.await
+					.unwrap_or_else(|| {
+						Err(format!(
+							"Method not found: {}",
+
+							command.replacen(':', ".", 1)
+						))
+					})
+			},
+
+			// Product channel family: product configuration and host version.
+			command if command.starts_with("product:") => {
+				Product::Route(&command, &Arguments).unwrap_or_else(|| {
+					Err(format!(
+						"Method not found: product.{}",
+
+						command.trim_start_matches("product:")
 					))
 				})
 			},

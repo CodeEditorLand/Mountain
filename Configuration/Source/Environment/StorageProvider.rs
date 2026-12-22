@@ -611,14 +611,14 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		// Deletions are always allowed.
 		if let Some(ref Stored) = StoredValue {
 			let ExistingBytes = StorageMap
-				.read(&Key, |StoredKey, StoredValue| {
+				.read(Key.as_str(), |StoredKey, StoredValue| {
 					StoredKey
 						.len()
 						.saturating_add(EncodedSize(StoredValue))
 				})
 				.unwrap_or(0);
 
-			let Projected = TotalEncodedBytes(&StorageMap)
+			let Projected = TotalEncodedBytes(StorageMap.as_ref())
 				.saturating_sub(ExistingBytes)
 				.saturating_add(Key.len())
 				.saturating_add(EncodedSize(Stored));

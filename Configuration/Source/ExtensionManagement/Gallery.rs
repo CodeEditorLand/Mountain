@@ -83,9 +83,9 @@
 //!   naming the platform.
 //! - `Query_Options` defaults to `IncludePreRelease = true` and
 //!   `Compatible = false` so callers that do not pass options keep the legacy
-//!   latest-version behaviour. Rest currently forwards only `targetPlatform`;
-//!   it must pass `productVersion`, `preRelease`/`includePreRelease` and
-//!   `compatible` for the filters to take effect end to end.
+//!   latest-version behaviour. Rest's gallery substitute forwards
+//!   `productVersion`, `preRelease`/`includePreRelease`, `compatible` and
+//!   (single-id) `version` for the filters to take effect end to end.
 
 use std::{
 	cmp::Ordering,
@@ -629,12 +629,24 @@ impl Query_Options {
 			.and_then(Value::as_bool)
 			.or_else(|| {
 				Object
+					.get("isPreReleaseVersion")
+					.and_then(Value::as_bool)
+			})
+			.or_else(|| {
+				Object
 					.get("includePreRelease")
 					.and_then(Value::as_bool)
 			})
 			.or_else(|| {
 				Properties
 					.and_then(|Properties| Properties.get("preRelease"))
+					.and_then(Value::as_bool)
+			})
+			.or_else(|| {
+				Properties
+					.and_then(|Properties| {
+						Properties.get("isPreReleaseVersion")
+					})
 					.and_then(Value::as_bool)
 			})
 			.or_else(|| {
@@ -1109,10 +1121,17 @@ fn Extension_Shape(
 		.and_then(Value::as_str)
 		.unwrap_or("universal");
 
+	let Engine = Entry
+		.get("engines")
+		.and_then(|Engines| Engines.get("vscode"))
+		.and_then(Value::as_str)
+		.unwrap_or("");
+
 	json!({
 		"categories": Categories,
 		"description": Description,
 		"displayName": Display,
+		"engine": Engine,
 		"iconUrl": Icon,
 		"identifier": { "id": format!("{Namespace}.{Name}") },
 		"installCount": Entry.get("downloadCount").and_then(Value::as_u64).unwrap_or(0),

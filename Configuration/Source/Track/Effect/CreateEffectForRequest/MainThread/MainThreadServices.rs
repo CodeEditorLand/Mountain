@@ -17,8 +17,7 @@
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
 //! - `MUST` keep real state in
-//!   `ApplicationState.Feature.MainThread.Services` (and the
-//!   `LanguageModels.Providers` registry for `unregisterProvider`).
+//!   `ApplicationState.Feature.MainThread.Services`.
 //! - `MUST` answer awaited calls with typed values: `startPowerSaveBlocker`
 //!   returns a numeric id, `stopPowerSaveBlocker`/`closeTab`-style booleans
 //!   return real results, `getTunnels` returns stored tunnels, `getExtension`
@@ -44,6 +43,10 @@
 //!   OAuth exchange.
 //! - MCP servers are not connected: state/messages/logs reflect what the
 //!   extension host reports.
+//! - `unregisterProvider` is routed by Cocoon's generic-request dispatcher
+//!   (`Route::ProviderAcknowledge`) and is not a MainThread claim, so speech,
+//!   voice-live, automation and language-model provider registrations are
+//!   not pruned from these registries on disposal.
 
 use std::sync::Arc;
 
@@ -201,7 +204,6 @@ pub fn Matches(MethodName:&str) -> bool {
 			| "onDidPublishLog"
 			| "onDidReceiveMessage"
 			| "registerProvider"
-			| "unregisterProvider"
 			| "registerVoiceLiveSessionProvider"
 			| "emitSpeechToTextEvent"
 			| "emitTextToSpeechEvent"
@@ -258,6 +260,7 @@ pub fn Matches(MethodName:&str) -> bool {
 			| "unregisterResourceLabelFormatter"
 			| "registerCodeMapperProvider"
 			| "unregisterCodeMapperProvider"
+			| "handleProgress"
 			| "openBrowserTab"
 			| "closeBrowserTab"
 			| "startCDPSession"
@@ -805,31 +808,6 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"unregisterProvider" => {
-			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
-
-				let Handle = KeyAt(&Parameters, 0);
-
-				State.SpeechProviders.Remove(&Handle);
-
-				State.VoiceLiveProviders.Remove(&Handle);
-
-				State.AutomationProviders.Remove(&Handle);
-
-				run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.LanguageModels
-					.Providers
-					.Remove(&Handle);
-
-				Ok(json!(null))
-			})
-		},
-
 		"registerVoiceLiveSessionProvider" => {
 			effect!(run_time, {
 				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
@@ -858,12 +836,14 @@ pub fn CreateEffect<R:Runtime>(
 		"emitSpeechToTextEvent"
 		| "emitTextToSpeechEvent"
 		| "emitKeywordRecognitionEvent" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(run_time, {
 				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
 
 				let Session = KeyAt(&Parameters, 0);
 
-				let Kind = match MethodName {
+				let Kind = match MethodNameOwned.as_str() {
 					"emitSpeechToTextEvent" => "speechToText",
 
 					"emitTextToSpeechEvent" => "textToSpeech",
@@ -1292,12 +1272,14 @@ pub fn CreateEffect<R:Runtime>(
 		"onDidManagedSocketHaveData"
 		| "onDidManagedSocketEnd"
 		| "onDidManagedSocketClose" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(run_time, {
 				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
-				let Kind = match MethodName {
+				let Kind = match MethodNameOwned.as_str() {
 					"onDidManagedSocketHaveData" => "data",
 
 					"onDidManagedSocketEnd" => "end",
@@ -1449,6 +1431,8 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"hideCommentThread" | "revealCommentThread" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(run_time, {
 				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
 
@@ -1458,7 +1442,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
 
-				let Visible = MethodName == "revealCommentThread";
+				let Visible = MethodNameOwned == "revealCommentThread";
 
 				State.CommentThreads.UpdateEntry(&Key, |Thread| {
 					Thread.insert("visible".to_string(), json!(Visible));
@@ -1842,6 +1826,25 @@ pub fn CreateEffect<R:Runtime>(
 							"label": KeyAt(&Parameters, 1),
 							"registeredAt": NowMillis(),
 						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadCodeMapper.$handleProgress(requestId, data): record the
+		// streamed edit progress for a code-mapper request.
+		"handleProgress" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let RequestID = KeyAt(&Parameters, 0);
+
+				if !RequestID.is_empty() {
+					State.CodeMapperProgress.Append(
+						RequestID,
+						ValueAt(&Parameters, 1),
 					);
 				}
 
@@ -2239,11 +2242,13 @@ pub fn CreateEffect<R:Runtime>(
 		"onContentChange" | "onDidEdit" | "onVirtualDocumentChange"
 		| "onDidChangeCustomEditorOutline"
 		| "onDidChangeCustomTextEditorSelection" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(run_time, {
 				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
 
 				State.DocumentEvents.Append(
-					MethodName.to_string(),
+					MethodNameOwned,
 					json!({
 						"at": NowMillis(),
 						"parameters": Parameters,

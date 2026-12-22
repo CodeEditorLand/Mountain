@@ -136,16 +136,16 @@ impl Registry {
 
 		match Guard.get_mut(&Key) {
 			Some(Existing) => {
-				match (Existing.as_object_mut(), Patch.as_object()) {
-					(Some(Target), Some(Source)) => {
+				if Existing.is_object() && Patch.is_object() {
+					if let (Some(Target), Some(Source)) =
+						(Existing.as_object_mut(), Patch.as_object())
+					{
 						for (Name, Value_) in Source {
 							Target.insert(Name.clone(), Value_.clone());
 						}
-					},
-
-					_ => {
-						*Existing = Patch;
-					},
+					}
+				} else {
+					*Existing = Patch;
 				}
 
 				Some(Existing.clone())
@@ -758,6 +758,9 @@ pub struct ServiceState {
 	/// Code-mapper provider handle -> registration.
 	pub CodeMapperProviders:Registry,
 
+	/// Code-mapper request id -> array of streamed edit progress entries.
+	pub CodeMapperProgress:Registry,
+
 	/// Browser-tab id -> tab descriptor.
 	pub BrowserTabs:Registry,
 
@@ -855,6 +858,8 @@ impl Default for ServiceState {
 			CandidatePortSource:Registry::new(),
 
 			CodeMapperProviders:Registry::new(),
+
+			CodeMapperProgress:Registry::new(),
 
 			DebugSessions:Registry::new(),
 

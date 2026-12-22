@@ -47,8 +47,9 @@
 //! - GitHub, browser/CDP, network and extension-service queries still have no
 //!   Mountain backend beyond the in-memory registries: GitHub returns an error
 //!   result and list queries return empty typed results.
-//! - `tryApplyEdits` treats the text-editor id as the resource URI; an id that
-//!   is not a URI still reaches Sky as an opaque identifier.
+//! - `tryApplyEdits` resolves the editor id through the notebook/text editor
+//!   registries; an untracked id that does not look like a URI falls back to
+//!   `sky://editor/applyEdits` with the opaque id.
 //! - `tryInsertSnippet` returns `false`: snippet expansion is owned by the
 //!   workbench and no Sky channel exists for it.
 //! - Tab/group records are populated from extHost close/move calls; Sky's
@@ -266,11 +267,13 @@ pub fn CreateEffect<R:Runtime>(
 		| "onUnexpectedError"
 		| "publicLog"
 		| "publicLog2" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(_run_time, {
 				dev_log!(
 					"cocoon",
 					"[MainThread] {}: {}",
-					MethodName,
+					MethodNameOwned,
 					Parameters
 				);
 
@@ -524,12 +527,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		// ---- Editor tabs: no tab-id registry in Mountain. ----
 		"closeTab" | "closeGroup" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
 					"warn: [{}] tab ids are not tracked by Mountain; \
 					 returning false",
-					MethodName
+					MethodNameOwned
 				);
 
 				Ok(json!(false))
@@ -728,12 +733,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadNotebookKernelsShape.postMessage"
 		| "MainThreadNotebookRenderersShape.postMessage" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(_run_time, {
 				dev_log!(
 					"notebook",
 					"warn: [{}] no notebook webview channel; returning \
 					 false",
-					MethodName
+					MethodNameOwned
 				);
 
 				Ok(json!(false))

@@ -371,12 +371,14 @@ pub fn CreateEffect<R:Runtime>(
 		"registerChatExplicitContextProvider"
 		| "registerChatResourceContextProvider"
 		| "registerChatWorkspaceContextProvider" => {
+			let MethodNameOwned = MethodName.to_string();
+
 			effect!(run_time, {
 				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
-				let Kind = match MethodName {
+				let Kind = match MethodNameOwned.as_str() {
 					"registerChatExplicitContextProvider" => "explicit",
 
 					"registerChatResourceContextProvider" => "resource",

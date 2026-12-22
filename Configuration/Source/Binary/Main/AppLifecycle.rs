@@ -5,7 +5,8 @@
 //! - `AppLifecycleSetup(<App>, <AppHandle>, <LocalhostURL>, <Scheduler>,
 //!   <State>) -> Result<(), Box<dyn Error>>`: runs the setup sequence:
 //!   localhost URL registration, tray, command registration, IPC server, main
-//!   window, menu, debug DevTools/DebugServer, CloseRequested intercept,
+//!   window, menu, debug DevTools/DebugServer, CloseRequested intercept and
+//!   Destroyed extension-lock cleanup,
 //!   readiness-gated deep-link delivery, userdata directories, memento
 //!   hydration, environment/runtime creation, status reporter, advanced
 //!   features, Wind sync and async post-setup services. It also calls
