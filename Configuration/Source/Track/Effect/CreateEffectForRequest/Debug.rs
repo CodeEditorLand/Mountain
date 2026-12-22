@@ -8,6 +8,8 @@
 //!   String>>`: builds the effect for each of those methods.
 //! - `debug.dap-response` MUST require a non-empty `sessionId` and emit
 //!   `sky://debug/dap-message` to the renderer; the emit result is ignored.
+//!   When the forwarded message is a DAP `output` event it also emits
+//!   `sky://debug/consoleAppend` with `{ sessionId, category, output }`.
 //! - `Debug.Start` MUST treat an empty folder URI as `None` and default the
 //!   configuration to `{ "type": "node" }`.
 //! - Refuses a method outside the list with `Matches == false` and
@@ -80,6 +82,31 @@ pub fn CreateEffect<R:Runtime>(
 						"message": message,
 					}),
 				);
+
+				if message.get("event").and_then(Value::as_str)
+					== Some("output")
+				{
+					let OutputBody = message.get("body");
+
+					let Category = OutputBody
+						.and_then(|Body| Body.get("category"))
+						.and_then(Value::as_str)
+						.unwrap_or("console");
+
+					let Output = OutputBody
+						.and_then(|Body| Body.get("output"))
+						.and_then(Value::as_str)
+						.unwrap_or("");
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://debug/consoleAppend",
+						json!({
+							"sessionId": session_id,
+							"category": Category,
+							"output": Output,
+						}),
+					);
+				}
 
 				Store::Discard::Ack(Store::Discard::Reason::New("Effect:Debug"))
 			})

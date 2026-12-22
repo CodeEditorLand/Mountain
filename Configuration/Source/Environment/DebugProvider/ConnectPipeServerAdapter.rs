@@ -6,7 +6,9 @@
 //!   Result<UnboundedSender<Vec<u8>>, Error_Common::Enum>`: connects to `{
 //!   type: "pipeServer", path }` over a Unix domain socket or Windows named
 //!   pipe, spawns an mpsc-fed writer task and a DAP-frame reader that emits
-//!   `sky://debug/dap-message` per message, and returns the sender.
+//!   `sky://debug/dap-message` per message and, for DAP `output` events, also
+//!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, and
+//!   returns the sender.
 //! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism:
 //!   `Result`) and map connect failures to `IPCError`.
 //!
@@ -216,6 +218,29 @@ pub(crate) async fn Fn(
 					"sidecarId": PipeReaderSidecar,
 				}),
 			);
+
+			if Parsed.get("event").and_then(Value::as_str) == Some("output") {
+				let OutputBody = Parsed.get("body");
+
+				let Category = OutputBody
+					.and_then(|Body| Body.get("category"))
+					.and_then(Value::as_str)
+					.unwrap_or("console");
+
+				let Output = OutputBody
+					.and_then(|Body| Body.get("output"))
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let _ = PipeReaderHandle.emit(
+					"sky://debug/consoleAppend",
+					json!({
+						"sessionId": PipeReaderSessionID,
+						"category": Category,
+						"output": Output,
+					}),
+				);
+			}
 		}
 	});
 

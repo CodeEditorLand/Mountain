@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `MUST` declare `Debug`, `Decorations`, `Diagnostics`, `Documents`,
-//!   `Keybindings`, `LifecyclePhase`, `Markers`, `NavigationHistory`,
-//!   `OutputChannels`, `State`, `Tasks`, `Terminals`, `TreeViews`, `Webviews`
-//!   and `WorkingCopy`.
+//!   `ExtensionMetadata`, `Keybindings`, `LifecyclePhase`, `Markers`,
+//!   `NavigationHistory`, `OutputChannels`, `State`, `Tasks`, `Terminals`,
+//!   `TreeViews`, `Webviews` and `WorkingCopy`.
 //!
 //! ## Limits
 //!
@@ -26,6 +26,9 @@ pub mod Diagnostics;
 
 /// Document state.
 pub mod Documents;
+
+/// Process-local extension metadata overrides (`pinned`, `preRelease`, ...).
+pub mod ExtensionMetadata;
 
 /// Keybinding state.
 pub mod Keybindings;

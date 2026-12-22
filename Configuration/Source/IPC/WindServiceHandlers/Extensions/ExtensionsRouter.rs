@@ -25,16 +25,26 @@
 //!   `cocoon-main` for each activation event the extension's scanned manifest
 //!   declares, falling back to `*` only when none is declared or the extension
 //!   is unknown.
-//! - Refuses `extensions:updateMetadata` with a missing-store error because the
-//!   host has no extension metadata store (mechanism: `Result`).
+//! - `extensions:updateMetadata(<local>, <metadata>, ...)` merges the metadata
+//!   object into the process-local `FeatureState::ExtensionMetadata` store
+//!   keyed by the local extension id and answers the local envelope overlaid
+//!   with the stored metadata (or the merged object when no envelope was sent).
+//!   Refuses a missing identifier or a non-object metadata payload (mechanism:
+//!   `Result`).
+//! - `extensions:getInstalled` overlays the stored metadata onto every
+//!   `ILocalExtension` it returns, keyed by `identifier.id`, so `pinned`,
+//!   `preRelease`, `publisherId`, `uuid` and `installedTimestamp` survive the
+//!   update.
 //!
 //! ## Limits
 //!
 //! - `extensions:uninstallExtensions` returns the last uninstall error and does
 //!   not roll back earlier successful uninstalls.
-//! - `extensions:updateMetadata` cannot persist gallery metadata (`pinned`,
-//!   `preRelease`, `publisherId`, `uuid`, ...): the scanned-extension DTO has
-//!   no such fields and no memento or file owns them.
+//! - `extensions:updateMetadata` metadata is in-memory only: the scanner owns
+//!   no memento or file for `pinned`, `preRelease`, `publisherId`, `uuid` or
+//!   `installedTimestamp`, so overrides are lost when the host exits.
+//! - The `getInstalled` overlay merges top-level fields only; nested metadata
+//!   objects replace the envelope field whole.
 //! - `extensions:activate` activates through the event bus, so an event shared
 //!   with another extension can activate that extension too.
 //! - Several workbench channels return empty results (`[]` or `null`) because
@@ -46,6 +56,7 @@ use serde_json::{Value, json};
 
 use super::*;
 use crate::{
+	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
 		Extension::{
 			ExtensionGetManifest,
@@ -159,6 +170,38 @@ fn Id_From_Value(Value:&Value) -> Option<String> {
 				})
 				.map(str::to_string)
 		},
+	}
+}
+
+/// Overlays the stored extension metadata (`pinned`, `preRelease`,
+/// `publisherId`, `uuid`, ...) onto each `ILocalExtension` of a
+/// `getInstalled` response, keyed by the envelope's `identifier.id`.
+fn Overlay_Metadata(Response:Value) -> Value {
+	match Response {
+		Value::Array(Entries) => {
+			Value::Array(
+				Entries
+					.into_iter()
+					.map(|mut Entry| {
+						if let Some(ID) = Id_From_Value(&Entry) {
+							if let Some(Value::Object(Stored)) =
+								ExtensionMetadata::Get(&ID)
+							{
+								if let Value::Object(ref mut Fields) = Entry {
+									for (Key, Override) in Stored {
+										Fields.insert(Key, Override);
+									}
+								}
+							}
+						}
+
+						Entry
+					})
+					.collect(),
+			)
+		},
+
+		Other => Other,
 	}
 }
 
@@ -384,7 +427,11 @@ pub(crate) async fn route(
 						Arguments.clone()
 					};
 
-				Some(ExtensionsGetInstalled(RunTime.clone(), EffectiveArgs).await)
+				Some(
+					ExtensionsGetInstalled(RunTime.clone(), EffectiveArgs)
+						.await
+						.map(Overlay_Metadata),
+				)
 			},
 
 			Store::Vocabulary::IPC::Extensions_Scan_User_Extensions => {
@@ -404,7 +451,11 @@ pub(crate) async fn route(
 
 				UserArgs[0] = json!(1);
 
-				Some(ExtensionsGetInstalled(RunTime.clone(), UserArgs).await)
+				Some(
+					ExtensionsGetInstalled(RunTime.clone(), UserArgs)
+						.await
+						.map(Overlay_Metadata),
+				)
 			},
 
 			Store::Vocabulary::IPC::Extensions_Get_Uninstalled => {
@@ -634,32 +685,93 @@ pub(crate) async fn route(
 			},
 
 			// `extensions:updateMetadata(local, metadata, profileLocation)`
-			// asks the host to persist `ILocalExtension` metadata (pinned,
+			// asks the host to store `ILocalExtension` metadata (pinned,
 			// preRelease, publisherId, uuid, ...) and answer the updated
-			// extension. Mountain has no extension metadata store: the
-			// scanned DTO carries none of those fields and no memento or file
-			// owns them, so refuse with the reason rather than answering a
-			// fabricated extension.
+			// extension. `Arguments[0]` is the local envelope (or its id) and
+			// `Arguments[1]` the metadata object; merge it into the
+			// process-local metadata store and answer the envelope overlaid
+			// with the stored metadata. Only malformed arguments refuse.
 			Store::Vocabulary::IPC::Extensions_Update_Metadata => {
 				let LocalID = Arguments
 					.first()
 					.and_then(Id_From_Value)
 					.unwrap_or_default();
 
+				let Metadata = Arguments
+					.get(1)
+					.and_then(Value::as_object)
+					.or_else(|| {
+						Arguments
+							.first()
+							.and_then(|Local| Local.get("metadata"))
+							.and_then(Value::as_object)
+					})
+					.cloned();
+
+				let Some(Metadata) = Metadata else {
+					dev_log!(
+						"extensions",
+
+						"{} refused: metadata argument is not an object (id={})",
+
+						command,
+
+						LocalID
+					);
+
+					return Some(Err(format!(
+						"extensions:updateMetadata: expected a metadata object in \
+						 argument 1 (id={LocalID})"
+					)));
+				};
+
+				if LocalID.is_empty() {
+					dev_log!(
+						"extensions",
+
+						"{} refused: missing extension identifier",
+
+						command
+					);
+
+					return Some(Err(
+						"extensions:updateMetadata: missing extension identifier \
+						 in argument 0"
+							.to_string(),
+					));
+				}
+
+				let Merged = ExtensionMetadata::Merge(&LocalID, &Metadata);
+
 				dev_log!(
 					"extensions",
 
-					"{} refused: no extension metadata store (id={})",
+					"{} stored {} metadata field(s) for {}",
 
 					command,
+
+					Metadata.len(),
 
 					LocalID
 				);
 
-				Some(Err(format!(
-					"extensions:updateMetadata: no extension metadata store in \
-					 this host (id={LocalID})"
-				)))
+				// Answer the local envelope the caller sent, overlaid with the
+				// stored metadata; a bare id answers with the merged object.
+				let Answer = match Arguments.first() {
+					Some(Value::Object(Local)) => {
+						let mut Updated = Local.clone();
+
+						for (Key, Stored) in &Metadata {
+							Updated.insert(Key.clone(), Stored.clone());
+						}
+
+						Value::Object(Updated)
+					},
+
+					_ => Merged,
+				};
+
+				Some(Ok(Answer))
 			},
 
 			// Extension-management channels the workbench's channel client

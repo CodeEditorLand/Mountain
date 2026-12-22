@@ -6,8 +6,9 @@
 //!   Result<(UnboundedSender<Vec<u8>>, Option<u32>), Error_Common::Enum>`:
 //!   spawns an `executable` adapter (command, args, optional cwd/env), wires
 //!   stdin through an mpsc writer, reads DAP frames from stdout emitting
-//!   `sky://debug/dap-message`, drains stderr into the dev log, and returns
-//!   `(sender, pid)`.
+//!   `sky://debug/dap-message` and, for DAP `output` events, also
+//!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, drains
+//!   stderr into the dev log, and returns `(sender, pid)`.
 //! - Refuses a missing `command` (mechanism: `Result` returning
 //!   `InvalidArgument`), spawn failures and missing stdio pipes (mechanism:
 //!   `Result` returning `IPCError`).
@@ -281,6 +282,29 @@ pub(crate) async fn Fn(
 					"sidecarId": StdoutSidecar,
 				}),
 			);
+
+			if Parsed.get("event").and_then(Value::as_str) == Some("output") {
+				let OutputBody = Parsed.get("body");
+
+				let Category = OutputBody
+					.and_then(|Body| Body.get("category"))
+					.and_then(Value::as_str)
+					.unwrap_or("console");
+
+				let Output = OutputBody
+					.and_then(|Body| Body.get("output"))
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let _ = StdoutHandle.emit(
+					"sky://debug/consoleAppend",
+					json!({
+						"sessionId": StdoutSessionID,
+						"category": Category,
+						"output": Output,
+					}),
+				);
+			}
 		}
 	});
 
