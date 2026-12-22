@@ -100,10 +100,11 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	// (`Listen`), the mapping the Sidecar route's `TauriIPC` already uses.
 	let SessionStamp = crate::IPC::DevLog::SessionTimestamp::Fn();
 
-	let SessionPrefix:String = crate::ProcessManagement::InitializationData::SessionID()
-		.chars()
-		.take(8)
-		.collect();
+	let SessionPrefix:String =
+		crate::ProcessManagement::InitializationData::SessionID()
+			.chars()
+			.take(8)
+			.collect();
 
 	let SocketName = format!("land-exthost-{}-{}", SessionStamp, SessionPrefix);
 

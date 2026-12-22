@@ -142,7 +142,10 @@ pub async fn Fn(
 								Path.display()
 							);
 
-							otel_span!("extensions:install:noop-not-vsix", OTELStart);
+							otel_span!(
+								"extensions:install:noop-not-vsix",
+								OTELStart
+							);
 						},
 					}
 
@@ -163,9 +166,11 @@ pub async fn Fn(
 				}
 			);
 
-			let URI =
-				crate::ExtensionManagement::Gallery::Download(&Identifier, &Version)
-					.await?;
+			let URI = crate::ExtensionManagement::Gallery::Download(
+				&Identifier,
+				&Version,
+			)
+			.await?;
 
 			VSIXPathFromArgs(&[URI]).ok_or_else(|| {
 				String::from(

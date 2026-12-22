@@ -131,9 +131,7 @@ fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 /// Compile one TypeScript script to JavaScript with the OXC pipeline.
 fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 	use oxc_allocator::Allocator;
-	use oxc_codegen::{
-		Codegen, CodegenOptions, CommentOptions, LegalComment,
-	};
+	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
 	use oxc_parser::Parser;
 	use oxc_semantic::SemanticBuilder;
 	use oxc_span::SourceType;

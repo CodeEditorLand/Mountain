@@ -69,7 +69,6 @@ default = [
 	"debug-protocol",
 	"scm-support",
 	"child-processes",
-	"Development",
 	# Product build compiles the Water ProductTile generated tree and the
 	# authored Override overlay: the generated `Contract`/`Surfaces`/`RPC`
 	# tables are the product contract (`Tile::Dispatch` -> `ProviderLookup::
@@ -80,7 +79,6 @@ default = [
 	# Tier flags and subsystem features are emitted by Build.rs from the
 	# resolved `.env.Land*` values; keeping them out of `default` makes the
 	# build script the single authority for what compiles in.
-	"ExtensionHost",
 	# Route-branch gates are emitted by Build.rs from the resolved preset
 	# (`Route::Preset_Row` -> `Emit_Route_Features`), so the build script is
 	# the single authority for which branch compiles in; a plain `cargo
@@ -121,7 +119,6 @@ RouteWindow = []
 # Feature flags for conditional compilation
 child-processes = []
 debug-protocol = []
-Development = []
 scm-support = []
 terminals = []
 
@@ -129,33 +126,6 @@ terminals = []
 # build script only for the Cargo `debug` profile; a product/release build has
 # no dev logging compiled in at all.
 DevLog = []
-
-# Tier flags
-TierExtensionScanParallel = []
-TierFileSystemLayer4 = []
-TierFileWatcherLayer4 = []
-TierFindFilesLayer4 = []
-TierGlobNative = []
-TierRemoteProcedureCallSharedMemory = []
-
-# Subsystem features
-Auth = []
-Encryption = []
-ExtensionHost = []
-FileSystem = []
-LanguageFeatures = []
-Model = []
-NativeHost = []
-OutputChannel = []
-SCM = []
-Search = []
-Storage = []
-Tasks = []
-Terminal = []
-TreeView = []
-
-# Shim tier (experimental)
-Shim = []
 
 # Diagnostic measurement. Off by default: the `sky-emit` byte count costs a
 # second serialisation of every payload, and it is paid for only when a reader
@@ -183,19 +153,20 @@ Test = []
 
 [dependencies]
 # --- Workspace crates ---
-Air = { workspace = true, optional = true }
 Cache = { workspace = true }
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
 Connective = { workspace = true }
 Console = { workspace = true }
-Echo = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
-Mist = { workspace = true }
 Rail = { workspace = true }
 Store = { workspace = true }
+
+Air = { workspace = true, optional = true }
+Echo = { workspace = true }
+Mist = { workspace = true, optional = true }
 Vine = { workspace = true, features = ["multiplexer"] }
 
 # --- External crates ---
@@ -208,7 +179,6 @@ chrono = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
 crc32fast = { workspace = true }
 dirs = { workspace = true }
-dunce = { workspace = true }
 flate2 = { workspace = true }
 futures = { workspace = true }
 futures-util = { workspace = true, features = ["sink", "std"] }
@@ -272,7 +242,6 @@ tokio-stream = { workspace = true }
 tokio-util = { workspace = true, features = ["full"] }
 toml = { workspace = true }
 tonic = { workspace = true }
-tonic-prost = { workspace = true }
 url = { workspace = true, features = ["serde"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 x509-parser = { workspace = true }

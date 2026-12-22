@@ -38,9 +38,10 @@ fn Product_Gallery_Manifest() -> Option<Value> {
 	let Root =
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()?;
 
-	let Text =
-		std::fs::read_to_string(std::path::Path::new(&Root).join("product.json"))
-			.ok()?;
+	let Text = std::fs::read_to_string(
+		std::path::Path::new(&Root).join("product.json"),
+	)
+	.ok()?;
 
 	let Parsed:Value = serde_json::from_str(&Text).ok()?;
 

@@ -172,10 +172,10 @@ not stall the others.
 **Private Networking** - `Mist` 🌫️ gives Land its own private DNS so components
 find each other locally (`*.editor.land`), and a WebSocket transport for the
 optional direct `Sky`↔extension-host path (`TierWebSocket=WebSocket`, default
-`Disabled`). The Hickory-backed DNS server is opt-in: the `MistDNS` feature
-(off by default) compiles it in and `MistDNS=Enabled` starts it at runtime.
-The Mist WebSocket transport is likewise opt-in: the `MistWebSocket` feature
-compiles it in and `TierWebSocket=Mist` starts it at runtime.
+`Disabled`). The Hickory-backed DNS server is opt-in: the `MistDNS` feature (off
+by default) compiles it in and `MistDNS=Enabled` starts it at runtime. The Mist
+WebSocket transport is likewise opt-in: the `MistWebSocket` feature compiles it
+in and `TierWebSocket=Mist` starts it at runtime.
 
 **Derived FeatureSurface Tree** - `Water_Generated` compiles the tile tree
 **Water** 💧 emits (`Configuration/Generated/`: `Contract.rs`, `Matrix.rs`,
@@ -565,8 +565,8 @@ cargo build --release -p Mountain
 
 ```bash
 # Default: ExtensionHostCocoon, AirIntegration, terminals,
-# debug-protocol, scm-support, child-processes, Development,
-# Water_Generated, Water_Override, ExtensionHost,
+# debug-protocol, scm-support, child-processes,
+# Water_Generated, Water_Override,
 # RouteServer, RouteWindow, RouteEmbedded, RouteIPC, RouteCocoon
 cargo build --release
 

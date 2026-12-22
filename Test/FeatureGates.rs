@@ -31,32 +31,9 @@ use std::{
 
 /// Declared features that do not yet gate any `cfg(feature = ...)` site.
 ///
-/// These are tier/subsystem/profile flags selected by build scripts or
-/// examples; each entry is debt recorded by the honesty gate.
-const UNWIRED_ALLOWLIST:&[&str] = &[
-	"Auth",
-	"Development",
-	"Encryption",
-	"ExtensionHost",
-	"FileSystem",
-	"LanguageFeatures",
-	"Model",
-	"NativeHost",
-	"OutputChannel",
-	"SCM",
-	"Search",
-	"Shim",
-	"Storage",
-	"Tasks",
-	"Terminal",
-	"TierExtensionScanParallel",
-	"TierFileWatcherLayer4",
-	"TierFileSystemLayer4",
-	"TierFindFilesLayer4",
-	"TierGlobNative",
-	"TierRemoteProcedureCallSharedMemory",
-	"TreeView",
-];
+/// Empty: every declared feature now gates code; the honesty gate fails a
+/// new empty feature until it either gates code or is documented here.
+const UNWIRED_ALLOWLIST:&[&str] = &[];
 
 /// Route-branch features that must gate code and stay in `default`.
 const ROUTE_FEATURES:&[&str] =

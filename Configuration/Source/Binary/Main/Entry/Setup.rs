@@ -7,8 +7,8 @@
 //!   registers the `land://` services, manages the R5 `ChannelServer` state
 //!   when routed, starts the DNS server (only with the `MistDNS` feature and
 //!   `MistDNS=Enabled`) and the Mist WebSocket transport (only with the
-//!   `MistWebSocket` feature and `TierWebSocket=Mist`), then
-//!   calls `AppLifecycleSetup`.
+//!   `MistWebSocket` feature and `TierWebSocket=Mist`), then calls
+//!   `AppLifecycleSetup`.
 //! - Refuses a setup failure by logging it and returning `Ok(())` (mechanism:
 //!   `match` on `AppLifecycleSetup`).
 //!
@@ -276,7 +276,10 @@ pub fn Fn(
 			// + Port to surface them in the configuration payload
 			// that Sky consumes.
 			unsafe {
-				std::env::set_var("MountainWebSocketSecret", MistSecret.AsHex());
+				std::env::set_var(
+					"MountainWebSocketSecret",
+					MistSecret.AsHex(),
+				);
 
 				std::env::set_var("MountainWebSocketPort", "5051");
 			}
