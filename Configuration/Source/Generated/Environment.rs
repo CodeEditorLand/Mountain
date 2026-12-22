@@ -21,16 +21,18 @@
 pub const ALL: &[(&str, &str)] = &[
     ("Boot", "false"),
     ("Capture", "false"),
+    ("DebugServer", "both"),
     ("Disable", "false"),
     ("Emit", "false"),
+    ("HotReload", "true"),
     ("Inspect", "1"),
     ("Install", "true"),
+    ("LiveReloadPort", "8129"),
     ("MistDNS", "Disabled"),
     ("NetworkCocoonPort", "50052"),
     ("NetworkMountainPort", "50051"),
     ("Pack", ""),
     ("Pipe", "http://127.0.0.1:4318"),
-    ("Product", "Static"),
     ("ProductApplicationName", "fiddee"),
     ("ProductCommit", "dev"),
     ("ProductDataFolderName", ".fiddee"),
@@ -80,6 +82,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("TierTreeView", "Mountain"),
     ("TierWebSocket", "Disabled"),
     ("Trace", ""),
+    ("Watch", "true"),
 ];
 pub fn Get(Key: &str) -> Option<&'static str> {
     ALL.iter().find(|(Each, _)| *Each == Key).map(|(_, Value)| *Value)
