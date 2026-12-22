@@ -2492,8 +2492,7 @@ pub async fn mountain_ipc_invoke(
 					.Environment
 					.ApplicationState
 					.Workspace
-					.WorkSpaceFolders
-					.lock()
+					.GetWorkSpaceFolders()
 					.len();
 
 				Ok(json!({

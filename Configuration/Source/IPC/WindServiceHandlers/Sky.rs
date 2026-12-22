@@ -30,13 +30,12 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-use parking_lot::Mutex;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 use Common::SourceControlManagement::DTO::Group;
 
 use crate::{
-	ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO,
+	ApplicationState::State::FeatureState::Terminals::TerminalState,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -314,7 +313,7 @@ pub async fn Fn(
 	// emitted after it is released; a listener that re-enters the terminal
 	// map cannot meet the replay's own guard.
 	TerminalCount = ReplayTerminals(
-		&RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals,
+		&RunTime.Environment.ApplicationState.Feature.Terminals,
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
@@ -564,7 +563,7 @@ where
 /// Same ordering as [`ReplaySCMGroups`]: the map is read under the guard,
 /// the guard is released, and only then is the event emitted.
 fn ReplayTerminals<F>(
-	Terminals:&BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>,
+	Terminals:&TerminalState,
 
 	Emit:F,
 ) -> usize
@@ -574,20 +573,22 @@ where
 
 	let mut Payloads:Vec<Value> = Vec::new();
 
-	let _ = Terminals.scan::<u64, ()>(.., |TerminalID, Arc| {
-		let (Name, PID) = {
-			let State = Arc.lock();
+	Terminals.with_active(|Map| {
+		let _ = Map.scan::<u64, ()>(.., |TerminalID, Arc| {
+			let (Name, PID) = {
+				let State = Arc.lock();
 
-			(State.Name.clone(), State.OSProcessIdentifier.unwrap_or(0))
-		};
+				(State.Name.clone(), State.OSProcessIdentifier.unwrap_or(0))
+			};
 
-		Payloads.push(serde_json::json!({
-			"id": *TerminalID,
-			"name": Name,
-			"pid": PID,
-		}));
+			Payloads.push(serde_json::json!({
+				"id": *TerminalID,
+				"name": Name,
+				"pid": PID,
+			}));
 
-		std::ops::ControlFlow::Continue(())
+			std::ops::ControlFlow::Continue(())
+		});
 	});
 
 	for Payload in Payloads {
@@ -607,20 +608,20 @@ mod Test {
 	use std::{collections::HashMap, sync::Arc, time::Duration};
 
 	use bbtree::BBTreeMap;
-	use parking_lot::Mutex;
 	use serde_json::json;
 	use Common::SourceControlManagement::DTO::Group;
 
 	use super::{ReplaySCMGroups, ReplayTerminals};
-	use crate::ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO;
+	use crate::ApplicationState::{
+		DTO::TerminalStateDTO::TerminalStateDTO,
+		State::FeatureState::Terminals::TerminalState,
+	};
 
 	/// A replay that holds a state guard across `emit` blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
 	type GroupsState = Arc<BBTreeMap<u64, HashMap<String, Group::Struct>>>;
-
-	type TerminalsState = Arc<BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>>;
 
 	/// `sky://scm/registerGroup` reaches the SCM provider, which records the
 	/// group in `SourceControlManagementGroups`. Tauri delivers the event to
@@ -673,29 +674,27 @@ mod Test {
 	/// the terminal provider, which reads the terminal map.
 	#[tokio::test]
 	async fn replay_terminals_survives_a_listener_that_reenters_the_guard() {
-		let Terminals:TerminalsState = Arc::new(BBTreeMap::new());
+		let Terminals = TerminalState::default();
 
-		let _ = Terminals.insert(
+		Terminals.AddOrUpdate(
 			1,
-			Arc::new(Mutex::new(
-				TerminalStateDTO::Create(
-					1,
-					"zsh".to_string(),
-					&json!({}),
-					"/bin/zsh".to_string(),
-				)
-				.expect("terminal DTO"),
-			)),
+			TerminalStateDTO::Create(
+				1,
+				"zsh".to_string(),
+				&json!({}),
+				"/bin/zsh".to_string(),
+			)
+			.expect("terminal DTO"),
 		);
 
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
 		std::thread::spawn(move || {
-			let ListenerTerminals = Arc::clone(&Terminals);
+			let ListenerTerminals = Terminals.clone();
 
 			let _ =
 				Sender.send(ReplayTerminals(&Terminals, |_Event, _Payload| {
-					let _ = ListenerTerminals.contains_key(&1);
+					let _ = ListenerTerminals.Contains(1);
 
 					true
 				}));
