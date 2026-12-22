@@ -10,14 +10,22 @@
 //!   task.
 //! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
 //!   a successful spawn.
+//! - Spawns a detached task that calls
+//!   `Vine::Client::ConnectToSideCar::Fn("cocoon-main",
+//!   "http://127.0.0.1:<CocoonGRPCPort>")`, letting the Vine client own the
+//!   retry/backoff loop until Cocoon binds; a failure is logged as degraded
+//!   via `dev_log`.
 //! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
 //!   `IPCError` naming the resolved Node path and source (mechanism:
 //!   `Result`/`map_err`).
 //!
 //! ## Limits
 //!
-//! - Does not connect gRPC or send the legacy init handshake; the sidecar
-//!   self-handshakes over RPCProtocol.
+//! - Does not await the `cocoon-main` connection or send the legacy init
+//!   handshake; the sidecar self-handshakes over RPCProtocol.
+//! - Does not gate the connect on the route record; the caller
+//!   (`InitializeCocoon` / the `ExtensionHostCocoon` feature) owns whether
+//!   Cocoon runs.
 //! - Does not await the health monitor task or guarantee restarts on failure;
 //!   the restart handler owns respawn.
 
@@ -95,7 +103,7 @@ pub(crate) async fn Fn(
 
 	// The sidecar hosts the vanilla VS Code extension host and drives its own
 	// RPCProtocol handshake (Ready -> IExtensionHostInitData -> Initialized);
-	// no gRPC connect/init/activation burst runs here.
+	// the Vine `cocoon-main` gRPC connect runs in a detached task below.
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
@@ -143,6 +151,40 @@ pub(crate) async fn Fn(
 		"cocoon",
 		"[CocoonManagement] Background health monitoring started"
 	);
+
+	// Connect the Vine client under `cocoon-main` so `WaitForClientConnection`
+	// in the IPC handlers can resolve once Cocoon's gRPC server binds the
+	// loopback port. `ConnectToSideCar` owns the retry/backoff loop (30 s
+	// budget); the detached task keeps the caller and the UI non-blocking.
+	// A failure leaves Cocoon running in degraded mode, the same posture
+	// AirStart takes for Air.
+	let CocoonAddress = format!("http://127.0.0.1:{}", super::CocoonGRPCPort);
+
+	tokio::spawn(async move {
+		match crate::Vine::Client::ConnectToSideCar::Fn(
+			"cocoon-main".to_string(),
+			CocoonAddress.clone(),
+		)
+		.await
+		{
+			Ok(()) => {
+				dev_log!(
+					"cocoon",
+					"[CocoonManagement] Cocoon gRPC connection established at {}",
+					CocoonAddress
+				);
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonManagement] Cocoon spawned but gRPC connect failed ({}); \
+					 workbench continues in degraded mode",
+					Error
+				);
+			},
+		}
+	});
 
 	Ok(())
 }

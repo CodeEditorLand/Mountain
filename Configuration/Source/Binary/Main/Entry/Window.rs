@@ -352,18 +352,25 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 
 			crate::Binary::IPC::WorkSpaceFolderCommand::MountainWorkSpaceCloseAllFolders,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Server::dns_get_server_info,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Zone::dns_get_zone_info,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Allowlist::dns_get_forward_allowlist,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Status::dns_get_health_status,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Resolve::dns_resolve,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Test::dns_test_resolution,
 
+			#[cfg(feature = "MistDNS")]
 			crate::Binary::Build::DNSCommands::Health::dns_health_check,
 
 			// Process commands (direct Tauri invoke from ProcessPolyfill)

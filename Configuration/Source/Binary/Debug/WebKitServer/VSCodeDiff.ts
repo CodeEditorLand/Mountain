@@ -30,8 +30,11 @@
 
 		await cmdSvc.executeCommand(
 			vscode.diff,
+
 			URI.parse(__LAND_LEFT__),
+
 			URI.parse(__LAND_RIGHT__),
+
 			__LAND_TITLE__,
 		);
 

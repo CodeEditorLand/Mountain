@@ -64,7 +64,6 @@ path = "Configuration/Source/Main.rs"
 [features]
 default = [
 	"ExtensionHostCocoon",
-	"MistNative",
 	"AirIntegration",
 	"terminals",
 	"debug-protocol",
@@ -98,7 +97,14 @@ DebugREPL = ["ResearchPreview"]
 # `ResearchPreview=1`, `DebugREPL=1` or `Trace=research`/`all`.
 ResearchPreview = []
 ExtensionHostCocoon = []
-MistNative = []
+# Opt-in DNS server gate: compiles Mist's Hickory-backed `editor.land`
+# server into the app. Off by default; the server still refuses to start
+# unless `MistDNS=Enabled` is set in the runtime environment.
+MistDNS = ["Mist/DNS"]
+# Opt-in Mist WebSocket transport gate: compiles Mist's `WebSocket` module
+# into the app. Off by default; the transport still requires
+# `TierWebSocket=Mist` in the runtime environment.
+MistWebSocket = ["Mist/WebSocket"]
 
 # Route-branch compilation gates (see `default`):
 # - `RouteServer`: `Workbench=Server` sidecar host (`ProcessManagement::ServerManagement`).

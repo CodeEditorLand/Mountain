@@ -40,7 +40,6 @@ const UNWIRED_ALLOWLIST:&[&str] = &[
 	"ExtensionHost",
 	"FileSystem",
 	"LanguageFeatures",
-	"MistNative",
 	"Model",
 	"NativeHost",
 	"OutputChannel",

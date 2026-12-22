@@ -5,7 +5,9 @@
 //! - `Fn(App, LocalhostURL, ServerPort, Route, scheduler, app_state) ->
 //!   Result<(), Box<dyn Error>>`: initializes the service registry and
 //!   registers the `land://` services, manages the R5 `ChannelServer` state
-//!   when routed, starts the DNS server and Mist WebSocket transport, then
+//!   when routed, starts the DNS server (only with the `MistDNS` feature and
+//!   `MistDNS=Enabled`) and the Mist WebSocket transport (only with the
+//!   `MistWebSocket` feature and `TierWebSocket=Mist`), then
 //!   calls `AppLifecycleSetup`.
 //! - Refuses a setup failure by logging it and returning `Ok(())` (mechanism:
 //!   `match` on `AppLifecycleSetup`).
@@ -131,72 +133,111 @@ pub fn Fn(
 	);
 
 	// ---------------------------------------------------------
-	// [DNS Server] Start the Hickory DNS server
+	// [DNS Server] Optional Hickory DNS server (feature + env gated)
 	// ---------------------------------------------------------
-	// The bind only has to complete before the first land://
-	// request, and none can arrive until `WindowBuild` (inside
-	// `AppLifecycleSetup` below) navigates the webview - after
-	// the directory/config work in the lifecycle setup. Binding
-	// on the blocking pool overlaps the port probe with the
-	// rest of setup instead of serializing it here. The task
-	// installs the `DNSPort` managed state the moment the bind
-	// resolves; `Mist::Port()` exposes the same value
-	// process-wide for anything that races the task.
-	dev_log!(
-		"lifecycle",
-		"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
-	);
+	// The DNS server is test/opt-in only: it is compiled in only with the
+	// `MistDNS` feature (off by default) and starts only when `MistDNS`
+	// enables it at runtime (`Enabled`, `1`, `true` or `On`). When either
+	// gate is off the managed `DNSPort` state is still registered as `0` so
+	// the DNS diagnostic commands keep answering.
+	#[cfg(feature = "MistDNS")]
+	{
+		let MistDNSSetting = std::env::var("MistDNS")
+			.unwrap_or_else(|_| env!("MistDNS", "Disabled").to_string());
 
-	if crate::Route::Uses_Shims(&Route) {
-		let DNSAppHandle = app.handle().clone();
+		if !Mist::Enabled_Value(&MistDNSSetting) {
+			app.manage(DNSPort(0));
 
-		tauri::async_runtime::spawn_blocking(move || {
-			let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
-				dev_log!(
-					"lifecycle",
-					"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
-					e
-				);
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [Setup] MistDNS={} - DNS server disabled",
+				MistDNSSetting
+			);
+		} else if !crate::Route::Uses_Shims(&Route) {
+			app.manage(DNSPort(0));
 
-				// Fallback to random port if preferred port fails
-				Mist::start(0).unwrap_or_else(|e| {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
+				Route.Route,
+				crate::Route::Workbench::As_Str(Route.Workbench)
+			);
+		} else {
+			// The library checks the runtime environment too; make the baked
+			// setting visible to it when the shell did not export it.
+			if std::env::var_os("MistDNS").is_none() {
+				unsafe {
+					std::env::set_var("MistDNS", &MistDNSSetting);
+				}
+			}
+
+			// The bind only has to complete before the first land://
+			// request, and none can arrive until `WindowBuild` (inside
+			// `AppLifecycleSetup` below) navigates the webview - after
+			// the directory/config work in the lifecycle setup. Binding
+			// on the blocking pool overlaps the port probe with the
+			// rest of setup instead of serializing it here. The task
+			// installs the `DNSPort` managed state the moment the bind
+			// resolves; `Mist::Port()` exposes the same value
+			// process-wide for anything that races the task.
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
+			);
+
+			let DNSAppHandle = app.handle().clone();
+
+			tauri::async_runtime::spawn_blocking(move || {
+				let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
 					dev_log!(
 						"lifecycle",
-						"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
+						"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
 						e
 					);
 
-					0 // Return 0 as error indicator
-				})
+					// Fallback to random port if preferred port fails
+					Mist::start(0).unwrap_or_else(|e| {
+						dev_log!(
+							"lifecycle",
+							"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
+							e
+						);
+
+						0 // Return 0 as error indicator
+					})
+				});
+
+				if BoundPort == 0 {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Setup] DNS server failed to start, land:// protocol will not be \
+						 available"
+					);
+				} else {
+					dev_log!(
+						"lifecycle",
+						"[Lifecycle] [Setup] DNS server started successfully on port {}",
+						BoundPort
+					);
+
+					// Initialize DNS startup time for tracking
+					crate::Binary::Build::DNSCommands::StartupTime::Init::Fn();
+				}
+
+				// Register DNSPort as managed state for Tauri commands
+				// (0 on failure).
+				DNSAppHandle.manage(DNSPort(BoundPort));
 			});
+		}
+	}
 
-			if BoundPort == 0 {
-				dev_log!(
-					"lifecycle",
-					"warn: [Lifecycle] [Setup] DNS server failed to start, land:// protocol will not be \
-				 available"
-				);
-			} else {
-				dev_log!(
-					"lifecycle",
-					"[Lifecycle] [Setup] DNS server started successfully on port {}",
-					BoundPort
-				);
+	#[cfg(not(feature = "MistDNS"))]
+	{
+		app.manage(DNSPort(0));
 
-				// Initialize DNS startup time for tracking
-				crate::Binary::Build::DNSCommands::StartupTime::Init::Fn();
-			}
-
-			// Register DNSPort as managed state for Tauri commands
-			// (0 on failure).
-			DNSAppHandle.manage(DNSPort(BoundPort));
-		});
-	} else {
 		dev_log!(
 			"lifecycle",
-			"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
-			Route.Route,
-			crate::Route::Workbench::As_Str(Route.Workbench)
+			"[Lifecycle] [Setup] MistDNS feature off - DNS server not compiled"
 		);
 	}
 
@@ -214,91 +255,102 @@ pub fn Fn(
 	// path the `MountainIPCInvoke` Tauri command uses, so the
 	// full WindServiceHandlers surface is reachable over the
 	// WebSocket without per-method registration.
-	let TierWebSocketSetting = std::env::var("TierWebSocket")
-		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
+	#[cfg(feature = "MistWebSocket")]
+	{
+		let TierWebSocketSetting = std::env::var("TierWebSocket")
+			.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
-	if TierWebSocketSetting == "Mist" && crate::Route::Uses_Shims(&Route) {
-		dev_log!(
-			"lifecycle",
-			"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
-		);
-
-		let MistRegistry = Mist::WebSocket::Registry::Struct::New();
-
-		let MistSecret = Mist::WebSocket::Secret::Struct::random();
-
-		// Expose the secret to Cocoon/Sky via env. The
-		// workbench config helper (`NativeHost::
-		// GetWebSocketConfig`) reads MountainWebSocketSecret
-		// + Port to surface them in the configuration payload
-		// that Sky consumes.
-		unsafe {
-			std::env::set_var("MountainWebSocketSecret", MistSecret.AsHex());
-
-			std::env::set_var("MountainWebSocketPort", "5051");
-		}
-
-		let MistAppHandle = app.handle().clone();
-
-		tokio::spawn(async move {
-			MistRegistry
-				.RegisterDefault(std::sync::Arc::new(
-					move |Method:String, Params:serde_json::Value| {
-						let HandleForCall = MistAppHandle.clone();
-
-						Box::pin(async move {
-							crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
-							HandleForCall,
-
-							Method,
-
-							{ let Eliminated: Vec<serde_json::Value> = match Params {
-							serde_json::Value::Array(Item) => Item,
-
-							serde_json::Value::Null => vec![],
-
-							Other => vec![Other],
-						}; Eliminated },
-						)
-						.await
-						})
-							as futures_util::future::BoxFuture<
-								'static,
-								Result<serde_json::Value, String>,
-							>
-					},
-				))
-				.await;
-
+		if TierWebSocketSetting == "Mist" && crate::Route::Uses_Shims(&Route) {
 			dev_log!(
 				"lifecycle",
-				"[Lifecycle] [Mist] IPC bridge registered - all MountainIPCInvoke methods reachable \
-				 over WebSocket"
+				"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
 			);
 
-			match Mist::WebSocket::Serve::Fn(
-				5051,
-				Some(MistSecret),
-				MistRegistry,
-			)
-			.await
-			{
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-						"warn: [Lifecycle] [Mist] WebSocket server exited: {:?}",
-						Error
-					);
-				},
+			let MistRegistry = Mist::WebSocket::Registry::Struct::New();
 
-				Ok(_) => {},
+			let MistSecret = Mist::WebSocket::Secret::Struct::random();
+
+			// Expose the secret to Cocoon/Sky via env. The
+			// workbench config helper (`NativeHost::
+			// GetWebSocketConfig`) reads MountainWebSocketSecret
+			// + Port to surface them in the configuration payload
+			// that Sky consumes.
+			unsafe {
+				std::env::set_var("MountainWebSocketSecret", MistSecret.AsHex());
+
+				std::env::set_var("MountainWebSocketPort", "5051");
 			}
-		});
-	} else {
+
+			let MistAppHandle = app.handle().clone();
+
+			tokio::spawn(async move {
+				MistRegistry
+					.RegisterDefault(std::sync::Arc::new(
+						move |Method:String, Params:serde_json::Value| {
+							let HandleForCall = MistAppHandle.clone();
+
+							Box::pin(async move {
+								crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
+								HandleForCall,
+
+								Method,
+
+								{ let Eliminated: Vec<serde_json::Value> = match Params {
+								serde_json::Value::Array(Item) => Item,
+
+								serde_json::Value::Null => vec![],
+
+								Other => vec![Other],
+								}; Eliminated },
+							)
+							.await
+							})
+								as futures_util::future::BoxFuture<
+									'static,
+									Result<serde_json::Value, String>,
+								>
+						},
+					))
+					.await;
+
+				dev_log!(
+					"lifecycle",
+					"[Lifecycle] [Mist] IPC bridge registered - all MountainIPCInvoke methods reachable \
+					 over WebSocket"
+				);
+
+				match Mist::WebSocket::Serve::Fn(
+					5051,
+					Some(MistSecret),
+					MistRegistry,
+				)
+				.await
+				{
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [Lifecycle] [Mist] WebSocket server exited: {:?}",
+							Error
+						);
+					},
+
+					Ok(_) => {},
+				}
+			});
+		} else {
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [Setup] TierWebSocket={} - WebSocket transport disabled",
+				TierWebSocketSetting
+			);
+		}
+	}
+
+	#[cfg(not(feature = "MistWebSocket"))]
+	{
 		dev_log!(
 			"lifecycle",
-			"[Lifecycle] [Setup] TierWebSocket={} - WebSocket transport disabled",
-			TierWebSocketSetting
+			"[Lifecycle] [Setup] MistWebSocket feature off - WebSocket transport not compiled"
 		);
 	}
 

@@ -172,7 +172,10 @@ not stall the others.
 **Private Networking** - `Mist` 🌫️ gives Land its own private DNS so components
 find each other locally (`*.editor.land`), and a WebSocket transport for the
 optional direct `Sky`↔extension-host path (`TierWebSocket=WebSocket`, default
-`Disabled`). `MistNative` is on in the default feature set.
+`Disabled`). The Hickory-backed DNS server is opt-in: the `MistDNS` feature
+(off by default) compiles it in and `MistDNS=Enabled` starts it at runtime.
+The Mist WebSocket transport is likewise opt-in: the `MistWebSocket` feature
+compiles it in and `TierWebSocket=Mist` starts it at runtime.
 
 **Derived FeatureSurface Tree** - `Water_Generated` compiles the tile tree
 **Water** 💧 emits (`Configuration/Generated/`: `Contract.rs`, `Matrix.rs`,
@@ -561,7 +564,7 @@ cargo build --release -p Mountain
 ### Build with Features 📦
 
 ```bash
-# Default: ExtensionHostCocoon, MistNative, AirIntegration, terminals,
+# Default: ExtensionHostCocoon, AirIntegration, terminals,
 # debug-protocol, scm-support, child-processes, Development,
 # Water_Generated, Water_Override, ExtensionHost,
 # RouteServer, RouteWindow, RouteEmbedded, RouteIPC, RouteCocoon
@@ -575,11 +578,11 @@ cargo build --release
 #   RouteEmbedded - Tauri asset-protocol workbench branch (R30/R31)
 #   RouteIPC      - R5 vanilla ChannelServer over MountainChannelFrame
 #   RouteCocoon   - Vine gRPC server, RPC::CocoonService, Binary::Service::VineStart
-cargo build --release --no-default-features --features "MistNative,RouteServer,RouteWindow"
-cargo build --release --no-default-features --features "MistNative,RouteIPC,RouteWindow"
-cargo build --release --no-default-features --features "MistNative,RouteCocoon,RouteWindow,RouteEmbedded"
+cargo build --release --no-default-features --features "RouteServer,RouteWindow"
+cargo build --release --no-default-features --features "RouteIPC,RouteWindow"
+cargo build --release --no-default-features --features "RouteCocoon,RouteWindow,RouteEmbedded"
 # Headless (no window, no server, no channel server, no gRPC server)
-cargo build --release --no-default-features --features "MistNative"
+cargo build --release --no-default-features
 
 # Water_Generated and Water_Override are part of `default`: the product build
 # compiles the ProductTile generated tree (`Contract`/`Surfaces`/`RPC`/
@@ -590,7 +593,7 @@ cargo build --release --features Water_Override
 
 # Minimal build (no extension host, no terminals, no generated tree; the
 # unconditional manual tiles + Relay fallback still compile)
-cargo build --release --no-default-features --features "MistNative"
+cargo build --release --no-default-features
 
 # Research-preview in-process debugger (started only when DebugREPL=1)
 cargo build --features DebugREPL
@@ -615,7 +618,7 @@ cargo test -p Mountain \
 
 # Full gate chain: every test target, then the minimal-feature build
 cargo test -p Mountain --offline
-cargo check -p Mountain --no-default-features --features MistNative --offline
+cargo check -p Mountain --no-default-features --offline
 ```
 
 The full `cargo test -p Mountain` suite is green (lib + all test targets

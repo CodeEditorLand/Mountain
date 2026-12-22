@@ -4003,7 +4003,60 @@ pub async fn mountain_ipc_invoke(
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
-			Store::Vocabulary::IPC::Debug_Stop_Debugging | Store::Vocabulary::IPC::Debug_Get_Sessions => {
+			// `debug:stopDebugging`: tear the session down in Mountain (DAP
+			// `disconnect`, unregister, Cocoon termination notice,
+			// `sky://debug/sessionEnd`) via the Debug.Stop effect before
+			// forwarding to Cocoon, mirroring `Debug_Start_Debugging`.
+			Store::Vocabulary::IPC::Debug_Stop_Debugging => {
+				let _ = TierDebug;
+
+				let SessionID = ArgStringOr(&Arguments, 0, "");
+
+				let StopEffect =
+					crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
+						"Debug.Stop",
+
+						json!([SessionID]),
+					);
+
+				match StopEffect {
+					Some(EffectResult) => {
+						match EffectResult {
+							Ok(task) => {
+								match task(RunTime.clone()).await {
+									Ok(_) => {},
+
+									Err(e) => {
+										dev_log!(
+											"exthost",
+
+											"warn: debug:stopDebugging \
+										 effect failed: {}",
+											e
+										)
+									},
+								}
+							},
+
+							Err(e) => {
+								dev_log!(
+									"exthost",
+
+									"warn: debug:stopDebugging effect build \
+									 error: {}",
+									e
+								);
+							},
+						}
+					},
+
+					None => {},
+				}
+
+				forward_to_cocoon!("debug", command, Arguments)
+			},
+
+			Store::Vocabulary::IPC::Debug_Get_Sessions => {
 				let _ = TierDebug;
 
 				forward_to_cocoon!("debug", command, Arguments)

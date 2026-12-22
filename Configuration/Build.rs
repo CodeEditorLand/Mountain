@@ -131,12 +131,18 @@ fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 /// Compile one TypeScript script to JavaScript with the OXC pipeline.
 fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 	use oxc_allocator::Allocator;
-	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
+	use oxc_codegen::{
+		Codegen, CodegenOptions, CommentOptions, LegalComment,
+	};
 	use oxc_parser::Parser;
 	use oxc_semantic::SemanticBuilder;
 	use oxc_span::SourceType;
 	use oxc_transformer::{
-		EnvOptions, Module as OxcModule, TransformOptions, Transformer, TypeScriptOptions,
+		EnvOptions,
+		Module as OxcModule,
+		TransformOptions,
+		Transformer,
+		TypeScriptOptions,
 	};
 
 	let Source = std::fs::read_to_string(File)?;
@@ -145,7 +151,8 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 	let Allocator = Allocator::default();
 
-	let Kind = SourceType::from_path(File).unwrap_or_else(|_| SourceType::mjs());
+	let Kind =
+		SourceType::from_path(File).unwrap_or_else(|_| SourceType::mjs());
 
 	let Return = Parser::new(&Allocator, &Source, Kind).parse();
 
@@ -181,9 +188,13 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 	let Scoping = Semantic.semantic.into_scoping();
 
-	let mut Environment = EnvOptions::from_target("esnext").map_err(|Cause| {
-		format!("Cannot compile {}: unknown target esnext: {Cause}", FilePath)
-	})?;
+	let mut Environment =
+		EnvOptions::from_target("esnext").map_err(|Cause| {
+			format!(
+				"Cannot compile {}: unknown target esnext: {Cause}",
+				FilePath
+			)
+		})?;
 
 	Environment.module = OxcModule::Preserve;
 
@@ -216,7 +227,15 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 	Ok(Codegen::new()
 		.with_options(CodegenOptions {
-			comments:CommentOptions::default(),
+			comments:CommentOptions {
+				normal:false,
+
+				jsdoc:false,
+
+				annotation:true,
+
+				legal:LegalComment::Inline,
+			},
 
 			..CodegenOptions::default()
 		})

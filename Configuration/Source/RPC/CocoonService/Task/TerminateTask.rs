@@ -33,5 +33,14 @@ pub async fn Fn(
 		.ApplicationHandle
 		.emit("sky://task/terminate", json!({ "id": Request.task_id }));
 
+	// A terminated run is no longer active: drop it from the registry so the
+	// execution lookup stops returning its definition.
+	Service
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Remove(u64::from(Request.task_id));
+
 	Ok(Response::new(Empty {}))
 }

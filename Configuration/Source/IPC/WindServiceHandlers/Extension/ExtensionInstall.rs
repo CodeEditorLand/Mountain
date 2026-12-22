@@ -7,15 +7,25 @@
 //!   records it in `ScannedExtensions`, bumps the `getInstalled` scan
 //!   generation, notifies Cocoon of the delta, emits
 //!   `sky://extensions/installed` and answers the `ILocalExtension` envelope.
+//! - When `Args[0]` is not a `.vsix` path but a gallery identifier
+//!   (`publisher.name` string or `{id, version, targetPlatform}` object), the
+//!   VSIX is resolved and downloaded through `ExtensionManagement::Gallery::
+//!   Download` into the extension cache and the downloaded path runs through
+//!   the same `VSIXInstaller::InstallVSIX` pipeline and post-install steps.
 //! - `MUST` return the envelope with a `$mid: 1` location built by
 //!   `URIFromFilePath`.
-//! - Refuses a missing/non-file argument or a non-`.vsix` path with a `null`
-//!   no-op, and join/install failures with error strings (mechanism: `Result`,
-//!   `match`).
+//! - Refuses a missing/non-file argument that is not a gallery identifier or a
+//!   non-`.vsix` path that is not a gallery identifier with a `null` no-op, and
+//!   gallery-download, join/install failures with error strings (mechanism:
+//!   `Result`, `match`).
 //!
 //! ## Limits
 //!
-//! - Does not download a VSIX or install from the gallery.
+//! - Gallery downloads come from the registry through `Gallery::Download`,
+//!   which verifies no checksum or signature and leaves the cached VSIX under
+//!   `<FiddeeRoot>/cache/extensions/`.
+//! - The `targetPlatform` field of an identifier object is accepted but
+//!   ignored; the registry resolves the download asset.
 //! - Emit failures are logged and do not fail the install.
 
 use std::sync::Arc;
@@ -37,12 +47,59 @@ use crate::{
 	dev_log,
 };
 
-/// Installs a local VSIX and answers its `ILocalExtension` envelope.
+/// The gallery identifier and optional version named by `Args[0]`: a
+/// `publisher.name` string or an object with `id` (or `identifier.id`) and
+/// `version`. Returns `None` for a local path, a `file:` URI or a `.vsix`.
+fn Gallery_Target(Args:&[Value]) -> Option<(String, String)> {
+	let First = Args.first()?;
+
+	let (Identifier, Version) = match First {
+		Value::String(Text) => (Text.trim().to_string(), String::new()),
+
+		Other => {
+			let Identifier = Other
+				.get("id")
+				.and_then(Value::as_str)
+				.or_else(|| {
+					Other
+						.get("identifier")
+						.and_then(|Identifier| Identifier.get("id"))
+						.and_then(Value::as_str)
+				})?
+				.trim()
+				.to_string();
+
+			let Version = Other
+				.get("version")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.trim()
+				.to_string();
+
+			(Identifier, Version)
+		},
+	};
+
+	if Identifier.is_empty()
+		|| !Identifier.contains('.')
+		|| Identifier.contains('/')
+		|| Identifier.contains('\\')
+		|| Identifier.ends_with(".vsix")
+		|| std::path::Path::new(&Identifier).exists()
+	{
+		return None;
+	}
+
+	Some((Identifier, Version))
+}
+
+/// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
+/// and answers its `ILocalExtension` envelope.
 ///
 /// # Errors
 ///
-/// Returns an error string when the blocking install task fails to join or
-/// `VSIXInstaller::InstallVSIX` fails.
+/// Returns an error string when the gallery download fails, the blocking
+/// install task fails to join or `VSIXInstaller::InstallVSIX` fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -52,32 +109,71 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
-	let VSIXPath = M!(Take_Some_Or(VSIXPathFromArgs(&Args), Path, {
-		dev_log!(
-			"extensions",
-			"extensions:install no-op: Arguments[0] missing or non-file URI"
-		);
+	let LocalVSIX = VSIXPathFromArgs(&Args).filter(|Path| {
+		Path.extension().and_then(|Value| Value.to_str()) == Some("vsix")
+	});
 
-		otel_span!("extensions:install:noop-missing-arg", OTELStart);
+	let VSIXPath = match LocalVSIX {
+		Some(Path) => Path,
 
-		return Store::Discard::Ack(Store::Discard::Reason::New(
-			"Extension:ExtensionInstall",
-		));
-	}));
+		None => {
+			let (Identifier, Version) = match Gallery_Target(&Args) {
+				Some(Target) => Target,
 
-	if VSIXPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
-		dev_log!(
-			"extensions",
-			"extensions:install no-op: {} is not a .vsix",
-			VSIXPath.display()
-		);
+				None => {
+					match VSIXPathFromArgs(&Args) {
+						None => {
+							dev_log!(
+								"extensions",
+								"extensions:install no-op: Arguments[0] missing or \
+								 non-file URI"
+							);
 
-		otel_span!("extensions:install:noop-not-vsix", OTELStart);
+							otel_span!(
+								"extensions:install:noop-missing-arg",
+								OTELStart
+							);
+						},
 
-		return Store::Discard::Ack(Store::Discard::Reason::New(
-			"Extension:ExtensionInstall",
-		));
-	}
+						Some(Path) => {
+							dev_log!(
+								"extensions",
+								"extensions:install no-op: {} is not a .vsix",
+								Path.display()
+							);
+
+							otel_span!("extensions:install:noop-not-vsix", OTELStart);
+						},
+					}
+
+					return Store::Discard::Ack(Store::Discard::Reason::New(
+						"Extension:ExtensionInstall",
+					));
+				},
+			};
+
+			dev_log!(
+				"extensions",
+				"extensions:install gallery: {} @ {}",
+				Identifier,
+				match Version.is_empty() {
+					true => "latest",
+
+					false => Version.as_str(),
+				}
+			);
+
+			let URI =
+				crate::ExtensionManagement::Gallery::Download(&Identifier, &Version)
+					.await?;
+
+			VSIXPathFromArgs(&[URI]).ok_or_else(|| {
+				String::from(
+					"extensions:install: gallery download returned no VSIX path",
+				)
+			})?
+		},
+	};
 
 	let InstallRoot = UserExtensionDirectory();
 

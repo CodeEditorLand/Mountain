@@ -4,7 +4,9 @@
 //!
 //! - `Fn() -> HashMap<String, String>`: builds the Cocoon child environment:
 //!   pipe/verbose logging, `VSCODE_PARENT_PID`, `CocoonSessionId`, gRPC ports,
-//!   optional `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
+//!   a deterministic `LAND_EXTHOST_SOCKET` (named pipe on Windows, temp-dir
+//!   socket on Unix) with `LAND_EXTHOST_TRANSPORT=Pipe`, optional
+//!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
 //!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
 //!   variables, plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
 //! - `MUST NOT` pass `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket`
@@ -17,6 +19,8 @@
 //! - Unset environment variables are omitted rather than replaced with empty
 //!   values.
 //! - Does not guarantee `COCOON_WS_PORT` is non-zero when port picking fails.
+//! - Unix `LAND_EXTHOST_SOCKET` length is bounded by `temp_dir()` plus the
+//!   session key; a deeply nested temp dir can exceed the OS socket-path cap.
 
 use std::collections::HashMap;
 
@@ -87,6 +91,34 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		"CocoonSessionId".into(),
 		crate::ProcessManagement::InitializationData::SessionID().to_string(),
 	);
+
+	// Deterministic extension-host IPC endpoint shared with Cocoon. The
+	// session stamp follows the log-dir convention and the short session
+	// prefix keeps concurrent sessions apart, so `Protocol/Socket.ts` listens
+	// on this exact path instead of generating a random UUID. Mountain passes
+	// no inherited fd or stdio framing, so pin the transport to `Pipe`
+	// (`Listen`), the mapping the Sidecar route's `TauriIPC` already uses.
+	let SessionStamp = crate::IPC::DevLog::SessionTimestamp::Fn();
+
+	let SessionPrefix:String = crate::ProcessManagement::InitializationData::SessionID()
+		.chars()
+		.take(8)
+		.collect();
+
+	let SocketName = format!("land-exthost-{}-{}", SessionStamp, SessionPrefix);
+
+	let SocketPath = if cfg!(windows) {
+		format!("\\\\.\\pipe\\{}", SocketName)
+	} else {
+		std::env::temp_dir()
+			.join(format!("{}.sock", SocketName))
+			.to_string_lossy()
+			.into_owned()
+	};
+
+	Environment.insert("LAND_EXTHOST_SOCKET".into(), SocketPath);
+
+	Environment.insert("LAND_EXTHOST_TRANSPORT".into(), "Pipe".into());
 
 	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),

@@ -4,8 +4,8 @@
 //!
 //! - `MUST` declare the builder configuration modules: `TauriBuild`,
 //!   `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme`,
-//!   `ServiceRegistry`, `DNSCommands`, `CertificateManager`, `Telemetry` and
-//!   `AppMenu`.
+//!   `ServiceRegistry`, `DNSCommands` (only with the `MistDNS` feature),
+//!   `CertificateManager`, `Telemetry` and `AppMenu`.
 //!
 //! ## Limits
 //!
@@ -37,6 +37,7 @@ pub mod Scheme;
 pub mod ServiceRegistry;
 
 /// Tauri commands and resolver for DNS lookups.
+#[cfg(feature = "MistDNS")]
 pub mod DNSCommands;
 
 /// TLS certificate manager: CA generation and keyring storage, server

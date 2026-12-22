@@ -24,6 +24,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("Disable", "false"),
     ("Emit", "true"),
     ("Install", "true"),
+    ("MistDNS", "Disabled"),
     ("NetworkCocoonPort", "50052"),
     ("NetworkMountainPort", "50051"),
     ("Pack", ""),

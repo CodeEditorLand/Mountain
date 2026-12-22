@@ -1,6 +1,6 @@
 {
 	"Source": "Element/Maintain/Configuration/Source/Codegen/Sync.rs",
-	"Total": 216,
+	"Total": 215,
 	"Reasons": [
 		{
 			"Reason": "BrowserView:ConfigurationForwarded",
@@ -77,10 +77,6 @@
 		{
 			"Reason": "Extension:ExtensionUninstall",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/ExtensionUninstall.rs"
-		},
-		{
-			"Reason": "ExtensionGalleryManifest:Set",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionGalleryManifest.rs"
 		},
 		{
 			"Reason": "ExtensionHost:DebugServiceClose",

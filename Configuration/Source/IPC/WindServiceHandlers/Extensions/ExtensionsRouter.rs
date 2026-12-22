@@ -21,14 +21,22 @@
 //!   missing identifier/location error (mechanism: `Result`).
 //! - Refuses unknown commands with `None` (mechanism: `Lookup!` fallback).
 //! - `extensions:activate` returns `null` for an empty or disabled id and
-//!   otherwise sends `$activateByEvent` to `cocoon-main`.
+//!   otherwise sends `$activateByEvent` with `{"activationEvent": <event>}` to
+//!   `cocoon-main` for each activation event the extension's scanned manifest
+//!   declares, falling back to `*` only when none is declared or the extension
+//!   is unknown.
+//! - Refuses `extensions:updateMetadata` with a missing-store error because the
+//!   host has no extension metadata store (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - `extensions:uninstallExtensions` returns the last uninstall error and does
 //!   not roll back earlier successful uninstalls.
-//! - `extensions:updateMetadata` returns the first gallery query entry; it does
-//!   not persist metadata.
+//! - `extensions:updateMetadata` cannot persist gallery metadata (`pinned`,
+//!   `preRelease`, `publisherId`, `uuid`, ...): the scanned-extension DTO has
+//!   no such fields and no memento or file owns them.
+//! - `extensions:activate` activates through the event bus, so an event shared
+//!   with another extension can activate that extension too.
 //! - Several workbench channels return empty results (`[]` or `null`) because
 //!   no backing feed or profile scope exists.
 
@@ -270,19 +278,57 @@ pub(crate) async fn route(
 
 					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 				} else {
-					let Notification = json!({
-						"event": format!("onCustom:{}", ExtensionID),
-						"extensionId": ExtensionID,
-					});
+					let Scanned = &RunTime
+						.Environment
+						.ApplicationState
+						.Extension
+						.ScannedExtensions;
 
-					let _ = crate::Vine::Client::SendNotification::Fn(
-						"cocoon-main".to_string(),
+					let Declared = match Scanned.Get(&ExtensionID) {
+						Some(Description) => Description.ActivationEvents,
 
-						"$activateByEvent".to_string(),
+						None => Scanned
+							.GetAll()
+							.into_iter()
+							.find(|(Key, _)| Key.eq_ignore_ascii_case(&ExtensionID))
+							.and_then(|(_, Description)| {
+								Description.ActivationEvents
+							}),
+					};
 
-						Notification,
-					)
-					.await;
+					let mut Events:Vec<String> = match Declared {
+						Some(List) => List
+							.into_iter()
+							.filter(|Event| !Event.trim().is_empty())
+							.collect(),
+
+						None => Vec::new(),
+					};
+
+					if Events.is_empty() {
+						Events.push("*".to_string());
+					}
+
+					for Event in Events {
+						dev_log!(
+							"extensions",
+
+							"extensions:activate {} -> $activateByEvent({})",
+
+							ExtensionID,
+
+							Event
+						);
+
+						let _ = crate::Vine::Client::SendNotification::Fn(
+							"cocoon-main".to_string(),
+
+							"$activateByEvent".to_string(),
+
+							json!({ "activationEvent": Event }),
+						)
+						.await;
+					}
 
 					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 				}
@@ -587,33 +633,33 @@ pub(crate) async fn route(
 				}
 			},
 
-			// `extensions:updateMetadata`: query the registry for the named
-			// extensions and return the first entry.
+			// `extensions:updateMetadata(local, metadata, profileLocation)`
+			// asks the host to persist `ILocalExtension` metadata (pinned,
+			// preRelease, publisherId, uuid, ...) and answer the updated
+			// extension. Mountain has no extension metadata store: the
+			// scanned DTO carries none of those fields and no memento or file
+			// owns them, so refuse with the reason rather than answering a
+			// fabricated extension.
 			Store::Vocabulary::IPC::Extensions_Update_Metadata => {
-				let IDs = IDs_From_Args(&Arguments);
-
-				if IDs.is_empty() {
-					return Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")));
-				}
+				let LocalID = Arguments
+					.first()
+					.and_then(Id_From_Value)
+					.unwrap_or_default();
 
 				dev_log!(
 					"extensions",
 
-					"{} refreshing {} metadata",
+					"{} refused: no extension metadata store (id={})",
 
 					command,
 
-					IDs.len()
+					LocalID
 				);
 
-				match crate::ExtensionManagement::Gallery::Query(&IDs).await {
-					Ok(Entries) => Some(Ok(Entries
-						.into_iter()
-						.next()
-						.unwrap_or(Value::Null))),
-
-					Err(Why) => Some(Err(Why)),
-				}
+				Some(Err(format!(
+					"extensions:updateMetadata: no extension metadata store in \
+					 this host (id={LocalID})"
+				)))
 			},
 
 			// Extension-management channels the workbench's channel client
