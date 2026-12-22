@@ -272,8 +272,7 @@ impl TreeView::Provider::Trait for Struct {
 				return Ok({
 					let Eliminated:Vec<Value> = AppState
 						.Workspace
-						.WorkSpaceFolders
-						.lock()
+						.GetWorkSpaceFolders()
 						.iter()
 						.map(|Folder| {
 							self.CreateTreeItemDTO(

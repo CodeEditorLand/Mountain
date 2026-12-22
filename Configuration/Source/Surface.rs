@@ -103,8 +103,12 @@ macro_rules! Table_Module {
 	};
 }
 
-/// Only `Freezes` is read by the product (`InitializationData`); every other
-/// ledger table (`Consumers`, `Schemas`, `Events`, `Mined`, ...) is generated
-/// into `Generated/` for the store and the gates and is not compiled into the
-/// binary - including them cost ~13 MB of generated Rust per build.
+// Only `Freezes` is compiled through this macro (read by `InitializationData`);
+// the other ledger tables (`Consumers`, `Schemas`, `Events`, `Mined`, ...) are
+// generated into `Generated/` for the store and the gates and are not compiled
+// here. Other `Generated/` tables that ARE compiled are included directly by
+// their owners: `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`,
+// `EffectClaims` in `Library.rs`; `Commands`/`Routes` in `Command/Registry.rs`;
+// `EditorModel` in `Editor.rs`; `TrackModel` in `Track/Projection.rs`;
+// `Environment` in `LandFixTier.rs`; `Terminals` in `Binary/Shutdown/Exit.rs`.
 Table_Module!(Freezes);

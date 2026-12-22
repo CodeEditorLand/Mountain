@@ -31,9 +31,11 @@
 //!   shims), `Uses_Localhost` (`Workbench` is not `Embedded`), and
 //!   `Initial_URL(Route, LocalhostURL, ServerURL, Query)`.
 //! - `Dev_URL() -> String`: reads `LandDevURL` (trimmed, empty when unset);
-//!   `Initial_URL`/`Initial_URL_With` load `<LandDevURL>/index.html` (or
-//!   `<LandDevURL>/?<Query>`) for the static/sky/bundled workbench when set,
-//!   bypassing the localhost plugin's embedded asset map.
+//!   `Initial_URL` returns `<LandDevURL>/` (or `<LandDevURL>/?<Query>` when
+//!   `Query` is non-empty) before delegating to `Initial_URL_With` whenever
+//!   `LandDevURL` is set, bypassing the localhost plugin's embedded asset map.
+//!   `Initial_URL_With` keeps its signature and existing `RemoteWeb`/`Server`/
+//!   `Embedded`/localhost behaviour unchanged.
 //! - `MUST NOT` duplicate the dimension spellings: every consumer reads
 //!   `Route::Struct` resolved once at boot.
 //!
@@ -1218,8 +1220,11 @@ pub fn Initial_URL_With_Dev(
 	}
 }
 
-/// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`
-/// and `LandDevURL` for the static/sky/bundled workbench.
+/// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`.
+///
+/// When `LandDevURL` (`Dev_URL()`) is non-empty, returns that dev URL directly
+/// before delegating: `<dev>/` for an empty `Query`, `<dev>/?<Query>` for a
+/// non-empty `Query` (trailing slash trimmed from `<dev>`).
 pub fn Initial_URL(
 	Route:&Struct,
 
@@ -1229,6 +1234,18 @@ pub fn Initial_URL(
 
 	Query:&str,
 ) -> String {
+	let Dev = Dev_URL();
+
+	if !Dev.is_empty() {
+		let Base = Dev.trim_end_matches('/');
+
+		return if Query.is_empty() {
+			format!("{}/", Base)
+		} else {
+			format!("{}/?{}", Base, Query)
+		};
+	}
+
 	Initial_URL_With(Route, LocalhostURL, ServerURL, &Remote_URL(), Query)
 }
 

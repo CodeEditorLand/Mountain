@@ -179,36 +179,46 @@ pub mod ExtHostRPC {
 	}
 }
 
-/// Agent and prompt directories reflected by the build from Rest's
-/// `promptLocations` fact
-/// (`Configuration/Source/Generated/AgentDirectories.rs`).
-pub mod AgentDirectories {
-	include!("Generated/AgentDirectories.rs");
+/// Rest-fact tables compiled into the binary (each one `include!`d from
+/// `Configuration/Source/Generated/`): `AgentDirectories` (`promptLocations`),
+/// `Constants` (`constants`), `TauriConfig` (`tauriConfig`), `Lifecycle`
+/// (`lifecyclePhase`) and `EffectClaims` (`effectClaims`). Grouped here so the
+/// crate root's module list stays the layer order; the same names are
+/// re-exported at the crate root.
+pub mod Tables {
+	/// Agent and prompt directories reflected by the build from Rest's
+	/// `promptLocations` fact
+	/// (`Configuration/Source/Generated/AgentDirectories.rs`).
+	pub mod AgentDirectories {
+		include!("Generated/AgentDirectories.rs");
+	}
+
+	/// Upstream constants reflected by the build from Rest's `constants` fact
+	/// (`Configuration/Source/Generated/Constants.rs`).
+	pub mod Constants {
+		include!("Generated/Constants.rs");
+	}
+
+	/// Tauri configuration values reflected by the build from Rest's
+	/// `tauriConfig` fact (`Configuration/Source/Generated/TauriConfig.rs`).
+	pub mod TauriConfig {
+		include!("Generated/TauriConfig.rs");
+	}
+
+	/// Upstream lifecycle phases reflected by the build from Rest's
+	/// `lifecyclePhase` fact (`Configuration/Source/Generated/Lifecycle.rs`).
+	pub mod Lifecycle {
+		include!("Generated/Lifecycle.rs");
+	}
+
+	/// Effect claim table derived by the build from Rest's `effectClaims` fact
+	/// (`Configuration/Source/Generated/EffectClaims.rs`).
+	pub mod EffectClaims {
+		include!("Generated/EffectClaims.rs");
+	}
 }
 
-/// Upstream constants reflected by the build from Rest's `constants` fact
-/// (`Configuration/Source/Generated/Constants.rs`).
-pub mod Constants {
-	include!("Generated/Constants.rs");
-}
-
-/// Tauri configuration values reflected by the build from Rest's
-/// `tauriConfig` fact (`Configuration/Source/Generated/TauriConfig.rs`).
-pub mod TauriConfig {
-	include!("Generated/TauriConfig.rs");
-}
-
-/// Upstream lifecycle phases reflected by the build from Rest's
-/// `lifecyclePhase` fact (`Configuration/Source/Generated/Lifecycle.rs`).
-pub mod Lifecycle {
-	include!("Generated/Lifecycle.rs");
-}
-
-/// Effect claim table derived by the build from Rest's `effectClaims` fact
-/// (`Configuration/Source/Generated/EffectClaims.rs`).
-pub mod EffectClaims {
-	include!("Generated/EffectClaims.rs");
-}
+pub use Tables::{AgentDirectories, Constants, EffectClaims, Lifecycle, TauriConfig};
 
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
