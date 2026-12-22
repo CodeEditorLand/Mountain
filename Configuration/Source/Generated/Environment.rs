@@ -20,9 +20,10 @@
 //
 pub const ALL: &[(&str, &str)] = &[
     ("Boot", "false"),
-    ("Capture", "true"),
+    ("Capture", "false"),
     ("Disable", "false"),
-    ("Emit", "true"),
+    ("Emit", "false"),
+    ("Inspect", "1"),
     ("Install", "true"),
     ("MistDNS", "Disabled"),
     ("NetworkCocoonPort", "50052"),
