@@ -323,11 +323,12 @@ pub(crate) async fn route(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.ActiveTerminals
-						.read(&StartID, |_, State| {
-							let Guard = State.lock();
+						.with_active(|Map| {
+							Map.read(&StartID, |_, State| {
+								let Guard = State.lock();
 
-							(Guard.Name.clone(), Guard.OSProcessIdentifier.unwrap_or(0))
+								(Guard.Name.clone(), Guard.OSProcessIdentifier.unwrap_or(0))
+							})
 						})
 						.unwrap_or_else(|| (String::from("terminal"), 0));
 
@@ -421,11 +422,12 @@ pub(crate) async fn route(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.ActiveTerminals
-						.read(&TerminalID, |_, S| {
-							let s_guard = S.lock();
+						.with_active(|Map| {
+							Map.read(&TerminalID, |_, S| {
+								let s_guard = S.lock();
 
-							s_guard.CurrentWorkingDirectory.clone()
+								s_guard.CurrentWorkingDirectory.clone()
+							})
 						})
 						.flatten()
 						.map(|P| P.to_string_lossy().into_owned());
@@ -478,9 +480,10 @@ pub(crate) async fn route(
 								.ApplicationState
 								.Feature
 								.Terminals
-								.ActiveTerminals
-								.update(&TermID, |_, Entry| {
-									Entry.lock().Title = PropValue.clone();
+								.with_active_mut(|Map| {
+									Map.update(&TermID, |_, Entry| {
+										Entry.lock().Title = PropValue.clone();
+									});
 								});
 
 							dev_log!(
@@ -509,10 +512,11 @@ pub(crate) async fn route(
 								.ApplicationState
 								.Feature
 								.Terminals
-								.ActiveTerminals
-								.update(&TermID, |_, Entry| {
-									Entry.lock().ShellType =
-										Some(PropValue.clone());
+								.with_active_mut(|Map| {
+									Map.update(&TermID, |_, Entry| {
+										Entry.lock().ShellType =
+											Some(PropValue.clone());
+									});
 								});
 
 							dev_log!(
@@ -584,8 +588,7 @@ pub(crate) async fn route(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.RevivedIDMap
-						.remove(&OldID)
+						.with_revived(|Map| Map.remove(&OldID))
 				} else {
 					None
 				};
@@ -696,10 +699,11 @@ pub(crate) async fn route(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.ActiveTerminals
-						.update(&TermID, |_, E| {
-							E.lock().CurrentWorkingDirectory =
-								Some(std::path::PathBuf::from(&Cwd));
+						.with_active_mut(|Map| {
+							Map.update(&TermID, |_, E| {
+								E.lock().CurrentWorkingDirectory =
+									Some(std::path::PathBuf::from(&Cwd));
+							})
 						})
 						.is_some();
 
@@ -754,12 +758,12 @@ pub(crate) async fn route(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.AutoReplies
-						.lock()
-						.push(AutoReplyRule {
-							Match:MatchStr.clone(),
-							Answer:Answer.clone(),
-							UseCustomAnswer:UseCustom,
+						.with_auto_replies(|Rules| {
+							Rules.push(AutoReplyRule {
+								Match:MatchStr.clone(),
+								Answer:Answer.clone(),
+								UseCustomAnswer:UseCustom,
+							});
 						});
 
 					dev_log!(
@@ -781,9 +785,7 @@ pub(crate) async fn route(
 					.ApplicationState
 					.Feature
 					.Terminals
-					.AutoReplies
-					.lock()
-					.clear();
+					.with_auto_replies(|Rules| Rules.clear());
 
 				dev_log!("terminal", "localPty:uninstallAllAutoReplies cleared");
 

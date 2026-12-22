@@ -35,35 +35,36 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.ApplicationState
 		.Feature
 		.Terminals
-		.ActiveTerminals
-		.scan::<u64, ()>(.., |TerminalID, ArcState| {
-			let State = ArcState.lock();
+		.with_active(|Map| {
+			Map.scan::<u64, ()>(.., |TerminalID, ArcState| {
+				let State = ArcState.lock();
 
-			let Cwd = State.GetWorkingDirectory();
+				let Cwd = State.GetWorkingDirectory();
 
-			Serialized.push(json!({
-				"id": TerminalID,
-				// False means the orphan-question dialog was NOT shown;
-				// revived terminals start fresh without a stale prompt.
-				"orphanQuestionReply": false,
-				"processDetails": {
-					"cwd":   Cwd,
-					"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
-					"title": State.Name,
-				},
-				// Empty replay - the xterm buffer will be restored from the
-				// output replay buffer separately via `sky:replay-events`.
-				"replayEvent": { "events": [] },
-				"shellLaunchConfig": {
-					"args":       State.ShellArguments,
-					"cwd":        Cwd,
-					"executable": State.ShellPath,
-					"name":       State.Name,
-				},
-				"timestamp": NowMs,
-			}));
+				Serialized.push(json!({
+					"id": TerminalID,
+					// False means the orphan-question dialog was NOT shown;
+					// revived terminals start fresh without a stale prompt.
+					"orphanQuestionReply": false,
+					"processDetails": {
+						"cwd":   Cwd,
+						"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
+						"title": State.Name,
+					},
+					// Empty replay - the xterm buffer will be restored from the
+					// output replay buffer separately via `sky:replay-events`.
+					"replayEvent": { "events": [] },
+					"shellLaunchConfig": {
+						"args":       State.ShellArguments,
+						"cwd":        Cwd,
+						"executable": State.ShellPath,
+						"name":       State.Name,
+					},
+					"timestamp": NowMs,
+				}));
 
-			std::ops::ControlFlow::Continue(())
+				std::ops::ControlFlow::Continue(())
+			})
 		});
 
 	Ok(Value::Array(Serialized))

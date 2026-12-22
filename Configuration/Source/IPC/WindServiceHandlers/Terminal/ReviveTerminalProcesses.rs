@@ -143,8 +143,7 @@ pub async fn Fn(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.RevivedIDMap
-						.insert(OldID, NewID);
+						.with_revived(|Map| Map.insert(OldID, NewID));
 				}
 			},
 
