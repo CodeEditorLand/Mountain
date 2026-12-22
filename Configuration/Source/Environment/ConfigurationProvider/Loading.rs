@@ -172,8 +172,7 @@ pub async fn Fn(
 	let workspace_settings_path = Environment
 		.ApplicationState
 		.Workspace
-		.WorkSpaceConfigurationPath
-		.lock()
+		.GetConfigurationPath()
 		.clone();
 
 	let user_config =

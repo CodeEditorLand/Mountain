@@ -50,8 +50,7 @@ pub(super) async fn InspectConfigurationValue(
 	let workspace_settings_path = Environment
 		.ApplicationState
 		.Workspace
-		.WorkSpaceConfigurationPath
-		.lock()
+		.GetConfigurationPath()
 		.clone();
 
 	// Read each configuration layer individually.
