@@ -1143,7 +1143,12 @@ pub fn Set_Dev_URL(Value:&str) {
 
 /// Live debug server URL from `LandDevURL` (trimmed; empty when unset),
 /// falling back to the Tauri `build.devUrl` captured by `Set_Dev_URL`.
+/// Release builds always return empty and use the embedded frontend.
 pub fn Dev_URL() -> String {
+	if !cfg!(debug_assertions) {
+		return String::new();
+	}
+
 	std::env::var("LandDevURL")
 		.ok()
 		.map(|Value| Value.trim().to_string())

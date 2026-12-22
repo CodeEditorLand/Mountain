@@ -78,13 +78,17 @@ pub fn WindowBuild(
 	// A normal `tauri dev` session sets `build.devUrl`; `LandDevURL` remains the
 	// explicit override. Publish the configured URL so every later dev-path
 	// reader (Dirs, scheme handler, lifecycle) sees the same Rest provider.
-	let ConfiguredDevURL = Application
-		.config()
-		.build
-		.dev_url
-		.as_ref()
-		.map(|URL| URL.to_string())
-		.unwrap_or_default();
+	let ConfiguredDevURL = if cfg!(debug_assertions) {
+		Application
+			.config()
+			.build
+			.dev_url
+			.as_ref()
+			.map(|URL| URL.to_string())
+			.unwrap_or_default()
+	} else {
+		String::new()
+	};
 
 	if crate::Route::Dev_URL().is_empty() && !ConfiguredDevURL.trim().is_empty() {
 		crate::Route::Set_Dev_URL(ConfiguredDevURL.trim());
