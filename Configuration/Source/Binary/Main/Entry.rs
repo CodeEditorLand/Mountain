@@ -212,6 +212,7 @@ pub fn Fn() {
 	// Trace / Record because `set_var` only runs when a
 	// key is currently unset). Harmless to call: the inner `OnceLock`
 	// gates repeat invocations.
+	#[cfg(any(feature = "DevLog", feature = "Telemetry"))]
 	crate::IPC::DevLog::InitEager::Fn();
 
 	// -------------------------------------------------------------------------
@@ -582,7 +583,7 @@ pub fn Fn() {
 
 			"[Boot] [State] ApplicationState created with {} workspace folders.",
 
-			AppState.Workspace.WorkSpaceFolders.lock().len()
+			AppState.Workspace.GetWorkSpaceFolders().len()
 		);
 
 		// Create Arc for application state to be managed by Tauri

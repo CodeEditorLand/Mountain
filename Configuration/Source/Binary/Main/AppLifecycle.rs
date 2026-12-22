@@ -18,6 +18,11 @@
 //!   sidecar spawns; non-critical setup failures are logged and startup
 //!   continues. `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`)
 //!   gates debug-build DevTools auto-open.
+//! - When `LandDevURL` is set and non-empty, `DevSkyTargetDir` walks the
+//!   executable ancestry for the Land repo's `Element/Sky/Target` (directly or
+//!   via `pnpm-workspace.yaml`) and uses it as the `ApplicationRoot`; when not
+//!   found (or in non-dev runs) the existing Tauri resource-dir / bundle /
+//!   monorepo / exe-parent resolution stays in force.
 //!
 //! ## Limits
 //!
@@ -25,8 +30,8 @@
 //!   reporter, advanced features, Wind sync) are logged only.
 //! - Post-setup services run in a detached async task; `AppLifecycleSetup`
 //!   returns before they finish.
-//! - `Implementation detail:` `IsLandDisabled` and `TraceStep!` serve
-//!   `AppLifecycleSetup` only.
+//! - `Implementation detail:` `IsLandDisabled`, `DevSkyTargetDir` and
+//!   `TraceStep!` serve `AppLifecycleSetup` only.
 
 use std::sync::Arc;
 
@@ -49,6 +54,38 @@ fn IsLandDisabled() -> bool {
 	std::env::var(Common::Probe::Diagnostics::Variable_Disable)
 		.map(|Value| Value.eq_ignore_ascii_case("true"))
 		.unwrap_or(false)
+}
+
+/// Resolves the Land repo's `Element/Sky/Target` from the executable ancestry
+/// when `LandDevURL` is set and non-empty. Returns `None` outside dev mode or
+/// when no ancestor holds `Element/Sky/Target`.
+fn DevSkyTargetDir() -> Option<std::path::PathBuf> {
+	if std::env::var("LandDevURL")
+		.map(|Value| Value.trim().is_empty())
+		.unwrap_or(true)
+	{
+		return None;
+	}
+
+	let Exe = std::env::current_exe().ok()?;
+
+	for Ancestor in Exe.ancestors() {
+		if Ancestor.join("pnpm-workspace.yaml").exists() {
+			let Candidate = Ancestor.join("Element/Sky/Target");
+
+			if Candidate.exists() {
+				return Some(Candidate);
+			}
+		}
+
+		let Candidate = Ancestor.join("Element/Sky/Target");
+
+		if Candidate.exists() {
+			return Some(Candidate);
+		}
+	}
+
+	None
 }
 
 use crate::{
@@ -339,6 +376,49 @@ pub fn AppLifecycleSetup(
 
 	dev_log!("lifecycle", "[UI] [Window] Main window ready.");
 
+	// Hidden-until-ready safety reveal. Scheduled here (right after the window
+	// exists) rather than inside the async post-setup, so a slow or blocked
+	// post-setup (config, extension scan, sidecars) never leaves the window
+	// hidden. The dev path (`LandDevURL`) already shows + focuses in
+	// `WindowBuild`; this re-focuses it after 1 s, and reveals a hidden window
+	// after 3 s on every route.
+	if let Some(MainWindow) = MainWindow.as_ref() {
+		let Dev = !crate::Route::Dev_URL().is_empty();
+
+		let EmergencyWindow = MainWindow.clone();
+
+		let Delay = match Dev {
+			true => 1_000u64,
+
+			false => 3_000u64,
+		};
+
+		tauri::async_runtime::spawn(async move {
+			tokio::time::sleep(tokio::time::Duration::from_millis(Delay)).await;
+
+			match EmergencyWindow.is_visible() {
+				Ok(false) => {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Fallback] main window hidden at \
+						 +{}ms; force-revealing",
+						Delay
+					);
+
+					let _ = EmergencyWindow.show();
+
+					let _ = EmergencyWindow.set_focus();
+				},
+
+				_ => {
+					if Dev {
+						let _ = EmergencyWindow.set_focus();
+					}
+				},
+			}
+		});
+	}
+
 	// Remove Undo/Redo from the native macOS Edit menu so Cmd+Z routes to
 	// VS Code's Monaco keybinding handler instead of WKWebView's native
 	// text-buffer undo. No-op on Windows/Linux.
@@ -494,37 +574,39 @@ pub fn AppLifecycleSetup(
 		// empty static root, causing extension-contributed icons served
 		// via `vscode-file://` to 404 (GitLens / Roo / Claude side bar
 		// icons missing).
-		let SkyTargetDir = PathResolver
-			.resource_dir()
-			.ok()
-			.filter(|P| !P.as_os_str().is_empty() && P.exists())
-			.unwrap_or_else(|| {
-				let ExeParent = M!(std::env::current_exe()
-					.ok()
-					.and_then(|Exe| Exe.parent().map(|P| P.to_path_buf()))
-					|> Default);
+		let SkyTargetDir = DevSkyTargetDir().unwrap_or_else(|| {
+			PathResolver
+				.resource_dir()
+				.ok()
+				.filter(|P| !P.as_os_str().is_empty() && P.exists())
+				.unwrap_or_else(|| {
+					let ExeParent = M!(std::env::current_exe()
+						.ok()
+						.and_then(|Exe| Exe.parent().map(|P| P.to_path_buf()))
+						|> Default);
 
-				// `.app/Contents/MacOS/<bin>` → `Contents/Resources/`
-				let BundleResources = ExeParent.join("../Resources");
+					// `.app/Contents/MacOS/<bin>` → `Contents/Resources/`
+					let BundleResources = ExeParent.join("../Resources");
 
-				if BundleResources.exists() {
-					return BundleResources;
-				}
+					if BundleResources.exists() {
+						return BundleResources;
+					}
 
-				// Monorepo layout: `Element/Mountain/Target/<profile>/<bin>` →
-				// `Element/Sky/Target/`. Used by both debug runs and raw-
-				// release launches from inside the repo.
-				let RepoSky = ExeParent.join("../../../Sky/Target");
+					// Monorepo layout: `Element/Mountain/Target/<profile>/<bin>` →
+					// `Element/Sky/Target/`. Used by both debug runs and raw-
+					// release launches from inside the repo.
+					let RepoSky = ExeParent.join("../../../Sky/Target");
 
-				if RepoSky.exists() {
-					return RepoSky;
-				}
+					if RepoSky.exists() {
+						return RepoSky;
+					}
 
-				// Last resort: alongside the binary. A broken bundle layout
-				// then surfaces as visible "asset not found" 404s instead of
-				// silent empty-string joins.
-				ExeParent
-			});
+					// Last resort: alongside the binary. A broken bundle layout
+					// then surfaces as visible "asset not found" 404s instead of
+					// silent empty-string joins.
+					ExeParent
+				})
+		});
 
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Set::Fn(
 			M!(SkyTargetDir |> Lossy),
@@ -1070,44 +1152,9 @@ pub fn AppLifecycleSetup(
 			}
 		});
 
-		// Hidden-until-ready safety timer: `WindowBuild.rs` creates the main
-		// window with `.visible(false)` and the `lifecycle:advancePhase(3)`
-		// handler reveals it once Sky reports the workbench DOM is attached.
-		// If Sky crashes before phase 3 reaches Mountain, the window would
-		// stay invisible forever. Force-reveal after 3 s so the user always
-		// sees SOMETHING even on a completely broken Sky. 3 s matches the
-		// observed p95 of `[Lifecycle] [Phase] Advance Ready` on a cold
-		// M-series boot, so the timer rarely fires on a healthy path.
-		let AppHandleForEmergencyShow = PostSetupAppHandle.clone();
-
-		tauri::async_runtime::spawn(async move {
-			tokio::time::sleep(tokio::time::Duration::from_millis(3_000)).await;
-
-			match AppHandleForEmergencyShow.get_webview_window("main") {
-				Some(MainWindow) => {
-					match MainWindow.is_visible() {
-						Ok(false) => {
-							dev_log!(
-								"lifecycle",
-								"warn: [Lifecycle] [Fallback] main window \
-								 hidden at +3s; force-revealing to avoid an \
-								 invisible-window lockup (Sky never reached \
-								 phase 3)"
-							);
-
-							let _ = MainWindow.show();
-
-							let _ = MainWindow.set_focus();
-						},
-
-						_ => {},
-					}
-				},
-
-				None => {},
-			}
-		});
-
+		// Hidden-until-ready safety reveal lives in `AppLifecycleSetup` right
+		// after `WindowBuild` (scheduled before post-setup), so a slow
+		// post-setup never delays or loses it.
 		otel_span!("lifecycle:postsetup:complete", PostSetupStart);
 
 		dev_log!(
