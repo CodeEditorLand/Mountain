@@ -20,24 +20,35 @@
  *   is reachable.
  */
 
-(async function(){
+(async function () {
 	try {
-		const cs = require(vs/platform/commands/common/commands).CommandsRegistry;
+		const cs =
+			require("vs/platform/commands/common/commands").CommandsRegistry;
 
-		const svcID = require(vs/platform/instantiation/common/instantiation).IInstantiationService;
+		const svcID =
+			require("vs/platform/instantiation/common/instantiation").IInstantiationService;
 
 		const ws = (globalThis.MonacoEnvironment || globalThis).__workbench__;
 
 		// Resolve through the workbench command service if available.
-		const cmdSvc = ws?.commandService
-			|| ws?.services?.get?.(require(vs/platform/commands/common/commands).ICommandService);
+		const cmdSvc =
+			ws?.commandService ||
+			ws?.services?.get?.(
+				require("vs/platform/commands/common/commands").ICommandService,
+			);
 
-		if (!cmdSvc) return JSON.stringify({error:"command service unavailable"});
+		if (!cmdSvc)
+			return JSON.stringify({ error: "command service unavailable" });
 
 		const args = __LAND_COMMAND_ARGS__;
 
-		const result = await cmdSvc.executeCommand(__LAND_COMMAND_ID__, ...args);
+		const result = await cmdSvc.executeCommand(
+			__LAND_COMMAND_ID__,
+			...args,
+		);
 
 		return JSON.stringify({ ok: true, result: result ?? null });
-	} catch (e) { return JSON.stringify({ error: String(e?.stack||e), ok:false }); }
-})()
+	} catch (e) {
+		return JSON.stringify({ error: String(e?.stack || e), ok: false });
+	}
+})();

@@ -17,17 +17,19 @@
  * - Returns `"[]"` when no iframe exists.
  */
 
-(function() {
+(function () {
 	const frames = document.querySelectorAll(iframe);
 
 	const arr = [];
 
-	frames.forEach(f => {
+	frames.forEach((f) => {
 		arr.push({
-			contentWindow: !!f.contentWindow, id: f.id, name: f.name,
-			src: f.src
+			contentWindow: !!f.contentWindow,
+			id: f.id,
+			name: f.name,
+			src: f.src,
 		});
 	});
 
 	return JSON.stringify(arr);
-})()
+})();

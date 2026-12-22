@@ -19,16 +19,24 @@
  *   is reachable.
  */
 
-(async function(){
+(async function () {
 	try {
-		const URI = require(vs/base/common/uri).URI;
+		const URI = require("vs/base/common/uri").URI;
 
-		const cmdSvc = (globalThis).__workbench__?.commandService;
+		const cmdSvc = globalThis.__workbench__?.commandService;
 
-		if (!cmdSvc) return JSON.stringify({error:"command service unavailable"});
+		if (!cmdSvc)
+			return JSON.stringify({ error: "command service unavailable" });
 
-		await cmdSvc.executeCommand(vscode.diff, URI.parse(__LAND_LEFT__), URI.parse(__LAND_RIGHT__), __LAND_TITLE__);
+		await cmdSvc.executeCommand(
+			vscode.diff,
+			URI.parse(__LAND_LEFT__),
+			URI.parse(__LAND_RIGHT__),
+			__LAND_TITLE__,
+		);
 
-		return JSON.stringify({ok:true});
-	} catch (e) { return JSON.stringify({error:String(e?.stack||e),ok:false}); }
-})()
+		return JSON.stringify({ ok: true });
+	} catch (e) {
+		return JSON.stringify({ error: String(e?.stack || e), ok: false });
+	}
+})();

@@ -19,12 +19,14 @@
  *   returned as `{"error": String(e)}`.
  */
 
-(function() {
+(function () {
 	const ifr = document.querySelector(__LAND_IFRAME_SELECTOR__);
 
 	if (!ifr) return JSON.stringify({ error: "iframe not found" });
 
 	try {
 		return JSON.stringify(ifr.contentWindow.eval(__LAND_IFRAME_JS__));
-	} catch (e) { return JSON.stringify({ error: String(e) }); }
-})()
+	} catch (e) {
+		return JSON.stringify({ error: String(e) });
+	}
+})();

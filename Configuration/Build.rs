@@ -112,7 +112,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ///
 /// A script is a `.ts`/`.cts` file beside the Rust module that places it
 /// (e.g. `Binary/Build/WindowBuild/TauriDiag.ts` beside `WindowBuild.rs`):
-/// real code, compiled by esbuild to the JavaScript the crate includes through
+/// real code, compiled by OXC to the JavaScript the crate includes through
 /// `Script!`. The tree is walked, so adding a script needs no change here.
 fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 	use std::path::PathBuf;

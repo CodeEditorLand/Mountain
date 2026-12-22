@@ -17,10 +17,10 @@
  * - Returns `"[]"` when the capture script was not installed.
  */
 
-(function() {
+(function () {
 	const logs = window.__MOUNTAIN_DEBUG_CONSOLE || [];
 
 	window.__MOUNTAIN_DEBUG_CONSOLE = [];
 
 	return JSON.stringify(logs);
-})()
+})();
