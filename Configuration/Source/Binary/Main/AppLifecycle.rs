@@ -6,9 +6,11 @@
 //!   <State>) -> Result<(), Box<dyn Error>>`: runs the setup sequence:
 //!   localhost URL registration, tray, command registration, IPC server, main
 //!   window, menu, debug DevTools/DebugServer, CloseRequested intercept,
-//!   userdata directories, memento hydration, environment/runtime creation,
-//!   status reporter, advanced features, Wind sync and async post-setup
-//!   services.
+//!   readiness-gated deep-link delivery, userdata directories, memento
+//!   hydration, environment/runtime creation, status reporter, advanced
+//!   features, Wind sync and async post-setup services. It also calls
+//!   `DeepLink::Register::MaybeRegister` once (no-op unless `RegisterProtocol`
+//!   is explicitly enabled).
 //! - `MUST` seed `Common::Profile::Layout::TrustSettingKey` (`false`) into the
 //!   user settings file when absent so workspace trust does not disable in-repo
 //!   built-in extensions.
@@ -108,6 +110,10 @@ pub fn AppLifecycleSetup(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Prelude::Fn(&localhost_url, &Route);
 
+	// Opt-in OS protocol registration (`RegisterProtocol`); a no-op unless the
+	// setting is explicitly enabled. Runs at most once per app lifetime.
+	crate::Binary::DeepLink::Register::MaybeRegister();
+
 	let app_handle_for_setup = app_handle.clone();
 
 	TraceStep!("[Lifecycle] [Setup] AppHandle acquired.");
@@ -118,6 +124,14 @@ pub fn AppLifecycleSetup(
 		Window::Fn(app, &app_handle_for_setup, localhost_url, &Route)?;
 
 	Close::Fn(MainWindow.as_ref());
+
+	// Start the readiness-gated deep-link flusher. Startup argv targets and
+	// argv forwarded by a second instance are queued in `Deliver`; the flusher
+	// emits them once the workbench reaches Restored (phase 3).
+	crate::Binary::SingleInstance::Deliver::Start(
+		app_handle_for_setup.clone(),
+		app_state.clone(),
+	);
 
 	let DirsReady = Dirs::Fn(app, &app_state);
 

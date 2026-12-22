@@ -3,18 +3,29 @@
 //! ## Contract
 //!
 //! - `GetStorageValue(<IsGlobal>, <Key>) -> Result<Option<Value>,
-//!   Error_Common::Enum>`: reads the in-memory memento map; an empty key
-//!   returns `Ok(None)` and a key over 1024 bytes returns `InvalidArgument`.
+//!   Error_Common::Enum>`: reads the in-memory memento map and opens an
+//!   encrypted envelope when present; an empty key returns `Ok(None)` and a
+//!   key over 1024 bytes returns `InvalidArgument`.
 //! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(),
 //!   Error_Common::Enum>`: validates the key (non-empty, at most 1024 bytes)
 //!   and the encoded value (at most 10 MB), updates the map, queues a debounced
 //!   write, and emits `sky://storage/changed` with `{ scope, key, deleted }`.
 //! - `GetAllStorage(<IsGlobal>) -> Result<Value, Error_Common::Enum>` /
 //!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Error_Common::Enum>`:
-//!   read or replace the whole map; `SetAllStorage` queues a debounced write
-//!   and emits `sky://storage/changed` with `key: null, deleted: false`.
+//!   read or replace the whole map (opening sealed values on read and sealing
+//!   sensitive values on write); `SetAllStorage` queues a debounced write and
+//!   emits `sky://storage/changed` with `key: null, deleted: false`.
 //! - `FlushPendingWrites(<GlobalPath>, <WorkspacePath>, <GlobalData>,
 //!   <WorkspaceData>)`: writes each supplied non-empty map to disk immediately.
+//! - `MUST` enforce a 64 MB encoded-size quota per scope on
+//!   `UpdateStorageValue` and `SetAllStorage`, refusing a write that would
+//!   exceed it with `InvalidArgument`.
+//! - `MUST` seal values for sensitive keys (keys containing `secret`,
+//!   `password`, `passwd`, `token`, `credential`, `api_key`, `apikey`,
+//!   `api-key`, `private_key`, `privatekey`, `access_key`, `accesskey` or
+//!   `authorization`, case-insensitively) into a `{ "$land.encrypted":
+//!   <base64> }` envelope using the machine-derived AES-256-GCM key, and
+//!   open the envelope on read; non-sensitive values stay plain JSON.
 //! - `MUST` persist atomically: write `<path>.tmp`, then rename it over the
 //!   target (mechanism: `SaveStorageToDisk`).
 //! - `MUST` coalesce rapid writes per scope through a 100 ms debouncer whose
@@ -30,8 +41,20 @@
 //! - `FlushPendingWrites` does not read or clear the debouncer's pending slot;
 //!   it only writes the maps passed to it.
 //! - Pending debounced writes are not flushed on shutdown by this module.
-//! - `SetAllStorage` validates neither keys nor values and imposes no total
-//!   size limit; a non-object `FullState` returns the serde error.
+//! - `SetAllStorage` validates neither individual keys nor individual values
+//!   (only the total scope quota); a non-object `FullState` returns the serde
+//!   error.
+//! - Encryption is best-effort at rest: when the machine key cannot be
+//!   derived the sensitive value is stored as plain JSON and a warning is
+//!   logged. A sealed value that fails to open is omitted (read returns
+//!   `Ok(None)`, `GetAllStorage` skips the key) rather than leaking ciphertext.
+//! - Sealed values are bound to the machine-derived key; a changed machine id
+//!   makes previously sealed values unreadable (omitted as above).
+//! - Quota accounting scans the whole scope map and measures encoded JSON
+//!   sizes (including sealed envelopes); key bytes are included, and the
+//!   quota is per scope, not per extension.
+//! - Direct readers of `MementoGlobalStorage` / `MementoWorkSpaceStorage`
+//!   (outside this provider) see the sealed envelope for sensitive keys.
 
 use std::{
 	collections::HashMap,
@@ -71,6 +94,196 @@ impl std::io::Write for CountingWriter {
 	}
 
 	fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+}
+
+/// Maximum key length in bytes.
+const MaximumKeyBytes:usize = 1024;
+
+/// Maximum encoded value size in bytes (10 MB).
+const MaximumValueBytes:usize = 10 * 1024 * 1024;
+
+/// Maximum encoded size of one scope's whole memento map in bytes (64 MB).
+const MaximumScopeBytes:usize = 64 * 1024 * 1024;
+
+/// Field name of the sealed-value envelope stored for sensitive keys.
+const EncryptedEnvelopeField:&str = "$land.encrypted";
+
+/// Substrings that mark a storage key as sensitive. Matching is
+/// case-insensitive and intentionally conservative; non-sensitive keys keep
+/// plain JSON on disk.
+const SensitiveKeyMarkers:&[&str] = &[
+	"secret",
+	"password",
+	"passwd",
+	"token",
+	"credential",
+	"api_key",
+	"apikey",
+	"api-key",
+	"private_key",
+	"privatekey",
+	"access_key",
+	"accesskey",
+	"authorization",
+];
+
+/// Returns the encoded JSON size of `Value` in bytes, or 0 when it cannot be
+/// serialised.
+fn EncodedSize(Value:&Value) -> usize {
+	let mut Counter = CountingWriter(0);
+
+	match serde_json::to_writer(&mut Counter, Value) {
+		Ok(()) => Counter.0,
+
+		Err(_) => 0,
+	}
+}
+
+/// Returns whether `Key` names a sensitive value that must be sealed at rest.
+fn IsSensitiveKey(Key:&str) -> bool {
+	let Lower = Key.to_ascii_lowercase();
+
+	SensitiveKeyMarkers
+		.iter()
+		.any(|Marker| Lower.contains(Marker))
+}
+
+/// Returns the encoded size of one whole scope map, including key bytes.
+fn TotalEncodedBytes(Map:&BBTreeMap<String, Value>) -> usize {
+	let mut Total = 0usize;
+
+	let _ = Map.scan::<String, ()>(.., |Key, Value| {
+		Total = Total
+			.saturating_add(Key.len())
+			.saturating_add(EncodedSize(Value));
+
+		std::ops::ControlFlow::Continue(())
+	});
+
+	Total
+}
+
+/// Seals a value for a sensitive key into a `{ "$land.encrypted": <base64> }`
+/// envelope. Non-sensitive keys and sealing failures keep the plain value.
+async fn SealStorageValue(Key:&str, Value:Value) -> Value {
+	if !IsSensitiveKey(Key) {
+		return Value;
+	}
+
+	let Plaintext = match serde_json::to_string(&Value) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
+			dev_log!(
+				"storage",
+				"warn: [StorageProvider] failed to serialise sensitive value \
+				 for key '{}'; storing plain: {}",
+				Key,
+				Error
+			);
+
+			return Value;
+		},
+	};
+
+	match crate::IPC::WindServiceHandlers::Encryption::Encrypt::Fn(vec![
+		json!(Plaintext),
+	])
+	.await
+	{
+		Ok(Sealed) => {
+			match Sealed.as_str() {
+				Some(Ciphertext) if !Ciphertext.is_empty() => {
+					let mut Envelope = serde_json::Map::new();
+
+					Envelope.insert(
+						EncryptedEnvelopeField.to_string(),
+						Value::String(Ciphertext.to_string()),
+					);
+
+					Value::Object(Envelope)
+				},
+
+				_ => Value,
+			}
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"storage",
+				"warn: [StorageProvider] encryption unavailable for key '{}'; \
+				 storing plain: {}",
+				Key,
+				Error
+			);
+
+			Value
+		},
+	}
+}
+
+/// Opens a sealed value envelope for a sensitive key, returning the plain JSON
+/// value. A non-sensitive key or a value that is not an envelope is returned
+/// unchanged; an envelope that cannot be opened returns `None` so ciphertext
+/// is never handed to a caller.
+async fn OpenStorageValue(Key:&str, Stored:&Value) -> Option<Value> {
+	if !IsSensitiveKey(Key) {
+		return Some(Stored.clone());
+	}
+
+	let Ciphertext = match Stored.get(EncryptedEnvelopeField) {
+		Some(Value::String(Ciphertext)) => Ciphertext.clone(),
+
+		_ => return Some(Stored.clone()),
+	};
+
+	match crate::IPC::WindServiceHandlers::Encryption::Decrypt::Fn(vec![
+		json!(Ciphertext),
+	])
+	.await
+	{
+		Ok(Plain) => {
+			match Plain.as_str() {
+				Some(Text) if !Text.is_empty() => {
+					match serde_json::from_str(Text) {
+						Ok(Value) => Some(Value),
+
+						Err(Error) => {
+							dev_log!(
+								"storage",
+								"warn: [StorageProvider] sealed value did not \
+								 decode as JSON; omitting: {}",
+								Error
+							);
+
+							None
+						},
+					}
+				},
+
+				_ => {
+					dev_log!(
+						"storage",
+						"warn: [StorageProvider] sealed value could not be \
+						 opened; omitting"
+					);
+
+					None
+				},
+			}
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"storage",
+				"warn: [StorageProvider] decryption unavailable; omitting \
+				 sealed value: {}",
+				Error
+			);
+
+			None
+		},
+	}
 }
 
 /// Write-coalescing debouncer for storage scope.
@@ -205,9 +418,9 @@ pub async fn FlushPendingWrites(
 	}
 }
 
-// TODO: storage quotas per extension, encryption for sensitive values,
-// compression for large datasets, migration/versioning, TTL / auto-expiry,
-// binary data support, transaction (batch + rollback), sync via Air.
+// TODO: per-extension quotas, compression for large datasets,
+// migration/versioning, TTL / auto-expiry, binary data support, transaction
+// (batch + rollback), sync via Air.
 
 /// Emits `sky://storage/changed` so the shell and the workbench can observe
 /// storage mutations. Emission failures are logged and never fail the write.
@@ -266,7 +479,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			return Ok(None);
 		}
 
-		if Key.len() > 1024 {
+		if Key.len() > MaximumKeyBytes {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
@@ -281,19 +494,26 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		Ok(StorageMap.read(Key, |_, Value| Value.clone()))
+		let Stored = StorageMap.read(Key, |_, Value| Value.clone());
+
+		match Stored {
+			Some(Stored) => Ok(OpenStorageValue(Key, &Stored).await),
+
+			None => Ok(None),
+		}
 	}
 
 	/// Updates or deletes a value in either global or workspace storage.
 	///
 	/// A `None` value deletes the key. Validates the key length and the
-	/// encoded value size, then queues a debounced write and emits
-	/// `sky://storage/changed`.
+	/// encoded value size, enforces the per-scope quota, seals a sensitive
+	/// value, then queues a debounced write and emits `sky://storage/changed`.
 	///
 	/// # Errors
 	///
-	/// Returns `InvalidArgument` for an empty or overlong key, or a value whose
-	/// encoded JSON exceeds 10 MB.
+	/// Returns `InvalidArgument` for an empty or overlong key, a value whose
+	/// encoded JSON exceeds 10 MB, or a write that would exceed the 64 MB
+	/// per-scope quota.
 	async fn UpdateStorageValue(
 		&self,
 
@@ -329,7 +549,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
-		if Key.len() > 1024 {
+		if Key.len() > MaximumKeyBytes {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
@@ -338,16 +558,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
-		// If setting a value, validate it's not too large. A counting writer
+		// If setting a value, validate it's not too large. `EncodedSize`
 		// measures the encoded size without allocating the JSON string the
 		// value will be serialized into again on flush.
 		match ValueToSet {
 			Some(ref value) => {
-				let mut Counter = CountingWriter(0);
-
-				if serde_json::to_writer(&mut Counter, value).is_ok()
-					&& Counter.0 > 10 * 1024 * 1024
-				{
+				if EncodedSize(value) > MaximumValueBytes {
 					// 10MB limit per value
 					return Err(Error_Common::Enum::InvalidArgument {
 						ArgumentName:"ValueToSet".into(),
@@ -383,10 +599,46 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let ChangedKey = Key.clone();
 
+		// Seal sensitive values before they enter the map so the in-memory
+		// map and the persisted file hold the same at-rest form.
+		let StoredValue = match ValueToSet {
+			Some(Value) => Some(SealStorageValue(&Key, Value).await),
+
+			None => None,
+		};
+
+		// Enforce the per-scope quota against the projected post-write map.
+		// Deletions are always allowed.
+		if let Some(ref Stored) = StoredValue {
+			let ExistingBytes = StorageMap
+				.read(&Key, |StoredKey, StoredValue| {
+					StoredKey
+						.len()
+						.saturating_add(EncodedSize(StoredValue))
+				})
+				.unwrap_or(0);
+
+			let Projected = TotalEncodedBytes(&StorageMap)
+				.saturating_sub(ExistingBytes)
+				.saturating_add(Key.len())
+				.saturating_add(EncodedSize(Stored));
+
+			if Projected > MaximumScopeBytes {
+				return Err(Error_Common::Enum::InvalidArgument {
+					ArgumentName:"ValueToSet".into(),
+					Reason:format!(
+						"Storage quota exceeded: {} bytes would exceed the \
+						 {} byte scope limit",
+						Projected, MaximumScopeBytes
+					),
+				});
+			}
+		}
+
 		// Perform the in-memory update. The debouncer takes the map handle and
 		// snapshots it when the timer fires: collecting the whole memento on
 		// every key update was O(total storage) per write.
-		match ValueToSet {
+		match StoredValue {
 			Some(Value) => {
 				let _ = StorageMap.insert(Key, Value);
 			},
@@ -440,15 +692,23 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		// Build the JSON object directly from the map instead of collecting
-		// a HashMap and converting it a second time.
-		let mut Object = serde_json::Map::new();
+		// Snapshot the entries first, then open any sealed envelopes. The
+		// scan closure is synchronous, so decryption cannot run inside it.
+		let mut Entries:Vec<(String, Value)> = Vec::new();
 
 		let _ = StorageMap.scan::<String, ()>(.., |Key, Value| {
-			Object.insert(Key.clone(), Value.clone());
+			Entries.push((Key.clone(), Value.clone()));
 
 			std::ops::ControlFlow::Continue(())
 		});
+
+		let mut Object = serde_json::Map::new();
+
+		for (Key, Stored) in Entries {
+			if let Some(Value) = OpenStorageValue(&Key, &Stored).await {
+				Object.insert(Key, Value);
+			}
+		}
 
 		Ok(Value::Object(Object))
 	}
@@ -457,7 +717,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns a serde error when `FullState` is not a JSON object of values.
+	/// Returns a serde error when `FullState` is not a JSON object of values,
+	/// and `InvalidArgument` when the sealed state would exceed the 64 MB
+	/// per-scope quota.
 	async fn SetAllStorage(
 		&self,
 
@@ -471,8 +733,39 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
-		let DeserializedState:HashMap<String, Value> =
+		let mut DeserializedState:HashMap<String, Value> =
 			serde_json::from_value(FullState)?;
+
+		// Seal sensitive entries before they enter the map. Validate the
+		// total quota before mutating anything so a refused bulk write leaves
+		// the existing state untouched.
+		let ExistingKeys:Vec<String> =
+			DeserializedState.keys().cloned().collect();
+
+		for ExistingKey in ExistingKeys {
+			if let Some(Value) = DeserializedState.remove(&ExistingKey) {
+				let Sealed = SealStorageValue(&ExistingKey, Value).await;
+
+				DeserializedState.insert(ExistingKey, Sealed);
+			}
+		}
+
+		let TotalBytes = DeserializedState.iter().fold(0usize, |Total, (Key, Value)| {
+			Total
+				.saturating_add(Key.len())
+				.saturating_add(EncodedSize(Value))
+		});
+
+		if TotalBytes > MaximumScopeBytes {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"FullState".into(),
+				Reason:format!(
+					"Storage quota exceeded: {} bytes exceeds the {} byte \
+					 scope limit",
+					TotalBytes, MaximumScopeBytes
+				),
+			});
+		}
 
 		let (StorageMap, StoragePathOption) = if IsGlobalScope {
 			(

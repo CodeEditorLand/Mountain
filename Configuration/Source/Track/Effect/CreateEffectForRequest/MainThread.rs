@@ -25,19 +25,53 @@
 //!   acknowledged. Language-feature registrations and support methods delegate
 //!   to `LanguageFeatures::CreateMainThreadRegistration` and
 //!   `LanguageFeatures::CreateSupportEffect`.
+//! - MUST consult the stateful family modules before the fallback match, in
+//!   this order: `MainThreadTesting`, `MainThreadNotebooks`, `MainThreadChat`,
+//!   `MainThreadLanguageModels`, `MainThreadEditors` and `MainThreadServices`.
+//!   Those modules keep registries in
+//!   `ApplicationState.Feature.MainThread` (testing controllers/items/runs,
+//!   notebook documents/editors/kernels/executions, chat agents/sessions/
+//!   context, language-model providers/tools/requests, editor tabs/insets/
+//!   decorations, and power/tunnel/MCP/speech/timeline/localization/logger/
+//!   socket/comment/automation providers), fan lifecycle events out to the
+//!   existing `sky://tests/*` channels, and resolve URIs through those
+//!   registries before emitting editor channels.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
 //!
 //! ## Limits
 //!
-//! - Chat, notebook-kernel, testing, speech, timeline, tunnel, MCP and GitHub
-//!   state has no Mountain backend: registrations/events are acknowledged and
-//!   queries return empty typed results (GitHub returns an error result).
+//! - The fallback match arms for methods now owned by the family modules are
+//!   retained as a defensive fallback; because the family modules are
+//!   consulted first, they are not reached for claimed names.
+//! - GitHub, browser/CDP, network and extension-service queries still have no
+//!   Mountain backend beyond the in-memory registries: GitHub returns an error
+//!   result and list queries return empty typed results.
 //! - `tryApplyEdits` treats the text-editor id as the resource URI; an id that
 //!   is not a URI still reaches Sky as an opaque identifier.
 //! - `tryInsertSnippet` returns `false`: snippet expansion is owned by the
 //!   workbench and no Sky channel exists for it.
-//! - `closeTab`/`closeGroup` return `false`: Mountain does not track tab ids.
+//! - Tab/group records are populated from extHost close/move calls; Sky's
+//!   workbench tab feed is not consumed by the fallback.
+
+/// Stateful testing family (controllers, items, runs, profiles, coverage).
+pub mod MainThreadTesting;
+
+/// Stateful notebook family (documents, editors, kernels, executions).
+pub mod MainThreadNotebooks;
+
+/// Stateful chat family (agents, sessions, context, debug, status, quotas).
+pub mod MainThreadChat;
+
+/// Stateful language-model and tool family.
+pub mod MainThreadLanguageModels;
+
+/// Stateful editor, tab and inset family.
+pub mod MainThreadEditors;
+
+/// Stateful power, tunnel, MCP, speech, timeline, localization, logger and
+/// comment/automation service family.
+pub mod MainThreadServices;
 
 /// Returns `true` when `MethodName` is claimed by the `MainThread` domain.
 pub fn Matches(MethodName:&str) -> bool {
@@ -104,6 +138,32 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+	// Stateful families are consulted before the fallback match. Each family
+	// owns a disjoint set of method names, so the first `Matches` hit answers.
+	if MainThreadTesting::Matches(MethodName) {
+		return MainThreadTesting::CreateEffect::<R>(MethodName, Parameters);
+	}
+
+	if MainThreadNotebooks::Matches(MethodName) {
+		return MainThreadNotebooks::CreateEffect::<R>(MethodName, Parameters);
+	}
+
+	if MainThreadChat::Matches(MethodName) {
+		return MainThreadChat::CreateEffect::<R>(MethodName, Parameters);
+	}
+
+	if MainThreadLanguageModels::Matches(MethodName) {
+		return MainThreadLanguageModels::CreateEffect::<R>(MethodName, Parameters);
+	}
+
+	if MainThreadEditors::Matches(MethodName) {
+		return MainThreadEditors::CreateEffect::<R>(MethodName, Parameters);
+	}
+
+	if MainThreadServices::Matches(MethodName) {
+		return MainThreadServices::CreateEffect::<R>(MethodName, Parameters);
+	}
+
 	match MethodName {
 		// ---- List queries and provider families without a Mountain
 		// backend: empty arrays instead of a missing-method error. ----

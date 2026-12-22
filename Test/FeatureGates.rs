@@ -9,8 +9,9 @@
 //! - `Every_Cfg_Feature_Is_Declared`: a `cfg(feature)` naming an undeclared
 //!   feature fails the gate.
 //! - `Route_Features_Gate_Code`: each of `RouteServer`, `RouteWindow`,
-//!   `RouteEmbedded`, `RouteIPC`, `RouteCocoon` is in `default` and is
-//!   referenced by at least one `cfg` site.
+//!   `RouteEmbedded`, `RouteIPC`, `RouteCocoon` is declared, is not in
+//!   `default` (the build script emits the ones the resolved route needs) and
+//!   is referenced by at least one `cfg` site.
 //! - `Unwired_Features_Are_Documented`: declared features that gate no code
 //!   must be exactly the documented allowlist below (so a new empty feature
 //!   fails the gate until it either gates code or is documented here).
@@ -193,8 +194,8 @@ fn Route_Features_Gate_Code() {
 		);
 
 		assert!(
-			Default.contains(*Feature),
-			"route feature {} must be in `default`",
+			!Default.contains(*Feature),
+			"route feature {} is emitted by the build script, not `default`",
 			Feature
 		);
 
@@ -202,6 +203,24 @@ fn Route_Features_Gate_Code() {
 			Counts.get(*Feature).copied().unwrap_or(0) > 0,
 			"route feature {} gates no cfg site",
 			Feature
+		);
+	}
+
+	let Build = fs::read_to_string(
+		Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("../Maintain/Configuration/Source/Build/Mountain.rs"),
+	)
+	.expect("the Maintain Mountain build script source is readable");
+
+	assert!(
+		Build.contains("Emit_Route_Features"),
+		"the build script must emit the Route* cfg features"
+	);
+
+	for Feature in ROUTE_FEATURES {
+		assert!(
+			Build.contains(&format!("\"{Feature}\"")),
+			"the build script must know the route feature {Feature}"
 		);
 	}
 }

@@ -23,14 +23,22 @@
 //!   `startDebugging`/`stopDebugging`, forward DAP commands through
 //!   `customDebugAdapterRequest`, emit `sky://debug/dap-message` for
 //!   `acceptDAMessage` and `sky://debug/consoleAppend` for
-//!   `appendDebugConsole`; the remaining visualizer/breakpoint registrations
-//!   are acknowledged.
+//!   `appendDebugConsole`. `registerBreakpoints` flattens the source/
+//!   sourceMulti DTOs into `Feature.Debug.Breakpoints` and emits
+//!   `sky://debug/addBreakpoints`; `unregisterBreakpoints` removes them and
+//!   emits `sky://debug/removeBreakpoints`; `getDebugProtocolBreakpoint`
+//!   reads the stored payload. `acceptDAError`/`acceptDAExit` write to
+//!   `sky://debug/consoleAppend`, and session names/cached markers, debug
+//!   types, visualizers and visualizer trees are recorded in
+//!   `ApplicationState.Feature.MainThread.Services`. Provider unregistration
+//!   notifications are acknowledged.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Does not track debug sessions or adapters; the provider owns that state.
+//! - Does not track debug sessions or adapters beyond the breakpoint and
+//!   visualizer registries; the debug provider owns session execution state.
 //! - Does not report `debug.dap-response` emit failures.
 //! - Does not emit active stack-item focus: Sky's `InstallDebug` subscribes to
 //!   the workbench debug view model and sends `debug.focusStackFrame` through
@@ -60,6 +68,52 @@ use crate::{
 	},
 	dev_log,
 };
+
+/// Reads a URI-shaped value (bare string or `UriComponents` object) into its
+/// string form.
+fn URIText(Value:&Value) -> String {
+	match Value {
+		Value::String(Text) => Text.clone(),
+
+		Value::Object(Object) => Object
+			.get("external")
+			.or_else(|| Object.get("value"))
+			.or_else(|| Object.get("path"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		_ => String::new(),
+	}
+}
+
+/// Reads a handle-ish value (string, number or object) into its string form.
+fn KeyText(Value:&Value) -> String {
+	match Value {
+		Value::String(Text) => Text.clone(),
+
+		Value::Number(Number) => Number.to_string(),
+
+		Value::Object(Object) => Object
+			.get("external")
+			.or_else(|| Object.get("value"))
+			.or_else(|| Object.get("id"))
+			.or_else(|| Object.get("handle"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		_ => String::new(),
+	}
+}
+
+/// Current wall-clock time in milliseconds since the Unix epoch.
+fn NowMillis() -> u64 {
+	std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map(|Duration| Duration.as_millis() as u64)
+		.unwrap_or(0)
+}
 
 /// Builds the debug effect for `MethodName`, or returns `None` for a method
 /// this module does not handle.
@@ -346,9 +400,26 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// MainThreadDebugServiceShape.$getDebugProtocolBreakpoint(id,
-		// breakpointId): no DAP breakpoint cache in Mountain.
+		// breakpointId): return the stored breakpoint payload registered by
+		// `registerBreakpoints`, or null when the id is unknown.
 		"getDebugProtocolBreakpoint" => {
-			effect!(_run_time, { Ok(json!(null)) })
+			effect!(run_time, {
+				let BreakpointID = StringAt(&Parameters, 1);
+
+				if BreakpointID.is_empty() {
+					return Ok(json!(null));
+				}
+
+				let Stored = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.Breakpoints
+					.read(&BreakpointID, |_, Entry| Entry.raw.clone());
+
+				Ok(Stored.unwrap_or(Value::Null))
+			})
 		},
 
 		// MainThreadDebugServiceShape.$appendDebugConsole(value): forward the
@@ -391,22 +462,416 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// Remaining MainThreadDebugServiceShape registrations and events have
-		// no Mountain-side registry to update; acknowledge so the extension
+		// MainThreadDebugServiceShape.$registerBreakpoints(dtos): flatten the
+		// source/sourceMulti DTOs into BreakpointEntry records in
+		// `Feature.Debug.Breakpoints`, then forward the 0-based source
+		// breakpoints to Sky's debug view model.
+		"registerBreakpoints" => {
+			effect!(run_time, {
+				let DTOs = Parameters
+					.get(0)
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default();
+
+				let mut Entries:Vec<
+					crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry,
+				> = Vec::new();
+
+				let mut SkyBreakpoints:Vec<Value> = Vec::new();
+
+				for DTO in DTOs {
+					let Kind = DTO
+						.get("type")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					if let Some(Lines) =
+						DTO.get("lines").and_then(Value::as_array)
+					{
+						let URIValue =
+							DTO.get("uri").cloned().unwrap_or(Value::Null);
+
+						let URIText_ = URIText(&URIValue);
+
+						for Line in Lines {
+							let ID = Line
+								.get("id")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string();
+
+							if ID.is_empty() {
+								continue;
+							}
+
+							let LineNumber = Line
+								.get("line")
+								.and_then(Value::as_u64)
+								.unwrap_or(0);
+
+							let Character = Line
+								.get("character")
+								.and_then(Value::as_u64)
+								.unwrap_or(0);
+
+							let Enabled = Line
+								.get("enabled")
+								.and_then(Value::as_bool)
+								.unwrap_or(true);
+
+							Entries.push(
+								crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry {
+									id:ID.clone(),
+									kind:"source".to_string(),
+									uri:URIText_.clone(),
+									line:LineNumber + 1,
+									column:Some(Character + 1),
+									enabled:Enabled,
+									raw:Line.clone(),
+								},
+							);
+
+							SkyBreakpoints.push(json!({
+								"condition": Line.get("condition").cloned().unwrap_or(Value::Null),
+								"enabled": Enabled,
+								"hitCondition": Line.get("hitCondition").cloned().unwrap_or(Value::Null),
+								"id": ID,
+								"location": {
+									"range": {
+										"end": { "character": Character, "line": LineNumber },
+										"start": { "character": Character, "line": LineNumber },
+									},
+									"uri": URIText_,
+								},
+								"logMessage": Line.get("logMessage").cloned().unwrap_or(Value::Null),
+								"mode": Line.get("mode").cloned().unwrap_or(Value::Null),
+							}));
+						}
+					} else if let Some(ID) =
+						DTO.get("id").and_then(Value::as_str)
+					{
+						if ID.is_empty() {
+							continue;
+						}
+
+						let Enabled = DTO
+							.get("enabled")
+							.and_then(Value::as_bool)
+							.unwrap_or(true);
+
+						Entries.push(
+							crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry {
+								id:ID.to_string(),
+								kind:Kind,
+								uri:String::new(),
+								line:0,
+								column:None,
+								enabled:Enabled,
+								raw:DTO.clone(),
+							},
+						);
+					}
+				}
+
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.AddBreakpoints(Entries);
+
+				if !SkyBreakpoints.is_empty() {
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://debug/addBreakpoints",
+						Value::Array(SkyBreakpoints),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$unregisterBreakpoints(ids, fids, dids):
+		// drop every referenced breakpoint and tell Sky which source URIs
+		// changed.
+		"unregisterBreakpoints" => {
+			effect!(run_time, {
+				let mut IDs:Vec<String> = Vec::new();
+
+				for Index in 0..3 {
+					if let Some(Array) =
+						Parameters.get(Index).and_then(Value::as_array)
+					{
+						for Item in Array {
+							IDs.push(KeyText(Item));
+						}
+					}
+				}
+
+				IDs.retain(|ID| !ID.is_empty());
+
+				let Breakpoints =
+					&run_time.Environment.ApplicationState.Feature.Debug.Breakpoints;
+
+				let mut RemovedURIs:Vec<Value> = Vec::new();
+
+				for ID in &IDs {
+					if let Some(Entry) =
+						Breakpoints.read(ID, |_, Entry| Entry.clone())
+					{
+						if !Entry.uri.is_empty() {
+							RemovedURIs.push(json!({
+								"id": Entry.id,
+								"uri": Entry.uri,
+							}));
+						}
+					}
+				}
+
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.RemoveBreakpoints(&IDs);
+
+				if !RemovedURIs.is_empty() {
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://debug/removeBreakpoints",
+						Value::Array(RemovedURIs),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$acceptDAError(handle, name, message,
+		// stack): surface the adapter error in the debug console.
+		"acceptDAError" => {
+			effect!(run_time, {
+				let SessionID = KeyText(
+					&Parameters.get(0).cloned().unwrap_or(Value::Null),
+				);
+
+				let Name = StringAt(&Parameters, 1);
+
+				let Message = StringAt(&Parameters, 2);
+
+				let Stack = StringAt(&Parameters, 3);
+
+				let Output = if Stack.is_empty() {
+					format!("{}: {}", Name, Message)
+				} else {
+					format!("{}: {}\n{}", Name, Message, Stack)
+				};
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://debug/consoleAppend",
+					json!({
+						"category": "stderr",
+						"output": Output,
+						"sessionId": SessionID,
+					}),
+				);
+
+				dev_log!(
+					"debug",
+					"warn: [acceptDAError] session={} {}: {}",
+					SessionID,
+					Name,
+					Message
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$acceptDAExit(handle, code, signal):
+		// report the adapter exit in the debug console.
+		"acceptDAExit" => {
+			effect!(run_time, {
+				let SessionID = KeyText(
+					&Parameters.get(0).cloned().unwrap_or(Value::Null),
+				);
+
+				let Code = Parameters
+					.get(1)
+					.and_then(Value::as_i64)
+					.map(|Code| Code.to_string())
+					.unwrap_or_else(|| "unknown".to_string());
+
+				let Signal = StringAt(&Parameters, 2);
+
+				let Output = if Signal.is_empty() {
+					format!("Debug adapter exited with code {}", Code)
+				} else {
+					format!(
+						"Debug adapter exited with code {} (signal {})",
+						Code, Signal
+					)
+				};
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://debug/consoleAppend",
+					json!({
+						"category": "console",
+						"output": Output,
+						"sessionId": SessionID,
+					}),
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$setDebugSessionName(id, name).
+		"setDebugSessionName" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let SessionID = StringAt(&Parameters, 0);
+
+				if !SessionID.is_empty() {
+					State.DebugSessions.UpdateEntry(&SessionID, |Session| {
+						Session.insert(
+							"name".to_string(),
+							json!(StringAt(&Parameters, 1)),
+						);
+
+						Session.insert(
+							"renamedAt".to_string(),
+							json!(NowMillis()),
+						);
+					});
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$sessionCached(id).
+		"sessionCached" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let SessionID = StringAt(&Parameters, 0);
+
+				if !SessionID.is_empty() {
+					State.DebugSessions.Merge(
+						SessionID.clone(),
+						json!({
+							"cached": true,
+							"cachedAt": NowMillis(),
+							"sessionId": SessionID,
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$registerDebugTypes(types).
+		"registerDebugTypes" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let Types = Parameters
+					.get(0)
+					.cloned()
+					.unwrap_or_else(|| json!([]));
+
+				State.DebugTypes.Insert("types".to_string(), Types);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$registerDebugVisualizer(extensionId, id)
+		// / $unregisterDebugVisualizer(extensionId, id).
+		"registerDebugVisualizer" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let ExtensionID = StringAt(&Parameters, 0);
+
+				let ID = StringAt(&Parameters, 1);
+
+				if !ExtensionID.is_empty() && !ID.is_empty() {
+					State.DebugVisualizers.Insert(
+						format!("{}/{}", ExtensionID, ID),
+						json!({
+							"extensionId": ExtensionID,
+							"id": ID,
+							"registeredAt": NowMillis(),
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"unregisterDebugVisualizer" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let ExtensionID = StringAt(&Parameters, 0);
+
+				let ID = StringAt(&Parameters, 1);
+
+				State
+					.DebugVisualizers
+					.Remove(&format!("{}/{}", ExtensionID, ID));
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadDebugServiceShape.$registerDebugVisualizerTree(key,
+		// editable) / $unregisterDebugVisualizerTree(key).
+		"registerDebugVisualizerTree" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let Key = StringAt(&Parameters, 0);
+
+				if !Key.is_empty() {
+					State.DebugVisualizerTrees.Insert(
+						Key.clone(),
+						json!({
+							"editItem": Parameters
+								.get(1)
+								.and_then(Value::as_bool)
+								.unwrap_or(false),
+							"key": Key,
+							"registeredAt": NowMillis(),
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"unregisterDebugVisualizerTree" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				State.DebugVisualizerTrees.Remove(&StringAt(&Parameters, 0));
+
+				Ok(json!(null))
+			})
+		},
+
+		// Remaining MainThreadDebugServiceShape registrations have no
+		// Mountain-side registry to update; acknowledge so the extension
 		// host does not treat them as unimplemented.
-		"acceptDAError"
-		| "acceptDAExit"
-		| "registerBreakpoints"
-		| "registerDebugTypes"
-		| "registerDebugVisualizer"
-		| "registerDebugVisualizerTree"
-		| "sessionCached"
-		| "setDebugSessionName"
-		| "unregisterBreakpoints"
-		| "unregisterDebugAdapterDescriptorFactory"
-		| "unregisterDebugConfigurationProvider"
-		| "unregisterDebugVisualizer"
-		| "unregisterDebugVisualizerTree" => {
+		"unregisterDebugAdapterDescriptorFactory"
+		| "unregisterDebugConfigurationProvider" => {
 			effect!(_run_time, { Ok(json!(null)) })
 		},
 

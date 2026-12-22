@@ -8,6 +8,10 @@
 //!   and hydrates the DTOs into a map keyed by extension id.
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
 //!   built-in paths under `ScanPaths`.
+//! - `MUST` hydrate installation metadata that the cache blob does not store
+//!   (`TargetPlatform`, `PreRelease`, `Pinned`, the scope flags,
+//!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherId`,
+//!   `UUID`, `Validations`) with neutral defaults (`None` / `false`).
 //! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty
 //!   cache as `Ok(None)` so the caller falls back to the live scan (mechanism:
 //!   `Result` / `match`).
@@ -302,15 +306,25 @@ pub async fn Fn(
 
 			ExtensionPack:arr("extensionPack"),
 
+			HasPreReleaseVersion:false,
+
 			Homepage:str("homepage"),
 
 			Icon:str("icon"),
 
 			Identifier:serde_json::json!({ "value": ExtID }),
 
+			InstalledTimestamp:None,
+
+			IsApplicationScoped:false,
+
 			IsBuiltin,
 
+			IsMachineScoped:false,
+
 			IsUnderDevelopment:false,
+
+			IsWorkspaceScoped:false,
 
 			Keywords:arr("keywords"),
 
@@ -322,9 +336,23 @@ pub async fn Fn(
 
 			Name:str_or("name", ""),
 
+			Pinned:false,
+
+			PreRelease:false,
+
 			Publisher,
 
+			PublisherId:None,
+
 			Repository:M!(Manifest |> Key("repository") |> Clone),
+
+			Source:None,
+
+			TargetPlatform:None,
+
+			UUID:None,
+
+			Validations:None,
 
 			Version:str_or("version", "0.0.0"),
 		};

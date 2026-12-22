@@ -2,12 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: boot sequence: env/keyring/dev-log setup, panic hook, Tokio
-//!   runtime, CLI query/parse, state and workspace seeding, Echo scheduler,
-//!   port/log level, Tauri builder with plugins/URI schemes/invoke handler,
-//!   `AppLifecycleSetup`, then the event loop with startup timing and graceful
-//!   shutdown.
+//! - `Fn()`: boot sequence: single-instance claim/forward (before any
+//!   environment, keyring, logging or runtime setup), env/keyring/dev-log
+//!   setup, panic hook, Tokio runtime, CLI query/parse, state and workspace
+//!   seeding, Echo scheduler, port/log level, Tauri builder with
+//!   plugins/URI schemes/invoke handler, `AppLifecycleSetup`, then the event
+//!   loop with startup timing and graceful shutdown.
 //! - `MUST` install the panic hook before building the Tokio runtime.
+//! - `MUST` run `SingleInstance::Startup::Claim` before `Parse::Fn`: a second
+//!   launch forwards its argv to the primary and returns from `Fn` (exit 0)
+//!   without initialising keyring, logging, the Tokio runtime or Tauri. The
+//!   returned `Guard` is held for the whole boot so a normal return releases
+//!   the lockfile; the shutdown exit funnel releases it before
+//!   `std::process::exit`.
 //! - Refuses fatal boot failures by logging and returning from `Fn` (mechanism:
 //!   `match` on runtime build and `M!` on Tauri build).
 //! - Schema index: declares the boot step leaves `Parse`, `Run`, `Setup`,
@@ -17,6 +24,8 @@
 //!
 //! - Does not return an exit code; only CLI queries and `Shutdown::Exit::Fn`
 //!   terminate the process.
+//! - A `Secondary` claim is not an error: it returns from `Fn` so the process
+//!   exits 0 after the primary acknowledged the forwarded argv.
 //! - Does not call `StateBuild::Build`: it constructs
 //!   `ApplicationState::default()` directly and seeds workspace folders from
 //!   `CLIParse`.
@@ -56,8 +65,9 @@ pub mod Window;
 
 /// The main function that orchestrates the application lifecycle.
 ///
-/// Boot sequence: shell env probe, keyring init, dev-log sink, `.env.Land`
-/// load, tier/profile log, panic hook, Tokio runtime, CLI query/parse, state
+/// Boot sequence: single-instance claim/forward, shell env probe, keyring
+/// init, dev-log sink, `.env.Land` load, tier/profile log, panic hook, Tokio
+/// runtime, CLI query/parse (with file/URI deep-link targets split out), state
 /// and workspace seeding, Echo scheduler, port and log-level selection, Tauri
 /// builder with plugins/URI schemes/invoke handler, `AppLifecycleSetup`, and
 /// the event loop with startup timing and graceful shutdown.
@@ -74,6 +84,24 @@ pub fn Fn() {
 			Ordering::Relaxed,
 		);
 	}
+
+	// Single-instance gate: claim the per-user lockfile as primary, or hand
+	// the raw argv to the running primary and exit cleanly before any runtime,
+	// keyring or logging setup. `Bypass` (CLI query flags, explicit opt-out or
+	// an unavailable lockfile) continues normal boot.
+	let _InstanceGuard = match crate::Binary::SingleInstance::Startup::Claim() {
+		crate::Binary::SingleInstance::Startup::ClaimOutcome::Primary(
+			LockGuard,
+		) => {
+			Some(LockGuard)
+		},
+
+		crate::Binary::SingleInstance::Startup::ClaimOutcome::Secondary => {
+			return;
+		},
+
+		crate::Binary::SingleInstance::Startup::ClaimOutcome::Bypass => None,
+	};
 
 	let Some(Boot) = Parse::Fn() else {
 		return;

@@ -10,13 +10,30 @@
 //!   declare; they delegate to `FeatureMethods` so the
 //!   `provideNewSymbolNames`/`provideStructuralDiff` effect arms can dispatch
 //!   to the registered provider.
+//! - `WithRequestIdentifier(<Option<String>>, <Future>)` binds the
+//!   `$provide*` wire's cancellation token as a task-local
+//!   `ForwardRequestIdentifier` for the duration of the provider forward;
+//!   `InvokeProvider` reads it when registering the watch sender in
+//!   `LanguageProviderCancellations`, so `language:cancelRequest` can cancel
+//!   the in-flight sidecar request.
+//! - `GetLanguages` returns a sorted, deduplicated builtin baseline merged with
+//!   every scanned extension's `contributes.languages[].id`; the other
+//!   language-registry defaults (`GetEncodedLanguageID`,
+//!   `SetTextDocumentLanguage`, `SetLanguageConfiguration`) keep the trait's
+//!   honest `NotImplemented` refusals.
 //! - `MUST` propagate child errors as `Error_Common::Enum`.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: `Registration` owns provider registration,
-//!   `ProviderLookup` owns provider matching and `FeatureMethods` owns each LSP
-//!   operation.
+//! - Nothing at this level beyond the cancellation-key task-local:
+//!   `Registration` owns provider registration, `ProviderLookup` owns provider
+//!   matching and `FeatureMethods` owns each LSP operation.
+//! - `GetEncodedLanguageID`, `SetTextDocumentLanguage`,
+//!   `SetLanguageConfiguration` and the newer provider families
+//!   (`ProvideDocumentRangesFormattingEdits`, `ProvideColorPresentations`,
+//!   `ProvideMultiDocumentHighlights`, `ProvideDocumentOnDropEdits`,
+//!   `PrepareDocumentPaste`, `ProvidePasteEdits`) keep the trait's honest
+//!   defaults.
 //!
 //! Cohesive mechanism: the Registry::Trait impl delegates to the private child
 //! modules; splitting the impl would separate one provider surface.
@@ -42,6 +59,13 @@ use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+tokio::task_local! {
+	/// Cancellation request identifier from the `$provide*` wire token for the
+	/// provider forward currently running on this task. `None` when the wire
+	/// carried no token.
+	pub(crate) static ForwardRequestIdentifier: Option<String>;
+}
+
 /// Registers and unregisters language providers.
 mod Registration;
 
@@ -53,6 +77,24 @@ pub mod ProviderLookup;
 mod FeatureMethods;
 
 impl MountainEnvironment {
+	/// Runs `Future` with `RequestIdentifier` bound as the current provider
+	/// forward's cancellation key.
+	///
+	/// `InvokeProvider` reads the bound key through
+	/// `ForwardRequestIdentifier` and registers its watch sender in
+	/// `LanguageProviderCancellations` under that key, so
+	/// `language:cancelRequest` can flip it while the sidecar request is in
+	/// flight.
+	pub(crate) async fn WithRequestIdentifier<F:std::future::Future>(
+		&self,
+
+		RequestIdentifier:Option<String>,
+
+		Future:F,
+	) -> F::Output {
+		ForwardRequestIdentifier.scope(RequestIdentifier, Future).await
+	}
+
 	/// Provides new symbol names for a range through the matching
 	/// `NewSymbolNames` provider.
 	///
@@ -148,6 +190,59 @@ impl Registry::Trait for MountainEnvironment {
 		Handle:u32,
 	) -> Result<(), Error_Common::Enum> {
 		Registration::UnregisterProvider(self, Handle).await
+	}
+
+	/// Returns the known language ids as JSON strings: a builtin baseline plus
+	/// every scanned extension's `contributes.languages[].id`.
+	async fn GetLanguages(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::Enum> {
+		let mut Languages:Vec<String> = [
+			"plaintext",
+			"typescript",
+			"javascript",
+			"rust",
+			"python",
+			"go",
+			"java",
+			"cpp",
+			"c",
+			"html",
+			"css",
+			"json",
+			"yaml",
+			"markdown",
+		]
+		.iter()
+		.map(|Text| (*Text).to_string())
+		.collect();
+
+		for (_, Extension) in self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.range_cloned::<String, _>(..)
+		{
+			if let Some(Contributed) = Extension
+				.Contributes
+				.as_ref()
+				.and_then(|Contributes| Contributes.get("languages"))
+				.and_then(Value::as_array)
+			{
+				for Entry in Contributed {
+					if let Some(ID) = Entry.get("id").and_then(Value::as_str) {
+						Languages.push(ID.to_string());
+					}
+				}
+			}
+		}
+
+		Languages.sort();
+
+		Languages.dedup();
+
+		Ok(Languages.into_iter().map(Value::String).collect())
 	}
 
 	/// Computes code actions for a range or selection.
@@ -605,6 +700,52 @@ impl Registry::Trait for MountainEnvironment {
 			Position,
 			Character,
 			OptionsDTO,
+		)
+		.await
+	}
+
+	/// Provides candidate new symbol names through the matching
+	/// `NewSymbolNames` provider (trait override of the `Ok(None)` default).
+	async fn ProvideNewSymbolNames(
+		&self,
+
+		DocumentURI:Url,
+
+		RangeDTO:Value,
+
+		TriggerKindDTO:Value,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideNewSymbolNames(
+			self,
+			DocumentURI,
+			RangeDTO,
+			TriggerKindDTO,
+		)
+		.await
+	}
+
+	/// Provides a structural diff through the matching `StructuralDiff`
+	/// provider (trait override of the `Ok(None)` default).
+	async fn ProvideStructuralDiff(
+		&self,
+
+		OriginalURI:Url,
+
+		OriginalVersionDTO:Value,
+
+		ModifiedURI:Url,
+
+		ModifiedVersionDTO:Value,
+
+		ContextDTO:Value,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideStructuralDiff(
+			self,
+			OriginalURI,
+			OriginalVersionDTO,
+			ModifiedURI,
+			ModifiedVersionDTO,
+			ContextDTO,
 		)
 		.await
 	}

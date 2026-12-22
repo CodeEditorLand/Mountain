@@ -7,7 +7,10 @@
 //!   subdirectories for `package.json`, resolves NLS placeholders from
 //!   `package.nls.json` overlaid with `package.nls.<locale>.json` for the
 //!   current display locale(s), stamps `ExtensionLocation` and `Identifier`, sets
-//!   `IsBuiltin = !IsUserExtensionScanPath`, heals user-path executable bits on
+//!   `IsBuiltin = !IsUserExtensionScanPath`, persists `TargetPlatform` from the
+//!   manifest's `__metadata.targetPlatform` or the
+//!   `<id>-<version>-<platform>` folder suffix, overlays persisted extension
+//!   metadata (`pinned`, `preRelease`, ...), heals user-path executable bits on
 //!   Unix, and skips denied/test-only directories.
 //! - `IsUserExtensionScanPath(<DirectoryPath>) -> bool`: true only for a
 //!   `Lodge` override, `<FiddeeRoot>/extensions` or legacy
@@ -354,6 +357,12 @@ pub async fn ScanDirectoryForExtensions(
 						None => {},
 					}
 
+					// VS Code stamps installation metadata into package.json
+					// under `__metadata` (`targetPlatform`, `installedTimestamp`,
+					// `size`). Capture the platform before serde consumes the
+					// manifest value.
+					let Embedded_Platform = Platform_From_Manifest(&ManifestValue);
+
 					match serde_json::from_value::<ExtensionDescriptionStateDTO>(
 						ManifestValue,
 					) {
@@ -400,6 +409,18 @@ pub async fn ScanDirectoryForExtensions(
 							// because the default query filters for User-scope
 							// extensions only.
 							Description.IsBuiltin = !IsUserPath;
+
+							// A platform-specific install uses VS Code's
+							// `<publisher>.<name>-<version>-<targetPlatform>`
+							// folder name (e.g. `foo.bar-1.2.3-win32-x64`). The
+							// manifest `__metadata` wins when present; the folder
+							// suffix is the fallback for VSIX payloads that do not
+							// carry the stamped metadata.
+							let Folder_Platform =
+								Platform_From_Folder(&EntryName, &Description);
+
+							Description.TargetPlatform =
+								Embedded_Platform.or(Folder_Platform);
 
 							// Boot-time exec-bit heal for user-scope
 							// extensions. Runs only
@@ -481,6 +502,18 @@ pub async fn ScanDirectoryForExtensions(
 		}
 	}
 
+	// Overlay persisted metadata (`pinned`, `preRelease`, scopes,
+	// `installedTimestamp`, ...) once from one metadata-file read so a rescan
+	// does not lose the user's extension metadata.
+	let Persisted = crate::ExtensionManagement::Enablement::Metadata::All();
+
+	for Description in &mut FoundExtensions {
+		crate::ExtensionManagement::Enablement::Metadata::Apply_With(
+			Description,
+			&Persisted,
+		);
+	}
+
 	// Deterministic result: one entry per identifier (case-insensitive), the
 	// highest version winning, sorted by identifier. `read_dir` order is
 	// filesystem-dependent and two installed versions of one extension would
@@ -550,6 +583,67 @@ fn Identifier_Of(Description:&ExtensionDescriptionStateDTO) -> String {
 				format!("{}.{}", Description.Publisher, Description.Name)
 			}
 		})
+}
+
+/// Normalises one target-platform string to VS Code's lowercase spelling;
+/// `universal`, `undefined`, `unknown` and unsafe values are treated as
+/// universal (`None`).
+fn Normalise_Platform(Raw:&str) -> Option<String> {
+	let Text = Raw.trim().to_lowercase();
+
+	if Text.is_empty()
+		|| matches!(Text.as_str(), "universal" | "undefined" | "unknown")
+	{
+		return None;
+	}
+
+	if Text.len() > 64
+		|| !Text
+			.chars()
+			.all(|Character| Character.is_ascii_alphanumeric()
+				|| matches!(Character, '-' | '_' | '.'))
+	{
+		return None;
+	}
+
+	Some(Text)
+}
+
+/// The platform stamped into a manifest's `__metadata.targetPlatform`, when
+/// present and concrete.
+fn Platform_From_Manifest(Manifest:&Value) -> Option<String> {
+	Manifest
+		.get("__metadata")
+		.and_then(|Metadata| Metadata.get("targetPlatform"))
+		.and_then(Value::as_str)
+		.and_then(Normalise_Platform)
+}
+
+/// The platform encoded in an extension folder name
+/// (`<publisher>.<name>-<version>-<platform>`), when the folder carries one.
+fn Platform_From_Folder(
+	FolderName:&str,
+	Description:&ExtensionDescriptionStateDTO,
+) -> Option<String> {
+	let Identifier = Identifier_Of(Description);
+
+	if Identifier.is_empty() || Description.Version.is_empty() {
+		return None;
+	}
+
+	let Prefix = format!("{}-{}-", Identifier, Description.Version);
+
+	if FolderName.len() <= Prefix.len() {
+		return None;
+	}
+
+	let Head = FolderName.get(..Prefix.len())?;
+
+	if !Head.eq_ignore_ascii_case(&Prefix) {
+		return None;
+	}
+
+	Normalise_Platform(FolderName.get(Prefix.len()..)?)
 }
 
 /// Walk a manifest value and return true as soon as any `%placeholder%` string

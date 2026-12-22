@@ -8,7 +8,8 @@
 //!   Options}` and records a `webview.setOptions` span.
 //! - `SetWebviewHTMLImpl(<Environment>, <Handle>, <HTML>) -> Result<(),
 //!   Error_Common::Enum>`: stores `HTML` via `Webviews.SetHTML`, emits
-//!   `WebviewSetHTML` with `{handle, html}` on the window and records a
+//!   `WebviewSetHTML` with `{handle, html}` on the window, refreshes the
+//!   process-wide `(extension, view type)` content cache and records a
 //!   `webview.setHtml` span.
 //! - `MUST` emit `WebviewOptionsChanged` even when the window is missing.
 //! - Refuses unparseable options with `Error_Common::Enum::SerializationError`
@@ -185,6 +186,16 @@ async fn SetWebviewHTMLInner(
 
 	// Capture the HTML on the webview state so reveal can re-serve it.
 	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone());
+
+	// Refresh the cross-panel content cache keyed by (extension, view type)
+	// so a reopened panel of the same kind paints its last content.
+	if let Some(Webview) = env.ApplicationState.Feature.Webviews.Get(&handle) {
+		super::Cache::Put(
+			&Webview.ExtensionIdentifier,
+			&Webview.ViewType,
+			&html,
+		);
+	}
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {

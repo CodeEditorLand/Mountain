@@ -151,29 +151,230 @@ pub mod Relay;
 /// `Configuration/Source/VSCodeAPI/<namespace>/<member>.rs`, implementing the
 /// generated `Surface` contract by borrowing the existing Mountain handler.
 pub mod VSCodeAPI {
+	/// `authentication` namespace tiles.
+	pub mod authentication {
+		/// `VSCodeAPI/authentication/getAccounts` tile.
+		#[path = "getAccounts.rs"]
+		pub mod getAccounts;
+
+		/// `VSCodeAPI/authentication/getSession` tile.
+		#[path = "getSession.rs"]
+		pub mod getSession;
+	}
+
 	/// `commands` namespace tiles.
 	pub mod commands {
 		/// `VSCodeAPI/commands/executeCommand` tile.
 		#[path = "executeCommand.rs"]
 		pub mod executeCommand;
+
+		/// `VSCodeAPI/commands/getCommands` tile.
+		#[path = "getCommands.rs"]
+		pub mod getCommands;
+	}
+
+	/// `debug` namespace tiles.
+	pub mod debug {
+		/// `VSCodeAPI/debug/breakpoints` tile.
+		#[path = "breakpoints.rs"]
+		pub mod breakpoints;
+	}
+
+	/// `env` namespace tiles.
+	pub mod env {
+		/// `VSCodeAPI/env/appHost` tile.
+		#[path = "appHost.rs"]
+		pub mod appHost;
+
+		/// `VSCodeAPI/env/appName` tile.
+		#[path = "appName.rs"]
+		pub mod appName;
+
+		/// `VSCodeAPI/env/appRoot` tile.
+		#[path = "appRoot.rs"]
+		pub mod appRoot;
+
+		/// `VSCodeAPI/env/asExternalUri` tile.
+		#[path = "asExternalUri.rs"]
+		pub mod asExternalUri;
+
+		/// `VSCodeAPI/env/isAppPortable` tile.
+		#[path = "isAppPortable.rs"]
+		pub mod isAppPortable;
+
+		/// `VSCodeAPI/env/language` tile.
+		#[path = "language.rs"]
+		pub mod language;
+
+		/// `VSCodeAPI/env/logLevel` tile.
+		#[path = "logLevel.rs"]
+		pub mod logLevel;
+
+		/// `VSCodeAPI/env/machineId` tile.
+		#[path = "machineId.rs"]
+		pub mod machineId;
+
+		/// `VSCodeAPI/env/remoteName` tile.
+		#[path = "remoteName.rs"]
+		pub mod remoteName;
+
+		/// `VSCodeAPI/env/sessionId` tile.
+		#[path = "sessionId.rs"]
+		pub mod sessionId;
+
+		/// `VSCodeAPI/env/shell` tile.
+		#[path = "shell.rs"]
+		pub mod shell;
+
+		/// `VSCodeAPI/env/uiKind` tile.
+		#[path = "uiKind.rs"]
+		pub mod uiKind;
+
+		/// `VSCodeAPI/env/uriScheme` tile.
+		#[path = "uriScheme.rs"]
+		pub mod uriScheme;
+	}
+
+	/// `extensions` namespace tiles.
+	pub mod extensions {
+		/// `VSCodeAPI/extensions/all` tile.
+		#[path = "all.rs"]
+		pub mod all;
+	}
+
+	/// `languages` namespace tiles.
+	pub mod languages {
+		/// `VSCodeAPI/languages/setLanguageConfiguration` tile.
+		#[path = "setLanguageConfiguration.rs"]
+		pub mod setLanguageConfiguration;
+
+		/// `VSCodeAPI/languages/setTextDocumentLanguage` tile.
+		#[path = "setTextDocumentLanguage.rs"]
+		pub mod setTextDocumentLanguage;
+	}
+
+	/// `scm` namespace tiles.
+	pub mod scm {
+		/// `VSCodeAPI/scm/createSourceControl` tile.
+		#[path = "createSourceControl.rs"]
+		pub mod createSourceControl;
+	}
+
+	/// `tasks` namespace tiles.
+	pub mod tasks {
+		/// `VSCodeAPI/tasks/taskExecutions` tile.
+		#[path = "taskExecutions.rs"]
+		pub mod taskExecutions;
 	}
 
 	/// `window` namespace tiles.
 	pub mod window {
+		/// `VSCodeAPI/window/createOutputChannel` tile.
+		#[path = "createOutputChannel.rs"]
+		pub mod createOutputChannel;
+
+		/// `VSCodeAPI/window/createTreeView` tile.
+		#[path = "createTreeView.rs"]
+		pub mod createTreeView;
+
+		/// `VSCodeAPI/window/createWebviewPanel` tile.
+		#[path = "createWebviewPanel.rs"]
+		pub mod createWebviewPanel;
+
+		/// `VSCodeAPI/window/showErrorMessage` tile.
+		#[path = "showErrorMessage.rs"]
+		pub mod showErrorMessage;
+
 		/// `VSCodeAPI/window/showInformationMessage` tile.
 		#[path = "showInformationMessage.rs"]
 		pub mod showInformationMessage;
+
+		/// `VSCodeAPI/window/showInputBox` tile.
+		#[path = "showInputBox.rs"]
+		pub mod showInputBox;
+
+		/// `VSCodeAPI/window/showNotebookDocument` tile.
+		#[path = "showNotebookDocument.rs"]
+		pub mod showNotebookDocument;
+
+		/// `VSCodeAPI/window/showOpenDialog` tile.
+		#[path = "showOpenDialog.rs"]
+		pub mod showOpenDialog;
+
+		/// `VSCodeAPI/window/showQuickPick` tile.
+		#[path = "showQuickPick.rs"]
+		pub mod showQuickPick;
+
+		/// `VSCodeAPI/window/showSaveDialog` tile.
+		#[path = "showSaveDialog.rs"]
+		pub mod showSaveDialog;
+
+		/// `VSCodeAPI/window/showTextDocument` tile.
+		#[path = "showTextDocument.rs"]
+		pub mod showTextDocument;
+
+		/// `VSCodeAPI/window/showWarningMessage` tile.
+		#[path = "showWarningMessage.rs"]
+		pub mod showWarningMessage;
+
+		/// `VSCodeAPI/window/showWorkspaceFolderPick` tile.
+		#[path = "showWorkspaceFolderPick.rs"]
+		pub mod showWorkspaceFolderPick;
+
+		/// `VSCodeAPI/window/withProgress` tile.
+		#[path = "withProgress.rs"]
+		pub mod withProgress;
 	}
 
 	/// `workspace` namespace tiles.
 	pub mod workspace {
+		/// `VSCodeAPI/workspace/applyEdit` tile.
+		#[path = "applyEdit.rs"]
+		pub mod applyEdit;
+
+		/// `VSCodeAPI/workspace/findFiles` tile.
+		#[path = "findFiles.rs"]
+		pub mod findFiles;
+
 		/// `VSCodeAPI/workspace/getConfiguration` tile.
 		#[path = "getConfiguration.rs"]
 		pub mod getConfiguration;
 
+		/// `VSCodeAPI/workspace/isTrusted` tile.
+		#[path = "isTrusted.rs"]
+		pub mod isTrusted;
+
+		/// `VSCodeAPI/workspace/name` tile.
+		#[path = "name.rs"]
+		pub mod name;
+
 		/// `VSCodeAPI/workspace/openTextDocument` tile.
 		#[path = "openTextDocument.rs"]
 		pub mod openTextDocument;
+
+		/// `VSCodeAPI/workspace/rootPath` tile.
+		#[path = "rootPath.rs"]
+		pub mod rootPath;
+
+		/// `VSCodeAPI/workspace/save` tile.
+		#[path = "save.rs"]
+		pub mod save;
+
+		/// `VSCodeAPI/workspace/saveAll` tile.
+		#[path = "saveAll.rs"]
+		pub mod saveAll;
+
+		/// `VSCodeAPI/workspace/updateWorkspaceFolders` tile.
+		#[path = "updateWorkspaceFolders.rs"]
+		pub mod updateWorkspaceFolders;
+
+		/// `VSCodeAPI/workspace/workspaceFile` tile.
+		#[path = "workspaceFile.rs"]
+		pub mod workspaceFile;
+
+		/// `VSCodeAPI/workspace/workspaceFolders` tile.
+		#[path = "workspaceFolders.rs"]
+		pub mod workspaceFolders;
 	}
 }
 

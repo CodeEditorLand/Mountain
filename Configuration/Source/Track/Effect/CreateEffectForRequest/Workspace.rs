@@ -23,8 +23,15 @@
 //! - `showTextDocument`, `Workspace.Save`, `Workspace.SaveAs` and `saveAll`
 //!   return `null` or the input URI when Sky does not answer; they do not
 //!   propagate Sky errors.
-//! - `Workspace.RequestResourceTrust` and `Workspace.IsResourceTrusted` always
-//!   return `{ "trusted": true }`.
+//! - `Workspace.RequestWorkspaceTrust` / `requestWorkspaceTrust` route through
+//!   `Workspace::Provider::Trait::RequestWorkSpaceTrust` and return the
+//!   boolean answer; `Workspace.RequestResourceTrust` / `requestResourceTrust`
+//!   route through the same prompt and return `{ "trusted": <answer> }`;
+//!   `Workspace.IsResourceTrusted` / `isResourceTrusted` route the parsed
+//!   resource URI through `Workspace::Provider::Trait::IsResourceTrusted`
+//!   (falling back to `IsWorkSpaceTrusted` when no URI is present) and return
+//!   `{ "trusted": <answer> }` (the provider answers from workspace trust;
+//!   no per-resource store).
 //! - `Workspace.Save` fires `document.willSave` (1.5 s timeout) before
 //!   `sky://workspace/save` and `$acceptModelSaved` afterwards.
 //! - Refuses a method outside the list by returning `None` (mechanism: `match`
@@ -32,7 +39,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not query OS resource trust; the trust methods are unconditional.
+//! - Does not query OS resource trust or per-resource trust; the resource
+//!   methods use the workspace trust answer.
 //! - Does not fire `document.willSave` or `$acceptModelSaved` for
 //!   `Workspace.SaveAs`.
 //! - Does not return a full `TextEditor` from `showTextDocument`; Sky resolves
@@ -49,7 +57,11 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use Common::{
+	Environment::Requires::Trait as _,
+	FileSystem::Reader,
+	Workspace::Provider::Trait as _,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -66,6 +78,44 @@ use crate::{
 	},
 	dev_log,
 };
+
+/// Reads a URI-shaped value (bare string or `UriComponents` object) into a
+/// parseable URL.
+fn UrlFromValue(Value:&Value) -> Option<url::Url> {
+	match Value {
+		Value::String(Text) => url::Url::parse(Text).ok(),
+
+		Value::Object(Object) => {
+			if let Some(External) =
+				Object.get("external").and_then(Value::as_str)
+			{
+				return url::Url::parse(External).ok();
+			}
+
+			if let Some(Inner) = Object.get("value").and_then(Value::as_str) {
+				return url::Url::parse(Inner).ok();
+			}
+
+			let Scheme = Object
+				.get("scheme")
+				.and_then(Value::as_str)
+				.unwrap_or("file");
+
+			let Authority = Object
+				.get("authority")
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			let Path =
+				Object.get("path").and_then(Value::as_str).unwrap_or("");
+
+			url::Url::parse(&format!("{}://{}{}", Scheme, Authority, Path))
+				.ok()
+		},
+
+		_ => None,
+	}
+}
 
 /// Builds the effect for a workspace method, or returns `None` when
 /// `MethodName` is not matched.
@@ -167,18 +217,68 @@ pub fn CreateEffect<R:Runtime>(
 		// Workspace-trust family. vscode.git's `Model.openRepository` calls
 		// `await workspace.requestResourceTrust({uri, message})` and
 		// `await workspace.isResourceTrusted(uri)` before constructing the
-		// Repository. Returns an unconditional `true`; no per-OS trust query
-		// is performed.
-		"Workspace.RequestResourceTrust"
-		| "Workspace.IsResourceTrusted"
-		| "requestResourceTrust"
-		| "isResourceTrusted" => {
-			effect!(_run_time, { Ok(json!({ "trusted": true })) })
+		// Repository. Trust is workspace-level: `isResourceTrusted` answers
+		// from the workspace trust state and `requestResourceTrust` prompts
+		// through the same workspace trust path.
+		"Workspace.RequestResourceTrust" | "requestResourceTrust" => {
+			effect!(run_time, {
+				let Options = if Parameters.is_array() {
+					M!(Parameters |> Key(0) |> Clone |> Null)
+				} else {
+					Parameters.clone()
+				};
+
+				let Trusted = run_time
+					.Environment
+					.RequestWorkSpaceTrust(Some(Options))
+					.await
+					.map_err(|Error| Error.to_string())?;
+
+				Ok(json!({ "trusted": Trusted }))
+			})
+		},
+
+		"Workspace.IsResourceTrusted" | "isResourceTrusted" => {
+			effect!(run_time, {
+				let Trusted = match UrlFromValue(&URIFromParams(&Parameters)) {
+					Some(URI) => {
+						run_time
+							.Environment
+							.IsResourceTrusted(URI)
+							.await
+							.map_err(|Error| Error.to_string())?
+					},
+
+					None => {
+						run_time
+							.Environment
+							.IsWorkSpaceTrusted()
+							.await
+							.map_err(|Error| Error.to_string())?
+					},
+				};
+
+				Ok(json!({ "trusted": Trusted }))
+			})
 		},
 
 		// MainThreadWorkspaceShape.$requestWorkspaceTrust.
 		"Workspace.RequestWorkspaceTrust" | "requestWorkspaceTrust" => {
-			effect!(_run_time, { Ok(json!(true)) })
+			effect!(run_time, {
+				let Options = if Parameters.is_array() {
+					M!(Parameters |> Key(0) |> Clone |> Null)
+				} else {
+					Parameters.clone()
+				};
+
+				let Trusted = run_time
+					.Environment
+					.RequestWorkSpaceTrust(Some(Options))
+					.await
+					.map_err(|Error| Error.to_string())?;
+
+				Ok(json!(Trusted))
+			})
 		},
 
 		// MainThreadWorkspaceShape.$getWorkspaceFolderLocations: the main

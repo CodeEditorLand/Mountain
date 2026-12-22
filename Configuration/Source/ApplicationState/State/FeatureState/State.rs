@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `State`: aggregates the feature-state components (`Debug`, `Decorations`,
-//!   `Diagnostics`, `Documents`, `Keybindings`, `Lifecycle`,
+//!   `Diagnostics`, `Documents`, `Keybindings`, `Lifecycle`, `MainThread`,
 //!   `NavigationHistory`, `Markers`, `OutputChannels`, `Tasks`, `Terminals`,
 //!   `TreeViews`, `Webviews`, `WorkingCopy`) plus `SCMHandleCounter`,
 //!   `ExternalURIOpeners`, `ActiveSearches`, `SearchCancellationFlags`,
@@ -34,6 +34,7 @@ use super::{
 	Documents::DocumentState,
 	Keybindings::KeybindingState,
 	LifecyclePhase::LifecyclePhaseState,
+	MainThreadFeatures,
 	Markers::MarkerState,
 	NavigationHistory::NavigationHistoryState,
 	OutputChannels::OutputChannelState,
@@ -65,6 +66,10 @@ pub struct State {
 
 	/// Application lifecycle phase state.
 	pub Lifecycle:LifecyclePhaseState,
+
+	/// MainThread feature registries (testing, notebooks, chat, language
+	/// models, editors and service providers).
+	pub MainThread:MainThreadFeatures::State,
 
 	/// Editor navigation history (back/forward stack).
 	pub NavigationHistory:NavigationHistoryState,
@@ -163,6 +168,8 @@ impl Default for State {
 			LanguageProviderCancellations:Arc::new(BBTreeMap::new()),
 
 			Lifecycle:Default::default(),
+
+			MainThread:Default::default(),
 
 			Markers:Default::default(),
 

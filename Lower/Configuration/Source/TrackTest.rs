@@ -731,7 +731,7 @@ fn keeps_the_stat_realisations_distinct() {
 	);
 }
 
-/// Asserts 120 delegates: 116 Uniform, 2 Dispatcher, 2 Special, with two named
+/// Asserts 4 delegates: 1 Uniform, 2 Dispatcher, 1 Special, with the named
 /// calls.
 #[test]
 fn derives_the_cocoon_delegation_surface() {
@@ -741,13 +741,13 @@ fn derives_the_cocoon_delegation_surface() {
 		Model.Delegate.iter().filter(|Each| Each.Kind == Kind).count()
 	};
 
-	assert_eq!(Model.Delegate.len(), 120);
+	assert_eq!(Model.Delegate.len(), 4);
 
-	assert_eq!(Count("Uniform"), 116);
+	assert_eq!(Count("Uniform"), 1);
 
 	assert_eq!(Count("Dispatcher"), 2);
 
-	assert_eq!(Count("Special"), 2);
+	assert_eq!(Count("Special"), 1);
 
 	let Cancel = Model
 		.Delegate
@@ -775,6 +775,27 @@ fn derives_the_cocoon_delegation_surface() {
 	assert_eq!(Dispatch.Kind, "Dispatcher");
 
 	assert_eq!(Dispatch.Call, "GenericRequest::Dispatcher::Fn(self, request)");
+
+	let Notification = Model
+		.Delegate
+		.iter()
+		.find(|Each| Each.Name == "send_mountain_notification")
+		.expect("send_mountain_notification must be a delegate");
+
+	assert_eq!(Notification.Kind, "Dispatcher");
+
+	assert_eq!(
+		Notification.Call,
+		"GenericNotification::Dispatcher::Fn(self, request)"
+	);
+
+	let Channel = Model
+		.Delegate
+		.iter()
+		.find(|Each| Each.Name == "open_channel_from_mountain")
+		.expect("open_channel_from_mountain must be a delegate");
+
+	assert_eq!(Channel.Kind, "Special");
 }
 
 /// One expression, parsed.
@@ -1026,7 +1047,7 @@ fn publishes_the_observation() {
 
 	assert_eq!(Value["Domain"].as_array().unwrap().len(), 29);
 
-	assert_eq!(Value["Binding"].as_array().unwrap().len(), 37 + 120);
+	assert_eq!(Value["Binding"].as_array().unwrap().len(), 37 + 4);
 
 	// Every input carries a content digest, so a consumer can tell whether the
 	// observation still describes the tree it was taken from.
@@ -1233,7 +1254,7 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 	// `Missing` compares Common's declared channels with the literal arms of
 	// the largest `namespace:name` match in the dispatch file. The declared
 	// count is pinned; the two differences are only checked non-empty.
-	assert_eq!(Declared, 215);
+	assert_eq!(Declared, 499);
 
 	assert!(Dispatched.len() > 0);
 
@@ -1336,8 +1357,8 @@ fn compares_the_wire_set_with_the_caller() {
 	});
 }
 
-/// Asserts the structural dispatch read finds `file:stat` and does not exceed
-/// the lexical scan.
+/// Asserts the structural dispatch read finds a main-table channel and does not
+/// exceed the lexical scan.
 #[test]
 fn reads_the_dispatch_arms_instead_of_scanning_text() {
 	let Arms =
@@ -1350,16 +1371,17 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 
 	println!("arms={} lexical={}", Arms.len(), Lexical.len());
 
-	assert!(Arms.contains("file:stat"));
+	assert!(Arms.contains("cocoon:notify"));
 
 	// The structural read must not report more than the lexical scan: the scan
 	// sees strings the arms do not.
 	assert!(Arms.len() <= Lexical.len());
 }
 
-/// Asserts `Telemetry` is reported among the undeclared features.
+/// Asserts every feature the source tests is declared, while a fixture with an
+/// undeclared feature is still reported.
 #[test]
-fn finds_a_cfg_that_names_an_undeclared_feature() {
+fn reports_no_undeclared_feature_in_the_tree() {
 	let Undeclared = M!(Take_Ok(
 		crate::Protocol::Feature::Undeclared(&Root()),
 		Each,
@@ -1369,12 +1391,34 @@ fn finds_a_cfg_that_names_an_undeclared_feature() {
 
 	println!("undeclared={Undeclared:?}");
 
-	// The derivation reports `Telemetry` as undeclared for this tree.
-	assert!(Undeclared.iter().any(|Each| Each == "Telemetry"));
+	// Every feature the source tests is declared in Mountain's manifest.
+	assert!(Undeclared.is_empty(), "{Undeclared:?}");
+
+	// The detector still reports one: a fixture manifest without `Missing`
+	// must yield that undeclared name.
+	let Fixture = Scratch("feature-undeclared");
+
+	Write(&Fixture.join("Cargo.toml"), "[features]\nTest = []\n");
+
+	Write(
+		&Fixture.join("Configuration/Source/Probe.rs"),
+		"#[cfg(feature = \"Missing\")]\nfn Probe() {}\n",
+	);
+
+	let Found = M!(Take_Ok(
+		crate::Protocol::Feature::Undeclared(&Fixture),
+		Each,
+		Each,
+		{
+			panic!("the fixture feature sets must be readable:\n{}", Each.join("\n"))
+		}
+	));
+
+	assert_eq!(Found, vec!["Missing".to_string()]);
 }
 
-/// Asserts undeclared feature occurrences are located with positive lines and
-/// six in `RPC/Windows.rs`.
+/// Asserts no undeclared feature occurs in this tree, while a fixture
+/// occurrence is located with its source and a positive line.
 #[test]
 fn locates_every_undeclared_feature() {
 	let Rows = M!(Take_Ok(
@@ -1385,15 +1429,39 @@ fn locates_every_undeclared_feature() {
 	));
 
 	// A name without a location is a rumour; the audit asks for the occurrence.
+	assert!(Rows.is_empty(), "{Rows:?}");
 
-	assert_eq!(
-		Rows.iter()
-			.filter(|Each| Each.Source.ends_with("RPC/Windows.rs"))
-			.count(),
-		6
+	// The detector still locates one: a fixture source file naming an
+	// undeclared feature yields one row with its source and line.
+	let Fixture = Scratch("feature-located");
+
+	Write(&Fixture.join("Cargo.toml"), "[features]\nTest = []\n");
+
+	Write(
+		&Fixture.join("Configuration/Source/Probe.rs"),
+		"#[cfg(feature = \"Missing\")]\nfn Probe() {}\n",
 	);
 
-	assert!(Rows.iter().all(|Each| Each.Line > 0));
+	let Found = M!(Take_Ok(
+		crate::Protocol::Feature::UndeclaredAt(&Fixture),
+		Each,
+		Each,
+		{
+			panic!("the fixture feature sites must be readable:\n{}", Each.join("\n"))
+		}
+	));
+
+	assert_eq!(Found.len(), 1);
+
+	assert_eq!(Found[0].Name, "Missing");
+
+	assert!(
+		Found[0].Source.ends_with("Configuration/Source/Probe.rs"),
+		"{}",
+		Found[0].Source
+	);
+
+	assert!(Found[0].Line > 0);
 }
 
 /// Asserts policy values are found with non-empty owners and positive lines.

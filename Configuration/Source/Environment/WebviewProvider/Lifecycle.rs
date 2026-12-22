@@ -7,8 +7,9 @@
 //!   Result<String, Error_Common::Enum>`: mints a UUID handle, validates
 //!   content options, stores a `WebviewStateDTO` (`SideCarIdentifier =
 //!   "cocoon-main"`), builds a Tauri window at the localhost `WebviewHost` URL
-//!   with an initial-state script, installs the message listener, emits
-//!   `WebviewCreated` and returns the handle.
+//!   with an initial-state script (including the classified theme kind and
+//!   any cached HTML), installs the message listener, re-serves cached HTML
+//!   through `WebviewSetHTML`, emits `WebviewCreated` and returns the handle.
 //! - `DisposeWebviewPanelImpl(<Environment>, <Handle>) -> Result<(),
 //!   Error_Common::Enum>`: removes the message listener, closes the window
 //!   (warning on failure), removes `ActiveWebviews` state and emits
@@ -27,6 +28,10 @@
 //! ## Limits
 //!
 //! - Accepts and ignores `ShowOptions` in create and reveal.
+//! - Cached HTML is keyed by `(extension, view type)` and comes from the
+//!   process-wide `Cache`; the initial state snapshot may be read before the
+//!   page's own listener is ready, so the HTML is also emitted after the
+//!   message listener is installed.
 //! - Falls back to `http://localhost:15536/Mountain/WebviewHost`, then to
 //!   `WebviewUrl::App("WebviewHost.html")` if the URL does not parse.
 //! - Dispose does not fail when closing the window fails; it only logs.
@@ -104,6 +109,16 @@ async fn CreateWebviewPanelInner(
 ) -> Result<String, Error_Common::Enum> {
 	let handle = Uuid::new_v4().to_string();
 
+	let ExtensionIdentifier = M!(extension_data_value
+		|> Key("id")
+		|> Texted
+		|> Map(str::to_string)
+		|> Default);
+
+	let CachedHTML = super::Cache::Get(&ExtensionIdentifier, &view_type);
+
+	let ThemeKind = super::Theme::Kind(env).await;
+
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Creating WebviewPanel with handle: {}, viewType: {}",
@@ -128,11 +143,7 @@ async fn CreateWebviewPanelInner(
 			Eliminated
 		},
 
-		ExtensionIdentifier:M!(extension_data_value
-			|> Key("id")
-			|> Texted
-			|> Map(str::to_string)
-			|> Default),
+		ExtensionIdentifier:ExtensionIdentifier.clone(),
 
 		Handle:handle.clone(),
 
@@ -177,7 +188,7 @@ async fn CreateWebviewPanelInner(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let _webview_window = WebviewWindowBuilder::new(
+	let WebviewWindow = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
 		&handle,
 		WebviewHostURL
@@ -192,7 +203,9 @@ async fn CreateWebviewPanelInner(
 		&Script!("Environment/WebviewProvider/InitialState").replace(
 			"__LAND_INITIAL_STATE__",
 			&json!({
+				"CachedHTML": CachedHTML.clone().unwrap_or_default(),
 				"Handle": handle,
+				"Theme": ThemeKind,
 				"Title": title_clone,
 				"ViewType": view_type
 			})
@@ -214,6 +227,23 @@ async fn CreateWebviewPanelInner(
 
 	// Setup message listener for this Webview
 	crate::Environment::WebviewProvider::Messaging::SetupWebviewMessageListenerImpl(env, handle.clone()).await?;
+
+	// Re-serve the last content for this (extension, view type) pair so a
+	// reopened panel paints immediately while the extension re-renders.
+	if let Some(CachedHTML) = CachedHTML {
+		if !CachedHTML.is_empty() {
+			let _ = env
+				.ApplicationState
+				.Feature
+				.Webviews
+				.SetHTML(&handle, CachedHTML.clone());
+
+			let _ = WebviewWindow.emit::<Value>(
+				SkyEvent::Enum::WebviewSetHTML.AsStr(),
+				json!({ "handle": handle, "html": CachedHTML }),
+			);
+		}
+	}
 
 	// Notify frontend about Webview creation
 	env.ApplicationHandle

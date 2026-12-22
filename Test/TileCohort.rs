@@ -27,7 +27,8 @@
 //!   payloads.
 //! - `Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough`:
 //!   proves the override table is sorted, marks `onDid*`/`onWill*`/`register*`
-//!   surfaces `Discard`, and marks the manual-tile surfaces `Passthrough`.
+//!   surfaces `Discard`, marks the manual-tile surfaces `Passthrough`, and
+//!   carries the generated `Relay` rows.
 //!
 //! ## Limits
 //!
@@ -311,7 +312,7 @@ fn MainThreadCommandsExecuteCommand_Resolves_Through_Generated_Dispatch() {
 fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 	let Tiles = LibraryMountain::Tile::TILES;
 
-	assert_eq!(Tiles.len(), 10);
+	assert_eq!(Tiles.len(), 50);
 
 	let mut Sorted = Tiles.to_vec();
 
@@ -464,7 +465,7 @@ fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	let Body = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-			"VSCodeAPI/workspace/findFiles",
+			"Node/fs",
 			r#"[{"a":1}]"#,
 		)
 		.expect("relay fallback"),
@@ -476,7 +477,7 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 
 	assert_eq!(Body["target"], json!("cocoon-main"));
 
-	assert_eq!(Body["surface"], json!("VSCodeAPI/workspace/findFiles"));
+	assert_eq!(Body["surface"], json!("Node/fs"));
 
 	assert_eq!(Body["args"], json!([{ "a":1 }]));
 
@@ -614,13 +615,13 @@ fn Tile_Dispatch_Is_The_Runtime_Boundary() {
 	);
 
 	let Relay = Parsed(
-		&LibraryMountain::Tile::Dispatch("VSCodeAPI/workspace/findFiles", "[]")
+		&LibraryMountain::Tile::Dispatch("Node/fs", "[]")
 			.expect("relay fallback"),
 	);
 
 	assert_eq!(Relay["provider"], json!("Cocoon"));
 
-	assert_eq!(Relay["surface"], json!("VSCodeAPI/workspace/findFiles"));
+	assert_eq!(Relay["surface"], json!("Node/fs"));
 
 	let Applied = Parsed(
 		&LibraryMountain::Tile::Dispatch(
@@ -800,7 +801,7 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
  {
 	let Rows = OverrideSurfaces::SURFACES;
 
-	assert_eq!(Rows.len(), 116, "override row count");
+	assert_eq!(Rows.len(), 195, "override row count");
 
 	let mut Previous:Option<&str> = None;
 
@@ -825,7 +826,7 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 		assert_eq!(Row.Match, "exact", "match for {}", Row.Surface);
 
 		assert!(
-			matches!(Row.Provider, "Discard" | "Passthrough"),
+			matches!(Row.Provider, "Discard" | "Passthrough" | "Relay"),
 			"provider for {} is {}",
 			Row.Surface,
 			Row.Provider
@@ -879,7 +880,12 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),
-		8
+		48
+	);
+
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Provider == "Relay").count(),
+		39
 	);
 
 	#[cfg(feature = "Water_Override")]

@@ -9,6 +9,13 @@
 //!   `extensionhostdebugservice:{reload,close,attachSession,terminateSession}`.
 //! - `attachSession` registers a debug session with the given id when absent;
 //!   `terminateSession` unregisters it; both ignore empty session ids.
+//! - `attachSession` accepts the positional `[sessionId, port, subId]` shape or
+//!   an object `{ sessionId|id, port, subId, pid, debugType|type }`; a supplied
+//!   `pid` and `debugType` are recorded on the session entry (default debug
+//!   type `extensionHost`), and an existing entry's stdin sender is preserved.
+//! - `close` emits/notifies through `DebugServiceClose` and then unregisters
+//!   the named debug session; `reload` emits/notifies through
+//!   `DebugServiceReload` and keeps the session registered.
 //! - `MUST` acknowledge the extension-development debug commands (`attach`,
 //!   `terminate`, `attachToCurrentWindowRenderer`,
 //!   `openExtensionDevelopmentHostWindow`) with `null`.
@@ -16,7 +23,9 @@
 //!
 //! ## Limits
 //!
-//! - `attachSession` records debug type `"unknown"` and no PID or stdin.
+//! - `attachSession` cannot attach an mpsc stdin sender from JSON, so
+//!   `StdinSender` stays `None` (or the existing sender when the session was
+//!   already registered); a session without a PID keeps `None`.
 //! - Does not validate the port argument.
 
 use std::sync::Arc;
@@ -40,6 +49,77 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
+/// Extracts the attach-session fields from either the positional
+/// `[sessionId, port, subId, { pid, debugType }?]` shape or an object
+/// `{ sessionId|id, port, subId, pid, debugType|type }`.
+fn Attach_Arguments(
+	Arguments:&[Value],
+) -> (String, u64, String, Option<u32>, String) {
+	if let Some(Value::Object(Fields)) = Arguments.first() {
+		let SessionID = Fields
+			.get("sessionId")
+			.or_else(|| Fields.get("id"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let Port = Fields.get("port").and_then(Value::as_u64).unwrap_or(0);
+
+		let SubID = Fields
+			.get("subId")
+			.or_else(|| Fields.get("sub"))
+			.and_then(Value::as_str)
+			.unwrap_or("cocoon-main")
+			.to_string();
+
+		let PID = Fields
+			.get("pid")
+			.and_then(Value::as_u64)
+			.map(|Each| Each as u32);
+
+		let DebugType = Fields
+			.get("debugType")
+			.or_else(|| Fields.get("type"))
+			.and_then(Value::as_str)
+			.filter(|Each| !Each.is_empty())
+			.unwrap_or("extensionHost")
+			.to_string();
+
+		return (SessionID, Port, SubID, PID, DebugType);
+	}
+
+	let SessionID = ArgString(Arguments, 0);
+
+	let Port = ArgU64(Arguments, 1);
+
+	let SubID = ArgStringOr(Arguments, 2, "cocoon-main");
+
+	let Extra = Arguments.get(3);
+
+	let PID = Extra
+		.and_then(|Each| match Each {
+			Value::Number(Number) => Number.as_u64(),
+
+			Value::Object(Fields) => {
+				Fields.get("pid").and_then(Value::as_u64)
+			},
+
+			_ => None,
+		})
+		.map(|Each| Each as u32);
+
+	let DebugType = Extra
+		.and_then(|Each| {
+			Each.get("debugType").or_else(|| Each.get("type"))
+		})
+		.and_then(Value::as_str)
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or("extensionHost")
+		.to_string();
+
+	(SessionID, Port, SubID, PID, DebugType)
+}
 
 /// Routes extension host commands, returning `Some(result)` for handled
 /// commands and `None` otherwise.
@@ -103,56 +183,87 @@ pub(crate) async fn route(
 
 			// Extension host debug service
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Reload => {
-				dev_log!("exthost", "extensionhostdebugservice:reload");
+				let SessionID = ArgString(&Arguments, 0);
+
+				dev_log!(
+					"exthost",
+					"extensionhostdebugservice:reload id={}",
+					SessionID
+				);
 
 				Some(ExtensionHostDebugReload(ApplicationHandle.clone()).await)
 			},
 
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Close => {
-				dev_log!("exthost", "extensionhostdebugservice:close");
+				let SessionID = ArgString(&Arguments, 0);
 
-				Some(ExtensionHostDebugClose(ApplicationHandle.clone()).await)
+				dev_log!(
+					"exthost",
+					"extensionhostdebugservice:close id={}",
+					SessionID
+				);
+
+				let Outcome =
+					ExtensionHostDebugClose(ApplicationHandle.clone()).await;
+
+				if !SessionID.is_empty() {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugSession(&SessionID);
+				}
+
+				Some(Outcome)
 			},
 
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Attach_Session => {
-				let SessionID = ArgString(&Arguments, 0);
-
-				let Port = ArgU64(&Arguments, 1);
-
-				let SubID = ArgStringOr(&Arguments, 2, "cocoon-main");
+				let (SessionID, Port, SubID, PID, DebugType) =
+					Attach_Arguments(&Arguments);
 
 				dev_log!(
 					"exthost",
 
-					"extensionhostdebugservice:attachSession id={} port={} sub={}",
+					"extensionhostdebugservice:attachSession id={} port={} \
+					 sub={} pid={:?} debugType={}",
 
 					SessionID,
 
 					Port,
 
-					SubID
+					SubID,
+
+					PID,
+
+					DebugType
 				);
 
 				if !SessionID.is_empty() {
-					let AlreadyRegistered = RunTime
+					let Existing = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Debug
-						.GetDebugSession(&SessionID)
-						.is_some();
+						.GetDebugSession(&SessionID);
 
-					if !AlreadyRegistered {
-						let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
-							crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
-								SessionID:SessionID.clone(),
-								DebugType:"unknown".to_string(),
-								SideCarIdentifier:SubID,
-								StdinSender:None,
-								ChildPID:None,
-							},
-						);
-					}
+					let StdinSender = Existing
+						.as_ref()
+						.and_then(|Each| Each.StdinSender.clone());
+
+					let ChildPID = PID.or_else(|| {
+						Existing.as_ref().and_then(|Each| Each.ChildPID)
+					});
+
+					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
+						crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
+							SessionID:SessionID.clone(),
+							DebugType,
+							SideCarIdentifier:SubID,
+							StdinSender,
+							ChildPID,
+						},
+					);
 				}
 
 				Some(Store::Discard::Ack(Store::Discard::Reason::New("ExtensionHost:ExtensionHostRouter")))

@@ -7,7 +7,9 @@
 //!   method from the generated `Provide_Method` table (falling back to
 //!   `$provide{ProviderType}` only when the table has no row) and forwards
 //!   `Arguments` to the registration's sidecar through `ForwardCancellable`; a
-//!   non-empty string at argument index 3 becomes the renderer request id.
+//!   non-empty string at argument index 3 becomes the renderer request id;
+//!   the task-local `ForwardRequestIdentifier` bound by the effect layer from
+//!   the `$provide*` wire's cancellation token takes precedence.
 //! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>,
 //!   <Cancellations>, <RequestIdentifier>) -> Result<Value,
 //!   Error_Common::Enum>`: spawns the cancellable send with a 5 s timeout,
@@ -34,6 +36,7 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::ForwardRequestIdentifier,
 	dev_log,
 };
 
@@ -64,12 +67,20 @@ pub(crate) async fn Fn(
 	let rpc_method =
 		format!("$provide{}", registration.ProviderType.to_string());
 
-	// Extract renderer-supplied requestID from the fourth argument if present.
-	let RequestIdentifier = arguments
-		.get(3)
-		.and_then(|v| v.as_str())
-		.filter(|s| !s.is_empty())
-		.map(String::from);
+	// Prefer the cancellation token forwarded from the `$provide*` wire as a
+	// task-local, then fall back to the renderer-supplied request id at
+	// argument index 3.
+	let RequestIdentifier = ForwardRequestIdentifier
+		.try_with(|Identifier| Identifier.clone())
+		.ok()
+		.flatten()
+		.or_else(|| {
+			arguments
+				.get(3)
+				.and_then(|v| v.as_str())
+				.filter(|s| !s.is_empty())
+				.map(String::from)
+		});
 
 	ForwardCancellable(
 		registration.SideCarIdentifier.clone(),

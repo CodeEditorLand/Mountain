@@ -17,6 +17,23 @@
 //!   so the host/requested platform build comes first (it is not sent as the
 //!   registry's `targetPlatform` filter, which drops universal-only
 //!   extensions). `Title`/`PublisherName` are sorted client-side on the page.
+//! - `Search_With_Options(..., <Options>)`, `Query_With_Options(<IDs>,
+//!   <Version>, <TargetPlatform>, <Options>)`, `Query_Latest_Options` and
+//!   `Download_With_Options`: the same calls with `Query_Options`
+//!   (`ProductVersion`, `IncludePreRelease`, `Compatible`). When
+//!   `IncludePreRelease` is false, pre-release rows are dropped before the
+//!   newest version is chosen; when `Compatible` and `ProductVersion` are set,
+//!   `engines.vscode` is evaluated with `Is_Engine_Compatible` and an
+//!   incompatible primary version falls back to the newest compatible version
+//!   named by `allVersions`. `Query_Options::From_Args` reads the options from
+//!   argument objects (`productVersion`, `preRelease`/`includePreRelease`,
+//!   `compatible`, including an extension envelope's `properties`).
+//! - `Is_Engine_Compatible(<Engines>, <ProductVersion>) -> bool` /
+//!   `Engine_Range_Allows(<Range>, <ProductVersion>) -> bool`: semver range
+//!   check mirroring VS Code's `isEngineValid` (`*`, caret, `>=`, wildcards,
+//!   specificity and the `<1.0.0` rule; product-date checks are not modelled).
+//! - `Is_PreRelease(<Version>) -> bool`: whether a version string carries a
+//!   semver pre-release suffix.
 //! - `Query(<IDs>) -> Result<Vec<Value>, String>` / `Query_With(<IDs>,
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row
@@ -30,6 +47,9 @@
 //!   `downloads` map (falling back to the universal `files.download`), writes
 //!   the VSIX atomically under `<FiddeeRoot>/cache/extensions/` and returns a
 //!   `file://` URI component.
+//! - A published SHA-256 digest (`sha256`/`checksum`/`hash` at the top level,
+//!   under `files`, or under `properties`) is verified against the downloaded
+//!   bytes before the cache file is written; a mismatch fails the download.
 //! - `Current_TargetPlatform() -> String`: the host platform in VS Code's
 //!   `TargetPlatform` spelling (`win32-x64`, `darwin-arm64`, ...).
 //! - `ControlManifest() -> Value`: returns the empty control-manifest shape.
@@ -44,20 +64,28 @@
 //! - `Query` skips per-id non-success responses or unreadable bodies rather
 //!   than returning an error.
 //! - `Search` drops entries missing `namespace` or `name`.
-//! - `Download` verifies no checksum or signature. The write is staged through
-//!   a sibling temporary file so a failed fetch or write leaves the previous
+//! - `Download` verifies a published SHA-256 digest when the metadata carries
+//!   one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier exists
+//!   in this crate's dependencies). The write is staged through a sibling
+//!   temporary file so a failed fetch, checksum or write leaves the previous
 //!   cache file intact, but a crash between write and rename can leave the
 //!   temp file and a rename failure after the replace fallback can leave no
 //!   cache file.
 //! - Readme/changelog text is not fetched here: the workbench's substitute
 //!   gallery fetches it through `extensionsGallery.resourceUrlTemplate`.
-//! - Versions other than the primary one in `versions` carry no download URL;
-//!   the registry's `allVersions` map only names metadata URLs.
+//! - Versions other than the primary one in `versions` carry their own
+//!   `targetPlatform`/download URL when the registry's `allVersions` rows
+//!   include them, otherwise `universal` with no download URL.
 //! - Search rows carry only the latest version's platform variants; `Query`
 //!   rows list every version from the registry's `allVersions` map.
 //! - `TargetPlatform` defaults to the host platform when omitted, so a
 //!   platform-specific extension gets its matching build without the caller
 //!   naming the platform.
+//! - `Query_Options` defaults to `IncludePreRelease = true` and
+//!   `Compatible = false` so callers that do not pass options keep the legacy
+//!   latest-version behaviour. Rest currently forwards only `targetPlatform`;
+//!   it must pass `productVersion`, `preRelease`/`includePreRelease` and
+//!   `compatible` for the filters to take effect end to end.
 
 use std::{
 	cmp::Ordering,
@@ -69,7 +97,7 @@ use std::{
 	time::{SystemTime, UNIX_EPOCH},
 };
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 /// The one HTTP client: one connection pool across gallery calls.
 fn Client() -> Result<&'static reqwest::Client, String> {
@@ -267,6 +295,582 @@ fn Compare_Pre(Left:&str, Right:&str) -> Ordering {
 	}
 }
 
+/// Whether a version string carries a semver pre-release suffix
+/// (`1.2.3-beta.1`); build metadata (`+build`) does not count.
+pub fn Is_PreRelease(Version:&str) -> bool {
+	let Core = Version.split('+').next().unwrap_or(Version);
+
+	Core.split_once('-').is_some()
+}
+
+/// One parsed `engines.vscode` range (the subset VS Code's validator accepts:
+/// `*`, `^x.y.z`, `>=x.y.z`, `x.y.z` with `x` wildcards).
+struct Version_Range {
+	/// Whether the range is caret-scoped.
+	Caret:bool,
+
+	/// Whether the range is a `>=` minimum.
+	Minimum:bool,
+
+	/// Major base.
+	Major:u64,
+
+	/// Whether the major must match exactly.
+	MajorEqual:bool,
+
+	/// Minor base.
+	Minor:u64,
+
+	/// Whether the minor must match exactly.
+	MinorEqual:bool,
+
+	/// Patch base.
+	Patch:u64,
+
+	/// Whether the patch must match exactly.
+	PatchEqual:bool,
+}
+
+/// Parses one `engines.vscode` range; `None` for a malformed range.
+fn Parse_Range(Text:&str) -> Option<Version_Range> {
+	let Trimmed = Text.trim();
+
+	if Trimmed == "*" {
+		return Some(Version_Range {
+			Caret:false,
+			Minimum:false,
+			Major:0,
+			MajorEqual:false,
+			Minor:0,
+			MinorEqual:false,
+			Patch:0,
+			PatchEqual:false,
+		});
+	}
+
+	let (Caret, Minimum, Rest) =
+		if let Some(Rest) = Trimmed.strip_prefix('^') {
+			(true, false, Rest)
+		} else if let Some(Rest) = Trimmed.strip_prefix(">=") {
+			(false, true, Rest)
+		} else {
+			(false, false, Trimmed)
+		};
+
+	let Core = Rest.split(['-', '+']).next().unwrap_or(Rest);
+
+	let Parts:Vec<&str> = Core.split('.').collect();
+
+	if Parts.len() < 2 || Parts.len() > 3 {
+		return None;
+	}
+
+	let mut Values = [(0u64, false); 3];
+
+	for (Index, Part) in Parts.iter().enumerate() {
+		if Part.eq_ignore_ascii_case("x") || *Part == "*" {
+			Values[Index] = (0, false);
+		} else {
+			let Number = Part.parse::<u64>().ok()?;
+
+			Values[Index] = (Number, true);
+		}
+	}
+
+	Some(Version_Range {
+		Caret,
+		Minimum,
+		Major:Values[0].0,
+		MajorEqual:Values[0].1,
+		Minor:Values[1].0,
+		MinorEqual:Values[1].1,
+		Patch:Values[2].0,
+		PatchEqual:Values[2].1,
+	})
+}
+
+/// Parses the numeric `major.minor.patch` core of one version string.
+fn Parse_Version_Core(Version:&str) -> Option<(u64, u64, u64)> {
+	let Core = Version.trim().split(['-', '+']).next()?;
+
+	let mut Parts = Core.split('.');
+
+	let Major = Parts.next()?.parse::<u64>().ok()?;
+
+	let Minor = Parts.next().unwrap_or("0").parse::<u64>().ok()?;
+
+	let Patch = Parts.next().unwrap_or("0").parse::<u64>().ok()?;
+
+	Some((Major, Minor, Patch))
+}
+
+/// Whether an `engines.vscode` range accepts `ProductVersion`, mirroring VS
+/// Code's `isEngineValid` range semantics (caret, `>=`, wildcards, specificity
+/// and the `<1.0.0` compatibility rule). Product-date checks are not modelled.
+pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
+	let Range = Range.trim();
+
+	if Range == "*" {
+		return true;
+	}
+
+	let Parsed = match Parse_Range(Range) {
+		Some(Parsed) => Parsed,
+
+		None => return false,
+	};
+
+	let (Current_Major, Current_Minor, Current_Patch) =
+		match Parse_Version_Core(ProductVersion) {
+			Some(Version) => Version,
+
+			None => return false,
+		};
+
+	// VS Code requires a specific major (and minor for 0.x) in the range.
+	if Parsed.Major == 0 {
+		if !Parsed.MajorEqual || !Parsed.MinorEqual {
+			return false;
+		}
+	} else if !Parsed.MajorEqual {
+		return false;
+	}
+
+	let mut MajorBase = Parsed.Major;
+
+	let mut MinorBase = Parsed.Minor;
+
+	let mut PatchBase = Parsed.Patch;
+
+	let mut MajorEqual = Parsed.MajorEqual;
+
+	let mut MinorEqual = Parsed.MinorEqual;
+
+	let mut PatchEqual = Parsed.PatchEqual;
+
+	if Parsed.Caret {
+		if MajorBase == 0 {
+			PatchEqual = false;
+		} else {
+			MinorEqual = false;
+			PatchEqual = false;
+		}
+	}
+
+	if Parsed.Minimum {
+		if Current_Major > MajorBase {
+			return true;
+		}
+
+		if Current_Major < MajorBase {
+			return false;
+		}
+
+		if Current_Minor > MinorBase {
+			return true;
+		}
+
+		if Current_Minor < MinorBase {
+			return false;
+		}
+
+		return Current_Patch >= PatchBase;
+	}
+
+	// Anything < 1.0.0 is compatible with >= 1.0.0, except exact matches.
+	if Current_Major == 1
+		&& MajorBase == 0
+		&& (!MajorEqual || !MinorEqual || !PatchEqual)
+	{
+		MajorBase = 1;
+		MinorBase = 0;
+		PatchBase = 0;
+		MajorEqual = true;
+		MinorEqual = false;
+		PatchEqual = false;
+	}
+
+	if Current_Major < MajorBase {
+		return false;
+	}
+
+	if Current_Major > MajorBase {
+		return !MajorEqual;
+	}
+
+	if Current_Minor < MinorBase {
+		return false;
+	}
+
+	if Current_Minor > MinorBase {
+		return !MinorEqual;
+	}
+
+	if Current_Patch < PatchBase {
+		return false;
+	}
+
+	if Current_Patch > PatchBase {
+		return !PatchEqual;
+	}
+
+	true
+}
+
+/// Whether a manifest's `engines` object accepts `ProductVersion`. An empty
+/// product version or a missing `engines.vscode` is treated as compatible so
+/// callers that do not know the product version never drop entries.
+pub fn Is_Engine_Compatible(Engines:&Value, ProductVersion:&str) -> bool {
+	let Product = ProductVersion.trim();
+
+	if Product.is_empty() {
+		return true;
+	}
+
+	let Range = Engines
+		.get("vscode")
+		.and_then(Value::as_str)
+		.or_else(|| Engines.as_str())
+		.map(str::trim)
+		.unwrap_or("*");
+
+	if Range.is_empty() {
+		return true;
+	}
+
+	Engine_Range_Allows(Range, Product)
+}
+
+/// Version-selection options for gallery search, query and download.
+#[derive(Clone, Debug)]
+pub struct Query_Options {
+	/// Product version used to evaluate `engines.vscode` when `Compatible` is
+	/// set (for example `"1.96.0"`).
+	pub ProductVersion:String,
+
+	/// Whether pre-release versions may be selected. Defaults to `true` so
+	/// callers that do not pass options keep the legacy latest-version
+	/// behaviour.
+	pub IncludePreRelease:bool,
+
+	/// Whether `engines.vscode` must accept `ProductVersion`.
+	pub Compatible:bool,
+}
+
+impl Default for Query_Options {
+	fn default() -> Self {
+		Self {
+			ProductVersion:String::new(),
+			IncludePreRelease:true,
+			Compatible:false,
+		}
+	}
+}
+
+impl Query_Options {
+	/// Whether `engines.vscode` filtering is active.
+	fn Filters_Compatibility(&self) -> bool {
+		self.Compatible && !self.ProductVersion.trim().is_empty()
+	}
+
+	/// Whether pre-release versions are excluded.
+	fn Filters_PreRelease(&self) -> bool {
+		!self.IncludePreRelease
+	}
+
+	/// Whether any version filter is active.
+	fn Active(&self) -> bool {
+		self.Filters_Compatibility() || self.Filters_PreRelease()
+	}
+
+	/// Reads `productVersion`, `preRelease`/`includePreRelease` and `compatible`
+	/// from one options object (or an extension envelope's `properties`).
+	pub fn From_Object(
+		Object:&Map<String, Value>,
+		Defaults:&Self,
+	) -> Self {
+		let mut Out = Defaults.clone();
+
+		let Properties = Object.get("properties").and_then(Value::as_object);
+
+		let Product = Object
+			.get("productVersion")
+			.or_else(|| {
+				Properties.and_then(|Properties| Properties.get("productVersion"))
+			});
+
+		if let Some(Product) = Product {
+			let Version = match Product {
+				Value::String(Text) => Text.trim().to_string(),
+
+				Value::Object(Fields) => Fields
+					.get("version")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.trim()
+					.to_string(),
+
+				_ => String::new(),
+			};
+
+			if !Version.is_empty() {
+				Out.ProductVersion = Version;
+				Out.Compatible = true;
+			}
+		}
+
+		if let Some(Compatible) = Object.get("compatible").and_then(Value::as_bool)
+		{
+			Out.Compatible = Compatible || !Out.ProductVersion.trim().is_empty();
+		}
+
+		let PreRelease = Object
+			.get("preRelease")
+			.and_then(Value::as_bool)
+			.or_else(|| {
+				Object
+					.get("includePreRelease")
+					.and_then(Value::as_bool)
+			})
+			.or_else(|| {
+				Properties
+					.and_then(|Properties| Properties.get("preRelease"))
+					.and_then(Value::as_bool)
+			})
+			.or_else(|| {
+				Properties
+					.and_then(|Properties| {
+						Properties.get("includePreRelease")
+					})
+					.and_then(Value::as_bool)
+			});
+
+		if let Some(PreRelease) = PreRelease {
+			Out.IncludePreRelease = PreRelease;
+		}
+
+		Out
+	}
+
+	/// Reads the options from every object argument in order, later objects
+	/// overriding earlier ones.
+	pub fn From_Args(Arguments:&[Value]) -> Self {
+		let mut Out = Self::default();
+
+		for Each in Arguments {
+			if let Value::Object(Object) = Each {
+				Out = Self::From_Object(Object, &Out);
+			}
+		}
+
+		Out
+	}
+}
+
+/// One candidate version extracted from a registry entry.
+#[derive(Clone)]
+struct Version_Candidate {
+	/// Version string.
+	Version:String,
+
+	/// Target platform (`universal` when unknown).
+	TargetPlatform:String,
+
+	/// Download URL when the candidate carries one.
+	Download:String,
+
+	/// `engines` object when the candidate carries one.
+	Engines:Option<Value>,
+
+	/// Whether the candidate is a pre-release.
+	PreRelease:bool,
+}
+
+/// Adds one version row to `Out` when its version string is safe.
+fn Push_Candidate(Out:&mut Vec<Version_Candidate>, Version:&str, Row:&Value) {
+	if Version.is_empty() || !Is_Safe_Segment(Version) {
+		return;
+	}
+
+	let TargetPlatform = Row
+		.get("targetPlatform")
+		.and_then(Value::as_str)
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or("universal")
+		.to_string();
+
+	let Download = Row
+		.get("files")
+		.and_then(|Files| Files.get("download"))
+		.and_then(Value::as_str)
+		.or_else(|| Row.get("download").and_then(Value::as_str))
+		.unwrap_or("")
+		.to_string();
+
+	let Engines = Row
+		.get("engines")
+		.cloned()
+		.or_else(|| {
+			Row.get("properties")
+				.and_then(|Properties| Properties.get("engines"))
+				.cloned()
+		});
+
+	let PreRelease = Row
+		.get("preRelease")
+		.and_then(Value::as_bool)
+		.or_else(|| {
+			Row.get("isPreReleaseVersion")
+				.and_then(Value::as_bool)
+		})
+		.unwrap_or_else(|| Is_PreRelease(Version));
+
+	Out.push(Version_Candidate {
+		Version:Version.to_string(),
+		TargetPlatform,
+		Download,
+		Engines,
+		PreRelease,
+	});
+}
+
+/// Every version candidate named by an entry's `allVersions` (object map or
+/// array), falling back to the entry's own `version`.
+fn Version_Candidates(Entry:&Value) -> Vec<Version_Candidate> {
+	let mut Out:Vec<Version_Candidate> = Vec::new();
+
+	match Entry.get("allVersions") {
+		Some(Value::Object(All)) => {
+			for (Key, Row) in All {
+				if Key == "latest" || Key == "pre-release" {
+					continue;
+				}
+
+				match Row {
+					Value::Object(_) => {
+						let Version = Row
+							.get("version")
+							.and_then(Value::as_str)
+							.unwrap_or(Key.as_str());
+
+						Push_Candidate(&mut Out, Version, Row);
+					},
+
+					Value::Array(Rows) => {
+						for Each in Rows {
+							let Version = Each
+								.get("version")
+								.and_then(Value::as_str)
+								.unwrap_or(Key.as_str());
+
+							Push_Candidate(&mut Out, Version, Each);
+						}
+					},
+
+					_ => {},
+				}
+			}
+		},
+
+		Some(Value::Array(All)) => {
+			for Row in All {
+				if let Some(Version) =
+					Row.get("version").and_then(Value::as_str)
+				{
+					Push_Candidate(&mut Out, Version, Row);
+				}
+			}
+		},
+
+		_ => {},
+	}
+
+	if Out.is_empty() {
+		if let Some(Version) = Entry.get("version").and_then(Value::as_str) {
+			Push_Candidate(&mut Out, Version, Entry);
+		}
+	}
+
+	Out
+}
+
+/// The candidate for an entry's primary `version`.
+fn Primary_Candidate(Entry:&Value) -> Option<Version_Candidate> {
+	let Version = Entry.get("version").and_then(Value::as_str)?;
+
+	if Version.is_empty() || !Is_Safe_Segment(Version) {
+		return None;
+	}
+
+	let TargetPlatform = Entry
+		.get("targetPlatform")
+		.and_then(Value::as_str)
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or("universal")
+		.to_string();
+
+	let Download = Entry
+		.get("files")
+		.and_then(|Files| Files.get("download"))
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
+
+	let Engines = Entry
+		.get("engines")
+		.cloned()
+		.or_else(|| {
+			Entry
+				.get("properties")
+				.and_then(|Properties| Properties.get("engines"))
+				.cloned()
+		})
+		.or_else(|| {
+			Version_Candidates(Entry)
+				.into_iter()
+				.find(|Each| Each.Version == Version)
+				.and_then(|Each| Each.Engines)
+		});
+
+	let PreRelease = Entry
+		.get("preRelease")
+		.and_then(Value::as_bool)
+		.or_else(|| {
+			Entry
+				.get("isPreReleaseVersion")
+				.and_then(Value::as_bool)
+		})
+		.unwrap_or_else(|| Is_PreRelease(Version));
+
+	Some(Version_Candidate {
+		Version:Version.to_string(),
+		TargetPlatform,
+		Download,
+		Engines,
+		PreRelease,
+	})
+}
+
+/// Whether a candidate survives the options' pre-release and engine filters.
+fn Candidate_Accepted(
+	Candidate:&Version_Candidate,
+	Options:&Query_Options,
+) -> bool {
+	if Options.Filters_PreRelease() && Candidate.PreRelease {
+		return false;
+	}
+
+	if Options.Filters_Compatibility() {
+		if let Some(Engines) = &Candidate.Engines {
+			if !Is_Engine_Compatible(Engines, &Options.ProductVersion) {
+				return false;
+			}
+		}
+	}
+
+	true
+}
+
 /// Milliseconds since the Unix epoch for a registry ISO-8601 timestamp, or
 /// `0` when the field is absent or unparseable.
 fn Timestamp_Ms(Value:&Value) -> u64 {
@@ -363,68 +967,41 @@ fn Sort_Versions(Rows:&mut Vec<Value>, Preferred:&str) {
 
 /// The `versions` array of a search entry: every row of `allVersions` when the
 /// registry sent one (we request `includeAllVersions=true`), else the entry's
-/// own version.
-fn Search_Versions(Entry:&Value, Preferred:&str) -> Vec<Value> {
-	let mut Rows:Vec<Value> = Vec::new();
+/// own version. Only the newest accepted version's platform rows are
+/// materialised; a popular extension can have hundreds of versions and
+/// thousands of platform rows. The pre-release and `engines.vscode` filters
+/// are applied before picking the newest version.
+fn Search_Versions(
+	Entry:&Value,
+	Preferred:&str,
+	Options:&Query_Options,
+) -> Vec<Value> {
+	let Candidates:Vec<Version_Candidate> = Version_Candidates(Entry)
+		.into_iter()
+		.filter(|Each| Candidate_Accepted(Each, Options))
+		.collect();
 
-	if let Some(All) = Entry.get("allVersions").and_then(Value::as_array) {
-		// Find the newest version first so only that version's platform rows
-		// are materialised; a popular extension can have hundreds of versions
-		// and thousands of platform rows.
-		let mut Latest = String::new();
+	let mut Latest = String::new();
 
-		for Each in All {
-			let Version = Each.get("version").and_then(Value::as_str).unwrap_or("");
-
-			if Version.is_empty() || !Is_Safe_Segment(Version) {
-				continue;
-			}
-
-			if Latest.is_empty()
-				|| Compare_Version(Version, &Latest) == Ordering::Greater
-			{
-				Latest = Version.to_string();
-			}
-		}
-
-		for Each in All {
-			let Version = Each.get("version").and_then(Value::as_str).unwrap_or("");
-
-			if Version != Latest {
-				continue;
-			}
-
-			let Platform = Each
-				.get("targetPlatform")
-				.and_then(Value::as_str)
-				.unwrap_or("universal");
-
-			let Download = Each
-				.get("files")
-				.and_then(|Files| Files.get("download"))
-				.and_then(Value::as_str)
-				.unwrap_or("");
-
-			Rows.push(Version_Row(Version, Platform, Download));
+	for Each in &Candidates {
+		if Latest.is_empty()
+			|| Compare_Version(&Each.Version, &Latest) == Ordering::Greater
+		{
+			Latest = Each.Version.clone();
 		}
 	}
 
-	if Rows.is_empty() {
-		let Version = Entry.get("version").and_then(Value::as_str).unwrap_or("");
+	let mut Rows:Vec<Value> = Vec::new();
 
-		if !Version.is_empty() && Is_Safe_Segment(Version) {
-			let Platform = Entry
-				.get("targetPlatform")
-				.and_then(Value::as_str)
-				.unwrap_or("universal");
-
-			let Download = Entry
-				.get("files")
-				.and_then(|Files| Files.get("download"))
-				.and_then(Value::as_str)
-				.unwrap_or("");
-
-			Rows.push(Version_Row(Version, Platform, Download));
+	if !Latest.is_empty() {
+		for Each in &Candidates {
+			if Each.Version == Latest {
+				Rows.push(Version_Row(
+					&Each.Version,
+					&Each.TargetPlatform,
+					&Each.Download,
+				));
+			}
 		}
 	}
 
@@ -435,35 +1012,42 @@ fn Search_Versions(Entry:&Value, Preferred:&str) -> Vec<Value> {
 
 /// The `versions` array of a detail entry: the primary version (with the
 /// selected platform download) first, then every other version named by
-/// `allVersions` without a download URL.
+/// `allVersions` with its own platform and download URL when the registry
+/// provides them. Pre-release and `engines.vscode` filters apply to both the
+/// primary row and the historical rows.
 fn Detail_Versions(
 	Meta:&Value,
 	Preferred:&str,
 	Download:&str,
 	Platform:&str,
 	Include_All:bool,
+	Options:&Query_Options,
 ) -> Vec<Value> {
 	let Primary = Meta.get("version").and_then(Value::as_str).unwrap_or("");
 
 	let mut Rows:Vec<Value> = Vec::new();
 
-	if !Primary.is_empty() && Is_Safe_Segment(Primary) {
+	let Primary_Accepted = Primary_Candidate(Meta)
+		.map(|Each| Candidate_Accepted(&Each, Options))
+		.unwrap_or(true);
+
+	if !Primary.is_empty() && Is_Safe_Segment(Primary) && Primary_Accepted {
 		Rows.push(Version_Row(Primary, Platform, Download));
 	}
 
 	if Include_All {
-		if let Some(All) = Meta.get("allVersions").and_then(Value::as_object) {
-			for Version in All.keys() {
-				if Version == "latest"
-					|| Version == "pre-release"
-					|| Version == Primary
-					|| !Is_Safe_Segment(Version)
-				{
-					continue;
-				}
-
-				Rows.push(Version_Row(Version, "universal", ""));
+		for Candidate in Version_Candidates(Meta) {
+			if Candidate.Version == Primary
+				|| !Candidate_Accepted(&Candidate, Options)
+			{
+				continue;
 			}
+
+			Rows.push(Version_Row(
+				&Candidate.Version,
+				&Candidate.TargetPlatform,
+				&Candidate.Download,
+			));
 		}
 	}
 
@@ -551,7 +1135,11 @@ fn Extension_Shape(
 
 /// One search entry mapped to the gallery extension shape the workbench
 /// revives (`identifier`, `publisher`, `versions`, display metadata).
-fn To_Extension(Entry:&Value, Preferred:&str) -> Option<Value> {
+fn To_Extension(
+	Entry:&Value,
+	Preferred:&str,
+	Options:&Query_Options,
+) -> Option<Value> {
 	let Namespace = Entry.get("namespace")?.as_str()?;
 
 	let Name = Entry.get("name")?.as_str()?;
@@ -560,7 +1148,11 @@ fn To_Extension(Entry:&Value, Preferred:&str) -> Option<Value> {
 		return None;
 	}
 
-	let Versions = Search_Versions(Entry, Preferred);
+	let Versions = Search_Versions(Entry, Preferred, Options);
+
+	if Options.Active() && Versions.is_empty() {
+		return None;
+	}
 
 	Some(Extension_Shape(Namespace, Name, Entry, Versions))
 }
@@ -573,6 +1165,7 @@ fn Detail_Extension(
 	Download:&str,
 	Platform:&str,
 	Include_All:bool,
+	Options:&Query_Options,
 ) -> Option<Value> {
 	let Namespace = Meta.get("namespace")?.as_str()?;
 
@@ -582,8 +1175,14 @@ fn Detail_Extension(
 		return None;
 	}
 
-	let Versions =
-		Detail_Versions(Meta, Preferred, Download, Platform, Include_All);
+	let Versions = Detail_Versions(
+		Meta,
+		Preferred,
+		Download,
+		Platform,
+		Include_All,
+		Options,
+	);
 
 	Some(Extension_Shape(Namespace, Name, Meta, Versions))
 }
@@ -704,6 +1303,35 @@ pub async fn Search_With(
 	Category:&str,
 	TargetPlatform:&str,
 ) -> Result<Value, String> {
+	Search_With_Options(
+		Query,
+		Offset,
+		Size,
+		SortBy,
+		SortOrder,
+		Category,
+		TargetPlatform,
+		&Query_Options::default(),
+	)
+	.await
+}
+
+/// Optioned gallery search with pre-release and `engines.vscode`
+/// compatibility filters. See `Search_With`.
+///
+/// # Errors
+///
+/// Same as `Search`.
+pub async fn Search_With_Options(
+	Query:&str,
+	Offset:u64,
+	Size:u64,
+	SortBy:&str,
+	SortOrder:&str,
+	Category:&str,
+	TargetPlatform:&str,
+	Options:&Query_Options,
+) -> Result<Value, String> {
 	// A blank query is the workbench's default Marketplace view, not a
 	// "nothing to search" sentinel: ask the registry for the most-installed
 	// extensions unless the caller named a sort.
@@ -789,7 +1417,7 @@ pub async fn Search_With(
 
 	let mut Gallery:Vec<Value> = Entries
 		.iter()
-		.filter_map(|Entry| To_Extension(Entry, &Preferred))
+		.filter_map(|Entry| To_Extension(Entry, &Preferred, Options))
 		.collect();
 
 	if let Some(Key) = Client_Sort_Key(Effective_SortBy) {
@@ -841,7 +1469,29 @@ pub async fn Query_With(
 	Version:&str,
 	TargetPlatform:&str,
 ) -> Result<Vec<Value>, String> {
-	Query_Internal(IDs, Version, TargetPlatform, true).await
+	Query_Internal(
+		IDs,
+		Version,
+		TargetPlatform,
+		true,
+		&Query_Options::default(),
+	)
+	.await
+}
+
+/// Identifier query with pre-release and `engines.vscode` compatibility
+/// filters. See `Query_With`.
+///
+/// # Errors
+///
+/// Same as `Query_With`.
+pub async fn Query_With_Options(
+	IDs:&[String],
+	Version:&str,
+	TargetPlatform:&str,
+	Options:&Query_Options,
+) -> Result<Vec<Value>, String> {
+	Query_Internal(IDs, Version, TargetPlatform, true, Options).await
 }
 
 /// Identifier query that returns only the primary version per id, for
@@ -854,7 +1504,122 @@ pub async fn Query_Latest(
 	IDs:&[String],
 	TargetPlatform:&str,
 ) -> Result<Vec<Value>, String> {
-	Query_Internal(IDs, "", TargetPlatform, false).await
+	Query_Internal(
+		IDs,
+		"",
+		TargetPlatform,
+		false,
+		&Query_Options::default(),
+	)
+	.await
+}
+
+/// Multi-id query with pre-release and `engines.vscode` compatibility filters.
+/// See `Query_Latest`.
+///
+/// # Errors
+///
+/// Same as `Query_With`.
+pub async fn Query_Latest_Options(
+	IDs:&[String],
+	TargetPlatform:&str,
+	Options:&Query_Options,
+) -> Result<Vec<Value>, String> {
+	Query_Internal(IDs, "", TargetPlatform, false, Options).await
+}
+
+/// Fetches one explicit version's detail body, trying the generic version
+/// endpoint and then the platform-qualified endpoint.
+async fn Fetch_Version_Body(
+	Publisher:&str,
+	Name:&str,
+	Version:&str,
+	Preferred:&str,
+) -> Option<Value> {
+	let Client = Client().ok()?;
+
+	let Generic = format!(
+		"{}/{Publisher}/{Name}/{Version}",
+		Common::Probe::Gallery::Service
+	);
+
+	let mut Response = Client.get(&Generic).send().await.ok()?;
+
+	if !Response.status().is_success() && Preferred != "universal" {
+		let PlatformURL = format!(
+			"{}/{Publisher}/{Name}/{Preferred}/{Version}",
+			Common::Probe::Gallery::Service
+		);
+
+		if let Ok(Retry) = Client.get(&PlatformURL).send().await {
+			if Retry.status().is_success() {
+				Response = Retry;
+			}
+		}
+	}
+
+	if !Response.status().is_success() {
+		return None;
+	}
+
+	Response.json::<Value>().await.ok()
+}
+
+/// Returns `Body` when its primary version passes the options' filters,
+/// otherwise fetches the newest accepted version from `allVersions`. `None`
+/// means the registry has no accepted version for this identifier.
+async fn Select_Compatible_Body(
+	Body:Value,
+	Publisher:&str,
+	Name:&str,
+	Preferred:&str,
+	Options:&Query_Options,
+) -> Option<Value> {
+	if !Options.Active() {
+		return Some(Body);
+	}
+
+	let Primary_Version = Primary_Candidate(&Body).map(|Each| Each.Version);
+
+	if let Some(Primary) = Primary_Candidate(&Body) {
+		if Candidate_Accepted(&Primary, Options) {
+			return Some(Body);
+		}
+	}
+
+	let mut Candidates:Vec<Version_Candidate> = Version_Candidates(&Body)
+		.into_iter()
+		.filter(|Each| Candidate_Accepted(Each, Options))
+		.collect();
+
+	Candidates.sort_by(|Left, Right| {
+		Compare_Version(&Right.Version, &Left.Version)
+	});
+
+	for Candidate in Candidates {
+		if Primary_Version.as_deref() == Some(Candidate.Version.as_str()) {
+			continue;
+		}
+
+		if let Some(Next) = Fetch_Version_Body(
+			Publisher,
+			Name,
+			&Candidate.Version,
+			Preferred,
+		)
+		.await
+		{
+			if let Some(Next_Primary) = Primary_Candidate(&Next) {
+				if Candidate_Accepted(&Next_Primary, Options) {
+					return Some(Next);
+				}
+			} else {
+				return Some(Next);
+			}
+		}
+	}
+
+	None
 }
 
 /// Shared identifier query; `Include_All_Versions` controls whether each row
@@ -864,6 +1629,7 @@ async fn Query_Internal(
 	Version:&str,
 	TargetPlatform:&str,
 	Include_All_Versions:bool,
+	Options:&Query_Options,
 ) -> Result<Vec<Value>, String> {
 	let mut Out:Vec<Value> = Vec::new();
 
@@ -944,6 +1710,20 @@ async fn Query_Internal(
 			},
 		};
 
+		let Body = match Select_Compatible_Body(
+			Body,
+			Publisher,
+			Name,
+			&Preferred,
+			Options,
+		)
+		.await
+		{
+			Some(Body) => Body,
+
+			None => continue,
+		};
+
 		let (Download, Platform) = match Select_Download(&Body, &Preferred) {
 			Ok(Pair) => Pair,
 
@@ -959,6 +1739,7 @@ async fn Query_Internal(
 				&Download,
 				&Platform,
 				Include_All_Versions,
+				Options,
 			)
 		{
 			Out.push(Extension);
@@ -994,6 +1775,29 @@ pub async fn Download_With(
 	Identifier:&str,
 	Version:&str,
 	TargetPlatform:&str,
+) -> Result<Value, String> {
+	Download_With_Options(
+		Identifier,
+		Version,
+		TargetPlatform,
+		&Query_Options::default(),
+	)
+	.await
+}
+
+/// Platform-aware download with pre-release and `engines.vscode`
+/// compatibility filters. See `Download`.
+///
+/// # Errors
+///
+/// Same as `Download`, plus a checksum mismatch error when the registry
+/// publishes a SHA-256 for the selected version and the downloaded bytes do
+/// not match it.
+pub async fn Download_With_Options(
+	Identifier:&str,
+	Version:&str,
+	TargetPlatform:&str,
+	Options:&Query_Options,
 ) -> Result<Value, String> {
 	let Trimmed = Identifier.trim();
 
@@ -1076,6 +1880,25 @@ pub async fn Download_With(
 		.await
 		.map_err(|Error| format!("gallery: metadata unreadable: {Error}"))?;
 
+	let Meta = match Select_Compatible_Body(
+		Meta,
+		Publisher,
+		Name,
+		&Requested_Platform,
+		Options,
+	)
+	.await
+	{
+		Some(Meta) => Meta,
+
+		None => {
+			return Err(format!(
+				"gallery: no version of `{Identifier}` satisfies the requested \
+				 pre-release/compatibility constraints"
+			));
+		},
+	};
+
 	let (DownloadURL, Platform) = Select_Download(&Meta, TargetPlatform)
 		.map_err(|Error| format!("{Error} for `{Identifier}`"))?;
 
@@ -1101,6 +1924,17 @@ pub async fn Download_With(
 		.map_err(|Error| {
 			format!("gallery: download body unreadable: {Error}")
 		})?;
+
+	if let Some(Expected) = Expected_SHA256(&Meta) {
+		let Actual = Sha256_Hex(&Bytes);
+
+		if !Actual.eq_ignore_ascii_case(&Expected) {
+			return Err(format!(
+				"gallery: checksum mismatch for `{Identifier}` v{Resolved}: \
+				 expected {Expected}, got {Actual}"
+			));
+		}
+	}
 
 	let Directory =
 		crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
@@ -1146,6 +1980,61 @@ pub async fn Download_With(
 	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
 		Target.to_string_lossy().to_string(),
 	))
+}
+
+/// Whether `Text` is a 64-character hexadecimal SHA-256 digest.
+fn Is_SHA256_Hex(Text:&str) -> bool {
+	Text.len() == 64 && Text.chars().all(|Character| Character.is_ascii_hexdigit())
+}
+
+/// Extracts a published SHA-256 digest for the selected VSIX from the registry
+/// metadata: top-level `sha256`/`checksum`/`hash`, `files.*`, or
+/// `properties.*` (string or `{ sha256, value }` object). Non-digest values
+/// are ignored so malformed metadata never blocks an install.
+fn Expected_SHA256(Meta:&Value) -> Option<String> {
+	fn Candidate(Value:&Value) -> Option<String> {
+		match Value {
+			Value::String(Text) if Is_SHA256_Hex(Text.trim()) => {
+				Some(Text.trim().to_string())
+			},
+
+			Value::Object(Fields) => {
+				for Key in ["sha256", "sha256sum", "hash", "value"] {
+					if let Some(Text) = Fields.get(Key).and_then(Value::as_str) {
+						if Is_SHA256_Hex(Text.trim()) {
+							return Some(Text.trim().to_string());
+						}
+					}
+				}
+
+				None
+			},
+
+			_ => None,
+		}
+	}
+
+	for Container in [Some(Meta), Meta.get("files"), Meta.get("properties")]
+		.into_iter()
+		.flatten()
+	{
+		for Key in ["sha256", "checksum", "hash"] {
+			if let Some(Value) = Container.get(Key) {
+				if let Some(Found) = Candidate(Value) {
+					return Some(Found);
+				}
+			}
+		}
+	}
+
+	None
+}
+
+/// Lowercase hexadecimal SHA-256 of a byte slice.
+fn Sha256_Hex(Bytes:&[u8]) -> String {
+	use sha2::{Digest as _, Sha256};
+
+	hex::encode(Sha256::digest(Bytes))
 }
 
 /// The extension control manifest: the registry publishes no blocked or

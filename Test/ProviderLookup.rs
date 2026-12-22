@@ -20,9 +20,10 @@
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
 //!   schema language-feature symbol, the 402 generated rows, the 403
 //!   map/dictionary rows, the 32 `ProviderType` mappings, the 28 Native
-//!   handlers and the 116 authored overrides (108 `Discard` for pure
-//!   notification/registration surfaces, 8 `Passthrough` for manual-tile
-//!   surfaces) resolve to the same surface identity; records the single
+//!   handlers and the 195 authored overrides (108 `Discard` for pure
+//!   notification/registration surfaces, 48 `Passthrough` for manual-tile
+//!   surfaces, 39 `Relay` for Cocoon-relayed surfaces) resolve to the same
+//!   surface identity; records the single
 //!   unmapped schema interface symbol (`setNotebookTypeResolver`) as explicit
 //!   absence (no invented mapping).
 //! - `MountainParityReceiptIsWrittenAndDeterministic`: writes
@@ -1222,7 +1223,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 	// Water_Override; Matrix rows are a subset of the override rows.
 	let OverrideRows = OverrideSurfaces::SURFACES;
 
-	assert_eq!(OverrideRows.len(), 116, "override row count");
+	assert_eq!(OverrideRows.len(), 195, "override row count");
 
 	let mut Previous:Option<&str> = None;
 
@@ -1447,7 +1448,7 @@ fn MountainParityReceiptIsWrittenAndDeterministic() {
 
 	assert_eq!(Written["counts"]["shortcuts"].as_u64(), Some(28));
 
-	assert_eq!(Written["counts"]["overrideRows"].as_u64(), Some(116));
+	assert_eq!(Written["counts"]["overrideRows"].as_u64(), Some(195));
 
 	for (Key, Digest) in Written["digests"].as_object().expect("digests object")
 	{

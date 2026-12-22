@@ -48,6 +48,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if State.Held.as_deref() == Some(RequestID) {
 			State.Held = None;
 
+			State.HeldWindow = None;
+
 			GrantNext(State);
 		}
 	}

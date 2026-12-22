@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `MUST` declare the startup child modules: `Main`, `Build`, `Register`,
-//!   `Service`, `Initialize`, `IPC`, `Tray`, `Extension`, `Shutdown`, `Debug`
-//!   and feature-gated `DebugREPL`.
+//!   `Service`, `Initialize`, `IPC`, `Tray`, `Extension`, `Shutdown`, `Debug`,
+//!   `SingleInstance`, `DeepLink` and feature-gated `DebugREPL`.
 //! - Callers spell the full reverse-hierarchical path; there is no `pub use`.
 //!
 //! ## Limits
@@ -43,6 +43,12 @@ pub mod Shutdown;
 
 /// Debug and trace logging utilities.
 pub mod Debug;
+
+/// Single-instance lock, argv forwarding and readiness-gated delivery.
+pub mod SingleInstance;
+
+/// argv file/URI deep-link parsing, routing and runtime protocol registration.
+pub mod DeepLink;
 
 /// Feature-gated debug REPL interface.
 #[cfg(feature = "DebugREPL")]

@@ -39,6 +39,10 @@ pub mod LifecyclePhase;
 /// General marker state.
 pub mod Markers;
 
+/// MainThread feature registries: testing, notebooks, chat, language models,
+/// editors and service providers.
+pub mod MainThreadFeatures;
+
 /// Navigation history state.
 pub mod NavigationHistory;
 

@@ -15,18 +15,38 @@
 //!   `Ok(vec![])`, an invalid glob with `Error_Common::Enum::InvalidArgument`
 //!   (mechanism: `GlobBuilder` `Result`/`map_err`), and an `OpenFile` emit
 //!   failure with `UserInterfaceInteraction`.
+//! - `IsWorkSpaceTrusted` and `RequestWorkSpaceTrust` hydrate an explicit
+//!   persisted decision for the current workspace from global storage (key
+//!   `workspace.trust.<workspaceIdentifier>`) before answering; a persisted
+//!   `false` overrides the default trust flag.
 //! - `RequestWorkSpaceTrust` returns `Ok(true)` immediately when the workspace
 //!   is already trusted; otherwise it prompts through
 //!   `UserInterface::Provider::Trait::ShowMessage` with the caller's `message`
 //!   and `buttons` (defaulting to "Trust Workspace" / "Don't Trust"), stores
-//!   the answer through `WorkspaceState::SetTrustStatus`, emits
-//!   `sky://workspace/trustChanged` and returns it. A dismissed prompt is
-//!   `false`; a prompt failure propagates as `UserInterfaceInteraction`.
+//!   the answer through `WorkspaceState::SetTrustStatus`, persists it to
+//!   global memento storage, emits `sky://workspace/trustChanged` and returns
+//!   it. A dismissed prompt is `false`; a prompt failure propagates as
+//!   `UserInterfaceInteraction`.
+//! - The extended `workspace` surface is backed where state exists:
+//!   `GetWorkSpaceFile` and `GetRootPath` derive from the folder/config state,
+//!   `GetTextDocuments` serialises the open-document mirror,
+//!   `GetWorkSpaceFolder`/`AsRelativePath` use folder-boundary matching,
+//!   `IsResourceTrusted` answers from workspace trust,
+//!   `FindTextInFiles` delegates to `Search::Trait::TextSearch`,
+//!   `CreateFileSystemWatcher` registers through
+//!   `FileSystem::Watcher::Trait::RegisterWatcher`, and
+//!   `UpdateWorkspaceFolders` replaces a folder range through
+//!   `WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify`.
 //!
 //! ## Limits
 //!
-//! - `RequestWorkSpaceTrust` does not persist the decision to the settings
-//!   file: trust lives in the in-memory `WorkspaceState` flag for this run.
+//! - Trust persistence covers the workspace as a whole (not individual
+//!   resources): the decision is stored under a workspace-identifier key in
+//!   global memento storage and is written through the debounced storage
+//!   path. No workspace (`NO_WORKSPACE`) stores no decision.
+//! - Hydration happens when a workspace-trust provider method runs, not
+//!   eagerly at boot; before the first call, readers of
+//!   `WorkspaceState::GetTrustStatus` see the default flag.
 //! - `GetWorkSpaceFolderInfo` matches by URI path boundary (a trailing `/`
 //!   after the folder URI, case-insensitive on Windows), not by resolving `..`
 //!   segments or comparing filesystem canonical paths.
@@ -34,6 +54,12 @@
 //!   so overlapping walk roots yield one entry per file.
 //! - `ApplyWorkSpaceEdit` reports per-URI disk failures through `Ok(false)`
 //!   rather than an `Err`.
+//! - `IsResourceTrusted` is workspace-level, not per-resource; tunnel methods
+//!   and the provider-registration family keep the trait's honest
+//!   `NotImplemented` defaults.
+//! - `CreateFileSystemWatcher` ignores the per-kind ignore flags and always
+//!   registers a recursive watcher; its numeric handle is allocated from the
+//!   provider-handle counter.
 
 use std::{
 	path::PathBuf,
@@ -45,13 +71,15 @@ use bbtree::unsync::BBTreeMap;
 use Common::{
 	DTO::Struct,
 	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	Storage::Provider::Trait as _,
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
 use async_trait::async_trait;
 use globset::GlobBuilder;
 use ignore::WalkBuilder;
-use serde_json::Value;
+use serde_json::{Value, json};
 use tokio::sync::Notify;
 use url::Url;
 
@@ -61,6 +89,7 @@ use super::{
 	Utility::TextEdit::{ComputeLineOffsets, LinePosToOffset},
 };
 use crate::{
+	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 	Environment::Utility::GlobPattern::{
 		ExtractGlobPattern,
 		ExtractRelativeBase,
@@ -221,6 +250,81 @@ fn FindFilesInFlight()
 	InFlight.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
+/// Prefix of the global-memento key that stores an explicit trust decision for
+/// one workspace; the workspace identifier is appended.
+const WorkspaceTrustStoragePrefix:&str = "workspace.trust.";
+
+/// Returns the global-memento key that persists the current workspace's
+/// explicit trust decision, or `None` when no workspace is open.
+fn WorkspaceTrustStorageKey(
+	Environment:&MountainEnvironment,
+) -> Option<String> {
+	match Environment.ApplicationState.GetWorkSpaceIdentifier() {
+		Ok(Identifier) if Identifier != "NO_WORKSPACE" => {
+			Some(format!("{}{}", WorkspaceTrustStoragePrefix, Identifier))
+		},
+
+		_ => None,
+	}
+}
+
+/// Reads the persisted trust decision for the current workspace, if one was
+/// stored. Storage failures are logged and treated as "no decision".
+async fn LoadPersistedWorkspaceTrust(
+	Environment:&MountainEnvironment,
+) -> Option<bool> {
+	let Key = WorkspaceTrustStorageKey(Environment)?;
+
+	match Environment.GetStorageValue(true, &Key).await {
+		Ok(Some(Value::Bool(Trusted))) => Some(Trusted),
+
+		Ok(_) => None,
+
+		Err(Error) => {
+			dev_log!(
+				"workspaces",
+				"warn: [WorkspaceProvider] Failed to read persisted trust \
+				 for '{}': {}",
+				Key,
+				Error
+			);
+
+			None
+		},
+	}
+}
+
+/// Persists an explicit trust decision for the current workspace. Storage
+/// failures are logged and never fail the caller.
+async fn PersistWorkspaceTrust(Environment:&MountainEnvironment, Trusted:bool) {
+	let Some(Key) = WorkspaceTrustStorageKey(Environment) else {
+		return;
+	};
+
+	match Environment
+		.UpdateStorageValue(true, Key.clone(), Some(Value::Bool(Trusted)))
+		.await
+	{
+		Ok(()) => {
+			dev_log!(
+				"workspaces",
+				"[WorkspaceProvider] Persisted trust={} for '{}'",
+				Trusted,
+				Key
+			);
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"workspaces",
+				"warn: [WorkspaceProvider] Failed to persist trust for '{}': {}",
+				Key,
+				Error
+			);
+		},
+	}
+}
+
 #[async_trait]
 impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Retrieves information about all currently open workspace folders.
@@ -296,11 +400,27 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 	/// Checks if the current workspace is trusted.
 	///
+	/// Hydrates an explicit persisted decision from global storage (key
+	/// `workspace.trust.<workspaceIdentifier>`) before answering, so a
+	/// persisted denial overrides the default trust flag.
+	///
 	/// # Errors
 	///
 	/// Currently never returns `Err`.
 	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Error_Common::Enum> {
-		Ok(self.ApplicationState.Workspace.GetTrustStatus())
+		let Current = self.ApplicationState.Workspace.GetTrustStatus();
+
+		match LoadPersistedWorkspaceTrust(self).await {
+			Some(Persisted) => {
+				if Persisted != Current {
+					self.ApplicationState.Workspace.SetTrustStatus(Persisted);
+				}
+
+				Ok(Persisted)
+			},
+
+			None => Ok(Current),
+		}
 	}
 
 	/// Prompts the user to trust the current workspace.
@@ -309,7 +429,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// trusted. Otherwise shows a message with the caller's `message` and
 	/// `buttons` (VS Code `WorkspaceTrustRequestOptions` shape; each button
 	/// keeps its `label` and optional `type`), stores the answer in
-	/// `WorkspaceState`, emits `sky://workspace/trustChanged` and returns it.
+	/// `WorkspaceState`, persists it to global storage, emits
+	/// `sky://workspace/trustChanged` and returns it. An explicit persisted
+	/// decision is hydrated before the already-trusted check.
 	///
 	/// # Errors
 	///
@@ -320,6 +442,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<bool, Error_Common::Enum> {
+		// An explicit persisted decision overrides the default trust flag
+		// (for example the desktop app's boot-time `true`). Without one, keep
+		// the in-memory value.
+		if let Some(Persisted) = LoadPersistedWorkspaceTrust(self).await {
+			if Persisted != self.ApplicationState.Workspace.GetTrustStatus() {
+				self.ApplicationState.Workspace.SetTrustStatus(Persisted);
+			}
+		}
+
 		if self.ApplicationState.Workspace.GetTrustStatus() {
 			dev_log!(
 				"workspaces",
@@ -421,6 +552,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		};
 
 		self.ApplicationState.Workspace.SetTrustStatus(Trusted);
+
+		PersistWorkspaceTrust(self, Trusted).await;
 
 		let _ = self.ApplicationHandle.emit(
 			"sky://workspace/trustChanged",
@@ -931,6 +1064,266 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			})?;
 
 		Ok(())
+	}
+
+	/// Returns the workspace configuration file as a `file://` URL, if any.
+	async fn GetWorkSpaceFile(
+		&self,
+	) -> Result<Option<Url>, Error_Common::Enum> {
+		Ok(self
+			.ApplicationState
+			.Workspace
+			.GetConfigurationPath()
+			.and_then(|Path| Url::from_file_path(Path).ok()))
+	}
+
+	/// Returns the single workspace folder's native path, if there is exactly
+	/// one folder.
+	async fn GetRootPath(
+		&self,
+	) -> Result<Option<String>, Error_Common::Enum> {
+		let Folders = self.ApplicationState.Workspace.GetWorkSpaceFolders();
+
+		match Folders.as_slice() {
+			[Single] => Ok(Single
+				.URI
+				.to_file_path()
+				.ok()
+				.map(|Path| Path.to_string_lossy().into_owned())),
+
+			_ => Ok(None),
+		}
+	}
+
+	/// Returns the open documents from the document mirror as JSON values.
+	async fn GetTextDocuments(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::Enum> {
+		let Documents = self.ApplicationState.Feature.Documents.GetAll();
+
+		Ok(Documents
+			.into_values()
+			.map(|Document| {
+				serde_json::to_value(Document).unwrap_or(Value::Null)
+			})
+			.collect())
+	}
+
+	/// Returns the workspace folder containing `URI` as `{ uri, name, index }`.
+	async fn GetWorkSpaceFolder(
+		&self,
+
+		URI:Url,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		let Info = self.GetWorkSpaceFolderInfo(URI).await?;
+
+		Ok(Info.map(|(FolderURI, Name, Index)| {
+			json!({
+				"index": Index,
+				"name": Name,
+				"uri": FolderURI.to_string(),
+			})
+		}))
+	}
+
+	/// Returns `URI` relative to its workspace folder, optionally prefixed
+	/// with the folder name.
+	async fn AsRelativePath(
+		&self,
+
+		URI:Url,
+
+		IncludeWorkspaceFolder:bool,
+	) -> Result<String, Error_Common::Enum> {
+		let Folders = self.ApplicationState.Workspace.GetWorkSpaceFolders();
+
+		let Info = self.GetWorkSpaceFolderInfo(URI.clone()).await?;
+
+		let Relative = match (&Info, URI.to_file_path()) {
+			(Some((FolderURI, _, _)), Ok(FilePath)) => {
+				match FolderURI.to_file_path() {
+					Ok(FolderPath) => {
+						match FilePath.strip_prefix(&FolderPath) {
+							Ok(Rel) => {
+								Rel.to_string_lossy().replace('\\', "/")
+							},
+
+							Err(_) => FilePath
+								.to_string_lossy()
+								.replace('\\', "/"),
+						}
+					},
+
+					Err(_) => FilePath.to_string_lossy().replace('\\', "/"),
+				}
+			},
+
+			_ => URI.path().trim_start_matches('/').to_string(),
+		};
+
+		match (IncludeWorkspaceFolder || Folders.len() > 1, &Info) {
+			(true, Some((_, Name, _))) if !Name.is_empty() => {
+				Ok(format!("{}/{}", Name, Relative))
+			},
+
+			_ => Ok(Relative),
+		}
+	}
+
+	/// Reports whether `URI` is trusted. Trust is workspace-level, so this
+	/// answers from the workspace trust state.
+	async fn IsResourceTrusted(
+		&self,
+
+		URI:Url,
+	) -> Result<bool, Error_Common::Enum> {
+		let _ = URI;
+
+		self.IsWorkSpaceTrusted().await
+	}
+
+	/// Searches file contents across the workspace by delegating to
+	/// `Search::Trait::TextSearch`.
+	async fn FindTextInFiles(
+		&self,
+
+		Query:Value,
+
+		Options:Value,
+	) -> Result<Value, Error_Common::Enum> {
+		use Common::Search::Trait as _;
+
+		self.TextSearch(Query, Options).await
+	}
+
+	/// Registers a recursive file-system watcher for the glob's base (or the
+	/// first workspace folder) and returns its numeric handle.
+	async fn CreateFileSystemWatcher(
+		&self,
+
+		GlobPattern:Value,
+
+		IgnoreCreate:bool,
+
+		IgnoreChange:bool,
+
+		IgnoreDelete:bool,
+	) -> Result<u32, Error_Common::Enum> {
+		let _ = (IgnoreCreate, IgnoreChange, IgnoreDelete);
+
+		let Pattern = ExtractGlobPattern(&GlobPattern);
+
+		let Root = match ExtractRelativeBase(&GlobPattern) {
+			Some(Base) => PathBuf::from(Base),
+
+			None => self
+				.ApplicationState
+				.Workspace
+				.GetWorkSpaceFolders()
+				.first()
+				.and_then(|Folder| Folder.URI.to_file_path().ok())
+				.ok_or_else(|| Error_Common::Enum::InvalidArgument {
+					ArgumentName:"GlobPattern".into(),
+					Reason:"CreateFileSystemWatcher requires a workspace \
+					         folder or a RelativePattern base"
+						.into(),
+				})?,
+		};
+
+		let ID = self.ApplicationState.GetNextProviderHandle();
+
+		self.RegisterWatcher(
+			format!("workspace-watcher:{}", ID),
+			Root,
+			true,
+			Pattern,
+		)
+		.await?;
+
+		Ok(ID)
+	}
+
+	/// Replaces the `[Start, Start + DeleteCount)` folder range with `Added`
+	/// and notifies the workspace delta.
+	async fn UpdateWorkspaceFolders(
+		&self,
+
+		Start:u32,
+
+		DeleteCount:u32,
+
+		Added:Vec<Value>,
+	) -> Result<bool, Error_Common::Enum> {
+		let Workspace = &self.ApplicationState.Workspace;
+
+		let mut Folders = Workspace.GetWorkSpaceFolders();
+
+		let StartIndex = (Start as usize).min(Folders.len());
+
+		let EndIndex =
+			StartIndex.saturating_add(DeleteCount as usize).min(Folders.len());
+
+		let mut ParsedAdded:Vec<WorkSpaceFolderStateDTO> = Vec::new();
+
+		for Entry in &Added {
+			let URIValue =
+				Entry.get("uri").cloned().unwrap_or_else(|| Entry.clone());
+
+			let URIString = match &URIValue {
+				Value::String(Text) => Text.clone(),
+
+				Value::Object(Object) => Object
+					.get("value")
+					.or_else(|| Object.get("external"))
+					.or_else(|| Object.get("path"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+
+				_ => String::new(),
+			};
+
+			if URIString.is_empty() {
+				continue;
+			}
+
+			let Ok(URI) = Url::parse(&URIString) else {
+				continue;
+			};
+
+			let Name = Entry
+				.get("name")
+				.and_then(Value::as_str)
+				.map(str::to_string)
+				.unwrap_or_else(|| {
+					URI.path()
+						.trim_end_matches('/')
+						.rsplit('/')
+						.next()
+						.unwrap_or("")
+						.to_string()
+				});
+
+			if let Ok(Folder) = WorkSpaceFolderStateDTO::New(URI, Name, 0) {
+				ParsedAdded.push(Folder);
+			}
+		}
+
+		let Changed = DeleteCount > 0 || !ParsedAdded.is_empty();
+
+		Folders.splice(StartIndex..EndIndex, ParsedAdded);
+
+		for (Index, Folder) in Folders.iter_mut().enumerate() {
+			Folder.Index = Index;
+		}
+
+		if Changed {
+			crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify(
+				Workspace, Folders,
+			);
+		}
+
+		Ok(Changed)
 	}
 }
 

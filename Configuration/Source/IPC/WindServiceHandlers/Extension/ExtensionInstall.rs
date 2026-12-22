@@ -26,12 +26,18 @@
 //! ## Limits
 //!
 //! - Gallery downloads come from the registry through
-//!   `Gallery::Download_With`, which verifies no checksum or signature and
-//!   leaves the cached VSIX under `<FiddeeRoot>/cache/extensions/`.
+//!   `Gallery::Download_With_Options`, which verifies a published SHA-256 when
+//!   the registry metadata carries one and leaves the cached VSIX under
+//!   `<FiddeeRoot>/cache/extensions/`. An install argument object carrying a
+//!   `sha256`/`checksum`/`hash` digest is verified against the local VSIX with
+//!   `VSIXInstaller::Verify_SHA256` before extraction. Signature verification
+//!   is not implemented.
 //! - The `targetPlatform` field of an identifier object
 //!   (`properties.targetPlatform` or a top-level `targetPlatform`) selects the
 //!   platform-specific asset through `Gallery::Download_With`; an absent
-//!   value selects the host platform.
+//!   value selects the host platform. The selected platform is passed to
+//!   `VSIXInstaller::InstallVSIX_WithPlatform` so the install directory and
+//!   returned description carry it.
 //! - Emit failures are logged and do not fail the install.
 
 use std::sync::Arc;
@@ -112,6 +118,27 @@ fn Gallery_Target(Args:&[Value]) -> Option<(String, String, String)> {
 	Some((Identifier, Version, TargetPlatform))
 }
 
+/// A SHA-256 digest supplied by the install argument object, when present.
+fn Expected_Checksum(Args:&[Value]) -> Option<String> {
+	let First = Args.first()?;
+
+	for Key in ["sha256", "checksum", "hash"] {
+		if let Some(Text) = First.get(Key).and_then(Value::as_str) {
+			let Text = Text.trim();
+
+			if Text.len() == 64
+				&& Text
+					.chars()
+					.all(|Character| Character.is_ascii_hexdigit())
+			{
+				return Some(Text.to_string());
+			}
+		}
+	}
+
+	None
+}
+
 /// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
 /// and answers its `ILocalExtension` envelope.
 ///
@@ -128,12 +155,18 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
+	let Options = crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+		&Args,
+	);
+
+	let ExpectedChecksum = Expected_Checksum(&Args);
+
 	let LocalVSIX = VSIXPathFromArgs(&Args).filter(|Path| {
 		Path.extension().and_then(|Value| Value.to_str()) == Some("vsix")
 	});
 
-	let VSIXPath = match LocalVSIX {
-		Some(Path) => Path,
+	let (VSIXPath, RequestedPlatform) = match LocalVSIX {
+		Some(Path) => (Path, None),
 
 		None => {
 			let (Identifier, Version, TargetPlatform) = match Gallery_Target(&Args) {
@@ -190,25 +223,46 @@ pub async fn Fn(
 				},
 			);
 
-			let URI = crate::ExtensionManagement::Gallery::Download_With(
+			let URI = crate::ExtensionManagement::Gallery::Download_With_Options(
 				&Identifier,
 				&Version,
 				&TargetPlatform,
+				&Options,
 			)
 			.await?;
 
-			VSIXPathFromArgs(&[URI]).ok_or_else(|| {
+			let Path = VSIXPathFromArgs(&[URI]).ok_or_else(|| {
 				String::from(
 					"extensions:install: gallery download returned no VSIX path",
 				)
-			})?
+			})?;
+
+			let Platform = match TargetPlatform.trim().to_lowercase().as_str() {
+				"" | "universal" | "undefined" | "unknown" => None,
+
+				_ => Some(TargetPlatform),
+			};
+
+			(Path, Platform)
 		},
 	};
+
+	if let Some(Expected) = &ExpectedChecksum {
+		VSIXInstaller::Verify_SHA256(&VSIXPath, Expected).map_err(|Error| {
+			format!(
+				"extensions:install checksum verification failed: {Error}"
+			)
+		})?;
+	}
 
 	let InstallRoot = UserExtensionDirectory();
 
 	let Joined = M!(tokio::task::spawn_blocking(move || {
-		VSIXInstaller::InstallVSIX(&VSIXPath, &InstallRoot)
+		VSIXInstaller::InstallVSIX_WithPlatform(
+			&VSIXPath,
+			&InstallRoot,
+			RequestedPlatform.as_deref(),
+		)
 	})
 	.await
 	|> Context("extensions:install join error"))?;
@@ -352,27 +406,71 @@ pub async fn Fn(
 	// runs; otherwise `resources.joinPath(local.location, ...)` hits
 	// `uri.with is not a function`. Routed through `URIFromFilePath` so
 	// the marker never drops off.
-	Ok(json!({
+	let Description = &Outcome.Description;
+
+	let TargetPlatform = Description
+		.TargetPlatform
+		.clone()
+		.unwrap_or_else(|| "undefined".to_string());
+
+	let IsPreReleaseVersion = Description.PreRelease
+		|| crate::ExtensionManagement::Gallery::Is_PreRelease(
+			&Description.Version,
+		);
+
+	let Source = Description
+		.Source
+		.clone()
+		.unwrap_or_else(|| "vsix".to_string());
+
+	let PublisherId = Description
+		.PublisherId
+		.clone()
+		.map(Value::String)
+		.unwrap_or(Value::Null);
+
+	let Validations = Description
+		.Validations
+		.clone()
+		.unwrap_or_else(|| json!([]));
+
+	let mut Identifier = json!({ "id": Outcome.Identifier });
+
+	if let Some(UUID) = &Description.UUID {
+		if let Value::Object(ref mut Fields) = Identifier {
+			Fields.insert("uuid".to_string(), Value::String(UUID.clone()));
+		}
+	}
+
+	let mut Envelope = json!({
 		"forceAutoUpdate": false,
-		"hasPreReleaseVersion": false,
-		"identifier": { "id": Outcome.Identifier },
-		"isApplicationScoped": false,
+		"hasPreReleaseVersion": Description.HasPreReleaseVersion,
+		"identifier": Identifier,
+		"isApplicationScoped": Description.IsApplicationScoped,
 		"isBuiltin": false,
-		"isMachineScoped": false,
-		"isPreReleaseVersion": false,
+		"isMachineScoped": Description.IsMachineScoped,
+		"isPreReleaseVersion": IsPreReleaseVersion,
 		"isValid": true,
-		"isWorkspaceScoped": false,
+		"isWorkspaceScoped": Description.IsWorkspaceScoped,
 		"location": URIFromFilePath(Outcome.InstalledAt.to_string_lossy()),
 		"manifest": Descriptor,
-		"pinned": false,
-		"preRelease": false,
+		"pinned": Description.Pinned,
+		"preRelease": Description.PreRelease,
 		"private": false,
-		"publisherId": null,
+		"publisherId": PublisherId,
 		"size": 0,
-		"source": "vsix",
-		"targetPlatform": "undefined",
+		"source": Source,
+		"targetPlatform": TargetPlatform,
 		"type": 1,
 		"updated": false,
-		"validations": [],
-	}))
+		"validations": Validations,
+	});
+
+	if let Some(Timestamp) = Description.InstalledTimestamp {
+		if let Value::Object(ref mut Fields) = Envelope {
+			Fields.insert("installedTimestamp".to_string(), json!(Timestamp));
+		}
+	}
+
+	Ok(Envelope)
 }

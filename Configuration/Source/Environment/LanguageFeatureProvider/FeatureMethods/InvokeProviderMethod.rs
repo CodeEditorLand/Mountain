@@ -5,7 +5,9 @@
 //! - `Fn(<Environment>, <Registration>, <Method>, <Arguments>) -> Result<Value,
 //!   Error_Common::Enum>`: forwards `json!(<Arguments>)` to `<Method>` on the
 //!   registration's sidecar through `InvokeProvider::ForwardCancellable`; a
-//!   non-empty string at argument index 3 becomes the renderer request id.
+//!   non-empty string at argument index 3 becomes the renderer request id;
+//!   the task-local `ForwardRequestIdentifier` bound by the effect layer from
+//!   the `$provide*` wire's cancellation token takes precedence.
 //! - `MUST NOT` derive the RPC name from `ProviderType`; the caller supplies
 //!   the exact method (for example `$prepareCallHierarchyItems`).
 //! - Refuses a cancelled request, a Vine error or a task join error as
@@ -16,12 +18,14 @@
 //!
 //! - Does not validate `<Method>` or the reply; the sidecar JSON value is
 //!   returned as-is.
-//! - Does not inspect `<Arguments>` beyond the request-id string at index 3.
+//! - Does not inspect `<Arguments>` beyond the request-id string at index 3
+//!   and the task-local cancellation key bound by the effect layer.
 
 use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
+use crate::Environment::LanguageFeatureProvider::ForwardRequestIdentifier;
 
 /// Forwards `<Arguments>` to the registration's sidecar under the explicit
 /// `<Method>` name.
@@ -39,12 +43,20 @@ pub(crate) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, Error_Common::Enum> {
-	// Extract renderer-supplied requestID from the fourth argument if present.
-	let RequestIdentifier = arguments
-		.get(3)
-		.and_then(|v| v.as_str())
-		.filter(|s| !s.is_empty())
-		.map(String::from);
+	// Prefer the cancellation token forwarded from the `$provide*` wire as a
+	// task-local, then fall back to the renderer-supplied request id at
+	// argument index 3.
+	let RequestIdentifier = ForwardRequestIdentifier
+		.try_with(|Identifier| Identifier.clone())
+		.ok()
+		.flatten()
+		.or_else(|| {
+			arguments
+				.get(3)
+				.and_then(|v| v.as_str())
+				.filter(|s| !s.is_empty())
+				.map(String::from)
+		});
 
 	super::InvokeProvider::ForwardCancellable(
 		registration.SideCarIdentifier.clone(),

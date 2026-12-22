@@ -8,8 +8,9 @@
 //!   are debounced per `(handle, path, kind)` for 100 ms.
 //! - `MUST` deduplicate watchers with the same `(root, recursive, pattern)`
 //!   triple, aliasing later handles to the primary watcher.
-//! - `MUST` treat a watch on an absent path as deferred: log and return
-//!   `Ok(())` without a live OS watcher.
+//! - `MUST` treat a watch on an absent path as deferred: record the
+//!   registration, log and return `Ok(())` without a live OS watcher, and
+//!   re-arm it through `RegisterWatcher` once the path appears.
 //! - Refuses watcher creation and non-absent watch failures (mechanism:
 //!   `Result` returning `Unknown`); unwatch of an unknown handle is a no-op.
 //!
@@ -17,8 +18,10 @@
 //!
 //! - The event queue is bounded (4096); excess events are dropped by
 //!   `try_send`.
-//! - Deferred watchers are not recorded and do not start firing when the path
-//!   later appears.
+//! - Deferred watchers are re-armed by a 500 ms existence poll per deferred
+//!   handle; a path that never appears keeps one lightweight task alive until
+//!   `UnregisterWatcher` removes the handle. Dedup/alias handling does not
+//!   apply while a registration is still deferred.
 //! - A primary unregister leaves existing aliases dangling.
 //!
 //! Cohesive mechanism: WatcherEntry, WatcherState, the forwarder task and the
@@ -50,6 +53,24 @@ use crate::dev_log;
 /// Interval below which a second (path, kind) event for the same handle is
 /// ignored. Tuned for FSEvents coalescing.
 const DebounceWindow:Duration = Duration::from_millis(100);
+
+/// Interval at which a deferred registration re-checks whether its root path
+/// exists.
+const DeferredPollInterval:Duration = Duration::from_millis(500);
+
+/// A registration whose root path did not exist when it was requested. The
+/// deferred poller retries `RegisterWatcher` once the path appears.
+#[derive(Clone)]
+pub struct DeferredWatcher {
+	/// Root path that was absent at registration time.
+	pub Root:PathBuf,
+
+	/// Whether the eventual watcher should be recursive.
+	pub IsRecursive:bool,
+
+	/// Optional glob pattern for the eventual watcher.
+	pub Pattern:Option<String>,
+}
 
 /// Internal entry tracked per registered watcher. The `Watcher` handle must
 /// be kept alive for the lifetime of the registration; dropping it releases
@@ -98,6 +119,10 @@ pub struct WatcherState {
 	/// its primary. Lets `UnregisterWatcher` clean up alias entries
 	/// without scanning the entire `Aliases` map.
 	pub HandleToPrimary:Arc<Mutex<BBTreeMap<String, String>>>,
+
+	/// Registrations whose root path was absent. Each entry owns at most one
+	/// poller task that re-attempts `RegisterWatcher` when the path appears.
+	pub Deferred:Arc<Mutex<BBTreeMap<String, DeferredWatcher>>>,
 }
 
 impl WatcherState {
@@ -121,6 +146,7 @@ impl WatcherState {
 				let state = Arc::new(WatcherState {
 					Aliases:Arc::new(Mutex::new(BBTreeMap::new())),
 					DedupIndex:Arc::new(Mutex::new(BBTreeMap::new())),
+					Deferred:Arc::new(Mutex::new(BBTreeMap::new())),
 					Entries:Arc::new(Mutex::new(BBTreeMap::new())),
 					EventSender:tx,
 					HandleToPrimary:Arc::new(Mutex::new(BBTreeMap::new())),
@@ -377,6 +403,91 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 	regex::Regex::new(&Regex).ok()
 }
 
+/// Records an absent-path registration and starts a poller that re-arms it
+/// once `Root` exists. Only the first deferred entry for `Handle` spawns a
+/// poller; a repeated absent attempt reuses the existing one.
+fn DeferWatcher(
+	Environment:&MountainEnvironment,
+
+	State:&Arc<WatcherState>,
+
+	Handle:String,
+
+	Root:PathBuf,
+
+	IsRecursive:bool,
+
+	Pattern:Option<String>,
+) {
+	let NewlyDeferred = match State.Deferred.lock() {
+		Ok(mut Guard) => Guard
+			.insert(
+				Handle.clone(),
+				DeferredWatcher {
+					IsRecursive,
+					Pattern:Pattern.clone(),
+					Root:Root.clone(),
+				},
+			)
+			.is_none(),
+
+		Err(_) => false,
+	};
+
+	if !NewlyDeferred {
+		return;
+	}
+
+	let Environment = Environment.clone();
+
+	let State = State.clone();
+
+	tokio::spawn(async move {
+		loop {
+			tokio::time::sleep(DeferredPollInterval).await;
+
+			let StillDeferred = State
+				.Deferred
+				.lock()
+				.map(|Guard| Guard.contains_key(&Handle))
+				.unwrap_or(false);
+
+			if !StillDeferred {
+				return;
+			}
+
+			if !Root.exists() {
+				continue;
+			}
+
+			// Drop the deferred record before re-registering so a success
+			// leaves no stale entry and a second absent failure re-records it.
+			if let Ok(mut Guard) = State.Deferred.lock() {
+				let _ = Guard.remove(&Handle);
+			}
+
+			dev_log!(
+				"filewatcher",
+				"[FileWatcherProvider] deferred watch path appeared; \
+				 re-arming handle={} root={}",
+				Handle,
+				Root.display()
+			);
+
+			let _ = Environment
+				.RegisterWatcher(
+					Handle.clone(),
+					Root.clone(),
+					IsRecursive,
+					Pattern.clone(),
+				)
+				.await;
+
+			return;
+		}
+	});
+}
+
 #[async_trait]
 impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 	/// Registers a watcher for `Root`, deduplicating matching registrations.
@@ -470,6 +581,22 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// happens AFTER successful OS-watcher creation below so an
 		// errored or benign-absent registration doesn't leave a stale
 		// dedup entry pointing at a non-existent primary.
+
+		// Fast path for a root that is already absent: record the deferred
+		// registration without creating an OS watcher that would fail.
+		if !Root.exists() {
+			dev_log!(
+				"filewatcher",
+				"[FileWatcherProvider] watch path absent (deferred) handle={} \
+				 root={}",
+				Handle,
+				Root.display()
+			);
+
+			DeferWatcher(self, &state, Handle, Root, IsRecursive, Pattern);
+
+			return Ok(());
+		}
 
 		let CompiledPattern = Pattern.as_deref().and_then(CompileGlobToRegex);
 
@@ -658,8 +785,21 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					);
 
 					// Drop the watcher; no live subscription or handle entry
-					// is recorded. Unregister remains a no-op for this handle.
+					// is recorded. Record the deferred registration so the
+					// poller can re-arm it once the path appears; Unregister
+					// removes the deferred record.
 					drop(watcher);
+
+					DeferWatcher(
+						self,
+						&state,
+						Handle.clone(),
+						Root.clone(),
+						IsRecursive,
+						Pattern.clone(),
+					);
+
+					return Ok(());
 				} else {
 					return Err(Error_Common::Enum::Unknown {
 						Description:format!(
@@ -692,6 +832,20 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		Handle:String,
 	) -> Result<(), Error_Common::Enum> {
 		let state = WatcherState::Get(self);
+
+		// Step 0: deferred removal. A handle whose path has not appeared yet
+		// has no live watcher; removing its deferred record stops the poller.
+		if let Ok(mut Guard) = state.Deferred.lock() {
+			if Guard.remove(&Handle).is_some() {
+				dev_log!(
+					"filewatcher",
+					"[FileWatcherProvider] Unregistered deferred handle={}",
+					Handle
+				);
+
+				return Ok(());
+			}
+		}
 
 		// Step 1: alias removal. If the handle was aliased to a primary,
 		// just remove it from the alias list and the lookup map. The OS

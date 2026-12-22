@@ -13,7 +13,7 @@
 //!   `:setDisabled`, `:getTargetPlatform`, `:installFromGallery`,
 //!   `:installGalleryExtensions`, `:uninstallExtensions`,
 //!   `:toggleApplicationScope`, `:copyExtensions`, `:cleanUp`, `:zip`,
-//!   `:installFromLocation` and the tips/profile variants.
+//!   `:installFromLocation`, `:setEnabled` and the tips/profile variants.
 //! - `MUST` rewrite `scanSystemExtensions`/`scanUserExtensions` to
 //!   `getInstalled` with type 0/1 and send gallery work through
 //!   `ExtensionManagement::Gallery`.
@@ -41,6 +41,13 @@
 //!   `Gallery::Search_With`. A `category:<value>` (or quoted
 //!   `category:"<value>"`) term in the text is extracted into the category
 //!   filter and removed from the free-text query.
+//! - Every `extensions:search`/`:query`/`:getExtensions`/`:download` argument
+//!   object is also read for `productVersion` (string or `{ version }`),
+//!   `preRelease`/`includePreRelease` and `compatible` through
+//!   `Gallery::Query_Options::From_Args`, and the resulting options are passed
+//!   to `Gallery::Search_With_Options`/`Query_With_Options`/
+//!   `Query_Latest_Options`/`Download_With_Options` so `engines.vscode`
+//!   compatibility and pre-release selection can be evaluated.
 //! - `extensions:query`/`extensions:getExtensions` accept an optional options
 //!   object in argument 2 whose `targetPlatform` selects the platform asset
 //!   through `Gallery::Query_With`/`Query_Latest`; an absent value selects the
@@ -58,6 +65,11 @@
 //!   writes it through `Enablement::SetDisabledScoped`; a second argument of
 //!   `true`, `1` or `"workspace"` targets the workspace memento instead of the
 //!   global one, then `Sync` diffs the effective set for Cocoon.
+//! - `extensions:setEnabled(<value>[, <scope>])` is the mirror write for the
+//!   `extensionsIdentifiers/enabled` override list through
+//!   `Enablement::SetEnabledScoped` (same scope mapping and `Sync`). The Rest
+//!   enablement bridge must forward the `extensionsIdentifiers/enabled`
+//!   storage key to this command for workspace re-enables to reach Mountain.
 //! - `extensions:toggleApplicationScope(<local>, <profileLocation>)` flips
 //!   `isApplicationScoped` on the envelope and stores it in the metadata
 //!   store; built-ins and language packs (non-empty
@@ -70,9 +82,11 @@
 //!
 //! - `extensions:uninstallExtensions` returns the last uninstall error and does
 //!   not roll back earlier successful uninstalls.
-//! - `extensions:updateMetadata` metadata is in-memory only: the scanner owns
-//!   no memento or file for `pinned`, `preRelease`, `publisherId`, `uuid` or
-//!   `installedTimestamp`, so overrides are lost when the host exits.
+//! - `extensions:updateMetadata` metadata (`pinned`, `preRelease`,
+//!   `publisherId`, `uuid`, `installedTimestamp` and the scope flags) is
+//!   persisted through `Enablement::Metadata::Merge` to
+//!   `<FiddeeRoot>/extensions.metadata.json` in addition to the in-memory
+//!   overlay, and the `getInstalled` cache generation is bumped.
 //! - The `getInstalled` overlay merges top-level fields only; nested metadata
 //!   objects replace the envelope field whole.
 //! - `extensions:activate` activates through the event bus, so an event shared
@@ -487,6 +501,22 @@ fn Platform_Target() -> String {
 	crate::ExtensionManagement::Gallery::Current_TargetPlatform()
 }
 
+/// Whether a scope argument names the workspace scope (`true`, `1` or
+/// `"workspace"`). Every other shape targets the global memento.
+fn Scope_Is_Workspace(Value:Option<&Value>) -> bool {
+	Value
+		.map(|Each| match Each {
+			Value::Bool(Flag) => *Flag,
+
+			Value::Number(Number) => Number.as_i64() == Some(1),
+
+			Value::String(Text) => Text.eq_ignore_ascii_case("workspace"),
+
+			_ => false,
+		})
+		.unwrap_or(false)
+}
+
 /// Download one gallery extension's VSIX and install it through the local
 /// VSIX path; answers the `ILocalExtension` envelope `ExtensionInstall`
 /// returns.
@@ -724,6 +754,11 @@ pub(crate) async fn route(
 					.unwrap_or("")
 					.to_string();
 
+				let Options =
+					crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+						&Arguments,
+					);
+
 				dev_log!(
 					"extensions",
 
@@ -742,18 +777,20 @@ pub(crate) async fn route(
 
 				let Outcome = match IDs.len() > 1 {
 					true => {
-						crate::ExtensionManagement::Gallery::Query_Latest(
+						crate::ExtensionManagement::Gallery::Query_Latest_Options(
 							&IDs,
 							&TargetPlatform,
+							&Options,
 						)
 						.await
 					},
 
 					false => {
-						crate::ExtensionManagement::Gallery::Query_With(
+						crate::ExtensionManagement::Gallery::Query_With_Options(
 							&IDs,
 							"",
 							&TargetPlatform,
+							&Options,
 						)
 						.await
 					},
@@ -791,6 +828,11 @@ pub(crate) async fn route(
 					TargetPlatform,
 				) = Search_Arguments(&Arguments);
 
+				let Options =
+					crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+						&Arguments,
+					);
+
 				dev_log!(
 					"extensions",
 
@@ -813,7 +855,7 @@ pub(crate) async fn route(
 					TargetPlatform
 				);
 
-				match crate::ExtensionManagement::Gallery::Search_With(
+				match crate::ExtensionManagement::Gallery::Search_With_Options(
 					&Query,
 					Offset,
 					Size,
@@ -821,6 +863,7 @@ pub(crate) async fn route(
 					&SortOrder,
 					&Category,
 					&TargetPlatform,
+					&Options,
 				)
 				.await
 				{
@@ -844,22 +887,7 @@ pub(crate) async fn route(
 				// (`StorageScope.WORKSPACE = 1`) or its name. The Rest bridge
 				// currently sends only the value, which targets the global
 				// memento; a workspace-scoped write must not overwrite it.
-				let Workspace = Arguments
-					.get(1)
-					.map(|Each| match Each {
-						Value::Bool(Flag) => *Flag,
-
-						Value::Number(Number) => {
-							Number.as_i64() == Some(1)
-						},
-
-						Value::String(Text) => {
-							Text.eq_ignore_ascii_case("workspace")
-						},
-
-						_ => false,
-					})
-					.unwrap_or(false);
+				let Workspace = Scope_Is_Workspace(Arguments.get(1));
 
 				dev_log!(
 					"extensions",
@@ -872,6 +900,41 @@ pub(crate) async fn route(
 				);
 
 				crate::ExtensionManagement::Enablement::SetDisabledScoped(
+					&RunTime.Environment,
+
+					&IDs,
+
+					Workspace,
+				)
+				.await;
+
+				crate::ExtensionManagement::Enablement::Sync(&RunTime.Environment);
+
+				Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
+			},
+
+			// Mirror write for VS Code's `extensionsIdentifiers/enabled`
+			// override list. The workbench writes a workspace re-enable here;
+			// Mountain subtracts the stored ids from the effective disabled set
+			// and pushes the delta to Cocoon.
+			"extensions:setEnabled" | "extensions:updateEnabled" => {
+				let IDs = crate::ExtensionManagement::Enablement::Parse(
+					Arguments.first().unwrap_or(&Value::Null),
+				);
+
+				let Workspace = Scope_Is_Workspace(Arguments.get(1));
+
+				dev_log!(
+					"extensions",
+
+					"extensions:setEnabled count={} workspace={}",
+
+					IDs.len(),
+
+					Workspace
+				);
+
+				crate::ExtensionManagement::Enablement::SetEnabledScoped(
 					&RunTime.Environment,
 
 					&IDs,
@@ -915,6 +978,11 @@ pub(crate) async fn route(
 					.unwrap_or("")
 					.to_string();
 
+				let Options =
+					crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+						&Arguments,
+					);
+
 				dev_log!(
 					"extensions",
 
@@ -935,10 +1003,11 @@ pub(crate) async fn route(
 					},
 				);
 
-				match crate::ExtensionManagement::Gallery::Download_With(
+				match crate::ExtensionManagement::Gallery::Download_With_Options(
 					&Identifier,
 					&Version,
 					&TargetPlatform,
+					&Options,
 				)
 				.await
 				{
@@ -989,8 +1058,15 @@ pub(crate) async fn route(
 
 					let _ = ExtensionMetadata::Merge(&ID.to_lowercase(), &Fields);
 
+					let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
+						&ID.to_lowercase(),
+						&Fields,
+					);
+
 					Updated += 1;
 				}
+
+				crate::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled::BumpScanGeneration();
 
 				dev_log!(
 					"extensions",
@@ -1135,6 +1211,15 @@ pub(crate) async fn route(
 					&LocalID.to_lowercase(),
 					&Metadata,
 				);
+
+				// Persist the same fields so pinned/preRelease/scopes survive a
+				// host restart and a rescan.
+				let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
+					&LocalID.to_lowercase(),
+					&Metadata,
+				);
+
+				crate::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled::BumpScanGeneration();
 
 				dev_log!(
 					"extensions",
@@ -1332,6 +1417,13 @@ pub(crate) async fn route(
 								&ID.to_lowercase(),
 								&Metadata,
 							);
+
+							let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
+								&ID.to_lowercase(),
+								&Metadata,
+							);
+
+							crate::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled::BumpScanGeneration();
 						}
 
 						dev_log!(

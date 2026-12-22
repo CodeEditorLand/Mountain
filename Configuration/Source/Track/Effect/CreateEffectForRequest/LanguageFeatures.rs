@@ -33,6 +33,10 @@
 //!   `LanguageFeature::Registry::Trait` call (or, for `NewSymbolNames` and
 //!   `StructuralDiff`, the inherent `MountainEnvironment` helper), returning
 //!   the provider's JSON result (`null` when no provider answers).
+//! - `provide*`/`prepare*` MUST bind the wire's cancellation token (the last
+//!   positional argument, or the named `token`/`cancellationToken`/`requestId`
+//!   field) as `MountainEnvironment::WithRequestIdentifier` around the effect
+//!   so `InvokeProvider` registers it for `language:cancelRequest`.
 //! - `unregister` MUST remove the provider registered under the handle.
 //! - Refuses a wire with no row and no handler with `None` (mechanism: `?` on
 //!   `ProviderOf` and the fall-through arm).
@@ -43,8 +47,7 @@
 //!   that check.
 //! - `provideNewSymbolNames` and `provideStructuralDiff` dispatch through
 //!   `MountainEnvironment`'s inherent helpers because `Registry::Trait` does
-//!   not declare those two provider kinds; the cancellation token argument of
-//!   the `$provide*` wire is not forwarded.
+//!   not declare those two provider kinds.
 //! - The `emit*` events and file-data resolvers have no Mountain backend and
 //!   return `null`.
 
@@ -53,6 +56,8 @@
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")
 }
+
+use std::sync::Arc;
 
 use Common::LanguageFeature::{
 	DTO::{
@@ -73,6 +78,7 @@ use url::Url;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{ObjStr, ObjVal},
 		MappedEffectType::MappedEffect,
@@ -504,6 +510,44 @@ pub fn CreateEffect<R:Runtime>(
 	})
 }
 
+/// Extracts the cancellation token (renderer request id) from a `$provide*` /
+/// `$prepare*` wire's positional array or named object. The token is the last
+/// positional argument; a string is the request id and an object may carry
+/// `requestId` / `requestID` / `id`.
+fn CancellationTokenOf(Parameters:&Value) -> Option<String> {
+	let Candidate = match Parameters {
+		// Require at least `[handle, argument, token]` so a two-argument call
+		// whose second argument is a string (for example the workspace-symbol
+		// query) is not mistaken for a cancellation token.
+		Value::Array(Items) if Items.len() >= 3 => Items.last(),
+
+		Value::Array(_) => None,
+
+		Value::Object(Object) => Object
+			.get("cancellationToken")
+			.or_else(|| Object.get("token"))
+			.or_else(|| Object.get("requestId")),
+
+		_ => None,
+	};
+
+	let Candidate = Candidate?;
+
+	match Candidate {
+		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
+
+		Value::Object(Object) => Object
+			.get("requestId")
+			.or_else(|| Object.get("requestID"))
+			.or_else(|| Object.get("id"))
+			.and_then(Value::as_str)
+			.filter(|Text| !Text.is_empty())
+			.map(str::to_string),
+
+		_ => None,
+	}
+}
+
 /// Builds the effect for a MainThread language-feature support method
 /// (`unregister`, the `emit*` events, the file-data resolvers, the
 /// `provide*`/`prepare*` calls), or returns `None` when the method has no
@@ -518,7 +562,15 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-	match MethodName {
+	let RequestIdentifier = if MethodName.starts_with("provide")
+		|| MethodName.starts_with("prepare")
+	{
+		CancellationTokenOf(&Parameters)
+	} else {
+		None
+	};
+
+	let Outcome = match MethodName {
 		// MainThreadLanguageFeaturesShape.$unregister(handle).
 		"unregister" => {
 			effect!(run_time, {
@@ -602,6 +654,13 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Context = ArgOf(&Parameters, 3);
 
+				let CancellationToken = Parameters
+					.get(4)
+					.cloned()
+					.or_else(|| Parameters.get("cancellationToken").cloned())
+					.or_else(|| Parameters.get("token").cloned())
+					.unwrap_or(Value::Null);
+
 				let ContextDTO = CompletionContext::Struct {
 					TriggerCharacter:Context
 						.get("triggerCharacter")
@@ -614,7 +673,12 @@ pub fn CreateSupportEffect<R:Runtime>(
 				let Outcome:Result<Option<CompletionList::Struct>, _> =
 					run_time
 						.Environment
-						.ProvideCompletions(URI, Position_, ContextDTO, None)
+						.ProvideCompletions(
+							URI,
+							Position_,
+							ContextDTO,
+							Some(CancellationToken),
+						)
 						.await;
 
 				JsonOf(Outcome)
@@ -1210,5 +1274,34 @@ pub fn CreateSupportEffect<R:Runtime>(
 		},
 
 		_ => None,
+	};
+
+	// Bind the wire cancellation token as the provider forward's request id.
+	match (Outcome, RequestIdentifier) {
+		(Some(Ok(Effect)), Some(Identifier)) => {
+			let Wrapped:MappedEffect = Box::new(
+				move |run_time:Arc<ApplicationRunTime>|
+					-> std::pin::Pin<
+						Box<
+							dyn std::future::Future<
+									Output = Result<Value, String>,
+								> + Send,
+						>,
+					> {
+					let InnerFuture = Effect(run_time.clone());
+
+					Box::pin(async move {
+						run_time
+							.Environment
+							.WithRequestIdentifier(Some(Identifier), InnerFuture)
+							.await
+					})
+				},
+			);
+
+			Some(Ok(Wrapped))
+		},
+
+		(Outcome, _) => Outcome,
 	}
 }

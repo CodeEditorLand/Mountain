@@ -15,8 +15,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not handle sidecar-to-main requests, streaming, cancellation,
-//!   priority, batching or deduplication.
+//! - The `IPC::Provider::Trait` contract and Vine's unary `GenericRequest`
+//!   route expose only notification and request/reply, so this layer does not
+//!   handle sidecar-to-main requests, streaming, request cancellation,
+//!   priority, batching or deduplication; adding any of them requires a
+//!   trait/proto extension in Common/Vine.
 //! - Notification delivery is best effort: queued notifications are dropped
 //!   when the queue overflows or the sidecar does not connect in time.
 
@@ -33,7 +36,9 @@ mod Queue;
 
 // TODO: bidirectional request handling (sidecar → main), streaming support,
 // request cancellation, priority queue, batch operations, request
-// deduplication, Unix domain socket support.
+// deduplication and Unix domain socket support need new trait/proto surface
+// in `Common::IPC::Provider::Trait` and Vine; this provider implements the
+// notification/request contract only.
 #[async_trait]
 impl IPC::Provider::Trait for MountainEnvironment {
 	/// Sends a fire-and-forget notification to a specified sidecar.

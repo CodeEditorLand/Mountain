@@ -4,7 +4,9 @@
 //!
 //! - `Fn(<App>, <ID>, <Code>)`: looks `<ID>` up in the generated terminal
 //!   registry (`Generated/Terminals.rs`, emitted from `Store::Terminal`), logs
-//!   the row and its cleanup order, then exits with `<Code>` via `App.exit` and
+//!   the row and its cleanup order, releases the single-instance lockfile
+//!   (`SingleInstance::Lock::Release`, which removes it only when its token is
+//!   still this process's), then exits with `<Code>` via `App.exit` and
 //!   `std::process::exit`.
 //! - `MUST` log an unknown `<ID>` as a warning and still exit with `<Code>`
 //!   (mechanism: the `match` arms fall through to the exit calls).
@@ -47,6 +49,11 @@ pub fn Fn(App:&tauri::AppHandle, ID:&str, Code:i32) {
 			)
 		},
 	}
+
+	// `std::process::exit` below skips destructors, so release the
+	// single-instance lockfile explicitly; a crash still leaves a stale file
+	// that the next launch detects through the failed loopback handshake.
+	crate::Binary::SingleInstance::Lock::Release();
 
 	App.exit(Code);
 

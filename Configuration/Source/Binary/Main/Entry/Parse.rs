@@ -4,9 +4,16 @@
 //!
 //! - `Fn() -> Option<Outcome>`: runs the pre-runtime boot prelude (shell env
 //!   probe, keyring store init, eager dev-log sink, `.env.Land` load, tier and
-//!   profile banner, panic hook), builds the Tokio runtime, parses the CLI verb
-//!   through `CLI::Run` and resolves the `Route` record.
+//!   profile banner, panic hook), builds the Tokio runtime, splits argv into
+//!   clap arguments and deep-link targets (`DeepLink::Parse::Fn`), queues the
+//!   targets for readiness-gated delivery (`SingleInstance::Deliver::Submit`),
+//!   parses the CLI verb from the filtered arguments through `CLI::Run` and
+//!   resolves the `Route` record.
 //! - `MUST` install the panic hook before building the Tokio runtime.
+//! - `MUST` hand the filtered `CliArgs` (program name included) to clap and
+//!   never the raw argv: positional file paths and `land://` / `fiddee://` /
+//!   `vscode://`-style URIs would otherwise fail clap's verb parser. The CLI
+//!   surface itself (`CLI::Root`) is unchanged.
 //! - Refuses a runtime build failure by logging and returning `None`; CLI query
 //!   errors exit `1`, route errors exit `2` (mechanism: `match` + `exit`).
 //!
@@ -14,6 +21,9 @@
 //!
 //! - Does not build state, the Tauri app or the event loop; `Entry::Fn` passes
 //!   the returned `Outcome` to `State`, `Window` and `Run`.
+//! - Does not deliver deep-link targets itself: `Deliver::Start` in
+//!   `AppLifecycleSetup` waits for the workbench's Restored phase and emits
+//!   them; a target queued here is delivered once the renderer is ready.
 //!
 //! Because: every later boot step assumes the environment, keyring, logging and
 //! runtime are ready and the launch verb and route are valid.
@@ -312,7 +322,19 @@ pub fn Fn() -> Option<Outcome> {
 		// [Boot] [Args] Parse the PascalCase verb surface: `CLI::Root` owns
 		// the parser and answers `--help` and `--version` itself.
 		// ---------------------------------------------------------------------
-		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse();
+		// Split raw argv before clap sees it: positional file paths and
+		// `scheme://` URIs are deep-link targets, not CLI verbs. The remaining
+		// arguments (program name, `Open`, flags and their values) go to the
+		// unchanged clap parser.
+		let RawArgs:Vec<std::ffi::OsString> = std::env::args_os().collect();
+
+		let Split = crate::Binary::DeepLink::Parse::Fn(&RawArgs);
+
+		crate::Binary::SingleInstance::Deliver::Submit(Split.Targets);
+
+		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse_from(
+			Split.CliArgs,
+		);
 
 		let (_InitialFolders, _WorkSpaceConfigurationPath) =
 			match match crate::CLI::Run::Fn(Parsed.Verb) {
@@ -320,6 +342,8 @@ pub fn Fn() -> Option<Outcome> {
 
 				Err(Cause) => {
 					eprintln!("Error: {}", Cause);
+
+					crate::Binary::SingleInstance::Lock::Release();
 
 					std::process::exit(1);
 				},
@@ -342,6 +366,8 @@ pub fn Fn() -> Option<Outcome> {
 				dev_log!("lifecycle", "error: [Boot] [Route] {}", Cause);
 
 				eprintln!("{}", Cause);
+
+				crate::Binary::SingleInstance::Lock::Release();
 
 				std::process::exit(2);
 			},

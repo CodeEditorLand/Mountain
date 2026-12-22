@@ -14,8 +14,11 @@
 //!   `executeTask` (30000 ms) and `Task.Terminate`/`terminate_task` proxy
 //!   `terminateTask` (5000 ms) to `ExtHostTaskService`. The bare MainThread
 //!   spellings share those arms; `createTaskId` mints an id from the task state
-//!   counter and the remaining registration/query methods are acknowledged or
-//!   return `null`.
+//!   counter, `getTaskExecution` resolves a task DTO to its recorded execution
+//!   id (`{ id, task }`), `customExecutionComplete` records the custom
+//!   execution result and emits `sky://task/completed`,
+//!   `registerSupportedExecutions`/`registerTaskSystem` store their flags and
+//!   task-system descriptors in `ApplicationState.Feature.MainThread.Services`.
 //! - `Task.Execute` MUST run a `shell`/`process` task locally in Mountain when
 //!   the payload carries a `command`/`commandLine` (or `execution.command`,
 //!   `execution.commandLine` or `execution.process`): spawn it with
@@ -73,7 +76,7 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
-			Params::ValAt,
+			Params::{StringAt, ValAt},
 			Proxy::ProxyCocoon,
 		},
 		MappedEffectType::MappedEffect,
@@ -808,23 +811,159 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// MainThreadTaskShape.$customExecutionComplete(id, result): the
-		// custom-execution callback is owned by the extension host; ack.
+		// MainThreadTaskShape.$customExecutionComplete(id, result): record
+		// the custom-execution result and report completion to Sky.
 		"customExecutionComplete" => {
-			effect!(_run_time, { Ok(json!(null)) })
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let RawID = Parameters.get(0).cloned().unwrap_or(Value::Null);
+
+				let ID = match &RawID {
+					Value::String(Text) => Text.clone(),
+
+					Value::Number(Number) => Number.to_string(),
+
+					Value::Object(Map) => Map
+						.get("id")
+						.or_else(|| Map.get("taskId"))
+						.map(|Inner| match Inner {
+							Value::String(Text) => Text.clone(),
+
+							Value::Number(Number) => Number.to_string(),
+
+							_ => String::new(),
+						})
+						.unwrap_or_default(),
+
+					_ => String::new(),
+				};
+
+				let Result = Parameters.get(1).cloned().unwrap_or(Value::Null);
+
+				let ExitCode = Result
+					.get("exitCode")
+					.and_then(Value::as_i64)
+					.unwrap_or(0);
+
+				if !ID.is_empty() {
+					State.CustomExecutions.Insert(
+						ID.clone(),
+						json!({
+							"completedAt": std::time::SystemTime::now()
+								.duration_since(std::time::UNIX_EPOCH)
+								.map(|Duration| Duration.as_millis() as u64)
+								.unwrap_or(0),
+							"id": ID,
+							"result": Result,
+						}),
+					);
+
+					if let Some(TaskID) = ExecutionID(&RawID) {
+						run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Tasks
+							.Remove(TaskID);
+					}
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://task/completed",
+						json!({
+							"exitCode": ExitCode,
+							"id": ID,
+							"name": "",
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
 		},
 
-		// MainThreadTaskShape.$getTaskExecution(value): Mountain does not
-		// retain executions in the task provider state.
+		// MainThreadTaskShape.$getTaskExecution(value): resolve the task
+		// handle to the execution id Mountain recorded, returning the DTO
+		// shape extHost expects (`{ id, task }`) or null when unknown.
 		"getTaskExecution" => {
-			effect!(_run_time, { Ok(json!(null)) })
+			effect!(run_time, {
+				let DTO = ValAt(&Parameters, 0);
+
+				let ID = DTO
+					.get("_id")
+					.and_then(ExecutionID)
+					.or_else(|| ExecutionID(&DTO));
+
+				let Some(TaskID) = ID else {
+					return Ok(json!(null));
+				};
+
+				let Stored = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.Get(TaskID);
+
+				let Task = match Stored {
+					Some(Entry) => json!({
+						"_id": TaskID.to_string(),
+						"definition": Entry.get("definition").cloned().unwrap_or_else(|| json!({})),
+						"hasDefinedMatchers": false,
+						"name": Entry.get("name").cloned().unwrap_or(Value::Null),
+						"problemMatchers": [],
+						"source": { "label": Entry.get("source").cloned().unwrap_or(Value::Null) },
+					}),
+
+					None => {
+						if DTO.get("definition").is_some() || DTO.get("name").is_some() {
+							DTO
+						} else {
+							return Ok(json!(null));
+						}
+					},
+				};
+
+				Ok(json!({
+					"id": TaskID.to_string(),
+					"task": Task,
+				}))
+			})
 		},
 
-		// MainThreadTaskShape.$registerSupportedExecutions /
-		// $registerTaskSystem: no task-system registry in Mountain;
-		// acknowledge.
-		"registerSupportedExecutions" | "registerTaskSystem" => {
-			effect!(_run_time, { Ok(json!(null)) })
+		// MainThreadTaskShape.$registerSupportedExecutions(custom, shell,
+		// process): record which execution kinds the extension host supports.
+		"registerSupportedExecutions" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				State.TaskSupportedExecutions.Insert(
+					"flags".to_string(),
+					json!({
+						"custom": ValAt(&Parameters, 0),
+						"process": ValAt(&Parameters, 2),
+						"shell": ValAt(&Parameters, 1),
+					}),
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadTaskShape.$registerTaskSystem(key, info): store the task
+		// system description keyed by its scheme.
+		"registerTaskSystem" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				let Key = StringAt(&Parameters, 0);
+
+				if !Key.is_empty() {
+					State.TaskSystems.Insert(Key, ValAt(&Parameters, 1));
+				}
+
+				Ok(json!(null))
+			})
 		},
 
 		_ => None,

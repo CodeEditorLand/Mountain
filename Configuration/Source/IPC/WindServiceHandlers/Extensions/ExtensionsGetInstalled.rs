@@ -7,6 +7,13 @@
 //!   `ILocalExtension[]` (identifier, manifest with publisher/name/version
 //!   defaults, normalized location) and filters by type (0 System, 1 User, any
 //!   other value all).
+//! - `MUST` carry persisted install metadata onto the envelope:
+//!   `targetPlatform` (from the DTO/platform folder suffix, `"undefined"` when
+//!   universal), `preRelease`, `pinned`, `isApplicationScoped`,
+//!   `isMachineScoped`, `isWorkspaceScoped`, `hasPreReleaseVersion`,
+//!   `isPreReleaseVersion`, `publisherId`, `uuid`, `installedTimestamp`,
+//!   `source` and `validations`, with the persisted metadata store overriding
+//!   the scanned DTO fields.
 //! - `BumpScanGeneration() -> ()`: advances the scan generation, invalidating
 //!   every cached response.
 //! - `MUST` cache only non-empty responses, keyed by type filter and tagged
@@ -20,8 +27,8 @@
 //!
 //! - The 5 s wait does not guarantee the background scan finishes; an empty
 //!   result after the cap is returned and not cached.
-//! - Does not supply real size, publisher id or validation data; wrapper fields
-//!   are fixed defaults.
+//! - Does not supply a real `size`; it stays `0`. `updated`, `private` and
+//!   `forceAutoUpdate` are fixed defaults.
 
 use std::{
 	sync::{
@@ -183,6 +190,9 @@ pub async fn Fn(
 		}
 	}
 
+	let Persisted =
+		crate::ExtensionManagement::Enablement::Metadata::All();
+
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
 		.filter_map(|Manifest| {
@@ -260,29 +270,143 @@ pub async fn Fn(
 				_ => {},
 			}
 
-			Some(json!({
+			// Persisted metadata (`<FiddeeRoot>/extensions.metadata.json`)
+			// overrides the scanned DTO fields; the DTO itself already carries
+			// targetPlatform from the scanner/installer.
+			let Stored = Persisted
+				.get(&ID.to_lowercase())
+				.cloned()
+				.and_then(|Each| match Each {
+					Value::Object(Fields) => Some(Fields),
+
+					_ => None,
+				});
+
+			let Read_Bool = |Key:&str, Default:bool| -> bool {
+				Stored
+					.as_ref()
+					.and_then(|Fields| Fields.get(Key))
+					.and_then(Value::as_bool)
+					.or_else(|| Manifest.get(Key).and_then(Value::as_bool))
+					.unwrap_or(Default)
+			};
+
+			let Read_String = |Key:&str| -> Option<String> {
+				Stored
+					.as_ref()
+					.and_then(|Fields| Fields.get(Key))
+					.and_then(Value::as_str)
+					.or_else(|| Manifest.get(Key).and_then(Value::as_str))
+					.map(str::to_string)
+			};
+
+			let PreRelease = Read_Bool("preRelease", false);
+
+			let Pinned = Read_Bool("pinned", false);
+
+			let IsApplicationScoped =
+				Read_Bool("isApplicationScoped", false);
+
+			let IsMachineScoped = Read_Bool("isMachineScoped", false);
+
+			let IsWorkspaceScoped = Read_Bool("isWorkspaceScoped", false);
+
+			let HasPreReleaseVersion =
+				Read_Bool("hasPreReleaseVersion", false);
+
+			let IsPreReleaseVersion = Read_Bool("isPreReleaseVersion", false)
+				|| Manifest
+					.get("version")
+					.and_then(Value::as_str)
+					.map(
+						crate::ExtensionManagement::Gallery::Is_PreRelease,
+					)
+					.unwrap_or(false);
+
+			let TargetPlatform = Read_String("targetPlatform")
+				.filter(|Each| {
+					!Each.is_empty()
+						&& Each != "universal"
+						&& Each != "undefined"
+				})
+				.unwrap_or_else(|| "undefined".to_string());
+
+			let PublisherId = Stored
+				.as_ref()
+				.and_then(|Fields| Fields.get("publisherId"))
+				.cloned()
+				.or_else(|| Manifest.get("publisherId").cloned())
+				.unwrap_or(Value::Null);
+
+			let UUID = Read_String("uuid");
+
+			let InstalledTimestamp = Stored
+				.as_ref()
+				.and_then(|Fields| Fields.get("installedTimestamp"))
+				.and_then(Value::as_u64)
+				.or_else(|| {
+					Manifest
+						.get("installedTimestamp")
+						.and_then(Value::as_u64)
+				});
+
+			let Validations = Stored
+				.as_ref()
+				.and_then(|Fields| Fields.get("validations"))
+				.cloned()
+				.or_else(|| Manifest.get("validations").cloned())
+				.unwrap_or_else(|| json!([]));
+
+			let Source = Read_String("source").unwrap_or_else(|| {
+				if IsBuiltin {
+					"system".to_string()
+				} else {
+					"vsix".to_string()
+				}
+			});
+
+			let mut Identifier = json!({ "id": ID });
+
+			if let Some(UUID) = UUID {
+				if let Value::Object(ref mut Fields) = Identifier {
+					Fields.insert("uuid".to_string(), Value::String(UUID));
+				}
+			}
+
+			let mut Envelope = json!({
 				"forceAutoUpdate": false,
-				"hasPreReleaseVersion": false,
-				"identifier": { "id": ID },
-				"isApplicationScoped": false,
+				"hasPreReleaseVersion": HasPreReleaseVersion,
+				"identifier": Identifier,
+				"isApplicationScoped": IsApplicationScoped,
 				"isBuiltin": IsBuiltin,
-				"isMachineScoped": false,
-				"isPreReleaseVersion": false,
+				"isMachineScoped": IsMachineScoped,
+				"isPreReleaseVersion": IsPreReleaseVersion,
 				"isValid": true,
-				"isWorkspaceScoped": false,
+				"isWorkspaceScoped": IsWorkspaceScoped,
 				"location": Location,
 				"manifest": Manifest,
-				"pinned": false,
-				"preRelease": false,
+				"pinned": Pinned,
+				"preRelease": PreRelease,
 				"private": false,
-				"publisherId": null,
+				"publisherId": PublisherId,
 				"size": 0,
-				"source": if IsBuiltin { "system" } else { "vsix" },
-				"targetPlatform": "undefined",
+				"source": Source,
+				"targetPlatform": TargetPlatform,
 				"type": ExtensionType,
 				"updated": false,
-				"validations": [],
-			}))
+				"validations": Validations,
+			});
+
+			if let Some(Timestamp) = InstalledTimestamp {
+				if let Value::Object(ref mut Fields) = Envelope {
+					Fields.insert(
+						"installedTimestamp".to_string(),
+						json!(Timestamp),
+					);
+				}
+			}
+
+			Some(Envelope)
 		})
 		.collect();
 

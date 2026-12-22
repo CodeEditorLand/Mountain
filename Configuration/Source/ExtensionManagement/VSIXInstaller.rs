@@ -10,6 +10,16 @@
 //!   Extraction goes to a sibling staging directory and is swapped into place
 //!   only after the staged manifest parses; a failed extraction, manifest or
 //!   swap leaves the previous install intact (mechanism: staging + rename).
+//! - `InstallVSIX_WithPlatform(<VSIXPath>, <InstallRoot>, <TargetPlatform>)`:
+//!   the same install for a platform-specific VSIX. A concrete platform is
+//!   appended to the install directory
+//!   (`<publisher>.<name>-<version>-<targetPlatform>`) and stamped on the
+//!   returned description; `universal`/`undefined`/absent keep the plain
+//!   directory.
+//! - `Verify_SHA256(<Path>, <ExpectedHex>) -> Result<(), InstallError>`:
+//!   compares the SHA-256 of a VSIX file against an expected digest and fails
+//!   with `ChecksumMismatch` when they differ; an empty expected digest is a
+//!   no-op.
 //! - `UninstallExtension(<InstallDir>) -> Result<(), InstallError>`:
 //!   recursively deletes the install directory; `Ok` when already absent.
 //! - `ReadFullManifest(<VSIXPath>) -> Result<Value, InstallError>`: reads and
@@ -26,7 +36,11 @@
 //! ## Limits
 //!
 //! - Does not verify a VSIX signature or checksum, and does not resolve NLS
-//!   placeholders in the manifest.
+//!   placeholders in the manifest. `Verify_SHA256` is a hook the install
+//!   callers run when gallery metadata or an install request carries a digest;
+//!   `InstallVSIX` itself does not know the expected digest. Signature
+//!   verification is not implemented (no CMS/PKCS#7 verifier is available in
+//!   this crate's dependencies).
 //! - An existing install whose manifest parses is returned as-is without
 //!   comparing VSIX contents.
 //! - A crash between the staging rename and the backup cleanup can leave a
@@ -43,6 +57,7 @@ use std::{
 };
 
 use serde_json::Value;
+use sha2::{Digest as _, Sha256};
 use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
@@ -108,6 +123,10 @@ pub enum InstallError {
 	/// Filesystem operation failed during install.
 	#[error("Filesystem error during install: {0}")]
 	FilesystemIO(String),
+
+	/// The VSIX file's SHA-256 does not match the expected digest.
+	#[error("VSIX checksum mismatch: expected {Expected}, got {Actual}")]
+	ChecksumMismatch { Expected:String, Actual:String },
 }
 
 /// Monotonic suffix for staging/backup directory names.
@@ -171,6 +190,24 @@ pub fn InstallVSIX(
 
 	InstallRoot:&Path,
 ) -> Result<InstallOutcome, InstallError> {
+	InstallVSIX_WithPlatform(VSIXPath, InstallRoot, None)
+}
+
+/// Open `VSIXPath` and install its payload under `InstallRoot` for one target
+/// platform. See `InstallVSIX`; a concrete platform selects the
+/// `<publisher>.<name>-<version>-<platform>` directory and is stamped on the
+/// returned description.
+///
+/// # Errors
+///
+/// Same as `InstallVSIX`.
+pub fn InstallVSIX_WithPlatform(
+	VSIXPath:&Path,
+
+	InstallRoot:&Path,
+
+	TargetPlatform:Option<&str>,
+) -> Result<InstallOutcome, InstallError> {
 	M!(Guard(
 		VSIXPath.exists(),
 		InstallError::SourceMissing(VSIXPath.to_path_buf())
@@ -178,7 +215,20 @@ pub fn InstallVSIX(
 
 	let Facts = ReadManifestFacts(VSIXPath)?;
 
-	let Base = format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version);
+	let Platform = TargetPlatform
+		.and_then(Normalise_Platform)
+		.or_else(|| Platform_From_VSIX_Name(VSIXPath));
+
+	let Base = match &Platform {
+		Some(Platform) => format!(
+			"{}.{}-{}-{}",
+			Facts.Publisher, Facts.Name, Facts.Version, Platform
+		),
+
+		None => {
+			format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version)
+		},
+	};
 
 	let InstalledAt = InstallRoot.join(Base.as_str());
 
@@ -191,7 +241,10 @@ pub fn InstallVSIX(
 	// crash - BuildDescription will Err, and we fall through to re-extract.
 	if InstalledAt.exists() {
 		match BuildDescription(&InstalledAt) {
-			Ok(Description) => {
+			Ok(mut Description) => {
+				Description.TargetPlatform =
+					Platform.clone().or(Description.TargetPlatform);
+
 				// Retroactively heal exec bits on existing installs. Older
 				// VSIX installs predating the magic-number / bin-path
 				// promotion left native binaries (rust-analyzer's
@@ -280,7 +333,7 @@ pub fn InstallVSIX(
 		return Err(InstallError::FilesystemIO(Error.to_string()));
 	}
 
-	let Description = match BuildDescription(&InstalledAt) {
+	let mut Description = match BuildDescription(&InstalledAt) {
 		Ok(Description) => Description,
 
 		Err(Error) => {
@@ -295,6 +348,9 @@ pub fn InstallVSIX(
 			return Err(Error);
 		},
 	};
+
+	Description.TargetPlatform =
+		Platform.clone().or(Description.TargetPlatform);
 
 	if let Some(BackupPath) = &Backup {
 		if let Err(Error) = fs::remove_dir_all(BackupPath) {
@@ -349,6 +405,68 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 	);
 
 	Ok(())
+}
+
+/// Compares the SHA-256 of the file at `Path` with `Expected` (hex,
+/// case-insensitive). An empty expected digest is a no-op.
+///
+/// # Errors
+///
+/// Returns `InstallError::FilesystemIO` when the file cannot be read and
+/// `InstallError::ChecksumMismatch` when the digests differ.
+pub fn Verify_SHA256(Path:&Path, Expected:&str) -> Result<(), InstallError> {
+	let Expected = Expected.trim();
+
+	if Expected.is_empty() {
+		return Ok(());
+	}
+
+	let Bytes = fs::read(Path)
+		.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+
+	let Actual = hex::encode(Sha256::digest(&Bytes));
+
+	if !Actual.eq_ignore_ascii_case(Expected) {
+		return Err(InstallError::ChecksumMismatch {
+			Expected:Expected.to_string(),
+			Actual,
+		});
+	}
+
+	Ok(())
+}
+
+/// Normalises a requested target platform; `universal`, `undefined`, `unknown`
+/// and unsafe values mean a universal install (`None`).
+fn Normalise_Platform(Raw:&str) -> Option<String> {
+	let Text = Raw.trim().to_lowercase();
+
+	if Text.is_empty()
+		|| matches!(Text.as_str(), "universal" | "undefined" | "unknown")
+	{
+		return None;
+	}
+
+	if Text.len() > 64
+		|| !Text
+			.chars()
+			.all(|Character| Character.is_ascii_alphanumeric()
+				|| matches!(Character, '-' | '_' | '.'))
+	{
+		return None;
+	}
+
+	Some(Text)
+}
+
+/// The platform encoded in a gallery-cached VSIX file name
+/// (`<publisher>.<name>-<version>@<platform>.vsix`), when present.
+fn Platform_From_VSIX_Name(VSIXPath:&Path) -> Option<String> {
+	let Stem = VSIXPath.file_stem()?.to_str()?;
+
+	let (_, Platform) = Stem.rsplit_once('@')?;
+
+	Normalise_Platform(Platform)
 }
 
 // --- Internals ----------------------------------------------------------
@@ -773,6 +891,21 @@ fn BuildDescription(
 	}
 
 	Description.IsBuiltin = false;
+
+	if Description.TargetPlatform.is_none() {
+		Description.TargetPlatform = ManifestValue
+			.get("__metadata")
+			.and_then(|Metadata| Metadata.get("targetPlatform"))
+			.and_then(Value::as_str)
+			.and_then(Normalise_Platform);
+	}
+
+	if Description.InstalledTimestamp.is_none() {
+		Description.InstalledTimestamp = ManifestValue
+			.get("__metadata")
+			.and_then(|Metadata| Metadata.get("installedTimestamp"))
+			.and_then(Value::as_u64);
+	}
 
 	// The `let _ = &mut ManifestValue` binding is a no-op; it does not
 	// re-serialise anything.

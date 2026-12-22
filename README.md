@@ -136,7 +136,13 @@ writes into `Configuration/Source/Generated/`.
     Business logic is described as declarative, composable effects, executed by
     a central `ApplicationRunTime`. Every incoming request (from `Wind` 🍃,
     `Cocoon` 🦋, or internal triggers) maps to an effect that the runtime
-    executes with retry and timeout semantics.
+    executes with retry and timeout semantics. `Track` has 29 domains
+    (`MainThread` at index 28, `SCM` at 19, `Authentication` at 27); the
+    generated `EffectClaims` table has 649 rows (635 `Exact` + 14
+    `Prefix`/`Suffix`/`Gate`), `MainThread` owns 380 claims, and all 565
+    `MainThread` methods are covered (39 explicit `GenericRequest` routes + 526
+    `Track`-claimed). `LanguageFeatures::REGISTRATION` has 37 rows and
+    `MAIN_REGISTRATION` 35 rows.
 
 - **`gRPC`-Powered IPC.**
 
@@ -184,9 +190,11 @@ writes into `Configuration/Source/Generated/`.
     discovery, manifest parsing, enablement and VSIX installation for `VS Code`
     -compatible extensions. The `Gallery` client is platform-aware (selects the
     host/requested target platform and orders versions accordingly), VSIX
-    installation is atomic, enablement is scoped (global vs workspace), and
-    extension lock shapes are validated. It includes NLS (National Language
-    Support) resolution and default configuration merging.
+    installation is atomic, and enablement is scoped (global vs workspace).
+    `IPC/WindServiceHandlers/ExtensionLock` provides one exclusive
+    `extensionLock:acquire`/`release` lock per extension id across windows. It
+    includes NLS (National Language Support) resolution and default
+    configuration merging.
 
 - **Storage Scopes and Updates.**
 
@@ -194,8 +202,9 @@ writes into `Configuration/Source/Generated/`.
     debounced atomic writes and emits `sky://storage/changed`. The storage
     handlers keep the scope split (`StorageGet`/`StorageSet` workspace,
     `StorageDelete`/`StorageKeys` global, item/update calls resolve scope from
-    the request), expose `StorageIsUsed` for path-in-storage checks, and stage
-    multi-item updates before committing them.
+    the request), expose `StorageIsUsed` for path-in-storage checks, and apply
+    multi-item inserts/deletes to the resolved scope (queuing debounced writes;
+    no atomicity or ordering across entries).
 
 - **Providers and Workspace Trust.**
 
@@ -270,8 +279,9 @@ writes into `Configuration/Source/Generated/`.
     workbench commands are relay routes when `Capability/CommandRelay` is
     composed. At launch,
     `ProcessManagement/CocoonManagement/LaunchAndManageCocoonSideCar.rs` writes
-    `CocoonInitData.json` (workspace folders, extensions, environment paths) and
-    passes its path to Cocoon as `LAND_INIT_DATA_FILE`.
+    `CocoonInitData.json` (workspace folders, extensions, environment paths and
+    `landConfiguration` carrying configuration data/keys) and passes its path to
+    Cocoon as `LAND_INIT_DATA_FILE`.
 
 - **Parity Gates.**
 
@@ -286,6 +296,10 @@ writes into `Configuration/Source/Generated/`.
     `window/showWarningMessage`, `window/showErrorMessage`,
     `workspace/applyEdit` and `workspace/saveAll`). Generated `RPC.rs` matches
     `Vine`'s generated `RPC.rs`.
+    **Fidelity:** Water is the accurate generation pipeline (probes -> Tiles ->
+    exported representations); the manual method currently used - reading VS
+    Code source and porting it by hand while implementing Land - is the
+    faithful one.
     Mountain gates cover `RPC_Route_Gate`, `RPC_Dispatch`, `ProviderLookup` and
     `Boundary`. Builds/checks were not re-run in this documentation pass.
 
@@ -475,7 +489,7 @@ graph LR
 | Environment         | `Configuration/Source/Environment/`                   | Concrete provider traits: `FileSystemProvider`, `DocumentProvider`, `TerminalProvider`, `WebviewProvider`, `DebugProvider`, `TestProvider`, ... plus `MountainEnvironment` and `Utility`.                                  |
 | ExtensionManagement | `Configuration/Source/ExtensionManagement/`           | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                                                     |
 | FileSystem          | `Configuration/Source/FileSystem.rs`                  | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                                         |
-| IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (308 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`.                        |
+| IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (358 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`.                        |
 | ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement` (spawns the sidecar and writes `CocoonInitData.json` for `LAND_INIT_DATA_FILE`), `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                     |
 | RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`; under `Water_Generated` also `Dispatch`, `Gate` and `Family`. |
 | RunTime             | `Configuration/Source/RunTime/`                       | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                                          |
@@ -486,7 +500,7 @@ graph LR
 | Lower               | `Lower/`                                              | `Model!` projection → Rust tokens; refuses what it has no lowering for.                                                                                                                                                    |
 | Model               | `Model/`                                              | `Capabilities.md`, `Changes.md`, `Commands.md`, `Manifest.md`, `Rails.md`.                                                                                                                                                 |
 | Proto               | `Proto/Vine.proto`                                    | `MountainService` and `CocoonService` gRPC contract.                                                                                                                                                                       |
-| Test                | `Test/`                                               | Eight test targets: `Assembly`, `ProviderLookup`, `RPC_Dispatch`, `RPC_Route_Gate`, `Discard`, `OpenTextDocument`, `TileCohort`, `Boundary`.                                                                               |
+| Test                | `Test/`                                               | Sixteen test targets: `Assembly`, `Boundary`, `ChannelCoverage`, `ChannelServer`, `Discard`, `FeatureGates`, `FirstLaunch`, `Grove`, `OpenTextDocument`, `ProviderLookup`, `Route`, `RouteGenerated`, `RouteSmoke`, `RPC_Dispatch`, `RPC_Route_Gate`, `TileCohort`.                                                                               |
 | Entitlements        | `Entitlements.plist`                                  | macOS hardened-runtime entitlements referenced by `tauri.conf.json`.                                                                                                                                                       |
 
 ---

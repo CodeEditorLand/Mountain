@@ -12,6 +12,13 @@
 //!   `IsBuiltin` to zero values.
 //! - `MUST` serialise `Name`, `Version` and `Publisher` even when empty because
 //!   the renderer reads them unconditionally.
+//! - Discovery and installation metadata (`TargetPlatform`, `PreRelease`,
+//!   `Pinned`, `IsApplicationScoped`, `IsMachineScoped`, `IsWorkspaceScoped`,
+//!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherId`,
+//!   `UUID`, `Validations`) is carried on the same DTO so the scanner,
+//!   installer and `extensions:getInstalled` envelope share one persisted
+//!   record instead of synthesising defaults. `TargetPlatform` is `None` for a
+//!   universal install and `Some("win32-x64")`-style for a platform build.
 //! - `LocationOf`, `LocationPath` and `LocationURI` are the canonical readers
 //!   for `ExtensionLocation`: producers store a `file://` URL string, while
 //!   legacy `{ external }` / `{ href }` / `{ fsPath }` / `{ path }` objects are
@@ -216,6 +223,62 @@ pub struct ExtensionDescriptionStateDTO {
 		rename = "extensionPack"
 	)]
 	pub ExtensionPack:Option<Vec<String>>,
+
+	// --- Installation metadata ---
+	/// Target platform this install was built for (`win32-x64`,
+	/// `darwin-arm64`, ...). Absent means a universal/undefined install; the
+	/// workbench envelope reports absent as `"undefined"` (VS Code's
+	/// `TargetPlatform.UNDEFINED`).
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub TargetPlatform:Option<String>,
+
+	/// Whether the user selected the pre-release channel for this extension.
+	#[serde(default)]
+	pub PreRelease:bool,
+
+	/// Whether the extension is pinned in the Extensions view.
+	#[serde(default)]
+	pub Pinned:bool,
+
+	/// Whether the extension is scoped to the application profile.
+	#[serde(default)]
+	pub IsApplicationScoped:bool,
+
+	/// Whether the extension is scoped to the machine profile.
+	#[serde(default)]
+	pub IsMachineScoped:bool,
+
+	/// Whether the extension is scoped to the workspace.
+	#[serde(default)]
+	pub IsWorkspaceScoped:bool,
+
+	/// Whether the gallery publishes a pre-release version of this extension.
+	#[serde(default)]
+	pub HasPreReleaseVersion:bool,
+
+	/// Installation timestamp in milliseconds since the Unix epoch.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub InstalledTimestamp:Option<u64>,
+
+	/// Install source (`"vsix"`, `"gallery"`, `"system"`, ...).
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub Source:Option<String>,
+
+	/// Marketplace publisher id when known.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub PublisherId:Option<String>,
+
+	/// Canonical extension UUID when known.
+	#[serde(
+		default,
+		skip_serializing_if = "Option::is_none",
+		rename = "uuid"
+	)]
+	pub UUID:Option<String>,
+
+	/// Manifest validation results (`[[severity, message], ...]`) when known.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub Validations:Option<Value>,
 }
 
 impl ExtensionDescriptionStateDTO {
@@ -311,15 +374,25 @@ impl ExtensionDescriptionStateDTO {
 
 			ExtensionPack:None,
 
+			HasPreReleaseVersion:false,
+
 			Homepage:None,
 
 			Icon:None,
 
 			Identifier,
 
+			InstalledTimestamp:None,
+
+			IsApplicationScoped:false,
+
 			IsBuiltin:false,
 
+			IsMachineScoped:false,
+
 			IsUnderDevelopment:false,
+
+			IsWorkspaceScoped:false,
 
 			Keywords:None,
 
@@ -331,9 +404,23 @@ impl ExtensionDescriptionStateDTO {
 
 			Name:Name.clone(),
 
+			Pinned:false,
+
+			PreRelease:false,
+
+			PublisherId:None,
+
 			Publisher:Publisher.clone(),
 
 			Repository:None,
+
+			Source:None,
+
+			TargetPlatform:None,
+
+			UUID:None,
+
+			Validations:None,
 
 			Version:Version.clone(),
 		};

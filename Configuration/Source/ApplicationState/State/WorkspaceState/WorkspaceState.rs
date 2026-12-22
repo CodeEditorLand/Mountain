@@ -26,7 +26,8 @@
 //!
 //! - In-memory only: nothing is persisted and no change event is emitted here;
 //!   callers own downstream events such as `$deltaWorkSpaceFolders` and
-//!   `onDidChangeWorkspaceFolders`.
+//!   `onDidChangeWorkspaceFolders`. Persistence and hydration of the trust
+//!   decision are owned by `Environment::WorkspaceProvider`.
 //! - The trust flag uses `Relaxed` atomic ordering and provides no ordering
 //!   with other memory.
 //! - Getters clone the value out of the lock (`GetWorkSpaceFolders`,

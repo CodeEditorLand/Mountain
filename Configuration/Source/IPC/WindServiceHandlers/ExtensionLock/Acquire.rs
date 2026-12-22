@@ -9,6 +9,9 @@
 //!   desktop main-process proxy shape `[windowId, requestId, extensionId]`
 //!   (VS Code's `ProxyChannel.toService` prepends the window context to the
 //!   method arguments) (mechanism: `Request_Pair`).
+//! - `Release_Window(<windowId>)`: releases every lock and waiter owned by one
+//!   window; the Binary window-close lifecycle calls it so a closed window
+//!   cannot keep an extension lock forever.
 //! - `MUST NOT` allow two concurrent holders for one extension id (mechanism:
 //!   `Table::Held` stores one request id).
 //! - `MUST` remove a dropped waiter and release a lock granted but never
@@ -28,24 +31,40 @@
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
 
-use super::Table::{DropState, ExtensionState, GrantNext, Map, Waiter};
+use super::Table::{
+	DropState, ExtensionState, GrantNext, Map, Release_Window as
+	Release_Window_Entries, Waiter,
+};
 
-/// Reads `(requestId, extensionId)` from either `[requestId, extensionId]` or
-/// the proxy shape `[windowId, requestId, extensionId]`.
-fn Request_Pair(Arguments:&[Value]) -> Option<(&str, &str)> {
-	let (Request_Index, Extension_Index) = match Arguments.first() {
-		Some(Value::String(_)) => (0, 1),
+/// Reads `(windowId, requestId, extensionId)` from either
+/// `[requestId, extensionId]` or the proxy shape
+/// `[windowId, requestId, extensionId]`.
+fn Request_Triple(
+	Arguments:&[Value],
+) -> Option<(Option<String>, &str, &str)> {
+	let (WindowID, Request_Index, Extension_Index) = match Arguments.first() {
+		Some(Value::String(_)) => (None, 0, 1),
 
-		Some(_) if Arguments.len() >= 3 => (1, 2),
+		Some(First) if Arguments.len() >= 3 => {
+			let WindowID = match First {
+				Value::String(Text) => Some(Text.clone()),
 
-		_ => (0, 1),
+				Value::Number(Number) => Some(Number.to_string()),
+
+				_ => None,
+			};
+
+			(WindowID, 1, 2)
+		},
+
+		_ => (None, 0, 1),
 	};
 
 	let RequestID = Arguments.get(Request_Index).and_then(Value::as_str)?;
 
 	let ExtensionID = Arguments.get(Extension_Index).and_then(Value::as_str)?;
 
-	Some((RequestID, ExtensionID))
+	Some((WindowID, RequestID, ExtensionID))
 }
 
 /// Removes a queued waiter on drop and releases a lock that was granted but
@@ -75,6 +94,8 @@ impl Drop for Guard {
 			if State.Held.as_deref() == Some(self.RequestID.as_str()) {
 				State.Held = None;
 
+				State.HeldWindow = None;
+
 				GrantNext(State);
 			}
 		}
@@ -90,10 +111,12 @@ impl Drop for Guard {
 /// Returns a parameter error when `requestId` or `extensionId` is missing or
 /// not a string, or when the waiter's channel is closed.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let (RequestID, ExtensionID) = match Request_Pair(&Arguments) {
-		Some((RequestID, ExtensionID)) => {
-			(RequestID.to_string(), ExtensionID.to_string())
-		},
+	let (WindowID, RequestID, ExtensionID) = match Request_Triple(&Arguments) {
+		Some((WindowID, RequestID, ExtensionID)) => (
+			WindowID,
+			RequestID.to_string(),
+			ExtensionID.to_string(),
+		),
 
 		None => {
 			return Err(
@@ -114,6 +137,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if State.Held.is_none() {
 			State.Held = Some(RequestID.clone());
 
+			State.HeldWindow = WindowID.clone();
+
 			return Store::Discard::Ack(Store::Discard::Reason::New(
 				"ExtensionLock:Acquire",
 			));
@@ -121,7 +146,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		let (Sender, Receiver) = oneshot::channel();
 
-		State.Waiters.push_back(Waiter { RequestID:RequestID.clone(), Sender });
+		State.Waiters.push_back(Waiter {
+			RequestID:RequestID.clone(),
+			WindowID:WindowID.clone(),
+			Sender,
+		});
 
 		Receiver
 	};
@@ -143,6 +172,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Err("extension lock request was cancelled".to_string())
 		},
 	}
+}
+
+/// Releases every lock and waiter owned by one window.
+pub fn Release_Window(WindowID:&str) {
+	let mut Table = Map().lock();
+
+	Release_Window_Entries(&mut Table, WindowID);
 }
 
 #[cfg(test)]

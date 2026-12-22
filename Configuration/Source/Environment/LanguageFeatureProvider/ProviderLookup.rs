@@ -19,6 +19,9 @@
 //!   `Override::Surfaces::SURFACES` first under `Water_Override`). `Native` and
 //!   `Handle` dispatch through `Generated::Index::Contract::Registry::{Native,
 //!   Handle}`.
+//! - Under `Water_Override`, a row whose `Provider` is `"Relay"` dispatches
+//!   through `crate::Relay::Handle(Surface, Args)` and falls back to
+//!   `Err("Relay:<Surface>")` when no relay route handles the surface.
 //!
 //! ## Limits
 //!
@@ -131,7 +134,13 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 		return match Row.Provider {
 			"Native" => Native(Surface, Args),
 
-			"Relay" => Err(format!("Relay:{}", Surface)),
+			"Relay" => {
+				match crate::Relay::Handle(Surface, Args) {
+					Some(Result) => Result,
+
+					None => Err(format!("Relay:{}", Surface)),
+				}
+			},
 
 			"Discard" => Ok(String::new()),
 

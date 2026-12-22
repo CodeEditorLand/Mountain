@@ -6,13 +6,28 @@
 //!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `RevealWebviewPanel`,
 //!   `SetWebviewOptions`, `SetWebviewHTML` and `PostMessageToWebview` to the
 //!   private `Configuration`, `Lifecycle` and `Messaging` submodules.
+//! - `MUST` cache the last HTML per `(extension, view type)` pair in the
+//!   bounded process-wide `Cache` submodule so a newly created panel of the
+//!   same kind can paint its last content immediately; `SetWebviewHTML`
+//!   refreshes the cache and `CreateWebviewPanel` re-serves it.
+//! - `MUST` classify the active color theme through the `Theme` submodule and
+//!   include the theme kind in the initial webview state; a theme lookup
+//!   failure falls back to dark.
+//! - `RegisterWebviewViewProvider` and `UnregisterWebviewViewProvider` emit
+//!   `sky://webview/registerView` / `sky://webview/unregisterView` with the
+//!   view id, options, provider handle and sidecar; `RegisterWebviewPanelSerializer`
+//!   emits `sky://webview/registerSerializer` with the view type, provider
+//!   handle and sidecar. An emit failure propagates as `IPCError`.
 //! - `MUST NOT` implement webview behaviour in this file; child errors
 //!   propagate as `Error_Common::Enum`.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level beyond delegation: the children own validation,
-//!   state and events.
+//! - Nothing at this level beyond delegation and the three registration
+//!   events: the children own validation, state, caching, theming and events.
+//! - View-provider and serializer registration is event-only here: no
+//!   Mountain-side registry is kept, so unregistering an unknown view id is a
+//!   successful emit rather than an error.
 //! - The private `WebviewMessageContext` declared here is not used by the trait
 //!   impl; `Messaging.rs` declares its own.
 
@@ -20,11 +35,13 @@ use std::collections::HashMap;
 
 use Common::{
 	Error::Common as Error_Common,
+	IPC::SkyEvent,
 	Webview,
 	Webview::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::Value;
+use tauri::Emitter;
 
 use super::MountainEnvironment::MountainEnvironment;
 
@@ -41,13 +58,16 @@ pub mod WebviewMessage;
 // trait impl below.
 mod Configuration;
 
+mod Cache;
+
 mod Lifecycle;
 
 mod Messaging;
 
-// TODO: content caching for faster reloads, theming (dark/light auto),
-// custom protocols, screenshot/thumbnail generation, performance monitoring
-// (CPU/memory), webview clustering, state snapshots for debugging,
+mod Theme;
+
+// TODO: custom protocols, screenshot/thumbnail generation, performance
+// monitoring (CPU/memory), webview clustering, state snapshots for debugging,
 // accessibility audit, pause-when-hidden, resource preloading, offline mode
 // (service workers), session migration, debugging tools. Create, dispose,
 // reveal, set-options, set-html and post-message emit OTLP spans.
@@ -147,5 +167,89 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		message:Value,
 	) -> Result<bool, Error_Common::Enum> {
 		Messaging::PostMessageToWebviewImpl(self, handle, message).await
+	}
+
+	/// Registers a webview panel serializer by emitting
+	/// `sky://webview/registerSerializer`.
+	async fn RegisterWebviewPanelSerializer(
+		&self,
+
+		ViewType:String,
+
+		ProviderHandle:u32,
+
+		SideCarIdentifier:String,
+	) -> Result<(), Error_Common::Enum> {
+		self.ApplicationHandle
+			.emit::<Value>(
+				SkyEvent::Enum::WebviewRegisterSerializer.AsStr(),
+				serde_json::json!({
+					"providerHandle": ProviderHandle,
+					"sidecar": SideCarIdentifier,
+					"viewType": ViewType,
+				}),
+			)
+			.map_err(|Error| Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit webview serializer registration: {}",
+					Error
+				),
+			})
+	}
+
+	/// Registers a webview view provider by emitting
+	/// `sky://webview/registerView`.
+	async fn RegisterWebviewViewProvider(
+		&self,
+
+		ViewID:String,
+
+		ProviderHandle:u32,
+
+		SideCarIdentifier:String,
+
+		Options:Option<Value>,
+	) -> Result<(), Error_Common::Enum> {
+		self.ApplicationHandle
+			.emit::<Value>(
+				SkyEvent::Enum::WebviewRegisterView.AsStr(),
+				serde_json::json!({
+					"handle": ViewID.clone(),
+					"options": Options,
+					"providerHandle": ProviderHandle,
+					"sidecar": SideCarIdentifier,
+					"viewId": ViewID.clone(),
+					"viewType": ViewID,
+				}),
+			)
+			.map_err(|Error| Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit webview view registration: {}",
+					Error
+				),
+			})
+	}
+
+	/// Removes a webview view provider by emitting
+	/// `sky://webview/unregisterView`.
+	async fn UnregisterWebviewViewProvider(
+		&self,
+
+		ViewID:String,
+	) -> Result<(), Error_Common::Enum> {
+		self.ApplicationHandle
+			.emit::<Value>(
+				SkyEvent::Enum::WebviewUnregisterView.AsStr(),
+				serde_json::json!({
+					"handle": ViewID.clone(),
+					"viewId": ViewID,
+				}),
+			)
+			.map_err(|Error| Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit webview view unregistration: {}",
+					Error
+				),
+			})
 	}
 }

@@ -7,7 +7,8 @@
 //!   `{ id }`, or an `ILocalExtension` envelope with `identifier.id`, also
 //!   wrapped in `{ extension }`), drops its registry entry, bumps the
 //!   `getInstalled` scan generation, notifies Cocoon of the removal, emits
-//!   `sky://extensions/uninstalled` and answers `true`.
+//!   `sky://extensions/uninstalled`, drops any persisted extension metadata
+//!   (`pinned`, `preRelease`, ...) for the identifier and answers `true`.
 //! - The directory is read through `ExtensionDescriptionStateDTO::LocationPath`,
 //!   which accepts the canonical `file://` URL string and legacy
 //!   `{ path }`/`{ external }` objects on every platform.
@@ -121,6 +122,14 @@ pub async fn Fn(
 		.unwrap_or(Value::Null);
 
 	Scanned.Remove(&Registry_Key);
+
+	// Drop persisted metadata so a later install of the same identifier does
+	// not inherit stale pinned/preRelease/targetPlatform state.
+	crate::ExtensionManagement::Enablement::Metadata::Remove(&Identifier);
+
+	if Registry_Key != Identifier {
+		crate::ExtensionManagement::Enablement::Metadata::Remove(&Registry_Key);
+	}
 
 	// Invalidate the cached `extensions:getInstalled` responses so the next
 	// read no longer lists the removed extension.
