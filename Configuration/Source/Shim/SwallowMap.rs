@@ -102,13 +102,9 @@ static Rules:&[Rule] = &[
 		Target:RedirectTarget::Cocoon,
 	},
 	// ── 🔵 Search ──
-	Rule {
-		action:SwallowAction::Swallow,
-
-		pattern:"search:",
-
-		Target:RedirectTarget::Mountain,
-	},
+	// `search:*` is deliberately NOT swallowed: the NativeBus ack returns
+	// empty results, so the method must reach `SearchRouter` ->
+	// `FindInFiles`/`FindFiles` (which serve the renderer's search provider).
 	// ── 🔵 Terminal ──
 	Rule {
 		action:SwallowAction::Swallow,
