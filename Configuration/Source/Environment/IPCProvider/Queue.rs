@@ -29,6 +29,7 @@ use std::{
 };
 
 use serde_json::Value;
+
 use Vine::Client;
 
 use crate::dev_log;
@@ -42,6 +43,7 @@ const WaitBudgetMilliseconds:u64 = 10_000;
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
 struct Entry {
+
 	/// Pending `(method, parameters)` notifications in FIFO order.
 	Queue:VecDeque<(String, Value)>,
 
@@ -51,6 +53,7 @@ struct Entry {
 
 /// Returns the process-wide per-sidecar queue map.
 fn State() -> &'static Mutex<HashMap<String, Entry>> {
+
 	static Queues:OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
 
 	Queues.get_or_init(|| Mutex::new(HashMap::new()))
@@ -65,6 +68,7 @@ pub fn Enqueue(
 
 	Parameters:Value,
 ) -> usize {
+
 	let (Depth, ShouldFlush) = match State().lock() {
 		Ok(mut Guard) => {
 			let Entry = Guard.entry(SideCarIdentifier.to_string()).or_default();
@@ -74,9 +78,11 @@ pub fn Enqueue(
 
 				dev_log!(
 					"ipc",
+
 					"warn: offline queue for '{}' is full ({}); dropped \
 					 oldest notification",
 					SideCarIdentifier,
+
 					Capacity
 				);
 			}
@@ -109,6 +115,7 @@ pub fn Enqueue(
 /// Pops the next queued notification; clears the flusher flag when the queue
 /// runs empty (same lock, so a concurrent `Enqueue` cannot be lost).
 fn PopFront(SideCarIdentifier:&str) -> Option<(String, Value)> {
+
 	let mut Guard = match State().lock() {
 		Ok(Guard) => Guard,
 
@@ -133,6 +140,7 @@ fn PopFront(SideCarIdentifier:&str) -> Option<(String, Value)> {
 /// Drops every queued notification for the sidecar and clears its entry;
 /// returns how many were dropped.
 fn DropQueue(SideCarIdentifier:&str) -> usize {
+
 	let mut Guard = match State().lock() {
 		Ok(Guard) => Guard,
 
@@ -150,8 +158,10 @@ fn DropQueue(SideCarIdentifier:&str) -> usize {
 
 /// Waits for the sidecar connection, then drains the queue in order.
 async fn Flush(SideCarIdentifier:String) {
+
 	if !Client::WaitForClientConnection::Fn(
 		&SideCarIdentifier,
+
 		WaitBudgetMilliseconds,
 	)
 	.await
@@ -161,10 +171,13 @@ async fn Flush(SideCarIdentifier:String) {
 		if Dropped > 0 {
 			dev_log!(
 				"ipc",
+
 				"warn: sidecar '{}' did not connect within {} ms; dropped {} \
 				 queued notification(s)",
 				SideCarIdentifier,
+
 				WaitBudgetMilliseconds,
+
 				Dropped
 			);
 		}
@@ -181,7 +194,9 @@ async fn Flush(SideCarIdentifier:String) {
 			Some((Method, Parameters)) => {
 				match Client::SendNotification::Fn(
 					SideCarIdentifier.clone(),
+
 					Method.clone(),
+
 					Parameters,
 				)
 				.await
@@ -191,9 +206,13 @@ async fn Flush(SideCarIdentifier:String) {
 					Err(Error) => {
 						dev_log!(
 							"ipc",
+
 							"warn: queued notification '{}' to '{}' failed: {}",
+
 							Method,
+
 							SideCarIdentifier,
+
 							Error
 						);
 					},

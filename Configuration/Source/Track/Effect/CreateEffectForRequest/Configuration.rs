@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true only for `config.get`, `config.update`,
-//!   `Configuration.Inspect` and `Configuration.Update`.
+//! - `Matches(&str) -> bool`: true for `config.get`, `config.update`,
+//!   `Configuration.Inspect`, `Configuration.Update` and the MainThread
+//!   configuration methods `updateConfigurationOption` and
+//!   `removeConfigurationOption`.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods.
 //! - A successful update MUST emit `sky://configuration/changed` and notify
@@ -22,6 +24,7 @@
 /// Returns `true` when `MethodName` is `config.get`, `config.update`,
 /// `Configuration.Inspect` or `Configuration.Update`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Configuration").contains(&MethodName)
 }
 
@@ -34,7 +37,9 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -69,6 +74,7 @@ async fn UpdateConfigurationValueAndNotify(
 
 	log_prefix:&str,
 ) -> Result<Value, String> {
+
 	use tauri::Emitter;
 
 	let provider:Arc<dyn Configuration::Provider::Trait> =
@@ -91,12 +97,16 @@ async fn UpdateConfigurationValueAndNotify(
 			.ApplicationHandle
 			.clone()
 			.emit("sky://configuration/changed", Payload.clone())
+
 		{
 			Err(Error) => {
 				dev_log!(
 					"config",
+
 					"warn: [{}] sky://configuration/changed emit failed: {}",
+
 					log_prefix,
+
 					Error
 				);
 			},
@@ -112,7 +122,9 @@ async fn UpdateConfigurationValueAndNotify(
 		}
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
+
 			"configuration.change".to_string(),
+
 			Payload,
 		)
 		.await
@@ -120,9 +132,11 @@ async fn UpdateConfigurationValueAndNotify(
 			Err(Error) => {
 				dev_log!(
 					"config",
+
 					"warn: [{}] Cocoon configuration.change notification \
 					 failed: {}",
 					log_prefix,
+
 					Error
 				);
 			},
@@ -146,6 +160,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"config.get" => {
 			effect!(run_time, {
@@ -200,9 +215,13 @@ pub fn CreateEffect<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
+
 					Key,
+
 					Value_,
+
 					Target,
+
 					"config.update",
 				)
 				.await
@@ -242,10 +261,72 @@ pub fn CreateEffect<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
+
 					key,
+
 					value,
+
 					Target,
+
 					"Configuration.Update",
+				)
+				.await
+			})
+		},
+
+		// MainThreadConfigurationShape.$updateConfigurationOption: positional
+		// `[target, key, value, overrides, scopeToLanguage]`. The public
+		// ConfigurationTarget numbering is 1=Global, 2=Workspace,
+		// 3=WorkspaceFolder (see Common Configuration DTO Target::Mapping).
+		"updateConfigurationOption" | "$updateConfigurationOption" => {
+			effect!(run_time, {
+				let Target = match Parameters.get(0).and_then(Value::as_u64) {
+					Some(2) => Target::Enum::Workspace,
+					Some(3) => Target::Enum::WorkspaceFolder,
+					_ => Target::Enum::User,
+				};
+
+				let key = StringAt(&Parameters, 1);
+
+				let value = ValAt(&Parameters, 2);
+
+				UpdateConfigurationValueAndNotify(
+					run_time,
+
+					key,
+
+					value,
+
+					Target,
+
+					"updateConfigurationOption",
+				)
+				.await
+			})
+		},
+
+		// MainThreadConfigurationShape.$removeConfigurationOption: a null
+		// value removes the key in the provider.
+		"removeConfigurationOption" | "$removeConfigurationOption" => {
+			effect!(run_time, {
+				let Target = match Parameters.get(0).and_then(Value::as_u64) {
+					Some(2) => Target::Enum::Workspace,
+					Some(3) => Target::Enum::WorkspaceFolder,
+					_ => Target::Enum::User,
+				};
+
+				let key = StringAt(&Parameters, 1);
+
+				UpdateConfigurationValueAndNotify(
+					run_time,
+
+					key,
+
+					Value::Null,
+
+					Target,
+
+					"removeConfigurationOption",
 				)
 				.await
 			})

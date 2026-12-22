@@ -34,6 +34,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Binding = RunTime
 		.Environment
 		.ApplicationState

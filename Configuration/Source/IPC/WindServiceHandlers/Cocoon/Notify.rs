@@ -26,6 +26,7 @@ use serde_json::Value;
 /// Returns an error when slot 0 is missing or is not a string; send failures
 /// are logged only.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	dev_log!("ipc", "cocoon:notify method={:?}", Arguments.first());
 
 	match Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string()) {
@@ -36,7 +37,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(Method) => {
 			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
+
 				Method.clone(),
+
 				(Arguments)
 					.get(1)
 					.cloned()
@@ -47,8 +50,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				Err(Error) => {
 					dev_log!(
 						"ipc",
+
 						"warn: [cocoon:notify] {} failed: {:?}",
+
 						Method,
+
 						Error
 					);
 				},

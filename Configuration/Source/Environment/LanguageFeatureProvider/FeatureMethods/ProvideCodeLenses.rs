@@ -19,7 +19,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides code lenses for the document through the matching `CodeLens`
@@ -33,10 +35,14 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	super::Forward::Request(
 		Environment,
+
 		ProviderType::Enum::CodeLens,
+
 		&document_uri,
+
 		vec![json!({ "external": document_uri.to_string(), "$mid": 1 })],
 	)
 	.await

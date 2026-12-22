@@ -18,9 +18,13 @@
 //!   default empty response.
 //! - Formatting options are fixed and ignore any client-provided options.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	ProvideDocumentFormattingRequest,
 	ProvideDocumentFormattingResponse,
@@ -39,6 +43,7 @@ pub async fn Fn(
 
 	Request:ProvideDocumentFormattingRequest,
 ) -> Result<Response<ProvideDocumentFormattingResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing document formatting");
 
 	let Forward = Service.Environment.ProvideDocumentFormattingEdits(
@@ -46,6 +51,7 @@ pub async fn Fn(
 			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 		)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+
 		json!({ "insertSpaces": true, "tabSize": 4 }),
 	);
 
@@ -70,6 +76,7 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"Document formatting failed: {}",
+
 				Error
 			)))
 		},

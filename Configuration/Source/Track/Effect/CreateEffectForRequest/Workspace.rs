@@ -3,9 +3,18 @@
 //! ## Contract
 //!
 //! - `Matches(&str) -> bool`: returns true for `applyEdit`, `showTextDocument`,
-//!   `$updateWorkspaceFolders`, `Workspace.RequestResourceTrust`,
-//!   `Workspace.IsResourceTrusted`, `Workspace.Save`, `Workspace.SaveAs`,
-//!   `saveAll` and `Workspace.SaveAll`.
+//!   `window.showTextDocument`, `window.revealRange`, `$updateWorkspaceFolders`,
+//!   `updateWorkspaceFolders`, `Workspace.UpdateWorkspaceFolders`,
+//!   `getWorkspaceFolderLocations`, `Workspace.GetWorkspaceFolderLocations`,
+//!   `Workspace.RequestResourceTrust`, `Workspace.IsResourceTrusted`,
+//!   `requestResourceTrust`, `isResourceTrusted`,
+//!   `Workspace.RequestWorkspaceTrust`, `requestWorkspaceTrust`,
+//!   `Workspace.Save`, `Workspace.SaveAs`, `save`, `saveAll`,
+//!   `Workspace.SaveAll`, the MainThread workspace methods `checkExists`,
+//!   `loadCertificates`, `lookupAuthorization`,
+//!   `lookupKerberosAuthorization`, `resolveProxy`, `resolveDecoding`,
+//!   `resolveEncoding`, `validateDetectedEncoding` and the canonical-URI /
+//!   edit-session-identity provider registrations.
 //! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for a matched method and returns `None`
 //!   otherwise.
@@ -24,8 +33,6 @@
 //! ## Limits
 //!
 //! - Does not query OS resource trust; the trust methods are unconditional.
-//! - Does not reach `window.revealRange`: `Matches` does not include it, so its
-//!   `CreateEffect` arm is unreachable through the dispatcher.
 //! - Does not fire `document.willSave` or `$acceptModelSaved` for
 //!   `Workspace.SaveAs`.
 //! - Does not return a full `TextEditor` from `showTextDocument`; Sky resolves
@@ -37,12 +44,16 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Workspace").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
+use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -50,6 +61,8 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			ArrayUnwrap,
+			StringAt,
+			StripFileURI,
 			URIFromParams,
 		},
 		MappedEffectType::MappedEffect,
@@ -67,6 +80,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"applyEdit" => {
 			effect!(run_time, {
@@ -95,7 +109,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"showTextDocument" => {
+		"showTextDocument" | "window.showTextDocument" => {
 			// Pre-clone the payload so it can be moved into the async closure.
 			let ShowDocumentPayload = if Parameters.is_array() {
 				M!(Parameters |> Key(0) |> Clone |> Null)
@@ -159,11 +173,48 @@ pub fn CreateEffect<R:Runtime>(
 		// `await workspace.isResourceTrusted(uri)` before constructing the
 		// Repository. Returns an unconditional `true`; no per-OS trust query
 		// is performed.
-		"Workspace.RequestResourceTrust" | "Workspace.IsResourceTrusted" => {
+		"Workspace.RequestResourceTrust"
+		| "Workspace.IsResourceTrusted"
+		| "requestResourceTrust"
+		| "isResourceTrusted" => {
 			effect!(_run_time, { Ok(json!({ "trusted": true })) })
 		},
 
-		"$updateWorkspaceFolders" => {
+		// MainThreadWorkspaceShape.$requestWorkspaceTrust.
+		"Workspace.RequestWorkspaceTrust" | "requestWorkspaceTrust" => {
+			effect!(_run_time, { Ok(json!(true)) })
+		},
+
+		// MainThreadWorkspaceShape.$getWorkspaceFolderLocations: the main
+		// thread asks for the current folder locations. The effect returns
+		// the snapshot from ApplicationState.
+		"Workspace.GetWorkspaceFolderLocations"
+		| "getWorkspaceFolderLocations" => {
+			effect!(run_time, {
+				let Folders = run_time
+					.Environment
+					.ApplicationState
+					.Workspace
+					.GetWorkSpaceFolders();
+
+				let Snapshot:Vec<Value> = Folders
+					.iter()
+					.map(|Folder| {
+						json!({
+							"index": Folder.Index,
+							"name": Folder.Name,
+							"uri": Folder.URI.to_string(),
+						})
+					})
+					.collect();
+
+				Ok(json!(Snapshot))
+			})
+		},
+
+		"$updateWorkspaceFolders"
+		| "updateWorkspaceFolders"
+		| "Workspace.UpdateWorkspaceFolders" => {
 			effect!(run_time, {
 				let Payload = ArrayUnwrap(&Parameters);
 
@@ -260,7 +311,7 @@ pub fn CreateEffect<R:Runtime>(
 		// workbench's `ITextFileService.save(uri)` can flush the dirty working
 		// copy to disk. Returns the URI on success so the caller can confirm
 		// the file was saved.
-		"Workspace.Save" => {
+		"Workspace.Save" | "save" => {
 			effect!(run_time, {
 				let URIVal = URIFromParams(&Parameters);
 
@@ -277,9 +328,12 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
+
 					crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"document.willSave".to_string(),
+
 						WillSavePayload,
 					),
 				)
@@ -313,7 +367,9 @@ pub fn CreateEffect<R:Runtime>(
 				// fires for extension-triggered saves (format-on-save, etc.).
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$acceptModelSaved".to_string(),
+
 					serde_json::json!({ "uri": URIVal }),
 				)
 				.await;
@@ -369,6 +425,151 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				}
 			})
+		},
+
+		// MainThreadWorkspaceShape.$checkExists(folders, includes, token):
+		// probe the supplied folder/include paths through the filesystem
+		// reader. True when any requested folder or include path exists.
+		"checkExists" => {
+			effect!(run_time, {
+				let reader:Arc<dyn Reader::Trait> =
+					run_time.Environment.Require();
+
+				let Folders = Parameters
+					.get(0)
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default();
+
+				let Includes:Vec<String> = Parameters
+					.get(1)
+					.and_then(Value::as_array)
+					.map(|Items| {
+						Items
+							.iter()
+							.filter_map(Value::as_str)
+							.map(str::to_string)
+							.collect()
+					})
+					.unwrap_or_default();
+
+				for Folder in Folders {
+					let FolderText = match Folder {
+						Value::String(Text) => Text,
+
+						Value::Object(Object) => Object
+							.get("external")
+							.or_else(|| Object.get("value"))
+							.or_else(|| Object.get("path"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+
+						_ => String::new(),
+					};
+
+					if FolderText.is_empty() {
+						continue;
+					}
+
+					let Root = StripFileURI(&FolderText);
+
+					let Candidates:Vec<std::path::PathBuf> = match Includes
+						.is_empty()
+
+					{
+						true => vec![Root],
+
+						false => Includes
+							.iter()
+							.map(|Include| Root.join(Include))
+							.collect(),
+					};
+
+					for Candidate in Candidates {
+						if reader.StatFile(&Candidate).await.is_ok() {
+							return Ok(json!(true));
+						}
+					}
+				}
+
+				Ok(json!(false))
+			})
+		},
+
+		// MainThreadWorkspaceShape.$loadCertificates(): no certificate store.
+		"loadCertificates" => {
+			effect!(_run_time, { Ok(json!([])) })
+		},
+
+		// MainThreadWorkspaceShape.$lookupAuthorization /
+		// $lookupKerberosAuthorization: no credential broker.
+		"lookupAuthorization" | "lookupKerberosAuthorization" => {
+			effect!(_run_time, { Ok(json!(null)) })
+		},
+
+		// MainThreadWorkspaceShape.$resolveProxy(url): no proxy resolver.
+		"resolveProxy" => {
+			effect!(_run_time, { Ok(json!(null)) })
+		},
+
+		// MainThreadWorkspaceShape encoding queries: report the caller's
+		// requested encoding (or UTF-8) without probing the file bytes.
+		"resolveDecoding" => {
+			effect!(_run_time, {
+				let Encoding = Parameters
+					.get(1)
+					.and_then(|Options| Options.get("encoding"))
+					.and_then(Value::as_str)
+					.unwrap_or("utf8")
+					.to_string();
+
+				Ok(json!({
+					"candidateGuessEncodings": [],
+					"guessEncoding": false,
+					"preferredEncoding": Encoding,
+				}))
+			})
+		},
+
+		"resolveEncoding" => {
+			effect!(_run_time, {
+				let Encoding = Parameters
+					.get(1)
+					.and_then(|Options| Options.get("encoding"))
+					.and_then(Value::as_str)
+					.unwrap_or("utf8")
+					.to_string();
+
+				Ok(json!({ "addBOM": false, "encoding": Encoding }))
+			})
+		},
+
+		"validateDetectedEncoding" => {
+			effect!(_run_time, {
+				let Requested = Parameters
+					.get(2)
+					.and_then(|Options| Options.get("encoding"))
+					.and_then(Value::as_str)
+					.map(str::to_string);
+
+				let Detected = StringAt(&Parameters, 1);
+
+				Ok(json!(Requested.unwrap_or_else(|| match Detected.is_empty() {
+					true => "utf8".to_string(),
+
+					false => Detected,
+				})))
+			})
+		},
+
+		// MainThreadWorkspaceShape canonical-URI and edit-session-identity
+		// provider registrations: no registry in Mountain; acknowledge.
+		"registerCanonicalUriProvider"
+		| "unregisterCanonicalUriProvider"
+		| "registerEditSessionIdentityProvider"
+		| "unregisterEditSessionIdentityProvider" => {
+			effect!(_run_time, { Ok(json!(null)) })
 		},
 
 		_ => None,

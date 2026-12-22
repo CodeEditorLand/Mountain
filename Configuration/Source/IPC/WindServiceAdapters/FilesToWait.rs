@@ -18,6 +18,7 @@ use crate::IPC::WindServiceAdapters::FileToOpenOrCreate;
 /// `--wait` payload for one launcher wait request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Marker file URI used to signal launcher readiness.
 	pub wait_marker_file_uri:String,
 

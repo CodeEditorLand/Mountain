@@ -23,14 +23,18 @@ use Common::{
 		Registry,
 	},
 };
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry};
+
 use url::Url;
 
 use super::{
 	InvokeProvider::InvokeProvider,
 	Validation::ValidateLanguageFeatureRequest,
 };
+
 use crate::dev_log;
 
 /// Validates the request, parses `uri`, `position` and `context` into their
@@ -51,10 +55,14 @@ pub(super) async fn ProvideCompletionsImpl(
 
 	context:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing completions for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 
@@ -74,8 +82,11 @@ pub(super) async fn ProvideCompletionsImpl(
 				provider
 					.ProvideCompletions(
 						document_uri,
+
 						position_dto,
+
 						context_dto,
+
 						None,
 					)
 					.await?,

@@ -19,9 +19,13 @@
 //!   a `Status`.
 //! - `range` is always `None`.
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
+
 use serde_json::json;
+
 use Vine::Generated::{
 	InlineCompletionItem,
 	ProvideInlineCompletionRequest,
@@ -41,6 +45,7 @@ pub async fn Fn(
 
 	Request:ProvideInlineCompletionRequest,
 ) -> Result<Response<ProvideInlineCompletionResponse>, Status> {
+
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
 	let Position_ = Request.position.as_ref();
@@ -51,10 +56,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"provider",
+
 		"ProvideInlineCompletionItems handle={} uri={} line={} char={}",
+
 		Request.provider_handle,
+
 		URI,
+
 		Line,
+
 		Character
 	);
 
@@ -62,7 +72,9 @@ pub async fn Fn(
 		Url::parse(URI).map_err(|E| {
 			Status::invalid_argument(format!("Invalid URI: {}", E))
 		})?,
+
 		Position::Struct { Column:Character, LineNumber:Line },
+
 		json!({
 			"selectedCompletionInfo": Request.context.as_ref()
 				.map(|C| C.selected_completion_info.as_str())
@@ -141,7 +153,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"provider",
+
 				"warn: [ProvideInlineCompletionItems] provider error: {}",
+
 				Error
 			);
 

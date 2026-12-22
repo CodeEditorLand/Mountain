@@ -26,6 +26,7 @@ use std::{backtrace::Backtrace, env, panic, thread};
 /// hook. Calling it again wraps the current hook, so it is meant to be called
 /// once at boot.
 pub fn Install() {
+
 	let Previous = panic::take_hook();
 
 	panic::set_hook(Box::new(move |Info| {
@@ -43,19 +44,25 @@ pub fn Install() {
 
 		let Line = format!(
 			"[PANIC] at {} (thread '{}'): {}",
+
 			(match Info.location() {
 				Some(Where) => {
 					format!(
 						"{}:{}:{}",
+
 						Where.file(),
+
 						Where.line(),
+
 						Where.column()
 					)
 				},
 
 				None => "unknown location".to_string(),
 			}),
+
 			thread::current().name().unwrap_or("<unnamed>").to_string(),
+
 			Message
 		);
 
@@ -67,6 +74,7 @@ pub fn Install() {
 			Ok(Value) if Value != "0" => {
 				let Text = format!(
 					"[PANIC] backtrace:\n{}",
+
 					Backtrace::force_capture()
 				);
 

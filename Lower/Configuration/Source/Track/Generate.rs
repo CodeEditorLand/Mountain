@@ -20,12 +20,14 @@
 //! Implementation detail: `Form` is private and used by `Fn` alone.
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use super::{Predicate, Record};
 
 /// Lower one record into Rust source.
 pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
+
 	let Order = Model.Domain.iter().map(|Each| Each.Name.as_str());
 
 	let Declining = Model.Domain.iter().map(|Each| {
@@ -153,6 +155,7 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 
 /// One predicate as a Rust value.
 fn Form(Value:&Predicate::Enum) -> Token {
+
 	let Path = quote! { crate::Track::Predicate::Enum };
 
 	match Value {

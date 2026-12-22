@@ -1,0 +1,24 @@
+//! # LibraryMountain::RPC::CocoonService::GenericRequest::Providers: provider-boundary handlers
+//!
+//! ## Contract
+//!
+//! - Declares `Acknowledge`, `AsExternalUri` and `DecorationsChanged`, one
+//!   module per provider or MainThread boundary request that has no dedicated
+//!   Mountain provider registry yet.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; the child modules own their
+//!   handlers.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
+
+/// Acknowledges a MainThread provider registration or unregistration.
+pub mod Acknowledge;
+
+/// Resolves an external URI to a `UriComponents`-shaped object.
+pub mod AsExternalUri;
+
+/// Acknowledges a MainThread decoration change notification.
+pub mod DecorationsChanged;

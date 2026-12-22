@@ -22,14 +22,17 @@ use crate::{
 /// Open documents state containing documents by URI.
 #[derive(Clone)]
 pub struct DocumentState {
+
 	/// Open documents organized by URI.
 	pub OpenDocuments:Arc<BBTreeMap<String, DocumentStateDTO>>,
 }
 
 impl Default for DocumentState {
+
 	fn default() -> Self {
 		dev_log!(
 			"model",
+
 			"[DocumentState] Initializing default document state..."
 		);
 
@@ -38,6 +41,7 @@ impl Default for DocumentState {
 }
 
 impl DocumentState {
+
 	/// Gets all open documents.
 	pub fn GetAll(&self) -> HashMap<String, DocumentStateDTO> {
 		self.OpenDocuments.range_cloned::<String, _>(..).collect()

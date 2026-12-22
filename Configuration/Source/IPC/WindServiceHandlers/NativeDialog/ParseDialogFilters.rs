@@ -5,6 +5,8 @@
 //! - `Fn(<Options>) -> Vec<DialogFilter>`: parses `options.filters` from a VS
 //!   Code `showOpenDialog` call into `DialogFilter` entries; a missing or
 //!   non-string `name` defaults to `"Files"`.
+//! - Also backs the `nativeDialog:parseDialogFilters` wire method, whose
+//!   handler returns the parsed entries as `{ name, extensions }` objects.
 //! - Refuses malformed filter entries or entries with no string extensions by
 //!   skipping them (mechanism: `filter_map`/`if Extensions.is_empty()`).
 //!
@@ -21,6 +23,7 @@ use crate::IPC::WindServiceHandlers::NativeDialog::DialogFilter::DialogFilter;
 ///
 /// Malformed entries and entries with no string extensions are skipped.
 pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
+
 	M!(Options
 		|> Key("filters")
 		|> Listed

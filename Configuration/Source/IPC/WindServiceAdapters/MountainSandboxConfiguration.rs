@@ -25,6 +25,7 @@ use serde::{Deserialize, Serialize};
 /// Mountain's sandbox-configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(super) struct Struct {
+
 	/// Window identifier string parsed to `u32` by the adapter.
 	pub window_id:String,
 
@@ -98,6 +99,7 @@ pub(super) struct Struct {
 /// Component version strings for the host and embedded runtime.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(super) struct Versions {
+
 	/// Mountain version string.
 	pub mountain:String,
 
@@ -114,6 +116,7 @@ pub(super) struct Versions {
 /// Natural-language support configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(super) struct NLSConfiguration {
+
 	/// Localized message table.
 	pub messages:HashMap<String, String>,
 
@@ -127,6 +130,7 @@ pub(super) struct NLSConfiguration {
 /// Product identity and packaging flags.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(super) struct ProductConfiguration {
+
 	/// Short product name.
 	pub name_short:String,
 

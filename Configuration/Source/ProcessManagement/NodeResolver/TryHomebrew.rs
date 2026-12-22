@@ -25,6 +25,7 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns the first existing Homebrew Node binary.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
+
 	for Row in ToolInstall::Rows(ToolInstall::Homebrew) {
 		let Path = ToolInstall::Dir(Row)?.join(NodeExecutableName::Fn());
 

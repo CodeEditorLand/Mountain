@@ -31,6 +31,7 @@ pub async fn Fn(
 
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<(), String> {
+
 	match crate::ApplicationState::Internal::ExtensionScanner::ScanAndPopulateExtensions::Fn(
 		ApplicationHandle.clone(),
 

@@ -19,6 +19,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{
@@ -43,9 +44,12 @@ pub async fn RegisterExtensionKeybindings(
 
 	Keybindings:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"keybinding",
+
 		"registering keybindings for extension: {}",
+
 		ExtensionIdentifier
 	);
 
@@ -79,8 +83,11 @@ pub async fn RegisterExtensionKeybindings(
 				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
 					.AddKeybindingFromSource(
 						Command.to_owned(),
+
 						Key.to_owned(),
+
 						When,
+
 						ExtensionIdentifier.clone(),
 					);
 

@@ -38,6 +38,7 @@ pub fn Fn(
 
 	app_state:&Arc<ApplicationState>,
 ) {
+
 	// -------------------------------------------------------------------------
 	// [UI] [Tray] Initialize System Tray
 	// -------------------------------------------------------------------------
@@ -47,7 +48,9 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [UI] [Tray] Failed to enable tray: {}",
+
 				Error
 			);
 		},
@@ -60,6 +63,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [Commands] Registering native commands..."
 	);
 
@@ -79,7 +83,9 @@ pub fn Fn(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [Commands] Failed to register commands: {}",
+
 				e
 			);
 		},
@@ -94,6 +100,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [IPC] Initializing Mountain IPC Server..."
 	);
 
@@ -101,7 +108,9 @@ pub fn Fn(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [IPC] Failed to register IPC server: {}",
+
 				e
 			);
 		},

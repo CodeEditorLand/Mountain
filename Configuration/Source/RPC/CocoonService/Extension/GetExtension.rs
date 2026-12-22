@@ -19,7 +19,9 @@
 //!   `extension: None`.
 //! - Does not propagate or log the lookup error.
 use tonic::{Response, Status};
+
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
+
 use Vine::Generated::{
 	ExtensionInfo,
 	GetExtensionRequest,
@@ -38,9 +40,12 @@ pub async fn Fn(
 
 	Request:GetExtensionRequest,
 ) -> Result<Response<GetExtensionResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] get_extension: {}",
+
 		Request.extension_id
 	);
 

@@ -39,9 +39,12 @@ pub(crate) fn Fn(
 
 	encrypted:&EncryptedMessage,
 ) -> Result<TauriIPCMessage, String> {
+
 	hmac::verify(
 		&hmac::Key::new(hmac::HMAC_SHA256, &Channel.hmac_key),
+
 		&encrypted.ciphertext,
+
 		&encrypted.hmac_tag,
 	)
 	.map_err(|_| "HMAC verification failed".to_string())?;

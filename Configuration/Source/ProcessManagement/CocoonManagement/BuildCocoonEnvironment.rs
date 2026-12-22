@@ -32,50 +32,92 @@ use Common::Probe::Diagnostics;
 
 /// Builds and returns the environment map passed to the Cocoon child process.
 pub(crate) fn Fn() -> HashMap<String, String> {
+
 	// Exact-name environment variables forwarded to Cocoon besides prefix
 	// matches.
 	const LandEnvironmentAllowList:&[&str] = &[
 		"Authorize",
+
 		"Beam",
+
 		"Report",
+
 		"Brand",
+
 		"Replay",
+
 		"Ask",
+
 		"Throttle",
+
 		"Buffer",
+
 		"Batch",
+
 		"Cap",
+
 		"Capture",
+
 		"Pipe",
+
 		"Emit",
+
 		"Pick",
+
 		"Require",
+
 		"Lodge",
+
 		"Extend",
+
 		"Probe",
+
 		"Ship",
+
 		"Wire",
+
 		"Install",
+
 		"Mute",
+
 		"Skip",
+
 		"Spawn",
+
 		"Render",
+
 		"Walk",
+
 		Diagnostics::Variable_Trace,
+
 		Diagnostics::Variable_Record,
+
 		"Profile",
+
 		"Diagnose",
+
 		"Resolve",
+
 		"Open",
+
 		"Warn",
+
 		"Catch",
+
 		"Source",
+
 		"Track",
+
 		"Defer",
+
 		"Boot",
+
 		"Pack",
+
 		"DebugServer",
+
 		"DebugServerPortMountain",
+
 		"DebugServerPortCocoon",
 	];
 
@@ -93,6 +135,7 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	// session identity even before the extension-host handshake lands.
 	Environment.insert(
 		"CocoonSessionId".into(),
+
 		crate::ProcessManagement::InitializationData::SessionID().to_string(),
 	);
 
@@ -127,6 +170,7 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),
+
 		super::MountainGRPCPort.to_string(),
 	);
 
@@ -137,6 +181,7 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	// SessionToken so sidecar clients can authenticate to the Vine server.
 	Environment.insert(
 		Vine::Security::AuthTokenEnv.into(),
+
 		Vine::Security::SessionToken().to_string(),
 	);
 
@@ -148,6 +193,7 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 	if std::env::var("TierWebSocket")
 		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string())
+
 		!= "Disabled"
 	{
 		super::InitializeWsConfig();
@@ -181,18 +227,31 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	#[cfg(windows)]
 	for Key in [
 		"SystemRoot",
+
 		"WINDIR",
+
 		"USERPROFILE",
+
 		"APPDATA",
+
 		"LOCALAPPDATA",
+
 		"TEMP",
+
 		"TMP",
+
 		"COMSPEC",
+
 		"PATHEXT",
+
 		"PROGRAMFILES",
+
 		"PROGRAMFILES(X86)",
+
 		"PROGRAMDATA",
+
 		"HOMEDRIVE",
+
 		"HOMEPATH",
 	] {
 		if let Ok(Value) = std::env::var(Key) {
@@ -212,9 +271,13 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 	for (Key, Value) in std::env::vars() {
 		if Key.starts_with("Product")
+
 			|| Key.starts_with("Tier")
+
 			|| Key.starts_with("Network")
+
 			|| LandEnvironmentAllowList.contains(&Key.as_str())
+
 		{
 			Environment.insert(Key, Value);
 		}

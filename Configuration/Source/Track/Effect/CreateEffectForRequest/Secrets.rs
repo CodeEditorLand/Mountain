@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: returns true only for `secrets.get`,
-//!   `secrets.store` and `secrets.delete`.
+//! - `Matches(&str) -> bool`: returns true for `secrets.get`,
+//!   `secrets.store`, `secrets.delete` and the MainThread secret-state
+//!   methods `getPassword`, `setPassword`, `deletePassword` and `getKeys`.
 //! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for a matched method and returns `None`
 //!   otherwise.
@@ -28,6 +29,7 @@
 
 /// Returns whether `MethodName` is one of the secret-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Secrets").contains(&MethodName)
 }
 
@@ -38,7 +40,9 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -52,6 +56,7 @@ use crate::Track::Effect::{
 ///
 /// Missing fields fall back to `""` and `"unknown"`.
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
+
 	match Parameters.as_object() {
 		Some(Object) => {
 			let Key = M!(Object |> Key("key") |> Texted |> Or("") |> Genic);
@@ -81,6 +86,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"secrets.get" => {
 			effect!(run_time, {
@@ -136,6 +142,85 @@ pub fn CreateEffect<R:Runtime>(
 					.await
 					.map(|_| json!(null))
 					|> Text)
+			})
+		},
+
+		// MainThreadSecretStateShape.$getPassword(extensionId, key).
+		"getPassword" => {
+			effect!(run_time, {
+				let provider:Arc<dyn Secret::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let ExtensionID = StringAt(&Parameters, 0);
+
+				let Key = StringAt(&Parameters, 1);
+
+				match provider.GetSecret(ExtensionID, Key).await {
+					Ok(Some(Value)) => Ok(json!(Value)),
+					Ok(None) => {
+						Store::Discard::Ack(Store::Discard::Reason::New(
+							"Effect:Secrets",
+						))
+					},
+					Err(Error) => Err(Error.to_string()),
+				}
+			})
+		},
+
+		// MainThreadSecretStateShape.$setPassword(extensionId, key, value).
+		"setPassword" => {
+			effect!(run_time, {
+				let provider:Arc<dyn Secret::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let ExtensionID = StringAt(&Parameters, 0);
+
+				let Key = StringAt(&Parameters, 1);
+
+				let SecretValue = StringAt(&Parameters, 2);
+
+				M!(provider
+					.StoreSecret(ExtensionID, Key, SecretValue)
+					.await
+					.map(|_| json!(null))
+					|> Text)
+			})
+		},
+
+		// MainThreadSecretStateShape.$deletePassword(extensionId, key).
+		"deletePassword" => {
+			effect!(run_time, {
+				let provider:Arc<dyn Secret::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let ExtensionID = StringAt(&Parameters, 0);
+
+				let Key = StringAt(&Parameters, 1);
+
+				M!(provider
+					.DeleteSecret(ExtensionID, Key)
+					.await
+					.map(|_| json!(null))
+					|> Text)
+			})
+		},
+
+		// MainThreadSecretStateShape.$getKeys(extensionId). The keychain
+		// contract has no enumeration operation, so the honest answer is an
+		// empty key list until the provider grows one.
+		"getKeys" => {
+			effect!(run_time, {
+				let ExtensionID = StringAt(&Parameters, 0);
+
+				dev_log!(
+					"secrets",
+
+					"warn: [getKeys] keychain enumeration is not supported \
+					 (extension={}); returning []",
+					ExtensionID
+				);
+
+				Ok(json!([]))
 			})
 		},
 

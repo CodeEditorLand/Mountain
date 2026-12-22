@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Matches(&str) -> bool`: true for `FileSystem.ReadFile`, `WriteFile`,
-//!   `ReadDirectory`, `Stat`, `CreateDirectory`, `Delete`, `Rename`, `Copy` and
-//!   the aliases `openDocument`, `readFile` and `stat`.
+//!   `ReadDirectory`, `Stat`, `CreateDirectory`, `Delete`, `Rename`, `Copy`,
+//!   the aliases `openDocument`, `readFile` and `stat`, and the MainThread
+//!   `ensureActivation` and `onFileSystemChange` methods.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for the eight `FileSystem.*` methods.
 //! - `MUST` reject an empty path in `ReadFile`, `WriteFile`, `ReadDirectory`
@@ -17,31 +18,43 @@
 //!
 //! ## Limits
 //!
-//! - Does not build effects for the `openDocument`, `readFile` or `stat`
-//!   aliases even though `Matches` accepts them; `CreateEffect` returns `None`
-//!   for those names.
+//! - `readFile`/`stat` accept the Relay-normalised `{path, uri}` object and
+//!   the positional path; `openDocument` emits `sky://editor/openDocument`
+//!   and does not wait for the renderer.
 //! - `WriteFile` writes empty bytes when the content argument is missing or
 //!   neither a string nor an array.
 
 /// Returns `true` when `MethodName` is a `FileSystem.*` method or one of the
 /// folded aliases `openDocument`, `readFile` and `stat`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("FileSystem").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
 };
-use serde_json::{Value, json};
-use tauri::Runtime;
 
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{BoolAt, StrAt, StripFileURI},
-	MappedEffectType::MappedEffect,
+use serde_json::{Value, json};
+
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			BoolAt,
+			StrAt,
+			StrObjOrPos,
+			StripFileURI,
+		},
+		MappedEffectType::MappedEffect,
+	},
+	dev_log,
 };
 
 /// Returns Err with a "resource not found" message for an empty path.
@@ -49,6 +62,7 @@ use crate::Track::Effect::{
 /// Validated before Environment.Require() in all four read/write handlers.
 #[inline]
 fn RequireNonEmptyPath(method:&str, path:&str) -> Result<(), String> {
+
 	if path.is_empty() {
 		Err(format!("{}: empty path (resource not found)", method))
 	} else {
@@ -69,10 +83,11 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
-		"FileSystem.ReadFile" => {
+		"FileSystem.ReadFile" | "readFile" => {
 			effect!(run_time, {
-				let path_str = StrAt(&Parameters, 0);
+				let path_str = StrObjOrPos(&Parameters, "path", 0);
 
 				RequireNonEmptyPath("FileSystem.ReadFile", path_str)?;
 
@@ -166,9 +181,9 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"FileSystem.Stat" => {
+		"FileSystem.Stat" | "stat" => {
 			effect!(run_time, {
-				let path_str = StrAt(&Parameters, 0);
+				let path_str = StrObjOrPos(&Parameters, "path", 0);
 
 				// Validate path before Environment.Require() - consistent with
 				// ReadFile, WriteFile, ReadDirectory ordering.
@@ -266,6 +281,74 @@ pub fn CreateEffect<R:Runtime>(
 					.await
 					.map(|_| json!(null))
 					|> Text)
+			})
+		},
+
+		// MainThreadFileSystemShape.$ensureActivation(scheme): no provider
+		// activation registry exists in Mountain; acknowledge so the
+		// extension host does not stall on a missing scheme.
+		"ensureActivation" => {
+			effect!(run_time, {
+				let Scheme = StrAt(&Parameters, 0);
+
+				dev_log!(
+					"fs",
+
+					"[ensureActivation] no filesystem provider registry for \
+					 scheme '{}'; acknowledged",
+					Scheme
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadFileSystemShape.$onFileSystemChange(handle, resource):
+		// fan the provider's change batch to the renderer's VFS watcher.
+		"onFileSystemChange" => {
+			effect!(run_time, {
+				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
+
+				let Changes = Parameters.get(1).cloned().unwrap_or(json!([]));
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://vfs/fileChange",
+
+						json!({ "changes": Changes, "handle": Handle }),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		// FileSystem alias for the document-open request. The explicit
+		// Dispatcher route handles the MainThread call first; this arm keeps
+		// the claim consistent for direct Track callers.
+		"openDocument" => {
+			effect!(run_time, {
+				let URI = match &Parameters {
+					Value::Object(Object) => Object
+						.get("uri")
+						.cloned()
+						.unwrap_or(Value::Null),
+
+					_ => Parameters.get(0).cloned().unwrap_or(Value::Null),
+				};
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://editor/openDocument",
+
+					json!({
+						"preserveFocus": false,
+						"uri": URI,
+						"viewColumn": Value::Null,
+					}),
+				);
+
+				Ok(json!(null))
 			})
 		},
 

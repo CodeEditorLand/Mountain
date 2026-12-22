@@ -31,6 +31,7 @@ use LibraryMountain::IPC::ChannelServer::Registry;
 
 /// Extracts every `"prefix:method"` literal from `Text`.
 fn Commands(Text:&str) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	let Bytes = Text.as_bytes();
@@ -67,6 +68,7 @@ fn Commands(Text:&str) -> Vec<String> {
 		if let Some((Prefix, Method)) = Literal.split_once(':') {
 			let Valid = |Part:&str| {
 				!Part.is_empty()
+
 					&& Part.bytes().all(|Byte| {
 						Byte.is_ascii_alphanumeric() || Byte == b'_'
 					})
@@ -86,6 +88,7 @@ fn Commands(Text:&str) -> Vec<String> {
 /// Every prefix with a `starts_with("prefix:")` guard in `Text`.
 #[allow(dead_code)]
 fn Starts_With_Prefixes(Text:&str) -> BTreeSet<String> {
+
 	let mut Out = BTreeSet::new();
 
 	let Marker = "starts_with(\"";
@@ -98,6 +101,7 @@ fn Starts_With_Prefixes(Text:&str) -> BTreeSet<String> {
 		if let Some(End) = Text[Start..].find('"') {
 			if let Some((Prefix, _)) =
 				(&Text[Start..Start + End]).split_once(':')
+
 			{
 				Out.insert(Prefix.to_string());
 			}
@@ -114,6 +118,7 @@ fn Starts_With_Prefixes(Text:&str) -> BTreeSet<String> {
 /// Parses `pub const Name:&str = "value";` rows from `Text` (allowing line
 /// breaks between `=` and the string literal).
 fn Vocabulary(Text:&str) -> Vec<(String, String)> {
+
 	let mut Out = Vec::new();
 
 	let Marker = "pub const ";
@@ -164,6 +169,7 @@ fn Vocabulary(Text:&str) -> Vec<(String, String)> {
 
 /// Concatenates every `.rs` file under `Dir` (recursive).
 fn Handler_Sources(Dir:&Path) -> String {
+
 	let mut Out = String::new();
 
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
@@ -189,6 +195,7 @@ fn Handler_Sources(Dir:&Path) -> String {
 
 #[test]
 fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");
@@ -206,6 +213,7 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 	let Sources = format!(
 		"{Dispatch}\n{}",
+
 		Handler_Sources(
 			&Root.join("Configuration/Source/IPC/WindServiceHandlers")
 		)
@@ -271,6 +279,7 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 			|| Sources.contains(&format!("\"{Method}\""))
 			|| By_Constant
 			|| (Event_Only && Prefix == "profileStorageListener"))
+
 		{
 			Unhandled.push(Command);
 		}
@@ -278,12 +287,15 @@ fn Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler() {
 
 	assert!(
 		Checked >= 280,
+
 		"only {Checked} Wind commands matched served prefixes; expected >= 280"
 	);
 
 	assert!(
 		Unhandled.is_empty(),
+
 		"Wind commands on served prefixes without a Mountain handler: {:?}",
+
 		Unhandled
 	);
 }

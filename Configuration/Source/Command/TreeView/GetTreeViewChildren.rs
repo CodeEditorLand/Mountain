@@ -29,7 +29,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
@@ -56,10 +58,14 @@ pub async fn GetTreeViewChildren(
 
 	ElementHandle:Option<String>,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"getting TreeView children for '{}', element: {:?}",
+
 		ViewID,
+
 		ElementHandle
 	);
 
@@ -76,6 +82,7 @@ pub async fn GetTreeViewChildren(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to get children for tree view '{}': {}",
+
 				ViewID, Error
 			);
 

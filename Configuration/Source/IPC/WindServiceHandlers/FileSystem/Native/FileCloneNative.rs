@@ -32,6 +32,7 @@ use crate::{
 /// Returns `Err(String)` when a path argument is missing, the target parent
 /// directory cannot be created, or `tokio::fs::copy` fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -46,7 +47,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				tokio::fs::create_dir_all(Parent).await.map_err(|E| {
 					format!(
 						"Failed to create target dir {}: {}",
+
 						Parent.display(),
+
 						E
 					)
 				})?;
@@ -70,7 +73,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptDidCreateFiles".to_string(),
+
 			json!({ "files": [{ "uri": NewURI }] }),
 		)
 		.await
@@ -78,6 +83,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Err(Error) => {
 				dev_log!(
 					"vfs",
+
 					"warn: [FileCloneNative] $acceptDidCreateFiles notify \
 					 failed: {:?}",
 					Error

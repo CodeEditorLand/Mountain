@@ -20,6 +20,7 @@ use serde_json::Value;
 /// Returns the destination path from a string, `file:` URI or `{ path }`
 /// object.
 fn Target_Path(Value:&Value) -> Option<std::path::PathBuf> {
+
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -49,6 +50,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	if command != "download:download" {
 		return None;
 	}
@@ -97,6 +99,7 @@ pub(crate) async fn route(
 		if let Err(Error) = tokio::fs::create_dir_all(Parent).await {
 			return Some(Err(format!(
 				"download:download: directory {} unavailable: {Error}",
+
 				Parent.display()
 			)));
 		}
@@ -105,6 +108,7 @@ pub(crate) async fn route(
 	let Bytes = match reqwest::Client::builder()
 		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
 		.build()
+
 	{
 		Ok(Client) => {
 			match Client.get(&From).send().await {
@@ -126,6 +130,7 @@ pub(crate) async fn route(
 						false => {
 							return Some(Err(format!(
 								"download:download: source answered {}",
+
 								Response.status()
 							)));
 						},
@@ -157,6 +162,7 @@ pub(crate) async fn route(
 		Err(Error) => {
 			Some(Err(format!(
 				"download:download: writing {} failed: {Error}",
+
 				Target.display()
 			)))
 		},

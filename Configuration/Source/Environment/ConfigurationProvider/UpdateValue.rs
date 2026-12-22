@@ -6,7 +6,8 @@
 //!   <Overrides>, <ScopeToLanguage>) -> Result<(), Error_Common::Enum>`:
 //!   resolves the target file, read-modify-writes it (supporting `[<lang>]`
 //!   blocks; `null` removes a key), clears the parse cache, re-merges, emits
-//!   `sky://configuration/changed` and notifies Cocoon `configuration.change`.
+//!   `sky://configuration/changed` and sends Cocoon `configuration.changed`
+//!   with the full `IConfigurationInitData` plus `{ keys, overrides }`.
 //! - `MUST` map `User`/`UserLocal` to the app-config `settings.json`,
 //!   `Workspace` to the workspace settings path, `WorkspaceFolder` to the first
 //!   folder's `.vscode/settings.json`, and `Memory` to the in-memory merged
@@ -37,7 +38,9 @@ use Common::{
 	},
 	IPC::SkyEvent,
 };
-use serde_json::{Map, Value};
+
+use serde_json::{Map, Value, json};
+
 use tauri::Manager;
 
 use crate::{
@@ -68,12 +71,21 @@ pub(super) async fn UpdateConfigurationValue(
 
 	_scope_to_language:Option<bool>,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
+
 		key,
+
 		Target
 	);
+
+	let LanguageOverride = overrides
+		.OverrideIdentifier
+		.clone()
+		.filter(|Identifier| !Identifier.is_empty());
 
 	let runtime = Environment
 		.ApplicationHandle
@@ -96,6 +108,7 @@ pub(super) async fn UpdateConfigurationValue(
 					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Could not resolve user config path: {}",
+
 							error
 						),
 					}
@@ -140,6 +153,7 @@ pub(super) async fn UpdateConfigurationValue(
 					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Workspace folder URI is not a local path: {}",
+
 							First.URI
 						),
 					}
@@ -161,10 +175,29 @@ pub(super) async fn UpdateConfigurationValue(
 
 			dev_log!(
 				"config",
+
 				"[ConfigurationProvider] Memory target: stored in-memory \
 				 value for '{}'",
 				key
 			);
+
+			// The merged map changed even though no file was written: send
+			// the full configuration to Cocoon so extensions observe the
+			// in-memory override.
+			let Overrides = match LanguageOverride {
+				Some(Identifier) => json!([[Identifier, [key.clone()]]]),
+
+				None => json!([]),
+			};
+
+			crate::ProcessManagement::InitializationData::SendCocoonConfigurationChanged(
+				Environment,
+
+				vec![key],
+
+				Overrides,
+			)
+			.await;
 
 			return Ok(());
 		},
@@ -175,6 +208,7 @@ pub(super) async fn UpdateConfigurationValue(
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
+
 					Target
 				),
 			});
@@ -193,6 +227,7 @@ pub(super) async fn UpdateConfigurationValue(
 				.OverrideIdentifier
 				.as_deref()
 				.filter(|S| !S.is_empty())
+
 			{
 				Some(LangID) => {
 					// Language-scoped override: write into `"[<langId>]": {
@@ -206,6 +241,7 @@ pub(super) async fn UpdateConfigurationValue(
 					match RootMap
 						.entry(ScopeKey.clone())
 						.or_insert_with(|| Value::Object(Map::new()))
+
 					{
 						Value::Object(LangMap) => {
 							if value.is_null() {
@@ -217,9 +253,11 @@ pub(super) async fn UpdateConfigurationValue(
 
 								dev_log!(
 									"config",
+
 									"[ConfigurationProvider] Removed '[{}]' \
 									 key '{}'",
 									LangID,
+
 									key
 								);
 							} else {
@@ -227,9 +265,11 @@ pub(super) async fn UpdateConfigurationValue(
 
 								dev_log!(
 									"config",
+
 									"[ConfigurationProvider] Updated '[{}]' \
 									 key '{}'",
 									LangID,
+
 									key
 								);
 							}
@@ -246,6 +286,7 @@ pub(super) async fn UpdateConfigurationValue(
 
 						dev_log!(
 							"config",
+
 							"[ConfigurationProvider] Removed configuration \
 							 key '{}'",
 							key
@@ -255,6 +296,7 @@ pub(super) async fn UpdateConfigurationValue(
 
 						dev_log!(
 							"config",
+
 							"[ConfigurationProvider] Updated configuration \
 							 key '{}'",
 							key
@@ -270,8 +312,11 @@ pub(super) async fn UpdateConfigurationValue(
 	runtime
 		.Run(WriteFileBytes(
 			config_path.clone(),
+
 			serde_json::to_vec_pretty(&current_config)?,
+
 			true,
+
 			true,
 		))
 		.await?;
@@ -293,12 +338,15 @@ pub(super) async fn UpdateConfigurationValue(
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
+
 		EmitPayload,
 	) {
 		Err(Error) => {
 			dev_log!(
 				"config",
+
 				"warn: [ConfigurationProvider] sky://configuration/changed \
 				 emit failed: {}",
 				Error
@@ -308,34 +356,28 @@ pub(super) async fn UpdateConfigurationValue(
 		Ok(_) => {},
 	}
 
-	// Also notify Cocoon's extension host so its ConfigCache invalidates the
-	// affected key and re-primes. Without this, extensions calling
-	// `workspace.getConfiguration().get(key)` after an update continue reading
-	// the stale cached value until the next full re-merge notification.
-	// Using fire-and-forget: the write is already durable; a Vine failure here
-	// must not roll back the successful disk write.
-	let NotifyKey = key.clone();
+	// Propagate the full merged configuration to Cocoon's vanilla extension
+	// host. `configuration.changed` carries the complete
+	// `IConfigurationInitData` shape plus the vanilla `IConfigurationChange`
+	// (`{ keys, overrides }`) so `ExtHostConfiguration.$acceptConfigurationChanged`
+	// rebuilds its provider and fires `onDidChangeConfiguration`. Awaiting
+	// keeps ordering: callers that still send the legacy keys-only
+	// `configuration.change` after this write land second and Cocoon
+	// acknowledges that one without firing a duplicate event.
+	let ChangeOverrides = match LanguageOverride {
+		Some(Identifier) => json!([[Identifier, [key.clone()]]]),
 
-	tokio::spawn(async move {
-		match crate::Vine::Client::SendNotification::Fn(
-			"cocoon-main".to_string(),
-			"configuration.change".to_string(),
-			serde_json::json!({ "keys": [NotifyKey] }),
-		)
-		.await
-		{
-			Err(Error) => {
-				dev_log!(
-					"config",
-					"warn: [ConfigurationProvider] configuration.change \
-					 Cocoon notify failed: {:?}",
-					Error
-				);
-			},
+		None => json!([]),
+	};
 
-			Ok(_) => {},
-		}
-	});
+	crate::ProcessManagement::InitializationData::SendCocoonConfigurationChanged(
+		Environment,
+
+		vec![key.clone()],
+
+		ChangeOverrides,
+	)
+	.await;
 
 	Ok(())
 }

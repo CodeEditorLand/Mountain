@@ -31,6 +31,7 @@ use serde_json::Value;
 
 /// The byte array in the first argument: a bare array or `{ buffer: array }`.
 fn Bytes_From_Args(Arguments:&[Value]) -> Vec<u8> {
+
 	let Collect = |Item:&Vec<Value>| -> Vec<u8> {
 		Item.iter()
 			.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))
@@ -54,6 +55,7 @@ fn Bytes_From_Args(Arguments:&[Value]) -> Vec<u8> {
 
 /// Decodes the PNG payload and writes it to the clipboard as an image.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Bytes = Bytes_From_Args(&Arguments);
 
 	if Bytes.is_empty() {

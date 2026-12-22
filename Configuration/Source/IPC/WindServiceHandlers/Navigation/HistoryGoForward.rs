@@ -23,6 +23,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Always returns `Ok`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let URI = RunTime
 		.Environment
 		.ApplicationState

@@ -30,6 +30,7 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::{Setup, State};
 
 /// Tauri command `MountainChannelFrame` (R5 channel frame invoke).
@@ -44,6 +45,7 @@ async fn MountainChannelFrame(
 
 	frame:Vec<u8>,
 ) -> Result<crate::IPC::ChannelServer::ChannelReply, String> {
+
 	crate::IPC::ChannelServer::MountainChannelFrame(App, frame).await
 }
 
@@ -56,6 +58,7 @@ async fn MountainChannelFrame(
 
 	frame:Vec<u8>,
 ) -> Result<serde_json::Value, String> {
+
 	let _ = frame;
 
 	Err("ChannelServer is not compiled in this build (RouteIPC feature off)"
@@ -67,6 +70,7 @@ async fn MountainChannelFrame(
 
 /// Builds the Tauri application from the prepared boot state.
 pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
+
 	// ---------------------------------------------------------------------
 	// [Boot] [Logging] Log level resolution (using LogLevel module)
 	// ---------------------------------------------------------------------
@@ -82,8 +86,11 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 	} else {
 		dev_log!(
 			"lifecycle",
+
 			"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
+
 			Prepared.Route.Route,
+
 			crate::Route::Workbench::As_Str(Prepared.Route.Workbench)
 		);
 	}
@@ -497,7 +504,9 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 	Some(M!(Take_Ok(Built, App, Error, {
 		dev_log!(
 			"lifecycle",
+
 			"error: [Boot] [Tauri] Failed to build application: {}",
+
 			Error
 		);
 

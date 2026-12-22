@@ -5,18 +5,23 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   emits `sky://editor/saveAll` with `{includeUntitled}` and replies `{
 //!   "success": true }`.
+//! - `MUST` accept the object shape `{includeUntitled}` and the positional
+//!   shape `[includeUntitled]` (mechanism: `Parameters::Flag`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"editor.saveAll: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
 //! - A missing or non-boolean `includeUntitled` defaults to `false` (mechanism:
-//!   `Flagged` + `Or`).
+//!   `Flagged` + `Or` / `Parameters::Flag`).
 //! - Delivery only: does not wait for documents to be written.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -29,10 +34,14 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
+	let IncludeUntitled =
+		super::super::Parameters::Flag(&Params, "includeUntitled", 0);
+
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
 
-		json!({ "includeUntitled": M!(Params |> Key("includeUntitled") |> Flagged |> Or(false)) }),
+		json!({ "includeUntitled": IncludeUntitled }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

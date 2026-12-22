@@ -3,20 +3,25 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   deletes the secret stored under `extensionId` and `key` and replies `{
-//!   "success": true }`.
+//!   deletes the secret stored under `extensionId` and `key` (object) or the
+//!   first two positional arguments (MainThread `$deletePassword` shape) and
+//!   replies `{ "success": true }`.
 //! - Refuses a failed delete: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Missing `extensionId` or `key` defaults to `""` (mechanism: `Or`).
+//! - Missing `extensionId` or `key` defaults to `""` (mechanism:
+//!   `Parameters::Text`).
 //! - Delegates lookup and persistence to `Environment.DeleteSecret`; this
 //!   handler only maps its result.
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Common::{Secret, Secret::Provider::Trait as _};
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -29,15 +34,17 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID =
-		M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-	let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
+	let ExtensionID =
+		super::super::Parameters::Text(&Params, "extensionId", 0);
+
+	let Key = super::super::Parameters::Text(&Params, "key", 1);
 
 	match Environment.DeleteSecret(ExtensionID, Key).await {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -45,7 +52,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				Error.to_string(),
 			)
 		},

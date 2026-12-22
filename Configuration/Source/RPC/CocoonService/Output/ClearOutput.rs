@@ -14,8 +14,11 @@
 //!   received the clear.
 //! - Never returns `Err`.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{ClearOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -26,6 +29,7 @@ pub async fn Fn(
 
 	Request:ClearOutputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let _ = Service
 		.Environment
 		.ApplicationHandle

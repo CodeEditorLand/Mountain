@@ -39,6 +39,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -48,12 +49,14 @@ static Applied:Mutex<Option<Vec<String>>> = Mutex::new(None);
 
 /// The identifiers currently disabled, lowercased and sorted.
 pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Value in [
 		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
 			crate::Constants::DisabledExtensionsStoragePath,
 		),
+
 		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
 			crate::Constants::DisabledExtensionsStoragePath,
 		),
@@ -74,6 +77,7 @@ pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
 
 /// Whether one extension identifier is disabled.
 pub fn IsDisabled(Environment:&MountainEnvironment, ID:&str) -> bool {
+
 	let Lower = ID.to_lowercase();
 
 	Disabled(Environment).iter().any(|Each| Each == &Lower)
@@ -81,6 +85,7 @@ pub fn IsDisabled(Environment:&MountainEnvironment, ID:&str) -> bool {
 
 /// Parse a wire value (JSON string or array of `{id}` / strings) into ids.
 pub fn Parse(Value:&Value) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	collect(Value, &mut Out);
@@ -95,6 +100,7 @@ pub fn Parse(Value:&Value) -> Vec<String> {
 /// Persist the disabled list under the storage key and update the global
 /// memento and storage provider.
 pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
+
 	let Serialized =
 		json!(IDs.iter().map(|ID| json!({ "id": ID })).collect::<Vec<_>>());
 
@@ -103,6 +109,7 @@ pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 
 	Environment.ApplicationState.Configuration.SetGlobalMementoValue(
 		crate::Constants::DisabledExtensionsStoragePath.to_string(),
+
 		Value::String(Text.clone()),
 	);
 
@@ -112,7 +119,9 @@ pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 	let _ = Provider
 		.UpdateStorageValue(
 			true,
+
 			crate::Constants::DisabledExtensionsStoragePath.to_string(),
+
 			Some(Value::String(Text)),
 		)
 		.await;
@@ -121,6 +130,7 @@ pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 /// Record the disabled set the boot path already applied to Cocoon's init
 /// payload, so the first runtime change diffs against the real state.
 pub fn Remember(Environment:&MountainEnvironment) {
+
 	let Current = Disabled(Environment);
 
 	match Applied.lock() {
@@ -135,6 +145,7 @@ pub fn Remember(Environment:&MountainEnvironment) {
 /// Diff the current disabled set against what the extension host holds and
 /// send the matching `$deltaExtensions`.
 pub fn Sync(Environment:&MountainEnvironment) {
+
 	let New = Disabled(Environment);
 
 	let Old = match Applied.lock() {
@@ -199,6 +210,7 @@ pub fn Sync(Environment:&MountainEnvironment) {
 /// The serialized descriptor for one scanned extension, matched
 /// case-insensitively.
 fn Extension_Value(Environment:&MountainEnvironment, ID:&str) -> Option<Value> {
+
 	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
 	(match Collection.Get(ID) {
@@ -217,6 +229,7 @@ fn Extension_Value(Environment:&MountainEnvironment, ID:&str) -> Option<Value> {
 
 /// Read ids from a JSON string, array of `{id}` or array of strings.
 fn collect(Value:&Value, Out:&mut Vec<String>) {
+
 	match Value {
 		Value::String(Text) => {
 			match serde_json::from_str::<Value>(Text) {

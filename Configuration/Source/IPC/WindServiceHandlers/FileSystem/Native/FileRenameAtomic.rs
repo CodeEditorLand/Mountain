@@ -40,6 +40,7 @@ use crate::{
 /// target cannot be removed, `overwrite` is `false` with a target present, or
 /// the delegated rename fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -77,7 +78,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		dev_log!(
 			"vfs",
+
 			"file:renameFileAtomic removed existing target {}",
+
 			Target
 		);
 	}

@@ -25,7 +25,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType, TextEdit},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides on-type formatting edits through the matching `OnTypeFormatting`
@@ -47,14 +49,21 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+
 	let Some(response) = super::Forward::Request(
 		Environment,
+
 		ProviderType::Enum::OnTypeFormatting,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			json!(position_dto),
+
 			json!(character),
+
 			options_dto,
 		],
 	)
@@ -67,6 +76,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to deserialize Vec<TextEdit::Struct>: {}",
+
 				error
 			),
 		}

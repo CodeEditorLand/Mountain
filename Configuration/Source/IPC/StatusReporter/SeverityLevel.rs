@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 /// Severity rating attached to a health-check finding.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Lowest severity rating.
 	Low,
 

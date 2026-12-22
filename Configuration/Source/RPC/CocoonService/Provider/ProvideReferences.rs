@@ -16,9 +16,13 @@
 //! - Cancellation and `Ok(None)` return an empty location list.
 //! - The declaration is always included; there is no flag to exclude it.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	Location,
 	Position,
@@ -41,9 +45,12 @@ pub async fn Fn(
 
 	Request:ProvideReferencesRequest,
 ) -> Result<Response<ProvideReferencesResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Providing references for provider {}",
+
 		Request.provider_handle
 	);
 
@@ -54,17 +61,21 @@ pub async fn Fn(
 			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 		)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+
 		Common::LanguageFeature::DTO::Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 
 			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 		},
+
 		json!({ "includeDeclaration": true }),
 	);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideReferences", Forward).await,
+
 		Outcome,
+
 		{
 			return Ok(Response::new(ProvideReferencesResponse {
 				locations:Vec::new(),

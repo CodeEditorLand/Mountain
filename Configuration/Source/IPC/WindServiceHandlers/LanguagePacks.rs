@@ -28,6 +28,7 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"languagePacks:getAvailableLanguages"
 		| "languagePacks:getInstalledLanguages" => Some(Ok(json!([]))),
@@ -52,6 +53,7 @@ mod Test {
 			Route("languagePacks:getAvailableLanguages", &[])
 				.expect("available arm")
 				.unwrap(),
+
 			json!([])
 		);
 
@@ -59,6 +61,7 @@ mod Test {
 			Route("languagePacks:getInstalledLanguages", &[])
 				.expect("installed arm")
 				.unwrap(),
+
 			json!([])
 		);
 
@@ -66,6 +69,7 @@ mod Test {
 			Route("languagePacks:getBuiltInExtensionTranslationsUri", &[])
 				.expect("translations arm")
 				.unwrap(),
+
 			Value::Null
 		);
 

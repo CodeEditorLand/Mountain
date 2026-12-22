@@ -56,6 +56,7 @@ macro_rules! Table {
 
 /// The lookup a table's walker exposes, selected by the `Lookup` field.
 macro_rules! Table_Lookup {
+
 	(Known) => {
 		/// Returns `true` when any row's first field equals `Key`.
 		pub fn Known(Key:&str) -> bool {
@@ -79,10 +80,14 @@ macro_rules! Table_Lookup {
 		) -> impl Iterator<
 			Item = &'static (
 				&'static str,
+
 				&'static str,
+
 				&'static str,
+
 				&'static str,
 			),
+
 		> {
 			ALL.iter().filter(move |Each| Each.0 == Command)
 		}
@@ -94,6 +99,7 @@ macro_rules! Table_Lookup {
 /// Declare one table module: `Generated/<Name>.rs` included under a
 /// `#![allow(non_upper_case_globals)]` module of the same name.
 macro_rules! Table_Module {
+
 	($Name:ident) => {
 		pub mod $Name {
 			#![allow(non_upper_case_globals)]

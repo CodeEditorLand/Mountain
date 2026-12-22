@@ -5,17 +5,23 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   emits `sky://statusbar/set-entry` with `{id, text, tooltip}` and replies
 //!   `{ "itemId": <ID> }`.
+//! - `MUST` accept the object shape `{id, text, tooltip}` and the positional
+//!   shape `[id, text, tooltip]` (mechanism: `Parameters::Text`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"statusbar.createItem: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Missing `id`, `text` or `tooltip` defaults to `""` (mechanism: `Or`).
+//! - Missing `id`, `text` or `tooltip` defaults to `""` (mechanism:
+//!   `Parameters::Text`).
 //! - Delivery only: the item id is echoed back without renderer confirmation.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -28,12 +34,17 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
+
+	let ID = super::super::Parameters::Text(&Params, "id", 0);
+
+	let Text = super::super::Parameters::Text(&Params, "text", 1);
+
+	let Tooltip = super::super::Parameters::Text(&Params, "tooltip", 2);
 
 	match Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
 
-		json!({ "id": ID, "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic), "tooltip": M!(Params |> Key("tooltip") |> Texted |> Or("") |> Genic) }),
+		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

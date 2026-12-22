@@ -25,7 +25,9 @@ use Common::Configuration::{
 	DTO::{Overrides, Overrides::Struct},
 	Provider::Trait as _,
 };
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{GetConfigurationRequest, GetConfigurationResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -42,6 +44,7 @@ pub async fn Fn(
 
 	Request:GetConfigurationRequest,
 ) -> Result<Response<GetConfigurationResponse>, Status> {
+
 	let Key = if Request.section.is_empty() {
 		if Request.key.is_empty() { None } else { Some(Request.key.clone()) }
 	} else if Request.key.is_empty() {
@@ -66,7 +69,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] get_configuration failed: {}",
+
 				Error
 			);
 

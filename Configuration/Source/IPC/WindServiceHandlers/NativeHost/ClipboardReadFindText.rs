@@ -20,5 +20,6 @@ use serde_json::Value;
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	Ok(super::ClipboardText::Read())
 }

@@ -12,8 +12,11 @@
 //! - Does not report emission failures: the result is discarded.
 //! - Does not include a working directory or other terminal metadata.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, TerminalOpenedNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -24,15 +27,20 @@ pub async fn Fn(
 
 	Request:TerminalOpenedNotification,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Terminal opened notification: {} (ID: {})",
+
 		Request.name,
+
 		Request.terminal_id
 	);
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/create",
+
 		json!({ "id": Request.terminal_id, "name": Request.name, "pid": 0 }),
 	);
 

@@ -26,7 +26,9 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::dev_log;
@@ -37,12 +39,15 @@ pub(super) async fn NotifyModelAdded(
 
 	document_state_dto:&serde_json::Value,
 ) {
+
 	let uri_string =
 		M!(document_state_dto |> Key("URI") |> Texted |> Or("unknown"));
 
 	dev_log!(
 		"model",
+
 		"[DocumentProvider] Notifying ModelAdded for: {}",
+
 		uri_string
 	);
 
@@ -55,7 +60,9 @@ pub(super) async fn NotifyModelAdded(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
+
 		"$acceptModelAdded".to_string(),
+
 		payload,
 	)
 	.await
@@ -63,9 +70,11 @@ pub(super) async fn NotifyModelAdded(
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to send $acceptModelAdded \
 				 for {}: {}",
 				uri_string,
+
 				error
 			);
 		},
@@ -89,6 +98,7 @@ fn ModelChangedEventData(
 
 	IsRedoing:bool,
 ) -> Value {
+
 	json!({
 		"changes": Changes,
 		"isDirty": IsDirty,
@@ -114,15 +124,21 @@ pub(super) async fn NotifyModelChanged(
 
 	is_redoing:bool,
 ) {
+
 	dev_log!("model", "[DocumentProvider] Notifying ModelChanged for: {}", uri);
 
 	let payload = json!([
 		json!({ "$mid": 1, "external": uri.to_string() }),
+
 		ModelChangedEventData(
 			new_version,
+
 			changes,
+
 			is_dirty,
+
 			is_undoing,
+
 			is_redoing,
 		)
 	]);
@@ -134,7 +150,9 @@ pub(super) async fn NotifyModelChanged(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
+
 		"$acceptModelChanged".to_string(),
+
 		payload,
 	)
 	.await
@@ -142,9 +160,11 @@ pub(super) async fn NotifyModelChanged(
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to send $acceptModelChanged \
 				 for {}: {}",
 				uri,
+
 				error
 			);
 		},
@@ -159,6 +179,7 @@ pub(super) async fn NotifyModelSaved(
 
 	uri:&Url,
 ) {
+
 	dev_log!("model", "[DocumentProvider] Notifying ModelSaved for: {}", uri);
 
 	let payload = json!([json!({ "$mid": 1, "external": uri.to_string() })]);
@@ -170,7 +191,9 @@ pub(super) async fn NotifyModelSaved(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
+
 		"$acceptModelSaved".to_string(),
+
 		payload,
 	)
 	.await
@@ -178,9 +201,11 @@ pub(super) async fn NotifyModelSaved(
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to send $acceptModelSaved \
 				 for {}: {}",
 				uri,
+
 				error
 			);
 		},
@@ -195,6 +220,7 @@ pub(super) async fn NotifyModelRemoved(
 
 	uri:&Url,
 ) {
+
 	dev_log!("model", "[DocumentProvider] Notifying ModelRemoved for: {}", uri);
 
 	let payload = json!([json!({ "$mid": 1, "external": uri.to_string() })]);
@@ -206,7 +232,9 @@ pub(super) async fn NotifyModelRemoved(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
+
 		"$acceptModelRemoved".to_string(),
+
 		payload,
 	)
 	.await
@@ -214,9 +242,11 @@ pub(super) async fn NotifyModelRemoved(
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to send $acceptModelRemoved \
 				 for {}: {}",
 				uri,
+
 				error
 			);
 		},
@@ -253,6 +283,7 @@ mod Test {
 
 		assert_eq!(
 			ModelChangedEventData(4, json!([]), true, false, true)["isRedoing"],
+
 			json!(true)
 		);
 	}

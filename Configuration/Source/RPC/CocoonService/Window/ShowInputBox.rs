@@ -18,7 +18,9 @@
 //! - Does not distinguish user cancellation from a provider failure.
 //! - Does not pass `IgnoreFocusOut`: it is always `None`.
 use tonic::{Response, Status};
+
 use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
+
 use Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,6 +34,7 @@ pub async fn Fn(
 
 	Request:ShowInputBoxRequest,
 ) -> Result<Response<ShowInputBoxResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] show_input_box");
 
 	match Service
@@ -78,7 +81,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] show_input_box failed: {}",
+
 				Error
 			);
 

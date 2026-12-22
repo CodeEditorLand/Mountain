@@ -21,6 +21,7 @@
 /// sequences correctly. Accumulates raw decoded bytes then validates as UTF-8,
 /// falling back to lossy conversion for malformed sequences.
 pub fn Fn(Input:&str) -> String {
+
 	let mut DecodedBytes:Vec<u8> = Vec::with_capacity(Input.len());
 
 	let Bytes = Input.as_bytes();
@@ -56,6 +57,7 @@ pub fn Fn(Input:&str) -> String {
 
 /// Maps one ASCII hex digit to its nibble, or `None` for a non-hex byte.
 fn HexDigit(Byte:u8) -> Option<u8> {
+
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),
 

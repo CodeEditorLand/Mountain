@@ -6,7 +6,10 @@
 //!   `fileManagedSettings:getRawManagedSettings`,
 //!   `fileManagedSettings:getManagedSettings`,
 //!   `nativeManagedSettings:getManagedSettings` and
-//!   `nativeManagedSettings:updatePolicyDefinitions` to their sibling handlers.
+//!   `nativeManagedSettings:updatePolicyDefinitions` to their sibling handlers,
+//!   plus the handler-registry aliases `managedSettings:fileGetRaw`,
+//!   `managedSettings:fileGetManaged`, `managedSettings:nativeGetManaged` and
+//!   `managedSettings:nativeUpdatePolicyDefinitions`.
 //! - Refuses any other command with `None` (mechanism: `match`).
 //!
 //! ## Limits
@@ -32,6 +35,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	match command {
 		Store::Vocabulary::IPC::File_Managed_Settings_Get_Raw_Managed_Settings => {
 			dev_log!("managedSettings", "{}", command);
@@ -52,6 +56,31 @@ pub(crate) async fn route(
 		},
 
 		Store::Vocabulary::IPC::Native_Managed_Settings_Update_Policy_Definitions => {
+			dev_log!("managedSettings", "{}", command);
+
+			Some(NativeUpdatePolicyDefinitions(Arguments).await)
+		},
+
+		// Handler-registry aliases for the same four atoms.
+		"managedSettings:fileGetRaw" => {
+			dev_log!("managedSettings", "{}", command);
+
+			Some(FileGetRaw().await)
+		},
+
+		"managedSettings:fileGetManaged" => {
+			dev_log!("managedSettings", "{}", command);
+
+			Some(FileGetManaged().await)
+		},
+
+		"managedSettings:nativeGetManaged" => {
+			dev_log!("managedSettings", "{}", command);
+
+			Some(NativeGetManaged().await)
+		},
+
+		"managedSettings:nativeUpdatePolicyDefinitions" => {
 			dev_log!("managedSettings", "{}", command);
 
 			Some(NativeUpdatePolicyDefinitions(Arguments).await)

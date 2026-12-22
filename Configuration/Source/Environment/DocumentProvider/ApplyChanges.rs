@@ -19,7 +19,9 @@
 //!   propagated).
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{Environment::Utility, dev_log};
@@ -44,9 +46,12 @@ pub(super) async fn ApplyDocumentChanges(
 
 	is_redoing:bool,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"model",
+
 		"[DocumentProvider] Applying changes to document: {}",
+
 		uri
 	);
 
@@ -57,10 +62,13 @@ pub(super) async fn ApplyDocumentChanges(
 
 		Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 			uri.as_str(),
+
 			|_, document| {
 				Outcome = Some(document.ApplyChanges(
 					new_version_identifier,
+
 					&changes_dto_collection,
+
 					is_dirty_after_change,
 				));
 			},
@@ -74,6 +82,7 @@ pub(super) async fn ApplyDocumentChanges(
 			None => {
 				dev_log!(
 					"model",
+
 					"warn: [DocumentProvider] Received changes for unknown \
 					 document: {}",
 					uri
@@ -84,12 +93,15 @@ pub(super) async fn ApplyDocumentChanges(
 		}
 	})
 	.ShouldNotify()
+
 	{
 		dev_log!(
 			"model",
+
 			"warn: [DocumentProvider] Ignoring stale change for {} at version \
 			 {}",
 			uri,
+
 			new_version_identifier
 		);
 
@@ -98,11 +110,17 @@ pub(super) async fn ApplyDocumentChanges(
 
 	super::Notifications::NotifyModelChanged(
 		Environment,
+
 		&uri,
+
 		new_version_identifier,
+
 		changes_dto_collection,
+
 		is_dirty_after_change,
+
 		is_undoing,
+
 		is_redoing,
 	)
 	.await;

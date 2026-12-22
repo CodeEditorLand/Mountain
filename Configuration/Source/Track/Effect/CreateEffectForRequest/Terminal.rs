@@ -2,13 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: returns true for the `$terminal:` prefix and the
-//!   `Terminal.` prefix.
+//! - `Matches(&str) -> bool`: returns true for the `$terminal:` prefix, the
+//!   `Terminal.` prefix and the bare MainThread camelCase methods claimed as
+//!   exact rows (`registerProfileProvider`, `sendProcessData`,
+//!   `setEnvironmentVariableCollection`, `startLinkProvider`, ...).
 //! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: handles `$terminal:create`, `$terminal:sendText`,
 //!   `$terminal:dispose`, `Terminal.Resize`/`$terminal:resize`,
 //!   `Terminal.GetProcessId`, `$terminal:show`/`Terminal.Show` and
-//!   `$terminal:hide`/`Terminal.Hide`; returns `None` otherwise.
+//!   `$terminal:hide`/`Terminal.Hide`; the process-event arms also accept the
+//!   bare Relay spellings (`sendProcessData`, `sendProcessExit`,
+//!   `sendProcessProperty`, `sendProcessReady`) and the capability/provider
+//!   toggles accept their bare spellings; returns `None` otherwise.
 //! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
 //!   spelling for resize, show and hide so neither falls through.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
@@ -29,6 +34,7 @@
 
 /// Returns whether `MethodName` is a terminal method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Matches("Terminal", MethodName)
 }
 
@@ -39,8 +45,10 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
-use tauri::Runtime;
+
+use tauri::{Emitter, Runtime};
 
 use crate::{
 	Track::Effect::{
@@ -66,6 +74,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$terminal:create" => {
 			effect!(run_time, {
@@ -74,11 +83,35 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = ValAt(&Parameters, 0);
 
-				M!(provider.CreateTerminal(options).await |> Text)
+					M!(provider.CreateTerminal(options).await |> Text)
 			})
 		},
 
-		"$terminal:sendText" => {
+		// MainThreadTerminalServiceShape.$createTerminal(extHostTerminalId,
+		// config): the config is the second argument.
+		"Terminal.CreateTerminal" | "Terminal.Create" | "$terminal:createTerminal" => {
+			effect!(run_time, {
+				let provider:Arc<dyn Terminal::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let options = if Parameters.is_array() {
+					Parameters
+						.get(1)
+						.cloned()
+						.unwrap_or_else(|| ValAt(&Parameters, 0))
+				} else {
+					Parameters.clone()
+				};
+
+				M!(provider.CreateTerminal(options).await |> Text)?;
+
+				Ok(json!(null))
+			})
+		},
+
+		"$terminal:sendText"
+		| "Terminal.SendText"
+		| "Terminal.SendTextToTerminal" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -95,7 +128,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"$terminal:dispose" => {
+		"$terminal:dispose" | "Terminal.Dispose" | "Terminal.DisposeTerminal" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -138,7 +171,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Terminal.GetProcessId" => {
+		"Terminal.GetProcessId" | "Terminal.GetProcessID" => {
 			effect!(run_time, {
 				let Provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -179,7 +212,7 @@ pub fn CreateEffect<R:Runtime>(
 		// `HideTerminal` provider path that the `terminal:show` /
 		// `terminal:hide` IPC handlers use so both call sites share one
 		// implementation.
-		"$terminal:show" | "Terminal.Show" => {
+		"$terminal:show" | "Terminal.Show" | "Terminal.ShowTerminal" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -196,7 +229,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"$terminal:hide" | "Terminal.Hide" => {
+		"$terminal:hide" | "Terminal.Hide" | "Terminal.HideTerminal" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -209,6 +242,134 @@ pub fn CreateEffect<R:Runtime>(
 					.map(|()| json!(null))
 					|> Text)
 			})
+		},
+
+		// MainThreadTerminalServiceShape process events. Mountain's provider
+		// owns the PTY, so these are mirrored to Sky's terminal channels.
+		"Terminal.SendProcessData"
+		| "$terminal:sendProcessData"
+		| "sendProcessData" => {
+			effect!(run_time, {
+				let ID = I64At(&Parameters, 0) as u64;
+
+				let Data = StringAt(&Parameters, 1);
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://terminal/data",
+
+						json!({ "data": Data, "id": ID }),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		"Terminal.SendProcessExit"
+		| "$terminal:sendProcessExit"
+		| "sendProcessExit" => {
+			effect!(run_time, {
+				let ID = I64At(&Parameters, 0) as u64;
+
+				let ExitCode =
+					Parameters.get(1).cloned().unwrap_or(Value::Null);
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://terminal/exit",
+
+						json!({ "exitCode": ExitCode, "id": ID }),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		"Terminal.SendProcessProperty"
+		| "$terminal:sendProcessProperty"
+		| "sendProcessProperty" => {
+			effect!(run_time, {
+				let ID = I64At(&Parameters, 0) as u64;
+
+				let Property =
+					Parameters.get(1).cloned().unwrap_or(Value::Null);
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://terminal/property-changed",
+
+						json!({ "id": ID, "property": Property }),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		"Terminal.SendProcessReady"
+		| "$terminal:sendProcessReady"
+		| "sendProcessReady" => {
+			effect!(run_time, {
+				let ID = I64At(&Parameters, 0) as u64;
+
+				let PID = Parameters
+					.get(1)
+					.and_then(Value::as_u64)
+					.unwrap_or(0);
+
+				let Cwd = StringAt(&Parameters, 2);
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://terminal/processId",
+
+						json!({ "cwd": Cwd, "id": ID, "pid": PID }),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		// Capability toggles and provider registrations without a Mountain
+		// backing service are acknowledged so the extension host proceeds.
+		"Terminal.RegisterProcessSupport"
+		| "$terminal:registerProcessSupport"
+		| "registerProcessSupport"
+		| "Terminal.RegisterProfileProvider"
+		| "registerProfileProvider"
+		| "Terminal.UnregisterProfileProvider"
+		| "unregisterProfileProvider"
+		| "Terminal.RegisterCompletionProvider"
+		| "registerCompletionProvider"
+		| "Terminal.UnregisterCompletionProvider"
+		| "unregisterCompletionProvider"
+		| "Terminal.RegisterQuickFixProvider"
+		| "registerQuickFixProvider"
+		| "Terminal.UnregisterQuickFixProvider"
+		| "unregisterQuickFixProvider"
+		| "Terminal.SetEnvironmentVariableCollection"
+		| "$terminal:setEnvironmentVariableCollection"
+		| "setEnvironmentVariableCollection"
+		| "Terminal.StartSendingDataEvents"
+		| "startSendingDataEvents"
+		| "Terminal.StopSendingDataEvents"
+		| "stopSendingDataEvents"
+		| "Terminal.StartSendingCommandEvents"
+		| "startSendingCommandEvents"
+		| "Terminal.StopSendingCommandEvents"
+		| "stopSendingCommandEvents"
+		| "Terminal.StartLinkProvider"
+		| "startLinkProvider"
+		| "Terminal.StopLinkProvider"
+		| "stopLinkProvider" => {
+			effect!(_run_time, { Ok(json!(null)) })
 		},
 
 		_ => None,

@@ -27,6 +27,7 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
+
 	for Row in ToolInstall::Rows(ToolInstall::Fnm) {
 		let Some(Directory) = ToolInstall::Dir(Row) else {
 			continue;

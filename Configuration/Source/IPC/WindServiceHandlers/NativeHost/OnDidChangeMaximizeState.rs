@@ -17,6 +17,7 @@
 //!   `Err`.
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Emitter};
 
 /// Forwards the maximize-state payload to `sky://window/maximize-changed`.
@@ -25,6 +26,7 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let _ = ApplicationHandle.emit("sky://window/maximize-changed", &Payload);

@@ -14,8 +14,11 @@
 //!   received the text.
 //! - Never returns `Err`.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{AppendOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -26,8 +29,10 @@ pub async fn Fn(
 
 	Request:AppendOutputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://output/append",
+
 		json!({ "channel": Request.channel_id, "text": Request.value }),
 	);
 

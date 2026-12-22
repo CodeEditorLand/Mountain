@@ -34,14 +34,17 @@ use crate::{ApplicationState::DTO::WebviewStateDTO::WebviewStateDTO, dev_log};
 /// Active webviews state containing webviews by ID.
 #[derive(Clone)]
 pub struct WebviewState {
+
 	/// Active webviews organized by ID.
 	pub ActiveWebviews:Arc<BBTreeMap<String, WebviewStateDTO>>,
 }
 
 impl Default for WebviewState {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[WebviewState] Initializing default webview state..."
 		);
 
@@ -50,6 +53,7 @@ impl Default for WebviewState {
 }
 
 impl WebviewState {
+
 	/// Gets all active webviews.
 	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
 		self.ActiveWebviews.range_cloned::<String, _>(..).collect()

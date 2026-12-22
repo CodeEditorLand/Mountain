@@ -20,6 +20,7 @@
 use std::sync::atomic::Ordering;
 
 use super::TauriIPCServer;
+
 use crate::dev_log;
 
 /// Clears listeners and the queue and marks the server disconnected.
@@ -27,6 +28,7 @@ use crate::dev_log;
 /// # Errors
 /// Returns a string error when the queue lock is poisoned.
 pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
+
 	{
 		let mut Keys = Vec::new();
 

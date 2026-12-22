@@ -22,6 +22,7 @@ use crate::IPC::WindAdvancedSync::{SyncState, WindAdvancedSync};
 
 /// Recomputes the aggregate sync counters and stamps `last_sync_time`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let mut sync = M!(Locked(Sync.document_sync));
 
 	sync.sync_status.total_documents = sync.synchronized_documents.len() as u32;

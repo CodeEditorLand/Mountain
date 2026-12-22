@@ -17,6 +17,7 @@
 
 /// Returns the userdata base directory, cached or platform-default.
 pub fn Fn() -> String {
+
 	match super::Base::Const.get() {
 		Some(Directory) => {
 			return Directory.clone();
@@ -45,6 +46,7 @@ pub fn Fn() -> String {
 				#[cfg(target_os = "macos")]
 				return Common::Probe::Root::Resolve(
 					HomePath,
+
 					Common::Probe::Root::MacAppSupport,
 				)
 				.join(Common::Probe::Root::AppName)
@@ -54,6 +56,7 @@ pub fn Fn() -> String {
 				#[cfg(target_os = "linux")]
 				return Common::Probe::Root::Resolve(
 					HomePath,
+
 					Common::Probe::Root::XdgData,
 				)
 				.join(Common::Probe::Root::AppName)

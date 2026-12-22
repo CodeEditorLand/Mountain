@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn<R:Runtime>(&AppHandle<R>, &str, Value) -> Result<MappedEffect,
-//!   String>`: delegates to the 28 domain modules in priority order.
+//!   String>`: delegates to the 29 domain modules in priority order.
 //! - `Shim` MUST be tried first as the only declining domain; the remaining
 //!   order is `FileSystem`, `Configuration`, `TreeView`, `Commands`,
 //!   `Terminal`, `Diagnostics`, `Documents`, `FileWatcher`, `Keybinding`,
 //!   `LanguageFeatures`, `Languages`, `Search`, `Storage`, `StatusBar`,
 //!   `UserInterface`, `WindowUI`, `Webview`, `Debug`, `SCM`, `Workspace`,
-//!   `Secrets`, `Clipboard`, `NativeHost`, `Git`, `Task`, `Authentication`.
+//!   `Secrets`, `Clipboard`, `NativeHost`, `Git`, `Task`, `Authentication`,
+//!   `MainThread`.
 //! - `MUST` treat `Try!` `None` as "matched method but did not return a
 //!   handler" and `TryDeclining!` `None` as "not mine", continuing the chain.
 //! - Refuses a claimed method with no handler with `Err` naming the method and
@@ -28,6 +29,9 @@ pub mod Shim;
 
 /// Authentication effect constructors.
 pub mod Authentication;
+
+/// MainThread shape fallback effect constructors.
+pub mod MainThread;
 
 /// Clipboard effect constructors.
 pub mod Clipboard;
@@ -108,6 +112,7 @@ pub mod WindowUI;
 pub mod Workspace;
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Runtime};
 
 use crate::Track::Effect::MappedEffectType::MappedEffect;
@@ -142,6 +147,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Result<MappedEffect, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let EffectStart = crate::Diagnostics::NowNano();
 
@@ -166,10 +172,14 @@ pub fn Fn<R:Runtime>(
 
 				return Finish(
 					MethodName,
+
 					EffectStart,
+
 					Err(format!(
 						"{}: {} matched method but did not return a handler",
+
 						MethodName,
+
 						stringify!($Module)
 					)),
 				);
@@ -188,6 +198,7 @@ pub fn Fn<R:Runtime>(
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
 				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
+
 				{
 					Some(Result) => {
 						return Finish(MethodName, EffectStart, Result);
@@ -205,13 +216,17 @@ pub fn Fn<R:Runtime>(
 	if !crate::EffectClaims::Claimed(MethodName) {
 		dev_log!(
 			"ipc",
+
 			"warn: [EffectCreation] Unknown method: {}",
+
 			MethodName
 		);
 
 		return Finish(
 			MethodName,
+
 			EffectStart,
+
 			Err(format!("Unknown method: {}", MethodName)),
 		);
 	}
@@ -277,11 +292,15 @@ pub fn Fn<R:Runtime>(
 
 	Try!(Authentication);
 
+	Try!(MainThread);
+
 	dev_log!("ipc", "warn: [EffectCreation] Unknown method: {}", MethodName);
 
 	Finish(
 		MethodName,
+
 		EffectStart,
+
 		Err(format!("Unknown method: {}", MethodName)),
 	)
 }
@@ -296,13 +315,17 @@ fn Finish(
 
 	Outcome:Result<MappedEffect, String>,
 ) -> Result<MappedEffect, String> {
+
 	let _ = (MethodName, Start);
 
 	crate::otel_span!(
 		"mountain:track:effect",
+
 		Start,
+
 		&[
 			("track.method", MethodName),
+
 			("track.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
 		]
 	);

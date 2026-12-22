@@ -25,6 +25,7 @@ use serde_json::Value;
 /// - Object with `value` field (legacy serialised form).
 /// - Object with `Pattern` field (PascalCase variant).
 pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
+
 	M!(Pattern
 		|> Str
 		|> Map(str::to_string)
@@ -47,6 +48,7 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 /// `{ baseUri, pattern }`. When present, the file walk is restricted to
 /// `base`. Returns `None` for plain glob strings.
 pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
+
 	let Obj = Pattern.as_object()?;
 
 	match M!(Obj |> Key("base") |> Texted) {
@@ -91,6 +93,7 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 
 /// Converts a `file://` URI string (or a bare path) to a native path string.
 fn URIToPath(Text:&str) -> String {
+
 	if Text.starts_with("file://") {
 		return crate::IPC::URIComponents::FromFilePath::ToPath(Text)
 			.to_string_lossy()
@@ -104,11 +107,14 @@ fn URIToPath(Text:&str) -> String {
 /// Windows the URI drive form is `/C:/...`; the leading slash and forward
 /// separators are URI syntax, not a filesystem path.
 fn URIPathToNative(Text:&str) -> String {
+
 	#[cfg(windows)]
 	{
 		if Text.len() >= 3
 			&& Text.starts_with('/')
+
 			&& Text.as_bytes()[1].is_ascii_alphabetic()
+
 			&& Text.as_bytes()[2] == b':'
 		{
 			return Text[1..].replace('/', "\\");

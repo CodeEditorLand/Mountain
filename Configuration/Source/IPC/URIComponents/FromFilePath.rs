@@ -34,6 +34,7 @@ use crate::IPC::URIComponents::StampMidURI;
 
 /// Builds a tagged `file` URI component for `Path` in URI form.
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
+
 	let Text:&str = Path.as_ref();
 
 	let (Authority, UriPath) = Components(Text);
@@ -50,10 +51,12 @@ pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 /// Splits a filesystem path (or `file://` URL) into `(authority, path)` in
 /// decoded URIComponents form.
 fn Components(Text:&str) -> (String, String) {
+
 	if Text.starts_with("file://") {
 		if let Ok(Url) = url::Url::parse(Text) {
 			return (
 				Url.host_str().unwrap_or("").to_string(),
+
 				crate::Environment::Utility::PercentDecode::Fn(Url.path()),
 			);
 		}
@@ -62,6 +65,7 @@ fn Components(Text:&str) -> (String, String) {
 	if let Ok(Url) = url::Url::from_file_path(std::path::Path::new(Text)) {
 		return (
 			Url.host_str().unwrap_or("").to_string(),
+
 			crate::Environment::Utility::PercentDecode::Fn(Url.path()),
 		);
 	}
@@ -75,6 +79,7 @@ fn Components(Text:&str) -> (String, String) {
 				if let Some(Unc) = Rest
 					.strip_prefix("UNC/")
 					.or_else(|| Rest.strip_prefix("unc/"))
+
 				{
 					format!("//{Unc}")
 				} else {
@@ -97,6 +102,7 @@ fn Components(Text:&str) -> (String, String) {
 
 		if Bytes.len() >= 2
 			&& Bytes[0].is_ascii_alphabetic()
+
 			&& Bytes[1] == b':'
 		{
 			return (String::new(), format!("/{Slashed}"));
@@ -118,6 +124,7 @@ fn Components(Text:&str) -> (String, String) {
 /// Windows, so `FromURL` would read its path as empty. A path that cannot be
 /// represented as an absolute file URL keeps the literal prefix.
 pub fn URL(Path:&std::path::Path) -> String {
+
 	match url::Url::from_file_path(Path) {
 		Ok(Url) => Url.to_string(),
 
@@ -132,6 +139,7 @@ pub fn URL(Path:&std::path::Path) -> String {
 /// already a path and is returned verbatim; a `file://` string that does not
 /// parse loses only its literal prefix.
 pub fn ToPath(Text:&str) -> std::path::PathBuf {
+
 	if Text.starts_with("file://") {
 		if let Ok(Url) = url::Url::parse(Text) {
 			if let Ok(Path) = Url.to_file_path() {
@@ -151,6 +159,7 @@ pub fn ToPath(Text:&str) -> std::path::PathBuf {
 		if Bytes.len() >= 3
 			&& Bytes[0] == b'/'
 			&& Bytes[1].is_ascii_alphabetic()
+
 			&& Bytes[2] == b':'
 		{
 			return std::path::PathBuf::from(Text[1..].replace('/', "\\"));
@@ -170,6 +179,7 @@ pub fn ToPath(Text:&str) -> std::path::PathBuf {
 /// shape: a `file://` URI is decoded through `Url::to_file_path` instead of
 /// having its literal prefix removed, which left `/C:/...` on Windows.
 pub fn FromRequest(Params:&serde_json::Value) -> std::path::PathBuf {
+
 	let Raw = Params
 		.as_str()
 		.or_else(|| Params.get("uri").and_then(serde_json::Value::as_str))

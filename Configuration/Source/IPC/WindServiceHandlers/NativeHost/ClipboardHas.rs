@@ -19,5 +19,6 @@ use serde_json::{Value, json};
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	Ok(json!(false))
 }

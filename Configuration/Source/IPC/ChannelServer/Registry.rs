@@ -32,6 +32,7 @@
 //! - `onDidChangeStorage` is emitted only for writes made through this channel.
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use super::StorageChannel;
@@ -40,82 +41,158 @@ use super::StorageChannel;
 pub const CHANNELS:[(&str, &str); 76] = [
 	(
 		"IUserDataSyncResourceProviderService",
+
 		"IUserDataSyncResourceProviderService",
 	),
+
 	("NativeMcpDiscoveryHelper", "NativeMcpDiscoveryHelper"),
+
 	("auth", "auth"),
+
 	("browserViewGroup", "browserViewGroup"),
+
 	("configuration", "configuration"),
+
 	("customEndpointTelemetry", "customEndpointTelemetry"),
+
 	("debug", "debug"),
+
 	("diagnostics", "diagnostics"),
+
 	("download", "download"),
+
 	("encryption", "encryption"),
+
 	("extensionGalleryManifest", "extensionGalleryManifest"),
+
 	("extensionHostStarter", "extensionHostStarter"),
+
 	("extensionLock", "extensionLock"),
+
 	("extensionTipsService", "extensionTipsService"),
+
 	("extensionhostdebugservice", "extensionhostdebugservice"),
+
 	("extensions", "extensions"),
+
 	("fileManagedSettings", "fileManagedSettings"),
+
 	("git", "git"),
+
 	("history", "history"),
+
 	("keybinding", "keybinding"),
+
 	("keyboardLayout", "keyboardLayout"),
+
 	("label", "label"),
+
 	("language", "language"),
+
 	("languageDetection", "languageDetection"),
+
 	("languagePacks", "languagePacks"),
+
 	("languages", "languages"),
+
 	("launch", "launch"),
+
 	("lifecycle", "lifecycle"),
+
 	("localFilesystem", "file"),
+
 	("localPty", "localPty"),
+
 	("logger", "logger"),
+
 	("mcpGalleryManifest", "mcpGalleryManifest"),
+
 	("mcpGateway", "mcpGateway"),
+
 	("mcpManagement", "mcpManagement"),
+
 	("mcpWorkbenchManagement", "mcpWorkbenchManagement"),
+
 	("menubar", "menubar"),
+
 	("model", "model"),
+
 	("nativeHost", "nativeHost"),
+
 	("nativeManagedSettings", "nativeManagedSettings"),
+
 	("notification", "notification"),
+
 	("output", "output"),
+
 	("playwright", "playwright"),
+
 	("policy", "policy"),
+
 	("process", "process"),
+
 	("profileStorageListener", "profileStorageListener"),
+
 	("remoteTunnel", "remoteTunnel"),
+
 	("remoteextensionsenvironment", "remoteextensionsenvironment"),
+
 	("request", "request"),
+
 	("search", "search"),
+
 	("sharedWebContentExtractor", "sharedWebContentExtractor"),
+
 	("sign", "sign"),
+
 	("storage", "storage"),
+
 	("tasks", "tasks"),
+
 	("telemetry", "telemetry"),
+
 	("telemetryAppender", "telemetryAppender"),
+
 	("terminal", "terminal"),
+
 	("test", "test"),
+
 	("text", "text"),
+
 	("textFile", "textFile"),
+
 	("themes", "themes"),
+
 	("tree", "tree"),
+
 	("update", "update"),
+
 	("url", "url"),
+
 	("urlHandler", "urlHandler"),
+
 	("userDataAutoSync", "userDataAutoSync"),
+
 	("userDataProfiles", "userDataProfiles"),
+
 	("userDataSync", "userDataSync"),
+
 	("userDataSyncAccount", "userDataSyncAccount"),
+
 	("userDataSyncMachines", "userDataSyncMachines"),
+
 	("userDataSyncStoreManagement", "userDataSyncStoreManagement"),
+
 	("userDataSyncUtil", "userDataSyncUtil"),
+
 	("utilityProcessWorker", "utilityProcessWorker"),
+
 	("v8InspectProfiling", "v8InspectProfiling"),
+
 	("watcher", "watcher"),
+
 	("webview", "webview"),
+
 	("workspaces", "workspaces"),
 ];
 
@@ -129,6 +206,7 @@ pub const KNOWN_UNSERVED:&[(&str, &str)] = &[];
 /// requested-channel gate accepts them as renderer-owned.
 pub const RENDERER_CHANNELS:&[(&str, &str)] = &[(
 	"extensionRecommendationNotification",
+
 	"renderer registers it on the shared-process service (extension \
 		 recommendation notifications)",
 )];
@@ -136,6 +214,7 @@ pub const RENDERER_CHANNELS:&[(&str, &str)] = &[(
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Published {
+
 	/// Channel name (vanilla spelling).
 	pub Channel:String,
 
@@ -149,6 +228,7 @@ pub struct Published {
 /// Result of one channel call: the JSON reply plus events to publish.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reply {
+
 	/// JSON reply returned to the caller.
 	pub Value:Value,
 
@@ -157,12 +237,14 @@ pub struct Reply {
 }
 
 impl Reply {
+
 	/// A reply with no events.
 	pub fn Plain(Value:Value) -> Self { Self { Value, Events:Vec::new() } }
 }
 
 /// Looks up the Mountain prefix for a vanilla channel.
 pub fn Prefix(Channel:&str) -> Option<&'static str> {
+
 	CHANNELS
 		.binary_search_by(|Row| Row.0.cmp(Channel))
 		.ok()
@@ -174,11 +256,13 @@ pub fn Has_Channel(Channel:&str) -> bool { Prefix(Channel).is_some() }
 
 /// Mountain IPC method for a vanilla channel command.
 pub fn Method(Channel:&str, Command:&str) -> Option<String> {
+
 	Prefix(Channel).map(|Prefix| format!("{}:{}", Prefix, Command))
 }
 
 /// Converts a vanilla `arg` body into `mountain_ipc_invoke` arguments.
 fn Arguments_Of(Arg:&Value) -> Vec<Value> {
+
 	match Arg {
 		Value::Null => Vec::new(),
 
@@ -203,6 +287,7 @@ pub async fn Call(
 
 	Arg:&Value,
 ) -> Result<Reply, String> {
+
 	if Channel == "storage" {
 		let Outcome =
 			StorageChannel::Call(ApplicationHandle, Command, Arg).await?;
@@ -248,8 +333,10 @@ pub async fn Call(
 	Ok(Reply::Plain(
 		crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
 			ApplicationHandle.clone(),
+
 			Method(Channel, Command)
 				.ok_or_else(|| format!("Unknown channel: {}", Channel))?,
+
 			Arguments_Of(Arg),
 		)
 		.await?,

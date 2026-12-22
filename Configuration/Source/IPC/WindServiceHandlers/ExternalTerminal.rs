@@ -22,6 +22,7 @@
 //! - Does not validate that the configured terminal exists or is executable.
 
 use serde_json::{Value, json};
+
 use Common::Probe::Terminal;
 
 /// Builds the `{ windows, linux, osx }` defaults from environment probes.
@@ -32,6 +33,7 @@ pub fn Defaults_From(
 
 	Has_ITerm:bool,
 ) -> Value {
+
 	let Windows = ComSpec
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
@@ -49,6 +51,7 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	if Command != "externalTerminal:getDefaultTerminalForPlatforms" {
 		return None;
 	}
@@ -59,7 +62,9 @@ pub fn Route(
 
 	Some(Ok(Defaults_From(
 		ComSpec.as_deref(),
+
 		TerminalCommand.as_deref(),
+
 		Terminal::ITermProbes
 			.iter()
 			.any(|Path| std::path::Path::new(Path).exists()),

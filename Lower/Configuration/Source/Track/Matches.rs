@@ -20,6 +20,7 @@ use super::{Forms, Predicate};
 
 /// The recursive form one `Matches` body states.
 pub fn Fn(Source:&syn::File) -> Result<Predicate::Enum, String> {
+
 	let Function =
 		M!(Take_Some_Or(super::Function::Fn(Source, "Matches"), Each, {
 			return Err("no `Matches` function".to_string());

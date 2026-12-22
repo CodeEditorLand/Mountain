@@ -6,10 +6,11 @@
 //!   Result<Option<ProviderRegistrationDTO>, Error_Common::Enum>`: clones the
 //!   registered providers, derives the language id from `OpenDocuments`
 //!   (falling back to the URI extension, then `plaintext`), and returns the
-//!   first provider of `<FeatureType>` whose selector accepts that language.
+//!   first provider of `<FeatureType>` whose selector accepts the document.
 //! - `MUST` accept the selector shapes canonical array, `{ "language": ... }`
-//!   object and plain string, treating `*` as a wildcard (mechanism: `match`
-//!   over the parsed JSON).
+//!   object and plain string, treating `*` as a wildcard, and honour the
+//!   selector's `scheme` and `pattern` filters against the document URI
+//!   (mechanism: `ProviderRegistrationDTO::MatchesSelector`).
 //! - Refuses a missing provider without an error: logs a warning and returns
 //!   `Ok(None)` (mechanism: `Ok(None)` return).
 //! - Under `Water_Generated`, `ResolveFeature` maps a `ProviderType` to its
@@ -22,8 +23,8 @@
 //! ## Limits
 //!
 //! - No failure path exists in the body: the `Result` is always `Ok`.
-//! - Selector matching reads only the `language` key; other selector fields are
-//!   ignored.
+//! - Selector matching ignores the `notebookType` filter; a malformed `pattern`
+//!   glob rejects that entry.
 //! - Registration order wins; the most specific selector is not preferred.
 //! - The legacy registration scan remains the default/passthrough path:
 //!   generated rows supply surface metadata and native/override resolution, not
@@ -33,6 +34,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use url::Url;
 
 use crate::{
@@ -44,6 +46,7 @@ use crate::{
 #[cfg(feature = "Water_Generated")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Resolution {
+
 	/// Matched VS Code surface.
 	pub Surface:&'static str,
 
@@ -64,6 +67,7 @@ pub struct Resolution {
 /// `ILanguageFeaturesService` map.
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveSurface(feature_type:ProviderType::Enum) -> Option<&'static str> {
+
 	crate::Generated::ILanguageFeaturesService(feature_type)
 }
 
@@ -71,10 +75,12 @@ pub fn ResolveSurface(feature_type:ProviderType::Enum) -> Option<&'static str> {
 /// `Water_Override` is enabled and falling back to the generated table.
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
+
 	#[cfg(feature = "Water_Override")]
 	if let Some(Row) = crate::Override::Surfaces::SURFACES
 		.iter()
 		.find(|Row| Row.Surface == Surface)
+
 	{
 		return Some(Resolution {
 			Surface:Row.Surface,
@@ -99,12 +105,14 @@ pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
 /// Resolves the generated row for a `ProviderType` through the feature map.
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveFeature(feature_type:ProviderType::Enum) -> Option<Resolution> {
+
 	ResolveRow(ResolveSurface(feature_type)?)
 }
 
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
 #[cfg(feature = "Water_Generated")]
 pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
+
 	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
 }
 
@@ -114,6 +122,7 @@ pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
 /// row.
 #[cfg(feature = "Water_Generated")]
 pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
+
 	if let Some(Result) = crate::Tile::Handle(Surface, Args) {
 		return Result;
 	}
@@ -122,6 +131,7 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 	if crate::Override::Surfaces::SURFACES
 		.iter()
 		.any(|Row| Row.Surface == Surface)
+
 	{
 		let Some(Row) = ResolveRow(Surface) else {
 			return Err(format!("Unknown_Surface:{}", Surface));
@@ -168,11 +178,13 @@ pub fn ResolveNative(
 
 	Args:&str,
 ) -> Option<Result<String, String>> {
+
 	let Resolution = ResolveFeature(feature_type)?;
 
 	(Resolution.Provider == "Native").then(|| {
 		crate::Generated::Index::Contract::Registry::Native(
 			Resolution.Surface,
+
 			Args,
 		)
 	})
@@ -192,6 +204,7 @@ pub(super) async fn GetMatchingProvider(
 
 	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Error_Common::Enum> {
+
 	let mut Providers = Vec::new();
 
 	let _ = Environment
@@ -249,64 +262,11 @@ pub(super) async fn GetMatchingProvider(
 			continue;
 		}
 
-		// Selector shapes (all stored as JSON from
-		// CocoonService.RegisterProvider):   Canonical: [{ "language":
-		// "typescript" }]   Wildcard:  [{ "language": "*" }]
-		//   Legacy obj: { "language": ["typescript"] }
-		//   Plain str: "*"
-
-		if match M!(Provider.Selector |> Arrayed) {
-			Some(SelectorArray) => {
-				SelectorArray.iter().any(|S| {
-					match M!(S |> Key("language")) {
-						Some(L) if L.as_str() == Some(&LanguageID) => true,
-						Some(L) if L.as_str() == Some("*") => true,
-						Some(L) => {
-							M!(L
-								|> Arrayed
-								|> Map(|Arr| {
-									Arr.iter().any(|Item| {
-										Item.as_str() == Some(&LanguageID)
-
-											|| Item.as_str() == Some("*")
-									})
-								})
-								|> Default)
-						},
-						None => false,
-					}
-				})
-			},
-
-			_ => {
-				match M!(Provider.Selector |> Key("language")) {
-					Some(LangValue) => {
-						LangValue.as_str() == Some(&LanguageID)
-							|| LangValue.as_str() == Some("*")
-							|| M!(LangValue
-								|> Arrayed
-								|> Map(|Arr| {
-									Arr.iter().any(|Item| {
-										Item.as_str() == Some(&LanguageID)
-
-											|| Item.as_str() == Some("*")
-									})
-								})
-								|> Default)
-					},
-
-					_ => {
-						match M!(Provider.Selector |> Str) {
-							Some(LangStr) => {
-								LangStr == &LanguageID || LangStr == "*"
-							},
-
-							_ => false,
-						}
-					},
-				}
-			},
-		} {
+		// Selector shapes (all stored as JSON from Cocoon/Vine provider
+		// registration): canonical array of filters, a single filter object
+		// or a plain language string. `MatchesSelector` applies `language`,
+		// `scheme` and `pattern` against the document URI.
+		if Provider.MatchesSelector(document_uri.as_str(), &LanguageID) {
 			return Ok(Some(Provider.clone()));
 		}
 	}
@@ -319,12 +279,17 @@ pub(super) async fn GetMatchingProvider(
 
 		dev_log!(
 			"extensions",
+
 			"warn: [ProviderLookup] No registered {:?} provider for language \
 			 '{}'; generated surface '{}' ({}, {})",
 			feature_type,
+
 			LanguageID,
+
 			Resolution.Surface,
+
 			Resolution.Provider,
+
 			Resolution.State
 		);
 
@@ -333,9 +298,13 @@ pub(super) async fn GetMatchingProvider(
 
 	dev_log!(
 		"extensions",
+
 		"warn: [ProviderLookup] No {:?} provider for language '{}' (uri={})",
+
 		feature_type,
+
 		LanguageID,
+
 		document_uri
 	);
 

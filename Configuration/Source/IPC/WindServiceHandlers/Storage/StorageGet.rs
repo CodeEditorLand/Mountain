@@ -24,6 +24,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -39,6 +40,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let key = Arguments
 		.first()
 		.ok_or("Missing storage key".to_string())?
@@ -57,6 +59,7 @@ pub async fn Fn(
 		.Configuration
 		.MementoWorkSpaceStorage
 		.is_empty()
+
 	{
 		dev_log!("storage", "get: {} (empty-store short-circuit)", key);
 

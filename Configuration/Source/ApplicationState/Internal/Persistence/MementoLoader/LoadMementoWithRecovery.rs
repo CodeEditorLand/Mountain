@@ -18,6 +18,7 @@
 use std::{collections::HashMap, fs, path::Path};
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::Value;
 
 use crate::{
@@ -30,10 +31,13 @@ use crate::{
 pub fn Fn(
 	StorageFilePath:&Path,
 ) -> Result<HashMap<String, Value>, Error_Common::Enum> {
+
 	if !StorageFilePath.exists() {
 		dev_log!(
 			"storage",
+
 			"[MementoLoader] Memento file does not exist: {}",
+
 			StorageFilePath.display()
 		);
 
@@ -53,7 +57,9 @@ pub fn Fn(
 		Error_Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to parse memento JSON from '{}': {}",
+
 				StorageFilePath.display(),
+
 				E
 			),
 		}

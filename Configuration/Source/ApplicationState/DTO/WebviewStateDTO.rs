@@ -18,7 +18,9 @@
 //! - `UpdateHTML` does not validate or bound the HTML string.
 
 use Common::Webview::DTO;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 /// Maximum handle length (UUID string)
@@ -41,6 +43,7 @@ const MaxTitleLength:usize = 256;
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct WebviewStateDTO {
+
 	/// A unique UUID handle for this Webview instance.
 	pub Handle:String,
 

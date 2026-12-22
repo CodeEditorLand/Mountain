@@ -35,7 +35,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
@@ -46,6 +48,7 @@ use crate::{
 /// Everything an IPC handler needs after a successful install.
 #[derive(Debug)]
 pub struct InstallOutcome {
+
 	/// `<publisher>.<name>` - the canonical identifier string.
 	pub Identifier:String,
 
@@ -61,6 +64,7 @@ pub struct InstallOutcome {
 
 /// Manifest facts we need before we start writing files.
 struct ManifestFacts {
+
 	/// Publisher name from the manifest.
 	Publisher:String,
 
@@ -76,6 +80,7 @@ struct ManifestFacts {
 /// boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum InstallError {
+
 	/// The VSIX path does not exist.
 	#[error("VSIX path '{0}' does not exist")]
 	SourceMissing(PathBuf),
@@ -110,8 +115,10 @@ pub fn InstallVSIX(
 
 	InstallRoot:&Path,
 ) -> Result<InstallOutcome, InstallError> {
+
 	M!(Guard(
 		VSIXPath.exists(),
+
 		InstallError::SourceMissing(VSIXPath.to_path_buf())
 	));
 
@@ -144,10 +151,13 @@ pub fn InstallVSIX(
 
 				dev_log!(
 					"extensions",
+
 					"[VSIXInstaller] Reinstall no-op - '{}' v{} already \
 					 present at {}",
 					Identifier,
+
 					Facts.Version,
+
 					InstalledAt.display()
 				);
 
@@ -165,6 +175,7 @@ pub fn InstallVSIX(
 		// Corrupt / partial previous install - wipe and re-extract below.
 		dev_log!(
 			"extensions",
+
 			"[VSIXInstaller] Existing install at {} is unreadable - wiping \
 			 and reinstalling",
 			InstalledAt.display()
@@ -182,9 +193,13 @@ pub fn InstallVSIX(
 
 	dev_log!(
 		"extensions",
+
 		"[VSIXInstaller] Installed '{}' v{} at {}",
+
 		Identifier,
+
 		Facts.Version,
+
 		InstalledAt.display()
 	);
 
@@ -202,10 +217,13 @@ pub fn InstallVSIX(
 ///
 /// Returns `InstallError::FilesystemIO` when removal fails.
 pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
+
 	if !InstallDir.exists() {
 		dev_log!(
 			"extensions",
+
 			"[VSIXInstaller] Uninstall skipped - {} already absent",
+
 			InstallDir.display()
 		);
 
@@ -217,7 +235,9 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 
 	dev_log!(
 		"extensions",
+
 		"[VSIXInstaller] Uninstalled {}",
+
 		InstallDir.display()
 	);
 
@@ -228,6 +248,7 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 
 /// Reads publisher, name and version from the archive manifest.
 fn ReadManifestFacts(VSIXPath:&Path) -> Result<ManifestFacts, InstallError> {
+
 	let Manifest = ReadFullManifest(VSIXPath)?;
 
 	let Publisher = ReadStringField(&Manifest, "publisher")?;
@@ -255,6 +276,7 @@ fn ReadManifestFacts(VSIXPath:&Path) -> Result<ManifestFacts, InstallError> {
 /// `InstallError::ManifestMissing` when the manifest is absent, unreadable or
 /// not valid JSON.
 pub fn ReadFullManifest(VSIXPath:&Path) -> Result<Value, InstallError> {
+
 	let mut Archive = ZipArchive::new(
 		File::open(VSIXPath)
 			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?,
@@ -281,6 +303,7 @@ fn ReadStringField(
 
 	Field:&'static str,
 ) -> Result<String, InstallError> {
+
 	Manifest
 		.get(Field)
 		.and_then(|Value| Value.as_str())
@@ -291,6 +314,7 @@ fn ReadStringField(
 
 /// Creates the parent directory of the install path when present.
 fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
+
 	match InstalledAt.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent).map_err(|Error| {
@@ -311,6 +335,7 @@ fn ExtractPayload(
 
 	InstalledAt:&Path,
 ) -> Result<(), InstallError> {
+
 	let mut Archive = ZipArchive::new(
 		File::open(VSIXPath)
 			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?,
@@ -342,6 +367,7 @@ fn ExtractPayload(
 			None => {
 				return Err(InstallError::ArchiveRead(format!(
 					"zip-slip entry rejected: {}",
+
 					EntryName
 				)));
 			},
@@ -420,9 +446,11 @@ fn ExtractPayload(
 			// like `out/server/...` or `dist/bin/...`.
 
 			let LooksExecutable = if (PermissionBits & 0o111 != 0)
+
 				|| Stripped.split('/').any(|Segment| {
 					matches!(
 						Segment,
+
 						"bin"
 							| "server"
 							| "tools"
@@ -443,10 +471,13 @@ fn ExtractPayload(
 				}) {
 					Ok((BytesRead, Bytes)) if BytesRead >= 2 => {
 						(&Bytes[..2] == b"#!")
+
 							|| (BytesRead >= 4 && &Bytes[..4] == b"\x7FELF")
+
 							|| (BytesRead >= 4
 								&& matches!(
 									&Bytes[..4],
+
 									b"\xCF\xFA\xED\xFE"
 										| b"\xCE\xFA\xED\xFE"
 										| b"\xFE\xED\xFA\xCF"
@@ -462,6 +493,7 @@ fn ExtractPayload(
 
 			let _ = fs::set_permissions(
 				&Target,
+
 				fs::Permissions::from_mode(if LooksExecutable {
 					(PermissionBits | 0o755) & 0o755
 				} else {
@@ -486,6 +518,7 @@ fn ExtractPayload(
 /// EACCES it would have anyway.
 #[cfg(unix)]
 pub fn HealExecutableBits(InstalledAt:&Path) {
+
 	use std::{io::Read, os::unix::fs::PermissionsExt};
 
 	fn IsBinSegment(Segment:&std::ffi::OsStr) -> bool {
@@ -493,6 +526,7 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 			M!(Let_Some(Segment.to_str(), Name, {
 				return false;
 			})),
+
 			"bin" | "server" | "tools" | "omnisharp" | "adapter" | "native"
 		)
 	}
@@ -501,6 +535,7 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 		if RelativeFromRoot
 			.components()
 			.any(|Component| IsBinSegment(Component.as_os_str()))
+
 		{
 			return true;
 		}
@@ -520,10 +555,13 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 		}
 
 		(&Probe[..2] == b"#!")
+
 			|| (BytesRead >= 4 && &Probe[..4] == b"\x7FELF")
+
 			|| (BytesRead >= 4
 				&& matches!(
 					&Probe[..4],
+
 					b"\xCF\xFA\xED\xFE"
 						| b"\xCE\xFA\xED\xFE"
 						| b"\xFE\xED\xFA\xCF"
@@ -578,9 +616,11 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 
 			if std::fs::set_permissions(
 				&Path,
+
 				std::fs::Permissions::from_mode((Mode | 0o755) & 0o755),
 			)
 			.is_ok()
+
 			{
 				*Healed += 1;
 			}
@@ -594,8 +634,11 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	if Healed > 0 {
 		dev_log!(
 			"extensions",
+
 			"[VSIXInstaller] Healed {} executable bit(s) under {}",
+
 			Healed,
+
 			InstalledAt.display()
 		);
 	}
@@ -606,6 +649,7 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 fn BuildDescription(
 	InstalledAt:&Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError> {
+
 	let ManifestPath = InstalledAt.join("package.json");
 
 	let Raw = fs::read_to_string(&ManifestPath)
@@ -627,6 +671,7 @@ fn BuildDescription(
 
 	if Description.Identifier == Value::Null
 		|| Description.Identifier == Value::Object(Default::default())
+
 	{
 		let Identifier = if Description.Publisher.is_empty() {
 			Description.Name.clone()

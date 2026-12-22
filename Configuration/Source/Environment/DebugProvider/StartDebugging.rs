@@ -30,8 +30,11 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -49,12 +52,16 @@ pub(crate) async fn Fn(
 
 	Configuration:Value,
 ) -> Result<String, Error_Common::Enum> {
+
 	let SessionID = uuid::Uuid::new_v4().to_string();
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Starting debug session '{}' with config: {:?}",
+
 		SessionID,
+
 		Configuration
 	);
 
@@ -84,7 +91,9 @@ pub(crate) async fn Fn(
 	// 1. Resolve configuration (Reverse-RPC to Cocoon)
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Resolving debug configuration for type '{}'",
+
 		DebugType
 	);
 
@@ -93,11 +102,15 @@ pub(crate) async fn Fn(
 	let ResolvedConfig = IPCProvider
 		.SendRequestToSideCar(
 			TargetSideCar.clone(),
+
 			format!(
 				"{}$resolveDebugConfiguration",
+
 				Target::Enum::ExtHostDebug.GetTargetPrefix()
 			),
+
 			json!([DebugType.clone(), Configuration]),
+
 			5000,
 		)
 		.await?;
@@ -108,11 +121,15 @@ pub(crate) async fn Fn(
 	let Descriptor = IPCProvider
 		.SendRequestToSideCar(
 			TargetSideCar.clone(),
+
 			format!(
 				"{}$createDebugAdapterDescriptor",
+
 				Target::Enum::ExtHostDebug.GetTargetPrefix()
 			),
+
 			json!([DebugType, &ResolvedConfig]),
+
 			5000,
 		)
 		.await?;
@@ -120,7 +137,9 @@ pub(crate) async fn Fn(
 	// 3. Spawn the Debug Adapter process based on the descriptor.
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Spawning Debug Adapter based on descriptor: {:?}",
+
 		Descriptor
 	);
 
@@ -148,8 +167,11 @@ pub(crate) async fn Fn(
 		"executable" => {
 			let (Sender, PID) = super::SpawnExecutableAdapter::Fn(
 				Environment,
+
 				&Descriptor,
+
 				&SessionID,
+
 				&TargetSideCar,
 			)
 			.await?;
@@ -163,8 +185,11 @@ pub(crate) async fn Fn(
 			AdapterStdinSender = Some(
 				super::ConnectServerAdapter::Fn(
 					Environment,
+
 					&Descriptor,
+
 					&SessionID,
+
 					&TargetSideCar,
 				)
 				.await?,
@@ -177,8 +202,11 @@ pub(crate) async fn Fn(
 			AdapterStdinSender = Some(
 				super::ConnectPipeServerAdapter::Fn(
 					Environment,
+
 					&Descriptor,
+
 					&SessionID,
+
 					&TargetSideCar,
 				)
 				.await?,
@@ -190,6 +218,7 @@ pub(crate) async fn Fn(
 		"implementation" => {
 			dev_log!(
 				"exthost",
+
 				"[DebugProvider] Inline implementation adapter for session \
 				 '{}' - DAP frames travel via Cocoon reverse-RPC.",
 				SessionID
@@ -203,9 +232,11 @@ pub(crate) async fn Fn(
 		_ => {
 			dev_log!(
 				"exthost",
+
 				"warn: [DebugProvider] Unknown adapter descriptor type '{}' \
 				 for session '{}' - registering session without spawn.",
 				DescriptorType,
+
 				SessionID
 			);
 
@@ -298,6 +329,7 @@ pub(crate) async fn Fn(
 	// (typed RPC) and Sky (renderer event).
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionStart",
+
 		json!({
 			"configuration": ResolvedConfig.clone(),
 			"sessionId": SessionID.clone(),
@@ -307,7 +339,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Debug session '{}' started.",
+
 		SessionID
 	);
 

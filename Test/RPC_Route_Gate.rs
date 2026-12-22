@@ -149,6 +149,7 @@ fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Cl
 
 	let Surfaces = [
 		Surface_Fn("VSCodeAPI/alpha", "Native"),
+
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
@@ -160,6 +161,7 @@ fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Cl
 
 	let Summary = Gate::Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -187,9 +189,12 @@ fn Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Cl
 /// Proves an unresolved dispatch row fails and is named.
 #[test]
 fn Route_Gate_Fails_On_Unresolved_Dispatch() {
+
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
+
 		"MainThreadAlphaShape",
+
 		"$a",
 	)];
 
@@ -203,6 +208,7 @@ fn Route_Gate_Fails_On_Unresolved_Dispatch() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:false,
 
@@ -222,9 +228,12 @@ fn Route_Gate_Fails_On_Unresolved_Dispatch() {
 /// Proves a missing expected gap shape fails and is named.
 #[test]
 fn Route_Gate_Fails_On_Missing_Gap_Shape() {
+
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
+
 		"MainThreadAlphaShape",
+
 		"$a",
 	)];
 
@@ -243,6 +252,7 @@ fn Route_Gate_Fails_On_Missing_Gap_Shape() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -260,9 +270,12 @@ fn Route_Gate_Fails_On_Missing_Gap_Shape() {
 /// Proves unclassified `Passthrough` rows fail with the exact count.
 #[test]
 fn Route_Gate_Fails_On_Unclassified_Passthrough() {
+
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
+
 		"MainThreadAlphaShape",
+
 		"$a",
 	)];
 
@@ -270,6 +283,7 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 
 	let Surfaces = [
 		Surface_Fn("VSCodeAPI/alpha", "Passthrough"),
+
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
@@ -281,6 +295,7 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -298,7 +313,9 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 
 	assert!(
 		Summary.Detail().contains("unclassified 1"),
+
 		"{}",
+
 		Summary.Detail()
 	);
 }
@@ -306,9 +323,12 @@ fn Route_Gate_Fails_On_Unclassified_Passthrough() {
 /// Proves a silent null count fails the gate.
 #[test]
 fn Route_Gate_Fails_On_Silent_Null() {
+
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
+
 		"MainThreadAlphaShape",
+
 		"$a",
 	)];
 
@@ -334,6 +354,7 @@ fn Route_Gate_Fails_On_Silent_Null() {
 
 	let Summary = Gate::Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -350,10 +371,12 @@ fn Route_Gate_Fails_On_Silent_Null() {
 
 /// Writes a minimal Water `Coverage.json` route partition.
 fn Write_Route(WaterDir:&Path, Classified:&[&str], Gap:&[&str]) {
+
 	std::fs::create_dir_all(WaterDir).expect("create water dir");
 
 	std::fs::write(
 		WaterDir.join("Coverage.json"),
+
 		serde_json::to_string(&json!({
 			"route": {
 				"control": [],
@@ -372,6 +395,7 @@ fn Write_Route(WaterDir:&Path, Classified:&[&str], Gap:&[&str]) {
 /// Water route partition classifies every `Passthrough` row.
 #[test]
 fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
+
 	let Root = Temp_Root("pass");
 
 	let Water = Temp_Root("pass-water");
@@ -390,6 +414,7 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 			.join("IPC")
 			.join("WindServiceHandlers")
 			.join("DispatchMatch.rs"),
+
 		Dispatch_Dir.join("DispatchMatch.rs"),
 	)
 	.expect("copy DispatchMatch.rs");
@@ -437,6 +462,7 @@ fn Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified() {
 /// empty.
 #[test]
 fn Current_Generated_Artifacts_Track_The_Route_Partition() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Water = Root.join("..").join("Water").join("Target");
@@ -454,6 +480,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		for Item in
 			Route.get(Key).and_then(Value::as_array).expect("route array")
+
 		{
 			if let Some(Name) = Item.as_str() {
 				Classified.insert(Name.to_string());
@@ -486,12 +513,15 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	assert_eq!(
 		Summary.Passthrough_Unclassified, Expected,
+
 		"unclassified Passthrough rows"
 	);
 
 	assert_eq!(
 		Summary.Passthrough_Classified,
+
 		374 - Expected.len(),
+
 		"classified Passthrough rows"
 	);
 
@@ -505,6 +535,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 	assert!(
 		Detail.contains(&format!("unclassified {}", Expected.len())),
+
 		"{Detail}"
 	);
 
@@ -515,7 +546,9 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 		assert_eq!(
 			Gate::Check(Root, &Water).expect("gate passes"),
+
 			Detail,
+
 			"Check detail equals Report detail"
 		);
 	} else {
@@ -527,6 +560,7 @@ fn Current_Generated_Artifacts_Track_The_Route_Partition() {
 
 		assert!(
 			Refusal.contains(&format!("unclassified {}", Expected.len())),
+
 			"{Refusal}"
 		);
 	}

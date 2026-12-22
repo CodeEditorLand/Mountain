@@ -20,11 +20,14 @@
 //! - The trigger kind is always `Invoke`; only `trigger_character` is
 //!   forwarded.
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::{
 	DTO::{CompletionContext, Position},
 	Registry::Trait as _,
 };
+
 use Vine::Generated::{
 	CompletionItem,
 	ProvideCompletionItemsRequest,
@@ -44,9 +47,12 @@ pub async fn Fn(
 
 	Request:ProvideCompletionItemsRequest,
 ) -> Result<Response<ProvideCompletionItemsResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Providing completions for provider {}",
+
 		Request.provider_handle
 	);
 
@@ -69,18 +75,23 @@ pub async fn Fn(
 
 	let Forward = Service.Environment.ProvideCompletions(
 		DocumentURI,
+
 		Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 
 			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 		},
+
 		ContextDTO,
+
 		None,
 	);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideCompletionItems", Forward).await,
+
 		Outcome,
+
 		{
 			return Ok(Response::new(ProvideCompletionItemsResponse {
 				items:Vec::new(),

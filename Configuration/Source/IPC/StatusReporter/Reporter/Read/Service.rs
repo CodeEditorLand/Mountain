@@ -26,6 +26,7 @@ pub(crate) async fn Fn(
 
 	ServiceName:&str,
 ) -> Result<Option<ServiceInfo>, String> {
+
 	let Registry = Reporter.service_registry.read().await;
 
 	Ok(Registry.services.get(ServiceName).cloned())

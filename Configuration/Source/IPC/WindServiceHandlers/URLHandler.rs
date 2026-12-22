@@ -34,6 +34,7 @@ use crate::dev_log;
 /// Builds a URI string from a URI string or `{ scheme, authority, path,
 /// query, fragment }` options.
 pub fn Create_URI(Options:&Value) -> Option<String> {
+
 	match Options {
 		Value::String(URI) if !URI.is_empty() => Some(URI.clone()),
 
@@ -54,8 +55,11 @@ pub fn Create_URI(Options:&Value) -> Option<String> {
 
 			let mut URI = format!(
 				"{}://{}{}",
+
 				Scheme,
+
 				Object.get("authority").and_then(Value::as_str).unwrap_or(""),
+
 				Path
 			);
 
@@ -80,6 +84,7 @@ pub fn Create_URI(Options:&Value) -> Option<String> {
 
 /// Opens `URI` with the platform opener; refuses empty and `file://` URIs.
 fn Open_URI(URI:&str) -> Result<bool, String> {
+
 	let Scheme = URI.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
 	if URI.is_empty() || Scheme.is_empty() || Scheme == "file" {
@@ -97,6 +102,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"urlHandler:registerHandler" => {
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
@@ -148,11 +154,13 @@ mod Test {
 				"query": "windowId=1",
 				"fragment": "L3",
 			})),
+
 			Some("vscode://file/tmp/a.rs?windowId=1#L3".to_string())
 		);
 
 		assert_eq!(
 			Create_URI(&json!("https://example.com/")),
+
 			Some("https://example.com/".to_string())
 		);
 
@@ -165,6 +173,7 @@ mod Test {
 			Route("urlHandler:open", &[json!("")])
 				.expect("open arm")
 				.expect("open ok"),
+
 			json!(false)
 		);
 
@@ -172,6 +181,7 @@ mod Test {
 			Route("urlHandler:open", &[json!("file:///etc/passwd")])
 				.expect("open arm")
 				.expect("open ok"),
+
 			json!(false)
 		);
 

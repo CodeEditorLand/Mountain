@@ -38,6 +38,7 @@ use crate::{
 
 /// Builds a `WindAdvancedSync` with empty containers and default UI state.
 pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
+
 	WindAdvancedSync {
 		document_sync:Arc::new(Mutex::new(DocumentSynchronization {
 			last_sync_time:0,

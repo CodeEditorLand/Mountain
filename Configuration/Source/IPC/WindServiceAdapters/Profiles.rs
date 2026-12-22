@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 /// Wind profile-state slice.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// All known profiles as opaque JSON values.
 	pub all:Vec<serde_json::Value>,
 

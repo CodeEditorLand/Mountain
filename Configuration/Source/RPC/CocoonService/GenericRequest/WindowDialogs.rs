@@ -4,9 +4,9 @@
 //!
 //! - Declares `ApplyEdit`, `CreateStatusBarItem`, `CreateWebviewPanel`,
 //!   `OpenDocument`, `OpenExternal`, `SaveAll`, `SetStatusBarText`,
-//!   `SetWebviewHTML`, `ShowInputBox`, `ShowMessage`, `ShowOpenDialog`,
-//!   `ShowSaveDialog` and `ShowTextDocument`, one module per window or dialog
-//!   request.
+//!   `SetWebviewHTML`, `ShowInputBox`, `ShowMessage`, `ShowMessageRequest`,
+//!   `ShowOpenDialog`, `ShowSaveDialog` and `ShowTextDocument`, one module per
+//!   window or dialog request.
 //!
 //! ## Limits
 //!
@@ -45,6 +45,9 @@ pub mod ShowInputBox;
 
 /// Shows a message and returns the selected item.
 pub mod ShowMessage;
+
+/// Shows a MainThread message with a severity and command handles.
+pub mod ShowMessageRequest;
 
 /// Shows an open dialog and returns the chosen URIs.
 pub mod ShowOpenDialog;

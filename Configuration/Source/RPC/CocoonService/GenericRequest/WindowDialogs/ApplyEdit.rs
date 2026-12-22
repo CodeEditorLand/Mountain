@@ -15,8 +15,11 @@
 //! - Delivery only: does not wait for the editor to apply the edits.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -29,10 +32,12 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/applyEdits",
+
 		json!({ "edits": M!(
 		Params
 			|> Key("edits")
@@ -44,6 +49,7 @@ pub fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -51,7 +57,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("editor.applyEdits: {}", Error),
 			)
 		},

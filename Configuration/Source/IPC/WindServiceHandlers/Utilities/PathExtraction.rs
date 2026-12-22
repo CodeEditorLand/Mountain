@@ -30,6 +30,7 @@ use super::{
 	ApplicationRoot::Get::Fn as get_static_application_root,
 	UserdataDir::Get::Fn as get_userdata_base_dir,
 };
+
 use crate::dev_log;
 
 /// Extracts a filesystem path from a VS Code argument.
@@ -45,6 +46,7 @@ use crate::dev_log;
 /// when no accepted string, `fsPath`, `path` or `file://` `external` is
 /// present.
 pub fn Fn(Argument:&Value) -> Result<String, String> {
+
 	match M!(Argument |> Str) {
 		Some(Path) => {
 			return Ok(NormalizeURIPath(Path));
@@ -92,6 +94,7 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 /// Percent-decodes, remaps userdata/static prefixes and normalises Windows
 /// drive paths.
 fn NormalizeURIPath(Path:&str) -> String {
+
 	let Decoded = PercentDecode(Path);
 
 	let Resolved = ResolveUserdataPath(&Decoded);
@@ -102,7 +105,9 @@ fn NormalizeURIPath(Path:&str) -> String {
 	{
 		let Trimmed = if Resolved.len() >= 3
 			&& Resolved.starts_with('/')
+
 			&& Resolved.as_bytes().get(2) == Some(&b':')
+
 		{
 			Resolved[1..].to_string()
 		} else {
@@ -120,6 +125,7 @@ fn NormalizeURIPath(Path:&str) -> String {
 
 /// Joins a `/User/...` or `/User` path onto the userdata base directory.
 fn ResolveUserdataPath(Path:&str) -> String {
+
 	if !Path.starts_with("/User/") && Path != "/User" {
 		return Path.to_string();
 	}
@@ -140,6 +146,7 @@ fn ResolveUserdataPath(Path:&str) -> String {
 /// `file:read`; without this branch `tokio::fs::read` would receive a relative
 /// path and fail with ENOENT.
 fn ResolveStaticApplicationPath(Path:&str) -> String {
+
 	// Other `/Static/...` assets live under the Sky Target's `Static/`
 	// directory beside `Static/Application`.
 	if Path.starts_with("/Static/") || Path.starts_with("Static/") {
@@ -159,10 +166,12 @@ fn ResolveStaticApplicationPath(Path:&str) -> String {
 	}
 
 	let Normalized = if Path.starts_with("/Static/Application/")
+
 		|| Path == "/Static/Application"
 	{
 		Path.to_string()
 	} else if Path.starts_with("Static/Application/")
+
 		|| Path == "Static/Application"
 	{
 		format!("/{}", Path)
@@ -174,7 +183,9 @@ fn ResolveStaticApplicationPath(Path:&str) -> String {
 		Some(Root) => {
 			let Resolved = format!(
 				"{}/Static/Application{}",
+
 				Root,
+
 				Normalized.strip_prefix("/Static/Application").unwrap_or("")
 			);
 
@@ -190,6 +201,7 @@ fn ResolveStaticApplicationPath(Path:&str) -> String {
 /// Decodes percent-encoded characters in URI paths. Single owner:
 /// `crate::Environment::Utility::PercentDecode::Fn`.
 pub fn PercentDecode(Input:&str) -> String {
+
 	crate::Environment::Utility::PercentDecode::Fn(Input)
 }
 
@@ -216,6 +228,7 @@ mod Test {
 				&json!({ "fsPath": "/tmp/from-fspath.txt", "path": "/tmp/from-path.txt" })
 			)
 			.unwrap(),
+
 			"/tmp/from-fspath.txt"
 		);
 	}
@@ -225,6 +238,7 @@ mod Test {
 	fn test_path_percent_decoding() {
 		assert_eq!(
 			Fn(&json!({ "path": "/tmp/caf%C3%A9%20menu.txt" })).unwrap(),
+
 			"/tmp/café menu.txt"
 		);
 	}
@@ -240,6 +254,7 @@ mod Test {
 	fn test_numeric_input_errors() {
 		assert_eq!(
 			Fn(&json!(42)).unwrap_err(),
+
 			"File path must be a string or URI object with path/fsPath field"
 		);
 	}
@@ -249,6 +264,7 @@ mod Test {
 	fn test_empty_object_errors() {
 		assert_eq!(
 			Fn(&json!({})).unwrap_err(),
+
 			"File path must be a string or URI object with path/fsPath field"
 		);
 	}

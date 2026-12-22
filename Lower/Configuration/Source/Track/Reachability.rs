@@ -33,6 +33,7 @@ use super::{Domain, Evaluate, Evaluation};
 /// One operation whose reachability is not the default.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The domain that implements the operation.
 	pub Domain:String,
 
@@ -48,6 +49,7 @@ pub struct Struct {
 
 /// Returns the operations an earlier domain shadows or may shadow.
 pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
+
 	let mut Out:Vec<Struct> = Vec::new();
 
 	for (Index, Each) in Domains.iter().enumerate() {
@@ -82,6 +84,7 @@ fn Earlier(
 
 	Operation:&str,
 ) -> Option<(String, String)> {
+
 	for Each in Domains.iter().take(Index) {
 		match Evaluate::Fn(&Each.Predicate, Operation) {
 			// A declining domain can always hand the method on.
@@ -92,6 +95,7 @@ fn Earlier(
 					false => {
 						return Some((
 							Each.Name.clone(),
+
 							String::from("Shadowed"),
 						));
 					},
@@ -105,6 +109,7 @@ fn Earlier(
 					false => {
 						return Some((
 							Each.Name.clone(),
+
 							String::from("Unresolved"),
 						));
 					},

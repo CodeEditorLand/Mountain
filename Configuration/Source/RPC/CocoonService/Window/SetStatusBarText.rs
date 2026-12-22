@@ -19,9 +19,13 @@
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Does not verify that the item was created first.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Common::StatusBar::{DTO::Struct, Provider::Trait as _};
+
 use Vine::Generated::{Empty, SetStatusBarTextRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,10 +36,14 @@ pub async fn Fn(
 
 	Request:SetStatusBarTextRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] set_status_bar_text: id={} text={}",
+
 		Request.item_id,
+
 		Request.text
 	);
 
@@ -75,12 +83,15 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] set_status_bar_text trait failed: {}",
+
 				Error
 			);
 
 			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://statusbar/update",
+
 				json!({ "id": Request.item_id, "text": Request.text }),
 			);
 		},

@@ -5,7 +5,7 @@
 //! - `mountain_ipc_invoke(ApplicationHandle, command, Arguments, CorrelationID)
 //!   -> Result<Value, String>`: routes a Wind IPC `method` string to its
 //!   subsystem handler, with tier gates forwarding families to Cocoon and fast
-//!   paths for high-frequency stubs.
+//!   paths for high-frequency event acks.
 //! - `register_wind_ipc_handlers(ApplicationHandle) -> Result<(), String>`:
 //!   logs registration and returns `Ok(())`; Tauri registers the command
 //!   through `invoke_handler!`.
@@ -16,6 +16,12 @@
 //!   arm with `"IPC channel registered but unimplemented: ..."` (mechanism:
 //!   `Result`, `match`); with `TierIPC` set to `Node` or `NodeDeferred`,
 //!   unknown commands forward to Cocoon instead.
+//! - `MUST` route the `cocoon:notify`/`cocoon:request` Node bridge,
+//!   `extension:*` compatibility aliases, `nativeDialog:*`, `managedSettings:*`,
+//!   `dialog:show*`/`showOpenDialog`/`showSaveDialog` aliases and
+//!   `workspace:find`/`workspace:findFiles` to their handlers; result-bearing
+//!   commands return structured values and intentional null acknowledgements
+//!   stay typed `Discard::Ack`.
 //!
 //! ## Limits
 //!
@@ -56,9 +62,13 @@ use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	Storage::Provider::Trait as _,
 };
+
 use Sky::Fn as SkyReplayEvents;
+
 use TreeView::Fn as TreeGetChildren;
+
 use Update::{
+	ApplySpecificUpdate::Fn as UpdateApplySpecificUpdate,
 	ApplyUpdate::Fn as UpdateApplyUpdate,
 	CheckForUpdates::Fn as UpdateCheckForUpdates,
 	DownloadUpdate::Fn as UpdateDownloadUpdate,
@@ -66,14 +76,18 @@ use Update::{
 	IsLatestVersion::Fn as UpdateIsLatestVersion,
 	QuitAndInstall::Fn as UpdateQuitAndInstall,
 };
+
 use Commands::{Execute::Fn as CommandsExecute, GetAll::Fn as CommandsGetAll};
+
 use Encryption::{Decrypt::Fn as Decrypt, Encrypt::Fn as Encrypt};
+
 use Extensions::{
 	ExtensionsGet::Fn as ExtensionsGet,
 	ExtensionsGetAll::Fn as ExtensionsGetAll,
 	ExtensionsGetInstalled::Fn as ExtensionsGetInstalled,
 	ExtensionsIsActive::Fn as ExtensionsIsActive,
 };
+
 use FileSystem::{
 	Managed::{
 		FileCopy::Fn as FileCopy,
@@ -108,6 +122,7 @@ use FileSystem::{
 		FileWriteNative::Fn as FileWriteNative,
 	},
 };
+
 use NativeHost::{
 	ClipboardHas::Fn as NativeHasClipboard,
 	ClipboardReadBuffer::Fn as NativeReadClipboardBuffer,
@@ -142,10 +157,12 @@ use NativeHost::{
 	ToggleDevTools::Fn as ToggleDevTools,
 	UninstallShellCommand::Fn as UninstallShellCommand,
 };
+
 use Search::{
 	FindFiles::Fn as SearchFindFiles,
 	FindInFiles::Fn as SearchFindInFiles,
 };
+
 use UI::{
 	DecorationsClear::Fn as DecorationsClear,
 	DecorationsGet::Fn as DecorationsGet,
@@ -170,6 +187,7 @@ use UI::{
 	WorkingCopyIsDirty::Fn as WorkingCopyIsDirty,
 	WorkingCopySetDirty::Fn as WorkingCopySetDirty,
 };
+
 use Utilities::{
 	ApplicationRoot::{
 		Get::Fn as get_static_application_root,
@@ -204,9 +222,13 @@ use Utilities::{
 		Set::Fn as set_userdata_base_dir,
 	},
 };
+
 use Echo::Task::Priority::Enum as EchoPriority;
+
 use Store::Discard::{self, Reason};
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::{
@@ -220,6 +242,7 @@ use super::{
 		StorageDelete::Fn as StorageDelete,
 		StorageGet::Fn as StorageGet,
 		StorageGetItems::Fn as StorageGetItems,
+		StorageIsUsed::Fn as StorageIsUsed,
 		StorageKeys::Fn as StorageKeys,
 		StorageSet::Fn as StorageSet,
 		StorageUpdateItems::Fn as StorageUpdateItems,
@@ -227,6 +250,7 @@ use super::{
 	Themes::route as ThemesRoute,
 	*,
 };
+
 use crate::{
 	ApplicationState::{
 		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
@@ -247,8 +271,10 @@ use crate::{
 fn ContentChangedIsDirty(
 	Document:Option<
 		&crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
+
 	>,
 ) -> bool {
+
 	Document.map(|D| D.IsDirty).unwrap_or(false)
 }
 
@@ -258,6 +284,7 @@ fn ContentChangedIsDirty(
 /// Malformed entries reject the whole batch so the caller falls back to full
 /// text instead of applying a partial edit to the wrong coordinates.
 fn ParseModelChanges(Raw:&Value) -> Option<Vec<Value>> {
+
 	let Array = Raw.as_array()?;
 
 	let mut Changes = Vec::with_capacity(Array.len());
@@ -281,6 +308,7 @@ fn ParseModelChanges(Raw:&Value) -> Option<Vec<Value>> {
 
 		if StartLine > EndLine
 			|| (StartLine == EndLine && StartColumn > EndColumn)
+
 		{
 			return None;
 		}
@@ -317,6 +345,7 @@ fn ParseModelChangeBatches(
 
 	Version:i64,
 ) -> Option<Vec<(i64, Vec<Value>)>> {
+
 	if let Some(Batches) = Payload.get("batches").and_then(Value::as_array) {
 		let mut Parsed = Vec::new();
 
@@ -329,6 +358,7 @@ fn ParseModelChangeBatches(
 
 			Parsed.push((
 				Batch.get("version").and_then(Value::as_i64).unwrap_or(Version),
+
 				Changes,
 			));
 		}
@@ -352,6 +382,7 @@ fn ParseModelChangeBatches(
 /// Converts 1-based Monaco changes into the 0-based shape
 /// `DocumentStateDTO::ApplyChanges` expects.
 fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
+
 	Value::Array(
 		Changes
 			.iter()
@@ -387,6 +418,7 @@ fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
 /// Forwards an IPC command and arguments to Cocoon's gRPC endpoint, answering
 /// `null` when Cocoon is disconnected or the request fails.
 macro_rules! forward_to_cocoon {
+
 	($tag:literal, $command:ident, $Arguments:ident) => {{
 		dev_log!("ipc", "{}: {} (→ Cocoon)", $tag, $command);
 
@@ -401,8 +433,11 @@ macro_rules! forward_to_cocoon {
 		if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
 			Ok(crate::Vine::Client::SendRequest::Fn(
 				"cocoon-main",
+
 				$command.clone(),
+
 				Payload,
+
 				10_000,
 			)
 			.await
@@ -410,7 +445,9 @@ macro_rules! forward_to_cocoon {
 		} else {
 			dev_log!(
 				"ipc",
+
 				"{}: Cocoon disconnected - returning Null fallback",
+
 				$tag
 			);
 
@@ -475,6 +512,7 @@ const TierWebSocket:&str = env!("TierWebSocket", "Disabled");
 /// "Tier resolution" table).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum RouteTier {
+
 	/// Mountain-native Rust handlers (the default for most prefixes).
 	Mountain,
 
@@ -494,6 +532,7 @@ enum RouteTier {
 /// takes the process environment lock.
 static RouteTiers:std::sync::LazyLock<
 	parking_lot::RwLock<bbtree::unsync::BBTreeMap<&'static str, RouteTier>>,
+
 > = std::sync::LazyLock::new(|| {
 	parking_lot::RwLock::new(bbtree::unsync::BBTreeMap::new())
 });
@@ -507,6 +546,7 @@ fn ResolveRouteTier(
 
 	EnvironmentKey:&'static str,
 ) -> RouteTier {
+
 	if let Some(Cached) = RouteTiers.read().get(EnvironmentKey) {
 		return *Cached;
 	}
@@ -534,6 +574,7 @@ fn TierRoutesToNode(
 
 	EnvironmentKey:&'static str,
 ) -> bool {
+
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
@@ -558,10 +599,12 @@ pub async fn mountain_ipc_invoke(
 
 	CorrelationID:Option<String>,
 ) -> Result<Value, String> {
+
 	// Determine high-frequency status first - used to skip OTLP timing,
 	// dev-logs and span emission for noisy calls.
 	let IsHighFrequencyCommand = matches!(
 		command.as_str(),
+
 		Store::Vocabulary::IPC::Logger_Log
 			| Store::Vocabulary::IPC::Logger_Info
 			| Store::Vocabulary::IPC::Logger_Debug
@@ -611,10 +654,8 @@ pub async fn mountain_ipc_invoke(
 			// Ack-only event stubs - zero-cost dispatch
 			| Store::Vocabulary::IPC::Storage_On_Did_Change_Items
 			| Store::Vocabulary::IPC::Storage_Log_Storage
-			// Storage lifecycle Null-acks - listed in the short-circuit
-			// match below; without these gate entries those arms were
-			// unreachable and the calls paid full Echo dispatch
-			| Store::Vocabulary::IPC::Storage_Is_Used
+			// Storage close is a client-side dispose with no Mountain work;
+			// `storage:isUsed` is a real query and must stay on the Echo path.
 			| Store::Vocabulary::IPC::Storage_Close
 			| Store::Vocabulary::IPC::Configuration_On_Did_Change
 			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
@@ -672,7 +713,9 @@ pub async fn mountain_ipc_invoke(
 							// Handle directly in Rust - bypass Cocoon gRPC
 							match crate::Shim::NativeBus::handle(
 								&ApplicationHandle,
+
 								&command,
+
 								&Arguments,
 							)
 							.await
@@ -682,8 +725,11 @@ pub async fn mountain_ipc_invoke(
 								Err(e) => {
 									dev_log!(
 										"shim",
+
 										"NativeBus error for {}: {}",
+
 										command,
+
 										e
 									);
 
@@ -844,14 +890,14 @@ pub async fn mountain_ipc_invoke(
 				return Discard::Ack(Reason::New("Workspaces:EventAck"));
 			},
 
-			// Storage event + lifecycle Null-acks (storage:optimize
-			// excluded - it must flush pending writes). Tier-guarded:
-			// under `TierStorage=Node` the storage backing lives in
-			// Cocoon, and `close`/`isUsed` carry real lifecycle
-			// semantics there - fall through to the Echo path so the
-			// family gate forwards them instead of swallowing the ack.
+			// Storage event + close Null-acks (storage:optimize and
+			// storage:isUsed excluded - they must flush pending writes and
+			// answer the caller's path query). Tier-guarded: under
+			// `TierStorage=Node` the storage backing lives in Cocoon, and
+			// `close` carries real lifecycle semantics there - fall through
+			// to the Echo path so the family gate forwards it instead of
+			// swallowing the ack.
 			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage
-			| Store::Vocabulary::IPC::Storage_Is_Used | Store::Vocabulary::IPC::Storage_Close
 				if !TierRoutesToNode(TierStorage, "TierStorage") => {
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge
@@ -861,6 +907,13 @@ pub async fn mountain_ipc_invoke(
 				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
 				return Discard::Ack(Reason::New("Storage:EventAck"));
+			},
+
+			// `storage:close` is a client-side dispose: acknowledge without
+			// fabricating a storage-changed event.
+			Store::Vocabulary::IPC::Storage_Close
+				if !TierRoutesToNode(TierStorage, "TierStorage") => {
+				return Discard::Ack(Reason::New("Storage:Closed"));
 			},
 
 			// Menubar: acknowledged with atomic counter in the Echo path,
@@ -901,7 +954,9 @@ pub async fn mountain_ipc_invoke(
 	// nothing.
 	let Cancellation = crate::IPC::Cancellation::Admit(
 		&ApplicationHandle,
+
 		CorrelationID.as_deref(),
+
 		&command,
 	);
 
@@ -1017,6 +1072,13 @@ pub async fn mountain_ipc_invoke(
 
 
 			Rows: {
+			// Cocoon bridge. Wind's Node-tier channel calls and Sky's
+			// `cocoon:notify` / `cocoon:request` messages travel through
+			// `MountainIPCInvoke`; the handlers already own the gRPC relay.
+			"cocoon:notify" => Cocoon::Notify::Fn(Arguments).await,
+
+			"cocoon:request" => Cocoon::Request::Fn(Arguments).await,
+
 			// Electron-main channels the desktop workbench calls that have no
 			// Mountain backend: the browser-view service (no embedded browser
 			// host in Tauri) and Electron's main storage `getValue` (mapped
@@ -1505,7 +1567,7 @@ pub async fn mountain_ipc_invoke(
 			Store::Vocabulary::IPC::Storage_Is_Used => {
 				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Is_Used);
 
-				Discard::Ack(Reason::New("Storage:IsUsedAck"))
+				StorageIsUsed(RunTime.clone(), Arguments).await
 			},
 
 			Store::Vocabulary::IPC::Storage_Close => {
@@ -1514,11 +1576,14 @@ pub async fn mountain_ipc_invoke(
 				Discard::Ack(Reason::New("Storage:Closed"))
 			},
 
-			// Stock VS Code exposes `onDidChangeItem` as a channel
-			// event. Ack the listen-request; real change delivery is
-			// via Tauri event elsewhere.
+			// Stock VS Code exposes `onDidChangeItem` / `logStorage` as
+			// channel events. Mirror the high-frequency path: emit the
+			// payload as `sky://storage/changed` so Wind's listen() bridge
+			// observes the change, then acknowledge the listen-request.
 			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
-				dev_log!("storage-verbose", "{} (stub-ack)", command);
+				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
 				Discard::Ack(Reason::New("Storage:EventAck"))
 			},
@@ -1677,6 +1742,29 @@ pub async fn mountain_ipc_invoke(
 					RunTime.clone(),
 
 					&command,
+
+					Arguments,
+				)
+				.await
+				.unwrap_or_else(|| Discard::Unhandled(&command))
+			},
+
+			// Singular `extension:*` compatibility aliases (the handler
+			// registry's path-derived spelling). Rewrite onto the plural
+			// family so install/uninstall/getManifest share one implementation.
+			command if command.starts_with("extension:") => {
+				let Rewritten = match command {
+					"extension:zIP" => String::from("extensions:zip"),
+
+					_ => command.replacen("extension:", "extensions:", 1),
+				};
+
+				Extensions::ExtensionsRouter::route(
+					ApplicationHandle.clone(),
+
+					RunTime.clone(),
+
+					&Rewritten,
 
 					Arguments,
 				)
@@ -2231,6 +2319,42 @@ pub async fn mountain_ipc_invoke(
 				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
+			// `workspace:find` (Wind swallow rule) and `workspace:findFiles`
+			// (Grove's vscode.workspace.findFiles bridge) share the search
+			// file-finder. Accept the positional include/exclude shape and the
+			// `{ include, exclude }` object shape.
+			"workspace:find" | "workspace:findFiles" => {
+				let Object = Arguments
+					.first()
+					.and_then(Value::as_object)
+					.map(|Object| {
+						(
+							Object.get("include").cloned(),
+
+							Object.get("exclude").cloned(),
+						)
+					});
+
+				let Effective = match Object {
+					Some((Include, Exclude)) => vec![
+						Include
+							.filter(|Value| !Value.is_null())
+							.unwrap_or_else(|| json!("**/*")),
+						Exclude.unwrap_or(Value::Null),
+					],
+
+					None => {
+						if Arguments.is_empty() {
+							vec![json!("**/*")]
+						} else {
+							Arguments
+						}
+					},
+				};
+
+				SearchFindFiles(RunTime.clone(), Effective).await
+			},
+
 			// Decorations commands
 			Store::Vocabulary::IPC::Decorations_Get => {
 				call!(
@@ -2414,6 +2538,45 @@ pub async fn mountain_ipc_invoke(
 				.unwrap_or_else(|| Discard::Unhandled(&command))
 			},
 
+			// `nativeDialog:*` - the standalone dialog atoms (the same
+			// implementations NativeHost delegates to).
+			command if command.starts_with("nativeDialog:") => {
+				match command {
+					"nativeDialog:showOpenDialog" => {
+						NativeDialog::ShowOpenDialog::Fn(
+							ApplicationHandle.clone(),
+
+							Arguments,
+						)
+						.await
+					},
+
+					"nativeDialog:parseDialogFilters" => {
+						let Options = Arguments
+							.first()
+							.cloned()
+							.unwrap_or(Value::Null);
+
+						let Filters =
+							NativeDialog::ParseDialogFilters::Fn(&Options);
+
+						Ok(json!(Filters
+							.into_iter()
+							.map(|Filter| json!({
+								"extensions": Filter.Extensions,
+								"name": Filter.Name,
+							}))
+							.collect::<Vec<_>>()))
+					},
+
+					_ => Err(format!(
+						"Method not found: nativeDialog.{}",
+
+						command.trim_start_matches("nativeDialog:")
+					)),
+				}
+			},
+
 			// Extension lock commands - one exclusive lock per extension id
 			// across every window (`IExtensionLockService`).
 			command if command.starts_with("extensionLock:") => {
@@ -2428,7 +2591,9 @@ pub async fn mountain_ipc_invoke(
 			command
 				if command.starts_with("nativeManagedSettings:")
 
-					|| command.starts_with("fileManagedSettings:") =>
+					|| command.starts_with("fileManagedSettings:")
+
+					|| command.starts_with("managedSettings:") =>
 			{
 				ManagedSettings::Router::route(&command, Arguments)
 					.await
@@ -2522,7 +2687,11 @@ pub async fn mountain_ipc_invoke(
 			// `NativeShowOpenDialog` handler returns `{ canceled, filePaths }`.
 			// Unwrap here so Wind's `Array.isArray(Result) ? Result : []`
 			// finds the array rather than silently falling back to `[]`.
-			"UserInterface.ShowOpenDialog" => {
+			// Wind's dialog redirects (`dialog:showOpenDialog`/`showOpenDialog`)
+			// land on the same handler.
+			"UserInterface.ShowOpenDialog"
+			| "dialog:showOpenDialog"
+			| "showOpenDialog" => {
 				match NativeShowOpenDialog(ApplicationHandle.clone(), Arguments)
 					.await
 				{
@@ -2542,7 +2711,11 @@ pub async fn mountain_ipc_invoke(
 
 			// Wind's `Files/Live.ts` calls `UserInterface.ShowSaveDialog` via
 			// IPC and expects a bare path string (or undefined).
-			"UserInterface.ShowSaveDialog" => {
+			// Wind's dialog redirects (`dialog:showSaveDialog`/`showSaveDialog`)
+			// land on the same handler.
+			"UserInterface.ShowSaveDialog"
+			| "dialog:showSaveDialog"
+			| "showSaveDialog" => {
 				UserInterfaceShowSaveDialog(
 					ApplicationHandle.clone(),
 
@@ -2639,8 +2812,14 @@ pub async fn mountain_ipc_invoke(
 
 			Store::Vocabulary::IPC::Update_Quit_And_Install => UpdateQuitAndInstall().await,
 
-			"update:_applySpecificUpdate"
-			| "update:setEarlyStagingDefault"
+			"update:_applySpecificUpdate" => {
+				UpdateApplySpecificUpdate(Arguments).await
+			},
+
+			// Internal-org and early-staging feed selection have no Land
+			// backing feed (the public GitHub release feed is the only one),
+			// so these stay documented no-op acks.
+			"update:setEarlyStagingDefault"
 			| "update:setInternalOrg" => Discard::Ack(Reason::New("Update:StubAck")),
 
 			// =====================================================================
@@ -4209,6 +4388,7 @@ pub async fn mountain_ipc_invoke(
 	let Result = M!(Take_Ok_Or(ResultReceiver.await, Dispatched, _, {
 		dev_log!(
 			"ipc",
+
 			"error: [WindServiceHandlers] IPC task cancelled before producing \
 			 a result"
 		);
@@ -4241,9 +4421,13 @@ pub async fn mountain_ipc_invoke(
 	if !IsHighFrequencyCommand {
 		dev_log!(
 			"ipc",
+
 			"done: {} ok={} t_ns={}",
+
 			command,
+
 			!Result.is_err(),
+
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart)
 		);
 	}
@@ -4255,6 +4439,7 @@ pub async fn mountain_ipc_invoke(
 /// the logger id, the rest are the message parts; a single string argument is
 /// the message itself.
 fn LoggerMessage(Arguments:&[Value]) -> String {
+
 	if Arguments.len() >= 2 {
 		{
 			let Eliminated:Vec<String> = Arguments
@@ -4281,6 +4466,7 @@ fn LoggerMessage(Arguments:&[Value]) -> String {
 /// Maps VS Code's LogLevel enum (Off=0, Trace=1, Debug=2, Info=3, Warning=4,
 /// Error=5) onto the runtime log filter.
 fn Apply_Log_Level(Arguments:&[Value]) {
+
 	log::set_max_level(
 		match Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3) {
 			0 => log::LevelFilter::Off,
@@ -4305,6 +4491,7 @@ fn Apply_Log_Level(Arguments:&[Value]) {
 pub fn register_wind_ipc_handlers(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "registering IPC handlers");
 
 	// Note: These handlers are automatically registered when included in the
@@ -4319,6 +4506,7 @@ mod Test {
 	use url::Url;
 
 	use super::*;
+
 	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
 
 	/// A Sky content push must report the stored document's dirty state.
@@ -4330,12 +4518,15 @@ mod Test {
 	fn content_changed_reports_the_document_dirty_state() {
 		assert!(
 			!ContentChangedIsDirty(None),
+
 			"an untracked document is not known to be dirty"
 		);
 
 		let mut Document = DocumentStateDTO::Create(
 			Url::parse("file:///tmp/content-changed.rs").expect("uri"),
+
 			None,
+
 			"let A = 1;\n".to_string(),
 		)
 		.expect("document");
@@ -4380,6 +4571,7 @@ mod Test {
 
 		assert_eq!(
 			ZeroBased[0]["range"],
+
 			json!({
 				"startLineNumber": 1,
 				"startColumn": 2,

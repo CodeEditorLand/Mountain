@@ -2,7 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true only for `Languages.GetAll`.
+//! - `Matches(&str) -> bool`: true for `Languages.GetAll`, the
+//!   language-configuration / language-status methods
+//!   `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
+//!   `removeLanguageStatus`, and the tokenization queries
+//!   `computeFullSyntaxHighlighting` and `tokensAtPosition`.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect that merges contributed languages from all
 //!   scanned extensions into one list.
@@ -21,13 +25,15 @@
 
 /// Returns `true` when `MethodName` is `Languages.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Languages").contains(&MethodName)
 }
 
 use std::{collections::HashMap, sync::Arc};
 
 use serde_json::{Value, json};
-use tauri::Runtime;
+
+use tauri::{Emitter, Runtime};
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
 
@@ -43,6 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Languages.GetAll" => {
 			effect!(run_time, {
@@ -90,6 +97,7 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"extensions".to_string(),
+
 									json!([]),
 								);
 
@@ -97,6 +105,7 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"filenamePatterns".to_string(),
+
 									json!([]),
 								);
 
@@ -104,6 +113,7 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"configuration".to_string(),
+
 									Value::Null,
 								);
 
@@ -116,7 +126,9 @@ pub fn CreateEffect<R:Runtime>(
 							 incoming:&Value| {
 								let incoming_arr = M!(Let_Some(
 									incoming.get(key).and_then(Value::as_array),
+
 									incoming_arr,
+
 									{
 										return;
 									}
@@ -132,6 +144,7 @@ pub fn CreateEffect<R:Runtime>(
 											if !bucket_arr
 												.iter()
 												.any(|e| e == v)
+
 											{
 												bucket_arr.push(v.clone());
 											}
@@ -156,11 +169,13 @@ pub fn CreateEffect<R:Runtime>(
 							|> Key("configuration")
 							|> Map(Value::is_null)
 							|> Or(true))
+
 						{
 							match M!(Entry |> Key("configuration")) {
 								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),
+
 										cfg.clone(),
 									);
 								},
@@ -176,12 +191,119 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"ipc",
+
 					"[Languages.GetAll] returning {} languages",
+
 					result.len()
 				);
 
 				Ok(json!(result))
 			})
+		},
+
+		// MainThreadLanguageFeaturesShape.$setLanguageConfiguration(handle,
+		// languageId, configuration): Sky applies the configuration to
+		// Monaco through `sky://language/configure`.
+		"setLanguageConfiguration" => {
+			effect!(run_time, {
+				let (LanguageID, Configuration) = match Parameters.as_object()
+
+				{
+					Some(Object) => {
+						let ID = Object
+							.get("languageId")
+							.or_else(|| Object.get("language"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string();
+
+						let Config = Object
+							.get("configuration")
+							.cloned()
+							.unwrap_or(Value::Null);
+
+						(ID, Config)
+					},
+
+					None => {
+						let ID = Parameters
+							.get(1)
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string();
+
+						let Config =
+							Parameters.get(2).cloned().unwrap_or(Value::Null);
+
+						(ID, Config)
+					},
+				};
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://language/configure",
+
+						json!({
+							"configuration": Configuration,
+							"language": LanguageID,
+							"languageId": LanguageID,
+						}),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadLanguagesShape.$changeLanguage(resource, languageId).
+		"changeLanguage" => {
+			effect!(run_time, {
+				let URI = Parameters.get(0).cloned().unwrap_or(Value::Null);
+
+				let LanguageID = Parameters
+					.get(1)
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://languages/setDocumentLanguage",
+
+						json!({
+							"languageId": LanguageID,
+							"uri": URI,
+						}),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadLanguagesShape.$setLanguageStatus / $removeLanguageStatus:
+		// no language-status registry in Mountain yet; acknowledged.
+		"setLanguageStatus" | "removeLanguageStatus" => {
+			effect!(_run_time, { Ok(json!(null)) })
+		},
+
+		// MainThreadLanguagesShape.$computeFullSyntaxHighlighting(source,
+		// languageId): Mountain has no TextMate tokenizer; answer with the
+		// empty token list and colour map the DTO requires instead of failing
+		// the awaited call.
+		"computeFullSyntaxHighlighting" => {
+			effect!(_run_time, {
+				Ok(json!({ "colorMap": [], "tokens": [] }))
+			})
+		},
+
+		// MainThreadLanguagesShape.$tokensAtPosition(resource, position):
+		// no tokenizer is available to classify the token, so the optional
+		// result is `undefined` (`null` on the wire).
+		"tokensAtPosition" => {
+			effect!(_run_time, { Ok(json!(null)) })
 		},
 
 		_ => None,

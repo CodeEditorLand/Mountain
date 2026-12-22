@@ -42,6 +42,7 @@ use crate::{
 /// Returns a string error when no IPC server is attached or the
 /// `performance_metrics` lock is poisoned.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
@@ -70,6 +71,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		M!(Take_Ok(Reporter.performance_metrics.lock(), Guard, Error, {
 			return Err(format!(
 				"Failed to access performance metrics: {}",
+
 				Error
 			));
 		}));
@@ -92,9 +94,11 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[StatusReporter] Performance metrics updated: {:.2} msg/s, {:.2}ms \
 		 latency",
 		Metrics.messages_per_second,
+
 		Metrics.average_latency_ms
 	);
 
@@ -103,6 +107,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 /// Messages per second across the five newest reports.
 fn Rate(Reporter:&Struct) -> f64 {
+
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
@@ -137,6 +142,7 @@ fn Rate(Reporter:&Struct) -> f64 {
 
 /// Mean processing time across the ten newest reports.
 fn Average(Reporter:&Struct) -> f64 {
+
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
@@ -161,6 +167,7 @@ fn Average(Reporter:&Struct) -> f64 {
 
 /// Slowest processing time in the whole ring.
 fn Peak(Reporter:&Struct) -> f64 {
+
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
@@ -177,6 +184,7 @@ fn Ratio() -> f64 { crate::IPC::TauriIPCServer::CompressionRatio() }
 
 /// Share of the pool's connection slots in use.
 fn Utilization(Stats:&ConnectionStats) -> f64 {
+
 	if Stats.total_connections == 0 {
 		return 0.0;
 	}
@@ -186,10 +194,12 @@ fn Utilization(Stats:&ConnectionStats) -> f64 {
 
 /// Resident memory of the Mountain process, in megabytes.
 fn Memory() -> f64 {
+
 	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes()
 }
 
 /// CPU share of the Mountain process, as a percentage.
 fn Processor() -> f64 {
+
 	crate::Environment::Utility::ProcessMetrics::CPUPercent()
 }

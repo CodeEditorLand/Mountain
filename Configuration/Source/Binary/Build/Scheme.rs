@@ -41,6 +41,7 @@ use tauri::http::{
 };
 
 use super::ServiceRegistry::ServiceRegistry;
+
 use crate::dev_log;
 
 pub mod ForwardHTTPRequest;
@@ -63,6 +64,7 @@ static Registry:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 /// This must be called once during application setup before any land://
 /// requests.
 pub fn InitServiceRegistry(registry:ServiceRegistry) {
+
 	let Ok(mut registry_lock) = Registry.write() else {
 		dev_log!("lifecycle", "error: [Scheme] service registry lock poisoned");
 
@@ -75,6 +77,7 @@ pub fn InitServiceRegistry(registry:ServiceRegistry) {
 /// Returns a clone of the global service registry, or `None` when it is unset
 /// or the lock is poisoned.
 fn GetServiceRegistry() -> Option<ServiceRegistry> {
+
 	Registry.read().ok()?.clone()
 }
 
@@ -88,6 +91,7 @@ pub struct DNSPort(pub u16);
 /// Cache entry for static asset caching
 #[derive(Clone)]
 struct CacheEntry {
+
 	/// Cached response bytes
 	body:Vec<u8>,
 
@@ -115,6 +119,7 @@ static Cache:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
 
 /// Initialize the static asset cache
 fn InitCache() {
+
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
@@ -126,6 +131,7 @@ fn InitCache() {
 
 /// Get a cached response if available
 fn GetCached(path:&str) -> Option<CacheEntry> {
+
 	let cache = Cache.read().ok()?;
 
 	cache.as_ref()?.get(path).cloned()
@@ -133,6 +139,7 @@ fn GetCached(path:&str) -> Option<CacheEntry> {
 
 /// Store a response in the cache
 fn SetCached(path:&str, entry:CacheEntry) {
+
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
@@ -150,19 +157,31 @@ fn SetCached(path:&str, entry:CacheEntry) {
 ///
 /// Returns true for CSS, JS, images, fonts, and other static assets.
 fn ShouldCache(path:&str) -> bool {
+
 	let path_lower = path.to_lowercase();
 
 	path_lower.ends_with(".css")
+
 		|| path_lower.ends_with(".js")
+
 		|| path_lower.ends_with(".png")
+
 		|| path_lower.ends_with(".jpg")
+
 		|| path_lower.ends_with(".jpeg")
+
 		|| path_lower.ends_with(".gif")
+
 		|| path_lower.ends_with(".svg")
+
 		|| path_lower.ends_with(".woff")
+
 		|| path_lower.ends_with(".woff2")
+
 		|| path_lower.ends_with(".ttf")
+
 		|| path_lower.ends_with(".eot")
+
 		|| path_lower.ends_with(".ico")
 }
 
@@ -192,6 +211,7 @@ fn ShouldCache(path:&str) -> bool {
 ///
 /// Returns `Err` when the URI lacks the `land://` prefix.
 pub fn ParseLandURI(uri:&str) -> Result<(String, String), String> {
+
 	// Remove the land:// prefix
 	let without_scheme = uri
 		.strip_prefix("land://")
@@ -213,9 +233,13 @@ pub fn ParseLandURI(uri:&str) -> Result<(String, String), String> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Scheme] Parsed URI: {} -> domain={}, path={}",
+
 		uri,
+
 		domain,
+
 		path
 	);
 
@@ -228,11 +252,13 @@ pub fn ParseLandURI(uri:&str) -> Result<(String, String), String> {
 /// Returns the forwarded response with CORS headers, a cached response, a CORS
 /// preflight response, or an error response (400, 404, 500 or 503).
 pub fn LandSchemeHandler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
+
 	LandSchemeHandler::Fn(request)
 }
 
 /// Build an error response with CORS headers
 fn BuildErrorResponse(status:u16, message:&str) -> Response<Vec<u8>> {
+
 	let body = serde_json::json!({
 		"error": message,
 		"status": status
@@ -255,15 +281,18 @@ fn BuildErrorResponse(status:u16, message:&str) -> Response<Vec<u8>> {
 
 /// Build a CORS preflight response
 fn BuildCORSPreflightResponse() -> Response<Vec<u8>> {
+
 	Builder::new()
 		.status(204)
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
 		.header(
 			"Access-Control-Allow-Methods",
+
 			"GET, POST, PUT, DELETE, PATCH, OPTIONS",
 		)
 		.header(
 			"Access-Control-Allow-Headers",
+
 			"Content-Type, Authorization, X-Requested-With",
 		)
 		.header("Access-Control-Max-Age", "86400")
@@ -279,6 +308,7 @@ fn BuildCORSPreflightResponse() -> Response<Vec<u8>> {
 
 /// Build a response from cached data
 fn BuildCachedResponse(entry:CacheEntry) -> Response<Vec<u8>> {
+
 	let mut builder = Builder::new()
 		.status(200)
 		.header("Content-Type", &entry.content_type)
@@ -315,9 +345,11 @@ fn BuildCachedResponse(entry:CacheEntry) -> Response<Vec<u8>> {
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
 pub fn RegisterLandService(name:&str, port:u16) {
+
 	M!(Let_Some(GetServiceRegistry(), registry, {
 		dev_log!(
 			"lifecycle",
+
 			"error: [Scheme] Service registry not initialized"
 		);
 
@@ -339,6 +371,7 @@ pub fn RegisterLandService(name:&str, port:u16) {
 /// - `Some(port)` if service is registered
 /// - `None` if service not found
 pub fn GetLandPort(name:&str) -> Option<u16> {
+
 	GetServiceRegistry()?.lookup(name).map(|s| s.port)
 }
 
@@ -365,6 +398,7 @@ pub fn LandSchemeHandlerAsync<R:tauri::Runtime>(
 
 	responder:tauri::UriSchemeResponder,
 ) {
+
 	// Spawn a new thread to handle the request asynchronously
 	std::thread::spawn(move || {
 		responder.respond(LandSchemeHandler(&request));
@@ -374,6 +408,7 @@ pub fn LandSchemeHandlerAsync<R:tauri::Runtime>(
 /// Returns the combined list of custom-scheme origins for macOS, Linux and
 /// Windows.
 fn GetCORSOrigins() -> &'static str {
+
 	// Support both macOS/Linux (land://localhost) and Windows (http://land.localhost)
 	"land://localhost, http://land.localhost, land://code.editor.land"
 }
@@ -424,6 +459,7 @@ pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
+
 	// The scheme handler runs inside the wkwebview URL loading code
 	// (Objective-C FFI). A panic here crosses an `extern "C"` boundary
 	// that cannot unwind - the process aborts immediately. Catch the
@@ -448,12 +484,15 @@ pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
+
 			"error: [LandFix:VSCodeFile] caught panic in scheme handler: {}",
+
 			Info
 		);
 
 		BuildErrorResponse(
 			500,
+
 			&format!("Internal Server Error (caught panic: {})", Info),
 		)
 	}))
@@ -478,6 +517,7 @@ pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
+
 	let Result = catch_unwind(AssertUnwindSafe(|| {
 		VSCodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)
 	}));
@@ -497,12 +537,15 @@ pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
+
 			"error: [LandFix:VSCodeWebview] caught panic in scheme handler: {}",
+
 			Info
 		);
 
 		BuildErrorResponse(
 			500,
+
 			&format!("Internal Server Error (caught panic: {})", Info),
 		)
 	}))

@@ -11,8 +11,11 @@
 //! - Does not report emission failure: the `emit` error is discarded with `let
 //!   _ =` and `Ok` is always returned.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{DisposeOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -27,6 +30,7 @@ pub async fn Fn(
 
 	Request:DisposeOutputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let _ = Service
 		.Environment
 		.ApplicationHandle

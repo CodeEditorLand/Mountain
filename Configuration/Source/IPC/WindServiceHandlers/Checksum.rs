@@ -16,10 +16,12 @@
 //! - Does not stream large inputs: the whole argument is in memory already.
 
 use serde_json::Value;
+
 use sha2::{Digest as _, Sha256};
 
 /// Lowercase hex SHA-256 of `Text`.
 pub fn Digest(Text:&str) -> String {
+
 	hex::encode(Sha256::digest(Text.as_bytes()))
 }
 
@@ -29,6 +31,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	if Command != "checksum:checksum" {
 		return None;
 	}
@@ -49,6 +52,7 @@ mod Test {
 	fn Checksum_Returns_Sha256_Hex() {
 		assert_eq!(
 			Digest("abc"),
+
 			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 		);
 
@@ -56,6 +60,7 @@ mod Test {
 			Route("checksum:checksum", &[json!("abc")])
 				.expect("checksum arm")
 				.expect("checksum ok"),
+
 			json!(
 				"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 			)

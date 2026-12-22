@@ -24,6 +24,7 @@ use crate::dev_log;
 
 /// Spawns the platform opener for `URI` without waiting for exit status.
 pub fn Open_Detached(URI:&str) -> Result<(), String> {
+
 	match if cfg!(target_os = "macos") {
 		std::process::Command::new("open").arg(URI).spawn()
 	} else if cfg!(target_os = "windows") {
@@ -39,6 +40,7 @@ pub fn Open_Detached(URI:&str) -> Result<(), String> {
 
 /// Opens `URI` with the platform opener and checks the exit status.
 pub fn Open_And_Wait(URI:&str) -> Result<(), String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let result =
@@ -49,6 +51,7 @@ pub fn Open_And_Wait(URI:&str) -> Result<(), String> {
 		if !result.status.success() {
 			return Err(format!(
 				"Failed to open URL: {}",
+
 				String::from_utf8_lossy(&result.stderr)
 			));
 		}
@@ -66,6 +69,7 @@ pub fn Open_And_Wait(URI:&str) -> Result<(), String> {
 		if !result.status.success() {
 			return Err(format!(
 				"Failed to open URL: {}",
+
 				String::from_utf8_lossy(&result.stderr)
 			));
 		}
@@ -100,6 +104,7 @@ pub fn Open_And_Wait(URI:&str) -> Result<(), String> {
 		if !opened && !last_error.is_empty() {
 			return Err(format!(
 				"Failed to open URL with any handler: {}",
+
 				last_error
 			));
 		}

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the update handler children `ApplyUpdate`,
-//!   `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`, `IsLatestVersion`,
-//!   `QuitAndInstall` and private `Shared`.
+//! - `MUST` declare the update handler children `ApplySpecificUpdate`,
+//!   `ApplyUpdate`, `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`,
+//!   `IsLatestVersion`, `QuitAndInstall` and private `Shared`.
 //! - Each public child owns one `update:*` wire method; `Shared` holds the
 //!   release-feed and update-cache helpers they call.
 //!
@@ -15,6 +15,8 @@
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
+pub mod ApplySpecificUpdate;
 
 pub mod ApplyUpdate;
 

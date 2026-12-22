@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true only for `Diagnostic.Set` and
-//!   `Diagnostic.Clear`.
+//! - `Matches(&str) -> bool`: true for `Diagnostic.Set`, `Diagnostic.Clear`
+//!   and the MainThread diagnostics methods `changeMany`, `clear` and
+//!   `MainThreadDiagnosticsShape.clear` (the shape-qualified fallback Relay
+//!   produces for the ambiguous `$clear` name).
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods.
 //! - `Diagnostic.Set` MUST forward changed URIs extracted from `entries` to
@@ -20,6 +22,7 @@
 /// Returns `true` when `MethodName` is `Diagnostic.Set` or
 /// `Diagnostic.Clear`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Diagnostics").contains(&MethodName)
 }
 
@@ -30,7 +33,9 @@ use Common::{
 	Diagnostic::Manager::Trait as _,
 	Environment::Requires::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -49,8 +54,9 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
-		"Diagnostic.Set" => {
+		"Diagnostic.Set" | "changeMany" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
@@ -85,7 +91,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$acceptDiagnosticsChanged".to_string(),
+
 					json!({ "owner": owner, "uris": URIs }),
 				)
 				.await;
@@ -94,7 +102,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Diagnostic.Clear" => {
+		"Diagnostic.Clear" | "clear" | "MainThreadDiagnosticsShape.clear" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
@@ -114,7 +122,9 @@ pub fn CreateEffect<R:Runtime>(
 				// `getDiagnostics(uri)` if it needs the new state.
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$acceptDiagnosticsChanged".to_string(),
+
 					json!({ "owner": owner, "uris": [] }),
 				)
 				.await;

@@ -30,12 +30,15 @@ pub fn Fn(
 
 	WorkSpaceIdentifier:&str,
 ) -> std::path::PathBuf {
+
 	if IsGlobalScope {
 		let path = ApplicationDataDirectory.join(Layout::GlobalStorageFile);
 
 		dev_log!(
 			"storage",
+
 			"[ResolveMementoStorageFilePath] Resolved global memento path: {}",
+
 			path.display()
 		);
 
@@ -44,6 +47,7 @@ pub fn Fn(
 		// Sanitize the workspace identifier to be a safe directory name
 		let segment = WorkSpaceIdentifier.replace(
 			|c:char| !c.is_alphanumeric() && c != '-' && c != '_',
+
 			"_",
 		);
 
@@ -54,6 +58,7 @@ pub fn Fn(
 
 		dev_log!(
 			"storage",
+
 			"[ResolveMementoStorageFilePath] Resolved workspace memento path: \
 			 {}",
 			path.display()

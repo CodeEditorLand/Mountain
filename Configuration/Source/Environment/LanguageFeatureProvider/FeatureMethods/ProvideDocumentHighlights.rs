@@ -19,7 +19,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides document highlights for the given position through the matching
@@ -35,12 +37,17 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	super::Forward::Request(
 		Environment,
+
 		ProviderType::Enum::DocumentHighlight,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			json!(position_dto),
 		],
 	)

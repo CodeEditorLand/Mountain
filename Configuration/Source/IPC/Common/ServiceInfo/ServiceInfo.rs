@@ -35,6 +35,7 @@ use crate::IPC::Common::ServiceInfo::{
 /// Live descriptor of one registered service.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
+
 	/// Registered service name; also the registry key.
 	pub Name:String,
 
@@ -66,6 +67,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Build a service in `Starting` state with empty counters and no endpoint.
 	pub fn new(Name:impl Into<String>, Version:impl Into<String>) -> Self {
 		Self {

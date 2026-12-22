@@ -7,14 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `CreateDir`, `Delete`, `Err`,
-//!   `Ok`, `ReadFile`, `ReadFileURI`, `Readdir`, `ReaddirURI`, `Rename`,
+//! - Nothing at this level: declaration file; `Copy`, `CreateDir`, `Delete`,
+//!   `Err`, `Ok`, `ReadFile`, `ReadFileURI`, `Readdir`, `ReaddirURI`, `Rename`,
 //!   `Stat`, `StatURI`, `WriteFile` and `WriteFileURI` own the handlers.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
 pub mod CreateDir;
+
+pub mod Copy;
 
 pub mod Delete;
 

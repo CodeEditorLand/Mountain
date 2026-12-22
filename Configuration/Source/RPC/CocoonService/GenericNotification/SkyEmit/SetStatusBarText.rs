@@ -12,12 +12,14 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Update a status-bar item's text through `sky://statusbar/update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 

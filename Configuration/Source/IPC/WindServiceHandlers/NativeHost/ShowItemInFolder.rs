@@ -36,6 +36,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let path_str = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?
@@ -59,8 +60,10 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.status.success(),
+
 			format!(
 				"Failed to show item in folder: {}",
+
 				String::from_utf8_lossy(&result.stderr)
 			)
 		));
@@ -80,8 +83,10 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.status.success(),
+
 			format!(
 				"Failed to show item in folder: {}",
+
 				String::from_utf8_lossy(&result.stderr)
 			)
 		));
@@ -116,8 +121,10 @@ pub async fn Fn(
 
 		M!(Guard(
 			last_error.is_empty(),
+
 			format!(
 				"Failed to show item in folder with any file manager: {}",
+
 				last_error
 			)
 		));

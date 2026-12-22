@@ -3,20 +3,28 @@
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: logs the
-//!   session id, emits `sky://debug/sessionEnd` with `sessionId`, and returns
-//!   `Empty`.
-//! - `MUST` use the `sky://debug/sessionEnd` channel for session termination.
+//!   session id and delegates to `Common::Debug::Trait::StopDebugging` (which
+//!   sends a DAP `disconnect`, drops the session, notifies Cocoon
+//!   `$onDidTerminateDebugSession` and emits `sky://debug/sessionEnd`), then
+//!   returns `Empty`.
+//! - `MUST` use the `sky://debug/sessionEnd` channel for session termination;
+//!   the handler only emits it itself when the provider call fails.
 //!
 //! ## Limits
 //!
-//! - Does not report emit failures: `let _ =` discards the result and
+//! - Does not report provider or emit failures: they are logged and
 //!   `Ok(Empty)` is returned on every path.
 //! - Does not verify that the session id exists or is active.
 //!
 //! Because: Sky listens on `sky://debug/sessionEnd`, not `sky://debug/stop`.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
+use Common::Debug::Trait as _;
+
 use Vine::Generated::{Empty, StopDebuggingRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,16 +40,39 @@ pub async fn Fn(
 
 	Request:StopDebuggingRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] stop_debugging: session={}",
+
 		Request.session_id
 	);
 
-	let _ = Service.Environment.ApplicationHandle.emit(
-		"sky://debug/sessionEnd",
-		json!({ "sessionId": Request.session_id }),
-	);
+	match Service.Environment.StopDebugging(Request.session_id.clone()).await
+	{
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+
+				"warn: [CocoonService] stop_debugging failed for {}: {}",
+
+				Request.session_id,
+
+				Error
+			);
+
+			// The provider owns session teardown; fall back to the renderer
+			// notification so Sky still clears its debug view.
+			let _ = Service.Environment.ApplicationHandle.emit(
+				"sky://debug/sessionEnd",
+
+				json!({ "sessionId": Request.session_id }),
+			);
+		},
+
+		Ok(_) => {},
+	}
 
 	Ok(Response::new(Empty {}))
 }

@@ -21,6 +21,7 @@ use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
 	Error::Common as Error_Common,
 };
+
 use serde_json::Value;
 
 use crate::dev_log;
@@ -36,11 +37,14 @@ pub(super) async fn GetConfigurationValue(
 
 	overrides:Overrides::Struct,
 ) -> Result<Value, Error_Common::Enum> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Getting configuration for section: {:?} \
 		 (language: {:?})",
 		section,
+
 		overrides.OverrideIdentifier
 	);
 
@@ -58,9 +62,11 @@ pub(super) async fn GetConfigurationValue(
 				current = M!(Take_Some_Or(current.get(key), value, {
 					dev_log!(
 						"config",
+
 						"warn: [ConfigurationProvider] Configuration section \
 						 '{}' not found in path: {:?}",
 						key,
+
 						section_path
 					);
 
@@ -86,6 +92,7 @@ pub(super) async fn GetConfigurationValue(
 			match configuration_guard
 				.get(&lang_block_key)
 				.and_then(|v| v.as_object())
+
 			{
 				Some(lang_block) => {
 					match section.as_deref() {
@@ -157,6 +164,7 @@ pub(super) async fn GetConfigurationValue(
 	if configuration_value.is_null() {
 		dev_log!(
 			"config",
+
 			"warn: [ConfigurationProvider] Configuration section not found: \
 			 {:?}",
 			section

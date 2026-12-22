@@ -41,6 +41,7 @@ const ROUTE_FEATURES:&[&str] =
 
 /// Reads `Cargo.toml` `[features]` keys plus `default` members.
 fn Features() -> (BTreeSet<String>, BTreeSet<String>) {
+
 	let Text = fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
 	)
@@ -109,6 +110,7 @@ fn Features() -> (BTreeSet<String>, BTreeSet<String>) {
 
 /// Recursively collects every `.rs` file under `Dir`.
 fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	if let Ok(Entries) = fs::read_dir(Dir) {
 		for Entry in Entries.flatten() {
 			let Path = Entry.path();
@@ -125,10 +127,12 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 /// Counts `feature = "..."` references per feature across
 /// `Configuration/Source`.
 fn Cfg_Features() -> BTreeMap<String, usize> {
+
 	let mut Files = Vec::new();
 
 	Rust_Files(
 		&Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source"),
+
 		&mut Files,
 	);
 
@@ -148,7 +152,9 @@ fn Cfg_Features() -> BTreeMap<String, usize> {
 				let Name = &Text[Start..Start + End];
 
 				if !Name.is_empty()
+
 					&& Name.bytes().all(|Byte| Byte.is_ascii_graphic())
+
 				{
 					*Counts.entry(Name.to_string()).or_insert(0) += 1;
 				}
@@ -165,6 +171,7 @@ fn Cfg_Features() -> BTreeMap<String, usize> {
 
 #[test]
 fn Every_Cfg_Feature_Is_Declared() {
+
 	let (Declared, _) = Features();
 
 	let Counts = Cfg_Features();
@@ -174,13 +181,16 @@ fn Every_Cfg_Feature_Is_Declared() {
 
 	assert!(
 		Undeclared.is_empty(),
+
 		"cfg(feature) references undeclared features: {:?}",
+
 		Undeclared
 	);
 }
 
 #[test]
 fn Route_Features_Gate_Code() {
+
 	let (Declared, Default) = Features();
 
 	let Counts = Cfg_Features();
@@ -188,19 +198,25 @@ fn Route_Features_Gate_Code() {
 	for Feature in ROUTE_FEATURES {
 		assert!(
 			Declared.contains(*Feature),
+
 			"route feature {} is not declared",
+
 			Feature
 		);
 
 		assert!(
 			Default.contains(*Feature),
+
 			"route feature {} must be in `default`",
+
 			Feature
 		);
 
 		assert!(
 			Counts.get(*Feature).copied().unwrap_or(0) > 0,
+
 			"route feature {} gates no cfg site",
+
 			Feature
 		);
 	}
@@ -208,6 +224,7 @@ fn Route_Features_Gate_Code() {
 
 #[test]
 fn Unwired_Features_Are_Documented() {
+
 	let (Declared, _) = Features();
 
 	let Counts = Cfg_Features();
@@ -227,6 +244,7 @@ fn Unwired_Features_Are_Documented() {
 
 	assert!(
 		New_Unwired.is_empty(),
+
 		"declared features that gate no code and are not in \
 		 UNWIRED_ALLOWLIST: {:?}",
 		New_Unwired
@@ -234,7 +252,9 @@ fn Unwired_Features_Are_Documented() {
 
 	assert!(
 		Wired_Now.is_empty(),
+
 		"UNWIRED_ALLOWLIST entries that now gate code (remove them): {:?}",
+
 		Wired_Now
 	);
 }

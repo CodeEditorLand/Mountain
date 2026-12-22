@@ -26,6 +26,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{
@@ -47,6 +48,7 @@ pub async fn GetSCMCommitHistory(
 
 	MaxCount:Option<usize>,
 ) -> Result<Value, String> {
+
 	let MaxCommits = MaxCount.unwrap_or(50);
 
 	dev_log!("commands", "getting commit history, max count: {}", MaxCommits);
@@ -55,7 +57,9 @@ pub async fn GetSCMCommitHistory(
 
 	let Args:Vec<String> = vec![
 		"log".into(),
+
 		format!("-n{}", MaxCommits),
+
 		"--pretty=format:%H%x09%an%x09%aI%x09%P%x09%s".into(),
 	];
 

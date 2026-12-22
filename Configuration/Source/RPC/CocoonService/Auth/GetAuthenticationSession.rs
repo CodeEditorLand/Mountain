@@ -21,8 +21,11 @@
 //! - Does not retry the Cocoon request.
 //! - Does not support `forceNewSession: true`; it always sends false.
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{
 	GetAuthenticationSessionRequest,
 	GetAuthenticationSessionResponse,
@@ -43,9 +46,12 @@ pub async fn Fn(
 
 	Request:GetAuthenticationSessionRequest,
 ) -> Result<Response<GetAuthenticationSessionResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] get_authentication_session: provider={}",
+
 		Request.provider_id
 	);
 
@@ -79,6 +85,7 @@ pub async fn Fn(
 		false => {
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] get_authentication_session: no provider \
 				 registered for '{}'",
 				Request.provider_id
@@ -95,7 +102,9 @@ pub async fn Fn(
 
 	match SendRequest::Fn(
 		"cocoon-main",
+
 		"ExtHostAuthentication$getSession".to_string(),
+
 		json!([
 			Request.provider_id,
 
@@ -107,6 +116,7 @@ pub async fn Fn(
 				"forceNewSession": false,
 			}
 		]),
+
 		10000,
 	)
 	.await
@@ -126,9 +136,11 @@ pub async fn Fn(
 
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] get_authentication_session: session id='{}' \
 				 for provider='{}'",
 				id,
+
 				Request.provider_id
 			);
 
@@ -159,6 +171,7 @@ pub async fn Fn(
 			// Cocoon returned null - provider active but no session available.
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] get_authentication_session: provider='{}' \
 				 returned no session",
 				Request.provider_id
@@ -170,9 +183,11 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] get_authentication_session: Cocoon \
 				 error for provider='{}': {:?}",
 				Request.provider_id,
+
 				Error
 			);
 

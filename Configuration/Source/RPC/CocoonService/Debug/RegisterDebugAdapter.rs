@@ -5,8 +5,9 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: registers a
 //!   `DebugAdapter` provider in `ApplicationState` keyed by the wrapping
 //!   31-hash of `debug_type`, with selector `[{ "debugType": <debugType> }]`,
-//!   type `DebugAdapter` and sidecar `cocoon-main`, then emits
-//!   `sky://debug/register`.
+//!   type `DebugAdapter` and sidecar `cocoon-main`; records the same handle as
+//!   a debug adapter descriptor factory through `Common::Debug::Trait` so
+//!   `StartDebugging` resolves this sidecar; then emits `sky://debug/register`.
 //! - `MUST` derive `Handle` by folding the `debug_type` bytes with
 //!   `Acc.wrapping_mul(31).wrapping_add(byte)`.
 //! - `MUST NOT` fail on an emit error: the result is discarded (`let _ =`) and
@@ -15,13 +16,20 @@
 //! ## Limits
 //!
 //! - Does not report registration or emission failures: `RegisterProvider`
-//!   returns `()` and the emit error is ignored.
+//!   returns `()`, a factory-registration error is logged, and the emit error
+//!   is ignored.
 //! - Does not validate `debug_type` or `extension_id`; empty values are
 //!   registered as given.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
+use Common::Debug::Trait as _;
+
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Vine::Generated::{Empty, RegisterDebugAdapterRequest};
 
 use crate::{
@@ -41,9 +49,12 @@ pub async fn Fn(
 
 	Request:RegisterDebugAdapterRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Registering debug adapter: {}",
+
 		Request.debug_type
 	);
 
@@ -73,6 +84,35 @@ pub async fn Fn(
 		.Extension
 		.ProviderRegistration
 		.RegisterProvider(Handle, DTO);
+
+	// Mirror the handle into the debug adapter descriptor factory registry:
+	// `DebugProvider::StartDebugging` reads this map to decide which sidecar
+	// owns `$createDebugAdapterDescriptor` for the debug type.
+	match Service
+		.Environment
+		.RegisterDebugAdapterDescriptorFactory(
+			Request.debug_type.clone(),
+
+			Handle,
+
+			"cocoon-main".to_string(),
+		)
+		.await
+	{
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+
+				"warn: [CocoonService] debug adapter descriptor factory \
+				 registration failed for {}: {}",
+				Request.debug_type,
+
+				Error
+			);
+		},
+
+		Ok(_) => {},
+	}
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://debug/register",

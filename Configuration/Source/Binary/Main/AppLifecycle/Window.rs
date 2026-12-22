@@ -21,8 +21,10 @@
 //! can attach to it.
 
 use crate::{Binary::Build::AppMenu::SetAppMenu, dev_log};
+
 #[cfg(debug_assertions)]
 use crate::Binary::Debug::WebKitServer;
+
 #[cfg(feature = "RouteWindow")]
 use crate::Binary::Build::WindowBuild::WindowBuild;
 
@@ -38,6 +40,7 @@ pub fn Fn(
 	Route:&crate::Route::Struct,
 ) -> Result<Option<tauri::WebviewWindow<tauri::Wry>>, Box<dyn std::error::Error>>
 {
+
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Build main window
 	// -------------------------------------------------------------------------
@@ -49,6 +52,7 @@ pub fn Fn(
 	// `LandRemoteURL` is set: the window then loads the local server instead
 	// of an empty URL. Every other route leaves `ServerURL` empty.
 	let Needs_Server = crate::Route::Server_Branch(Route)
+
 		|| (crate::Route::Workbench::As_Str(Route.Workbench) == "RemoteWeb"
 			&& crate::Route::Remote_URL().is_empty());
 
@@ -57,6 +61,7 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
+
 				"[Route] [Server] Workbench=Server: launching vanilla Node \
 				 server..."
 			);
@@ -89,7 +94,9 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
+
 				"[Route] [Server] Vanilla server URL={}",
+
 				Started
 			);
 
@@ -100,6 +107,7 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
+
 				"error: [Route] [Server] Workbench=Server requires the \
 				 RouteServer feature; build with RouteServer or pick another \
 				 LandWorkbench"
@@ -131,11 +139,15 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
+
 				"[Route] path={} (Shell={}, Workbench={}): main window \
 				 SKIPPED{}",
 				Path,
+
 				crate::Route::Shell::As_Str(Route.Shell),
+
 				crate::Route::Workbench::As_Str(Route.Workbench),
+
 				match Path {
 					"electron-service" =>
 						" (Electron host owns the renderer and ElectronIPC \
@@ -182,6 +194,7 @@ pub fn Fn(
 				Ok(false) => {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [Lifecycle] [Fallback] main window hidden at \
 						 +{}ms; force-revealing",
 						Delay
@@ -224,9 +237,11 @@ pub fn Fn(
 		if std::env::var(Common::Probe::Diagnostics::Variable_Inspect)
 			.map(|Value| !Value.is_empty() && Value != "0")
 			.unwrap_or(false)
+
 		{
 			dev_log!(
 				"lifecycle",
+
 				"[UI] [Window] Inspect=1 set: opening DevTools."
 			);
 
@@ -236,6 +251,7 @@ pub fn Fn(
 		} else {
 			dev_log!(
 				"lifecycle",
+
 				"[UI] [Window] Debug build: DevTools auto-open suppressed \
 				 (export Inspect=1 to override)."
 			);
@@ -249,10 +265,13 @@ pub fn Fn(
 			// ports) lives in `Common::Probe::DebugServer`.
 			dev_log!(
 				"lifecycle",
+
 				"[Debug] [Webkit] DebugServer mode={:?} Mountain-port={} \
 				 Cocoon-port={}",
 				Common::Probe::DebugServer::Mode(),
+
 				Common::Probe::DebugServer::MountainPort(),
+
 				Common::Probe::DebugServer::CocoonPort()
 			);
 

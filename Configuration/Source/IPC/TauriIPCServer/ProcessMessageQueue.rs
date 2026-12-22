@@ -20,16 +20,19 @@
 //! - Does not retry an emit failure and reports it only through `dev_log!`.
 
 use super::TauriIPCServer;
+
 use crate::dev_log;
 
 /// Drains queued messages, stopping at the first emit failure.
 pub(crate) async fn Fn(Server:&TauriIPCServer) {
+
 	loop {
 		let Message = {
 			let mut queue =
 				M!(Take_Ok(Server.message_queue.lock(), queue, e, {
 					dev_log!(
 						"ipc",
+
 						"error: [TauriIPCServer] Failed to access Message \
 						 queue: {}",
 						e
@@ -49,7 +52,9 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 			Err(e) => {
 				dev_log!(
 					"ipc",
+
 					"error: [TauriIPCServer] Failed to send queued Message: {}",
+
 					e
 				);
 
@@ -67,7 +72,9 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 
 	dev_log!(
 		"ipc",
+
 		"[TauriIPCServer] Message queue processed, {} messages remaining",
+
 		Server.message_queue.lock().map(|queue| queue.len()).unwrap_or(0)
 	);
 }

@@ -21,6 +21,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{
@@ -42,9 +43,12 @@ pub async fn GetSCMConflicts(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"reading conflicts for provider: {}",
+
 		ProviderIdentifier
 	);
 

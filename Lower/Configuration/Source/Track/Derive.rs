@@ -46,6 +46,7 @@ use super::{
 
 /// Derive the whole model from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
+
 	let Dispatcher = Read::Fn(&Root.join(super::DISPATCHER))?;
 
 	let Steps = Order::Fn(&Dispatcher)?;
@@ -75,6 +76,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 			(false, true) => {
 				return Err(vec![format!(
 					"`{}` declares `DECLINING` but is dispatched with `Try!`",
+
 					Step.Name
 				)]);
 			},

@@ -5,9 +5,13 @@
 //! - `Matches(&str) -> bool`: returns true for the `$tree:` prefix and the
 //!   `tree.` prefix.
 //! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
-//!   String>>`: handles `$tree:register`/`tree.register`,
-//!   `tree.unregister`/`tree.dispose` and `tree.reveal`; returns `None`
-//!   otherwise.
+//!   String>>`: handles `$tree:register`/`tree.register` (including
+//!   `registerTreeDataProvider`), `tree.unregister`/`tree.dispose` (including
+//!   `$tree:unregister`/`$tree:dispose`/`disposeTree`), `tree.reveal`/
+//!   `$tree:reveal`, `$tree:refresh`/`tree.refresh`, `setMessage`, `setTitle`,
+//!   `setBadge`, `resolveDropFileData` and `logResolveTreeNodeFailure`; returns
+//!   `None` otherwise. The last two also accept their bare Relay spellings
+//!   (`resolveDropFileData`, `logResolveTreeNodeFailure`).
 //! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
 //!   spelling for register and unregister/dispose so neither falls through.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
@@ -29,6 +33,7 @@
 
 /// Returns whether `MethodName` is a tree-view method.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Matches("TreeView", MethodName)
 }
 
@@ -40,7 +45,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -62,8 +69,12 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
-		"$tree:register" | "tree.register" => {
+		"$tree:register"
+		| "tree.register"
+		| "$tree:registerTreeDataProvider"
+		| "tree.registerTreeDataProvider" => {
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
@@ -98,22 +109,30 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"tree-view",
+
 					"[TreeView] register view={} result={}",
+
 					ViewID,
+
 					if Result.is_ok() { "ok" } else { "err" }
 				);
 
 				if Result.is_ok() {
 					match LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
+
 						SkyEvent::Enum::TreeViewCreate.AsStr(),
+
 						json!({ "viewId": ViewID, "options": Options }),
 					) {
 						Err(Error) => {
 							dev_log!(
 								"tree-view",
+
 								"warn: [TreeView] emit failed view={}: {}",
+
 								ViewID,
+
 								Error
 							);
 						},
@@ -126,7 +145,12 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"tree.unregister" | "tree.dispose" => {
+		"tree.unregister"
+		| "tree.dispose"
+		| "$tree:unregister"
+		| "$tree:dispose"
+		| "$tree:disposeTree"
+		| "tree.disposeTree" => {
 			effect!(run_time, {
 				let ViewID = StringAt(&Parameters, 0);
 
@@ -147,15 +171,19 @@ pub fn CreateEffect<R:Runtime>(
 				if Result.is_ok() {
 					match LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
+
 						SkyEvent::Enum::TreeViewDispose.AsStr(),
+
 						json!({ "viewId": ViewID }),
 					) {
 						Err(Error) => {
 							dev_log!(
 								"tree-view",
+
 								"warn: [TreeView] dispose emit failed \
 								 view={}: {}",
 								ViewID,
+
 								Error
 							);
 						},
@@ -171,7 +199,7 @@ pub fn CreateEffect<R:Runtime>(
 		// `treeView.reveal(element, options)` - extension asks Mountain to
 		// scroll the native panel to a specific tree item. Emits
 		// `sky://tree-view/reveal` with the payload.
-		"tree.reveal" => {
+		"tree.reveal" | "$tree:reveal" => {
 			effect!(run_time, {
 				let Payload = if Parameters.is_object() {
 					Parameters.clone()
@@ -185,13 +213,17 @@ pub fn CreateEffect<R:Runtime>(
 
 				match LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
+
 					"sky://tree-view/reveal",
+
 					Payload,
 				) {
 					Err(Error) => {
 						dev_log!(
 							"tree-view",
+
 							"warn: [TreeView] reveal emit failed: {}",
+
 							Error
 						);
 					},
@@ -203,6 +235,110 @@ pub fn CreateEffect<R:Runtime>(
 					"Effect:TreeView",
 				))
 			})
+		},
+
+		// MainThreadTreeViewsShape.$refresh(treeViewId, itemsToRefresh).
+		"$tree:refresh" | "tree.refresh" => {
+			effect!(run_time, {
+				let ViewID = StringAt(&Parameters, 0);
+
+				let Items = Parameters
+					.get(1)
+					.cloned()
+					.filter(|Value_| !Value_.is_null());
+
+				let provider:Arc<dyn TreeView::Provider::Trait> =
+					run_time.Environment.Require();
+
+				provider
+					.RefreshTreeView(ViewID, Items)
+					.await
+					.map(|_| json!(null))
+					.map_err(|Error| Error.to_string())
+			})
+		},
+
+		// MainThreadTreeViewsShape.$setMessage(treeViewId, message).
+		"$tree:setMessage" | "tree.setMessage" => {
+			effect!(run_time, {
+				let ViewID = StringAt(&Parameters, 0);
+
+				let Message = Parameters
+					.get(1)
+					.and_then(Value::as_str)
+					.map(str::to_string);
+
+				let provider:Arc<dyn TreeView::Provider::Trait> =
+					run_time.Environment.Require();
+
+				provider
+					.SetTreeViewMessage(ViewID, Message)
+					.await
+					.map(|_| json!(null))
+					.map_err(|Error| Error.to_string())
+			})
+		},
+
+		// MainThreadTreeViewsShape.$setTitle(treeViewId, title, description).
+		"$tree:setTitle" | "tree.setTitle" => {
+			effect!(run_time, {
+				let ViewID = StringAt(&Parameters, 0);
+
+				let Title = Parameters
+					.get(1)
+					.and_then(Value::as_str)
+					.map(str::to_string);
+
+				let Description = Parameters
+					.get(2)
+					.and_then(Value::as_str)
+					.map(str::to_string);
+
+				let provider:Arc<dyn TreeView::Provider::Trait> =
+					run_time.Environment.Require();
+
+				provider
+					.SetTreeViewTitle(ViewID, Title, Description)
+					.await
+					.map(|_| json!(null))
+					.map_err(|Error| Error.to_string())
+			})
+		},
+
+		// MainThreadTreeViewsShape.$setBadge(treeViewId, badge).
+		"$tree:setBadge" | "tree.setBadge" => {
+			effect!(run_time, {
+				let ViewID = StringAt(&Parameters, 0);
+
+				let Badge = Parameters
+					.get(1)
+					.cloned()
+					.filter(|Value_| !Value_.is_null());
+
+				let provider:Arc<dyn TreeView::Provider::Trait> =
+					run_time.Environment.Require();
+
+				provider
+					.SetTreeViewBadge(ViewID, Badge)
+					.await
+					.map(|_| json!(null))
+					.map_err(|Error| Error.to_string())
+			})
+		},
+
+		// Drop-file data resolution is not backed by a transfer service in
+		// Mountain; answer with an empty payload.
+		"$tree:resolveDropFileData"
+		| "tree.resolveDropFileData"
+		| "resolveDropFileData" => {
+			effect!(_run_time, { Ok(json!(null)) })
+		},
+
+		// Diagnostic hook from the extension host; acknowledged.
+		"$tree:logResolveTreeNodeFailure"
+		| "tree.logResolveTreeNodeFailure"
+		| "logResolveTreeNodeFailure" => {
+			effect!(_run_time, { Ok(json!(null)) })
 		},
 
 		_ => None,

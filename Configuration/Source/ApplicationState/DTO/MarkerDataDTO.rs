@@ -25,6 +25,7 @@
 //!   only 1, 2, 4 and 8; `GetSeverity` returns `None` for them.
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use super::MarkerSeverity::MarkerSeverity;
@@ -42,6 +43,7 @@ const MaxSourceLength:usize = 256;
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct MarkerDataDTO {
+
 	/// Severity level of the marker
 	pub Severity:u32,
 
@@ -83,6 +85,7 @@ pub struct MarkerDataDTO {
 }
 
 impl MarkerDataDTO {
+
 	/// Creates a new `MarkerDataDTO` with validation.
 	///
 	/// # Errors
@@ -114,6 +117,7 @@ impl MarkerDataDTO {
 		if Message.len() > MaxMarkerMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
+
 				MaxMarkerMessageLength
 			));
 		}
@@ -180,6 +184,7 @@ impl MarkerDataDTO {
 		if Source.len() > MaxSourceLength {
 			return Err(format!(
 				"Source exceeds maximum length of {} bytes",
+
 				MaxSourceLength
 			));
 		}

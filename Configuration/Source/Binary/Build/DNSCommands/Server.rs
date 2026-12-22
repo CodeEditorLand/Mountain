@@ -28,6 +28,7 @@ use crate::Binary::Build::{
 pub fn dns_get_server_info(
 	dns_port:State<DNSPort>,
 ) -> Result<DNSServerInfo, String> {
+
 	let port = dns_port.0;
 
 	let is_running = port > 0;

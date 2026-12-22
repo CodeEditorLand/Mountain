@@ -17,6 +17,7 @@
 //!   accepted.
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 /// Exits the application with code `0` under the `LifecycleShutdown` id.
@@ -25,9 +26,12 @@ use tauri::AppHandle;
 ///
 /// Never returns `Err`; the process exits before the `Ok` value is observed.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
+
 	crate::Binary::Shutdown::Exit::Fn(
 		&ApplicationHandle,
+
 		"LifecycleShutdown",
+
 		0,
 	);
 

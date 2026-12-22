@@ -27,7 +27,9 @@
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
@@ -53,6 +55,7 @@ pub async fn Fn(
 
 	_State:&crate::ApplicationState::State::ExtensionState::State::State,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache ---
@@ -67,6 +70,7 @@ pub async fn Fn(
 
 					match super::LoadFromCache::Fn(
 						&BinaryDir.to_path_buf(),
+
 						&ScanPaths,
 					)
 					.await
@@ -74,10 +78,12 @@ pub async fn Fn(
 						Ok(Some(CachedMap)) => {
 							dev_log!(
 								"extensions",
+
 								"[ExtensionScanner] Cache hit: {} extensions \
 								 loaded in <50ms (live scan skipped). State \
 								 has {} entries.",
 								CachedMap.len(),
+
 								({
 									_State.ScannedExtensions.SetAll(CachedMap);
 
@@ -145,6 +151,7 @@ pub async fn Fn(
 
 							dev_log!(
 								"extensions",
+
 								"[ExtensionScanner] Cache hit supplement: \
 								 live-scanning {} user-writable path(s) in \
 								 the background",
@@ -204,6 +211,7 @@ pub async fn Fn(
 
 								let mut Merged:Vec<(
 									String,
+
 									ExtensionDescriptionStateDTO,
 								)> = Vec::new();
 
@@ -226,6 +234,7 @@ pub async fn Fn(
 															.insert(
 																Identifier
 																	.clone(),
+
 																Extension
 																	.clone(),
 															);
@@ -241,6 +250,7 @@ pub async fn Fn(
 
 								dev_log!(
 									"extensions",
+
 									"[ExtensionScanner] Cache hit supplement: \
 									 merged {} user extension(s) into state",
 									Merged.len()
@@ -285,6 +295,7 @@ pub async fn Fn(
 
 										Eliminated
 									},
+
 									Vec::new(),
 								);
 
@@ -295,6 +306,7 @@ pub async fn Fn(
 								for (Identifier, Description) in &Merged {
 									match BackgroundHandle.emit(
 										"sky://extensions/installed",
+
 										json!({
 											"identifier": Identifier,
 											"location": crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationURI(&Description.ExtensionLocation).unwrap_or_default(),
@@ -305,6 +317,7 @@ pub async fn Fn(
 										Err(Error) => {
 											dev_log!(
 												"extensions",
+
 												"warn: [ExtensionScanner] \
 												 failed to emit \
 												 sky://extensions/installed: \
@@ -322,6 +335,7 @@ pub async fn Fn(
 								// in the map.
 								match BackgroundHandle
 									.try_state::<Arc<ApplicationRunTime>>()
+
 								{
 									Some(RunTime) => {
 										let Environment =
@@ -351,6 +365,7 @@ pub async fn Fn(
 						Ok(None) => {
 							dev_log!(
 								"extensions",
+
 								"[ExtensionScanner] Cache miss - falling back \
 								 to live disk scan"
 							);
@@ -359,6 +374,7 @@ pub async fn Fn(
 						Err(E) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [ExtensionScanner] Cache load error: \
 								 {}; continuing with live scan",
 								E
@@ -378,7 +394,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Scanning {} paths in parallel",
+
 		ScanPaths.len()
 	);
 
@@ -478,11 +496,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Complete: {} extensions ({} paths ok, {} failed). \
 		 State has {} entries.",
 		All.len(),
+
 		SuccessfulScans,
+
 		FailedScans,
+
 		({
 			_State.ScannedExtensions.SetAll(All); // move - no clone needed
 
@@ -512,8 +534,10 @@ pub(crate) async fn ScanExtensionsWithRecovery(
 
 	State:&crate::ApplicationState::State::ExtensionState::State::State,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Starting robust extension scan..."
 	);
 
@@ -521,6 +545,7 @@ pub(crate) async fn ScanExtensionsWithRecovery(
 		Ok(()) => {
 			dev_log!(
 				"extensions",
+
 				"[ExtensionScanner] Robust scan completed successfully"
 			);
 
@@ -530,7 +555,9 @@ pub(crate) async fn ScanExtensionsWithRecovery(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"error: [ExtensionScanner] Scan failed: {}; retrying once",
+
 				Error
 			);
 

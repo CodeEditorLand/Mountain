@@ -33,10 +33,13 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use keyring_core::{Entry, Error as KeyringError};
 
 use super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;
 
 /// Constructs the service name for the keyring entry.
@@ -45,15 +48,19 @@ fn GetKeyringServiceName(
 
 	ExtensionIdentifier:&str,
 ) -> String {
+
 	format!(
 		"{}.{}",
+
 		Environment.ApplicationHandle.package_info().name,
+
 		ExtensionIdentifier
 	)
 }
 
 #[async_trait]
 impl Secret::Provider::Trait for MountainEnvironment {
+
 	/// Retrieves a secret from the OS keychain.
 	///
 	/// Returns `Ok(None)` when the entry does not exist.
@@ -71,14 +78,19 @@ impl Secret::Provider::Trait for MountainEnvironment {
 	) -> Result<Option<String>, Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
+
 			"[SecretProvider] Getting secret for ext: '{}', key: '{}'",
+
 			ExtensionIdentifier,
+
 			Key
 		);
 
 		dev_log!(
 			"storage-verbose",
+
 			"[SecretProvider] Using local keyring for ext: '{}'",
+
 			ExtensionIdentifier
 		);
 
@@ -86,8 +98,11 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		let Entry = M!(Take_Keyring(
 			Entry::new(&ServiceName, &Key),
+
 			e,
+
 			Key,
+
 			"warn: [SecretProvider] Keyring unavailable for key '{}', \
 			 returning None",
 			return Ok(None)
@@ -123,14 +138,19 @@ impl Secret::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
+
 			"[SecretProvider] Storing secret for ext: '{}', key: '{}'",
+
 			ExtensionIdentifier,
+
 			Key
 		);
 
 		dev_log!(
 			"storage-verbose",
+
 			"[SecretProvider] Using local keyring for ext: '{}'",
+
 			ExtensionIdentifier
 		);
 
@@ -138,8 +158,11 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		let Entry = M!(Take_Keyring(
 			Entry::new(&ServiceName, &Key),
+
 			e,
+
 			Key,
+
 			"warn: [SecretProvider] Keyring unavailable for key '{}', cannot \
 			 store",
 			return Ok(())
@@ -167,14 +190,19 @@ impl Secret::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
+
 			"[SecretProvider] Deleting secret for ext: '{}', key: '{}'",
+
 			ExtensionIdentifier,
+
 			Key
 		);
 
 		dev_log!(
 			"storage-verbose",
+
 			"[SecretProvider] Using local keyring for ext: '{}'",
+
 			ExtensionIdentifier
 		);
 
@@ -182,8 +210,11 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		let Entry = M!(Take_Keyring(
 			Entry::new(&ServiceName, &Key),
+
 			e,
+
 			Key,
+
 			"warn: [SecretProvider] Keyring unavailable for key '{}', cannot \
 			 delete",
 			return Ok(())

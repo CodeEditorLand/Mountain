@@ -19,7 +19,9 @@
 use std::sync::Arc;
 
 use parking_lot::Mutex;
+
 use tokio::sync::Notify;
+
 use Common::IPC::SkyEvent;
 
 use crate::{
@@ -37,6 +39,7 @@ pub type Phase = u8;
 /// can await it instead of polling at 100 ms intervals.
 #[derive(Clone)]
 pub struct LifecyclePhaseState {
+
 	/// Current lifecycle phase, starting at `Starting`.
 	CurrentPhase:Arc<Mutex<Phase>>,
 
@@ -45,9 +48,11 @@ pub struct LifecyclePhaseState {
 }
 
 impl Default for LifecyclePhaseState {
+
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
+
 			"[LifecyclePhaseState] Initializing default lifecycle state \
 			 (phase Starting)..."
 		);
@@ -61,6 +66,7 @@ impl Default for LifecyclePhaseState {
 }
 
 impl LifecyclePhaseState {
+
 	/// Return the current lifecycle phase.
 	pub fn GetPhase(&self) -> Phase { *self.CurrentPhase.lock() }
 
@@ -71,7 +77,9 @@ impl LifecyclePhaseState {
 		if NewPhase > *Guard {
 			dev_log!(
 				"lifecycle",
+
 				"[LifecyclePhaseState] Phase advanced: {} → {}",
+
 				*Guard,
 				NewPhase
 			);
@@ -119,7 +127,9 @@ impl LifecyclePhaseState {
 
 		match LogSkyEmit(
 			ApplicationHandle,
+
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
+
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -131,6 +141,7 @@ impl LifecyclePhaseState {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error

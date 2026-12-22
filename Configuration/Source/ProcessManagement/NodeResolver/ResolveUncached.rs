@@ -35,6 +35,7 @@ use crate::{
 
 /// Runs the Node probe ladder and returns the first hit or the PATH fallback.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
+
 	match TryOverride::Fn() {
 		Some(Found) => {
 			return Found;
@@ -93,6 +94,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 
 	dev_log!(
 		"cocoon",
+
 		"[NodeResolver] No specific install found; falling back to `node` on \
 		 PATH"
 	);

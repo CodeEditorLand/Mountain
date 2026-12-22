@@ -46,10 +46,13 @@ pub mod VQL;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Emitter, Manager};
+
 use tokio::sync::Mutex;
 
 use crate::dev_log;
+
 use self::Server::{Begin, CallKind, Server as State};
 
 /// Tauri command name the renderer invokes (`invoke("MountainChannelFrame")`).
@@ -62,6 +65,7 @@ pub const Frame_Event:&str = "MountainChannelFrame";
 /// event.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ChannelFrame {
+
 	/// Raw VQL frame bytes.
 	pub frame:Vec<u8>,
 }
@@ -69,6 +73,7 @@ pub struct ChannelFrame {
 /// `{ frame?: number[] }` reply for one invoked frame.
 #[derive(Clone, Debug, Serialize)]
 pub struct ChannelReply {
+
 	/// Reply frame bytes; omitted when the frame needs no immediate answer.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub frame:Option<Vec<u8>>,
@@ -82,13 +87,18 @@ pub fn New_State() -> Shared { Arc::new(Mutex::new(State::new())) }
 
 /// Emits one server-pushed frame on the `MountainChannelFrame` event.
 fn Emit_Frame(ApplicationHandle:&AppHandle, Frame:Vec<u8>) {
+
 	if let Err(Error) =
 		ApplicationHandle.emit(Frame_Event, ChannelFrame { frame:Frame })
+
 	{
 		dev_log!(
 			"channel",
+
 			"warn: [ChannelServer] Failed to emit {}: {}",
+
 			Frame_Event,
+
 			Error
 		);
 	}
@@ -104,6 +114,7 @@ pub async fn Publish(
 
 	Data:&serde_json::Value,
 ) {
+
 	let Some(Shared) = ApplicationHandle.try_state::<Shared>() else {
 		return;
 	};
@@ -129,6 +140,7 @@ pub async fn MountainChannelFrame(
 
 	frame:Vec<u8>,
 ) -> Result<ChannelReply, String> {
+
 	let Shared = App
 		.try_state::<Shared>()
 		.ok_or_else(|| "Channel server not initialized".to_string())?
@@ -156,6 +168,7 @@ pub async fn MountainChannelFrame(
 					Ok(Reply) => {
 						(
 							Guard.Finish_Promise(ID, Ok(Reply.Value)),
+
 							Reply.Events,
 						)
 					},
@@ -169,8 +182,11 @@ pub async fn MountainChannelFrame(
 			for Published in Events {
 				Publish(
 					&App,
+
 					&Published.Channel,
+
 					&Published.Event,
+
 					&Published.Data,
 				)
 				.await;

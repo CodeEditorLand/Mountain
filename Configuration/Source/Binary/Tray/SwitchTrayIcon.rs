@@ -28,9 +28,12 @@ use crate::dev_log;
 /// and does not panic.
 #[tauri::command]
 pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
+
 	dev_log!(
 		"window",
+
 		"[UI] [Tray] Switching icon. IsDarkMode: {}",
+
 		IsDarkMode
 	);
 
@@ -38,6 +41,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		true => {
 			let Eliminated:&[u8] = include_bytes!(concat!(
 				env!("CARGO_MANIFEST_DIR"),
+
 				"/icons/32x32.png"
 			));
 
@@ -47,6 +51,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		false => {
 			let Eliminated:&[u8] = include_bytes!(concat!(
 				env!("CARGO_MANIFEST_DIR"),
+
 				"/icons/32x32.png"
 			));
 
@@ -64,7 +69,9 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 						Err(e) => {
 							dev_log!(
 								"window",
+
 								"error: [UI] [Tray] Failed to set icon: {}",
+
 								e
 							)
 						},
@@ -74,7 +81,9 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 				Err(e) => {
 					dev_log!(
 						"window",
+
 						"error: [UI] [Tray] Failed to load icon bytes: {}",
+
 						e
 					)
 				},
@@ -84,6 +93,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		None => {
 			dev_log!(
 				"window",
+
 				"warn: [UI] [Tray] Tray with ID 'tray' not found."
 			)
 		},

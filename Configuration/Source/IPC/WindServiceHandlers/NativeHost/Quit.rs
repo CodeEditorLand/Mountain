@@ -14,6 +14,7 @@
 //! - `_Arguments` is ignored.
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use crate::dev_log;
@@ -26,6 +27,7 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	dev_log!("lifecycle", "nativeHost:quit - exiting cleanly");
 
 	crate::Binary::Shutdown::Exit::Fn(&ApplicationHandle, "IPCQuit", 0);

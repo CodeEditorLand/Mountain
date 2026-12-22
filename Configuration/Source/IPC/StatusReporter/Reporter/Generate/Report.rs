@@ -40,6 +40,7 @@ use crate::{
 /// Returns a string error when the IPC server is not attached, a server status
 /// call fails or a shared lock is poisoned.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
+
 	dev_log!("lifecycle", "Generating IPC status report");
 
 	let Server =
@@ -60,7 +61,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 	let Listeners = vec![
 		"configuration".to_string(),
+
 		"file".to_string(),
+
 		"storage".to_string(),
 	];
 
@@ -74,6 +77,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			average_processing_time_ms:5.0,
 		},
+
 		MessageStats {
 			channel:"file".to_string(),
 

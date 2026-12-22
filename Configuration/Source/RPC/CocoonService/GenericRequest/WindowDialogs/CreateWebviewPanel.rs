@@ -3,23 +3,37 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   emits `sky://webview/create` with `{handle, preserveFocus, title,
-//!   viewColumn, viewType}` and replies `{ "handle": <Handle> }`.
+//!   emits `sky://webview/create` with `{extension, handle, iconPath, options,
+//!   preserveFocus, title, viewColumn, viewType}` and replies `{ "handle":
+//!   <Handle> }`.
+//! - `MUST` reuse a supplied non-empty string or numeric `handle` and only mint
+//!   the millisecond handle when the caller supplied none (mechanism: `Value`
+//!   match before the clock read).
+//! - `MUST` accept the MainThread positional shape `[extension, handle,
+//!   viewType, initData, showOptions]`, reading `initData.title`,
+//!   `initData.webviewOptions` and `showOptions.viewColumn`/`preserveFocus`,
+//!   and the object shape `{extension, handle, iconPath, options,
+//!   preserveFocus, title, viewColumn, viewType}` (mechanism: `match` on
+//!   `Params`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"webview.createPanel: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - `handle` is the current Unix time in milliseconds; two panels created in
-//!   the same millisecond receive the same handle.
-//! - `handle` falls back to `0` when the clock precedes the epoch.
+//! - The minted fallback `handle` is the current Unix time in milliseconds;
+//!   two panels created in the same millisecond receive the same handle.
+//! - The minted fallback falls back to `0` when the clock precedes the epoch.
 //! - Missing `viewType` or `title` defaults to `""`; missing `preserveFocus`
 //!   defaults to `false` (mechanism: `Or`).
 //! - A missing `viewColumn` is sent as JSON `null`.
+//! - Does not validate `options`; a missing value is sent as `{}`.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -32,31 +46,104 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ViewType = M!(Params |> Key("viewType") |> Texted |> Or("") |> Genic);
 
-	let Title = M!(Params |> Key("title") |> Texted |> Or("") |> Genic);
+	let Positional = Params.is_array();
 
-	let Handle = M!(
-		std::time::SystemTime::now()
-			|> Since(std::time::UNIX_EPOCH)
-			|> Ok
-			|> Map(|D| D.as_millis() as u64)
-			|> Default
-	);
+	let ViewType = super::super::Parameters::Text(&Params, "viewType", 2);
+
+	let Title = match Positional {
+		true => super::super::Parameters::At(&Params, "title", 3)
+			.and_then(|Init| Init.get("title"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		false => super::super::Parameters::Text(&Params, "title", 3),
+	};
+
+	// Stock VS Code's `$createWebviewPanel` already minted the handle and sends
+	// it with the request; reuse it so the reply and the Sky panel registry
+	// agree. Older callers omit it and get the historical millisecond handle.
+	let Handle = match super::super::Parameters::At(&Params, "handle", 1) {
+		Some(Value::String(Text)) if !Text.is_empty() => {
+			Value::String(Text.clone())
+		},
+
+		Some(Value::Number(Number)) => Value::Number(Number.clone()),
+
+		_ => {
+			let Minted = M!(
+				std::time::SystemTime::now()
+					|> Since(std::time::UNIX_EPOCH)
+					|> Ok
+					|> Map(|D| D.as_millis() as u64)
+					|> Default
+			);
+
+			Value::Number(Minted.into())
+		},
+	};
+
+	let PreserveFocus = match Positional {
+		true => super::super::Parameters::At(&Params, "preserveFocus", 4)
+			.and_then(|Options| Options.get("preserveFocus"))
+			.and_then(Value::as_bool)
+			.unwrap_or(false),
+
+		false => super::super::Parameters::Flag(&Params, "preserveFocus", 0),
+	};
+
+	let ViewColumn = match Positional {
+		true => super::super::Parameters::At(&Params, "viewColumn", 4)
+			.and_then(|Options| Options.get("viewColumn"))
+			.cloned(),
+
+		false => Params.get("viewColumn").cloned(),
+	};
+
+	let Extension = match Positional {
+		true => super::super::Parameters::At(&Params, "extension", 0)
+			.cloned()
+			.unwrap_or(Value::Null),
+
+		false => Params.get("extension").cloned().unwrap_or(Value::Null),
+	};
+
+	let Options = match Positional {
+		true => super::super::Parameters::At(&Params, "options", 3)
+			.and_then(|Init| {
+				Init.get("webviewOptions").or_else(|| Init.get("options"))
+			})
+			.cloned()
+			.unwrap_or(Value::Null),
+
+		false => Params.get("options").cloned().unwrap_or(Value::Null),
+	};
+
+	let IconPath = match Positional {
+		true => Value::Null,
+
+		false => Params.get("iconPath").cloned().unwrap_or(Value::Null),
+	};
 
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/create",
+
 		json!({
+			"extension": Extension,
 			"handle": Handle,
-			"preserveFocus": M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)),
+			"iconPath": IconPath,
+			"options": Options,
+			"preserveFocus": PreserveFocus,
 			"title": Title,
-			"viewColumn": M!(Params |> Key("viewColumn")),
+			"viewColumn": ViewColumn,
 			"viewType": ViewType,
 		}),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "handle": Handle }),
 			)
 		},
@@ -64,7 +151,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("webview.createPanel: {}", Error),
 			)
 		},

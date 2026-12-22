@@ -20,6 +20,7 @@
 /// One realisation of one operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The realisation's name, e.g. `NativeIPC`.
 	pub Name:String,
 

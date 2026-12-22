@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads all global
-//!   storage entries (`true`) and returns `[key, value]` tuples with non-string
-//!   values stringified.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads all storage
+//!   entries for the scope selected by `RequestScope` (workspace when the
+//!   request's `workspace` field is present and non-null and
+//!   `applicationShared` is not true, global otherwise) and returns
+//!   `[key, value]` tuples with non-string values stringified.
 //! - Refuses a non-object storage state by returning an empty array (mechanism:
 //!   `match` on `as_object`).
 //! - Refuses provider failures by returning an empty array (mechanism: `match`
@@ -15,7 +17,7 @@
 //! - Never returns `Err`; a failed read is indistinguishable from an empty
 //!   store.
 //! - Does not preserve non-string value types; they are serialized to strings.
-//! - Ignores its arguments.
+//! - Does not support profiles as a separate scope.
 
 use std::sync::Arc;
 
@@ -24,21 +26,28 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
+use crate::{
+	IPC::WindServiceHandlers::Storage::RequestScope,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+};
 
-/// Bulk-reads all global storage entries as `[key, value]` tuples; failures
-/// yield an empty array.
+/// Bulk-reads all storage entries of the request's scope as `[key, value]`
+/// tuples; failures yield an empty array.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
-	_Arguments:Vec<Value>,
+	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	match provider.GetAllStorage(true).await {
+	let IsGlobalScope = RequestScope::Fn(&Arguments);
+
+	match provider.GetAllStorage(IsGlobalScope).await {
 		Ok(State) => {
 			match State.as_object() {
 				Some(Obj) => {
@@ -47,6 +56,7 @@ pub async fn Fn(
 						.map(|(K, V)| {
 							json!([
 								K,
+
 								(match V {
 									Value::String(S) => S.clone(),
 									_ => V.to_string(),

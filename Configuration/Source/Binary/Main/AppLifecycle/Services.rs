@@ -21,6 +21,7 @@
 use std::sync::Arc;
 
 use tauri::Manager;
+
 use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{
@@ -45,6 +46,7 @@ pub fn Fn(
 
 	Route:&crate::Route::Struct,
 ) -> Arc<MountainEnvironment> {
+
 	// -------------------------------------------------------------------------
 	// [Backend] [Environment] Mountain environment
 	// -------------------------------------------------------------------------
@@ -52,6 +54,7 @@ pub fn Fn(
 
 	let Environment = Arc::new(MountainEnvironment::Create(
 		app_handle.clone(),
+
 		app_state.clone(),
 	));
 
@@ -64,6 +67,7 @@ pub fn Fn(
 
 	let Runtime = Arc::new(ApplicationRunTime::Create(
 		scheduler.clone(),
+
 		Environment.clone(),
 	));
 
@@ -78,6 +82,7 @@ pub fn Fn(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [IPC] Failed to initialize status \
 				 reporter: {}",
 				e
@@ -94,6 +99,7 @@ pub fn Fn(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Lifecycle] [IPC] Failed to initialize advanced \
 				 features: {}",
 				e
@@ -111,6 +117,7 @@ pub fn Fn(
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Lifecycle] [IPC] Failed to initialize wind \
 					 advanced sync: {}",
 					e
@@ -122,8 +129,11 @@ pub fn Fn(
 	} else {
 		dev_log!(
 			"lifecycle",
+
 			"[Route] Wind shims SKIPPED for {} (Workbench={})",
+
 			Route.Route,
+
 			crate::Route::Workbench::As_Str(Route.Workbench)
 		);
 	}

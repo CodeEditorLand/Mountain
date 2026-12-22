@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 /// An IPC response envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Correlation id of the request, serialized as `CorrelationId`.
 	#[serde(rename = "CorrelationId")]
 	pub CorrelationID:String,
@@ -38,6 +39,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Build a success response for `CorrelationID` with `Data`.
 	pub fn Success(
 		CorrelationID:impl Into<String>,

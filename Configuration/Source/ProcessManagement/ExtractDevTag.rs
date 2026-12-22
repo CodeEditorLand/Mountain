@@ -20,6 +20,7 @@
 /// Extracts and lowercases the `[DEV:<TAG>]` tag from a Cocoon stdout line.
 #[cfg(feature = "DevLog")]
 pub fn Fn(Line:&str) -> Option<String> {
+
 	let Stripped = Line.strip_prefix("[DEV:")?;
 
 	let (TagUpper, _Rest) = Stripped.split_once(']')?;
@@ -31,6 +32,7 @@ pub fn Fn(Line:&str) -> Option<String> {
 	// Reject anything that isn't a simple tag ident - prevents stray
 	// `[DEV: something with space]` headers from being treated as tags.
 	if !TagUpper.chars().all(|C| C.is_ascii_uppercase() || C == '-' || C == '_')
+
 	{
 		return None;
 	}

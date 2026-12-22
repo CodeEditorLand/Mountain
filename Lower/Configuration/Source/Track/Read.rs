@@ -28,5 +28,6 @@ use std::path::Path;
 /// Returns `Err` with one message naming `Path` when the file cannot be read or
 /// does not parse as Rust.
 pub fn Fn(Path:&Path) -> Result<syn::File, Vec<String>> {
+
 	Hosted::Code::Parse::Fn(Path)
 }

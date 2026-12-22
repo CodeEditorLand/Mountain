@@ -27,17 +27,23 @@
 use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use tauri::{Emitter, Listener, Manager};
+
 use uuid::Uuid;
 
 use super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;
 
 /// Webview message envelope with identifier, type tag, payload, and source.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebviewMessage {
+
 	/// Unique identifier for this message.
 	pub MessageIdentifier:String,
 
@@ -53,6 +59,7 @@ pub struct WebviewMessage {
 
 /// Webview message handler context
 struct WebviewMessageContext {
+
 	/// Webview window handle.
 	Handle:String,
 
@@ -72,6 +79,7 @@ pub(super) async fn PostMessageToWebviewImpl(
 
 	message:Value,
 ) -> Result<bool, Error_Common::Enum> {
+
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = PostMessageToWebviewInner(env, handle.clone(), message).await;
@@ -86,7 +94,9 @@ pub(super) async fn PostMessageToWebviewImpl(
 
 	crate::otel_span!(
 		"webview.postMessage",
+
 		Start,
+
 		&[("handle", handle.as_str()), ("outcome", Kind)]
 	);
 
@@ -101,9 +111,12 @@ async fn PostMessageToWebviewInner(
 
 	message:Value,
 ) -> Result<bool, Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Posting message to Webview: {}",
+
 		handle
 	);
 
@@ -122,12 +135,14 @@ async fn PostMessageToWebviewInner(
 			webview_window
 				.emit::<WebviewMessage>(
 					SkyEvent::Enum::WebviewPostMessage.AsStr(),
+
 					webview_message,
 				)
 				.map_err(|error| {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to post message to Webview: {}",
+
 							error
 						),
 					}
@@ -135,7 +150,9 @@ async fn PostMessageToWebviewInner(
 
 			dev_log!(
 				"extensions",
+
 				"[WebviewProvider] Message sent successfully to Webview: {}",
+
 				handle
 			);
 
@@ -145,7 +162,9 @@ async fn PostMessageToWebviewInner(
 		None => {
 			dev_log!(
 				"extensions",
+
 				"warn: [WebviewProvider] Webview not found for message: {}",
+
 				handle
 			);
 
@@ -166,9 +185,12 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 
 	handle:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Setting up message listener for Webview: {}",
+
 		handle
 	);
 
@@ -191,7 +213,9 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 				tokio::spawn(async move {
 					match crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"webview.message".to_string(),
+
 						serde_json::json!({
 							"handle": H2,
 							"message": Parsed,
@@ -202,9 +226,11 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 						Err(E) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [WebviewProvider] webview.message \
 								 notify failed handle={}: {}",
 								H2,
+
 								E
 							);
 						},
@@ -216,7 +242,9 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 
 			dev_log!(
 				"extensions",
+
 				"[WebviewProvider] Message listener installed for handle={}",
+
 				handle
 			);
 		},
@@ -224,6 +252,7 @@ pub(super) async fn SetupWebviewMessageListenerImpl(
 		None => {
 			dev_log!(
 				"extensions",
+
 				"warn: [WebviewProvider] Webview window not found for \
 				 handle={}, listener skipped",
 				handle
@@ -243,9 +272,12 @@ pub(super) async fn RemoveWebviewMessageListenerImpl(
 
 	handle:&str,
 ) {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Message listener unregistered for handle={}",
+
 		handle
 	);
 }

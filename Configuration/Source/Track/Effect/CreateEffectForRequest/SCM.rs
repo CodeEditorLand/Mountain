@@ -5,12 +5,23 @@
 //! - `Matches(&str) -> bool`: true for `vscode.diff`, `$scm:openDiff` and any
 //!   name starting with `$scm:`.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
-//!   String>>`: builds the effect for `$scm:createSourceControl`,
-//!   `$scm:updateSourceControl`, `$scm:updateGroup`, `$scm:registerInputBox`
-//!   and the diff aliases `vscode.diff`, `$scm:openDiff`, `git.openChange` and
-//!   `git.openFile`.
-//! - The diff aliases MUST forward the parameters to `sky://editor/diff` and
-//!   return `null` when the request fails.
+//!   String>>`: builds the effect for the legacy provider methods
+//!   (`$scm:createSourceControl`, `$scm:updateSourceControl`,
+//!   `$scm:updateGroup`, `$scm:registerInputBox`), the main-thread SCM
+//!   methods (`$scm:registerSourceControl`, `$scm:unregisterSourceControl`,
+//!   `$scm:registerGroups`, `$scm:updateGroupLabel`, `$scm:unregisterGroup`,
+//!   `$scm:spliceResourceStates`, `$scm:setInputBox*`,
+//!   `$scm:setValidationProviderIsEnabled`, `$scm:showValidationMessage`,
+//!   `$scm:onDidChangeHistoryProvider*`, `$scm:onDidChangeArtifacts`), the
+//!   quick-diff methods (`$scm:registerQuickDiffProvider`,
+//!   `$scm:unregisterQuickDiffProvider`,
+//!   `$scm:createSourceControlDiffInformation`,
+//!   `$scm:disposeSourceControlDiffInformation`) and the diff aliases
+//!   `vscode.diff`, `$scm:openDiff`, `git.openChange` and `git.openFile`.
+//! - The main-thread methods round-trip through `sky://scm/register`,
+//!   `sky://scm/unregister` or `sky://scm/command` via
+//!   `SendUserInterfaceRequest`; the diff aliases MUST forward the parameters
+//!   to `sky://editor/diff` and return `null` when the request fails.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
@@ -20,39 +31,202 @@
 //!   names never reach the `CreateEffect` diff arm through the dispatcher.
 //! - Other `$scm:*` names match `Matches` but have no `CreateEffect` arm and
 //!   return `None`.
+//! - `$scm:updateSourceControl` persists count/commitTemplate/acceptInputCommand
+//!   through the provider trait but the remaining `SCMProviderFeatures`
+//!   (contextValue, actionButton, statusBarCommands, quick-diff/history/artifact
+//!   flags) only travel to Sky; they are not retained for replay.
+//! - Quick-diff, history-provider and artifact-provider data callbacks to the
+//!   extension host (`$provideOriginalResource`, `$provideHistoryItems`,
+//!   `$provideArtifacts`, `$validateInput`) are not invoked from here.
 
 /// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
 /// starts with `$scm:`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Matches("SCM", MethodName)
 }
 
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, SourceControlManagement};
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{I64At, ValAt},
+		CreateEffectForRequest::Utilities::Params::{BoolAt, I64At, StringAt, ValAt},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
 };
+
+/// Rebuilds a URL string from a VS Code `URIComponents` JSON object, a bare
+/// string, or an `{ external }` / `{ path }` object. Falls back to `file:///`.
+fn RootURIString(Raw:&Value) -> String {
+
+	match Raw {
+		Value::String(Text) if !Text.is_empty() => Text.clone(),
+
+		Value::Object(Object) => {
+			if let Some(Text) = Object.get("external").and_then(Value::as_str) {
+				return Text.to_string();
+			}
+
+			if let Some(Text) = Object.get("path").and_then(Value::as_str) {
+				if Text.starts_with('/') {
+					return format!("file://{}", Text);
+				}
+			}
+
+			let Scheme = Object
+				.get("scheme")
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			if !Scheme.is_empty() {
+				let Authority = Object
+					.get("authority")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Path = Object
+					.get("path")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Query = Object
+					.get("query")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Fragment = Object
+					.get("fragment")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
+
+				if !Query.is_empty() {
+					URL.push('?');
+
+					URL.push_str(Query);
+				}
+
+				if !Fragment.is_empty() {
+					URL.push('#');
+
+					URL.push_str(Fragment);
+				}
+
+				return URL;
+			}
+
+			"file:///".to_string()
+		},
+
+		_ => "file:///".to_string(),
+	}
+}
+
+/// Sends one SCM UI request and returns its reply, falling back to `null` when
+/// Sky does not answer.
+async fn SkyRequest(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Channel:&str,
+
+	Payload:Value,
+) -> Value {
+
+	match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
+		Environment,
+
+		Channel,
+
+		Payload,
+	)
+	.await
+	{
+		Ok(Result) => Result,
+
+		Err(Error) => {
+			dev_log!(
+				"scm",
+
+				"warn: [SCM] {} did not answer ({:?}); returning null",
+
+				Channel,
+
+				Error
+			);
+
+			Value::Null
+		},
+	}
+}
+
+/// Sends one `sky://scm/command` UI request for an operation without a
+/// dedicated channel.
+async fn Command(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Operation:&str,
+
+	Fields:Value,
+) -> Value {
+
+	let mut Payload = match Fields {
+		Value::Object(Object) => Value::Object(Object),
+
+		_ => json!({}),
+	};
+
+	if let Value::Object(Object) = &mut Payload {
+		Object.insert("op".to_string(), json!(Operation));
+	}
+
+	match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
+		Environment,
+
+		"sky://scm/command",
+
+		Payload,
+	)
+	.await
+	{
+		Ok(Result) => Result,
+
+		Err(Error) => {
+			dev_log!(
+				"scm",
+
+				"warn: [SCM] sky://scm/command did not answer ({:?}); \
+				 returning null",
+				Error
+			);
+
+			Value::Null
+		},
+	}
+}
 
 /// Builds the source-control effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
 /// # Errors
 ///
-/// The effect resolves to `Err(String)` when a source-control provider call
-/// fails; the diff arm logs and returns `null` on a failed request.
+/// The effect resolves to `Err(String)` when a legacy source-control provider
+/// call fails; the diff and main-thread arms log and return `null` on a failed
+/// request.
 pub fn CreateEffect<R:Runtime>(
 	MethodName:&str,
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	dev_log!("scm", "[SCM] CreateEffect method={}", MethodName);
 
 	match MethodName {
@@ -76,29 +250,66 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let handle = I64At(&Parameters, 0) as u32;
+				let Handle = I64At(&Parameters, 0) as u32;
 
-				let update = ValAt(&Parameters, 1);
+				let Update = ValAt(&Parameters, 1);
 
-				M!(provider
-					.UpdateSourceControl(handle, update)
-					.await
-					.map(|_| json!(null))
-					|> Text)
+				if Update.is_object() {
+					let _ = provider.UpdateSourceControl(Handle, Update.clone()).await;
+				}
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"updateSourceControl",
+
+					json!({
+						"features": Update,
+						"handle": Handle,
+					}),
+				)
+				.await;
+
+				Ok(Result)
 			})
 		},
 
 		"$scm:updateGroup" => {
 			effect!(run_time, {
+				// Main-thread spelling:
+				// `$updateGroup(sourceControlHandle, handle, features)`.
+				if Parameters.as_array().map(|Array| Array.len()).unwrap_or(0) >= 3 {
+					let SCMHandle = I64At(&Parameters, 0) as u32;
+
+					let GroupHandle = I64At(&Parameters, 1) as u32;
+
+					let Features = ValAt(&Parameters, 2);
+
+					let Result = Command(
+						&run_time.Environment,
+
+						"updateGroup",
+
+						json!({
+							"features": Features,
+							"groupHandle": GroupHandle,
+							"scmHandle": SCMHandle,
+						}),
+					)
+					.await;
+
+					return Ok(Result);
+				}
+
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let handle = I64At(&Parameters, 0) as u32;
+				let Handle = I64At(&Parameters, 0) as u32;
 
 				let group_data = ValAt(&Parameters, 1);
 
 				M!(provider
-					.UpdateSourceControlGroup(handle, group_data)
+					.UpdateSourceControlGroup(Handle, group_data)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -110,15 +321,466 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let handle = I64At(&Parameters, 0) as u32;
+				let Handle = I64At(&Parameters, 0) as u32;
 
-				let options = ValAt(&Parameters, 1);
+				let Options = ValAt(&Parameters, 1);
 
 				M!(provider
-					.RegisterInputBox(handle, options)
+					.RegisterInputBox(Handle, Options)
 					.await
 					.map(|_| json!(null))
 					|> Text)
+			})
+		},
+
+		// ---- Main-thread SCM registration / updates -----------------------
+		"$scm:registerSourceControl" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let ParentHandle = ValAt(&Parameters, 1);
+
+				let ID = StringAt(&Parameters, 2);
+
+				let Label = StringAt(&Parameters, 3);
+
+				let RootURI = ValAt(&Parameters, 4);
+
+				let IconPath = ValAt(&Parameters, 5);
+
+				let InputBoxDocumentURI = ValAt(&Parameters, 6);
+
+				let RootURIStr = RootURIString(&RootURI);
+
+				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let _ = provider
+					.CreateSourceControl(json!({
+						"handle": Handle,
+						"id": ID,
+						"label": Label,
+						"rootUri": RootURIStr,
+					}))
+					.await;
+
+				let Result = SkyRequest(
+					&run_time.Environment,
+
+					"sky://scm/register",
+
+					json!({
+						"extensionId": "",
+						"handle": Handle,
+						"iconPath": IconPath,
+						"inputBoxDocumentUri": InputBoxDocumentURI,
+						"label": Label,
+						"parentHandle": ParentHandle,
+						"rootUri": RootURIStr,
+						"scmId": ID,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:unregisterSourceControl" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let _ = provider.DisposeSourceControl(Handle).await;
+
+				let Result = SkyRequest(
+					&run_time.Environment,
+
+					"sky://scm/unregister",
+
+					json!({ "handle": Handle }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:registerGroups" => {
+			effect!(run_time, {
+				let SCMHandle = I64At(&Parameters, 0) as u32;
+
+				let Groups = ValAt(&Parameters, 1);
+
+				let Splices = ValAt(&Parameters, 2);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"registerGroups",
+
+					json!({
+						"groups": Groups,
+						"scmHandle": SCMHandle,
+						"splices": Splices,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:updateGroupLabel" => {
+			effect!(run_time, {
+				let SCMHandle = I64At(&Parameters, 0) as u32;
+
+				let GroupHandle = I64At(&Parameters, 1) as u32;
+
+				let Label = StringAt(&Parameters, 2);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"updateGroupLabel",
+
+					json!({
+						"groupHandle": GroupHandle,
+						"label": Label,
+						"scmHandle": SCMHandle,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:unregisterGroup" => {
+			effect!(run_time, {
+				let SCMHandle = I64At(&Parameters, 0) as u32;
+
+				let GroupHandle = I64At(&Parameters, 1) as u32;
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"unregisterGroup",
+
+					json!({
+						"groupHandle": GroupHandle,
+						"scmHandle": SCMHandle,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:spliceResourceStates" => {
+			effect!(run_time, {
+				let SCMHandle = I64At(&Parameters, 0) as u32;
+
+				let Splices = ValAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"spliceResourceStates",
+
+					json!({
+						"scmHandle": SCMHandle,
+						"splices": Splices,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		// ---- Main-thread input box ---------------------------------------
+		"$scm:setInputBoxValue" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Value_ = StringAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"setInputBoxValue",
+
+					json!({ "handle": Handle, "value": Value_ }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:setInputBoxPlaceholder" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Placeholder = StringAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"setInputBoxPlaceholder",
+
+					json!({ "handle": Handle, "placeholder": Placeholder }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:setInputBoxEnablement" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Enabled = BoolAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"setInputBoxEnablement",
+
+					json!({ "enabled": Enabled, "handle": Handle }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:setInputBoxVisibility" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Visible = BoolAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"setInputBoxVisibility",
+
+					json!({ "handle": Handle, "visible": Visible }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:setValidationProviderIsEnabled" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Enabled = BoolAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"setValidationProviderIsEnabled",
+
+					json!({ "enabled": Enabled, "handle": Handle }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:showValidationMessage" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Message = ValAt(&Parameters, 1);
+
+				let Kind = ValAt(&Parameters, 2);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"showValidationMessage",
+
+					json!({
+						"handle": Handle,
+						"message": Message,
+						"type": Kind,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		// ---- Main-thread history / artifact notifications ----------------
+		"$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let HistoryItemRef = ValAt(&Parameters, 1);
+
+				let HistoryItemRemoteRef = ValAt(&Parameters, 2);
+
+				let HistoryItemBaseRef = ValAt(&Parameters, 3);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"onDidChangeHistoryProviderCurrentHistoryItemRefs",
+
+					json!({
+						"handle": Handle,
+						"historyItemBaseRef": HistoryItemBaseRef,
+						"historyItemRef": HistoryItemRef,
+						"historyItemRemoteRef": HistoryItemRemoteRef,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:onDidChangeHistoryProviderHistoryItemRefs" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let HistoryItemRefs = ValAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"onDidChangeHistoryProviderHistoryItemRefs",
+
+					json!({
+						"handle": Handle,
+						"historyItemRefs": HistoryItemRefs,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:onDidChangeArtifacts" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Groups = ValAt(&Parameters, 1);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"onDidChangeArtifacts",
+
+					json!({ "groups": Groups, "handle": Handle }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		// ---- Quick-diff main-thread methods -------------------------------
+		"$scm:registerQuickDiffProvider" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Selector = ValAt(&Parameters, 1);
+
+				let ID = StringAt(&Parameters, 2);
+
+				let Label = StringAt(&Parameters, 3);
+
+				let RootURI = ValAt(&Parameters, 4);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"registerQuickDiffProvider",
+
+					json!({
+						"handle": Handle,
+						"id": ID,
+						"label": Label,
+						"rootUri": RootURI,
+						"selector": Selector,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:unregisterQuickDiffProvider" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"unregisterQuickDiffProvider",
+
+					json!({ "handle": Handle }),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:createSourceControlDiffInformation" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let URI = ValAt(&Parameters, 1);
+
+				let IncludeChatEdits = ValAt(&Parameters, 2);
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"createSourceControlDiffInformation",
+
+					json!({
+						"handle": Handle,
+						"includeChatEdits": IncludeChatEdits,
+						"uri": URI,
+					}),
+				)
+				.await;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:disposeSourceControlDiffInformation" => {
+			effect!(run_time, {
+				let Handle = I64At(&Parameters, 0) as u32;
+
+				let Result = Command(
+					&run_time.Environment,
+
+					"disposeSourceControlDiffInformation",
+
+					json!({ "handle": Handle }),
+				)
+				.await;
+
+				Ok(Result)
 			})
 		},
 
@@ -153,7 +815,9 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				dev_log!(
 					"scm",
+
 					"[SCM] diff forwarding to sky://editor/diff params={:?}",
+
 					Parameters
 				);
 

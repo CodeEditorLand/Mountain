@@ -23,6 +23,7 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -36,6 +37,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let TerminalID = match M!(Arguments |> First) {
 		Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
 
@@ -49,6 +51,7 @@ pub async fn Fn(
 	if TerminalID == 0 {
 		dev_log!(
 			"terminal",
+
 			"warn: [AttachToProcess] called with id=0, ignoring"
 		);
 
@@ -66,8 +69,11 @@ pub async fn Fn(
 		Ok(Some(PID)) => {
 			dev_log!(
 				"terminal",
+
 				"[AttachToProcess] attached id={} pid={}",
+
 				TerminalID,
+
 				PID
 			);
 
@@ -77,7 +83,9 @@ pub async fn Fn(
 		Ok(None) => {
 			dev_log!(
 				"terminal",
+
 				"warn: [AttachToProcess] id={} not found in active terminals",
+
 				TerminalID
 			);
 
@@ -89,8 +97,11 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"terminal",
+
 				"warn: [AttachToProcess] id={} error: {}",
+
 				TerminalID,
+
 				Error
 			);
 

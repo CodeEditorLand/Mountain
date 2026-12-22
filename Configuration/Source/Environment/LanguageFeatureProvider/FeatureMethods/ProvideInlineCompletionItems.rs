@@ -24,7 +24,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides inline completion items for the given position through the matching
@@ -42,16 +44,23 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	// `$provideInlineCompletions` is the exact
 	// `ExtHostLanguageFeaturesShape` method name.
 	super::Forward::Request_Method(
 		Environment,
+
 		ProviderType::Enum::InlineCompletion,
+
 		&document_uri,
+
 		"$provideInlineCompletions",
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			json!({ "line": position_dto.LineNumber, "character": position_dto.Column }),
+
 			context_dto,
 		],
 	)

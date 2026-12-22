@@ -25,6 +25,7 @@ use crate::dev_log;
 /// Returns an error string when the path argument is missing or the manifest
 /// cannot be read.
 pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
+
 	let VSIXPath = Args
 		.first()
 		.and_then(|Each| {
@@ -51,9 +52,11 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionGetManifest] extensions:getManifest failed \
 				 for '{}': {}",
 				VSIXPath,
+
 				Error
 			);
 

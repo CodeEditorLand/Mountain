@@ -19,7 +19,9 @@
 use std::{path::PathBuf, sync::Arc};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -35,6 +37,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let path = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?

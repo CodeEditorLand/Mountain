@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 /// Performance counters for one discovered service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Estimated response time in milliseconds.
 	pub response_time:f64,
 

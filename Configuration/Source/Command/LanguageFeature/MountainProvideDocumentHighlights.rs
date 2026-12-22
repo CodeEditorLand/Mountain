@@ -16,6 +16,7 @@
 //!   validation and URI parsing.
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Highlights, dev_log};
@@ -33,10 +34,14 @@ pub async fn MountainProvideDocumentHighlights(
 
 	position:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing document highlights for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 

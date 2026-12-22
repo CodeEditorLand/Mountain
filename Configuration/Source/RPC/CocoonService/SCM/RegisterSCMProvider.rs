@@ -19,12 +19,16 @@
 //! - Does not validate `Request.scm_id`; an empty id hashes to handle 0.
 //! - Does not deduplicate providers.
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Common::{
 	LanguageFeature::DTO::ProviderType,
 	SourceControlManagement::Provider::Trait,
 };
+
 use Vine::Generated::{Empty, RegisterScmProviderRequest};
 
 use crate::{
@@ -40,9 +44,12 @@ pub async fn Fn(
 
 	Request:RegisterScmProviderRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Registering SCM provider: {}",
+
 		Request.scm_id
 	);
 
@@ -89,6 +96,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] CreateSourceControl trait failed ({}); \
 				 falling back to Sky emit",
 				Error
@@ -96,6 +104,7 @@ pub async fn Fn(
 
 			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://scm/register",
+
 				json!({ "extensionId": Request.extension_id, "scmId": Request.scm_id }),
 			);
 		},

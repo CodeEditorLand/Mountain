@@ -32,6 +32,7 @@ const ShortModeMutedTags:&[&str] = Console::DevLog::ShortModeMutedTags;
 
 /// Borrow the cached, lowercased `Trace` tag list.
 pub(super) fn EnabledTags() -> &'static Vec<String> {
+
 	TagCache.get_or_init(|| {
 		match std::env::var(Diagnostics::Variable_Trace) {
 			Ok(Val) => {
@@ -44,6 +45,7 @@ pub(super) fn EnabledTags() -> &'static Vec<String> {
 
 /// Whether `Tag` is selected by the cached `Trace` rules.
 pub fn Fn(Tag:&str) -> bool {
+
 	let Tags = EnabledTags();
 
 	if Tags.is_empty() {

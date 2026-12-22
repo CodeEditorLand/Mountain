@@ -29,10 +29,12 @@
 use std::sync::{Mutex, OnceLock};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
 
 /// In-memory profile registry: profiles by id plus workspace associations.
 struct Registry {
+
 	Profiles:BBTreeMap<String, Value>,
 
 	/// Profile ids in insertion order (lists `Profiles`).
@@ -44,6 +46,7 @@ struct Registry {
 }
 
 impl Registry {
+
 	fn New() -> Self {
 		let mut Profiles = BBTreeMap::new();
 
@@ -70,6 +73,7 @@ impl Registry {
 
 /// Location directory for profile data (informational; not created).
 fn Profiles_Root() -> std::path::PathBuf {
+
 	dirs::data_dir()
 		.map(|Data| Data.join("Land").join("profiles"))
 		.unwrap_or_else(|| std::path::PathBuf::from("profiles"))
@@ -77,11 +81,13 @@ fn Profiles_Root() -> std::path::PathBuf {
 
 /// Builds the `URIComponents` object for one profile directory.
 fn Profile_Location(Path:&std::path::Path) -> Value {
+
 	crate::IPC::URIComponents::FromFilePath::Fn(Path.to_string_lossy())
 }
 
 /// The built-in `default` profile.
 fn Default_Profile() -> Value {
+
 	json!({
 		"id": "default",
 		"isDefault": true,
@@ -94,6 +100,7 @@ fn Default_Profile() -> Value {
 
 /// The process-wide profile registry.
 fn State() -> &'static Mutex<Registry> {
+
 	static Profiles:OnceLock<Mutex<Registry>> = OnceLock::new();
 
 	Profiles.get_or_init(|| Mutex::new(Registry::New()))
@@ -101,6 +108,7 @@ fn State() -> &'static Mutex<Registry> {
 
 /// Drops every non-default profile and workspace association (tests).
 pub fn Clear() {
+
 	if let Ok(mut Registry) = State().lock() {
 		*Registry = Registry::New();
 	}
@@ -108,6 +116,7 @@ pub fn Clear() {
 
 /// Builds a profile object for `ID`.
 fn Profile_Of(ID:&str, Name:&str, Transient:bool) -> Value {
+
 	json!({
 		"id": ID,
 		"isDefault": false,
@@ -124,6 +133,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	let Method = Command.trim_start_matches("userDataProfiles:");
 
 	let Ok(mut Guard) = State().lock() else {
@@ -136,6 +146,7 @@ pub fn Route(
 		"createNamedProfile" => {
 			let Some(Name) =
 				Arguments.first().and_then(super::Arguments::Name_Of)
+
 			else {
 				return Some(Err(
 					"createNamedProfile: name must be a non-empty string"
@@ -166,6 +177,7 @@ pub fn Route(
 
 		"createProfile" => {
 			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
+
 			else {
 				return Some(Err(
 					"createProfile: id must be a non-empty string".to_string(),
@@ -180,6 +192,7 @@ pub fn Route(
 			if Guard.Profiles.contains_key(&ID) {
 				return Some(Err(format!(
 					"createProfile: profile '{}' already exists",
+
 					ID
 				)));
 			}
@@ -196,6 +209,7 @@ pub fn Route(
 				.get(3)
 				.and_then(Value::as_str)
 				.filter(|W| !W.is_empty())
+
 			{
 				Profile["workspaces"] = json!([Workspace]);
 
@@ -225,6 +239,7 @@ pub fn Route(
 				.first()
 				.and_then(Value::as_str)
 				.filter(|W| !W.is_empty())
+
 			{
 				Profile["workspaces"] = json!([Workspace]);
 
@@ -247,6 +262,7 @@ pub fn Route(
 				.first()
 				.and_then(Value::as_str)
 				.filter(|Workspace| !Workspace.is_empty())
+
 			else {
 				return Some(Err(
 					"setProfileForWorkspace: workspace must be a non-empty \
@@ -256,6 +272,7 @@ pub fn Route(
 			};
 
 			let Some(ID) = Arguments.get(1).and_then(super::Arguments::Id_Of)
+
 			else {
 				return Some(Err(
 					"setProfileForWorkspace: profile id required".to_string(),
@@ -271,6 +288,7 @@ pub fn Route(
 
 		"removeProfile" => {
 			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
+
 			else {
 				return Some(Err(
 					"removeProfile: profile id required".to_string()
@@ -296,6 +314,7 @@ pub fn Route(
 
 		"updateProfile" => {
 			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
+
 			else {
 				return Some(Err(
 					"updateProfile: profile id required".to_string()
@@ -305,6 +324,7 @@ pub fn Route(
 			let Some(Stored) = Guard.Profiles.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateProfile: profile '{}' not found",
+
 					ID
 				)));
 			};
@@ -313,6 +333,7 @@ pub fn Route(
 
 			if let Some(Name) =
 				Arguments.get(1).and_then(super::Arguments::Name_Of)
+
 			{
 				Updated["name"] = json!(Name);
 			}
@@ -321,6 +342,7 @@ pub fn Route(
 				.get(1)
 				.and_then(|Options| Options.get("workspaces"))
 				.and_then(Value::as_array)
+
 			{
 				Updated["workspaces"] = Value::Array(Workspaces.clone());
 			}
@@ -382,6 +404,7 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
+
 			2
 		);
 
@@ -394,10 +417,12 @@ mod Test {
 		assert_eq!(
 			Route(
 				"userDataProfiles:updateProfile",
+
 				&[json!({ "id": ID }), json!({ "name": "Work 2" })],
 			)
 			.expect("update arm")
 			.expect("update ok")["name"],
+
 			json!("Work 2")
 		);
 
@@ -410,10 +435,12 @@ mod Test {
 		assert_eq!(
 			Route(
 				"userDataProfiles:createTransientProfile",
+
 				&[json!("file:///tmp/ws")],
 			)
 			.expect("transient arm")
 			.expect("transient ok")["transient"],
+
 			json!(true)
 		);
 
@@ -428,7 +455,9 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
+
 			2,
+
 			"default + Work remain after transient cleanup"
 		);
 
@@ -443,6 +472,7 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
+
 			1
 		);
 

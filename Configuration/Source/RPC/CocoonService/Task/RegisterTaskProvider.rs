@@ -15,8 +15,11 @@
 //! - Does not validate `Request.extension_id` or `Request.r#type`.
 //! - Always returns `Ok`.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Vine::Generated::{Empty, RegisterTaskProviderRequest};
 
 use crate::{
@@ -31,9 +34,12 @@ pub async fn Fn(
 
 	Request:RegisterTaskProviderRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Registering Task Provider: type={}",
+
 		Request.r#type
 	);
 

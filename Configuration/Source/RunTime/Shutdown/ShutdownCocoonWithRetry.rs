@@ -32,6 +32,7 @@ use Common::{
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
+
 	/// Sends `$shutdown` to Cocoon with up to 3 attempts, marks the Vine client
 	/// shutting down, hard-kills the child, and reports the graceful outcome.
 	///
@@ -56,7 +57,9 @@ impl ApplicationRunTime {
 			match IPCProvider
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
+
 					"$shutdown".to_string(),
+
 					serde_json::Value::Null,
 				)
 				.await
@@ -78,9 +81,11 @@ impl ApplicationRunTime {
 					if Attempts < MaximumAttempts {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [ApplicationRunTime] Cocoon shutdown \
 							 attempt {} failed: {}. Retrying...",
 							Attempts,
+
 							Error
 						);
 

@@ -33,12 +33,14 @@ pub(crate) fn Fn(
 
 	OutTx:mpsc::Sender<Vine::Generated::Envelope>,
 ) {
+
 	use Vine::Generated::{
 		Envelope,
 		GenericResponse,
 		RpcError,
 		envelope::Payload,
 	};
+
 	use futures_util::StreamExt;
 
 	tauri::async_runtime::spawn(async move {
@@ -46,8 +48,11 @@ pub(crate) fn Fn(
 			let Frame = M!(Take_Ok(FrameResult, F, Status, {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonService] channel_id={} inbound error: {}",
+
 					ChannelID,
+
 					Status
 				);
 
@@ -59,6 +64,7 @@ pub(crate) fn Fn(
 					// Reuse the unary notification dispatcher verbatim.
 					let _ = super::GenericNotification::Dispatcher::Fn(
 						&Service,
+
 						tonic::Request::new(N),
 					)
 					.await;
@@ -73,6 +79,7 @@ pub(crate) fn Fn(
 						.send(
 							match super::GenericRequest::Dispatcher::Fn(
 								&Service,
+
 								tonic::Request::new(R),
 							)
 							.await
@@ -116,6 +123,7 @@ pub(crate) fn Fn(
 					// unexpected; drop silently.
 					dev_log!(
 						"cocoon",
+
 						"[CocoonService] channel_id={} unexpected Response \
 						 frame; ignored",
 						ChannelID
@@ -134,7 +142,9 @@ pub(crate) fn Fn(
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] open_channel_from_mountain channel_id={} closed",
+
 			ChannelID
 		);
 	});

@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `DispatchDeltaWorkSpaceFolders(<Added>, <Removed>) -> ()` (async): sends
-//!   `$deltaWorkSpaceFolders` with `{added, removed}` wire folders to the
-//!   `cocoon-main` sidecar.
+//! - `DispatchDeltaWorkSpaceFolders(<Added>, <Removed>, <Workspace>) -> ()`
+//!   (async): sends `$deltaWorkSpaceFolders` with `{added, removed, workspace}`
+//!   to the `cocoon-main` sidecar; `workspace` is the full vanilla
+//!   `IWorkspaceData` shape (`null` when no folder is open) so the vanilla
+//!   extension host can call `ExtHostWorkspace.$acceptWorkspaceData`.
 //! - `UpdateWorkSpaceFoldersAndNotify(<State>, <Folders>) -> ()`: replaces the
 //!   folders through `SetWorkSpaceFoldersReturnDelta` and spawns the delta on
 //!   the current tokio runtime.
@@ -28,11 +30,13 @@
 //!
 //! Cohesive mechanism: `UpdateWorkSpaceFoldersAndNotify` and
 //! `UpdateWorkSpaceFoldersAndBroadcast` both spawn
-//! `DispatchDeltaWorkSpaceFolders`, with `FolderToWire` and
+//! `DispatchDeltaWorkSpaceFolders`, with `FolderToWire`, `WorkspaceWire` and
 //! `PersistRecentlyOpened` as private helpers.
 
 use Common::IPC::SkyEvent;
-use serde_json::json;
+
+use serde_json::{Value, json};
+
 use Vine::Client;
 
 use crate::{
@@ -46,10 +50,63 @@ use crate::{
 /// Cocoon handler can pass the payload through to extension listeners without
 /// renaming fields.
 fn FolderToWire(Folder:&WorkSpaceFolderStateDTO) -> serde_json::Value {
+
 	json!({
 		"index": Folder.Index,
 		"name": Folder.GetDisplayName(),
 		"uri": Folder.URI.to_string(),
+	})
+}
+
+/// Builds the full vanilla `IWorkspaceData` shape for the current workspace
+/// state: `{ id, name, configuration, folders, isUntitled, transient }`.
+/// Mirrors `InitializationData::ConstructExtensionHostInitializationData`
+/// (same identifier hash and folder wire shape) so the extension host's
+/// workspace object stays stable across folder deltas.
+fn WorkspaceWire(
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::State,
+) -> Value {
+
+	let Folders = State.GetWorkSpaceFolders();
+
+	if Folders.is_empty() {
+		return Value::Null;
+	}
+
+	let ConfigurationPath = State.GetConfigurationPath();
+
+	let HasConfiguration = ConfigurationPath.is_some();
+
+	let Key = match ConfigurationPath.clone() {
+		Some(Path) => Path.to_string_lossy().into_owned(),
+
+		None => Folders
+			.first()
+			.map(|Folder| Folder.URI.to_string())
+			.unwrap_or_else(|| "NO_WORKSPACE".to_string()),
+	};
+
+	// Same stable identifier as `ApplicationState::GetWorkSpaceIdentifier`:
+	// the configuration path when present, else the first folder URI.
+	let Identifier = {
+		use std::hash::{Hash, Hasher};
+
+		let mut Hasher = std::collections::hash_map::DefaultHasher::new();
+
+		Key.hash(&mut Hasher);
+
+		format!("{:016x}", Hasher.finish())
+	};
+
+	let FoldersWire:Vec<Value> = Folders.iter().map(FolderToWire).collect();
+
+	json!({
+		"configuration": ConfigurationPath.map(|Path| Path.to_string_lossy().into_owned()),
+		"folders": FoldersWire,
+		"id": Identifier,
+		"isUntitled": !HasConfiguration,
+		"name": Identifier,
+		"transient": false,
 	})
 }
 
@@ -63,7 +120,10 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 	Added:Vec<WorkSpaceFolderStateDTO>,
 
 	Removed:Vec<WorkSpaceFolderStateDTO>,
+
+	Workspace:Value,
 ) {
+
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
@@ -78,18 +138,25 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 
 	dev_log!(
 		"workspaces",
+
 		"[LandFix:WsDelta] $deltaWorkSpaceFolders +{} -{} (first added={})",
+
 		AddedWire.len(),
+
 		RemovedWire.len(),
+
 		Added.first().map(|F| F.URI.as_str()).unwrap_or("<none>")
 	);
 
 	match Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"$deltaWorkSpaceFolders".to_string(),
+
 		json!({
 			"added": AddedWire,
 			"removed": RemovedWire,
+			"workspace": Workspace,
 		}),
 	)
 	.await
@@ -99,6 +166,7 @@ pub async fn DispatchDeltaWorkSpaceFolders(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] $deltaWorkSpaceFolders notification \
 				 failed: {}",
 				Error
@@ -117,6 +185,7 @@ pub fn UpdateWorkSpaceFoldersAndNotify(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
 	match Added.is_empty() && Removed.is_empty() {
@@ -125,19 +194,24 @@ pub fn UpdateWorkSpaceFoldersAndNotify(
 		false => {},
 	}
 
+	let Workspace = WorkspaceWire(State);
+
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle) => {
 			Handle.spawn(async move {
-				DispatchDeltaWorkSpaceFolders(Added, Removed).await;
+				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace)
+					.await;
 			});
 		},
 
 		Err(_) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] No tokio runtime available - delta \
 				 dropped ({} added, {} removed)",
 				Added.len(),
+
 				Removed.len()
 			)
 		},
@@ -155,6 +229,7 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	// `tauri::Emitter` was previously imported here because the body
 	// called `.emit(...)` directly. Now routed through `LogSkyEmit`
 	// (which imports `Emitter` itself), so the local import would be
@@ -173,6 +248,8 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 	let RemovedWire:Vec<serde_json::Value> =
 		Removed.iter().map(FolderToWire).collect();
 
+	let Workspace = WorkspaceWire(State);
+
 	let BroadcastPayload = serde_json::json!({
 		"added": AddedWire.clone(),
 		"folders": State
@@ -185,7 +262,9 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	match LogSkyEmit(
 		ApplicationHandle,
+
 		SkyEvent::Enum::WorkSpacesChanged.AsStr(),
+
 		BroadcastPayload,
 	) {
 		Ok(()) => {},
@@ -193,6 +272,7 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] sky://workspaces/changed emit \
 				 failed: {}",
 				Error
@@ -208,7 +288,8 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle) => {
 			Handle.spawn(async move {
-				DispatchDeltaWorkSpaceFolders(Added, Removed).await;
+				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace)
+					.await;
 			});
 		},
 
@@ -222,6 +303,7 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 /// must not prevent the workspace change. The dotfile root is resolved
 /// through the `FiddeeRoot` atom so a future rename touches a single file.
 fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
+
 	match Added.is_empty() {
 		true => return,
 
@@ -254,6 +336,7 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 
 		Workspaces.insert(
 			0,
+
 			serde_json::json!({
 				"label": Folder.GetDisplayName(),
 				"uri": URI,
@@ -287,5 +370,61 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 		},
 
 		Err(_) => {},
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	use serde_json::json;
+
+	/// No open folder sends a `null` workspace so the ext host drops its
+	/// workspace object.
+	#[test]
+	fn WorkspaceWireIsNullWithoutFolders() {
+		let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::State::default();
+
+		assert_eq!(WorkspaceWire(&State), Value::Null);
+	}
+
+	/// With folders, `WorkspaceWire` emits the full `IWorkspaceData` shape and
+	/// the same stable identifier hash as `ApplicationState`.
+	#[test]
+	fn WorkspaceWireCarriesFullWorkspaceShape() {
+		let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::State::default();
+
+		let Folder = WorkSpaceFolderStateDTO::New(
+			url::Url::parse("file:///work/a").unwrap(),
+
+			"a".to_string(),
+
+			0,
+		)
+		.unwrap();
+
+		State.SetWorkSpaceFolders(vec![Folder]);
+
+		let Wire = WorkspaceWire(&State);
+
+		assert_eq!(Wire["folders"][0]["index"], json!(0));
+
+		assert_eq!(Wire["folders"][0]["name"], json!("a"));
+
+		assert_eq!(Wire["folders"][0]["uri"], json!("file:///work/a"));
+
+		assert_eq!(Wire["isUntitled"], json!(true));
+
+		assert_eq!(Wire["transient"], json!(false));
+
+		assert_eq!(Wire["configuration"], Value::Null);
+
+		let Identifier = Wire["id"].as_str().unwrap();
+
+		assert_eq!(Identifier.len(), 16);
+
+		assert!(Identifier.chars().all(|Each| Each.is_ascii_hexdigit()));
+
+		assert_eq!(Wire["name"], json!(Identifier));
 	}
 }

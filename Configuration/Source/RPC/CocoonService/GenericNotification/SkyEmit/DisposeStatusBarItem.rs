@@ -14,15 +14,19 @@
 //! - Does not target any window other than `main`.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Emits `sky://statusbar/dispose` with the item id to the main window.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://statusbar/dispose",
+
 		json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic) }),
 	);
 }

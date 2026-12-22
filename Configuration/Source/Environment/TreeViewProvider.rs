@@ -17,6 +17,7 @@
 //!   six private child modules.
 
 use Common::{TreeView, TreeView::Provider::Trait as _};
+
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -36,6 +37,7 @@ mod Visibility;
 impl TreeView::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+
 	/// Registers a tree data provider for a view.
 	async fn RegisterTreeDataProvider(
 		&self,
@@ -127,8 +129,11 @@ impl TreeView::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		Events::OnTreeNodeExpanded(
 			self,
+
 			view_identifier,
+
 			element_handle,
+
 			is_expanded,
 		)
 		.await
@@ -165,7 +170,9 @@ impl TreeView::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		StatePersistence::RestoreTreeViewState(
 			self,
+
 			view_identifier,
+
 			state_value,
 		)
 		.await

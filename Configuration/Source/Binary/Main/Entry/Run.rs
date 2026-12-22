@@ -21,6 +21,7 @@ use std::sync::{
 };
 
 use Echo::Scheduler::Struct as Scheduler;
+
 use tauri::RunEvent;
 
 use crate::{
@@ -30,10 +31,12 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::StartupTimeMilliseconds;
 
 /// Runs the Tauri event loop for the built application.
 pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
+
 	App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
 		// Debug-only: log selected lifecycle events
 		if cfg!(debug_assertions) {
@@ -141,6 +144,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [Exit] Mountain application has shut down."
 	);
 }

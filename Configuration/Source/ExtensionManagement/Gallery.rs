@@ -37,6 +37,7 @@ use serde_json::{Value, json};
 
 /// The one HTTP client: one connection pool across gallery calls.
 fn Client() -> Result<&'static reqwest::Client, String> {
+
 	static Shared:OnceLock<reqwest::Client> = OnceLock::new();
 
 	if let Some(Ready) = Shared.get() {
@@ -60,6 +61,7 @@ fn Client() -> Result<&'static reqwest::Client, String> {
 /// Milliseconds since the Unix epoch for a registry ISO-8601 timestamp, or
 /// `0` when the field is absent or unparseable.
 fn Timestamp_Ms(Value:&Value) -> u64 {
+
 	let Text = match Value.as_str() {
 		Some(Text) => Text,
 
@@ -86,6 +88,7 @@ fn Timestamp_Ms(Value:&Value) -> u64 {
 /// One registry extension mapped to the gallery extension shape the workbench
 /// revives (`identifier`, `publisher`, `versions`, display metadata).
 fn To_Extension(Entry:&Value) -> Option<Value> {
+
 	let Namespace = Entry.get("namespace")?.as_str()?;
 
 	let Name = Entry.get("name")?.as_str()?;
@@ -169,12 +172,14 @@ fn To_Extension(Entry:&Value) -> Option<Value> {
 /// Returns an error string when the client cannot be built, the request fails,
 /// the status is not successful, or the body is unreadable.
 pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
+
 	if Query.trim().is_empty() {
 		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
 	}
 
 	let mut Endpoint = url::Url::parse(&format!(
 		"{}/-/search",
+
 		Common::Probe::Gallery::Service
 	))
 	.map_err(|Error| format!("gallery: invalid search URL: {Error}"))?;
@@ -224,6 +229,7 @@ pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 /// Returns an error string when the client cannot be built or a request fails
 /// to send; per-id non-success responses and unreadable bodies are skipped.
 pub async fn Query(IDs:&[String]) -> Result<Vec<Value>, String> {
+
 	let mut Out:Vec<Value> = Vec::new();
 
 	for ID in IDs {
@@ -244,6 +250,7 @@ pub async fn Query(IDs:&[String]) -> Result<Vec<Value>, String> {
 		let Response = Client()?
 			.get(format!(
 				"{}/{Publisher}/{Name}",
+
 				Common::Probe::Gallery::Service
 			))
 			.send()
@@ -286,6 +293,7 @@ pub async fn Query(IDs:&[String]) -> Result<Vec<Value>, String> {
 /// or request failure, non-success metadata status, unreadable metadata, a
 /// missing download asset, or a cache directory/write failure.
 pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
+
 	let (Publisher, Name) = match Identifier.trim().split_once('.') {
 		Some(Pair) => Pair,
 
@@ -301,6 +309,7 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 		true => {
 			format!(
 				"{}/{Publisher}/{Name}/latest",
+
 				Common::Probe::Gallery::Service
 			)
 		},
@@ -308,7 +317,9 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 		false => {
 			format!(
 				"{}/{Publisher}/{Name}/{}",
+
 				Common::Probe::Gallery::Service,
+
 				Version.trim()
 			)
 		},
@@ -321,6 +332,7 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 	if !Response.status().is_success() {
 		return Err(format!(
 			"gallery: metadata answered {} for `{Identifier}`",
+
 			Response.status()
 		));
 	}
@@ -381,6 +393,7 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 /// The extension control manifest: the registry publishes no blocked or
 /// deprecated list through this API, so the workbench reads the empty shape.
 pub fn ControlManifest() -> Value {
+
 	json!({
 		"autoUpdate": {},
 		"deprecated": {},
@@ -392,6 +405,7 @@ pub fn ControlManifest() -> Value {
 /// Seconds since the Unix epoch; kept for callers that need a clock reading
 /// without pulling `SystemTime` into their module.
 pub fn Now_Seconds() -> u64 {
+
 	SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.map(|Each| Each.as_secs())

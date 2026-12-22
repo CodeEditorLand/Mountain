@@ -20,6 +20,7 @@
 //!   empty key and replaces the root value.
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::dev_log;
@@ -35,11 +36,13 @@ const MaxConfigurationDepth:usize = 50;
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct MergedConfigurationStateDTO {
+
 	/// Merged configuration data from all sources
 	pub Data:Value,
 }
 
 impl MergedConfigurationStateDTO {
+
 	/// Creates a new `MergedConfigurationStateDTO` from a `serde_json::Value`.
 	pub fn Create(Data:Value) -> Self { Self { Data } }
 
@@ -53,9 +56,11 @@ impl MergedConfigurationStateDTO {
 				if Depth > MaxConfigurationDepth {
 					dev_log!(
 						"config",
+
 						"warn: configuration path depth {} exceeds maximum of \
 						 {}",
 						Depth,
+
 						MaxConfigurationDepth
 					);
 
@@ -90,6 +95,7 @@ impl MergedConfigurationStateDTO {
 		if Depth > MaxConfigurationDepth {
 			return Err(format!(
 				"Configuration path depth {} exceeds maximum of {}",
+
 				Depth, MaxConfigurationDepth
 			));
 		}
@@ -132,8 +138,11 @@ impl MergedConfigurationStateDTO {
 						Some(Nested) => {
 							Self::SetValueRecursive(
 								Nested,
+
 								Keys,
+
 								Index + 1,
+
 								Value,
 							);
 						},

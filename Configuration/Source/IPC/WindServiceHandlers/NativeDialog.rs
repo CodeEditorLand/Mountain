@@ -4,6 +4,9 @@
 //!
 //! - `MUST` declare the dialog handler children `DialogFilter`,
 //!   `ParseDialogFilters` and `ShowOpenDialog`.
+//! - `ShowOpenDialog` backs both `nativeHost:showOpenDialog` (through the
+//!   NativeHost delegate) and `nativeDialog:showOpenDialog`;
+//!   `ParseDialogFilters` backs `nativeDialog:parseDialogFilters`.
 //!
 //! ## Limits
 //!

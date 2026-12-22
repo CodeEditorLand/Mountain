@@ -6,8 +6,9 @@
 //!   Option<Result<Value, String>>`: dispatches `storage:get`, `:set`,
 //!   `:getItems`, `:updateItems`, `:delete` and `:keys` to their handlers;
 //!   `:optimize` flushes pending debounced writes for both scopes; `:isUsed`
-//!   and `:close` ack `null`; `:onDidChangeItems` and `:logStorage` ack `null`
-//!   and emit `sky://storage/changed`;
+//!   answers the active-storage path query; `:close` acks `null`;
+//!   `:onDidChangeItems` and `:logStorage` ack `null` and emit
+//!   `sky://storage/changed`;
 //!   `storage:getFallbackApplicationStorageItems` returns `[]`.
 //! - Refuses any other command by returning `None` (mechanism: `Fallback:
 //!   None`).
@@ -22,6 +23,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -29,10 +31,12 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	StorageDelete::Fn as StorageDelete,
 	StorageGet::Fn as StorageGet,
 	StorageGetItems::Fn as StorageGetItems,
+	StorageIsUsed::Fn as StorageIsUsed,
 	StorageKeys::Fn as StorageKeys,
 	StorageSet::Fn as StorageSet,
 	StorageUpdateItems::Fn as StorageUpdateItems,
@@ -49,6 +53,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	Compositional::Lookup! {
 		Match: command,
 
@@ -119,7 +124,7 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Storage_Is_Used => {
 				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Is_Used);
 
-				Some(Store::Discard::Ack(Store::Discard::Reason::New("Storage:Router")))
+				Some(StorageIsUsed(RunTime, Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Storage_Close => {
@@ -132,7 +137,7 @@ pub(crate) async fn route(
 			// event; ack it and mirror the payload on
 			// `sky://storage/changed` below.
 			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
-				dev_log!("storage-verbose", "{} (stub-ack)", command);
+				dev_log!("storage-verbose", "{} (event ack)", command);
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge
 				// receives storage events for reactive consumers.

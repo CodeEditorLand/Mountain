@@ -26,5 +26,6 @@ use Vine::Error::VineError;
 /// Returns `VineError` from `Vine::Client::CheckSideCarHealth::Fn`, including
 /// `VineError::ClientNotConnected` when no metadata entry exists.
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
+
 	Vine::Client::CheckSideCarHealth::Fn(SideCarIdentifier)
 }

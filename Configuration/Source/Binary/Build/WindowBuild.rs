@@ -63,6 +63,7 @@ pub fn WindowBuild(
 
 	Route:&crate::Route::Struct,
 ) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
+
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
 	// on the Welcome tab, the user clicks "Open Folder", and the
@@ -132,7 +133,9 @@ pub fn WindowBuild(
 
 	let mut WindowBuilder = WebviewWindowBuilder::new(
 		Application,
+
 		"main",
+
 		if crate::Route::Embedded_Branch(Route) {
 			#[cfg(feature = "RouteEmbedded")]
 			{
@@ -149,8 +152,11 @@ pub fn WindowBuild(
 		} else {
 			let InitialURL = crate::Route::Initial_URL(
 				Route,
+
 				&LocalhostURL,
+
 				&ServerURL,
+
 				&Query,
 			);
 
@@ -162,12 +168,14 @@ pub fn WindowBuild(
 	.initialization_script(Script!("Binary/Build/WindowBuild/UndoRedo"))
 	.zoom_hotkeys_enabled(true)
 	.browser_extensions_enabled(false)
+
 	// Dev path: a non-persistent WKWebsiteDataStore keeps the
 	// WebView HTTP cache and website data out of the process
 	// entirely, so a restarted dev app never serves stale modules
 	// or product.json from an earlier launch (the live dev server
 	// already sends Cache-Control: no-store).
 	.incognito(Dev)
+
 	// macOS first-responder: by default WKWebView swallows the
 	// first click on an unfocused window as a "make me key"
 	// no-op and the click never reaches the inner content. With
@@ -201,11 +209,13 @@ pub fn WindowBuild(
 
 			if let Ok(Extra) =
 				std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
+
 			{
 				let Extra = Extra.trim();
 
 				if !Extra.is_empty() {
 					Args.push(' ');
+
 					Args.push_str(Extra);
 				}
 			}
@@ -246,6 +256,7 @@ pub fn WindowBuild(
 		if std::env::var(Common::Probe::Diagnostics::Variable_Inspect)
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
+
 		{
 			WindowBuilder = WindowBuilder.devtools(true);
 		}
@@ -256,6 +267,7 @@ pub fn WindowBuild(
 		if std::env::var(Common::Probe::DebugServer::Variable)
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
+
 		{
 			// Installed at document start (`initialization_script`), not after
 			// load: early script errors, CSP/TrustedTypes violations and
@@ -300,6 +312,7 @@ pub fn WindowBuild(
 /// The returned string is already URL-encoded and safe to feed to
 /// `Route::Initial_URL`.
 fn FolderQuery() -> String {
+
 	let Recent =
 		M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
 
@@ -343,7 +356,9 @@ fn FolderQuery() -> String {
 
 	let FolderPath = M!(Take_Some_Or(
 		Workspaces.iter().find_map(Probe),
+
 		Path,
+
 		return String::new()
 	));
 
@@ -353,6 +368,7 @@ fn FolderQuery() -> String {
 	// stringifies it into a `file:` URI itself; leaving the scheme in doubles
 	// up and breaks the URL-decode on the other side.
 	let NativePath:std::path::PathBuf = if FolderPath.starts_with("file://")
+
 	{
 		crate::IPC::URIComponents::FromFilePath::ToPath(&FolderPath)
 	} else {
@@ -362,7 +378,9 @@ fn FolderQuery() -> String {
 
 			if Text.len() >= 3
 				&& Text.starts_with('/')
+
 				&& Text.as_bytes()[1].is_ascii_alphabetic()
+
 				&& Text.as_bytes()[2] == b':'
 			{
 				std::path::PathBuf::from(&Text[1..])
@@ -393,7 +411,9 @@ fn FolderQuery() -> String {
 		NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
 
 	let Normalised = if Trimmed.is_empty()
+
 		|| NativePath.parent().is_none()
+
 	{
 		NativeText
 	} else {

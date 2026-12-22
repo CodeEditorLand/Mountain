@@ -17,6 +17,7 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -26,6 +27,7 @@ use crate::{
 
 /// Register an output channel and tell the renderer it exists.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	let Name = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
@@ -38,7 +40,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			.OutputChannels
 			.update_or_insert(
 				ID.clone(),
+
 				OutputChannelStateDTO::default(),
+
 				|_, Entry, _| {
 					if Entry.Name.is_empty() {
 						Entry.Name = Name.clone();
@@ -49,7 +53,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/create",
+
 		json!({ "id": ID, "name": Name }),
 	);
 }

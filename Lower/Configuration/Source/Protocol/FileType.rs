@@ -26,6 +26,7 @@ pub const SOURCE:&str = "src/vscode-dts/vscode.d.ts";
 /// One member of the enum.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The variant name.
 	pub Name:String,
 
@@ -35,6 +36,7 @@ pub struct Struct {
 
 /// The declared members, in source order.
 pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
+
 	let Path = Editor.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {

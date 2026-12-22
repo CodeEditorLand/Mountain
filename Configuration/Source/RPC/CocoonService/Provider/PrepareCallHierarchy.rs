@@ -19,9 +19,13 @@
 //!
 //! Implementation detail: `JSONToItem` maps one item for `Fn`.
 use serde_json::Value;
+
 use tonic::{Response, Status};
+
 use url::Url;
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	CallHierarchyCall,
 	CallHierarchyItem,
@@ -36,6 +40,7 @@ use crate::{
 
 /// Maps one extension-host hierarchy item object into a `CallHierarchyItem`.
 fn JSONToItem(ItemValue:&Value) -> CallHierarchyItem {
+
 	let Field = JSONMap::Item(ItemValue);
 
 	CallHierarchyItem {
@@ -64,6 +69,7 @@ pub async fn Fn(
 
 	Request:ProvideCallHierarchyRequest,
 ) -> Result<Response<ProvideCallHierarchyResponse>, Status> {
+
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
 	let Position_ = Request.position.as_ref();
@@ -74,10 +80,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"provider",
+
 		"PrepareCallHierarchy handle={} uri={} line={} char={}",
+
 		Request.provider_handle,
+
 		URI,
+
 		Line,
+
 		Character
 	);
 
@@ -85,6 +96,7 @@ pub async fn Fn(
 		Url::parse(URI).map_err(|E| {
 			Status::invalid_argument(format!("Invalid URI: {}", E))
 		})?,
+
 		Common::LanguageFeature::DTO::Position::Struct {
 			Column:Character,
 
@@ -121,8 +133,11 @@ pub async fn Fn(
 
 			dev_log!(
 				"provider",
+
 				"PrepareCallHierarchy result handle={} items={}",
+
 				Request.provider_handle,
+
 				Calls.len()
 			);
 
@@ -134,6 +149,7 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"prepare call hierarchy failed: {}",
+
 				Error
 			)))
 		},

@@ -32,6 +32,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -39,12 +40,17 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
+
 use async_trait::async_trait;
+
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+
 use serde_json::json;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;
 
 /// Interval below which a second (path, kind) event for the same handle is
@@ -55,6 +61,7 @@ const DebounceWindow:Duration = Duration::from_millis(100);
 /// be kept alive for the lifetime of the registration; dropping it releases
 /// the OS resources.
 pub struct WatcherEntry {
+
 	/// Live notify watcher; dropping it releases OS resources.
 	Watcher:RecommendedWatcher,
 
@@ -75,6 +82,7 @@ type DedupKey = (PathBuf, bool, Option<String>);
 /// event-forwarder task are singletons keyed on the MountainEnvironment
 /// handle. Access through `WatcherState::Get`.
 pub struct WatcherState {
+
 	/// Registered watcher entries keyed by handle.
 	pub Entries:Arc<Mutex<BBTreeMap<String, WatcherEntry>>>,
 
@@ -101,6 +109,7 @@ pub struct WatcherState {
 }
 
 impl WatcherState {
+
 	/// Obtain (or create) the global WatcherState. The forwarder task is
 	/// spawned on first access. Must be called from within a tokio runtime.
 	pub fn Get(env:&MountainEnvironment) -> Arc<WatcherState> {
@@ -213,11 +222,13 @@ impl WatcherState {
 
 								match (&env_clone.ApplicationHandle).emit(
 									SkyEvent::Enum::VFSFileChange.AsStr(),
+
 									&Payload,
 								) {
 									Err(Error) => {
 										dev_log!(
 											"filewatcher",
+
 											"warn: [FileWatcherProvider] \
 										 sky://vfs/fileChange emit failed: {}",
 											Error
@@ -231,7 +242,9 @@ impl WatcherState {
 									match IPCProvider
 										.SendNotificationToSideCar(
 											"cocoon-main".to_string(),
+
 											"$fileWatcher:event".to_string(),
+
 											Payload,
 										)
 										.await
@@ -239,12 +252,16 @@ impl WatcherState {
 										Err(error) => {
 											dev_log!(
 												"filewatcher",
+
 												"warn: [FileWatcherProvider] Failed \
 											 to forward event handle={} kind={} \
 											 path={:?}: {:?}",
 												RecipientHandle,
+
 												KindRef,
+
 												PathRef,
+
 												error
 											);
 										},
@@ -268,6 +285,7 @@ impl WatcherState {
 fn MapEventKind(
 	raw:&EventKind,
 ) -> Option<Common::FileSystem::Watcher::EventKind::Enum> {
+
 	match raw {
 		EventKind::Create(_) => {
 			Some(Common::FileSystem::Watcher::EventKind::Enum::Create)
@@ -292,6 +310,7 @@ fn MapEventKind(
 /// `{...,...}` alternation) - exactly what TypeScript-language-features and
 /// the other ship-time extensions rely on.
 fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
+
 	let mut Regex = Hosted::Text::Builder::New();
 
 	// Case-insensitive on macOS + Windows where the OS is typically
@@ -379,6 +398,7 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 
 #[async_trait]
 impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
+
 	/// Registers a watcher for `Root`, deduplicating matching registrations.
 	///
 	/// # Errors
@@ -405,9 +425,11 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				.lock()
 				.map(|Guard| Guard.contains_key(&Handle))
 				.unwrap_or(false)
+
 			{
 				dev_log!(
 					"filewatcher",
+
 					"[FileWatcherProvider] handle={} already registered; \
 					 skipping duplicate",
 					Handle
@@ -442,6 +464,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 						None => {
 							let _ = Guard.insert(
 								PrimaryHandle.clone(),
+
 								vec![Handle.clone()],
 							);
 						},
@@ -454,11 +477,15 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
+
 					"[FileWatcherProvider] dedup hit; handle={} aliased \
 					 to primary={} root={} pattern={:?}",
 					Handle,
+
 					PrimaryHandle,
+
 					Root.display(),
+
 					Pattern
 				);
 
@@ -549,7 +576,9 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 					if match entry.LastSeen.get(&key) {
 						Some(previous)
+
 							if now.duration_since(*previous)
+
 								< DebounceWindow =>
 						{
 							false
@@ -596,6 +625,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// appears, just like in stock VS Code.
 		let WatchResult = watcher.watch(
 			&Root,
+
 			if IsRecursive {
 				RecursiveMode::Recursive
 			} else {
@@ -610,6 +640,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				if let Ok(mut Guard) = state.Entries.lock() {
 					let _ = Guard.insert(
 						Handle.clone(),
+
 						WatcherEntry {
 							LastSeen:HashMap::new(),
 							Watcher:watcher,
@@ -626,11 +657,15 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
+
 					"[FileWatcherProvider] Registered watcher handle={} \
 					 root={} recursive={} pattern={:?}",
 					Handle,
+
 					Root.display(),
+
 					IsRecursive,
+
 					Pattern
 				);
 
@@ -641,18 +676,27 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				let ErrorString = error.to_string().to_lowercase();
 
 				if ErrorString.contains("no path was found")
+
 					|| ErrorString.contains("no such file or directory")
+
 					|| ErrorString.contains("entity not found")
+
 					|| ErrorString.contains("path not found")
+
 					|| ErrorString.contains("os error 2")
+
 					|| !Root.exists()
+
 				{
 					dev_log!(
 						"filewatcher",
+
 						"[FileWatcherProvider] watch path absent (deferred) \
 						 handle={} root={} err={}",
 						Handle,
+
 						Root.display(),
+
 						error
 					);
 
@@ -663,7 +707,9 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					return Err(Error_Common::Enum::Unknown {
 						Description:format!(
 							"FileWatcher watch failed for {}: {}",
+
 							Root.display(),
+
 							error
 						),
 					});
@@ -673,11 +719,15 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		dev_log!(
 			"filewatcher",
+
 			"[FileWatcherProvider] Registered watcher handle={} root={} \
 			 recursive={} pattern={:?}",
 			Handle,
+
 			Root.display(),
+
 			IsRecursive,
+
 			Pattern
 		);
 
@@ -701,6 +751,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			.lock()
 			.ok()
 			.and_then(|mut Guard| Guard.remove(&Handle))
+
 		{
 			Some(PrimaryHandle) => {
 				if let Ok(mut Guard) = state.Aliases.lock() {
@@ -722,9 +773,11 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
+
 					"[FileWatcherProvider] Unregistered alias handle={} \
 					 primary={}",
 					Handle,
+
 					PrimaryHandle
 				);
 
@@ -746,10 +799,13 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			.ok()
 			.and_then(|mut Guard| Guard.remove(&Handle))
 			.is_some()
+
 		{
 			dev_log!(
 				"filewatcher",
+
 				"[FileWatcherProvider] Unregistered watcher handle={}",
+
 				Handle
 			);
 		}
@@ -784,7 +840,9 @@ mod Test {
 
 		let Key:DedupKey = (
 			PathBuf::from("/tmp/land-watcher-test"),
+
 			true,
+
 			Some("**/*.rs".to_string()),
 		);
 
@@ -797,7 +855,9 @@ mod Test {
 
 			assert_eq!(
 				Guard.remove(&Key).as_deref(),
+
 				Some("primary"),
+
 				"heap-keyed dedup index must remove"
 			);
 
@@ -819,7 +879,9 @@ mod Test {
 
 			assert_eq!(
 				Guard.get("primary").map(Vec::len),
+
 				Some(1),
+
 				"string-keyed aliases map must store and read"
 			);
 		}

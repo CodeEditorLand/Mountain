@@ -17,6 +17,7 @@
 //! - Does not remove created parent directories when the rename fails, and does
 //!   not guarantee a rename across filesystems.
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, RenameFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,6 +33,7 @@ pub async fn Fn(
 
 	Request:RenameFileRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let OldPath = CocoonServiceImpl::URIToPath(Request.source.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("rename_file: missing source URI")
@@ -44,8 +46,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] rename_file: {:?} → {:?}",
+
 		OldPath,
+
 		NewPath
 	);
 
@@ -55,6 +60,7 @@ pub async fn Fn(
 				tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
 					Status::internal(format!(
 						"rename_file: create_dir_all failed: {}",
+
 						Error
 					))
 				})?;
@@ -67,7 +73,9 @@ pub async fn Fn(
 	tokio::fs::rename(&OldPath, &NewPath).await.map_err(|Error| {
 		Status::internal(format!(
 			"rename_file: {}: {}",
+
 			OldPath.display(),
+
 			Error
 		))
 	})?;

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `path` (or
-//!   a bare string) as `{name, type}` records where `2` is a directory and `1`
-//!   is a file (VS Code `FileType` numbers).
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `path`
+//!   (object), a bare string, or the first positional URI as `{name, type}`
+//!   records where `2` is a directory and `1` is a file (VS Code `FileType`
+//!   numbers).
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"fs.listDir: <Error>"` (mechanism: `match`).
 //! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
@@ -15,15 +16,21 @@
 //!   entry (mechanism: `while let Ok(Some(_))`).
 //! - An entry whose `file_type` cannot be read is reported as type `1` (file)
 //!   (mechanism: `unwrap_or(false)`).
-//! - A missing `path` defaults to `""` (mechanism: `Path_Value`).
+//! - A missing `path` defaults to `""` (mechanism: `Parameters::Path`).
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// List a directory as `{name, type}` records.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	match tokio::fs::read_dir(M!(Path_Value(Params))).await {
+
+	let Path =
+		crate::IPC::URIComponents::FromFilePath::ToPath(&super::super::Parameters::Path(&Params));
+
+	match tokio::fs::read_dir(&Path).await {
 		Ok(mut Entries) => {
 			let mut Item:Vec<(String, u32)> = Vec::new();
 

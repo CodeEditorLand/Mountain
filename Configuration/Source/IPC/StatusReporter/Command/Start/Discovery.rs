@@ -31,6 +31,7 @@ use crate::{
 pub async fn mountain_start_service_discovery(
 	app_handle:tauri::AppHandle,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Tauri command: start_service_discovery");
 
 	match app_handle.try_state::<Reporter>() {

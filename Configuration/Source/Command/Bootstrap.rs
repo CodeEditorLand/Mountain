@@ -4,9 +4,14 @@
 //!
 //! - `RegisterNativeCommands(<AppHandle>, <ApplicationState>, <Relay>) ->
 //!   Result<(), Error_Common::Enum>`: registers the local
-//!   `mountain.helloWorld`/`mountain.openFile` handlers, the routes from
+//!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
+//!   `_workbench.pickWorkspaceFolder` picker, the routes from
 //!   `Registry::Routes()` (`Knowledge.redb`) and the explorer tree-view
 //!   provider under `workbench.view.explorer`.
+//! - `MUST` register the workbench-internal `_workbench.*` commands (other
+//!   than the native `_workbench.pickWorkspaceFolder`) as relay routes only
+//!   where `Capability/CommandRelay` is composed and `Relay` is `Some`
+//!   (mechanism: `#[Rail::when]` plus `RegisterWorkbenchRelayCommands`).
 //! - `MUST` skip a route whose capability this composition lacks, whose handler
 //!   is unknown or whose store state is `Refused` (mechanism:
 //!   `match`/`continue`).
@@ -37,12 +42,16 @@ use Common::{
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
+	IPC::SkyEvent,
 	LanguageFeature::Registry,
 	UserInterface::ShowOpenDialog,
 	Workspace::ApplyEdit,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, WebviewWindow, Wry};
+
 use url::Url;
 
 use crate::{
@@ -68,6 +77,7 @@ fn CommandHelloWorld(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Hello from Mountain!");
 
@@ -85,6 +95,7 @@ fn CommandOpenFile(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Open File...");
 
@@ -102,7 +113,9 @@ fn CommandOpenFile(
 							.Run(Open::Fn(
 								json!({ "external": Url::from_file_path(Path)
 							.map_err(|_| "Invalid file path".to_string())?.to_string() }),
+
 								None,
+
 								None,
 							))
 							.await
@@ -130,6 +143,7 @@ fn CommandFormatDocument(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Format Document...");
 
@@ -161,6 +175,7 @@ fn CommandFormatDocument(
 				if Edits.is_empty() {
 					dev_log!(
 						"commands",
+
 						"[Native Command] No formatting changes to apply."
 					);
 
@@ -174,6 +189,7 @@ fn CommandFormatDocument(
 				// 3. Apply the workspace edit.
 				dev_log!(
 					"commands",
+
 					"[Native Command] Applying formatting edits..."
 				);
 
@@ -182,6 +198,7 @@ fn CommandFormatDocument(
 						Edits:vec![(
 							serde_json::to_value(&URI)
 								.map_err(|Error| Error.to_string())?,
+
 							Edits
 								.into_iter()
 								.map(serde_json::to_value)
@@ -196,6 +213,7 @@ fn CommandFormatDocument(
 			None => {
 				dev_log!(
 					"commands",
+
 					"[Native Command] No formatting provider found for this \
 					 document."
 				);
@@ -223,6 +241,7 @@ fn CommandSaveDocument(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Save Document...");
 
@@ -258,9 +277,12 @@ fn CommandSaveDocument(
 		// hung extension host can't block the user's save gesture.
 		let _ = tokio::time::timeout(
 			std::time::Duration::from_millis(1500),
+
 			crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
+
 				"document.willSave".to_string(),
+
 				json!({ "reason": 1, "uri": URIVal }),
 			),
 		)
@@ -291,7 +313,9 @@ fn CommandSaveDocument(
 
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptModelSaved".to_string(),
+
 			json!({ "uri": URIVal }),
 		)
 		.await;
@@ -316,6 +340,7 @@ fn CommandSetContext(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		// setContext fires on every UI state change (focus, view toggle,
 		// gitlens mode, SCM repo change). ~130 calls per session. Route
@@ -323,7 +348,9 @@ fn CommandSetContext(
 		// flood the default log.
 		dev_log!(
 			"commands-verbose",
+
 			"[Native Command] setContext: {}",
+
 			Argument
 		);
 
@@ -344,6 +371,7 @@ fn CommandReloadWindow(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Reload Window...");
 
@@ -355,7 +383,9 @@ fn CommandReloadWindow(
 			Err(Error) => {
 				dev_log!(
 					"commands",
+
 					"warn: [Native Command] Reload Window eval failed: {}",
+
 					Error
 				);
 			},
@@ -383,6 +413,7 @@ fn CommandVSCodeOpen(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		use tauri::Emitter;
 
@@ -412,9 +443,13 @@ fn CommandVSCodeOpen(
 							Some(Scheme) if !Scheme.is_empty() => {
 								Hosted::URL::Build::Fn(
 									Scheme,
+
 									M!(Object |> Key("authority") |> Texted |> Or("")),
+
 									M!(Object |> Key("path") |> Texted |> Or("")),
+
 									M!(Object |> Key("query") |> Texted |> Or("")),
+
 									M!(Object |> Key("fragment") |> Texted |> Or("")),
 								)
 							},
@@ -436,10 +471,12 @@ fn CommandVSCodeOpen(
 												// in the editor instead of the
 												// platform opener.
 												if cfg!(windows)
+
 													&& std::path::Path::new(
 														FSPath,
 													)
 													.is_absolute()
+
 												{
 													crate::IPC::URIComponents::FromFilePath::URL(
 														std::path::Path::new(FSPath),
@@ -455,6 +492,7 @@ fn CommandVSCodeOpen(
 										match M!(Object
 											|> Key("path")
 											|> Texted)
+
 										{
 											Some(Path) => Path.to_string(),
 
@@ -478,11 +516,13 @@ fn CommandVSCodeOpen(
 		if URIString.starts_with("file:") || URIString.starts_with('/') {
 			match ApplicationHandle.emit(
 				"sky://window/showTextDocument",
+
 				json!({ "uri": URIString }),
 			) {
 				Err(Error) => {
 					dev_log!(
 						"commands",
+
 						"warn: [vscode.open] sky://window/showTextDocument \
 						 emit failed: {}",
 						Error
@@ -503,10 +543,14 @@ fn CommandVSCodeOpen(
 					} else if cfg!(target_os = "windows") {
 						Some((
 							"cmd.exe",
+
 							vec![
 								"/c".into(),
+
 								"start".into(),
+
 								String::new(),
+
 								URIString.clone(),
 							],
 						))
@@ -529,6 +573,224 @@ fn CommandVSCodeOpen(
 	})
 }
 
+/// Extracts the quick-pick options object from the nested command argument.
+///
+/// `extHostQuickOpen.showWorkspaceFolderPick` calls
+/// `_workbench.pickWorkspaceFolder` with `[options]`, and the MainThread
+/// positional shape can wrap that once more, so unwrap arrays until an object
+/// is reached.
+fn PickWorkspaceFolderOptions(Argument:&Value) -> Value {
+
+	let mut Current = Argument;
+
+	for _ in 0..4 {
+		match Current {
+			Value::Array(Items) => {
+				match Items.first() {
+					Some(Next) => Current = Next,
+
+					None => return json!({}),
+				}
+			},
+
+			Value::Object(_) => return Current.clone(),
+
+			_ => return json!({}),
+		}
+	}
+
+	match Current {
+		Value::Object(_) => Current.clone(),
+
+		_ => json!({}),
+	}
+}
+
+/// Returns the parent path of a folder URI for the quick-pick description.
+fn WorkspaceFolderParent(URI:&Url) -> Option<String> {
+
+	let Trimmed = URI.path().trim_end_matches('/');
+
+	let (Parent, _) = Trimmed.rsplit_once('/')?;
+
+	if Parent.is_empty() {
+		None
+	} else {
+		Some(Parent.to_string())
+	}
+}
+
+/// Native implementation of VS Code's `_workbench.pickWorkspaceFolder`.
+///
+/// Reads the open folders from `ApplicationState.Workspace`, asks Sky for a
+/// quick-pick selection through the shared `sky://quickpick/show`
+/// request/reply channel, and returns the picked folder as
+/// `{ uri: URIComponents, name, index }`. Returns `null` when no folders are
+/// open, the user cancels, or the picker fails; `extHostQuickOpen` maps that
+/// to `undefined`.
+fn CommandPickWorkspaceFolder(
+	_ApplicationHandle:AppHandle<Wry>,
+
+	_Window:WebviewWindow<Wry>,
+
+	RunTime:Arc<ApplicationRunTime>,
+
+	Argument:Value,
+) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
+	Box::pin(async move {
+		dev_log!("commands", "[Native Command] Picking a workspace folder...");
+
+		let Folders = RunTime
+			.Environment
+			.ApplicationState
+			.Workspace
+			.GetWorkSpaceFolders();
+
+		if Folders.is_empty() {
+			return Ok(Value::Null);
+		}
+
+		let Items:Vec<Value> = Folders
+			.iter()
+			.map(|Folder| {
+				let mut Item = serde_json::Map::new();
+
+				Item.insert(
+					"label".to_string(),
+
+					json!(Folder.GetDisplayName()),
+				);
+
+				// The URI is unique even when two folders share a display
+				// name, so carry it as `detail` for the reply lookup below.
+				Item.insert(
+					"detail".to_string(),
+
+					json!(Folder.URI.to_string()),
+				);
+
+				if let Some(Parent) = WorkspaceFolderParent(&Folder.URI) {
+					Item.insert("description".to_string(), json!(Parent));
+				}
+
+				Value::Object(Item)
+			})
+			.collect();
+
+		let RequestOptions = PickWorkspaceFolderOptions(&Argument);
+
+		let PlaceHolder = RequestOptions
+			.get("placeHolder")
+			.or_else(|| RequestOptions.get("placeholder"))
+			.or_else(|| RequestOptions.get("PlaceHolder"))
+			.and_then(Value::as_str)
+			.unwrap_or("Select workspace folder");
+
+		let mut Options = serde_json::Map::new();
+
+		Options.insert("canPickMany".to_string(), json!(false));
+
+		Options.insert("matchOnDescription".to_string(), json!(true));
+
+		Options.insert("placeHolder".to_string(), json!(PlaceHolder));
+
+		if let Some(Title) = RequestOptions
+			.get("title")
+			.or_else(|| RequestOptions.get("Title"))
+			.and_then(Value::as_str)
+
+		{
+			Options.insert("title".to_string(), json!(Title));
+		}
+
+		if let Some(IgnoreFocusOut) = RequestOptions
+			.get("ignoreFocusOut")
+			.or_else(|| RequestOptions.get("IgnoreFocusOut"))
+			.and_then(Value::as_bool)
+
+		{
+			Options.insert(
+				"ignoreFocusOut".to_string(),
+
+				json!(IgnoreFocusOut),
+			);
+		}
+
+		let Response = match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
+			&RunTime.Environment,
+
+			SkyEvent::Enum::QuickPickShow.AsStr(),
+
+			json!({ "items": Items, "options": Value::Object(Options) }),
+		)
+		.await
+		{
+			Ok(Value) => Value,
+
+			Err(Error) => {
+				dev_log!(
+					"commands",
+
+					"warn: [Native Command] Workspace folder pick failed: \
+					 {}",
+					Error
+				);
+
+				return Ok(Value::Null);
+			},
+		};
+
+		if Response.is_null() {
+			return Ok(Value::Null);
+		}
+
+		let SelectedLabel = match &Response {
+			Value::String(Label) => Some(Label.as_str()),
+
+			Value::Object(Object) => {
+				Object.get("label").and_then(Value::as_str)
+			},
+
+			_ => None,
+		};
+
+		let SelectedDetail = match &Response {
+			Value::Object(Object) => {
+				Object.get("detail").and_then(Value::as_str)
+			},
+
+			_ => None,
+		};
+
+		let Picked = Folders.iter().find(|Folder| {
+			if let Some(Detail) = SelectedDetail {
+				if Folder.URI.as_str() == Detail {
+					return true;
+				}
+			}
+
+			match SelectedLabel {
+				Some(Label) => Folder.GetDisplayName() == Label,
+
+				None => false,
+			}
+		});
+
+		match Picked {
+			Some(Folder) => {
+				Ok(json!({
+					"index": Folder.Index,
+					"name": Folder.GetDisplayName(),
+					"uri": crate::IPC::URIComponents::FromURL::Fn(Folder.URI.as_str()),
+				}))
+			},
+
+			None => Ok(Value::Null),
+		}
+	})
+}
+
 /// Validates the argument shape of a native command before its handler runs.
 ///
 /// `CommandProvider::ExecuteCommand` calls this for every `Native` handler and
@@ -543,6 +805,7 @@ pub(crate) fn ValidateCommandParameters(
 
 	Argument:&Value,
 ) -> Result<(), String> {
+
 	match CommandName {
 		super::Registry::ID::vscode_open | super::Registry::ID::vscode_openFolder => {
 			match Argument {
@@ -648,6 +911,88 @@ pub(crate) fn ValidateCommandParameters(
 	}
 }
 
+/// Registers the workbench-internal commands that Sky's own command service
+/// owns as relay routes.
+///
+/// Only compiled and called where `Capability/CommandRelay` is composed: the
+/// relay handler variant does not exist in a headless build. A composition
+/// that supplies no relay registers nothing, so absence stays absence.
+#[Rail::when("Capability/CommandRelay")]
+fn RegisterWorkbenchRelayCommands(
+	ApplicationState:&Arc<ApplicationState>,
+
+	Relay:Option<&Arc<dyn super::Relay::CommandRelay>>,
+) {
+
+	let Some(Relay) = Relay else {
+		return;
+	};
+
+	for Command in [
+		super::Registry::ID::_workbench_action_chat_localModel_noticeAction,
+
+		super::Registry::ID::_workbench_action_chat_localModel_readyOfferLoad,
+
+		super::Registry::ID::_workbench_action_chat_localModel_readyOfferNotNow,
+
+		super::Registry::ID::_workbench_action_openCopilotSurvey,
+
+		super::Registry::ID::_workbench_open,
+
+		super::Registry::ID::_workbench_diff,
+
+		super::Registry::ID::_workbench_openWith,
+
+		super::Registry::ID::_workbench_getRecentlyOpened,
+
+		super::Registry::ID::_workbench_getUntitledDocumentId,
+
+		super::Registry::ID::_workbench_fetchJSON,
+
+		super::Registry::ID::_workbench_changes,
+
+		super::Registry::ID::_workbench_openUserSettingsEditor,
+
+		super::Registry::ID::_workbench_openMultiDiffEditor,
+
+		super::Registry::ID::_workbench_openScmMultiDiffEditor,
+
+		super::Registry::ID::_workbench_editSessions_actions_continueEditSession,
+
+		super::Registry::ID::_workbench_editSessions_actions_continueEditSession_openLocalFolder,
+
+		super::Registry::ID::_workbench_editor_configureDefaultEditor,
+
+		super::Registry::ID::_workbench_extensions_action_cleanUpExtensionsFolder,
+
+		super::Registry::ID::_workbench_whenAccountPolicySettled,
+
+		super::Registry::ID::_workbench_action_openFolderSettings,
+
+		super::Registry::ID::_workbench_revertAllDirty,
+
+		super::Registry::ID::_workbench_addToRecentlyOpened,
+
+		super::Registry::ID::_workbench_removeFromRecentlyOpened,
+
+		super::Registry::ID::_workbench_captureSyntaxTokens,
+
+		super::Registry::ID::_workbench_colorizeTextMateTokens,
+
+		super::Registry::ID::_workbench_captureTreeSitterSyntaxTokens,
+	] {
+		let _ = ApplicationState
+			.Extension
+			.Registry
+			.CommandRegistry
+			.insert(
+				Command.to_string(),
+
+				CommandHandler::Relay(Arc::clone(Relay)),
+			);
+	}
+}
+
 // --- Registration Function ---
 
 /// Registers the native commands, generated routes and explorer tree-view
@@ -663,10 +1008,14 @@ pub fn RegisterNativeCommands(
 
 	Relay:super::Composition::Relay,
 ) -> Result<(), Error_Common::Enum> {
+
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
-	// Local commands (not VS Code's catalogue): authored here.
+	// Local commands (not VS Code's catalogue): authored here. The one
+	// exception is `_workbench.pickWorkspaceFolder`, a VS Code catalogue id
+	// implemented natively because the picker needs the workspace state and
+	// the quick-pick request/reply channel.
 	//
 	// An extension's own commands are not listed here either - the extension
 	// registers them through Cocoon's `registerCommand` and Mountain serves
@@ -675,7 +1024,14 @@ pub fn RegisterNativeCommands(
 	// it by name.
 	for (Command, Handler) in [
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld)),
+
 		("mountain.openFile", CommandHandler::Native(CommandOpenFile)),
+
+		(
+			super::Registry::ID::_workbench_pickWorkspaceFolder,
+
+			CommandHandler::Native(CommandPickWorkspaceFolder),
+		),
 	] {
 		let _ = ApplicationState
 			.Extension
@@ -683,6 +1039,14 @@ pub fn RegisterNativeCommands(
 			.CommandRegistry
 			.insert(Command.to_string(), Handler);
 	}
+
+	// Workbench-internal commands are owned by Sky's own command service.
+	// Register them as relay routes so extension calls get Sky's result back
+	// instead of a fire-and-forget ack or `CommandNotFound`. The helper is
+	// compiled only where the relay capability exists and does nothing when
+	// the composition supplies no relay.
+	#[Rail::when("Capability/CommandRelay")]
+	let _ = RegisterWorkbenchRelayCommands(ApplicationState, Relay.as_ref());
 
 	// VS Code commands come from Store::Route (Knowledge.redb): command ->
 	// handler, owner, required capability. A route whose capability this
@@ -704,8 +1068,11 @@ pub fn RegisterNativeCommands(
 			Other => {
 				dev_log!(
 					"commands",
+
 					"[Bootstrap] route `{}` names unknown capability `{}`",
+
 					Command,
+
 					Other
 				);
 
@@ -740,8 +1107,11 @@ pub fn RegisterNativeCommands(
 			Other => {
 				dev_log!(
 					"commands",
+
 					"[Bootstrap] route `{}` names unknown handler `{}`",
+
 					Command,
+
 					Other
 				);
 
@@ -770,13 +1140,16 @@ pub fn RegisterNativeCommands(
 
 	dev_log!(
 		"commands",
+
 		"[Bootstrap] {} native commands registered.",
+
 		CommandCount
 	);
 
 	// --- Command Validation ---
 	dev_log!(
 		"commands",
+
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
@@ -785,6 +1158,7 @@ pub fn RegisterNativeCommands(
 	// --- Tree View Provider Registration ---
 	dev_log!(
 		"commands",
+
 		"[Bootstrap] Registering native tree view providers..."
 	);
 
@@ -792,6 +1166,7 @@ pub fn RegisterNativeCommands(
 
 	let _ = ApplicationState.Feature.TreeViews.ActiveTreeViews.insert(
 		ExplorerViewID.clone(),
+
 		TreeViewStateDTO {
 			Badge:None,
 
@@ -834,7 +1209,9 @@ pub fn RegisterNativeCommands(
 
 	dev_log!(
 		"commands",
+
 		"[Bootstrap] {} native tree view providers registered.",
+
 		TreeViewRegistry
 	);
 
@@ -852,16 +1229,20 @@ mod Test {
 		assert_eq!(
 			ValidateCommandParameters(
 				ID::vscode_open,
+
 				&json!("file:///tmp/a.rs")
 			),
+
 			Ok(())
 		);
 
 		assert_eq!(
 			ValidateCommandParameters(
 				ID::vscode_open,
+
 				&json!({ "external": "file:///tmp/a.rs" })
 			),
+
 			Ok(())
 		);
 
@@ -879,6 +1260,7 @@ mod Test {
 
 		assert_eq!(
 			ValidateCommandParameters(ID::setContext, &json!("inDebugMode")),
+
 			Ok(())
 		);
 
@@ -889,22 +1271,27 @@ mod Test {
 		assert_eq!(
 			ValidateCommandParameters(
 				ID::workbench_action_files_save,
+
 				&json!(null)
 			),
+
 			Ok(())
 		);
 
 		assert_eq!(
 			ValidateCommandParameters(
 				ID::workbench_action_files_save,
+
 				&json!({ "external": "file:///tmp/a.rs" })
 			),
+
 			Ok(())
 		);
 
 		assert!(
 			ValidateCommandParameters(
 				ID::workbench_action_files_save,
+
 				&json!(7)
 			)
 			.is_err()
@@ -913,14 +1300,59 @@ mod Test {
 		assert_eq!(
 			ValidateCommandParameters(
 				ID::editor_action_formatDocument,
+
 				&json!(null)
 			),
+
 			Ok(())
 		);
 
 		assert_eq!(
 			ValidateCommandParameters("mountain.helloWorld", &json!({})),
+
 			Ok(())
+		);
+
+		assert_eq!(
+			ValidateCommandParameters(
+				ID::_workbench_pickWorkspaceFolder,
+
+				&json!([[{ "placeHolder": "Choose" }]])
+			),
+
+			Ok(())
+		);
+	}
+
+	#[test]
+	fn Pick_Workspace_Folder_Options_Unwraps_Nested_Arguments() {
+		let Options = json!({ "placeHolder": "Choose a folder" });
+
+		let Nested = json!([[Options.clone()]]);
+
+		assert_eq!(PickWorkspaceFolderOptions(&Nested), Options);
+
+		assert_eq!(PickWorkspaceFolderOptions(&Options), Options);
+
+		assert_eq!(PickWorkspaceFolderOptions(&json!(null)), json!({}));
+
+		assert_eq!(PickWorkspaceFolderOptions(&json!([[[]]])), json!({}));
+	}
+
+	#[test]
+	fn Workspace_Folder_Parent_Is_The_Containing_Path() {
+		assert_eq!(
+			WorkspaceFolderParent(
+				&Url::parse("file:///workspace/project").unwrap()
+			),
+
+			Some("/workspace".to_string())
+		);
+
+		assert_eq!(
+			WorkspaceFolderParent(&Url::parse("file:///project").unwrap()),
+
+			None
 		);
 	}
 }

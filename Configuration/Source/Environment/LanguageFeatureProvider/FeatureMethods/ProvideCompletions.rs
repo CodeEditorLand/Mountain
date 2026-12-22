@@ -32,7 +32,9 @@ use Common::{
 		ProviderType,
 	},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides completion items for the given position through the matching
@@ -54,14 +56,21 @@ pub(crate) async fn Fn(
 
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionList::Struct>, Error_Common::Enum> {
+
 	let Some(response) = super::Forward::Request(
 		Environment,
+
 		ProviderType::Enum::Completion,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			json!(position_dto),
+
 			json!(context_dto),
+
 			cancellation_token_value.unwrap_or_else(|| json!(null)),
 		],
 	)
@@ -74,6 +83,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to deserialize CompletionList::Struct: {}",
+
 				error
 			),
 		}

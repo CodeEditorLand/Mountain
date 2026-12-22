@@ -30,6 +30,7 @@ pub const SOURCE:&str = "Configuration/Source/IPC/WindServiceHandlers/\
 /// Returns the error from `Track::Read` when the file cannot be read or
 /// parsed, or a message when no key is found.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
+
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
 	let mut Keys:Vec<String> = Vec::new();
@@ -45,11 +46,13 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 /// The keys a walk collects.
 struct Found<'a> {
+
 	/// Keys collected in source order.
 	Keys:&'a mut Vec<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
+
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		Keys(
 			&{
@@ -58,6 +61,7 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 
 				Eliminated
 			},
+
 			self.Keys,
 		);
 
@@ -67,6 +71,7 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 
 /// Collect `"key":` pairs at any depth.
 fn Keys(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
+
 	let mut Index = 0;
 
 	while Index < Tokens.len() {
@@ -79,6 +84,7 @@ fn Keys(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
 
 						Eliminated
 					},
+
 					Out,
 				);
 			},
@@ -92,8 +98,11 @@ fn Keys(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
 
 						Some(proc_macro2::TokenTree::Punct(Punct)) if Punct.as_char() == ':'
 					),
+
 					Text.len() > 1,
+
 					Text.starts_with('"'),
+
 					Text.ends_with('"'),
 				) {
 					(true, true, true, true) => {

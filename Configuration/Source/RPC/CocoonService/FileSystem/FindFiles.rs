@@ -25,7 +25,9 @@
 //! - Does not deduplicate matches across overlapping roots; results are sorted
 //!   so the reply is deterministic despite the parallel walk.
 use globset::Glob;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{FindFilesRequest, FindFilesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -40,9 +42,12 @@ pub async fn Fn(
 
 	Request:FindFilesRequest,
 ) -> Result<Response<FindFilesResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Finding files with pattern: {}",
+
 		Request.pattern
 	);
 
@@ -50,6 +55,7 @@ pub async fn Fn(
 		.map_err(|Error| {
 			Status::invalid_argument(format!(
 				"find_files: invalid pattern '{}': {}",
+
 				Request.pattern, Error
 			))
 		})?
@@ -157,8 +163,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] find_files: {} results for pattern '{}'",
+
 		URIs.len(),
+
 		Request.pattern
 	);
 

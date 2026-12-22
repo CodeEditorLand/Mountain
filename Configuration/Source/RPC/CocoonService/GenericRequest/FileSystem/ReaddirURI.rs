@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `uri` (or
-//!   a bare string) as bare entry names after decoding a `file://` URI to a
-//!   native path.
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `uri`
+//!   (object), a bare string, or the first positional URI as bare entry names
+//!   after decoding a `file://` URI or `UriComponents` object to a native
+//!   path.
 //! - `MUST` decode `file://` before reading (mechanism:
 //!   `FromFilePath::FromRequest`), so percent escapes and the Windows
 //!   `/C:/...` drive form become a real path.
@@ -17,15 +18,20 @@
 //! - Returns names only, without the type record `Readdir` provides.
 //! - An error after `read_dir` opens ends the listing silently at the last good
 //!   entry (mechanism: `while let Ok(Some(_))`).
-//! - A missing `uri` defaults to `""` (mechanism: `FromRequest`).
+//! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri`).
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = crate::IPC::URIComponents::FromFilePath::FromRequest(&Params);
+
+	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(
+		&super::super::Parameters::Uri(&Params),
+	);
 
 	match tokio::fs::read_dir(&URI).await {
 		Ok(mut Entries) => {

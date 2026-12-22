@@ -20,7 +20,9 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{
@@ -41,6 +43,7 @@ use crate::{
 pub async fn GetResolvedKeybinding(
 	ApplicationHandle:AppHandle<Wry>,
 ) -> Result<Value, String> {
+
 	dev_log!("keybinding", "getting resolved keybindings for UI");
 
 	{

@@ -2,8 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true only for `findFiles`, `findTextInFiles` and
-//!   `Search.TextSearch`.
+//! - `Matches(&str) -> bool`: true for `findFiles`, `findTextInFiles`,
+//!   `Search.TextSearch` and the MainThread search-result/provider methods
+//!   (`handleFileMatch`, `handleTextMatch`, `handleKeywordResult`,
+//!   `handleTelemetry`, `registerFileSearchProvider`,
+//!   `registerTextSearchProvider`, `registerAITextSearchProvider`).
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods.
 //! - `findTextInFiles` and `Search.TextSearch` MUST call the search provider's
@@ -12,6 +15,9 @@
 //!   null pattern.
 //! - `findFiles` MUST default `useIgnoreFiles` to `true` and `followSymlinks`
 //!   to `false`.
+//! - `handleFileMatch`, `handleTextMatch` and `handleKeywordResult` emit
+//!   `sky://search/progress` with the session batch; `handleTelemetry` logs;
+//!   the `register*SearchProvider` methods are acknowledged.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
@@ -23,13 +29,16 @@
 /// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
 /// `Search.TextSearch`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Search").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tauri::Runtime;
+
+use tauri::{Emitter, Runtime};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Search,
@@ -43,6 +52,8 @@ use crate::Track::Effect::{
 	MappedEffectType::MappedEffect,
 };
 
+use crate::dev_log;
+
 /// Builds the search effect for `MethodName`, or returns `None` for a method
 /// this module does not handle.
 ///
@@ -54,6 +65,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"findFiles" | "findTextInFiles" => {
 			let MethodNameOwned = MethodName.to_string();
@@ -74,6 +86,7 @@ pub fn CreateEffect<R:Runtime>(
 					Some(Object) => {
 						(
 							M!(Object |> Key("pattern") |> Clone |> Null),
+
 							M!(Object |> Key("options") |> Clone |> Null),
 						)
 					},
@@ -124,9 +137,13 @@ pub fn CreateEffect<R:Runtime>(
 					.Environment
 					.FindFilesInWorkSpace(
 						Pattern,
+
 						Exclude,
+
 						MaxResults,
+
 						UseIgnoreFiles,
+
 						FollowSymlinks,
 					)
 					.await
@@ -151,6 +168,63 @@ pub fn CreateEffect<R:Runtime>(
 					.TextSearch(query, options)
 					.await
 					|> Text)
+			})
+		},
+
+		// MainThreadSearchShape result batches: forward each provider batch to
+		// the renderer's search progress channel so an in-flight search can
+		// stream results.
+		"handleFileMatch"
+		| "handleTextMatch"
+		| "handleKeywordResult" => {
+			let Kind = MethodName.to_string();
+
+			effect!(run_time, {
+				let _ = run_time
+					.Environment
+					.ApplicationHandle
+					.emit(
+						"sky://search/progress",
+
+						json!({
+							"data": Parameters.get(2).cloned().unwrap_or(Value::Null),
+							"handle": Parameters.get(0).cloned().unwrap_or(Value::Null),
+							"kind": Kind,
+							"session": Parameters.get(1).cloned().unwrap_or(Value::Null),
+						}),
+					);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadSearchShape.$handleTelemetry(eventName, data): no
+		// telemetry sink is wired for extension-host search events.
+		"handleTelemetry" => {
+			effect!(run_time, {
+				let _ = run_time;
+
+				dev_log!(
+					"search",
+
+					"[handleTelemetry] {}",
+
+					Parameters.get(0).and_then(Value::as_str).unwrap_or("")
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		// MainThreadSearchShape.$register*SearchProvider(handle, scheme):
+		// Mountain has no per-scheme search provider registry; acknowledge.
+		"registerFileSearchProvider"
+		| "registerTextSearchProvider"
+		| "registerAITextSearchProvider" => {
+			effect!(run_time, {
+				let _ = run_time;
+
+				Ok(json!(null))
 			})
 		},
 

@@ -29,13 +29,16 @@ pub fn Fn(
 
 	GlobalMementoFile:&std::path::PathBuf,
 ) {
+
 	{
 		let mut Path = app_state.GlobalMementoPath.lock();
 
 		*Path = GlobalMementoFile.clone();
 		dev_log!(
 			"lifecycle",
+
 			"[Lifecycle] [Dirs] GlobalMementoPath: {}",
+
 			Path.display()
 		);
 	}
@@ -57,9 +60,11 @@ pub fn Fn(
 		if !LoadedGlobal.is_empty() {
 			dev_log!(
 				"lifecycle",
+
 				"[Lifecycle] [Memento] Hydrated GlobalMemento ({} keys) \
 				 from {}",
 				LoadedGlobal.len(),
+
 				GlobalMementoFile.display()
 			);
 		}

@@ -20,12 +20,14 @@
 
 /// Returns `true` when `MethodName` is `$gitExec`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Git").contains(&MethodName)
 }
 
 use std::time::Duration;
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
@@ -42,6 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$gitExec" => {
 			effect!(_run_time, {
@@ -98,9 +101,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"grpc",
+
 					"[$gitExec] Received gRPC Request: Method='$gitExec' \
 					 args={:?} cwd={}",
 					Args,
+
 					Cwd.display()
 				);
 
@@ -108,6 +113,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let OutputResult = tokio::time::timeout(
 					Duration::from_secs(30),
+
 					tokio::process::Command::new("git")
 						.args(&Args)
 						.current_dir(&Cwd)
@@ -117,7 +123,9 @@ pub fn CreateEffect<R:Runtime>(
 				.map_err(|_| {
 					format!(
 						"$gitExec timed out after 30s: args={:?} cwd={}",
+
 						Args,
+
 						Cwd.display()
 					)
 				})?
@@ -135,10 +143,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"grpc",
+
 					"[$gitExec] exit={} elapsed={}ms stdout={}B stderr={}B",
+
 					ExitCode,
+
 					StartAt.elapsed().as_millis(),
+
 					Stdout.len(),
+
 					Stderr.len()
 				);
 

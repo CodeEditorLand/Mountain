@@ -7,8 +7,12 @@
 //!   proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
 //!   `Capability/CommandRelay` is composed.
 //! - `ExecuteCommand(<ID>, <Argument>) -> Result<Value, Error_Common::Enum>`:
-//!   returns the handler result, a `{"success": true}` ack for relay commands,
-//!   or `Value::Null` for recognized no-op commands.
+//!   returns the native handler result, the awaited UI result for relay
+//!   commands, or `Value::Null` for recognized no-op commands.
+//! - Relay commands are dispatched through `CommandRelay::ExecuteAwait`,
+//!   which emits `sky://command/execute` with a `RequestIdentifier` and awaits
+//!   the matching `ResolveUIRequest` reply; arguments are normalized into the
+//!   positional array Sky's `ICommandService.executeCommand` expects.
 //! - `MUST` treat view-action auto-commands, workbench-internal no-ops and
 //!   activation-race commands as silent no-ops.
 //! - `MUST` retry once after lazy activation: send `$activateByEvent`
@@ -23,6 +27,8 @@
 //! - Lazy activation scans the cached `ScannedExtensions` registry; no IPC is
 //!   performed to discover the contributing extension.
 //! - The relay arm exists only when `Capability/CommandRelay` is composed.
+//! - Relay commands wait for Sky's `ResolveUIRequest` reply (up to 300 s); a
+//!   missing renderer listener surfaces as `CommandExecution`.
 //! - `LookupCommandContributingExtension` lives here because only this entry
 //!   reads it.
 //!
@@ -36,13 +42,19 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+
 use Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
+
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay;
 
@@ -52,6 +64,7 @@ use crate::Command::Relay::CommandRelay;
 /// delegated to extension sidecar processes via RPC.
 #[Rail::gated]
 pub enum CommandHandler<R:Runtime + 'static> {
+
 	/// A command handled by a native, asynchronous Rust function.
 	Native(
 		/// The native handler function.
@@ -87,6 +100,7 @@ pub enum CommandHandler<R:Runtime + 'static> {
 }
 
 impl<R:Runtime> Clone for CommandHandler<R> {
+
 	#[Rail::gated]
 	fn clone(&self) -> Self {
 		match self {
@@ -108,6 +122,7 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 
 #[async_trait]
 impl Executor::Trait for MountainEnvironment {
+
 	/// Executes a registered command by dispatching it to the appropriate
 	/// handler.
 	#[Rail::gated]
@@ -127,21 +142,24 @@ impl Executor::Trait for MountainEnvironment {
 
 		match HandlerInfoOption {
 			// A UI-owned command: the owner holds the behaviour, so there is
-			// nothing to compute here - hand the id across the bridge. The
-			// relay is only in the registry where the composition has one,
-			// so this arm cannot fire in a composition without a UI side.
+			// nothing to compute here - hand the id across the bridge and
+			// wait for the UI's result. The relay is only in the registry
+			// where the composition has one, so this arm cannot fire in a
+			// composition without a UI side.
 			#[Rail::when("Capability/CommandRelay")]
 			Some(CommandHandler::Relay(Relay)) => {
-				Relay.Execute(&CommandIdentifier, Argument).map_err(
-					|Error| {
-						Error_Common::Enum::CommandExecution {
-							CommandIdentifier,
-							Reason:Error,
-						}
-					},
-				)?;
+				let RelayResult = Relay
+					.ExecuteAwait(&CommandIdentifier, RelayArguments(Argument))
+					.await;
 
-				return Ok(json!({ "success": true }));
+				let Result = RelayResult.map_err(|Error| {
+					Error_Common::Enum::CommandExecution {
+						CommandIdentifier,
+						Reason:Error,
+					}
+				})?;
+
+				return Ok(Result);
 			},
 
 			Some(CommandHandler::Native(Function)) => {
@@ -152,7 +170,9 @@ impl Executor::Trait for MountainEnvironment {
 				// keeps this opt-in for consistency.
 				dev_log!(
 					"commands-verbose",
+
 					"[CommandProvider] Executing NATIVE command '{}'.",
+
 					CommandIdentifier
 				);
 
@@ -162,6 +182,7 @@ impl Executor::Trait for MountainEnvironment {
 				// failing later (or silently succeeding).
 				crate::Command::Bootstrap::ValidateCommandParameters(
 					&CommandIdentifier,
+
 					&Argument,
 				)
 				.map_err(|Reason| {
@@ -191,8 +212,11 @@ impl Executor::Trait for MountainEnvironment {
 
 				Function(
 					self.ApplicationHandle.clone(),
+
 					MainWindow,
+
 					RunTime,
+
 					Argument,
 				)
 				.await
@@ -210,19 +234,25 @@ impl Executor::Trait for MountainEnvironment {
 			}) => {
 				dev_log!(
 					"commands-verbose",
+
 					"[CommandProvider] Executing PROXIED command '{}' on \
 					 sidecar '{}'.",
 					CommandIdentifier,
+
 					SideCarIdentifier
 				);
 
 				Client::SendRequest::Fn(
 					&SideCarIdentifier,
+
 					format!(
 						"{}$ExecuteContributedCommand",
+
 						Target::Enum::ExtHostCommands.GetTargetPrefix()
 					),
+
 					json!([ProxiedCommandIdentifier, Argument]),
+
 					30000,
 				)
 				.await
@@ -245,8 +275,11 @@ impl Executor::Trait for MountainEnvironment {
 				// but the red `error:` log noise here is misleading. Treat
 				// these well-known auto-generated suffixes as silent no-ops.
 				if CommandIdentifier.ends_with(".focus")
+
 					|| CommandIdentifier.ends_with(".resetViewLocation")
+
 					|| CommandIdentifier.ends_with(".removeView")
+
 				{
 					// Once-per-command-id so the no-op fallback doesn't
 					// generate an N-line trail through the dev log every
@@ -256,7 +289,9 @@ impl Executor::Trait for MountainEnvironment {
 					// are silent.
 					crate::IPC::DevLog::DebugOnce::Fn(
 						"commands",
+
 						&format!("view-action-noop:{}", CommandIdentifier),
+
 						&format!(
 							"[CommandProvider] View-action command '{}' not \
 							 registered; treating as no-op (auto-generated by \
@@ -300,14 +335,18 @@ impl Executor::Trait for MountainEnvironment {
 				// prevents it from reaching the renderer forwarding.
 				if matches!(
 					CommandIdentifier.as_str(),
+
 					"getTelemetrySenderObject" | "testing.clearTestResults"
 				) {
 					crate::IPC::DevLog::DebugOnce::Fn(
 						"commands",
+
 						&format!(
 							"workbench-internal-noop:{}",
+
 							CommandIdentifier
 						),
+
 						&format!(
 							"[CommandProvider] Workbench-internal command \
 							 '{}' not registered; treating as no-op (Land has \
@@ -334,13 +373,21 @@ impl Executor::Trait for MountainEnvironment {
 				// `InstallCommands.ts` bridge.
 
 				if CommandIdentifier.starts_with("workbench.action.")
+
 					|| CommandIdentifier.starts_with("workbench.debug.")
+
 					|| CommandIdentifier.starts_with("workbench.scm.")
+
 					|| CommandIdentifier.starts_with("workbench.view.")
+
 					|| CommandIdentifier.starts_with("editor.action.")
+
 					|| CommandIdentifier.starts_with("vscode.diff")
+
 					|| CommandIdentifier.starts_with("vscode.preview")
+
 					|| CommandIdentifier.starts_with("vscode.openFolder")
+
 				{
 					use tauri::Emitter;
 
@@ -368,6 +415,7 @@ impl Executor::Trait for MountainEnvironment {
 
 					dev_log!(
 						"commands",
+
 						"[CommandProvider] Renderer command '{}' forwarded to \
 						 Sky.",
 						CommandIdentifier
@@ -398,15 +446,22 @@ impl Executor::Trait for MountainEnvironment {
 				// user gesture triggers a fresh call that finds the
 				// command registered normally.
 				if CommandIdentifier.starts_with("_typescript.")
+
 					|| CommandIdentifier.starts_with("_extensionHost.")
+
 					|| CommandIdentifier
 						.starts_with("_workbench.registerWebview")
+
 					|| CommandIdentifier.ends_with(".activationCompleted")
+
 					|| CommandIdentifier.ends_with(".activated")
+
 					|| CommandIdentifier.ends_with(".ready")
+
 				{
 					dev_log!(
 						"commands",
+
 						"[CommandProvider] Activation-race command '{}' not \
 						 yet in registry; returning null (extension will \
 						 retry post-activation).",
@@ -431,9 +486,11 @@ impl Executor::Trait for MountainEnvironment {
 				// mode toggles) never activates in response to a user
 				// gesture - it just silently does nothing.
 				if LookupCommandContributingExtension(self, &CommandIdentifier)
+
 				{
 					dev_log!(
 						"commands",
+
 						"[CommandProvider] Lazy activation for command '{}' - \
 						 firing onCommand:{0}",
 						CommandIdentifier
@@ -441,8 +498,11 @@ impl Executor::Trait for MountainEnvironment {
 
 					match Client::SendRequest::Fn(
 						&"cocoon-main".to_string(),
+
 						"$activateByEvent".to_string(),
+
 						json!({ "activationEvent": format!("onCommand:{}", CommandIdentifier) }),
+
 						30_000,
 					)
 					.await
@@ -450,9 +510,11 @@ impl Executor::Trait for MountainEnvironment {
 						Err(Error) => {
 							dev_log!(
 								"commands",
+
 								"warn: [CommandProvider] onCommand:{} \
 								 activation failed: {}",
 								CommandIdentifier,
+
 								Error
 							);
 						},
@@ -478,16 +540,22 @@ impl Executor::Trait for MountainEnvironment {
 							match Handler {
 								#[Rail::when("Capability/CommandRelay")]
 								CommandHandler::Relay(Relay) => {
-									Relay
-										.Execute(&CommandIdentifier, Argument)
-										.map_err(|Error| {
-											Error_Common::Enum::CommandExecution {
-												CommandIdentifier,
-												Reason:Error,
-											}
-										})?;
+									let RelayResult = Relay
+										.ExecuteAwait(
+											&CommandIdentifier,
 
-									return Ok(json!({ "success": true }));
+											RelayArguments(Argument),
+										)
+										.await;
+
+									let Result = RelayResult.map_err(|Error| {
+										Error_Common::Enum::CommandExecution {
+											CommandIdentifier,
+											Reason:Error,
+										}
+									})?;
+
+									return Ok(Result);
 								},
 
 								CommandHandler::Native(Function) => {
@@ -520,8 +588,11 @@ impl Executor::Trait for MountainEnvironment {
 
 									return Function(
 										self.ApplicationHandle.clone(),
+
 										MainWindow,
+
 										(*RunTime).clone(),
+
 										Argument,
 									)
 									.await
@@ -540,12 +611,16 @@ impl Executor::Trait for MountainEnvironment {
 								} => {
 									return Client::SendRequest::Fn(
 										&SideCarIdentifier,
+
 										format!(
 											"{}$ExecuteContributedCommand",
+
 											Target::Enum::ExtHostCommands
 												.GetTargetPrefix()
 										),
+
 										json!([ProxiedID, Argument]),
+
 										30_000,
 									)
 									.await
@@ -564,6 +639,7 @@ impl Executor::Trait for MountainEnvironment {
 
 				dev_log!(
 					"commands",
+
 					"error: [CommandProvider] Command '{}' not found in \
 					 registry.",
 					CommandIdentifier
@@ -586,15 +662,18 @@ impl Executor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"commands",
+
 			"[CommandProvider] Registering PROXY command '{}' from sidecar \
 			 '{}'",
 			CommandIdentifier,
+
 			SideCarIdentifier
 		);
 
 		let _ =
 			self.ApplicationState.Extension.Registry.CommandRegistry.insert(
 				CommandIdentifier.clone(),
+
 				CommandHandler::Proxied {
 					CommandIdentifier,
 					SideCarIdentifier,
@@ -614,7 +693,9 @@ impl Executor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"commands",
+
 			"[CommandProvider] Unregistering command '{}'",
+
 			CommandIdentifier
 		);
 
@@ -631,6 +712,7 @@ impl Executor::Trait for MountainEnvironment {
 	async fn GetAllCommands(&self) -> Result<Vec<String>, Error_Common::Enum> {
 		dev_log!(
 			"commands",
+
 			"[CommandProvider] Getting all command identifiers."
 		);
 
@@ -655,6 +737,7 @@ fn LookupCommandContributingExtension(
 
 	CommandIdentifier:&str,
 ) -> bool {
+
 	let Event = format!("onCommand:{}", CommandIdentifier);
 
 	let mut Found = false;
@@ -681,4 +764,23 @@ fn LookupCommandContributingExtension(
 		});
 
 	Found
+}
+
+/// Normalizes one command argument into the positional argument array Sky's
+/// `ICommandService.executeCommand` expects.
+///
+/// A MainThread-shape call already arrives as an array of arguments; a single
+/// non-array argument from the legacy shape is wrapped in a one-element array,
+/// and null becomes the empty argument list so the renderer does not silently
+/// drop it.
+#[Rail::when("Capability/CommandRelay")]
+fn RelayArguments(Argument:Value) -> Value {
+
+	if Argument.is_null() {
+		json!([])
+	} else if Argument.is_array() {
+		Argument
+	} else {
+		json!([Argument])
+	}
 }

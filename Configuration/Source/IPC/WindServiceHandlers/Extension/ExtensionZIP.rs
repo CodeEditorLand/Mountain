@@ -41,12 +41,14 @@ fn Add_Directory(
 
 	Name_Prefix:&str,
 ) -> Result<(), String> {
+
 	// `read_dir` yields filesystem order; sort by name so the archive's entry
 	// order is deterministic across filesystems and platforms.
 	let mut Entries:Vec<std::fs::DirEntry> = std::fs::read_dir(Directory)
 		.map_err(|Error| {
 			format!(
 				"extensions:zip: reading {} failed: {Error}",
+
 				Directory.display()
 			)
 		})?
@@ -60,6 +62,7 @@ fn Add_Directory(
 
 		let Name = format!(
 			"{Name_Prefix}{}",
+
 			Path.strip_prefix(Prefix)
 				.map_err(|Error| {
 					format!("extensions:zip: strip prefix failed: {Error}")
@@ -77,6 +80,7 @@ fn Add_Directory(
 				Writer
 					.start_file(
 						&Name,
+
 						zip::write::SimpleFileOptions::default()
 							.compression_method(
 								zip::CompressionMethod::Deflated,
@@ -90,12 +94,14 @@ fn Add_Directory(
 					.write_all(&std::fs::read(&Path).map_err(|Error| {
 						format!(
 							"extensions:zip: reading {} failed: {Error}",
+
 							Path.display()
 						)
 					})?)
 					.map_err(|Error| {
 						format!(
 							"extensions:zip: writing {} failed: {Error}",
+
 							Name
 						)
 					})?;
@@ -117,6 +123,7 @@ fn Add_Directory(
 /// the cache directory or archive cannot be created, or a file cannot be
 /// added.
 pub fn Fn(Extension:&Value) -> Result<Value, String> {
+
 	let Source:PathBuf = Extension
 		.get("location")
 		.and_then(|Location| {
@@ -133,6 +140,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 	if !Source.is_dir() {
 		return Err(format!(
 			"extensions:zip: {} is not a directory",
+
 			Source.display()
 		));
 	}
@@ -151,6 +159,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 	std::fs::create_dir_all(&Directory).map_err(|Error| {
 		format!(
 			"extensions:zip: cache directory {} unavailable: {Error}",
+
 			Directory.display()
 		)
 	})?;
@@ -161,6 +170,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 		std::fs::File::create(&Target).map_err(|Error| {
 			format!(
 				"extensions:zip: creating {} failed: {Error}",
+
 				Target.display()
 			)
 		})?,
@@ -188,9 +198,11 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 /// `package.json`, the cache directory or archive cannot be created, or a file
 /// cannot be added.
 pub fn Directory_To_VSIX(Source:&Path) -> Result<Value, String> {
+
 	if !Source.is_dir() {
 		return Err(format!(
 			"extensions:installFromLocation: {} is not a directory",
+
 			Source.display()
 		));
 	}
@@ -198,6 +210,7 @@ pub fn Directory_To_VSIX(Source:&Path) -> Result<Value, String> {
 	if !Source.join("package.json").is_file() {
 		return Err(format!(
 			"extensions:installFromLocation: {} has no package.json",
+
 			Source.display()
 		));
 	}
@@ -227,6 +240,7 @@ pub fn Directory_To_VSIX(Source:&Path) -> Result<Value, String> {
 		std::fs::File::create(&Target).map_err(|Error| {
 			format!(
 				"extensions:installFromLocation: creating {} failed: {Error}",
+
 				Target.display()
 			)
 		})?,
@@ -234,8 +248,11 @@ pub fn Directory_To_VSIX(Source:&Path) -> Result<Value, String> {
 
 	Add_Directory(
 		&mut Writer,
+
 		Source,
+
 		Source,
+
 		Common::Probe::VSIX::PayloadPrefix,
 	)?;
 

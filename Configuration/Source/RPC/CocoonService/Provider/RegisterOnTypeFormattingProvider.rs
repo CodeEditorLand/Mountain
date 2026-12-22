@@ -18,7 +18,9 @@
 //!   `Request.extension_id`.
 //! - Does not deduplicate providers.
 use tonic::{Response, Status};
+
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Vine::Generated::{Empty, RegisterOnTypeFormattingProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -30,15 +32,20 @@ pub async fn Fn(
 
 	Request:RegisterOnTypeFormattingProviderRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Registering On Type Formatting Provider"
 	);
 
 	Service.RegisterProvider(
 		Request.handle,
+
 		ProviderType::Enum::OnTypeFormatting,
+
 		&Request.language_selector,
+
 		&Request.extension_id,
 	);
 

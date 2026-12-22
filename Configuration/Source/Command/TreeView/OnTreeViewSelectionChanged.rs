@@ -30,7 +30,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
@@ -57,10 +59,14 @@ pub async fn OnTreeViewSelectionChanged(
 
 	SelectedHandles:Vec<String>,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"TreeView '{}' selection changed ({} handle(s))",
+
 		ViewID,
+
 		SelectedHandles.len()
 	);
 
@@ -80,6 +86,7 @@ pub async fn OnTreeViewSelectionChanged(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to report tree view selection for '{}': {}",
+
 				ViewID, Error
 			);
 

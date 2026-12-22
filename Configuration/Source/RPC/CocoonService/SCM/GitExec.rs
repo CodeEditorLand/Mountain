@@ -20,6 +20,7 @@
 //!   appended after all stdout lines.
 //! - Does not validate `Request.args` or `Request.repository_path`.
 use tonic::{Response, Status};
+
 use Vine::Generated::{GitExecRequest, GitExecResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -31,15 +32,19 @@ pub async fn Fn(
 
 	Request:GitExecRequest,
 ) -> Result<Response<GitExecResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] git_exec: {}", Request.args.join(" "));
 
 	dev_log!(
 		"git",
+
 		"[Git] exec-begin cwd={} args=[{}]",
+
 		match Request.repository_path.is_empty() {
 			true => "<cwd>".to_string(),
 			false => Request.repository_path.clone(),
 		},
+
 		Request.args.join(" ")
 	);
 
@@ -57,20 +62,27 @@ pub async fn Fn(
 		.map_err(|Error| {
 			dev_log!(
 				"cocoon",
+
 				"error: [CocoonService] git_exec failed to spawn: {}",
+
 				Error
 			);
 
 			dev_log!(
 				"git",
+
 				"[Git] exec-spawn-fail cwd={:?} args=[{}] error={}",
+
 				WorkingDirectory,
+
 				Request.args.join(" "),
+
 				Error
 			);
 
 			Status::internal(format!(
 				"git_exec: failed to spawn git: {}",
+
 				Error
 			))
 		})?;
@@ -79,18 +91,27 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] git_exec exit={} stdout={} bytes stderr={} bytes",
+
 		ExitCode,
+
 		Output.stdout.len(),
+
 		Output.stderr.len()
 	);
 
 	dev_log!(
 		"git",
+
 		"[Git] exec-done args=[{}] exit={} stdout={} stderr={}",
+
 		Request.args.join(" "),
+
 		ExitCode,
+
 		Output.stdout.len(),
+
 		Output.stderr.len()
 	);
 

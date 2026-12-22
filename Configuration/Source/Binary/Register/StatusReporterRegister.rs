@@ -32,10 +32,12 @@ pub fn StatusReporterRegister(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
+
 	match InitializeStatusReporter(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
+
 				"[IPC] [StatusReporter] Status reporter initialized \
 				 successfully."
 			);
@@ -46,7 +48,9 @@ pub fn StatusReporterRegister(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [IPC] [StatusReporter] Failed to initialize: {}",
+
 				e
 			);
 

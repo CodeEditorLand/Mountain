@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationHandle>, <Args>) -> Result<Value, String>`: handles wire
-//!   method `nativeHost:showOpenDialog`; maps `properties` (`openDirectory`,
+//!   methods `nativeHost:showOpenDialog` (through `NativeHost::ShowOpenDialog`)
+//!   and `nativeDialog:showOpenDialog`; maps `properties` (`openDirectory`,
 //!   `multiSelections`), `title`, `defaultPath` and `filters` onto the Tauri
 //!   dialog plugin (filters applied only for file pickers) and returns `{
 //!   canceled, filePaths }`.
@@ -21,6 +22,7 @@
 //!   dialog plugin.
 
 use serde_json::{Value, json};
+
 use tauri::AppHandle;
 
 use crate::{
@@ -38,6 +40,7 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
+
 	use tauri_plugin_dialog::DialogExt;
 
 	dev_log!("folder", "showOpenDialog: {:?}", Args);
@@ -69,7 +72,9 @@ pub async fn Fn(
 
 	let Title = M!(Texted(
 		Options,
+
 		"title",
+
 		if IsFolder { "Open Folder" } else { "Open File" }
 	))
 	.to_string();
@@ -143,11 +148,15 @@ pub async fn Fn(
 	} else {
 		dev_log!(
 			"folder",
+
 			"showOpenDialog selected {} path(s) (folder={}, multi={}, \
 			 filters={})",
 			Selected.len(),
+
 			IsFolder,
+
 			IsMultiple,
+
 			Filters.len()
 		);
 

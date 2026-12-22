@@ -40,6 +40,7 @@ static LogFile:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
 
 /// Append `Line` to the session log if the sink is open.
 pub fn Fn(Line:&str) {
+
 	let Sink = InitFileSink();
 
 	match Sink.lock() {
@@ -65,6 +66,7 @@ pub fn Fn(Line:&str) {
 
 /// Lazily open the session log and return the shared writer slot.
 pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
+
 	LogFile.get_or_init(|| {
 		if !FileSinkEnabled() {
 			return Mutex::new(None);
@@ -75,6 +77,7 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 		if create_dir_all(&Directory).is_err() {
 			eprintln!(
 				"[DEV:LOG] Failed to create log directory {}",
+
 				Directory.display()
 			);
 
@@ -91,8 +94,11 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 					"# Land dev log - started {}, pid {}, short={}, \
 					 ipc-enabled={}\n",
 					SessionTimestamp::Fn(),
+
 					std::process::id(),
+
 					IsShort::Fn(),
+
 					IsEnabled::Fn("ipc"),
 				);
 
@@ -107,7 +113,9 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 			Err(Error) => {
 				eprintln!(
 					"[DEV:LOG] Failed to open {}: {}",
+
 					Path.display(),
+
 					Error
 				);
 
@@ -119,6 +127,7 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 
 /// Whether the `Record`/`Trace` environment enables the file sink.
 fn FileSinkEnabled() -> bool {
+
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
 	*Enabled.get_or_init(|| {
@@ -126,6 +135,7 @@ fn FileSinkEnabled() -> bool {
 			Ok(Value) => matches!(Value.as_str(), "1" | "true" | "yes" | "on"),
 			Err(_) => {
 				cfg!(debug_assertions)
+
 					&& std::env::var(Diagnostics::Variable_Trace).is_ok()
 			},
 		}
@@ -135,6 +145,7 @@ fn FileSinkEnabled() -> bool {
 /// Log directory under the app-data prefix (or temp fallback) and the session
 /// stamp.
 fn ResolveLogDirectory() -> PathBuf {
+
 	let Stamp = SessionTimestamp::Fn();
 
 	(match AppDataPrefix::Fn() {

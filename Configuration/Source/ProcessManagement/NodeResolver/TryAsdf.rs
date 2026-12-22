@@ -26,6 +26,7 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns the asdf Node shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
+
 	let ShimCandidate = ToolInstall::FirstDir(ToolInstall::Asdf)?
 		.join(NodeExecutableName::Fn());
 

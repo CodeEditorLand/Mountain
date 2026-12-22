@@ -15,6 +15,7 @@
 //! - Does not validate `Params`; `Register::Fn` defaults missing fields.
 //! - Does not report registration failures: `Register::Fn` returns `()`.
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -22,9 +23,12 @@ use crate::RPC::CocoonService::CocoonServiceImpl;
 /// Maps a `register_*_provider` method name to its `ProviderType` and
 /// registers it, returning whether the method was recognised.
 pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
+
 	super::Register::Fn(
 		Params,
+
 		Service,
+
 		Compositional::Lookup! {
 			Match: Method,
 

@@ -19,8 +19,11 @@
 //! - `External contract:` the `#[tauri::command]` names are the wire names.
 
 use serde::Serialize;
+
 use serde_json::Value;
+
 use tauri::ipc::Channel;
+
 use Vine::Client::SubscribeNotifications::Fn as SubscribeNotifications;
 
 use crate::dev_log;
@@ -30,6 +33,7 @@ use crate::dev_log;
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationFramePayload {
+
 	/// Originating sidecar identifier (e.g. `cocoon-main`).
 	pub side_car_identifier:String,
 
@@ -56,13 +60,16 @@ pub struct NotificationFramePayload {
 pub async fn vine_subscribe_notifications(
 	channel:Channel<NotificationFramePayload>,
 ) -> Result<usize, String> {
+
 	let mut Receiver = SubscribeNotifications();
 
 	let SubscriberCount = Vine::Client::SubscriberCount::Fn();
 
 	dev_log!(
 		"grpc",
+
 		"[VineSubscribe] webview subscribed; total_subscribers={}",
+
 		SubscriberCount
 	);
 
@@ -82,6 +89,7 @@ pub async fn vine_subscribe_notifications(
 							// subscription. Exit the drain task.
 							dev_log!(
 								"grpc",
+
 								"[VineSubscribe] channel closed ({}); ending \
 								 drain task",
 								Error
@@ -97,6 +105,7 @@ pub async fn vine_subscribe_notifications(
 					// whether to refresh state.
 					Vine::Client::Shared::ReportNotificationLag(
 						"VineSubscribeCommand(webview)",
+
 						N,
 					);
 				},
@@ -117,5 +126,6 @@ pub async fn vine_subscribe_notifications(
 /// leaked across reloads. Never returns `Err`.
 #[tauri::command]
 pub async fn vine_subscriber_count() -> Result<usize, String> {
+
 	Ok(Vine::Client::SubscriberCount::Fn())
 }

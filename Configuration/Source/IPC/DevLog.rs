@@ -157,6 +157,7 @@ macro_rules! dev_log {
 #[cfg(not(feature = "DevLog"))]
 #[macro_export]
 macro_rules! dev_log {
+
 	($Tag:expr, $($Argument:tt)*) => {
 		()
 	};

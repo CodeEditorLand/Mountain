@@ -24,7 +24,9 @@
 use std::{net::SocketAddr, sync::Arc};
 
 use tauri::{AppHandle, Manager};
+
 use tonic::{service::interceptor::InterceptedService, transport::Server};
+
 use Vine::{
 	Error::VineError,
 	Generated::{
@@ -34,6 +36,7 @@ use Vine::{
 };
 
 use super::MountainVinegRPCService::MountainVinegRPCService;
+
 use crate::{
 	RPC::CocoonService::CocoonServiceImpl,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -73,9 +76,11 @@ fn ValidateSocketAddress(
 
 	ServerName:&str,
 ) -> Result<SocketAddr, VineError> {
+
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address cannot be empty",
+
 			ServerName
 		)));
 	}
@@ -83,6 +88,7 @@ fn ValidateSocketAddress(
 	if AddressString.len() > 256 {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address exceeds maximum length (256 characters)",
+
 			ServerName
 		)));
 	}
@@ -93,6 +99,7 @@ fn ValidateSocketAddress(
 			if !addr.ip().is_loopback() {
 				return Err(VineError::InvalidMessageFormat(format!(
 					"{} may only bind a loopback address, got {}",
+
 					ServerName, addr
 				)));
 			}
@@ -101,9 +108,11 @@ fn ValidateSocketAddress(
 			if addr.port() < 1024 {
 				dev_log!(
 					"grpc",
+
 					"warn: [VineServer] {} using privileged port {}, this may \
 					 require elevated privileges",
 					ServerName,
+
 					addr.port()
 				);
 			}
@@ -134,6 +143,7 @@ pub fn Initialize(
 
 	CocoonAddressString:String,
 ) -> Result<(), VineError> {
+
 	dev_log!("grpc", "[VineServer] Initializing Vine gRPC servers...");
 
 	dev_log!("grpc", "initializing Vine gRPC servers");
@@ -147,20 +157,27 @@ pub fn Initialize(
 
 	dev_log!(
 		"grpc",
+
 		"[VineServer] MountainService will bind to: {}",
+
 		MountainAddress
 	);
 
 	dev_log!(
 		"grpc",
+
 		"[VineServer] Cocoon expected on: {} (started by Cocoon process)",
+
 		CocoonAddress
 	);
 
 	dev_log!(
 		"grpc",
+
 		"Mountain={} Cocoon(remote)={}",
+
 		MountainAddress,
+
 		CocoonAddress
 	);
 
@@ -184,6 +201,7 @@ pub fn Initialize(
 	// Mountain)
 	let MountainService = MountainVinegRPCService::Create(
 		ApplicationHandle.clone(),
+
 		RunTime.clone(),
 	);
 
@@ -212,6 +230,7 @@ pub fn Initialize(
 			Server::builder().tls_config(TLS).map_err(|Error| {
 				VineError::RPCError(format!(
 					"Failed to configure Vine TLS: {}",
+
 					Error
 				))
 			})?
@@ -222,7 +241,9 @@ pub fn Initialize(
 
 	dev_log!(
 		"grpc",
+
 		"[VineServer] Session authentication enabled; TLS={}",
+
 		Vine::Security::TLSEnabled()
 	);
 
@@ -232,7 +253,9 @@ pub fn Initialize(
 	tokio::spawn(async move {
 		dev_log!(
 			"grpc",
+
 			"[VineServer] Starting MountainService gRPC server on {}",
+
 			MountainServerName
 		);
 
@@ -241,12 +264,14 @@ pub fn Initialize(
 				MountainServiceServer::new(MountainService)
 					.max_decoding_message_size(ServerConfig::MaxMessageSize)
 					.max_encoding_message_size(ServerConfig::MaxMessageSize),
+
 				Interceptor.clone(),
 			))
 			.add_service(InterceptedService::new(
 				CocoonServiceServer::new(cocoon_service_impl)
 					.max_decoding_message_size(ServerConfig::MaxMessageSize)
 					.max_encoding_message_size(ServerConfig::MaxMessageSize),
+
 				Interceptor,
 			))
 			.serve(MountainAddress)
@@ -255,13 +280,16 @@ pub fn Initialize(
 			Ok(_) => {
 				dev_log!(
 					"grpc",
+
 					"[VineServer] MountainService server shut down gracefully"
 				);
 			},
 			Err(e) => {
 				dev_log!(
 					"grpc",
+
 					"error: [VineServer] MountainService gRPC server error: {}",
+
 					e
 				);
 			},
@@ -276,7 +304,9 @@ pub fn Initialize(
 	// CLIENT via Vine::Client::ConnectToSideCar and never binds 50052.
 	dev_log!(
 		"grpc",
+
 		"[VineServer] MountainService gRPC server initialized on {}",
+
 		MountainAddress
 	);
 

@@ -14,6 +14,7 @@
 
 /// Returns true when any entry matches the `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
+
 	if !(Pattern.contains('*') || Pattern.contains('?')) {
 		return Entries.iter().any(|E| E == Pattern);
 	}
@@ -23,6 +24,7 @@ pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
 	Entries.iter().any(|E| {
 		super::SegmentMatch::Fn(
 			&PatternSegments,
+
 			&E.split('/').collect::<Vec<_>>(),
 		)
 	})

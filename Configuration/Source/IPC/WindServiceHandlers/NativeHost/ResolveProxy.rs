@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 ///
 /// Always returns `Ok` with a PAC string or `"DIRECT"`.
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
 	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
@@ -32,6 +33,7 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.or_else(|_| std::env::var(format!("{}_proxy", Scheme.to_lowercase())))
 		.or_else(|_| std::env::var("ALL_PROXY"))
 		.or_else(|_| std::env::var("all_proxy"))
+
 	{
 		Ok(P) if !P.is_empty() => {
 			let Lower = P.to_lowercase();
@@ -39,6 +41,7 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let (Keyword, Host) = if Lower.starts_with("socks") {
 				(
 					"SOCKS",
+
 					P.trim_start_matches("socks5://")
 						.trim_start_matches("socks4://")
 						.trim_start_matches("socks://"),
@@ -46,6 +49,7 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			} else {
 				(
 					"PROXY",
+
 					P.trim_start_matches("http://")
 						.trim_start_matches("https://"),
 				)

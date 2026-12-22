@@ -38,6 +38,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	// Accept both a plain URI string and the object shape
 	// `{ uri: "..." }` that some VS Code callers emit.
 	let url_str = match Arguments.first() {
@@ -66,19 +67,26 @@ pub async fn Fn(
 		.Feature
 		.ExternalURIOpeners
 		.read(&url_scheme, |_, Opener| Opener.clone())
+
 	{
 		Some(Reg) => {
 			dev_log!(
 				"lifecycle",
+
 				"openExternal: scheme '{}' handled by opener '{}' (ext {})",
+
 				url_scheme,
+
 				Reg.OpenerID,
+
 				Reg.ExtensionID
 			);
 
 			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_owned(),
+
 				Store::Vocabulary::IPC::Url_Open_External.to_owned(),
+
 				serde_json::json!({
 					"openerId": Reg.OpenerID,
 					"uri": url_str,
@@ -89,7 +97,9 @@ pub async fn Fn(
 				Err(E) => {
 					dev_log!(
 						"lifecycle",
+
 						"warn: openExternal notify failed: {}",
+
 						E
 					);
 				},
@@ -111,8 +121,11 @@ pub async fn Fn(
 	if Scheme == "file" || Scheme.is_empty() || !url_str.contains(':') {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [OpenExternal] blocked scheme '{}' for uri '{}'",
+
 			Scheme,
+
 			url_str
 		);
 
@@ -121,32 +134,50 @@ pub async fn Fn(
 
 	if ![
 		"http",
+
 		"https",
+
 		"mailto",
+
 		"ftp",
+
 		"vscode",
+
 		"fcd",
+
 		"ssh",
+
 		"git",
+
 		"x-github-client",
+
 		"github-windows",
+
 		"slack",
+
 		"teams",
+
 		"zoommtg",
+
 		"tel",
+
 		"callto",
 	]
 	.contains(&Scheme.as_str())
+
 	{
 		dev_log!(
 			"lifecycle",
+
 			"[OpenExternal] unknown scheme '{}' - forwarding to OS anyway",
+
 			Scheme
 		);
 	}
 
 	if let Err(Error) =
 		crate::IPC::WindServiceHandlers::PlatformOpener::Open_And_Wait(url_str)
+
 	{
 		return Err(Error);
 	}

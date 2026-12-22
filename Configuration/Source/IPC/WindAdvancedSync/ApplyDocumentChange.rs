@@ -4,38 +4,81 @@
 //! ## Contract
 //!
 //! - `Fn(Sync:&WindAdvancedSync, change:DocumentChange) -> Result<(), String>`:
-//!   asks `CheckForConflicts` about `change`, marks the matching entry in
-//!   `pending_changes[change.document_id]` as `applied` when its `change_id` is
-//!   found, and logs the elapsed time.
+//!   asks `CheckForConflicts` about `change`, resolves the tracked document's
+//!   `file_path`, materialises the new content for `Update`/`Insert`/`Delete`
+//!   and writes it through `Common::FileSystem::Writer::Trait`, updates the
+//!   document's content hash, version, timestamp and sync state, marks the
+//!   matching entry in `pending_changes[change.document_id]` as `applied` when
+//!   its `change_id` is found, and logs the elapsed time.
 //! - `MUST` refuse a change that `CheckForConflicts` rejects (mechanism:
 //!   `Result`).
 //! - Refuses a conflict with `"Conflict detected: <cause>"` (mechanism:
 //!   `Result` via `match` on `CheckForConflicts`).
+//! - `Update` replaces the file with `change.content`; `Insert` appends
+//!   `change.content` to the existing file; `Delete` writes `change.content`
+//!   or truncates to empty when it is absent; `Move`/`Other` are logged as
+//!   unsupported.
+//! - Refuses a failed disk write with `"ApplyDocumentChange: <error>"`
+//!   (mechanism: `map_err` on the writer `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not modify document content: the `Update`, `Insert` and `Delete` arms
-//!   are empty and `Move`/`Other` are only logged as unsupported.
-//! - Returns `Ok(())` when `pending_changes` has no entry for the document or
-//!   the change id, so a change can be reported applied without being marked.
+//! - `DocumentChange` carries no range/offset, so `Insert` is append-only and
+//!   `Delete` cannot remove a specific slice.
+//! - A change without content for `Update`/`Insert` is logged and only marked
+//!   applied (no metadata update); an unknown document id is also marked
+//!   applied without touching disk.
+//! - Does not roll back the file when the metadata update or applied marking
+//!   fails after a successful write.
 //! - Recovers a poisoned `document_sync` lock by taking the inner guard
 //!   (`Locked`).
 
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	path::PathBuf,
+	time::SystemTime,
+};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	FileSystem::{
+		Reader::Trait as _,
+		Writer::Trait as _,
+	},
+};
+
 use crate::{
-	IPC::WindAdvancedSync::{ChangeType, DocumentChange, WindAdvancedSync},
+	IPC::WindAdvancedSync::{
+		ChangeType,
+		DocumentChange,
+		SyncState,
+		WindAdvancedSync,
+	},
 	dev_log,
 };
 
-/// Checks `change` for conflicts, marks it applied and logs its duration.
+/// Computes a stable hex hash for the synchronized content.
+fn ContentHash(Content:&str) -> String {
+
+	let mut Hasher = DefaultHasher::new();
+
+	Content.hash(&mut Hasher);
+
+	format!("{:016x}", Hasher.finish())
+}
+
+/// Checks `change` for conflicts, applies its content and marks it applied.
 ///
 /// # Errors
 /// Returns `"Conflict detected: <cause>"` when `CheckForConflicts` rejects the
-/// change.
+/// change, or `"ApplyDocumentChange: <error>"` when the write fails.
 pub(crate) async fn Fn(
 	Sync:&WindAdvancedSync,
 
 	change:DocumentChange,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
 	let change_start = std::time::Instant::now();
@@ -51,21 +94,126 @@ pub(crate) async fn Fn(
 		Ok(_) => {},
 	}
 
-	// No content is applied yet: these arms are placeholders.
-	match change.change_type {
-		ChangeType::Update => {},
+	// Resolve the tracked document without holding the sync lock across the
+	// filesystem awaits below.
+	let Document = M!(Locked(Sync.document_sync))
+		.synchronized_documents
+		.get(&change.document_id)
+		.cloned();
 
-		ChangeType::Insert => {},
+	let Reader:std::sync::Arc<dyn Common::FileSystem::Reader::Trait> =
+		Sync.runtime.Environment.Require();
 
-		ChangeType::Delete => {},
+	let Writer:std::sync::Arc<dyn Common::FileSystem::Writer::Trait> =
+		Sync.runtime.Environment.Require();
 
-		_ => {
+	let NewContent:Option<String> = match Document.as_ref() {
+		None => {
 			dev_log!(
 				"lifecycle",
-				"Unsupported change type: {:?}",
-				change.change_type
+
+				"warn: [WindAdvancedSync] change {} targets unknown document \
+				 {}; marking applied without content",
+				change.change_id,
+
+				change.document_id
 			);
+
+			None
 		},
+
+		Some(Tracked) => {
+			let Path = PathBuf::from(&Tracked.file_path);
+
+			match change.change_type {
+				ChangeType::Update => change.content.clone(),
+
+				ChangeType::Insert => match &change.content {
+					Some(Extra) => {
+						let Existing = if Tracked.file_path.is_empty() {
+							String::new()
+						} else {
+							match Reader.ReadFile(&Path).await {
+								Ok(Bytes) => String::from_utf8_lossy(&Bytes)
+									.into_owned(),
+
+								Err(Error) => {
+									dev_log!(
+										"lifecycle",
+
+										"warn: [WindAdvancedSync] insert \
+										 could not read {}: {}; treating \
+										 as empty",
+										Tracked.file_path,
+
+										Error
+									);
+
+									String::new()
+								},
+							}
+						};
+
+						Some(format!("{}{}", Existing, Extra))
+					},
+
+					None => None,
+				},
+
+				ChangeType::Delete => {
+					Some(change.content.clone().unwrap_or_default())
+				},
+
+				ChangeType::Move | ChangeType::Other => {
+					dev_log!(
+						"lifecycle",
+
+						"Unsupported change type: {:?}",
+
+						change.change_type
+					);
+
+					None
+				},
+			}
+		},
+	};
+
+	if let Some(Content) = NewContent.as_ref() {
+		if let Some(Tracked) = Document.as_ref() {
+			if !Tracked.file_path.is_empty() {
+				let Path = PathBuf::from(&Tracked.file_path);
+
+				Writer
+					.WriteFile(&Path, Content.clone().into_bytes(), true, true)
+					.await
+					.map_err(|Error| {
+						format!(
+							"ApplyDocumentChange: write failed for {}: {}",
+
+							Tracked.file_path, Error
+						)
+					})?;
+			}
+
+			let ContentHash = ContentHash(Content);
+
+			let mut SyncGuard = M!(Locked(Sync.document_sync));
+
+			if let Some(Entry) = SyncGuard
+				.synchronized_documents
+				.get_mut(&change.document_id)
+
+			{
+				Entry.content_hash = ContentHash;
+
+				Entry.version = Entry.version.saturating_add(1);
+
+				Entry.last_modified = M!(Since(SystemTime::now()));
+
+				Entry.sync_state = SyncState::Synced;
+			}
+		}
 	}
 
 	// Mark change as applied
@@ -89,8 +237,11 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"ipc",
+
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
+
 		change_start.elapsed().as_millis(),
+
 		change.change_id
 	);
 

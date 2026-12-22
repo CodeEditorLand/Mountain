@@ -18,6 +18,7 @@
 use std::sync::Arc;
 
 use Common::{Storage, Storage::Provider::Trait as _};
+
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -29,6 +30,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Returns `Err` when the provider fails to read global storage.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let Storage = M!(RunTime
 		.Environment
 		.GetAllStorage(true)

@@ -39,6 +39,7 @@ use crate::{
 
 /// The boot values prepared before Tauri builder construction.
 pub struct Prepared {
+
 	/// Shared application state managed by Tauri.
 	pub AppStateArc:SharedApplicationState,
 
@@ -61,6 +62,7 @@ pub async fn Fn(
 
 	Route:crate::Route::Struct,
 ) -> Option<Prepared> {
+
 	// ---------------------------------------------------------------------
 	// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 	// Constants so spawned children (Cocoon Node, Sky webview)
@@ -102,6 +104,7 @@ pub async fn Fn(
 		if InitialFolderPaths.is_empty() {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 			);
 		} else {
@@ -114,16 +117,20 @@ pub async fn Fn(
 					M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
+
 							Path.display()
 						);
 
 						continue;
 					})),
+
 					Path.file_name()
 						.and_then(|N| N.to_str())
 						.map(str::to_string)
 						.unwrap_or_else(|| Path.display().to_string()),
+
 					Index,
 				) {
 					Ok(Dto) => Folders.push(Dto),
@@ -131,8 +138,11 @@ pub async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [Boot] [Workspace] Failed to build folder DTO for {}: {}",
+
 							Path.display(),
+
 							Error
 						);
 					},
@@ -149,7 +159,9 @@ pub async fn Fn(
 
 				dev_log!(
 					"lifecycle",
+
 					"[Boot] [Workspace] Seeded {} workspace folder(s).",
+
 					InitialFolderPaths.len()
 				);
 			}
@@ -158,7 +170,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] [State] ApplicationState created with {} workspace folders.",
+
 		AppState.Workspace.GetWorkSpaceFolders().len()
 	);
 
@@ -178,6 +192,7 @@ pub async fn Fn(
 	let ServerPort = M!(Let_Some(SelectPort(), ServerPort, {
 		dev_log!(
 			"lifecycle",
+
 			"error: [Boot] [Localhost] No free port available"
 		);
 

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true only for the methods generated
-//!   `EffectClaims::Claims("Clipboard")` lists (currently `Clipboard.Read` and
-//!   `Clipboard.Write`); the list is derived, not hand-listed here.
+//! - `Matches(&str) -> bool`: true for the methods generated
+//!   `EffectClaims::Claims("Clipboard")` lists (`Clipboard.Read`,
+//!   `Clipboard.Write` and the MainThread clipboard methods `readText` and
+//!   `writeText`); the list is derived, not hand-listed here.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the read or write effect.
 //! - Both directions MUST run `arboard` inside `spawn_blocking` so a
@@ -21,10 +22,12 @@
 /// Returns `true` when `MethodName` is `Clipboard.Read` or
 /// `Clipboard.Write`.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Clipboard").contains(&MethodName)
 }
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{
@@ -47,8 +50,9 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
-		"Clipboard.Read" => {
+		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
 				let result = M!(tokio::task::spawn_blocking(
 					|| -> Result<String, String> {
@@ -76,7 +80,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Clipboard.Write" => {
+		"Clipboard.Write" | "writeText" => {
 			effect!(_run_time, {
 				let text = StringAt(&Parameters, 0);
 
@@ -96,7 +100,9 @@ pub fn CreateEffect<R:Runtime>(
 				result.map(|()| {
 					dev_log!(
 						"ipc",
+
 						"[Clipboard.Write] wrote {} byte(s)",
+
 						text_len
 					);
 

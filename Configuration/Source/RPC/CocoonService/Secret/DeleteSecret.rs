@@ -15,7 +15,9 @@
 //! - Does not distinguish a missing key from a successful delete; the provider
 //!   treats `NoEntry` as success.
 use tonic::{Response, Status};
+
 use Common::{Secret, Secret::Provider::Trait as _};
+
 use Vine::Generated::{DeleteSecretRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -27,6 +29,7 @@ pub async fn Fn(
 
 	Request:DeleteSecretRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] delete_secret: key={}", Request.key);
 
 	match Service
@@ -39,8 +42,11 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] delete_secret failed key={}: {}",
+
 				Request.key,
+
 				Error
 			);
 

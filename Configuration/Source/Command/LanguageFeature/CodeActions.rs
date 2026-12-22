@@ -21,14 +21,18 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::Registry::Trait as _,
 };
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry};
+
 use url::Url;
 
 use super::{
 	InvokeProvider::InvokeProvider,
 	Validation::ValidateLanguageFeatureRequest,
 };
+
 use crate::dev_log;
 
 /// Validates the request, parses `uri`, and delegates to the provider's
@@ -48,10 +52,14 @@ pub(super) async fn ProvideCodeActionsImpl(
 
 	context:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing code actions for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 
@@ -66,7 +74,9 @@ pub(super) async fn ProvideCodeActionsImpl(
 				provider
 					.ProvideCodeActions(
 						document_uri,
+
 						position.clone(),
+
 						context.clone(),
 					)
 					.await?,

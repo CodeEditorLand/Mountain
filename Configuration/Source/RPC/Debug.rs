@@ -17,12 +17,14 @@ pub struct Struct;
 
 #[cfg(feature = "debug-protocol")]
 impl Struct {
+
 	/// Creates a new DAP handle.
 	pub fn new() -> Self { Struct }
 }
 
 #[cfg(feature = "debug-protocol")]
 impl Default for Struct {
+
 	/// Returns a DAP handle.
 	fn default() -> Self { Self::new() }
 }

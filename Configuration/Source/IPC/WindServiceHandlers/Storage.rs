@@ -3,11 +3,15 @@
 //! ## Contract
 //!
 //! - Declares the storage handler modules `StorageDelete`, `StorageGet`,
-//!   `StorageGetItems`, `StorageKeys`, `StorageSet`, `StorageUpdateItems` and
-//!   the `Router` dispatcher.
+//!   `StorageGetItems`, `StorageIsUsed`, `StorageKeys`, `StorageSet`,
+//!   `StorageUpdateItems`, `RequestScope` and the `Router` dispatcher.
 //! - `MUST` keep the scope split: `StorageGet`/`StorageSet` use workspace
-//!   storage (`false`); `StorageDelete`/`StorageKeys`/`StorageGetItems`/
-//!   `StorageUpdateItems` use global storage (`true`).
+//!   storage (`false`); `StorageDelete`/`StorageKeys` use global storage
+//!   (`true`); `StorageGetItems`/`StorageUpdateItems` resolve the scope from
+//!   the request's `workspace`/`applicationShared` fields through
+//!   `RequestScope` (global when absent or shared).
+//! - `StorageIsUsed` answers whether a requested path lies inside the active
+//!   global or workspace storage directory; `Router` also exposes it.
 //!
 //! ## Limits
 //!
@@ -25,10 +29,14 @@ pub mod StorageGet;
 
 pub mod StorageGetItems;
 
+pub mod StorageIsUsed;
+
 pub mod StorageKeys;
 
 pub mod StorageSet;
 
 pub mod StorageUpdateItems;
+
+pub mod RequestScope;
 
 pub mod Router;

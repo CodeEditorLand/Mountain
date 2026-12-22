@@ -32,7 +32,9 @@
 use std::{process::Stdio, sync::Arc};
 
 use Common::Error::Common as Error_Common;
-use tauri::AppHandle;
+
+use tauri::{AppHandle, Manager};
+
 use tokio::process::Command;
 
 use crate::{
@@ -53,6 +55,7 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
+
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
 	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
@@ -65,12 +68,81 @@ pub(crate) async fn Fn(
 	let ResolvedNodeBinary =
 		NodeResolver::ResolveNodeBinary::Fn(&ApplicationHandle);
 
+	let mut CocoonEnvironment = super::BuildCocoonEnvironment::Fn();
+
+	// Hand the workspace folders, extensions and environment paths Mountain
+	// already knows to Cocoon. Without this the extension host synthesizes an
+	// empty workspace (`workspace: null`) and extensions such as `vscode.git`
+	// boot with zero folders. A failure to construct or write the payload is
+	// non-fatal: Cocoon then falls back to its own synthesized init data.
+	match crate::ProcessManagement::InitializationData::ConstructExtensionHostInitializationData(
+		&Environment,
+	)
+	.await
+	{
+		Ok(InitData) => {
+			let Directory = ApplicationHandle
+				.path()
+				.app_data_dir()
+				.unwrap_or_else(|_| std::env::temp_dir());
+
+			let _ = std::fs::create_dir_all(&Directory);
+
+			let File = Directory.join("CocoonInitData.json");
+
+			let Written = serde_json::to_vec_pretty(&InitData)
+				.map_err(|Error| Error.to_string())
+				.and_then(|Bytes| {
+					std::fs::write(&File, Bytes)
+						.map_err(|Error| Error.to_string())
+				});
+
+			match Written {
+				Ok(()) => {
+					CocoonEnvironment.insert(
+						"LAND_INIT_DATA_FILE".into(),
+
+						File.to_string_lossy().into_owned(),
+					);
+
+					dev_log!(
+						"cocoon",
+
+						"[CocoonManagement] wrote extension-host init data to {}",
+
+						File.display()
+					);
+				},
+
+				Err(Error) => {
+					dev_log!(
+						"cocoon",
+
+						"warn: [CocoonManagement] failed to write extension-host \
+						 init data: {}",
+						Error
+					);
+				},
+			}
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+
+				"warn: [CocoonManagement] failed to construct extension-host \
+				 init data: {:?}",
+				Error
+			);
+		},
+	}
+
 	let mut NodeCommand = Command::new(&ResolvedNodeBinary.Path);
 
 	NodeCommand
 		.arg(&ScriptPath)
 		.env_clear()
-		.envs(super::BuildCocoonEnvironment::Fn())
+		.envs(CocoonEnvironment)
 		.stdin(Stdio::piped())
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped());
@@ -81,7 +153,9 @@ pub(crate) async fn Fn(
 				"Failed to spawn Cocoon with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
 				ResolvedNodeBinary.Path.display(),
+
 				ResolvedNodeBinary.Source.AsLabel(),
+
 				Error
 			),
 		}
@@ -93,7 +167,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Cocoon process spawned [PID: {}]",
+
 		ProcessID
 	);
 
@@ -106,6 +182,7 @@ pub(crate) async fn Fn(
 	// the Vine `cocoon-main` gRPC connect runs in a detached task below.
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
 		 self-handshaking over RPCProtocol",
 		crate::Relay::TARGET.to_string()
@@ -132,6 +209,7 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonManagement] Health monitor reset to active state"
 		);
 	}
@@ -149,6 +227,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Background health monitoring started"
 	);
 
@@ -163,6 +242,7 @@ pub(crate) async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::ConnectToSideCar::Fn(
 			"cocoon-main".to_string(),
+
 			CocoonAddress.clone(),
 		)
 		.await
@@ -170,7 +250,9 @@ pub(crate) async fn Fn(
 			Ok(()) => {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonManagement] Cocoon gRPC connection established at {}",
+
 					CocoonAddress
 				);
 			},
@@ -178,6 +260,7 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonManagement] Cocoon spawned but gRPC connect failed ({}); \
 					 workbench continues in degraded mode",
 					Error

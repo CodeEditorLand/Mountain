@@ -36,6 +36,7 @@ use std::{
 
 /// Finds a built Mountain binary, if one exists.
 fn Bundle_Binary() -> Option<PathBuf> {
+
 	if let Ok(Path) = std::env::var("MOUNTAIN_APP_BINARY") {
 		let Path = PathBuf::from(Path);
 
@@ -51,6 +52,7 @@ fn Bundle_Binary() -> Option<PathBuf> {
 			"../../Target/debug/bundle/macos/Mountain.app/Contents/MacOS/\
 			 Mountain",
 		),
+
 		Root.join(
 			"Target/debug/bundle/macos/Mountain.app/Contents/MacOS/Mountain",
 		),
@@ -61,6 +63,7 @@ fn Bundle_Binary() -> Option<PathBuf> {
 
 #[test]
 fn First_Launch_Opens_Index() {
+
 	let Some(Binary) = Bundle_Binary() else {
 		eprintln!("[FirstLaunch] no built bundle binary; skipped");
 
@@ -98,7 +101,9 @@ fn First_Launch_Opens_Index() {
 		if std::fs::read_to_string(&Log)
 			.unwrap_or_default()
 			.contains("tiny_http")
+
 			&& Start.elapsed() >= Duration::from_secs(3)
+
 		{
 			break;
 		}
@@ -116,15 +121,20 @@ fn First_Launch_Opens_Index() {
 
 	assert!(
 		!Exited && Alive,
+
 		"Mountain exited before the first-launch check; log:\n{}",
+
 		Text
 	);
 
 	for Fatal in ["asset not found", "panicked", "[ERROR]"] {
 		assert!(
 			!Text.contains(Fatal),
+
 			"first-launch log contains '{}':\n{}",
+
 			Fatal,
+
 			Text
 		);
 	}
@@ -136,9 +146,11 @@ fn First_Launch_Opens_Index() {
 
 	assert!(
 		Terminations <= 1,
+
 		"web content process terminated logged {} times (expected at most \
 		 one benign build-time line):\n{}",
 		Terminations,
+
 		Text
 	);
 

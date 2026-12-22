@@ -19,10 +19,12 @@
 //! - Never returns `Err`.
 
 use serde_json::{Value, json};
+
 use Common::Probe::Terminal;
 
 /// Returns the default shell path for the current platform.
 pub async fn Fn() -> Result<Value, String> {
+
 	#[cfg(unix)]
 	{
 		Ok(json!(std::env::var(Terminal::ShellVariable).unwrap_or_else(|_| {

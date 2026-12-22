@@ -22,6 +22,7 @@
 //!   selected; it is not cached.
 
 use serde::Serialize;
+
 use tauri::Emitter;
 
 use crate::dev_log;
@@ -39,6 +40,7 @@ pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
 
 	Payload:P,
 ) -> tauri::Result<()> {
+
 	EmitMeasured(Channel, Payload, |Channel, Payload| {
 		Handle.emit(Channel, Payload)
 	})
@@ -53,15 +55,20 @@ pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
 fn EmitMeasured<P, E>(Channel:&str, Payload:P, Emit:E) -> tauri::Result<()>
 where
 	P: Serialize,
+
 	E: FnOnce(&str, P) -> tauri::Result<()>, {
+
 	let Bytes = PayloadBytes(&Payload);
 
 	match Emit(Channel, Payload) {
 		Ok(()) => {
 			dev_log!(
 				"sky-emit",
+
 				"[SkyEmit] ok channel={} bytes={}",
+
 				Channel,
+
 				Bytes
 			);
 
@@ -71,9 +78,13 @@ where
 		Err(Error) => {
 			dev_log!(
 				"sky-emit",
+
 				"[SkyEmit] fail channel={} bytes={} error={}",
+
 				Channel,
+
 				Bytes,
+
 				Error
 			);
 
@@ -90,6 +101,7 @@ where
 /// no allocation and no tag lookup, because this function is not in it.
 #[cfg(all(feature = "trace", debug_assertions))]
 fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
+
 	match crate::IPC::DevLog::IsEnabled::Fn("sky-emit") {
 		true => {
 			serde_json::to_vec(Payload).map(|Vector| Vector.len()).unwrap_or(0)
@@ -106,6 +118,7 @@ fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
 /// number exists.
 #[cfg(not(all(feature = "trace", debug_assertions)))]
 fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
+
 	let _ = Payload;
 
 	0
@@ -172,6 +185,7 @@ mod Test {
 	fn one_emission_serialises_the_payload_once() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
+
 			"run with Trace unset: this fixture asserts the unselected \
 			 construction"
 		);
@@ -180,14 +194,18 @@ mod Test {
 
 		EmitMeasured(
 			"sky://test/payload",
+
 			CountedPayload { Serialisations:Serialisations.clone(), Value:7 },
+
 			MockEmit,
 		)
 		.unwrap();
 
 		assert_eq!(
 			Serialisations.load(Ordering::SeqCst),
+
 			1,
+
 			"only the transport serialises; measurement is unselected"
 		);
 	}
@@ -199,6 +217,7 @@ mod Test {
 	fn unselected_tag_measures_nothing() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
+
 			"run with Trace unset: this fixture asserts the unselected \
 			 construction"
 		);
@@ -210,6 +229,7 @@ mod Test {
 				Serialisations:Serialisations.clone(),
 				Value:7
 			}),
+
 			0
 		);
 
@@ -238,6 +258,7 @@ mod Test {
 				Serialisations:Serialisations.clone(),
 				Value:7
 			}),
+
 			1
 		);
 
@@ -255,6 +276,7 @@ mod Test {
 				Serialisations:Serialisations.clone(),
 				Value:7
 			}),
+
 			0
 		);
 

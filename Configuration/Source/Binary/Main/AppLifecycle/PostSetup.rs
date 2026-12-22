@@ -35,8 +35,10 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
+
 #[cfg(feature = "RouteCocoon")]
 use crate::Binary::Service::VineStart::Fn as VineStartFn;
+
 use super::Gate;
 
 /// Spawns the async post-setup sequence and lifecycle phase fallbacks.
@@ -49,6 +51,7 @@ pub fn Fn(
 
 	DirsReady:tauri::async_runtime::JoinHandle<()>,
 ) {
+
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [PostSetup] Async initialization work
 	// -------------------------------------------------------------------------
@@ -95,6 +98,7 @@ pub fn Fn(
 
 				otel_span!("lifecycle:config:initialize", ConfigStart);
 			},
+
 			async {
 				// [Extensions] [ScanPaths]
 				#[cfg(feature = "Telemetry")]
@@ -105,6 +109,7 @@ pub fn Fn(
 				// [Extensions] [Scan]
 				let _ = ExtensionPopulateFn(
 					PostSetupAppHandle.clone(),
+
 					&AppStateForSetup,
 				)
 				.await;
@@ -138,9 +143,11 @@ pub fn Fn(
 
 				otel_span!(
 					"lifecycle:config:remerge-after-extension-scan",
+
 					ConfigRemergeStart
 				);
 			},
+
 			async {
 				// [Vine] [gRPC]
 				#[cfg(feature = "RouteCocoon")]
@@ -150,7 +157,9 @@ pub fn Fn(
 
 					let _ = VineStartFn(
 						PostSetupAppHandle.clone(),
+
 						"127.0.0.1:50051".to_string(),
+
 						"127.0.0.1:50052".to_string(),
 					)
 					.await;
@@ -164,6 +173,7 @@ pub fn Fn(
 
 					dev_log!(
 						"lifecycle",
+
 						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
 					);
 				}
@@ -183,7 +193,9 @@ pub fn Fn(
 				if !crate::Route::Spawns_Cocoon(&PostSetupRoute) {
 					dev_log!(
 						"cocoon",
+
 						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+
 						crate::Route::ExtensionHost::As_Str(
 							PostSetupRoute.ExtensionHost
 						)
@@ -191,6 +203,7 @@ pub fn Fn(
 				} else if Gate::IsLandDisabled() {
 					dev_log!(
 						"cocoon",
+
 						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
 						 (workbench will run without extensions)"
 					);
@@ -200,6 +213,7 @@ pub fn Fn(
 
 					let _ = CocoonStartFn(
 						&PostSetupAppHandle,
+
 						&PostSetupEnvironment,
 					)
 					.await;
@@ -207,6 +221,7 @@ pub fn Fn(
 					otel_span!("lifecycle:cocoon:start", CocoonStart);
 				}
 			},
+
 			async {
 				// [Air] [Sidecar] - daemon for updates / downloads / signing /
 				// indexing / system monitoring. Spawn parallel to Cocoon; both
@@ -217,6 +232,7 @@ pub fn Fn(
 				if Gate::IsLandDisabled() {
 					dev_log!(
 						"grpc",
+
 						"[Air] [Start] Disable=true: Air spawn SKIPPED"
 					);
 				} else {
@@ -243,8 +259,10 @@ pub fn Fn(
 
 		crate::otel_event!(
 			"mountain:lifecycle:phase",
+
 			&[
 				("lifecycle.phase", "ready"),
+
 				("lifecycle.transition", "starting->ready")
 			]
 		);
@@ -277,6 +295,7 @@ pub fn Fn(
 			if LifecycleStateClone.GetPhase() < 3 {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Fallback] Sky did not advance to Restored \
 					 within 8s; Mountain auto-advancing (current phase={})",
 					LifecycleStateClone.GetPhase()
@@ -286,8 +305,10 @@ pub fn Fn(
 
 				crate::otel_event!(
 					"mountain:lifecycle:phase",
+
 					&[
 						("lifecycle.phase", "restored"),
+
 						("lifecycle.transition", "fallback")
 					]
 				);
@@ -299,6 +320,7 @@ pub fn Fn(
 			if LifecycleStateClone.GetPhase() < 4 {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Fallback] Sky did not advance to Eventually \
 					 within 23s total; Mountain auto-advancing (current \
 					 phase={})",
@@ -309,8 +331,10 @@ pub fn Fn(
 
 				crate::otel_event!(
 					"mountain:lifecycle:phase",
+
 					&[
 						("lifecycle.phase", "eventually"),
+
 						("lifecycle.transition", "fallback")
 					]
 				);
@@ -324,6 +348,7 @@ pub fn Fn(
 
 		dev_log!(
 			"lifecycle",
+
 			"[Lifecycle] [PostSetup] Complete. System ready."
 		);
 	});

@@ -38,8 +38,10 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	Ok(json!(WhenClause::EvaluateClause(
 		Arguments.first().and_then(|V| V.as_str()),
+
 		Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&json!({}))
 	)))
 }

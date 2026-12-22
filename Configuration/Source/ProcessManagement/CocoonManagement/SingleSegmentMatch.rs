@@ -15,6 +15,7 @@
 
 /// Matches one path segment against a glob fragment.
 pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
+
 	if Pattern == "*" {
 		return true;
 	}

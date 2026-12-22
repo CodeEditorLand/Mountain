@@ -33,6 +33,7 @@ pub const SOURCE:&str =
 /// Returns the error from `Track::Read` when the file cannot be read or
 /// parsed, or a message when no match with literal arms is found.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
 	let mut Found = Collector { Names:BBTreeSet::new() };
@@ -48,11 +49,13 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 /// The largest set of literal patterns one match declares.
 struct Collector {
+
 	/// Channel-shaped literal patterns from the largest match seen.
 	Names:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
+
 	fn visit_expr_match(&mut self, Node:&'ast syn::ExprMatch) {
 		let mut Names:BBTreeSet<String> = BBTreeSet::new();
 

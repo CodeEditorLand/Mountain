@@ -20,7 +20,9 @@
 //! - Does not wait on or reap the child process.
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -41,8 +43,11 @@ pub(crate) async fn Fn(
 	TargetSideCar:&str,
 ) -> Result<
 	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
+
 	Error_Common::Enum,
+
 > {
+
 	let Command = M!(Descriptor |> Key("command") |> Texted)
 		.ok_or_else(|| {
 			Error_Common::Enum::InvalidArgument {
@@ -100,6 +105,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to spawn debug adapter '{}' for session {}: {}",
+
 				Command, SessionID, Error
 			),
 		}
@@ -111,6 +117,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stdin pipe",
+
 				SessionID
 			),
 		}
@@ -120,6 +127,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stdout pipe",
+
 				SessionID
 			),
 		}
@@ -129,6 +137,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stderr pipe",
+
 				SessionID
 			),
 		}
@@ -153,9 +162,11 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugAdapter] stdin write failed for session \
 						 {}: {}",
 						StdinSessionID,
+
 						Error
 					);
 
@@ -169,9 +180,11 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugAdapter] stdin flush failed for session \
 						 {}: {}",
 						StdinSessionID,
+
 						Error
 					);
 
@@ -217,9 +230,11 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"exthost",
+
 							"warn: [DebugAdapter] stdout read failed for \
 							 session {}: {}",
 							StdoutSessionID,
+
 							Error
 						);
 
@@ -259,9 +274,11 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugAdapter] stdout body read failed for \
 						 session {}: {}",
 						StdoutSessionID,
+
 						Error
 					);
 
@@ -276,6 +293,7 @@ pub(crate) async fn Fn(
 
 			let _ = StdoutHandle.emit(
 				"sky://debug/dap-message",
+
 				json!({
 					"message": Parsed,
 					"sessionId": StdoutSessionID,
@@ -298,6 +316,7 @@ pub(crate) async fn Fn(
 
 				let _ = StdoutHandle.emit(
 					"sky://debug/consoleAppend",
+
 					json!({
 						"category": Category,
 						"output": Output,
@@ -320,8 +339,11 @@ pub(crate) async fn Fn(
 		while let Ok(Some(Line)) = Lines.next_line().await {
 			dev_log!(
 				"exthost",
+
 				"[DebugAdapter] stderr session={}: {}",
+
 				StderrSessionID,
+
 				Line
 			);
 		}
@@ -329,10 +351,13 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Spawned executable adapter for session '{}' pid={:?} \
 		 command={:?}",
 		SessionID,
+
 		PID,
+
 		Command
 	);
 

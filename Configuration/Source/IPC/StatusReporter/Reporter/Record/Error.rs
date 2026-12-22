@@ -16,5 +16,6 @@ use crate::IPC::StatusReporter::Reporter::Struct;
 
 /// Increments the shared failed-operation counter by one.
 pub(crate) fn Fn(Reporter:&Struct) {
+
 	Reporter.error_count.fetch_add(1, Ordering::AcqRel);
 }

@@ -41,12 +41,14 @@ pub fn StrAt(p:&Value, n:usize) -> &str { M!(p |> Key(n) |> Texted |> Or("")) }
 /// Returns an owned string at positional index `n`, or `""` when missing or
 /// not a string.
 pub fn StringAt(p:&Value, n:usize) -> String {
+
 	M!(p |> Key(n) |> Texted |> Or("") |> Genic)
 }
 
 /// Returns the string at positional index `n`, or `default` when missing or
 /// not a string.
 pub fn StringAtOr(p:&Value, n:usize, default:&str) -> String {
+
 	M!(p |> Key(n) |> Texted |> Or(default) |> Genic)
 }
 
@@ -61,12 +63,14 @@ pub fn U64At(p:&Value, n:usize) -> u64 { M!(p |> Key(n) |> Numbered |> Or(0)) }
 /// Returns the boolean at positional index `n`, or `false` when missing or
 /// not a boolean.
 pub fn BoolAt(p:&Value, n:usize) -> bool {
+
 	M!(p |> Key(n) |> Flagged |> Or(false))
 }
 
 /// Returns the boolean at positional index `n`, or `true` when missing or not
 /// a boolean.
 pub fn BoolAtTrue(p:&Value, n:usize) -> bool {
+
 	M!(p |> Key(n) |> Flagged |> Or(true))
 }
 
@@ -81,21 +85,25 @@ pub fn I64AtOr(p:&Value, n:usize, default:i64) -> i64 { M!(Int(p, n, default)) }
 /// Returns the unsigned integer at positional index `n`, or `default` when
 /// missing or not a number.
 pub fn U64AtOr(p:&Value, n:usize, default:u64) -> u64 {
+
 	M!(p |> Key(n) |> Numbered |> Or(default))
 }
 
 /// Returns the string field `key`, or `""` when missing or not a string.
 pub fn ObjStr<'a>(p:&'a Value, key:&str) -> &'a str {
+
 	M!(p |> Key(key) |> Texted |> Or(""))
 }
 
 /// Returns a clone of the field `key`, or `Null` when missing.
 pub fn ObjVal(p:&Value, key:&str) -> Value {
+
 	M!(p |> Key(key) |> Clone |> Null)
 }
 
 /// Returns the boolean field `key`, or `false` when missing or not a boolean.
 pub fn ObjBool(p:&Value, key:&str) -> bool {
+
 	M!(p |> Key(key) |> Flagged |> Or(false))
 }
 
@@ -106,6 +114,7 @@ pub fn ObjF64(p:&Value, key:&str) -> Option<f64> { M!(Option_Float(p, key)) }
 /// Returns the string at object field `key` when the input is an object,
 /// otherwise at positional index `n`; `""` when missing.
 pub fn StrObjOrPos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
+
 	match p.as_object() {
 		Some(obj) => {
 			M!(obj |> Key(key) |> Texted |> Or(""))
@@ -121,12 +130,14 @@ pub fn StrObjOrPos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 /// Handles callers that always wrap in an array versus those that send the
 /// value directly.
 pub fn ArrayUnwrap(p:&Value) -> Value {
+
 	if p.is_array() { M!(p |> Key(0) |> Clone |> Null) } else { p.clone() }
 }
 
 /// Extracts a URI parameter that may arrive as `[uri]`, `{uri: ...}`, or
 /// bare; returns the input when no `uri` key is present.
 pub fn URIFromParams(p:&Value) -> Value {
+
 	if p.is_array() {
 		M!(p |> Key(0) |> Clone |> Null)
 	} else {
@@ -137,6 +148,7 @@ pub fn URIFromParams(p:&Value) -> Value {
 /// Returns the value unchanged when it is a JSON array; wraps any other value
 /// in a one-element array.
 pub fn EnsureArray(p:&Value) -> Value {
+
 	if p.is_array() { p.clone() } else { json!([p.clone()]) }
 }
 
@@ -145,5 +157,6 @@ pub fn EnsureArray(p:&Value) -> Value {
 /// A literal `file://` strip left `/C:/...` on Windows, which no file API
 /// accepts; `Url::to_file_path` decodes the drive form and percent escapes.
 pub fn StripFileURI(input:&str) -> std::path::PathBuf {
+
 	crate::IPC::URIComponents::FromFilePath::ToPath(input)
 }

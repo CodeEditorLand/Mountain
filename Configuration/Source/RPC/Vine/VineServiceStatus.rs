@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 /// Vine gRPC service connection status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// The service is connected.
 	Connected,
 

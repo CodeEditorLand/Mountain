@@ -30,6 +30,7 @@ use crate::Binary::Build::{
 pub fn dns_get_health_status(
 	dns_port:State<DNSPort>,
 ) -> Result<DNSHealthStatus, String> {
+
 	if dns_port.0 == 0 {
 		return Ok(DNSHealthStatus {
 			forward_status:"inactive".to_string(),

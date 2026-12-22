@@ -35,6 +35,7 @@ static DarkModeCache:OnceLock<bool> = OnceLock::new();
 
 /// Returns the cached dark-mode flag and the current high-contrast flag.
 pub async fn Fn() -> Result<Value, String> {
+
 	Ok(
 		json!({ "dark": (*DarkModeCache.get_or_init(DetectDarkMode)), "highContrast": ({
 		#[cfg(target_os = "windows")]
@@ -90,6 +91,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 /// Detects the platform dark-mode preference; runs once per process.
 fn DetectDarkMode() -> bool {
+
 	// runs once then cached via OnceLock
 	#[cfg(target_os = "macos")]
 	{
@@ -111,9 +113,11 @@ fn DetectDarkMode() -> bool {
 		std::process::Command::new("reg")
 			.args([
 				"query",
+
 				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
 				 Personalize",
 				"/v",
+
 				"AppsUseLightTheme",
 			])
 			.output()
@@ -134,6 +138,7 @@ fn DetectDarkMode() -> bool {
 			.ok()
 			.map(|O| String::from_utf8_lossy(&O.stdout).contains("dark"))
 			.unwrap_or(false)
+
 		{
 			return true;
 		}
@@ -148,6 +153,7 @@ fn DetectDarkMode() -> bool {
 					.contains("dark")
 			})
 			.unwrap_or(false)
+
 		{
 			return true;
 		}
@@ -156,6 +162,7 @@ fn DetectDarkMode() -> bool {
 			.ok()
 			.map(|V| V.to_lowercase().contains("dark"))
 			.unwrap_or(false)
+
 		{
 			return true;
 		}

@@ -20,6 +20,7 @@ use super::Step;
 
 /// The dispatcher's steps, in source order.
 pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
+
 	let Function = M!(Take_Some_Or(super::Function::Fn(Source, "Fn"), Each, {
 		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
 	}));
@@ -47,6 +48,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
 			Err(Each) => {
 				return Err(vec![format!(
 					"`{}` body: {Each}",
+
 					if Declining { "TryDeclining!" } else { "Try!" }
 				)]);
 			},

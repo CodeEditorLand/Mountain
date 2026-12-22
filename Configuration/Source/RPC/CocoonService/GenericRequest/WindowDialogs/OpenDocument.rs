@@ -5,18 +5,25 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   emits `sky://editor/openDocument` with `{uri, viewColumn}` and replies `{
 //!   "success": true }`.
+//! - `MUST` accept the object shape `{uri, viewColumn}` and the positional
+//!   shape `[uri, viewColumn]` (mechanism: `Parameters::Uri_At` /
+//!   `Parameters::At`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"editor.openDocument: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - A missing `uri` defaults to `""` (mechanism: `Text_Nested`).
+//! - A missing `uri` defaults to `""` (mechanism: `Text_Nested` /
+//!   `Parameters::Uri_At`).
 //! - A missing or non-integer `viewColumn` is sent as JSON `null` (mechanism:
 //!   `Signed`).
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -29,10 +36,26 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
+	let Positional = Params.is_array();
+
+	let URI = match Positional {
+		true => super::super::Parameters::Uri_At(&Params, 0),
+
+		false => M!(Text_Nested(Params, "uri")).to_string(),
+	};
+
+	let ViewColumn = match Positional {
+		true => super::super::Parameters::At(&Params, "viewColumn", 1)
+			.and_then(Value::as_i64),
+
+		false => M!(Signed(Params, "viewColumn")),
+	};
+
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
 
-		json!({ "uri": M!(Text_Nested(Params, "uri")).to_string(), "viewColumn": M!(Signed(Params, "viewColumn")) }),
+		json!({ "uri": URI, "viewColumn": ViewColumn }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

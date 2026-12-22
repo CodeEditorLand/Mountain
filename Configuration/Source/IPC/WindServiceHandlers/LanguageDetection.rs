@@ -26,6 +26,7 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"languageDetection:detectLanguage" => {
 			Some(Store::Discard::Ack(Store::Discard::Reason::New(
@@ -51,6 +52,7 @@ mod Test {
 			Route("languageDetection:detectLanguage", &[json!("hello")])
 				.expect("detect arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -58,6 +60,7 @@ mod Test {
 			Route("languageDetection:provideLanguageDetectionHints", &[])
 				.expect("hints arm")
 				.unwrap(),
+
 			json!({ "fileExtensions": { "extensions": [] } })
 		);
 

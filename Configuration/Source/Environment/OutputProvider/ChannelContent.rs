@@ -28,8 +28,11 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -50,9 +53,12 @@ pub(super) async fn AppendToChannel(
 
 	value:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Appending to channel: '{}'",
+
 		channel_identifier
 	);
 
@@ -67,8 +73,11 @@ pub(super) async fn AppendToChannel(
 
 	AppendToChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		&value,
+
 		|Event, Payload| {
 			env.ApplicationHandle
 				.emit(Event, Payload)
@@ -85,16 +94,22 @@ pub(super) async fn ReplaceChannelContent(
 
 	value:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Replacing content of channel: '{}'",
+
 		channel_identifier
 	);
 
 	ReplaceChannel(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		&value,
+
 		|Event, Payload| {
 			env.ApplicationHandle
 				.emit(Event, Payload)
@@ -109,15 +124,20 @@ pub(super) async fn ClearChannel(
 
 	channel_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Clearing channel: '{}'",
+
 		channel_identifier
 	);
 
 	ClearChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		|Event, Payload| {
 			env.ApplicationHandle
 				.emit(Event, Payload)
@@ -138,6 +158,7 @@ fn AppendToChannel_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	match Channels.update(ChannelIdentifier, |_, ChannelState| {
 		// Enforce total buffer size limit of 10MB per channel to
 		// prevent unbounded memory growth from excessive output
@@ -182,7 +203,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for append.",
+
 		ChannelIdentifier
 	);
 
@@ -201,6 +224,7 @@ fn ReplaceChannel<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.Buffer = Value.to_string();
@@ -223,7 +247,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for replace.",
+
 		ChannelIdentifier
 	);
 
@@ -240,6 +266,7 @@ fn ClearChannel_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.Buffer.clear();
@@ -263,7 +290,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for clear.",
+
 		ChannelIdentifier
 	);
 
@@ -275,6 +304,7 @@ mod Test {
 	use std::time::Duration;
 
 	use bbtree::BBTreeMap;
+
 	use serde_json::Value;
 
 	use super::{
@@ -283,6 +313,7 @@ mod Test {
 		ClearChannel_With,
 		ReplaceChannel,
 	};
+
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
@@ -295,6 +326,7 @@ mod Test {
 
 		let _ = Channels.insert(
 			"build".to_string(),
+
 			OutputChannelStateDTO {
 				Buffer:Buffer.to_string(),
 				..Default::default()
@@ -321,8 +353,11 @@ mod Test {
 
 			let Result = AppendToChannel_With(
 				&Channels,
+
 				"build",
+
 				"hello",
+
 				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
@@ -342,6 +377,7 @@ mod Test {
 
 		assert_eq!(
 			Observer.read("build", |_, State| State.Buffer.clone()),
+
 			Some("hello".to_string())
 		);
 	}
@@ -360,8 +396,11 @@ mod Test {
 
 			let Result = ReplaceChannel(
 				&Channels,
+
 				"build",
+
 				"fresh",
+
 				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
@@ -381,6 +420,7 @@ mod Test {
 
 		assert_eq!(
 			Observer.read("build", |_, State| State.Buffer.clone()),
+
 			Some("fresh".to_string())
 		);
 	}
@@ -399,7 +439,9 @@ mod Test {
 
 			let Result = ClearChannel_With(
 				&Channels,
+
 				"build",
+
 				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 

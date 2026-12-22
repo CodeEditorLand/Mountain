@@ -35,6 +35,7 @@ pub async fn mountain_start_ipc_status_reporting(
 
 	interval_seconds:u64,
 ) -> Result<serde_json::Value, String> {
+
 	dev_log!("lifecycle", "Tauri command: start_ipc_status_reporting");
 
 	match app_handle.try_state::<Reporter>() {

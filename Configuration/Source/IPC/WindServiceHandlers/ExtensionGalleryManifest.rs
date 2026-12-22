@@ -26,6 +26,7 @@ use serde_json::Value;
 
 /// The process-local extension gallery manifest.
 fn Manifest() -> &'static Mutex<Option<Value>> {
+
 	static Store:OnceLock<Mutex<Option<Value>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(None))
@@ -35,6 +36,7 @@ fn Manifest() -> &'static Mutex<Option<Value>> {
 /// (the file the workbench loads as its product configuration; the source copy
 /// lives at `Sky/Public/product.json`).
 fn Product_Gallery_Manifest() -> Option<Value> {
+
 	let Root =
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()?;
 
@@ -54,6 +56,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"extensionGalleryManifest:setExtensionGalleryManifest" => {
 			let Provided = match Arguments.first() {
@@ -99,6 +102,7 @@ mod Test {
 		assert!(
 			Route(
 				"extensionGalleryManifest:setExtensionGalleryManifest",
+
 				&[json!({ "gallery": "https://example.invalid" })]
 			)
 			.expect("set arm")
@@ -107,6 +111,7 @@ mod Test {
 
 		assert_eq!(
 			Manifest().lock().unwrap().as_ref().unwrap()["gallery"],
+
 			"https://example.invalid"
 		);
 

@@ -24,6 +24,7 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"extensionTipsService:getImportantExecutableBasedTips"
 		| "extensionTipsService:getOtherExecutableBasedTips"
@@ -45,15 +46,20 @@ mod Test {
 	fn ExtensionTipsService_Reports_No_Tips() {
 		for Method in [
 			"getImportantExecutableBasedTips",
+
 			"getOtherExecutableBasedTips",
+
 			"getAllWorkSpacesTips",
+
 			"getConfigBasedTips",
+
 			"getImportantExecutableBasedTipsForExecutable",
 		] {
 			assert_eq!(
 				Route(&format!("extensionTipsService:{Method}"), &[])
 					.expect("tips arm")
 					.unwrap(),
+
 				json!([])
 			);
 		}

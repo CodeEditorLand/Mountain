@@ -5,17 +5,23 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   emits `sky://statusbar/update` with `{id, text}` and replies `{ "success":
 //!   true }`.
+//! - `MUST` accept the object shape `{itemId, text}` and the positional shape
+//!   `[itemId, text]` (mechanism: `Parameters::Text`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"statusbar.setText: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Missing `itemId` or `text` defaults to `""` (mechanism: `Or`).
+//! - Missing `itemId` or `text` defaults to `""` (mechanism:
+//!   `Parameters::Text`).
 //! - Delivery only: does not check that the item exists.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -28,9 +34,14 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
+	let ItemID = super::super::Parameters::Text(&Params, "itemId", 0);
+
+	let Text = super::super::Parameters::Text(&Params, "text", 1);
+
 	match Environment
 		.ApplicationHandle
-		.emit("sky://statusbar/update", json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic), "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }))
+		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": Text }))
 
 	{
 		Ok(()) => {

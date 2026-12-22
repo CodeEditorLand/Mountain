@@ -30,13 +30,16 @@
 use std::sync::OnceLock;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::Value;
+
 use sha2::{Digest, Sha256};
 
 use crate::dev_log;
 
 /// HMAC-SHA256 over `Value` with `Key` (RFC 2104, SHA-256 block size 64).
 fn Hmac_Sha256(Key:&[u8], Value:&[u8]) -> [u8; 32] {
+
 	let KeyBlock = if Key.len() > 64 {
 		let Digest = Sha256::digest(Key);
 
@@ -86,6 +89,7 @@ fn Hmac_Sha256(Key:&[u8], Value:&[u8]) -> [u8; 32] {
 
 /// Constant-time byte comparison.
 fn Constant_Time_Equal(Left:&[u8], Right:&[u8]) -> bool {
+
 	if Left.len() != Right.len() {
 		return false;
 	}
@@ -95,13 +99,16 @@ fn Constant_Time_Equal(Left:&[u8], Right:&[u8]) -> bool {
 
 /// Signs `Value` with `Key`, returning standard base64.
 pub fn Sign_With(Key:&[u8], Value:&str) -> String {
+
 	STANDARD.encode(Hmac_Sha256(Key, Value.as_bytes()))
 }
 
 /// Verifies `Signature` against `Value` under `Key`, in either argument order.
 pub fn Validate_With(Key:&[u8], Value:&str, Signature:&str) -> bool {
+
 	if Constant_Time_Equal(
 		Sign_With(Key, Value).as_bytes(),
+
 		Signature.as_bytes(),
 	) {
 		return true;
@@ -114,11 +121,13 @@ pub fn Validate_With(Key:&[u8], Value:&str, Signature:&str) -> bool {
 
 /// Appends `Nonce` to `Value` as `"<value>:<nonce>"`.
 pub fn New_Message_With(Value:&str, Nonce:&str) -> String {
+
 	format!("{}:{}", Value, Nonce)
 }
 
 /// Reads or creates the profile signing key.
 pub fn Key() -> &'static Vec<u8> {
+
 	static SigningKey:OnceLock<Vec<u8>> = OnceLock::new();
 
 	SigningKey.get_or_init(|| {
@@ -136,13 +145,16 @@ pub fn Key() -> &'static Vec<u8> {
 			let Generated:[u8; 32] = rand::random();
 
 			if std::fs::create_dir_all(&Directory).is_ok()
+
 				&& std::fs::write(&Path, Generated).is_ok()
+
 			{
 				return Generated.to_vec();
 			}
 
 			dev_log!(
 				"ipc",
+
 				"warn: [Sign] could not persist signing key at {}; using an \
 				 ephemeral key",
 				Path.display()
@@ -161,6 +173,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	let Method = Command.trim_start_matches("sign:");
 
 	match Method {
@@ -225,10 +238,14 @@ mod Test {
 
 		assert_eq!(
 			Rfc,
+
 			STANDARD.encode([
 				0x5B, 0xDC, 0xC1, 0x46, 0xBF, 0x60, 0x75, 0x4E, 0x6A, 0x04,
+
 				0x24, 0x26, 0x08, 0x95, 0x75, 0xC7, 0x5A, 0x00, 0x3F, 0x08,
+
 				0x9D, 0x27, 0x39, 0x83, 0x9D, 0xEC, 0x58, 0xB9, 0x64, 0xEC,
+
 				0x38, 0x43,
 			])
 		);
@@ -257,16 +274,19 @@ mod Test {
 			Route("sign:validate", &[json!("payload"), Signed.clone()])
 				.expect("validate arm")
 				.expect("validate ok"),
+
 			json!(true)
 		);
 
 		assert_eq!(
 			Route(
 				"sign:validate",
+
 				&[json!("payload"), json!("not-a-signature")],
 			)
 			.expect("validate arm")
 			.expect("validate ok"),
+
 			json!(false)
 		);
 

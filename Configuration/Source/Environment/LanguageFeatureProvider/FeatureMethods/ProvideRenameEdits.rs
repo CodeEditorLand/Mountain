@@ -21,7 +21,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 /// Provides workspace edits for renaming a symbol through the matching `Rename`
@@ -39,13 +41,19 @@ pub(crate) async fn Fn(
 
 	new_name:String,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	super::Forward::Request(
 		Environment,
+
 		ProviderType::Enum::Rename,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			json!(position_dto),
+
 			json!(new_name),
 		],
 	)

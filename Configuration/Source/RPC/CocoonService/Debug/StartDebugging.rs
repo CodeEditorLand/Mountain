@@ -3,35 +3,36 @@
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<StartDebuggingResponse>,
-//!   Status>`: logs the debug type, mints a `debug-<n>` session id, emits
-//!   `sky://debug/start` with the optional configuration (`name`, `request`,
-//!   `type`), debug type and session id, and returns `success: true`.
-//! - `MUST` allocate each session id from the atomic monotonic counter
-//!   `NextDebugSessionID` (`fetch_add(1, Relaxed)`), so two calls never share
-//!   an id.
-//! - Refuses an emit failure with `Status::internal("debug.start: ...")`
-//!   (mechanism: `match` on `emit`).
+//!   Status>`: builds a debug configuration from the request, calls
+//!   `Common::Debug::Trait::StartDebugging` on the environment (which resolves
+//!   the adapter descriptor, spawns or connects the DAP adapter and registers
+//!   the session), emits `sky://debug/start` with the returned session id,
+//!   debug type and configuration, and returns `success: true`.
+//! - `MUST` return the provider's session id in the `sky://debug/start`
+//!   payload; the provider owns session identity (`Uuid::new_v4()`).
+//! - Refuses a provider failure with `Status::internal("debug.start: ...")`
+//!   and an emit failure with the same prefix (mechanism: `match` on
+//!   `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not persist, track or stop the session; the emitted event is the only
-//!   record.
-//! - Does not roll back the session id when the emit fails.
-//!
-//! Implementation detail: `NextDebugSessionID` is read by `Fn` alone, so it
-//! lives here rather than at its own address.
-use std::sync::atomic::{AtomicU64, Ordering};
+//! - The typed RPC is not part of the current `Vine.CocoonService` service
+//!   definition (the generic `ProcessMountainRequest` lane replaced per-method
+//!   RPCs); the handler is kept complete for a future service re-exposure.
+//! - Does not await the adapter's `initialize` response; the session is
+//!   registered as soon as the adapter process/pipe is connected.
+//! - Does not roll back a session when the `sky://debug/start` emit fails.
+use Common::Debug::Trait as _;
 
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{StartDebuggingRequest, StartDebuggingResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
-
-/// Monotonic counter for debug session identifiers. Process-unique even
-/// when multiple sessions start within the same millisecond.
-static NextDebugSessionID:AtomicU64 = AtomicU64::new(1);
 
 /// Starts a debug session, logging its type and emitting `sky://debug/start`.
 ///
@@ -43,23 +44,57 @@ pub async fn Fn(
 
 	Request:StartDebuggingRequest,
 ) -> Result<Response<StartDebuggingResponse>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] start_debugging: type={}",
+
 		Request.debug_type
 	);
+
+	let Configuration = match Request.configuration.as_ref() {
+		Some(Configuration) => json!({
+			"name": Configuration.name,
+			"options": Configuration.options,
+			"request": Configuration.request,
+			"type": if Configuration.r#type.is_empty() {
+				Request.debug_type.clone()
+			} else {
+				Configuration.r#type.clone()
+			},
+		}),
+
+		None => json!({ "type": Request.debug_type.clone() }),
+	};
+
+	let SessionID = match Service
+		.Environment
+		.StartDebugging(None, Configuration.clone())
+		.await
+	{
+		Ok(SessionID) => SessionID,
+
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+
+				"warn: [CocoonService] start_debugging failed: {}",
+
+				Error
+			);
+
+			return Err(Status::internal(format!("debug.start: {}", Error)));
+		},
+	};
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://debug/start",
 
 		json!({
-			"configuration": Request.configuration.as_ref().map(|C| json!({
-				"name": C.name,
-				"request": C.request,
-				"type": C.r#type,
-			})),
+			"configuration": Configuration,
 			"debugType": Request.debug_type,
-			"sessionId": format!("debug-{}", NextDebugSessionID.fetch_add(1, Ordering::Relaxed)),
+			"sessionId": SessionID,
 		}),
 	) {
 		Ok(()) => Ok(Response::new(StartDebuggingResponse { success:true })),

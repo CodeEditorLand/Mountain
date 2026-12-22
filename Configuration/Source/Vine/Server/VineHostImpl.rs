@@ -21,7 +21,9 @@
 use std::{collections::HashMap, sync::Arc};
 
 use Common::SourceControlManagement::DTO::Resource;
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Emitter};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -29,16 +31,19 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// Satisfies `Vine::Host::RendererEmitter` by forwarding events to a
 /// Tauri `AppHandle`.
 pub struct TauriRendererEmitter {
+
 	/// The Tauri handle used for every emitted event.
 	Handle:AppHandle,
 }
 
 impl TauriRendererEmitter {
+
 	/// Creates a new `TauriRendererEmitter` wrapping the given `AppHandle`.
 	pub fn New(Handle:AppHandle) -> Self { Self { Handle } }
 }
 
 impl Vine::Host::RendererEmitter for TauriRendererEmitter {
+
 	/// Emits an event on the given Tauri channel with the provided payload.
 	fn Emit(&self, Channel:&str, Payload:Value) {
 		let _ = self.Handle.emit(Channel, Payload);
@@ -55,6 +60,7 @@ pub fn UpdateSCMGroupMarkers(
 
 	ResourceStates:&Value,
 ) {
+
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	match ResourceStates.as_array() {
@@ -94,7 +100,9 @@ pub fn UpdateSCMGroupMarkers(
 		.SourceControlManagementResources
 		.update_or_insert(
 			u64::from(SCMHandle),
+
 			HashMap::new(),
+
 			|_, GroupsForProvider, _| {
 				GroupsForProvider.insert(GroupID.to_string(), DTOList);
 			},

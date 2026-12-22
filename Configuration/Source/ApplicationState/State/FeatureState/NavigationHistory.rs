@@ -36,6 +36,7 @@ use crate::dev_log;
 
 /// The history entries and the active cursor, read and moved together.
 struct History {
+
 	/// The ordered list of visited URIs (oldest first).
 	Stack:Vec<String>,
 
@@ -49,14 +50,17 @@ struct History {
 /// Pushing a new entry truncates forward history.
 #[derive(Clone)]
 pub struct NavigationHistoryState {
+
 	/// The stack and its cursor under one lock.
 	Inner:Arc<Mutex<History>>,
 }
 
 impl Default for NavigationHistoryState {
+
 	fn default() -> Self {
 		dev_log!(
 			"history",
+
 			"[NavigationHistoryState] Initializing default navigation history \
 			 state..."
 		);
@@ -68,6 +72,7 @@ impl Default for NavigationHistoryState {
 }
 
 impl NavigationHistoryState {
+
 	/// Returns `true` if there is a previous location to navigate to.
 	pub fn CanGoBack(&self) -> bool {
 		let History = self.Inner.lock();
@@ -99,8 +104,11 @@ impl NavigationHistoryState {
 
 		dev_log!(
 			"history",
+
 			"[NavigationHistoryState] GoBack → index={} uri={:?}",
+
 			Index,
+
 			URI
 		);
 
@@ -114,7 +122,9 @@ impl NavigationHistoryState {
 			let mut History = self.Inner.lock();
 
 			if History.Stack.is_empty()
+
 				|| History.Index + 1 >= History.Stack.len()
+
 			{
 				return None;
 			}
@@ -126,8 +136,11 @@ impl NavigationHistoryState {
 
 		dev_log!(
 			"history",
+
 			"[NavigationHistoryState] GoForward → index={} uri={:?}",
+
 			Index,
+
 			URI
 		);
 
@@ -154,8 +167,11 @@ impl NavigationHistoryState {
 
 		dev_log!(
 			"history",
+
 			"[NavigationHistoryState] Push uri={} index={}",
+
 			URI,
+
 			Index
 		);
 	}
@@ -218,6 +234,7 @@ mod Test {
 
 		assert_eq!(
 			State.GetStack(),
+
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 

@@ -14,8 +14,11 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Common::LanguageFeature::Registry::Trait as _;
+
 use Vine::Generated::{
 	ProvideTypeHierarchyRequest,
 	ProvideTypeHierarchyResponse,
@@ -33,6 +36,7 @@ pub async fn Fn(
 
 	Request:ProvideTypeHierarchyRequest,
 ) -> Result<Response<ProvideTypeHierarchyResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing type hierarchy subtypes");
 
 	let Forward = Service.Environment.ProvideTypeHierarchySubtypes(json!({
@@ -59,6 +63,7 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"type hierarchy subtypes failed: {}",
+
 				Error
 			)))
 		},

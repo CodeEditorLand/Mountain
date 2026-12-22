@@ -29,6 +29,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{
@@ -51,9 +52,12 @@ pub async fn GetSCMRepositoryStatus(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"reading repository status for provider: {}",
+
 		ProviderIdentifier
 	);
 
@@ -79,8 +83,11 @@ pub async fn GetSCMRepositoryStatus(
 
 	let CountArgs:Vec<String> = vec![
 		"rev-list".into(),
+
 		"--left-right".into(),
+
 		"--count".into(),
+
 		"@{upstream}...HEAD".into(),
 	];
 
@@ -94,6 +101,7 @@ pub async fn GetSCMRepositoryStatus(
 						.next()
 						.and_then(|Each| Each.parse::<u64>().ok())
 						.unwrap_or(0),
+
 					Field
 						.next()
 						.and_then(|Each| Each.parse::<u64>().ok())

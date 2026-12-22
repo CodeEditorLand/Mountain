@@ -50,6 +50,7 @@ use crate::{
 /// One lock's worth of workspace state: the folder list, configuration path,
 /// window state and active document URI are read and written together.
 struct Workspace {
+
 	/// Currently open workspace folders.
 	WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
 
@@ -66,6 +67,7 @@ struct Workspace {
 /// Workspace state containing all workspace-related fields.
 #[derive(Clone)]
 pub struct State {
+
 	/// Workspace record behind one mutex.
 	Inner:Arc<Mutex<Workspace>>,
 
@@ -74,11 +76,13 @@ pub struct State {
 }
 
 impl Default for State {
+
 	/// Creates empty workspace state: no folders, no configuration path,
 	/// untrusted, default window state and no active document.
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Initializing default workspace state..."
 		);
 
@@ -99,6 +103,7 @@ impl Default for State {
 }
 
 impl State {
+
 	/// Gets the current workspace trust status.
 	pub fn GetTrustStatus(&self) -> bool {
 		self.IsTrusted.load(AtomicOrdering::Relaxed)
@@ -110,7 +115,9 @@ impl State {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Trust status set to: {}",
+
 			trusted
 		);
 	}
@@ -126,7 +133,9 @@ impl State {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Configuration path updated to: {:?}",
+
 			path
 		);
 	}
@@ -142,7 +151,9 @@ impl State {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Active document URI updated to: {:?}",
+
 			uri
 		);
 	}
@@ -160,7 +171,9 @@ impl State {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Workspace folders updated ({} folders)",
+
 			guard.WorkSpaceFolders.len()
 		);
 	}
@@ -204,9 +217,13 @@ impl State {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
+
 			guard.WorkSpaceFolders.len(),
+
 			Added.len(),
+
 			Removed.len()
 		);
 

@@ -22,14 +22,18 @@
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
+
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+
 use Common::IPC::SkyEvent;
 
 use crate::dev_log;
 
 /// State of the tree-view emit batcher: the sender to the flusher task.
 struct TreeViewChannel {
+
 	/// Channel carrying each `(AppHandle, Value)` emit request.
 	Sender:UnboundedSender<(AppHandle, Value)>,
 }
@@ -39,6 +43,7 @@ static Channel:OnceLock<TreeViewChannel> = OnceLock::new();
 
 /// Returns the batched sender, spawning the flusher task on first call.
 fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
+
 	Channel.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<(AppHandle, Value)>();
 
@@ -75,17 +80,24 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 					Ok(()) => {
 						dev_log!(
 							"sky-emit",
+
 							"[SkyEmit] ok channel={} batch={}",
+
 							Event_Name,
+
 							Count
 						)
 					},
 					Err(E) => {
 						dev_log!(
 							"sky-emit",
+
 							"[SkyEmit] fail channel={} batch={} error={}",
+
 							Event_Name,
+
 							Count,
+
 							E
 						)
 					},
@@ -99,6 +111,7 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 
 /// Enqueues one tree-view create payload for the next batched emit.
 pub fn Fn(Handle:&AppHandle, Payload:Value) {
+
 	let Ch = GetOrInitChannel(Handle);
 
 	let _ = Ch.Sender.send((Handle.clone(), Payload));

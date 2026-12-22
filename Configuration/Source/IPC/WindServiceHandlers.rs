@@ -216,10 +216,14 @@ pub async fn mountain_ipc_invoke(
 
 	Arguments:Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
+
 	DispatchMatch::mountain_ipc_invoke(
 		ApplicationHandle,
+
 		command,
+
 		Arguments,
+
 		None,
 	)
 	.await
@@ -244,10 +248,14 @@ pub async fn mountain_ipc_invoke_correlated(
 
 	CorrelationID:Option<String>,
 ) -> Result<serde_json::Value, String> {
+
 	DispatchMatch::mountain_ipc_invoke(
 		ApplicationHandle,
+
 		command,
+
 		Arguments,
+
 		CorrelationID,
 	)
 	.await
@@ -262,5 +270,6 @@ pub async fn mountain_ipc_invoke_correlated(
 pub fn register_wind_ipc_handlers(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {
+
 	DispatchMatch::register_wind_ipc_handlers(ApplicationHandle)
 }

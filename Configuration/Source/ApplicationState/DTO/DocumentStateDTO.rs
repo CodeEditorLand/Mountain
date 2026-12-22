@@ -36,15 +36,20 @@
 //! helpers used only by `ApplyChanges`.
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{
 	ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	dev_log,
 };
+
 use super::{
 	RPCModelContentChangeDTO::RPCModelContentChangeDTO,
 	RPCRangeDTO::RPCRangeDTO,
@@ -63,6 +68,7 @@ const MaxLanguageIDLength:usize = 128;
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentStateDTO {
+
 	/// The unique resource identifier for this document.
 	#[serde(rename = "uri", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -94,6 +100,7 @@ pub struct DocumentStateDTO {
 /// The outcome of applying a set of changes to a document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApplyOutcome {
+
 	/// The changes were newer than the stored version and have been applied.
 	Applied,
 
@@ -102,12 +109,14 @@ pub enum ApplyOutcome {
 }
 
 impl ApplyOutcome {
+
 	/// Whether a change with this outcome should be forwarded to Cocoon.
 	/// A stale change carries no new content, so nothing is sent.
 	pub fn ShouldNotify(&self) -> bool { matches!(self, Self::Applied) }
 }
 
 impl DocumentStateDTO {
+
 	/// Creates a new `DocumentStateDTO` from its initial content with
 	/// validation.
 	///
@@ -140,6 +149,7 @@ impl DocumentStateDTO {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:format!(
 					"Language identifier exceeds maximum length of {} bytes",
+
 					MaxLanguageIDLength
 				),
 			});
@@ -153,6 +163,7 @@ impl DocumentStateDTO {
 				ArgumentName:"Content".into(),
 				Reason:format!(
 					"Document exceeds maximum line count of {}",
+
 					MaxDocumentLines
 				),
 			});
@@ -165,7 +176,9 @@ impl DocumentStateDTO {
 					ArgumentName:"Content".into(),
 					Reason:format!(
 						"Line {} exceeds maximum length of {} bytes",
+
 						Index + 1,
+
 						MaxLineLength
 					),
 				});
@@ -273,8 +286,11 @@ impl DocumentStateDTO {
 			Ok(RPCChange) => {
 				dev_log!(
 					"model",
+
 					"applying {} delta change(s) to document {}",
+
 					RPCChange.len(),
+
 					self.URI
 				);
 
@@ -340,6 +356,7 @@ fn ApplyDeltaChanges(
 
 	RPCChange:&[RPCModelContentChangeDTO],
 ) -> Vec<String> {
+
 	// If no changes, return original lines without touching the text.
 	if RPCChange.is_empty() {
 		return Lines.to_vec();
@@ -350,7 +367,9 @@ fn ApplyDeltaChanges(
 	let IsLineLocal = RPCChange.iter().all(|Change| {
 		Change.Range.StartLineNumber == Change.Range.EndLineNumber
 			&& Change.Range.StartLineNumber < Lines.len()
+
 			&& !Change.Text.contains('\n')
+
 			&& !Change.Text.contains('\r')
 	});
 
@@ -374,15 +393,21 @@ fn ApplyDeltaChanges(
 		// Convert (line, column) to byte offset
 		let StartOffset = PositionToOffset(
 			&ResultText,
+
 			EOL,
+
 			&Change.Range.StartLineNumber,
+
 			&Change.Range.StartColumn,
 		);
 
 		let EndOffset = PositionToOffset(
 			&ResultText,
+
 			EOL,
+
 			&Change.Range.EndLineNumber,
+
 			&Change.Range.EndColumn,
 		);
 
@@ -390,10 +415,13 @@ fn ApplyDeltaChanges(
 		if StartOffset > EndOffset {
 			dev_log!(
 				"model",
+
 				"error: invalid range: start ({}) > end ({}) for text length \
 				 {}",
 				StartOffset,
+
 				EndOffset,
+
 				ResultText.len()
 			);
 
@@ -405,10 +433,13 @@ fn ApplyDeltaChanges(
 		if StartOffset > TextLength || EndOffset > TextLength {
 			dev_log!(
 				"model",
+
 				"error: out of bounds: start ({}) or end ({}) exceeds text \
 				 length {}",
 				StartOffset,
+
 				EndOffset,
+
 				TextLength
 			);
 
@@ -422,7 +453,9 @@ fn ApplyDeltaChanges(
 		ResultText = String::from_utf8_lossy(
 			&[
 				&OldText[..StartOffset],
+
 				Change.Text.as_bytes(),
+
 				&OldText[EndOffset..],
 			]
 			.concat(),
@@ -443,6 +476,7 @@ fn ApplyLineLocalChanges(
 
 	RPCChange:&[RPCModelContentChangeDTO],
 ) -> Vec<String> {
+
 	let mut Result = Lines.to_vec();
 
 	let mut ByLine:BBTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
@@ -465,11 +499,15 @@ fn ApplyLineLocalChanges(
 			if Start > End || End > Line.len() {
 				dev_log!(
 					"model",
+
 					"error: invalid line-local range on line {}: start ({}) > \
 					 end ({}) or beyond line length {}",
 					LineNumber,
+
 					Start,
+
 					End,
+
 					Line.len()
 				);
 
@@ -485,6 +523,7 @@ fn ApplyLineLocalChanges(
 
 /// Converts a 0-based character column into a byte offset within one line.
 fn CharColumnToByteOffset(Line:&str, Column:usize) -> usize {
+
 	Line.char_indices().nth(Column).map_or(Line.len(), |(Offset, _)| Offset)
 }
 
@@ -500,6 +539,7 @@ fn PositionToOffset(
 
 	Column:&usize,
 ) -> usize {
+
 	let Lines:Vec<&str> = Text.split(EOL).collect();
 
 	let EOLLength = EOL.len();
@@ -525,6 +565,7 @@ fn PositionToOffset(
 /// Returns negative if a comes before b, zero if equal, positive if a comes
 /// after b.
 fn CMP_Range_Position(A:&RPCRangeDTO, B:&RPCRangeDTO) -> std::cmp::Ordering {
+
 	A.StartLineNumber
 		.cmp(&B.StartLineNumber)
 		.then_with(|| A.StartColumn.cmp(&B.StartColumn))
@@ -542,7 +583,9 @@ mod Test {
 	fn stale_change_is_stale_and_not_notified() {
 		let mut Document = DocumentStateDTO::Create(
 			Url::parse("file:///test/stale.txt").unwrap(),
+
 			None,
+
 			"alpha\nbeta".to_string(),
 		)
 		.unwrap();
@@ -567,7 +610,9 @@ mod Test {
 	fn document_state_tracks_dirty_state_from_change_flags() {
 		let mut Document = DocumentStateDTO::Create(
 			Url::parse("file:///test/dirty.txt").unwrap(),
+
 			None,
+
 			"alpha".to_string(),
 		)
 		.unwrap();
@@ -576,6 +621,7 @@ mod Test {
 
 		assert_eq!(
 			Document.ApplyChanges(2, &json!("alpha"), false).unwrap(),
+
 			ApplyOutcome::Applied
 		);
 
@@ -583,6 +629,7 @@ mod Test {
 
 		assert_eq!(
 			Document.ApplyChanges(3, &json!("alpha beta"), true).unwrap(),
+
 			ApplyOutcome::Applied
 		);
 
@@ -590,6 +637,7 @@ mod Test {
 
 		assert_eq!(
 			Document.ApplyChanges(4, &json!("alpha"), false).unwrap(),
+
 			ApplyOutcome::Applied
 		);
 
@@ -602,7 +650,9 @@ mod Test {
 	fn delta_changes_apply_line_local_and_multiline() {
 		let mut Document = DocumentStateDTO::Create(
 			Url::parse("file:///test/delta.txt").unwrap(),
+
 			None,
+
 			"alpha\nbeta\ngamma".to_string(),
 		)
 		.unwrap();
@@ -611,6 +661,7 @@ mod Test {
 			Document
 				.ApplyChanges(
 					2,
+
 					&json!([{
 						"range": {
 							"endColumn": 4,
@@ -620,9 +671,11 @@ mod Test {
 						},
 						"text": "BETA"
 					}]),
+
 					true
 				)
 				.unwrap(),
+
 			ApplyOutcome::Applied
 		);
 
@@ -632,6 +685,7 @@ mod Test {
 			Document
 				.ApplyChanges(
 					3,
+
 					&json!([{
 						"range": {
 							"endColumn": 4,
@@ -641,9 +695,11 @@ mod Test {
 						},
 						"text": "\nX"
 					}]),
+
 					true
 				)
 				.unwrap(),
+
 			ApplyOutcome::Applied
 		);
 

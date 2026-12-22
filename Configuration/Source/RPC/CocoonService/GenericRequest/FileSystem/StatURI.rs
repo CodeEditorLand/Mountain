@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: returns
-//!   `{is_directory, is_file, mtime, size, type}` for `uri` (or a bare
-//!   string) after decoding a `file://` URI to a native path, where `type` is
-//!   `2` for a directory and `1` otherwise.
+//!   `{is_directory, is_file, mtime, size, type}` for `uri` (object), a bare
+//!   string, or the first positional URI after decoding a `file://` URI or
+//!   `UriComponents` object to a native path, where `type` is `2` for a
+//!   directory and `1` otherwise.
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
 //!   `FromFilePath::FromRequest`), so percent escapes and the Windows
 //!   `/C:/...` drive form become a real path.
@@ -14,19 +15,24 @@
 //!
 //! ## Limits
 //!
-//! - A missing `uri` defaults to `""` (mechanism: `FromRequest`).
+//! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri`).
 //! - `mtime` is `0` when the time is unreadable or precedes the epoch.
 //! - Follows symlinks (`metadata`, not `symlink_metadata`).
 
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 /// Describe the path named by the request's URI.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = crate::IPC::URIComponents::FromFilePath::FromRequest(&Params);
+
+	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(
+		&super::super::Parameters::Uri(&Params),
+	);
 
 	match tokio::fs::metadata(&URI).await {
 		Ok(Meta) => {
@@ -37,6 +43,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			super::Ok::Fn(
 				RequestID,
+
 				&json!({
 					"is_directory": Meta.is_dir(),
 					"is_file": Meta.is_file(),

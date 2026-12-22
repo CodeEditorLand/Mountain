@@ -15,6 +15,7 @@
 
 /// Whether the module declares that it may decline a claimed method.
 pub fn Fn(Source:&syn::File) -> bool {
+
 	for Each in &Source.items {
 		let syn::Item::Const(Value) = Each else {
 			continue;

@@ -19,7 +19,9 @@ use Common::{
 	Error::Common as Error_Common,
 	StatusBar::{DTO::Struct, Provider::Trait},
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
 
 use super::MountainEnvironment::MountainEnvironment;
@@ -33,6 +35,7 @@ mod Tooltip;
 
 #[async_trait]
 impl Trait for MountainEnvironment {
+
 	/// Creates a new status bar entry or updates an existing one.
 	async fn SetStatusBarEntry(
 		&self,

@@ -28,6 +28,7 @@ use crate::{
 };
 
 impl ApplicationRunTime {
+
 	/// Saves application state atomically through `MementoSaver`.
 	///
 	/// # Errors
@@ -38,6 +39,7 @@ impl ApplicationRunTime {
 	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationRunTime] Saving application state..."
 		);
 

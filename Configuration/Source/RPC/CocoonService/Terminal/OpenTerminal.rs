@@ -16,8 +16,11 @@
 //!   `cwd`.
 //! - Does not validate the name or shell path locally; `CreateTerminal` does.
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Common::{Terminal, Terminal::Provider::Trait as _};
+
 use Vine::Generated::{Empty, OpenTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,6 +35,7 @@ pub async fn Fn(
 
 	Request:OpenTerminalRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Opening terminal: {}", Request.name);
 
 	match Service.Environment.CreateTerminal(json!({

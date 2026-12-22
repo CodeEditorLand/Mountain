@@ -36,6 +36,7 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::{
@@ -46,6 +47,7 @@ use crate::{
 /// Ranks a resolved rule by its `source` tag: user 3, dynamic 2, extension 1,
 /// other 0.
 fn SourceWeight(Rule:&Value) -> u32 {
+
 	match M!(Rule |> Key("source") |> Texted) {
 		Some("user") => 3,
 
@@ -70,6 +72,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let KeyExpression = M!(Arguments
 		|> First
 		|> Texted

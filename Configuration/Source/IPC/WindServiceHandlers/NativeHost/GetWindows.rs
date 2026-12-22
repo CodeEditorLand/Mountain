@@ -26,6 +26,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 /// Returns the single main window with its title and active document URI.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let Title = M!(crate::LandFixTier::Resolve("ProductNameShort") |> Default);
 
 	Ok(json!([{ "filename": M!(RunTime

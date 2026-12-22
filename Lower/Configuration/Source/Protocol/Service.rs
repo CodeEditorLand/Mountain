@@ -37,6 +37,7 @@ pub const TRAIT:&str = "CocoonService";
 
 /// Derive the delegation surface from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
+
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
 	let Impl = Impl(&Parsed)?;
@@ -72,6 +73,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
 
 /// The impl block of the service trait.
 fn Impl<'a>(Source:&'a syn::File) -> Result<&'a syn::ItemImpl, Vec<String>> {
+
 	for Each in &Source.items {
 		let syn::Item::Impl(Value) = Each else {
 			continue;
@@ -101,6 +103,7 @@ fn Impl<'a>(Source:&'a syn::File) -> Result<&'a syn::ItemImpl, Vec<String>> {
 
 /// The request type a method is declared with.
 fn Request(Signature:&syn::Signature) -> Option<String> {
+
 	let syn::FnArg::Typed(Typed) = Signature.inputs.iter().nth(1)? else {
 		return None;
 	};
@@ -113,6 +116,7 @@ fn Request(Signature:&syn::Signature) -> Option<String> {
 /// The declared type is `Result<Response<X>, Status>`, so the name wanted is
 /// the type `Response` carries.
 fn Response(Signature:&syn::Signature) -> Option<String> {
+
 	let syn::ReturnType::Type(_, Type) = &Signature.output else {
 		return None;
 	};
@@ -122,6 +126,7 @@ fn Response(Signature:&syn::Signature) -> Option<String> {
 
 /// The type one generic wrapper carries.
 fn Argument(Type:&syn::Type) -> Option<&syn::Type> {
+
 	let syn::Type::Path(Path) = Type else {
 		return None;
 	};
@@ -141,6 +146,7 @@ fn Argument(Type:&syn::Type) -> Option<&syn::Type> {
 
 /// The name of the type one wrapper carries, or of the wrapper itself.
 fn Deep(Type:&syn::Type) -> Option<String> {
+
 	match Argument(Type) {
 		Some(Inner) => Some(Text(Inner)),
 
@@ -150,11 +156,13 @@ fn Deep(Type:&syn::Type) -> Option<String> {
 
 /// One type as written, without the spaces a token stream inserts.
 fn Text(Type:&syn::Type) -> String {
+
 	Type.to_token_stream().to_string().replace(" :: ", "::")
 }
 
 /// The last segment of one path type.
 fn Name(Type:&syn::Type) -> Option<String> {
+
 	let syn::Type::Path(Path) = Type else {
 		return None;
 	};
@@ -170,6 +178,7 @@ fn Name(Type:&syn::Type) -> Option<String> {
 /// itself. Anything else - an extra statement, a different call shape - is
 /// `Special`, because a generator cannot assume it.
 fn Shape(Body:&syn::Block) -> (String, String) {
+
 	let Special = (String::from("Special"), Written(Body));
 
 	let [Statement] = Body.stmts.as_slice() else {
@@ -225,6 +234,7 @@ fn Shape(Body:&syn::Block) -> (String, String) {
 			};
 
 			match (Each.method == "into_inner", Each.args.is_empty(), Consumes)
+
 			{
 				(true, true, true) => (String::from("Uniform"), Written),
 
@@ -246,6 +256,7 @@ fn Shape(Body:&syn::Block) -> (String, String) {
 
 /// One node as written, without the spaces a token stream inserts.
 fn Written<T:quote::ToTokens>(Value:&T) -> String {
+
 	Value
 		.to_token_stream()
 		.to_string()
@@ -275,6 +286,7 @@ mod Test {
 	fn reads_the_uniform_delegation() {
 		assert_eq!(
 			Classify("{ Handler(self, request.into_inner()).await }"),
+
 			"Uniform"
 		);
 	}
@@ -284,6 +296,7 @@ mod Test {
 	fn reads_the_dispatcher() {
 		assert_eq!(
 			Classify("{ Generic::Dispatcher::Fn(self, request).await }"),
+
 			"Dispatcher"
 		);
 	}
@@ -294,6 +307,7 @@ mod Test {
 		// `into_inner` on something that is not the request binding.
 		assert_eq!(
 			Classify("{ Handler(self, payload.into_inner()).await }"),
+
 			"Special"
 		);
 	}
@@ -303,6 +317,7 @@ mod Test {
 	fn refuses_a_lookalike_that_does_not_pass_self() {
 		assert_eq!(
 			Classify("{ Handler(other, request.into_inner()).await }"),
+
 			"Special"
 		);
 	}
@@ -312,6 +327,7 @@ mod Test {
 	fn refuses_a_body_with_more_than_one_statement() {
 		assert_eq!(
 			Classify("{ Log(); Handler(self, request.into_inner()).await }"),
+
 			"Special"
 		);
 	}

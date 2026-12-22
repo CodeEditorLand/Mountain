@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: returns true only for `Storage.Get`,
-//!   `Storage.Set` and `Storage.GetItems`.
+//! - `Matches(&str) -> bool`: returns true for `Storage.Get`, `Storage.Set`,
+//!   `Storage.GetItems` and the MainThread storage methods
+//!   `initializeExtensionStorage`, `setValue` and
+//!   `registerExtensionStorageKeysToSync`.
 //! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for a matched method and returns `None`
 //!   otherwise.
@@ -26,6 +28,7 @@
 
 /// Returns whether `MethodName` is one of the extension-storage methods.
 pub fn Matches(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Storage").contains(&MethodName)
 }
 
@@ -36,11 +39,13 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::StringAt,
+	CreateEffectForRequest::Utilities::Params::{BoolAt, StringAt},
 	MappedEffectType::MappedEffect,
 };
 
@@ -53,6 +58,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Storage.Get" => {
 			effect!(run_time, {
@@ -118,6 +124,52 @@ pub fn CreateEffect<R:Runtime>(
 					Err(_) => Ok(json!([])),
 				}
 			})
+		},
+
+		// MainThreadStorageShape.$initializeExtensionStorage(shared,
+		// extensionId): returns the serialized memento state or null.
+		"initializeExtensionStorage" => {
+			effect!(run_time, {
+				let provider:Arc<dyn Storage::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let shared = BoolAt(&Parameters, 0);
+
+				match provider.GetAllStorage(shared).await {
+					Ok(State) if !State.is_null() => {
+						Ok(json!(State.to_string()))
+					},
+
+					Ok(_) => Ok(json!(null)),
+
+					Err(Error) => Err(Error.to_string()),
+				}
+			})
+		},
+
+		// MainThreadStorageShape.$setValue(shared, extensionId, value):
+		// replaces the whole memento state for the scope.
+		"setValue" => {
+			effect!(run_time, {
+				let provider:Arc<dyn Storage::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let shared = BoolAt(&Parameters, 0);
+
+				let value = Parameters.get(2).cloned().unwrap_or(json!({}));
+
+				M!(provider
+					.SetAllStorage(shared, value)
+					.await
+					.map(|_| json!(null))
+					|> Text)
+			})
+		},
+
+		// MainThreadStorageShape.$registerExtensionStorageKeysToSync:
+		// acknowledged; there is no sync service in Mountain today.
+		"registerExtensionStorageKeysToSync" => {
+			effect!(_run_time, { Ok(json!(null)) })
 		},
 
 		_ => None,

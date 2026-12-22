@@ -41,6 +41,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	match command {
 		Store::Vocabulary::IPC::Label_Get_Uri => {
 			dev_log!("label", "{}", Store::Vocabulary::IPC::Label_Get_Uri);
@@ -51,7 +52,9 @@ pub(crate) async fn route(
 		Store::Vocabulary::IPC::Label_Get_Workspace => {
 			dev_log!(
 				"label",
+
 				"{}",
+
 				Store::Vocabulary::IPC::Label_Get_Workspace
 			);
 

@@ -5,19 +5,27 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   emits `sky://webview/set-html` with `{handle, html}` and replies `{
 //!   "success": true }`.
+//! - `MUST` preserve a string or numeric `handle` verbatim: workbench webview
+//!   panels use UUID string handles and the Sky bridge keys its registry by the
+//!   exact value (mechanism: `Value` match).
+//! - `MUST` accept the object shape `{handle, html}` and the MainThread
+//!   positional shape `[handle, html]` (mechanism: `Parameters::At` /
+//!   `Parameters::Text`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"webview.setHtml: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - A missing or non-integer `handle` defaults to `0` (mechanism: `Numbered` +
-//!   `Or`).
+//! - A missing or non-string/non-number `handle` defaults to `0`.
 //! - A missing `html` defaults to `""` (mechanism: `Or`).
 //! - Delivery only: does not check that the handle exists.
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -30,10 +38,25 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
+	// Handles are opaque values: stock VS Code mints UUID strings for webview
+	// panels, while older callers send a numeric timestamp. Coercing a string
+	// through `Numbered` would collapse every UUID panel to handle `0` and the
+	// Sky bridge could never find the panel.
+	let Handle = match super::super::Parameters::At(&Params, "handle", 0) {
+		Some(Value::String(Text)) => Value::String(Text.clone()),
+
+		Some(Value::Number(Number)) => Value::Number(Number.clone()),
+
+		_ => Value::Number(0.into()),
+	};
+
+	let HTML = super::super::Parameters::Text(&Params, "html", 1);
+
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
 
-		json!({ "handle": M!(Params |> Key("handle") |> Numbered |> Or(0)), "html": M!(Params |> Key("html") |> Texted |> Or("") |> Genic) }),
+		json!({ "handle": Handle, "html": HTML }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
