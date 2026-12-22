@@ -6,10 +6,17 @@
 //!   and workspace memento maps behind `Arc`.
 //! - `SetGlobalValue(<path>, <value>) -> ()`: writes a dot-separated path via
 //!   `MergedConfigurationStateDTO::SetValue`, creating nested objects.
+//! - `MUST` mutate the locked configuration tree in place: the tree is moved
+//!   into the DTO and put back, never cloned (mechanism: `std::mem::take`).
 //! - Refuses a path deeper than 50 dots in `SetGlobalValue`: logs a warning and
 //!   leaves the configuration unchanged (mechanism: `match` on `Result`).
 //! - `MUST` expose global and workspace configuration, memento get/set/clear
 //!   and whole-map replace helpers.
+//! - `with_global<R>(<closure>) -> R` / `with_workspace<R>(<closure>) -> R`:
+//!   run the closure with the locked configuration tree and no clone;
+//!   `GetGlobalConfiguration`/`GetWorkSpaceConfiguration` clone out through
+//!   them, and hot paths read through the closure instead of cloning the
+//!   whole tree.
 //!
 //! ## Limits
 //!
@@ -70,29 +77,53 @@ impl Default for State {
 }
 
 impl State {
+	/// Runs `Access` with the locked global configuration tree (no clone).
+	pub fn with_global<R>(&self, Access:impl FnOnce(&serde_json::Value) -> R) -> R {
+		let Guard = self.GlobalConfiguration.lock();
+
+		Access(&Guard)
+	}
+
+	/// Runs `Access` with the locked workspace configuration tree (no clone).
+	pub fn with_workspace<R>(
+		&self,
+
+		Access:impl FnOnce(&serde_json::Value) -> R,
+	) -> R {
+		let Guard = self.WorkspaceConfiguration.lock();
+
+		Access(&Guard)
+	}
+
 	/// Gets the global configuration.
 	pub fn GetGlobalConfiguration(&self) -> serde_json::Value {
-		self.GlobalConfiguration.lock().clone()
+		self.with_global(|Value| Value.clone())
 	}
 
 	/// Sets the global configuration.
 	pub fn SetGlobalConfiguration(&self, config:serde_json::Value) {
-		let mut guard = self.GlobalConfiguration.lock();
+		{
+			let mut guard = self.GlobalConfiguration.lock();
 
-		*guard = config;
+			*guard = config;
+		}
+
 		dev_log!("config", "[ConfigurationState] Global configuration updated");
 	}
 
 	/// Gets the workspace configuration.
 	pub fn GetWorkSpaceConfiguration(&self) -> serde_json::Value {
-		self.WorkspaceConfiguration.lock().clone()
+		self.with_workspace(|Value| Value.clone())
 	}
 
 	/// Sets the workspace configuration.
 	pub fn SetWorkSpaceConfiguration(&self, config:serde_json::Value) {
-		let mut guard = self.WorkspaceConfiguration.lock();
+		{
+			let mut guard = self.WorkspaceConfiguration.lock();
 
-		*guard = config;
+			*guard = config;
+		}
+
 		dev_log!(
 			"config",
 			"[ConfigurationState] Workspace configuration updated"
@@ -101,7 +132,7 @@ impl State {
 
 	/// Gets a top-level value from the global configuration by key.
 	pub fn GetGlobalValue(&self, path:&str) -> Option<serde_json::Value> {
-		self.GetGlobalConfiguration().get(path).cloned()
+		self.with_global(|Value| Value.get(path).cloned())
 	}
 
 	/// Sets a value in the global configuration at a dot-separated path,
@@ -109,11 +140,27 @@ impl State {
 	pub fn SetGlobalValue(&self, path:&str, value:serde_json::Value) {
 		let mut config_guard = self.GlobalConfiguration.lock();
 
-		let mut dto =
-			MergedConfigurationStateDTO { Data:(*config_guard).clone() };
+		// Move the tree into the DTO instead of cloning it: `SetValue` refuses
+		// a too-deep path before mutating, so an error restores the original.
+		let mut dto = MergedConfigurationStateDTO {
+			Data:std::mem::take(&mut *config_guard),
+		};
 
-		match dto.SetValue(path, value) {
-			Ok(()) => {},
+		let Outcome = dto.SetValue(path, value);
+
+		*config_guard = dto.Data;
+
+		drop(config_guard);
+
+		match Outcome {
+			Ok(()) => {
+				dev_log!(
+					"config",
+					"[ConfigurationState] Global configuration value updated \
+					 at: {}",
+					path
+				);
+			},
 
 			Err(e) => {
 				dev_log!(
@@ -123,18 +170,8 @@ impl State {
 					path,
 					e
 				);
-
-				return;
 			},
 		}
-
-		*config_guard = dto.Data;
-
-		dev_log!(
-			"config",
-			"[ConfigurationState] Global configuration value updated at: {}",
-			path
-		);
 	}
 
 	/// Gets all global memento storage.
@@ -144,15 +181,9 @@ impl State {
 
 	/// Sets all global memento storage.
 	pub fn SetGlobalMemento(&self, storage:HashMap<String, serde_json::Value>) {
+		let Count = storage.len();
+
 		ReplaceMemento(&self.MementoGlobalStorage, storage);
-
-		let mut Count = 0usize;
-
-		let _ = self.MementoGlobalStorage.scan::<String, ()>(.., |_, _| {
-			Count += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
 
 		dev_log!(
 			"config",
@@ -188,15 +219,9 @@ impl State {
 
 		storage:HashMap<String, serde_json::Value>,
 	) {
+		let Count = storage.len();
+
 		ReplaceMemento(&self.MementoWorkSpaceStorage, storage);
-
-		let mut Count = 0usize;
-
-		let _ = self.MementoWorkSpaceStorage.scan::<String, ()>(.., |_, _| {
-			Count += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
 
 		dev_log!(
 			"config",

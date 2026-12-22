@@ -27,13 +27,11 @@ use super::{
 	ConfigurationState::State as ConfigurationState,
 	ExtensionState::State::State as ExtensionState,
 	FeatureState::State::State as FeatureState,
+	TestProviderState::Struct as TestProviderState,
 	UIState::State as UIState,
 	WorkspaceState::WorkspaceState::State as WorkspaceState,
 };
-use crate::{
-	Environment::TestProvider::TestProviderState::Struct as TestProviderState,
-	dev_log,
-};
+use crate::dev_log;
 
 /// Central, shared, thread-safe state for the entire Mountain application.
 pub type SharedApplicationState = Arc<ApplicationState>;
