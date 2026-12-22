@@ -2,19 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: writes the UTF-8 bytes
-//!   of `Arguments[1]` to `Arguments[0]` via `Writer::WriteFile(path, bytes,
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: writes the bytes of
+//!   `Arguments[1]` to `Arguments[0]` via `Writer::WriteFile(path, bytes,
 //!   true, true)` and returns `null`.
 //! - `MUST` create and overwrite: both flags are `true` (mechanism:
 //!   `Writer::WriteFile` arguments).
-//! - Refuses a missing or non-string path or content and write failures with
-//!   `"Failed to write binary file: <error>"` (mechanism: `ok_or`/`map_err` on
-//!   `Result`).
+//! - `MUST` accept the same content shapes as `file:write` through
+//!   `Utilities::BufferBytes`: a UTF-8 string, a byte-number array, `{ buffer:
+//!   [u8...] }` or `{ buffer: "<base64>" }`.
+//! - Refuses a missing or non-string path, an undecodable content value and
+//!   write failures with `"Failed to write binary file: <error>"` (mechanism:
+//!   `ok_or`/`map_err` on `Result`).
 //!
 //! ## Limits
 //!
 //! - Active in `DispatchMatch` for `file:writeBinary`.
-//! - Content must be a JSON string; no VSBuffer forms are accepted.
+//! - Does not validate that byte-number array entries are in `0..=255`;
+//!   `BufferBytes` masks each entry to its low byte.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -25,14 +29,18 @@ use Common::{
 };
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::BufferBytes::Fn as decode_content,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
+};
 
 /// Writes `Arguments[1]` to `Arguments[0]` through the run time's `Writer`.
 ///
 /// # Errors
 ///
-/// Returns `Err(String)` when a path or content argument is missing or not a
-/// JSON string, or when `Writer::WriteFile` fails.
+/// Returns `Err(String)` when a path or content argument is missing, the
+/// content value cannot be decoded into bytes, or `Writer::WriteFile` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -44,13 +52,10 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let content = Arguments
-		.get(1)
-		.ok_or("Missing file content".to_string())?
-		.as_str()
-		.ok_or("File content must be a string".to_string())?;
+	let content = Arguments.get(1).ok_or("Missing file content".to_string())?;
 
-	let content_bytes = content.as_bytes().to_vec();
+	let content_bytes = decode_content(content)
+		.map_err(|error| format!("Failed to write binary file: {error}"))?;
 
 	let content_len = content_bytes.len();
 
@@ -59,7 +64,7 @@ pub async fn Fn(
 
 		Eliminated
 	}
-	.WriteFile(&PathBuf::from(path), content_bytes.clone(), true, true)
+	.WriteFile(&PathBuf::from(path), content_bytes, true, true)
 	.await
 	.map_err(|e:Error_Common::Enum| {
 		format!("Failed to write binary file: {}", e)
