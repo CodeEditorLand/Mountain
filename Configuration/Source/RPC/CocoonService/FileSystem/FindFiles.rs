@@ -59,8 +59,7 @@ pub async fn Fn(
 		.Environment
 		.ApplicationState
 		.Workspace
-		.WorkSpaceFolders
-		.lock()
+		.GetWorkSpaceFolders()
 		.iter()
 		.map(|F| std::path::PathBuf::from(F.URI.path()))
 		.collect();
