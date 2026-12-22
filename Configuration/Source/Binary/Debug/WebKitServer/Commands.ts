@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Debug/WebkitServer/Commands.ts: list registered workbench commands.
+ * # Mountain/Configuration/Source/Binary/Debug/WebKitServer/Commands.ts: list registered workbench commands.
  *
- * @module Binary/Debug/WebkitServer/Commands
+ * @module Binary/Debug/WebKitServer/Commands
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebkitServer/Commands.js`; `WebkitServer.rs` includes
+ *   `OUT_DIR/Binary/Debug/WebKitServer/Commands.js`; `WebKitServer.rs` includes
  *   that output for the `GET /commands` route's `EvalJS` call.
  * - Reads `CommandsRegistry.getCommands()` through the workbench `require` and
  *   returns up to 5000 command ids as a JSON array.

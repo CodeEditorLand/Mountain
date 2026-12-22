@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Debug/WebkitServer/Console.ts: drain the captured console buffer.
+ * # Mountain/Configuration/Source/Binary/Debug/WebKitServer/Console.ts: drain the captured console buffer.
  *
- * @module Binary/Debug/WebkitServer/Console
+ * @module Binary/Debug/WebKitServer/Console
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebkitServer/Console.js`; `WebkitServer.rs` includes
+ *   `OUT_DIR/Binary/Debug/WebKitServer/Console.js`; `WebKitServer.rs` includes
  *   that output for the `GET /console` route's `EvalJS` call.
  * - Returns `JSON.stringify` of `window.__MOUNTAIN_DEBUG_CONSOLE` and clears
  *   the buffer.

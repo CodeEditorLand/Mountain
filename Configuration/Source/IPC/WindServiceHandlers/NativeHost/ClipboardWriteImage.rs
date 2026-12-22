@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: extracts PNG bytes
 //!   from argument 0 (a bare `number[]` or an object with a `buffer` array),
-//!   decodes them to RGBA8 with `super::ClipboardPng::Decode`, and sets the
+//!   decodes them to RGBA8 with `super::ClipboardPNG::Decode`, and sets the
 //!   clipboard image via `arboard`; returns `null`.
 //! - `MUST` leave the clipboard untouched when argument 0 yields no bytes or
 //!   `Decode` returns `None` (mechanism: early `return Ok(Value::Null)` and `if
@@ -62,7 +62,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		));
 	}
 
-	if let Some((Width, Height, Rgba)) = super::ClipboardPng::Decode(&Bytes) {
+	if let Some((Width, Height, Rgba)) = super::ClipboardPNG::Decode(&Bytes) {
 		if let Ok(mut Clipboard) = arboard::Clipboard::new() {
 			let _ = Clipboard.set_image(arboard::ImageData {
 				bytes:Cow::Owned(Rgba),

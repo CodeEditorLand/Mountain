@@ -137,8 +137,10 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			// integration script sets that guard itself before sourcing
 			// the user's `.zshrc`. Setting it first made `zsh.zsh` return
 			// immediately and the user's config never loaded.
-			if std::fs::write(&TmpDir.join(".zshrc"), format!(
-				"export LAND_ORIG_ZDOTDIR=\"{}\"\nsource \"{}\"\n",
+			if std::fs::write(
+				&TmpDir.join(".zshrc"),
+				format!(
+					include_str!("Terminal/ZSHrc.sh"),
 
 				M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default))).replace('"', "\\\""),
 

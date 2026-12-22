@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Debug/WebkitServer/VSCodeDiff.ts: open a VS Code diff editor.
+ * # Mountain/Configuration/Source/Binary/Debug/WebKitServer/VSCodeDiff.ts: open a VS Code diff editor.
  *
- * @module Binary/Debug/WebkitServer/VSCodeDiff
+ * @module Binary/Debug/WebKitServer/VSCodeDiff
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebkitServer/VSCodeDiff.js`; `WebkitServer.rs`
+ *   `OUT_DIR/Binary/Debug/WebKitServer/VSCodeDiff.js`; `WebKitServer.rs`
  *   includes that output for the `POST /vscode/diff` route and replaces
  *   `__LAND_LEFT__`, `__LAND_RIGHT__` and `__LAND_TITLE__` with JSON literals.
  * - Runs `vscode.diff` through the workbench command service with the parsed

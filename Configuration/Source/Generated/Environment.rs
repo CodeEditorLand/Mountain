@@ -22,7 +22,6 @@ pub const ALL: &[(&str, &str)] = &[
     ("Boot", "false"),
     ("Capture", "true"),
     ("Disable", "false"),
-    ("DisableUIFixes", "true"),
     ("Emit", "true"),
     ("Install", "true"),
     ("NetworkCocoonPort", "50052"),

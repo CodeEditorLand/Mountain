@@ -1,4 +1,4 @@
-//! # Mountain::Binary::Debug::WebkitServer: debug HTTP server
+//! # Mountain::Binary::Debug::WebKitServer: debug HTTP server
 //!
 //! ## Contract
 //!
@@ -241,7 +241,7 @@ fn HandleConnection(
 		("GET", "/console") => {
 			match EvalJS(
 				window_opt,
-				Script!("Binary/Debug/WebkitServer/Console"),
+				Script!("Binary/Debug/WebKitServer/Console"),
 			) {
 				Ok(value) => (200, json!({"logs": value})),
 
@@ -282,7 +282,7 @@ fn HandleConnection(
 
 				"iframe" => {
 					let wrapped =
-						Script!("Binary/Debug/WebkitServer/IFrameExecute")
+						Script!("Binary/Debug/WebKitServer/IFrameExecute")
 							.replace(
 								"__LAND_IFRAME_SELECTOR__",
 								&json!(format!(
@@ -322,7 +322,7 @@ fn HandleConnection(
 		("GET", "/iframes") => {
 			match EvalJS(
 				window_opt,
-				Script!("Binary/Debug/WebkitServer/IFrames"),
+				Script!("Binary/Debug/WebKitServer/IFrames"),
 			) {
 				Ok(value) => (200, json!({"iframes": value})),
 
@@ -334,7 +334,7 @@ fn HandleConnection(
 		("GET", "/commands") => {
 			match EvalJS(
 				window_opt,
-				Script!("Binary/Debug/WebkitServer/Commands"),
+				Script!("Binary/Debug/WebKitServer/Commands"),
 			) {
 				Ok(v) => (200, json!({"commands": v})),
 
@@ -350,7 +350,7 @@ fn HandleConnection(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let js = Script!("Binary/Debug/WebkitServer/Command")
+			let js = Script!("Binary/Debug/WebKitServer/Command")
 				.replace(
 					"__LAND_COMMAND_ARGS__",
 					&M!(parsed_body |> Key("args") |> Clone |> Or(json!([])))
@@ -376,7 +376,7 @@ fn HandleConnection(
 			if left.is_empty() || right.is_empty() {
 				(400, json!({"error":"left and right required"}))
 			} else {
-				let js = Script!("Binary/Debug/WebkitServer/VSCodeDiff")
+				let js = Script!("Binary/Debug/WebKitServer/VSCodeDiff")
 					.replace("__LAND_LEFT__", &json!(left).to_string())
 					.replace("__LAND_RIGHT__", &json!(right).to_string())
 					.replace(

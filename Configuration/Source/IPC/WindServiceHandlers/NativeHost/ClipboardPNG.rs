@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardPng: encode and decode PNG clipboard images
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardPNG: encode and decode PNG clipboard images
 //!
 //! ## Contract
 //!

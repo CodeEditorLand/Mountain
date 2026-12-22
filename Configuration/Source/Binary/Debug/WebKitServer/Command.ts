@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Debug/WebkitServer/Command.ts: execute one workbench command.
+ * # Mountain/Configuration/Source/Binary/Debug/WebKitServer/Command.ts: execute one workbench command.
  *
- * @module Binary/Debug/WebkitServer/Command
+ * @module Binary/Debug/WebKitServer/Command
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebkitServer/Command.js`; `WebkitServer.rs` includes
+ *   `OUT_DIR/Binary/Debug/WebKitServer/Command.js`; `WebKitServer.rs` includes
  *   that output for the `POST /command` route and replaces
  *   `__LAND_COMMAND_ARGS__` and `__LAND_COMMAND_ID__` with JSON literals.
  * - Resolves the workbench command service and runs

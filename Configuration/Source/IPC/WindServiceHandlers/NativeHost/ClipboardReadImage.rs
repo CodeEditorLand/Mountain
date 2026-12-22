@@ -4,7 +4,7 @@
 //!
 //! - `Fn(_Arguments: Vec<Value>) -> Result<Value, String>`: reads the clipboard
 //!   image (RGBA8) via `arboard`, re-encodes it as PNG with
-//!   `super::ClipboardPng::Fn`, and returns the PNG bytes as a JSON array of
+//!   `super::ClipboardPNG::Fn`, and returns the PNG bytes as a JSON array of
 //!   `u8` (Wind deserialises as `new Uint8Array(arr)`).
 //! - `MUST` return a JSON array; `MUST NOT` return an error value for a
 //!   clipboard or encoding failure.
@@ -30,7 +30,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(mut Clipboard) => {
 			match Clipboard.get_image() {
 				Ok(Image) => {
-					let Png = super::ClipboardPng::Fn(
+					let Png = super::ClipboardPNG::Fn(
 						Image.width,
 						Image.height,
 						&Image.bytes,

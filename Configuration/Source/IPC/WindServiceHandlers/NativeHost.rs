@@ -16,7 +16,7 @@
 pub mod ClipboardHas;
 
 /// PNG encode/decode helpers for clipboard images.
-pub mod ClipboardPng;
+pub mod ClipboardPNG;
 
 pub mod ClipboardReadBuffer;
 

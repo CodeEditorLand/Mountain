@@ -22,7 +22,7 @@
 
 use crate::{Binary::Build::AppMenu::SetAppMenu, dev_log};
 #[cfg(debug_assertions)]
-use crate::Binary::Debug::WebkitServer;
+use crate::Binary::Debug::WebKitServer;
 #[cfg(feature = "RouteWindow")]
 use crate::Binary::Build::WindowBuild::WindowBuild;
 
@@ -256,7 +256,7 @@ pub fn Fn(
 				Common::Probe::DebugServer::CocoonPort()
 			);
 
-			WebkitServer::install(
+			WebKitServer::install(
 				MainWindow.as_ref().expect("debug server needs a window"),
 			);
 		}

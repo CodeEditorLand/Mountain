@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Debug/WebkitServer/IFrames.ts: list iframes in the main window.
+ * # Mountain/Configuration/Source/Binary/Debug/WebKitServer/IFrames.ts: list iframes in the main window.
  *
- * @module Binary/Debug/WebkitServer/IFrames
+ * @module Binary/Debug/WebKitServer/IFrames
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebkitServer/IFrames.js`; `WebkitServer.rs` includes
+ *   `OUT_DIR/Binary/Debug/WebKitServer/IFrames.js`; `WebKitServer.rs` includes
  *   that output for the `GET /iframes` route's `EvalJS` call.
  * - Returns a JSON array of `{ src, id, name, contentWindow }` for every
  *   iframe in the document.
