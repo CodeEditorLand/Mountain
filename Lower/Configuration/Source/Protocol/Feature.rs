@@ -88,7 +88,7 @@ pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 pub fn Referenced(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Base = Root.join(SOURCE);
 
-	let Files = Hosted::Walk::Files(&Base, Some("rs"));
+	let Files = Hosted::Walk::Files::Fn(&Base, Some("rs"));
 
 	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
@@ -130,7 +130,7 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 	let Base = Root.join(SOURCE);
 
-	let Files = Hosted::Walk::Files(&Base, Some("rs"));
+	let Files = Hosted::Walk::Files::Fn(&Base, Some("rs"));
 
 	let mut Out:Vec<Struct> = Vec::new();
 
@@ -212,7 +212,7 @@ pub fn Undeclared(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 /// Collect the Rust files under one directory (shared `Hosted::Walk`).
 pub fn Files(Directory:&Path) -> Vec<std::path::PathBuf> {
-	Hosted::Walk::Files(Directory, Some("rs"))
+	Hosted::Walk::Files::Fn(Directory, Some("rs"))
 }
 
 /// The feature names a walk collects.
