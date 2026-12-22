@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Args) -> Option<PathBuf>`: extracts a filesystem path from `Args[0]`,
-//!   accepting a string or an object with `external` or `path`; a `file:` URI,
-//!   a Windows URI path (`/C:/...`) and a native path all go through
-//!   `FromFilePath::ToPath`.
+//!   accepting a string or an object with `external`, `path` or `fsPath`; a
+//!   `file:` URI, a Windows URI path (`/C:/...`) and a native path all go
+//!   through `FromFilePath::ToPath`.
 //! - Refuses a missing or malformed argument with `None` (mechanism: `Option`).
 //!
 //! ## Limits
@@ -30,6 +30,10 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 			|> Map(str::to_string)))
 		|> Or_Else(|| M!(Raw
 			|> Key("path")
+			|> Texted
+			|> Map(str::to_string)))
+		|> Or_Else(|| M!(Raw
+			|> Key("fsPath")
 			|> Texted
 			|> Map(str::to_string))))?;
 

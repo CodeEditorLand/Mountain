@@ -22,6 +22,8 @@
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row
 //!   lists every version the registry's `allVersions` map names and its
 //!   primary version carries the host/requested platform download.
+//!   `Query_Latest(<IDs>, <TargetPlatform>)` returns only the primary version
+//!   per row for multi-id lookups that read `versions[0]`.
 //! - `Download(<Identifier>, <Version>) -> Result<Value, String>` /
 //!   `Download_With(<Identifier>, <Version>, <TargetPlatform>)`: fetches
 //!   metadata, selects the platform-specific asset from the registry's
@@ -366,10 +368,29 @@ fn Search_Versions(Entry:&Value, Preferred:&str) -> Vec<Value> {
 	let mut Rows:Vec<Value> = Vec::new();
 
 	if let Some(All) = Entry.get("allVersions").and_then(Value::as_array) {
+		// Find the newest version first so only that version's platform rows
+		// are materialised; a popular extension can have hundreds of versions
+		// and thousands of platform rows.
+		let mut Latest = String::new();
+
 		for Each in All {
 			let Version = Each.get("version").and_then(Value::as_str).unwrap_or("");
 
 			if Version.is_empty() || !Is_Safe_Segment(Version) {
+				continue;
+			}
+
+			if Latest.is_empty()
+				|| Compare_Version(Version, &Latest) == Ordering::Greater
+			{
+				Latest = Version.to_string();
+			}
+		}
+
+		for Each in All {
+			let Version = Each.get("version").and_then(Value::as_str).unwrap_or("");
+
+			if Version != Latest {
 				continue;
 			}
 
@@ -409,22 +430,6 @@ fn Search_Versions(Entry:&Value, Preferred:&str) -> Vec<Value> {
 
 	Sort_Versions(&mut Rows, Preferred);
 
-	// Search rows only need the latest version's platform variants: the
-	// workbench uses `versions[0]` for the query row and asks `Query` for the
-	// full version history. Keeping all `allVersions` rows here would bloat
-	// every search response with hundreds of older versions.
-	if let Some(First) = Rows.first() {
-		let Latest = First
-			.get("version")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
-
-		Rows.retain(|Row| {
-			Row.get("version").and_then(Value::as_str) == Some(Latest.as_str())
-		});
-	}
-
 	Rows
 }
 
@@ -436,6 +441,7 @@ fn Detail_Versions(
 	Preferred:&str,
 	Download:&str,
 	Platform:&str,
+	Include_All:bool,
 ) -> Vec<Value> {
 	let Primary = Meta.get("version").and_then(Value::as_str).unwrap_or("");
 
@@ -445,17 +451,19 @@ fn Detail_Versions(
 		Rows.push(Version_Row(Primary, Platform, Download));
 	}
 
-	if let Some(All) = Meta.get("allVersions").and_then(Value::as_object) {
-		for Version in All.keys() {
-			if Version == "latest"
-				|| Version == "pre-release"
-				|| Version == Primary
-				|| !Is_Safe_Segment(Version)
-			{
-				continue;
-			}
+	if Include_All {
+		if let Some(All) = Meta.get("allVersions").and_then(Value::as_object) {
+			for Version in All.keys() {
+				if Version == "latest"
+					|| Version == "pre-release"
+					|| Version == Primary
+					|| !Is_Safe_Segment(Version)
+				{
+					continue;
+				}
 
-			Rows.push(Version_Row(Version, "universal", ""));
+				Rows.push(Version_Row(Version, "universal", ""));
+			}
 		}
 	}
 
@@ -564,6 +572,7 @@ fn Detail_Extension(
 	Preferred:&str,
 	Download:&str,
 	Platform:&str,
+	Include_All:bool,
 ) -> Option<Value> {
 	let Namespace = Meta.get("namespace")?.as_str()?;
 
@@ -573,7 +582,8 @@ fn Detail_Extension(
 		return None;
 	}
 
-	let Versions = Detail_Versions(Meta, Preferred, Download, Platform);
+	let Versions =
+		Detail_Versions(Meta, Preferred, Download, Platform, Include_All);
 
 	Some(Extension_Shape(Namespace, Name, Meta, Versions))
 }
@@ -697,12 +707,34 @@ pub async fn Search_With(
 	// A blank query is the workbench's default Marketplace view, not a
 	// "nothing to search" sentinel: ask the registry for the most-installed
 	// extensions unless the caller named a sort.
-	let (Effective_SortBy, Effective_SortOrder) =
-		match Query.trim().is_empty() && SortBy.trim().is_empty() {
-			true => ("downloadCount", "desc"),
+	let (Effective_SortBy, mut Effective_SortOrder) = match (
+		Query.trim().is_empty() && SortBy.trim().is_empty(),
+		SortOrder.trim().is_empty(),
+	) {
+		(true, true) => ("downloadCount", "desc"),
 
-			false => (SortBy, SortOrder),
-		};
+		(true, false) => ("downloadCount", SortOrder),
+
+		_ => (SortBy, SortOrder),
+	};
+
+	// Count/rating/date sorts are most useful newest/highest first when the
+	// caller did not name an order.
+	if Effective_SortOrder.trim().is_empty()
+		&& matches!(
+			Normalize_SortBy(Effective_SortBy),
+			Some("downloadCount" | "averageRating" | "timestamp")
+		)
+	{
+		Effective_SortOrder = "desc";
+	}
+
+	// Text sorts read naturally A→Z when the caller did not name an order.
+	if Effective_SortOrder.trim().is_empty()
+		&& Client_Sort_Key(Effective_SortBy).is_some()
+	{
+		Effective_SortOrder = "asc";
+	}
 
 	let mut Endpoint = url::Url::parse(&format!(
 		"{}/-/search",
@@ -809,6 +841,30 @@ pub async fn Query_With(
 	Version:&str,
 	TargetPlatform:&str,
 ) -> Result<Vec<Value>, String> {
+	Query_Internal(IDs, Version, TargetPlatform, true).await
+}
+
+/// Identifier query that returns only the primary version per id, for
+/// multi-id `getExtensions` lookups whose consumers only read `versions[0]`.
+///
+/// # Errors
+///
+/// Same as `Query_With`.
+pub async fn Query_Latest(
+	IDs:&[String],
+	TargetPlatform:&str,
+) -> Result<Vec<Value>, String> {
+	Query_Internal(IDs, "", TargetPlatform, false).await
+}
+
+/// Shared identifier query; `Include_All_Versions` controls whether each row
+/// lists the registry's full `allVersions` map or only the primary version.
+async fn Query_Internal(
+	IDs:&[String],
+	Version:&str,
+	TargetPlatform:&str,
+	Include_All_Versions:bool,
+) -> Result<Vec<Value>, String> {
 	let mut Out:Vec<Value> = Vec::new();
 
 	let Requested_Version = Version.trim();
@@ -897,7 +953,13 @@ pub async fn Query_With(
 		};
 
 		if let Some(Extension) =
-			Detail_Extension(&Body, &Preferred, &Download, &Platform)
+			Detail_Extension(
+				&Body,
+				&Preferred,
+				&Download,
+				&Platform,
+				Include_All_Versions,
+			)
 		{
 			Out.push(Extension);
 		}

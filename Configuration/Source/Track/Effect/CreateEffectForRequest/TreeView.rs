@@ -11,7 +11,10 @@
 //!   `$tree:reveal`, `$tree:refresh`/`tree.refresh`, `setMessage`, `setTitle`,
 //!   `setBadge`, `resolveDropFileData` and `logResolveTreeNodeFailure`; returns
 //!   `None` otherwise. The last two also accept their bare Relay spellings
-//!   (`resolveDropFileData`, `logResolveTreeNodeFailure`).
+//!   (`resolveDropFileData`, `logResolveTreeNodeFailure`). `$tree:resolveDropFileData`
+//!   forwards `(destinationViewId, requestId, dataItemId)` to Sky on
+//!   `sky://tree-view/resolveDropFileData` through `SendUserInterfaceRequest`
+//!   and returns Sky's reply (`{ buffer: base64 }` or `null`).
 //! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
 //!   spelling for register and unregister/dispose so neither falls through.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
@@ -27,10 +30,11 @@
 //!   `null` and register/unregister log a warning.
 //! - Does not call the provider for an empty `ViewID` in unregister; it returns
 //!   `null`.
-//! - `$tree:resolveDropFileData` is the Relay target of
-//!   `MainThreadTreeViewsShape/$resolveDropFileData`, but this module has no
-//!   transfer cache and answers `null`; file bytes need Sky's request-id cache
-//!   and a VSBuffer-capable Relay result.
+//! - `$tree:resolveDropFileData` depends on Sky's request-id drop-file cache
+//!   (`Bridge.ts` retains each `asFile()` entry until the drop settles); when
+//!   Sky is unavailable or has no matching file the effect logs and answers
+//!   `null`, which Cocoon turns into an ext-host `.buffer` failure rather than
+//!   a byte payload.
 //!
 //! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
 //! arm.
@@ -307,14 +311,71 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// Cocoon's Relay maps `MainThreadTreeViewsShape/$resolveDropFileData`
-		// here. Mountain has no transfer cache and Sky does not yet expose its
-		// request-id file cache, so answer with an empty payload; a real reverse
-		// path needs Sky's `sky://tree-view/resolveDropFileData` handler plus a
-		// VSBuffer-capable Relay result.
+		// here with the positional arguments
+		// `[destinationViewId, requestId, dataItemId]`. Forward them to Sky,
+		// which retains the workbench `asFile()` entries for the drop request
+		// and answers `{ buffer: base64 }` or `null`; Cocoon revives the base64
+		// payload into a vanilla `VSBuffer` for the ext host.
 		"$tree:resolveDropFileData"
 		| "tree.resolveDropFileData"
 		| "resolveDropFileData" => {
-			effect!(_run_time, { Ok(json!(null)) })
+			effect!(run_time, {
+				let (DestinationViewID, RequestID, DataItemID) =
+					if Parameters.is_object() {
+						(
+							Parameters
+								.get("destinationViewId")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+
+							Parameters
+								.get("requestId")
+								.cloned()
+								.unwrap_or(Value::Null),
+
+							Parameters
+								.get("dataItemId")
+								.cloned()
+								.unwrap_or(Value::Null),
+						)
+					} else {
+						(
+							StringAt(&Parameters, 0),
+
+							Parameters.get(1).cloned().unwrap_or(Value::Null),
+
+							Parameters.get(2).cloned().unwrap_or(Value::Null),
+						)
+					};
+
+				let Payload = json!({
+					"destinationViewId": DestinationViewID,
+					"requestId": RequestID,
+					"dataItemId": DataItemID,
+				});
+
+				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
+					&run_time.Environment,
+					SkyEvent::Enum::TreeViewResolveDropFileData.AsStr(),
+					Payload,
+				)
+				.await
+				{
+					Ok(Result) => Ok(Result),
+
+					Err(Error) => {
+						dev_log!(
+							"tree-view",
+							"warn: [TreeView] resolveDropFileData did not \
+							 answer: {:?}",
+							Error
+						);
+
+						Ok(json!(null))
+					},
+				}
+			})
 		},
 
 		// Diagnostic hook from the extension host; acknowledged.

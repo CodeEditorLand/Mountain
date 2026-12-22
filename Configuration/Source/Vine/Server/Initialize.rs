@@ -60,8 +60,9 @@ use crate::{
 /// # Errors
 ///
 /// Returns a `VineError` when either address is empty, longer than 256
-/// characters or unparseable, or when `ApplicationRunTime` is not in Tauri
-/// state.
+/// characters, unparseable or non-loopback, when the Mountain address is
+/// refused by the route policy or fails to bind, or when
+/// `ApplicationRunTime` is not in Tauri state.
 pub fn Initialize(
 	ApplicationHandle:AppHandle,
 

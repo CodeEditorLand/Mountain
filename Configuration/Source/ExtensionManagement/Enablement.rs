@@ -315,3 +315,26 @@ fn collect(Value:&Value, Out:&mut Vec<String>) {
 		_ => {},
 	}
 }
+
+/// Proves the wire parser accepts the storage string and both array shapes and
+/// returns lowercased, sorted, deduplicated ids.
+#[cfg(test)]
+mod Test {
+	use super::*;
+	use serde_json::json;
+
+	/// The stored JSON string and an array of `{id}`/strings parse to one
+	/// canonical list.
+	#[test]
+	fn parses_wire_shapes() {
+		assert_eq!(
+			Parse(&json!(r#"[{"id":"A.B"},{"id":"c.d"}]"#)),
+			vec!["a.b".to_string(), "c.d".to_string()]
+		);
+
+		assert_eq!(
+			Parse(&json!([{ "id": "X.Y" }, "z.w"])),
+			vec!["x.y".to_string(), "z.w".to_string()]
+		);
+	}
+}

@@ -38,14 +38,19 @@
 //! - `extensions:search(<text>, <pageSize>, <offset>, [sortBy, sortOrder,
 //!   category, targetPlatform])` also accepts an options object in slot 3 or
 //!   as the only argument, and forwards sort, filter and platform options to
-//!   `Gallery::Search_With`.
+//!   `Gallery::Search_With`. A `category:<value>` (or quoted
+//!   `category:"<value>"`) term in the text is extracted into the category
+//!   filter and removed from the free-text query.
 //! - `extensions:query`/`extensions:getExtensions` accept an optional options
 //!   object in argument 2 whose `targetPlatform` selects the platform asset
-//!   through `Gallery::Query_With`; an absent value selects the host platform.
+//!   through `Gallery::Query_With`/`Query_Latest`; an absent value selects the
+//!   host platform. A single id returns the full version history; multiple
+//!   ids return only the primary version per row.
 //! - `extensions:download` and `extensions:installFromGallery` pass the
 //!   extension envelope's `properties.targetPlatform` (or top-level
-//!   `targetPlatform`) to `Gallery::Download_With` so a platform-specific
-//!   extension gets its matching asset.
+//!   `targetPlatform`), or `extensions:download`'s third string argument, to
+//!   `Gallery::Download_With` so a platform-specific extension gets its
+//!   matching asset.
 //! - `extensions:resetPinnedStateForAllUserExtensions(<pinned>)` writes the
 //!   given `pinned` boolean into the metadata store for every scanned user
 //!   extension (built-ins are skipped).
@@ -300,6 +305,52 @@ fn Looks_Like_Platform(Text:&str) -> bool {
 		.any(|Prefix| Lower.starts_with(*Prefix))
 }
 
+/// Extracts a workbench `category:<value>` (or `category:"<value>"`) filter
+/// from the free-text query, returning the remaining text and the category.
+/// The workbench's substitute gallery forwards the raw text, so Mountain
+/// parses the filter itself instead of sending `category:themes` as a search
+/// term.
+fn Extract_Category(Text:&str) -> (String, Option<String>) {
+	let Lower = Text.to_ascii_lowercase();
+
+	let Some(Index) = Lower.find("category:") else {
+		return (Text.to_string(), None);
+	};
+
+	let Start = Index + "category:".len();
+
+	let Rest = &Text[Start..];
+
+	let (Category, End) = match Rest.strip_prefix('"') {
+		Some(Quoted) => match Quoted.find('"') {
+			Some(Close) => (
+				Quoted[..Close].to_string(),
+				Start + 1 + Close + 1,
+			),
+
+			None => (Quoted.to_string(), Text.len()),
+		},
+
+		None => {
+			let End = Rest
+				.find(char::is_whitespace)
+				.map(|Offset| Start + Offset)
+				.unwrap_or(Text.len());
+
+			(Rest[..End - Start].to_string(), End)
+		},
+	};
+
+	let Remaining = format!("{} {}", &Text[..Index], &Text[End..]);
+
+	let Remaining = Remaining
+		.split_whitespace()
+		.collect::<Vec<_>>()
+		.join(" ");
+
+	(Remaining, Some(Category))
+}
+
 /// The search query, paging and optional options of `extensions:search`.
 /// Accepts the workbench substitute's positional `[text, pageSize, offset]`
 /// shape, optional trailing `[sortBy, sortOrder, category, targetPlatform]`
@@ -342,6 +393,14 @@ fn Search_Arguments(
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
+
+		let (Query, Extracted_Category) = Extract_Category(&Query);
+
+		let Category = match Category.trim().is_empty() {
+			true => Extracted_Category.unwrap_or_default(),
+
+			false => Category,
+		};
 
 		return (
 			Query,
@@ -409,6 +468,14 @@ fn Search_Arguments(
 		true => (String::new(), Category),
 
 		false => (Category, TargetPlatform),
+	};
+
+	let (Query, Extracted_Category) = Extract_Category(&Query);
+
+	let Category = match Category.trim().is_empty() {
+		true => Extracted_Category.unwrap_or_default(),
+
+		false => Category,
 	};
 
 	(Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform)
@@ -673,13 +740,26 @@ pub(crate) async fn route(
 					}
 				);
 
-				match crate::ExtensionManagement::Gallery::Query_With(
-					&IDs,
-					"",
-					&TargetPlatform,
-				)
-				.await
-				{
+				let Outcome = match IDs.len() > 1 {
+					true => {
+						crate::ExtensionManagement::Gallery::Query_Latest(
+							&IDs,
+							&TargetPlatform,
+						)
+						.await
+					},
+
+					false => {
+						crate::ExtensionManagement::Gallery::Query_With(
+							&IDs,
+							"",
+							&TargetPlatform,
+						)
+						.await
+					},
+				};
+
+				match Outcome {
 					Ok(Entries) => Some(Ok(Value::Array(Entries))),
 
 					Err(Why) => Some(Err(Why)),
@@ -829,6 +909,9 @@ pub(crate) async fn route(
 							.or_else(|| Each.get("targetPlatform"))
 					})
 					.and_then(Value::as_str)
+					.or_else(|| {
+						Arguments.get(2).and_then(Value::as_str)
+					})
 					.unwrap_or("")
 					.to_string();
 
@@ -1418,5 +1501,53 @@ pub(crate) async fn route(
 		},
 
 		Fallback: None,
+	}
+}
+
+/// Proves the search-argument helpers keep the workbench's positional shape,
+/// extract `category:` filters and recognise a platform-only trailing slot.
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	/// A `category:` term moves out of the free-text query.
+	#[test]
+	fn extracts_category_filter_from_search_text() {
+		let (Query, Category) = Extract_Category("category:themes git");
+
+		assert_eq!(Query, "git");
+
+		assert_eq!(Category.as_deref(), Some("themes"));
+	}
+
+	/// The positional `[text, pageSize, offset, sortBy, sortOrder, platform]`
+	/// shape maps numeric sort order and a platform-only trailing slot.
+	#[test]
+	fn parses_positional_search_options() {
+		let (Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform) =
+			Search_Arguments(&[
+				json!("git"),
+				json!(25),
+				json!(10),
+				json!("InstallCount"),
+				json!(2),
+				json!("win32-x64"),
+			]);
+
+		assert_eq!(Query, "git");
+
+		assert_eq!(Size, 25);
+
+		assert_eq!(Offset, 10);
+
+		assert_eq!(SortBy, "InstallCount");
+
+		assert_eq!(SortOrder, "desc");
+
+		assert_eq!(Category, "");
+
+		assert_eq!(TargetPlatform, "win32-x64");
 	}
 }

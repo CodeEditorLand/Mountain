@@ -34,9 +34,10 @@
 //!   `LC_ALL`, `LC_MESSAGES` and `LANG` (English is the default bundle).
 //! - Later extensions overwrite earlier defaults for the same dotted key.
 //! - Denies the top-level directory names in
-//!   `Common::Probe::ExtensionScan::DenyList` and the test-only extensions in
-//!   `Common::Probe::ExtensionScan::TestOnlyExtensions` unless the `Test`
-//!   switch is enabled (`1` or `true`).
+//!   `Common::Probe::ExtensionScan::DenyList`, hidden dot-directories (staging
+//!   and backup leftovers from an interrupted install), and the test-only
+//!   extensions in `Common::Probe::ExtensionScan::TestOnlyExtensions` unless
+//!   the `Test` switch is enabled (`1` or `true`).
 //! - Reads the `Test` and `Lodge` environment keys and the `extensions` /
 //!   `.land` path segments from `Common::Probe::ExtensionScan`, never re-lists.
 
@@ -251,6 +252,15 @@ pub async fn ScanDirectoryForExtensions(
 			// Skip scanner traversal into directories that are build
 			// output / shared deps, not extensions.
 			if IsDeniedDirectory(&EntryName) {
+				denied_directory_count += 1;
+
+				continue;
+			}
+
+			// Hidden directories are never extension payloads: the installer's
+			// staging/backup siblings start with `.`, as do `.git` and
+			// `.vscode-test`.
+			if EntryName.starts_with('.') {
 				denied_directory_count += 1;
 
 				continue;
@@ -485,22 +495,21 @@ pub async fn ScanDirectoryForExtensions(
 	for Description in FoundExtensions {
 		let Key = Identifier_Of(&Description).to_lowercase();
 
-		match By_Identifier.get(&Key) {
+		let Should_Replace = match By_Identifier.get(&Key) {
 			Some(Existing) => {
 				duplicate_versions += 1;
 
-				if crate::ExtensionManagement::Gallery::Compare_Version(
+				crate::ExtensionManagement::Gallery::Compare_Version(
 					&Description.Version,
 					&Existing.Version,
 				) == Ordering::Greater
-				{
-					By_Identifier.insert(Key, Description);
-				}
 			},
 
-			None => {
-				By_Identifier.insert(Key, Description);
-			},
+			None => true,
+		};
+
+		if Should_Replace {
+			By_Identifier.insert(Key, Description);
 		}
 	}
 
@@ -710,7 +719,8 @@ async fn LoadNLSBundle(
 	// or a default bundle exists; an English-only manifest with no
 	// placeholders cannot be localized.
 	if Loaded_Any || PlaceholdersNeeded {
-		for Locale in Preferred_Locales() {
+		// Least specific first so a `zh-cn` bundle overrides a generic `zh`.
+		for Locale in Preferred_Locales().into_iter().rev() {
 			let Localized_Path =
 				ExtensionPath.join(format!("package.nls.{Locale}.json"));
 
