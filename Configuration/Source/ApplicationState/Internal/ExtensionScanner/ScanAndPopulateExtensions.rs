@@ -297,16 +297,7 @@ pub async fn Fn(
 										"sky://extensions/installed",
 										json!({
 											"identifier": Identifier,
-											"location": M!(Description
-										.ExtensionLocation
-										|> Str
-										|> Map(str::to_string)
-										|> Or_Else(|| M!(Description
-											.ExtensionLocation
-											|> Key("path")
-											|> Texted
-											|> Map(str::to_string)))
-										|> Default),
+											"location": crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationURI(&Description.ExtensionLocation).unwrap_or_default(),
 											"version": Description.Version,
 										}),
 									) {
