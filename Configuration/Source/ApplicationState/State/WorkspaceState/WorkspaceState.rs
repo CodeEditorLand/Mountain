@@ -18,6 +18,9 @@
 //!   write the window presentation state.
 //! - `MUST` compare folders by `URI` when computing the delta, so re-indexing
 //!   does not emit spurious add/remove pairs.
+//! - `MUST` keep the folder list, configuration path, window state and active
+//!   document URI behind one mutex (`Inner: Arc<Mutex<Workspace>>`); the trust
+//!   flag is a standalone `AtomicBool` and orders with nothing.
 //!
 //! ## Limits
 //!
@@ -26,6 +29,8 @@
 //!   `onDidChangeWorkspaceFolders`.
 //! - The trust flag uses `Relaxed` atomic ordering and provides no ordering
 //!   with other memory.
+//! - Getters clone the value out of the lock (`GetWorkSpaceFolders`,
+//!   `GetWindowState`, `GetConfigurationPath`, `GetActiveDocumentURI`).
 
 use std::sync::{
 	Arc,
@@ -42,23 +47,30 @@ use crate::{
 	dev_log,
 };
 
+/// One lock's worth of workspace state: the folder list, configuration path,
+/// window state and active document URI are read and written together.
+struct Workspace {
+	/// Currently open workspace folders.
+	WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
+
+	/// Path to the workspace configuration file (if any).
+	WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
+
+	/// Main window presentation state.
+	WindowState:WindowStateDTO,
+
+	/// Currently active document URI.
+	ActiveDocumentURI:Option<String>,
+}
+
 /// Workspace state containing all workspace-related fields.
 #[derive(Clone)]
 pub struct State {
-	/// Currently open workspace folders.
-	pub WorkSpaceFolders:Arc<Mutex<Vec<WorkSpaceFolderStateDTO>>>,
-
-	/// Path to the workspace configuration file (if any).
-	pub WorkSpaceConfigurationPath:Arc<Mutex<Option<std::path::PathBuf>>>,
+	/// Workspace record behind one mutex.
+	Inner:Arc<Mutex<Workspace>>,
 
 	/// Workspace trust status (security).
-	pub IsTrusted:Arc<AtomicBool>,
-
-	/// Main window presentation state.
-	pub WindowState:Arc<Mutex<WindowStateDTO>>,
-
-	/// Currently active document URI.
-	pub ActiveDocumentURI:Arc<Mutex<Option<String>>>,
+	IsTrusted:Arc<AtomicBool>,
 }
 
 impl Default for State {
@@ -71,15 +83,17 @@ impl Default for State {
 		);
 
 		Self {
-			ActiveDocumentURI:Arc::new(Mutex::new(None)),
+			Inner:Arc::new(Mutex::new(Workspace {
+				WorkSpaceFolders:Vec::new(),
+
+				WorkSpaceConfigurationPath:None,
+
+				WindowState:WindowStateDTO::default(),
+
+				ActiveDocumentURI:None,
+			})),
 
 			IsTrusted:Arc::new(AtomicBool::new(false)),
-
-			WindowState:Arc::new(Mutex::new(WindowStateDTO::default())),
-
-			WorkSpaceConfigurationPath:Arc::new(Mutex::new(None)),
-
-			WorkSpaceFolders:Arc::new(Mutex::new(Vec::new())),
 		}
 	}
 }
@@ -103,14 +117,13 @@ impl State {
 
 	/// Gets the workspace configuration path.
 	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {
-		self.WorkSpaceConfigurationPath.lock().clone()
+		self.Inner.lock().WorkSpaceConfigurationPath.clone()
 	}
 
 	/// Sets the workspace configuration path.
 	pub fn SetConfigurationPath(&self, path:Option<std::path::PathBuf>) {
-		let mut guard = self.WorkSpaceConfigurationPath.lock();
+		self.Inner.lock().WorkSpaceConfigurationPath = path.clone();
 
-		*guard = path.clone();
 		dev_log!(
 			"workspaces",
 			"[WorkspaceState] Configuration path updated to: {:?}",
@@ -120,14 +133,13 @@ impl State {
 
 	/// Gets the currently active document URI.
 	pub fn GetActiveDocumentURI(&self) -> Option<String> {
-		self.ActiveDocumentURI.lock().clone()
+		self.Inner.lock().ActiveDocumentURI.clone()
 	}
 
 	/// Sets the currently active document URI.
 	pub fn SetActiveDocumentURI(&self, uri:Option<String>) {
-		let mut guard = self.ActiveDocumentURI.lock();
+		self.Inner.lock().ActiveDocumentURI = uri.clone();
 
-		*guard = uri.clone();
 		dev_log!(
 			"workspaces",
 			"[WorkspaceState] Active document URI updated to: {:?}",
@@ -137,18 +149,18 @@ impl State {
 
 	/// Gets all workspace folders.
 	pub fn GetWorkSpaceFolders(&self) -> Vec<WorkSpaceFolderStateDTO> {
-		self.WorkSpaceFolders.lock().clone()
+		self.Inner.lock().WorkSpaceFolders.clone()
 	}
 
 	/// Sets the workspace folders.
 	pub fn SetWorkSpaceFolders(&self, folders:Vec<WorkSpaceFolderStateDTO>) {
-		let mut guard = self.WorkSpaceFolders.lock();
+		let mut guard = self.Inner.lock();
 
-		*guard = folders;
+		guard.WorkSpaceFolders = folders;
 		dev_log!(
 			"workspaces",
 			"[WorkspaceState] Workspace folders updated ({} folders)",
-			guard.len()
+			guard.WorkSpaceFolders.len()
 		);
 	}
 
@@ -165,9 +177,9 @@ impl State {
 
 		folders:Vec<WorkSpaceFolderStateDTO>,
 	) -> (Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>) {
-		let mut guard = self.WorkSpaceFolders.lock();
+		let mut guard = self.Inner.lock();
 
-		let Old = guard.clone();
+		let Old = guard.WorkSpaceFolders.clone();
 
 		let OldURIs:std::collections::HashSet<String> =
 			Old.iter().map(|F| F.URI.to_string()).collect();
@@ -187,11 +199,11 @@ impl State {
 			.cloned()
 			.collect();
 
-		*guard = folders;
+		guard.WorkSpaceFolders = folders;
 		dev_log!(
 			"workspaces",
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
-			guard.len(),
+			guard.WorkSpaceFolders.len(),
 			Added.len(),
 			Removed.len()
 		);
@@ -201,14 +213,12 @@ impl State {
 
 	/// Gets the window state.
 	pub fn GetWindowState(&self) -> WindowStateDTO {
-		self.WindowState.lock().clone()
+		self.Inner.lock().WindowState.clone()
 	}
 
 	/// Sets the window state.
 	pub fn SetWindowState(&self, state:WindowStateDTO) {
-		let mut guard = self.WindowState.lock();
-
-		*guard = state;
+		self.Inner.lock().WindowState = state;
 		dev_log!("workspaces", "[WorkspaceState] Window state updated");
 	}
 }
