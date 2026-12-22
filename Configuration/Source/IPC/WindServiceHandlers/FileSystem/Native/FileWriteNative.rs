@@ -75,8 +75,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	// Notify Cocoon that the model on disk now matches the editor buffer so
 	// `onDidSaveTextDocument` fires for subscribed extensions. Build a file://
-	// URI from `external` (preferred) or the path string.
-	let FileURI = ExternalURI.unwrap_or_else(|| format!("file://{}", Path));
+	// URI from `external` (preferred) or the path string. The path fallback
+	// goes through `Url::from_file_path` so a Windows drive path becomes
+	// `file:///C:/...`; a literal prefix yields `file://C:\...`, which has no
+	// `/` after the authority and parses with an empty path.
+	let FileURI = ExternalURI.unwrap_or_else(|| {
+		crate::IPC::URIComponents::FromFilePath::URL(std::path::Path::new(
+			&Path,
+		))
+	});
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(

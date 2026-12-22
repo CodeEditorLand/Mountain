@@ -174,10 +174,33 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 		},
 	)?;
 
-	let Normalised =
-		Raw.strip_prefix("file://").unwrap_or(Raw.as_str()).to_string();
+	// A full `file://` URI is decoded through `Url::to_file_path` (percent
+	// escapes and the Windows `/C:/...` drive form); a `folderUri.path` value
+	// is a URI path, which on Windows is `/C:/...` too. A bare path passes
+	// through unchanged.
+	let Candidate = if Raw.starts_with("file://") {
+		crate::IPC::URIComponents::FromFilePath::ToPath(&Raw)
+	} else {
+		#[cfg(windows)]
+		{
+			let Text = Raw.as_str();
 
-	let Candidate = PathBuf::from(&Normalised);
+			if Text.len() >= 3
+				&& Text.starts_with('/')
+				&& Text.as_bytes()[1].is_ascii_alphabetic()
+				&& Text.as_bytes()[2] == b':'
+			{
+				PathBuf::from(&Text[1..])
+			} else {
+				PathBuf::from(&Raw)
+			}
+		}
+
+		#[cfg(not(windows))]
+		{
+			PathBuf::from(&Raw)
+		}
+	};
 
 	match Candidate.is_dir() {
 		true => Some(Candidate),

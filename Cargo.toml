@@ -11,7 +11,9 @@ default-run = "Mountain"
 description = "Mountain ⛰️ - The native Tauri backend for Land."
 edition.workspace = true
 include = [
-	"build.rs",
+	"Configuration/Build.rs",
+	"Configuration/Generated/**/*",
+	"Configuration/Override/**/*",
 	"capabilities/**/*",
 	"Cargo.toml",
 	"CHANGELOG.md",
@@ -19,8 +21,10 @@ include = [
 	"icons/**/*",
 	"LICENSE",
 	"Mountain.key.pub",
+	"permissions/**/*",
 	"Proto/**/*",
 	"README.md",
+	"scripts/**/*",
 	"Configuration/Source/**/*",
 	"tauri.conf.json",
 	"Test/**/*",
@@ -60,6 +64,9 @@ path = "Configuration/Source/Library.rs"
 [[bin]]
 name = "Mountain"
 path = "Configuration/Source/Main.rs"
+# Same name as the library target: skip binary rustdoc so the two targets do
+# not overwrite each other's pages in `doc/Mountain`.
+doc = false
 
 [features]
 default = [

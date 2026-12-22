@@ -505,7 +505,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					.paths
 					.into_iter()
 					.filter(|path| {
-						let PathString = path.to_string_lossy();
+						// VS Code glob patterns are written with `/`; normalize
+						// Windows `\` separators so the compiled regex matches
+						// on every platform.
+						let PathString = path.to_string_lossy().replace('\\', "/");
 
 						if super::FileWatcherIgnore::Fn(&PathString) {
 							return false;

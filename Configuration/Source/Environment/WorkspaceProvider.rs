@@ -698,6 +698,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.into_inner()
 			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
+		// The ignore walker is parallel, so its push order is scheduling order;
+		// sort the final URI list so callers and the cache see a deterministic
+		// result.
+		let mut Final = Final;
+
+		Final.sort_by(|A, B| A.as_str().cmp(B.as_str()));
+
 		dev_log!(
 			"workspaces",
 			"[FindFilesInWorkSpace] returned {} match(es) include={} \
@@ -887,27 +894,26 @@ async fn ApplyEditsToDisk(
 ) -> Result<(), Error_Common::Enum> {
 	use std::path::Path;
 
-	let RawPath = match URIString.strip_prefix("file://") {
-		Some(Stripped) => {
-			crate::Environment::Utility::PercentDecode::Fn(Stripped)
-		},
-
-		_ => {
-			if URIString.starts_with('/') {
-				URIString.to_string()
-			} else {
-				return Err(Error_Common::Enum::InvalidArgument {
-					ArgumentName:"uri".into(),
-					Reason:format!(
-						"ApplyWorkSpaceEdit: unsupported scheme in {}",
-						URIString
-					),
-				});
-			}
-		},
+	// A `file://` URI must be decoded through `Url::to_file_path` so percent
+	// escapes and the Windows `/C:/...` drive form become a native path; a
+	// bare absolute path is accepted as-is.
+	let RawPath:PathBuf = if URIString.starts_with("file://") {
+		crate::IPC::URIComponents::FromFilePath::ToPath(URIString)
+	} else if URIString.starts_with('/')
+		|| (cfg!(windows) && Path::new(URIString).is_absolute())
+	{
+		PathBuf::from(URIString)
+	} else {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"uri".into(),
+			Reason:format!(
+				"ApplyWorkSpaceEdit: unsupported scheme in {}",
+				URIString
+			),
+		});
 	};
 
-	let Path = Path::new(&RawPath);
+	let Path = RawPath.as_path();
 
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(

@@ -30,7 +30,8 @@ use serde_json::Value;
 
 /// Recursively adds files under `Directory` to the zip, stripping `Prefix`
 /// and prepending `Name_Prefix` to every entry name (empty for a plain zip,
-/// `extension/` for a `.vsix` payload).
+/// `extension/` for a `.vsix` payload). Entries are visited in sorted name
+/// order so the archive is byte-deterministic across filesystems.
 fn Add_Directory(
 	Writer:&mut zip::ZipWriter<std::fs::File>,
 
@@ -40,18 +41,21 @@ fn Add_Directory(
 
 	Name_Prefix:&str,
 ) -> Result<(), String> {
-	let Entries = std::fs::read_dir(Directory).map_err(|Error| {
-		format!(
-			"extensions:zip: reading {} failed: {Error}",
-			Directory.display()
-		)
-	})?;
+	// `read_dir` yields filesystem order; sort by name so the archive's entry
+	// order is deterministic across filesystems and platforms.
+	let mut Entries:Vec<std::fs::DirEntry> = std::fs::read_dir(Directory)
+		.map_err(|Error| {
+			format!(
+				"extensions:zip: reading {} failed: {Error}",
+				Directory.display()
+			)
+		})?
+		.collect::<Result<Vec<_>, _>>()
+		.map_err(|Error| format!("extensions:zip: entry failed: {Error}"))?;
+
+	Entries.sort_by_key(|Entry| Entry.file_name());
 
 	for Entry in Entries {
-		let Entry = Entry.map_err(|Error| {
-			format!("extensions:zip: entry failed: {Error}")
-		})?;
-
 		let Path = Entry.path();
 
 		let Name = format!(

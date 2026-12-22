@@ -9,6 +9,10 @@
 //!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
 //!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
 //!   variables, plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//! - `MUST` forward the Windows system variables (`SystemRoot`, `USERPROFILE`,
+//!   `APPDATA`, `LOCALAPPDATA`, `TEMP`/`TMP`, `COMSPEC`, `PATHEXT`, Program
+//!   Files roots) that `env_clear()` removes, and map `USERPROFILE` to `HOME`
+//!   when `HOME` is unset.
 //! - `MUST NOT` pass `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket`
 //!   is `Disabled` or the picked port is `0`.
 //! - The forwarded `Trace`/`Record` key spellings come from
@@ -164,6 +168,45 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 			},
 
 			Err(_) => {},
+		}
+	}
+
+	// The child is spawned with `env_clear()`, so Windows system variables the
+	// loader and Node rely on must be forwarded explicitly: `SystemRoot` for
+	// the Win32 loader/TLS, `USERPROFILE`/`APPDATA`/`LOCALAPPDATA` for Node's
+	// home and app-data resolution, `TEMP`/`TMP` for `os.tmpdir()`,
+	// `COMSPEC`/`PATHEXT` for shell and executable lookup, and the Program
+	// Files roots for tool discovery. POSIX children keep the same minimal map
+	// as before.
+	#[cfg(windows)]
+	for Key in [
+		"SystemRoot",
+		"WINDIR",
+		"USERPROFILE",
+		"APPDATA",
+		"LOCALAPPDATA",
+		"TEMP",
+		"TMP",
+		"COMSPEC",
+		"PATHEXT",
+		"PROGRAMFILES",
+		"PROGRAMFILES(X86)",
+		"PROGRAMDATA",
+		"HOMEDRIVE",
+		"HOMEPATH",
+	] {
+		if let Ok(Value) = std::env::var(Key) {
+			Environment.entry(Key.to_string()).or_insert(Value);
+		}
+	}
+
+	// Node's `os.homedir()` reads `USERPROFILE` on Windows and `HOME`
+	// elsewhere; expose `HOME` when the platform names it differently so code
+	// that reads `HOME` resolves the same directory as Mountain.
+	#[cfg(windows)]
+	if !Environment.contains_key("HOME") {
+		if let Ok(Profile) = std::env::var("USERPROFILE") {
+			Environment.insert("HOME".into(), Profile);
 		}
 	}
 

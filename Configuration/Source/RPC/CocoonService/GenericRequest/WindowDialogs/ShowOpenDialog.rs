@@ -14,7 +14,8 @@
 //! - Only `title` is read from `Params`; every other dialog option stays at its
 //!   `Default`.
 //! - A missing `title` leaves `Title` as `None` (mechanism: `Texted` + `Map`).
-//! - URIs are built with `format!("file://{}", path.display())`.
+//! - URIs are built with `Url::from_file_path` so Windows drive paths become
+//!   `file:///C:/...`.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -52,7 +53,9 @@ pub async fn Fn(
 		Ok(Some(Paths)) => {
 			let URIs:Vec<String> = Paths
 				.iter()
-				.map(|P| format!("file://{}", P.display()))
+				.map(|P| {
+					crate::IPC::URIComponents::FromFilePath::URL(P)
+				})
 				.collect();
 
 			super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))

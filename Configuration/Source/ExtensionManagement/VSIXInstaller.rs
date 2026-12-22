@@ -330,26 +330,37 @@ fn ExtractPayload(
 			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?
 			.to_string();
 
+		// Guard against zip-slip: `enclosed_name` resolves the archive name to
+		// a relative path and returns `None` for an absolute path, a drive
+		// prefix, or any `..` component. A lexical
+		// `Target.starts_with(InstalledAt)` check does not catch `..`:
+		// `join` keeps the `..` component and `starts_with` compares
+		// components without normalising it.
+		let SafeName = match Entry.enclosed_name() {
+			Some(Name) => Name,
+
+			None => {
+				return Err(InstallError::ArchiveRead(format!(
+					"zip-slip entry rejected: {}",
+					EntryName
+				)));
+			},
+		};
+
 		// Only the `extension/...` subtree is the addon payload. Manifest-level
 		// files (`[Content_Types].xml`, `extension.vsixmanifest`, `assets/`,
 		// etc.) are VSIX packaging metadata and are not needed at runtime.
-		let Stripped = match EntryName.strip_prefix(PayloadPrefix) {
-			Some(Path) if !Path.is_empty() => Path,
+		let Stripped = match SafeName.strip_prefix(PayloadPrefix) {
+			Ok(Path) => match Path.to_str() {
+				Some(Text) if !Text.is_empty() => Text.to_string(),
+
+				_ => continue,
+			},
 
 			_ => continue,
 		};
 
-		// Guard against zip-slip: the archive must not reference `..` segments
-		// that escape the install dir. Reject any entry whose resolved path is
-		// outside `InstalledAt`.
-		let Target = InstalledAt.join(Stripped);
-
-		if !Target.starts_with(&InstalledAt.to_path_buf()) {
-			return Err(InstallError::ArchiveRead(format!(
-				"zip-slip entry rejected: {}",
-				EntryName
-			)));
-		}
+		let Target = InstalledAt.join(&Stripped);
 
 		if Entry.is_dir() {
 			fs::create_dir_all(&Target).map_err(|Error| {

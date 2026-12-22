@@ -38,9 +38,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	})?;
 
 	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
-	let OldURI = format!("file://{}", Source);
+	let OldURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Source),
+	);
 
-	let NewURI = format!("file://{}", Target);
+	let NewURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Target),
+	);
 
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 

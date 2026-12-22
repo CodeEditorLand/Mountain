@@ -7,6 +7,8 @@
 //   the `Id::*` constants are derived from `Store::Command` rows.
 // - `Known` is `true` when any row's first field equals `<Id>`; otherwise
 //   `false`.
+// - Constant names MUST stay unique case-insensitively; a later colliding id
+//   receives a numeric suffix.
 // - `MUST NOT` be edited by hand: `Build` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
 //
@@ -3954,7 +3956,8 @@ pub fn Known(ID: &str) -> bool {
     ALL.iter().any(|(Each, _)| *Each == ID)
 }
 /// Command ids as constants, named from the id with non-alphanumeric
-/// characters replaced by `_`.
+/// characters replaced by `_`; colliding names receive a numeric suffix
+/// so identifiers stay unique on case-insensitive filesystems.
 #[allow(non_upper_case_globals)]
 pub mod ID {
     pub const GitHub_copilot_chat: &str = "GitHub.copilot-chat";
@@ -4796,7 +4799,7 @@ pub mod ID {
     pub const filesExplorer_openFilePreserveFocus: &str = "filesExplorer.openFilePreserveFocus";
     pub const filesExplorer_paste: &str = "filesExplorer.paste";
     pub const formatter_conflict: &str = "formatter.conflict";
-    pub const github_copilot_chat: &str = "github.copilot-chat";
+    pub const github_copilot_chat_2: &str = "github.copilot-chat";
     pub const github_copilot_gptLive: &str = "github.copilot.gptLive";
     pub const github_linkPresentation_authenticationRequired: &str = "github.linkPresentation.authenticationRequired";
     pub const google_gemini_cli_vscode_ide_companion: &str = "google.gemini-cli-vscode-ide-companion";

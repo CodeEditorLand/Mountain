@@ -10,7 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not preserve pattern order; results come from a `HashSet`.
+//! - Preserves the order of `Patterns`; a duplicate collapses to its first
+//!   matched occurrence.
 //! - Does not match entries below depth 3 or beyond 4096 entries per root.
 //! - Does not report errors.
 
@@ -31,7 +32,12 @@ pub(crate) fn Fn(
 
 	const MaxEntriesPerRoot:usize = 4096;
 
-	let mut Matched:HashSet<String> = HashSet::new();
+	// Keep the caller's pattern order (a `HashSet` returned the patterns in
+	// random hash order, so the activation events fired in a different order
+	// on every boot). `Seen` still collapses duplicates.
+	let mut Matched:Vec<String> = Vec::new();
+
+	let mut Seen:HashSet<String> = HashSet::new();
 
 	for Folder in Folders {
 		if !Folder.is_dir() {
@@ -83,15 +89,17 @@ pub(crate) fn Fn(
 		}
 
 		for Pattern in Patterns {
-			if Matched.contains(Pattern) {
+			if Seen.contains(Pattern) {
 				continue;
 			}
 
 			if super::PatternMatchesAnyEntry::Fn(Pattern, &Entries) {
-				Matched.insert(Pattern.clone());
+				Seen.insert(Pattern.clone());
+
+				Matched.push(Pattern.clone());
 			}
 		}
 	}
 
-	Matched.into_iter().collect()
+	Matched
 }

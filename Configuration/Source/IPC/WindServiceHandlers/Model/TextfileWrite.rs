@@ -16,7 +16,8 @@
 //!
 //! - Does not wait for the Cocoon notification; notification failures are
 //!   logged and do not fail the write.
-//! - Builds the notification URI as `file://` plus the raw path argument.
+//! - Builds the notification URI as a canonical `file://` URL of the path
+//!   argument (Windows drive paths become `file:///C:/...`).
 
 use std::sync::Arc;
 
@@ -57,7 +58,9 @@ pub async fn Fn(
 	// Fire-and-forget: the write is already complete; a Vine failure here
 	// must not cause the save IPC call to fail from the workbench's
 	// perspective.
-	let FileURI = format!("file://{}", Path);
+	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Path),
+	);
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(

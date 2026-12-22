@@ -22,8 +22,8 @@
 //!   failures are skipped (`Take_Ok_Or` returns `WalkState::Continue`).
 //! - Does not report a `spawn_blocking` join failure or a `current_dir`
 //!   failure: `unwrap_or_default()` yields an empty result list or empty root.
-//! - Does not guarantee result order or deduplicate matches across overlapping
-//!   roots.
+//! - Does not deduplicate matches across overlapping roots; results are sorted
+//!   so the reply is deterministic despite the parallel walk.
 use globset::Glob;
 use tonic::{Response, Status};
 use Vine::Generated::{FindFilesRequest, FindFilesResponse};
@@ -61,7 +61,7 @@ pub async fn Fn(
 		.Workspace
 		.GetWorkSpaceFolders()
 		.iter()
-		.map(|F| std::path::PathBuf::from(F.URI.path()))
+		.filter_map(|F| F.URI.to_file_path().ok())
 		.collect();
 
 	let SearchRoots = if Roots.is_empty() {
@@ -124,11 +124,11 @@ pub async fn Fn(
 					if Matcher.is_match(Relative) {
 						match Matches.lock() {
 							Ok(mut Guard) => {
-								Guard.push(format!(
-									"file://{}",
-
-									Entry.path().display()
-								))
+								Guard.push(
+									crate::IPC::URIComponents::FromFilePath::URL(
+										Entry.path(),
+									),
+								)
 							},
 
 							Err(_) => {},
@@ -140,11 +140,15 @@ pub async fn Fn(
 			});
 		}
 
-		let Collected = match Matches.lock() {
+		let mut Collected = match Matches.lock() {
 			Ok(Guard) => Guard.clone(),
 
 			Err(Cause) => Cause.into_inner().clone(),
 		};
+
+		// The ignore walker is parallel, so push order is scheduling order;
+		// sort the final list so callers see a deterministic reply.
+		Collected.sort();
 
 		Collected
 	})

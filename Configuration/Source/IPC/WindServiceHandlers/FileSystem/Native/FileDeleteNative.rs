@@ -54,7 +54,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
 
 	// Notify Cocoon so `onDidDeleteFiles` fires for extensions (GitLens, etc.)
-	let FileURI = format!("file://{}", Path);
+	let FileURI =
+		crate::IPC::URIComponents::FromFilePath::URL(std::path::Path::new(
+			&Path,
+		));
 
 	dev_log!("vfs", "file:delete ok path={}", Path);
 

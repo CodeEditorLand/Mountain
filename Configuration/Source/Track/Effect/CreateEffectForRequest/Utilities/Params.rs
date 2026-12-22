@@ -16,8 +16,9 @@
 //!   input is an object, otherwise the positional index.
 //! - `ArrayUnwrap`, `URIFromParams`, `EnsureArray`: shape adapters for
 //!   array-or-bare parameters.
-//! - `StripFileURI(&str) -> &str`: strips a leading `file://` scheme and any
-//!   host segment.
+//! - `StripFileURI(&str) -> PathBuf`: converts a `file://` URI (or bare path)
+//!   to a native path through `Url::to_file_path`, so percent escapes and the
+//!   Windows `/C:/...` drive form become a filesystem path.
 //! - Refuses to fail on a missing or mistyped value: every extractor returns
 //!   its documented default (mechanism: `Option`/`Or`).
 //!
@@ -139,28 +140,10 @@ pub fn EnsureArray(p:&Value) -> Value {
 	if p.is_array() { p.clone() } else { json!([p.clone()]) }
 }
 
-/// Strips a leading `file://` scheme and any host segment, returning the path.
+/// Converts a `file://` URI (or bare path) to a native filesystem path.
 ///
-/// Leaves the input unchanged when it has no `file://` scheme or no `/` after
-/// the host.
-pub fn StripFileURI(input:&str) -> &str {
-	match input.strip_prefix("file://") {
-		Some(rest) => {
-			if rest.starts_with('/') {
-				return rest;
-			}
-
-			match rest.find('/') {
-				Some(idx) => {
-					return &rest[idx..];
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	input
+/// A literal `file://` strip left `/C:/...` on Windows, which no file API
+/// accepts; `Url::to_file_path` decodes the drive form and percent escapes.
+pub fn StripFileURI(input:&str) -> std::path::PathBuf {
+	crate::IPC::URIComponents::FromFilePath::ToPath(input)
 }

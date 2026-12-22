@@ -4,17 +4,17 @@
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: returns
 //!   `{is_directory, is_file, mtime, size, type}` for `uri` (or a bare
-//!   string) after stripping `file://`, where `type` is `2` for a directory
-//!   and `1` otherwise.
-//! - `MUST` remove every `file://` substring before touching the filesystem
-//!   (mechanism: `Uri_Value`).
+//!   string) after decoding a `file://` URI to a native path, where `type` is
+//!   `2` for a directory and `1` otherwise.
+//! - `MUST` decode `file://` before touching the filesystem (mechanism:
+//!   `FromFilePath::FromRequest`), so percent escapes and the Windows
+//!   `/C:/...` drive form become a real path.
 //! - Refuses a metadata failure: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and `"stat: <Error>"` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - A missing `uri` defaults to `""` (mechanism: `Uri_Value`).
-//! - `replace` removes every occurrence, not only a leading scheme.
+//! - A missing `uri` defaults to `""` (mechanism: `FromRequest`).
 //! - `mtime` is `0` when the time is unreadable or precedes the epoch.
 //! - Follows symlinks (`metadata`, not `symlink_metadata`).
 
@@ -26,7 +26,7 @@ use Vine::Generated::GenericResponse;
 
 /// Describe the path named by the request's URI.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = M!(Uri_Value(Params));
+	let URI = crate::IPC::URIComponents::FromFilePath::FromRequest(&Params);
 
 	match tokio::fs::metadata(&URI).await {
 		Ok(Meta) => {

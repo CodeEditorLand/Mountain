@@ -299,15 +299,35 @@ fn FolderQuery() -> String {
 		return String::new()
 	));
 
-	// Strip any `file://` scheme so the query param is a plain path
-	// the workbench will stringify into a `file:` URI itself; leaving
-	// the scheme in doubles up and breaks the URL-decode on the other
-	// side (observed as the second `?folder=` boot path appearing as
-	// `file:/Volumes/...` in `wb:boot`).
-	let WithoutScheme = FolderPath
-		.strip_prefix("file://")
-		.unwrap_or(FolderPath.as_str())
-		.to_string();
+	// Decode the recorded value to a native path: a full `file://` URI (or a
+	// `folderUri.path` URI path) is URI syntax, and on Windows `/C:/...` is
+	// not a filesystem path. The workbench receives a plain native path and
+	// stringifies it into a `file:` URI itself; leaving the scheme in doubles
+	// up and breaks the URL-decode on the other side.
+	let NativePath:std::path::PathBuf = if FolderPath.starts_with("file://")
+	{
+		crate::IPC::URIComponents::FromFilePath::ToPath(&FolderPath)
+	} else {
+		#[cfg(windows)]
+		{
+			let Text = FolderPath.as_str();
+
+			if Text.len() >= 3
+				&& Text.starts_with('/')
+				&& Text.as_bytes()[1].is_ascii_alphabetic()
+				&& Text.as_bytes()[2] == b':'
+			{
+				std::path::PathBuf::from(&Text[1..])
+			} else {
+				std::path::PathBuf::from(&FolderPath)
+			}
+		}
+
+		#[cfg(not(windows))]
+		{
+			std::path::PathBuf::from(&FolderPath)
+		}
+	};
 
 	// RecentlyOpened.json stores workspace URIs with a trailing slash
 	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into
@@ -318,14 +338,18 @@ fn FolderQuery() -> String {
 	// `IUriIdentityService.extUri.relativePath` to return absolute
 	// paths and breadcrumbs / quick-pick / Problems-panel labels to
 	// render absolute `/Volumes/<vol>/...` paths instead of the
-	// workspace-relative short form. Preserve `/` itself when the path IS
-	// root (vanishing edge case but cheap to guard).
-	let TrailingTrimmed = WithoutScheme.trim_end_matches('/');
+	// workspace-relative short form. Preserve a filesystem root itself.
+	let NativeText = NativePath.to_string_lossy().into_owned();
 
-	let Normalised = if TrailingTrimmed.is_empty() {
-		"/".to_string()
+	let Trimmed =
+		NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
+
+	let Normalised = if Trimmed.is_empty()
+		|| NativePath.parent().is_none()
+	{
+		NativeText
 	} else {
-		TrailingTrimmed.to_string()
+		Trimmed.to_string()
 	};
 
 	if !std::path::Path::new(&Normalised).is_dir() {

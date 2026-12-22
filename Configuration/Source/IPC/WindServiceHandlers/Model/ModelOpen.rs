@@ -54,11 +54,11 @@ pub async fn Fn(
 	)?
 	.to_owned();
 
-	let FilePath = match URI.strip_prefix("file://") {
-		Some(stripped) => stripped.to_owned(),
-
-		None => URI.clone(),
-	};
+	// Decode a `file://` URI into a native path (percent escapes and the
+	// Windows `/C:/...` drive form); a bare path passes through unchanged.
+	let FilePath = crate::IPC::URIComponents::FromFilePath::ToPath(&URI)
+		.to_string_lossy()
+		.into_owned();
 
 	let Content =
 		tokio::fs::read_to_string(&FilePath).await.map_err(|Error| {

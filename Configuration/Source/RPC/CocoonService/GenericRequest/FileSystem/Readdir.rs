@@ -25,21 +25,30 @@ use Vine::Generated::GenericResponse;
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	match tokio::fs::read_dir(M!(Path_Value(Params))).await {
 		Ok(mut Entries) => {
-			let mut Item:Vec<Value> = Vec::new();
+			let mut Item:Vec<(String, u32)> = Vec::new();
 
 			while let Ok(Some(Entry)) = Entries.next_entry().await {
 				match Entry.file_name().to_str() {
 					Some(Name) => {
-						Item.push(json!({ "name": Name, "type": match Entry
+						Item.push((Name.to_string(), match Entry
 							.file_type()
 							.await
 							.map(|T| T.is_dir())
-							.unwrap_or(false) { true => 2u32, false => 1u32 } }));
+							.unwrap_or(false) { true => 2u32, false => 1u32 }));
 					},
 
 					None => {},
 				}
 			}
+
+			// `read_dir` yields filesystem order; sort by name so the reply is
+			// deterministic across filesystems.
+			Item.sort_by(|A, B| A.0.cmp(&B.0));
+
+			let Item:Vec<Value> = Item
+				.into_iter()
+				.map(|(Name, FileType)| json!({ "name": Name, "type": FileType }))
+				.collect();
 
 			super::Ok::Fn(RequestID, &Item)
 		},

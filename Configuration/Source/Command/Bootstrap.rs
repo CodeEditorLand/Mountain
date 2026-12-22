@@ -427,7 +427,27 @@ fn CommandVSCodeOpen(
 												Hosted::URL::File::Fn(FSPath)
 											},
 
-											false => FSPath.to_string(),
+											false => {
+												// A Windows `fsPath` is an
+												// absolute native path
+												// (`C:\...`), not a URL; turn
+												// it into one so the
+												// `file:` check below opens it
+												// in the editor instead of the
+												// platform opener.
+												if cfg!(windows)
+													&& std::path::Path::new(
+														FSPath,
+													)
+													.is_absolute()
+												{
+													crate::IPC::URIComponents::FromFilePath::URL(
+														std::path::Path::new(FSPath),
+													)
+												} else {
+													FSPath.to_string()
+												}
+											},
 										}
 									},
 

@@ -213,5 +213,9 @@ pub(super) async fn ReadDirectoryImpl(
 		));
 	}
 
+	// `read_dir` yields filesystem order; sort by name so callers receive a
+	// deterministic listing.
+	entries.sort_by(|A, B| A.0.cmp(&B.0));
+
 	Ok(entries)
 }

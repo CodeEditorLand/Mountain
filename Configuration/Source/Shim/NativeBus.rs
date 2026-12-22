@@ -319,7 +319,7 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 		.await
 		.map_err(|e| format!("file:readdir failed for {}: {}", path, e))?;
 
-	let mut result:Vec<Value> = Vec::new();
+	let mut result:Vec<(String, u64)> = Vec::new();
 
 	while let Ok(Some(entry)) = entries.next_entry().await {
 		let file_name = entry.file_name();
@@ -340,7 +340,7 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 		#[cfg(not(unix))]
 		let is_symlink = false;
 
-		result.push(json!([
+		result.push((
 			name,
 			(if is_symlink {
 				64
@@ -348,11 +348,18 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 				2
 			} else {
 				1
-			})
-		]));
+			}),
+		));
 	}
 
-	Ok(json!(result))
+	// `read_dir` yields filesystem order; sort by name so the reply is
+	// deterministic across filesystems.
+	result.sort_by(|A, B| A.0.cmp(&B.0));
+
+	Ok(json!(result
+		.into_iter()
+		.map(|(Name, FileType)| json!([Name, FileType]))
+		.collect::<Vec<_>>()))
 }
 
 // ── Terminal Handler ────────────────────────────────────────────

@@ -52,7 +52,7 @@ pub async fn Fn(
 		Ok(Some(Path)) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-				&json!(format!("file://{}", Path.display())),
+				&json!(crate::IPC::URIComponents::FromFilePath::URL(&Path)),
 			)
 		},
 

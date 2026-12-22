@@ -80,20 +80,31 @@ async fn LaunchAndConnectAir(
 	// (`Element/Air/.cargo/config.toml`), profile-matched to Mountain's.
 	let Profile = if cfg!(debug_assertions) { "debug" } else { "release" };
 
+	// Rust binaries carry the platform's executable suffix; a literal `Air`
+	// never exists on Windows (only `Air.exe` does).
+	let AirName = if cfg!(windows) { "Air.exe" } else { "Air" };
+
 	// Try the Tauri sidecar resolver first (release / bundled - SignBundle.sh
 	// copies Air into Contents/Resources). Dev fallbacks: explicit
 	// CARGO_TARGET_DIR, repo layout relative to the running Mountain binary
 	// (CWD-independent), then CWD-relative for `cargo run` from `Land/`.
 	let BinaryPath:Option<PathBuf> = ApplicationHandle
 		.path()
-		.resolve("Air", tauri::path::BaseDirectory::Resource)
+		.resolve(AirName, tauri::path::BaseDirectory::Resource)
 		.ok()
 		.filter(|P| P.exists())
+		.or_else(|| {
+			ApplicationHandle
+				.path()
+				.resolve("Air", tauri::path::BaseDirectory::Resource)
+				.ok()
+				.filter(|P| P.exists())
+		})
 		.or_else(|| {
 			let Candidate = std::env::var("CARGO_TARGET_DIR")
 				.map(PathBuf::from)
 				.ok()?
-				.join("Air");
+				.join(AirName);
 
 			Candidate.exists().then_some(Candidate)
 		})
@@ -102,14 +113,15 @@ async fn LaunchAndConnectAir(
 			// hop to the sibling element: Element/Air/Target/<profile>/Air.
 			let ExeDir = std::env::current_exe().ok()?.parent()?.to_path_buf();
 
-			let Candidate =
-				ExeDir.join(format!("../../../Air/Target/{Profile}/Air"));
+			let Candidate = ExeDir
+				.join(format!("../../../Air/Target/{Profile}/{AirName}"));
 
 			Candidate.exists().then_some(Candidate)
 		})
 		.or_else(|| {
-			let Candidate =
-				PathBuf::from(format!("Element/Air/Target/{Profile}/Air"));
+			let Candidate = PathBuf::from(format!(
+				"Element/Air/Target/{Profile}/{AirName}"
+			));
 
 			Candidate.exists().then_some(Candidate)
 		});

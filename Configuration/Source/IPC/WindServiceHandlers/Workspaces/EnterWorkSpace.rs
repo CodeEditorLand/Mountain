@@ -89,7 +89,35 @@ pub async fn Fn(
 		},
 	} {
 		Some(FilePath) => {
-			let FilePathBuf = std::path::PathBuf::from(&FilePath);
+			// The object shape's `path` is a URI path (`/C:/...` on Windows),
+			// not a filesystem path; normalize it before reading the file. A
+			// `file://` string that failed URL conversion also lands here.
+			let FilePathBuf:std::path::PathBuf =
+				if FilePath.starts_with("file://") {
+					crate::IPC::URIComponents::FromFilePath::ToPath(&FilePath)
+				} else {
+					#[cfg(windows)]
+					{
+						let Text = FilePath.as_str();
+
+						if Text.len() >= 3
+							&& Text.starts_with('/')
+							&& Text.as_bytes()[1].is_ascii_alphabetic()
+							&& Text.as_bytes()[2] == b':'
+						{
+							std::path::PathBuf::from(&Text[1..])
+						} else {
+							std::path::PathBuf::from(&FilePath)
+						}
+					}
+
+					#[cfg(not(windows))]
+					{
+						std::path::PathBuf::from(&FilePath)
+					}
+				};
+
+			let FilePath = FilePathBuf.to_string_lossy().into_owned();
 
 			match tokio::fs::read_to_string(&FilePathBuf).await {
 				Ok(Contents) => {
@@ -147,14 +175,13 @@ pub async fn Fn(
 														.join(FolderPath)
 												};
 
-											let URIStr = format!(
-												"file://{}",
-
-												Resolved.to_string_lossy()
-											);
-
+											// `Url::from_file_path` gives a
+											// Windows drive path the canonical
+											// `file:///C:/...` form; the literal
+											// prefix produced `file://C:\...`,
+											// which parses to the wrong path.
 											let URI =
-												url::Url::parse(&URIStr)
+												url::Url::from_file_path(&Resolved)
 													.ok()?;
 
 											let Name =

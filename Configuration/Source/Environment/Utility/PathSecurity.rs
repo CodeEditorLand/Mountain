@@ -230,25 +230,28 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		Err(_) => {},
 	}
 
-	match std::env::var("HOME") {
-		Ok(Home) => {
-			// Primary user-scope root post-rename. Resolved through the
-			// `FiddeeRoot` atom so any future rename touches a single file.
-			let FiddeeRoot =
-				crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
+	// Primary user-scope root post-rename. Resolved through the `FiddeeRoot`
+	// atom so any future rename touches a single file; the atom resolves the
+	// platform home itself, so this check works even where `HOME` is unset
+	// (Windows uses `USERPROFILE`).
+	let FiddeeRoot =
+		crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
 
-			if Candidate.starts_with(&FiddeeRoot)
-				|| PathToCheck.starts_with(&FiddeeRoot)
-			{
-				return true;
-			}
+	if Candidate.starts_with(&FiddeeRoot)
+		|| PathToCheck.starts_with(&FiddeeRoot)
+	{
+		return true;
+	}
 
+	// `HOME` is not set on Windows; `dirs::home_dir()` resolves the platform
+	// home directory (`HOME` on Unix, the profile directory on Windows).
+	match dirs::home_dir() {
+		Some(Home) => {
 			// Legacy alias - pre-rename installs still hold extensions and
 			// recently-opened state under `~/.land`. Reads stay allow-listed
 			// so existing data remains visible until the user reinstalls or
 			// migrates to `~/.fcd`.
-			let LandRoot =
-				PathBuf::from(&Home).join(Common::Probe::Root::Legacy);
+			let LandRoot = Home.join(Common::Probe::Root::Legacy);
 
 			if Candidate.starts_with(&LandRoot)
 				|| PathToCheck.starts_with(&LandRoot)
@@ -262,7 +265,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			// unrelated file under `$HOME/Library/Application Support`.
 			for Suffix in Common::Probe::Root::Table {
 				let RootPath =
-					Common::Probe::Root::Resolve(Path::new(&Home), Suffix);
+					Common::Probe::Root::Resolve(&Home, Suffix);
 
 				if (Candidate.starts_with(&RootPath)
 					|| PathToCheck.starts_with(&RootPath))
@@ -330,6 +333,17 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		Err(_) => {},
 	}
 
+	// `TMPDIR` is a POSIX convention; on Windows the temp root comes from
+	// `TEMP`/`TMP`, which `std::env::temp_dir()` resolves on every platform.
+	let SystemTemp = std::env::temp_dir();
+
+	if !SystemTemp.as_os_str().is_empty()
+		&& (Candidate.starts_with(&SystemTemp)
+			|| PathToCheck.starts_with(&SystemTemp))
+	{
+		return true;
+	}
+
 	// Platform-conventional scratch roots that don't show up in `TMPDIR`
 	// on macOS/Linux. Language servers (ruby-lsp, solargraph, jdtls,
 	// pyright, ...) write port-handoff / reporter / socket files under
@@ -356,10 +370,10 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// cached completions. These live outside Land's namespace but are
 	// not user-content either - they're application state from another
 	// tool, safe to read/stat.
-	match std::env::var("HOME") {
-		Ok(Home) => {
+	match dirs::home_dir() {
+		Some(Home) => {
 			for Suffix in Common::Probe::ToolState::Table {
-				let ToolRoot = PathBuf::from(&Home).join(Suffix);
+				let ToolRoot = Home.join(Suffix);
 
 				if Candidate.starts_with(&ToolRoot)
 					|| PathToCheck.starts_with(&ToolRoot)

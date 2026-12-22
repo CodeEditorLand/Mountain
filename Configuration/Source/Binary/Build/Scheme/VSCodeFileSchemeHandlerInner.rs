@@ -171,27 +171,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// trying to resolve them against `Sky/Target/` (where they do not
 	// exist).
 
-	if [
-		"Volumes/",
-		"Users/",
-		"Library/",
-		"System/",
-		"Applications/",
-		"private/",
-		"tmp/",
-		"var/",
-		"etc/",
-		"opt/",
-		"home/",
-		"usr/",
-		"srv/",
-		"mnt/",
-		"root/",
-	]
-	.iter()
-	.any(|Prefix| CleanPath.starts_with(Prefix))
-	{
-		let AbsolutePath = format!("/{}", CleanPath);
+	if IsAbsoluteOSPath(&CleanPath) {
+		// On Windows the drive-letter form (`C:/Users/...`) is already an
+		// absolute path; prepending `/` would produce the invalid
+		// `/C:/Users/...`. POSIX paths lost their leading separator at the
+		// authority split and get it back.
+		let AbsolutePath = AbsoluteOSPath(&CleanPath);
 
 		dev_log!(
 			"scheme-assets",
@@ -567,6 +552,70 @@ fn NormalizePath(FilePath:&str) -> String {
 			}
 		},
 	}
+}
+
+/// The POSIX absolute-path roots a `vscode-file://vscode-app/` request can
+/// carry after the authority split (the leading `/` is part of the URI
+/// authority separator, not the path).
+const PosixAbsoluteRoots:&[&str] = &[
+	"Volumes/",
+	"Users/",
+	"Library/",
+	"System/",
+	"Applications/",
+	"private/",
+	"tmp/",
+	"var/",
+	"etc/",
+	"opt/",
+	"home/",
+	"usr/",
+	"srv/",
+	"mnt/",
+	"root/",
+];
+
+/// True when `CleanPath` is a filesystem-absolute path with its leading
+/// separator stripped: a known POSIX root, or on Windows a drive-letter path
+/// (`C:/...` / `c:/...`).
+fn IsAbsoluteOSPath(CleanPath:&str) -> bool {
+	if PosixAbsoluteRoots.iter().any(|Prefix| CleanPath.starts_with(Prefix)) {
+		return true;
+	}
+
+	#[cfg(windows)]
+	{
+		let Bytes = CleanPath.as_bytes();
+
+		return Bytes.len() >= 3
+			&& Bytes[0].is_ascii_alphabetic()
+			&& Bytes[1] == b':'
+			&& matches!(Bytes[2], b'/' | b'\\');
+	}
+
+	#[cfg(not(windows))]
+	{
+		false
+	}
+}
+
+/// Restores the leading separator stripped from a POSIX absolute path; a
+/// Windows drive path is already absolute and is returned unchanged.
+fn AbsoluteOSPath(CleanPath:&str) -> String {
+	#[cfg(windows)]
+	{
+		let Bytes = CleanPath.as_bytes();
+
+		if Bytes.len() >= 3
+			&& Bytes[0].is_ascii_alphabetic()
+			&& Bytes[1] == b':'
+			&& matches!(Bytes[2], b'/' | b'\\')
+		{
+			return CleanPath.to_string();
+		}
+	}
+
+	format!("/{}", CleanPath)
 }
 
 /// True when `LandDevURL` is set and non-empty (live dev session). In that

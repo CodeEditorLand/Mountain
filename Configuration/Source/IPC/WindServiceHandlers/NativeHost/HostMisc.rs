@@ -199,7 +199,24 @@ fn Path_From_Value(Value:&Value) -> Option<PathBuf> {
 				.or_else(|| Some(PathBuf::from(Parsed.path())))
 		},
 
-		_ => Some(PathBuf::from(Raw)),
+		_ => {
+			// A VS Code URI object carries its `path` in URI form; on Windows
+			// that is `/C:/...`, which is not a filesystem path.
+			#[cfg(windows)]
+			{
+				let Text = Raw.as_str();
+
+				if Text.len() >= 3
+					&& Text.starts_with('/')
+					&& Text.as_bytes()[1].is_ascii_alphabetic()
+					&& Text.as_bytes()[2] == b':'
+				{
+					return Some(PathBuf::from(&Text[1..]));
+				}
+			}
+
+			Some(PathBuf::from(Raw))
+		},
 	}
 }
 

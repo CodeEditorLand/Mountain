@@ -48,7 +48,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		}
 	})?;
 
-	let mut Result = Vec::new();
+	let mut Result:Vec<(String, u64)> = Vec::new();
 
 	while let Some(Entry) =
 		Entries.next_entry().await.map_err(|E| E.to_string())?
@@ -57,7 +57,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		let FileType = Entry.file_type().await.map_err(|E| E.to_string())?;
 
-		Result.push(json!([
+		Result.push((
 			Name,
 			(if FileType.is_symlink() {
 				64
@@ -65,9 +65,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				2
 			} else {
 				1
-			})
-		]));
+			}),
+		));
 	}
 
-	Ok(json!(Result))
+	// `read_dir` yields filesystem order; sort by name so the reply is
+	// deterministic across filesystems.
+	Result.sort_by(|A, B| A.0.cmp(&B.0));
+
+	Ok(json!(Result
+		.into_iter()
+		.map(|(Name, FileType)| json!([Name, FileType]))
+		.collect::<Vec<_>>()))
 }

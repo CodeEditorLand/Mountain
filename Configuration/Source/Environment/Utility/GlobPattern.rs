@@ -6,14 +6,15 @@
 //!   from a bare string, a `{pattern}` object, a `{value}` object or a
 //!   `{Pattern}` object, in that order.
 //! - `ExtractRelativeBase(<Pattern>) -> Option<String>`: returns `base`, or
-//!   `baseUri` (string with `file://` stripped, or its `path`/`fsPath`), for a
+//!   `baseUri` (a `file://` URI string decoded to a native path, or its
+//!   `path` converted from URI form / `fsPath` verbatim), for a
 //!   `RelativePattern`-shaped object.
 //! - Refuses unrecognised shapes with `None` (mechanism: `Option` chain).
 //!
 //! ## Limits
 //!
 //! - Does not validate or compile the glob.
-//! - Does not percent-decode `baseUri`; only strips a literal `file://` prefix.
+//! - `base` is returned verbatim; only `baseUri` is converted from URI form.
 //! - Returns `None` for plain glob strings from `ExtractRelativeBase`.
 
 use serde_json::Value;
@@ -61,13 +62,13 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 			if M!(B |> Str).is_some() {
 				return Some(M!(B
 					|> Str
-					|> Map(|S| S.strip_prefix("file://").unwrap_or(S).to_string())
+					|> Map(URIToPath)
 					|> Default));
 			}
 
 			match M!(B |> Key("path") |> Texted) {
 				Some(P) => {
-					return Some(P.to_string());
+					return Some(URIPathToNative(P));
 				},
 
 				None => {},
@@ -86,4 +87,33 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 	}
 
 	None
+}
+
+/// Converts a `file://` URI string (or a bare path) to a native path string.
+fn URIToPath(Text:&str) -> String {
+	if Text.starts_with("file://") {
+		return crate::IPC::URIComponents::FromFilePath::ToPath(Text)
+			.to_string_lossy()
+			.into_owned();
+	}
+
+	Text.to_string()
+}
+
+/// Converts a VS Code `baseUri.path` value to a native path string. On
+/// Windows the URI drive form is `/C:/...`; the leading slash and forward
+/// separators are URI syntax, not a filesystem path.
+fn URIPathToNative(Text:&str) -> String {
+	#[cfg(windows)]
+	{
+		if Text.len() >= 3
+			&& Text.starts_with('/')
+			&& Text.as_bytes()[1].is_ascii_alphabetic()
+			&& Text.as_bytes()[2] == b':'
+		{
+			return Text[1..].replace('/', "\\");
+		}
+	}
+
+	Text.to_string()
 }

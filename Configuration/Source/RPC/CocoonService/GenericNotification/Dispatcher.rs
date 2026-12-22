@@ -190,12 +190,17 @@ pub async fn Fn(
 			let URI = M!(
 				Params
 					|> Key("uri")
-					|> Map(|V| V
-						.get("value")
-						.and_then(|W| W.as_str())
-						.or_else(|| V.as_str())
-						.unwrap_or("")
-						.replace("file://", ""))
+					|> Map(|V| {
+						let Raw = V
+							.get("value")
+							.and_then(|W| W.as_str())
+							.or_else(|| V.as_str())
+							.unwrap_or("");
+
+						crate::IPC::URIComponents::FromFilePath::ToPath(Raw)
+							.to_string_lossy()
+							.into_owned()
+					})
 					|> Default
 			);
 

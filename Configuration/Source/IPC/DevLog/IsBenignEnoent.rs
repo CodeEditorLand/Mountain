@@ -11,11 +11,15 @@
 //!   agent-family substrings from the generated `AgentDirectories` table
 //!   (reflected by the build from Rest's `promptLocations` fact), never from a
 //!   local list (mechanism: the two calls in `Fn`).
+//! - `MUST` normalize Windows `\` separators to `/` before matching: both
+//!   tables spell their needles with `/` (`.vscode/settings.json`,
+//!   `/User/globalStorage/`, `.github/prompts`), so a native Windows path
+//!   would otherwise miss every row.
 //!
 //! ## Limits
 //!
-//! - Substring match only: no filesystem access, path normalisation or platform
-//!   awareness.
+//! - Separator normalisation only; no filesystem access and no case, `.`/`..`,
+//!   symlink or Unicode folding.
 //! - The lists are static; paths outside them return `false`.
 //! - Ignores an agent row's toggle: a switched-off directory is still benign
 //!   when the editor probes it, or the switch would only replace quiet `ENOENT`
@@ -23,6 +27,18 @@
 
 /// Whether `Path` contains any substring listed as an optional probe.
 pub fn Fn(Path:&str) -> bool {
+	// Both tables use `/` separators; normalize a Windows path before the
+	// substring match so `\` never hides a listed probe.
+	let Normalized;
+
+	let Path = if Path.contains('\\') {
+		Normalized = Path.replace('\\', "/");
+
+		Normalized.as_str()
+	} else {
+		Path
+	};
+
 	Common::Probe::Benign::Fn(Path)
 		|| crate::AgentDirectories::Benign().any(|Needle| Path.contains(Needle))
 }

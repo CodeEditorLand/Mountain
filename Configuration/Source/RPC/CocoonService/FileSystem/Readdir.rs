@@ -16,7 +16,8 @@
 //!
 //! - Does not report errors while iterating entries: `while let Ok(Some(...))`
 //!   stops at the first error and returns the entries collected so far.
-//! - Does not return entry metadata, only names, and does not sort them.
+//! - Does not return entry metadata, only names, sorted so the reply is
+//!   deterministic across filesystems.
 use tonic::{Response, Status};
 use Vine::Generated::{ReaddirRequest, ReaddirResponse};
 
@@ -61,6 +62,8 @@ pub async fn Fn(
 			None => {},
 		}
 	}
+
+	Entries.sort();
 
 	Ok(Response::new(ReaddirResponse { entries:Entries }))
 }
