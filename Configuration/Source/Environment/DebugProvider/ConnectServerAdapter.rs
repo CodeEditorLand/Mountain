@@ -218,9 +218,9 @@ pub(crate) async fn Fn(
 				let _ = ReaderHandle.emit(
 					"sky://debug/consoleAppend",
 					json!({
-						"sessionId": ReaderSessionID,
 						"category": Category,
 						"output": Output,
+						"sessionId": ReaderSessionID,
 					}),
 				);
 			}

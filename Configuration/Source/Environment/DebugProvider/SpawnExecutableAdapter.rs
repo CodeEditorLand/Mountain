@@ -299,9 +299,9 @@ pub(crate) async fn Fn(
 				let _ = StdoutHandle.emit(
 					"sky://debug/consoleAppend",
 					json!({
-						"sessionId": StdoutSessionID,
 						"category": Category,
 						"output": Output,
+						"sessionId": StdoutSessionID,
 					}),
 				);
 			}
