@@ -7,6 +7,11 @@
 //!   for absolute OS paths, the embedded asset resolver, or the
 //!   `ApplicationRoot` filesystem fallback, with MIME and CORS/COEP/CORP
 //!   headers.
+//! - When `LandDevURL` is set and non-empty, paths under `Static/Application/`
+//!   served by the `ApplicationRoot` fallback are read fresh with
+//!   `std::fs::read` (bypassing `Cache::AssetMemoryMap::LoadOrInsert`) and sent
+//!   with `Cache-Control: no-store` so a live dev session sees edited bytes;
+//!   the embedded-asset and os-abs branches keep their existing behaviour.
 //! - `MUST` answer `.map` requests with `204 No Content`, serve a JavaScript
 //!   CSS shim for `.css` paths under `Static/Application/`, and support
 //!   conditional `304` responses from `If-None-Match`.
@@ -20,7 +25,7 @@
 //! - Embedded-asset ETags are memoized by path and ignore later byte changes.
 //! - Brotli is served only when the cached entry exposes a `.br` sibling.
 //!
-//! Implementation detail: `NormalizePath`, `CacheControlFor`,
+//! Implementation detail: `NormalizePath`, `Dev_Active`, `CacheControlFor`,
 //! `IfNoneMatchSatisfied`, `BuildNotModified` and `EmbeddedETag` are private
 //! helpers used only by `Fn`.
 
@@ -359,6 +364,48 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		Some(Root) => {
 			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
 
+			// Live dev session: read `Static/Application/` bytes fresh on
+			// every request and forbid caching so edited bytes are visible
+			// without a rebuild or cache eviction.
+			if Dev_Active() && CleanPath.starts_with("Static/Application/") {
+				match std::fs::read(&FilesystemPath) {
+					Ok(Body) => {
+						let Mime = MIMEFromExtension::Fn(&CleanPath);
+
+						dev_log!(
+							"lifecycle",
+							"[LandFix:VSCodeFile] Serving (dev-fresh) {} ({}, {} bytes)",
+							CleanPath,
+							Mime,
+							Body.len()
+						);
+
+						return Builder::new()
+							.status(200)
+							.header("Content-Type", Mime)
+							.header("Access-Control-Allow-Origin", "*")
+							.header("Cross-Origin-Resource-Policy", "cross-origin")
+							.header("Cross-Origin-Embedder-Policy", "require-corp")
+							.header("Cache-Control", "no-store")
+							.body(Body)
+							.unwrap_or_else(|_| {
+								BuildErrorResponse(500, "Failed to build response")
+							});
+					},
+
+					Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
+
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [LandFix:VSCodeFile] Failed to read {}: {}",
+							FilesystemPath.display(),
+							Error
+						);
+					},
+				}
+			}
+
 			// Mmap-cache the StaticRoot fallback
 			// path so dev-mode workbench reloads pay the syscall
 			// once per asset for the entire session. The open is the
@@ -512,6 +559,15 @@ fn NormalizePath(FilePath:&str) -> String {
 			}
 		},
 	}
+}
+
+/// True when `LandDevURL` is set and non-empty (live dev session). In that
+/// mode the `ApplicationRoot` fallback reads `Static/Application/` files fresh
+/// and sends `Cache-Control: no-store` instead of the immutable policy below.
+fn Dev_Active() -> bool {
+	std::env::var("LandDevURL")
+		.map(|Value| !Value.trim().is_empty())
+		.unwrap_or(false)
 }
 
 /// Cache-Control policy for a resolved path. `Static/` paths ending in `.js`,
