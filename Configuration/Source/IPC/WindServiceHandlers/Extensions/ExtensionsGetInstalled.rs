@@ -32,9 +32,7 @@ use std::{
 };
 
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-
 use parking_lot::Mutex;
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -81,7 +79,6 @@ pub fn BumpScanGeneration() { ScanGeneration.fetch_add(1, Ordering::SeqCst); }
 
 /// Maps an optional type filter to its cache slot.
 fn CacheIndex(TypeFilter:Option<u8>) -> usize {
-
 	match TypeFilter {
 		None => 0,
 
@@ -105,7 +102,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let TypeFilter:Option<u8> =
 		M!(Arguments |> First |> Numbered |> Map(|N| N as u8));
 
@@ -124,13 +120,10 @@ pub async fn Fn(
 				if *Generation == GenerationAtRead {
 					dev_log!(
 						"extensions",
-
 						"extensions:getInstalled type={:?} returning {} \
 						 entries (cache hit, generation {})",
 						TypeFilter,
-
 						M!(Cached |> Arrayed |> Map(|A| A.len()) |> Default),
-
 						GenerationAtRead
 					);
 
@@ -159,7 +152,6 @@ pub async fn Fn(
 	if Extensions.is_empty() {
 		let Notified = tokio::time::timeout(
 			Duration::from_millis(ScanWaitCapMilliseconds),
-
 			NotifyFuture,
 		)
 		.await;
@@ -173,7 +165,6 @@ pub async fn Fn(
 			Ok(()) => {
 				dev_log!(
 					"extensions",
-
 					"extensions:getInstalled: scan-ready signal received, {} \
 					 entries available",
 					Extensions.len()
@@ -183,11 +174,9 @@ pub async fn Fn(
 			Err(_) => {
 				dev_log!(
 					"extensions",
-
 					"warn: extensions:getInstalled: scan-ready timed out \
 					 after {}ms; {} entries available",
 					ScanWaitCapMilliseconds,
-
 					Extensions.len()
 				);
 			},
@@ -252,7 +241,6 @@ pub async fn Fn(
 				Value::Object(ref mut Map) => {
 					Map.insert(
 						"extensionLocation".to_string(),
-
 						Location.clone(),
 					);
 
@@ -297,11 +285,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"extensions:getInstalled type={:?} returning {} \
 		 ILocalExtension-shaped entries",
 		TypeFilter,
-
 		Wrapped.len()
 	);
 

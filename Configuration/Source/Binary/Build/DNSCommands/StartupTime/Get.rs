@@ -15,6 +15,5 @@ use super::Const;
 
 /// Returns the stored bind instant or `"unknown"` before initialization.
 pub(crate) fn Fn() -> String {
-
 	Const.get().cloned().unwrap_or_else(|| "unknown".to_string())
 }

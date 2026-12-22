@@ -43,7 +43,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	use Common::{Workspace, Workspace::Provider::Trait as _};
 
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
@@ -56,11 +55,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"search",
-
 		"search:fileSearch delegating to \
 		 WorkspaceProvider::FindFilesInWorkSpace (ignore={}, symlinks={})",
 		UseIgnoreFiles,
-
 		FollowSymlinks
 	);
 
@@ -69,13 +66,9 @@ pub async fn Fn(
 			.Environment
 			.FindFilesInWorkSpace(
 				IncludePattern,
-
 				Arguments.get(1).cloned().filter(|V| !V.is_null()),
-
 				Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize),
-
 				UseIgnoreFiles,
-
 				FollowSymlinks,
 			)
 			.await

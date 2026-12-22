@@ -19,7 +19,6 @@ use std::time::Instant;
 /// Per-direction message and byte counters with a fixed start time.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Messages counted as received.
 	pub MessagesReceived:u64,
 
@@ -37,7 +36,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create zeroed counters with `StartTime` set to now.
 	pub fn new() -> Self {
 		Self {
@@ -101,6 +99,5 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self { Self::new() }
 }

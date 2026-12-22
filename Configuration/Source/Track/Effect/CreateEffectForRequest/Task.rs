@@ -13,9 +13,9 @@
 //! - `Task.Fetch` proxies `fetchTasks` (5000 ms), `Task.Execute` proxies
 //!   `executeTask` (30000 ms) and `Task.Terminate`/`terminate_task` proxy
 //!   `terminateTask` (5000 ms) to `ExtHostTaskService`. The bare MainThread
-//!   spellings share those arms; `createTaskId` mints an id from the task
-//!   state counter and the remaining registration/query methods are
-//!   acknowledged or return `null`.
+//!   spellings share those arms; `createTaskId` mints an id from the task state
+//!   counter and the remaining registration/query methods are acknowledged or
+//!   return `null`.
 //! - `Task.Execute` MUST run a `shell`/`process` task locally in Mountain when
 //!   the payload carries a `command`/`commandLine` (or `execution.command`,
 //!   `execution.commandLine` or `execution.process`): spawn it with
@@ -51,7 +51,6 @@
 
 /// Returns whether `MethodName` is one of the task methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Task").contains(&MethodName)
 }
 
@@ -63,18 +62,12 @@ use std::{
 
 use Common::{
 	Environment::Requires::Trait as _,
-	IPC::{
-		DTO::Target,
-		Provider::Trait as _,
-	},
+	IPC::{DTO::Target, Provider::Trait as _},
 	Output,
 	Output::Manager::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
-
 use tokio::io::{AsyncBufReadExt, BufReader};
 
 use crate::{
@@ -93,13 +86,11 @@ static RunningTasks:OnceLock<Mutex<HashMap<u64, u32>>> = OnceLock::new();
 
 /// Returns the process-wide running-task map, creating it on first use.
 fn RunningTaskMap() -> &'static Mutex<HashMap<u64, u32>> {
-
 	RunningTasks.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 /// A task definition flattened into what a local process spawn needs.
 struct TaskSpec {
-
 	/// Run id used in `ApplicationState.Feature.Tasks` and lifecycle events.
 	RunID:u64,
 
@@ -115,7 +106,8 @@ struct TaskSpec {
 	/// Whether the command must run through a shell.
 	Shell:bool,
 
-	/// Pre-built shell command line (`commandLine` or joined `command`+`args`).
+	/// Pre-built shell command line (`commandLine` or joined
+	/// `command`+`args`).
 	CommandLine:Option<String>,
 
 	/// Direct executable for `process` tasks.
@@ -133,17 +125,17 @@ struct TaskSpec {
 
 /// Reads a string or `{ value }` quoting DTO into a non-empty string.
 fn StringValue(Value:Option<&Value>) -> Option<String> {
-
 	match Value {
 		Some(Value::String(Text)) if !Text.trim().is_empty() => {
 			Some(Text.clone())
 		},
 
-		Some(Value::Object(Map)) => Map
-			.get("value")
-			.and_then(Value::as_str)
-			.filter(|Text| !Text.trim().is_empty())
-			.map(str::to_string),
+		Some(Value::Object(Map)) => {
+			Map.get("value")
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.trim().is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -151,29 +143,22 @@ fn StringValue(Value:Option<&Value>) -> Option<String> {
 
 /// Reads an array of string or `{ value }` DTOs.
 fn StringList(Value:Option<&Value>) -> Vec<String> {
-
 	Value
 		.and_then(Value::as_array)
 		.map(|Array| {
-			Array
-				.iter()
-				.filter_map(|Item| StringValue(Some(Item)))
-				.collect()
+			Array.iter().filter_map(|Item| StringValue(Some(Item))).collect()
 		})
 		.unwrap_or_default()
 }
 
 /// Reads a source label from a string or `{ label }` object.
 fn SourceLabel(Value:Option<&Value>) -> String {
-
 	match Value {
 		Some(Value::String(Label)) => Label.clone(),
 
-		Some(Value::Object(Map)) => Map
-			.get("label")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Some(Value::Object(Map)) => {
+			Map.get("label").and_then(Value::as_str).unwrap_or("").to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -181,7 +166,6 @@ fn SourceLabel(Value:Option<&Value>) -> String {
 
 /// Reads the run id from a number, numeric string or id-bearing object.
 fn ExecutionID(Value:&Value) -> Option<u64> {
-
 	match Value {
 		Value::Number(Number) => Number.as_u64(),
 
@@ -191,7 +175,6 @@ fn ExecutionID(Value:&Value) -> Option<u64> {
 			for Key in ["id", "taskId", "executionId", "task"] {
 				if let Some(ID) =
 					Map.get(Key).and_then(|Inner| ExecutionID(Inner))
-
 				{
 					return Some(ID);
 				}
@@ -207,7 +190,6 @@ fn ExecutionID(Value:&Value) -> Option<u64> {
 /// Extracts a spawnable task from the `Task.Execute` payload, or `None` when
 /// the task must be delegated to Cocoon.
 fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
-
 	// Accept `{ task: {...} }`, `{ definition: {...} }` and a bare task.
 	let Task = Raw
 		.get("task")
@@ -222,10 +204,7 @@ fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
 		.filter(|Inner| Inner.is_object())
 		.unwrap_or(Task);
 
-	let Type = Definition
-		.get("type")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Type = Definition.get("type").and_then(Value::as_str).unwrap_or("");
 
 	let CommandLine = StringValue(
 		Execution
@@ -249,7 +228,6 @@ fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
 	// execution is direct; everything else with a command runs via the shell
 	// unless the task type says `process`.
 	let Shell = CommandLine.is_some()
-
 		|| (ProcessCommand.is_none() && Type != "process");
 
 	let Command = ShellCommand
@@ -257,9 +235,8 @@ fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
 		.or_else(|| StringValue(Definition.get("command")))?;
 
 	let Args = {
-		let ExecutionArgs = StringList(
-			Execution.and_then(|Inner| Inner.get("args")),
-		);
+		let ExecutionArgs =
+			StringList(Execution.and_then(|Inner| Inner.get("args")));
 
 		if ExecutionArgs.is_empty() {
 			StringList(Definition.get("args"))
@@ -337,17 +314,14 @@ fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
 
 /// Best-effort argument quoting for a shell command line.
 fn QuoteArg(Arg:&str) -> String {
-
 	if Arg.is_empty() {
 		return "\"\"".to_string();
 	}
 
 	let NeedsQuote = Arg.chars().any(|Character| {
 		Character.is_whitespace()
-
 			|| matches!(
 				Character,
-
 				'"' | '\'' | '&' | '|' | '<' | '>' | '^' | '%'
 			)
 	});
@@ -361,7 +335,6 @@ fn QuoteArg(Arg:&str) -> String {
 
 /// Builds the shell command line for `Spec` (or its direct process argv).
 fn ShellLine(Spec:&TaskSpec) -> String {
-
 	if let Some(Line) = &Spec.CommandLine {
 		return Line.clone();
 	}
@@ -370,19 +343,14 @@ fn ShellLine(Spec:&TaskSpec) -> String {
 		return Spec.Command.clone();
 	}
 
-	let Joined = Spec
-		.Args
-		.iter()
-		.map(|Arg| QuoteArg(Arg))
-		.collect::<Vec<_>>()
-		.join(" ");
+	let Joined =
+		Spec.Args.iter().map(|Arg| QuoteArg(Arg)).collect::<Vec<_>>().join(" ");
 
 	format!("{} {}", Spec.Command, Joined)
 }
 
 /// Kills a Mountain-spawned process by pid, best-effort.
 async fn KillProcess(PID:u32) {
-
 	let PidText = PID.to_string();
 
 	#[cfg(windows)]
@@ -408,7 +376,6 @@ async fn SpawnLocalTask(
 
 	Spec:TaskSpec,
 ) -> Result<Value, String> {
-
 	let TaskID = Spec.RunID;
 
 	let mut Builder = if Spec.Shell {
@@ -444,10 +411,7 @@ async fn SpawnLocalTask(
 		Command
 	};
 
-	Builder
-		.stdin(Stdio::null())
-		.stdout(Stdio::piped())
-		.stderr(Stdio::piped());
+	Builder.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
 
 	if let Some(Cwd) = &Spec.Cwd {
 		Builder.current_dir(Cwd);
@@ -458,11 +422,7 @@ async fn SpawnLocalTask(
 	}
 
 	let mut Child = Builder.spawn().map_err(|Error| {
-		format!(
-			"Task.Execute: failed to spawn '{}': {}",
-
-			Spec.Command, Error
-		)
+		format!("Task.Execute: failed to spawn '{}': {}", Spec.Command, Error)
 	})?;
 
 	let PID = Child.id().unwrap_or(0);
@@ -488,11 +448,9 @@ async fn SpawnLocalTask(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] output channel registration failed for \
 				 '{}': {}",
 				Spec.Name,
-
 				Error
 			);
 
@@ -508,12 +466,7 @@ async fn SpawnLocalTask(
 		"source": Spec.Source.clone(),
 	});
 
-	RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Tasks
-		.Insert(TaskID, Entry);
+	RunTime.Environment.ApplicationState.Feature.Tasks.Insert(TaskID, Entry);
 
 	if let Ok(mut Map) = RunningTaskMap().lock() {
 		let _ = Map.insert(TaskID, PID);
@@ -547,11 +500,7 @@ async fn SpawnLocalTask(
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
 				let _ = StderrOutput
-					.Append(
-						StderrChannel.clone(),
-
-						format!("{}\n", Line),
-					)
+					.Append(StderrChannel.clone(), format!("{}\n", Line))
 					.await;
 			}
 		});
@@ -580,9 +529,7 @@ async fn SpawnLocalTask(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!("{}$onDidStartTask", TaskPrefix),
-
 			json!([ExecutionDTO, 0, Spec.Definition.clone()]),
 		)
 		.await
@@ -590,11 +537,9 @@ async fn SpawnLocalTask(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] $onDidStartTask notification failed for \
 				 id={}: {:?}",
 				TaskID,
-
 				Error
 			);
 		},
@@ -605,9 +550,7 @@ async fn SpawnLocalTask(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!("{}$onDidStartTaskProcess", TaskPrefix),
-
 			json!([{ "id": TaskID.to_string(), "processId": PID }]),
 		)
 		.await
@@ -615,11 +558,9 @@ async fn SpawnLocalTask(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] $onDidStartTaskProcess notification \
 				 failed for id={}: {:?}",
 				TaskID,
-
 				Error
 			);
 		},
@@ -642,11 +583,8 @@ async fn SpawnLocalTask(
 			Err(Error) => {
 				dev_log!(
 					"task",
-
 					"warn: [Task.Execute] wait failed for id={}: {}",
-
 					TaskID,
-
 					Error
 				);
 
@@ -658,15 +596,10 @@ async fn SpawnLocalTask(
 			let _ = Map.remove(&TaskID);
 		}
 
-		MonitorEnvironment
-			.ApplicationState
-			.Feature
-			.Tasks
-			.Remove(TaskID);
+		MonitorEnvironment.ApplicationState.Feature.Tasks.Remove(TaskID);
 
 		let _ = MonitorHandle.emit(
 			"sky://task/completed",
-
 			json!({
 				"exitCode": ExitCode,
 				"id": TaskID,
@@ -679,9 +612,7 @@ async fn SpawnLocalTask(
 		let _ = MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				format!("{}$onDidEndTaskProcess", EndPrefix),
-
 				json!([{
 					"exitCode": ExitCode,
 					"id": TaskID.to_string(),
@@ -692,9 +623,7 @@ async fn SpawnLocalTask(
 		let _ = MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				format!("{}$onDidEndTask", EndPrefix),
-
 				json!([{ "id": TaskID.to_string() }]),
 			)
 			.await;
@@ -702,15 +631,10 @@ async fn SpawnLocalTask(
 
 	dev_log!(
 		"task",
-
 		"[Task.Execute] started local task id={} name={} pid={} shell={}",
-
 		TaskID,
-
 		Spec.Name,
-
 		PID,
-
 		Spec.Shell
 	);
 
@@ -731,7 +655,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Task.Fetch" | "fetchTasks" => {
 			effect!(run_time, {
@@ -739,20 +662,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostTaskService,
-
 					"fetchTasks",
-
 					json!([filter]),
-
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Task.Fetch] extension did not answer ({:?}); \
 						 returning []",
 						error
@@ -781,7 +699,6 @@ pub fn CreateEffect<R:Runtime>(
 						Err(Error) => {
 							dev_log!(
 								"task",
-
 								"warn: [Task.Execute] local spawn failed \
 								 ({}); falling back to Cocoon",
 								Error
@@ -792,20 +709,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostTaskService,
-
 					"executeTask",
-
 					json!([task]),
-
 					30000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Task.Execute] extension did not answer \
 						 ({:?}); returning null",
 						error
@@ -845,11 +757,9 @@ pub fn CreateEffect<R:Runtime>(
 
 						dev_log!(
 							"task",
-
 							"[Task.Terminate] killed local task id={} \
 							 pid={}",
 							TaskID,
-
 							PID
 						);
 
@@ -862,20 +772,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostTaskService,
-
 					"terminateTask",
-
 					json!([execution]),
-
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Task.Terminate] extension did not answer \
 						 ({:?}); treating as no-op",
 						error
@@ -915,8 +820,9 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, { Ok(json!(null)) })
 		},
 
-		// MainThreadTaskShape.$registerSupportedExecutions / $registerTaskSystem:
-		// no task-system registry in Mountain; acknowledge.
+		// MainThreadTaskShape.$registerSupportedExecutions /
+		// $registerTaskSystem: no task-system registry in Mountain;
+		// acknowledge.
 		"registerSupportedExecutions" | "registerTaskSystem" => {
 			effect!(_run_time, { Ok(json!(null)) })
 		},
@@ -927,9 +833,9 @@ pub fn CreateEffect<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use super::{ExecutionID, ParseTask, QuoteArg, ShellLine};
-
 	use serde_json::json;
+
+	use super::{ExecutionID, ParseTask, QuoteArg, ShellLine};
 
 	/// A shell task with command + args becomes a quoted shell line.
 	#[test]

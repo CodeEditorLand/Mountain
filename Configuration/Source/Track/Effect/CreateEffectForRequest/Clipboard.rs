@@ -22,12 +22,10 @@
 /// Returns `true` when `MethodName` is `Clipboard.Read` or
 /// `Clipboard.Write`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Clipboard").contains(&MethodName)
 }
 
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -50,7 +48,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
@@ -100,9 +97,7 @@ pub fn CreateEffect<R:Runtime>(
 				result.map(|()| {
 					dev_log!(
 						"ipc",
-
 						"[Clipboard.Write] wrote {} byte(s)",
-
 						text_len
 					);
 

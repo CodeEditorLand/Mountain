@@ -35,7 +35,6 @@ pub mod Name {
 /// Returns `$HOME/.fcd` (or `$USERPROFILE/.fcd`), falling back to a relative
 /// `.fcd` when no home variable resolves.
 pub fn Fn() -> PathBuf {
-
 	match dirs::home_dir() {
 		Some(Home) => {
 			return Home.join(Name::Const);

@@ -33,7 +33,6 @@ pub(crate) async fn Fn(
 
 	updates:Vec<RealTimeUpdate>,
 ) -> Result<(), String> {
-
 	for update in updates {
 		// Get subscribers for this target
 
@@ -50,17 +49,14 @@ pub(crate) async fn Fn(
 				for subscriber in subscriber_list {
 					match Sync.runtime.Environment.ApplicationHandle.emit(
 						&format!("real-time-update-{}", subscriber),
-
 						&update,
 					) {
 						Err(e) => {
 							dev_log!(
 								"ipc",
-
 								"error: [WindAdvancedSync] Failed to \
 								 broadcast to {}: {}",
 								subscriber,
-
 								e
 							);
 						},

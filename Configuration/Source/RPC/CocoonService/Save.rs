@@ -14,11 +14,9 @@
 //!   `ParticipateInSaveResponse.edits` is always empty.
 //! - Does not inspect `Request` fields other than `uri` and `reason`.
 use tonic::{Response, Status};
-
 use Vine::Generated::{ParticipateInSaveRequest, ParticipateInSaveResponse};
 
 use super::CocoonServiceImpl;
-
 use crate::dev_log;
 
 /// Logs the save-participation request and replies with no edits.
@@ -27,12 +25,9 @@ pub async fn Fn(
 
 	req:ParticipateInSaveRequest,
 ) -> Result<Response<ParticipateInSaveResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Participating in save for: {:?}",
-
 		req.uri
 	);
 
@@ -40,11 +35,8 @@ pub async fn Fn(
 	// handlers; this handler currently returns no edits.
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Save reason: {:?}, uri: {:?}",
-
 		req.reason,
-
 		req.uri
 	);
 

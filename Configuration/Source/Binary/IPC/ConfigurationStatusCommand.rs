@@ -12,7 +12,6 @@
 //! - Does not compute or cache status locally; delegates to the bridge.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 /// Returns the current configuration status, including validation state and
@@ -25,7 +24,6 @@ use tauri::AppHandle;
 pub async fn MountainGetConfigurationStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	crate::IPC::ConfigurationBridge::mountain_get_configuration_status(
 		app_handle,
 	)

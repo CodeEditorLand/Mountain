@@ -18,13 +18,9 @@
 //!   default empty response.
 //! - Missing range bounds default to line and column `0`.
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::Registry::Trait as _;
-
 use Vine::Generated::{ProvideInlayHintsRequest, ProvideInlayHintsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -40,7 +36,6 @@ pub async fn Fn(
 
 	Request:ProvideInlayHintsRequest,
 ) -> Result<Response<ProvideInlayHintsResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing inlay hints");
 
 	let R = Request.range.as_ref();

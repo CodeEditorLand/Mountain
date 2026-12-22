@@ -24,19 +24,16 @@
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::{ServiceMetrics, TraceSpan};
 
 /// OTEL telemetry service handle.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Whether the OTLP gate was open when this handle was constructed.
 	Enabled:bool,
 }
 
 impl Struct {
-
 	/// Creates a new telemetry service handle.
 	pub fn new() -> Self {
 		Self { Enabled:Common::Telemetry::Allowed::OTLP::Fn() }
@@ -53,11 +50,8 @@ impl Struct {
 
 		dev_log!(
 			"telemetry",
-
 			"[TelemetryService] event={} properties={}",
-
 			Name,
-
 			Properties
 		);
 	}
@@ -70,13 +64,9 @@ impl Struct {
 
 		dev_log!(
 			"telemetry",
-
 			"[TelemetryService] metric={} count={} sum={}",
-
 			Metric.name,
-
 			Metric.count,
-
 			Metric.sum
 		);
 	}
@@ -89,26 +79,19 @@ impl Struct {
 
 		dev_log!(
 			"telemetry",
-
 			"[TelemetryService] span={} trace={} spanId={} parent={:?} \
 			 start={} end={:?}",
 			Span.name,
-
 			Span.trace_id,
-
 			Span.span_id,
-
 			Span.parent_span_id,
-
 			Span.start_time,
-
 			Span.end_time
 		);
 	}
 }
 
 impl Default for Struct {
-
 	/// Creates a new telemetry service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

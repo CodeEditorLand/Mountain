@@ -15,13 +15,11 @@
 //!
 //! - Does not resolve tunnels or remote authorities; it echoes the parsed
 //!   components.
-//! - A bare filesystem path is treated as an invalid URL and becomes
-//!   `file:///` (the IPC handler has the same limit).
+//! - A bare filesystem path is treated as an invalid URL and becomes `file:///`
+//!   (the IPC handler has the same limit).
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,32 +32,28 @@ pub fn Fn(
 
 	_Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let URIStr = super::super::Parameters::Uri(&Params);
 
-	match URIStr
-		.parse::<url::Url>()
-		.or_else(|_| url::Url::parse("file:///"))
+	match URIStr.parse::<url::Url>().or_else(|_| url::Url::parse("file:///")) {
+		Ok(Parsed) => {
+			super::super::FileSystem::Ok::Fn(
+				RequestID,
+				&json!({
+					"authority": Parsed.authority(),
+					"fragment": Parsed.fragment().unwrap_or(""),
+					"path": Parsed.path(),
+					"query": Parsed.query().unwrap_or(""),
+					"scheme": Parsed.scheme(),
+				}),
+			)
+		},
 
-	{
-		Ok(Parsed) => super::super::FileSystem::Ok::Fn(
-			RequestID,
-
-			&json!({
-				"authority": Parsed.authority(),
-				"fragment": Parsed.fragment().unwrap_or(""),
-				"path": Parsed.path(),
-				"query": Parsed.query().unwrap_or(""),
-				"scheme": Parsed.scheme(),
-			}),
-		),
-
-		Err(Why) => super::super::FileSystem::Err::Fn(
-			RequestID,
-
-			-32000,
-
-			format!("asExternalUri: {}", Why),
-		),
+		Err(Why) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("asExternalUri: {}", Why),
+			)
+		},
 	}
 }

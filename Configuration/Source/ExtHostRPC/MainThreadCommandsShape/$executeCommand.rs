@@ -47,7 +47,6 @@ pub const METHOD:&str = "$executeCommand";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/RPC/Dispatch.rs:75 Resolve_Method(Shape, Method) -> Outcome",
-
 	"Configuration/Generated/RPC.rs:4965 Dispatch row ExtHostRPC/MainThreadCommandsShape/$executeCommand",
 ];
 
@@ -59,7 +58,6 @@ pub const EVIDENCE:[&str; 2] = [
 /// used, but a malformed call still refuses).
 #[cfg(feature = "Water_Generated")]
 pub fn Resolve(Args:&str) -> Result<String, String> {
-
 	serde_json::from_str::<serde_json::Value>(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -72,7 +70,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

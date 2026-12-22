@@ -47,16 +47,13 @@ use std::{
 };
 
 use Common::Error::Common as Error_Common;
-
 use once_cell::sync::Lazy;
-
 use tauri::{
 	AppHandle,
 	Manager,
 	Wry,
 	path::{BaseDirectory, PathResolver},
 };
-
 use tokio::process::Command;
 
 use crate::{ProcessManagement::NodeResolver, dev_log};
@@ -81,7 +78,6 @@ const FallbackPort:u16 = 8129;
 /// Running server state.
 #[derive(Default)]
 struct ServerState {
-
 	Child:Option<tokio::process::Child>,
 
 	Pid:Option<u32>,
@@ -95,7 +91,6 @@ static ServerState:Lazy<Arc<Mutex<ServerState>>> =
 
 /// Candidate `serve.js` paths in probe order (resource, exe-relative, cwd).
 pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
-
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	// 1) Tauri bundled resource:
@@ -107,7 +102,6 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 			Eliminated
 		}
 		.resolve(ServerServeProbe, BaseDirectory::Resource)
-
 		{
 			Candidates.push(Path);
 		}
@@ -176,7 +170,6 @@ pub fn Candidates(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 pub(crate) fn Resolve_Serve_Script(
 	ApplicationHandle:&AppHandle,
 ) -> Result<PathBuf, Error_Common::Enum> {
-
 	let Candidates = Candidates(Some(ApplicationHandle));
 
 	let ScriptPath =
@@ -200,9 +193,7 @@ pub(crate) fn Resolve_Serve_Script(
 
 	dev_log!(
 		"lifecycle",
-
 		"[ServerManagement] Found vanilla server entry at: {}",
-
 		ScriptPath.display()
 	);
 
@@ -215,7 +206,6 @@ pub(crate) fn Resolve_Serve_Script(
 ///
 /// Returns the refusal text naming every tried path.
 pub fn Resolve_Serve_Script_Standalone() -> Result<PathBuf, String> {
-
 	let Candidates = Candidates(None);
 
 	Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(|| {
@@ -234,7 +224,6 @@ pub fn Resolve_Serve_Script_Standalone() -> Result<PathBuf, String> {
 
 /// Selects the vanilla server port (`LandServerPort` or a free port).
 pub fn Port() -> u16 {
-
 	if let Ok(Text) = std::env::var("LandServerPort") {
 		if let Ok(Parsed) = Text.trim().parse::<u16>() {
 			if Parsed > 0 {
@@ -248,7 +237,6 @@ pub fn Port() -> u16 {
 
 /// Server data directory (`LandServerDataDir` or `<app data dir>/Server`).
 pub fn Data_Dir(ApplicationHandle:&AppHandle) -> PathBuf {
-
 	if let Ok(Text) = std::env::var("LandServerDataDir") {
 		if !Text.trim().is_empty() {
 			return PathBuf::from(Text);
@@ -264,24 +252,15 @@ pub fn Data_Dir(ApplicationHandle:&AppHandle) -> PathBuf {
 
 /// Vanilla server command-line arguments.
 pub fn Args(Port:u16, DataDir:&Path) -> Vec<String> {
-
 	vec![
 		"--start-server".to_string(),
-
 		"--host".to_string(),
-
 		"127.0.0.1".to_string(),
-
 		"--port".to_string(),
-
 		Port.to_string(),
-
 		"--without-connection-token".to_string(),
-
 		"--accept-server-license-terms".to_string(),
-
 		"--server-data-dir".to_string(),
-
 		DataDir.display().to_string(),
 	]
 }
@@ -296,7 +275,6 @@ pub fn URL(Port:u16) -> String { format!("http://127.0.0.1:{}/", Port) }
 /// Returns the last request error or `health timeout after <n>s` when the
 /// server never answers.
 pub async fn Wait_Healthy(URL:&str, Timeout:Duration) -> Result<(), String> {
-
 	let Client = reqwest::Client::builder()
 		.timeout(Duration::from_millis(1000))
 		.build()
@@ -329,18 +307,14 @@ pub async fn Wait_Healthy(URL:&str, Timeout:Duration) -> Result<(), String> {
 
 	Err(format!(
 		"server health timeout after {}s at {} ({})",
-
 		Timeout.as_secs(),
-
 		URL,
-
 		LastError
 	))
 }
 
 /// Forwards the server's stdout/stderr lines to the dev log.
 fn Forward_IO(Process:&mut tokio::process::Child) {
-
 	use tokio::io::{AsyncBufReadExt, BufReader};
 
 	if let Some(Stdout) = Process.stdout.take() {
@@ -374,7 +348,6 @@ fn Forward_IO(Process:&mut tokio::process::Child) {
 pub(crate) async fn Fn(
 	ApplicationHandle:&AppHandle,
 ) -> Result<String, Error_Common::Enum> {
-
 	let ScriptPath = Resolve_Serve_Script(ApplicationHandle)?;
 
 	let ScriptDir = ScriptPath
@@ -393,9 +366,7 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to create server data dir {}: {}",
-
 				DataDir.display(),
-
 				Error
 			),
 		}
@@ -419,9 +390,7 @@ pub(crate) async fn Fn(
 				"Failed to spawn vanilla server with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
 				ResolvedNodeBinary.Path.display(),
-
 				ResolvedNodeBinary.Source.AsLabel(),
-
 				Error
 			),
 		}
@@ -445,13 +414,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[ServerManagement] Spawned vanilla server pid={:?} port={} url={}",
-
 		Pid,
-
 		Port,
-
 		ServerURL
 	);
 
@@ -464,7 +429,6 @@ pub(crate) async fn Fn(
 		return Err(Error_Common::Enum::IPCError {
 			Description:format!(
 				"Vanilla server failed health check: {}",
-
 				Cause
 			),
 		});
@@ -472,9 +436,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[ServerManagement] Vanilla server healthy at {}",
-
 		ServerURL
 	);
 
@@ -483,7 +445,6 @@ pub(crate) async fn Fn(
 
 /// Kills the stored vanilla server child, if any.
 pub fn Stop() {
-
 	let Ok(mut State) = ServerState.lock() else {
 		return;
 	};
@@ -492,9 +453,7 @@ pub fn Stop() {
 		if let Err(Error) = Child.start_kill() {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [ServerManagement] Failed to kill vanilla server: {}",
-
 				Error
 			);
 		}
@@ -509,7 +468,6 @@ pub fn Stop() {
 
 /// Current server PID and URL, when running.
 pub fn Status() -> Option<(u32, String)> {
-
 	let State = ServerState.lock().ok()?;
 
 	match (State.Pid, State.URL.as_ref()) {

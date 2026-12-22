@@ -39,7 +39,6 @@ const WholeBlocks:&[&str] = &["telemetry", "communication"];
 /// How a structured setting's value becomes a canonical JSON string.
 #[derive(Clone, Copy)]
 enum Encode {
-
 	/// Carry the value whatever its shape.
 	Pass,
 
@@ -61,43 +60,26 @@ enum Encode {
 /// upstream `STRUCTURED_MANAGED_SETTINGS` table.
 const Structured:&[(&str, Encode)] = &[
 	("permissions.ask", Encode::Pass),
-
 	("permissions.allow", Encode::Pass),
-
 	("permissions.deny", Encode::Pass),
-
 	("vscode.allowedHarnesses", Encode::Pass),
-
 	("sandbox.userPolicy.network.allowedHosts", Encode::Array),
-
 	("sandbox.userPolicy.filesystem.readwritePaths", Encode::Array),
-
 	("sandbox.userPolicy.filesystem.readonlyPaths", Encode::Array),
-
 	("sandbox.userPolicy.filesystem.deniedPaths", Encode::Array),
-
 	("autoTier", Encode::Pass),
-
 	("fusionTier", Encode::Pass),
-
 	("enabledPlugins", Encode::Object),
-
 	("strictKnownMarketplaces", Encode::Array),
-
 	("allowedMcpServers", Encode::Array),
-
 	("deniedMcpServers", Encode::Array),
-
 	("extraKnownMarketplaces", Encode::ExtraMarketplaces),
-
 	("telemetry.resourceAttributes", Encode::StringMap),
-
 	("telemetry.headers", Encode::StringMap),
 ];
 
 /// The raw document when it is a JSON object, otherwise `{}`.
 pub fn Raw(Value:&Value) -> Value {
-
 	match Value.is_object() {
 		true => Value.clone(),
 
@@ -107,7 +89,6 @@ pub fn Raw(Value:&Value) -> Value {
 
 /// Normalize a raw managed-settings object into the canonical dot-key bag.
 pub fn Managed(Raw:&Value) -> Value {
-
 	let Some(RawMap) = Raw.as_object() else {
 		return json!({});
 	};
@@ -158,7 +139,6 @@ pub fn Managed(Raw:&Value) -> Value {
 	// leaves.
 	if let Some(Permissions) =
 		RawMap.get("permissions").and_then(Value::as_object)
-
 	{
 		for (Key, Value) in Permissions {
 			let Flat = format!("permissions.{Key}");
@@ -180,7 +160,6 @@ pub fn Managed(Raw:&Value) -> Value {
 
 /// Read a (possibly nested) dot-separated key from an object.
 fn ReadNested<'A>(Object:&'A Value, Dotted:&str) -> Option<&'A Value> {
-
 	let mut Current = Object;
 
 	for Segment in Dotted.split('.') {
@@ -192,7 +171,6 @@ fn ReadNested<'A>(Object:&'A Value, Dotted:&str) -> Option<&'A Value> {
 
 /// Remove a (possibly nested) dot-separated key from an object in place.
 fn RemoveNested(Object:&mut Value, Dotted:&str) {
-
 	let Some(Dot) = Dotted.find('.') else {
 		if let Some(Map) = Object.as_object_mut() {
 			Map.remove(Dotted);
@@ -220,7 +198,6 @@ fn RemoveNested(Object:&mut Value, Dotted:&str) {
 
 /// Flatten scalar leaves into dot-separated keys.
 fn Flatten(Value:&Value, Prefix:Option<&str>, Out:&mut Map<String, Value>) {
-
 	match Value {
 		Value::String(_) | Value::Number(_) | Value::Bool(_) => {
 			if let Some(Key) = Prefix {
@@ -232,7 +209,6 @@ fn Flatten(Value:&Value, Prefix:Option<&str>, Out:&mut Map<String, Value>) {
 			for (Key, Child) in Map {
 				Flatten(
 					Child,
-
 					Some(
 						&(match Prefix {
 							Some(Head) => format!("{Head}.{Key}"),
@@ -240,7 +216,6 @@ fn Flatten(Value:&Value, Prefix:Option<&str>, Out:&mut Map<String, Value>) {
 							None => Key.clone(),
 						}),
 					),
-
 					Out,
 				);
 			}
@@ -252,7 +227,6 @@ fn Flatten(Value:&Value, Prefix:Option<&str>, Out:&mut Map<String, Value>) {
 
 /// Encode one structured setting value, or `None` when its shape is refused.
 fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
-
 	match Kind {
 		Encode::Pass => Some(Value.clone()),
 
@@ -280,7 +254,6 @@ fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
 					for (Key, Child) in Map {
 						if matches!(
 							Key.as_str(),
-
 							"__proto__" | "constructor" | "prototype"
 						) {
 							continue;
@@ -290,7 +263,6 @@ fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
 							Value::String(Text) => {
 								Out.insert(
 									Key.clone(),
-
 									Value::String(Text.clone()),
 								);
 							},
@@ -298,7 +270,6 @@ fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
 							Value::Number(Number) => {
 								Out.insert(
 									Key.clone(),
-
 									Value::String(Number.to_string()),
 								);
 							},
@@ -306,7 +277,6 @@ fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
 							Value::Bool(Flag) => {
 								Out.insert(
 									Key.clone(),
-
 									Value::String(Flag.to_string()),
 								);
 							},
@@ -329,7 +299,6 @@ fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
 /// Encode the `{ name: { source, autoUpdate? } }` marketplace map into the
 /// `{ name: source-or-json }` policy dict; malformed entries are dropped.
 fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
-
 	let Map = Value.as_object()?;
 
 	let mut Out = Map::new();
@@ -344,7 +313,6 @@ fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
 		};
 
 		let Some(Source) = Entry.get("source").and_then(Value::as_object)
-
 		else {
 			continue;
 		};
@@ -369,7 +337,6 @@ fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
 
 		Out.insert(
 			Name.clone(),
-
 			Value::String(
 				match Entry.get("autoUpdate").and_then(Value::as_bool) {
 					Some(Flag) => {
@@ -432,7 +399,6 @@ mod Test {
 	fn empty_whole_block_keeps_an_anchor() {
 		assert_eq!(
 			Managed(&json!({ "communication": {} }))["communication"],
-
 			"{}"
 		);
 	}

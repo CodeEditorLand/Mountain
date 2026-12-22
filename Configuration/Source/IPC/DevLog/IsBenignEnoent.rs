@@ -13,8 +13,8 @@
 //!   local list (mechanism: the two calls in `Fn`).
 //! - `MUST` normalize Windows `\` separators to `/` before matching: both
 //!   tables spell their needles with `/` (`.vscode/settings.json`,
-//!   `/User/globalStorage/`, `.github/prompts`), so a native Windows path
-//!   would otherwise miss every row.
+//!   `/User/globalStorage/`, `.github/prompts`), so a native Windows path would
+//!   otherwise miss every row.
 //!
 //! ## Limits
 //!
@@ -27,7 +27,6 @@
 
 /// Whether `Path` contains any substring listed as an optional probe.
 pub fn Fn(Path:&str) -> bool {
-
 	// Both tables use `/` separators; normalize a Windows path before the
 	// substring match so `\` never hides a listed probe.
 	let Normalized;
@@ -41,6 +40,5 @@ pub fn Fn(Path:&str) -> bool {
 	};
 
 	Common::Probe::Benign::Fn(Path)
-
 		|| crate::AgentDirectories::Benign().any(|Needle| Path.contains(Needle))
 }

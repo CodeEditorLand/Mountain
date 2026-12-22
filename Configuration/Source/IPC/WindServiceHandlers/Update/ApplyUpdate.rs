@@ -33,7 +33,6 @@ use super::Shared::Open_Installer;
 /// Returns `Err(String)` when the cache holds no installer, the chosen path is
 /// outside the cache, or the platform opener rejects it.
 pub async fn Fn() -> Result<Value, String> {
-
 	Open_Installer()?;
 
 	Store::Discard::Ack(Store::Discard::Reason::New("Update:ApplyUpdate"))

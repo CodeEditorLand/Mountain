@@ -31,7 +31,6 @@ use serde::{Deserialize, Serialize};
 /// The current state of an IPC connection
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConnectionState {
-
 	/// Connection is active and healthy
 	Connected,
 
@@ -54,7 +53,6 @@ pub enum ConnectionState {
 /// Comprehensive connection status tracking
 #[derive(Debug, Clone, Serialize)]
 pub struct ConnectionStatus {
-
 	/// Current connection state
 	pub state:ConnectionState,
 
@@ -84,7 +82,6 @@ pub struct ConnectionStatus {
 }
 
 impl Default for ConnectionStatus {
-
 	fn default() -> Self {
 		Self {
 			connection_attempts:0,
@@ -105,7 +102,6 @@ impl Default for ConnectionStatus {
 }
 
 impl ConnectionStatus {
-
 	/// Create a default status: `Disconnected`, zero attempts, zero uptime.
 	pub fn new() -> Self { Self::default() }
 
@@ -166,7 +162,6 @@ impl ConnectionStatus {
 	pub fn IsHealthy(&self) -> bool {
 		matches!(
 			self.state,
-
 			ConnectionState::Connected | ConnectionState::Connecting
 		)
 	}

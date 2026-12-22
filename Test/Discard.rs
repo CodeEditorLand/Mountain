@@ -32,7 +32,6 @@ use Store::Discard;
 
 /// Root of Mountain's hand-authored source tree.
 fn SourceRoot() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source")
@@ -40,7 +39,6 @@ fn SourceRoot() -> PathBuf {
 
 /// Collects every `*.rs` file under `Dir` into `Out`.
 fn Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -58,7 +56,6 @@ fn Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 /// Scans Mountain's source tree for raw null returns and typed acks.
 fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
-
 	let Root = SourceRoot();
 
 	let mut Paths = Vec::new();
@@ -88,7 +85,6 @@ fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
 		if Scan.Silent > 0 {
 			SilentFiles.push((
 				Path.strip_prefix(&Root).unwrap_or(Path).display().to_string(),
-
 				Scan.Silent,
 			));
 		}
@@ -100,20 +96,14 @@ fn Scan_Tree() -> (usize, usize, Vec<(String, usize)>) {
 /// Asserts no raw `Ok(Value::Null)` / `Ok(json!(null))` remains.
 #[test]
 fn Source_Has_No_Silent_Null() {
-
 	let (Silent, Typed, SilentFiles) = Scan_Tree();
 
 	assert!(
 		Silent == 0,
-
 		"silent null returns {} across {} file(s) (typed acks {}): {:?}",
-
 		Silent,
-
 		SilentFiles.len(),
-
 		Typed,
-
 		SilentFiles
 	);
 }
@@ -121,12 +111,10 @@ fn Source_Has_No_Silent_Null() {
 /// Asserts the typed acknowledgement form is actually used.
 #[test]
 fn Typed_Acks_Are_Present() {
-
 	let (_Silent, Typed, _SilentFiles) = Scan_Tree();
 
 	assert!(
 		Typed > 0,
-
 		"expected at least one Discard::Ack call in Mountain source"
 	);
 }
@@ -138,7 +126,6 @@ fn Typed_Acks_Are_Present() {
 /// tree; this gate only reads it.
 #[test]
 fn Vocabulary_Is_Derived_And_Traceable() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Path =
@@ -147,7 +134,6 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 	let Text = std::fs::read_to_string(&Path).unwrap_or_else(|Error| {
 		panic!(
 			"read {}: {Error} (run Maintain Build or Maintain Codegen Sync)",
-
 			Path.display()
 		)
 	});
@@ -161,17 +147,13 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 
 	assert_eq!(
 		Document["Total"].as_u64().unwrap_or(0) as usize,
-
 		Rows.len(),
-
 		"Total must equal the row count"
 	);
 
 	assert_eq!(
 		Document["Source"].as_str(),
-
 		Some("Element/Maintain/Configuration/Source/Codegen/Sync.rs"),
-
 		"producer stamp"
 	);
 
@@ -188,14 +170,12 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 			File.starts_with(
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/"
 			),
-
 			"File outside the handler tree: {File}"
 		);
 
 		assert!(
 			Root.join(File.strip_prefix("Element/Mountain/").unwrap_or(&File))
 				.is_file(),
-
 			"vocabulary file must exist: {File}"
 		);
 
@@ -203,7 +183,6 @@ fn Vocabulary_Is_Derived_And_Traceable() {
 			assert!(
 				(LastReason.as_str(), LastFile.as_str())
 					<= (Reason.as_str(), File.as_str()),
-
 				"rows must be sorted by (Reason, File): {Reason} after {LastReason}"
 			);
 		}

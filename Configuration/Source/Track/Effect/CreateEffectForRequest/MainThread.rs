@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Matches(&str) -> bool`: true for every method the generated
-//!   `EffectClaims` table claims for `MainThread`: the MainThread shape
-//!   methods Relay forwards as bare camelCase wire names that no dedicated
-//!   domain owns (chat, notebook, testing, language-model, GitHub, power,
-//!   tunnel, text-editor, bulk-edit, progress and provider-registration
-//!   families), plus the `MainThreadLanguageFeaturesShape` camelCase
-//!   registrations and support methods that the `LanguageFeatures` domain
-//!   cannot claim without widening its `register_*_provider` predicate.
+//!   `EffectClaims` table claims for `MainThread`: the MainThread shape methods
+//!   Relay forwards as bare camelCase wire names that no dedicated domain owns
+//!   (chat, notebook, testing, language-model, GitHub, power, tunnel,
+//!   text-editor, bulk-edit, progress and provider-registration families), plus
+//!   the `MainThreadLanguageFeaturesShape` camelCase registrations and support
+//!   methods that the `LanguageFeatures` domain cannot claim without widening
+//!   its `register_*_provider` predicate.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for every claimed method, or returns `None`
 //!   when the method is not handled.
@@ -20,33 +20,31 @@
 //! - MUST route where a real backend exists: workspace edits go through
 //!   `sky://workspace/applyEdit`, progress through the progress Sky-emits,
 //!   decoration and text-editor operations through `sky://decoration/*` and
-//!   `sky://editor/*`, `registerTextEditorProvider` through the Webview
-//!   domain, `download` through HTTP, and `register*` provider notifications
-//!   are acknowledged. Language-feature registrations and support methods
-//!   delegate to `LanguageFeatures::CreateMainThreadRegistration` and
+//!   `sky://editor/*`, `registerTextEditorProvider` through the Webview domain,
+//!   `download` through HTTP, and `register*` provider notifications are
+//!   acknowledged. Language-feature registrations and support methods delegate
+//!   to `LanguageFeatures::CreateMainThreadRegistration` and
 //!   `LanguageFeatures::CreateSupportEffect`.
-//! - Refuses a method outside the claimed set with `None` (mechanism:
-//!   `match` fall-through).
+//! - Refuses a method outside the claimed set with `None` (mechanism: `match`
+//!   fall-through).
 //!
 //! ## Limits
 //!
 //! - Chat, notebook-kernel, testing, speech, timeline, tunnel, MCP and GitHub
 //!   state has no Mountain backend: registrations/events are acknowledged and
 //!   queries return empty typed results (GitHub returns an error result).
-//! - `tryApplyEdits` treats the text-editor id as the resource URI; an id
-//!   that is not a URI still reaches Sky as an opaque identifier.
+//! - `tryApplyEdits` treats the text-editor id as the resource URI; an id that
+//!   is not a URI still reaches Sky as an opaque identifier.
 //! - `tryInsertSnippet` returns `false`: snippet expansion is owned by the
 //!   workbench and no Sky channel exists for it.
 //! - `closeTab`/`closeGroup` return `false`: Mountain does not track tab ids.
 
 /// Returns `true` when `MethodName` is claimed by the `MainThread` domain.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("MainThread").contains(&MethodName)
 }
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -60,17 +58,18 @@ use crate::{
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into its
 /// string form.
 fn UriText(Value:&Value) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -78,13 +77,11 @@ fn UriText(Value:&Value) -> String {
 
 /// Reads the URI argument at `Index` as text.
 fn UriAt(Parameters:&Value, Index:usize) -> String {
-
 	UriText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
 }
 
 /// Estimates token count from the serialized length of a value.
 fn EstimateTokens(Value:&Value) -> u64 {
-
 	let Length = match Value {
 		Value::String(Text) => Text.len(),
 
@@ -107,7 +104,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// ---- List queries and provider families without a Mountain
 		// backend: empty arrays instead of a missing-method error. ----
@@ -206,15 +202,15 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// ---- Console / error / telemetry logging. ----
-		"logExtensionHostMessage" | "onUnexpectedError" | "publicLog" | "publicLog2" => {
+		"logExtensionHostMessage"
+		| "onUnexpectedError"
+		| "publicLog"
+		| "publicLog2" => {
 			effect!(_run_time, {
 				dev_log!(
 					"cocoon",
-
 					"[MainThread] {}: {}",
-
 					MethodName,
-
 					Parameters
 				);
 
@@ -259,8 +255,7 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Bulk edits: apply through Sky's workspace edit round trip. ----
 		"tryApplyWorkspaceEdit" => {
 			effect!(run_time, {
-				let Payload =
-					Parameters.get(0).cloned().unwrap_or(Value::Null);
+				let Payload = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
@@ -299,10 +294,7 @@ pub fn CreateEffect<R:Runtime>(
 				let mut Applied = true;
 
 				for Step in Steps {
-					let Payload = Step
-						.get("edit")
-						.cloned()
-						.unwrap_or(Step);
+					let Payload = Step.get("edit").cloned().unwrap_or(Step);
 
 					match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 						&run_time.Environment,
@@ -353,16 +345,11 @@ pub fn CreateEffect<R:Runtime>(
 				let Options =
 					Parameters.get(2).cloned().unwrap_or_else(|| json!({}));
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://decoration/createTextEditorDecorationType",
-
-						json!({ "batch": [{ "key": Key, "options": Options }] }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://decoration/createTextEditorDecorationType",
+					json!({ "batch": [{ "key": Key, "options": Options }] }),
+				);
 
 				Ok(json!(null))
 			})
@@ -376,16 +363,11 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://decoration/disposeTextEditorDecorationType",
-
-						json!({ "batch": [{ "key": Key }] }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://decoration/disposeTextEditorDecorationType",
+					json!({ "batch": [{ "key": Key }] }),
+				);
 
 				Ok(json!(null))
 			})
@@ -401,27 +383,20 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
-				let Ranges = Parameters
-					.get(2)
-					.cloned()
-					.unwrap_or_else(|| json!([]));
+				let Ranges =
+					Parameters.get(2).cloned().unwrap_or_else(|| json!([]));
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://decoration/set-ranges",
-
-						json!({
-							"batch": [{
-								"decorationTypeKey": Key,
-								"uri": ID,
-								"rangesOrOptions": Ranges,
-							}],
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://decoration/set-ranges",
+					json!({
+						"batch": [{
+							"decorationTypeKey": Key,
+							"uri": ID,
+							"rangesOrOptions": Ranges,
+						}],
+					}),
+				);
 
 				Ok(json!(null))
 			})
@@ -429,20 +404,15 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryRevealRange" => {
 			effect!(run_time, {
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://editor/revealRange",
-
-						json!({
-							"id": Parameters.get(0).cloned().unwrap_or(Value::Null),
-							"range": Parameters.get(1).cloned().unwrap_or(Value::Null),
-							"revealType": Parameters.get(2).cloned().unwrap_or(Value::Null),
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://editor/revealRange",
+					json!({
+						"id": Parameters.get(0).cloned().unwrap_or(Value::Null),
+						"range": Parameters.get(1).cloned().unwrap_or(Value::Null),
+						"revealType": Parameters.get(2).cloned().unwrap_or(Value::Null),
+					}),
+				);
 
 				Ok(json!(null))
 			})
@@ -452,31 +422,20 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let URI = StringAt(&Parameters, 0);
 
-				let Edits = Parameters
-					.get(2)
-					.cloned()
-					.unwrap_or_else(|| json!([]));
+				let Edits =
+					Parameters.get(2).cloned().unwrap_or_else(|| json!([]));
 
-				match run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://editor/applyEdits",
-
-						json!({ "edits": Edits, "uri": URI }),
-					)
-
-				{
+				match run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://editor/applyEdits",
+					json!({ "edits": Edits, "uri": URI }),
+				) {
 					Ok(()) => Ok(json!(true)),
 
 					Err(Error) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [tryApplyEdits] emit failed: {}",
-
 							Error
 						);
 
@@ -490,7 +449,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
-
 					"warn: [tryInsertSnippet] snippet expansion is not \
 					 bridged to Sky; returning false"
 				);
@@ -499,7 +457,8 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"tryHideEditor" | "trySetOptions" | "trySetSelections" | "tryShowEditor" => {
+		"tryHideEditor" | "trySetOptions" | "trySetSelections"
+		| "tryShowEditor" => {
 			effect!(_run_time, { Ok(json!(null)) })
 		},
 
@@ -508,7 +467,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
-
 					"warn: [{}] tab ids are not tracked by Mountain; \
 					 returning false",
 					MethodName
@@ -526,10 +484,8 @@ pub fn CreateEffect<R:Runtime>(
 		// progress channels. ----
 		"startProgress" => {
 			effect!(run_time, {
-				let Options = Parameters
-					.get(1)
-					.cloned()
-					.unwrap_or_else(|| json!({}));
+				let Options =
+					Parameters.get(1).cloned().unwrap_or_else(|| json!({}));
 
 				crate::RPC::CocoonService::GenericNotification::SkyEmit::ProgressStart::Fn(
 					json!({
@@ -548,10 +504,8 @@ pub fn CreateEffect<R:Runtime>(
 
 		"progressReport" => {
 			effect!(run_time, {
-				let Step = Parameters
-					.get(1)
-					.cloned()
-					.unwrap_or_else(|| json!({}));
+				let Step =
+					Parameters.get(1).cloned().unwrap_or_else(|| json!({}));
 
 				crate::RPC::CocoonService::GenericNotification::SkyEmit::ProgressUpdate::Fn(
 					json!({
@@ -585,14 +539,11 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let Message =
-					Parameters.get(1).cloned().unwrap_or(Value::Null);
+				let Message = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
 				match run_time.Environment.ApplicationHandle.emit_to(
 					"main",
-
 					"sky://webview/post-message",
-
 					json!({ "handle": Handle, "message": Message }),
 				) {
 					Ok(()) => Ok(json!(true)),
@@ -606,19 +557,13 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let HTML =
-					Parameters.get(1).cloned().unwrap_or(Value::Null);
+				let HTML = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://webview/set-html",
-
-						json!({ "handle": Handle, "html": HTML }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://webview/set-html",
+					json!({ "handle": Handle, "html": HTML }),
+				);
 
 				Ok(json!(null))
 			})
@@ -628,19 +573,13 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let Options =
-					Parameters.get(1).cloned().unwrap_or(Value::Null);
+				let Options = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://webview/setOptions",
-
-						json!({ "handle": Handle, "options": Options }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://webview/setOptions",
+					json!({ "handle": Handle, "options": Options }),
+				);
 
 				Ok(json!(null))
 			})
@@ -655,7 +594,6 @@ pub fn CreateEffect<R:Runtime>(
 		"registerTextEditorProvider" => {
 			super::Webview::CreateEffect::<R>(
 				"registerCustomEditorProvider",
-
 				Parameters,
 			)
 		},
@@ -715,18 +653,14 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let URI = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://editor/openDocument",
-
-						json!({
-							"preserveFocus": false,
-							"uri": URI,
-							"viewColumn": Value::Null,
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://editor/openDocument",
+					json!({
+						"preserveFocus": false,
+						"uri": URI,
+						"viewColumn": Value::Null,
+					}),
+				);
 
 				Ok(json!(StringAt(&Parameters, 0)))
 			})
@@ -737,7 +671,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"notebook",
-
 					"warn: [{}] no notebook webview channel; returning \
 					 false",
 					MethodName
@@ -767,21 +700,22 @@ pub fn CreateEffect<R:Runtime>(
 				let Target = UriAt(&Parameters, 1);
 
 				if Source.is_empty() || Target.is_empty() {
-					return Err("download: missing source or target URI"
-						.to_string());
+					return Err(
+						"download: missing source or target URI".to_string()
+					);
 				}
 
-				let Response = reqwest::get(Source.as_str()).await.map_err(|Error| {
-					format!("download: request failed: {}", Error)
-				})?;
+				let Response =
+					reqwest::get(Source.as_str()).await.map_err(|Error| {
+						format!("download: request failed: {}", Error)
+					})?;
 
 				let Bytes = Response.bytes().await.map_err(|Error| {
 					format!("download: body read failed: {}", Error)
 				})?;
 
-				let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
-					&Target,
-				);
+				let Path =
+					crate::IPC::URIComponents::FromFilePath::ToPath(&Target);
 
 				if let Some(Parent) = Path.parent() {
 					let _ = tokio::fs::create_dir_all(Parent).await;
@@ -1039,7 +973,8 @@ pub fn CreateEffect<R:Runtime>(
 		| "registerTypeDefinitionSupport"
 		| "registerTypeHierarchyProvider" => {
 			super::LanguageFeatures::CreateMainThreadRegistration(
-				&Parameters, MethodName,
+				&Parameters,
+				MethodName,
 			)
 		},
 

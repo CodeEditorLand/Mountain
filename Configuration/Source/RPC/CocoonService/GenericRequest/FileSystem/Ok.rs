@@ -15,9 +15,7 @@
 //! - Crate-internal builder; callers share the wire shape by calling it.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Build a success `GenericResponse` from a serialisable value.
@@ -26,7 +24,6 @@ pub(crate) fn Fn(
 
 	Value:&impl serde::Serialize,
 ) -> Response<GenericResponse> {
-
 	Response::new(GenericResponse {
 		error:None,
 		request_identifier:RequestID,

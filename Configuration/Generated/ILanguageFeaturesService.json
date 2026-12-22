@@ -10,6 +10,7 @@
   "documentHighlightProvider": "VSCodeAPI/languages/registerDocumentHighlightProvider",
   "documentPasteEditProvider": "VSCodeAPI/languages/registerDocumentPasteEditProvider",
   "documentRangeFormattingEditProvider": "VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
+  "documentRangeSemanticTokensProvider": "VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
   "documentSemanticTokensProvider": "VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
   "documentSymbolProvider": "VSCodeAPI/languages/registerDocumentSymbolProvider",
   "evaluatableExpressionProvider": "VSCodeAPI/languages/registerEvaluatableExpressionProvider",
@@ -22,10 +23,12 @@
   "linkProvider": "VSCodeAPI/languages/registerDocumentLinkProvider",
   "linkedEditingRangeProvider": "VSCodeAPI/languages/registerLinkedEditingRangeProvider",
   "multiDocumentHighlightProvider": "VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
+  "newSymbolNamesProvider": "VSCodeAPI/languages/registerNewSymbolNamesProvider",
   "onTypeFormattingEditProvider": "VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
   "referenceProvider": "VSCodeAPI/languages/registerReferenceProvider",
   "renameProvider": "VSCodeAPI/languages/registerRenameProvider",
   "selectionRangeProvider": "VSCodeAPI/languages/registerSelectionRangeProvider",
   "signatureHelpProvider": "VSCodeAPI/languages/registerSignatureHelpProvider",
+  "structuralDiffProvider": "VSCodeAPI/languages/registerStructuralDiffProvider",
   "typeDefinitionProvider": "VSCodeAPI/languages/registerTypeDefinitionProvider"
 }

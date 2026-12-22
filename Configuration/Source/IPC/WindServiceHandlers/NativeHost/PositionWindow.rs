@@ -16,7 +16,6 @@
 //! - Zero or negative dimensions leave the size unchanged.
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 /// Moves the main window to the argument-0 rect and resizes it when both
@@ -28,7 +27,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	match Arguments.first() {
 		Some(Rect) => {
 			let X = M!(Rect |> Key("x") |> Signed |> Default) as i32;

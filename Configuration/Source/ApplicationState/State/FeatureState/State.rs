@@ -25,7 +25,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use super::{
@@ -44,12 +43,10 @@ use super::{
 	Webviews::WebviewState,
 	WorkingCopy::WorkingCopyState,
 };
-
 use crate::dev_log;
 
 /// Feature state combining all feature-related components.
 pub struct State {
-
 	/// Debug provider state.
 	pub Debug:DebugState,
 
@@ -131,7 +128,6 @@ pub struct State {
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
 #[derive(Clone, Debug)]
 pub struct ExternalURIOpenerRegistration {
-
 	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
 	pub Scheme:String,
 
@@ -143,11 +139,9 @@ pub struct ExternalURIOpenerRegistration {
 }
 
 impl Default for State {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[FeatureState::State] Initializing default feature state..."
 		);
 
@@ -196,7 +190,6 @@ impl Default for State {
 }
 
 impl State {
-
 	/// Gets the next available unique identifier for a terminal instance.
 	pub fn GetNextTerminalIdentifier(&self) -> u64 {
 		self.Terminals.GetNextTerminalIdentifier()

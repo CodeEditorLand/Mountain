@@ -34,7 +34,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	match TerminalCreate(RunTime, Arguments).await {
 		Ok(Response) => {
 			match M!(Response |> Key("id") |> Numbered) {
@@ -51,7 +50,6 @@ pub async fn Fn(
 					// loudly.
 					dev_log!(
 						"terminal",
-
 						"error: [localPty:createProcess] CreateTerminal \
 						 returned no usable id; response={:?}",
 						Response

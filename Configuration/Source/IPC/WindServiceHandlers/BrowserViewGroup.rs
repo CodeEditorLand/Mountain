@@ -23,7 +23,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"browserViewGroup:getBrowserViews" => Some(Ok(json!([]))),
 
@@ -41,7 +40,6 @@ mod Test {
 			Route("browserViewGroup:getBrowserViews", &[])
 				.expect("getBrowserViews arm")
 				.expect("ok"),
-
 			json!([])
 		);
 

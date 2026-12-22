@@ -11,7 +11,6 @@
 //! - Logs the URL under the `ipc` tag before serializing.
 
 use serde::Serializer;
-
 use url::Url;
 
 use crate::dev_log;
@@ -28,7 +27,6 @@ pub fn Fn<S>(
 ) -> Result<S::Ok, S::Error>
 where
 	S: Serializer, {
-
 	let url_string = URLInstance.as_str();
 
 	dev_log!("ipc", "[URLSerializer] Serializing URL: {}", url_string);

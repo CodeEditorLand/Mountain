@@ -22,7 +22,6 @@ use std::path::Path;
 /// One emission: the generated source and the files it was derived from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The generated Rust.
 	pub Text:String,
 
@@ -32,7 +31,6 @@ pub struct Struct {
 
 /// Derive and lower one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Struct, String> {
-
 	let Record = super::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
 
 	let Text = super::Generate::Fn(&Record)?;

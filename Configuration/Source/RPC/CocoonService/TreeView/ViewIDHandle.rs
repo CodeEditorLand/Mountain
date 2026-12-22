@@ -14,7 +14,6 @@
 //! - Is not cryptographic and does not persist anything.
 /// Returns the x31 hash of `ViewIdentifier` used as the provider handle.
 pub fn Fn(ViewIdentifier:&str) -> u32 {
-
 	ViewIdentifier
 		.as_bytes()
 		.iter()

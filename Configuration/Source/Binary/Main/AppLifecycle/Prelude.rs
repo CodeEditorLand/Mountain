@@ -18,15 +18,12 @@ use crate::dev_log;
 
 /// Runs the setup preamble and registers the localhost URL.
 pub fn Fn(localhost_url:&str, Route:&crate::Route::Struct) {
-
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
 	crate::otel_event!(
 		"mountain:lifecycle:phase",
-
 		&[
 			("lifecycle.phase", "setup"),
-
 			("lifecycle.transition", "boot->setup")
 		]
 	);
@@ -42,9 +39,7 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Struct) {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] {}",
-
 		crate::Route::Describe(Route)
 	);
 

@@ -11,13 +11,12 @@
 //! ## Limits
 //!
 //! - Does not cache the fallback in `Base::Const`; each call recomputes it.
-//! - On Windows the fallback is the platform temp directory (usually
-//!   `%TEMP%`), not `/tmp`; `Dirs::Fn` normally installs the real Tauri
-//!   app-data directory in `Base::Const` before any handler reads this.
+//! - On Windows the fallback is the platform temp directory (usually `%TEMP%`),
+//!   not `/tmp`; `Dirs::Fn` normally installs the real Tauri app-data directory
+//!   in `Base::Const` before any handler reads this.
 
 /// Returns the userdata base directory, cached or platform-default.
 pub fn Fn() -> String {
-
 	match super::Base::Const.get() {
 		Some(Directory) => {
 			return Directory.clone();
@@ -46,7 +45,6 @@ pub fn Fn() -> String {
 				#[cfg(target_os = "macos")]
 				return Common::Probe::Root::Resolve(
 					HomePath,
-
 					Common::Probe::Root::MacAppSupport,
 				)
 				.join(Common::Probe::Root::AppName)
@@ -56,7 +54,6 @@ pub fn Fn() -> String {
 				#[cfg(target_os = "linux")]
 				return Common::Probe::Root::Resolve(
 					HomePath,
-
 					Common::Probe::Root::XdgData,
 				)
 				.join(Common::Probe::Root::AppName)

@@ -16,7 +16,6 @@
 //! - Does not reject an existing directory; `create_dir_all` succeeds.
 //! - Does not verify the resulting path is inside a workspace.
 use tonic::{Response, Status};
-
 use Vine::Generated::{CreateDirectoryRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -32,7 +31,6 @@ pub async fn Fn(
 
 	Request:CreateDirectoryRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("create_directory: missing URI"),
 	)?;
@@ -42,9 +40,7 @@ pub async fn Fn(
 	tokio::fs::create_dir_all(&Path).await.map_err(|Error| {
 		Status::internal(format!(
 			"create_directory: {}: {}",
-
 			Path.display(),
-
 			Error
 		))
 	})?;

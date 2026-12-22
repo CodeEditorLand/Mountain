@@ -17,7 +17,6 @@
 //! keeps the accepted shapes in one place.
 
 use base64::Engine as _;
-
 use serde_json::Value;
 
 /// Decode a file-write payload into bytes.
@@ -27,7 +26,6 @@ use serde_json::Value;
 /// Returns a message when the payload is neither a string, a byte array nor a
 /// `{ buffer }` object.
 pub fn Fn(Content:&Value) -> Result<Vec<u8>, String> {
-
 	if let Some(S) = Content.as_str() {
 		return Ok(S.as_bytes().to_vec());
 	}

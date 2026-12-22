@@ -36,15 +36,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -61,7 +58,6 @@ const SettingsFileCacheTTLMilliseconds:u64 = 250;
 
 /// One cached parse and the instant it was stored.
 struct CachedSettingsValue {
-
 	/// When `Parsed` was read.
 	StoredAt:Instant,
 
@@ -76,7 +72,6 @@ struct CachedSettingsValue {
 /// class fixed in Grove/Cache/Air). The lock is never held across an `.await`.
 fn SettingsFileCache() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>
 {
-
 	static Cache:OnceLock<Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>> =
 		OnceLock::new();
 
@@ -86,7 +81,6 @@ fn SettingsFileCache() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>
 /// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
 /// writing settings.
 pub(crate) fn ClearSettingsFileCache() {
-
 	if let Ok(mut Cache) = SettingsFileCache().lock() {
 		Cache.clear();
 	}
@@ -100,7 +94,6 @@ pub(super) async fn ReadAndParseConfigurationFile(
 
 	path:&Option<PathBuf>,
 ) -> Result<Value, Error_Common::Enum> {
-
 	match path {
 		Some(p) => {
 			// Cache check: return a clone of the parsed value if the same
@@ -108,7 +101,6 @@ pub(super) async fn ReadAndParseConfigurationFile(
 			if let Ok(Cache) = SettingsFileCache().lock() {
 				if let Some(Entry) = Cache.get(p) {
 					if Entry.StoredAt.elapsed()
-
 						< Duration::from_millis(
 							SettingsFileCacheTTLMilliseconds,
 						) {
@@ -132,7 +124,6 @@ pub(super) async fn ReadAndParseConfigurationFile(
 					if let Ok(mut Cache) = SettingsFileCache().lock() {
 						let _ = Cache.insert(
 							p.clone(),
-
 							CachedSettingsValue {
 								Parsed:Parsed.clone(),
 								StoredAt:Instant::now(),
@@ -162,10 +153,8 @@ pub(super) async fn ReadAndParseConfigurationFile(
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"config",
-
 		"[ConfigurationProvider] Re-initializing and merging all \
 		 configurations..."
 	);
@@ -199,13 +188,10 @@ pub async fn Fn(
 			for (key, value) in user_map {
 				// Merge one level of nested objects; otherwise insert/replace.
 				if value.is_object()
-
 					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
-
 				{
 					match (
 						value.as_object(),
-
 						merged.get(key.as_str()).and_then(|v| v.as_object()),
 					) {
 						(Some(user_value), Some(_base_value)) => {
@@ -216,7 +202,6 @@ pub async fn Fn(
 									.map(|m| {
 										m.insert(
 											inner_key.clone(),
-
 											inner_value.clone(),
 										);
 									});
@@ -238,13 +223,10 @@ pub async fn Fn(
 		Some(workspace_map) => {
 			for (key, value) in workspace_map {
 				if value.is_object()
-
 					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
-
 				{
 					match (
 						value.as_object(),
-
 						merged.get(key.as_str()).and_then(|v| v.as_object()),
 					) {
 						(Some(workspace_value), Some(_base_value)) => {
@@ -255,7 +237,6 @@ pub async fn Fn(
 									.map(|m| {
 										m.insert(
 											inner_key.clone(),
-
 											inner_value.clone(),
 										);
 									});
@@ -283,7 +264,6 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
-
 		"[ConfigurationProvider] Configuration merged successfully with {} \
 		 top-level keys.",
 		configuration_size
@@ -320,7 +300,6 @@ pub async fn Fn(
 pub(super) fn CollectDefaultConfigurations(
 	application_state:&crate::ApplicationState::State::ApplicationState::ApplicationState,
 ) -> Result<Value, Error_Common::Enum> {
-
 	let mut default_config = Map::new();
 
 	let Extensions:std::collections::HashMap<String, crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO> = application_state
@@ -337,9 +316,7 @@ pub(super) fn CollectDefaultConfigurations(
 
 		let configuration = M!(Let_Some(
 			M!(contributes |> Key("configuration")),
-
 			configuration,
-
 			{
 				continue;
 			}
@@ -357,9 +334,7 @@ pub(super) fn CollectDefaultConfigurations(
 		for block in blocks {
 			let properties = M!(Let_Some(
 				M!(block |> Key("properties") |> Objected),
-
 				properties,
-
 				{
 					continue;
 				}
@@ -368,9 +343,7 @@ pub(super) fn CollectDefaultConfigurations(
 			for (DottedKey, Schema) in properties {
 				InsertDottedDefault(
 					&mut default_config,
-
 					DottedKey,
-
 					M!(Let_Some(M!(Schema |> Key("default")), default, {
 						continue;
 					}))
@@ -394,7 +367,6 @@ fn InsertDottedDefault(
 
 	value:Value,
 ) {
-
 	let parts:Vec<&str> = dotted.split('.').collect();
 
 	if parts.is_empty() {
@@ -453,7 +425,6 @@ mod Test {
 
 			let _ = Cache.insert(
 				Key.clone(),
-
 				CachedSettingsValue {
 					Parsed:Value::String("value".to_string()),
 					StoredAt:Instant::now(),
@@ -462,7 +433,6 @@ mod Test {
 
 			assert_eq!(
 				Cache.get(&Key).map(|Entry| Entry.Parsed.clone()),
-
 				Some(Value::String("value".to_string()))
 			);
 		}
@@ -471,7 +441,6 @@ mod Test {
 
 		assert!(
 			SettingsFileCache().lock().expect("cache lock").is_empty(),
-
 			"ClearSettingsFileCache must empty the heap-keyed map"
 		);
 	}

@@ -24,7 +24,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::*;
-
 use crate::{
 	IPC::WindServiceHandlers::Search::{
 		FindFiles::Fn as SearchFindFiles,
@@ -43,16 +42,13 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match _command {
 		Store::Vocabulary::IPC::Search_Find_In_Files
 		| Store::Vocabulary::IPC::Search_Text_Search
 		| Store::Vocabulary::IPC::Search_Search_Text => {
 			dev_log!(
 				"search",
-
 				"{}",
-
 				Store::Vocabulary::IPC::Search_Find_In_Files
 			);
 
@@ -81,7 +77,6 @@ pub(crate) async fn route(
 						Some(Flag) => {
 							Flag.store(
 								true,
-
 								std::sync::atomic::Ordering::Relaxed,
 							);
 						},
@@ -95,16 +90,13 @@ pub(crate) async fn route(
 						.Feature
 						.ActiveSearches)
 						.remove(&SearchID)
-
 					{
 						Some(Handle) => {
 							Handle.abort();
 
 							dev_log!(
 								"search",
-
 								"search:cancel aborted id={}",
-
 								SearchID
 							);
 						},
@@ -112,9 +104,7 @@ pub(crate) async fn route(
 						_ => {
 							dev_log!(
 								"search",
-
 								"search:cancel id={} not found (already done?)",
-
 								SearchID
 							);
 						},
@@ -136,9 +126,7 @@ pub(crate) async fn route(
 
 			dev_log!(
 				"search",
-
 				"{} cleared the find-files cache",
-
 				Store::Vocabulary::IPC::Search_Clear_Cache
 			);
 
@@ -150,9 +138,7 @@ pub(crate) async fn route(
 		Store::Vocabulary::IPC::Search_On_Did_Change_Result => {
 			dev_log!(
 				"search-verbose",
-
 				"{} subscription ack",
-
 				Store::Vocabulary::IPC::Search_On_Did_Change_Result
 			);
 

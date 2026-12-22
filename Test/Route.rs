@@ -113,7 +113,6 @@ fn Every_Existing_Profile_Maps_To_A_Valid_Preset() {
 	] {
 		assert!(
 			Profile_Route(Existing).is_some(),
-
 			"existing profile {Existing} must be preserved as a mapping"
 		);
 	}
@@ -123,7 +122,6 @@ fn Every_Existing_Profile_Maps_To_A_Valid_Preset() {
 
 #[test]
 fn Every_Overlay_Is_Preserved() {
-
 	for (Overlay, Implication) in Route::OVERLAYS {
 		match Implication {
 			Some(PresetName) => {
@@ -138,7 +136,6 @@ fn Every_Overlay_Is_Preserved() {
 			None => {
 				assert!(
 					Overlay_Route(Overlay).is_none(),
-
 					"tier-only overlay {Overlay} must leave the route unchanged"
 				);
 			},
@@ -147,34 +144,21 @@ fn Every_Overlay_Is_Preserved() {
 
 	for Existing in [
 		"Bundled",
-
 		"Diagnostics",
-
 		"Extensions",
-
 		"Full",
-
 		"Node",
-
 		"NodeFirst",
-
 		"PostHog",
-
 		"Production",
-
 		"Production.Node",
-
 		"Production.Shim",
-
 		"RustOnly",
-
 		"Shim",
-
 		"Telemetry",
 	] {
 		assert!(
 			Route::OVERLAYS.iter().any(|Row| Row.0 == Existing),
-
 			"overlay {Existing} must be preserved"
 		);
 	}
@@ -184,7 +168,6 @@ fn Every_Overlay_Is_Preserved() {
 
 #[test]
 fn Defaults_To_Sidecar() {
-
 	let Route = From_Pairs(&[]).expect("default route");
 
 	assert_eq!(Route.Route, "Sidecar");
@@ -199,7 +182,6 @@ fn Defaults_To_Sidecar() {
 
 	assert_eq!(
 		Route.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
@@ -208,14 +190,10 @@ fn Defaults_To_Sidecar() {
 
 #[test]
 fn From_Pairs_Applies_Field_Overrides() {
-
 	let Route = From_Pairs(&[
 		("LandRoute", "Sidecar"),
-
 		("LandWorkbench", "Embedded"),
-
 		("LandExtensionHost", "None"),
-
 		("LandCompile", "Static"),
 	])
 	.expect("overrides");
@@ -252,101 +230,65 @@ fn From_Pairs_Applies_Field_Overrides() {
 
 #[test]
 fn Invalid_Combinations_Name_The_Field() {
-
 	let Cases:[(&str, &[(&str, &str)], &str); 12] = [
 		(
 			"Server without ServerNode",
-
 			&[("LandRoute", "Server"), ("LandExtensionHost", "None")],
-
 			"Invalid_Route: ExtensionHost=",
 		),
-
 		(
 			"Server without ServerWS",
-
 			&[("LandRoute", "Server"), ("LandTransport", "TauriIPC")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"Server with Static compile",
-
 			&[("LandRoute", "Server"), ("LandCompile", "Static")],
-
 			"Invalid_Route: Compile=",
 		),
-
 		(
 			"Server with Electron shell",
-
 			&[("LandRoute", "Server"), ("LandShell", "Electron")],
-
 			"Invalid_Route: Shell=",
 		),
-
 		(
 			"Static with ServerNode",
-
 			&[("LandRoute", "Static"), ("LandExtensionHost", "ServerNode")],
-
 			"Invalid_Route: ExtensionHost=",
 		),
-
 		(
 			"Static without static compile",
-
 			&[("LandRoute", "Static"), ("LandCompile", "ExtensionHost")],
-
 			"Invalid_Route: Compile=",
 		),
-
 		(
 			"Tauri shell without Tauri transport",
-
 			&[("LandRoute", "Static"), ("LandTransport", "WebSocketDirect")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"Tauri transport without Tauri shell",
-
 			&[("LandRoute", "Sidecar"), ("LandShell", "Browser")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"TauriEvents outside Sky",
-
 			&[("LandRoute", "Static"), ("LandTransport", "TauriEvents")],
-
 			"Invalid_Route: Transport=",
 		),
-
 		(
 			"WebWorker without worker compile",
-
 			&[("LandRoute", "Worker"), ("LandCompile", "Static")],
-
 			"Invalid_Route: Compile=",
 		),
-
 		(
 			"Desktop with Tauri shell",
-
 			&[("LandRoute", "Electron"), ("LandShell", "Tauri")],
-
 			"Invalid_Route: Shell=",
 		),
-
 		(
 			"Empty compile",
-
 			&[("LandRoute", "Sidecar"), ("LandCompile", "")],
-
 			"Invalid_Route: Compile=",
 		),
 	];
@@ -361,7 +303,6 @@ fn Invalid_Combinations_Name_The_Field() {
 
 		assert!(
 			Refusal.starts_with(Expected),
-
 			"{Label}: expected refusal starting with `{Expected}`, got `{Refusal}`"
 		);
 	}
@@ -369,45 +310,30 @@ fn Invalid_Combinations_Name_The_Field() {
 
 #[test]
 fn Unknown_Env_Values_Name_The_Field() {
-
 	let Cases:[(&str, &[(&str, &str)], &str); 5] = [
 		(
 			"unknown route",
-
 			&[("LandRoute", "Moon")],
-
 			"Invalid_Route: LandRoute=Moon:",
 		),
-
 		(
 			"unknown profile",
-
 			&[("LandProfile", "nope")],
-
 			"Invalid_Route: LandProfile=nope:",
 		),
-
 		(
 			"unknown shell",
-
 			&[("LandShell", "Qt")],
-
 			"Invalid_Route: LandShell=Qt:",
 		),
-
 		(
 			"unknown workbench",
-
 			&[("LandWorkbench", "Magma")],
-
 			"Invalid_Route: LandWorkbench=Magma:",
 		),
-
 		(
 			"unknown transport",
-
 			&[("LandTransport", "Carrier_Pigeon")],
-
 			"Invalid_Route: LandTransport=Carrier_Pigeon:",
 		),
 	];
@@ -417,7 +343,6 @@ fn Unknown_Env_Values_Name_The_Field() {
 
 		assert!(
 			Refusal.starts_with(Expected),
-
 			"{Label}: expected `{Expected}`, got `{Refusal}`"
 		);
 	}
@@ -425,7 +350,6 @@ fn Unknown_Env_Values_Name_The_Field() {
 
 #[test]
 fn Branches_Select_The_Route_Actions() {
-
 	let Server = Preset("Server").expect("server");
 
 	assert!(Route::Server_Branch(&Server));
@@ -503,34 +427,25 @@ fn Branches_Select_The_Route_Actions() {
 
 #[test]
 fn Initial_URL_Follows_The_Route() {
-
 	let Server = Preset("Server").expect("server");
 
 	assert_eq!(
 		Initial_URL(
 			&Server,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:8129/",
-
 			""
 		),
-
 		"http://127.0.0.1:8129/"
 	);
 
 	assert_eq!(
 		Initial_URL(
 			&Server,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:8129/",
-
 			"folder=%2Ftmp%2Fw"
 		),
-
 		"http://127.0.0.1:8129/?folder=%2Ftmp%2Fw"
 	);
 
@@ -538,81 +453,58 @@ fn Initial_URL_Follows_The_Route() {
 
 	assert_eq!(
 		Initial_URL(&Static, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
 	assert_eq!(
 		Initial_URL(&Static, "http://localhost:4000", "", "folder=%2Ftmp"),
-
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 
 	assert_eq!(
 		Initial_URL(
 			&Preset("Embedded").expect("embedded"),
-
 			"http://localhost:4000",
-
 			"",
-
 			"folder=%2Ftmp"
 		),
-
 		""
 	);
 }
 
 #[test]
 fn Server_Args_And_URL() {
-
 	assert_eq!(
 		LibraryMountain::ProcessManagement::ServerManagement::Args(
 			8129,
-
 			std::path::Path::new("/tmp/land-server"),
 		),
-
 		vec![
 			"--start-server".to_string(),
-
 			"--host".to_string(),
-
 			"127.0.0.1".to_string(),
-
 			"--port".to_string(),
-
 			"8129".to_string(),
-
 			"--without-connection-token".to_string(),
-
 			"--accept-server-license-terms".to_string(),
-
 			"--server-data-dir".to_string(),
-
 			"/tmp/land-server".to_string(),
 		]
 	);
 
 	assert_eq!(
 		LibraryMountain::ProcessManagement::ServerManagement::URL(8129),
-
 		"http://127.0.0.1:8129/"
 	);
 }
 
 #[test]
 fn Required_Features_Cover_Route_Branches() {
-
 	let Route_Features = [
 		"RouteCocoon",
-
 		"RouteEmbedded",
-
 		"RouteIPC",
-
 		"RouteServer",
-
 		"RouteWindow",
 	];
 
@@ -623,62 +515,44 @@ fn Required_Features_Cover_Route_Branches() {
 
 		assert_eq!(
 			Route::Server_Branch(&Preset_Route),
-
 			Required.contains(&"RouteServer"),
-
 			"{}: RouteServer gate mismatch",
-
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Opens_Window(&Preset_Route),
-
 			Required.contains(&"RouteWindow"),
-
 			"{}: RouteWindow gate mismatch",
-
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Embedded_Branch(&Preset_Route),
-
 			Required.contains(&"RouteEmbedded"),
-
 			"{}: RouteEmbedded gate mismatch",
-
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Uses_Channel_Server(&Preset_Route),
-
 			Required.contains(&"RouteIPC"),
-
 			"{}: RouteIPC gate mismatch",
-
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Spawns_Cocoon(&Preset_Route),
-
 			Required.contains(&"RouteCocoon"),
-
 			"{}: RouteCocoon gate mismatch",
-
 			Row.0
 		);
 
 		for Feature in &Required {
 			assert!(
 				Route_Features.contains(Feature),
-
 				"{}: required feature {} is not a Route* feature",
-
 				Row.0,
-
 				Feature
 			);
 		}
@@ -687,281 +561,168 @@ fn Required_Features_Cover_Route_Branches() {
 	// Lean feature sets per route family (build-matrix profiles pass these).
 	assert_eq!(
 		Route::Required_Features(&Preset("Server").unwrap()),
-
 		vec!["RouteServer", "RouteWindow"]
 	);
 
 	assert_eq!(
 		Route::Required_Features(&Preset("IPC").unwrap()),
-
 		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
 
 	assert_eq!(
 		Route::Required_Features(&Preset("Minimal").unwrap()),
-
 		vec!["RouteWindow", "RouteEmbedded", "RouteIPC"]
 	);
 
 	assert_eq!(
 		Route::Required_Features(&Preset("HeadlessWorker").unwrap()),
-
 		Vec::<&str>::new()
 	);
 
 	assert_eq!(
 		Route::Required_Features(&Preset("Headless").unwrap()),
-
 		vec!["RouteCocoon"]
 	);
 }
 
 #[test]
 fn Variant_Campaign_Features_And_Runtime_Paths() {
-
 	// (preset, runtime path, required features, opens window, spawns cocoon,
 	// channel server, localhost plugin, shims, server branch, embedded branch)
 	type Case = (
 		&'static str,
-
 		&'static str,
-
 		&'static [&'static str],
-
 		bool,
-
 		bool,
-
 		bool,
-
 		bool,
-
 		bool,
-
 		bool,
-
 		bool,
 	);
 
 	let Cases:[Case; 9] = [
 		(
 			"Server",
-
 			"server-window",
-
 			&["RouteServer", "RouteWindow"],
-
 			true,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			true,
-
 			false,
 		),
-
 		(
 			"IPC",
-
 			"ipc-window",
-
 			&["RouteWindow", "RouteIPC", "RouteCocoon"],
-
 			true,
-
 			true,
-
 			true,
-
 			true,
-
 			true,
-
 			false,
-
 			false,
 		),
-
 		(
 			"Embedded",
-
 			"embedded-window",
-
 			&["RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"],
-
 			true,
-
 			true,
-
 			true,
-
 			false,
-
 			true,
-
 			false,
-
 			true,
 		),
-
 		(
 			"Minimal",
-
 			"embedded-window",
-
 			&["RouteWindow", "RouteEmbedded", "RouteIPC"],
-
 			true,
-
 			false,
-
 			true,
-
 			false,
-
 			true,
-
 			false,
-
 			true,
 		),
-
 		(
 			"Headless",
-
 			"headless-service",
-
 			&["RouteCocoon"],
-
 			false,
-
 			true,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
 		),
-
 		(
 			"Worker",
-
 			"worker-window",
-
 			&["RouteWindow", "RouteIPC"],
-
 			true,
-
 			false,
-
 			true,
-
 			true,
-
 			true,
-
 			false,
-
 			false,
 		),
-
 		(
 			"Remote",
-
 			"remote-window",
-
 			&["RouteWindow"],
-
 			true,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
 		),
-
 		(
 			"Electron",
-
 			"electron-service",
-
 			&[],
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
-
 			false,
 		),
-
 		(
 			"Static",
-
 			"static-window",
-
 			&["RouteWindow", "RouteIPC"],
-
 			true,
-
 			false,
-
 			true,
-
 			true,
-
 			true,
-
 			false,
-
 			false,
 		),
 	];
 
 	for (
 		Name,
-
 		Path,
-
 		Features,
-
 		Window,
-
 		Cocoon,
-
 		Channel,
-
 		Localhost,
-
 		Shims,
-
 		Server,
-
 		Embedded,
 	) in Cases
 	{
@@ -974,9 +735,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 
 		assert_eq!(
 			Route::Required_Features(&Route),
-
 			Features,
-
 			"{Name}: required features"
 		);
 
@@ -984,25 +743,19 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 
 		assert_eq!(
 			Route::Spawns_Cocoon(&Route),
-
 			Cocoon,
-
 			"{Name}: spawns cocoon"
 		);
 
 		assert_eq!(
 			Route::Uses_Channel_Server(&Route),
-
 			Channel,
-
 			"{Name}: channel server"
 		);
 
 		assert_eq!(
 			Route::Uses_Localhost(&Route),
-
 			Localhost,
-
 			"{Name}: localhost plugin"
 		);
 
@@ -1010,17 +763,13 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 
 		assert_eq!(
 			Route::Server_Branch(&Route),
-
 			Server,
-
 			"{Name}: server branch"
 		);
 
 		assert_eq!(
 			Route::Embedded_Branch(&Route),
-
 			Embedded,
-
 			"{Name}: embedded branch"
 		);
 	}
@@ -1031,9 +780,7 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 
 		assert_eq!(
 			Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
-
 			"",
-
 			"{Name}: embedded target uses WebviewUrl::App"
 		);
 	}
@@ -1044,78 +791,55 @@ fn Variant_Campaign_Features_And_Runtime_Paths() {
 	assert_eq!(
 		Route::Initial_URL(
 			&Server,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:9000/",
-
 			""
 		),
-
 		"http://127.0.0.1:9000/"
 	);
 
 	assert_eq!(
 		Route::Initial_URL_With(
 			&Preset("Remote").unwrap(),
-
 			"http://localhost:4000",
-
 			"",
-
 			"https://remote.example/",
-
 			""
 		),
-
 		"https://remote.example/"
 	);
 }
 
 #[test]
 fn Dev_URL_Overrides_The_Localhost_Window() {
-
 	let Static = Preset("Static").unwrap();
 
 	assert_eq!(
 		Initial_URL_With_Dev(
 			&Static,
-
 			"http://localhost:4000",
-
 			"",
-
 			"",
-
 			"http://127.0.0.1:8129",
-
 			""
 		),
-
 		"http://127.0.0.1:8129/index.html"
 	);
 
 	assert_eq!(
 		Initial_URL_With_Dev(
 			&Static,
-
 			"http://localhost:4000",
-
 			"",
-
 			"",
-
 			"http://127.0.0.1:8129/",
-
 			"folder=%2Ftmp"
 		),
-
 		"http://127.0.0.1:8129/?folder=%2Ftmp"
 	);
 
 	assert_eq!(
 		Initial_URL_With_Dev(&Static, "http://localhost:4000", "", "", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
@@ -1124,36 +848,24 @@ fn Dev_URL_Overrides_The_Localhost_Window() {
 	assert_eq!(
 		Initial_URL_With_Dev(
 			&Server,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:8129/",
-
 			"",
-
 			"http://127.0.0.1:8129",
-
 			""
 		),
-
 		"http://127.0.0.1:8129/"
 	);
 
 	assert_eq!(
 		Initial_URL_With_Dev(
 			&Preset("Embedded").unwrap(),
-
 			"http://localhost:4000",
-
 			"",
-
 			"",
-
 			"http://127.0.0.1:8129",
-
 			""
 		),
-
 		""
 	);
 }

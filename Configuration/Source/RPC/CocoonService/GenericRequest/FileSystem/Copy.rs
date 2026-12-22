@@ -18,11 +18,8 @@
 //! - The MainThread overwrite option is ignored; the copy always overwrites.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::FileSystem::Writer::Trait as _;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -35,9 +32,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
-	let Source_Raw =
-		super::super::Parameters::Uri_Field(&Params, "source", 0);
+	let Source_Raw = super::super::Parameters::Uri_Field(&Params, "source", 0);
 
 	let Source_Raw = match Source_Raw.is_empty() {
 		true => super::super::Parameters::Uri_Field(&Params, "from", 0),
@@ -45,8 +40,7 @@ pub async fn Fn(
 		false => Source_Raw,
 	};
 
-	let Target_Raw =
-		super::super::Parameters::Uri_Field(&Params, "target", 1);
+	let Target_Raw = super::super::Parameters::Uri_Field(&Params, "target", 1);
 
 	let Target_Raw = match Target_Raw.is_empty() {
 		true => super::super::Parameters::Uri_Field(&Params, "to", 1),

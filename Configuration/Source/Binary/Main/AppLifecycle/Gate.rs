@@ -21,7 +21,6 @@
 /// `Disable` env var equals `true` (case-insensitive; matches the single-word
 /// env surface in `.env.Land.Diagnostics`).
 pub fn IsLandDisabled() -> bool {
-
 	std::env::var(Common::Probe::Diagnostics::Variable_Disable)
 		.map(|Value| Value.eq_ignore_ascii_case("true"))
 		.unwrap_or(false)

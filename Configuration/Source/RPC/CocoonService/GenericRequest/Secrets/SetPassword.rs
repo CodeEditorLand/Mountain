@@ -12,15 +12,12 @@
 //! ## Limits
 //!
 //! - Missing fields default to `""`.
-//! - Replies `null` rather than `{ "success": true }`, matching the
-//!   MainThread void contract.
+//! - Replies `null` rather than `{ "success": true }`, matching the MainThread
+//!   void contract.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::{Secret, Secret::Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -33,26 +30,19 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
-	let ExtensionID =
-		super::super::Parameters::Text(&Params, "extensionId", 0);
+	let ExtensionID = super::super::Parameters::Text(&Params, "extensionId", 0);
 
 	let Key = super::super::Parameters::Text(&Params, "key", 1);
 
-	let SecretValue =
-		super::super::Parameters::Text(&Params, "value", 2);
+	let SecretValue = super::super::Parameters::Text(&Params, "value", 2);
 
 	match Environment.StoreSecret(ExtensionID, Key, SecretValue).await {
-		Ok(()) => {
-			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
-		},
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

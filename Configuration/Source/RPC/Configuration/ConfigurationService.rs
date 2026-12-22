@@ -18,13 +18,11 @@ use std::collections::HashMap;
 
 /// Configuration read/write service backed by an in-memory JSON map.
 pub struct Struct {
-
 	/// Stored configuration values keyed by setting name.
 	config:HashMap<String, serde_json::Value>,
 }
 
 impl Struct {
-
 	/// Creates a new empty configuration store.
 	pub fn new() -> Self { Self { config:HashMap::new() } }
 
@@ -40,7 +38,6 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	/// Returns an empty configuration store.
 	fn default() -> Self { Self::new() }
 }

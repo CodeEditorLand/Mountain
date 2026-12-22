@@ -24,12 +24,12 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:64-68`
+//! `Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:72`
 //! (`Fn` emits `sky://editor/applyEdits` with `{edits, uri}` and returns
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
-//! WindowDialogs/ApplyEdit.rs:34-43` (same emit for the generic `applyEdit`
+//! WindowDialogs/ApplyEdit.rs:39` (same emit for the generic `applyEdit`
 //! route) and `Configuration/Source/Track/Effect/CreateEffectForRequest/
-//! Workspace.rs:95` (`sky://workspace/applyEdit` round-trip for the bare
+//! Workspace.rs:99` (`sky://workspace/applyEdit` round-trip for the bare
 //! `applyEdit` method).
 
 use serde_json::{Value, json};
@@ -45,11 +45,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:65 Fn emits sky://editor/applyEdits with {edits, uri}",
-
-	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ApplyEdit.rs:35 Fn emits sky://editor/applyEdits with {edits, uri}",
-
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:95 applyEdit round-trips through sky://workspace/applyEdit",
+	"Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:72 Fn emits sky://editor/applyEdits with {edits, uri}",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ApplyEdit.rs:39 Fn emits sky://editor/applyEdits with {edits, uri}",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:99 applyEdit round-trips through sky://workspace/applyEdit",
 ];
 
 /// The relay event emitted for one apply-edit call.
@@ -57,16 +55,17 @@ pub const EVENT:&str = "sky://editor/applyEdits";
 
 /// Extracts a URI string from a string or nested URI object.
 fn Uri_Of(Value_:Option<&Value>) -> Option<String> {
-
 	match Value_? {
 		Value::String(Text) => Some(Text.clone()),
 
-		Value::Object(Object) => Object
-			.get("value")
-			.or_else(|| Object.get("external"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("value")
+				.or_else(|| Object.get("external"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -74,29 +73,36 @@ fn Uri_Of(Value_:Option<&Value>) -> Option<String> {
 
 /// Extracts `(uri, edits)` from JSON call arguments.
 fn Parts_Of(Args:&Value) -> (String, Value) {
-
 	match Args {
-		Value::Array(Items) => match Items.first() {
-			Some(Value::Object(Object)) => (
-				Uri_Of(Object.get("uri")).unwrap_or_default(),
+		Value::Array(Items) => {
+			match Items.first() {
+				Some(Value::Object(Object)) => {
+					(
+						Uri_Of(Object.get("uri")).unwrap_or_default(),
+						Object
+							.get("edits")
+							.cloned()
+							.unwrap_or_else(|| json!([])),
+					)
+				},
 
-				Object.get("edits").cloned().unwrap_or_else(|| json!([])),
-			),
+				Some(Value::String(URI)) => {
+					(
+						URI.clone(),
+						Items.get(1).cloned().unwrap_or_else(|| json!([])),
+					)
+				},
 
-			Some(Value::String(URI)) => (
-				URI.clone(),
-
-				Items.get(1).cloned().unwrap_or_else(|| json!([])),
-			),
-
-			_ => (String::new(), json!([])),
+				_ => (String::new(), json!([])),
+			}
 		},
 
-		Value::Object(Object) => (
-			Uri_Of(Object.get("uri")).unwrap_or_default(),
-
-			Object.get("edits").cloned().unwrap_or_else(|| json!([])),
-		),
+		Value::Object(Object) => {
+			(
+				Uri_Of(Object.get("uri")).unwrap_or_default(),
+				Object.get("edits").cloned().unwrap_or_else(|| json!([])),
+			)
+		},
 
 		_ => (String::new(), json!([])),
 	}
@@ -108,7 +114,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 ///
 /// Returns `Invalid_Args:<message>` when `Args` is not valid JSON.
 pub fn Relay(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -127,7 +132,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

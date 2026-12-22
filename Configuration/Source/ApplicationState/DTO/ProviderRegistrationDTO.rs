@@ -8,27 +8,25 @@
 //! - `UpdateOptions(<Options>)`: replaces the optional options value.
 //! - `MatchesSelector(<DocumentURI>, <LanguageIdentifier>) -> bool`: true when
 //!   any selector entry accepts the document. Accepts the canonical array of
-//!   filters, a single filter object, and a plain language string/wildcard.
-//!   A filter matches when every present constraint holds: `language`
-//!   (string or array), `scheme` (string or array, compared with the URI
-//!   scheme) and `pattern` (glob matched against the URI path and full URI).
-//!   `*` is a wildcard in `language` and `scheme`.
+//!   filters, a single filter object, and a plain language string/wildcard. A
+//!   filter matches when every present constraint holds: `language` (string or
+//!   array), `scheme` (string or array, compared with the URI scheme) and
+//!   `pattern` (glob matched against the URI path and full URI). `*` is a
+//!   wildcard in `language` and `scheme`.
 //! - Refuses a sidecar identifier over 128 bytes (mechanism: `Result` with
 //!   `String`).
 //!
 //! ## Limits
 //!
 //! - `MatchesSelector` ignores the `notebookType` filter (Mountain does not
-//!   track notebook cell kinds) and treats a non-string/non-array `language`
-//!   or `scheme` as non-matching.
+//!   track notebook cell kinds) and treats a non-string/non-array `language` or
+//!   `scheme` as non-matching.
 //! - A malformed `pattern` glob rejects the entry instead of matching it.
 //! - When `DocumentURI` is empty the `scheme` and `pattern` constraints are
 //!   skipped so language-only queries still resolve.
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 /// Maximum sidecar identifier length
@@ -37,17 +35,93 @@ const MaxSidecarIdentifierLength:usize = 128;
 /// Returns true when `Actual` equals one of `Filter`'s string values or the
 /// wildcard `*`. `Filter` is either a string or an array of strings.
 fn SelectorValueMatches(Filter:&Value, Actual:&str) -> bool {
-
 	match Filter {
 		Value::String(Expected) => Expected == "*" || Expected == Actual,
 
-		Value::Array(Items) => Items.iter().any(|Item| {
-			Item.as_str()
-				.map(|Expected| Expected == "*" || Expected == Actual)
-				.unwrap_or(false)
-		}),
+		Value::Array(Items) => {
+			Items.iter().any(|Item| {
+				Item.as_str()
+					.map(|Expected| Expected == "*" || Expected == Actual)
+					.unwrap_or(false)
+			})
+		},
 
 		_ => false,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use Common::LanguageFeature::DTO::ProviderType;
+	use serde_json::json;
+
+	use super::ProviderRegistrationDTO;
+
+	fn Dto(Selector:serde_json::Value) -> ProviderRegistrationDTO {
+		ProviderRegistrationDTO::New(
+			1,
+			ProviderType::Enum::Hover,
+			Selector,
+			"cocoon-main".to_string(),
+			json!("test.extension"),
+		)
+		.expect("sidecar identifier within limit")
+	}
+
+	#[test]
+	fn SelectorLanguageShapesMatch() {
+		assert!(
+			Dto(json!([{ "language": "typescript" }]))
+				.MatchesSelector("file:///a.ts", "typescript")
+		);
+
+		assert!(
+			!Dto(json!([{ "language": "typescript" }]))
+				.MatchesSelector("file:///a.rs", "rust")
+		);
+
+		assert!(
+			Dto(json!([{ "language": ["rust", "go"] }]))
+				.MatchesSelector("file:///a.rs", "rust")
+		);
+
+		assert!(
+			Dto(json!([{ "language": "*" }]))
+				.MatchesSelector("untitled:Untitled-1", "plaintext")
+		);
+
+		assert!(Dto(json!("rust")).MatchesSelector("file:///a.rs", "rust"));
+
+		assert!(
+			Dto(json!({ "language": ["rust"] }))
+				.MatchesSelector("file:///a.rs", "rust")
+		);
+	}
+
+	#[test]
+	fn SelectorSchemeAndPatternFilter() {
+		let Registration = Dto(json!([{
+			"language": "typescript",
+			"pattern": "**/*.ts",
+			"scheme": "file"
+		}]));
+
+		assert!(
+			Registration.MatchesSelector("file:///work/src/a.ts", "typescript")
+		);
+
+		assert!(
+			!Registration.MatchesSelector("untitled:Untitled-1", "typescript")
+		);
+
+		assert!(
+			!Registration
+				.MatchesSelector("file:///work/src/a.tsx", "typescript")
+		);
+
+		// An empty URI skips URI-based constraints so language-only callers
+		// still resolve the provider.
+		assert!(Registration.MatchesSelector("", "typescript"));
 	}
 }
 
@@ -59,7 +133,6 @@ fn SelectorEntryMatches(
 
 	LanguageIdentifier:&str,
 ) -> bool {
-
 	match Entry {
 		// Plain string selector: a language id or `*`.
 		Value::String(Language) => {
@@ -100,7 +173,6 @@ fn SelectorEntryMatches(
 						.build()
 						.ok()
 						.map(|Glob| Glob.compile_matcher())
-
 					else {
 						return false;
 					};
@@ -113,11 +185,8 @@ fn SelectorEntryMatches(
 					let TrimmedPath = Path.trim_start_matches('/');
 
 					if !Matcher.is_match(&Path)
-
 						&& !Matcher.is_match(TrimmedPath)
-
 						&& !Matcher.is_match(DocumentURI)
-
 					{
 						return false;
 					}
@@ -137,7 +206,6 @@ fn SelectorEntryMatches(
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderRegistrationDTO {
-
 	/// A unique handle for this registration, generated by Mountain.
 	pub Handle:u32,
 
@@ -161,7 +229,6 @@ pub struct ProviderRegistrationDTO {
 }
 
 impl ProviderRegistrationDTO {
-
 	/// Creates a new `ProviderRegistrationDTO` with validation.
 	///
 	/// # Errors
@@ -182,7 +249,6 @@ impl ProviderRegistrationDTO {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -215,16 +281,22 @@ impl ProviderRegistrationDTO {
 		LanguageIdentifier:&str,
 	) -> bool {
 		match &self.Selector {
-			Value::Array(Entries) => Entries.iter().any(|Entry| {
-				SelectorEntryMatches(Entry, DocumentURI, LanguageIdentifier)
-			}),
+			Value::Array(Entries) => {
+				Entries.iter().any(|Entry| {
+					SelectorEntryMatches(Entry, DocumentURI, LanguageIdentifier)
+				})
+			},
 
 			Value::String(Language) => {
 				Language == "*" || Language == LanguageIdentifier
 			},
 
 			Value::Object(_) => {
-				SelectorEntryMatches(&self.Selector, DocumentURI, LanguageIdentifier)
+				SelectorEntryMatches(
+					&self.Selector,
+					DocumentURI,
+					LanguageIdentifier,
+				)
 			},
 
 			_ => false,

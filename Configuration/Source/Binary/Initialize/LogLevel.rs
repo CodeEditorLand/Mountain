@@ -16,7 +16,6 @@
 //!   choice.
 
 use log::LevelFilter;
-
 use Common::Probe::Diagnostics;
 
 /// Resolve the application log level.
@@ -24,7 +23,6 @@ use Common::Probe::Diagnostics;
 /// Resolves the log level from the `RUST_LOG` environment variable, falling
 /// back to the build-type default (`Debug` in debug, `Info` in release).
 pub fn Resolve() -> LevelFilter {
-
 	std::env::var(Diagnostics::Variable_RUST_LOG)
 		.ok()
 		.and_then(|s| s.parse::<LevelFilter>().ok())
@@ -39,6 +37,5 @@ pub fn Resolve() -> LevelFilter {
 ///
 /// Returns `Debug` in debug builds and `Info` in release builds.
 pub fn GetDefault() -> LevelFilter {
-
 	if cfg!(debug_assertions) { LevelFilter::Debug } else { LevelFilter::Info }
 }

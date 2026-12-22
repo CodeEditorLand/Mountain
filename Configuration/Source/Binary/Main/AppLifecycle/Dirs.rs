@@ -30,14 +30,12 @@ use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
 	dev_log,
 };
-
 use super::Memento;
 
 /// Resolves the Land repo's `Element/Sky/Target` from the executable ancestry
 /// when `LandDevURL` is set and non-empty. Returns `None` outside dev mode or
 /// when no ancestor holds `Element/Sky/Target`.
 fn DevSkyTargetDir() -> Option<std::path::PathBuf> {
-
 	if crate::Route::Dev_URL().is_empty() {
 		return None;
 	}
@@ -69,7 +67,6 @@ pub fn Fn(
 
 	app_state:&Arc<ApplicationState>,
 ) -> tauri::async_runtime::JoinHandle<()> {
-
 	// -------------------------------------------------------------------------
 	// [Backend] [Dirs] Ensure userdata directories exist
 	//
@@ -154,9 +151,7 @@ pub fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Dirs] Static application root: {}",
-
 		SkyTargetDir.display()
 	);
 

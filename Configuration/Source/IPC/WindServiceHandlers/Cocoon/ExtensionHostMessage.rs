@@ -20,7 +20,6 @@
 //! - Never returns `Err`.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 /// Relays one binary extension-host message to Cocoon as a fire-and-forget
@@ -30,12 +29,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"exthost",
-
 		"cocoon:extensionHostMessage bytes={}",
-
 		M!(Arguments
 		|> First
 		|> Child("data")
@@ -49,9 +45,7 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"extensionHostMessage".to_string(),
-
 			Payload,
 		)
 		.await
@@ -59,9 +53,7 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"exthost",
-
 					"cocoon:extensionHostMessage forward failed: {}",
-
 					Error
 				);
 			},

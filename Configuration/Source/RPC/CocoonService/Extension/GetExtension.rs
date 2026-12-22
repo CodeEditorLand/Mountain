@@ -19,9 +19,7 @@
 //!   `extension: None`.
 //! - Does not propagate or log the lookup error.
 use tonic::{Response, Status};
-
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-
 use Vine::Generated::{
 	ExtensionInfo,
 	GetExtensionRequest,
@@ -40,12 +38,9 @@ pub async fn Fn(
 
 	Request:GetExtensionRequest,
 ) -> Result<Response<GetExtensionResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] get_extension: {}",
-
 		Request.extension_id
 	);
 
@@ -56,8 +51,9 @@ pub async fn Fn(
 		.ok()
 		.flatten();
 
-	Ok(Response::new(GetExtensionResponse { extension:Found.map(|Value| {
-		ExtensionInfo {
+	Ok(Response::new(GetExtensionResponse {
+		extension:Found.map(|Value| {
+			ExtensionInfo {
 			display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
 			extension_path:
 				crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationOf(
@@ -73,5 +69,6 @@ pub async fn Fn(
 			is_active:true,
 			version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
 		}
-	}) }))
+		}),
+	}))
 }

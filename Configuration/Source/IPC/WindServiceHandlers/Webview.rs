@@ -43,7 +43,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;
@@ -56,7 +55,6 @@ static Context_Menu_Visible_Flag:AtomicBool = AtomicBool::new(false);
 
 /// Process-local last shown reference payload.
 fn Reference_State() -> &'static Mutex<Option<Value>> {
-
 	static Reference:OnceLock<Mutex<Option<Value>>> = OnceLock::new();
 
 	Reference.get_or_init(|| Mutex::new(None))
@@ -64,19 +62,16 @@ fn Reference_State() -> &'static Mutex<Option<Value>> {
 
 /// Reads the stored `Ignore_Menu_Shortcuts` flag.
 pub fn Ignore_Menu_Shortcuts() -> bool {
-
 	Ignore_Menu_Shortcuts_Flag.load(Ordering::Relaxed)
 }
 
 /// Reads the stored `Context_Menu_Visible` flag.
 pub fn Context_Menu_Visible() -> bool {
-
 	Context_Menu_Visible_Flag.load(Ordering::Relaxed)
 }
 
 /// Reads the stored reference payload.
 pub fn Reference() -> Option<Value> {
-
 	Reference_State().lock().ok().and_then(|Guard| Guard.clone())
 }
 
@@ -92,12 +87,10 @@ pub(crate) fn Event_Of(
 
 	Arguments:&[Value],
 ) -> Option<(&'static str, Value)> {
-
 	match Command {
 		"webview:findInFrame" => {
 			Some((
 				FindInFrame_Event,
-
 				json!({
 					"id": Arguments.get(1).cloned().unwrap_or(Value::Null),
 					"options": Arguments.get(3).cloned().unwrap_or(Value::Null),
@@ -112,7 +105,6 @@ pub(crate) fn Event_Of(
 
 			Some((
 				StopFindInFrame_Event,
-
 				json!({
 					"id": Arguments.get(1).cloned().unwrap_or(Value::Null),
 					"keepSelection": Options
@@ -134,12 +126,10 @@ pub(crate) fn State_Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"webview:setIgnoreMenuShortcuts" => {
 			Ignore_Menu_Shortcuts_Flag.store(
 				Arguments.first().and_then(Value::as_bool).unwrap_or(false),
-
 				Ordering::Relaxed,
 			);
 
@@ -151,7 +141,6 @@ pub(crate) fn State_Route(
 		"webview:setContextMenuVisible" => {
 			Context_Menu_Visible_Flag.store(
 				Arguments.first().and_then(Value::as_bool).unwrap_or(false),
-
 				Ordering::Relaxed,
 			);
 
@@ -192,7 +181,6 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	if let Some(Handled) = State_Route(Command, Arguments) {
 		return Some(Handled);
 	}
@@ -205,9 +193,7 @@ pub fn Route(
 				Ok(_) => {
 					dev_log!(
 						"webview-verbose",
-
 						"[Webview] forwarded {}",
-
 						Command
 					);
 
@@ -240,14 +226,10 @@ mod Test {
 	fn Event_Of_Builds_Find_Payloads() {
 		let (Event, Payload) = Event_Of(
 			"webview:findInFrame",
-
 			&[
 				json!("target-1"),
-
 				json!("view-2"),
-
 				json!("hello"),
-
 				json!({ "matchCase": true }),
 			],
 		)
@@ -265,12 +247,9 @@ mod Test {
 
 		let (Event, Payload) = Event_Of(
 			"webview:stopFindInFrame",
-
 			&[
 				json!("target-1"),
-
 				json!("view-2"),
-
 				json!({ "keepSelection": true }),
 			],
 		)
@@ -303,7 +282,6 @@ mod Test {
 
 		assert_eq!(
 			Reference().and_then(|Ref_| Ref_.get("id").cloned()),
-
 			Some(json!("ref-1"))
 		);
 

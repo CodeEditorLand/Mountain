@@ -4,12 +4,12 @@
 //!
 //! - `Compositional::Element_Assembly_Test!(Mountain, "Mountain")` expands the
 //!   single test `Assembly_Graph_Validates`.
-//! - `MUST` assert that `LibraryMountain::Assembly::Graph()` folds and validates
-//!   (`Graph.Nodes` non-empty and `Validate()` is `Ok`), `Materials()` and
-//!   `Addresses()` are non-empty, `Declaration().Check()` passes, and the
-//!   closure from `Node::Assembly("Mountain")` contains every material, every
-//!   `Provides` key and every material provider (mechanism: macro-generated
-//!   `expect` and `assert!` calls).
+//! - `MUST` assert that `LibraryMountain::Assembly::Graph()` folds and
+//!   validates (`Graph.Nodes` non-empty and `Validate()` is `Ok`),
+//!   `Materials()` and `Addresses()` are non-empty, `Declaration().Check()`
+//!   passes, and the closure from `Node::Assembly("Mountain")` contains every
+//!   material, every `Provides` key and every material provider (mechanism:
+//!   macro-generated `expect` and `assert!` calls).
 //! - Refuses a graph that fails to fold or validate when `Graph()` returns
 //!   `Err(String)` or `Validate()` returns `Err` (mechanism: `expect` panic
 //!   fails the test).

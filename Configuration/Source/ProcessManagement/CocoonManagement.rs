@@ -35,11 +35,8 @@
 use std::sync::{Arc, OnceLock};
 
 use once_cell::sync::Lazy;
-
 use Common::Error::Common as Error_Common;
-
 use tauri::AppHandle;
-
 use tokio::sync::Mutex;
 
 use crate::{
@@ -103,7 +100,6 @@ pub mod SweepStaleCocoon;
 /// falling back to `Default` when absent, empty, non-numeric or above
 /// `u16::MAX`.
 const fn Port(Value:Option<&str>, Default:u16) -> u16 {
-
 	let Text = M!(Take_Some_Or(Value, Text, return Default));
 
 	let Bytes = Text.as_bytes();
@@ -150,7 +146,6 @@ static CocoonWSSecretCell:OnceLock<String> = OnceLock::new();
 /// Picks an unused WebSocket port and generates a 32-byte hex secret once for
 /// this process; later calls leave both cells unchanged.
 fn InitializeWsConfig() {
-
 	CocoonWSPortCell
 		.get_or_init(|| portpicker::pick_unused_port().unwrap_or(0));
 
@@ -175,7 +170,6 @@ pub fn WSPort() -> u16 { *CocoonWSPortCell.get().unwrap_or(&0) }
 /// Returns the Cocoon WebSocket shared secret as a lowercase hex string, or
 /// empty before `InitializeWsConfig` runs.
 pub fn WSSecretHex() -> String {
-
 	M!(CocoonWSSecretCell.get().cloned() |> Default)
 }
 
@@ -234,7 +228,6 @@ static CocoonPID:std::sync::atomic::AtomicU32 =
 /// Return the Cocoon child process's OS PID, or `None` if Cocoon has not
 /// been spawned (or has exited).
 pub fn GetCocoonPID() -> Option<u32> {
-
 	match CocoonPID.load(std::sync::atomic::Ordering::Relaxed) {
 		0 => None,
 
@@ -249,7 +242,6 @@ static LastExit:std::sync::Mutex<Option<(Option<i32>, Option<String>)>> =
 /// Record the child's exit so `extensionHostStarter:getExitInfo` can report
 /// the real code instead of the stub shape.
 pub fn Record_Exit(Code:Option<i32>, Signal:Option<String>) {
-
 	let mut Guard = match LastExit.lock() {
 		Ok(Guard) => Guard,
 
@@ -261,7 +253,6 @@ pub fn Record_Exit(Code:Option<i32>, Signal:Option<String>) {
 
 /// The last recorded exit, when the child has exited at least once.
 pub fn Last_Exit() -> Option<(Option<i32>, Option<String>)> {
-
 	(match LastExit.lock() {
 		Ok(Guard) => Guard,
 
@@ -286,10 +277,8 @@ pub async fn InitializeCocoon(
 
 	Environment:&Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."
 	);
 
@@ -306,7 +295,6 @@ pub async fn InitializeCocoon(
 	{
 		LaunchAndManageCocoonSideCar::Fn(
 			ApplicationHandle.clone(),
-
 			Environment.clone(),
 		)
 		.await
@@ -316,7 +304,6 @@ pub async fn InitializeCocoon(
 	{
 		dev_log!(
 			"cocoon",
-
 			"[CocoonManagement] Cocoon spawn gated off \
 			 (feature=ExtensionHostCocoon disabled)."
 		);

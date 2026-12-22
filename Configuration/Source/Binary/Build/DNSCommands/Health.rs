@@ -28,7 +28,6 @@ use crate::Binary::Build::{
 /// Propagates any error from `dns_get_health_status`.
 #[tauri::command]
 pub fn dns_health_check(dns_port:State<DNSPort>) -> Result<bool, String> {
-
 	let health = dns_get_health_status(dns_port)?;
 
 	Ok(health.server_status == "running"

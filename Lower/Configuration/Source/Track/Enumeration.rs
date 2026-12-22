@@ -18,7 +18,6 @@ use super::Predicate;
 
 /// Whether the accepted set can be enumerated from this form alone.
 pub fn Fn(Form:&Predicate::Enum) -> bool {
-
 	match Form {
 		Predicate::Enum::Exact(_) => true,
 

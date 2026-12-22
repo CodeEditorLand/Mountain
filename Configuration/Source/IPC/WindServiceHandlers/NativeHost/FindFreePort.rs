@@ -24,7 +24,6 @@ use serde_json::{Value, json};
 
 /// Finds the first bindable port in a 100-port loopback range, or `0`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let StartPort = (Arguments)
 		.get(0)
 		.and_then(::serde_json::Value::as_u64)

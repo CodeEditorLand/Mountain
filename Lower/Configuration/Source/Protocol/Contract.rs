@@ -37,7 +37,6 @@ pub const SOURCE:&str =
 /// Returns a message naming the declaration path when it cannot be read, or
 /// when it declares no provider wire.
 pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -54,7 +53,6 @@ pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 			let Value = &Rest[..End];
 
 			match Value.starts_with("register_") && Value.ends_with("_provider")
-
 			{
 				true => Some(Value.to_string()),
 
@@ -81,7 +79,6 @@ pub fn Fn(
 
 	Provider:&[Provider::Struct],
 ) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Ours:BBTreeSet<String> =
@@ -94,7 +91,6 @@ pub fn Fn(
 
 			Eliminated
 		},
-
 		{
 			let Eliminated:Vec<String> =
 				Declared.difference(&Ours).cloned().collect();

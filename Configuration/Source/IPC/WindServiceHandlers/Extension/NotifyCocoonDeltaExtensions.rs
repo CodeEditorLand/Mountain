@@ -27,18 +27,14 @@ const CocoonDeltaTimeoutMilliseconds:u64 = 10_000;
 /// Notifies Cocoon of added/removed extensions and activates
 /// `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
-
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendRequest::Fn(
 			&crate::Relay::TARGET.to_string(),
-
 			"$deltaExtensions".to_string(),
-
 			json!({
 				"toAdd": ToAdd,
 				"toRemove": ToRemove,
 			}),
-
 			CocoonDeltaTimeoutMilliseconds,
 		)
 		.await
@@ -46,18 +42,14 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 			Ok(Response) => {
 				dev_log!(
 					"extensions",
-
 					"$deltaExtensions applied: {}",
-
 					Response
 				);
 			},
 			Err(Error) => {
 				dev_log!(
 					"extensions",
-
 					"warn: $deltaExtensions failed (non-fatal): {}",
-
 					Error
 				);
 
@@ -73,11 +65,8 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 		for Event in ["onStartupFinished"] {
 			match crate::Vine::Client::SendRequest::Fn(
 				&crate::Relay::TARGET.to_string(),
-
 				"$activateByEvent".to_string(),
-
 				json!({ "activationEvent": Event }),
-
 				CocoonDeltaTimeoutMilliseconds,
 			)
 			.await
@@ -85,22 +74,17 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 				Ok(Response) => {
 					dev_log!(
 						"extensions",
-
 						"$activateByEvent({}) post-delta applied: {}",
-
 						Event,
-
 						Response
 					);
 				},
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-
 						"warn: $activateByEvent({}) post-delta failed \
 						 (non-fatal): {}",
 						Event,
-
 						Error
 					);
 				},

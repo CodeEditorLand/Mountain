@@ -16,8 +16,8 @@
 //!   `Common::FileSystem::Watcher::Trait`, returning the handle string.
 //! - `Unwatch` is the handle-taking alias of `Unregister`.
 //! - `WatchStatus` MUST report live watcher state from
-//!   `Environment::FileWatcherProvider::WatcherState`: for a handle
-//!   `{ handle, active, aliasOf }`, otherwise `{ count, primaries, aliases }`.
+//!   `Environment::FileWatcherProvider::WatcherState`: for a handle `{ handle,
+//!   active, aliasOf }`, otherwise `{ count, primaries, aliases }`.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -26,8 +26,8 @@
 //! - `WatchStatus` reports the provider registry, so watchers registered by
 //!   `Register`, `Watch` and Wind's `file:watch` are all counted; it cannot
 //!   report an OS-level failure that happened after registration.
-//! - `watch` registers under the session-stable handle `fs-event-<session>`
-//!   and `unwatch` removes the same handle; both delegate to
+//! - `watch` registers under the session-stable handle `fs-event-<session>` and
+//!   `unwatch` removes the same handle; both delegate to
 //!   `Common::FileSystem::Watcher::Trait`.
 //! - `Watch` does not emit its own `sky://` event: the provider's forwarder
 //!   already emits `sky://vfs/fileChange` and `$fileWatcher:event` to Cocoon
@@ -37,30 +37,29 @@
 
 /// Returns `true` when `MethodName` is one of the five file-watcher methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("FileWatcher").contains(&MethodName)
 }
 
-use std::sync::Arc;
-
-use std::sync::atomic::{AtomicU64, Ordering};
-
-use Common::{Environment::Requires::Trait as _, FileSystem::Watcher};
-
-use serde_json::{Value, json};
-
-use tauri::Runtime;
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{
-		BoolAtTrue,
-		StringAt,
-		StripFileURI,
-	},
-	MappedEffectType::MappedEffect,
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
 };
 
-use crate::Environment::FileWatcherProvider::WatcherState;
+use Common::{Environment::Requires::Trait as _, FileSystem::Watcher};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Environment::FileWatcherProvider::WatcherState,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			BoolAtTrue,
+			StringAt,
+			StripFileURI,
+		},
+		MappedEffectType::MappedEffect,
+	},
+};
 
 /// Monotonic handle counter for `FileWatcher.Watch` registrations. Prefixed
 /// with `watch-` so a generated handle never collides with Wind's numeric
@@ -69,7 +68,6 @@ static NextWatchHandle:AtomicU64 = AtomicU64::new(1);
 
 /// Reads a handle-shaped value (string or number) into its string form.
 fn HandleOf(Value:&Value) -> String {
-
 	match Value {
 		Value::String(S) => S.clone(),
 
@@ -82,17 +80,18 @@ fn HandleOf(Value:&Value) -> String {
 /// Reads a URI-shaped parameter (bare string or `UriComponents` object) into
 /// its string form.
 fn ResourceOf(Value:&Value) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -100,7 +99,6 @@ fn ResourceOf(Value:&Value) -> String {
 
 /// Parses the options for `FileWatcher.Watch` into `(recursive, pattern)`.
 fn WatchOptions(Parameters:&Value) -> (bool, Option<String>) {
-
 	match Parameters.get(1) {
 		Some(Value::Bool(Flag)) => (*Flag, None),
 
@@ -115,10 +113,8 @@ fn WatchOptions(Parameters:&Value) -> (bool, Option<String>) {
 		},
 
 		Some(Value::Object(Map)) => {
-			let Recursive = Map
-				.get("recursive")
-				.and_then(Value::as_bool)
-				.unwrap_or(true);
+			let Recursive =
+				Map.get("recursive").and_then(Value::as_bool).unwrap_or(true);
 
 			let Pattern = Map
 				.get("pattern")
@@ -157,7 +153,6 @@ fn WatchOptions(Parameters:&Value) -> (bool, Option<String>) {
 fn WatchRegistrySnapshot(
 	run_time:&crate::RunTime::ApplicationRunTime::ApplicationRunTime,
 ) -> (Vec<String>, Vec<(String, String)>) {
-
 	let State = WatcherState::Get(run_time.Environment.as_ref());
 
 	let Primaries:Vec<String> = State
@@ -193,7 +188,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileWatcher.Watch" => {
 			effect!(run_time, {
@@ -203,15 +197,15 @@ pub fn CreateEffect<R:Runtime>(
 				let Root = StringAt(&Parameters, 0);
 
 				if Root.is_empty() {
-					return Err("FileWatcher.Watch: missing root path"
-						.to_string());
+					return Err(
+						"FileWatcher.Watch: missing root path".to_string()
+					);
 				}
 
 				let (IsRecursive, Pattern) = WatchOptions(&Parameters);
 
 				let Handle = format!(
 					"watch-{}",
-
 					NextWatchHandle.fetch_add(1, Ordering::Relaxed)
 				);
 
@@ -236,11 +230,13 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Watcher::Trait> =
 					run_time.Environment.Require();
 
-				let Handle = Parameters.get(0).map(HandleOf).unwrap_or_default();
+				let Handle =
+					Parameters.get(0).map(HandleOf).unwrap_or_default();
 
 				if Handle.is_empty() {
-					return Err("FileWatcher.Unwatch: missing handle"
-						.to_string());
+					return Err(
+						"FileWatcher.Unwatch: missing handle".to_string()
+					);
 				}
 
 				M!(provider
@@ -273,10 +269,8 @@ pub fn CreateEffect<R:Runtime>(
 					.find(|(Alias, _)| Alias == &Handle)
 					.map(|(_, Primary)| Primary.clone());
 
-				let Active =
-					Primaries.iter().any(|Primary| Primary == &Handle)
-
-						|| AliasOf.is_some();
+				let Active = Primaries.iter().any(|Primary| Primary == &Handle)
+					|| AliasOf.is_some();
 
 				Ok(json!({
 					"active": Active,
@@ -356,10 +350,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Root = StripFileURI(&ResourceOf(&Resource));
 
-				let Options = Parameters
-					.get(3)
-					.cloned()
-					.unwrap_or_else(|| json!({}));
+				let Options =
+					Parameters.get(3).cloned().unwrap_or_else(|| json!({}));
 
 				let IsRecursive = Options
 					.get("recursive")

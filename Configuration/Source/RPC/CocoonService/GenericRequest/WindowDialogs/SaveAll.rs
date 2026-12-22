@@ -17,11 +17,8 @@
 //! - Delivery only: does not wait for documents to be written.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,19 +31,16 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let IncludeUntitled =
 		super::super::Parameters::Flag(&Params, "includeUntitled", 0);
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
-
 		json!({ "includeUntitled": IncludeUntitled }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -54,9 +48,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("editor.saveAll: {}", Error),
 			)
 		},

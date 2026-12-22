@@ -25,7 +25,6 @@ use super::RPCRangeDTO::RPCRangeDTO;
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct RPCModelContentChangeDTO {
-
 	/// The range of text to replace
 	pub Range:RPCRangeDTO,
 
@@ -34,7 +33,6 @@ pub struct RPCModelContentChangeDTO {
 }
 
 impl RPCModelContentChangeDTO {
-
 	/// Creates a new `RPCModelContentChangeDTO`; `Text` may be empty for a
 	/// deletion.
 	///

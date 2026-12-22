@@ -29,7 +29,6 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// Normalize a path for comparison: Windows paths are lowercased and use `/`.
 #[cfg(windows)]
 fn Normalize(Path:&Path) -> String {
-
 	Path.to_string_lossy().replace('\\', "/").to_lowercase()
 }
 
@@ -39,11 +38,9 @@ fn Normalize(Path:&Path) -> String { Path.to_string_lossy().into_owned() }
 
 /// Whether `Requested` is `Directory` or lies below it.
 fn Contains(Requested:&str, Directory:&str) -> bool {
-
 	let Trimmed = Directory.trim_end_matches('/');
 
 	!Trimmed.is_empty()
-
 		&& (Requested == Trimmed
 			|| Requested.starts_with(&format!("{Trimmed}/")))
 }
@@ -58,7 +55,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Requested = Arguments
 		.first()
 		.and_then(|Argument| Argument.get("payload"))
@@ -106,24 +102,22 @@ pub async fn Fn(
 mod Test {
 	use super::*;
 
-	/// A path equal to or below a storage directory is in use; a sibling is not.
+	/// A path equal to or below a storage directory is in use; a sibling is
+	/// not.
 	#[test]
 	fn contains_checks_directory_boundary() {
 		assert!(Contains(
 			"c:/app/User/globalStorage/global.json",
-
 			"c:/app/User/globalStorage"
 		));
 
 		assert!(Contains(
 			"c:/app/User/globalStorage",
-
 			"c:/app/User/globalStorage/"
 		));
 
 		assert!(!Contains(
 			"c:/app/User/globalStorage-old/global.json",
-
 			"c:/app/User/globalStorage"
 		));
 

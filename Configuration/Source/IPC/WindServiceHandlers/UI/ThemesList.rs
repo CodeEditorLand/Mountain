@@ -27,18 +27,12 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 ///
 /// Never returns `Err`.
 pub async fn Fn(_runtime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
 	Ok(json!(vec![
 		json!({ "id": "Default Dark Modern", "kind": "dark", "label": "Default Dark Modern" }),
-
 		json!({ "id": "Default Light Modern", "kind": "light", "label": "Default Light Modern" }),
-
 		json!({ "id": "Default Dark+", "kind": "dark", "label": "Default Dark+" }),
-
 		json!({ "id": "Default Light+", "kind": "light", "label": "Default Light+" }),
-
 		json!({ "id": "High Contrast", "kind": "highContrast", "label": "High Contrast" }),
-
 		json!({ "id": "High Contrast Light", "kind": "highContrastLight", "label": "High Contrast Light" }),
 	]))
 }

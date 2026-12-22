@@ -25,7 +25,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"process:createTunnel" => Some(Ok(json!({ "id": "" }))),
 
@@ -61,13 +60,11 @@ mod Test {
 	fn ProcessTunnel_Acks_Tunnel_Methods() {
 		assert_eq!(
 			Route("process:createTunnel", &[]).expect("create arm").unwrap(),
-
 			json!({ "id": "" })
 		);
 
 		assert_eq!(
 			Route("process:startTunnel", &[]).expect("start arm").unwrap(),
-
 			json!({})
 		);
 

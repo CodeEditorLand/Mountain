@@ -25,7 +25,6 @@
 //!   contents.
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 /// Maximum length for extension name
@@ -51,7 +50,6 @@ const MaxActivationEvents:usize = 100;
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct ExtensionDescriptionStateDTO {
-
 	// --- Core Metadata ---
 	/// Extension identifier: { value: string, uuid?: string }
 	/// Not present in package.json - constructed from publisher.name after
@@ -366,12 +364,10 @@ pub fn LocationPath(Location:&Value) -> Option<std::path::PathBuf> {
 		Value::String(Text) => (None, Text.as_str()),
 
 		Value::Object(Map) => {
-			if let Some(External) =
-				Map.get("external").and_then(Value::as_str)
+			if let Some(External) = Map.get("external").and_then(Value::as_str)
 			{
 				(None, External)
-			} else if let Some(Href) = Map.get("href").and_then(Value::as_str)
-			{
+			} else if let Some(Href) = Map.get("href").and_then(Value::as_str) {
 				(None, Href)
 			} else if let Some(FsPath) =
 				Map.get("fsPath").and_then(Value::as_str)
@@ -427,8 +423,7 @@ pub fn LocationURI(Location:&Value) -> Option<String> {
 		},
 
 		Value::Object(Map) => {
-			if let Some(External) =
-				Map.get("external").and_then(Value::as_str)
+			if let Some(External) = Map.get("external").and_then(Value::as_str)
 			{
 				if External.starts_with("file://")
 					&& url::Url::parse(External)
@@ -455,7 +450,6 @@ pub fn LocationURI(Location:&Value) -> Option<String> {
 		_ => {},
 	}
 
-	LocationPath(Location).map(|Path| {
-		crate::IPC::URIComponents::FromFilePath::URL(&Path)
-	})
+	LocationPath(Location)
+		.map(|Path| crate::IPC::URIComponents::FromFilePath::URL(&Path))
 }

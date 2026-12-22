@@ -43,7 +43,6 @@ use std::{
 
 /// Run the Maintain-owned Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let IsDev = tauri_build::is_dev();
@@ -95,7 +94,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		println!(
 			"cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH={:016x}",
-
 			Hasher.finish()
 		);
 	}
@@ -117,7 +115,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// real code, compiled by OXC to the JavaScript the crate includes through
 /// `Script!`. The tree is walked, so adding a script needs no change here.
 fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
-
 	use std::path::PathBuf;
 
 	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -133,17 +130,11 @@ fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 
 /// Compile one TypeScript script to JavaScript with the OXC pipeline.
 fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
-
 	use oxc_allocator::Allocator;
-
 	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-
 	use oxc_parser::Parser;
-
 	use oxc_semantic::SemanticBuilder;
-
 	use oxc_span::SourceType;
-
 	use oxc_transformer::{
 		EnvOptions,
 		Module as OxcModule,
@@ -169,9 +160,7 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 		return Err(format!(
 			"Cannot compile {}: parse errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -189,9 +178,7 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 		return Err(format!(
 			"Cannot compile {}: semantic errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -203,7 +190,6 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 		EnvOptions::from_target("esnext").map_err(|Cause| {
 			format!(
 				"Cannot compile {}: unknown target esnext: {Cause}",
-
 				FilePath
 			)
 		})?;
@@ -231,9 +217,7 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 		return Err(format!(
 			"Cannot compile {}: transform errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -267,7 +251,6 @@ fn Walk(
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;
 

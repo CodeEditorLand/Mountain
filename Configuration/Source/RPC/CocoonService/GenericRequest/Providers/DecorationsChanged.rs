@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   accepts the MainThread `$onDidChange(handle, resources)` positional shape
-//!   or the object shape `{handle, resources}`, logs the change, and replies
-//!   `{ "success": true }`.
+//!   or the object shape `{handle, resources}`, logs the change, and replies `{
+//!   "success": true }`.
 //! - Refuses nothing: the change is always acknowledged.
 //!
 //! ## Limits
@@ -16,9 +16,7 @@
 //! - Does not validate the handle or the resource list.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -31,7 +29,6 @@ pub fn Fn(
 
 	_Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle = super::super::Parameters::At(&Params, "handle", 0)
 		.cloned()
 		.unwrap_or(Value::Null);
@@ -42,11 +39,8 @@ pub fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] decorations changed handle={} resources={}",
-
 		Handle,
-
 		Resources
 	);
 

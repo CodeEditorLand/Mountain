@@ -20,9 +20,7 @@
 use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 /// Metadata objects keyed by extension id (`publisher.name`).
@@ -31,14 +29,12 @@ static ExtensionMetadataStore:OnceLock<Mutex<BBTreeMap<String, Value>>> =
 
 /// The process-local extension metadata store.
 fn Store() -> &'static Mutex<BBTreeMap<String, Value>> {
-
 	ExtensionMetadataStore.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 /// Merges every field of `Metadata` into the stored object for `ID` and
 /// returns the merged object.
 pub fn Merge(ID:&str, Metadata:&Map<String, Value>) -> Value {
-
 	let mut Guard = Store().lock();
 
 	let mut Merged =
@@ -63,6 +59,5 @@ pub fn Merge(ID:&str, Metadata:&Map<String, Value>) -> Value {
 
 /// Returns the stored metadata object for `ID`, if any.
 pub fn Get(ID:&str) -> Option<Value> {
-
 	Store().lock().read(ID, |_, Stored| Stored.clone())
 }

@@ -3,9 +3,12 @@
 //! ## Contract
 //!
 //! - `GetSCMBranches(State, ProviderIdentifier) -> Result<Value, String>`: runs
-//!   `git branch -a --format=%(refname:short)%09%(HEAD)%09%(upstream:short)`
-//!   via `RunGit` and returns `{ branches: [{ isCurrent, isRemote, name,
-//!   upstream }] }`.
+//!   `git branch -a --format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%
+//!   (refname)%09%(symref)` via `RunGit` and returns `{ branches: [{ isCurrent,
+//!   isRemote, name, upstream }] }`.
+//! - `MUST` derive `isRemote` from the full refname (`refs/remotes/`), not from
+//!   an `origin/` name heuristic, and skip symbolic refs such as `origin/HEAD`
+//!   whose `%(symref)` field is non-empty.
 //! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
 //!   and a non-zero git exit with git's stderr (or `git branch exited with code
 //!   <N>` when stderr is empty) (mechanism: `Result`).
@@ -14,15 +17,11 @@
 //!
 //! - `ProviderIdentifier` is only logged; the command reads the workspace
 //!   repository resolved by `RepositoryCwd`.
-//! - `isRemote` is a heuristic: a name starting with `origin/` with no
-//!   upstream; a local branch named `origin/...` without an upstream is
-//!   reported as remote.
 //! - Does not resolve upstream ahead/behind counts.
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{
@@ -44,12 +43,9 @@ pub async fn GetSCMBranches(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"getting branches for provider: {}",
-
 		ProviderIdentifier
 	);
 
@@ -57,10 +53,10 @@ pub async fn GetSCMBranches(
 
 	let Args:Vec<String> = vec![
 		"branch".into(),
-
 		"-a".into(),
-
-		"--format=%(refname:short)%09%(HEAD)%09%(upstream:short)".into(),
+		"--format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%(refname)\
+		 %09%(symref)"
+			.into(),
 	];
 
 	let (ExitCode, Stdout, Stderr) =
@@ -77,7 +73,7 @@ pub async fn GetSCMBranches(
 	let Branches:Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
-		.map(|Line| {
+		.filter_map(|Line| {
 			let mut Field = Line.split('\t');
 
 			let Name = Field.next().unwrap_or("").trim().to_string();
@@ -91,17 +87,26 @@ pub async fn GetSCMBranches(
 				.filter(|U| !U.is_empty())
 				.map(str::to_owned);
 
-			// `branch -a` reports remote refs as `origin/<name>`. `isRemote`
-			// treats an `origin/` prefix with no upstream as remote, so a
-			// local branch named `origin/...` without an upstream is
-			// misclassified.
+			let Ref = Field.next().unwrap_or("").trim();
 
-			json!({
+			let Symref = Field.next().unwrap_or("").trim();
+
+			// `origin/HEAD` and other symbolic refs are aliases, not branches.
+			if !Symref.is_empty() {
+				return None;
+			}
+
+			// The full refname distinguishes a remote-tracking branch
+			// (`refs/remotes/...`) from a local branch whose short name
+			// happens to contain a slash.
+			let IsRemote = Ref.starts_with("refs/remotes/");
+
+			Some(json!({
 				"isCurrent": IsCurrent,
-				"isRemote": (Upstream.is_none() && Name.starts_with("origin/")),
+				"isRemote": IsRemote,
 				"name": Name,
 				"upstream": Upstream,
-			})
+			}))
 		})
 		.collect();
 

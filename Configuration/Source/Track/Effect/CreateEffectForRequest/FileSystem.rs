@@ -18,30 +18,26 @@
 //!
 //! ## Limits
 //!
-//! - `readFile`/`stat` accept the Relay-normalised `{path, uri}` object and
-//!   the positional path; `openDocument` emits `sky://editor/openDocument`
-//!   and does not wait for the renderer.
+//! - `readFile`/`stat` accept the Relay-normalised `{path, uri}` object and the
+//!   positional path; `openDocument` emits `sky://editor/openDocument` and does
+//!   not wait for the renderer.
 //! - `WriteFile` writes empty bytes when the content argument is missing or
 //!   neither a string nor an array.
 
 /// Returns `true` when `MethodName` is a `FileSystem.*` method or one of the
 /// folded aliases `openDocument`, `readFile` and `stat`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("FileSystem").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use Common::{
 	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -62,7 +58,6 @@ use crate::{
 /// Validated before Environment.Require() in all four read/write handlers.
 #[inline]
 fn RequireNonEmptyPath(method:&str, path:&str) -> Result<(), String> {
-
 	if path.is_empty() {
 		Err(format!("{}: empty path (resource not found)", method))
 	} else {
@@ -83,7 +78,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileSystem.ReadFile" | "readFile" => {
 			effect!(run_time, {
@@ -293,7 +287,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"fs",
-
 					"[ensureActivation] no filesystem provider registry for \
 					 scheme '{}'; acknowledged",
 					Scheme
@@ -311,14 +304,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Changes = Parameters.get(1).cloned().unwrap_or(json!([]));
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://vfs/fileChange",
-
-						json!({ "changes": Changes, "handle": Handle }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://vfs/fileChange",
+					json!({ "changes": Changes, "handle": Handle }),
+				);
 
 				Ok(json!(null))
 			})
@@ -330,17 +319,15 @@ pub fn CreateEffect<R:Runtime>(
 		"openDocument" => {
 			effect!(run_time, {
 				let URI = match &Parameters {
-					Value::Object(Object) => Object
-						.get("uri")
-						.cloned()
-						.unwrap_or(Value::Null),
+					Value::Object(Object) => {
+						Object.get("uri").cloned().unwrap_or(Value::Null)
+					},
 
 					_ => Parameters.get(0).cloned().unwrap_or(Value::Null),
 				};
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://editor/openDocument",
-
 					json!({
 						"preserveFocus": false,
 						"uri": URI,

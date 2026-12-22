@@ -38,7 +38,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ResourceArg = Arguments
 		.first()
 		.ok_or("textFile:save requires a resource argument")?;
@@ -59,9 +58,7 @@ pub async fn Fn(
 			// firing `onDidSaveTextDocument` for extensions.
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"$acceptModelSaved".to_string(),
-
 				json!({ "uri": URI }),
 			);
 

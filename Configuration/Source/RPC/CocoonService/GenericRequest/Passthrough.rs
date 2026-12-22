@@ -13,10 +13,9 @@
 //!   `$scm:<name>` wire spelling before the Track call, because Track's
 //!   `EffectClaims` claims the `$scm:` prefix and not the bare names.
 //! - Refuses an absent managed runtime with `-32000` naming the method.
-//! - Refuses a Track `"Unknown method: ..."` failure with `-32601` and
-//!   `"Method '<method>' not found"` so Relay can treat it as an unknown
-//!   method; any other Track failure becomes `-32000` with the Track error
-//!   text.
+//! - Refuses a Track `"Unknown method: ..."` failure with `-32601` and `"Method
+//!   '<method>' not found"` so Relay can treat it as an unknown method; any
+//!   other Track failure becomes `-32000` with the Track error text.
 //! - `MUST` never return a silent `null` for a failed dispatch (mechanism:
 //!   `match` on the Track `Result`).
 //!
@@ -31,11 +30,8 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::Manager;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{
@@ -48,51 +44,30 @@ use crate::{
 /// SCM Track domain claims.
 const SCM_METHODS:&[&str] = &[
 	"registerSourceControl",
-
 	"updateSourceControl",
-
 	"unregisterSourceControl",
-
 	"registerGroups",
-
 	"updateGroup",
-
 	"updateGroupLabel",
-
 	"unregisterGroup",
-
 	"spliceResourceStates",
-
 	"setInputBoxValue",
-
 	"setInputBoxPlaceholder",
-
 	"setInputBoxEnablement",
-
 	"setInputBoxVisibility",
-
 	"setValidationProviderIsEnabled",
-
 	"showValidationMessage",
-
 	"onDidChangeHistoryProviderCurrentHistoryItemRefs",
-
 	"onDidChangeHistoryProviderHistoryItemRefs",
-
 	"onDidChangeArtifacts",
-
 	"registerQuickDiffProvider",
-
 	"unregisterQuickDiffProvider",
-
 	"createSourceControlDiffInformation",
-
 	"disposeSourceControlDiffInformation",
 ];
 
 /// Maps a bare SCM method name to its `$scm:` wire name.
 fn Track_Method(Method:&str) -> String {
-
 	match SCM_METHODS.contains(&Method) {
 		true => format!("$scm:{}", Method),
 
@@ -110,18 +85,15 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let RunTime:Arc<ApplicationRunTime> = match Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
-
 	{
 		Some(State) => State.inner().clone(),
 
 		None => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] Passthrough unavailable for '{}': \
 				 ApplicationRunTime is not managed",
 				Method
@@ -129,9 +101,7 @@ pub async fn Fn(
 
 			return super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!(
 					"Passthrough: ApplicationRunTime not available for method \
 					 '{}'",
@@ -145,47 +115,34 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Passthrough '{}' -> Track '{}'",
-
 		Method,
-
 		Track_MethodName
 	);
 
 	match crate::Track::SideCarRequest::DispatchSideCarRequest(
 		Environment.ApplicationHandle.clone(),
-
 		RunTime,
-
 		"cocoon-main",
-
 		Track_MethodName,
-
 		Params,
 	)
 	.await
 	{
 		Ok(Result) => super::FileSystem::Ok::Fn(RequestID, &Result),
 
-		Err(Error) => match Error.starts_with("Unknown method:") {
-			true => {
-				super::FileSystem::Err::Fn(
-					RequestID,
+		Err(Error) => {
+			match Error.starts_with("Unknown method:") {
+				true => {
+					super::FileSystem::Err::Fn(
+						RequestID,
+						-32601,
+						format!("Method '{}' not found", Method),
+					)
+				},
 
-					-32601,
-
-					format!("Method '{}' not found", Method),
-				)
-			},
-
-			false => super::FileSystem::Err::Fn(
-				RequestID,
-
-				-32000,
-
-				Error,
-			),
+				false => super::FileSystem::Err::Fn(RequestID, -32000, Error),
+			}
 		},
 	}
 }

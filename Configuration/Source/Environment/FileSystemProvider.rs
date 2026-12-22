@@ -28,7 +28,6 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
 
 use super::MountainEnvironment::MountainEnvironment;
@@ -41,7 +40,6 @@ mod WriteOperations;
 
 #[async_trait]
 impl Reader::Trait for MountainEnvironment {
-
 	/// Reads the full contents of a file at the given path.
 	async fn ReadFile(
 		&self,
@@ -74,7 +72,6 @@ impl Reader::Trait for MountainEnvironment {
 
 #[async_trait]
 impl Writer::Trait for MountainEnvironment {
-
 	/// Writes content to a file, optionally creating or overwriting it.
 	async fn WriteFile(
 		&self,

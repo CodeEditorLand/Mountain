@@ -7,8 +7,8 @@
 //!   `storage:updateItems` wire shape) selects workspace scope when its
 //!   `workspace` field is present and non-null; an absent field, a null field,
 //!   a profile-only request and a non-object argument all select global scope.
-//! - `MUST` treat `applicationShared: true` as global (the `workspace` field
-//!   is absent in that request shape).
+//! - `MUST` treat `applicationShared: true` as global (the `workspace` field is
+//!   absent in that request shape).
 //!
 //! ## Limits
 //!
@@ -20,7 +20,6 @@ use serde_json::Value;
 
 /// Whether the storage request in `Arguments` addresses global storage.
 pub(crate) fn Fn(Arguments:&[Value]) -> bool {
-
 	match Arguments.first().and_then(Value::as_object) {
 		Some(Request) => {
 			let ApplicationShared = Request
@@ -56,7 +55,9 @@ mod Test {
 
 		assert!(Fn(&[json!({ "profile": { "id": "p" } })]));
 
-		assert!(Fn(&[json!({ "applicationShared": true, "workspace": { "id": "w" } })]));
+		assert!(Fn(&[
+			json!({ "applicationShared": true, "workspace": { "id": "w" } })
+		]));
 
 		assert!(!Fn(&[json!({ "workspace": { "id": "w" } })]));
 	}

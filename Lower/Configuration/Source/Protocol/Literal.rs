@@ -30,7 +30,6 @@ use std::path::Path;
 /// One literal occurrence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The file, relative to Mountain's root.
 	pub Source:String,
 
@@ -50,7 +49,6 @@ pub struct Struct {
 
 /// The literals of one file.
 pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
-
 	let Parsed = crate::Track::Read::Fn(&Root.join(Relative))?;
 
 	let mut Found = Collector {
@@ -68,7 +66,6 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 
 /// The literals a walk collects.
 struct Collector {
-
 	Source:String,
 
 	Owner:String,
@@ -77,7 +74,6 @@ struct Collector {
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Previous =
 			std::mem::replace(&mut self.Owner, Node.sig.ident.to_string());

@@ -29,7 +29,6 @@ use serde_json::{Value, json};
 
 /// The process-local profiling start instant.
 fn Started() -> &'static Mutex<Option<Instant>> {
-
 	static Store:OnceLock<Mutex<Option<Instant>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(None))
@@ -41,7 +40,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"v8InspectProfiling:startProfiling" => {
 			match Started().lock() {
@@ -98,7 +96,6 @@ mod Test {
 			Route("v8InspectProfiling:startProfiling", &[])
 				.expect("start arm")
 				.unwrap(),
-
 			json!("")
 		);
 

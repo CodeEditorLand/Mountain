@@ -16,9 +16,7 @@
 //! - Does not report the user's choice: items are forwarded but no selected
 //!   index is returned.
 use tonic::{Response, Status};
-
 use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-
 use Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -30,12 +28,9 @@ pub async fn Fn(
 
 	Request:ShowMessageRequest,
 ) -> Result<Response<ShowMessageResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"warn: [CocoonService] show_warning_message: {}",
-
 		Request.message
 	);
 

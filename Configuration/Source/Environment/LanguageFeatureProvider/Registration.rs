@@ -21,7 +21,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;
 
 use crate::{
@@ -43,7 +42,6 @@ pub(super) async fn RegisterProvider(
 
 	options_dto:Option<Value>,
 ) -> Result<u32, Error_Common::Enum> {
-
 	let handle = Environment.ApplicationState.GetNextProviderHandle();
 
 	let new_registration = ProviderRegistrationDTO {
@@ -76,7 +74,6 @@ pub(super) async fn UnregisterProvider(
 
 	handle:u32,
 ) -> Result<(), Error_Common::Enum> {
-
 	if Environment
 		.ApplicationState
 		.Extension
@@ -84,13 +81,10 @@ pub(super) async fn UnregisterProvider(
 		.LanguageProviders
 		.remove(&u64::from(handle))
 		.is_none()
-
 	{
 		dev_log!(
 			"extensions",
-
 			"warn: Attempted to unregister non-existent provider handle: {}",
-
 			handle
 		);
 	}

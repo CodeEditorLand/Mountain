@@ -19,7 +19,6 @@ use serde::{Deserialize, Serialize};
 /// Cached sliding-window IPC performance snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Messages per second across the five newest reports.
 	pub messages_per_second:f64,
 

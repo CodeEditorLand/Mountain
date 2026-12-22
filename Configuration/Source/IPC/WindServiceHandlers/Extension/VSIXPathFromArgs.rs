@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Args) -> Option<PathBuf>`: extracts a filesystem path from `Args[0]`,
-//!   accepting a string or an object with `external` or `path`; a `file:`
-//!   URI, a Windows URI path (`/C:/...`) and a native path all go through
+//!   accepting a string or an object with `external` or `path`; a `file:` URI,
+//!   a Windows URI path (`/C:/...`) and a native path all go through
 //!   `FromFilePath::ToPath`.
 //! - Refuses a missing or malformed argument with `None` (mechanism: `Option`).
 //!
@@ -19,7 +19,6 @@ use serde_json::Value;
 
 /// Returns the VSIX path named by `Args[0]`, or `None` when absent.
 pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
-
 	let Raw = Args.first()?;
 
 	let RawString = M!(Raw

@@ -22,6 +22,5 @@ use Vine::Client;
 /// Does not currently return `Err`.
 #[tauri::command]
 pub async fn cocoon_extension_host_health() -> Result<bool, String> {
-
 	Ok(Client::IsClientConnected::Fn("cocoon-main"))
 }

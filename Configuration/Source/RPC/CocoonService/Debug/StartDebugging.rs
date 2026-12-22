@@ -10,9 +10,8 @@
 //!   debug type and configuration, and returns `success: true`.
 //! - `MUST` return the provider's session id in the `sky://debug/start`
 //!   payload; the provider owns session identity (`Uuid::new_v4()`).
-//! - Refuses a provider failure with `Status::internal("debug.start: ...")`
-//!   and an emit failure with the same prefix (mechanism: `match` on
-//!   `Result`).
+//! - Refuses a provider failure with `Status::internal("debug.start: ...")` and
+//!   an emit failure with the same prefix (mechanism: `match` on `Result`).
 //!
 //! ## Limits
 //!
@@ -23,13 +22,9 @@
 //!   registered as soon as the adapter process/pipe is connected.
 //! - Does not roll back a session when the `sky://debug/start` emit fails.
 use Common::Debug::Trait as _;
-
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{StartDebuggingRequest, StartDebuggingResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -44,26 +39,25 @@ pub async fn Fn(
 
 	Request:StartDebuggingRequest,
 ) -> Result<Response<StartDebuggingResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] start_debugging: type={}",
-
 		Request.debug_type
 	);
 
 	let Configuration = match Request.configuration.as_ref() {
-		Some(Configuration) => json!({
-			"name": Configuration.name,
-			"options": Configuration.options,
-			"request": Configuration.request,
-			"type": if Configuration.r#type.is_empty() {
-				Request.debug_type.clone()
-			} else {
-				Configuration.r#type.clone()
-			},
-		}),
+		Some(Configuration) => {
+			json!({
+				"name": Configuration.name,
+				"options": Configuration.options,
+				"request": Configuration.request,
+				"type": if Configuration.r#type.is_empty() {
+					Request.debug_type.clone()
+				} else {
+					Configuration.r#type.clone()
+				},
+			})
+		},
 
 		None => json!({ "type": Request.debug_type.clone() }),
 	};
@@ -78,9 +72,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] start_debugging failed: {}",
-
 				Error
 			);
 
@@ -90,7 +82,6 @@ pub async fn Fn(
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://debug/start",
-
 		json!({
 			"configuration": Configuration,
 			"debugType": Request.debug_type,

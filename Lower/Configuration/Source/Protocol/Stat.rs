@@ -34,23 +34,17 @@ use super::Realization;
 pub const SOURCES:&[(&str, &str)] = &[
 	(
 		"NativeIPC",
-
 		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/\
 		 FileStatNative.rs",
 	),
-
 	(
 		"ManagedIPC",
-
 		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/\
 		 FileStat.rs",
 	),
-
 	("CocoonRPC", "Configuration/Source/RPC/CocoonService/FileSystem/Stat.rs"),
-
 	(
 		"CommonReader",
-
 		"Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs",
 	),
 ];
@@ -58,17 +52,13 @@ pub const SOURCES:&[(&str, &str)] = &[
 /// The function each realisation's policy is read from.
 pub const SUBJECT:&[(&str, &str)] = &[
 	("NativeIPC", "Fn"),
-
 	("ManagedIPC", "Fn"),
-
 	("CocoonRPC", "Fn"),
-
 	("CommonReader", "StatFileImpl"),
 ];
 
 /// Derive the four realisations from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
-
 	let mut Out:Vec<Realization::Struct> = Vec::new();
 
 	for (Name, Relative) in SOURCES {
@@ -82,9 +72,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 
 		let Link = match (
 			Names.contains("symlink_metadata"),
-
 			Names.contains("metadata"),
-
 			Names.contains("StatFile"),
 		) {
 			(true, true, _) => "FollowAndIdentifyLink",
@@ -141,7 +129,6 @@ fn Subject(
 
 	Name:&str,
 ) -> Option<&'static str> {
-
 	for (Each, Function) in Table {
 		match *Each == Name {
 			true => return Some(*Function),
@@ -159,7 +146,6 @@ fn Body(
 
 	Name:&str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	match crate::Track::Function::Fn(Source, Name) {
 		Some(Each) => Ok(Names(&Each.block)),
 
@@ -177,7 +163,6 @@ fn Method(
 
 	Name:&str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	// The subject may be a free function (`StatFileImpl` in the Common
 	// reader) or an impl method.
 	for Each in &Source.items {
@@ -215,7 +200,6 @@ fn Method(
 
 /// Every path segment named in one file.
 fn Everything(Source:&syn::File) -> BBTreeSet<String> {
-
 	let mut Visitor = Found { Found:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Visitor, Source);
@@ -225,7 +209,6 @@ fn Everything(Source:&syn::File) -> BBTreeSet<String> {
 
 /// Every path segment named in one block.
 fn Names(Block:&syn::Block) -> BBTreeSet<String> {
-
 	let mut Visitor = Found { Found:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_block(&mut Visitor, Block);
@@ -235,12 +218,10 @@ fn Names(Block:&syn::Block) -> BBTreeSet<String> {
 
 /// The segment names a walk collects.
 struct Found {
-
 	Found:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Found {
-
 	fn visit_path(&mut self, Node:&'ast syn::Path) {
 		for Segment in &Node.segments {
 			self.Found.insert(Segment.ident.to_string());

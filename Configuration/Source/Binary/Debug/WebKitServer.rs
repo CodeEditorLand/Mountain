@@ -35,13 +35,9 @@ use std::{
 };
 
 use once_cell::sync::Lazy;
-
 use serde_json::{Value, json};
-
 use tauri::{WebviewWindow, Wry};
-
 use url::Url;
-
 use Common::Probe::DebugServer;
 
 /// Global storage for the webview window used by the debug server.
@@ -56,7 +52,6 @@ static Window:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
 /// the window handle (so `/eval` keeps working for proxy requests) but
 /// skips starting the Mountain HTTP listener.
 pub fn install(window:&WebviewWindow<Wry>) {
-
 	// Always store the window: even in cocoon-only mode the eval pipeline
 	// stays useful for tests that imported this module directly.
 	let mut guard = M!(Locked(Window));
@@ -82,7 +77,6 @@ pub fn install(window:&WebviewWindow<Wry>) {
 /// Main server loop listening for TCP connections; logs and returns when the
 /// listener cannot bind.
 fn StartServer() {
-
 	let port = DebugServer::MountainPort();
 
 	let listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", port)), l, e, {
@@ -95,7 +89,6 @@ fn StartServer() {
 		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \
 		 (mode={:?})",
 		port,
-
 		DebugServer::Mode()
 	);
 
@@ -126,14 +119,11 @@ fn HandleConnection(
 
 	stream:&mut std::net::TcpStream,
 ) -> io::Result<()> {
-
 	// Early check for window initialization
 	if window_opt.is_none() {
 		SendJSON(
 			stream,
-
 			503,
-
 			&json!({"error": "debug server not initialized"}),
 		)?;
 
@@ -155,7 +145,6 @@ fn HandleConnection(
 		if parts.len() != 3 {
 			return Err(io::Error::new(
 				io::ErrorKind::InvalidInput,
-
 				"bad request line",
 			));
 		}
@@ -178,7 +167,6 @@ fn HandleConnection(
 				Some(idx) => {
 					headers.insert(
 						line[..idx].trim().to_uppercase(),
-
 						line[idx + 1..].trim().to_string(),
 					);
 				},
@@ -191,9 +179,7 @@ fn HandleConnection(
 
 		(
 			method,
-
 			path_and_query,
-
 			match headers.get("CONTENT-LENGTH") {
 				Some(len_str) => {
 					let len:usize = len_str.parse().unwrap_or(0);
@@ -227,7 +213,6 @@ fn HandleConnection(
 		("GET", "/health") => {
 			(
 				200,
-
 				json!({
 					"capabilities": [
 						"eval","execute","iframes","console","commands",
@@ -244,7 +229,6 @@ fn HandleConnection(
 		("GET", "/layers") => {
 			(
 				200,
-
 				json!({
 					"cocoon":   { "enabled": DebugServer::CocoonEnabled(DebugServer::Mode()),   "port": DebugServer::CocoonPort()   },
 					"mode": format!("{:?}", DebugServer::Mode()),
@@ -257,7 +241,6 @@ fn HandleConnection(
 		("GET", "/console") => {
 			match EvalJS(
 				window_opt,
-
 				Script!("Binary/Debug/WebKitServer/Console"),
 			) {
 				Ok(value) => (200, json!({"logs": value})),
@@ -273,7 +256,6 @@ fn HandleConnection(
 				.ok_or_else(|| {
 					io::Error::new(
 						io::ErrorKind::InvalidInput,
-
 						"missing js parameter",
 					)
 				})?;
@@ -303,10 +285,8 @@ fn HandleConnection(
 						Script!("Binary/Debug/WebKitServer/IFrameExecute")
 							.replace(
 								"__LAND_IFRAME_SELECTOR__",
-
 								&json!(format!(
 									"iframe#{}",
-
 									parsed_body["iframeId"]
 										.as_str()
 										.unwrap_or("")
@@ -315,7 +295,6 @@ fn HandleConnection(
 							)
 							.replace(
 								"__LAND_IFRAME_JS__",
-
 								&json!(js).to_string(),
 							);
 
@@ -343,7 +322,6 @@ fn HandleConnection(
 		("GET", "/iframes") => {
 			match EvalJS(
 				window_opt,
-
 				Script!("Binary/Debug/WebKitServer/IFrames"),
 			) {
 				Ok(value) => (200, json!({"iframes": value})),
@@ -356,7 +334,6 @@ fn HandleConnection(
 		("GET", "/commands") => {
 			match EvalJS(
 				window_opt,
-
 				Script!("Binary/Debug/WebKitServer/Commands"),
 			) {
 				Ok(v) => (200, json!({"commands": v})),
@@ -376,7 +353,6 @@ fn HandleConnection(
 			let js = Script!("Binary/Debug/WebKitServer/Command")
 				.replace(
 					"__LAND_COMMAND_ARGS__",
-
 					&M!(parsed_body |> Key("args") |> Clone |> Or(json!([])))
 						.to_string(),
 				)
@@ -405,7 +381,6 @@ fn HandleConnection(
 					.replace("__LAND_RIGHT__", &json!(right).to_string())
 					.replace(
 						"__LAND_TITLE__",
-
 						&json!(parsed_body["title"].as_str().unwrap_or("Diff"))
 							.to_string(),
 					);
@@ -439,7 +414,6 @@ fn EvalJS(
 
 	js:&str,
 ) -> Result<Value, String> {
-
 	let window = window_opt.as_ref().ok_or("debug server not initialized")?;
 
 	let (tx, rx) = std::sync::mpsc::sync_channel(1);
@@ -461,7 +435,6 @@ fn EvalJS(
 /// write/read fails; otherwise returns `200` with the parsed JSON body (or a
 /// `{"raw": ...}` wrapper when parsing fails).
 fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
-
 	use std::net::{SocketAddr, TcpStream};
 
 	let port = DebugServer::CocoonPort();
@@ -470,7 +443,6 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 
 	let mut stream = match TcpStream::connect_timeout(
 		&addr,
-
 		Duration::from_millis(300),
 	) {
 		Ok(s) => s,
@@ -478,7 +450,6 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 		Err(e) => {
 			return (
 				502,
-
 				json!({"detail":e.to_string(),"error":"cocoon layer unreachable","port":port}),
 			);
 		},
@@ -493,17 +464,13 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
 				method,
-
 				path,
-
 				body.len(),
-
 				body
 			)
 			.as_bytes(),
 		)
 		.is_err()
-
 	{
 		return (502, json!({"error":"cocoon write failed"}));
 	}
@@ -535,7 +502,6 @@ fn SendJSON(
 
 	value:&Value,
 ) -> io::Result<()> {
-
 	let body = serde_json::to_string(value).map_err(|_| {
 		io::Error::new(io::ErrorKind::InvalidInput, "serialization error")
 	})?;
@@ -562,9 +528,7 @@ fn SendJSON(
 			 application/json\r\nContent-Length: {}\r\nConnection: \
 			 close\r\n\r\n",
 			status,
-
 			status_text,
-
 			body.len()
 		)
 		.as_bytes(),

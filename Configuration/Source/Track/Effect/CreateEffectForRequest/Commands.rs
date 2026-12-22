@@ -24,7 +24,6 @@
 
 /// Returns `true` when `MethodName` is one of the command methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Commands").contains(&MethodName)
 }
 
@@ -35,9 +34,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	IPC::DTO::Target,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -56,7 +53,6 @@ use crate::{
 /// Other execution errors (handler threw, IPC failure) MUST NOT trigger the
 /// Cocoon fallback: the command was found and already ran.
 fn IsCommandNotFound(Error:&str) -> bool {
-
 	Error.starts_with("Command '") && Error.ends_with("' not found")
 }
 
@@ -73,7 +69,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"executeCommand" => {
 			effect!(run_time, {
@@ -88,7 +83,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Instruction = crate::Tile::Dispatch(
 					crate::VSCodeAPI::commands::executeCommand::SURFACE,
-
 					&Params_JSON,
 				)
 				.unwrap_or_else(|_| "{}".to_string());
@@ -128,12 +122,10 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or(30_000);
 
 				match M!(command_executor.ExecuteCommand(command_id, args).await |> Text)
-
 				{
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
 							"commands",
-
 							"[executeCommand] '{}' missing from Mountain \
 							 registry; forwarding to Cocoon extension host.",
 							FallbackID
@@ -141,13 +133,9 @@ pub fn CreateEffect<R:Runtime>(
 
 						ProxyCocoon(
 							&run_time,
-
 							Target::Enum::ExtHostCommands,
-
 							&Fallback_Method,
-
 							Fallback_Params,
-
 							Fallback_Timeout,
 						)
 						.await
@@ -170,7 +158,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Instruction = crate::Tile::Dispatch(
 					crate::VSCodeAPI::commands::executeCommand::SURFACE,
-
 					&Params_JSON,
 				)
 				.unwrap_or_else(|_| "{}".to_string());
@@ -218,7 +205,6 @@ pub fn CreateEffect<R:Runtime>(
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
 							"commands",
-
 							"[Command.Execute] '{}' missing from Mountain \
 							 registry; forwarding to Cocoon extension host.",
 							BroadcastID
@@ -226,21 +212,16 @@ pub fn CreateEffect<R:Runtime>(
 
 						ProxyCocoon(
 							&run_time,
-
 							Target::Enum::ExtHostCommands,
-
 							&Fallback_Method,
-
 							Fallback.get("params").cloned().unwrap_or_else(
 								|| {
 									json!([
 										BroadcastID.clone(),
-
 										BroadcastArgs.clone()
 									])
 								},
 							),
-
 							Fallback_Timeout,
 						)
 						.await
@@ -271,9 +252,7 @@ pub fn CreateEffect<R:Runtime>(
 				if BroadcastEnabled == "On" {
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"$acceptCommandExecuted".to_string(),
-
 						json!({
 							"command": BroadcastID,
 							"arguments": [BroadcastArgs],
@@ -314,57 +293,64 @@ pub fn CreateEffect<R:Runtime>(
 								match Object
 									.get("commands")
 									.and_then(Value::as_array)
-
 								{
-									Some(List) => List
-										.iter()
-										.filter_map(|Entry| {
-											Entry
-												.get("id")
-												.or_else(|| {
-													Entry.get("commandId")
-												})
-												.and_then(Value::as_str)
-												.map(str::to_string)
-										})
-										.collect(),
+									Some(List) => {
+										List.iter()
+											.filter_map(|Entry| {
+												Entry
+													.get("id")
+													.or_else(|| {
+														Entry.get("commandId")
+													})
+													.and_then(Value::as_str)
+													.map(str::to_string)
+											})
+											.collect()
+									},
 
-									None => Object
-										.get("id")
-										.or_else(|| Object.get("commandId"))
-										.and_then(Value::as_str)
-										.map(|ID| vec![ID.to_string()])
-										.unwrap_or_default(),
+									None => {
+										Object
+											.get("id")
+											.or_else(|| Object.get("commandId"))
+											.and_then(Value::as_str)
+											.map(|ID| vec![ID.to_string()])
+											.unwrap_or_default()
+									},
 								}
 							},
 
-							_ => Items
-								.iter()
-								.filter_map(Value::as_str)
-								.map(str::to_string)
-								.collect(),
+							_ => {
+								Items
+									.iter()
+									.filter_map(Value::as_str)
+									.map(str::to_string)
+									.collect()
+							},
 						}
 					},
 
 					Value::Object(Object) => {
 						match Object.get("commands").and_then(Value::as_array) {
-							Some(List) => List
-								.iter()
-								.filter_map(|Entry| {
-									Entry
-										.get("id")
-										.or_else(|| Entry.get("commandId"))
-										.and_then(Value::as_str)
-										.map(str::to_string)
-								})
-								.collect(),
+							Some(List) => {
+								List.iter()
+									.filter_map(|Entry| {
+										Entry
+											.get("id")
+											.or_else(|| Entry.get("commandId"))
+											.and_then(Value::as_str)
+											.map(str::to_string)
+									})
+									.collect()
+							},
 
-							None => Object
-								.get("id")
-								.or_else(|| Object.get("commandId"))
-								.and_then(Value::as_str)
-								.map(|ID| vec![ID.to_string()])
-								.unwrap_or_default(),
+							None => {
+								Object
+									.get("id")
+									.or_else(|| Object.get("commandId"))
+									.and_then(Value::as_str)
+									.map(|ID| vec![ID.to_string()])
+									.unwrap_or_default()
+							},
 						}
 					},
 
@@ -382,20 +368,16 @@ pub fn CreateEffect<R:Runtime>(
 						.map(|_| json!(null))
 						|> Text)?;
 
-					let _ = run_time
-						.Environment
-						.ApplicationHandle
-						.emit(
-							"sky://command/register",
-
-							json!({
-								"commands": [{
-									"commandId": CommandID,
-									"id": CommandID,
-									"kind": "command",
-								}],
-							}),
-						);
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://command/register",
+						json!({
+							"commands": [{
+								"commandId": CommandID,
+								"id": CommandID,
+								"kind": "command",
+							}],
+						}),
+					);
 				}
 
 				Ok(json!(null))
@@ -409,18 +391,22 @@ pub fn CreateEffect<R:Runtime>(
 					run_time.Environment.Require();
 
 				let CommandID = match &Parameters {
-					Value::Array(Items) => Items
-						.first()
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Array(Items) => {
+						Items
+							.first()
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
-					Value::Object(Object) => Object
-						.get("id")
-						.or_else(|| Object.get("commandId"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("id")
+							.or_else(|| Object.get("commandId"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
@@ -436,17 +422,13 @@ pub fn CreateEffect<R:Runtime>(
 						.map(|_| json!(null))
 						|> Text)?;
 
-					let _ = run_time
-						.Environment
-						.ApplicationHandle
-						.emit(
-							"sky://command/unregister",
-
-							json!({
-								"commandId": CommandID,
-								"id": CommandID,
-							}),
-						);
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://command/unregister",
+						json!({
+							"commandId": CommandID,
+							"id": CommandID,
+						}),
+					);
 				}
 
 				Ok(json!(null))
@@ -479,13 +461,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				match crate::Vine::Client::SendRequest::Fn(
 					"cocoon-main",
-
 					"$activateByEvent".to_string(),
-
 					json!({
 						"activationEvent": format!("onCommand:{}", CommandID),
 					}),
-
 					30_000,
 				)
 				.await
@@ -493,11 +472,9 @@ pub fn CreateEffect<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"commands",
-
 							"warn: [fireCommandActivationEvent] activation \
 							 failed for '{}': {}",
 							CommandID,
-
 							Error
 						);
 					},

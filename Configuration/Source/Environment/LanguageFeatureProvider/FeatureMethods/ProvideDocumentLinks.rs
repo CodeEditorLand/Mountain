@@ -19,9 +19,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Provides document links for the document through the matching
@@ -35,14 +33,10 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::Forward::Request(
 		Environment,
-
 		ProviderType::Enum::DocumentLink,
-
 		&document_uri,
-
 		vec![json!({ "external": document_uri.to_string(), "$mid": 1 })],
 	)
 	.await

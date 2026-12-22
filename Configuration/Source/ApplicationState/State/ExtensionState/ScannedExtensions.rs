@@ -26,17 +26,14 @@ use crate::{
 /// Scanned extensions containing discovered extension metadata.
 #[derive(Clone)]
 pub struct ScannedExtensionCollection {
-
 	/// Scanned extensions by identifier.
 	pub ScannedExtensions:Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 }
 
 impl Default for ScannedExtensionCollection {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Initializing default scanned extensions..."
 		);
 
@@ -45,7 +42,6 @@ impl Default for ScannedExtensionCollection {
 }
 
 impl ScannedExtensionCollection {
-
 	/// Gets all scanned extensions.
 	pub fn GetAll(&self) -> HashMap<String, ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions.range_cloned::<String, _>(..).collect()
@@ -89,9 +85,7 @@ impl ScannedExtensionCollection {
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
-
 			Count
 		);
 	}
@@ -115,9 +109,7 @@ impl ScannedExtensionCollection {
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Extension removed: {}",
-
 			identifier
 		);
 	}

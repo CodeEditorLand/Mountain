@@ -5,32 +5,33 @@
 //! - `Matches(&str) -> bool`: true when `MethodName` starts with `register_`
 //!   and ends with `_provider` (the legacy notification registration wires).
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
-//!   String>>`: resolves a registration wire from `REGISTRATION` and builds
-//!   the registration effect.
-//! - `CreateSupportEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
-//!   String>>`: handles the MainThread language-feature methods that the
-//!   `MainThread` domain delegates here: `unregister`, the `emit*` events, the
-//!   file-data resolvers, the `provide*`/`prepare*` provider calls and the two
-//!   registrations without a `ProviderType`.
+//!   String>>`: resolves a registration wire from `REGISTRATION` and builds the
+//!   registration effect.
+//! - `CreateSupportEffect<R:Runtime>(&str, Value) ->
+//!   Option<Result<MappedEffect, String>>`: handles the MainThread
+//!   language-feature methods that the `MainThread` domain delegates here:
+//!   `unregister`, the `emit*` events, the file-data resolvers, the
+//!   `provide*`/`prepare*` provider calls and the two registrations without a
+//!   `ProviderType`.
 //! - `MainThreadRegistration` / `CreateMainThreadRegistration`: the camelCase
 //!   MainThread registration wires (`registerHoverProvider`,
-//!   `registerCompletionsProvider`, ...) map through `MAIN_REGISTRATION` to
-//!   the same registration effect; they are claimed by the `MainThread`
-//!   domain, not by `Matches`.
+//!   `registerCompletionsProvider`, ...) map through `MAIN_REGISTRATION` to the
+//!   same registration effect; they are claimed by the `MainThread` domain, not
+//!   by `Matches`.
 //! - `REGISTRATION` MUST be the single declaration mapping the snake-case
 //!   notification wire names to `ProviderType::Enum`; `Lower::Track` derives
-//!   `Track::Projection` from it. `MAIN_REGISTRATION` is the parallel table
-//!   for the camelCase MainThread wires.
+//!   `Track::Projection` from it. `MAIN_REGISTRATION` is the parallel table for
+//!   the camelCase MainThread wires.
 //! - Registration MUST store the provider under the extension-host handle
 //!   (`ApplicationState.Extension.ProviderRegistration`) with sidecar
 //!   `"cocoon-main"`, so the reverse `$provide*` call carries the handle Cocoon
 //!   knows. It accepts both the object shape (`handle`, `language_selector`,
-//!   `extension_id`, `options`) and the positional MainThread shape
-//!   (`[handle, selector, ...]`).
+//!   `extension_id`, `options`) and the positional MainThread shape (`[handle,
+//!   selector, ...]`).
 //! - `provide*`/`prepare*` MUST resolve the document URI and position from
-//!   either shape and forward to the matching `LanguageFeature::Registry::Trait`
-//!   call, returning the provider's JSON result (`null` when no provider
-//!   answers).
+//!   either shape and forward to the matching
+//!   `LanguageFeature::Registry::Trait` call, returning the provider's JSON
+//!   result (`null` when no provider answers).
 //! - `unregister` MUST remove the provider registered under the handle.
 //! - Refuses a wire with no row and no handler with `None` (mechanism: `?` on
 //!   `ProviderOf` and the fall-through arm).
@@ -39,42 +40,34 @@
 //!
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
-//! - Provider types without a `Registry::Trait` invocation (`NewSymbolNames`,
-//!   `StructuralDiff`, document colours, evaluatable expressions, inline
-//!   values, type definition/implementation/declaration, range semantic
-//!   tokens) are acknowledged or answered with an empty typed result rather
-//!   than calling a provider.
+//! - The `NewSymbolNames` and `StructuralDiff` registrations have no dedicated
+//!   provider invocation here and are acknowledged with `null`;
+//!   `$provideNewSymbolNames` and `$provideStructuralDiff` are not handled by
+//!   this module.
 //! - The `emit*` events and file-data resolvers have no Mountain backend and
 //!   return `null`.
 
 /// Returns `true` when `MethodName` is claimed by the `LanguageFeatures`
 /// domain.
 pub fn Matches(MethodName:&str) -> bool {
-
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")
 }
 
-use Common::{
-	LanguageFeature::{
-		DTO::{
-			CompletionContext,
-			CompletionList,
-			HoverResult,
-			Location,
-			Position,
-			ProviderType,
-			TextEdit,
-		},
-		Registry,
+use Common::LanguageFeature::{
+	DTO::{
+		CompletionContext,
+		CompletionList,
+		HoverResult,
+		Location,
+		Position,
+		ProviderType,
+		TextEdit,
 	},
+	Registry::Trait as _,
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use url::Url;
 
 use crate::{
@@ -91,117 +84,73 @@ use crate::{
 /// camelCase wires are the MainThread `$register*` methods Relay forwards.
 pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	("register_hover_provider", ProviderType::Enum::Hover),
-
 	("register_completion_item_provider", ProviderType::Enum::Completion),
-
 	("register_definition_provider", ProviderType::Enum::Definition),
-
 	("register_reference_provider", ProviderType::Enum::References),
-
 	("register_code_actions_provider", ProviderType::Enum::CodeAction),
-
 	(
 		"register_document_highlight_provider",
-
 		ProviderType::Enum::DocumentHighlight,
 	),
-
 	("register_document_symbol_provider", ProviderType::Enum::DocumentSymbol),
-
 	(
 		"register_work_space_symbol_provider",
-
 		ProviderType::Enum::WorkspaceSymbol,
 	),
-
 	("register_rename_provider", ProviderType::Enum::Rename),
-
 	(
 		"register_document_formatting_provider",
-
 		ProviderType::Enum::DocumentFormatting,
 	),
-
 	(
 		"register_document_range_formatting_provider",
-
 		ProviderType::Enum::DocumentRangeFormatting,
 	),
-
 	(
 		"register_on_type_formatting_provider",
-
 		ProviderType::Enum::OnTypeFormatting,
 	),
-
 	("register_signature_help_provider", ProviderType::Enum::SignatureHelp),
-
 	("register_code_lens_provider", ProviderType::Enum::CodeLens),
-
 	("register_folding_range_provider", ProviderType::Enum::FoldingRange),
-
 	("register_selection_range_provider", ProviderType::Enum::SelectionRange),
-
 	("register_semantic_tokens_provider", ProviderType::Enum::SemanticTokens),
-
 	("register_inlay_hints_provider", ProviderType::Enum::InlayHint),
-
 	("register_type_hierarchy_provider", ProviderType::Enum::TypeHierarchy),
-
 	("register_call_hierarchy_provider", ProviderType::Enum::CallHierarchy),
-
 	(
 		"register_linked_editing_range_provider",
-
 		ProviderType::Enum::LinkedEditingRange,
 	),
-
 	("register_document_link_provider", ProviderType::Enum::DocumentLink),
-
 	("register_color_provider", ProviderType::Enum::Color),
-
 	("register_implementation_provider", ProviderType::Enum::Implementation),
-
 	("register_type_definition_provider", ProviderType::Enum::TypeDefinition),
-
 	("register_declaration_provider", ProviderType::Enum::Declaration),
-
 	(
 		"register_evaluatable_expression_provider",
-
 		ProviderType::Enum::EvaluatableExpression,
 	),
-
 	("register_inline_values_provider", ProviderType::Enum::InlineValues),
-
 	// Providers added in VS Code >=1.87 - registration wires the handle into
 	// the ProviderRegistration map so the Language Feature dispatch layer can
 	// proxy back to Cocoon for `$provideXxx` requests.
 	(
 		"register_inline_completion_item_provider",
-
 		ProviderType::Enum::InlineCompletion,
 	),
-
 	("register_inline_edit_provider", ProviderType::Enum::InlineEdit),
-
 	(
 		"register_multi_document_highlight_provider",
-
 		ProviderType::Enum::MultiDocumentHighlight,
 	),
-
 	("register_mapped_edits_provider", ProviderType::Enum::MappedEdits),
-
 	(
 		"register_document_paste_edit_provider",
-
 		ProviderType::Enum::DocumentPasteEdit,
 	),
-
 	(
 		"register_document_drop_edit_provider",
-
 		ProviderType::Enum::DocumentDropEdit,
 	),
 ];
@@ -212,120 +161,70 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 /// wires and delegates here; `Matches` deliberately does not accept them.
 pub const MAIN_REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	("registerCallHierarchyProvider", ProviderType::Enum::CallHierarchy),
-
 	("registerCodeActionSupport", ProviderType::Enum::CodeAction),
-
 	("registerCodeLensSupport", ProviderType::Enum::CodeLens),
-
 	("registerCompletionsProvider", ProviderType::Enum::Completion),
-
 	("registerDeclarationSupport", ProviderType::Enum::Declaration),
-
 	("registerDefinitionSupport", ProviderType::Enum::Definition),
-
 	("registerDocumentColorProvider", ProviderType::Enum::Color),
-
 	(
 		"registerDocumentFormattingSupport",
-
 		ProviderType::Enum::DocumentFormatting,
 	),
-
 	(
 		"registerDocumentHighlightProvider",
-
 		ProviderType::Enum::DocumentHighlight,
 	),
-
 	("registerDocumentLinkProvider", ProviderType::Enum::DocumentLink),
-
 	(
 		"registerDocumentOnDropEditProvider",
-
 		ProviderType::Enum::DocumentDropEdit,
 	),
-
 	(
 		"registerDocumentRangeSemanticTokensProvider",
-
 		ProviderType::Enum::SemanticTokens,
 	),
-
 	(
 		"registerDocumentSemanticTokensProvider",
-
 		ProviderType::Enum::SemanticTokens,
 	),
-
 	("registerDocumentSymbolProvider", ProviderType::Enum::DocumentSymbol),
-
 	(
 		"registerEvaluatableExpressionProvider",
-
 		ProviderType::Enum::EvaluatableExpression,
 	),
-
 	("registerFoldingRangeProvider", ProviderType::Enum::FoldingRange),
-
 	("registerHoverProvider", ProviderType::Enum::Hover),
-
 	("registerImplementationSupport", ProviderType::Enum::Implementation),
-
 	("registerInlayHintsProvider", ProviderType::Enum::InlayHint),
-
-	(
-		"registerInlineCompletionsSupport",
-
-		ProviderType::Enum::InlineCompletion,
-	),
-
+	("registerInlineCompletionsSupport", ProviderType::Enum::InlineCompletion),
 	("registerInlineValuesProvider", ProviderType::Enum::InlineValues),
-
 	(
 		"registerLinkedEditingRangeProvider",
-
 		ProviderType::Enum::LinkedEditingRange,
 	),
-
 	(
 		"registerMultiDocumentHighlightProvider",
-
 		ProviderType::Enum::MultiDocumentHighlight,
 	),
-
 	("registerNavigateTypeSupport", ProviderType::Enum::TypeHierarchy),
-
-	(
-		"registerOnTypeFormattingSupport",
-
-		ProviderType::Enum::OnTypeFormatting,
-	),
-
+	("registerOnTypeFormattingSupport", ProviderType::Enum::OnTypeFormatting),
 	("registerPasteEditProvider", ProviderType::Enum::DocumentPasteEdit),
-
 	(
 		"registerRangeFormattingSupport",
-
 		ProviderType::Enum::DocumentRangeFormatting,
 	),
-
 	("registerReferenceSupport", ProviderType::Enum::References),
-
 	("registerRenameSupport", ProviderType::Enum::Rename),
-
 	("registerSelectionRangeProvider", ProviderType::Enum::SelectionRange),
-
 	("registerSignatureHelpProvider", ProviderType::Enum::SignatureHelp),
-
 	("registerTypeDefinitionSupport", ProviderType::Enum::TypeDefinition),
-
 	("registerTypeHierarchyProvider", ProviderType::Enum::TypeHierarchy),
 ];
 
 /// Looks up the provider kind registered under `MethodName` in
 /// `REGISTRATION`.
 fn ProviderOf(MethodName:&str) -> Option<ProviderType::Enum> {
-
 	for (Wire, Kind) in REGISTRATION {
 		if *Wire == MethodName {
 			return Some(*Kind);
@@ -337,7 +236,6 @@ fn ProviderOf(MethodName:&str) -> Option<ProviderType::Enum> {
 
 /// Normalises a selector value into the shape `ProviderLookup` matches.
 fn SelectorOf(Raw:Value) -> Value {
-
 	match Raw {
 		Value::Null => json!("*"),
 
@@ -350,23 +248,23 @@ fn SelectorOf(Raw:Value) -> Value {
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into a
 /// parseable URL.
 fn UrlOf(Value:&Value) -> Option<Url> {
-
 	let Text = match Value {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
-
 			{
 				External.to_string()
-			} else if let Some(Value_) = Object.get("value").and_then(Value::as_str)
-
+			} else if let Some(Value_) =
+				Object.get("value").and_then(Value::as_str)
 			{
 				Value_.to_string()
 			} else {
-				let Scheme =
-					Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
+				let Scheme = Object
+					.get("scheme")
+					.and_then(Value::as_str)
+					.unwrap_or("file");
 
 				let Authority = Object
 					.get("authority")
@@ -393,7 +291,6 @@ fn UrlOf(Value:&Value) -> Option<Url> {
 /// Reads a `{ line, character }` (or `_line`/`_character`) value into the
 /// DTO position.
 fn PositionOf(Value:&Value) -> Position::Struct {
-
 	let Line = Value
 		.get("line")
 		.or_else(|| Value.get("_line"))
@@ -412,17 +309,16 @@ fn PositionOf(Value:&Value) -> Position::Struct {
 /// Reads the resource argument of a `provide*` call from either the positional
 /// MainThread array (`[handle, resource, ...]`) or a named object.
 fn ResourceOf(Parameters:&Value) -> Value {
-
 	match Parameters {
-		Value::Array(_) => {
-			Parameters.get(1).cloned().unwrap_or(Value::Null)
-		},
+		Value::Array(_) => Parameters.get(1).cloned().unwrap_or(Value::Null),
 
-		Value::Object(_) => Parameters
-			.get("resource")
-			.or_else(|| Parameters.get("uri"))
-			.cloned()
-			.unwrap_or(Value::Null),
+		Value::Object(_) => {
+			Parameters
+				.get("resource")
+				.or_else(|| Parameters.get("uri"))
+				.cloned()
+				.unwrap_or(Value::Null)
+		},
 
 		_ => Value::Null,
 	}
@@ -430,7 +326,6 @@ fn ResourceOf(Parameters:&Value) -> Value {
 
 /// Reads one positional argument with a `null` fallback.
 fn ArgOf(Parameters:&Value, Index:usize) -> Value {
-
 	Parameters.get(Index).cloned().unwrap_or(Value::Null)
 }
 
@@ -439,7 +334,6 @@ fn ArgOf(Parameters:&Value, Index:usize) -> Value {
 fn JsonOf<T:Serialize>(
 	Outcome:Result<Option<T>, Common::Error::Common::Enum>,
 ) -> Result<Value, String> {
-
 	match Outcome {
 		Ok(Some(Value_)) => {
 			serde_json::to_value(Value_).map_err(|Error| Error.to_string())
@@ -461,13 +355,11 @@ fn CreateProviderEffect(
 
 	ProviderKind:ProviderType::Enum,
 ) -> Option<Result<MappedEffect, String>> {
-
 	let (Handle, Selector, ExtensionID, Options) = match Parameters {
 		Value::Object(Object) => {
-			let Handle = Object
-				.get("handle")
-				.and_then(Value::as_u64)
-				.unwrap_or(0) as u32;
+			let Handle =
+				Object.get("handle").and_then(Value::as_u64).unwrap_or(0)
+					as u32;
 
 			let Selector = SelectorOf(
 				Object
@@ -504,11 +396,8 @@ fn CreateProviderEffect(
 				.filter_map(Value::as_str)
 				.find(|Text| {
 					Text.contains('.')
-
 						&& !Text.contains(' ')
-
 						&& !Text.contains('/')
-
 						&& !Text.contains('\\')
 				})
 				.map(|Text| json!(Text))
@@ -545,11 +434,8 @@ fn CreateProviderEffect(
 
 		dev_log!(
 			"extensions",
-
 			"[LanguageFeatures] registered {:?} provider handle={}",
-
 			ProviderKind,
-
 			Handle
 		);
 
@@ -559,7 +445,6 @@ fn CreateProviderEffect(
 
 /// Looks up the provider kind for a camelCase MainThread registration wire.
 pub fn MainThreadRegistration(MethodName:&str) -> Option<ProviderType::Enum> {
-
 	for (Wire, Kind) in MAIN_REGISTRATION {
 		if *Wire == MethodName {
 			return Some(*Kind);
@@ -576,7 +461,6 @@ pub fn CreateMainThreadRegistration(
 
 	MethodName:&str,
 ) -> Option<Result<MappedEffect, String>> {
-
 	MainThreadRegistration(MethodName)
 		.and_then(|ProviderKind| CreateProviderEffect(Parameters, ProviderKind))
 }
@@ -594,9 +478,9 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
-	ProviderOf(MethodName)
-		.and_then(|ProviderKind| CreateProviderEffect(&Parameters, ProviderKind))
+	ProviderOf(MethodName).and_then(|ProviderKind| {
+		CreateProviderEffect(&Parameters, ProviderKind)
+	})
 }
 
 /// Builds the effect for a MainThread language-feature support method
@@ -613,21 +497,19 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// MainThreadLanguageFeaturesShape.$unregister(handle).
 		"unregister" => {
 			effect!(run_time, {
 				let Handle = match &Parameters {
-					Value::Array(_) => Parameters
-						.get(0)
-						.and_then(Value::as_u64)
-						.unwrap_or(0) as u32,
+					Value::Array(_) => {
+						Parameters.get(0).and_then(Value::as_u64).unwrap_or(0)
+							as u32
+					},
 
 					Value::Object(_) => {
-						ObjVal(&Parameters, "handle")
-							.as_u64()
-							.unwrap_or(0) as u32
+						ObjVal(&Parameters, "handle").as_u64().unwrap_or(0)
+							as u32
 					},
 
 					_ => 0,
@@ -692,10 +574,8 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<HoverResult::Struct>, _> = run_time
-					.Environment
-					.ProvideHover(URI, Position_)
-					.await;
+				let Outcome:Result<Option<HoverResult::Struct>, _> =
+					run_time.Environment.ProvideHover(URI, Position_).await;
 
 				JsonOf(Outcome)
 			})
@@ -712,7 +592,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 				let Context = ArgOf(&Parameters, 3);
 
 				let ContextDTO = CompletionContext::Struct {
-					TriggerCharacter: Context
+					TriggerCharacter:Context
 						.get("triggerCharacter")
 						.and_then(Value::as_str)
 						.map(str::to_string),
@@ -723,15 +603,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 				let Outcome:Result<Option<CompletionList::Struct>, _> =
 					run_time
 						.Environment
-						.ProvideCompletions(
-							URI,
-
-							Position_,
-
-							ContextDTO,
-
-							None,
-						)
+						.ProvideCompletions(URI, Position_, ContextDTO, None)
 						.await;
 
 				JsonOf(Outcome)
@@ -746,11 +618,10 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> =
-					run_time
-						.Environment
-						.ProvideDefinition(URI, Position_)
-						.await;
+				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
+					.Environment
+					.ProvideDefinition(URI, Position_)
+					.await;
 
 				JsonOf(Outcome)
 			})
@@ -766,11 +637,10 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Context = ArgOf(&Parameters, 3);
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> =
-					run_time
-						.Environment
-						.ProvideReferences(URI, Position_, Context)
-						.await;
+				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
+					.Environment
+					.ProvideReferences(URI, Position_, Context)
+					.await;
 
 				JsonOf(Outcome)
 			})
@@ -782,12 +652,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 					return Ok(Value::Null);
 				};
 
-				JsonOf(
-					run_time
-						.Environment
-						.ProvideDocumentSymbols(URI)
-						.await,
-				)
+				JsonOf(run_time.Environment.ProvideDocumentSymbols(URI).await)
 			})
 		},
 
@@ -805,10 +670,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 				};
 
 				JsonOf(
-					run_time
-						.Environment
-						.ProvideWorkSpaceSymbols(Query)
-						.await,
+					run_time.Environment.ProvideWorkSpaceSymbols(Query).await,
 				)
 			})
 		},
@@ -838,12 +700,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 					return Ok(Value::Null);
 				};
 
-				JsonOf(
-					run_time
-						.Environment
-						.ProvideCodeLenses(URI)
-						.await,
-				)
+				JsonOf(run_time.Environment.ProvideCodeLenses(URI).await)
 			})
 		},
 
@@ -855,11 +712,10 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Options = ArgOf(&Parameters, 2);
 
-				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> =
-					run_time
-						.Environment
-						.ProvideDocumentFormattingEdits(URI, Options)
-						.await;
+				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> = run_time
+					.Environment
+					.ProvideDocumentFormattingEdits(URI, Options)
+					.await;
 
 				JsonOf(Outcome)
 			})
@@ -875,13 +731,10 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Options = ArgOf(&Parameters, 3);
 
-				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> =
-					run_time
-						.Environment
-						.ProvideDocumentRangeFormattingEdits(
-							URI, Range, Options,
-						)
-						.await;
+				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> = run_time
+					.Environment
+					.ProvideDocumentRangeFormattingEdits(URI, Range, Options)
+					.await;
 
 				JsonOf(Outcome)
 			})
@@ -895,26 +748,17 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Character = ArgOf(&Parameters, 3)
-					.as_str()
-					.unwrap_or("")
-					.to_string();
+				let Character =
+					ArgOf(&Parameters, 3).as_str().unwrap_or("").to_string();
 
 				let Options = ArgOf(&Parameters, 4);
 
-				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> =
-					run_time
-						.Environment
-						.ProvideOnTypeFormattingEdits(
-							URI,
-
-							Position_,
-
-							Character,
-
-							Options,
-						)
-						.await;
+				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> = run_time
+					.Environment
+					.ProvideOnTypeFormattingEdits(
+						URI, Position_, Character, Options,
+					)
+					.await;
 
 				JsonOf(Outcome)
 			})
@@ -962,12 +806,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 					return Ok(Value::Null);
 				};
 
-				JsonOf(
-					run_time
-						.Environment
-						.ProvideDocumentLinks(URI)
-						.await,
-				)
+				JsonOf(run_time.Environment.ProvideDocumentLinks(URI).await)
 			})
 		},
 
@@ -979,10 +818,8 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let NewName = ArgOf(&Parameters, 3)
-					.as_str()
-					.unwrap_or("")
-					.to_string();
+				let NewName =
+					ArgOf(&Parameters, 3).as_str().unwrap_or("").to_string();
 
 				JsonOf(
 					run_time
@@ -1001,12 +838,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				JsonOf(
-					run_time
-						.Environment
-						.PrepareRename(URI, Position_)
-						.await,
-				)
+				JsonOf(run_time.Environment.PrepareRename(URI, Position_).await)
 			})
 		},
 
@@ -1114,12 +946,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 					return Ok(Value::Null);
 				};
 
-				JsonOf(
-					run_time
-						.Environment
-						.ProvideFoldingRanges(URI)
-						.await,
-				)
+				JsonOf(run_time.Environment.ProvideFoldingRanges(URI).await)
 			})
 		},
 
@@ -1151,10 +978,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 				};
 
 				JsonOf(
-					run_time
-						.Environment
-						.ProvideSemanticTokensFull(URI)
-						.await,
+					run_time.Environment.ProvideSemanticTokensFull(URI).await,
 				)
 			})
 		},
@@ -1167,12 +991,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Range = ArgOf(&Parameters, 2);
 
-				JsonOf(
-					run_time
-						.Environment
-						.ProvideInlayHints(URI, Range)
-						.await,
-				)
+				JsonOf(run_time.Environment.ProvideInlayHints(URI, Range).await)
 			})
 		},
 
@@ -1189,13 +1008,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 				JsonOf(
 					run_time
 						.Environment
-						.ProvideInlineCompletionItems(
-							URI,
-
-							Position_,
-
-							Context,
-						)
+						.ProvideInlineCompletionItems(URI, Position_, Context)
 						.await,
 				)
 			})
@@ -1218,26 +1031,120 @@ pub fn CreateSupportEffect<R:Runtime>(
 			})
 		},
 
-		// Provider types without a Registry invocation: return the empty
-		// typed result instead of failing the awaited provider call.
-		"provideDocumentColors"
-		| "provideTypeDefinition"
-		| "provideImplementation"
-		| "provideDeclaration" => {
+		"provideDocumentColors" => {
 			effect!(run_time, {
-				let _ = run_time;
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
 
-				Ok(json!([]))
+				let Outcome:Result<Option<Value>, _> =
+					run_time.Environment.ProvideDocumentColors(URI).await;
+
+				JsonOf(Outcome)
 			})
 		},
 
-		"provideDocumentRangeSemanticTokens"
-		| "provideEvaluatableExpression"
-		| "provideInlineValues" => {
+		"provideTypeDefinition" => {
 			effect!(run_time, {
-				let _ = run_time;
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
 
-				Ok(json!(null))
+				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
+
+				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
+					.Environment
+					.ProvideTypeDefinition(URI, Position_)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideImplementation" => {
+			effect!(run_time, {
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
+
+				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
+					.Environment
+					.ProvideImplementation(URI, Position_)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideDeclaration" => {
+			effect!(run_time, {
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
+
+				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
+					.Environment
+					.ProvideDeclaration(URI, Position_)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideDocumentRangeSemanticTokens" => {
+			effect!(run_time, {
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let Range = ArgOf(&Parameters, 2);
+
+				let Outcome:Result<Option<Value>, _> = run_time
+					.Environment
+					.ProvideDocumentRangeSemanticTokens(URI, Range)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideEvaluatableExpression" => {
+			effect!(run_time, {
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
+
+				let Outcome:Result<Option<Value>, _> = run_time
+					.Environment
+					.ProvideEvaluatableExpression(URI, Position_)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideInlineValues" => {
+			effect!(run_time, {
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let Range = ArgOf(&Parameters, 2);
+
+				let Context = ArgOf(&Parameters, 3);
+
+				let Outcome:Result<Option<Value>, _> = run_time
+					.Environment
+					.ProvideInlineValues(URI, Range, Context)
+					.await;
+
+				JsonOf(Outcome)
 			})
 		},
 

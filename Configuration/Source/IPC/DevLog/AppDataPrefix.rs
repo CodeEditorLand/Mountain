@@ -39,7 +39,6 @@ static Retry:Mutex<bool> = Mutex::new(true);
 /// Resolve and cache the Mountain app-data directory under the macOS
 /// app-support root, or return `None` when unavailable.
 pub fn Fn() -> Option<&'static str> {
-
 	match Resolved.get() {
 		Some(S) => {
 			return Some(S.as_str());
@@ -76,7 +75,6 @@ pub fn Fn() -> Option<&'static str> {
 /// Build the lowercase dot-joined signature from the last up-to-four
 /// underscore-separated segments of `CARGO_PKG_NAME`.
 fn BinarySignature() -> String {
-
 	let PackageName = env!("CARGO_PKG_NAME");
 
 	let Segments:Vec<&str> = PackageName.split('_').collect();
@@ -95,7 +93,6 @@ fn BinarySignature() -> String {
 
 /// Split a PascalCase/digit segment into words at case and digit boundaries.
 fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
-
 	let mut Words:Vec<String> = Vec::new();
 
 	let mut Current = String::new();
@@ -110,10 +107,8 @@ fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 		let IsDigit = Ch.is_ascii_digit();
 
 		if !Current.is_empty()
-
 			&& ((IsUpper && !PrevWasUpper)
 				|| (IsDigit != PrevWasDigit && !Current.is_empty()))
-
 		{
 			Words.push(std::mem::take(&mut Current));
 		}
@@ -135,12 +130,10 @@ fn SplitPascalCaseIntoWords(Segment:&str) -> Vec<String> {
 /// Scan the app-data base directory for a `SegmentPrefix*MountainSegment`
 /// entry, preferring one that ends with the binary signature.
 fn DetectAppDataPrefix() -> Option<String> {
-
 	let Home = std::env::var(Common::Probe::ToolInstall::HomeEnv).ok()?;
 
 	let Base = Common::Probe::Root::Resolve(
 		std::path::Path::new(&Home),
-
 		Common::Probe::Root::MacAppSupport,
 	);
 
@@ -156,9 +149,7 @@ fn DetectAppDataPrefix() -> Option<String> {
 				let Name = Name.to_string_lossy().into_owned();
 
 				if !Name.starts_with(Common::Probe::Root::SegmentPrefix)
-
 					|| !Name.contains(Common::Probe::Root::MountainSegment)
-
 				{
 					continue;
 				}

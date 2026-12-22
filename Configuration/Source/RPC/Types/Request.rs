@@ -10,7 +10,6 @@
 //! - Does not validate or interpret the payload.
 /// Typed request envelope wrapping a single data payload.
 pub struct Struct<T> {
-
 	/// Request payload.
 	pub data:T,
 }

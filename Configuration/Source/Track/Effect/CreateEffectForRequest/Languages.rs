@@ -25,14 +25,12 @@
 
 /// Returns `true` when `MethodName` is `Languages.GetAll`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Languages").contains(&MethodName)
 }
 
 use std::{collections::HashMap, sync::Arc};
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
@@ -49,7 +47,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Languages.GetAll" => {
 			effect!(run_time, {
@@ -97,7 +94,6 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"extensions".to_string(),
-
 									json!([]),
 								);
 
@@ -105,7 +101,6 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"filenamePatterns".to_string(),
-
 									json!([]),
 								);
 
@@ -113,7 +108,6 @@ pub fn CreateEffect<R:Runtime>(
 
 								seed.insert(
 									"configuration".to_string(),
-
 									Value::Null,
 								);
 
@@ -126,9 +120,7 @@ pub fn CreateEffect<R:Runtime>(
 							 incoming:&Value| {
 								let incoming_arr = M!(Let_Some(
 									incoming.get(key).and_then(Value::as_array),
-
 									incoming_arr,
-
 									{
 										return;
 									}
@@ -144,7 +136,6 @@ pub fn CreateEffect<R:Runtime>(
 											if !bucket_arr
 												.iter()
 												.any(|e| e == v)
-
 											{
 												bucket_arr.push(v.clone());
 											}
@@ -169,13 +160,11 @@ pub fn CreateEffect<R:Runtime>(
 							|> Key("configuration")
 							|> Map(Value::is_null)
 							|> Or(true))
-
 						{
 							match M!(Entry |> Key("configuration")) {
 								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),
-
 										cfg.clone(),
 									);
 								},
@@ -191,9 +180,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"ipc",
-
 					"[Languages.GetAll] returning {} languages",
-
 					result.len()
 				);
 
@@ -206,9 +193,7 @@ pub fn CreateEffect<R:Runtime>(
 		// Monaco through `sky://language/configure`.
 		"setLanguageConfiguration" => {
 			effect!(run_time, {
-				let (LanguageID, Configuration) = match Parameters.as_object()
-
-				{
+				let (LanguageID, Configuration) = match Parameters.as_object() {
 					Some(Object) => {
 						let ID = Object
 							.get("languageId")
@@ -239,18 +224,14 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				};
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://language/configure",
-
-						json!({
-							"configuration": Configuration,
-							"language": LanguageID,
-							"languageId": LanguageID,
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://language/configure",
+					json!({
+						"configuration": Configuration,
+						"language": LanguageID,
+						"languageId": LanguageID,
+					}),
+				);
 
 				Ok(json!(null))
 			})
@@ -267,17 +248,13 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://languages/setDocumentLanguage",
-
-						json!({
-							"languageId": LanguageID,
-							"uri": URI,
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://languages/setDocumentLanguage",
+					json!({
+						"languageId": LanguageID,
+						"uri": URI,
+					}),
+				);
 
 				Ok(json!(null))
 			})
@@ -294,9 +271,7 @@ pub fn CreateEffect<R:Runtime>(
 		// empty token list and colour map the DTO requires instead of failing
 		// the awaited call.
 		"computeFullSyntaxHighlighting" => {
-			effect!(_run_time, {
-				Ok(json!({ "colorMap": [], "tokens": [] }))
-			})
+			effect!(_run_time, { Ok(json!({ "colorMap": [], "tokens": [] })) })
 		},
 
 		// MainThreadLanguagesShape.$tokensAtPosition(resource, position):

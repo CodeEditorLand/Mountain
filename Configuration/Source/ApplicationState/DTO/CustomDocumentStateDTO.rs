@@ -23,9 +23,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 /// Maximum length for ViewType string to prevent allocation attacks
@@ -42,7 +40,6 @@ const MaxEditsPerDocument:usize = 1000;
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct CustomDocumentStateDTO {
-
 	/// The URI of the document resource being edited.
 	#[serde(rename = "uri", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -70,7 +67,6 @@ pub struct CustomDocumentStateDTO {
 }
 
 impl CustomDocumentStateDTO {
-
 	/// Creates a new `CustomDocumentStateDTO` with validation.
 	///
 	/// # Errors
@@ -90,7 +86,6 @@ impl CustomDocumentStateDTO {
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-
 				MaxViewTypeLength
 			));
 		}
@@ -99,7 +94,6 @@ impl CustomDocumentStateDTO {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -134,7 +128,6 @@ impl CustomDocumentStateDTO {
 		if self.Edits.len() >= MaxEditsPerDocument {
 			return Err(format!(
 				"Maximum edit limit of {} reached for document",
-
 				MaxEditsPerDocument
 			));
 		}
@@ -162,11 +155,8 @@ mod Test {
 
 		let dto = CustomDocumentStateDTO::New(
 			URI.clone(),
-
 			"markdown.editor".to_string(),
-
 			"sidecar-123".to_string(),
-
 			true,
 		);
 
@@ -181,11 +171,8 @@ mod Test {
 		assert!(
 			CustomDocumentStateDTO::New(
 				Url::parse("file:///test/document.md").unwrap(),
-
 				"a".repeat(257),
-
 				"sidecar-123".to_string(),
-
 				true,
 			)
 			.is_err()

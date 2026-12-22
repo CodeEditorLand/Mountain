@@ -40,14 +40,11 @@ const SymlinkDirectory:&str = "/usr/local/bin";
 /// Returns `Err` when removal fails with a permission error that cannot be
 /// elevated, when `osascript` fails to spawn, or on any other removal error.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Target = PathBuf::from(SymlinkDirectory).join(CLIName);
 
 	dev_log!(
 		"shell-cmd",
-
 		"uninstallShellCommand: removing {}",
-
 		Target.display()
 	);
 
@@ -72,7 +69,6 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.env("SH_TARGET", Target.as_os_str())
 					.args([
 						"-e",
-
 						"do shell script (\"rm -f \" & quoted form of (system \
 						 attribute \"SH_TARGET\")) with administrator \
 						 privileges",
@@ -83,7 +79,6 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 						format!("uninstallShellCommand: osascript failed: {E}")
 					})?
 					.success()
-
 				{
 					return Ok(Value::Bool(true));
 				}

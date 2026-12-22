@@ -20,8 +20,8 @@
 //!
 //! ## Limits
 //!
-//! - The minted fallback `handle` is the current Unix time in milliseconds;
-//!   two panels created in the same millisecond receive the same handle.
+//! - The minted fallback `handle` is the current Unix time in milliseconds; two
+//!   panels created in the same millisecond receive the same handle.
 //! - The minted fallback falls back to `0` when the clock precedes the epoch.
 //! - Missing `viewType` or `title` defaults to `""`; missing `preserveFocus`
 //!   defaults to `false` (mechanism: `Or`).
@@ -29,11 +29,8 @@
 //! - Does not validate `options`; a missing value is sent as `{}`.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -46,17 +43,18 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Positional = Params.is_array();
 
 	let ViewType = super::super::Parameters::Text(&Params, "viewType", 2);
 
 	let Title = match Positional {
-		true => super::super::Parameters::At(&Params, "title", 3)
-			.and_then(|Init| Init.get("title"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		true => {
+			super::super::Parameters::At(&Params, "title", 3)
+				.and_then(|Init| Init.get("title"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		false => super::super::Parameters::Text(&Params, "title", 3),
 	};
@@ -85,37 +83,45 @@ pub fn Fn(
 	};
 
 	let PreserveFocus = match Positional {
-		true => super::super::Parameters::At(&Params, "preserveFocus", 4)
-			.and_then(|Options| Options.get("preserveFocus"))
-			.and_then(Value::as_bool)
-			.unwrap_or(false),
+		true => {
+			super::super::Parameters::At(&Params, "preserveFocus", 4)
+				.and_then(|Options| Options.get("preserveFocus"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false)
+		},
 
 		false => super::super::Parameters::Flag(&Params, "preserveFocus", 0),
 	};
 
 	let ViewColumn = match Positional {
-		true => super::super::Parameters::At(&Params, "viewColumn", 4)
-			.and_then(|Options| Options.get("viewColumn"))
-			.cloned(),
+		true => {
+			super::super::Parameters::At(&Params, "viewColumn", 4)
+				.and_then(|Options| Options.get("viewColumn"))
+				.cloned()
+		},
 
 		false => Params.get("viewColumn").cloned(),
 	};
 
 	let Extension = match Positional {
-		true => super::super::Parameters::At(&Params, "extension", 0)
-			.cloned()
-			.unwrap_or(Value::Null),
+		true => {
+			super::super::Parameters::At(&Params, "extension", 0)
+				.cloned()
+				.unwrap_or(Value::Null)
+		},
 
 		false => Params.get("extension").cloned().unwrap_or(Value::Null),
 	};
 
 	let Options = match Positional {
-		true => super::super::Parameters::At(&Params, "options", 3)
-			.and_then(|Init| {
-				Init.get("webviewOptions").or_else(|| Init.get("options"))
-			})
-			.cloned()
-			.unwrap_or(Value::Null),
+		true => {
+			super::super::Parameters::At(&Params, "options", 3)
+				.and_then(|Init| {
+					Init.get("webviewOptions").or_else(|| Init.get("options"))
+				})
+				.cloned()
+				.unwrap_or(Value::Null)
+		},
 
 		false => Params.get("options").cloned().unwrap_or(Value::Null),
 	};
@@ -128,7 +134,6 @@ pub fn Fn(
 
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/create",
-
 		json!({
 			"extension": Extension,
 			"handle": Handle,
@@ -143,7 +148,6 @@ pub fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "handle": Handle }),
 			)
 		},
@@ -151,9 +155,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("webview.createPanel: {}", Error),
 			)
 		},

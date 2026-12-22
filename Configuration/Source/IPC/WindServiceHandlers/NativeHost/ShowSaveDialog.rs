@@ -16,9 +16,7 @@
 //! - A cancelled dialog is `Ok({canceled: true})`, not an error.
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use tauri_plugin_dialog::DialogExt;
 
 /// Opens a native save dialog and returns `{canceled, filePath}`.
@@ -31,7 +29,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Options =
 		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 

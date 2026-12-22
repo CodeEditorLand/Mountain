@@ -18,13 +18,9 @@
 //!   default empty response.
 //! - Formatting options are fixed and ignore any client-provided options.
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::Registry::Trait as _;
-
 use Vine::Generated::{
 	ProvideDocumentRangeFormattingRequest,
 	ProvideDocumentRangeFormattingResponse,
@@ -43,7 +39,6 @@ pub async fn Fn(
 
 	Request:ProvideDocumentRangeFormattingRequest,
 ) -> Result<Response<ProvideDocumentRangeFormattingResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing document range formatting");
 
 	let R = Request.range.as_ref();
@@ -85,7 +80,6 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"Document range formatting failed: {}",
-
 				Error
 			)))
 		},

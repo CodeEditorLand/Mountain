@@ -47,19 +47,16 @@ const CommandDirectory:&str = "/usr/local/bin";
 
 /// Quote one value for a POSIX shell word (single quotes, `'` escaped).
 fn Shell_Quote(Value:&str) -> String {
-
 	format!("'{}'", Value.replace('\'', "'\\''"))
 }
 
 /// The wrapper script text: `exec` the executable with the caller's arguments.
 fn Wrapper_Text(ExePath:&str) -> String {
-
 	format!("#!/bin/sh\nexec {} \"$@\"\n", Shell_Quote(ExePath))
 }
 
 /// Write the wrapper as a real executable file.
 fn Write(Target:&std::path::Path, Text:&str) -> std::io::Result<()> {
-
 	use std::io::Write as _;
 
 	let mut File = std::fs::File::create(Target)?;
@@ -74,7 +71,6 @@ fn Write(Target:&std::path::Path, Text:&str) -> std::io::Result<()> {
 
 		std::fs::set_permissions(
 			Target,
-
 			std::fs::Permissions::from_mode(0o755),
 		)?;
 	}
@@ -89,7 +85,6 @@ fn Write(Target:&std::path::Path, Text:&str) -> std::io::Result<()> {
 /// Returns `Err` when the executable path cannot be resolved, the write fails
 /// for a non-permission reason, or the macOS elevation attempt fails.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let ExePath = std::env::current_exe().map_err(|E| {
 		format!("installShellCommand: cannot get exe path: {E}")
 	})?;
@@ -102,11 +97,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"shell-cmd",
-
 		"installShellCommand: {} → {}",
-
 		Target.display(),
-
 		ExePath.display()
 	);
 
@@ -153,7 +145,6 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					if Installed {
 						dev_log!(
 							"shell-cmd",
-
 							"installShellCommand: wrapper written (elevated)"
 						);
 

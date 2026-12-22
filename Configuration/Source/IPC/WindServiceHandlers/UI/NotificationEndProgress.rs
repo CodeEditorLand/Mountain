@@ -16,9 +16,7 @@
 //! - Does not verify that the id belongs to an active progress item.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
-
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
@@ -33,12 +31,10 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ID = ArgString(&Arguments, 0);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationProgressEnd.AsStr(),
-
 		json!({ "id": ID }),
 	);
 

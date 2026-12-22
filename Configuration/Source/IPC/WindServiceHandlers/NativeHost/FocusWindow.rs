@@ -14,14 +14,12 @@
 //! - Does not confirm focus changed; always returns `null` and never `Err`.
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
 /// Focuses the main window after logging the command name.
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
-
 	dev_log!("window", "{}", command);
 
 	match ApplicationHandle.get_webview_window("main") {

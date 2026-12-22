@@ -6,6 +6,8 @@
 //!   root.
 //! - `DOMAIN_ROOT`: the domain modules' directory, relative to Mountain's root.
 //! - `REGISTRATION`: the registration module, relative to Mountain's root.
+//! - `CLAIMS`: the generated effect-claim table, relative to Mountain's root;
+//!   the `Matches` predicates delegate to it, so it is a derivation input.
 //! - `MUST` declare its children and own no derivation of its own.
 //!
 //! ## Limits
@@ -17,6 +19,8 @@
 //! constants above.
 
 pub mod Arms;
+
+pub mod Claims;
 
 pub mod Declines;
 
@@ -79,3 +83,6 @@ pub const DOMAIN_ROOT:&str =
 /// The registration module, relative to Mountain's root.
 pub const REGISTRATION:&str = "Configuration/Source/Track/Effect/\
                                CreateEffectForRequest/LanguageFeatures.rs";
+
+/// The generated effect-claim table, relative to Mountain's root.
+pub const CLAIMS:&str = "Configuration/Source/Generated/EffectClaims.rs";

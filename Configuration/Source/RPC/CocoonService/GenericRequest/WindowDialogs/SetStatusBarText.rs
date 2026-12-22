@@ -17,11 +17,8 @@
 //! - Delivery only: does not check that the item exists.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,7 +31,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let ItemID = super::super::Parameters::Text(&Params, "itemId", 0);
 
 	let Text = super::super::Parameters::Text(&Params, "text", 1);
@@ -42,12 +38,10 @@ pub fn Fn(
 	match Environment
 		.ApplicationHandle
 		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": Text }))
-
 	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -55,9 +49,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("statusbar.setText: {}", Error),
 			)
 		},

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: writes the
-//!   `content` bytes to `path` (object), a bare string, or the first
-//!   positional URI, creating or truncating the file, and replies `null`.
+//!   `content` bytes to `path` (object), a bare string, or the first positional
+//!   URI, creating or truncating the file, and replies `null`.
 //! - Refuses a write failure: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"fs.writeFile: <Error>"` (mechanism: `match`).
 //!
@@ -17,16 +17,14 @@
 //! - Does not create missing parent directories.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Write the request's `content` bytes to its path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
-	let Path =
-		crate::IPC::URIComponents::FromFilePath::ToPath(&super::super::Parameters::Path(&Params));
+	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
+		&super::super::Parameters::Path(&Params),
+	);
 
 	let Content:Vec<u8> =
 		super::super::Parameters::Bytes(&Params, "content", 1);
@@ -37,9 +35,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("fs.writeFile: {}", Error),
 			)
 		},

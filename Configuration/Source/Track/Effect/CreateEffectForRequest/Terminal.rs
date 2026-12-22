@@ -34,7 +34,6 @@
 
 /// Returns whether `MethodName` is a terminal method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Matches("Terminal", MethodName)
 }
 
@@ -45,9 +44,7 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -74,7 +71,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$terminal:create" => {
 			effect!(run_time, {
@@ -83,13 +79,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = ValAt(&Parameters, 0);
 
-					M!(provider.CreateTerminal(options).await |> Text)
+				M!(provider.CreateTerminal(options).await |> Text)
 			})
 		},
 
 		// MainThreadTerminalServiceShape.$createTerminal(extHostTerminalId,
 		// config): the config is the second argument.
-		"Terminal.CreateTerminal" | "Terminal.Create" | "$terminal:createTerminal" => {
+		"Terminal.CreateTerminal"
+		| "Terminal.Create"
+		| "$terminal:createTerminal" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -128,7 +126,9 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"$terminal:dispose" | "Terminal.Dispose" | "Terminal.DisposeTerminal" => {
+		"$terminal:dispose"
+		| "Terminal.Dispose"
+		| "Terminal.DisposeTerminal" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -254,14 +254,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Data = StringAt(&Parameters, 1);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://terminal/data",
-
-						json!({ "data": Data, "id": ID }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://terminal/data",
+					json!({ "data": Data, "id": ID }),
+				);
 
 				Ok(json!(null))
 			})
@@ -276,14 +272,10 @@ pub fn CreateEffect<R:Runtime>(
 				let ExitCode =
 					Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://terminal/exit",
-
-						json!({ "exitCode": ExitCode, "id": ID }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://terminal/exit",
+					json!({ "exitCode": ExitCode, "id": ID }),
+				);
 
 				Ok(json!(null))
 			})
@@ -298,14 +290,10 @@ pub fn CreateEffect<R:Runtime>(
 				let Property =
 					Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://terminal/property-changed",
-
-						json!({ "id": ID, "property": Property }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://terminal/property-changed",
+					json!({ "id": ID, "property": Property }),
+				);
 
 				Ok(json!(null))
 			})
@@ -317,21 +305,15 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let ID = I64At(&Parameters, 0) as u64;
 
-				let PID = Parameters
-					.get(1)
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let PID =
+					Parameters.get(1).and_then(Value::as_u64).unwrap_or(0);
 
 				let Cwd = StringAt(&Parameters, 2);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://terminal/processId",
-
-						json!({ "cwd": Cwd, "id": ID, "pid": PID }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://terminal/processId",
+					json!({ "cwd": Cwd, "id": ID, "pid": PID }),
+				);
 
 				Ok(json!(null))
 			})

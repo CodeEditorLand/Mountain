@@ -50,7 +50,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -59,11 +58,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -71,15 +67,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::{
 	ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO,
 	IPC::SkyEmit::LogSkyEmit,
@@ -106,14 +98,12 @@ static OutputBuffer:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();
 
 /// Returns the initialised replay-buffer map.
 fn TerminalOutputBuffer() -> &'static BBTreeMap<u64, Vec<u8>> {
-
 	OutputBuffer.get_or_init(BBTreeMap::new)
 }
 
 /// Appends `Bytes` to the terminal's replay buffer, dropping the oldest bytes
 /// when the buffer exceeds `MaxBufferedBytes`.
 pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
-
 	let Map = TerminalOutputBuffer();
 
 	let _ = Map.update_or_insert(TerminalID, Vec::new(), |_, Entry, _| {
@@ -133,13 +123,11 @@ pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
 /// `(terminal_id, bytes)` pair. Called on `sky:replay-events` to
 /// recover output that arrived before SkyBridge's listener was installed.
 pub fn Fn() -> Vec<(u64, Vec<u8>)> {
-
 	TerminalOutputBuffer().range_cloned::<u64, _>(..).collect()
 }
 
 /// Drops the replay buffer for `TerminalID`.
 pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
-
 	TerminalOutputBuffer().remove(&TerminalID);
 }
 
@@ -152,7 +140,6 @@ pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
 // notification.
 #[async_trait]
 impl Terminal::Provider::Trait for MountainEnvironment {
-
 	/// Creates a new terminal instance, spawns a PTY, and manages its I/O.
 	async fn CreateTerminal(
 		&self,
@@ -172,21 +159,15 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] Creating terminal ID: {}, Name: '{}'",
-
 			TerminalIdentifier,
-
 			Name
 		);
 
 		let mut TerminalState = TerminalStateDTO::Create(
 			TerminalIdentifier,
-
 			Name.clone(),
-
 			&OptionsValue,
-
 			DefaultShell,
 		)
 		.map_err(|e| {
@@ -260,7 +241,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// the shell is unsupported or LAND_SHELL_INTEGRATION=0 is set.
 		match super::Terminal::Compute(
 			&self.ApplicationHandle,
-
 			&TerminalState.ShellPath,
 		) {
 			Some(Injection) => {
@@ -303,7 +283,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to spawn shell process: {}",
-
 						Error
 					),
 				}
@@ -334,11 +313,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					Err(Error) => {
 						dev_log!(
 							"terminal",
-
 							"error: [TerminalProvider] PTY write failed for \
 							 ID {}: {}",
 							TerminalIdentifier,
-
 							Error
 						);
 
@@ -355,7 +332,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::FileSystemIO {
 					Description:format!(
 						"Failed to clone PTY reader: {}",
-
 						Error
 					),
 
@@ -399,7 +375,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						if ChunkSender
 							.blocking_send(Buffer[..count].to_vec())
 							.is_err()
-
 						{
 							break;
 						}
@@ -473,9 +448,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						match IPCProvider
 							.SendNotificationToSideCar(
 								"cocoon-main".into(),
-
 								"$acceptTerminalProcessData".into(),
-
 								Payload,
 							)
 							.await
@@ -483,11 +456,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							Err(Error) => {
 								dev_log!(
 									"terminal",
-
 									"warn: [TerminalProvider] Failed to send \
 									 process data for ID {}: {}",
 									TermIDForOutput,
-
 									Error
 								);
 							},
@@ -497,7 +468,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 						match AppHandleForOutput.emit(
 							SkyEvent::Enum::TerminalData.AsStr(),
-
 							json!({
 								"data": DataString,
 								"id": TermIDForOutput,
@@ -506,12 +476,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							Err(Error) => {
 								dev_log!(
 									"terminal",
-
 									"warn: [TerminalProvider] \
 									 sky://terminal/data emit failed for ID \
 									 {}: {}",
 									TermIDForOutput,
-
 									Error
 								);
 							},
@@ -551,7 +519,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Ok(Code) => {
 					(
 						Code.exit_code() as i64,
-
 						Code.signal().map(|Each| Each.to_string()),
 					)
 				},
@@ -561,13 +528,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			dev_log!(
 				"terminal",
-
 				"[TerminalProvider] Process for terminal ID {} pid={:?} {}",
-
 				TermIDForExit,
-
 				PIDForExit,
-
 				StatusSummary
 			);
 
@@ -579,9 +542,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			}
 			.SendNotificationToSideCar(
 				"cocoon-main".into(),
-
 				"$acceptTerminalProcessExit".into(),
-
 				json!([TermIDForExit]),
 			)
 			.await
@@ -589,11 +550,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Err(Error) => {
 					dev_log!(
 						"terminal",
-
 						"warn: [TerminalProvider] Failed to send process exit \
 						 notification for ID {}: {}",
 						TermIDForExit,
-
 						Error
 					);
 				},
@@ -623,9 +582,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// lingers until the next render cycle).
 			match LogSkyEmit(
 				&EnvironmentClone.ApplicationHandle,
-
 				SkyEvent::Enum::TerminalExit.AsStr(),
-
 				json!({
 					"code": ExitCode,
 					"id": TermIDForExit,
@@ -635,11 +592,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Err(Error) => {
 					dev_log!(
 						"terminal",
-
 						"warn: [TerminalProvider] sky://terminal/exit emit \
 						 failed for ID {}: {}",
 						TermIDForExit,
-
 						Error
 					);
 				},
@@ -652,9 +607,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// filters `__terminals` by id.
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"$acceptTerminalClosed".to_string(),
-
 				serde_json::json!({ "id": TermIDForExit }),
 			)
 			.await;
@@ -664,7 +617,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			self.ApplicationState.Feature.Terminals.with_active_mut(|Map| {
 				Map.insert(
 					TerminalIdentifier,
-
 					Arc::new(Mutex::new(TerminalState.clone())),
 				)
 			});
@@ -726,19 +678,15 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// invisible to the histogram.
 			match LogSkyEmit(
 				&CreateAppHandle,
-
 				SkyEvent::Enum::TerminalCreate.AsStr(),
-
 				CreatePayload.clone(),
 			) {
 				Err(Error) => {
 					dev_log!(
 						"terminal",
-
 						"warn: [TerminalProvider] sky://terminal/create emit \
 						 failed for ID {}: {}",
 						CreateTermID,
-
 						Error
 					);
 				},
@@ -776,11 +724,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] localPty:spawn OK id={} pid={:?}",
-
 			TerminalIdentifier,
-
 			TerminalState.OSProcessIdentifier
 		);
 
@@ -804,9 +749,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] Sending text to terminal ID: {}",
-
 			TerminalID
 		);
 
@@ -820,7 +763,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				})
 			})
 			.flatten()
-
 		{
 			Some(Sender) => {
 				Sender.send(Text).await.map_err(|Error| {
@@ -852,9 +794,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] Disposing terminal ID: {}",
-
 			TerminalID
 		);
 
@@ -891,16 +831,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] Showing terminal ID: {}",
-
 			TerminalID
 		);
 
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TerminalShow.AsStr(),
-
 				json!({ "id": TerminalID, "preserveFocus": PreserveFocus }),
 			)
 			.map_err(|Error| {
@@ -922,9 +859,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] Hiding terminal ID: {}",
-
 			TerminalID
 		);
 
@@ -932,9 +867,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// `LogSkyEmit` for histogram visibility.
 		LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::TerminalHide.AsStr(),
-
 			json!({ "id": TerminalID }),
 		)
 		.map_err(|Error| {
@@ -986,7 +919,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				ArgumentName:"Columns/Rows".to_string(),
 				Reason:format!(
 					"Columns and Rows must be ≥ 1 (got {}×{})",
-
 					Columns, Rows
 				),
 			});
@@ -1041,13 +973,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalProvider] Resized terminal ID {} to {}×{}",
-
 			TerminalID,
-
 			Columns,
-
 			Rows
 		);
 

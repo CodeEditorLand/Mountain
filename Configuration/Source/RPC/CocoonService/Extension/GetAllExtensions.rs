@@ -7,9 +7,9 @@
 //!   `ExtensionInfo` shape (`id`, `display_name`, `version`, `is_active: true`,
 //!   `extension_path`).
 //! - `MUST` read `identifier`, `name`, `version` and `extensionLocation`
-//!   (camelCase serialized DTO keys, with the PascalCase spellings as
-//!   fallback) from each scanned extension value and default missing fields
-//!   to the empty string.
+//!   (camelCase serialized DTO keys, with the PascalCase spellings as fallback)
+//!   from each scanned extension value and default missing fields to the empty
+//!   string.
 //! - `ExtensionLocation` is read through
 //!   `ExtensionDescriptionStateDTO::LocationOf` / `LocationURI`, so both the
 //!   camelCase serialized DTO key and the PascalCase object key resolve and
@@ -22,9 +22,7 @@
 //! - Does not drop null or malformed entries: each becomes an `ExtensionInfo`
 //!   with empty strings and `is_active: true`.
 use tonic::{Response, Status};
-
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-
 use Vine::Generated::{Empty, ExtensionInfo, GetAllExtensionsResponse};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -39,7 +37,6 @@ pub async fn Fn(
 
 	_Request:Empty,
 ) -> Result<Response<GetAllExtensionsResponse>, Status> {
-
 	let Extensions = M!(Service.Environment.GetExtensions().await |> Default);
 
 	Ok(Response::new(GetAllExtensionsResponse {

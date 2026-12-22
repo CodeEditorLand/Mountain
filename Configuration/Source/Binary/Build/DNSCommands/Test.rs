@@ -30,7 +30,6 @@ pub fn dns_test_resolution(
 
 	dns_port:State<DNSPort>,
 ) -> Result<bool, String> {
-
 	let result = dns_resolve(domain, dns_port)?;
 
 	Ok(result.succeeded)

@@ -5,8 +5,10 @@
 //! - `Fn(Method, Params, Service) -> bool`: maps a `register_*_provider` method
 //!   string to its `ProviderType` variant, registers it via
 //!   `super::Register::Fn`, and returns `true`.
-//! - `MUST` support the 29 provider method names in the
-//!   `Compositional::Lookup!` table.
+//! - `MUST` support every provider method name in the `Compositional::Lookup!`
+//!   table, plus `register_authentication_provider` and
+//!   `register_task_provider`, which build their own selector/options shape
+//!   (authentication keyed by provider id, task keyed by task type).
 //! - Refuses an unrecognised method by returning `false` without registering
 //!   (mechanism: `Compositional::Lookup!` `Fallback: return false`).
 //!
@@ -14,21 +16,121 @@
 //!
 //! - Does not validate `Params`; `Register::Fn` defaults missing fields.
 //! - Does not report registration failures: `Register::Fn` returns `()`.
+//! - Non-language providers (file system, URI handler, debug adapter, ...) are
+//!   tracked by handle with the wildcard language selector; their own selectors
+//!   are not interpreted here.
 use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::{Value, json};
 
-use serde_json::Value;
+use crate::{
+	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	RPC::CocoonService::CocoonServiceImpl,
+};
 
-use crate::RPC::CocoonService::CocoonServiceImpl;
+/// Derives a stable `u32` provider handle from a provider identifier using the
+/// same wrapping x31 byte fold as the typed auth/task handlers.
+fn HandleFor(Identifier:&str) -> u32 {
+	Identifier
+		.as_bytes()
+		.iter()
+		.fold(0u32, |Acc, Byte| Acc.wrapping_mul(31).wrapping_add(*Byte as u32))
+}
 
 /// Maps a `register_*_provider` method name to its `ProviderType` and
 /// registers it, returning whether the method was recognised.
 pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
+	// Authentication and task providers carry their identity in dedicated
+	// fields rather than `language_selector`; build the DTO the same way the
+	// typed `Auth::RegisterAuthenticationProvider` and
+	// `Task::RegisterTaskProvider` handlers do so session lookup and task
+	// dispatch find them.
+	match Method {
+		"register_authentication_provider" => {
+			let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
+
+			let Handle = HandleFor(&ID);
+
+			let DTO = ProviderRegistrationDTO {
+				ExtensionIdentifier:M!(Params
+					|> Key("extensionId")
+					|> Clone
+					|> Or_Else(|| M!(Params
+						|> Key("extension_id")
+						|> Clone))
+					|> Null),
+
+				Handle,
+
+				Options:Some(json!({
+					"label": M!(Params |> Key("label") |> Texted |> Or("") |> Genic),
+					"supportsMultipleAccounts": M!(Params
+						|> Key("supportsMultipleAccounts")
+						|> Clone
+						|> Or_Else(|| M!(Params
+							|> Key("supports_multiple_accounts")
+							|> Clone))
+						|> Or(json!(false))),
+				})),
+
+				ProviderType:ProviderType::Enum::Authentication,
+
+				Selector:json!([{ "provider": ID }]),
+
+				SideCarIdentifier:"cocoon-main".to_string(),
+			};
+
+			Service
+				.Environment
+				.ApplicationState
+				.Extension
+				.ProviderRegistration
+				.RegisterProvider(Handle, DTO);
+
+			return true;
+		},
+
+		"register_task_provider" => {
+			let TaskType =
+				M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
+
+			let Handle = HandleFor(&TaskType);
+
+			let DTO = ProviderRegistrationDTO {
+				ExtensionIdentifier:M!(Params
+					|> Key("extensionId")
+					|> Clone
+					|> Or_Else(|| M!(Params
+						|> Key("extension_id")
+						|> Clone))
+					|> Null),
+
+				Handle,
+
+				Options:Some(json!({ "type": TaskType })),
+
+				ProviderType:ProviderType::Enum::Task,
+
+				Selector:json!([{ "language": "*" }]),
+
+				SideCarIdentifier:"cocoon-main".to_string(),
+			};
+
+			Service
+				.Environment
+				.ApplicationState
+				.Extension
+				.ProviderRegistration
+				.RegisterProvider(Handle, DTO);
+
+			return true;
+		},
+
+		_ => {},
+	}
 
 	super::Register::Fn(
 		Params,
-
 		Service,
-
 		Compositional::Lookup! {
 			Match: Method,
 
@@ -90,6 +192,50 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 				"register_inline_values_provider" => ProviderType::Enum::InlineValues,
 
 				"register_inline_completion_item_provider" => ProviderType::Enum::InlineCompletion,
+
+				"register_inline_completion_provider" => ProviderType::Enum::InlineCompletion,
+
+				"register_document_range_semantic_tokens_provider" => ProviderType::Enum::DocumentRangeSemanticTokens,
+
+				"register_new_symbol_names_provider" => ProviderType::Enum::NewSymbolNames,
+
+				"register_structural_diff_provider" => ProviderType::Enum::StructuralDiff,
+
+				"register_debug_adapter" => ProviderType::Enum::DebugAdapter,
+
+				"register_debug_configuration_provider" => ProviderType::Enum::DebugConfiguration,
+
+				"register_document_drop_edit_provider" => ProviderType::Enum::DocumentDropEdit,
+
+				"register_document_paste_edit_provider" => ProviderType::Enum::DocumentPasteEdit,
+
+				"register_external_uri_opener" => ProviderType::Enum::ExternalURIOpener,
+
+				"register_file_decoration_provider" => ProviderType::Enum::FileDecoration,
+
+				"register_file_system_provider" => ProviderType::Enum::FileSystem,
+
+				"register_inline_edit_provider" => ProviderType::Enum::InlineEdit,
+
+				"register_mapped_edits_provider" => ProviderType::Enum::MappedEdits,
+
+				"register_multi_document_highlight_provider" => ProviderType::Enum::MultiDocumentHighlight,
+
+				"register_notebook_content_provider" => ProviderType::Enum::NotebookContent,
+
+				"register_notebook_serializer" => ProviderType::Enum::NotebookSerializer,
+
+				"register_remote_authority_resolver" => ProviderType::Enum::RemoteAuthorityResolver,
+
+				"register_resource_label_formatter" => ProviderType::Enum::ResourceLabelFormatter,
+
+				"register_terminal_link_provider" => ProviderType::Enum::TerminalLink,
+
+				"register_terminal_profile_provider" => ProviderType::Enum::TerminalProfile,
+
+				"register_text_document_content_provider" => ProviderType::Enum::TextDocumentContent,
+
+				"register_uri_handler" => ProviderType::Enum::URIHandler,
 			},
 
 			Fallback: return false,

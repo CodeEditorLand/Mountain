@@ -20,24 +20,19 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// Seeds Cocoon's open-document state with documents already open in the
 /// workbench.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-
 	let OpenDocs = Environment.ApplicationState.Feature.Documents.GetAll();
 
 	if !OpenDocs.is_empty() {
 		dev_log!(
 			"exthost",
-
 			"[CocoonManagement] Seeding {} open document(s) to Cocoon",
-
 			OpenDocs.len()
 		);
 
 		for Document in OpenDocs.values() {
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				SideCarID.to_string(),
-
 				"$acceptModelAdded".to_string(),
-
 				serde_json::json!({
 					"languageId": Document.LanguageIdentifier,
 					"lines": Document.Lines,

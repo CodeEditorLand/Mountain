@@ -20,7 +20,6 @@ use crate::Environment::TestProvider::TestRunStatus;
 /// optional duration, and optional error details populated on failure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Unique identifier for this test within its controller.
 	pub TestIdentifier:String,
 

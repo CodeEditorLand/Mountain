@@ -24,9 +24,7 @@
 //! Implementation detail: `ExtractFolderName` is used only by `FromPath`.
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 /// Maximum folder name length
@@ -40,7 +38,6 @@ const MaxWorkspaceFolders:usize = 100;
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkSpaceFolderStateDTO {
-
 	/// The URI of the folder.
 	#[serde(rename = "uri", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -54,7 +51,6 @@ pub struct WorkSpaceFolderStateDTO {
 }
 
 impl WorkSpaceFolderStateDTO {
-
 	/// Creates a new `WorkSpaceFolderStateDTO` with validation.
 	///
 	/// # Errors
@@ -71,7 +67,6 @@ impl WorkSpaceFolderStateDTO {
 		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-
 				MaxFolderNameLength
 			));
 		}
@@ -80,7 +75,6 @@ impl WorkSpaceFolderStateDTO {
 		if Index >= MaxWorkspaceFolders {
 			return Err(format!(
 				"Folder index {} exceeds maximum workspace folders count of {}",
-
 				Index, MaxWorkspaceFolders
 			));
 		}
@@ -97,7 +91,6 @@ impl WorkSpaceFolderStateDTO {
 		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-
 				MaxFolderNameLength
 			));
 		}
@@ -137,13 +130,11 @@ impl WorkSpaceFolderStateDTO {
 		// Check if the URI represents a directory by checking if it ends with a
 		// slash or if the file path exists and is a directory
 		let IsDirectory = URI.path().ends_with('/')
-
 			|| (URI.scheme() == "file"
 				&& URI.to_file_path().map_or(false, |p| p.is_dir()));
 
 		M!(Guard(
 			IsDirectory,
-
 			"URI does not represent a directory".to_string()
 		));
 
@@ -184,9 +175,7 @@ mod Test {
 		assert!(
 			WorkSpaceFolderStateDTO::New(
 				Url::parse("file:///workspace/project").unwrap(),
-
 				"a".repeat(257),
-
 				0
 			)
 			.is_err()
@@ -199,9 +188,7 @@ mod Test {
 		assert!(
 			WorkSpaceFolderStateDTO::New(
 				Url::parse("file:///workspace/project").unwrap(),
-
 				"project".to_string(),
-
 				100
 			)
 			.is_err()

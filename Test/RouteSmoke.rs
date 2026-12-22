@@ -203,13 +203,11 @@ fn Server_Smoke_R1_R2() {
 
 		assert!(
 			Body.contains("workbench.js"),
-
 			"GET / html must reference workbench.js"
 		);
 
 		assert!(
 			Body.contains("workbench.css"),
-
 			"GET / html must reference workbench.css"
 		);
 
@@ -225,9 +223,7 @@ fn Server_Smoke_R1_R2() {
 					.unwrap_or_else(|Error| panic!("GET {Path}: {Error}"))
 					.status()
 					.as_u16(),
-
 				200,
-
 				"GET {Path} status"
 			);
 		}
@@ -243,7 +239,6 @@ fn Server_Smoke_R1_R2() {
 			.expect("log lock")
 			.iter()
 			.any(|Line| Line.contains("Extension host agent started"))
-
 		{
 			Started = true;
 
@@ -257,7 +252,6 @@ fn Server_Smoke_R1_R2() {
 
 	assert!(
 		Started,
-
 		"server log must contain 'Extension host agent started'; log:\n{Log_Text}"
 	);
 
@@ -268,7 +262,6 @@ fn Server_Smoke_R1_R2() {
 
 #[test]
 fn Static_No_Extension_Host_Smoke_R4() {
-
 	let Route = From_Pairs(&[("LandRoute", "Static")]).expect("static route");
 
 	assert_eq!(Validate(&Route), Ok(()));
@@ -299,30 +292,23 @@ fn Static_No_Extension_Host_Smoke_R4() {
 
 	assert_eq!(
 		Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
 	assert_eq!(
 		Route::Initial_URL(
 			&Route,
-
 			"http://localhost:4000",
-
 			"",
-
 			"folder=%2Ftmp"
 		),
-
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 
 	// R4 is also reachable as Sidecar with ExtensionHost=None.
 	let Variant = From_Pairs(&[
 		("LandRoute", "Sidecar"),
-
 		("LandExtensionHost", "None"),
-
 		("LandCompile", "Static"),
 	])
 	.expect("sidecar no-ext-host variant");
@@ -336,7 +322,6 @@ fn Static_No_Extension_Host_Smoke_R4() {
 
 #[test]
 fn Headless_Smoke_R33() {
-
 	let Route =
 		From_Pairs(&[("LandRoute", "Headless")]).expect("headless route");
 
@@ -369,7 +354,6 @@ fn Headless_Smoke_R33() {
 
 /// Finds the Cocoon sidecar bootstrap entry (`Main.js`).
 fn Cocoon_Bootstrap_Paths() -> Vec<std::path::PathBuf> {
-
 	let mut Candidates = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
@@ -397,12 +381,9 @@ fn Cocoon_Bootstrap_Paths() -> Vec<std::path::PathBuf> {
 
 #[test]
 fn Sidecar_Smoke_R3() {
-
 	for (Name, Workbench_Value) in [
 		("Sidecar", Workbench::Enum::Static),
-
 		("Sky", Workbench::Enum::Sky),
-
 		("Bundled", Workbench::Enum::Bundled),
 	] {
 		let Route =
@@ -416,9 +397,7 @@ fn Sidecar_Smoke_R3() {
 
 		assert_eq!(
 			Route.ExtensionHost,
-
 			ExtensionHost::Enum::CocoonNode,
-
 			"{Name}"
 		);
 
@@ -426,9 +405,7 @@ fn Sidecar_Smoke_R3() {
 
 		assert_eq!(
 			Route.Compile,
-
 			vec!["Static".to_string(), "ExtensionHost".to_string()],
-
 			"{Name}"
 		);
 
@@ -455,9 +432,7 @@ fn Sidecar_Smoke_R3() {
 
 		assert_eq!(
 			Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
-
 			"http://localhost:4000/index.html",
-
 			"{Name}"
 		);
 	}
@@ -466,7 +441,6 @@ fn Sidecar_Smoke_R3() {
 
 	assert!(
 		Candidates.iter().any(|Path| Path.exists()),
-
 		"Cocoon bootstrap entry not found. Tried: {}. Build the Cocoon sidecar \
 		 before running the R3 smoke gate.",
 		Candidates
@@ -479,7 +453,6 @@ fn Sidecar_Smoke_R3() {
 
 #[test]
 fn IPC_Smoke_R5() {
-
 	let Route = From_Pairs(&[("LandRoute", "IPC")]).expect("ipc route");
 
 	assert_eq!(Validate(&Route), Ok(()));
@@ -510,14 +483,12 @@ fn IPC_Smoke_R5() {
 
 	assert_eq!(
 		Route::Initial_URL(&Route, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 }
 
 #[test]
 fn Embedded_Minimal_Smoke_R30_R31() {
-
 	let Embedded =
 		From_Pairs(&[("LandRoute", "Embedded")]).expect("embedded route");
 
@@ -533,7 +504,6 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 
 	assert_eq!(
 		Embedded.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
@@ -551,9 +521,7 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 
 	assert_eq!(
 		Route::Initial_URL(&Embedded, "http://localhost:4000", "", ""),
-
 		"",
-
 		"R30 uses WebviewUrl::App"
 	);
 
@@ -586,7 +554,6 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 
 	assert_eq!(
 		Route::Initial_URL(&Minimal, "http://localhost:4000", "", ""),
-
 		""
 	);
 
@@ -611,9 +578,7 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 			&std::fs::read_to_string(Root.join("tauri.conf.prod.json"))
 				.expect("tauri.conf.prod.json"),
 		)["build"]["frontendDist"],
-
 		serde_json::json!("../Sky/Target"),
-
 		"embedded host must point frontendDist at ../Sky/Target"
 	);
 
@@ -622,16 +587,13 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 			&std::fs::read_to_string(Root.join("tauri.conf.json"))
 				.expect("tauri.conf.json"),
 		)["build"]["frontendDist"],
-
 		serde_json::Value::Null,
-
 		"dev config keeps frontendDist null (Maintain patches it per host)"
 	);
 }
 
 #[test]
 fn Grove_Smoke_R6_R18() {
-
 	let R6 = From_Pairs(&[("LandRoute", "Grove")]).expect("grove route");
 
 	assert_eq!(Validate(&R6), Ok(()));
@@ -646,13 +608,11 @@ fn Grove_Smoke_R6_R18() {
 
 	assert_eq!(
 		R6.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
 	assert!(
 		!Route::Spawns_Cocoon(&R6),
-
 		"R6 uses the Grove WASM host, not the Cocoon node sidecar"
 	);
 
@@ -666,7 +626,6 @@ fn Grove_Smoke_R6_R18() {
 
 	assert_eq!(
 		Route::Initial_URL(&R6, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
@@ -685,7 +644,6 @@ fn Grove_Smoke_R6_R18() {
 
 	assert_eq!(
 		R18.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
@@ -695,7 +653,6 @@ fn Grove_Smoke_R6_R18() {
 
 	assert!(
 		!Route::Opens_Window(&R18),
-
 		"Browser shell never builds a Tauri window"
 	);
 
@@ -704,7 +661,6 @@ fn Grove_Smoke_R6_R18() {
 
 /// Finds a file under Rest's compiled tree (`Rest/Target/Microsoft/VSCode`).
 fn Rest_File(Relative:&str) -> Option<std::path::PathBuf> {
-
 	let mut Roots:Vec<std::path::PathBuf> = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
@@ -726,7 +682,6 @@ fn Rest_File(Relative:&str) -> Option<std::path::PathBuf> {
 
 #[test]
 fn Worker_Smoke_R10() {
-
 	let R10 = From_Pairs(&[("LandRoute", "Worker")]).expect("worker route");
 
 	assert_eq!(Validate(&R10), Ok(()));
@@ -741,13 +696,11 @@ fn Worker_Smoke_R10() {
 
 	assert_eq!(
 		R10.Compile,
-
 		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
 	);
 
 	assert!(
 		!Route::Spawns_Cocoon(&R10),
-
 		"R10 has no Node sidecar; the WebWorker extension host runs in \
 		 extensionHostWorker.js"
 	);
@@ -762,7 +715,6 @@ fn Worker_Smoke_R10() {
 
 	assert_eq!(
 		Route::Initial_URL(&R10, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
@@ -771,7 +723,6 @@ fn Worker_Smoke_R10() {
 	assert!(
 		Rest_File("out/vs/workbench/api/worker/extensionHostWorker.js")
 			.is_some(),
-
 		"Rest compiled tree is missing \
 		 out/vs/workbench/api/worker/extensionHostWorker.js (R10 WebWorker host)"
 	);
@@ -779,7 +730,6 @@ fn Worker_Smoke_R10() {
 
 #[test]
 fn Remote_Smoke_R12_R20() {
-
 	let Remote = From_Pairs(&[("LandRoute", "Remote")]).expect("remote route");
 
 	assert_eq!(Validate(&Remote), Ok(()));
@@ -796,7 +746,6 @@ fn Remote_Smoke_R12_R20() {
 
 	assert!(
 		!Route::Spawns_Cocoon(&Remote),
-
 		"R12/R20 uses the remote server extension host, not local Cocoon"
 	);
 
@@ -815,68 +764,50 @@ fn Remote_Smoke_R12_R20() {
 	assert_eq!(
 		Initial_URL_With(
 			&Remote,
-
 			"http://localhost:4000",
-
 			"",
-
 			"https://remote.example/",
-
 			""
 		),
-
 		"https://remote.example/"
 	);
 
 	assert_eq!(
 		Initial_URL_With(
 			&Remote,
-
 			"http://localhost:4000",
-
 			"",
-
 			"https://remote.example/",
-
 			"folder=%2Fw"
 		),
-
 		"https://remote.example/?folder=%2Fw"
 	);
 
 	assert_eq!(
 		Initial_URL_With(
 			&Remote,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:9000/",
-
 			"",
-
 			""
 		),
-
 		"http://127.0.0.1:9000/"
 	);
 
 	assert_eq!(
 		Initial_URL_With(&Remote, "http://localhost:4000", "", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
 	// The remote server entry (`serve.js`) must exist in the Rest tree.
 	assert!(
 		Rest_File("serve.js").is_some(),
-
 		"Rest tree is missing serve.js (R12/R20 remote server)"
 	);
 }
 
 #[test]
 fn WorkerBrowser_Smoke_R23_R40() {
-
 	let R23 = From_Pairs(&[("LandRoute", "WorkerBrowser")])
 		.expect("worker browser route");
 
@@ -892,13 +823,11 @@ fn WorkerBrowser_Smoke_R23_R40() {
 
 	assert_eq!(
 		R23.Compile,
-
 		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
 	);
 
 	assert!(
 		!Route::Spawns_Cocoon(&R23),
-
 		"R23/R40 has no Node sidecar (offline/PWA browser workbench)"
 	);
 
@@ -906,7 +835,6 @@ fn WorkerBrowser_Smoke_R23_R40() {
 
 	assert!(
 		!Route::Opens_Window(&R23),
-
 		"Browser shell never builds a Tauri window"
 	);
 
@@ -914,14 +842,12 @@ fn WorkerBrowser_Smoke_R23_R40() {
 
 	assert_eq!(
 		Route::Initial_URL(&R23, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 }
 
 #[test]
 fn HeadlessWorker_Smoke_R34() {
-
 	let R34 = From_Pairs(&[("LandRoute", "HeadlessWorker")])
 		.expect("headless worker route");
 
@@ -937,13 +863,11 @@ fn HeadlessWorker_Smoke_R34() {
 
 	assert_eq!(
 		R34.Compile,
-
 		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
 	);
 
 	assert!(
 		!Route::Spawns_Cocoon(&R34),
-
 		"R34 runs the WebWorker extension host, not Cocoon"
 	);
 
@@ -962,7 +886,6 @@ fn HeadlessWorker_Smoke_R34() {
 
 #[test]
 fn Electron_Smoke_R7() {
-
 	let R7 = From_Pairs(&[("LandRoute", "Electron")]).expect("electron route");
 
 	assert_eq!(Validate(&R7), Ok(()));
@@ -985,7 +908,6 @@ fn Electron_Smoke_R7() {
 
 	assert!(
 		!Route::Opens_Window(&R7),
-
 		"legacy Electron shell is not a Tauri window"
 	);
 

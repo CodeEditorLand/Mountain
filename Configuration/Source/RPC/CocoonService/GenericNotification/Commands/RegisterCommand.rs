@@ -13,20 +13,17 @@
 //! - Does not report registration failures: errors are logged at warn and the
 //!   function returns `()`.
 use serde_json::Value;
-
 use Common::Command::{Executor, Executor::Trait as _};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Registers a command from notification parameters, logging any failure.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 
 	match Environment
 		.RegisterCommand(
 			M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic),
-
 			CommandID.clone(),
 		)
 		.await
@@ -36,11 +33,9 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] notification: registerCommand '{}' \
 				 failed: {:?}",
 				CommandID,
-
 				Error
 			)
 		},

@@ -15,11 +15,8 @@
 //!
 //! - Cancellation and `Ok(None)` return an empty markdown string and no range.
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::Registry::Trait as _;
-
 use Vine::Generated::{
 	Position,
 	ProvideHoverRequest,
@@ -40,7 +37,6 @@ pub async fn Fn(
 
 	Request:ProvideHoverRequest,
 ) -> Result<Response<ProvideHoverResponse>, Status> {
-
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
 	let Position_ = Request.position.as_ref();
@@ -51,15 +47,10 @@ pub async fn Fn(
 
 	dev_log!(
 		"provider",
-
 		"ProvideHover entry handle={} uri={} line={} char={}",
-
 		Request.provider_handle,
-
 		URI,
-
 		Line,
-
 		Character
 	);
 
@@ -67,7 +58,6 @@ pub async fn Fn(
 		Url::parse(URI).map_err(|E| {
 			Status::invalid_argument(format!("Invalid URI: {}", E))
 		})?,
-
 		Common::LanguageFeature::DTO::Position::Struct {
 			Column:Character,
 
@@ -77,9 +67,7 @@ pub async fn Fn(
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideHover", Forward).await,
-
 		Outcome,
-
 		{
 			return Ok(Response::new(ProvideHoverResponse {
 				markdown:String::new(),
@@ -112,13 +100,9 @@ pub async fn Fn(
 
 			dev_log!(
 				"provider",
-
 				"ProvideHover result handle={} contents_len={} hasRange={}",
-
 				Request.provider_handle,
-
 				Markdown.len(),
-
 				RangeOption.is_some()
 			);
 
@@ -131,9 +115,7 @@ pub async fn Fn(
 		Ok(None) => {
 			dev_log!(
 				"provider",
-
 				"ProvideHover result handle={} (no provider)",
-
 				Request.provider_handle
 			);
 
@@ -146,11 +128,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"provider",
-
 				"warn: ProvideHover failed handle={} err={}",
-
 				Request.provider_handle,
-
 				Error
 			);
 

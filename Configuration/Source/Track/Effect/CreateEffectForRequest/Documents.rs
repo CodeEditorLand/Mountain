@@ -20,7 +20,6 @@
 
 /// Returns `true` when `MethodName` is `Document.Save` or `Document.SaveAs`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Documents").contains(&MethodName)
 }
 
@@ -31,11 +30,8 @@ use Common::{
 	Document::Provider::Trait as _,
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use url::Url;
 
 use crate::Track::Effect::{
@@ -46,7 +42,6 @@ use crate::Track::Effect::{
 /// Converts a URI-shaped JSON value (a string, `{ external }`, `{ value }` or
 /// a serialized UriComponents object) into a URI string.
 fn UriString(Value_:&Value) -> String {
-
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 
@@ -100,7 +95,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Document.Save" => {
 			effect!(run_time, {
@@ -168,7 +162,7 @@ pub fn CreateEffect<R:Runtime>(
 				if uri_str.is_empty() {
 					return Err(
 						"trySaveDocument: empty URI (resource not found)"
-							.to_string()
+							.to_string(),
 					);
 				}
 
@@ -206,10 +200,8 @@ pub fn CreateEffect<R:Runtime>(
 				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let Options = Parameters
-					.get(0)
-					.cloned()
-					.unwrap_or_else(|| json!({}));
+				let Options =
+					Parameters.get(0).cloned().unwrap_or_else(|| json!({}));
 
 				let Language = Options
 					.get("language")

@@ -24,7 +24,6 @@ use serde::Serialize;
 /// Request/error counters and running average latency for one service.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
-
 	/// Total requests recorded.
 	pub RequestCount:u64,
 
@@ -40,7 +39,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Build a zeroed performance snapshot.
 	pub fn new() -> Self {
 		Self {
@@ -64,7 +62,6 @@ impl Struct {
 			self.AverageResponseTimeMs = (self.AverageResponseTimeMs
 				* (self.RequestCount - 1) as f64
 				+ ResponseTimeMs)
-
 				/ self.RequestCount as f64;
 		}
 
@@ -89,7 +86,6 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	/// Equivalent to `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

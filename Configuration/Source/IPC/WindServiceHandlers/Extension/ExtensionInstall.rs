@@ -31,7 +31,6 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 use crate::{
@@ -52,7 +51,6 @@ use crate::{
 /// `publisher.name` string or an object with `id` (or `identifier.id`) and
 /// `version`. Returns `None` for a local path, a `file:` URI or a `.vsix`.
 fn Gallery_Target(Args:&[Value]) -> Option<(String, String)> {
-
 	let First = Args.first()?;
 
 	let (Identifier, Version) = match First {
@@ -83,17 +81,11 @@ fn Gallery_Target(Args:&[Value]) -> Option<(String, String)> {
 	};
 
 	if Identifier.is_empty()
-
 		|| !Identifier.contains('.')
-
 		|| Identifier.contains('/')
-
 		|| Identifier.contains('\\')
-
 		|| Identifier.ends_with(".vsix")
-
 		|| std::path::Path::new(&Identifier).exists()
-
 	{
 		return None;
 	}
@@ -115,7 +107,6 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let LocalVSIX = VSIXPathFromArgs(&Args).filter(|Path| {
@@ -134,14 +125,12 @@ pub async fn Fn(
 						None => {
 							dev_log!(
 								"extensions",
-
 								"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
 							);
 
 							otel_span!(
 								"extensions:install:noop-missing-arg",
-
 								OTELStart
 							);
 						},
@@ -149,15 +138,12 @@ pub async fn Fn(
 						Some(Path) => {
 							dev_log!(
 								"extensions",
-
 								"extensions:install no-op: {} is not a .vsix",
-
 								Path.display()
 							);
 
 							otel_span!(
 								"extensions:install:noop-not-vsix",
-
 								OTELStart
 							);
 						},
@@ -171,11 +157,8 @@ pub async fn Fn(
 
 			dev_log!(
 				"extensions",
-
 				"extensions:install gallery: {} @ {}",
-
 				Identifier,
-
 				match Version.is_empty() {
 					true => "latest",
 
@@ -185,7 +168,6 @@ pub async fn Fn(
 
 			let URI = crate::ExtensionManagement::Gallery::Download(
 				&Identifier,
-
 				&Version,
 			)
 			.await?;
@@ -226,7 +208,6 @@ pub async fn Fn(
 
 	match ApplicationHandle.emit(
 		"sky://extensions/installed",
-
 		json!({
 			"identifier": Outcome.Identifier,
 			"location": crate::IPC::URIComponents::FromFilePath::URL(
@@ -238,9 +219,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/installed: {}",
-
 				Error
 			);
 		},
@@ -250,24 +229,17 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"extensions:install succeeded: {} v{} at {}",
-
 		Outcome.Identifier,
-
 		Outcome.Version,
-
 		Outcome.InstalledAt.display()
 	);
 
 	otel_span!(
 		"extensions:install:ok",
-
 		OTELStart,
-
 		&[
 			("extension.identifier", Outcome.Identifier.as_str()),
-
 			("extension.version", Outcome.Version.as_str()),
 		]
 	);

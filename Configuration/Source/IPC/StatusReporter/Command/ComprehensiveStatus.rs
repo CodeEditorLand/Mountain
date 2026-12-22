@@ -38,7 +38,6 @@ use crate::{
 pub async fn mountain_get_comprehensive_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<ComprehensiveStatusReport, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_comprehensive_status");
 
 	match app_handle.try_state::<Reporter>() {

@@ -16,7 +16,6 @@ use super::Struct;
 
 /// Returns a second handle over the same shared reporter state.
 pub(crate) fn Fn(Reporter:&Struct) -> Struct {
-
 	Struct {
 		discovered_services:Reporter.discovered_services.clone(),
 

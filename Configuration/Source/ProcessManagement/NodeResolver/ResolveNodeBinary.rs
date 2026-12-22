@@ -37,7 +37,6 @@ static Resolved:OnceLock<ResolvedNode::Struct> = OnceLock::new();
 
 /// Returns the cached Node resolution, resolving and caching it on first call.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
-
 	match Resolved.get() {
 		Some(Cached) => {
 			return Cached.clone();
@@ -52,13 +51,9 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		Some(Reported) => {
 			dev_log!(
 				"cocoon",
-
 				"[NodeResolver] Using: {} (source={}, version={})",
-
 				Found.Path.display(),
-
 				Found.Source.AsLabel(),
-
 				Reported
 			);
 
@@ -68,11 +63,8 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		None => {
 			dev_log!(
 				"cocoon",
-
 				"[NodeResolver] Using: {} (source={}, version=unknown)",
-
 				Found.Path.display(),
-
 				Found.Source.AsLabel()
 			);
 		},

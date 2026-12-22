@@ -26,11 +26,8 @@
 //!   `Flagged` + `Or`).
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -43,7 +40,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Positional = Params.is_array();
 
 	let URI = match Positional {
@@ -53,18 +49,22 @@ pub fn Fn(
 	};
 
 	let ViewColumn = match Positional {
-		true => super::super::Parameters::At(&Params, "viewColumn", 1)
-			.and_then(|Options| Options.get("viewColumn"))
-			.and_then(Value::as_i64),
+		true => {
+			super::super::Parameters::At(&Params, "viewColumn", 1)
+				.and_then(|Options| Options.get("viewColumn"))
+				.and_then(Value::as_i64)
+		},
 
 		false => M!(Params |> Key("viewColumn") |> Signed |> Map(|N| N + 2)),
 	};
 
 	let PreserveFocus = match Positional {
-		true => super::super::Parameters::At(&Params, "preserveFocus", 1)
-			.and_then(|Options| Options.get("preserveFocus"))
-			.and_then(Value::as_bool)
-			.unwrap_or(false),
+		true => {
+			super::super::Parameters::At(&Params, "preserveFocus", 1)
+				.and_then(|Options| Options.get("preserveFocus"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false)
+		},
 
 		false => M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)),
 	};

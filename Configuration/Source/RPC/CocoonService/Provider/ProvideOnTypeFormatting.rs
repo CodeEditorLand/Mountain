@@ -18,13 +18,9 @@
 //!   default empty response.
 //! - Formatting options are fixed and ignore any client-provided options.
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
-
 use Vine::Generated::{
 	ProvideOnTypeFormattingRequest,
 	ProvideOnTypeFormattingResponse,
@@ -43,7 +39,6 @@ pub async fn Fn(
 
 	Request:ProvideOnTypeFormattingRequest,
 ) -> Result<Response<ProvideOnTypeFormattingResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing on-type formatting");
 
 	let DocumentURI = Url::parse(
@@ -55,15 +50,12 @@ pub async fn Fn(
 
 	let Forward = Service.Environment.ProvideOnTypeFormattingEdits(
 		DocumentURI,
-
 		Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 
 			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 		},
-
 		Request.character,
-
 		json!({ "insertSpaces": true, "tabSize": 4 }),
 	);
 
@@ -86,7 +78,6 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(Status::internal(format!(
 				"On-type formatting failed: {}",
-
 				Error
 			)))
 		},

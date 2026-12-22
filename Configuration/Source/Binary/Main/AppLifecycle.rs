@@ -106,7 +106,6 @@ pub fn AppLifecycleSetup(
 
 	app_state:Arc<ApplicationState>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Prelude::Fn(&localhost_url, &Route);
 
 	let app_handle_for_setup = app_handle.clone();

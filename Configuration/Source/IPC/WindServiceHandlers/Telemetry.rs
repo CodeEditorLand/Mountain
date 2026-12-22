@@ -32,14 +32,11 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"telemetryAppender:log" => {
 			dev_log!(
 				"telemetry",
-
 				"[Telemetry] log {}",
-
 				Arguments
 					.first()
 					.map(|Each| Each.to_string())
@@ -66,16 +63,12 @@ pub fn Route(
 
 			dev_log!(
 				"telemetry",
-
 				"[Telemetry] {} {} {}",
-
 				Command.trim_start_matches("customEndpointTelemetry:"),
-
 				Arguments
 					.first()
 					.and_then(Value::as_str)
 					.unwrap_or("<unnamed>"),
-
 				Data
 			);
 
@@ -109,7 +102,6 @@ mod Test {
 		assert!(
 			Route(
 				"customEndpointTelemetry:publicLog",
-
 				&[json!("name"), json!({ "k": 1 })]
 			)
 			.expect("public arm")

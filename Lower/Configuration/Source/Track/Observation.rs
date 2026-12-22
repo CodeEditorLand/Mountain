@@ -43,7 +43,6 @@ pub fn Fn(
 
 	Upstream:Option<&Path>,
 ) -> Result<String, String> {
-
 	let Input = Model
 		.Input
 		.iter()
@@ -126,7 +125,6 @@ pub fn Fn(
 		match Capability
 			.as_ref()
 			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire))
-
 		{
 			Some(Found) => {
 				Row["Semantic"] = json!(Found.API);
@@ -560,7 +558,6 @@ pub fn Fn(
 
 /// The SHA-256 of one file's contents, lowercase hex.
 fn Digest(Bytes:&[u8]) -> String {
-
 	use sha2::{Digest as _, Sha256};
 
 	let mut Hasher = Sha256::new();

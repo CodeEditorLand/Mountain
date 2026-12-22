@@ -17,14 +17,12 @@ pub struct Struct;
 
 #[cfg(feature = "scm-support")]
 impl Struct {
-
 	/// Creates a new SCM handle.
 	pub fn new() -> Self { Struct }
 }
 
 #[cfg(feature = "scm-support")]
 impl Default for Struct {
-
 	/// Returns an SCM handle.
 	fn default() -> Self { Self::new() }
 }

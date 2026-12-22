@@ -40,17 +40,11 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::Matcher;
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -59,17 +53,12 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::dev_log;
 
 // Still pending: regex capture groups. Implemented below: cancellation,
@@ -83,7 +72,6 @@ use crate::dev_log;
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 struct TextSearchQuery {
-
 	/// The user's typed query.
 	pattern:String,
 
@@ -120,9 +108,7 @@ struct TextSearchQuery {
 fn DeGlobList<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
 where
 	D: serde::Deserializer<'de>, {
-
 	use serde::de::Error as _;
-
 	use serde_json::Value;
 
 	match Option::<Value>::deserialize(Deserializer)? {
@@ -145,7 +131,6 @@ where
 		Some(Other) => {
 			Err(D::Error::custom(format!(
 				"expected string or string[]; got {}",
-
 				Other
 			)))
 		},
@@ -158,7 +143,6 @@ where
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 struct TextSearchOptions {
-
 	/// Glob patterns to include (e.g. `"**/*.ts"` or `["**/*.ts"]`). If
 	/// absent, all files are searched. VS Code sends a single string or an
 	/// array; both forms are accepted via `DeGlobList`.
@@ -223,7 +207,6 @@ struct TextSearchOptions {
 
 /// Resolve one `folders` entry (`file://` URI or absolute path) to a path.
 fn Folder_Path(Text:&str) -> Option<PathBuf> {
-
 	match url::Url::parse(Text) {
 		Ok(Url) => Url.to_file_path().ok(),
 
@@ -252,7 +235,6 @@ fn Folder_Path(Text:&str) -> Option<PathBuf> {
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct ColumnRange {
-
 	/// 0-based UTF-8 character offset where the match starts.
 	start:u64,
 
@@ -265,7 +247,6 @@ struct ColumnRange {
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct TextMatch {
-
 	/// Matching line text, trimmed of its newline and capped at 512 bytes.
 	preview:String,
 
@@ -295,7 +276,6 @@ struct TextMatch {
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct FileMatch {
-
 	/// URI of the matched file.
 	resource:String,
 
@@ -312,7 +292,6 @@ struct FileMatch {
 /// never move because `Files` only grows during a search.
 #[derive(Default)]
 struct SearchResults {
-
 	/// Matched files in merge-completion order.
 	Files:Vec<FileMatch>,
 
@@ -323,7 +302,6 @@ struct SearchResults {
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.
 struct PerFileSink {
-
 	/// Path of the file being searched.
 	path:PathBuf,
 
@@ -356,7 +334,6 @@ struct PerFileSink {
 }
 
 impl Sink for PerFileSink {
-
 	type Error = io::Error;
 
 	/// Records one matching line with its preview, line number and column
@@ -449,7 +426,6 @@ impl Sink for PerFileSink {
 		let SearchBytes = &LineBytes[..SafeCap];
 
 		while StartByte <= SearchBytes.len()
-
 			&& Columns.len() < MaxColumnsPerLine
 		{
 			match self.matcher.find_at(SearchBytes, StartByte) {
@@ -562,7 +538,6 @@ impl Sink for PerFileSink {
 			.map_err(|_| {
 				io::Error::new(
 					io::ErrorKind::InvalidInput,
-
 					"Could not convert path to URL",
 				)
 			})?
@@ -596,7 +571,6 @@ impl Sink for PerFileSink {
 
 #[async_trait]
 impl Search::Trait for MountainEnvironment {
-
 	/// Runs a text search over the open workspace folders and returns the
 	/// matching files as a JSON array of `FileMatch` objects.
 	///
@@ -618,9 +592,7 @@ impl Search::Trait for MountainEnvironment {
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] Performing text search for: {:?}",
-
 			Query
 		);
 
@@ -698,7 +670,6 @@ impl Search::Trait for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"search",
-
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
@@ -772,7 +743,6 @@ impl Search::Trait for MountainEnvironment {
 						if !Batch.is_empty() {
 							let _ = Handle.emit(
 								"sky://search/progress",
-
 								json!({ "clientId": ClientID, "files": Batch }),
 							);
 						}
@@ -798,7 +768,6 @@ impl Search::Trait for MountainEnvironment {
 					if !Batch.is_empty() {
 						let _ = Handle.emit(
 							"sky://search/progress",
-
 							json!({ "clientId": ClientID, "files": Batch }),
 						);
 					}
@@ -864,7 +833,6 @@ impl Search::Trait for MountainEnvironment {
 
 							let Deadline = TimeoutMs.map(|Ms| {
 								std::time::Instant::now()
-
 									+ std::time::Duration::from_millis(Ms)
 							});
 
@@ -892,7 +860,6 @@ impl Search::Trait for MountainEnvironment {
 										.unwrap_or_else(|e| e.into_inner())
 										.Files
 										.len()
-
 										>= WalkCap
 									{
 										return ignore::WalkState::Quit;
@@ -904,7 +871,6 @@ impl Search::Trait for MountainEnvironment {
 										if Entry
 											.file_type()
 											.map_or(false, |ft| ft.is_file())
-
 										{
 											let EntryPath = Entry.path();
 
@@ -923,7 +889,6 @@ impl Search::Trait for MountainEnvironment {
 											// include.
 
 											if !ExcludePatterns.is_empty()
-
 												&& ExcludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
 												) {
@@ -942,7 +907,6 @@ impl Search::Trait for MountainEnvironment {
 											if let Some(Cap) = MaxFileSize {
 												if let Ok(Meta) =
 													Entry.metadata()
-
 												{
 													if Meta.len() > Cap {
 														return ignore::WalkState::Continue;
@@ -967,11 +931,9 @@ impl Search::Trait for MountainEnvironment {
 												Err(Error) => {
 													dev_log!(
 														"search",
-
 														"warn: [SearchProvider] Error \
 														 searching path {}: {}",
 														EntryPath.display(),
-
 														Error
 													);
 												},
@@ -996,9 +958,7 @@ impl Search::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"search",
-
 					"warn: [SearchProvider] search walk task failed: {}",
-
 					Error
 				);
 			},
@@ -1026,13 +986,10 @@ impl Search::Trait for MountainEnvironment {
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] returned {} files / {} line-matches for \
 			 pattern={:?}",
 			FinalMatches.len(),
-
 			TotalLineMatches,
-
 			Query.pattern
 		);
 

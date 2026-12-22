@@ -17,11 +17,8 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
-
 use Vine::Generated::{
 	ProvideSelectionRangesRequest,
 	ProvideSelectionRangesResponse,
@@ -41,7 +38,6 @@ pub async fn Fn(
 
 	Request:ProvideSelectionRangesRequest,
 ) -> Result<Response<ProvideSelectionRangesResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing selection ranges");
 
 	let Forward = Service.Environment.ProvideSelectionRanges(
@@ -49,7 +45,6 @@ pub async fn Fn(
 			Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 		)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
-
 		{
 			let Eliminated:Vec<Position::Struct> = Request
 				.positions
@@ -65,9 +60,7 @@ pub async fn Fn(
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideSelectionRanges", Forward).await,
-
 		Outcome,
-
 		{
 			return Ok(
 				Response::new(ProvideSelectionRangesResponse::default()),

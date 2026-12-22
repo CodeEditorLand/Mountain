@@ -21,9 +21,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Prepares the type-hierarchy root item at the given position through
@@ -39,19 +37,13 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::Forward::Request_Method(
 		Environment,
-
 		ProviderType::Enum::TypeHierarchy,
-
 		&document_uri,
-
 		"$prepareTypeHierarchyItems",
-
 		vec![
 			json!({ "$mid": 1, "external": document_uri.to_string() }),
-
 			json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber }),
 		],
 	)

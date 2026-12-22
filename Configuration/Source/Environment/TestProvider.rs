@@ -58,17 +58,12 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use uuid::Uuid;
 
 use super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
@@ -77,7 +72,6 @@ use crate::{
 
 #[async_trait]
 impl Testing::Trait for MountainEnvironment {
-
 	/// Registers a test controller owned by `cocoon-main` and emits
 	/// `TestRegistered`.
 	///
@@ -93,11 +87,8 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Registering test controller '{}' with label '{}'",
-
 			ControllerID,
-
 			Label
 		);
 
@@ -112,7 +103,6 @@ impl Testing::Trait for MountainEnvironment {
 
 			SupportedTestTypes:vec![
 				"unit".to_string(),
-
 				"integration".to_string(),
 			],
 		};
@@ -126,14 +116,12 @@ impl Testing::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestRegistered.AsStr(),
-
 				json!({ "ControllerIdentifier": ControllerID }),
 			)
 			.map_err(|Error| {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit test registration event: {}",
-
 						Error
 					),
 				}
@@ -141,9 +129,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Test controller '{}' registered successfully",
-
 			ControllerID
 		);
 
@@ -168,11 +154,8 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Running tests for controller '{}': {:?}",
-
 			ControllerIdentifier,
-
 			TestRunRequest
 		);
 
@@ -225,11 +208,8 @@ impl Testing::Trait for MountainEnvironment {
 			Some(SideCarIdentifier) => {
 				Self::RunProxiedTests(
 					self,
-
 					SideCarIdentifier,
-
 					&RunIdentifier,
-
 					TestRunRequest,
 				)
 				.await?;
@@ -238,7 +218,6 @@ impl Testing::Trait for MountainEnvironment {
 			None => {
 				dev_log!(
 					"extensions",
-
 					"warn: [TestProvider] Native test controllers not yet \
 					 implemented for '{}'",
 					ControllerIdentifier
@@ -246,9 +225,7 @@ impl Testing::Trait for MountainEnvironment {
 
 				let _ = Self::UpdateRunStatus(
 					self,
-
 					&RunIdentifier,
-
 					TestRunStatus::Enum::Skipped,
 				)
 				.await;
@@ -260,7 +237,6 @@ impl Testing::Trait for MountainEnvironment {
 }
 
 impl MountainEnvironment {
-
 	/// Runs a registered test run through the sidecar and stores its results.
 	///
 	/// # Errors
@@ -278,19 +254,14 @@ impl MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Running proxied tests for run '{}' on sidecar '{}'",
-
 			RunIdentifier,
-
 			SideCarIdentifier
 		);
 
 		let _ = Self::UpdateRunStatus(
 			self,
-
 			RunIdentifier,
-
 			TestRunStatus::Enum::Running,
 		)
 		.await;
@@ -305,13 +276,9 @@ impl MountainEnvironment {
 
 		match ProxyCocoon(
 			&run_time,
-
 			Target::Enum::ExtHostTesting,
-
 			"runTests",
-
 			RPCParams,
-
 			300000,
 		)
 		.await
@@ -323,9 +290,7 @@ impl MountainEnvironment {
 					Ok(Results) => {
 						let _ = Self::StoreTestResults(
 							self,
-
 							RunIdentifier,
-
 							Results,
 						)
 						.await;
@@ -335,20 +300,16 @@ impl MountainEnvironment {
 
 						let _ = Self::UpdateRunStatus(
 							self,
-
 							RunIdentifier,
-
 							FinalStatus,
 						)
 						.await;
 
 						dev_log!(
 							"extensions",
-
 							"[TestProvider] Test run '{}' completed with \
 							 status {:?}",
 							RunIdentifier,
-
 							FinalStatus
 						);
 					},
@@ -356,7 +317,6 @@ impl MountainEnvironment {
 					Err(_) => {
 						dev_log!(
 							"extensions",
-
 							"error: [TestProvider] Failed to parse test \
 							 results for run '{}'",
 							RunIdentifier
@@ -364,9 +324,7 @@ impl MountainEnvironment {
 
 						let _ = Self::UpdateRunStatus(
 							self,
-
 							RunIdentifier,
-
 							TestRunStatus::Enum::Errored,
 						)
 						.await;
@@ -379,17 +337,13 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
-
 					"error: [TestProvider] Failed to run tests: {}",
-
 					Error
 				);
 
 				let _ = Self::UpdateRunStatus(
 					self,
-
 					RunIdentifier,
-
 					TestRunStatus::Enum::Errored,
 				)
 				.await;
@@ -423,14 +377,12 @@ impl MountainEnvironment {
 				self.ApplicationHandle
 					.emit(
 						SkyEvent::Enum::TestRunStatusChanged.AsStr(),
-
 						json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 					)
 					.map_err(|Error| {
 						Error_Common::Enum::IPCError {
 							Description:format!(
 								"Failed to emit test status change event: {}",
-
 								Error
 							),
 						}
@@ -505,7 +457,6 @@ impl MountainEnvironment {
 						.Results
 						.values()
 						.any(|R| R.Status == TestRunStatus::Enum::Errored)
-
 					{
 						TestRunStatus::Enum::Errored
 					} else if HasFailed {

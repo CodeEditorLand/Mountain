@@ -25,13 +25,10 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::{
 	ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO,
 	IPC::SkyEmit::LogSkyEmit,
@@ -45,7 +42,6 @@ use crate::{
 // `severity`, or `minSeverity`, keeps markers at or below that level).
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
-
 	/// Sets or updates diagnostics for multiple resources from a specific
 	/// owner. Empty marker arrays or `None` clear diagnostics for that URI.
 	async fn SetDiagnostics(
@@ -57,9 +53,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticProvider] Setting diagnostics for owner: {}",
-
 			Owner
 		);
 
@@ -69,7 +63,6 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 					ArgumentName:"EntriesDTOValue".to_string(),
 					Reason:format!(
 						"Failed to deserialize diagnostic entries: {}",
-
 						Error
 					),
 				}
@@ -104,11 +97,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [DiagnosticProvider] skipping diagnostic entry \
 						 with bad URI: {} (raw={:?})",
 						Error,
-
 						URIComponentsValue
 					);
 
@@ -120,7 +111,6 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				true => {
 					dev_log!(
 						"extensions",
-
 						"warn: [DiagnosticProvider] skipping diagnostic entry \
 						 with empty URI string"
 					);
@@ -191,15 +181,12 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// invisible.
 		match LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::DiagnosticsChanged.AsStr(),
-
 			EventPayload,
 		) {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
-
 					"error: [DiagnosticProvider] Failed to emit \
 					 'diagnostics_changed': {}",
 					Error
@@ -211,9 +198,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticProvider] Emitted diagnostics changed for {} URI(s)",
-
 			ChangedURIKeys.len()
 		);
 
@@ -228,9 +213,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticProvider] Clearing all diagnostics for owner: {}",
-
 			Owner
 		);
 
@@ -250,11 +233,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		if !ChangedURIKeys.is_empty() {
 			dev_log!(
 				"extensions",
-
 				"[DiagnosticProvider] Cleared {} diagnostics across {} URI(s)",
-
 				ClearedCount,
-
 				ChangedURIKeys.len()
 			);
 
@@ -275,15 +255,12 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			match LogSkyEmit(
 				&self.ApplicationHandle,
-
 				SkyEvent::Enum::DiagnosticsChanged.AsStr(),
-
 				EventPayload,
 			) {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-
 						"error: [DiagnosticProvider] Failed to emit \
 						 'diagnostics_changed' on clear: {}",
 						Error
@@ -308,9 +285,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticProvider] Getting all diagnostics with filter: {:?}",
-
 			ResourceURIFilterOption
 		);
 
@@ -345,7 +320,6 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let Snapshot:Vec<
 			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
-
 		> = self
 			.ApplicationState
 			.Feature
@@ -357,9 +331,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let mut ResultMap:std::collections::HashMap<
 			String,
-
 			Vec<MarkerDataDTO>,
-
 		> = std::collections::HashMap::new();
 
 		let Keep = |Markers:&Vec<MarkerDataDTO>| -> Vec<MarkerDataDTO> {
@@ -415,9 +387,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticProvider] Returning {} diagnostic collection(s)",
-
 			ResultList.len()
 		);
 

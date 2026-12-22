@@ -43,7 +43,6 @@ pub const MATCH:&str = "exact";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:76 CreateEffect executeCommand arm (id/args + CommandNotFound fallback)",
-
 	"Configuration/Source/Command/Relay.rs:53 ICommandService.executeCommand",
 ];
 
@@ -61,7 +60,6 @@ pub const FALLBACK_TIMEOUT_MS:u64 = 30_000;
 
 /// Extracts `(command id, args)` from JSON call arguments.
 fn Parts_Of(Args:&Value) -> (String, Value) {
-
 	match Args {
 		Value::Object(Object) => {
 			let Args = Object
@@ -77,7 +75,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-
 				Args,
 			)
 		},
@@ -87,7 +84,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 
 			(
 				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
-
 				Args,
 			)
 		},
@@ -102,7 +98,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -128,7 +123,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

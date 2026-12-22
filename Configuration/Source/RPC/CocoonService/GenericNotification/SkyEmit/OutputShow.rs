@@ -15,19 +15,16 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Mark an output channel visible and ask the renderer to show it.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
 		&Channel,
-
 		|_, Entry| {
 			Entry.SetVisibility(true);
 		},
@@ -35,9 +32,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/show",
-
 		json!({ "channel": Channel }),
 	);
 }

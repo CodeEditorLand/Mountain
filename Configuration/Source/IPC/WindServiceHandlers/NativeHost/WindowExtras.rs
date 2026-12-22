@@ -40,7 +40,6 @@
 //! - The three constant probes query no platform state.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
@@ -48,7 +47,6 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
 /// `nativeHost:hideWindow`: hides the main window and returns `null`; no-op
 /// when no `main` window exists.
 pub fn Hide_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		let _ = Window.hide();
 	}
@@ -59,7 +57,6 @@ pub fn Hide_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 /// `nativeHost:showWindow`: shows and focuses the main window and returns
 /// `null`; no-op when no `main` window exists.
 pub fn Show_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		let _ = Window.show();
 
@@ -80,7 +77,6 @@ pub fn Set_Application_Badge(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Window = match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => Window,
 
@@ -157,7 +153,6 @@ pub fn Set_Application_Badge(
 pub fn Get_Active_Window_Position(
 	ApplicationHandle:&AppHandle,
 ) -> Result<Value, String> {
-
 	let Window = match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => Window,
 
@@ -204,7 +199,6 @@ pub fn Get_Active_Window_Position(
 ///
 /// Returns `Err` when `sysinfo` cannot list disks.
 pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
-
 	let Path = ArgString(Arguments, 0);
 
 	let Disks = sysinfo::Disks::new_with_refreshed_list()
@@ -241,7 +235,6 @@ pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
 pub async fn Open_Window(
 	ApplicationHandle:tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {
-
 	super::OpenAuxiliaryWindow::Fn(ApplicationHandle).await
 }
 
@@ -252,13 +245,11 @@ pub fn Is_GPU_Compositing_Enabled() -> Result<Value, String> { Ok(json!(true)) }
 /// `nativeHost:requestScreenCaptureAccess`: always answers `true` without
 /// issuing a TCC prompt.
 pub fn Request_Screen_Capture_Access() -> Result<Value, String> {
-
 	Ok(json!(true))
 }
 
 /// `nativeHost:getNativeWindowHandle`: always returns `null`; no platform
 /// handle is exposed.
 pub fn Get_Native_Window_Handle() -> Result<Value, String> {
-
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:WindowExtras"))
 }

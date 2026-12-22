@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: returns true for the `Window.` prefix, the
-//!   window helpers `setStatusBarMessage`, `createStatusBarItem` and
+//! - `Matches(&str) -> bool`: returns true for the `Window.` prefix, the window
+//!   helpers `setStatusBarMessage`, `createStatusBarItem` and
 //!   `createOutputChannel`, the bare MainThread `getInitialState`/`openUri`
 //!   aliases, the `output.create`/`output.replace`/`output.show`/
 //!   `output.dispose` output-service methods and the `MainThreadQuickOpenShape`
@@ -45,7 +45,6 @@
 
 /// Returns whether `MethodName` is a window method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	// Matches every Window.* method; only the arms in CreateEffect handle it.
 	crate::EffectClaims::Matches("WindowUI", MethodName)
 }
@@ -59,11 +58,8 @@ use Common::{
 	Environment::Requires::Trait as _,
 	StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _},
 };
-
 use once_cell::sync::Lazy;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -91,19 +87,18 @@ static QuickOpenInstances:Lazy<Mutex<HashMap<u64, Value>>> =
 
 /// Reads a string field from either a named object or the positional index.
 fn FieldOrAt(Parameters:&Value, Name:&str, Index:usize) -> String {
-
 	match Parameters {
-		Value::Array(_) => Parameters
-			.get(Index)
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Array(_) => {
+			Parameters
+				.get(Index)
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
-		Value::Object(Object) => Object
-			.get(Name)
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object.get(Name).and_then(Value::as_str).unwrap_or("").to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -111,17 +106,18 @@ fn FieldOrAt(Parameters:&Value, Name:&str, Index:usize) -> String {
 
 /// Reads a URI-shaped value into its string form.
 fn FileUriText(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.filter(|Text| !Text.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -129,14 +125,11 @@ fn FileUriText(Value:&Value) -> Option<String> {
 
 /// Finds the index of a selected quick-pick item in `Items` by label.
 fn QuickPickIndex(Items:&[Value], Selected:&Value) -> Option<usize> {
-
 	let Label = Selected.get("label").and_then(Value::as_str);
 
 	Items.iter().position(|Item| {
-		let ItemLabel = Item
-			.get("label")
-			.and_then(Value::as_str)
-			.or_else(|| Item.as_str());
+		let ItemLabel =
+			Item.get("label").and_then(Value::as_str).or_else(|| Item.as_str());
 
 		match (ItemLabel, Label) {
 			(Some(A), Some(B)) => A == B,
@@ -155,7 +148,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// MainThreadWindowShape.$getInitialState. Cocoon answers this
 		// natively today; the effect keeps the same shape for other callers.
@@ -262,10 +254,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Text = StringAt(&Parameters, 0);
 
-				let Timeout = Parameters
-					.get(1)
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let Timeout =
+					Parameters.get(1).and_then(Value::as_u64).unwrap_or(0);
 
 				let Stamp = std::time::SystemTime::now()
 					.duration_since(std::time::UNIX_EPOCH)
@@ -286,9 +276,9 @@ pub fn CreateEffect<R:Runtime>(
 					let ID = ID.clone();
 
 					tokio::spawn(async move {
-						tokio::time::sleep(
-							std::time::Duration::from_millis(Timeout),
-						)
+						tokio::time::sleep(std::time::Duration::from_millis(
+							Timeout,
+						))
 						.await;
 
 						let _ = provider.DisposeStatusBarMessage(ID).await;
@@ -305,14 +295,10 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Common::StatusBar::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let Alignment = Parameters
-					.get(0)
-					.and_then(Value::as_u64)
-					.unwrap_or(1);
+				let Alignment =
+					Parameters.get(0).and_then(Value::as_u64).unwrap_or(1);
 
-				let Priority = Parameters
-					.get(1)
-					.and_then(Value::as_f64);
+				let Priority = Parameters.get(1).and_then(Value::as_f64);
 
 				let Stamp = std::time::SystemTime::now()
 					.duration_since(std::time::UNIX_EPOCH)
@@ -322,19 +308,19 @@ pub fn CreateEffect<R:Runtime>(
 				let ID = format!("statusbar-item-{}", Stamp);
 
 				let Entry = StatusBarStruct {
-					EntryIdentifier: ID.clone(),
-					ItemIdentifier: ID.clone(),
-					ExtensionIdentifier: "window".to_string(),
-					Name: None,
-					Text: String::new(),
-					Tooltip: None,
-					HasTooltipProvider: false,
-					Command: None,
-					Color: None,
-					BackgroundColor: None,
-					IsAlignedLeft: Alignment != 2,
+					EntryIdentifier:ID.clone(),
+					ItemIdentifier:ID.clone(),
+					ExtensionIdentifier:"window".to_string(),
+					Name:None,
+					Text:String::new(),
+					Tooltip:None,
+					HasTooltipProvider:false,
+					Command:None,
+					Color:None,
+					BackgroundColor:None,
+					IsAlignedLeft:Alignment != 2,
 					Priority,
-					AccessibilityInformation: None,
+					AccessibilityInformation:None,
 				};
 
 				M!(provider
@@ -351,17 +337,21 @@ pub fn CreateEffect<R:Runtime>(
 		"createOutputChannel" => {
 			effect!(run_time, {
 				let Name = match &Parameters {
-					Value::Array(Items) => Items
-						.first()
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Array(Items) => {
+						Items
+							.first()
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
-					Value::Object(Object) => Object
-						.get("name")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("name")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
@@ -373,14 +363,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ID = format!("output-{}", Stamp);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://output/create",
-
-						json!({ "id": ID, "name": Name }),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://output/create",
+					json!({ "id": ID, "name": Name }),
+				);
 
 				Ok(json!(ID))
 			})
@@ -418,7 +404,6 @@ pub fn CreateEffect<R:Runtime>(
 					// Fire-and-forget: no action buttons needed.
 					let _ = AppHandle.emit(
 						"sky://notification/show",
-
 						json!({
 							"message": Message,
 							"severity": Level,
@@ -439,7 +424,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Nonce = format!(
 					"msg-{}",
-
 					UIMessageSequence.fetch_add(1, AO::Relaxed)
 				);
 
@@ -464,7 +448,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				match AppHandle.emit(
 					"sky://ui/show-message-request",
-
 					json!({
 						"RequestIdentifier": Nonce,
 						"Payload": {
@@ -483,9 +466,7 @@ pub fn CreateEffect<R:Runtime>(
 
 						dev_log!(
 							"notification",
-
 							"warn: [Window.ShowMessage] emit failed: {}",
-
 							Error
 						);
 
@@ -548,7 +529,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				match AppHandle
 					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
-
 				{
 					Err(Error) => {
 						// Emit failed -- remove the dangling sender so the map
@@ -561,19 +541,14 @@ pub fn CreateEffect<R:Runtime>(
 
 						dev_log!(
 							"ipc",
-
 							"warn: [{}] {} emit failed: {}",
-
 							MethodNameOwned,
-
 							Channel,
-
 							Error
 						);
 
 						return Err(format!(
 							"[{}] emit failed: {}",
-
 							MethodNameOwned, Error
 						));
 					},
@@ -594,9 +569,7 @@ pub fn CreateEffect<R:Runtime>(
 						// quick-pick / input-box).
 						dev_log!(
 							"ipc",
-
 							"[{}] dialog dismissed (nonce dropped)",
-
 							MethodNameOwned
 						);
 
@@ -664,32 +637,34 @@ pub fn CreateEffect<R:Runtime>(
 		"output.replace" => {
 			effect!(run_time, {
 				let Channel = match &Parameters {
-					Value::Array(_) => Parameters
-						.get(0)
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Array(_) => {
+						Parameters
+							.get(0)
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
-					Value::Object(Object) => Object
-						.get("channelId")
-						.or_else(|| Object.get("channel"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("channelId")
+							.or_else(|| Object.get("channel"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
 
 				let Mode = match &Parameters {
-					Value::Array(_) => Parameters
-						.get(1)
-						.and_then(Value::as_u64)
-						.unwrap_or(1),
+					Value::Array(_) => {
+						Parameters.get(1).and_then(Value::as_u64).unwrap_or(1)
+					},
 
-					Value::Object(Object) => Object
-						.get("mode")
-						.and_then(Value::as_u64)
-						.unwrap_or(1),
+					Value::Object(Object) => {
+						Object.get("mode").and_then(Value::as_u64).unwrap_or(1)
+					},
 
 					_ => 1,
 				};
@@ -702,21 +677,16 @@ pub fn CreateEffect<R:Runtime>(
 				let mut Replaced = false;
 
 				if let Some(File) = File {
-					let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
-						&File,
-					);
+					let Path =
+						crate::IPC::URIComponents::FromFilePath::ToPath(&File);
 
 					if let Ok(Content) = tokio::fs::read_to_string(&Path).await
 					{
 						if Mode != 3 {
-							let _ = run_time
-								.Environment
-								.ApplicationHandle
-								.emit_to(
+							let _ =
+								run_time.Environment.ApplicationHandle.emit_to(
 									"main",
-
 									"sky://output/replace",
-
 									json!({
 										"channel": Channel,
 										"value": Content,
@@ -729,16 +699,11 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				if Mode == 3 || !Replaced {
-					let _ = run_time
-						.Environment
-						.ApplicationHandle
-						.emit_to(
-							"main",
-
-							"sky://output/clear",
-
-							json!({ "channel": Channel }),
-						);
+					let _ = run_time.Environment.ApplicationHandle.emit_to(
+						"main",
+						"sky://output/clear",
+						json!({ "channel": Channel }),
+					);
 				}
 
 				Ok(json!(null))
@@ -749,49 +714,52 @@ pub fn CreateEffect<R:Runtime>(
 		"output.show" => {
 			effect!(run_time, {
 				let Channel = match &Parameters {
-					Value::Array(_) => Parameters
-						.get(0)
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Array(_) => {
+						Parameters
+							.get(0)
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
-					Value::Object(Object) => Object
-						.get("channelId")
-						.or_else(|| Object.get("channel"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("channelId")
+							.or_else(|| Object.get("channel"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
 
 				let PreserveFocus = match &Parameters {
-					Value::Array(_) => Parameters
-						.get(1)
-						.and_then(Value::as_bool)
-						.unwrap_or(false),
+					Value::Array(_) => {
+						Parameters
+							.get(1)
+							.and_then(Value::as_bool)
+							.unwrap_or(false)
+					},
 
-					Value::Object(Object) => Object
-						.get("preserveFocus")
-						.and_then(Value::as_bool)
-						.unwrap_or(false),
+					Value::Object(Object) => {
+						Object
+							.get("preserveFocus")
+							.and_then(Value::as_bool)
+							.unwrap_or(false)
+					},
 
 					_ => false,
 				};
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit_to(
-						"main",
-
-						"sky://output/show",
-
-						json!({
-							"channel": Channel,
-							"preserveFocus": PreserveFocus,
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit_to(
+					"main",
+					"sky://output/show",
+					json!({
+						"channel": Channel,
+						"preserveFocus": PreserveFocus,
+					}),
+				);
 
 				Ok(json!(null))
 			})
@@ -801,18 +769,22 @@ pub fn CreateEffect<R:Runtime>(
 		"output.dispose" => {
 			effect!(run_time, {
 				let Channel = match &Parameters {
-					Value::Array(_) => Parameters
-						.get(0)
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Array(_) => {
+						Parameters
+							.get(0)
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
-					Value::Object(Object) => Object
-						.get("channelId")
-						.or_else(|| Object.get("channel"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("channelId")
+							.or_else(|| Object.get("channel"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
@@ -851,11 +823,9 @@ pub fn CreateEffect<R:Runtime>(
 				if let Some(Id) = Params.get("id").and_then(Value::as_u64) {
 					if let (Ok(mut Guard), Some(Source)) =
 						(QuickOpenInstances.lock(), Params.as_object())
-
 					{
-						let Entry = Guard
-							.entry(Id)
-							.or_insert_with(|| json!({}));
+						let Entry =
+							Guard.entry(Id).or_insert_with(|| json!({}));
 
 						if let Some(Target) = Entry.as_object_mut() {
 							for (Key, Value_) in Source {
@@ -881,12 +851,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Id = Parameters.get(0).and_then(Value::as_u64);
 
-				let Payload =
-					Parameters.get(1).cloned().unwrap_or(Value::Null);
+				let Payload = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
 				if let (Some(Id), Ok(mut Guard)) =
 					(Id, QuickOpenInstances.lock())
-
 				{
 					let Entry = Guard.entry(Id).or_insert_with(|| json!({}));
 
@@ -915,10 +883,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadQuickOpenShape.show" | "show" => {
 			effect!(run_time, {
-				let Id = Parameters
-					.get(0)
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let Id = Parameters.get(0).and_then(Value::as_u64).unwrap_or(0);
 
 				let State = QuickOpenInstances
 					.lock()
@@ -926,17 +891,20 @@ pub fn CreateEffect<R:Runtime>(
 					.and_then(|Guard| Guard.get(&Id).cloned())
 					.unwrap_or(Value::Null);
 
-				let Items = State
-					.get("items")
-					.cloned()
-					.unwrap_or_else(|| json!([]));
+				let Items =
+					State.get("items").cloned().unwrap_or_else(|| json!([]));
 
 				let Options = match Parameters.get(1) {
 					Some(Value::Object(_)) => {
 						Parameters.get(1).cloned().unwrap_or_else(|| json!({}))
 					},
 
-					_ => State.get("options").cloned().unwrap_or_else(|| json!({})),
+					_ => {
+						State
+							.get("options")
+							.cloned()
+							.unwrap_or_else(|| json!({}))
+					},
 				};
 
 				let Selected =

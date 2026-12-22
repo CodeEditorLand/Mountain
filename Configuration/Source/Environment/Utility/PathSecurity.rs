@@ -63,16 +63,13 @@ pub fn Fn(
 
 	PathToCheck:&Path,
 ) -> Result<(), Error_Common::Enum> {
-
 	// Per-call verification line is one of the highest-volume tags
 	// (~15k hits per long session). The failure path below logs its own
 	// line; the success path is auditable from IPC-side request logs.
 	// Keep under `vfs-verbose` for deep debugging only.
 	dev_log!(
 		"vfs-verbose",
-
 		"[EnvironmentSecurity] Verifying path: {}",
-
 		PathToCheck.display()
 	);
 
@@ -139,11 +136,8 @@ pub fn Fn(
 
 		// Try both canonical-canonical AND raw-raw - either match wins.
 		PathToCheck.starts_with(&FolderPath)
-
 			|| PathToCheck.starts_with(&CanonicalFolderPath)
-
 			|| CanonicalPathToCheck.starts_with(&FolderPath)
-
 			|| CanonicalPathToCheck.starts_with(&CanonicalFolderPath)
 	}) {
 		Ok(())
@@ -164,13 +158,9 @@ pub fn Fn(
 
 		dev_log!(
 			"vfs",
-
 			"[PathSecurity] reject path={} canonical={} folders=[{}]",
-
 			PathToCheck.display(),
-
 			CanonicalPathToCheck.display(),
-
 			FolderPaths.join(", ")
 		);
 
@@ -218,7 +208,6 @@ pub fn Fn(
 /// bookkeeping reads + cooperating neighbour-tool probes without
 /// handing extensions an unbounded filesystem.
 fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
-
 	// Canonicalising is best-effort - when the path doesn't exist yet
 	// (e.g. first-boot probes for `globalStorage/<extension>/state.json`)
 	// `canonicalize` returns Err and we compare against the raw path.
@@ -231,9 +220,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 				let OverridePath = PathBuf::from(&Override);
 
 				if Candidate.starts_with(&OverridePath)
-
 					|| PathToCheck.starts_with(&OverridePath)
-
 				{
 					return true;
 				}
@@ -251,9 +238,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
 
 	if Candidate.starts_with(&FiddeeRoot)
-
 		|| PathToCheck.starts_with(&FiddeeRoot)
-
 	{
 		return true;
 	}
@@ -269,9 +254,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			let LandRoot = Home.join(Common::Probe::Root::Legacy);
 
 			if Candidate.starts_with(&LandRoot)
-
 				|| PathToCheck.starts_with(&LandRoot)
-
 			{
 				return true;
 			}
@@ -281,14 +264,11 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			// `land.editor.*` segment are trusted so we never expose every
 			// unrelated file under `$HOME/Library/Application Support`.
 			for Suffix in Common::Probe::Root::Table {
-				let RootPath =
-					Common::Probe::Root::Resolve(&Home, Suffix);
+				let RootPath = Common::Probe::Root::Resolve(&Home, Suffix);
 
 				if (Candidate.starts_with(&RootPath)
 					|| PathToCheck.starts_with(&RootPath))
-
 					&& ContainsLandEditorSegment(PathToCheck)
-
 				{
 					return true;
 				}
@@ -309,7 +289,6 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 							&Cache::PathCanon::Canonicalize::Fn(&Root)
 								.unwrap_or(Root.clone()),
 						) || PathToCheck.starts_with(&Root)
-
 						{
 							return true;
 						}
@@ -343,10 +322,8 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			let TempPath = PathBuf::from(&TempDir);
 
 			if !TempPath.as_os_str().is_empty()
-
 				&& (Candidate.starts_with(&TempPath)
 					|| PathToCheck.starts_with(&TempPath))
-
 			{
 				return true;
 			}
@@ -360,10 +337,8 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	let SystemTemp = std::env::temp_dir();
 
 	if !SystemTemp.as_os_str().is_empty()
-
 		&& (Candidate.starts_with(&SystemTemp)
 			|| PathToCheck.starts_with(&SystemTemp))
-
 	{
 		return true;
 	}
@@ -382,9 +357,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		let RootPath = PathBuf::from(Root);
 
 		if Candidate.starts_with(&RootPath)
-
 			|| PathToCheck.starts_with(&RootPath)
-
 		{
 			return true;
 		}
@@ -402,9 +375,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 				let ToolRoot = Home.join(Suffix);
 
 				if Candidate.starts_with(&ToolRoot)
-
 					|| PathToCheck.starts_with(&ToolRoot)
-
 				{
 					return true;
 				}
@@ -421,9 +392,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// rejects them as "outside workspace" but there's no plausible
 	// abuse vector. Match by full equality to keep the carve-out tight.
 	if Common::Probe::OSInfo::Fn(&Candidate)
-
 		|| Common::Probe::OSInfo::Fn(PathToCheck)
-
 	{
 		return true;
 	}
@@ -437,7 +406,6 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 /// itself provisioned, not every file under `$HOME/Library/Application
 /// Support`.
 fn ContainsLandEditorSegment(path:&Path) -> bool {
-
 	path.components().any(|Component| {
 		Component
 			.as_os_str()
@@ -451,7 +419,6 @@ fn ContainsLandEditorSegment(path:&Path) -> bool {
 /// path components of `path`. Used to match Sky / Dependency extension
 /// roots regardless of which relative-path prefix the scanner used.
 fn ContainsPathSegments(path:&Path, segments:&[&str]) -> bool {
-
 	let Names:Vec<&str> =
 		path.components().filter_map(|C| C.as_os_str().to_str()).collect();
 

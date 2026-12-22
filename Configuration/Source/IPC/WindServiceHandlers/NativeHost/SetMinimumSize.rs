@@ -14,7 +14,6 @@
 //! - Casts the `u64` arguments to `u32`, truncating values above `u32::MAX`.
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgU64Or;
@@ -27,7 +26,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Width = ArgU64Or(Arguments, 0, 400) as u32;
 
 	let Height = ArgU64Or(Arguments, 1, 300) as u32;

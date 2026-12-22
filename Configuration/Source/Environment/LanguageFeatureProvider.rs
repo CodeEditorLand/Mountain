@@ -31,11 +31,8 @@ use Common::{
 		Registry,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -52,7 +49,6 @@ mod FeatureMethods;
 
 #[async_trait]
 impl Registry::Trait for MountainEnvironment {
-
 	/// Registers a language provider and returns its handle.
 	async fn RegisterProvider(
 		&self,
@@ -69,15 +65,10 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		Registration::RegisterProvider(
 			self,
-
 			SideCarIdentifier,
-
 			ProviderType,
-
 			SelectorDTO,
-
 			ExtensionIdentifierDTO,
-
 			OptionsDTO,
 		)
 		.await
@@ -104,11 +95,8 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideCodeActions(
 			self,
-
 			DocumentURI,
-
 			RangeOrSelectionDTO,
-
 			ContextDTO,
 		)
 		.await
@@ -137,13 +125,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<CompletionList::Struct>, Error_Common::Enum> {
 		FeatureMethods::ProvideCompletions(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			ContextDTO,
-
 			CancellationTokenValue,
 		)
 		.await
@@ -170,9 +154,7 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentFormattingEdits(
 			self,
-
 			DocumentURI,
-
 			OptionsDTO,
 		)
 		.await
@@ -211,11 +193,8 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentRangeFormattingEdits(
 			self,
-
 			DocumentURI,
-
 			Range,
-
 			OptionsDTO,
 		)
 		.await
@@ -244,11 +223,8 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideReferences(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			ContextDTO,
 		)
 		.await
@@ -309,11 +285,8 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideSignatureHelp(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			ContextDTO,
 		)
 		.await
@@ -451,11 +424,8 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideInlineCompletionItems(
 			self,
-
 			DocumentURI,
-
 			PositionDTO_,
-
 			ContextDTO,
 		)
 		.await
@@ -475,13 +445,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideOnTypeFormattingEdits(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			Character,
-
 			OptionsDTO,
 		)
 		.await

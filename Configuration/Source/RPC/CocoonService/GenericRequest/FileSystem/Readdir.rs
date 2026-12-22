@@ -19,16 +19,14 @@
 //! - A missing `path` defaults to `""` (mechanism: `Parameters::Path`).
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// List a directory as `{name, type}` records.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
-	let Path =
-		crate::IPC::URIComponents::FromFilePath::ToPath(&super::super::Parameters::Path(&Params));
+	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(
+		&super::super::Parameters::Path(&Params),
+	);
 
 	match tokio::fs::read_dir(&Path).await {
 		Ok(mut Entries) => {
@@ -37,11 +35,18 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			while let Ok(Some(Entry)) = Entries.next_entry().await {
 				match Entry.file_name().to_str() {
 					Some(Name) => {
-						Item.push((Name.to_string(), match Entry
-							.file_type()
-							.await
-							.map(|T| T.is_dir())
-							.unwrap_or(false) { true => 2u32, false => 1u32 }));
+						Item.push((
+							Name.to_string(),
+							match Entry
+								.file_type()
+								.await
+								.map(|T| T.is_dir())
+								.unwrap_or(false)
+							{
+								true => 2u32,
+								false => 1u32,
+							},
+						));
 					},
 
 					None => {},
@@ -54,7 +59,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			let Item:Vec<Value> = Item
 				.into_iter()
-				.map(|(Name, FileType)| json!({ "name": Name, "type": FileType }))
+				.map(
+					|(Name, FileType)| json!({ "name": Name, "type": FileType }),
+				)
 				.collect();
 
 			super::Ok::Fn(RequestID, &Item)

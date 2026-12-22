@@ -13,21 +13,17 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Tear down a webview panel by emitting `sky://webview/dispose`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://webview/dispose",
-
 		json!({ "handle": PanelID, "panelId": PanelID }),
 	);
 }

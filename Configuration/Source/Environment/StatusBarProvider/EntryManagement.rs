@@ -22,13 +22,10 @@ use Common::{
 	IPC::SkyEvent,
 	StatusBar::DTO::Struct,
 };
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::dev_log;
 
 /// Inserts or updates a status bar entry and emits `StatusBarSetEntry`.
@@ -41,12 +38,9 @@ pub(super) async fn SetStatusBarEntryImpl(
 
 	entry:Struct,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusBarProvider] Setting entry: {}",
-
 		entry.EntryIdentifier
 	);
 
@@ -91,12 +85,9 @@ pub(super) async fn DisposeStatusBarEntryImpl(
 
 	entry_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusBarProvider] Disposing entry: {}",
-
 		entry_identifier
 	);
 
@@ -109,7 +100,6 @@ pub(super) async fn DisposeStatusBarEntryImpl(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::StatusBarDisposeEntry.AsStr(),
-
 			json!({ "id": entry_identifier }),
 		)
 		.map_err(|error| {

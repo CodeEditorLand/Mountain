@@ -33,7 +33,6 @@
 
 /// Returns whether `MethodName` is a user-interface method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Matches("UserInterface", MethodName)
 }
 
@@ -43,9 +42,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	UserInterface::{DTO::Severity, Provider},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -59,22 +56,25 @@ use crate::{
 
 /// Maps a severity string or numeric enum to the provider's severity.
 fn SeverityOf(Value_:&Value) -> Severity::Enum {
-
 	match Value_ {
-		Value::Number(Number) => match Number.as_u64() {
-			Some(2) => Severity::Enum::Warning,
+		Value::Number(Number) => {
+			match Number.as_u64() {
+				Some(2) => Severity::Enum::Warning,
 
-			Some(3) => Severity::Enum::Error,
+				Some(3) => Severity::Enum::Error,
 
-			_ => Severity::Enum::Info,
+				_ => Severity::Enum::Info,
+			}
 		},
 
-		Value::String(Text) => match Text.as_str() {
-			"warning" | "warn" => Severity::Enum::Warning,
+		Value::String(Text) => {
+			match Text.as_str() {
+				"warning" | "warn" => Severity::Enum::Warning,
 
-			"error" => Severity::Enum::Error,
+				"error" => Severity::Enum::Error,
 
-			_ => Severity::Enum::Info,
+				_ => Severity::Enum::Info,
+			}
 		},
 
 		_ => Severity::Enum::Info,
@@ -90,7 +90,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"UserInterface.ShowMessage" => {
 			effect!(run_time, {
@@ -131,11 +130,8 @@ pub fn CreateEffect<R:Runtime>(
 					|> Default)
 				.into_iter()
 				.filter_map(|v| {
-					let v = if v.is_string() {
-						json!({ "label": v })
-					} else {
-						v
-					};
+					let v =
+						if v.is_string() { json!({ "label": v }) } else { v };
 
 					serde_json::from_value::<
 						Common::UserInterface::DTO::QuickPickItem::Struct,
@@ -149,13 +145,11 @@ pub fn CreateEffect<R:Runtime>(
 						match serde_json::from_value::<
 							Common::UserInterface::DTO::QuickPick::Struct,
 						>(V.clone())
-
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 QuickPick::Struct: {}",
 									e
@@ -193,7 +187,6 @@ pub fn CreateEffect<R:Runtime>(
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 InputBox::Struct: {}",
 									e
@@ -231,7 +224,6 @@ pub fn CreateEffect<R:Runtime>(
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 OpenDialog::Struct: {}",
 									e
@@ -269,7 +261,6 @@ pub fn CreateEffect<R:Runtime>(
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 SaveDialog::Struct: {}",
 									e
@@ -306,8 +297,8 @@ pub fn CreateEffect<R:Runtime>(
 				let mut Options =
 					Parameters.get(2).cloned().unwrap_or(Value::Null);
 
-				if let Some(Commands) = Parameters.get(3).and_then(Value::as_array)
-
+				if let Some(Commands) =
+					Parameters.get(3).and_then(Value::as_array)
 				{
 					if !Commands.is_empty() {
 						let Actions:Vec<Value> = Commands
@@ -326,11 +317,8 @@ pub fn CreateEffect<R:Runtime>(
 						}
 
 						if let Some(Object) = Options.as_object_mut() {
-							Object.insert(
-								"Actions".to_string(),
-
-								json!(Actions),
-							);
+							Object
+								.insert("Actions".to_string(), json!(Actions));
 						}
 					}
 				}
@@ -433,19 +421,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ID = format!("progress-{}", Stamp);
 
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://progress/begin",
-
-						json!({
-							"cancellable": Cancellable,
-							"id": ID,
-							"location": Location,
-							"title": Title,
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://progress/begin",
+					json!({
+						"cancellable": Cancellable,
+						"id": ID,
+						"location": Location,
+						"title": Title,
+					}),
+				);
 
 				Ok(json!(ID))
 			})

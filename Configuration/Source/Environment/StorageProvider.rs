@@ -45,24 +45,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::dev_log;
 
 /// Counts the bytes `serde_json` writes without allocating a string, for the
@@ -70,7 +64,6 @@ use crate::dev_log;
 struct CountingWriter(usize);
 
 impl std::io::Write for CountingWriter {
-
 	fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
 		self.0 += Buffer.len();
 
@@ -85,7 +78,6 @@ impl std::io::Write for CountingWriter {
 /// disk write 100 ms after the first queued mutation in a burst. The
 /// snapshot is taken when the timer fires, not on every key update.
 struct StorageWriteDebouncer {
-
 	/// Latest map handle and path queued for the next flush.
 	Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
 
@@ -94,7 +86,6 @@ struct StorageWriteDebouncer {
 }
 
 impl StorageWriteDebouncer {
-
 	/// Creates a debouncer with no pending write and no scheduled flush.
 	fn new() -> Arc<Self> {
 		Arc::new(Self {
@@ -169,13 +160,11 @@ static WorkspaceDebouncer:OnceLock<Arc<StorageWriteDebouncer>> =
 
 /// Returns the initialised global-scope debouncer.
 fn GetGlobalDebouncer() -> Arc<StorageWriteDebouncer> {
-
 	GlobalDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
 /// Returns the initialised workspace-scope debouncer.
 fn GetWorkSpaceDebouncer() -> Arc<StorageWriteDebouncer> {
-
 	WorkspaceDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
@@ -195,7 +184,6 @@ pub async fn FlushPendingWrites(
 
 	WorkSpaceData:HashMap<String, Value>,
 ) {
-
 	match GlobalPath {
 		Some(Path) => {
 			if !GlobalData.is_empty() {
@@ -232,22 +220,18 @@ fn EmitStorageChanged(
 
 	Deleted:bool,
 ) {
-
 	let Payload = json!({ "deleted": Deleted, "key": Key, "scope": (if IsGlobalScope { "global" } else { "workspace" }) });
 
 	match env
 		.ApplicationHandle
 		.emit::<Value>(SkyEvent::Enum::StorageChanged.AsStr(), Payload)
-
 	{
 		Ok(_) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"storage",
-
 				"warn: [StorageProvider] failed to emit storage changed: {}",
-
 				Error
 			);
 		},
@@ -256,7 +240,6 @@ fn EmitStorageChanged(
 
 #[async_trait]
 impl Storage::Provider::Trait for MountainEnvironment {
-
 	/// Retrieves a value from either global or workspace storage.
 	///
 	/// Returns `Ok(None)` for an empty key.
@@ -273,11 +256,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		dev_log!(
 			"storage",
-
 			"[StorageProvider] Getting value from {} scope for key: {}",
-
 			(if IsGlobalScope { "Global" } else { "Workspace" }),
-
 			Key
 		);
 
@@ -335,11 +315,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		} else {
 			dev_log!(
 				"storage-verbose",
-
 				"[StorageProvider] Updating value in {} scope for key: {}",
-
 				ScopeName,
-
 				Key
 			);
 		}
@@ -369,7 +346,6 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				let mut Counter = CountingWriter(0);
 
 				if serde_json::to_writer(&mut Counter, value).is_ok()
-
 					&& Counter.0 > 10 * 1024 * 1024
 				{
 					// 10MB limit per value
@@ -391,7 +367,6 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					.Configuration
 					.MementoGlobalStorage
 					.clone(),
-
 				Some(self.ApplicationState.GlobalMementoPath.lock().clone()),
 			)
 		} else {
@@ -400,7 +375,6 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					.Configuration
 					.MementoWorkSpaceStorage
 					.clone(),
-
 				self.ApplicationState.WorkSpaceMementoPath.lock().clone(),
 			)
 		};
@@ -440,11 +414,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		EmitStorageChanged(
 			self,
-
 			IsGlobalScope,
-
 			Some(ChangedKey.as_str()),
-
 			Deleted,
 		);
 
@@ -459,9 +430,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
-
 			"[StorageProvider] Getting all values from {} scope.",
-
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
@@ -498,9 +467,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
-
 			"[StorageProvider] Setting all values for {} scope.",
-
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
@@ -513,7 +480,6 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					.Configuration
 					.MementoGlobalStorage
 					.clone(),
-
 				Some(self.ApplicationState.GlobalMementoPath.lock().clone()),
 			)
 		} else {
@@ -522,7 +488,6 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					.Configuration
 					.MementoWorkSpaceStorage
 					.clone(),
-
 				self.ApplicationState.WorkSpaceMementoPath.lock().clone(),
 			)
 		};
@@ -571,15 +536,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 /// Writes `Data` as pretty JSON to `Path` via a sibling `.tmp` file and a
 /// rename; serialisation and filesystem failures are logged and return.
 async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
-
 	// Fires on every `storage:updateItems` that mutates the global map
 	// (~50 per session during workbench boot alone). The failure path
 	// below logs unconditionally; the success path is per-call noise.
 	dev_log!(
 		"storage-verbose",
-
 		"[StorageProvider] Persisting storage to disk: {}",
-
 		Path.display()
 	);
 
@@ -591,11 +553,9 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 						Err(Error) => {
 							dev_log!(
 								"storage",
-
 								"error: [StorageProvider] Failed to create \
 								 parent directory for '{}': {}",
 								Path.display(),
-
 								Error
 							);
 
@@ -625,11 +585,9 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 				Err(Error) => {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to write temp \
 						 storage file '{}': {}",
 						TempPath.display(),
-
 						Error
 					);
 
@@ -643,13 +601,10 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 				Err(Error) => {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to rename temp \
 						 storage file '{}' over '{}': {}",
 						TempPath.display(),
-
 						Path.display(),
-
 						Error
 					);
 
@@ -663,11 +618,9 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 		Err(Error) => {
 			dev_log!(
 				"storage",
-
 				"error: [StorageProvider] Failed to serialize storage data \
 				 for '{}': {}",
 				Path.display(),
-
 				Error
 			);
 		},

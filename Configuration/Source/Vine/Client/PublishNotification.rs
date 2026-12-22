@@ -18,7 +18,6 @@
 //!   call `ReportNotificationLag` for that.
 
 use serde_json::Value;
-
 use Vine::{
 	Client::{NotificationFrame, Shared},
 	DevLog,
@@ -26,7 +25,6 @@ use Vine::{
 
 /// Publishes one outgoing notification frame on Vine's broadcast channel.
 pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
-
 	let _ = Shared::NOTIFICATION_BROADCAST.send(NotificationFrame::Struct {
 		Direction:NotificationFrame::Direction::Outbound,
 
@@ -72,9 +70,7 @@ mod Test {
 		// The mux helper delegates to the same broadcast.
 		super::super::PublishNotificationFromMux::Fn(
 			"cocoon-main",
-
 			"$onMux",
-
 			&json!({}),
 		);
 

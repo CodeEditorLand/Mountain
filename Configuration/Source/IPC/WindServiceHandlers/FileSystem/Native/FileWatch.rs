@@ -29,7 +29,6 @@ use std::{
 };
 
 use Common::FileSystem::{Watcher, Watcher::Trait as _};
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -52,7 +51,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("file:watch: missing resource")?,
 	)?;
@@ -80,15 +78,10 @@ pub async fn Fn(
 
 	dev_log!(
 		"filewatcher",
-
 		"file:watch handle={} path={} recursive={} pattern={:?}",
-
 		Handle,
-
 		Path,
-
 		IsRecursive,
-
 		Pattern
 	);
 
@@ -96,11 +89,8 @@ pub async fn Fn(
 		.Environment
 		.RegisterWatcher(
 			Handle.clone(),
-
 			PathBuf::from(&Path),
-
 			IsRecursive,
-
 			Pattern,
 		)
 		.await

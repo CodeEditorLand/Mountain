@@ -6,8 +6,7 @@
 //!   `update:_getInitialState`; returns `{ type: "downloaded", explicit: false,
 //!   overwrite: false, update: { path, productVersion, version } }` when the
 //!   update cache holds an installer whose file-name version sorts `Greater`
-//!   than the running version, and `{ type: "idle", updateType: 1 }`
-//!   otherwise.
+//!   than the running version, and `{ type: "idle", updateType: 1 }` otherwise.
 //! - `MUST` derive the staged installer from `Cached_Installer` and the version
 //!   from the first dotted numeric run in its file name; a cache file whose
 //!   version cannot be read or is not newer never reports an update.
@@ -26,7 +25,6 @@ use super::Shared::{Cached_Installer, Compare_Version, Current_Version};
 
 /// The first dotted numeric run in `Name` (at least two segments), if any.
 fn Version_From_Name(Name:&str) -> Option<String> {
-
 	let Bytes = Name.as_bytes();
 
 	let mut Index = 0usize;
@@ -43,9 +41,7 @@ fn Version_From_Name(Name:&str) -> Option<String> {
 		let mut Dots = 0usize;
 
 		while Index < Bytes.len()
-
 			&& (Bytes[Index].is_ascii_digit() || Bytes[Index] == b'.')
-
 		{
 			if Bytes[Index] == b'.' {
 				Dots += 1;
@@ -69,7 +65,6 @@ fn Version_From_Name(Name:&str) -> Option<String> {
 
 /// Returns the staged-installer state or the idle state.
 pub async fn Fn() -> Result<Value, String> {
-
 	dev_log!("update", "update:_getInitialState");
 
 	let Idle = json!({ "type": "idle", "updateType": 1 });
@@ -78,7 +73,8 @@ pub async fn Fn() -> Result<Value, String> {
 		return Ok(Idle);
 	};
 
-	let Some(Name) = Installer.file_name().and_then(|Name| Name.to_str()) else {
+	let Some(Name) = Installer.file_name().and_then(|Name| Name.to_str())
+	else {
 		return Ok(Idle);
 	};
 
@@ -111,13 +107,11 @@ mod Test {
 	fn version_from_name_reads_dotted_number() {
 		assert_eq!(
 			Version_From_Name("Land_1.2.3_x64-setup.exe"),
-
 			Some("1.2.3".to_string())
 		);
 
 		assert_eq!(
 			Version_From_Name("land_0.4.0_amd64.deb"),
-
 			Some("0.4.0".to_string())
 		);
 

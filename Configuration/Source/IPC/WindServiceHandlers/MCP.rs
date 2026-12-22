@@ -32,12 +32,10 @@
 use std::sync::{Mutex, OnceLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 /// In-memory MCP registry: installed servers plus the gallery manifest.
 struct Registry {
-
 	Installed:BBTreeMap<String, Value>,
 
 	/// Installed server ids in insertion order (lists `Installed`).
@@ -47,7 +45,6 @@ struct Registry {
 }
 
 impl Registry {
-
 	fn New() -> Self {
 		Self { Installed:BBTreeMap::new(), Order:Vec::new(), Manifest:None }
 	}
@@ -68,7 +65,6 @@ impl Registry {
 
 /// The process-wide MCP registry.
 fn State() -> &'static Mutex<Registry> {
-
 	static Registry:OnceLock<Mutex<Registry>> = OnceLock::new();
 
 	Registry.get_or_init(|| Mutex::new(Registry::New()))
@@ -76,7 +72,6 @@ fn State() -> &'static Mutex<Registry> {
 
 /// Drops installed servers and the gallery manifest (tests).
 pub fn Clear() {
-
 	if let Ok(mut Guard) = State().lock() {
 		*Guard = Registry::New();
 	}
@@ -84,7 +79,6 @@ pub fn Clear() {
 
 /// Stores `Server` under its id and returns the stored object.
 fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
-
 	let Value::Object(mut Object) = Server else {
 		return Err("install: server must be an object".to_string());
 	};
@@ -116,7 +110,6 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	let (Channel, Method) = Command.split_once(':')?;
 
 	let Ok(mut Guard) = State().lock() else {
@@ -125,15 +118,12 @@ pub fn Route(
 
 	match (Channel, Method) {
 		("mcpManagement", "getInstalled")
-
 		| ("mcpWorkbenchManagement", "getInstalled")
-
 		| ("mcpWorkbenchManagement", "getLocalServers") => {
 			Some(Ok(Value::Array(Guard.List())))
 		},
 
 		("mcpManagement", "install")
-
 		| ("mcpWorkbenchManagement", "install") => {
 			let Some(Server) = Arguments.first().cloned() else {
 				return Some(Err(
@@ -165,10 +155,8 @@ pub fn Route(
 		},
 
 		("mcpManagement", "uninstall")
-
 		| ("mcpWorkbenchManagement", "uninstall") => {
 			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
-
 			else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
@@ -184,7 +172,6 @@ pub fn Route(
 
 		("mcpManagement", "updateMetadata") => {
 			let Some(ID) = Arguments.first().and_then(super::Arguments::Id_Of)
-
 			else {
 				return Some(Err(
 					"updateMetadata: server id or name required".to_string()
@@ -194,7 +181,6 @@ pub fn Route(
 			let Some(Stored) = Guard.Installed.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateMetadata: server '{}' not installed",
-
 					ID
 				)));
 			};
@@ -223,7 +209,6 @@ pub fn Route(
 		("mcpManagement", "getLatest") => {
 			let Some(Name) =
 				Arguments.first().and_then(super::Arguments::Id_Of)
-
 			else {
 				return Some(
 					Err("getLatest: server name required".to_string()),
@@ -243,7 +228,6 @@ pub fn Route(
 										.get("name")
 										.or_else(|| Server.get("id"))
 										.and_then(Value::as_str)
-
 										== Some(Name.as_str())
 								})
 								.cloned()
@@ -284,12 +268,10 @@ mod Test {
 		assert_eq!(
 			Route(
 				"mcpManagement:install",
-
 				&[json!({ "command": "npx", "name": "filesystem" })],
 			)
 			.expect("install arm")
 			.expect("install ok")["id"],
-
 			json!("filesystem")
 		);
 
@@ -300,7 +282,6 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
-
 			1
 		);
 
@@ -311,25 +292,21 @@ mod Test {
 				.as_array()
 				.expect("array")
 				.len(),
-
 			1
 		);
 
 		assert_eq!(
 			Route(
 				"mcpManagement:updateMetadata",
-
 				&[json!("filesystem"), json!({ "version": "1.2.3" })],
 			)
 			.expect("update arm")
 			.expect("update ok")["version"],
-
 			json!("1.2.3")
 		);
 
 		Route(
 			"mcpGalleryManifest:setMcpGalleryManifest",
-
 			&[
 				json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] }),
 			],
@@ -341,7 +318,6 @@ mod Test {
 			Route("mcpManagement:getLatest", &[json!("filesystem")])
 				.expect("latest arm")
 				.expect("latest ok")["version"],
-
 			json!("2.0.0")
 		);
 
@@ -349,7 +325,6 @@ mod Test {
 			Route("mcpManagement:getLatest", &[json!("missing")])
 				.expect("latest arm")
 				.expect("latest ok"),
-
 			Value::Null
 		);
 
@@ -357,7 +332,6 @@ mod Test {
 			Route("mcpManagement:getGalleryServers", &[])
 				.expect("gallery arm")
 				.expect("gallery ok"),
-
 			json!([])
 		);
 

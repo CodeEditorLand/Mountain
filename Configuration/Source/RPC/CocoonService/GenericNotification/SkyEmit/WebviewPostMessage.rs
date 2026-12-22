@@ -17,14 +17,12 @@
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Post a method call into a webview panel via `sky://webview/message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 
 	let Handle = match PanelID.is_empty() {
@@ -45,17 +43,13 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://webview/message",
-
 		json!({ "method": Method, "panelId": PanelID, "params": ParamsValue }),
 	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://webview/post-message",
-
 		json!({ "handle": Handle, "message": Message }),
 	);
 }

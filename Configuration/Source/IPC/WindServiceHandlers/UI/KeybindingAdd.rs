@@ -37,7 +37,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
 		M!(
 			Arguments
@@ -46,7 +45,6 @@ pub async fn Fn(
 				|> Require("keybinding:add requires commandId")
 		)?
 		.to_owned(),
-
 		M!(
 			Arguments
 				|> Key(1)
@@ -54,7 +52,6 @@ pub async fn Fn(
 				|> Require("keybinding:add requires keybinding")
 		)?
 		.to_owned(),
-
 		M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned)),
 	);
 

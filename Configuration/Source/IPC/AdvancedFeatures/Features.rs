@@ -38,9 +38,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::{
@@ -58,7 +56,6 @@ use crate::{
 /// Shared advanced-feature state; clones share the same maps and counters.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Runtime handle used to emit Tauri events.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
@@ -74,7 +71,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create the state with empty counters, an empty cache and an empty
 	/// session map.
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {
@@ -145,12 +141,10 @@ impl Struct {
 				.Environment
 				.ApplicationHandle
 				.emit("ipc-performance-stats", &stats)
-
 			{
 				Err(e) => {
 					dev_log!(
 						"ipc",
-
 						"error: [AdvancedFeatures] Failed to emit performance \
 						 stats: {}",
 						e
@@ -197,9 +191,7 @@ impl Struct {
 
 			dev_log!(
 				"lifecycle",
-
 				"Cache cleaned, {} entries remaining",
-
 				cache.cache_size
 			);
 		}
@@ -215,9 +207,7 @@ impl Struct {
 
 			match PublishActiveSessions(
 				&self.collaboration_sessions,
-
 				M!(Since(SystemTime::now())),
-
 				|Event, Sessions| {
 					M!(self.runtime
 						.Environment
@@ -229,9 +219,7 @@ impl Struct {
 				Ok(Count) => {
 					dev_log!(
 						"lifecycle",
-
 						"Collaboration sessions monitored, {} active",
-
 						Count
 					);
 				},
@@ -239,7 +227,6 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"ipc",
-
 						"error: [AdvancedFeatures] Failed to emit \
 						 collaboration sessions: {}",
 						e
@@ -270,7 +257,6 @@ impl Struct {
 
 		cache.cached_messages.insert(
 			message_id.clone(),
-
 			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl },
 		);
 
@@ -356,15 +342,12 @@ impl Struct {
 
 					dev_log!(
 						"lifecycle",
-
 						"Participant added to session: {}",
-
 						session_id
 					);
 				}
 			})
 			.is_none()
-
 		{
 			return Err(format!("Session not found: {}", session_id));
 		}
@@ -395,7 +378,6 @@ impl Struct {
 		stats.average_processing_time_ms = (stats.average_processing_time_ms
 			* (total_messages - 1) as f64
 			+ processing_time_ms as f64)
-
 			/ total_messages as f64;
 	}
 
@@ -467,7 +449,6 @@ fn PublishActiveSessions<F>(
 ) -> Result<usize, String>
 where
 	F: Fn(&str, &[CollaborationSession]) -> Result<(), String>, {
-
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Sessions.scan::<String, ()>(.., |Key, Session| {
@@ -501,7 +482,6 @@ mod Test {
 	use bbtree::BBTreeMap;
 
 	use super::PublishActiveSessions;
-
 	use crate::IPC::AdvancedFeatures::{
 		CollaborationPermissions::Struct as CollaborationPermissions,
 		CollaborationSession::Struct as CollaborationSession,
@@ -517,7 +497,6 @@ mod Test {
 
 		let _ = Sessions.insert(
 			"session-1".to_string(),
-
 			CollaborationSession {
 				active_documents:Vec::new(),
 				last_activity:100,
@@ -539,7 +518,6 @@ mod Test {
 	/// call still returns one active session within `Bound`.
 	#[tokio::test]
 	async fn collaboration_sessions_survive_a_listener_that_reenters_the_guard()
-
 	{
 		let Sessions = Sessions();
 
@@ -552,9 +530,7 @@ mod Test {
 
 			let _ = Sender.send(PublishActiveSessions(
 				&Sessions,
-
 				200,
-
 				|_Event, Active:&[CollaborationSession]| {
 					let _ = ListenerSessions.contains_key("session-1");
 
@@ -574,7 +550,6 @@ mod Test {
 				)
 				.expect("collaboration monitor thread panicked")
 				.expect("collaboration sessions emit failed"),
-
 			1
 		);
 

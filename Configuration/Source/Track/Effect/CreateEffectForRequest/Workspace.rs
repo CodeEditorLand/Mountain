@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `Matches(&str) -> bool`: returns true for `applyEdit`, `showTextDocument`,
-//!   `window.showTextDocument`, `window.revealRange`, `$updateWorkspaceFolders`,
-//!   `updateWorkspaceFolders`, `Workspace.UpdateWorkspaceFolders`,
-//!   `getWorkspaceFolderLocations`, `Workspace.GetWorkspaceFolderLocations`,
-//!   `Workspace.RequestResourceTrust`, `Workspace.IsResourceTrusted`,
-//!   `requestResourceTrust`, `isResourceTrusted`,
-//!   `Workspace.RequestWorkspaceTrust`, `requestWorkspaceTrust`,
-//!   `Workspace.Save`, `Workspace.SaveAs`, `save`, `saveAll`,
-//!   `Workspace.SaveAll`, the MainThread workspace methods `checkExists`,
-//!   `loadCertificates`, `lookupAuthorization`,
+//!   `window.showTextDocument`, `window.revealRange`,
+//!   `$updateWorkspaceFolders`, `updateWorkspaceFolders`,
+//!   `Workspace.UpdateWorkspaceFolders`, `getWorkspaceFolderLocations`,
+//!   `Workspace.GetWorkspaceFolderLocations`, `Workspace.RequestResourceTrust`,
+//!   `Workspace.IsResourceTrusted`, `requestResourceTrust`,
+//!   `isResourceTrusted`, `Workspace.RequestWorkspaceTrust`,
+//!   `requestWorkspaceTrust`, `Workspace.Save`, `Workspace.SaveAs`, `save`,
+//!   `saveAll`, `Workspace.SaveAll`, the MainThread workspace methods
+//!   `checkExists`, `loadCertificates`, `lookupAuthorization`,
 //!   `lookupKerberosAuthorization`, `resolveProxy`, `resolveDecoding`,
 //!   `resolveEncoding`, `validateDetectedEncoding` and the canonical-URI /
 //!   edit-session-identity provider registrations.
@@ -44,16 +44,13 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Workspace").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -80,7 +77,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"applyEdit" => {
 			effect!(run_time, {
@@ -328,12 +324,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
-
 					crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"document.willSave".to_string(),
-
 						WillSavePayload,
 					),
 				)
@@ -367,9 +360,7 @@ pub fn CreateEffect<R:Runtime>(
 				// fires for extension-triggered saves (format-on-save, etc.).
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"$acceptModelSaved".to_string(),
-
 					serde_json::json!({ "uri": URIVal }),
 				)
 				.await;
@@ -457,13 +448,15 @@ pub fn CreateEffect<R:Runtime>(
 					let FolderText = match Folder {
 						Value::String(Text) => Text,
 
-						Value::Object(Object) => Object
-							.get("external")
-							.or_else(|| Object.get("value"))
-							.or_else(|| Object.get("path"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string(),
+						Value::Object(Object) => {
+							Object
+								.get("external")
+								.or_else(|| Object.get("value"))
+								.or_else(|| Object.get("path"))
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string()
+						},
 
 						_ => String::new(),
 					};
@@ -474,17 +467,17 @@ pub fn CreateEffect<R:Runtime>(
 
 					let Root = StripFileURI(&FolderText);
 
-					let Candidates:Vec<std::path::PathBuf> = match Includes
-						.is_empty()
+					let Candidates:Vec<std::path::PathBuf> =
+						match Includes.is_empty() {
+							true => vec![Root],
 
-					{
-						true => vec![Root],
-
-						false => Includes
-							.iter()
-							.map(|Include| Root.join(Include))
-							.collect(),
-					};
+							false => {
+								Includes
+									.iter()
+									.map(|Include| Root.join(Include))
+									.collect()
+							},
+						};
 
 					for Candidate in Candidates {
 						if reader.StatFile(&Candidate).await.is_ok() {
@@ -555,10 +548,12 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Detected = StringAt(&Parameters, 1);
 
-				Ok(json!(Requested.unwrap_or_else(|| match Detected.is_empty() {
-					true => "utf8".to_string(),
+				Ok(json!(Requested.unwrap_or_else(|| {
+					match Detected.is_empty() {
+						true => "utf8".to_string(),
 
-					false => Detected,
+						false => Detected,
+					}
 				})))
 			})
 		},

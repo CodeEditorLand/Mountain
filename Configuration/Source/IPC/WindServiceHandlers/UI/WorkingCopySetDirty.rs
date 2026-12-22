@@ -35,7 +35,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	RunTime.Environment.ApplicationState.Feature.WorkingCopy.SetDirty(
 		M!(
 			Arguments
@@ -43,7 +42,6 @@ pub async fn Fn(
 				|> Texted
 				|> Require("workingCopy:setDirty requires uri")
 		)?,
-
 		ArgBoolTrue(&Arguments, 1),
 	);
 

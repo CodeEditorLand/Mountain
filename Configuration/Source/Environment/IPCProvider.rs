@@ -21,15 +21,11 @@
 //!   when the queue overflows or the sidecar does not connect in time.
 
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;
 
 /// Bounded offline notification queue, flushed on sidecar connection.
@@ -40,7 +36,6 @@ mod Queue;
 // deduplication, Unix domain socket support.
 #[async_trait]
 impl IPC::Provider::Trait for MountainEnvironment {
-
 	/// Sends a fire-and-forget notification to a specified sidecar.
 	async fn SendNotificationToSideCar(
 		&self,
@@ -58,9 +53,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				true => {
 					match Client::SendNotification::Fn(
 						SideCarIdentifier.clone(),
-
 						Method.clone(),
-
 						Parameters,
 					)
 					.await
@@ -70,7 +63,6 @@ impl IPC::Provider::Trait for MountainEnvironment {
 						Err(Error) => {
 							(
 								"error",
-
 								Err(Error_Common::Enum::IPCError {
 									Description:Error.to_string(),
 								}),
@@ -82,19 +74,15 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				false => {
 					let Depth = Queue::Enqueue(
 						&SideCarIdentifier,
-
 						Method.clone(),
-
 						Parameters,
 					);
 
 					dev_log!(
 						"ipc",
-
 						"sidecar '{}' not connected; queued notification \
 						 (depth {})",
 						SideCarIdentifier,
-
 						Depth
 					);
 
@@ -104,14 +92,10 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		crate::otel_span!(
 			"ipc.sidecar.notify",
-
 			Start,
-
 			&[
 				("sidecar", SideCarIdentifier.as_str()),
-
 				("method", Method.as_str()),
-
 				("outcome", Outcome),
 			]
 		);
@@ -135,11 +119,8 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		let Answer = Client::SendRequest::Fn(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
 		)
 		.await;
@@ -155,14 +136,10 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		crate::otel_span!(
 			"ipc.sidecar.request",
-
 			Start,
-
 			&[
 				("sidecar", SideCarIdentifier.as_str()),
-
 				("method", Method.as_str()),
-
 				("outcome", Outcome),
 			]
 		);
@@ -170,13 +147,9 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		if ElapsedMilliseconds >= 250 {
 			dev_log!(
 				"ipc",
-
 				"slow sidecar request '{}' on '{}' took {} ms",
-
 				Method,
-
 				SideCarIdentifier,
-
 				ElapsedMilliseconds
 			);
 		}

@@ -17,14 +17,11 @@
 //! - Does not create missing parent directories.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Rename the `from` path to `to`.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let From = crate::IPC::URIComponents::FromFilePath::ToPath(
 		&super::super::Parameters::Uri_Field(&Params, "from", 0),
 	);

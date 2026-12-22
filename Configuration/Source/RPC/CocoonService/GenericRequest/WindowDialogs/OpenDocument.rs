@@ -19,11 +19,8 @@
 //!   `Signed`).
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -36,7 +33,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Positional = Params.is_array();
 
 	let URI = match Positional {
@@ -46,21 +42,21 @@ pub fn Fn(
 	};
 
 	let ViewColumn = match Positional {
-		true => super::super::Parameters::At(&Params, "viewColumn", 1)
-			.and_then(Value::as_i64),
+		true => {
+			super::super::Parameters::At(&Params, "viewColumn", 1)
+				.and_then(Value::as_i64)
+		},
 
 		false => M!(Signed(Params, "viewColumn")),
 	};
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-
 		json!({ "uri": URI, "viewColumn": ViewColumn }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -68,9 +64,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("editor.openDocument: {}", Error),
 			)
 		},

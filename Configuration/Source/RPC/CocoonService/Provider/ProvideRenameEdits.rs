@@ -16,11 +16,8 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
-
 use Vine::Generated::{ProvideRenameEditsRequest, ProvideRenameEditsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -36,12 +33,9 @@ pub async fn Fn(
 
 	Request:ProvideRenameEditsRequest,
 ) -> Result<Response<ProvideRenameEditsResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Providing rename edits: new_name={}",
-
 		Request.new_name
 	);
 
@@ -54,13 +48,11 @@ pub async fn Fn(
 
 	let Forward = Service.Environment.ProvideRenameEdits(
 		DocumentURI,
-
 		Position::Struct {
 			Column:Position_.map(|P| P.character).unwrap_or(0),
 
 			LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 		},
-
 		Request.new_name,
 	);
 

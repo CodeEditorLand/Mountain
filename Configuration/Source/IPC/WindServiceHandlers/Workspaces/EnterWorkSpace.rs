@@ -25,7 +25,6 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::{
@@ -51,12 +50,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"workspaces",
-
 		"{}",
-
 		Store::Vocabulary::IPC::Workspaces_Enter_Workspace
 	);
 
@@ -106,9 +102,7 @@ pub async fn Fn(
 
 						if Text.len() >= 3
 							&& Text.starts_with('/')
-
 							&& Text.as_bytes()[1].is_ascii_alphabetic()
-
 							&& Text.as_bytes()[2] == b':'
 						{
 							std::path::PathBuf::from(&Text[1..])
@@ -136,10 +130,8 @@ pub async fn Fn(
 						Ok(Workspace) => {
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
-
 								&(&RunTime.Environment.ApplicationState)
 									.Workspace,
-
 								{
 									let Eliminated:Vec<
 										WorkSpaceFolderStateDTO,
@@ -216,13 +208,11 @@ pub async fn Fn(
 
 							match ApplicationHandle.emit(
 								"sky://workspace/enter",
-
 								serde_json::json!({ "uri": FilePath }),
 							) {
 								Err(Error) => {
 									dev_log!(
 										"workspaces",
-
 										"warn: [enterWorkspace] sky emit \
 										 failed: {}",
 										Error
@@ -234,9 +224,7 @@ pub async fn Fn(
 
 							dev_log!(
 								"workspaces",
-
 								"[enterWorkspace] loaded workspace from {}",
-
 								FilePath
 							);
 						},
@@ -244,11 +232,9 @@ pub async fn Fn(
 						Err(Error) => {
 							dev_log!(
 								"workspaces",
-
 								"warn: [enterWorkspace] JSON parse failed for \
 								 {}: {}",
 								FilePath,
-
 								Error
 							);
 						},
@@ -258,11 +244,8 @@ pub async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"workspaces",
-
 						"warn: [enterWorkspace] read failed for {}: {}",
-
 						FilePath,
-
 						Error
 					);
 				},
@@ -272,7 +255,6 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [enterWorkspace] no path in arguments"
 			);
 		},

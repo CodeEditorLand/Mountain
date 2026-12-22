@@ -21,10 +21,8 @@ use serde_json::{Value, json};
 
 /// Reports whether a loopback TCP port can be bound.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Port =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)
-
 			as u16;
 
 	if Port == 0 {
@@ -33,7 +31,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(json!(
 			tokio::net::TcpListener::bind(std::net::SocketAddr::from((
 				[127, 0, 0, 1],
-
 				Port,
 			)))
 			.await

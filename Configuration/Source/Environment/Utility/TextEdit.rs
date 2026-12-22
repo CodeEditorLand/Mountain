@@ -21,7 +21,6 @@
 /// Pre-compute the byte offset of the start of every line in `Source`.
 /// The returned vec always has at least one entry (`[0]`).
 pub(crate) fn ComputeLineOffsets(Source:&str) -> Vec<usize> {
-
 	let mut Offsets = Vec::with_capacity(Source.len() / 40 + 1);
 
 	Offsets.push(0);
@@ -48,7 +47,6 @@ pub(crate) fn LinePosToOffset(
 
 	Character:usize,
 ) -> usize {
-
 	if Line >= LineOffsets.len() {
 		return Source.len();
 	}

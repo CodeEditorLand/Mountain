@@ -34,7 +34,6 @@ use serde_json::Value;
 /// Parsed form of a when clause.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum WhenExpression {
-
 	/// Constant true.
 	True,
 
@@ -72,7 +71,6 @@ pub(crate) enum WhenExpression {
 /// Relational comparison operator in a when-clause expression.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum CompareOperator {
-
 	/// `<`.
 	Less,
 
@@ -89,7 +87,6 @@ pub(crate) enum CompareOperator {
 /// Lexical token produced by `Tokenize`.
 #[derive(Clone, Debug, PartialEq)]
 enum Token {
-
 	/// Bare word or context key.
 	Identifier(String),
 
@@ -149,7 +146,6 @@ enum Token {
 /// valid immediately after `=~`, which the tokenizer tracks with a small
 /// mode flag (mirrors the scanner in VS Code's contextkey parser).
 fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
-
 	let mut Tokens = Vec::new();
 
 	let Bytes:Vec<char> = Source.chars().collect();
@@ -198,7 +194,6 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '&' at offset {} in when clause",
-
 						Index
 					));
 				}
@@ -212,7 +207,6 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '|' at offset {} in when clause",
-
 						Index
 					));
 				}
@@ -232,7 +226,6 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '=' at offset {} in when clause",
-
 						Index
 					));
 				}
@@ -314,9 +307,7 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				let mut CaseInsensitive = false;
 
 				while FlagEnd < Bytes.len()
-
 					&& Bytes[FlagEnd].is_ascii_alphabetic()
-
 				{
 					if Bytes[FlagEnd] == 'i' {
 						CaseInsensitive = true;
@@ -334,21 +325,17 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 			_ => {
 				if Character.is_ascii_digit()
-
 					|| (Character == '-'
 						&& Bytes
 							.get(Index + 1)
 							.is_some_and(|C| C.is_ascii_digit()))
-
 				{
 					let Start = Index;
 
 					let mut End = Index + 1;
 
 					while End < Bytes.len()
-
 						&& (Bytes[End].is_ascii_digit() || Bytes[End] == '.')
-
 					{
 						End += 1;
 					}
@@ -361,7 +348,6 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 					Index = End;
 				} else if Character.is_alphanumeric()
-
 					|| Character == '_'
 					|| Character == '.'
 					|| Character == '-'
@@ -371,14 +357,12 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 					let mut End = Index;
 
 					while End < Bytes.len()
-
 						&& (Bytes[End].is_alphanumeric()
 							|| Bytes[End] == '_'
 							|| Bytes[End] == '.'
 							|| Bytes[End] == '-'
 							|| Bytes[End] == ':'
 							|| Bytes[End] == '/')
-
 					{
 						End += 1;
 					}
@@ -397,7 +381,6 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected character '{}' at offset {} in when clause",
-
 						Character, Index
 					));
 				}
@@ -410,7 +393,6 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 /// Recursive-descent parser over a tokenized when clause.
 struct Parser {
-
 	/// Token stream.
 	Tokens:Vec<Token>,
 
@@ -419,7 +401,6 @@ struct Parser {
 }
 
 impl Parser {
-
 	/// Returns the next token without consuming it.
 	fn Peek(&self) -> Option<&Token> { self.Tokens.get(self.Position) }
 
@@ -519,9 +500,7 @@ impl Parser {
 							Some(Token::Regex(Pattern, CaseInsensitive)) => {
 								Ok(WhenExpression::Matches(
 									Key,
-
 									Pattern,
-
 									CaseInsensitive,
 								))
 							},
@@ -542,9 +521,7 @@ impl Parser {
 
 						Ok(WhenExpression::Compare(
 							Key,
-
 							CompareOperator::Less,
-
 							self.ParseNumber()?,
 						))
 					},
@@ -554,9 +531,7 @@ impl Parser {
 
 						Ok(WhenExpression::Compare(
 							Key,
-
 							CompareOperator::LessOrEqual,
-
 							self.ParseNumber()?,
 						))
 					},
@@ -566,9 +541,7 @@ impl Parser {
 
 						Ok(WhenExpression::Compare(
 							Key,
-
 							CompareOperator::Greater,
-
 							self.ParseNumber()?,
 						))
 					},
@@ -578,9 +551,7 @@ impl Parser {
 
 						Ok(WhenExpression::Compare(
 							Key,
-
 							CompareOperator::GreaterOrEqual,
-
 							self.ParseNumber()?,
 						))
 					},
@@ -652,7 +623,6 @@ impl Parser {
 			Other => {
 				Err(format!(
 					"Expected literal after comparison, found {:?}",
-
 					Other
 				))
 			},
@@ -665,7 +635,6 @@ impl Parser {
 			Some(Token::Number(Number)) => Ok(Number),
 
 			Some(Token::StringLiteral(Text))
-
 			| Some(Token::Identifier(Text)) => {
 				Text.parse::<f64>().map_err(|_| {
 					format!("Expected number, found '{}' in when clause", Text)
@@ -675,7 +644,6 @@ impl Parser {
 			Other => {
 				Err(format!(
 					"Expected number after comparison, found {:?}",
-
 					Other
 				))
 			},
@@ -685,7 +653,6 @@ impl Parser {
 
 /// Parse a when-clause string into its expression tree.
 pub(crate) fn Parse(Source:&str) -> Result<WhenExpression, String> {
-
 	let Trimmed = Source.trim();
 
 	if Trimmed.is_empty() {
@@ -699,7 +666,6 @@ pub(crate) fn Parse(Source:&str) -> Result<WhenExpression, String> {
 	if Machine.Position != Machine.Tokens.len() {
 		return Err(format!(
 			"Trailing tokens after expression in when clause '{}'",
-
 			Trimmed
 		));
 	}
@@ -710,7 +676,6 @@ pub(crate) fn Parse(Source:&str) -> Result<WhenExpression, String> {
 /// Coerce a context value to its string form for `==`/`!=` comparisons
 /// (VS Code compares loosely against the literal's source text).
 fn ValueToComparableString(ContextValue:&Value) -> String {
-
 	match ContextValue {
 		Value::String(Text) => Text.clone(),
 
@@ -726,7 +691,6 @@ fn ValueToComparableString(ContextValue:&Value) -> String {
 
 /// JavaScript-style truthiness for a bare context key.
 fn IsTruthy(ContextValue:Option<&Value>) -> bool {
-
 	match ContextValue {
 		None | Some(Value::Null) => false,
 
@@ -745,7 +709,6 @@ fn IsTruthy(ContextValue:Option<&Value>) -> bool {
 /// Evaluate a parsed expression against a context-key snapshot
 /// (a JSON object mapping key → value). Missing keys are `undefined`.
 pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
-
 	let Lookup = |Key:&str| -> Option<&Value> { Context.get(Key) };
 
 	match Expression {
@@ -859,19 +822,16 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 /// Context keys are evaluated on every UI state change; compiling the same
 /// regex on each evaluation was pure waste.
 fn CompiledRegex(Pattern:&str, CaseInsensitive:bool) -> Option<regex::Regex> {
-
 	use std::sync::{LazyLock, RwLock};
 
 	static Compiled:LazyLock<
 		RwLock<bbtree::unsync::BBTreeMap<(String, bool), regex::Regex>>,
-
 	> = LazyLock::new(|| RwLock::new(bbtree::unsync::BBTreeMap::new()));
 
 	let Key = (Pattern.to_string(), CaseInsensitive);
 
 	if let Some(Expression) =
 		Compiled.read().ok().and_then(|Cache| Cache.get(&Key).cloned())
-
 	{
 		return Some(Expression);
 	}
@@ -895,7 +855,6 @@ fn CompiledRegex(Pattern:&str, CaseInsensitive:bool) -> Option<regex::Regex> {
 /// guarded item (`false`), matching VS Code's behaviour for invalid
 /// expressions; an absent clause activates it (`true`).
 pub(crate) fn EvaluateClause(Clause:Option<&str>, Context:&Value) -> bool {
-
 	match Clause {
 		None => true,
 
@@ -914,7 +873,6 @@ pub(crate) fn EvaluateClause(Clause:Option<&str>, Context:&Value) -> bool {
 /// by `editorTextFocus && !inQuickOpen` beats one guarded by
 /// `editorTextFocus` which beats one with no clause).
 pub(crate) fn SpecificityOf(Expression:&WhenExpression) -> u32 {
-
 	match Expression {
 		WhenExpression::True | WhenExpression::False => 0,
 
@@ -935,7 +893,6 @@ pub(crate) fn SpecificityOf(Expression:&WhenExpression) -> u32 {
 /// `"CMD+Shift+p"` and `"meta+shift+P"` both normalise to
 /// `"shift+cmd+p"`.
 pub(crate) fn NormalizeKeyExpression(Expression:&str) -> String {
-
 	Expression
 		.split_whitespace()
 		.map(|Stroke| {
@@ -1059,13 +1016,11 @@ mod Tests {
 
 		assert!(EvaluateClause(
 			Some("resourceFilename =~ /\\.rs$/i"),
-
 			&Context
 		));
 
 		assert!(!EvaluateClause(
 			Some("resourceFilename =~ /\\.ts$/"),
-
 			&Context
 		));
 	}
@@ -1077,13 +1032,11 @@ mod Tests {
 
 		assert!(EvaluateClause(
 			Some("resourceExtname in supportedExtensions"),
-
 			&Context
 		));
 
 		assert!(!EvaluateClause(
 			Some("resourceExtname not in supportedExtensions"),
-
 			&Context
 		));
 
@@ -1110,7 +1063,6 @@ mod Tests {
 	fn SpecificityScoring() {
 		assert_eq!(
 			SpecificityOf(&Parse("editorTextFocus && !inQuickOpen").unwrap()),
-
 			2
 		);
 

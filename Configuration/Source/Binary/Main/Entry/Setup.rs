@@ -22,7 +22,6 @@
 use std::sync::Arc;
 
 use Echo::Scheduler::Struct as Scheduler;
-
 use tauri::{App, Manager};
 
 use crate::{
@@ -51,7 +50,6 @@ pub fn Fn(
 
 	app_state:SharedApplicationState,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", LocalhostURL);
@@ -62,7 +60,6 @@ pub fn Fn(
 	// ---------------------------------------------------------
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] Initializing ServiceRegistry for land:// scheme..."
 	);
 
@@ -76,9 +73,7 @@ pub fn Fn(
 	// Register the main code editor service
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] Registering code.editor.land service on port {}",
-
 		ServerPort
 	);
 
@@ -106,7 +101,6 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [R5] ChannelServer active \
 				 (Transport={})",
 				crate::Route::Transport::As_Str(Route.Transport)
@@ -117,7 +111,6 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] [R5] ChannelServer is not \
 				 compiled (RouteIPC feature off); build \
 				 with RouteIPC for Transport={}",
@@ -127,18 +120,15 @@ pub fn Fn(
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] ChannelServer inactive \
 			 (Transport={}, Workbench={})",
 			crate::Route::Transport::As_Str(Route.Transport),
-
 			crate::Route::Workbench::As_Str(Route.Workbench)
 		);
 	}
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] ServiceRegistry initialized and services registered."
 	);
 
@@ -160,9 +150,7 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Lifecycle] [Setup] MistDNS={} - DNS server disabled",
-
 				MistDNSSetting
 			);
 		} else if !crate::Route::Uses_Shims(&Route) {
@@ -170,11 +158,8 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
-
 				Route.Route,
-
 				crate::Route::Workbench::As_Str(Route.Workbench)
 			);
 		} else {
@@ -197,7 +182,6 @@ pub fn Fn(
 			// process-wide for anything that races the task.
 			dev_log!(
 				"lifecycle",
-
 				"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
 			);
 
@@ -207,9 +191,7 @@ pub fn Fn(
 				let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
-
 						e
 					);
 
@@ -217,9 +199,7 @@ pub fn Fn(
 					Mist::start(0).unwrap_or_else(|e| {
 						dev_log!(
 							"lifecycle",
-
 							"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
-
 							e
 						);
 
@@ -230,16 +210,13 @@ pub fn Fn(
 				if BoundPort == 0 {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Lifecycle] [Setup] DNS server failed to start, land:// protocol will not be \
 						 available"
 					);
 				} else {
 					dev_log!(
 						"lifecycle",
-
 						"[Lifecycle] [Setup] DNS server started successfully on port {}",
-
 						BoundPort
 					);
 
@@ -260,7 +237,6 @@ pub fn Fn(
 
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Setup] MistDNS feature off - DNS server not compiled"
 		);
 	}
@@ -287,7 +263,6 @@ pub fn Fn(
 		if TierWebSocketSetting == "Mist" && crate::Route::Uses_Shims(&Route) {
 			dev_log!(
 				"lifecycle",
-
 				"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
 			);
 
@@ -303,7 +278,6 @@ pub fn Fn(
 			unsafe {
 				std::env::set_var(
 					"MountainWebSocketSecret",
-
 					MistSecret.AsHex(),
 				);
 
@@ -334,7 +308,6 @@ pub fn Fn(
 							)
 							.await
 							})
-
 								as futures_util::future::BoxFuture<
 									'static,
 									Result<serde_json::Value, String>,
@@ -345,16 +318,13 @@ pub fn Fn(
 
 				dev_log!(
 					"lifecycle",
-
 					"[Lifecycle] [Mist] IPC bridge registered - all MountainIPCInvoke methods reachable \
 					 over WebSocket"
 				);
 
 				match Mist::WebSocket::Serve::Fn(
 					5051,
-
 					Some(MistSecret),
-
 					MistRegistry,
 				)
 				.await
@@ -362,9 +332,7 @@ pub fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Lifecycle] [Mist] WebSocket server exited: {:?}",
-
 							Error
 						);
 					},
@@ -375,9 +343,7 @@ pub fn Fn(
 		} else {
 			dev_log!(
 				"lifecycle",
-
 				"[Lifecycle] [Setup] TierWebSocket={} - WebSocket transport disabled",
-
 				TierWebSocketSetting
 			);
 		}
@@ -387,7 +353,6 @@ pub fn Fn(
 	{
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Setup] MistWebSocket feature off - WebSocket transport not compiled"
 		);
 	}
@@ -402,23 +367,16 @@ pub fn Fn(
 
 	match AppLifecycleSetup(
 		app,
-
 		AppHandle.clone(),
-
 		LocalhostURL.clone(),
-
 		Route.clone(),
-
 		scheduler.clone(),
-
 		app_state.clone(),
 	) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Lifecycle] [Setup] Failed to setup lifecycle: {}",
-
 				e
 			);
 		},

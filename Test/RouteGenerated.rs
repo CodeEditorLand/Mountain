@@ -299,7 +299,6 @@ fn Generated_Invariants_Name_A_Field() {
 					})
 					.starts_with(Field)
 			}),
-
 			"invariant must name a dimension field: {Invariant}"
 		);
 	}

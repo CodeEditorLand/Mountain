@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SwitchTrayIcon(<App>, <IsDarkMode>)`: `#[tauri::command]` that looks up
-//!   the tray by id `tray` and sets its icon from the embedded
-//!   `icons/32x32.png` bytes.
+//!   the configured tray by id `Tray` (falling back to legacy `tray`) and sets
+//!   its icon from the embedded `icons/32x32.png` bytes.
 //! - `MUST NOT` panic: a missing tray, undecodable bytes or a failed `set_icon`
 //!   is logged as a warning or error and the command returns (mechanism:
 //!   `match` arms log and fall through).
@@ -28,12 +28,9 @@ use crate::dev_log;
 /// and does not panic.
 #[tauri::command]
 pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
-
 	dev_log!(
 		"window",
-
 		"[UI] [Tray] Switching icon. IsDarkMode: {}",
-
 		IsDarkMode
 	);
 
@@ -41,7 +38,6 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		true => {
 			let Eliminated:&[u8] = include_bytes!(concat!(
 				env!("CARGO_MANIFEST_DIR"),
-
 				"/icons/32x32.png"
 			));
 
@@ -51,7 +47,6 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		false => {
 			let Eliminated:&[u8] = include_bytes!(concat!(
 				env!("CARGO_MANIFEST_DIR"),
-
 				"/icons/32x32.png"
 			));
 
@@ -59,7 +54,9 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		},
 	};
 
-	match App.tray_by_id("tray") {
+	// `tauri.conf.json` declares `app.trayIcon.id` as `Tray`; keep the legacy
+	// lowercase id as a fallback so older configs still switch icons.
+	match App.tray_by_id("Tray").or_else(|| App.tray_by_id("tray")) {
 		Some(Tray) => {
 			match Image::from_bytes(IconBytes) {
 				Ok(IconImage) => {
@@ -69,9 +66,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 						Err(e) => {
 							dev_log!(
 								"window",
-
 								"error: [UI] [Tray] Failed to set icon: {}",
-
 								e
 							)
 						},
@@ -81,9 +76,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 				Err(e) => {
 					dev_log!(
 						"window",
-
 						"error: [UI] [Tray] Failed to load icon bytes: {}",
-
 						e
 					)
 				},
@@ -93,7 +86,6 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		None => {
 			dev_log!(
 				"window",
-
 				"warn: [UI] [Tray] Tray with ID 'tray' not found."
 			)
 		},

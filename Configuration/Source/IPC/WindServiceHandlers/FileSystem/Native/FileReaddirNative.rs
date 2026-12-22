@@ -29,7 +29,6 @@ use crate::{
 /// Returns `Err(String)` when the path argument is missing, the directory
 /// cannot be opened, or an entry cannot be read.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,
 	)?;
@@ -60,7 +59,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		Result.push((
 			Name,
-
 			(if FileType.is_symlink() {
 				64
 			} else if FileType.is_dir() {
@@ -75,8 +73,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// deterministic across filesystems.
 	Result.sort_by(|A, B| A.0.cmp(&B.0));
 
-	Ok(json!(Result
-		.into_iter()
-		.map(|(Name, FileType)| json!([Name, FileType]))
-		.collect::<Vec<_>>()))
+	Ok(json!(
+		Result
+			.into_iter()
+			.map(|(Name, FileType)| json!([Name, FileType]))
+			.collect::<Vec<_>>()
+	))
 }

@@ -19,25 +19,21 @@ use tauri::Emitter;
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-
 	/// Emits `sky://lifecycle/willShutdown`, then runs `ShutdownWithRecovery`
 	/// and logs the outcome.
 	pub async fn Shutdown(&self) {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Initiating graceful shutdown of services..."
 		);
 
 		match self.Environment.ApplicationHandle.emit(
 			"sky://lifecycle/willShutdown",
-
 			serde_json::json!({ "reason": "quit" }),
 		) {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] sky://lifecycle/willShutdown \
 					 emit failed: {}",
 					Error
@@ -51,7 +47,6 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Service shutdown tasks completed \
 					 successfully."
 				)
@@ -60,7 +55,6 @@ impl ApplicationRunTime {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [ApplicationRunTime] Service shutdown completed \
 					 with errors: {}",
 					Error

@@ -38,7 +38,6 @@ use serde::{Deserialize, Serialize};
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct WindowRecord {
-
 	/// Stable window label (Tauri's window label / VS Code's window id).
 	pub Label:String,
 
@@ -56,14 +55,12 @@ pub struct WindowRecord {
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Registered windows keyed by label.
 	Windows:Arc<Mutex<BTreeMap<String, WindowRecord>>>,
 }
 
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 impl Struct {
-
 	/// Creates a new window-management service handle.
 	pub fn new() -> Self {
 		Self { Windows:Arc::new(Mutex::new(BTreeMap::new())) }
@@ -176,7 +173,6 @@ impl Struct {
 
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 impl Default for Struct {
-
 	/// Creates a new window-management service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

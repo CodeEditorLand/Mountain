@@ -16,11 +16,8 @@
 //! - The provider result is discarded; cancellation and success both return the
 //!   default empty response.
 use tonic::{Response, Status};
-
 use url::Url;
-
 use Common::LanguageFeature::Registry::Trait as _;
-
 use Vine::Generated::{ProvideCodeLensesRequest, ProvideCodeLensesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -36,7 +33,6 @@ pub async fn Fn(
 
 	Request:ProvideCodeLensesRequest,
 ) -> Result<Response<ProvideCodeLensesResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] Providing code lenses");
 
 	let Forward = Service.Environment.ProvideCodeLenses(

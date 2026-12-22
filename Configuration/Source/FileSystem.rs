@@ -38,13 +38,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};
-
 use url::Url;
 
 use crate::{
@@ -55,7 +51,6 @@ use crate::{
 #[derive(Clone)]
 /// Native read-only tree-view provider for the workspace file explorer.
 pub struct Struct {
-
 	/// Tauri app handle used to reach the application runtime.
 	AppicationHandle:AppHandle,
 }
@@ -63,7 +58,6 @@ pub struct Struct {
 impl Environment::Trait for Struct {}
 
 impl Struct {
-
 	/// Creates the provider around the Tauri app handle.
 	pub fn New(AppicationHandle:AppHandle) -> Self { Self { AppicationHandle } }
 
@@ -98,7 +92,6 @@ impl Struct {
 
 #[async_trait]
 impl TreeView::Provider::Trait for Struct {
-
 	// Push methods - no-ops for native providers.
 
 	/// No-op: native providers have no registration step.
@@ -193,7 +186,6 @@ impl TreeView::Provider::Trait for Struct {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"vfs",
-
 			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
 		);
 
@@ -211,7 +203,6 @@ impl TreeView::Provider::Trait for Struct {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"vfs",
-
 			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
 		);
 
@@ -286,9 +277,7 @@ impl TreeView::Provider::Trait for Struct {
 						.map(|Folder| {
 							self.CreateTreeItemDTO(
 								&Folder.Name,
-
 								&Folder.URI,
-
 								Type::Enum::Directory,
 							)
 						})
@@ -341,9 +330,7 @@ impl TreeView::Provider::Trait for Struct {
 			.to_string();
 
 		let FileType = if URI.as_str().ends_with('/')
-
 			|| URI.to_file_path().map_or(false, |P| P.is_dir())
-
 		{
 			Type::Enum::Directory
 		} else {

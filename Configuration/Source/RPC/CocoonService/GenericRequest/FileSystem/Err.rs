@@ -13,7 +13,6 @@
 //! - Crate-internal builder; callers share the wire shape by calling it.
 
 use tonic::Response;
-
 use Vine::Generated::{GenericResponse, RpcError};
 
 /// Build an error `GenericResponse` with the caller's code and message.
@@ -24,7 +23,6 @@ pub(crate) fn Fn(
 
 	Message:String,
 ) -> Response<GenericResponse> {
-
 	Response::new(GenericResponse {
 		error:Some(RpcError { code:Code, data:Vec::new(), message:Message }),
 		request_identifier:RequestID,

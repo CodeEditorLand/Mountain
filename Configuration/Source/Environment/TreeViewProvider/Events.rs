@@ -18,9 +18,7 @@
 //! - Does not verify that the view exists before emitting.
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;
@@ -40,16 +38,11 @@ pub(super) async fn OnTreeNodeExpanded(
 
 	is_expanded:bool,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Node '{}' in view '{}' expanded: {}",
-
 		element_handle,
-
 		view_identifier,
-
 		is_expanded
 	);
 
@@ -57,7 +50,6 @@ pub(super) async fn OnTreeNodeExpanded(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewNodeExpanded.AsStr(),
-
 			json!({
 				"elementHandle": element_handle,
 				"expanded": is_expanded,
@@ -83,14 +75,10 @@ pub(super) async fn OnTreeSelectionChanged(
 
 	selected_handles:Vec<String>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Selection changed in view '{}': {} items selected",
-
 		view_identifier,
-
 		selected_handles.len()
 	);
 
@@ -98,7 +86,6 @@ pub(super) async fn OnTreeSelectionChanged(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSelectionChanged.AsStr(),
-
 			json!({
 				"selectedHandles": selected_handles,
 				"viewId": view_identifier
@@ -108,7 +95,6 @@ pub(super) async fn OnTreeSelectionChanged(
 			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit selection changed event: {}",
-
 					Error
 				),
 			}

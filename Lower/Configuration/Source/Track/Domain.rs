@@ -22,7 +22,6 @@ use super::Predicate;
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The domain's module name.
 	pub Name:String,
 

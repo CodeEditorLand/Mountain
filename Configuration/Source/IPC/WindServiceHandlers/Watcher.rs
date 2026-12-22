@@ -35,7 +35,6 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"watcher:setVerboseLogging" => {
 			let Enabled =

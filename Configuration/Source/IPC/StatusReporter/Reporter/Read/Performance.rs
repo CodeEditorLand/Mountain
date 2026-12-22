@@ -23,7 +23,6 @@ use crate::IPC::StatusReporter::{
 /// # Errors
 /// Returns a string error when the performance-metrics lock is poisoned.
 pub(crate) fn Fn(Reporter:&Struct) -> Result<PerformanceMetrics, String> {
-
 	let Metrics = Reporter.performance_metrics.lock().map_err(|Error| {
 		format!("Failed to access performance metrics: {}", Error)
 	})?;

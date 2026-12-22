@@ -26,7 +26,6 @@ use crate::IPC::URIComponents::StampMidURI;
 
 /// Splits `URL` into a tagged `URIComponents` object.
 pub fn Fn(URL:&str) -> Value {
-
 	match URL.strip_prefix("file://") {
 		Some(Rest) => {
 			let (Authority, Path) = match Rest.find('/') {
@@ -86,6 +85,5 @@ pub fn Fn(URL:&str) -> Value {
 /// the decoded path; leaving `%20` in it makes a later `URI.revive`/`fsPath`
 /// address a file whose name literally contains `%20`.
 fn Decode(Path:&str) -> String {
-
 	crate::Environment::Utility::PercentDecode::Fn(Path)
 }

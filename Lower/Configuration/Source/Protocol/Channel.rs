@@ -41,7 +41,6 @@ pub const SOURCE:&str = "../Common/Configuration/Source/IPC/Channel.rs";
 /// Returns a message naming the table path when it cannot be read, or when it
 /// declares no channel wire.
 pub fn Declared(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -97,7 +96,6 @@ pub const DISPATCH:&str =
 /// Returns a message naming the dispatch path when it cannot be read, or when
 /// no channel-shaped string is found.
 pub fn Scanned(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(DISPATCH);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -114,11 +112,8 @@ pub fn Scanned(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 			let Value = &Rest[..End];
 
 			match Value.contains(':')
-
 				&& !Value.contains(' ')
-
 				&& !Value.contains('/')
-
 			{
 				true => Some(Value.to_string()),
 
@@ -143,7 +138,6 @@ pub fn Scanned(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 pub fn Missing(
 	Root:&Path,
 ) -> Result<(usize, Vec<String>, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Dispatch = crate::Protocol::Dispatch::Fn(Root)?;
@@ -166,7 +160,6 @@ pub fn Shared(
 
 	Operation:&[String],
 ) -> Result<(usize, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Shared:Vec<String> = Operation

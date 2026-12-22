@@ -28,18 +28,14 @@ use serde_json::{Value, json};
 /// Memory totals in bytes from one refreshed `sysinfo` system snapshot:
 /// `(total, used, free, available)`. Returns `None` when `System::new()` fails.
 fn Memory() -> Option<(u64, u64, u64, u64)> {
-
 	let mut Sys = sysinfo::System::new().ok()?;
 
 	Sys.refresh_memory();
 
 	Some((
 		Sys.total_memory(),
-
 		Sys.used_memory(),
-
 		Sys.free_memory(),
-
 		Sys.available_memory(),
 	))
 }
@@ -50,7 +46,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"diagnostics:getSystemInfo" => {
 			let (Total, Used, Free, _) = Memory().unwrap_or((0, 0, 0, 0));
@@ -150,7 +145,6 @@ mod Test {
 			Route("diagnostics:getDiagnostics", &[])
 				.expect("diagnostics arm")
 				.unwrap(),
-
 			json!([])
 		);
 

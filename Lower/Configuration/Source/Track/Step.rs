@@ -21,7 +21,6 @@
 /// One dispatcher step, `Try!` or `TryDeclining!`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The domain's module name.
 	pub Name:String,
 

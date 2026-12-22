@@ -17,6 +17,17 @@
 //!   `RPC::Dispatch::Resolve_Method` to a `Handler` with a dispatch row.
 //! - `Tiles_Implement_Surface_Contract_And_Name_Evidence`: proves every tile
 //!   implements `Surface` with its exact identity and non-empty `EVIDENCE`.
+//! - `ShowWarningAndErrorMessages_Resolve_Severity_And_Items`: proves the
+//!   warning/error message tiles return their severity instructions and refuse
+//!   non-JSON arguments.
+//! - `GetCommands_Resolves_Provider_Instruction`: proves `getCommands` returns
+//!   the list instruction and ignores arguments.
+//! - `ApplyEditAndSaveAll_Relay_Editor_Events`: proves `applyEdit` and
+//!   `saveAll` return their `sky://editor/*` relay events with normalized
+//!   payloads.
+//! - `Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough`:
+//!   proves the override table is sorted, marks `onDid*`/`onWill*`/`register*`
+//!   surfaces `Discard`, and marks the manual-tile surfaces `Passthrough`.
 //!
 //! ## Limits
 //!
@@ -39,12 +50,22 @@ use serde_json::{Value, json};
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
+	Tile::{
+		applyEdit as ApplyEdit_Tile,
+		getCommands as GetCommands_Tile,
+		saveAll as SaveAll_Tile,
+		showErrorMessage as Error_Tile,
+		showWarningMessage as Warning_Tile,
+	},
 	VSCodeAPI::{
 		commands::executeCommand as Command_Tile,
 		window::showInformationMessage as Info_Tile,
 		workspace::getConfiguration as Config_Tile,
 	},
 };
+
+#[path = "../Configuration/Override/Surfaces.rs"]
+mod OverrideSurfaces;
 
 fn Parsed(Text:&str) -> Value {
 	serde_json::from_str(Text).expect("JSON output")
@@ -290,7 +311,7 @@ fn MainThreadCommandsExecuteCommand_Resolves_Through_Generated_Dispatch() {
 fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 	let Tiles = LibraryMountain::Tile::TILES;
 
-	assert_eq!(Tiles.len(), 5);
+	assert_eq!(Tiles.len(), 10);
 
 	let mut Sorted = Tiles.to_vec();
 
@@ -310,7 +331,9 @@ fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 		);
 	}
 
-	assert!(LibraryMountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
+	assert!(
+		LibraryMountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none()
+	);
 
 	let Out =
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
@@ -385,7 +408,9 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 
 	assert_eq!(Unknown["reason"], json!("Unknown_Surface"));
 
-	assert!(LibraryMountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none());
+	assert!(
+		LibraryMountain::Tile::Handle("VSCodeAPI/unknown/x", "[]").is_none()
+	);
 
 	let Error = LibraryMountain::Tile::Handle(
 		"ExtHostRPC/MainThreadWorkspaceShape/$checkExists",
@@ -400,9 +425,12 @@ fn RPC_Family_Tile_Serves_Any_Shape_Method_Surface() {
 #[test]
 fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 	let Body = Parsed(
-		&LibraryMountain::Tile::Handle("ExtHostRPC/MainThreadCommandsShape", "[]")
-			.expect("rpc family")
-			.expect("rpc result"),
+		&LibraryMountain::Tile::Handle(
+			"ExtHostRPC/MainThreadCommandsShape",
+			"[]",
+		)
+		.expect("rpc family")
+		.expect("rpc result"),
 	);
 
 	assert_eq!(Body["outcome"], json!("Handler"));
@@ -419,9 +447,12 @@ fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 	assert_eq!(Body["provider"], json!("Passthrough"));
 
 	let Gap = Parsed(
-		&LibraryMountain::Tile::Handle("ExtHostRPC/MainThreadThemingShape", "[]")
-			.expect("rpc family")
-			.expect("rpc result"),
+		&LibraryMountain::Tile::Handle(
+			"ExtHostRPC/MainThreadThemingShape",
+			"[]",
+		)
+		.expect("rpc family")
+		.expect("rpc result"),
 	);
 
 	assert_eq!(Gap["outcome"], json!("Gap"));
@@ -433,7 +464,7 @@ fn RPC_Family_Tile_Serves_Shape_Level_Surfaces() {
 fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 	let Body = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
-			"VSCodeAPI/workspace/applyEdit",
+			"VSCodeAPI/workspace/findFiles",
 			r#"[{"a":1}]"#,
 		)
 		.expect("relay fallback"),
@@ -445,9 +476,21 @@ fn Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone() {
 
 	assert_eq!(Body["target"], json!("cocoon-main"));
 
-	assert_eq!(Body["surface"], json!("VSCodeAPI/workspace/applyEdit"));
+	assert_eq!(Body["surface"], json!("VSCodeAPI/workspace/findFiles"));
 
 	assert_eq!(Body["args"], json!([{ "a":1 }]));
+
+	let Applied = Parsed(
+		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"VSCodeAPI/workspace/applyEdit",
+			r#"[{"uri":"file:///a.ts","edits":[{"newText":"x"}]}]"#,
+		)
+		.expect("manual tile"),
+	);
+
+	assert_eq!(Applied["event"], json!("sky://editor/applyEdits"));
+
+	assert_eq!(Applied["payload"]["uri"], json!("file:///a.ts"));
 
 	let Node = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
@@ -506,10 +549,15 @@ fn Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	for Surface in LibraryMountain::Tile::TILES {
-		assert!(!LibraryMountain::Tile::Evidence_Of(Surface).is_empty(), "{Surface}");
+		assert!(
+			!LibraryMountain::Tile::Evidence_Of(Surface).is_empty(),
+			"{Surface}"
+		);
 	}
 
-	assert!(LibraryMountain::Tile::Evidence_Of("VSCodeAPI/unknown/x").is_empty());
+	assert!(
+		LibraryMountain::Tile::Evidence_Of("VSCodeAPI/unknown/x").is_empty()
+	);
 
 	let Errors = LibraryMountain::Tile::Evidence_Errors(Root);
 
@@ -523,7 +571,9 @@ fn Every_Generated_Surface_Has_An_Owner() {
 	for Row in LibraryMountain::Generated::Index::Surfaces::SURFACES {
 		assert!(
 			(LibraryMountain::Tile::Known(Row.Surface)
-				|| Row.Surface.starts_with(LibraryMountain::RPC::Family::PREFIX)
+				|| Row
+					.Surface
+					.starts_with(LibraryMountain::RPC::Family::PREFIX)
 				|| LibraryMountain::Relay::Handle(Row.Surface, "[]").is_some())
 				|| Row.Provider == "Native",
 			"{} ({}) has no tile owner",
@@ -564,20 +614,307 @@ fn Tile_Dispatch_Is_The_Runtime_Boundary() {
 	);
 
 	let Relay = Parsed(
-		&LibraryMountain::Tile::Dispatch("VSCodeAPI/workspace/applyEdit", "[]")
+		&LibraryMountain::Tile::Dispatch("VSCodeAPI/workspace/findFiles", "[]")
 			.expect("relay fallback"),
 	);
 
 	assert_eq!(Relay["provider"], json!("Cocoon"));
 
-	assert_eq!(Relay["surface"], json!("VSCodeAPI/workspace/applyEdit"));
+	assert_eq!(Relay["surface"], json!("VSCodeAPI/workspace/findFiles"));
+
+	let Applied = Parsed(
+		&LibraryMountain::Tile::Dispatch(
+			"VSCodeAPI/workspace/applyEdit",
+			r#"[{"uri":"file:///a.ts","edits":[]}]"#,
+		)
+		.expect("manual tile"),
+	);
+
+	assert_eq!(Applied["event"], json!("sky://editor/applyEdits"));
+}
+
+#[test]
+fn ShowWarningAndErrorMessages_Resolve_Severity_And_Items() {
+	let ExpectedWarning = json!({
+		"items":["Retry", "Cancel"],
+		"message":"Unsaved changes",
+		"provider":Warning_Tile::PROVIDER,
+		"severity":Warning_Tile::SEVERITY,
+		"success":true,
+	});
+
+	assert_eq!(
+		Parsed(
+			&Warning_Tile::Resolve(r#"["Unsaved changes", "Retry", "Cancel"]"#)
+				.expect("warning array")
+		),
+		ExpectedWarning
+	);
+
+	assert_eq!(
+		Parsed(
+			&Warning_Tile::Resolve(
+				r#"{"message":"Unsaved changes","items":["Retry","Cancel"]}"#
+			)
+			.expect("warning object")
+		),
+		ExpectedWarning
+	);
+
+	assert_eq!(Warning_Tile::SEVERITY, "warning");
+
+	assert_eq!(
+		Parsed(&Error_Tile::Resolve(r#"["Boom"]"#).expect("error array")),
+		json!({
+			"items":Value::Null,
+			"message":"Boom",
+			"provider":Error_Tile::PROVIDER,
+			"severity":"error",
+			"success":true,
+		})
+	);
+
+	assert_eq!(Error_Tile::SEVERITY, "error");
+
+	assert!(
+		Warning_Tile::Resolve("not json")
+			.expect_err("invalid")
+			.starts_with("Invalid_Args:")
+	);
+
+	assert!(
+		Error_Tile::Resolve("not json")
+			.expect_err("invalid")
+			.starts_with("Invalid_Args:")
+	);
+
+	assert_eq!(
+		Warning_Tile::Tile::SURFACE,
+		"VSCodeAPI/window/showWarningMessage"
+	);
+
+	assert_eq!(Error_Tile::Tile::SURFACE, "VSCodeAPI/window/showErrorMessage");
+
+	assert!(!Warning_Tile::EVIDENCE.is_empty());
+
+	assert!(!Error_Tile::EVIDENCE.is_empty());
+}
+
+#[test]
+fn GetCommands_Resolves_Provider_Instruction() {
+	assert_eq!(
+		Parsed(&GetCommands_Tile::Resolve("[]").expect("get commands")),
+		json!({ "provider":GetCommands_Tile::PROVIDER })
+	);
+
+	assert_eq!(
+		Parsed(
+			&GetCommands_Tile::Resolve(r#"["ignored"]"#)
+				.expect("get commands ignores args")
+		),
+		json!({ "provider":GetCommands_Tile::PROVIDER })
+	);
+
+	assert!(
+		GetCommands_Tile::Resolve("not json")
+			.expect_err("invalid")
+			.starts_with("Invalid_Args:")
+	);
+
+	assert_eq!(
+		GetCommands_Tile::Tile::SURFACE,
+		"VSCodeAPI/commands/getCommands"
+	);
+
+	assert!(!GetCommands_Tile::EVIDENCE.is_empty());
+}
+
+#[test]
+fn ApplyEditAndSaveAll_Relay_Editor_Events() {
+	let Applied = Parsed(
+		&ApplyEdit_Tile::Relay(
+			r#"[{"uri":"file:///a.ts","edits":[{"newText":"x"}]}]"#,
+		)
+		.expect("apply edit"),
+	);
+
+	assert_eq!(Applied["event"], json!("sky://editor/applyEdits"));
+
+	assert_eq!(Applied["payload"]["uri"], json!("file:///a.ts"));
+
+	assert_eq!(Applied["payload"]["edits"], json!([{ "newText":"x" }]));
+
+	assert_eq!(
+		Parsed(&ApplyEdit_Tile::Relay("[]").expect("empty apply edit"))["payload"],
+		json!({ "edits":[], "uri":"" })
+	);
+
+	assert_eq!(
+		Parsed(
+			&ApplyEdit_Tile::Relay(
+				r#"[{"uri":{"value":"file:///b.ts"},"edits":[]}]"#
+			)
+			.expect("nested uri")
+		)["payload"]["uri"],
+		json!("file:///b.ts")
+	);
+
+	let Saved = Parsed(
+		&SaveAll_Tile::Relay(r#"{"includeUntitled":true}"#).expect("save all"),
+	);
+
+	assert_eq!(Saved["event"], json!("sky://editor/saveAll"));
+
+	assert_eq!(Saved["payload"], json!({ "includeUntitled":true }));
+
+	assert_eq!(
+		Parsed(&SaveAll_Tile::Relay("[]").expect("save all default"))["payload"],
+		json!({ "includeUntitled":false })
+	);
+
+	assert_eq!(
+		Parsed(&SaveAll_Tile::Relay(r#"[true]"#).expect("save all positional"))
+			["payload"],
+		json!({ "includeUntitled":true })
+	);
+
+	assert!(
+		ApplyEdit_Tile::Relay("not json")
+			.expect_err("invalid")
+			.starts_with("Invalid_Args:")
+	);
+
+	assert!(
+		SaveAll_Tile::Relay("not json")
+			.expect_err("invalid")
+			.starts_with("Invalid_Args:")
+	);
+
+	assert_eq!(ApplyEdit_Tile::Tile::SURFACE, "VSCodeAPI/workspace/applyEdit");
+
+	assert_eq!(SaveAll_Tile::Tile::SURFACE, "VSCodeAPI/workspace/saveAll");
+}
+
+#[test]
+fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough()
+ {
+	let Rows = OverrideSurfaces::SURFACES;
+
+	assert_eq!(Rows.len(), 116, "override row count");
+
+	let mut Previous:Option<&str> = None;
+
+	for Row in Rows {
+		assert!(
+			Previous.map_or(true, |Prev| Prev < Row.Surface),
+			"override rows sorted at {}",
+			Row.Surface
+		);
+
+		Previous = Some(Row.Surface);
+
+		assert_eq!(Row.State, "Override", "state for {}", Row.Surface);
+
+		assert_eq!(
+			Row.Tile,
+			format!("Mountain/{}", Row.Surface),
+			"tile for {}",
+			Row.Surface
+		);
+
+		assert_eq!(Row.Match, "exact", "match for {}", Row.Surface);
+
+		assert!(
+			matches!(Row.Provider, "Discard" | "Passthrough"),
+			"provider for {} is {}",
+			Row.Surface,
+			Row.Provider
+		);
+	}
+
+	for Surface in [
+		"VSCodeAPI/authentication/onDidChangeSessions",
+		"VSCodeAPI/commands/registerCommand",
+		"VSCodeAPI/languages/registerDefinitionProvider",
+		"VSCodeAPI/languages/registerHoverProvider",
+		"VSCodeAPI/tasks/onDidStartTask",
+		"VSCodeAPI/window/onDidChangeActiveTextEditor",
+		"VSCodeAPI/workspace/onWillSaveTextDocument",
+	] {
+		let Row = Rows
+			.iter()
+			.find(|Row| Row.Surface == Surface)
+			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
+
+		assert_eq!(Row.Provider, "Discard", "provider for {Surface}");
+	}
+
+	for Surface in [
+		"VSCodeAPI/commands/executeCommand",
+		"VSCodeAPI/commands/getCommands",
+		"VSCodeAPI/window/showErrorMessage",
+		"VSCodeAPI/window/showInformationMessage",
+		"VSCodeAPI/window/showWarningMessage",
+		"VSCodeAPI/workspace/applyEdit",
+		"VSCodeAPI/workspace/openTextDocument",
+		"VSCodeAPI/workspace/saveAll",
+	] {
+		let Row = Rows
+			.iter()
+			.find(|Row| Row.Surface == Surface)
+			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
+
+		assert_eq!(Row.Provider, "Passthrough", "provider for {Surface}");
+
+		assert!(
+			LibraryMountain::Tile::Known(Surface),
+			"manual tile for {Surface}"
+		);
+	}
+
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Provider == "Discard").count(),
+		108
+	);
+
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),
+		8
+	);
+
+	#[cfg(feature = "Water_Override")]
+	assert_eq!(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"VSCodeAPI/languages/registerHoverProvider",
+
+			"[]",
+		)
+		.expect("discard"),
+
+		"",
+
+		"Discard override must acknowledge without relaying"
+	);
+
+	#[cfg(feature = "Water_Override")]
+	assert!(
+		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Handle(
+			"VSCodeAPI/workspace/applyEdit",
+
+			r#"[{"uri":"file:///a.ts","edits":[]}]"#,
+		)
+		.expect("manual tile")
+		.contains("sky://editor/applyEdits"),
+
+		"manual tile must win over the override table"
+	);
 }
 
 #[test]
 fn Tile_Path_Scheme_Round_Trips_Manual_Files() {
-	let Errors = LibraryMountain::Tile::Path_Errors(std::path::Path::new(env!(
-		"CARGO_MANIFEST_DIR"
-	)));
+	let Errors = LibraryMountain::Tile::Path_Errors(std::path::Path::new(
+		env!("CARGO_MANIFEST_DIR"),
+	));
 
 	assert!(Errors.is_empty(), "{Errors:?}");
 }

@@ -16,8 +16,8 @@
 //!
 //! - Does not wait for the Cocoon notification; notification failures are
 //!   logged and do not fail the write.
-//! - Builds the notification URI as a canonical `file://` URL of the path
-//!   argument (Windows drive paths become `file:///C:/...`).
+//! - Builds the notification URI as a canonical `file://` URL of the path argument
+//!   (Windows drive paths become `file:///C:/...`).
 
 use std::sync::Arc;
 
@@ -36,7 +36,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Path = M!(
 		Arguments
 			|> First
@@ -66,9 +65,7 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptModelSaved".to_string(),
-
 			json!({ "uri": FileURI }),
 		)
 		.await
@@ -76,7 +73,6 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"vfs",
-
 					"warn: [TextfileWrite] $acceptModelSaved notify failed: \
 					 {:?}",
 					Error

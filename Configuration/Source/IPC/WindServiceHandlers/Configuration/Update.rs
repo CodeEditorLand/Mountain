@@ -36,7 +36,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	use Common::{
 		Configuration,
 		Configuration::{
@@ -65,13 +64,9 @@ pub async fn Fn(
 	}
 	.UpdateConfigurationValue(
 		key.to_string(),
-
 		value,
-
 		Target::Enum::User,
-
 		Overrides::Struct::default(),
-
 		None,
 	)
 	.await
@@ -85,9 +80,7 @@ pub async fn Fn(
 	// expects to invalidate the affected cache entries. Fire-and-forget.
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"configuration.change".to_string(),
-
 		serde_json::json!({ "keys": [key] }),
 	)
 	.await;

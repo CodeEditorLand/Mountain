@@ -16,11 +16,8 @@
 //! - Only one argument is passed; a missing `arg` is `null`.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -33,11 +30,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match Environment
 		.ExecuteCommand(
 			M!(Params |> Key("id") |> Texted |> Or("") |> Genic),
-
 			M!(Params |> Key("arg") |> Clone |> Null),
 		)
 		.await
@@ -47,9 +42,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

@@ -22,7 +22,6 @@
 use std::sync::atomic::Ordering;
 
 use super::{TauriIPCMessage, TauriIPCServer};
-
 use crate::dev_log;
 
 /// Sends `data` on `channel`, queueing it while the connection is down.
@@ -36,7 +35,6 @@ pub(crate) async fn Fn(
 
 	data:serde_json::Value,
 ) -> Result<(), String> {
-
 	let Message = TauriIPCMessage {
 		channel:channel.to_string(),
 
@@ -59,11 +57,8 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] Message queued (channel: {}, queue size: {})",
-
 			channel,
-
 			queue.len()
 		);
 

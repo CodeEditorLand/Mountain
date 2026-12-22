@@ -17,13 +17,11 @@ use std::path::PathBuf;
 
 /// File-and-workspace RPC service handle.
 pub struct Struct {
-
 	/// Optional workspace root directory.
 	workspace_root:Option<PathBuf>,
 }
 
 impl Struct {
-
 	/// Creates a new handle with no workspace root.
 	pub fn new() -> Self { Self { workspace_root:None } }
 
@@ -34,7 +32,6 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	/// Creates a new handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

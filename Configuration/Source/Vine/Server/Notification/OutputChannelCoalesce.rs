@@ -25,12 +25,9 @@ use crate::Vine::Server::VineHostImpl::TauriRendererEmitter;
 ///
 /// Returns `true` when queued, `false` when the caller must flush inline.
 pub fn Fn(Handle:&AppHandle, Channel:String, Value:String) -> bool {
-
 	Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		Arc::new(TauriRendererEmitter::New(Handle.clone())),
-
 		Channel,
-
 		Value,
 	)
 }

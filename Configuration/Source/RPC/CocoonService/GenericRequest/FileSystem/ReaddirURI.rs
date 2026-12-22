@@ -7,8 +7,8 @@
 //!   after decoding a `file://` URI or `UriComponents` object to a native
 //!   path.
 //! - `MUST` decode `file://` before reading (mechanism:
-//!   `FromFilePath::FromRequest`), so percent escapes and the Windows
-//!   `/C:/...` drive form become a real path.
+//!   `FromFilePath::FromRequest`), so percent escapes and the Windows `/C:/...`
+//!   drive form become a real path.
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"readdir: <Error>"` (mechanism: `match`).
 //! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
@@ -21,14 +21,11 @@
 //! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri`).
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(
 		&super::super::Parameters::Uri(&Params),
 	);

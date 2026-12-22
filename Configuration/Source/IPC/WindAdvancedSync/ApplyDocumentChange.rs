@@ -15,8 +15,8 @@
 //! - Refuses a conflict with `"Conflict detected: <cause>"` (mechanism:
 //!   `Result` via `match` on `CheckForConflicts`).
 //! - `Update` replaces the file with `change.content`; `Insert` appends
-//!   `change.content` to the existing file; `Delete` writes `change.content`
-//!   or truncates to empty when it is absent; `Move`/`Other` are logged as
+//!   `change.content` to the existing file; `Delete` writes `change.content` or
+//!   truncates to empty when it is absent; `Move`/`Other` are logged as
 //!   unsupported.
 //! - Refuses a failed disk write with `"ApplyDocumentChange: <error>"`
 //!   (mechanism: `map_err` on the writer `Result`).
@@ -42,10 +42,7 @@ use std::{
 
 use Common::{
 	Environment::Requires::Trait as _,
-	FileSystem::{
-		Reader::Trait as _,
-		Writer::Trait as _,
-	},
+	FileSystem::{Reader::Trait as _, Writer::Trait as _},
 };
 
 use crate::{
@@ -60,7 +57,6 @@ use crate::{
 
 /// Computes a stable hex hash for the synchronized content.
 fn ContentHash(Content:&str) -> String {
-
 	let mut Hasher = DefaultHasher::new();
 
 	Content.hash(&mut Hasher);
@@ -78,7 +74,6 @@ pub(crate) async fn Fn(
 
 	change:DocumentChange,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
 	let change_start = std::time::Instant::now();
@@ -111,11 +106,9 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [WindAdvancedSync] change {} targets unknown document \
 				 {}; marking applied without content",
 				change.change_id,
-
 				change.document_id
 			);
 
@@ -128,36 +121,38 @@ pub(crate) async fn Fn(
 			match change.change_type {
 				ChangeType::Update => change.content.clone(),
 
-				ChangeType::Insert => match &change.content {
-					Some(Extra) => {
-						let Existing = if Tracked.file_path.is_empty() {
-							String::new()
-						} else {
-							match Reader.ReadFile(&Path).await {
-								Ok(Bytes) => String::from_utf8_lossy(&Bytes)
-									.into_owned(),
+				ChangeType::Insert => {
+					match &change.content {
+						Some(Extra) => {
+							let Existing = if Tracked.file_path.is_empty() {
+								String::new()
+							} else {
+								match Reader.ReadFile(&Path).await {
+									Ok(Bytes) => {
+										String::from_utf8_lossy(&Bytes)
+											.into_owned()
+									},
 
-								Err(Error) => {
-									dev_log!(
-										"lifecycle",
-
-										"warn: [WindAdvancedSync] insert \
+									Err(Error) => {
+										dev_log!(
+											"lifecycle",
+											"warn: [WindAdvancedSync] insert \
 										 could not read {}: {}; treating \
 										 as empty",
-										Tracked.file_path,
+											Tracked.file_path,
+											Error
+										);
 
-										Error
-									);
+										String::new()
+									},
+								}
+							};
 
-									String::new()
-								},
-							}
-						};
+							Some(format!("{}{}", Existing, Extra))
+						},
 
-						Some(format!("{}{}", Existing, Extra))
-					},
-
-					None => None,
+						None => None,
+					}
 				},
 
 				ChangeType::Delete => {
@@ -167,9 +162,7 @@ pub(crate) async fn Fn(
 				ChangeType::Move | ChangeType::Other => {
 					dev_log!(
 						"lifecycle",
-
 						"Unsupported change type: {:?}",
-
 						change.change_type
 					);
 
@@ -190,7 +183,6 @@ pub(crate) async fn Fn(
 					.map_err(|Error| {
 						format!(
 							"ApplyDocumentChange: write failed for {}: {}",
-
 							Tracked.file_path, Error
 						)
 					})?;
@@ -200,10 +192,8 @@ pub(crate) async fn Fn(
 
 			let mut SyncGuard = M!(Locked(Sync.document_sync));
 
-			if let Some(Entry) = SyncGuard
-				.synchronized_documents
-				.get_mut(&change.document_id)
-
+			if let Some(Entry) =
+				SyncGuard.synchronized_documents.get_mut(&change.document_id)
 			{
 				Entry.content_hash = ContentHash;
 
@@ -237,11 +227,8 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"ipc",
-
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
-
 		change_start.elapsed().as_millis(),
-
 		change.change_id
 	);
 

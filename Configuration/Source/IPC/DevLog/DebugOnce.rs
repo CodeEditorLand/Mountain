@@ -32,13 +32,11 @@ static DebugOnceCache:OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
 
 /// Lazily initialise and borrow the emitted-key set.
 fn DebugOnceKeys() -> &'static Mutex<HashSet<String>> {
-
 	DebugOnceCache.get_or_init(|| Mutex::new(HashSet::new()))
 }
 
 /// Emit `Line` once for `Key`, tagging the line with `Tag`.
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {
-
 	match DebugOnceKeys().lock() {
 		Ok(mut Keys) => {
 			if !Keys.insert(Key.to_string()) {

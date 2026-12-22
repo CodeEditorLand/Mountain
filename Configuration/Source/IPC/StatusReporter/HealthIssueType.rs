@@ -16,7 +16,6 @@ use serde::{Deserialize, Serialize};
 /// Kind of anomaly detected during a health check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Average processing latency exceeded the check threshold.
 	HighLatency,
 

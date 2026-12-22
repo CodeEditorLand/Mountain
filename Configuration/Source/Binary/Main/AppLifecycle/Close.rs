@@ -17,12 +17,10 @@
 //! menu wins the responder chain, so the webview never sees the keydown.
 
 use crate::dev_log;
-
 use super::Gate;
 
 /// Installs the CloseRequested intercept on the main window when allowed.
 pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
-
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Intercept CloseRequested so Cmd+W (and the macOS app
 	// menu's Window > Close item) routes through the workbench instead of
@@ -44,7 +42,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 		if Gate::IsLandDisabled() {
 			dev_log!(
 				"window",
-
 				"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
 				 (Cmd+W will close window natively)"
 			);
@@ -63,7 +60,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 						dev_log!(
 							"window",
-
 							"[UI] [Window] CloseRequested intercepted; forwarded \
 							 to webview"
 						);

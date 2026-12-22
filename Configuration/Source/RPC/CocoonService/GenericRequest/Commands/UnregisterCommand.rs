@@ -5,8 +5,7 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   unregisters `commandId` (object) or the first positional argument
 //!   (MainThread `$unregisterCommand(id)`), using `extensionId` when present
-//!   and `"cocoon-main"` otherwise, and returns `{"success": true}` on
-//!   success.
+//!   and `"cocoon-main"` otherwise, and returns `{"success": true}` on success.
 //! - Refuses a provider error: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
@@ -18,11 +17,8 @@
 //! - Missing ids default to `""` (mechanism: `Parameters::Text`).
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -35,9 +31,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
-	let ExtensionID =
-		super::super::Parameters::Text(&Params, "extensionId", 1);
+	let ExtensionID = super::super::Parameters::Text(&Params, "extensionId", 1);
 
 	let SideCar = match ExtensionID.is_empty() {
 		true => "cocoon-main".to_string(),
@@ -45,17 +39,12 @@ pub async fn Fn(
 		false => ExtensionID,
 	};
 
-	let CommandID =
-		super::super::Parameters::Text(&Params, "commandId", 0);
+	let CommandID = super::super::Parameters::Text(&Params, "commandId", 0);
 
-	match Environment
-		.UnregisterCommand(SideCar, CommandID)
-		.await
-	{
+	match Environment.UnregisterCommand(SideCar, CommandID).await {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -63,9 +52,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

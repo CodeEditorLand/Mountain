@@ -6,12 +6,12 @@
 //!   `Authentication.GetAccounts`, `Authentication.OnSessionsChange` and the
 //!   MainThread authentication methods `getSession`, `getAccounts`,
 //!   `registerAuthenticationProvider`, `unregisterAuthenticationProvider`,
-//!   `ensureProvider`, `removeSession`, `registerDynamicAuthenticationProvider`,
+//!   `ensureProvider`, `removeSession`,
+//!   `registerDynamicAuthenticationProvider`,
 //!   `getSessionsForDynamicAuthProvider`, `promptForClientRegistration`,
 //!   `promptForResourceClientSecret`, `sendDidChangeDynamicProviderInfo`,
 //!   `sendDidChangeSessions`, `setSessionsForDynamicAuthProvider`,
-//!   `showContinueNotification`, `showDeviceCodeModal` and
-//!   `waitForUriHandler`.
+//!   `showContinueNotification`, `showDeviceCodeModal` and `waitForUriHandler`.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods and for the
 //!   MainThread dynamic-provider methods (`sendDidChangeSessions` mirrors the
@@ -33,14 +33,11 @@
 /// Returns `true` when `MethodName` is one of the three authentication
 /// methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Authentication").contains(&MethodName)
 }
 
 use Common::IPC::DTO::Target;
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -66,7 +63,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Authentication.GetSession" => {
 			effect!(run_time, {
@@ -78,20 +74,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostAuthentication,
-
 					"getSession",
-
 					json!([provider_id, scopes, options]),
-
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Authentication.GetSession] extension did not \
 						 answer ({:?}); returning null",
 						error
@@ -110,20 +101,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
-
 					Target::Enum::ExtHostAuthentication,
-
 					"getAccounts",
-
 					json!([provider_id]),
-
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-
 						"warn: [Authentication.GetAccounts] extension did not \
 						 answer ({:?}); returning []",
 						error
@@ -154,9 +140,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				match crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"$onDidChangeAuthenticationSessions".to_string(),
-
 					Payload,
 				)
 				.await
@@ -164,7 +148,6 @@ pub fn CreateEffect<R:Runtime>(
 					Ok(()) => {
 						dev_log!(
 							"ipc",
-
 							"[Authentication.OnSessionsChange] notified \
 							 Cocoon: provider={}",
 							provider_id
@@ -178,7 +161,6 @@ pub fn CreateEffect<R:Runtime>(
 					Err(error) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [Authentication.OnSessionsChange] Cocoon \
 							 notification failed ({:?})",
 							error
@@ -201,7 +183,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
-
 					"warn: [getSession] no workbench authentication service; \
 					 returning null"
 				);
@@ -215,7 +196,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
-
 					"warn: [getAccounts] no workbench authentication service; \
 					 returning []"
 				);
@@ -234,7 +214,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
-
 					"warn: [authentication] provider registry is not \
 					 modelled; acknowledged"
 				);
@@ -248,7 +227,6 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
-
 					"warn: [removeSession] no workbench authentication \
 					 service; acknowledged"
 				);
@@ -297,9 +275,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				match crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"$onDidChangeAuthenticationSessions".to_string(),
-
 					Payload,
 				)
 				.await
@@ -309,7 +285,6 @@ pub fn CreateEffect<R:Runtime>(
 					Err(error) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [sendDidChangeSessions] Cocoon \
 							 notification failed ({:?})",
 							error

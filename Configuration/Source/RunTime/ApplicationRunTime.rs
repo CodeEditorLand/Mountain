@@ -20,7 +20,6 @@
 use std::sync::Arc;
 
 use Common::Environment::{self, Has};
-
 use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -29,7 +28,6 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// Echo-backed runtime that drives `Action::Struct` pipelines through the
 /// work-stealing scheduler.
 pub struct ApplicationRunTime {
-
 	/// Shared handle to the application's central Echo scheduler.
 	pub Scheduler:Arc<Scheduler>,
 
@@ -38,7 +36,6 @@ pub struct ApplicationRunTime {
 }
 
 impl ApplicationRunTime {
-
 	/// Creates a new runtime instance with the given scheduler and environment.
 	pub fn Create(
 		Scheduler:Arc<Scheduler>,
@@ -52,7 +49,6 @@ impl ApplicationRunTime {
 }
 
 impl Has::Trait for ApplicationRunTime {
-
 	/// Capability provider exposed by the runtime.
 	type EnvironmentType = MountainEnvironment;
 

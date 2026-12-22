@@ -27,7 +27,6 @@ pub const MaxSize:u64 = 1024 * 1024;
 
 /// The platform's well-known managed-settings file path.
 pub fn ManagedFile() -> PathBuf {
-
 	#[cfg(target_os = "macos")]
 	{
 		PathBuf::from(crate::Constants::ManagedSettingsMacOS)

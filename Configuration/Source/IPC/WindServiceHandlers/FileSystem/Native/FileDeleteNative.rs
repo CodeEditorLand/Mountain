@@ -30,7 +30,6 @@ use crate::{
 /// Returns `Err(String)` when the path argument is missing or the delete
 /// fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -55,19 +54,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
 
 	// Notify Cocoon so `onDidDeleteFiles` fires for extensions (GitLens, etc.)
-	let FileURI =
-		crate::IPC::URIComponents::FromFilePath::URL(std::path::Path::new(
-			&Path,
-		));
+	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Path),
+	);
 
 	dev_log!("vfs", "file:delete ok path={}", Path);
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptDidDeleteFiles".to_string(),
-
 			json!({ "files": [{ "uri": FileURI }] }),
 		)
 		.await
@@ -75,7 +71,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Err(Error) => {
 				dev_log!(
 					"vfs",
-
 					"warn: [FileDeleteNative] $acceptDidDeleteFiles notify \
 					 failed: {:?}",
 					Error

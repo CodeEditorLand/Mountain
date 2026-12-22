@@ -21,9 +21,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Provides signature help for the given position through the matching
@@ -41,19 +39,13 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::Forward::Request(
 		Environment,
-
 		ProviderType::Enum::SignatureHelp,
-
 		&document_uri,
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			json!(position_dto),
-
 			context_dto,
 		],
 	)

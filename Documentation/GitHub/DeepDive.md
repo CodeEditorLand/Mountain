@@ -817,7 +817,7 @@ Terminal/LocalPTYCreateProcess.rs → pub struct LocalPTYCreateProcess; ...
 | `Terminal/`      | `localPty:*` - PTY create, resize, attach, revive                |
 | `TreeView/`      | `tree:getChildren`, `tree:selectionChanged`, reveal              |
 | `UI/`            | `window:*`, decorations, progress                                |
-| `Update/`        | `update:*` lifecycle (no-op stubs; no update server)             |
+| `Update/`        | `update:*` lifecycle: `update:checkForUpdates` reads the release feed and compares versions; download/apply/quit-and-install handlers exist; `update:setEarlyStagingDefault` / `update:setInternalOrg` are stub acks |
 | `Utilities/`     | Shared helpers used across handler files                         |
 
 ---

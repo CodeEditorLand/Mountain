@@ -32,7 +32,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing environment key".to_string())?

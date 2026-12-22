@@ -21,9 +21,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Provides selection ranges for the given positions through the matching
@@ -39,17 +37,12 @@ pub(crate) async fn Fn(
 
 	positions:Vec<Position::Struct>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::Forward::Request(
 		Environment,
-
 		ProviderType::Enum::SelectionRange,
-
 		&document_uri,
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			json!(positions),
 		],
 	)

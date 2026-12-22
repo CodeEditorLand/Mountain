@@ -310,7 +310,6 @@ fn Vql_Matches_Vanilla_Ipjs_Fixtures() {
 
 #[test]
 fn Server_Context_Then_Initialize() {
-
 	let mut Server = Server::new();
 
 	assert!(Server.Context().is_none());
@@ -324,7 +323,6 @@ fn Server_Context_Then_Initialize() {
 
 			Other => panic!("expected initialize reply, got {Other:?}"),
 		}),
-
 		Protocol::Encode_Initialize()
 	);
 
@@ -335,20 +333,15 @@ fn Server_Context_Then_Initialize() {
 
 #[test]
 fn Server_Promise_Round_Trip() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
 
 	let Request = Protocol::Encode_Request(
 		RequestType::Promise,
-
 		5,
-
 		"storage",
-
 		"getValue",
-
 		&json!({ "key": "k" }),
 	);
 
@@ -411,7 +404,6 @@ fn Server_Promise_Round_Trip() {
 
 #[test]
 fn Server_Promise_Error_Names_Unknown_Channel() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
@@ -436,25 +428,19 @@ fn Server_Promise_Error_Names_Unknown_Channel() {
 
 #[test]
 fn Server_EventListen_And_Publish() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
 
 	let Listen = Protocol::Encode_Request(
 		RequestType::EventListen,
-
 		1,
-
 		"storage",
-
 		"onDidChangeStorage",
-
 		&json!({ "profile": null, "workspace": null }),
 	);
 
 	let (ID, Kind, Channel, Event) = match Server.Begin(&Listen).expect("begin")
-
 	{
 		Begin::Call { ID, Kind, Channel, Command, .. } => {
 			(ID, Kind, Channel, Command)
@@ -477,9 +463,7 @@ fn Server_EventListen_And_Publish() {
 
 	let Frames = Server.Publish(
 		"storage",
-
 		"onDidChangeStorage",
-
 		&json!({ "changed": [], "deleted": ["k"] }),
 	);
 
@@ -493,7 +477,6 @@ fn Server_EventListen_And_Publish() {
 
 			assert_eq!(
 				VQL::To_JSON(&Data),
-
 				json!({ "changed": [], "deleted": ["k"] })
 			);
 		},
@@ -507,7 +490,6 @@ fn Server_EventListen_And_Publish() {
 		Server
 			.Begin(&Protocol::Encode_Cancel(RequestType::EventDispose, 1))
 			.expect("dispose"),
-
 		Begin::None
 	);
 
@@ -520,7 +502,6 @@ fn Server_EventListen_And_Publish() {
 
 #[test]
 fn Server_EventListen_Refuses_Unknown_Channel() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
@@ -541,7 +522,6 @@ fn Server_EventListen_Refuses_Unknown_Channel() {
 
 			assert_eq!(
 				Body["message"],
-
 				json!("Channel name 'nope' is not registered")
 			);
 		},
@@ -554,7 +534,6 @@ fn Server_EventListen_Refuses_Unknown_Channel() {
 
 #[test]
 fn Server_Client_Request_Round_Trip() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
@@ -590,14 +569,11 @@ fn Server_Client_Request_Round_Trip() {
 			.Begin(&VQL::Write_Frame(
 				&VQL::Header(vec![
 					VQL::Int(ResponseType::PromiseSuccess),
-
 					VQL::Int(0)
 				]),
-
 				&VQL::From_JSON(&json!({ "ok": true })),
 			))
 			.expect("client answer"),
-
 		Begin::None
 	);
 
@@ -608,15 +584,11 @@ fn Server_Client_Request_Round_Trip() {
 
 #[test]
 fn Registry_Maps_Vanilla_Channels() {
-
 	for Window in Registry::CHANNELS.windows(2) {
 		assert!(
 			Window[0].0 < Window[1].0,
-
 			"CHANNELS must stay sorted: {} >= {}",
-
 			Window[0].0,
-
 			Window[1].0
 		);
 	}
@@ -629,7 +601,6 @@ fn Registry_Maps_Vanilla_Channels() {
 
 	assert_eq!(
 		Registry::Prefix("telemetryAppender"),
-
 		Some("telemetryAppender")
 	);
 
@@ -637,25 +608,21 @@ fn Registry_Maps_Vanilla_Channels() {
 
 	assert_eq!(
 		Registry::Prefix("IUserDataSyncResourceProviderService"),
-
 		Some("IUserDataSyncResourceProviderService")
 	);
 
 	assert_eq!(
 		Registry::Method("localFilesystem", "stat"),
-
 		Some("file:stat".to_string())
 	);
 
 	assert_eq!(
 		Registry::Method("diagnostics", "getSystemInfo"),
-
 		Some("diagnostics:getSystemInfo".to_string())
 	);
 
 	assert_eq!(
 		Registry::Method("telemetryAppender", "log"),
-
 		Some("telemetryAppender:log".to_string())
 	);
 
@@ -670,7 +637,6 @@ fn Registry_Maps_Vanilla_Channels() {
 
 /// Finds Rest's compiled `ipc.js` and `buffer.js` (cwd or exe relative).
 fn Rest_IPC_Paths() -> Option<(PathBuf, PathBuf)> {
-
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
@@ -703,7 +669,6 @@ fn Rest_IPC_Paths() -> Option<(PathBuf, PathBuf)> {
 
 #[test]
 fn Vanilla_IPCClient_Round_Trip() {
-
 	let Some((IPC_Path, Buffer_Path)) = Rest_IPC_Paths() else {
 		panic!(
 			"Rest compiled ipc.js/buffer.js not found (build the Rest tree before \
@@ -734,7 +699,6 @@ fn Vanilla_IPCClient_Round_Trip() {
 
 	for (Is_Error, Pipe) in [
 		(false, Box::new(Stdout) as Box<dyn std::io::Read + Send>),
-
 		(true, Box::new(Stderr) as Box<dyn std::io::Read + Send>),
 	] {
 		let Lines_Tx = Lines_Tx.clone();
@@ -805,12 +769,9 @@ fn Vanilla_IPCClient_Round_Trip() {
 						CallKind::Promise => {
 							writeln!(
 								Stdin,
-
 								"RECV {}",
-
 								Bytes_Hex(&Server.Finish_Promise(
 									ID,
-
 									match (Channel.as_str(), Command.as_str()) {
 										("test", "echo") => Ok(Arg),
 
@@ -822,7 +783,6 @@ fn Vanilla_IPCClient_Round_Trip() {
 										(Other_Channel, _) => {
 											Err(format!(
 												"Unknown channel: {}",
-
 												Other_Channel
 											))
 										},
@@ -844,16 +804,12 @@ fn Vanilla_IPCClient_Round_Trip() {
 
 								for Frame in Server.Publish(
 									"storage",
-
 									"onDidChangeStorage",
-
 									&json!({ "changed": [], "deleted": ["k"] }),
 								) {
 									writeln!(
 										Stdin,
-
 										"RECV {}",
-
 										Bytes_Hex(&Frame)
 									)
 									.expect("write");
@@ -880,41 +836,31 @@ fn Vanilla_IPCClient_Round_Trip() {
 
 	assert_eq!(
 		Echo_Result.as_deref(),
-
 		Some(r#"["hello",42]"#),
-
 		"echo result; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Error_Result.as_deref(),
-
 		Some("Method not found: test.missing"),
-
 		"unknown method; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Unknown_Result.as_deref(),
-
 		Some("Unknown channel: nope"),
-
 		"unknown channel; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Event_Result.as_deref(),
-
 		Some(r#"{"changed":[],"deleted":["k"]}"#),
-
 		"published event; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Done_Result.as_deref(),
-
 		Some(r#"[{"changed":[],"deleted":["k"]}]"#),
-
 		"event count; stderr: {Stderr_Log}"
 	);
 
@@ -924,7 +870,6 @@ fn Vanilla_IPCClient_Round_Trip() {
 				Some(Status) => break Status,
 
 				None if Instant::now()
-
 					>= (Instant::now() + Duration::from_secs(3)) =>
 				{
 					let _ = Child.kill();
@@ -936,7 +881,6 @@ fn Vanilla_IPCClient_Round_Trip() {
 			}
 		})
 		.success(),
-
 		"fixture exit; stderr: {Stderr_Log}"
 	);
 }
@@ -947,7 +891,6 @@ fn Collect_Requested_Channels(
 
 	Names:&mut std::collections::BTreeSet<String>,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -987,7 +930,6 @@ fn Collect_Requested_Channels(
 
 /// Finds Rest's compiled `out/vs` tree (cwd or exe relative).
 fn Rest_Vs_Out() -> Option<PathBuf> {
-
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
@@ -1009,7 +951,6 @@ fn Rest_Vs_Out() -> Option<PathBuf> {
 
 #[test]
 fn Workbench_Requested_Channels_Are_Registered() {
-
 	let Some(Out_Vs) = Rest_Vs_Out() else {
 		panic!(
 			"Rest compiled out/vs not found (build the Rest tree before running \
@@ -1025,7 +966,6 @@ fn Workbench_Requested_Channels_Are_Registered() {
 
 	assert!(
 		Requested.len() >= 15,
-
 		"expected the workbench to request its main-process channels, found \
 		 {:?}",
 		Requested
@@ -1042,16 +982,13 @@ fn Workbench_Requested_Channels_Are_Registered() {
 		.map(String::as_str)
 		.filter(|Name| {
 			!Registry::Has_Channel(Name)
-
 				&& !Renderer_Owned.contains(Name)
-
 				&& !Mut_Unserved.contains(Name)
 		})
 		.collect();
 
 	assert!(
 		Mut_Gaps.is_empty(),
-
 		"undocumented workbench channels requested but not in Registry::CHANNELS, \
 		 Registry::RENDERER_CHANNELS or Registry::KNOWN_UNSERVED: {:?}",
 		Mut_Gaps
@@ -1060,9 +997,7 @@ fn Workbench_Requested_Channels_Are_Registered() {
 	for (Name, _) in Registry::KNOWN_UNSERVED {
 		assert!(
 			!Registry::Has_Channel(Name),
-
 			"KNOWN_UNSERVED channel {} must not be registered",
-
 			Name
 		);
 	}
@@ -1070,9 +1005,7 @@ fn Workbench_Requested_Channels_Are_Registered() {
 	for (Name, _) in Registry::RENDERER_CHANNELS {
 		assert!(
 			!Registry::Has_Channel(Name),
-
 			"renderer-owned channel {} must not be served by Mountain",
-
 			Name
 		);
 	}

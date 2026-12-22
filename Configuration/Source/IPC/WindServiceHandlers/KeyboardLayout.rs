@@ -30,12 +30,10 @@ use serde_json::{Value, json};
 
 /// Maps a macOS input source id or a `LANG` value onto layout info.
 pub fn Info_From(InputSource:&str, Lang:&str) -> Value {
-
 	let Input = InputSource.trim().trim_matches('"');
 
 	let (Model, Layout) = if let Some(Name) =
 		Input.strip_prefix("com.apple.keylayout.")
-
 	{
 		("mac".to_string(), Name.to_lowercase())
 	} else {
@@ -68,18 +66,14 @@ pub fn Info_From(InputSource:&str, Lang:&str) -> Value {
 
 /// Reads the current input source id (macOS) or layout name (other OSes).
 pub fn Read_InputSource() -> String {
-
 	if cfg!(target_os = "macos") {
 		if let Ok(Output) = std::process::Command::new("defaults")
 			.args([
 				"read",
-
 				"com.apple.HIToolbox",
-
 				"AppleCurrentKeyboardLayoutInputSourceID",
 			])
 			.output()
-
 		{
 			if Output.status.success() {
 				let Text =
@@ -101,7 +95,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	if Command == "keyboardLayout:setWaylandKeymapDefault" {
 		// Wayland-only Electron-main setting: acknowledged as a no-op on
 		// every other platform (macOS/Windows have no Wayland keymap).
@@ -135,7 +128,6 @@ mod Test {
 
 		assert_eq!(
 			Info_From("", "de_DE.UTF-8")["keyboardLayoutInfo"]["layout"],
-
 			json!("de")
 		);
 
@@ -152,7 +144,6 @@ mod Test {
 			Route("keyboardLayout:setWaylandKeymapDefault", &[])
 				.expect("wayland arm")
 				.unwrap(),
-
 			Value::Null
 		);
 	}

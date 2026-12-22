@@ -26,13 +26,11 @@ use Common::{
 
 /// Wind-shaped storage service backed by a storage provider.
 pub struct Struct {
-
 	/// Storage provider used for workspace-scope reads and writes.
 	pub(super) provider:Arc<dyn Storage::Provider::Trait>,
 }
 
 impl Struct {
-
 	/// Creates a storage service over `provider`.
 	pub fn new(provider:Arc<dyn Storage::Provider::Trait>) -> Self {
 		Self { provider }

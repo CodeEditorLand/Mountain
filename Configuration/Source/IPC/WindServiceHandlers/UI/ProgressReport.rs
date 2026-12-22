@@ -16,9 +16,7 @@
 //! - Does not verify that the id belongs to an active progress report.
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
-
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
@@ -36,7 +34,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ID = ArgString(&Arguments, 0);
 
 	let Increment = ArgF64(&Arguments, 1);
@@ -45,7 +42,6 @@ pub async fn Fn(
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::ProgressReport.AsStr(),
-
 		json!({
 			"id": ID,
 			"increment": Increment,

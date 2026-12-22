@@ -30,11 +30,8 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
-
 use Common::SourceControlManagement::DTO::Group;
 
 use crate::{
@@ -57,7 +54,6 @@ pub async fn Fn(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-
 	let mut TreeViewCount:usize = 0;
 
 	let mut SCMCount:usize = 0;
@@ -207,9 +203,7 @@ pub async fn Fn(
 			.Feature
 			.Markers
 			.SourceControlManagementGroups,
-
 		&ProviderIdentifierByHandle,
-
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
@@ -302,11 +296,9 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://command/register",
-
 				serde_json::json!({ "commands": Batch }),
 			)
 			.is_ok()
-
 		{
 			CommandCount = Count;
 		}
@@ -322,7 +314,6 @@ pub async fn Fn(
 	// map cannot meet the replay's own guard.
 	TerminalCount = ReplayTerminals(
 		&RunTime.Environment.ApplicationState.Feature.Terminals,
-
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
@@ -360,11 +351,9 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://output/create",
-
 				serde_json::json!({ "id": ChannelID, "name": Name }),
 			)
 			.is_ok()
-
 		{
 			OutputChannelCount += 1;
 		}
@@ -387,14 +376,12 @@ pub async fn Fn(
 
 		let _ = ApplicationHandle.emit(
 			"sky://output/replace",
-
 			serde_json::json!({ "channel": ChannelID, "value": Tail }),
 		);
 
 		if Dto.IsVisible {
 			let _ = ApplicationHandle.emit(
 				"sky://output/show",
-
 				serde_json::json!({ "channel": ChannelID }),
 			);
 		}
@@ -430,7 +417,6 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://diagnostics/changed",
-
 				serde_json::json!({
 					"Owner": Owner,
 					"Uris": URIs,
@@ -439,7 +425,6 @@ pub async fn Fn(
 				}),
 			)
 			.is_ok()
-
 		{
 			DiagnosticsOwnerCount += 1;
 
@@ -465,7 +450,6 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://statusbar/set-entry",
-
 				serde_json::json!({
 					"accessibilityInformation": Entry.AccessibilityInformation,
 					"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
@@ -482,7 +466,6 @@ pub async fn Fn(
 				}),
 			)
 			.is_ok()
-
 		{
 			StatusBarCount += 1;
 		}
@@ -490,33 +473,21 @@ pub async fn Fn(
 
 	dev_log!(
 		"sky-emit",
-
 		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} \
 		 scm-resource-updates={} commands={} terminals={} terminal-bytes={} \
 		 output-channels={} output-bytes={} diagnostics-owners={} \
 		 diagnostics-uris={} statusbar={}",
 		TreeViewCount,
-
 		SCMCount,
-
 		SCMGroupCount,
-
 		SCMResourceUpdateCount,
-
 		CommandCount,
-
 		TerminalCount,
-
 		TerminalDataBytes,
-
 		OutputChannelCount,
-
 		OutputReplayBytes,
-
 		DiagnosticsOwnerCount,
-
 		DiagnosticsURICount,
-
 		StatusBarCount
 	);
 
@@ -555,7 +526,6 @@ fn ReplaySCMGroups<F>(
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	let mut Count:usize = 0;
 
 	let mut Payloads:Vec<Value> = Vec::new();
@@ -595,7 +565,6 @@ where
 fn ReplayTerminals<F>(Terminals:&TerminalState, Emit:F) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	let mut Count:usize = 0;
 
 	let mut Payloads:Vec<Value> = Vec::new();
@@ -635,13 +604,10 @@ mod Test {
 	use std::{collections::HashMap, sync::Arc, time::Duration};
 
 	use bbtree::BBTreeMap;
-
 	use serde_json::json;
-
 	use Common::SourceControlManagement::DTO::Group;
 
 	use super::{ReplaySCMGroups, ReplayTerminals};
-
 	use crate::ApplicationState::{
 		DTO::TerminalStateDTO::TerminalStateDTO,
 		State::FeatureState::Terminals::TerminalState,
@@ -663,10 +629,8 @@ mod Test {
 
 		let _ = Groups.insert(
 			7,
-
 			HashMap::from([(
 				"changes".to_string(),
-
 				Group::Struct {
 					Identifier:"changes".to_string(),
 					Label:"Changes".to_string(),
@@ -684,9 +648,7 @@ mod Test {
 
 			let _ = Sender.send(ReplaySCMGroups(
 				&Groups,
-
 				&IdentifierByHandle,
-
 				|_Event, _Payload| {
 					let _ = ListenerGroups.contains_key(&7);
 
@@ -700,7 +662,6 @@ mod Test {
 				.await
 				.expect("replay held SourceControlManagementGroups across emit")
 				.expect("replay thread panicked"),
-
 			1
 		);
 	}
@@ -713,14 +674,10 @@ mod Test {
 
 		Terminals.AddOrUpdate(
 			1,
-
 			TerminalStateDTO::Create(
 				1,
-
 				"zsh".to_string(),
-
 				&json!({}),
-
 				"/bin/zsh".to_string(),
 			)
 			.expect("terminal DTO"),
@@ -744,7 +701,6 @@ mod Test {
 				.await
 				.expect("replay held ActiveTerminals across emit")
 				.expect("replay thread panicked"),
-
 			1
 		);
 	}

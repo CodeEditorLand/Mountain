@@ -16,7 +16,6 @@ use serde::{Deserialize, Serialize};
 /// One diff target URI.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// URI of the file shown in the diff editor.
 	pub file_uri:String,
 }

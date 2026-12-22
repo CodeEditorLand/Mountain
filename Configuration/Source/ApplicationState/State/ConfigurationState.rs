@@ -30,7 +30,6 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{
@@ -41,7 +40,6 @@ use crate::{
 /// Configuration and storage state.
 #[derive(Clone)]
 pub struct State {
-
 	/// Merged global configuration from all sources.
 	pub GlobalConfiguration:Arc<Mutex<serde_json::Value>>,
 
@@ -56,11 +54,9 @@ pub struct State {
 }
 
 impl Default for State {
-
 	fn default() -> Self {
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Initializing default configuration state..."
 		);
 
@@ -81,7 +77,6 @@ impl Default for State {
 }
 
 impl State {
-
 	/// Runs `Access` with the locked global configuration tree (no clone).
 	pub fn with_global<R>(
 		&self,
@@ -135,7 +130,6 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace configuration updated"
 		);
 	}
@@ -166,7 +160,6 @@ impl State {
 			Ok(()) => {
 				dev_log!(
 					"config",
-
 					"[ConfigurationState] Global configuration value updated \
 					 at: {}",
 					path
@@ -176,11 +169,9 @@ impl State {
 			Err(e) => {
 				dev_log!(
 					"config",
-
 					"warn: [ConfigurationState] Failed to set value at path \
 					 '{}': {}",
 					path,
-
 					e
 				);
 			},
@@ -200,9 +191,7 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento storage updated ({} keys)",
-
 			Count
 		);
 	}
@@ -218,9 +207,7 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento value updated for key: {}",
-
 			key
 		);
 	}
@@ -242,9 +229,7 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage updated ({} keys)",
-
 			Count
 		);
 	}
@@ -270,9 +255,7 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento value updated for key: {}",
-
 			key
 		);
 	}
@@ -283,9 +266,7 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento value removed for key: {}",
-
 			key
 		);
 	}
@@ -296,7 +277,6 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento storage cleared"
 		);
 	}
@@ -307,7 +287,6 @@ impl State {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage cleared"
 		);
 	}
@@ -319,7 +298,6 @@ fn ReplaceMemento(
 
 	Storage:HashMap<String, serde_json::Value>,
 ) {
-
 	let mut Keys = Vec::new();
 
 	let _ = Map.scan::<String, ()>(.., |Key, _| {

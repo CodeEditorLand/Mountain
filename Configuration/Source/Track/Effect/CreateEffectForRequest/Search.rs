@@ -29,16 +29,13 @@
 /// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
 /// `Search.TextSearch`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Search").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Search,
@@ -47,12 +44,13 @@ use Common::{
 	Workspace::Provider::Trait as _,
 };
 
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::ValAt,
-	MappedEffectType::MappedEffect,
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::ValAt,
+		MappedEffectType::MappedEffect,
+	},
+	dev_log,
 };
-
-use crate::dev_log;
 
 /// Builds the search effect for `MethodName`, or returns `None` for a method
 /// this module does not handle.
@@ -65,7 +63,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"findFiles" | "findTextInFiles" => {
 			let MethodNameOwned = MethodName.to_string();
@@ -86,7 +83,6 @@ pub fn CreateEffect<R:Runtime>(
 					Some(Object) => {
 						(
 							M!(Object |> Key("pattern") |> Clone |> Null),
-
 							M!(Object |> Key("options") |> Clone |> Null),
 						)
 					},
@@ -137,13 +133,9 @@ pub fn CreateEffect<R:Runtime>(
 					.Environment
 					.FindFilesInWorkSpace(
 						Pattern,
-
 						Exclude,
-
 						MaxResults,
-
 						UseIgnoreFiles,
-
 						FollowSymlinks,
 					)
 					.await
@@ -174,25 +166,19 @@ pub fn CreateEffect<R:Runtime>(
 		// MainThreadSearchShape result batches: forward each provider batch to
 		// the renderer's search progress channel so an in-flight search can
 		// stream results.
-		"handleFileMatch"
-		| "handleTextMatch"
-		| "handleKeywordResult" => {
+		"handleFileMatch" | "handleTextMatch" | "handleKeywordResult" => {
 			let Kind = MethodName.to_string();
 
 			effect!(run_time, {
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit(
-						"sky://search/progress",
-
-						json!({
-							"data": Parameters.get(2).cloned().unwrap_or(Value::Null),
-							"handle": Parameters.get(0).cloned().unwrap_or(Value::Null),
-							"kind": Kind,
-							"session": Parameters.get(1).cloned().unwrap_or(Value::Null),
-						}),
-					);
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://search/progress",
+					json!({
+						"data": Parameters.get(2).cloned().unwrap_or(Value::Null),
+						"handle": Parameters.get(0).cloned().unwrap_or(Value::Null),
+						"kind": Kind,
+						"session": Parameters.get(1).cloned().unwrap_or(Value::Null),
+					}),
+				);
 
 				Ok(json!(null))
 			})
@@ -206,9 +192,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				dev_log!(
 					"search",
-
 					"[handleTelemetry] {}",
-
 					Parameters.get(0).and_then(Value::as_str).unwrap_or("")
 				);
 

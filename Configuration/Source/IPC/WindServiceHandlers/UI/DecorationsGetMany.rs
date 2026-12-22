@@ -27,7 +27,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URIs:Vec<String> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
@@ -45,7 +44,6 @@ pub async fn Fn(
 			.Feature
 			.Decorations
 			.GetDecoration(URI)
-
 		{
 			Some(Decoration) => {
 				Result.insert(URI.clone(), Decoration);

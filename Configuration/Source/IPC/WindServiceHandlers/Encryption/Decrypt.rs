@@ -16,13 +16,10 @@
 //! - Callers cannot distinguish a corrupt blob from an empty secret.
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
-
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
-
 use serde_json::{Value, json};
 
 use crate::dev_log;
-
 use super::Key::Fn as DeriveKey;
 
 /// Decrypts the base64 AES-256-GCM value at `Arguments[0]` and answers the
@@ -32,7 +29,6 @@ use super::Key::Fn as DeriveKey;
 ///
 /// Returns an error string when the machine key cannot be derived.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Ciphertext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Ciphertext.is_empty() {
@@ -42,7 +38,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Blob = M!(Take_Ok(B64.decode(&Ciphertext), B, _, {
 		dev_log!(
 			"encryption",
-
 			"warn: encryption:decrypt invalid base64 - returning empty"
 		);
 
@@ -53,9 +48,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if Blob.len() < 28 {
 		dev_log!(
 			"encryption",
-
 			"warn: encryption:decrypt blob too short ({} bytes)",
-
 			Blob.len()
 		);
 
@@ -67,22 +60,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Key = LessSafeKey::new(M!(Take_Ok_Or(
 		UnboundKey::new(&AES_256_GCM, &KeyBytes),
-
 		K,
-
 		_,
-
 		return Ok(json!(""))
 	)));
 
 	let NonceVal = Nonce::assume_unique_for_key({
 		let Eliminated:[u8; 12] = M!(Take_Ok_Or(
 			Blob[..12].try_into(),
-
 			Bytes,
-
 			_,
-
 			return Ok(json!(""))
 		));
 
@@ -103,7 +90,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(_) => {
 			dev_log!(
 				"encryption",
-
 				"warn: encryption:decrypt open_in_place failed (wrong key or \
 				 corrupt)"
 			);

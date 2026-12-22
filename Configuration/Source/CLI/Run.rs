@@ -26,7 +26,6 @@ pub mod Outcome;
 ///
 /// Never returns an error today; the signature keeps the dispatcher shape.
 pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
-
 	match Verb {
 		None => Ok(Outcome::Enum::Launch { Folder:Vec::new(), Workspace:None }),
 

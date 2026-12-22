@@ -25,9 +25,7 @@
 //! - Does not return a badge-set failure to the caller.
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::{Environment::Utility, dev_log};
@@ -44,20 +42,15 @@ pub(super) async fn SetTreeViewMessage(
 
 	message:Option<String>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Setting message for view '{}': {:?}",
-
 		view_identifier,
-
 		message
 	);
 
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
-
 		|_, view_state| {
 			view_state.Message = message.clone();
 		},
@@ -66,7 +59,6 @@ pub(super) async fn SetTreeViewMessage(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetMessage.AsStr(),
-
 			json!({ "message": message, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -90,22 +82,16 @@ pub(super) async fn SetTreeViewTitle(
 
 	description:Option<String>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Setting title/description for view '{}': {:?} {:?}",
-
 		view_identifier,
-
 		title,
-
 		description
 	);
 
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
-
 		|_, view_state| {
 			view_state.Title = title.clone();
 
@@ -116,7 +102,6 @@ pub(super) async fn SetTreeViewTitle(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetTitle.AsStr(),
-
 			json!({
 				"description": description,
 				"title": title,
@@ -143,21 +128,16 @@ pub(super) async fn SetTreeViewBadge(
 
 	badge:Option<serde_json::Value>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Setting badge for view '{}': {:?}",
-
 		view_identifier,
-
 		badge
 	);
 
 	// Update the stored badge; a failure is logged, not returned.
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
-
 		|_, view_state| {
 			// Store the badge as its JSON string form.
 			match &badge {
@@ -166,11 +146,8 @@ pub(super) async fn SetTreeViewBadge(
 						Err(e) => {
 							dev_log!(
 								"extensions",
-
 								"warn: Failed to set badge for view '{}': {}",
-
 								view_identifier,
-
 								e
 							);
 						},
@@ -188,7 +165,6 @@ pub(super) async fn SetTreeViewBadge(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetBadge.AsStr(),
-
 			json!({ "badge": badge, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {

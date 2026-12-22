@@ -28,11 +28,8 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -55,18 +52,14 @@ pub(super) async fn PersistTreeViewState(
 
 	view_identifier:String,
 ) -> Result<serde_json::Value, Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Persisting state for view '{}'",
-
 		view_identifier
 	);
 
 	let state = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.read(
 		&view_identifier,
-
 		|_, view| {
 			json!({
 				"CanSelectMany": view.CanSelectMany,
@@ -100,22 +93,16 @@ pub(super) async fn RestoreTreeViewState(
 
 	state_value:serde_json::Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Restoring state for view '{}'",
-
 		view_identifier
 	);
 
 	RestoreTreeViewState_With(
 		&env.ApplicationState.Feature.TreeViews.ActiveTreeViews,
-
 		&view_identifier,
-
 		&state_value,
-
 		|Event, Payload| {
 			env.ApplicationHandle.emit(Event, Payload).map_err(|Error| {
 				format!("Failed to emit restore state event: {}", Error)
@@ -137,7 +124,6 @@ fn RestoreTreeViewState_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	let Payload:Option<Value> =
 		TreeViews.update(ViewIdentifier, |_, ViewState| {
 			match M!(StateValue |> Key("Title") |> Texted) {
@@ -189,11 +175,9 @@ mod Test {
 	use std::{sync::Arc, time::Duration};
 
 	use bbtree::BBTreeMap;
-
 	use serde_json::{Value, json};
 
 	use super::{RestoreTreeViewState_With, TreeViewsState};
-
 	use crate::ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO;
 
 	/// Upper bound on the restore call; a guard held across `emit` would hang
@@ -204,15 +188,10 @@ mod Test {
 	fn TreeViews() -> TreeViewsState {
 		let View = TreeViewStateDTO::New(
 			"explorer".to_string(),
-
 			None,
-
 			None,
-
 			false,
-
 			false,
-
 			false,
 		)
 		.expect("tree view DTO");
@@ -239,11 +218,8 @@ mod Test {
 
 			let Result = RestoreTreeViewState_With(
 				&Views,
-
 				"explorer",
-
 				&json!({ "Description": "Files", "Title": "Explorer" }),
-
 				|_Event, _Payload:Value| {
 					let _ = ListenerViews.contains_key("explorer");
 
@@ -266,7 +242,6 @@ mod Test {
 				.read("explorer", |_, View| View.Title.clone())
 				.flatten()
 				.as_deref(),
-
 			Some("Explorer")
 		);
 
@@ -275,7 +250,6 @@ mod Test {
 				.read("explorer", |_, View| View.Description.clone())
 				.flatten()
 				.as_deref(),
-
 			Some("Files")
 		);
 	}

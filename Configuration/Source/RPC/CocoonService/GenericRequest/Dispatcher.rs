@@ -12,17 +12,17 @@
 //!   wins over the fallback.
 //! - Falls back for a method outside `Routes` through `Passthrough::Fn`, which
 //!   dispatches through `Track::SideCarRequest::DispatchSideCarRequest` and
-//!   returns the effect's JSON result. A Track failure with
-//!   `"Unknown method: ..."` becomes `FileSystem::Err::Fn` code `-32601` and
-//!   `"Method '<method>' not found"`; any other Track failure becomes code
-//!   `-32000` with the Track error text (mechanism: `match` on `Result`).
+//!   returns the effect's JSON result. A Track failure with `"Unknown method:
+//!   ..."` becomes `FileSystem::Err::Fn` code `-32601` and `"Method '<method>'
+//!   not found"`; any other Track failure becomes code `-32000` with the Track
+//!   error text (mechanism: `match` on `Result`).
 //! - `MUST NOT` silently answer `null` for an unresolved method (mechanism:
 //!   both the explicit and fallback paths end in `Ok` or `Err`).
 //! - Routes MainThread provider-boundary methods (`registerUriHandler`,
 //!   `registerFileSystemProvider`, `registerTaskProvider`,
 //!   `registerTextDocumentContentProvider`, `registerDecorationProvider`,
-//!   `unregister*`) to `Providers::Acknowledge`, which logs and replies
-//!   `{ "success": true }`; `asExternalUri` resolves through
+//!   `unregister*`) to `Providers::Acknowledge`, which logs and replies `{
+//!   "success": true }`; `asExternalUri` resolves through
 //!   `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange` and
 //!   its bare Relay spelling `onDidChange` are acknowledged through
 //!   `Providers::DecorationsChanged`.
@@ -37,8 +37,8 @@
 //! - The fallback only reaches methods claimed by `EffectClaims`; a method no
 //!   Track domain claims is reported as `-32601`, even if a domain could
 //!   theoretically handle it.
-//! - The fallback does not normalise MainThread argument names beyond the
-//!   SCM bare-name rewrite owned by `Passthrough`.
+//! - The fallback does not normalise MainThread argument names beyond the SCM
+//!   bare-name rewrite owned by `Passthrough`.
 //! - Provider-boundary acknowledgements do not persist provider state; the
 //!   registries for URI handlers, decorations, content providers, task
 //!   providers and file-system providers live on the extension-host side.
@@ -49,29 +49,29 @@
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use serde_json::json;
-
 use tonic::{Request, Response, Status};
-
 use url::Url;
-
 use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	UserInterface::DTO::Severity,
 };
-
 use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 
-use super::{Commands, FileSystem, Passthrough, Providers, Secrets, WindowDialogs};
-
+use super::{
+	Commands,
+	FileSystem,
+	Passthrough,
+	Providers,
+	Secrets,
+	WindowDialogs,
+};
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 /// Dispatch target for one generic-request method name (aliases share a
 /// variant).
 #[derive(Clone, Copy)]
 enum Route {
-
 	/// Read a file by path (`fs.readFile`, `File_Read`).
 	FsReadFile,
 
@@ -217,258 +217,140 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	HashMap::from([
 		// ---- File System ---- (Cocoon FileSystemService uses these paths)
 		("fs.readFile", Route::FsReadFile),
-
 		(Store::Vocabulary::IPC::File_Read, Route::FsReadFile),
-
 		("fs.writeFile", Route::FsWriteFile),
-
 		(Store::Vocabulary::IPC::File_Write, Route::FsWriteFile),
-
 		("fs.stat", Route::FsStat),
-
 		(Store::Vocabulary::IPC::File_Stat, Route::FsStat),
-
 		("fs.listDir", Route::FsReaddir),
-
 		("fs.readdir", Route::FsReaddir),
-
 		(Store::Vocabulary::IPC::File_Readdir, Route::FsReaddir),
-
 		("fs.createDir", Route::FsCreateDir),
-
 		(Store::Vocabulary::IPC::File_Mkdir, Route::FsCreateDir),
-
 		("fs.delete", Route::FsDelete),
-
 		(Store::Vocabulary::IPC::File_Delete, Route::FsDelete),
-
 		("fs.rename", Route::FsRename),
-
 		(Store::Vocabulary::IPC::File_Move, Route::FsRename),
-
 		// ---- Commands ----
 		("commands.execute", Route::CommandsExecute),
-
 		("executeCommand", Route::ExecuteCommand),
-
 		("unregisterCommand", Route::UnregisterCommand),
-
 		("registerCommand", Route::RegisterCommand),
-
 		("getCommands", Route::GetCommands),
-
 		// ---- Window dialogs (Window.ts method names) ----
 		("UserInterface.ShowOpenDialog", Route::ShowOpenDialog),
-
 		("UserInterface.ShowSaveDialog", Route::ShowSaveDialog),
-
 		("UserInterface.ShowInputBox", Route::ShowInputBox),
-
 		("showOpenDialog", Route::ShowOpenDialog),
-
 		("showSaveDialog", Route::ShowSaveDialog),
-
 		("showInputBox", Route::ShowInputBox),
-
 		// ---- Messages (MainThread and VSCodeAPI aliases) ----
 		("showMessage", Route::ShowMessage),
-
 		("UserInterface.ShowMessage", Route::ShowMessage),
-
 		("showInformationMessage", Route::ShowInformation),
-
 		("showWarningMessage", Route::ShowWarning),
-
 		("showErrorMessage", Route::ShowError),
-
 		// ---- Native shell operations ----
 		("openExternal", Route::OpenExternal),
-
 		// ---- Window (Cocoon MountaingRPCClient format) ----
 		("showTextDocument", Route::ShowTextDocument),
-
 		("showInformation", Route::ShowInformation),
-
 		("showWarning", Route::ShowWarning),
-
 		("showError", Route::ShowError),
-
 		("createStatusBarItem", Route::CreateStatusBarItem),
-
 		("setStatusBarText", Route::SetStatusBarText),
-
 		("createWebviewPanel", Route::CreateWebviewPanel),
-
 		("setWebviewHtml", Route::SetWebviewHTML),
-
 		("setHtml", Route::SetWebviewHTML),
-
 		// ---- Workspace (Cocoon MountaingRPCClient format) ----
 		("findFiles", Route::FindFiles),
-
 		("findTextInFiles", Route::FindTextInFiles),
-
 		("openDocument", Route::OpenDocument),
-
 		("saveAll", Route::SaveAll),
-
 		("applyEdit", Route::ApplyEdit),
-
 		// ---- Secret Storage (Cocoon MountaingRPCClient format) ----
 		("getSecret", Route::GetSecret),
-
 		("storeSecret", Route::StoreSecret),
-
 		("deleteSecret", Route::DeleteSecret),
-
 		// ---- MainThread SecretState names ----
 		("getPassword", Route::GetPassword),
-
 		("setPassword", Route::SetPassword),
-
 		("deletePassword", Route::DeletePassword),
-
 		// ---- FS aliases (Cocoon MountaingRPCClient uses different key names)
 		("readFile", Route::ReadFileURI),
-
 		("writeFile", Route::WriteFileURI),
-
 		("stat", Route::StatURI),
-
 		("readdir", Route::ReaddirURI),
-
 		("createDirectory", Route::FsCreateDir),
-
 		("mkdir", Route::FsCreateDir),
-
 		("fs.mkdir", Route::FsCreateDir),
-
 		("delete", Route::FsDelete),
-
 		("rename", Route::FsRename),
-
 		("copy", Route::Copy),
-
 		("fs.copy", Route::Copy),
-
 		// ---- MainThread provider boundaries ----
 		("registerUriHandler", Route::ProviderAcknowledge),
-
 		("unregisterUriHandler", Route::ProviderAcknowledge),
-
-		(
-			"MainThreadUrlsShape.registerUriHandler",
-
-			Route::ProviderAcknowledge,
-		),
-
+		("MainThreadUrlsShape.registerUriHandler", Route::ProviderAcknowledge),
 		(
 			"MainThreadUrlsShape.unregisterUriHandler",
-
 			Route::ProviderAcknowledge,
 		),
-
 		("registerFileDecorationProvider", Route::ProviderAcknowledge),
-
 		("registerDecorationProvider", Route::ProviderAcknowledge),
-
 		("unregisterDecorationProvider", Route::ProviderAcknowledge),
-
 		(
 			"MainThreadDecorationsShape.registerDecorationProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		(
 			"MainThreadDecorationsShape.unregisterDecorationProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
-		(
-			"registerTextDocumentContentProvider",
-
-			Route::ProviderAcknowledge,
-		),
-
-		(
-			"unregisterTextDocumentContentProvider",
-
-			Route::ProviderAcknowledge,
-		),
-
+		("registerTextDocumentContentProvider", Route::ProviderAcknowledge),
+		("unregisterTextDocumentContentProvider", Route::ProviderAcknowledge),
 		("registerTextContentProvider", Route::ProviderAcknowledge),
-
 		("unregisterTextContentProvider", Route::ProviderAcknowledge),
-
 		(
 			"MainThreadDocumentContentProvidersShape.registerTextContentProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		(
 			"MainThreadDocumentContentProvidersShape.unregisterTextContentProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		("registerTaskProvider", Route::ProviderAcknowledge),
-
 		("unregisterTaskProvider", Route::ProviderAcknowledge),
-
 		(
 			"MainThreadTaskShape.registerTaskProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		(
 			"MainThreadTaskShape.unregisterTaskProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		("registerFileSystemProvider", Route::ProviderAcknowledge),
-
 		("unregisterProvider", Route::ProviderAcknowledge),
-
 		(
 			"MainThreadFileSystemShape.registerFileSystemProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		(
 			"MainThreadFileSystemShape.unregisterProvider",
-
 			Route::ProviderAcknowledge,
 		),
-
 		// ---- MainThread decoration change and external URI ----
-		(
-			"MainThreadDecorationsShape.onDidChange",
-
-			Route::DecorationsChanged,
-		),
-
+		("MainThreadDecorationsShape.onDidChange", Route::DecorationsChanged),
 		// Relay strips the `$` from MainThreadDecorationsShape.$onDidChange
 		// and `onDidChange` is not one of the ambiguous names, so the wire
 		// arrives bare. Route it to the same acknowledgement.
 		("onDidChange", Route::DecorationsChanged),
-
 		("asExternalUri", Route::AsExternalUri),
-
 		("MainThreadWindowShape.asExternalUri", Route::AsExternalUri),
-
 		// ---- Call Hierarchy / Type Hierarchy ----
 		("$provideCallHierarchyItems", Route::CallHierarchy),
-
 		("prepareCallHierarchy", Route::CallHierarchy),
-
 		("$provideTypeHierarchyItems", Route::TypeHierarchy),
-
 		("prepareTypeHierarchy", Route::TypeHierarchy),
 	])
 });
@@ -479,7 +361,6 @@ pub async fn Fn(
 
 	request:Request<GenericRequestMsg>,
 ) -> Result<Response<GenericResponse>, Status> {
-
 	let Request = request.into_inner();
 
 	let RequestID = Request.request_identifier;
@@ -489,11 +370,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] generic request: method={} id={}",
-
 		Request.method,
-
 		RequestID
 	);
 
@@ -515,24 +393,24 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] generic method '{}' not in explicit routes; \
 				 trying Track passthrough",
 				Request.method
 			);
 
-			let Fallback =
-				Passthrough::Fn(RequestID, &Request.method, Params, Environment)
-					.await;
+			let Fallback = Passthrough::Fn(
+				RequestID,
+				&Request.method,
+				Params,
+				Environment,
+			)
+			.await;
 
 			crate::otel_span!(
 				"mountain:exthost:request",
-
 				RequestStart,
-
 				&[
 					("exthost.method", Request.method.as_str()),
-
 					("exthost.outcome", "passthrough"),
 				]
 			);
@@ -607,11 +485,8 @@ pub async fn Fn(
 		Route::ShowInformation => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
-
 				Severity::Enum::Info,
 			)
 			.await
@@ -620,11 +495,8 @@ pub async fn Fn(
 		Route::ShowWarning => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
-
 				Severity::Enum::Warning,
 			)
 			.await
@@ -633,27 +505,26 @@ pub async fn Fn(
 		Route::ShowError => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
-
 				Severity::Enum::Error,
 			)
 			.await
 		},
 
 		Route::ShowMessage => {
-			WindowDialogs::ShowMessageRequest::Fn(RequestID, Params, Environment)
-				.await
+			WindowDialogs::ShowMessageRequest::Fn(
+				RequestID,
+				Params,
+				Environment,
+			)
+			.await
 		},
 
 		Route::CreateStatusBarItem => {
 			WindowDialogs::CreateStatusBarItem::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -665,9 +536,7 @@ pub async fn Fn(
 		Route::CreateWebviewPanel => {
 			WindowDialogs::CreateWebviewPanel::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -744,25 +613,18 @@ pub async fn Fn(
 				.FindFilesInWorkSpace(
 					M!(Alias_Valued(
 						Params,
-
 						"pattern",
-
 						"include",
-
 						serde_json::Value::String("**".into())
 					)),
-
 					M!(
 						Params
 							|> Key("exclude")
 							|> Clone
 							|> Filtered(|V| !V.is_null())
 					),
-
 					M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize)),
-
 					M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true)),
-
 					M!(Params |> Key("followSymlinks") |> Flagged |> Or(false)),
 				)
 				.await
@@ -770,7 +632,6 @@ pub async fn Fn(
 				Ok(URLs) => {
 					FileSystem::Ok::Fn(
 						RequestID,
-
 						&json!({ "uris": URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>() }),
 					)
 				},
@@ -778,9 +639,7 @@ pub async fn Fn(
 				Err(Error) => {
 					FileSystem::Err::Fn(
 						RequestID,
-
 						-32000,
-
 						format!("findFiles: {}", Error),
 					)
 				},
@@ -864,7 +723,6 @@ pub async fn Fn(
 					match Environment
 						.PrepareCallHierarchy(
 							DocURI,
-
 							Position::Struct {
 								Column:Char as u32,
 
@@ -878,9 +736,7 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
-
 								-32000,
-
 								format!("prepareCallHierarchy: {}", Error),
 							)
 						},
@@ -890,7 +746,6 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
-
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -921,7 +776,6 @@ pub async fn Fn(
 					match Environment
 						.PrepareTypeHierarchy(
 							DocURI,
-
 							Position::Struct {
 								Column:Char as u32,
 
@@ -935,9 +789,7 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
-
 								-32000,
-
 								format!("prepareTypeHierarchy: {}", Error),
 							)
 						},
@@ -947,7 +799,6 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
-
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -957,11 +808,8 @@ pub async fn Fn(
 		Route::ProviderAcknowledge => {
 			Providers::Acknowledge::Fn(
 				RequestID,
-
 				&Request.method,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -977,12 +825,9 @@ pub async fn Fn(
 
 	crate::otel_span!(
 		"mountain:exthost:request",
-
 		RequestStart,
-
 		&[
 			("exthost.method", Request.method.as_str()),
-
 			("exthost.outcome", if Response.is_ok() { "ok" } else { "err" }),
 		]
 	);

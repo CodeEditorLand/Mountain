@@ -27,12 +27,9 @@ use crate::dev_log;
 
 /// Sweeps a stale listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port:u16) {
-
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle)
-
 			if Handle.runtime_flavor()
-
 				== tokio::runtime::RuntimeFlavor::MultiThread =>
 		{
 			tokio::task::block_in_place(|| SweepBlocking(Port));
@@ -44,7 +41,6 @@ pub(crate) fn Fn(Port:u16) {
 
 /// TCP-probes `Port`, resolves any listener PID via `lsof`, and kills it.
 fn SweepBlocking(Port:u16) {
-
 	use std::{
 		net::{SocketAddr, TcpStream},
 		time::Duration,
@@ -55,17 +51,13 @@ fn SweepBlocking(Port:u16) {
 
 	if TcpStream::connect_timeout(
 		&SocketAddr::from(([127, 0, 0, 1], Port)),
-
 		Duration::from_millis(200),
 	)
 	.is_err()
-
 	{
 		dev_log!(
 			"cocoon",
-
 			"[CocoonSweep] Port {} is clean (no prior listener).",
-
 			Port
 		);
 
@@ -74,7 +66,6 @@ fn SweepBlocking(Port:u16) {
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonSweep] Port {} has a listener - attempting to resolve owner \
 		 via lsof.",
 		Port
@@ -88,7 +79,6 @@ fn SweepBlocking(Port:u16) {
 	let Output = M!(Take_Ok(LsofOutput, O, Error, {
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; \
 			 Cocoon spawn may fail with EADDRINUSE.",
 			Error
@@ -100,7 +90,6 @@ fn SweepBlocking(Port:u16) {
 	if !Output.status.success() {
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonSweep] lsof exited non-zero. Skipping sweep."
 		);
 
@@ -115,7 +104,6 @@ fn SweepBlocking(Port:u16) {
 	if Pids.is_empty() {
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonSweep] Port {} answered but lsof found no LISTEN \
 			 PID - giving up.",
 			Port
@@ -132,11 +120,9 @@ fn SweepBlocking(Port:u16) {
 		if PID == SelfPID {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonSweep] Port {} owned by Mountain itself (PID \
 				 {}); refusing to kill.",
 				Port,
-
 				PID
 			);
 
@@ -145,9 +131,7 @@ fn SweepBlocking(Port:u16) {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonSweep] Killing stale PID {} (SIGTERM).",
-
 			PID
 		);
 
@@ -163,13 +147,10 @@ fn SweepBlocking(Port:u16) {
 			.status()
 			.map(|S| S.success())
 			.unwrap_or(false)
-
 		{
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",
-
 				PID
 			);
 

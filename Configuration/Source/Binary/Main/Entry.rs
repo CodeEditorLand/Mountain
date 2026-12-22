@@ -62,7 +62,6 @@ pub mod Window;
 /// builder with plugins/URI schemes/invoke handler, `AppLifecycleSetup`, and
 /// the event loop with startup timing and graceful shutdown.
 pub fn Fn() {
-
 	// Record the wall-clock start time (ms since UNIX epoch) for boot
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including keyring init and env loading.
@@ -72,7 +71,6 @@ pub fn Fn() {
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|D| D.as_millis() as u64)
 				.unwrap_or(0),
-
 			Ordering::Relaxed,
 		);
 	}

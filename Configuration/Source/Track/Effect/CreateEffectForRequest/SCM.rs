@@ -7,8 +7,8 @@
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for the legacy provider methods
 //!   (`$scm:createSourceControl`, `$scm:updateSourceControl`,
-//!   `$scm:updateGroup`, `$scm:registerInputBox`), the main-thread SCM
-//!   methods (`$scm:registerSourceControl`, `$scm:unregisterSourceControl`,
+//!   `$scm:updateGroup`, `$scm:registerInputBox`), the main-thread SCM methods
+//!   (`$scm:registerSourceControl`, `$scm:unregisterSourceControl`,
 //!   `$scm:registerGroups`, `$scm:updateGroupLabel`, `$scm:unregisterGroup`,
 //!   `$scm:spliceResourceStates`, `$scm:setInputBox*`,
 //!   `$scm:setValidationProviderIsEnabled`, `$scm:showValidationMessage`,
@@ -31,10 +31,11 @@
 //!   names never reach the `CreateEffect` diff arm through the dispatcher.
 //! - Other `$scm:*` names match `Matches` but have no `CreateEffect` arm and
 //!   return `None`.
-//! - `$scm:updateSourceControl` persists count/commitTemplate/acceptInputCommand
-//!   through the provider trait but the remaining `SCMProviderFeatures`
-//!   (contextValue, actionButton, statusBarCommands, quick-diff/history/artifact
-//!   flags) only travel to Sky; they are not retained for replay.
+//! - `$scm:updateSourceControl` persists
+//!   count/commitTemplate/acceptInputCommand through the provider trait but the
+//!   remaining `SCMProviderFeatures` (contextValue, actionButton,
+//!   statusBarCommands, quick-diff/history/artifact flags) only travel to Sky;
+//!   they are not retained for replay.
 //! - Quick-diff, history-provider and artifact-provider data callbacks to the
 //!   extension host (`$provideOriginalResource`, `$provideHistoryItems`,
 //!   `$provideArtifacts`, `$validateInput`) are not invoked from here.
@@ -42,22 +43,24 @@
 /// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
 /// starts with `$scm:`.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Matches("SCM", MethodName)
 }
 
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, SourceControlManagement};
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{BoolAt, I64At, StringAt, ValAt},
+		CreateEffectForRequest::Utilities::Params::{
+			BoolAt,
+			I64At,
+			StringAt,
+			ValAt,
+		},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -66,7 +69,6 @@ use crate::{
 /// Rebuilds a URL string from a VS Code `URIComponents` JSON object, a bare
 /// string, or an `{ external }` / `{ path }` object. Falls back to `file:///`.
 fn RootURIString(Raw:&Value) -> String {
-
 	match Raw {
 		Value::String(Text) if !Text.is_empty() => Text.clone(),
 
@@ -81,10 +83,8 @@ fn RootURIString(Raw:&Value) -> String {
 				}
 			}
 
-			let Scheme = Object
-				.get("scheme")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Scheme =
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("");
 
 			if !Scheme.is_empty() {
 				let Authority = Object
@@ -92,15 +92,11 @@ fn RootURIString(Raw:&Value) -> String {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let Path = Object
-					.get("path")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Path =
+					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-				let Query = Object
-					.get("query")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Query =
+					Object.get("query").and_then(Value::as_str).unwrap_or("");
 
 				let Fragment = Object
 					.get("fragment")
@@ -140,12 +136,9 @@ async fn SkyRequest(
 
 	Payload:Value,
 ) -> Value {
-
 	match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 		Environment,
-
 		Channel,
-
 		Payload,
 	)
 	.await
@@ -155,11 +148,8 @@ async fn SkyRequest(
 		Err(Error) => {
 			dev_log!(
 				"scm",
-
 				"warn: [SCM] {} did not answer ({:?}); returning null",
-
 				Channel,
-
 				Error
 			);
 
@@ -177,7 +167,6 @@ async fn Command(
 
 	Fields:Value,
 ) -> Value {
-
 	let mut Payload = match Fields {
 		Value::Object(Object) => Value::Object(Object),
 
@@ -190,9 +179,7 @@ async fn Command(
 
 	match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 		Environment,
-
 		"sky://scm/command",
-
 		Payload,
 	)
 	.await
@@ -202,7 +189,6 @@ async fn Command(
 		Err(Error) => {
 			dev_log!(
 				"scm",
-
 				"warn: [SCM] sky://scm/command did not answer ({:?}); \
 				 returning null",
 				Error
@@ -226,7 +212,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	dev_log!("scm", "[SCM] CreateEffect method={}", MethodName);
 
 	match MethodName {
@@ -255,14 +240,14 @@ pub fn CreateEffect<R:Runtime>(
 				let Update = ValAt(&Parameters, 1);
 
 				if Update.is_object() {
-					let _ = provider.UpdateSourceControl(Handle, Update.clone()).await;
+					let _ = provider
+						.UpdateSourceControl(Handle, Update.clone())
+						.await;
 				}
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"updateSourceControl",
-
 					json!({
 						"features": Update,
 						"handle": Handle,
@@ -278,7 +263,9 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				// Main-thread spelling:
 				// `$updateGroup(sourceControlHandle, handle, features)`.
-				if Parameters.as_array().map(|Array| Array.len()).unwrap_or(0) >= 3 {
+				if Parameters.as_array().map(|Array| Array.len()).unwrap_or(0)
+					>= 3
+				{
 					let SCMHandle = I64At(&Parameters, 0) as u32;
 
 					let GroupHandle = I64At(&Parameters, 1) as u32;
@@ -287,9 +274,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					let Result = Command(
 						&run_time.Environment,
-
 						"updateGroup",
-
 						json!({
 							"features": Features,
 							"groupHandle": GroupHandle,
@@ -366,9 +351,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = SkyRequest(
 					&run_time.Environment,
-
 					"sky://scm/register",
-
 					json!({
 						"extensionId": "",
 						"handle": Handle,
@@ -397,9 +380,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = SkyRequest(
 					&run_time.Environment,
-
 					"sky://scm/unregister",
-
 					json!({ "handle": Handle }),
 				)
 				.await;
@@ -418,9 +399,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"registerGroups",
-
 					json!({
 						"groups": Groups,
 						"scmHandle": SCMHandle,
@@ -443,9 +422,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"updateGroupLabel",
-
 					json!({
 						"groupHandle": GroupHandle,
 						"label": Label,
@@ -466,9 +443,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"unregisterGroup",
-
 					json!({
 						"groupHandle": GroupHandle,
 						"scmHandle": SCMHandle,
@@ -488,9 +463,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"spliceResourceStates",
-
 					json!({
 						"scmHandle": SCMHandle,
 						"splices": Splices,
@@ -511,9 +484,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"setInputBoxValue",
-
 					json!({ "handle": Handle, "value": Value_ }),
 				)
 				.await;
@@ -530,9 +501,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"setInputBoxPlaceholder",
-
 					json!({ "handle": Handle, "placeholder": Placeholder }),
 				)
 				.await;
@@ -549,9 +518,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"setInputBoxEnablement",
-
 					json!({ "enabled": Enabled, "handle": Handle }),
 				)
 				.await;
@@ -568,9 +535,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"setInputBoxVisibility",
-
 					json!({ "handle": Handle, "visible": Visible }),
 				)
 				.await;
@@ -587,9 +552,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"setValidationProviderIsEnabled",
-
 					json!({ "enabled": Enabled, "handle": Handle }),
 				)
 				.await;
@@ -608,9 +571,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"showValidationMessage",
-
 					json!({
 						"handle": Handle,
 						"message": Message,
@@ -636,9 +597,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"onDidChangeHistoryProviderCurrentHistoryItemRefs",
-
 					json!({
 						"handle": Handle,
 						"historyItemBaseRef": HistoryItemBaseRef,
@@ -660,9 +619,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"onDidChangeHistoryProviderHistoryItemRefs",
-
 					json!({
 						"handle": Handle,
 						"historyItemRefs": HistoryItemRefs,
@@ -682,9 +639,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"onDidChangeArtifacts",
-
 					json!({ "groups": Groups, "handle": Handle }),
 				)
 				.await;
@@ -708,9 +663,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"registerQuickDiffProvider",
-
 					json!({
 						"handle": Handle,
 						"id": ID,
@@ -731,9 +684,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"unregisterQuickDiffProvider",
-
 					json!({ "handle": Handle }),
 				)
 				.await;
@@ -752,9 +703,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"createSourceControlDiffInformation",
-
 					json!({
 						"handle": Handle,
 						"includeChatEdits": IncludeChatEdits,
@@ -773,9 +722,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Result = Command(
 					&run_time.Environment,
-
 					"disposeSourceControlDiffInformation",
-
 					json!({ "handle": Handle }),
 				)
 				.await;
@@ -815,9 +762,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				dev_log!(
 					"scm",
-
 					"[SCM] diff forwarding to sky://editor/diff params={:?}",
-
 					Parameters
 				);
 

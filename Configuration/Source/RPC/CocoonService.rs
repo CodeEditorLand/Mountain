@@ -96,9 +96,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use async_trait::async_trait;
-
 use Common::{
 	Command::{Executor, Executor::Trait as _},
 	LanguageFeature::{DTO::ProviderType, Registry},
@@ -109,17 +107,11 @@ use Common::{
 		Provider::Trait as _,
 	},
 };
-
 use serde_json::json;
-
 use tokio::sync::mpsc;
-
 use tonic::{Request, Response, Status};
-
 use url::Url;
-
 use Vine::Generated::cocoon_service_server::CocoonService;
-
 use Vine::Generated::{
 	// Service trait
 	// Extended Language + Window + FS + Output + Task + Auth + Debug +
@@ -319,9 +311,7 @@ use Vine::Generated::{
 	on_did_receive_message_request,
 	post_webview_message_request,
 };
-
 use lazy_static::lazy_static;
-
 use tokio_stream::wrappers::ReceiverStream;
 
 use crate::{
@@ -331,7 +321,6 @@ use crate::{
 	},
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
 // Import generated protobuf types
 use crate::dev_log;
 
@@ -364,7 +353,6 @@ lazy_static! {
 /// to the appropriate Mountain services.
 #[derive(Clone)]
 pub struct CocoonServiceImpl {
-
 	/// Environment - Mountain environment providing access to all services.
 	Environment:Arc<MountainEnvironment>,
 
@@ -374,7 +362,6 @@ pub struct CocoonServiceImpl {
 }
 
 impl CocoonServiceImpl {
-
 	/// Creates a `CocoonServiceImpl` with an empty operation registry.
 	pub fn new(Environment:Arc<MountainEnvironment>) -> Self {
 		dev_log!("cocoon", "[CocoonService] New instance created");
@@ -394,9 +381,7 @@ impl CocoonServiceImpl {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonService] Registered operation {} for cancellation",
-
 			request_id
 		);
 
@@ -409,9 +394,7 @@ impl CocoonServiceImpl {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonService] Unregistered operation {}",
-
 			request_id
 		);
 	}
@@ -504,13 +487,9 @@ impl CocoonServiceImpl {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonService] Provider {:?} registered: handle={}, language={}",
-
 			provider_type,
-
 			handle,
-
 			language_selector
 		);
 	}
@@ -531,9 +510,9 @@ impl CocoonServiceImpl {
 		// `Url::to_file_path`. Stripping the literal prefix left
 		// `/C:/...`, which no Windows file API accepts.
 		if value.starts_with("file://") {
-			return Some(
-				crate::IPC::URIComponents::FromFilePath::ToPath(value),
-			);
+			return Some(crate::IPC::URIComponents::FromFilePath::ToPath(
+				value,
+			));
 		}
 
 		Some(std::path::PathBuf::from(match value.strip_prefix("file://") {
@@ -541,14 +520,12 @@ impl CocoonServiceImpl {
 
 			_ => {
 				if value.starts_with('/')
-
 					|| (value.len() > 1
 						&& value.as_bytes()[1] == b':'
 						&& value.as_bytes()[0].is_ascii_alphabetic()
 						&& value.len() > 2
 						&& (value.as_bytes()[2] == b'\\'
 							|| value.as_bytes()[2] == b'/'))
-
 				{
 					// Bare absolute path (Unix or Windows drive)
 					value
@@ -564,7 +541,6 @@ impl CocoonServiceImpl {
 								.is_some_and(|B| B.is_ascii_alphabetic())
 								&& scheme.bytes().all(|B| {
 									B.is_ascii_alphanumeric()
-
 										|| B == b'+'
 										|| B == b'-'
 										|| B == b'.'
@@ -573,19 +549,14 @@ impl CocoonServiceImpl {
 								// a path
 								value
 							} else if matches!(scheme, "untitled" | "output")
-
 								|| scheme.starts_with("vscode-")
-
 								|| scheme.starts_with("extension")
-
 							{
 								dev_log!(
 									"cocoon",
-
 									"[CocoonService] UriToPath: virtual \
 									 scheme '{}' has no filesystem path: {}",
 									scheme,
-
 									value
 								);
 
@@ -593,12 +564,10 @@ impl CocoonServiceImpl {
 							} else {
 								dev_log!(
 									"cocoon",
-
 									"warn: [CocoonService] UriToPath: unknown \
 									 scheme '{}' - refusing to treat as disk \
 									 path: {}",
 									scheme,
-
 									value
 								);
 
@@ -620,18 +589,14 @@ impl CocoonServiceImpl {
 #[async_trait]
 
 impl CocoonService for CocoonServiceImpl {
-
 	/// Outbound stream of `Envelope` frames for `open_channel_from_mountain`.
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
-
 				> + Send
 				+ 'static,
-
 		>,
-
 	>;
 
 	/// Opens the bidirectional channel and returns the outbound `Envelope`
@@ -642,9 +607,7 @@ impl CocoonService for CocoonServiceImpl {
 		request:tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
 	) -> Result<
 		tonic::Response<Self::OpenChannelFromMountainStream>,
-
 		tonic::Status,
-
 	> {
 		use futures_util::StreamExt;
 
@@ -670,11 +633,9 @@ impl CocoonService for CocoonServiceImpl {
 			if CHANNEL_REGISTRY.remove(&StaleChannelID).is_some() {
 				dev_log!(
 					"cocoon",
-
 					"[CocoonService] open_channel_from_mountain channel_id={} \
 					 drains stale channel_id={}",
 					ChannelID,
-
 					StaleChannelID
 				);
 			}
@@ -686,9 +647,7 @@ impl CocoonService for CocoonServiceImpl {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonService] open_channel_from_mountain channel_id={}",
-
 			ChannelID
 		);
 
@@ -696,11 +655,8 @@ impl CocoonService for CocoonServiceImpl {
 		// immediately and Cocoon can begin receiving frames.
 		SpawnChannelReadPump::Fn(
 			self.clone(),
-
 			ChannelID,
-
 			request.into_inner(),
-
 			OutTx,
 		);
 

@@ -29,7 +29,6 @@ use serde_json::{Value, json};
 
 /// Run `screencapture` with `Args` plus a temporary target and read the PNG.
 async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Target = std::env::temp_dir()
@@ -85,7 +84,6 @@ async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
 ///
 /// Always returns `Ok`; failures and non-macOS hosts answer `null`.
 pub async fn Get_Screenshot(Arguments:&[Value]) -> Result<Value, String> {
-
 	let mut Args:Vec<String> = vec!["-x".into(), "-t".into(), "png".into()];
 
 	if let Some(Rect) = Arguments.first().and_then(|Each| Each.as_object()) {
@@ -101,7 +99,6 @@ pub async fn Get_Screenshot(Arguments:&[Value]) -> Result<Value, String> {
 
 			Args.push(format!(
 				"{},{},{},{}",
-
 				X as i64, Y as i64, Width as i64, Height as i64
 			));
 		}
@@ -114,7 +111,6 @@ pub async fn Get_Screenshot(Arguments:&[Value]) -> Result<Value, String> {
 ///
 /// Always returns `Ok`; a missing id, failure or non-macOS host answers `null`.
 pub async fn Capture_App_Window(Arguments:&[Value]) -> Result<Value, String> {
-
 	let ID = Arguments
 		.first()
 		.and_then(|Each| Each.get("id"))
@@ -124,13 +120,9 @@ pub async fn Capture_App_Window(Arguments:&[Value]) -> Result<Value, String> {
 		Some(ID) => {
 			Capture(vec![
 				"-x".into(),
-
 				"-l".into(),
-
 				ID.to_string(),
-
 				"-t".into(),
-
 				"png".into(),
 			])
 			.await

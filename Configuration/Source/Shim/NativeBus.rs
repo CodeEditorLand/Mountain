@@ -8,26 +8,28 @@
 //!   `terminal:write` and `terminal:resize` MUST use the runtime terminal
 //!   provider; `statusbar:set` MUST emit `sky:statusbar:set`; `telemetry:*`
 //!   MUST return `null` and be discarded.
-//! - `search:*` MUST return an empty result set and `dialog:*` MUST acknowledge
-//!   with `null`; neither performs native work here.
+//! - `search:*` MUST return an empty result set.
+//! - `dialog:showOpenDialog` MUST delegate to `NativeDialog::ShowOpenDialog`
+//!   and unwrap `filePaths` to a bare array; `dialog:showSaveDialog` MUST
+//!   delegate to `NativeHost::ShowSaveDialogUI` (bare path or `null`);
+//!   `dialog:showMessageBox` MUST delegate to `NativeHost::ShowMessageBox`; any
+//!   other `dialog:*` submethod acknowledges with `null`.
 //! - Refuses an unknown method with `Err` (mechanism: `match` fallthrough);
 //!   refuses missing parameters and handler failures with `Err(String)`.
 //!
 //! ## Limits
 //!
-//! - Does not implement search or dialog behaviour; those arms return an empty
-//!   or `null` response.
+//! - Search stays an empty ack here; the `SearchRouter` owns real search.
+//! - Dialog submethods other than open/save/message-box are acknowledged with
+//!   `null` rather than dispatched.
 //! - Does not convert handler failures into structured errors; every error is a
 //!   `String`.
 
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{Terminal, Terminal::Provider::Trait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
@@ -52,7 +54,6 @@ pub async fn handle(
 
 	args:&[Value],
 ) -> Result<Value, String> {
-
 	match method {
 		// ── File System - direct tokio::fs ──
 		// `file:readdir` is matched before `file:read` because the wire name
@@ -86,9 +87,7 @@ pub async fn handle(
 		m if m.starts_with("terminal:") => {
 			HandleTerminal(
 				_app_handle,
-
 				method,
-
 				args.first().ok_or("terminal: missing params")?,
 			)
 			.await
@@ -100,15 +99,15 @@ pub async fn handle(
 		},
 
 		// ── Dialog - Mountain native ──
-		m if m.starts_with("dialog:") => HandleDialog(args).await,
+		m if m.starts_with("dialog:") => {
+			HandleDialog(_app_handle, method, args).await
+		},
 
 		// ── Status bar - emit to Sky directly ──
 		m if m.starts_with("statusbar:") => {
 			HandleStatusBar(
 				_app_handle,
-
 				method,
-
 				args.first().ok_or("statusbar: missing params")?,
 			)
 		},
@@ -122,7 +121,6 @@ pub async fn handle(
 		_ => {
 			Err(format!(
 				"NativeBus: no handler for swallowed method {}",
-
 				method
 			))
 		},
@@ -137,7 +135,6 @@ pub async fn handle(
 ///
 /// Returns `Err` when the path is missing or invalid, or the read fails.
 async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:read missing path")?)?;
 
 	dev_log!("nativebus", "file:read {}", path);
@@ -155,7 +152,6 @@ async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 /// Returns `Err` when the path or contents are missing or unsupported, or the
 /// write fails.
 async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
 	let Bytes = crate::IPC::WindServiceHandlers::Utilities::BufferBytes::Fn(
@@ -185,7 +181,6 @@ async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path is missing or invalid, or metadata fails.
 async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:stat missing path")?)?;
 
 	dev_log!("nativebus", "file:stat {}", path);
@@ -273,7 +268,6 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path is missing or invalid, or removal fails.
 async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:delete missing path")?)?;
 
 	dev_log!("nativebus", "file:delete {}", path);
@@ -305,7 +299,6 @@ async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 ///
 /// Returns `Err` when the path is missing or invalid, or creation fails.
 async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:mkdir missing path")?)?;
 
 	dev_log!("nativebus", "file:mkdir {}", path);
@@ -325,7 +318,6 @@ async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
 /// Returns `Err` when the path is missing or invalid, or the directory cannot
 /// be read.
 async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
-
 	let path = extract_path(args.first().ok_or("file:readdir missing path")?)?;
 
 	dev_log!("nativebus", "file:readdir {}", path);
@@ -357,7 +349,6 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 
 		result.push((
 			name,
-
 			(if is_symlink {
 				64
 			} else if is_dir {
@@ -372,10 +363,12 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 	// deterministic across filesystems.
 	result.sort_by(|A, B| A.0.cmp(&B.0));
 
-	Ok(json!(result
-		.into_iter()
-		.map(|(Name, FileType)| json!([Name, FileType]))
-		.collect::<Vec<_>>()))
+	Ok(json!(
+		result
+			.into_iter()
+			.map(|(Name, FileType)| json!([Name, FileType]))
+			.collect::<Vec<_>>()
+	))
 }
 
 // ── Terminal Handler ────────────────────────────────────────────
@@ -394,7 +387,6 @@ async fn HandleTerminal(
 
 	params:&Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"terminal:write" => {
 			let pty_id = M!(params |> Key("id") |> Numbered)
@@ -404,11 +396,8 @@ async fn HandleTerminal(
 
 			dev_log!(
 				"nativebus",
-
 				"terminal:write id={} len={}",
-
 				pty_id,
-
 				data.len()
 			);
 
@@ -439,13 +428,9 @@ async fn HandleTerminal(
 
 			dev_log!(
 				"nativebus",
-
 				"terminal:resize id={} {}x{}",
-
 				pty_id,
-
 				cols,
-
 				rows
 			);
 
@@ -465,11 +450,8 @@ async fn HandleTerminal(
 				Err(e) => {
 					dev_log!(
 						"nativebus",
-
 						"terminal:resize failed for id={}: {}",
-
 						pty_id,
-
 						e
 					);
 				},
@@ -492,7 +474,6 @@ async fn HandleTerminal(
 ///
 /// Never returns `Err`; the signature matches the other handlers.
 async fn HandleSearch(params:&Value) -> Result<Value, String> {
-
 	// Search operations are not handled here; this returns an empty result
 	// set.
 	let _ = params; // Parameters are accepted but not read.
@@ -507,18 +488,66 @@ async fn HandleSearch(params:&Value) -> Result<Value, String> {
 
 // ── Dialog Handler ──────────────────────────────────────────────
 
-/// Acknowledges a dialog request with `null`.
+/// Dispatches `dialog:*` to the native dialog handlers.
+///
+/// `dialog:showOpenDialog` mirrors `DispatchMatch`'s
+/// `UserInterface.ShowOpenDialog` arm: it unwraps the native
+/// `{ canceled, filePaths }` reply to a bare `string[]`.
+/// `dialog:showSaveDialog` mirrors `UserInterface.ShowSaveDialog` and returns
+/// the chosen path or `null`. `dialog:showMessageBox` returns the native `{
+/// response }` object. Other dialog submethods are acknowledged with `null`.
 ///
 /// # Errors
 ///
-/// Never returns `Err`; no dialog is opened here.
-async fn HandleDialog(_args:&[Value]) -> Result<Value, String> {
+/// Propagates the delegate's `Err` (dialog worker join failure).
+async fn HandleDialog(
+	app_handle:&AppHandle,
 
-	// Dialog operations are acknowledged with a null result; no dialog is
-	// opened here.
-	dev_log!("nativebus", "dialog: ack");
+	method:&str,
 
-	Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
+	args:&[Value],
+) -> Result<Value, String> {
+	match method {
+		"dialog:showOpenDialog" | "showOpenDialog" => {
+			let Response =
+				crate::IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog::Fn(
+					app_handle.clone(),
+
+					args.to_vec(),
+				)
+				.await?;
+
+			let Paths = M!(Response
+				|> Key("filePaths")
+				|> Listed
+				|> Map(|V| V.clone())
+				|> Default);
+
+			Ok(Value::Array(Paths))
+		},
+
+		"dialog:showSaveDialog" | "showSaveDialog" => {
+			crate::IPC::WindServiceHandlers::NativeHost::ShowSaveDialogUI::Fn(
+				app_handle.clone(),
+				args.to_vec(),
+			)
+			.await
+		},
+
+		"dialog:showMessageBox" | "showMessageBox" => {
+			crate::IPC::WindServiceHandlers::NativeHost::ShowMessageBox::Fn(
+				app_handle.clone(),
+				args.to_vec(),
+			)
+			.await
+		},
+
+		_ => {
+			dev_log!("nativebus", "dialog: {} ack (unsupported)", method);
+
+			Store::Discard::Ack(Store::Discard::Reason::New("Shim:NativeBus"))
+		},
+	}
 }
 
 // ── Status Bar Handler ──────────────────────────────────────────
@@ -536,7 +565,6 @@ fn HandleStatusBar(
 
 	params:&Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");

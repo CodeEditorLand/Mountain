@@ -12,11 +12,11 @@
 //!   Cocoon (environment URLs, enabled extensions, workspace folders, telemetry
 //!   ids and version/quality/commit), including the top-level
 //!   `landConfiguration` field.
-//! - `ConstructConfigurationInitializationData(<Environment>) -> Value`:
-//!   builds the vanilla `IConfigurationInitData` shape (`defaults`, `policy`,
+//! - `ConstructConfigurationInitializationData(<Environment>) -> Value`: builds
+//!   the vanilla `IConfigurationInitData` shape (`defaults`, `policy`,
 //!   `application`, `userLocal`, `userRemote`, `workspace`, `folders`,
-//!   `configurationScopes`) from Mountain's merged configuration plus the
-//!   user, workspace and per-folder `settings.json` files.
+//!   `configurationScopes`) from Mountain's merged configuration plus the user,
+//!   workspace and per-folder `settings.json` files.
 //! - `SendCocoonConfigurationChanged(<Environment>, <Keys>, <Overrides>)`:
 //!   sends the full configuration plus vanilla `IConfigurationChange` to
 //!   `cocoon-main` as `configuration.changed`; send failures are logged and
@@ -62,7 +62,6 @@ static SessionCache:OnceLock<String> = OnceLock::new();
 
 /// Returns the process-wide session ID, generating it on first access.
 pub(crate) fn SessionID() -> &'static str {
-
 	SessionCache.get_or_init(|| Uuid::new_v4().to_string())
 }
 
@@ -80,11 +79,8 @@ use Common::{
 	Workspace,
 	Workspace::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry};
-
 use uuid::Uuid;
 
 use crate::{
@@ -99,7 +95,6 @@ use crate::{
 /// Read, directory-creation and write failures are logged; the generated ID is
 /// returned and cached even when it could not be persisted.
 async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
-
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
 	match MachineCache.get() {
@@ -121,7 +116,6 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 			if !trimmed.is_empty() {
 				dev_log!(
 					"cocoon",
-
 					"[InitializationData] Loaded existing machine ID from disk"
 				);
 
@@ -144,7 +138,6 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 				Err(e) => {
 					dev_log!(
 						"cocoon",
-
 						"warn: [InitializationData] Failed to create machine \
 						 ID directory: {}",
 						e
@@ -163,7 +156,6 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 		Err(e) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [InitializationData] Failed to persist machine ID to \
 				 disk: {}",
 				e
@@ -173,7 +165,6 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 		Ok(_) => {
 			dev_log!(
 				"cocoon",
-
 				"[InitializationData] Generated and persisted new machine ID"
 			);
 		},
@@ -193,10 +184,8 @@ pub async fn ConstructSandboxConfiguration(
 
 	ApplicationState:&Arc<ApplicationState>,
 ) -> Result<Value, Error_Common::Enum> {
-
 	dev_log!(
 		"cocoon",
-
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
 	);
 
@@ -206,7 +195,6 @@ pub async fn ConstructSandboxConfiguration(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
-
 				Error
 			),
 		}
@@ -216,7 +204,6 @@ pub async fn ConstructSandboxConfiguration(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
-
 				Error
 			),
 		}
@@ -312,7 +299,6 @@ pub async fn ConstructSandboxConfiguration(
 
 	DefaultProfileMap.insert(
 		"id".to_string(),
-
 		json!(Common::Profile::Layout::DefaultProfileID),
 	);
 
@@ -323,7 +309,6 @@ pub async fn ConstructSandboxConfiguration(
 
 	DefaultProfileMap.insert(
 		"name".to_string(),
-
 		json!(Common::Profile::Layout::DefaultProfileName),
 	);
 
@@ -351,11 +336,8 @@ pub async fn ConstructSandboxConfiguration(
 	fn Unquote(Raw:&str) -> String {
 		M!(Take_Ok_Or(
 			serde_json::from_str::<String>(Raw),
-
 			Each,
-
 			_,
-
 			Raw.to_string()
 		))
 	}
@@ -387,9 +369,7 @@ pub async fn ConstructSandboxConfiguration(
 	let Product = |Field:&str, Env_Key:&str| {
 		M!(Take_Some_Or(
 			Frozen(Field),
-
 			Each,
-
 			M!(crate::LandFixTier::Resolve(Env_Key) |> Default)
 		))
 	};
@@ -551,7 +531,6 @@ fn InsertSetting(
 
 	Entry:Value,
 ) {
-
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let (Last, Parents) = match Parts.split_last() {
@@ -583,17 +562,10 @@ fn InsertSetting(
 
 /// Flattens one setting entry into dotted leaf keys, appending to `Out`.
 fn FlattenSettingKeys(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
-
 	match Entry.as_object() {
 		Some(Object) if !Object.is_empty() => {
 			for (Key, Child) in Object {
-				FlattenSettingKeys(
-					&format!("{}.{}", Prefix, Key),
-
-					Child,
-
-					Out,
-				);
+				FlattenSettingKeys(&format!("{}.{}", Prefix, Key), Child, Out);
 			}
 		},
 
@@ -608,7 +580,6 @@ fn FlattenSettingKeys(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
 /// Returns the language identifiers of a `[<lang>]` override key when the key
 /// matches vanilla `OVERRIDE_PROPERTY_REGEX`; otherwise `None`.
 fn OverrideIdentifiers(Key:&str) -> Option<Vec<String>> {
-
 	let mut Rest = Key;
 
 	let mut Identifiers:Vec<String> = Vec::new();
@@ -629,9 +600,7 @@ fn OverrideIdentifiers(Key:&str) -> Option<Vec<String>> {
 		let Identifier = Inner[..End].trim();
 
 		if !Identifier.is_empty()
-
 			&& !Identifiers.iter().any(|Each| Each == Identifier)
-
 		{
 			Identifiers.push(Identifier.to_string());
 		}
@@ -639,11 +608,7 @@ fn OverrideIdentifiers(Key:&str) -> Option<Vec<String>> {
 		Rest = &Inner[End + 1..];
 	}
 
-	if Identifiers.is_empty() {
-		None
-	} else {
-		Some(Identifiers)
-	}
+	if Identifiers.is_empty() { None } else { Some(Identifiers) }
 }
 
 /// Builds one vanilla `ConfigurationModel` (`{ contents, keys, overrides }`)
@@ -652,7 +617,6 @@ fn OverrideIdentifiers(Key:&str) -> Option<Vec<String>> {
 /// flattened dotted leaf paths, and `[<language>]` blocks also produce an
 /// `overrides` entry with `identifiers`, `keys` and `contents`.
 fn ConfigurationModelOf(Raw:&Value) -> Value {
-
 	let mut Contents = serde_json::Map::new();
 
 	let mut Keys:Vec<String> = Vec::new();
@@ -669,9 +633,7 @@ fn ConfigurationModelOf(Raw:&Value) -> Value {
 						for (InnerKey, InnerValue) in Inner {
 							InsertSetting(
 								&mut Block,
-
 								InnerKey,
-
 								InnerValue.clone(),
 							);
 						}
@@ -681,9 +643,7 @@ fn ConfigurationModelOf(Raw:&Value) -> Value {
 						for (InnerKey, InnerValue) in &Block {
 							FlattenSettingKeys(
 								InnerKey,
-
 								InnerValue,
-
 								&mut OverrideKeys,
 							);
 						}
@@ -724,7 +684,6 @@ fn ConfigurationModelOf(Raw:&Value) -> Value {
 /// Reads one settings file into a JSON object; missing, unreadable or
 /// non-object files yield `{}`.
 fn ReadSettingsFile(Path:Option<&std::path::Path>) -> Value {
-
 	Path.and_then(|File| std::fs::read_to_string(File).ok())
 		.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
 		.filter(Value::is_object)
@@ -741,14 +700,11 @@ fn BuildConfigurationInitData(
 
 	Folders:&[(Value, Value)],
 ) -> Value {
-
 	let Empty = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	let FoldersWire:Vec<Value> = Folders
 		.iter()
-		.map(|(URI, Settings)| {
-			json!([URI, ConfigurationModelOf(Settings)])
-		})
+		.map(|(URI, Settings)| json!([URI, ConfigurationModelOf(Settings)]))
 		.collect();
 
 	json!({
@@ -774,11 +730,8 @@ fn BuildConfigurationInitData(
 pub(crate) fn ConstructConfigurationInitializationData(
 	Environment:&MountainEnvironment,
 ) -> Value {
-
-	let Merged = Environment
-		.ApplicationState
-		.Configuration
-		.GetGlobalConfiguration();
+	let Merged =
+		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
 	let UserPath = Environment
 		.ApplicationHandle
@@ -802,19 +755,16 @@ pub(crate) fn ConstructConfigurationInitializationData(
 		.filter_map(|Folder| {
 			let Root = Folder.URI.to_file_path().ok()?;
 
-			let SettingsPath =
-				Root.join(".vscode").join("settings.json");
+			let SettingsPath = Root.join(".vscode").join("settings.json");
 
-			let Settings =
-				ReadSettingsFile(Some(SettingsPath.as_path()));
+			let Settings = ReadSettingsFile(Some(SettingsPath.as_path()));
 
 			// `FromFilePath` yields decoded URI components (Windows drive and
 			// UNC forms included), the same shape `URI.revive` expects.
 			Some((
 				crate::IPC::URIComponents::FromFilePath::Fn(
-					Root.to_string_lossy(),
+					Root.to_string_lossy().into_owned(),
 				),
-
 				Settings,
 			))
 		})
@@ -833,7 +783,6 @@ pub(crate) async fn SendCocoonConfigurationChanged(
 
 	Overrides:Value,
 ) {
-
 	let Configuration = ConstructConfigurationInitializationData(Environment);
 
 	let Payload = json!({
@@ -843,9 +792,7 @@ pub(crate) async fn SendCocoonConfigurationChanged(
 
 	match crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"configuration.changed".to_string(),
-
 		Payload,
 	)
 	.await
@@ -855,7 +802,6 @@ pub(crate) async fn SendCocoonConfigurationChanged(
 		Err(Error) => {
 			dev_log!(
 				"config",
-
 				"warn: [InitializationData] configuration.changed Cocoon \
 				 notify failed: {:?}",
 				Error
@@ -874,10 +820,8 @@ pub(crate) async fn SendCocoonConfigurationChanged(
 pub async fn ConstructExtensionHostInitializationData(
 	Environment:&MountainEnvironment,
 ) -> Result<Value, Error_Common::Enum> {
-
 	dev_log!(
 		"cocoon",
-
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
 	);
 
@@ -948,10 +892,8 @@ pub async fn ConstructExtensionHostInitializationData(
 			if let Some(Text) = Identifier.as_str() {
 				json!({ "_lower": Text.to_lowercase(), "value": Text })
 			} else if let Some(Object) = Identifier.as_object() {
-				let Text = Object
-					.get("value")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Text =
+					Object.get("value").and_then(Value::as_str).unwrap_or("");
 
 				json!({ "_lower": Text.to_lowercase(), "value": Text })
 			} else {
@@ -1008,11 +950,8 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		dev_log!(
 			"cocoon",
-
 			"[InitializationData] FoldersWire count={} sample0={}",
-
 			FolderCount,
-
 			FoldersWire
 				.first()
 				.map(|F| F.to_string())
@@ -1096,7 +1035,6 @@ pub async fn ConstructExtensionHostInitializationData(
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Failed to build directory URL for {}",
-
 						Path.display()
 					),
 				}
@@ -1108,7 +1046,8 @@ pub async fn ConstructExtensionHostInitializationData(
 	// as `landConfiguration` so Cocoon's `Protocol/InitData.ts` preserves it
 	// and `Protocol/Drive.ts` initializes the ext-host configuration provider
 	// with real contents instead of empty scopes.
-	let LandConfiguration = ConstructConfigurationInitializationData(Environment);
+	let LandConfiguration =
+		ConstructConfigurationInitializationData(Environment);
 
 	Ok(json!({
 
@@ -1208,9 +1147,9 @@ pub async fn ConstructExtensionHostInitializationData(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
-
 	use serde_json::json;
+
+	use super::*;
 
 	/// Dotted top-level keys become the nested `contents` tree
 	/// `ConfigurationModel.getValue` walks, and `keys` lists the flattened
@@ -1225,7 +1164,6 @@ mod Test {
 
 		assert_eq!(
 			Model["contents"],
-
 			json!({
 				"editor": { "fontSize": 14 },
 				"files": { "exclude": { "**/.git": true } },
@@ -1244,12 +1182,9 @@ mod Test {
 
 		assert_eq!(
 			Keys,
-
 			vec![
 				"editor.fontSize".to_string(),
-
 				"files.exclude.**/.git".to_string(),
-
 				"git.enabled".to_string(),
 			]
 		);
@@ -1269,15 +1204,10 @@ mod Test {
 
 		assert_eq!(
 			Model["contents"]["[typescript]"],
-
 			json!({ "editor": { "tabSize": 2 } })
 		);
 
-		assert_eq!(
-			Model["contents"]["editor"]["tabSize"],
-
-			json!(8)
-		);
+		assert_eq!(Model["contents"]["editor"]["tabSize"], json!(8));
 
 		let Overrides = Model["overrides"].as_array().unwrap();
 
@@ -1288,17 +1218,9 @@ mod Test {
 			.find(|Each| Each["identifiers"] == json!(["typescript"]))
 			.expect("typescript override");
 
-		assert_eq!(
-			Single["keys"],
+		assert_eq!(Single["keys"], json!(["editor.tabSize"]));
 
-			json!(["editor.tabSize"])
-		);
-
-		assert_eq!(
-			Single["contents"],
-
-			json!({ "editor": { "tabSize": 2 } })
-		);
+		assert_eq!(Single["contents"], json!({ "editor": { "tabSize": 2 } }));
 
 		let Combined = Overrides
 			.iter()
@@ -1307,11 +1229,7 @@ mod Test {
 			})
 			.expect("combined override");
 
-		assert_eq!(
-			Combined["contents"],
-
-			json!({ "editor": { "tabSize": 4 } })
-		);
+		assert_eq!(Combined["contents"], json!({ "editor": { "tabSize": 4 } }));
 	}
 
 	/// The override-key recognizer mirrors vanilla
@@ -1320,13 +1238,11 @@ mod Test {
 	fn OverrideIdentifiersMatchesVanillaPattern() {
 		assert_eq!(
 			OverrideIdentifiers("[typescript]"),
-
 			Some(vec!["typescript".to_string()])
 		);
 
 		assert_eq!(
 			OverrideIdentifiers("[javascript][typescript]"),
-
 			Some(vec!["javascript".to_string(), "typescript".to_string()])
 		);
 
@@ -1351,31 +1267,22 @@ mod Test {
 				"query": "",
 				"scheme": "file",
 			}),
-
 			json!({ "editor.tabSize": 2 }),
 		)];
 
 		let Data = BuildConfigurationInitData(
 			&json!({ "editor.fontSize": 14 }),
-
 			&json!({ "editor.wordWrap": "on" }),
-
 			&json!({ "git.enabled": false }),
-
 			&Folders,
 		);
 
 		for Scope in [
 			"defaults",
-
 			"policy",
-
 			"application",
-
 			"userLocal",
-
 			"userRemote",
-
 			"workspace",
 		] {
 			assert!(Data[Scope]["contents"].is_object(), "{}", Scope);
@@ -1387,19 +1294,16 @@ mod Test {
 
 		assert_eq!(
 			Data["defaults"]["contents"]["editor"]["fontSize"],
-
 			json!(14)
 		);
 
 		assert_eq!(
 			Data["userLocal"]["contents"]["editor"]["wordWrap"],
-
 			json!("on")
 		);
 
 		assert_eq!(
 			Data["workspace"]["contents"]["git"]["enabled"],
-
 			json!(false)
 		);
 
@@ -1415,7 +1319,6 @@ mod Test {
 
 		assert_eq!(
 			Data["folders"][0][1]["contents"]["editor"]["tabSize"],
-
 			json!(2)
 		);
 	}
@@ -1425,29 +1328,23 @@ mod Test {
 	fn BuildConfigurationInitDataEmptySettingsYieldEmptyModels() {
 		let Data = BuildConfigurationInitData(
 			&Value::Null,
-
 			&Value::Object(serde_json::Map::new()),
-
 			&Value::Null,
-
 			&[],
 		);
 
 		assert_eq!(
 			Data["defaults"],
-
 			json!({ "contents": {}, "keys": [], "overrides": [] })
 		);
 
 		assert_eq!(
 			Data["userLocal"],
-
 			json!({ "contents": {}, "keys": [], "overrides": [] })
 		);
 
 		assert_eq!(
 			Data["workspace"],
-
 			json!({ "contents": {}, "keys": [], "overrides": [] })
 		);
 

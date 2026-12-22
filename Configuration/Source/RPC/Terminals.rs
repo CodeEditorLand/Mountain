@@ -28,11 +28,7 @@
 use std::sync::Arc;
 
 #[cfg(feature = "terminals")]
-use Common::{
-	Error::Common as Error_Common,
-	Terminal::Provider::Trait as _,
-};
-
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
 #[cfg(feature = "terminals")]
 use serde_json::Value;
 
@@ -40,14 +36,12 @@ use serde_json::Value;
 #[cfg(feature = "terminals")]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Attached PTY provider, if any.
 	Provider:Option<Arc<dyn Common::Terminal::Provider::Trait>>,
 }
 
 #[cfg(feature = "terminals")]
 impl Struct {
-
 	/// Creates a new terminal service handle.
 	pub fn new() -> Self { Self { Provider:None } }
 
@@ -207,7 +201,6 @@ impl Struct {
 
 #[cfg(feature = "terminals")]
 impl Default for Struct {
-
 	/// Creates a new terminal service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }

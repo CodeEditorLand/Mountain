@@ -20,11 +20,11 @@
 //!
 //! Because: borrowed from
 //! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:
-//! 268-278` (`Command.GetAll` returns `provider.GetAllCommands()`),
+//! 289` (`Command.GetAll` returns `provider.GetAllCommands()`),
 //! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:
-//! 430-442` (`getCommands` returns `provider.GetAllCommands()`) and
+//! 457` (`getCommands` returns `provider.GetAllCommands()`) and
 //! `Configuration/Source/RPC/CocoonService/GenericRequest/Commands/
-//! GetCommands.rs:27` (`Environment.GetAllCommands()`).
+//! GetCommands.rs:30` (`Environment.GetAllCommands()`).
 
 use serde_json::{Value, json};
 
@@ -39,11 +39,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:268 Command.GetAll returns provider.GetAllCommands",
-
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:431 getCommands returns provider.GetAllCommands",
-
-	"Configuration/Source/RPC/CocoonService/GenericRequest/Commands/GetCommands.rs:27 Environment.GetAllCommands",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:289 Command.GetAll returns provider.GetAllCommands",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/Commands.rs:457 getCommands returns provider.GetAllCommands",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/Commands/GetCommands.rs:30 Environment.GetAllCommands",
 ];
 
 /// The provider symbol the list instruction targets.
@@ -55,7 +53,6 @@ pub const PROVIDER:&str = "Command:GetCommands";
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-
 	let _Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -68,7 +65,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

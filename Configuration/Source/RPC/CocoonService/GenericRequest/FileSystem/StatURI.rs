@@ -8,8 +8,8 @@
 //!   `UriComponents` object to a native path, where `type` is `2` for a
 //!   directory and `1` otherwise.
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
-//!   `FromFilePath::FromRequest`), so percent escapes and the Windows
-//!   `/C:/...` drive form become a real path.
+//!   `FromFilePath::FromRequest`), so percent escapes and the Windows `/C:/...`
+//!   drive form become a real path.
 //! - Refuses a metadata failure: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and `"stat: <Error>"` (mechanism: `match`).
 //!
@@ -22,14 +22,11 @@
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 /// Describe the path named by the request's URI.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(
 		&super::super::Parameters::Uri(&Params),
 	);
@@ -43,7 +40,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			super::Ok::Fn(
 				RequestID,
-
 				&json!({
 					"is_directory": Meta.is_dir(),
 					"is_file": Meta.is_file(),

@@ -20,6 +20,5 @@ static Const:OnceLock<bool> = OnceLock::new();
 
 /// Whether `Trace` includes the `short` mode.
 pub fn Fn() -> bool {
-
 	*Const.get_or_init(|| IsEnabled::EnabledTags().iter().any(|T| T == "short"))
 }

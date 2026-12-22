@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// Per-channel message counters used for throughput and latency figures.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Channel name the counters describe.
 	pub channel:String,
 

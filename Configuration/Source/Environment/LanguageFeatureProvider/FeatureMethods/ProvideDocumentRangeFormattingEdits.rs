@@ -25,9 +25,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{ProviderType, TextEdit},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 /// Provides range formatting edits through the matching
@@ -47,19 +45,13 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
-
 	let Some(response) = super::Forward::Request(
 		Environment,
-
 		ProviderType::Enum::DocumentRangeFormatting,
-
 		&document_uri,
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			range_dto,
-
 			options_dto,
 		],
 	)
@@ -72,7 +64,6 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to deserialize Vec<TextEdit::Struct>: {}",
-
 				error
 			),
 		}

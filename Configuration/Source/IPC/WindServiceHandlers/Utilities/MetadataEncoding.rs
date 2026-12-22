@@ -18,7 +18,6 @@ use serde_json::{Value, json};
 
 /// Encodes filesystem metadata as VS Code's `IStat` JSON shape.
 pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
-
 	let FileType = if Metadata.is_symlink() {
 		64
 	} else if Metadata.is_dir() {

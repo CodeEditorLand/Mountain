@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Execute`, `ExecuteCommand`, `GetCommands`, `RegisterCommand`
-//!   and `UnregisterCommand`.
+//! - Declares `Execute`, `ExecuteCommand`, `GetCommands`, `RegisterCommand` and
+//!   `UnregisterCommand`.
 //!
 //! ## Limits
 //!

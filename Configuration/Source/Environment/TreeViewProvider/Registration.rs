@@ -28,9 +28,7 @@ use Common::{
 	IPC::SkyEvent,
 	TreeView::DTO::Options::Struct,
 };
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::{
@@ -52,12 +50,9 @@ pub(super) async fn RegisterTreeDataProvider(
 
 	options:serde_json::Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Registering data provider for view: {}",
-
 		view_identifier
 	);
 
@@ -105,7 +100,6 @@ pub(super) async fn RegisterTreeDataProvider(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewCreate.AsStr(),
-
 			json!({ "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -127,12 +121,9 @@ pub(super) async fn UnregisterTreeDataProvider(
 
 	view_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Unregistering data provider for view: {}",
-
 		view_identifier
 	);
 
@@ -145,7 +136,6 @@ pub(super) async fn UnregisterTreeDataProvider(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewDispose.AsStr(),
-
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {

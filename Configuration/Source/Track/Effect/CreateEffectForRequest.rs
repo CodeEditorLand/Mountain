@@ -112,7 +112,6 @@ pub mod WindowUI;
 pub mod Workspace;
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Runtime};
 
 use crate::Track::Effect::MappedEffectType::MappedEffect;
@@ -147,7 +146,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Result<MappedEffect, String> {
-
 	#[cfg(feature = "Telemetry")]
 	let EffectStart = crate::Diagnostics::NowNano();
 
@@ -172,14 +170,10 @@ pub fn Fn<R:Runtime>(
 
 				return Finish(
 					MethodName,
-
 					EffectStart,
-
 					Err(format!(
 						"{}: {} matched method but did not return a handler",
-
 						MethodName,
-
 						stringify!($Module)
 					)),
 				);
@@ -198,7 +192,6 @@ pub fn Fn<R:Runtime>(
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
 				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
-
 				{
 					Some(Result) => {
 						return Finish(MethodName, EffectStart, Result);
@@ -216,17 +209,13 @@ pub fn Fn<R:Runtime>(
 	if !crate::EffectClaims::Claimed(MethodName) {
 		dev_log!(
 			"ipc",
-
 			"warn: [EffectCreation] Unknown method: {}",
-
 			MethodName
 		);
 
 		return Finish(
 			MethodName,
-
 			EffectStart,
-
 			Err(format!("Unknown method: {}", MethodName)),
 		);
 	}
@@ -298,9 +287,7 @@ pub fn Fn<R:Runtime>(
 
 	Finish(
 		MethodName,
-
 		EffectStart,
-
 		Err(format!("Unknown method: {}", MethodName)),
 	)
 }
@@ -315,17 +302,13 @@ fn Finish(
 
 	Outcome:Result<MappedEffect, String>,
 ) -> Result<MappedEffect, String> {
-
 	let _ = (MethodName, Start);
 
 	crate::otel_span!(
 		"mountain:track:effect",
-
 		Start,
-
 		&[
 			("track.method", MethodName),
-
 			("track.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
 		]
 	);

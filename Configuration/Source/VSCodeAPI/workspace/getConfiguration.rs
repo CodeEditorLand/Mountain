@@ -43,9 +43,7 @@ pub const MATCH:&str = "exact";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
 	"Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:44 Fn reads slot-0 key via Configuration::Provider::Trait",
-
 	"Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs:64 route(Configuration_Get|Configuration_Get_Value|Configuration_Lookup)",
-
 	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:1100 command == Configuration_Get | Configuration_Get_Value",
 ];
 
@@ -54,7 +52,6 @@ pub const PROVIDER:&str = "Configuration:GetConfigurationValue";
 
 /// Extracts the key argument from JSON call arguments.
 fn Key_Of(Args:&Value) -> Option<&Value> {
-
 	match Args {
 		Value::Array(Items) => Items.first(),
 
@@ -71,7 +68,6 @@ fn Key_Of(Args:&Value) -> Option<&Value> {
 /// Returns `Invalid_Args:` for non-JSON `Args` and `Configuration key must be a
 /// string` when a key is supplied but is not a string.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -101,7 +97,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

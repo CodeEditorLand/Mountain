@@ -29,7 +29,6 @@ use std::process::Command;
 /// `(private, shared, resident)` bytes for the current process, or `None` when
 /// the platform probe fails.
 pub fn Memory() -> Option<(u64, u64, u64)> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Output = Command::new("ps")
@@ -53,13 +52,9 @@ pub fn Memory() -> Option<(u64, u64, u64)> {
 		let Output = Command::new("tasklist")
 			.args([
 				"/FI",
-
 				&format!("PID eq {}", std::process::id()),
-
 				"/FO",
-
 				"CSV",
-
 				"/NH",
 			])
 			.output()
@@ -97,7 +92,6 @@ pub fn Memory() -> Option<(u64, u64, u64)> {
 			.get(2)
 			.and_then(|Value| Value.parse::<u64>().ok())
 			.unwrap_or(0)
-
 			* PageSize;
 
 		return Some((Resident.saturating_sub(Shared), Shared, Resident));
@@ -110,7 +104,6 @@ pub fn Memory() -> Option<(u64, u64, u64)> {
 /// Resident memory of the current process in megabytes (`0.0` when the probe
 /// fails).
 pub fn ResidentMegabytes() -> f64 {
-
 	match Memory() {
 		Some((_, _, Resident)) => Resident as f64 / (1024.0 * 1024.0),
 
@@ -122,7 +115,6 @@ pub fn ResidentMegabytes() -> f64 {
 /// (`ps -o %cpu=` on macOS, `/proc/self/stat` ticks over `/proc/uptime` on
 /// Linux; `0.0` elsewhere or on a failed probe).
 pub fn CPUPercent() -> f64 {
-
 	#[cfg(target_os = "macos")]
 	{
 		return String::from_utf8_lossy(
@@ -197,7 +189,6 @@ pub fn CPUPercent() -> f64 {
 				.get(19)
 				.and_then(|Value| Value.parse::<f64>().ok())
 				.unwrap_or(0.0)
-
 				/ TicksPerSecond;
 
 		if ElapsedSeconds <= 0.0 {

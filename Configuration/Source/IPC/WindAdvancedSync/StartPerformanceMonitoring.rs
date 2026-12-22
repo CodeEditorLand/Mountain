@@ -32,9 +32,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::IPC::{
@@ -44,7 +42,6 @@ use crate::IPC::{
 
 /// Spawns the 10 s performance-monitor task for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -80,10 +77,8 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// handle's `emit` behind the environment gate, the tests pass a listener that
 /// re-enters the state.
 fn RefreshPerformance<F>(Stats:&Arc<Mutex<PerformanceStats>>, Emit:F)
-
 where
 	F: Fn(&str, Value) -> bool, {
-
 	let Payload:Option<Value> = {
 		let Ok(mut StatsGuard) = Stats.lock() else {
 			return;
@@ -120,7 +115,6 @@ mod Test {
 	use serde_json::Value;
 
 	use super::RefreshPerformance;
-
 	use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
@@ -176,7 +170,6 @@ mod Test {
 
 		assert_eq!(
 			Observer.lock().expect("performance stats").connection_uptime,
-
 			10
 		);
 	}

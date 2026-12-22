@@ -28,7 +28,6 @@ pub(crate) fn Fn(
 
 	Patterns:&[String],
 ) -> Vec<String> {
-
 	use std::collections::HashSet;
 
 	const MaxEntriesPerRoot:usize = 4096;

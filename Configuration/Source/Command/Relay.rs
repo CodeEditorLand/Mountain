@@ -25,8 +25,8 @@
 //! - Does not hold or cache the main window: it is resolved from the handle on
 //!   each call.
 //! - Does not guarantee the renderer has installed the `sky://command/execute`
-//!   listener; an awaited call that never receives a reply times out after
-//!   300 s and removes its pending entry.
+//!   listener; an awaited call that never receives a reply times out after 300
+//!   s and removes its pending entry.
 //! - Does not implement any command itself; it only emits to Sky.
 //! - Composition is outside this module: `Binary::Main::AppLifecycle` passes
 //!   `Some(SkyCommandRelay)` under `Capability/CommandRelay`, and a composition
@@ -41,9 +41,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
 use crate::ApplicationState::State::ApplicationState::ApplicationState;
@@ -53,7 +51,6 @@ use crate::ApplicationState::State::ApplicationState::ApplicationState;
 /// Implementors own the transport. Callers own the id.
 #[async_trait]
 pub trait CommandRelay: Send + Sync {
-
 	/// Hands `ID`, with `Args`, to whichever surface owns it.
 	///
 	/// # Errors
@@ -78,13 +75,11 @@ pub trait CommandRelay: Send + Sync {
 /// `Element/Sky/Source/Function/Sky/Bridge/InstallCommands.ts` maps onto
 /// `ICommandService.executeCommand`.
 pub struct SkyCommandRelay {
-
 	/// The application handle used to resolve the `main` webview per call.
 	ApplicationHandle:AppHandle<Wry>,
 }
 
 impl SkyCommandRelay {
-
 	/// Builds a relay over the composition's application handle.
 	///
 	/// `ExecuteAwait` additionally reads the managed `Arc<ApplicationState>`
@@ -96,7 +91,6 @@ impl SkyCommandRelay {
 
 #[async_trait]
 impl CommandRelay for SkyCommandRelay {
-
 	/// Emits `sky://command/execute` on the `main` webview.
 	///
 	/// # Errors
@@ -132,11 +126,7 @@ impl CommandRelay for SkyCommandRelay {
 			.clone();
 
 		if self.ApplicationHandle.get_webview_window("main").is_none() {
-			return Err(format!(
-				"relay '{}': no main webview to emit on",
-
-				ID
-			));
+			return Err(format!("relay '{}': no main webview to emit on", ID));
 		}
 
 		// Reuse the shared UI request/reply channel: the relay only holds the
@@ -151,9 +141,7 @@ impl CommandRelay for SkyCommandRelay {
 
 		crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 			&Environment,
-
 			"sky://command/execute",
-
 			json!({ "args": Args, "id": ID }),
 		)
 		.await

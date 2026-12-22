@@ -27,7 +27,6 @@ pub async fn Write(
 
 	Reason:&'static str,
 ) -> Result<Value, String> {
-
 	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	match arboard::Clipboard::new() {
@@ -43,7 +42,6 @@ pub async fn Write(
 
 /// Returns the clipboard text, or `""` when the clipboard is unavailable.
 pub fn Read() -> Value {
-
 	match arboard::Clipboard::new() {
 		Ok(mut Cb) => json!(M!(Cb.get_text() |> Default)),
 

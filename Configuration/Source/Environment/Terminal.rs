@@ -31,7 +31,6 @@ use crate::dev_log;
 
 /// Describes how a shell integration script should be injected.
 pub struct Injection {
-
 	/// Additional environment variables to set before spawning the shell.
 	pub EnvironmentVariables:Vec<(String, String)>,
 
@@ -44,7 +43,6 @@ pub struct Injection {
 
 /// Returns the resource-dir path for a named integration script.
 fn ScriptPath(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
-
 	let Base = AppHandle.path().resource_dir().ok()?;
 
 	let Candidate = Base.join("scripts/shell-integration").join(Name);
@@ -54,9 +52,7 @@ fn ScriptPath(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
 	} else {
 		dev_log!(
 			"terminal",
-
 			"[ShellIntegration] script not found at {} (bundled .app only)",
-
 			Candidate.display()
 		);
 
@@ -66,7 +62,6 @@ fn ScriptPath(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
 
 /// Returns the shell binary file name from a full path, or an empty string.
 fn ShellName(ShellPath:&str) -> &str {
-
 	Path::new(ShellPath).file_name().and_then(|N| N.to_str()).unwrap_or("")
 }
 
@@ -76,11 +71,9 @@ fn ShellName(ShellPath:&str) -> &str {
 /// the shell is unsupported, its script is missing, or the zsh temp directory
 /// or `.zshrc` cannot be written.
 pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
-
 	if std::env::var("LAND_SHELL_INTEGRATION").as_deref() == Ok("0") {
 		dev_log!(
 			"terminal",
-
 			"[ShellIntegration] disabled via LAND_SHELL_INTEGRATION=0"
 		);
 
@@ -91,11 +84,8 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 	dev_log!(
 		"terminal",
-
 		"[ShellIntegration] shell={} path={}",
-
 		Shell,
-
 		ShellPath
 	);
 
@@ -105,9 +95,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] bash: --init-file {}",
-
 				Script.display()
 			);
 
@@ -118,7 +106,6 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				],
 				EnvironmentVariables:vec![(
 					"VSCODE_SHELL_INTEGRATION".into(),
-
 					"1".into(),
 				)],
 				PrependArgs:Vec::new(),
@@ -130,9 +117,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] zsh: ZDOTDIR injection script={}",
-
 				Script.display()
 			);
 
@@ -180,9 +165,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] fish: --init-command source {}",
-
 				Script.display()
 			);
 
@@ -191,13 +174,11 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 					"--init-command".into(),
 					format!(
 						"source \"{}\"",
-
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
 				EnvironmentVariables:vec![(
 					"VSCODE_SHELL_INTEGRATION".into(),
-
 					"1".into(),
 				)],
 				PrependArgs:Vec::new(),
@@ -207,9 +188,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		Other => {
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] unsupported shell '{}' - no injection",
-
 				Other
 			);
 

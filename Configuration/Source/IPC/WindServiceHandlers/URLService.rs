@@ -30,7 +30,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::URLHandler::Create_URI;
-
 use crate::{
 	IPC::WindServiceHandlers::NativeHost::OpenExternal,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -42,7 +41,6 @@ pub(crate) fn Local_Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"url:create" => {
 			let Options = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -76,7 +74,6 @@ pub async fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	if let Some(Handled) = Local_Route(Command, Arguments) {
 		return Some(Handled);
 	}
@@ -107,14 +104,12 @@ mod Test {
 		assert_eq!(
 			Local_Route(
 				"url:create",
-
 				&[
 					json!({ "authority": "file", "path": "/tmp/a.rs", "scheme": "vscode" }),
 				],
 			)
 			.expect("create arm")
 			.expect("create ok"),
-
 			json!("vscode://file/tmp/a.rs")
 		);
 

@@ -23,7 +23,6 @@ use crate::IPC::Common::MessageType::MessagePriority;
 /// A standard IPC message envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Message identifier, serialized as `Id`.
 	#[serde(rename = "Id")]
 	pub ID:String,
@@ -46,7 +45,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Build a message with a fresh UUID, `null` payload, no correlation id
 	/// and `Normal` priority.
 	pub fn new(Command:impl Into<String>) -> Self {

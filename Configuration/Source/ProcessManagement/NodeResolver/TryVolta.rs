@@ -26,7 +26,6 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Returns Volta's `bin/node` shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-
 	let ShimCandidate = ToolInstall::FirstDir(ToolInstall::Volta)?
 		.join(NodeExecutableName::Fn());
 

@@ -23,13 +23,13 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:
-//! 43-48` (`Fn` forwards `Request.message` and optional `Request.items` to
+//! `Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:50`
+//! (`Fn` forwards `Request.message` and optional `Request.items` to
 //! `Environment.ShowMessage(Severity::Warning, ...)` and returns
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
-//! Dispatcher.rs:244` (`showWarningMessage` route) and
+//! Dispatcher.rs:280` (`showWarningMessage` route) and
 //! `Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/
-//! ShowMessage.rs:61` (shared message/items extraction).
+//! ShowMessage.rs:66` (shared message/items extraction).
 
 use serde_json::{Value, json};
 
@@ -44,11 +44,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:45 Fn forwards message+items to Environment.ShowMessage(Severity::Warning)",
-
-	"Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:244 showWarningMessage route (Severity::Warning)",
-
-	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowMessage.rs:61 Environment.ShowMessage(Severity, Message, Item)",
+	"Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:50 Fn forwards message+items to Environment.ShowMessage(Severity::Warning)",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:280 showWarningMessage route (Severity::Warning)",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowMessage.rs:66 Environment.ShowMessage(Severity, Message, Item)",
 ];
 
 /// The provider symbol the message instruction targets.
@@ -59,14 +57,12 @@ pub const SEVERITY:&str = "warning";
 
 /// Extracts `(message, items)` from JSON call arguments.
 fn Parts_Of(Args:&Value) -> (String, Value) {
-
 	match Args {
 		Value::Array(Items) => {
 			let Rest:Vec<Value> = Items.iter().skip(1).cloned().collect();
 
 			(
 				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
-
 				if Rest.is_empty() { Value::Null } else { Value::Array(Rest) },
 			)
 		},
@@ -81,7 +77,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-
 				Items,
 			)
 		},
@@ -96,7 +91,6 @@ fn Parts_Of(Args:&Value) -> (String, Value) {
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Resolve(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -118,7 +112,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

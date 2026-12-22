@@ -16,7 +16,6 @@ use serde::{Deserialize, Serialize};
 /// and timing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Trace identifier of the span.
 	pub trace_id:String,
 

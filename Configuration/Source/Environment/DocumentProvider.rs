@@ -16,7 +16,6 @@
 //! child modules; splitting the impl would separate one provider surface.
 
 use Common::{Document, Document::Provider::Trait as _};
-
 use async_trait::async_trait;
 
 /// Opens documents and resolves content.
@@ -35,7 +34,6 @@ mod Notifications;
 impl Document::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
-
 	/// Opens a document and returns its URI.
 	async fn OpenDocument(
 		&self,
@@ -48,11 +46,8 @@ impl Document::Provider::Trait
 	) -> Result<url::Url, Common::Error::Common::Enum> {
 		OpenDocument::OpenDocument(
 			self,
-
 			URIComponentsDTO,
-
 			LanguageIdentifier,
-
 			Content,
 		)
 		.await
@@ -105,17 +100,11 @@ impl Document::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		ApplyChanges::ApplyDocumentChanges(
 			self,
-
 			URI,
-
 			NewVersionIdentifier,
-
 			ChangesDTOCollection,
-
 			_IsDirtyAfterChange,
-
 			_IsUndoing,
-
 			_IsRedoing,
 		)
 		.await

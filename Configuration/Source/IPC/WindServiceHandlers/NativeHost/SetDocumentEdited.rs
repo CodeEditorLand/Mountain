@@ -19,7 +19,6 @@
 //! - Cannot distinguish a user-supplied leading `•` from its own marker.
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 /// Prefixes or strips the `• ` dirty marker on the main window title.
@@ -30,7 +29,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Edited = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
 	match ApplicationHandle.get_webview_window("main") {

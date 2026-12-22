@@ -16,11 +16,8 @@
 //! - Missing fields default to `""`.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::{Secret, Secret::Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -33,9 +30,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
-	let ExtensionID =
-		super::super::Parameters::Text(&Params, "extensionId", 0);
+	let ExtensionID = super::super::Parameters::Text(&Params, "extensionId", 0);
 
 	let Key = super::super::Parameters::Text(&Params, "key", 1);
 
@@ -44,16 +39,12 @@ pub async fn Fn(
 			super::super::FileSystem::Ok::Fn(RequestID, &Stored)
 		},
 
-		Ok(None) => {
-			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
-		},
+		Ok(None) => super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

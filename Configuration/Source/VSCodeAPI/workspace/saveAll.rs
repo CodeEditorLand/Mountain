@@ -22,12 +22,12 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:39-42`
+//! `Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:46`
 //! (`Fn` emits `sky://editor/saveAll` with `{includeUntitled}` and returns
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
-//! WindowDialogs/SaveAll.rs:37-41` (same emit for the generic `saveAll` route)
+//! WindowDialogs/SaveAll.rs:42` (same emit for the generic `saveAll` route)
 //! and `Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:
-//! 405` (`saveAll` routes through `sky://workspace/saveAll`).
+//! 414` (`saveAll` routes through `sky://workspace/saveAll`).
 
 use serde_json::{Value, json};
 
@@ -42,11 +42,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:40 Fn emits sky://editor/saveAll with {includeUntitled}",
-
-	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/SaveAll.rs:38 Fn emits sky://editor/saveAll with {includeUntitled}",
-
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:405 saveAll routes through sky://workspace/saveAll",
+	"Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:46 Fn emits sky://editor/saveAll with {includeUntitled}",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/SaveAll.rs:42 Fn emits sky://editor/saveAll with {includeUntitled}",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:414 saveAll routes through sky://workspace/saveAll",
 ];
 
 /// The relay event emitted for one save-all call.
@@ -54,17 +52,18 @@ pub const EVENT:&str = "sky://editor/saveAll";
 
 /// Extracts the include-untitled flag from JSON call arguments.
 fn Include_Of(Args:&Value) -> bool {
-
 	match Args {
 		Value::Array(Items) => {
 			Items.first().and_then(Value::as_bool).unwrap_or(false)
 		},
 
-		Value::Object(Object) => Object
-			.get("includeUntitled")
-			.or_else(|| Object.get("0"))
-			.and_then(Value::as_bool)
-			.unwrap_or(false),
+		Value::Object(Object) => {
+			Object
+				.get("includeUntitled")
+				.or_else(|| Object.get("0"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false)
+		},
 
 		_ => false,
 	}
@@ -76,7 +75,6 @@ fn Include_Of(Args:&Value) -> bool {
 ///
 /// Returns `Invalid_Args:<message>` when `Args` is not valid JSON.
 pub fn Relay(Args:&str) -> Result<String, String> {
-
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
@@ -95,7 +93,6 @@ pub struct Tile;
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for Tile {
-
 	const TILE:&'static str = self::TILE;
 
 	const SURFACE:&'static str = self::SURFACE;

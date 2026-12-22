@@ -27,7 +27,6 @@ use serde_json::Value;
 
 /// The process-local test results list.
 fn Results() -> &'static Mutex<Vec<Value>> {
-
 	static Store:OnceLock<Mutex<Vec<Value>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(Vec::new()))
@@ -39,7 +38,6 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"test:addResult" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -109,7 +107,6 @@ mod Test {
 		assert!(
 			Route(
 				"test:addResult",
-
 				&[json!({ "id": "run-1", "passed": true })]
 			)
 			.expect("add arm")

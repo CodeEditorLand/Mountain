@@ -17,7 +17,6 @@
 //! - Does not validate the method name before delegating.
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 /// Invokes a method through the Wind service handlers and returns its JSON
@@ -37,7 +36,6 @@ pub async fn MountainIPCInvoke(
 
 	correlation_id:Option<String>,
 ) -> Result<Value, String> {
-
 	// Convert params to Vec<Value> - if params is an array use it, otherwise
 	// wrap in array
 
@@ -46,15 +44,12 @@ pub async fn MountainIPCInvoke(
 	// array.
 	crate::IPC::WindServiceHandlers::mountain_ipc_invoke_correlated(
 		app_handle,
-
 		method,
-
 		if params.is_array() {
 			M!(serde_json::from_value(params) |> Context("Invalid params array"))?
 		} else {
 			vec![params]
 		},
-
 		correlation_id,
 	)
 	.await

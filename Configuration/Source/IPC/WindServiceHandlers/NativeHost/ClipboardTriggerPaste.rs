@@ -21,13 +21,11 @@ use serde_json::{Value, json};
 
 /// Sends the native paste shortcut and reports whether `osascript` succeeded.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Output = tokio::process::Command::new("osascript")
 			.args([
 				"-e",
-
 				"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
 			])

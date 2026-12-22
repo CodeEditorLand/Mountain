@@ -32,17 +32,12 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::{
 	ApplicationState::State::FeatureState::Keybindings::ResolvedKeybindingStamp,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -53,7 +48,6 @@ use crate::{
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct KeybindingRule {
-
 	/// Key combination string from the contribution or registration.
 	key:String,
 
@@ -76,7 +70,6 @@ struct KeybindingRule {
 
 #[async_trait]
 impl Keybinding::Trait for MountainEnvironment {
-
 	/// Resolves all keybindings into a sorted JSON array.
 	///
 	/// # Errors
@@ -86,7 +79,6 @@ impl Keybinding::Trait for MountainEnvironment {
 	async fn GetResolvedKeybinding(&self) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingProvider] Resolving all keybindings..."
 		);
 
@@ -100,7 +92,6 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
-
 						Error
 					),
 				}
@@ -147,7 +138,6 @@ impl Keybinding::Trait for MountainEnvironment {
 				.Contributes
 				.as_ref()
 				.and_then(|c| M!(c |> Key("keybindings")))
-
 			{
 				Some(Contributes) => {
 					match M!(Contributes |> Arrayed) {
@@ -159,15 +149,12 @@ impl Keybinding::Trait for MountainEnvironment {
 									Ok(mut KeybindingRule) => {
 										KeybindingRule.source = Some(format!(
 											"extension:{}",
-
 											Identifier
 										));
 
 										let UniqueKey = format!(
 											"{}{}",
-
 											KeybindingRule.key,
-
 											KeybindingRule
 												.when
 												.as_deref()
@@ -196,7 +183,6 @@ impl Keybinding::Trait for MountainEnvironment {
 		// contributions but stay below the user's keybindings.json.
 		for Entry in
 			self.ApplicationState.Feature.Keybindings.GetAllKeybindings()
-
 		{
 			let Rule = KeybindingRule {
 				args:None,
@@ -235,9 +221,7 @@ impl Keybinding::Trait for MountainEnvironment {
 						for mut UserKeybinding in UserKeybindings {
 							let UniqueKey = format!(
 								"{}{}",
-
 								UserKeybinding.key,
-
 								UserKeybinding.when.as_deref().unwrap_or("")
 							);
 
@@ -256,7 +240,6 @@ impl Keybinding::Trait for MountainEnvironment {
 					Err(_) => {
 						dev_log!(
 							"keybinding",
-
 							"warn: [KeybindingProvider] Failed to parse user \
 							 keybindings.json. It may be malformed."
 						);

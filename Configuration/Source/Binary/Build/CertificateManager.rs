@@ -34,17 +34,11 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use chrono::{DateTime, Utc};
-
 use rustls::ServerConfig;
-
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use x509_parser::extensions::ParsedExtension;
 
 use crate::dev_log;
@@ -52,7 +46,6 @@ use crate::dev_log;
 /// Certificate information for display and validation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CertificateInfo {
-
 	/// Certificate subject as rendered from the X.509 certificate
 	pub subject:String,
 
@@ -75,7 +68,6 @@ pub struct CertificateInfo {
 /// Server certificate data including PEM formats and rustls configuration
 #[derive(Clone)]
 struct ServerCertData {
-
 	/// Certificate in PEM format
 	cert_pem:Vec<u8>,
 
@@ -97,7 +89,6 @@ struct ServerCertData {
 /// Manages a root CA certificate and generates server certificates as needed.
 /// The CA certificate is persisted in the OS keyring for security.
 pub struct CertificateManager {
-
 	/// Application identifier for keyring storage
 	app_id:String,
 
@@ -112,7 +103,6 @@ pub struct CertificateManager {
 }
 
 impl CertificateManager {
-
 	/// Keyring service name for certificate storage
 	const KeyringService:&'static str = "CodeEditorLand-TLS";
 
@@ -195,7 +185,6 @@ impl CertificateManager {
 			_ => {
 				dev_log!(
 					"security",
-
 					"CA certificate not found in keyring, generating new CA"
 				);
 
@@ -242,9 +231,7 @@ impl CertificateManager {
 
 		params.not_before = rcgen::date_time_ymd(
 			now.format("%Y").to_string().parse::<i32>().unwrap_or(2024),
-
 			now.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			now.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
@@ -252,17 +239,13 @@ impl CertificateManager {
 
 		params.not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
-
 			expiry.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			expiry.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
 		params.key_usages = vec![
 			rcgen::KeyUsagePurpose::DigitalSignature,
-
 			rcgen::KeyUsagePurpose::KeyCertSign,
-
 			rcgen::KeyUsagePurpose::CrlSign,
 		];
 
@@ -320,9 +303,7 @@ impl CertificateManager {
 					if !self.ShouldRenew(&CertPem) {
 						dev_log!(
 							"security",
-
 							"using cached server certificate for {}",
-
 							hostname
 						);
 
@@ -367,9 +348,7 @@ impl CertificateManager {
 
 		params.not_before = rcgen::date_time_ymd(
 			now.format("%Y").to_string().parse::<i32>().unwrap_or(2024),
-
 			now.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			now.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
@@ -377,9 +356,7 @@ impl CertificateManager {
 
 		params.not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
-
 			expiry.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			expiry.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
@@ -394,11 +371,9 @@ impl CertificateManager {
 						)
 					})?,
 			),
-
 			rcgen::SanType::DnsName(rcgen::string::Ia5String::try_from(
 				"localhost".to_string(),
 			)?),
-
 			rcgen::SanType::IpAddress(std::net::IpAddr::V4(
 				std::net::Ipv4Addr::LOCALHOST,
 			)),
@@ -406,13 +381,11 @@ impl CertificateManager {
 
 		params.key_usages = vec![
 			rcgen::KeyUsagePurpose::DigitalSignature,
-
 			rcgen::KeyUsagePurpose::KeyEncipherment,
 		];
 
 		params.extended_key_usages = vec![
 			rcgen::ExtendedKeyUsagePurpose::ServerAuth,
-
 			rcgen::ExtendedKeyUsagePurpose::ClientAuth,
 		];
 
@@ -482,11 +455,8 @@ impl CertificateManager {
 
 		dev_log!(
 			"security",
-
 			"server certificate generated for {} (valid until {})",
-
 			hostname,
-
 			valid_until
 		);
 
@@ -505,7 +475,6 @@ impl CertificateManager {
 	fn LoadCAFromKeyring(&self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
-
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
@@ -514,7 +483,6 @@ impl CertificateManager {
 
 		let keyring_entry_key = Entry::new(
 			Self::KeyringService,
-
 			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
@@ -531,7 +499,6 @@ impl CertificateManager {
 
 				Err(e) => return Err(e.into()),
 			},
-
 			keyring_entry_key
 				.get_password()
 				.map_err(|e| {
@@ -545,7 +512,6 @@ impl CertificateManager {
 	fn SaveCAToKeyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
-
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
@@ -554,7 +520,6 @@ impl CertificateManager {
 
 		let keyring_entry_key = Entry::new(
 			Self::KeyringService,
-
 			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
@@ -593,7 +558,6 @@ impl CertificateManager {
 				// If we can't parse validity, err on the side of renewal
 				dev_log!(
 					"security",
-
 					"warn: could not parse certificate validity, forcing \
 					 renewal"
 				);
@@ -781,9 +745,7 @@ impl CertificateManager {
 		if pem.tag() != label {
 			return Err(anyhow::anyhow!(
 				"Expected PEM label '{}', found '{}'",
-
 				label,
-
 				pem.tag()
 			));
 		}
@@ -818,9 +780,7 @@ impl CertificateManager {
 		// Extract Subject Alternative Names
 		let mut sans = vec![
 			hostname.to_string(),
-
 			"127.0.0.1".to_string(),
-
 			"::1".to_string(),
 		];
 
@@ -886,7 +846,6 @@ impl CertificateManager {
 			Self::NotAsUnixTimestamp(not_after).ok_or_else(|| {
 				anyhow::anyhow!("Failed to convert not_after to timestamp")
 			})?,
-
 			0,
 		)
 		.ok_or_else(|| anyhow::anyhow!("Invalid timestamp"))
@@ -908,14 +867,12 @@ impl CertificateManager {
 				.or_else(|_| {
 					chrono::NaiveDateTime::parse_from_str(
 						&time_str,
-
 						"%Y%m%d%H%M%S",
 					)
 				})
 				.or_else(|_| {
 					chrono::NaiveDateTime::parse_from_str(
 						&format!("{}000000", time_str),
-
 						"%Y%m%d%H%M%S",
 					)
 				})
@@ -928,7 +885,6 @@ impl CertificateManager {
 /// Certificate validity check result
 #[derive(Debug, Clone)]
 struct CertValidityResult {
-
 	/// Whether the certificate is currently valid
 	is_valid:bool,
 
@@ -967,7 +923,6 @@ mod Test {
 
 		assert_eq!(
 			CertificateManager::PEMToDER(&pem, "CERTIFICATE").unwrap(),
-
 			test_data
 		);
 	}
@@ -991,7 +946,6 @@ mod Test {
 
 		assert_eq!(
 			CertificateManager::PEMToDER(&pem, "PRIVATE KEY").unwrap(),
-
 			test_data
 		);
 	}
@@ -1004,7 +958,6 @@ mod Test {
 /// union of address families; both facts are decided here rather than in the
 /// method that reads the certificate, so the extraction site stays one call.
 fn SanNames(Names:&[x509_parser::extensions::GeneralName<'_>]) -> Vec<String> {
-
 	Names
 		.iter()
 		.filter_map(|Each| {
@@ -1026,14 +979,12 @@ fn SanNames(Names:&[x509_parser::extensions::GeneralName<'_>]) -> Vec<String> {
 /// Render one address SAN as text: a dotted quad for 4 octets, colon-separated
 /// leading octets for 16, or `?` otherwise.
 fn AddressText(Octets:&[u8]) -> String {
-
 	match Octets.len() {
 		4 => format!("{}.{}.{}.{}", Octets[0], Octets[1], Octets[2], Octets[3]),
 
 		16 => {
 			format!(
 				"::{}:{}:{}:{}:{}",
-
 				Octets[0], Octets[1], Octets[2], Octets[3], Octets[4]
 			)
 		},

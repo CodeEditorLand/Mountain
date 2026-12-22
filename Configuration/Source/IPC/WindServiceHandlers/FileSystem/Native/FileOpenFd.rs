@@ -27,9 +27,7 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use tokio::fs::File;
 
 use crate::{
@@ -42,7 +40,6 @@ static NextFD:AtomicU32 = AtomicU32::new(1);
 
 /// Open descriptors keyed by numeric fd.
 pub struct FdTable {
-
 	/// Open files keyed by their allocated numeric fd.
 	pub Files:BBTreeMap<u64, File>,
 }
@@ -52,7 +49,6 @@ static FDTable:OnceLock<FdTable> = OnceLock::new();
 
 /// Returns the process-global descriptor table, initialising it on first use.
 pub(crate) fn GetFdTable() -> &'static FdTable {
-
 	FDTable.get_or_init(|| FdTable { Files:BBTreeMap::new() })
 }
 
@@ -63,7 +59,6 @@ pub(crate) fn GetFdTable() -> &'static FdTable {
 /// Returns `Err(String)` when the resource argument is missing or the open
 /// fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Path = extract_path_from_arg(
 		Arguments.first().ok_or("file:open: missing resource")?,
 	)?;

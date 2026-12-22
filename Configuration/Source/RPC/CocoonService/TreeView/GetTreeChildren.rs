@@ -19,9 +19,7 @@
 //! - Drops non-string `handle`/`label`/`icon` values and non-boolean
 //!   `isCollapsed` values to defaults (`""`, `false`).
 use serde_json::{Value, json};
-
 use tonic::{Response, Status};
-
 use Vine::{
 	Client::SendRequest::Fn as SendRequest,
 	Generated::{GetTreeChildrenRequest, GetTreeChildrenResponse, TreeItem},
@@ -38,12 +36,9 @@ pub async fn Fn(
 
 	Request:GetTreeChildrenRequest,
 ) -> Result<Response<GetTreeChildrenResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] get_tree_children: view={}",
-
 		Request.view_id
 	);
 
@@ -56,16 +51,13 @@ pub async fn Fn(
 		.ProviderRegistration
 		.GetProvider(Handle)
 		.is_none()
-
 	{
 		true => {
 			dev_log!(
 				"tree-view",
-
 				"[TreeView] get-children view={} parent_handle={} - no \
 				 provider registered",
 				Request.view_id,
-
 				Request.tree_item_handle
 			);
 
@@ -79,11 +71,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"tree-view",
-
 		"[TreeView] get-children view={} parent_handle={} - forwarding to \
 		 Cocoon $provideTreeChildren",
 		Request.view_id,
-
 		Request.tree_item_handle
 	);
 
@@ -93,15 +83,12 @@ pub async fn Fn(
 	// don't lock.
 	let Reply = match SendRequest(
 		"cocoon-main",
-
 		"$provideTreeChildren".to_string(),
-
 		json!({
 			"handle": Handle,
 			"treeItemHandle": Request.tree_item_handle,
 			"viewId": Request.view_id,
 		}),
-
 		15000,
 	)
 	.await
@@ -111,11 +98,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"tree-view",
-
 				"[TreeView] get-children view={} error forwarding to Cocoon: \
 				 {:?}",
 				Request.view_id,
-
 				Error
 			);
 
@@ -150,13 +135,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"tree-view",
-
 		"[TreeView] get-children view={} parent_handle={} children={}",
-
 		Request.view_id,
-
 		Request.tree_item_handle,
-
 		Items.len()
 	);
 

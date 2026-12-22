@@ -15,17 +15,13 @@
 //! - Does not report provider resize or emit failures to the caller.
 //! - Does not verify that the terminal exists.
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use Vine::Generated::{Empty, ResizeTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -36,7 +32,6 @@ pub async fn Fn(
 
 	Request:ResizeTerminalRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let TerminalID = Request.terminal_id;
 
 	let Cols = Request.cols.max(1) as u16;
@@ -45,13 +40,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] resize_terminal id={} cols={} rows={}",
-
 		TerminalID,
-
 		Cols,
-
 		Rows
 	);
 
@@ -71,11 +62,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] resize_terminal id={} failed: {}",
-
 				TerminalID,
-
 				Error
 			);
 		},
@@ -84,7 +72,6 @@ pub async fn Fn(
 	// Notify Sky so xterm.js reflows its viewport.
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/resize",
-
 		json!({ "cols": Cols, "id": TerminalID, "rows": Rows }),
 	);
 

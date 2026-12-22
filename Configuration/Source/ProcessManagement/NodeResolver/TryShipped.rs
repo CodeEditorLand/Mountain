@@ -18,7 +18,6 @@
 //! - Does not check the binary's version or executability.
 
 use Common::Probe::ToolInstall;
-
 use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 
 use crate::ProcessManagement::NodeResolver::{
@@ -31,7 +30,6 @@ use crate::ProcessManagement::NodeResolver::{
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
 ) -> Option<ResolvedNode::Struct> {
-
 	let ExecutableName = NodeExecutableName::Fn();
 
 	let RelativeToResource = ToolInstall::ShippedResource(ExecutableName)?;
@@ -39,7 +37,6 @@ pub fn Fn<R:Runtime>(
 	match ApplicationHandle
 		.path()
 		.resolve(RelativeToResource, BaseDirectory::Resource)
-
 	{
 		Ok(Resolved) => {
 			if Resolved.exists() {

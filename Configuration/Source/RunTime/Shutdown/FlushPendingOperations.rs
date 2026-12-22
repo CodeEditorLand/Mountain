@@ -17,12 +17,10 @@ use Common::Error::Common as Error_Common;
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
-
 	/// Drains pending UI requests and replies to each with a shutdown error.
 	pub async fn FlushPendingOperations(&self) {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Flushing pending operations..."
 		);
 
@@ -41,7 +39,6 @@ impl ApplicationRunTime {
 
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Pending operations flushed"
 		);
 	}

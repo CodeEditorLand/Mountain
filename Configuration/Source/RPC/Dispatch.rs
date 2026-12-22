@@ -41,7 +41,6 @@ use crate::Generated::RPC::{
 /// Result of classifying one RPC surface against the generated tables.
 #[derive(Clone, Copy, Debug)]
 pub enum Outcome {
-
 	/// A generated handler row serves the surface.
 	Handler {
 		/// Shape-level handler row from `HANDLERS`.
@@ -64,7 +63,6 @@ fn Resolve_Handler(
 
 	Dispatch:Option<&'static Dispatch_Row>,
 ) -> Outcome {
-
 	match HANDLERS.iter().find(|Row| Row.Shape == Shape) {
 		Some(Row) => Outcome::Handler { Handler:Row, Dispatch },
 
@@ -75,7 +73,6 @@ fn Resolve_Handler(
 /// Classifies an exact `ExtHostRPC/<Shape>` or
 /// `ExtHostRPC/<Shape>/$<method>` surface.
 pub fn Resolve(Surface:&str) -> Outcome {
-
 	let Some((Shape, Method)) = Split(Surface) else {
 		return Outcome::Discard("Malformed_Surface");
 	};
@@ -107,7 +104,6 @@ pub fn Resolve(Surface:&str) -> Outcome {
 
 /// Classifies a `MainThread*Shape` or `ExtHost*Shape` method pair.
 pub fn Resolve_Method(Shape:&str, Method:&str) -> Outcome {
-
 	if let Some(Row) = GAPS.iter().find(|Row| Row.Shape == Shape) {
 		return Outcome::Gap(Row);
 	}

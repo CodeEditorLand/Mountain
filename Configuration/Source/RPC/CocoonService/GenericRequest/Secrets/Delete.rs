@@ -17,11 +17,8 @@
 //!   handler only maps its result.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::{Secret, Secret::Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,9 +31,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
-	let ExtensionID =
-		super::super::Parameters::Text(&Params, "extensionId", 0);
+	let ExtensionID = super::super::Parameters::Text(&Params, "extensionId", 0);
 
 	let Key = super::super::Parameters::Text(&Params, "key", 1);
 
@@ -44,7 +39,6 @@ pub async fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -52,9 +46,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

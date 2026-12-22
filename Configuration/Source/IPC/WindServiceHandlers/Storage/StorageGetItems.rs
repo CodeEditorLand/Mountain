@@ -5,8 +5,8 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads all storage
 //!   entries for the scope selected by `RequestScope` (workspace when the
 //!   request's `workspace` field is present and non-null and
-//!   `applicationShared` is not true, global otherwise) and returns
-//!   `[key, value]` tuples with non-string values stringified.
+//!   `applicationShared` is not true, global otherwise) and returns `[key,
+//!   value]` tuples with non-string values stringified.
 //! - Refuses a non-object storage state by returning an empty array (mechanism:
 //!   `match` on `as_object`).
 //! - Refuses provider failures by returning an empty array (mechanism: `match`
@@ -26,7 +26,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -41,7 +40,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
@@ -56,7 +54,6 @@ pub async fn Fn(
 						.map(|(K, V)| {
 							json!([
 								K,
-
 								(match V {
 									Value::String(S) => S.clone(),
 									_ => V.to_string(),

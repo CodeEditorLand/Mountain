@@ -7,8 +7,8 @@
 //!   debug-service methods (`startDebugging`, `stopDebugging`,
 //!   `customDebugAdapterRequest`, `registerDebugConfigurationProvider`,
 //!   `registerDebugAdapterDescriptorFactory`, `getDebugProtocolBreakpoint`,
-//!   `registerBreakpoints`, `unregisterBreakpoints`, the `acceptDA*` events
-//!   and the debug-visualizer/console registrations).
+//!   `registerBreakpoints`, `unregisterBreakpoints`, the `acceptDA*` events and
+//!   the debug-visualizer/console registrations).
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods.
 //! - `debug.dap-response` MUST require a non-empty `sessionId` and emit
@@ -17,13 +17,14 @@
 //!   `sky://debug/consoleAppend` with `{ sessionId, category, output }`.
 //! - `Debug.Start` MUST treat an empty folder URI as `None` and default the
 //!   configuration to `{ "type": "node" }`.
-//! - MainThread debug-service methods register through
-//!   `Common::Debug::Trait` (`registerDebugConfigurationProvider`,
+//! - MainThread debug-service methods register through `Common::Debug::Trait`
+//!   (`registerDebugConfigurationProvider`,
 //!   `registerDebugAdapterDescriptorFactory`), start/stop through
 //!   `startDebugging`/`stopDebugging`, forward DAP commands through
 //!   `customDebugAdapterRequest`, emit `sky://debug/dap-message` for
-//!   `acceptDAMessage` and `sky://debug/consoleAppend` for `appendDebugConsole`;
-//!   the remaining visualizer/breakpoint registrations are acknowledged.
+//!   `acceptDAMessage` and `sky://debug/consoleAppend` for
+//!   `appendDebugConsole`; the remaining visualizer/breakpoint registrations
+//!   are acknowledged.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -34,18 +35,14 @@
 
 /// Returns `true` when `MethodName` is one of the four debug methods.
 pub fn Matches(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Debug").contains(&MethodName)
 }
 
 use std::sync::Arc;
 
 use Common::{Debug, Debug::Trait as _, Environment::Requires::Trait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
-
 use url::Url;
 
 use crate::{
@@ -73,7 +70,6 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// Cocoon's `Debug/Namespace.ts:63` sends `debug.dap-response` as a
 		// fire-and-forget notification carrying a DAP response message
@@ -96,7 +92,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",
-
 					json!({
 						"sessionId": session_id,
 						"sidecarId": "cocoon-main",
@@ -105,9 +100,7 @@ pub fn CreateEffect<R:Runtime>(
 				);
 
 				if message.get("event").and_then(Value::as_str)
-
 					== Some("output")
-
 				{
 					let OutputBody = message.get("body");
 
@@ -123,7 +116,6 @@ pub fn CreateEffect<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://debug/consoleAppend",
-
 						json!({
 							"sessionId": session_id,
 							"category": Category,
@@ -264,13 +256,15 @@ pub fn CreateEffect<R:Runtime>(
 				let FolderText = match Parameters.get(0) {
 					Some(Value::String(Text)) => Text.clone(),
 
-					Some(Value::Object(Object)) => Object
-						.get("external")
-						.or_else(|| Object.get("value"))
-						.or_else(|| Object.get("path"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Some(Value::Object(Object)) => {
+						Object
+							.get("external")
+							.or_else(|| Object.get("value"))
+							.or_else(|| Object.get("path"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
@@ -291,18 +285,13 @@ pub fn CreateEffect<R:Runtime>(
 					_ => json!({}),
 				};
 
-				match provider
-					.StartDebugging(folder_uri, configuration)
-					.await
-				{
+				match provider.StartDebugging(folder_uri, configuration).await {
 					Ok(_) => Ok(json!(true)),
 
 					Err(Error) => {
 						dev_log!(
 							"debug",
-
 							"warn: [startDebugging] failed: {:?}",
-
 							Error
 						);
 
@@ -367,7 +356,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/consoleAppend",
-
 					json!({
 						"sessionId": "",
 						"category": "console",
@@ -385,12 +373,10 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let message =
-					Parameters.get(1).cloned().unwrap_or(Value::Null);
+				let message = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",
-
 					json!({
 						"sessionId": Handle,
 						"sidecarId": "cocoon-main",

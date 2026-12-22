@@ -59,10 +59,8 @@
 
 #[cfg(feature = "Telemetry")]
 use crate::Binary::Build::Telemetry::Constants;
-
 #[cfg(any(feature = "Debug", feature = "ResearchPreview"))]
 use crate::IPC::DevLog::{IsEnabled, WriteToFile};
-
 #[cfg(feature = "Telemetry")]
 use crate::IPC::DevLog::NowNano as DevLogNowNano;
 
@@ -75,10 +73,8 @@ pub fn NowNano() -> u64 { DevLogNowNano::Fn() }
 /// (`1`/`on`/`true`/`yes`).
 #[cfg(any(feature = "Debug", feature = "ResearchPreview"))]
 pub fn EnvTruthy(Name:&str) -> bool {
-
 	matches!(
 		std::env::var(Name).ok().as_deref().map(str::trim),
-
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }

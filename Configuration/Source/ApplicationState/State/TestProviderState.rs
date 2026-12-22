@@ -22,7 +22,6 @@ use crate::Environment::TestProvider::{TestControllerState, TestRun};
 /// Stored inside `ApplicationState` behind a `tokio::sync::RwLock`.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
 	pub Controllers:HashMap<String, TestControllerState::Struct>,
 
@@ -31,7 +30,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
 		Self { ActiveRuns:HashMap::new(), Controllers:HashMap::new() }
@@ -39,6 +37,5 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self { Self::new() }
 }

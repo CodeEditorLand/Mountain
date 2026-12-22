@@ -17,11 +17,8 @@
 //! - Delivery only: the item id is echoed back without renderer confirmation.
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -34,7 +31,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let ID = super::super::Parameters::Text(&Params, "id", 0);
 
 	let Text = super::super::Parameters::Text(&Params, "text", 1);
@@ -43,13 +39,11 @@ pub fn Fn(
 
 	match Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
-
 		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
 	) {
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "itemId": ID }),
 			)
 		},
@@ -57,9 +51,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("statusbar.createItem: {}", Error),
 			)
 		},

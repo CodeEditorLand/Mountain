@@ -39,7 +39,6 @@ pub fn dns_resolve(
 
 	dns_port:State<DNSPort>,
 ) -> Result<DNSResolutionResult, String> {
-
 	if dns_port.0 == 0 {
 		return Err("DNS server is not running".to_string());
 	}

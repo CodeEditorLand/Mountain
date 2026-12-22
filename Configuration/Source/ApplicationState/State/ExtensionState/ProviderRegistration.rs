@@ -28,7 +28,6 @@ use crate::{
 /// Language provider registration state.
 #[derive(Clone)]
 pub struct Registration {
-
 	/// Registered language providers by handle (handles are `u32`; the map
 	/// key is `u64` because a thread-shared `BBTreeMap` needs a key with an
 	/// inline key and only 64- and 128-bit integers have one).
@@ -36,11 +35,9 @@ pub struct Registration {
 }
 
 impl Default for Registration {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ProviderRegistration] Initializing default provider \
 			 registration..."
 		);
@@ -50,7 +47,6 @@ impl Default for Registration {
 }
 
 impl Registration {
-
 	/// Gets all registered language providers.
 	pub fn GetProviders(&self) -> HashMap<u32, ProviderRegistrationDTO> {
 		self.LanguageProviders
@@ -79,9 +75,7 @@ impl Registration {
 		// `extensions` tag stays signal-only.
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegistration] Provider registered with handle: {}",
-
 			handle
 		);
 	}
@@ -92,9 +86,7 @@ impl Registration {
 
 		dev_log!(
 			"extensions",
-
 			"[ProviderRegistration] Provider unregistered with handle: {}",
-
 			handle
 		);
 	}

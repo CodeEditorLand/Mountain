@@ -5,8 +5,8 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   registers the command named by `commandId` (object) or the first
 //!   positional argument (MainThread `$registerCommand(id)`), using
-//!   `extensionId` when present and `"cocoon-main"` otherwise, and replies
-//!   `{ "success": true }`.
+//!   `extensionId` when present and `"cocoon-main"` otherwise, and replies `{
+//!   "success": true }`.
 //! - Refuses a registration failure: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and the error text (mechanism: `match`).
 //!
@@ -14,15 +14,12 @@
 //!
 //! - A missing `commandId` defaults to `""`.
 //! - A positional second argument is treated as the sidecar identifier.
-//! - A successful registration does not verify that the command was not
-//!   already registered.
+//! - A successful registration does not verify that the command was not already
+//!   registered.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -35,11 +32,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let CommandID = super::super::Parameters::Text(&Params, "commandId", 0);
 
-	let ExtensionID =
-		super::super::Parameters::Text(&Params, "extensionId", 1);
+	let ExtensionID = super::super::Parameters::Text(&Params, "extensionId", 1);
 
 	let SideCar = match ExtensionID.is_empty() {
 		true => "cocoon-main".to_string(),
@@ -51,7 +46,6 @@ pub async fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -59,9 +53,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},

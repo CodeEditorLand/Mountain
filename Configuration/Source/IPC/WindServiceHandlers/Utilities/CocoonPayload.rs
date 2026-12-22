@@ -19,7 +19,6 @@ use serde_json::Value;
 
 /// Builds the JSON-RPC payload forwarded to Cocoon from a wire argument list.
 pub fn Fn(Arguments:Vec<Value>) -> Value {
-
 	match Arguments.len() {
 		0 => Value::Null,
 

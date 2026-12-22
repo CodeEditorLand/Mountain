@@ -8,8 +8,8 @@
 //!   `:optimize` flushes pending debounced writes for both scopes; `:isUsed`
 //!   answers the active-storage path query; `:close` acks `null`;
 //!   `:onDidChangeItems` and `:logStorage` ack `null` and emit
-//!   `sky://storage/changed`;
-//!   `storage:getFallbackApplicationStorageItems` returns `[]`.
+//!   `sky://storage/changed`; `storage:getFallbackApplicationStorageItems`
+//!   returns `[]`.
 //! - Refuses any other command by returning `None` (mechanism: `Fallback:
 //!   None`).
 //!
@@ -23,7 +23,6 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -31,7 +30,6 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	StorageDelete::Fn as StorageDelete,
 	StorageGet::Fn as StorageGet,
@@ -53,7 +51,6 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 

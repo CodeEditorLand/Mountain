@@ -23,9 +23,7 @@ use Common::{
 	Webview,
 	Webview::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
 
 use super::MountainEnvironment::MountainEnvironment;
@@ -57,7 +55,6 @@ mod Messaging;
 /// Webview message handler context; unused here (`Messaging.rs` declares its
 /// own).
 struct WebviewMessageContext {
-
 	/// Webview window handle.
 	Handle:String,
 
@@ -70,7 +67,6 @@ struct WebviewMessageContext {
 
 #[async_trait]
 impl Webview::Provider::Trait for MountainEnvironment {
-
 	/// Creates a new Webview panel with proper security isolation.
 	async fn CreateWebviewPanel(
 		&self,
@@ -89,17 +85,11 @@ impl Webview::Provider::Trait for MountainEnvironment {
 	) -> Result<String, Error_Common::Enum> {
 		Lifecycle::CreateWebviewPanelImpl(
 			self,
-
 			extension_data_value,
-
 			view_type,
-
 			title,
-
 			_show_options_value,
-
 			panel_options_value,
-
 			content_options_value,
 		)
 		.await

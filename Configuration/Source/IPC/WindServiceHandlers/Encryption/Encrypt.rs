@@ -15,16 +15,13 @@
 //! - Does not authenticate associated data (AAD is empty).
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
-
 use ring::{
 	aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey},
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde_json::{Value, json};
 
 use crate::dev_log;
-
 use super::Key::Fn as DeriveKey;
 
 /// Encrypts the plaintext at `Arguments[0]` and answers a base64
@@ -35,7 +32,6 @@ use super::Key::Fn as DeriveKey;
 /// Returns an error string when the key cannot be derived, the key cannot be
 /// created, the RNG fails or sealing fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Plaintext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Plaintext.is_empty() {
@@ -69,11 +65,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"encryption",
-
 		"encryption:encrypt {} bytes → {} bytes",
-
 		Out.len() - 12 - 16,
-
 		Out.len()
 	);
 

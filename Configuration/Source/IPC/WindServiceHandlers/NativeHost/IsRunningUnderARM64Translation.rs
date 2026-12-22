@@ -20,7 +20,6 @@ use serde_json::{Value, json};
 
 /// Reports whether the macOS process runs under Rosetta 2 translation.
 pub async fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		// sysctl.proc_translated is stable for the process lifetime.

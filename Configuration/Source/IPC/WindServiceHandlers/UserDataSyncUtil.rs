@@ -27,7 +27,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"userDataSyncUtil:resolveDefaultIgnoredSettings" => Some(Ok(json!([]))),
 
@@ -55,7 +54,6 @@ mod Test {
 			Route("userDataSyncUtil:resolveDefaultIgnoredSettings", &[])
 				.expect("ignored arm")
 				.unwrap(),
-
 			json!([])
 		);
 
@@ -63,7 +61,6 @@ mod Test {
 			Route("userDataSyncUtil:resolveUserKeybindings", &[])
 				.expect("keybindings arm")
 				.unwrap(),
-
 			json!({})
 		);
 
@@ -71,7 +68,6 @@ mod Test {
 			Route("userDataSyncUtil:resolveFormattingOptions", &[])
 				.expect("formatting arm")
 				.unwrap(),
-
 			json!({ "eol": "\n", "insertSpaces": true, "tabSize": 4 })
 		);
 

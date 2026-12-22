@@ -9,10 +9,10 @@
 //!
 //! ## Limits
 //!
-//! - Does not persist provider state. The MainThread provider registries
-//!   (URI handlers, decorations, content providers, task providers and
-//!   file-system providers) are owned by the extension host/workbench side;
-//!   Mountain has no generic registry for them yet.
+//! - Does not persist provider state. The MainThread provider registries (URI
+//!   handlers, decorations, content providers, task providers and file-system
+//!   providers) are owned by the extension host/workbench side; Mountain has no
+//!   generic registry for them yet.
 //! - Does not validate the handle or the scheme.
 //!
 //! Because: the callers await an acknowledgement, and an honest ack is
@@ -20,9 +20,7 @@
 //! side of the bridge.
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -37,7 +35,6 @@ pub fn Fn(
 
 	_Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle = super::super::Parameters::At(&Params, "handle", 0)
 		.cloned()
 		.unwrap_or(Value::Null);
@@ -46,13 +43,9 @@ pub fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] provider method '{}' handle={} second='{}'",
-
 		Method,
-
 		Handle,
-
 		Second
 	);
 

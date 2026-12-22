@@ -28,6 +28,7 @@ use std::path::Path;
 
 use super::{
 	Arms,
+	Claims,
 	Declines,
 	Domain,
 	Enumeration,
@@ -46,12 +47,20 @@ use super::{
 
 /// Derive the whole model from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
-
 	let Dispatcher = Read::Fn(&Root.join(super::DISPATCHER))?;
 
 	let Steps = Order::Fn(&Dispatcher)?;
 
 	let mut Input:Vec<String> = vec![super::DISPATCHER.to_string()];
+
+	// The domains' `Matches` predicates delegate to the generated effect-claim
+	// table, so the derivation reads the same rows the dispatcher will.
+	let ClaimsSource = Read::Fn(&Root.join(super::CLAIMS))?;
+
+	let ClaimsTable = Claims::Fn(&ClaimsSource)
+		.map_err(|Each| vec![format!("{}: {Each}", super::CLAIMS)])?;
+
+	Input.push(super::CLAIMS.to_string());
 
 	let mut Domain:Vec<Domain::Struct> = Vec::new();
 
@@ -76,7 +85,6 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 			(false, true) => {
 				return Err(vec![format!(
 					"`{}` declares `DECLINING` but is dispatched with `Try!`",
-
 					Step.Name
 				)]);
 			},
@@ -84,7 +92,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 			_ => {},
 		}
 
-		let Form = Matches::Fn(&Module)
+		let Form = Matches::Fn(&Module, &ClaimsTable)
 			.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
 
 		let Operation = Arms::Fn(&Module)
@@ -207,7 +215,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	let Provider = Table::Fn(&Registration)
 		.map_err(|Each| vec![format!("{}: {Each}", super::REGISTRATION)])?;
 
-	let Form = Matches::Fn(&Registration)
+	let Form = Matches::Fn(&Registration, &ClaimsTable)
 		.map_err(|Each| vec![format!("{}: {Each}", super::REGISTRATION)])?;
 
 	for Row in &Provider {

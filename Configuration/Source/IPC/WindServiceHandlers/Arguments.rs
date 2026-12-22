@@ -23,7 +23,6 @@ pub fn Text(
 
 	Method:&str,
 ) -> Result<String, String> {
-
 	Arguments.get(Index).and_then(Value::as_str).map(str::to_string).ok_or_else(
 		|| format!("{}: argument {} must be a string", Method, Index),
 	)
@@ -31,7 +30,6 @@ pub fn Text(
 
 /// Extracts an identifier from a string or `{ id | name }` object.
 pub fn Id_Of(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(ID) if !ID.is_empty() => Some(ID.clone()),
 
@@ -50,7 +48,6 @@ pub fn Id_Of(Value:&Value) -> Option<String> {
 
 /// Extracts a display name from a string or `{ name }` object.
 pub fn Name_Of(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(Name) if !Name.is_empty() => Some(Name.clone()),
 
@@ -84,13 +81,11 @@ mod Test {
 
 		assert_eq!(
 			Id_Of(&json!({ "name": "filesystem" })),
-
 			Some("filesystem".to_string())
 		);
 
 		assert_eq!(
 			Id_Of(&json!({ "id": "a", "name": "b" })),
-
 			Some("a".to_string())
 		);
 
@@ -98,7 +93,6 @@ mod Test {
 
 		assert_eq!(
 			Name_Of(&json!({ "id": "a", "name": "b" })),
-
 			Some("b".to_string())
 		);
 

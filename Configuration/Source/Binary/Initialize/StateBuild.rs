@@ -36,7 +36,6 @@ use crate::{
 /// state.
 #[derive(Debug)]
 pub struct StateBuildConfig {
-
 	/// Run `ValidateCapabilities` before building state.
 	pub strict_validation:bool,
 
@@ -48,7 +47,6 @@ pub struct StateBuildConfig {
 }
 
 impl Default for StateBuildConfig {
-
 	fn default() -> Self {
 		Self {
 			enable_snapshots:false,
@@ -78,7 +76,6 @@ impl Default for StateBuildConfig {
 pub fn Build(
 	Environment:MountainEnvironment,
 ) -> Result<ApplicationState, String> {
-
 	BuildWithConfig(Environment, StateBuildConfig::default())
 }
 
@@ -96,7 +93,6 @@ pub fn BuildWithConfig(
 
 	config:StateBuildConfig,
 ) -> Result<ApplicationState, String> {
-
 	#[cfg(feature = "Telemetry")]
 	let BuildStart = crate::Diagnostics::NowNano();
 
@@ -120,18 +116,14 @@ pub fn BuildWithConfig(
 			Err(err) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [StateBuild] Capability validation failed: {}",
-
 					err
 				);
 
 				crate::otel_event!(
 					"lifecycle:state:build:error",
-
 					&[
 						("lifecycle.phase", "state_build"),
-
 						("error", err.as_str())
 					]
 				);
@@ -144,7 +136,6 @@ pub fn BuildWithConfig(
 
 		dev_log!(
 			"lifecycle",
-
 			"[StateBuild] All required capabilities validated"
 		);
 	}
@@ -154,21 +145,17 @@ pub fn BuildWithConfig(
 
 	crate::otel_event!(
 		"lifecycle:state:initialized",
-
 		&[("lifecycle.phase", "state_build")]
 	);
 
 	crate::otel_span!(
 		"lifecycle:state:build",
-
 		BuildStart,
-
 		&[("lifecycle.phase", "state_build"), ("validation", Validation)]
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[StateBuild] Application state initialized successfully"
 	);
 
@@ -183,7 +170,6 @@ pub fn BuildWithConfig(
 fn ValidateCapabilities(
 	Environment:&MountainEnvironment,
 ) -> Result<(), String> {
-
 	// Verify the app data directory is accessible.
 
 	let DataPath = match Environment.ApplicationHandle.path().app_data_dir() {
@@ -196,7 +182,6 @@ fn ValidateCapabilities(
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [StateBuild] app_data_dir() unavailable ({}); skipping \
 				 write check",
 				Error
@@ -213,11 +198,8 @@ fn ValidateCapabilities(
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [StateBuild] Cannot create app data dir {}: {}",
-
 				DataPath.display(),
-
 				Error
 			);
 
@@ -235,7 +217,6 @@ fn ValidateCapabilities(
 
 			dev_log!(
 				"lifecycle",
-
 				"[StateBuild] App data dir write check passed."
 			);
 		},
@@ -243,11 +224,9 @@ fn ValidateCapabilities(
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [StateBuild] App data dir write check failed ({}): {}; \
 				 continuing in read-only mode",
 				ProbeFile.display(),
-
 				Error
 			);
 		},
@@ -264,7 +243,6 @@ fn ValidateCapabilities(
 pub fn BuildMinimal<Handle>(
 	_app_handle:Handle,
 ) -> Result<ApplicationState, String> {
-
 	dev_log!("lifecycle", "[StateBuild] Creating minimal test state");
 
 	// Create minimal ApplicationState for tests (no environment needed)
@@ -291,7 +269,6 @@ mod Test {
 			state
 				.GetWorkSpaceIdentifier()
 				.expect("workspace identifier resolves"),
-
 			"NO_WORKSPACE"
 		);
 
@@ -310,7 +287,6 @@ mod Test {
 			state
 				.GetWorkSpaceIdentifier()
 				.expect("workspace identifier resolves"),
-
 			"NO_WORKSPACE"
 		);
 	}
