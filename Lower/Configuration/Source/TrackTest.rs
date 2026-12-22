@@ -77,6 +77,8 @@ fn keeps_the_dispatch_sequence() {
 
 	assert_eq!(Model.Domain[19].Name, "SCM");
 
+	assert_eq!(Model.Domain[27].Name, "Authentication");
+
 	assert_eq!(Model.Domain[28].Name, "MainThread");
 
 	for Each in &Model.Domain {
@@ -183,9 +185,9 @@ fn reports_the_findings_it_can_prove() {
 
 	assert!(!Named("FileSystem", "stat"));
 
-	// FileWatcher's five claims (`Watch`, `Unwatch`, `WatchStatus`,
-	// `Register`, `Unregister`) are all handled by the domain; repairing the
-	// former three-method gap removed its `Unimplemented` findings.
+	// FileWatcher's claims (`Watch`, `Unwatch`, `WatchStatus`, `Register`,
+	// `Unregister`, `watch`, `unwatch`) are all handled by the domain; the
+	// former gap removed its `Unimplemented` findings.
 	assert!(!Named("FileWatcher", "FileWatcher.Watch"));
 
 	// Workspace's predicate now claims `window.revealRange`, so its handler is
@@ -205,12 +207,6 @@ fn reports_the_findings_it_can_prove() {
 	assert!(Named("SCM", "git.openChange"));
 
 	assert!(Named("SCM", "git.openFile"));
-
-	// The two language-feature support methods MainThread now answers are not
-	// in the generated claims table yet, so they are reported as unclaimed.
-	assert!(Named("MainThread", "provideNewSymbolNames"));
-
-	assert!(Named("MainThread", "provideStructuralDiff"));
 
 	for Each in &Model.Finding {
 		assert!(

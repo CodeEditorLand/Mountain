@@ -849,6 +849,8 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 crate::Track::Predicate::Enum::Exact(String::from("resolveDocumentOnDropFileData")),
                 crate::Track::Predicate::Enum::Exact(String::from("resolvePasteFileData")),
                 crate::Track::Predicate::Enum::Exact(String::from("unregister")),
+                crate::Track::Predicate::Enum::Exact(String::from("provideNewSymbolNames")),
+                crate::Track::Predicate::Enum::Exact(String::from("provideStructuralDiff")),
             ]))
         }
         _ => None,
@@ -907,8 +909,6 @@ pub fn Finding() -> &'static [(&'static str, &'static str, &'static str)] {
         ("Unclaimed", "WindowUI", "show"),
         ("Unclaimed", "SCM", "git.openChange"),
         ("Unclaimed", "SCM", "git.openFile"),
-        ("Unclaimed", "MainThread", "provideNewSymbolNames"),
-        ("Unclaimed", "MainThread", "provideStructuralDiff"),
         ("NoLocalCheckObserved", "FileSystem.Stat", "NativeIPC"),
         ("NoLocalCheckObserved", "FileSystem.Stat", "CocoonRPC"),
     ]

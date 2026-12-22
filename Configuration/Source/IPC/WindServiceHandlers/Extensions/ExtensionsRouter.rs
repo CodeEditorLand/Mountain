@@ -39,6 +39,9 @@
 //!   category, targetPlatform])` also accepts an options object in slot 3 or
 //!   as the only argument, and forwards sort, filter and platform options to
 //!   `Gallery::Search_With`.
+//! - `extensions:query`/`extensions:getExtensions` accept an optional options
+//!   object in argument 2 whose `targetPlatform` selects the platform asset
+//!   through `Gallery::Query_With`; an absent value selects the host platform.
 //! - `extensions:download` and `extensions:installFromGallery` pass the
 //!   extension envelope's `properties.targetPlatform` (or top-level
 //!   `targetPlatform`) to `Gallery::Download_With` so a platform-specific
@@ -219,7 +222,7 @@ fn Overlay_Metadata(Response:Value) -> Value {
 					.map(|mut Entry| {
 						if let Some(ID) = Id_From_Value(&Entry) {
 							if let Some(Value::Object(Stored)) =
-								ExtensionMetadata::Get(&ID)
+								ExtensionMetadata::Get(&ID.to_lowercase())
 							{
 								if let Value::Object(ref mut Fields) = Entry {
 									for (Key, Override) in Stored {
@@ -294,7 +297,7 @@ fn Looks_Like_Platform(Text:&str) -> bool {
 			"freebsd-",
 		]
 		.iter()
-		.any(|Prefix| Lower.starts_with(Prefix))
+		.any(|Prefix| Lower.starts_with(*Prefix))
 }
 
 /// The search query, paging and optional options of `extensions:search`.
@@ -646,17 +649,37 @@ pub(crate) async fn route(
 			| Store::Vocabulary::IPC::Extensions_Get_Extensions => {
 				let IDs = IDs_From_Args(&Arguments);
 
+				let TargetPlatform = Arguments
+					.get(1)
+					.and_then(Value::as_object)
+					.and_then(|Options| Options.get("targetPlatform"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
 				dev_log!(
 					"extensions",
 
-					"{} querying {} identifier(s)",
+					"{} querying {} identifier(s) (targetPlatform={})",
 
 					command,
 
-					IDs.len()
+					IDs.len(),
+
+					match TargetPlatform.is_empty() {
+						true => "host",
+
+						false => TargetPlatform.as_str(),
+					}
 				);
 
-				match crate::ExtensionManagement::Gallery::Query(&IDs).await {
+				match crate::ExtensionManagement::Gallery::Query_With(
+					&IDs,
+					"",
+					&TargetPlatform,
+				)
+				.await
+				{
 					Ok(Entries) => Some(Ok(Value::Array(Entries))),
 
 					Err(Why) => Some(Err(Why)),
@@ -881,7 +904,7 @@ pub(crate) async fn route(
 						.map(str::to_string)
 						.unwrap_or(Key);
 
-					let _ = ExtensionMetadata::Merge(&ID, &Fields);
+					let _ = ExtensionMetadata::Merge(&ID.to_lowercase(), &Fields);
 
 					Updated += 1;
 				}
@@ -1025,7 +1048,10 @@ pub(crate) async fn route(
 					));
 				}
 
-				let Merged = ExtensionMetadata::Merge(&LocalID, &Metadata);
+				let Merged = ExtensionMetadata::Merge(
+					&LocalID.to_lowercase(),
+					&Metadata,
+				);
 
 				dev_log!(
 					"extensions",
@@ -1219,7 +1245,10 @@ pub(crate) async fn route(
 								Value::Bool(Toggled),
 							);
 
-							let _ = ExtensionMetadata::Merge(&ID, &Metadata);
+							let _ = ExtensionMetadata::Merge(
+								&ID.to_lowercase(),
+								&Metadata,
+							);
 						}
 
 						dev_log!(

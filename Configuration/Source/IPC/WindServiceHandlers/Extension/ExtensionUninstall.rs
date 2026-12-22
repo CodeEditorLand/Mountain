@@ -68,12 +68,25 @@ pub async fn Fn(
 		},
 	};
 
-	let Descriptor = Runtime
+	let Scanned = &Runtime
 		.Environment
 		.ApplicationState
 		.Extension
-		.ScannedExtensions
-		.Get(&Identifier);
+		.ScannedExtensions;
+
+	let (Registry_Key, Descriptor) = match Scanned.Get(&Identifier) {
+		Some(Description) => (Identifier.clone(), Some(Description)),
+
+		None => match Scanned
+			.GetAll()
+			.into_iter()
+			.find(|(Key, _)| Key.eq_ignore_ascii_case(&Identifier))
+		{
+			Some((Key, Description)) => (Key, Some(Description)),
+
+			None => (Identifier.clone(), None),
+		},
+	};
 
 	let InstallDirectory = Descriptor.as_ref().and_then(|Description| {
 		crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationPath(
@@ -107,12 +120,7 @@ pub async fn Fn(
 		})
 		.unwrap_or(Value::Null);
 
-	Runtime
-		.Environment
-		.ApplicationState
-		.Extension
-		.ScannedExtensions
-		.Remove(&Identifier);
+	Scanned.Remove(&Registry_Key);
 
 	// Invalidate the cached `extensions:getInstalled` responses so the next
 	// read no longer lists the removed extension.

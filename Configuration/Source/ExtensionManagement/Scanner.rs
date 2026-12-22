@@ -5,7 +5,8 @@
 //! - `ScanDirectoryForExtensions(<ApplicationHandle>, <DirectoryPath>) ->
 //!   Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum>`: scans
 //!   subdirectories for `package.json`, resolves NLS placeholders from
-//!   `package.nls.json`, stamps `ExtensionLocation` and `Identifier`, sets
+//!   `package.nls.json` overlaid with `package.nls.<locale>.json` for the
+//!   current display locale(s), stamps `ExtensionLocation` and `Identifier`, sets
 //!   `IsBuiltin = !IsUserExtensionScanPath`, heals user-path executable bits on
 //!   Unix, and skips denied/test-only directories.
 //! - `IsUserExtensionScanPath(<DirectoryPath>) -> bool`: true only for a
@@ -29,6 +30,8 @@
 //! - Never returns `Err` for a missing directory, stat failure or read failure;
 //!   it returns `Ok(Vec::new())`.
 //! - NLS resolution is best-effort; unresolved placeholders stay literal.
+//!   Locale bundles are tried from `VSCODE_NLS_CONFIG.locale`, `VSLANG`,
+//!   `LC_ALL`, `LC_MESSAGES` and `LANG` (English is the default bundle).
 //! - Later extensions overwrite earlier defaults for the same dotted key.
 //! - Denies the top-level directory names in
 //!   `Common::Probe::ExtensionScan::DenyList` and the test-only extensions in
@@ -564,10 +567,121 @@ fn ManifestContainsNLSPlaceholders(Value:&Value) -> bool {
 	}
 }
 
-/// Load an extension's NLS bundle (`package.nls.json`) into a `{key → string}`
-/// map. Returns `None` if the bundle is absent or unreadable; placeholders stay
-/// as-is in that case. Entries can be bare strings or `{message, comment}`
-/// objects - we only keep `message`.
+/// The display locales to try for `package.nls.<locale>.json`, most specific
+/// first: `VSCODE_NLS_CONFIG.locale`, then `VSLANG`, `LC_ALL`, `LC_MESSAGES`
+/// and `LANG`. English is skipped because `package.nls.json` is the English
+/// default.
+fn Preferred_Locales() -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Push = |Raw:&str| {
+		let Normalized = Raw
+			.trim()
+			.trim_end_matches(".UTF-8")
+			.trim_end_matches(".utf-8")
+			.to_lowercase()
+			.replace('_', "-");
+
+		let Locale = Normalized.split('.').next().unwrap_or("").to_string();
+
+		if Locale.is_empty()
+			|| Locale == "c"
+			|| Locale == "posix"
+			|| Locale == "en"
+			|| Locale.starts_with("en-")
+		{
+			return;
+		}
+
+		if !Out.contains(&Locale) {
+			Out.push(Locale.clone());
+		}
+
+		if let Some((Language, _)) = Locale.split_once('-') {
+			let Language = Language.to_string();
+
+			if !Language.is_empty() && !Out.contains(&Language) {
+				Out.push(Language);
+			}
+		}
+	};
+
+	if let Ok(Config) = std::env::var("VSCODE_NLS_CONFIG") {
+		if let Ok(Parsed) = serde_json::from_str::<Value>(&Config) {
+			if let Some(Locale) = Parsed.get("locale").and_then(Value::as_str) {
+				Push(Locale);
+			}
+		}
+	}
+
+	for Key in ["VSLANG", "LC_ALL", "LC_MESSAGES", "LANG"] {
+		if let Ok(Raw) = std::env::var(Key) {
+			Push(&Raw);
+		}
+	}
+
+	drop(Push);
+
+	Out
+}
+
+/// Parse one NLS JSON file into `{key → message}`. Entries can be bare strings
+/// or `{message, comment}` objects - only `message` is kept. Returns `None`
+/// when the file is absent, unreadable or not a JSON object.
+async fn Read_NLS_File(
+	RunTime:&Arc<ApplicationRunTime>,
+
+	Path:&PathBuf,
+) -> Option<Map<String, Value>> {
+	let Content = match RunTime.Run(ReadFile(Path.clone())).await {
+		Ok(Bytes) => Bytes,
+
+		Err(_) => {
+			return None;
+		},
+	};
+
+	let Parsed:Value = match serde_json::from_slice(&Content) {
+		Ok(Parsed) => Parsed,
+
+		Err(Error) => {
+			dev_log!(
+				"nls",
+				"warn: [LandFix:NLS] failed to parse {}: {}",
+				Path.display(),
+				Error
+			);
+
+			return None;
+		},
+	};
+
+	let Object = Parsed.as_object()?;
+
+	let mut Resolved = Map::with_capacity(Object.len());
+
+	for (Key, RawValue) in Object {
+		let Message = match RawValue.as_str() {
+			Some(Text) => Some(Text.to_string()),
+
+			None => RawValue
+				.get("message")
+				.and_then(Value::as_str)
+				.map(str::to_string),
+		};
+
+		if let Some(Message) = Message {
+			Resolved.insert(Key.clone(), Value::String(Message));
+		}
+	}
+
+	Some(Resolved)
+}
+
+/// Load an extension's NLS bundles into a `{key → string}` map: the English
+/// default `package.nls.json` overlaid with any `package.nls.<locale>.json` for
+/// the current display locale(s). Returns `None` when no bundle is readable;
+/// placeholders stay as-is in that case.
 /// The `PlaceholdersNeeded` flag downgrades the "no bundle" warning when the
 /// caller already proved the manifest has no `%placeholder%` entries to
 /// resolve - in that case the bundle is optional and its absence is benign.
@@ -578,71 +692,56 @@ async fn LoadNLSBundle(
 
 	PlaceholdersNeeded:bool,
 ) -> Option<Map<String, Value>> {
-	let NLSPath = ExtensionPath.join("package.nls.json");
+	let mut Resolved = Map::new();
 
-	let Content = M!(Take_Ok(
-		RunTime.Run(ReadFile(NLSPath.clone())).await,
-		Bytes,
-		Error,
-		{
-			if PlaceholdersNeeded {
-				dev_log!(
-					"nls",
-					"[LandFix:NLS] no bundle for {} ({})",
-					ExtensionPath.display(),
-					Error
-				);
-			} else {
-				dev_log!(
-					"nls",
-					"[LandFix:NLS] {} has no placeholders, no bundle needed",
-					ExtensionPath.display()
-				);
-			}
+	let mut Loaded_Any = false;
 
-			return None;
+	let Base_Path = ExtensionPath.join("package.nls.json");
+
+	if let Some(Base) = Read_NLS_File(RunTime, &Base_Path).await {
+		Loaded_Any = true;
+
+		for (Key, Value) in Base {
+			Resolved.insert(Key, Value);
 		}
-	));
+	}
 
-	let Parsed:Value =
-		M!(Take_Ok(serde_json::from_slice(&Content), V, Error, {
+	// Only pay for locale-bundle probes when the manifest actually needs NLS
+	// or a default bundle exists; an English-only manifest with no
+	// placeholders cannot be localized.
+	if Loaded_Any || PlaceholdersNeeded {
+		for Locale in Preferred_Locales() {
+			let Localized_Path =
+				ExtensionPath.join(format!("package.nls.{Locale}.json"));
+
+			if let Some(Localized) =
+				Read_NLS_File(RunTime, &Localized_Path).await
+			{
+				Loaded_Any = true;
+
+				for (Key, Value) in Localized {
+					Resolved.insert(Key, Value);
+				}
+			}
+		}
+	}
+
+	if !Loaded_Any {
+		if PlaceholdersNeeded {
 			dev_log!(
 				"nls",
-				"warn: [LandFix:NLS] failed to parse {}: {}",
-				NLSPath.display(),
-				Error
+				"[LandFix:NLS] no bundle for {}",
+				ExtensionPath.display()
 			);
-
-			return None;
-		}));
-
-	let Object = Parsed.as_object()?;
-
-	let mut Resolved = Map::with_capacity(Object.len());
-
-	for (Key, RawValue) in Object {
-		match match RawValue.as_str() {
-			Some(s) => Some(s.to_string()),
-
-			_ => {
-				match RawValue.as_object() {
-					Some(obj) => {
-						M!(obj
-							|> Key("message")
-							|> Texted
-							|> Map(|s| s.to_string()))
-					},
-
-					_ => None,
-				}
-			},
-		} {
-			Some(t) => {
-				Resolved.insert(Key.clone(), Value::String(t));
-			},
-
-			None => {},
+		} else {
+			dev_log!(
+				"nls",
+				"[LandFix:NLS] {} has no placeholders, no bundle needed",
+				ExtensionPath.display()
+			);
 		}
+
+		return None;
 	}
 
 	dev_log!(

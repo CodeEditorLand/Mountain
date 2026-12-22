@@ -3,17 +3,20 @@
 //! ## Contract
 //!
 //! - `Search(<Query>, <Offset>, <Size>) -> Result<Value, String>`: queries the
-//!   Open VSX search endpoint and returns `{galleryExtensions, total}`; a blank
-//!   query returns an empty result without a request.
+//!   Open VSX search endpoint and returns `{galleryExtensions, total}`. A blank
+//!   query asks the registry for the most-installed extensions
+//!   (`sortBy=downloadCount`, `sortOrder=desc`) so the workbench's default
+//!   Marketplace view has content.
 //! - `Search_With(<Query>, <Offset>, <Size>, <SortBy>, <SortOrder>, <Category>,
 //!   <TargetPlatform>) -> Result<Value, String>`: the optioned search.
 //!   `SortBy` accepts the workbench's enum spellings (`InstallCount`,
 //!   `PublishedDate`, `AverageRating`, `WeightedRating`, `LastUpdatedDate`)
 //!   and the registry's (`downloadCount`, `timestamp`, `averageRating`);
 //!   `SortOrder` accepts `Ascending`/`Descending` or `asc`/`desc`; `Category`
-//!   filters server-side; `TargetPlatform` narrows the registry query and
-//!   orders every extension's `versions` so the host/requested platform build
-//!   comes first. `Title`/`PublisherName` are sorted client-side on the page.
+//!   filters server-side; `TargetPlatform` orders every extension's `versions`
+//!   so the host/requested platform build comes first (it is not sent as the
+//!   registry's `targetPlatform` filter, which drops universal-only
+//!   extensions). `Title`/`PublisherName` are sorted client-side on the page.
 //! - `Query(<IDs>) -> Result<Vec<Value>, String>` / `Query_With(<IDs>,
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row
@@ -40,12 +43,16 @@
 //!   than returning an error.
 //! - `Search` drops entries missing `namespace` or `name`.
 //! - `Download` verifies no checksum or signature. The write is staged through
-//!   a sibling temporary file so a failed write leaves the previous cache file
-//!   intact, but a crash between write and rename can leave the temp file.
+//!   a sibling temporary file so a failed fetch or write leaves the previous
+//!   cache file intact, but a crash between write and rename can leave the
+//!   temp file and a rename failure after the replace fallback can leave no
+//!   cache file.
 //! - Readme/changelog text is not fetched here: the workbench's substitute
 //!   gallery fetches it through `extensionsGallery.resourceUrlTemplate`.
 //! - Versions other than the primary one in `versions` carry no download URL;
 //!   the registry's `allVersions` map only names metadata URLs.
+//! - Search rows carry only the latest version's platform variants; `Query`
+//!   rows list every version from the registry's `allVersions` map.
 //! - `TargetPlatform` defaults to the host platform when omitted, so a
 //!   platform-specific extension gets its matching build without the caller
 //!   naming the platform.
@@ -402,6 +409,22 @@ fn Search_Versions(Entry:&Value, Preferred:&str) -> Vec<Value> {
 
 	Sort_Versions(&mut Rows, Preferred);
 
+	// Search rows only need the latest version's platform variants: the
+	// workbench uses `versions[0]` for the query row and asks `Query` for the
+	// full version history. Keeping all `allVersions` rows here would bloat
+	// every search response with hundreds of older versions.
+	if let Some(First) = Rows.first() {
+		let Latest = First
+			.get("version")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		Rows.retain(|Row| {
+			Row.get("version").and_then(Value::as_str) == Some(Latest.as_str())
+		});
+	}
+
 	Rows
 }
 
@@ -646,8 +669,8 @@ fn Sort_Value(Extension:&Value, Key:&str) -> String {
 
 /// Free-text gallery search: `{ galleryExtensions, total }`.
 ///
-/// An empty query answers an empty result rather than asking the registry
-/// for everything.
+/// An empty query asks the registry for the most-installed extensions (the
+/// workbench's default Marketplace view).
 ///
 /// # Errors
 ///
@@ -671,9 +694,15 @@ pub async fn Search_With(
 	Category:&str,
 	TargetPlatform:&str,
 ) -> Result<Value, String> {
-	if Query.trim().is_empty() {
-		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
-	}
+	// A blank query is the workbench's default Marketplace view, not a
+	// "nothing to search" sentinel: ask the registry for the most-installed
+	// extensions unless the caller named a sort.
+	let (Effective_SortBy, Effective_SortOrder) =
+		match Query.trim().is_empty() && SortBy.trim().is_empty() {
+			true => ("downloadCount", "desc"),
+
+			false => (SortBy, SortOrder),
+		};
 
 	let mut Endpoint = url::Url::parse(&format!(
 		"{}/-/search",
@@ -690,11 +719,11 @@ pub async fn Search_With(
 			.append_pair("size", &Size.to_string())
 			.append_pair("includeAllVersions", "true");
 
-		if let Some(Sort) = Normalize_SortBy(SortBy) {
+		if let Some(Sort) = Normalize_SortBy(Effective_SortBy) {
 			Pairs.append_pair("sortBy", Sort);
 		}
 
-		if let Some(Order) = Normalize_SortOrder(SortOrder) {
+		if let Some(Order) = Normalize_SortOrder(Effective_SortOrder) {
 			Pairs.append_pair("sortOrder", Order);
 		}
 
@@ -702,11 +731,6 @@ pub async fn Search_With(
 			Pairs.append_pair("category", Category.trim());
 		}
 
-		if !TargetPlatform.trim().is_empty()
-			&& !TargetPlatform.trim().eq_ignore_ascii_case("undefined")
-		{
-			Pairs.append_pair("targetPlatform", TargetPlatform.trim());
-		}
 	}
 
 	let Response =
@@ -736,8 +760,11 @@ pub async fn Search_With(
 		.filter_map(|Entry| To_Extension(Entry, &Preferred))
 		.collect();
 
-	if let Some(Key) = Client_Sort_Key(SortBy) {
-		let Descending = !matches!(Normalize_SortOrder(SortOrder), Some("asc"));
+	if let Some(Key) = Client_Sort_Key(Effective_SortBy) {
+		let Descending = !matches!(
+			Normalize_SortOrder(Effective_SortOrder),
+			Some("asc")
+		);
 
 		Gallery.sort_by(|Left, Right| {
 			let Compared = Sort_Value(Left, Key).cmp(&Sort_Value(Right, Key));

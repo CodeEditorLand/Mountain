@@ -181,7 +181,7 @@ fn ClaimForm(
 	let mut Forms:Vec<Predicate::Enum> = Vec::new();
 
 	for (Method, Kind) in Rows {
-		if ExactOnly && Kind != "Exact" {
+		if ExactOnly && Kind.as_str() != "Exact" {
 			continue;
 		}
 
