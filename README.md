@@ -182,8 +182,37 @@ writes into `Configuration/Source/Generated/`.
 
     `ExtensionManagement/{Enablement, Gallery, Scanner, VsixInstaller}` covers
     discovery, manifest parsing, enablement and VSIX installation for `VS Code`
-    -compatible extensions. It includes NLS (National Language Support)
-    resolution and default configuration merging.
+    -compatible extensions. The `Gallery` client is platform-aware (selects the
+    host/requested target platform and orders versions accordingly), VSIX
+    installation is atomic, enablement is scoped (global vs workspace), and
+    extension lock shapes are validated. It includes NLS (National Language
+    Support) resolution and default configuration merging.
+
+- **Storage Scopes and Updates.**
+
+    `Environment/StorageProvider` persists global and workspace mementos with
+    debounced atomic writes and emits `sky://storage/changed`. The storage
+    handlers keep the scope split (`StorageGet`/`StorageSet` workspace,
+    `StorageDelete`/`StorageKeys` global, item/update calls resolve scope from
+    the request), expose `StorageIsUsed` for path-in-storage checks, and stage
+    multi-item updates before committing them.
+
+- **Providers and Workspace Trust.**
+
+    Provider lookup matches selectors by language, scheme and pattern; the
+    workspace provider prompts for trust through the UI when a workspace is not
+    yet trusted (and emits `sky://workspace/trustChanged`); file watching uses
+    the real `notify` provider with per-`(handle, path, kind)` debounce and
+    watcher deduplication.
+
+- **Lifecycle and Native Dialogs.**
+
+    The system tray installs a real Show/Hide/Quit menu, tooltip and click
+    handlers; `Shim/NativeBus` delegates `dialog:showOpenDialog`,
+    `dialog:showSaveDialog` and `dialog:showMessageBox` to the native dialog
+    implementation; Mountain and Air adopt Vine's `ConnectionLimit` (bounded
+    accept stream, `MaxConnections`, `ConnectionTimeout`) for their gRPC
+    servers.
 
 - **Over-the-Air Updates.**
 
@@ -234,7 +263,12 @@ writes into `Configuration/Source/Generated/`.
     `cocoon:notify` / `cocoon:request`
     (`IPC/WindServiceHandlers/Cocoon/{Notify,Request}.rs`) forward Sky/Wind
     calls to `cocoon-main` (one-way notify, or a request with a 5 s connect wait
-    and 30 s reply timeout). At launch,
+    and 30 s reply timeout); both are wired in `DispatchMatch`. Notification
+    dispatch is expanded to 38 method keys / 30 sky-emit handlers (plus
+    `Track` fallback for claimed methods). The command relay is async:
+    `_workbench.pickWorkspaceFolder` is native in `Command/Bootstrap.rs` and 26
+    workbench commands are relay routes when `Capability/CommandRelay` is
+    composed. At launch,
     `ProcessManagement/CocoonManagement/LaunchAndManageCocoonSideCar.rs` writes
     `CocoonInitData.json` (workspace folders, extensions, environment paths) and
     passes its path to Cocoon as `LAND_INIT_DATA_FILE`.
@@ -244,8 +278,14 @@ writes into `Configuration/Source/Generated/`.
     The `ProviderLookup` suite verifies the generated table against the map and
     dictionary, including native handlers and overrides, and writes
     `Element/Water/Target/receipts/Mountain.json` with `status: verified` when
-    run. The generated `Surfaces.rs` has 402 rows, all `State: ProductTile`, and
-    0 candidate rows. Generated `RPC.rs` matches `Vine`'s generated `RPC.rs`.
+    run. The generated `Surfaces.rs` has 402 rows (28 `Native` / 374
+    `Passthrough`, all `State: ProductTile`, 0 candidate rows); the authored
+    override table has 116 rows (108 `Discard` / 8 `Passthrough`) and wins over
+    the generated rows, leaving 79 `VSCodeAPI` surfaces `Passthrough`.
+    `Tile.rs` has 10 manual tiles (including the 5 new `commands/getCommands`,
+    `window/showWarningMessage`, `window/showErrorMessage`,
+    `workspace/applyEdit` and `workspace/saveAll`). Generated `RPC.rs` matches
+    `Vine`'s generated `RPC.rs`.
     Mountain gates cover `RPC_Route_Gate`, `RPC_Dispatch`, `ProviderLookup` and
     `Boundary`. Builds/checks were not re-run in this documentation pass.
 
@@ -275,6 +315,15 @@ writes into `Configuration/Source/Generated/`.
     (env prewarm) and `Maintain/Configuration/Source/Build/Mountain/Tauri.rs`.
     Tables are written to `Configuration/Source/Generated/` - the source tree,
     beside the `include!` sites - never to Cargo's `OUT_DIR`.
+
+- **Tauri Configuration and Permissions.**
+
+    `tauri.conf.json` aligns its CSP with Sky's shared `CSP.ts` and declares
+    the `app.trayIcon` entry; `permissions/default.toml` allows 110 app
+    commands (the source of truth is the `invoke_handler` block in
+    `Binary/Main/Entry/Window.rs`); production `bundle.externalBin` ships
+    `Binary/node`; `createUpdaterArtifacts` is `false`; and `Build.rs` uses the
+    Cargo/Tauri defaults rather than custom command manifests.
 
 - **Projected Editor Primitives.**
 
