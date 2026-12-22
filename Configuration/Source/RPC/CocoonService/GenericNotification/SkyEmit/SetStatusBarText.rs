@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: emits `sky://statusbar/update` to `main`
-//!   with `{ id, text }`.
+//!   with `{ id, text }`; `id` reads `itemId` first, then `id`.
 //! - `MUST` default missing `itemId` or `text` to `""` (mechanism: `Or`).
 //!
 //! ## Limits
@@ -23,6 +23,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 		"sky://statusbar/update",
 
-		json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic), "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }),
+		json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or_Else(|| M!(Params |> Key("id") |> Texted)) |> Or("") |> Genic), "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }),
 	);
 }

@@ -4,6 +4,8 @@
 //!
 //! - `Fn(<Params>, <Environment>)`: records non-empty `channel`/`value` text in
 //!   `Feature.OutputChannels`, then offers it to the per-channel coalescer.
+//!   `channel` falls back to `name`, then `handle`; text falls back from
+//!   `value` to `text`.
 //! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
 //!   when the coalescer returns `false` (mechanism: `match`).
 //! - `MUST` record before coalescing so retained state exists even when the
@@ -13,7 +15,7 @@
 //!
 //! - Retained text is capped by `OutputChannelStateDTO::Append` (10,000,000
 //!   bytes); an append error is ignored.
-//! - Empty `channel` or `value` is not recorded; the event is still emitted.
+//! - Empty `channel` or text is not recorded; the event is still emitted.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -27,7 +29,31 @@ use crate::{
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
+	// Cocoon's `outputChannel.append` uses `handle`/`name` and `value`.
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named =
+				M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
 	let Text = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
+
+	let Text = match Text.is_empty() {
+		true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
+
+		false => Text,
+	};
 
 	RecordAppend(Environment, &Channel, &Text);
 

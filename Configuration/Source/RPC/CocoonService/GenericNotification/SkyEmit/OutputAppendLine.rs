@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: appends `"\n"` to `value`, records it via
-//!   `OutputAppend::RecordAppend`, then offers it to the per-channel coalescer.
+//! - `Fn(<Params>, <Environment>)`: appends `"\n"` to `value` (falling back to
+//!   `text`), records it via `OutputAppend::RecordAppend`, then offers it to
+//!   the per-channel coalescer. `channel` falls back to `name`, then `handle`.
 //! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
 //!   when the coalescer returns `false` (mechanism: early `return`).
 //!
@@ -24,10 +25,32 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
-	let Text = format!(
-		"{}\n",
-		M!(Params |> Key("value") |> Texted |> Or("") |> Genic)
-	);
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named =
+				M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
+	let Line = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
+
+	let Line = match Line.is_empty() {
+		true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
+
+		false => Line,
+	};
+
+	let Text = format!("{}\n", Line);
 
 	super::OutputAppend::RecordAppend(Environment, &Channel, &Text);
 

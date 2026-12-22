@@ -54,7 +54,7 @@ pub fn Fn(Source:&syn::File) -> Result<Table, String> {
 		_ => return Err("`Rows` is not an array".to_string()),
 	};
 
-	let mut Table:Table = Table::new();
+	let mut Table:Table = std::collections::BTreeMap::new();
 
 	let mut Seen:BTreeSet<(String, String, String)> = BTreeSet::new();
 

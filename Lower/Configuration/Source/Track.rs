@@ -15,7 +15,7 @@
 //! - Nothing at this level: declaration file; `Derive` owns the model,
 //!   `Generate` its lowering and `Emit` the single build-script entry.
 //!
-//! Schema index: this file declares its children and owns only the three path
+//! Schema index: this file declares its children and owns only the four path
 //! constants above.
 
 pub mod Arms;

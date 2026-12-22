@@ -3,11 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: inserts an `OutputChannelStateDTO` for a
-//!   non-empty `id`, sets its `Name` only when the stored name is empty, then
-//!   emits `sky://output/create` to `main` with `{ id, name }`.
+//!   non-empty `id` (falling back to `channel`, then `handle`, then `name`),
+//!   sets its `Name` only when the stored name is empty, then emits
+//!   `sky://output/create` to `main` with `{ id, name }`. `name` falls back to
+//!   `label`.
 //! - `MUST NOT` overwrite an existing non-empty channel name (mechanism: `if
 //!   Entry.Name.is_empty()`).
-//! - A missing `id` or `name` defaults to `""` (mechanism: `Or`).
+//! - A missing `id` or `name` defaults to `""` (mechanism: `Or`); a missing
+//!   `id` still reads the Cocoon `outputChannel.create` `handle`/`name` keys.
 //!
 //! ## Limits
 //!
@@ -28,7 +31,47 @@ use crate::{
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
+	// Cocoon's `outputChannel.create` uses `handle`/`name` instead of `id`.
+	let ID = match ID.is_empty() {
+		true => {
+			let Channel =
+				M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+			match Channel.is_empty() {
+				true => {
+					let Handle = M!(Params
+						|> Key("handle")
+						|> Texted
+						|> Or("")
+						|> Genic);
+
+					match Handle.is_empty() {
+						true => {
+							M!(Params
+								|> Key("name")
+								|> Texted
+								|> Or("")
+								|> Genic)
+						},
+
+						false => Handle,
+					}
+				},
+
+				false => Channel,
+			}
+		},
+
+		false => ID,
+	};
+
 	let Name = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+	let Name = match Name.is_empty() {
+		true => M!(Params |> Key("label") |> Texted |> Or("") |> Genic),
+
+		false => Name,
+	};
 
 	if !ID.is_empty() {
 		let _ = Environment

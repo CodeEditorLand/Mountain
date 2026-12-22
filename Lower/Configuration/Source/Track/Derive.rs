@@ -6,6 +6,9 @@
 //!   walks the `Try!`/`TryDeclining!` chain, reads each domain's `Matches` and
 //!   `CreateEffect`, and returns the domains, findings, registration table,
 //!   stat realisations, delegate surface and input list.
+//! - `MUST` read `Generated/EffectClaims.rs` once and pass its rows to
+//!   `Matches`, because the domains' `Matches` predicates delegate to
+//!   `EffectClaims::Claims`/`Matches`; the table is declared in `Input`.
 //! - Refuses a module dispatched with `TryDeclining!` that does not declare
 //!   `DECLINING`, and one that declares it but is dispatched with `Try!`, by
 //!   returning `Err` (mechanism: `match` on `(Step.Declining, Declares)`).

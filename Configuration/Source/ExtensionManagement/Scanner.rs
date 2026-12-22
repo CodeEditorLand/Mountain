@@ -15,6 +15,10 @@
 //!   Error_Common::Enum>`: merges every scanned extension's
 //!   `contributes.configuration.properties` defaults into one map, flattening
 //!   nested `properties` to dotted paths.
+//! - `MUST` return one entry per case-insensitive identifier, keeping the
+//!   highest version when a directory holds two versions of one extension, and
+//!   sort the result by identifier (mechanism: `BTreeMap` +
+//!   `Gallery::Compare_Version`).
 //! - Refuses a missing directory, stat/read failure or invalid manifest by
 //!   skipping with a warning (mechanism: `Result`/`match`), and a circular
 //!   configuration reference with `Error_Common::Enum::Unknown` (mechanism:
@@ -33,7 +37,7 @@
 //! - Reads the `Test` and `Lodge` environment keys and the `extensions` /
 //!   `.land` path segments from `Common::Probe::ExtensionScan`, never re-lists.
 
-use std::{path::PathBuf, sync::Arc};
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
 
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -464,13 +468,50 @@ pub async fn ScanDirectoryForExtensions(
 		}
 	}
 
+	// Deterministic result: one entry per identifier (case-insensitive), the
+	// highest version winning, sorted by identifier. `read_dir` order is
+	// filesystem-dependent and two installed versions of one extension would
+	// otherwise overwrite each other in an arbitrary order.
+	let mut By_Identifier:std::collections::BTreeMap<
+		String,
+		ExtensionDescriptionStateDTO,
+	> = std::collections::BTreeMap::new();
+
+	let mut duplicate_versions = 0usize;
+
+	for Description in FoundExtensions {
+		let Key = Identifier_Of(&Description).to_lowercase();
+
+		match By_Identifier.get(&Key) {
+			Some(Existing) => {
+				duplicate_versions += 1;
+
+				if crate::ExtensionManagement::Gallery::Compare_Version(
+					&Description.Version,
+					&Existing.Version,
+				) == Ordering::Greater
+				{
+					By_Identifier.insert(Key, Description);
+				}
+			},
+
+			None => {
+				By_Identifier.insert(Key, Description);
+			},
+		}
+	}
+
+	let FoundExtensions:Vec<ExtensionDescriptionStateDTO> =
+		By_Identifier.into_values().collect();
+
 	dev_log!(
 		"extensions",
-		"[ExtensionScanner] Directory '{}' scan done: {} parsed, {} \
-		 parse-failures, {} missing package.json, {} denied-dirs, {} \
-		 test-extensions-skipped (Test={})",
+		"[ExtensionScanner] Directory '{}' scan done: {} kept, {} \
+		 duplicate-version(s) dropped, {} parse-failures, {} missing \
+		 package.json, {} denied-dirs, {} test-extensions-skipped (Test={})",
 		DirectoryPath.display(),
 		FoundExtensions.len(),
+		duplicate_versions,
 		parse_failures,
 		missing_package_json,
 		denied_directory_count,
@@ -479,6 +520,24 @@ pub async fn ScanDirectoryForExtensions(
 	);
 
 	Ok(FoundExtensions)
+}
+
+/// The canonical identifier string for one scanned description:
+/// `identifier.value` when present, else `publisher.name`, else `name`.
+fn Identifier_Of(Description:&ExtensionDescriptionStateDTO) -> String {
+	Description
+		.Identifier
+		.get("value")
+		.and_then(Value::as_str)
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.unwrap_or_else(|| {
+			if Description.Publisher.is_empty() {
+				Description.Name.clone()
+			} else {
+				format!("{}.{}", Description.Publisher, Description.Name)
+			}
+		})
 }
 
 /// Walk a manifest value and return true as soon as any `%placeholder%` string

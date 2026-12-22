@@ -14,6 +14,10 @@
 //!   the same `VSIXInstaller::InstallVSIX` pipeline and post-install steps.
 //! - `MUST` return the envelope with a `$mid: 1` location built by
 //!   `URIFromFilePath`.
+//! - When the scanner already knows a different version of the identifier
+//!   under the user extension root, that old directory is removed after the
+//!   new version is installed (best effort); a built-in or out-of-root
+//!   location is never removed.
 //! - Refuses a missing/non-file argument that is not a gallery identifier or a
 //!   non-`.vsix` path that is not a gallery identifier with a `null` no-op, and
 //!   gallery-download, join/install failures with error strings (mechanism:
@@ -21,11 +25,13 @@
 //!
 //! ## Limits
 //!
-//! - Gallery downloads come from the registry through `Gallery::Download`,
-//!   which verifies no checksum or signature and leaves the cached VSIX under
-//!   `<FiddeeRoot>/cache/extensions/`.
-//! - The `targetPlatform` field of an identifier object is accepted but
-//!   ignored; the registry resolves the download asset.
+//! - Gallery downloads come from the registry through
+//!   `Gallery::Download_With`, which verifies no checksum or signature and
+//!   leaves the cached VSIX under `<FiddeeRoot>/cache/extensions/`.
+//! - The `targetPlatform` field of an identifier object
+//!   (`properties.targetPlatform` or a top-level `targetPlatform`) selects the
+//!   platform-specific asset through `Gallery::Download_With`; an absent
+//!   value selects the host platform.
 //! - Emit failures are logged and do not fail the install.
 
 use std::sync::Arc;
@@ -47,14 +53,18 @@ use crate::{
 	dev_log,
 };
 
-/// The gallery identifier and optional version named by `Args[0]`: a
-/// `publisher.name` string or an object with `id` (or `identifier.id`) and
-/// `version`. Returns `None` for a local path, a `file:` URI or a `.vsix`.
-fn Gallery_Target(Args:&[Value]) -> Option<(String, String)> {
+/// The gallery identifier, optional version and optional target platform named
+/// by `Args[0]`: a `publisher.name` string or an object with `id` (or
+/// `identifier.id`), `version` and `properties.targetPlatform` (or a top-level
+/// `targetPlatform`). Returns `None` for a local path, a `file:` URI or a
+/// `.vsix`.
+fn Gallery_Target(Args:&[Value]) -> Option<(String, String, String)> {
 	let First = Args.first()?;
 
-	let (Identifier, Version) = match First {
-		Value::String(Text) => (Text.trim().to_string(), String::new()),
+	let (Identifier, Version, TargetPlatform) = match First {
+		Value::String(Text) => {
+			(Text.trim().to_string(), String::new(), String::new())
+		},
 
 		Other => {
 			let Identifier = Other
@@ -76,7 +86,16 @@ fn Gallery_Target(Args:&[Value]) -> Option<(String, String)> {
 				.trim()
 				.to_string();
 
-			(Identifier, Version)
+			let TargetPlatform = Other
+				.get("properties")
+				.and_then(|Properties| Properties.get("targetPlatform"))
+				.or_else(|| Other.get("targetPlatform"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.trim()
+				.to_string();
+
+			(Identifier, Version, TargetPlatform)
 		},
 	};
 
@@ -90,7 +109,7 @@ fn Gallery_Target(Args:&[Value]) -> Option<(String, String)> {
 		return None;
 	}
 
-	Some((Identifier, Version))
+	Some((Identifier, Version, TargetPlatform))
 }
 
 /// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
@@ -117,7 +136,7 @@ pub async fn Fn(
 		Some(Path) => Path,
 
 		None => {
-			let (Identifier, Version) = match Gallery_Target(&Args) {
+			let (Identifier, Version, TargetPlatform) = match Gallery_Target(&Args) {
 				Some(Target) => Target,
 
 				None => {
@@ -157,18 +176,24 @@ pub async fn Fn(
 
 			dev_log!(
 				"extensions",
-				"extensions:install gallery: {} @ {}",
+				"extensions:install gallery: {} @ {} (targetPlatform={})",
 				Identifier,
 				match Version.is_empty() {
 					true => "latest",
 
 					false => Version.as_str(),
-				}
+				},
+				match TargetPlatform.is_empty() {
+					true => "host",
+
+					false => TargetPlatform.as_str(),
+				},
 			);
 
-			let URI = crate::ExtensionManagement::Gallery::Download(
+			let URI = crate::ExtensionManagement::Gallery::Download_With(
 				&Identifier,
 				&Version,
+				&TargetPlatform,
 			)
 			.await?;
 
@@ -189,6 +214,83 @@ pub async fn Fn(
 	|> Context("extensions:install join error"))?;
 
 	let Outcome = M!(Joined |> Context("extensions:install failed"))?;
+
+	// Update path: when the scanner already knows a different version of this
+	// identifier under the user extension root, remove that old directory
+	// after the new version is in place so an uninstall of the new version
+	// cannot make the stale version reappear. A built-in or out-of-root
+	// location is never removed.
+	let UserRoot = UserExtensionDirectory();
+
+	let Previous = match Runtime
+		.Environment
+		.ApplicationState
+		.Extension
+		.ScannedExtensions
+		.Get(&Outcome.Identifier)
+	{
+		Some(Previous) => Some((Outcome.Identifier.clone(), Previous)),
+
+		None => Runtime
+			.Environment
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.GetAll()
+			.into_iter()
+			.find(|(Key, _)| Key.eq_ignore_ascii_case(&Outcome.Identifier))
+			.map(|(Key, Previous)| (Key, Previous)),
+	};
+
+	if let Some((Previous_Key, Previous)) = Previous {
+		if let Some(Previous_Path) =
+			crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationPath(
+				&Previous.ExtensionLocation,
+			)
+		{
+			let Previous_Canonical = Previous_Path.canonicalize().ok();
+
+			let Installed_Canonical = Outcome.InstalledAt.canonicalize().ok();
+
+			let Same = match (&Previous_Canonical, &Installed_Canonical) {
+				(Some(Previous), Some(Installed)) => Previous == Installed,
+
+				_ => Previous_Path == Outcome.InstalledAt,
+			};
+
+			let Root_Canonical =
+				UserRoot.canonicalize().unwrap_or_else(|_| UserRoot.clone());
+
+			let Inside = Previous_Path.starts_with(Root_Canonical.as_path())
+				|| Previous_Canonical
+					.as_ref()
+					.is_some_and(|Each| {
+						Each.starts_with(Root_Canonical.as_path())
+					});
+
+			if !Same && Inside {
+				let Previous_Path_For_Blocking = Previous_Path.clone();
+
+				let _ = tokio::task::spawn_blocking(move || {
+					VSIXInstaller::UninstallExtension(
+						&Previous_Path_For_Blocking,
+					)
+				})
+				.await;
+			}
+		}
+
+		// A case-different scanner key would otherwise leave two entries for
+		// one identifier in the registry.
+		if Previous_Key != Outcome.Identifier {
+			Runtime
+				.Environment
+				.ApplicationState
+				.Extension
+				.ScannedExtensions
+				.Remove(&Previous_Key);
+		}
+	}
 
 	Runtime
 		.Environment

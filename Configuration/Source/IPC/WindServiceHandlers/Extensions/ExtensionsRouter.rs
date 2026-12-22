@@ -35,6 +35,28 @@
 //!   `ILocalExtension` it returns, keyed by `identifier.id`, so `pinned`,
 //!   `preRelease`, `publisherId`, `uuid` and `installedTimestamp` survive the
 //!   update.
+//! - `extensions:search(<text>, <pageSize>, <offset>, [sortBy, sortOrder,
+//!   category, targetPlatform])` also accepts an options object in slot 3 or
+//!   as the only argument, and forwards sort, filter and platform options to
+//!   `Gallery::Search_With`.
+//! - `extensions:download` and `extensions:installFromGallery` pass the
+//!   extension envelope's `properties.targetPlatform` (or top-level
+//!   `targetPlatform`) to `Gallery::Download_With` so a platform-specific
+//!   extension gets its matching asset.
+//! - `extensions:resetPinnedStateForAllUserExtensions(<pinned>)` writes the
+//!   given `pinned` boolean into the metadata store for every scanned user
+//!   extension (built-ins are skipped).
+//! - `extensions:setDisabled(<value>[, <scope>])` parses the wire list and
+//!   writes it through `Enablement::SetDisabledScoped`; a second argument of
+//!   `true`, `1` or `"workspace"` targets the workspace memento instead of the
+//!   global one, then `Sync` diffs the effective set for Cocoon.
+//! - `extensions:toggleApplicationScope(<local>, <profileLocation>)` flips
+//!   `isApplicationScoped` on the envelope and stores it in the metadata
+//!   store; built-ins and language packs (non-empty
+//!   `manifest.contributes.localizations`) are returned unchanged.
+//! - `extensions:installGalleryExtensions` answers one
+//!   `InstallExtensionResult`-shaped row per item (`identifier`, `operation`,
+//!   `profileLocation`, `source`, plus `local` or `error`).
 //!
 //! ## Limits
 //!
@@ -48,7 +70,13 @@
 //! - `extensions:activate` activates through the event bus, so an event shared
 //!   with another extension can activate that extension too.
 //! - Several workbench channels return empty results (`[]` or `null`) because
-//!   no backing feed or profile scope exists.
+//!   no backing feed or profile scope exists: `getUninstalled`,
+//!   `getRecommendations`, the tips channels, `installExtensionsFromProfile`
+//!   and `getCoreTranslation`.
+//! - `toggleApplicationScope` flips `isApplicationScoped` on the envelope and
+//!   metadata only; it does not copy the extension between profile locations
+//!   (profiles are not modelled). `resetPinnedStateForAllUserExtensions` only
+//!   updates extensions present in the scanner registry.
 
 use std::sync::Arc;
 
@@ -152,23 +180,29 @@ fn IDs_From_Args(Arguments:&[Value]) -> Vec<String> {
 	Out
 }
 
-/// The extension identifier one value names: a string, its `id` field or its
-/// `identifier.id` envelope.
-fn Id_From_Value(Value:&Value) -> Option<String> {
+/// The extension identifier one value names: a string, its `id` field, its
+/// `identifier.id` envelope or an `extension` wrapper around any of those.
+pub(crate) fn Id_From_Value(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(ID) => Some(ID.clone()),
 
 		Other => {
-			Other
+			if let Some(ID) = Other
 				.get("id")
 				.and_then(Value::as_str)
-				.or_else(|| {
-					Other
-						.get("identifier")
-						.and_then(|Identifier| Identifier.get("id"))
-						.and_then(Value::as_str)
-				})
-				.map(str::to_string)
+			{
+				return Some(ID.to_string());
+			}
+
+			if let Some(ID) = Other
+				.get("identifier")
+				.and_then(|Identifier| Identifier.get("id"))
+				.and_then(Value::as_str)
+			{
+				return Some(ID.to_string());
+			}
+
+			Other.get("extension").and_then(Id_From_Value)
 		},
 	}
 }
@@ -222,26 +256,165 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 	}
 }
 
+/// The text of a string argument, or the empty string for any other shape.
+fn Text_Of(Value:&Value) -> String {
+	Value.as_str().unwrap_or("").to_string()
+}
+
+/// The sort order of an argument: a VS Code enum name, `asc`/`desc`, or the
+/// numeric `SortOrder` value (`1` ascending, `2` descending).
+fn Sort_Order_Text(Value:&Value) -> String {
+	match Value {
+		Value::String(Text) => Text.clone(),
+
+		Value::Number(Number) => match Number.as_u64() {
+			Some(1) => String::from("asc"),
+
+			Some(2) => String::from("desc"),
+
+			_ => String::new(),
+		},
+
+		_ => String::new(),
+	}
+}
+
+/// Whether a string looks like a VS Code `TargetPlatform` value rather than a
+/// category name; lets a positional `[..., category, targetPlatform]` list
+/// also accept `[..., targetPlatform]` without the category slot.
+fn Looks_Like_Platform(Text:&str) -> bool {
+	let Lower = Text.trim().to_lowercase();
+
+	matches!(Lower.as_str(), "universal" | "undefined" | "web")
+		|| [
+			"win32-",
+			"darwin-",
+			"linux-",
+			"alpine-",
+			"freebsd-",
+		]
+		.iter()
+		.any(|Prefix| Lower.starts_with(Prefix))
+}
+
+/// The search query, paging and optional options of `extensions:search`.
+/// Accepts the workbench substitute's positional `[text, pageSize, offset]`
+/// shape, optional trailing `[sortBy, sortOrder, category, targetPlatform]`
+/// values (or an options object in slot 3), or one options object first
+/// (`text`/`query`, `pageSize`/`size`, `offset`, `sortBy`, `sortOrder`,
+/// `category`, `targetPlatform`).
+fn Search_Arguments(
+	Arguments:&[Value],
+) -> (String, u64, u64, String, String, String, String) {
+	if let Some(Value::Object(Options)) = Arguments.first() {
+		let Query = Options
+			.get("text")
+			.or_else(|| Options.get("query"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let Size = Options
+			.get("pageSize")
+			.or_else(|| Options.get("size"))
+			.and_then(Value::as_u64)
+			.unwrap_or(20);
+
+		let Offset =
+			Options.get("offset").and_then(Value::as_u64).unwrap_or(0);
+
+		let SortBy = Options.get("sortBy").map(Text_Of).unwrap_or_default();
+
+		let SortOrder =
+			Options.get("sortOrder").map(Sort_Order_Text).unwrap_or_default();
+
+		let Category = Options
+			.get("category")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let TargetPlatform = Options
+			.get("targetPlatform")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		return (
+			Query,
+			Size,
+			Offset,
+			SortBy,
+			SortOrder,
+			Category,
+			TargetPlatform,
+		);
+	}
+
+	let Query = ArgString(Arguments, 0);
+
+	let Size = Arguments.get(1).and_then(Value::as_u64).unwrap_or(20);
+
+	let Offset = Arguments.get(2).and_then(Value::as_u64).unwrap_or(0);
+
+	let (SortBy, SortOrder, Category, TargetPlatform) =
+		match Arguments.get(3) {
+			Some(Value::Object(Options)) => (
+				Options.get("sortBy").map(Text_Of).unwrap_or_default(),
+				Options
+					.get("sortOrder")
+					.map(Sort_Order_Text)
+					.unwrap_or_default(),
+				Options
+					.get("category")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				Options
+					.get("targetPlatform")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+			),
+
+			Some(Each) => (
+				Text_Of(Each),
+				Arguments
+					.get(4)
+					.map(Sort_Order_Text)
+					.unwrap_or_default(),
+				Arguments
+					.get(5)
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				Arguments
+					.get(6)
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+			),
+
+			None => (String::new(), String::new(), String::new(), String::new()),
+		};
+
+	// A positional caller may omit the category slot and pass the platform
+	// directly after `sortOrder`.
+	let (Category, TargetPlatform) = match Arguments.get(6).is_none()
+		&& Looks_Like_Platform(&Category)
+	{
+		true => (String::new(), Category),
+
+		false => (Category, TargetPlatform),
+	};
+
+	(Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform)
+}
+
 /// The current platform in VS Code's `TargetPlatform` spelling
 /// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
 fn Platform_Target() -> String {
-	let OS = match std::env::consts::OS {
-		"macos" => "darwin",
-
-		"windows" => "win32",
-
-		Other => Other,
-	};
-
-	let Arch = match std::env::consts::ARCH {
-		"aarch64" => "arm64",
-
-		"x86_64" => "x64",
-
-		Other => Other,
-	};
-
-	format!("{OS}-{Arch}")
+	crate::ExtensionManagement::Gallery::Current_TargetPlatform()
 }
 
 /// Download one gallery extension's VSIX and install it through the local
@@ -254,21 +427,25 @@ async fn Install_From_Gallery(
 
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+	let Identifier = Id_From_Value(Extension).ok_or_else(|| {
+		String::from(
+			"extensions:installFromGallery requires an extension identifier",
+		)
+	})?;
+
+	dev_log!(
+		"extensions",
+		"extensions:installFromGallery downloading and installing {}",
+		Identifier
+	);
+
+	// `ExtensionInstall` owns the gallery-identifier branch (including
+	// `properties.targetPlatform` selection), so hand it the original
+	// `IGalleryExtension` envelope rather than a pre-downloaded URI.
 	ExtensionInstall::Fn(
 		ApplicationHandle.clone(),
 		RunTime.clone(),
-		vec![
-			crate::ExtensionManagement::Gallery::Download(
-				&Id_From_Value(Extension).ok_or_else(|| {
-					String::from(
-						"extensions:installFromGallery requires an extension \
-						 identifier",
-					)
-				})?,
-				Extension.get("version").and_then(Value::as_str).unwrap_or(""),
-			)
-			.await?,
-		],
+		vec![Extension.clone()],
 	)
 	.await
 }
@@ -501,31 +678,49 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensions_Search => {
-				let Query = ArgString(&Arguments, 0);
-
-				let Size = Arguments
-					.get(1)
-					.and_then(Value::as_u64)
-					.unwrap_or(20);
-
-				let Offset = Arguments
-					.get(2)
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let (
+					Query,
+					Size,
+					Offset,
+					SortBy,
+					SortOrder,
+					Category,
+					TargetPlatform,
+				) = Search_Arguments(&Arguments);
 
 				dev_log!(
 					"extensions",
 
-					"extensions:search query='{}' size={} offset={}",
+					"extensions:search query='{}' size={} offset={} \
+					 sortBy='{}' sortOrder='{}' category='{}' \
+					 targetPlatform='{}'",
 
 					Query,
 
 					Size,
 
-					Offset
+					Offset,
+
+					SortBy,
+
+					SortOrder,
+
+					Category,
+
+					TargetPlatform
 				);
 
-				match crate::ExtensionManagement::Gallery::Search(&Query, Offset, Size).await {
+				match crate::ExtensionManagement::Gallery::Search_With(
+					&Query,
+					Offset,
+					Size,
+					&SortBy,
+					&SortOrder,
+					&Category,
+					&TargetPlatform,
+				)
+				.await
+				{
 					Ok(Result) => Some(Ok(Result)),
 
 					Err(Why) => Some(Err(Why)),
@@ -542,18 +737,43 @@ pub(crate) async fn route(
 					Arguments.first().unwrap_or(&Value::Null),
 				);
 
+				// Optional second argument: the workbench storage scope
+				// (`StorageScope.WORKSPACE = 1`) or its name. The Rest bridge
+				// currently sends only the value, which targets the global
+				// memento; a workspace-scoped write must not overwrite it.
+				let Workspace = Arguments
+					.get(1)
+					.map(|Each| match Each {
+						Value::Bool(Flag) => *Flag,
+
+						Value::Number(Number) => {
+							Number.as_i64() == Some(1)
+						},
+
+						Value::String(Text) => {
+							Text.eq_ignore_ascii_case("workspace")
+						},
+
+						_ => false,
+					})
+					.unwrap_or(false);
+
 				dev_log!(
 					"extensions",
 
-					"extensions:setDisabled count={}",
+					"extensions:setDisabled count={} workspace={}",
 
-					IDs.len()
+					IDs.len(),
+
+					Workspace
 				);
 
-				crate::ExtensionManagement::Enablement::SetDisabled(
+				crate::ExtensionManagement::Enablement::SetDisabledScoped(
 					&RunTime.Environment,
 
 					&IDs,
+
+					Workspace,
 				)
 				.await;
 
@@ -576,10 +796,23 @@ pub(crate) async fn route(
 
 				let Version = Version_From_Args(&Arguments);
 
+				let TargetPlatform = Arguments
+					.first()
+					.and_then(|Each| {
+						Each.get("properties")
+							.and_then(|Properties| {
+								Properties.get("targetPlatform")
+							})
+							.or_else(|| Each.get("targetPlatform"))
+					})
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
 				dev_log!(
 					"extensions",
 
-					"extensions:download {} @ {}",
+					"extensions:download {} @ {} (targetPlatform={})",
 
 					Identifier,
 
@@ -587,10 +820,22 @@ pub(crate) async fn route(
 						true => "latest",
 
 						false => Version.as_str(),
-					}
+					},
+
+					match TargetPlatform.is_empty() {
+						true => "host",
+
+						false => TargetPlatform.as_str(),
+					},
 				);
 
-				match crate::ExtensionManagement::Gallery::Download(&Identifier, &Version).await {
+				match crate::ExtensionManagement::Gallery::Download_With(
+					&Identifier,
+					&Version,
+					&TargetPlatform,
+				)
+				.await
+				{
 					Ok(URI) => Some(Ok(URI)),
 
 					Err(Why) => Some(Err(Why)),
@@ -606,12 +851,51 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensions_Reset_Pinned_State_For_All_User_Extensions => {
+				let Pinned = Arguments
+					.first()
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				let mut Fields = serde_json::Map::new();
+
+				Fields.insert("pinned".to_string(), Value::Bool(Pinned));
+
+				let Scanned = &RunTime
+					.Environment
+					.ApplicationState
+					.Extension
+					.ScannedExtensions;
+
+				let mut Updated = 0usize;
+
+				for (Key, Description) in Scanned.GetAll() {
+					if Description.IsBuiltin {
+						continue;
+					}
+
+					let ID = Description
+						.Identifier
+						.get("value")
+						.and_then(Value::as_str)
+						.filter(|Each| !Each.is_empty())
+						.map(str::to_string)
+						.unwrap_or(Key);
+
+					let _ = ExtensionMetadata::Merge(&ID, &Fields);
+
+					Updated += 1;
+				}
+
 				dev_log!(
 					"extensions",
 
-					"{} (no-op, pin state is UI-local)",
+					"{} set pinned={} on {} user extension(s)",
 
-					command
+					command,
+
+					Pinned,
+
+					Updated
 				);
 
 				Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
@@ -756,13 +1040,16 @@ pub(crate) async fn route(
 				);
 
 				// Answer the local envelope the caller sent, overlaid with the
-				// stored metadata; a bare id answers with the merged object.
+				// complete stored metadata; a bare id answers with the merged
+				// object.
 				let Answer = match Arguments.first() {
 					Some(Value::Object(Local)) => {
 						let mut Updated = Local.clone();
 
-						for (Key, Stored) in &Metadata {
-							Updated.insert(Key.clone(), Stored.clone());
+						if let Value::Object(Stored) = &Merged {
+							for (Key, Each) in Stored {
+								Updated.insert(Key.clone(), Each.clone());
+							}
 						}
 
 						Value::Object(Updated)
@@ -814,16 +1101,28 @@ pub(crate) async fn route(
 
 					let Identifier = Id_From_Value(&Extension).unwrap_or_default();
 
+					let Options =
+						Item.get("options").cloned().unwrap_or(Value::Null);
+
+					let ProfileLocation = Options
+						.get("profileLocation")
+						.cloned()
+						.unwrap_or(Value::Null);
+
 					match Install_From_Gallery(&Extension, &ApplicationHandle, &RunTime).await {
 						Ok(Local) => Results.push(json!({
 							"identifier": { "id": Identifier },
-							"source": "gallery",
+							"operation": 2,
+							"profileLocation": ProfileLocation,
+							"source": Extension,
 							"local": Local,
 						})),
 
 						Err(Why) => Results.push(json!({
 							"identifier": { "id": Identifier },
-							"source": "gallery",
+							"operation": 2,
+							"profileLocation": ProfileLocation,
+							"source": Extension,
 							"error": Why,
 						})),
 					}
@@ -869,9 +1168,73 @@ pub(crate) async fn route(
 				}
 			},
 
-			// No profile scopes: the extension is returned unchanged.
+			// Toggle `isApplicationScoped` on the local envelope and remember it
+			// in the metadata store so the next `getInstalled` overlays it.
+			// Built-ins and language packs are always application-scoped and
+			// are returned unchanged.
 			"extensions:toggleApplicationScope" => {
-				Some(Ok(Arguments.first().cloned().unwrap_or(Value::Null)))
+				let Local = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				match Local {
+					Value::Object(mut Fields) => {
+						let IsBuiltin = Fields
+							.get("isBuiltin")
+							.and_then(Value::as_bool)
+							.unwrap_or(false);
+
+						let IsLanguagePack = Fields
+							.get("manifest")
+							.and_then(|Manifest| Manifest.get("contributes"))
+							.and_then(|Contributes| {
+								Contributes.get("localizations")
+							})
+							.and_then(Value::as_array)
+							.is_some_and(|Localizations| {
+								!Localizations.is_empty()
+							});
+
+						if IsBuiltin || IsLanguagePack {
+							return Some(Ok(Value::Object(Fields)));
+						}
+
+						let Current = Fields
+							.get("isApplicationScoped")
+							.and_then(Value::as_bool)
+							.unwrap_or(false);
+
+						let Toggled = !Current;
+
+						Fields.insert(
+							"isApplicationScoped".to_string(),
+							Value::Bool(Toggled),
+						);
+
+						let Updated = Value::Object(Fields);
+
+						if let Some(ID) = Id_From_Value(&Updated) {
+							let mut Metadata = serde_json::Map::new();
+
+							Metadata.insert(
+								"isApplicationScoped".to_string(),
+								Value::Bool(Toggled),
+							);
+
+							let _ = ExtensionMetadata::Merge(&ID, &Metadata);
+						}
+
+						dev_log!(
+							"extensions",
+							"{} toggled isApplicationScoped={} for {}",
+							command,
+							Toggled,
+							Id_From_Value(&Updated).unwrap_or_default()
+						);
+
+						Some(Ok(Updated))
+					},
+
+					Other => Some(Ok(Other)),
+				}
 			},
 
 			// Copies extension directories from one profile location to another

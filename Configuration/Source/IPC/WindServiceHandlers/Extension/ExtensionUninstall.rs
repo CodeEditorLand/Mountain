@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle, Runtime, Args) -> Result<Value, String>`: removes
-//!   the installed extension directory named by `Args[0]` (string or `{ id }`),
-//!   drops its registry entry, bumps the `getInstalled` scan generation,
-//!   notifies Cocoon of the removal, emits `sky://extensions/uninstalled` and
-//!   answers `true`.
+//!   the installed extension directory named by `Args[0]` (a bare string,
+//!   `{ id }`, or an `ILocalExtension` envelope with `identifier.id`, also
+//!   wrapped in `{ extension }`), drops its registry entry, bumps the
+//!   `getInstalled` scan generation, notifies Cocoon of the removal, emits
+//!   `sky://extensions/uninstalled` and answers `true`.
 //! - The directory is read through `ExtensionDescriptionStateDTO::LocationPath`,
 //!   which accepts the canonical `file://` URL string and legacy
 //!   `{ path }`/`{ external }` objects on every platform.
@@ -46,16 +47,11 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
-	let Identifier = match M!(Args
-		|> First
-		|> Texted
-		|> Map(str::to_owned)
-		|> Or_Else(|| M!(Args
-			|> First
-			|> Child("id")
-			|> Texted
-			|> Map(str::to_owned))))
-	{
+	let Identifier = match Args.first().and_then(|Each| {
+		crate::IPC::WindServiceHandlers::Extensions::ExtensionsRouter::Id_From_Value(
+			Each,
+		)
+	}) {
 		Some(Value) => Value,
 
 		None => {

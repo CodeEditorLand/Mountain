@@ -10,9 +10,9 @@
 //! - `CreateSupportEffect<R:Runtime>(&str, Value) ->
 //!   Option<Result<MappedEffect, String>>`: handles the MainThread
 //!   language-feature methods that the `MainThread` domain delegates here:
-//!   `unregister`, the `emit*` events, the file-data resolvers, the
-//!   `provide*`/`prepare*` provider calls and the two registrations without a
-//!   `ProviderType`.
+//!   `unregister`, the `emit*` events, the file-data resolvers and the
+//!   `provide*`/`prepare*` provider calls (including `provideNewSymbolNames`
+//!   and `provideStructuralDiff`).
 //! - `MainThreadRegistration` / `CreateMainThreadRegistration`: the camelCase
 //!   MainThread registration wires (`registerHoverProvider`,
 //!   `registerCompletionsProvider`, ...) map through `MAIN_REGISTRATION` to the
@@ -30,8 +30,9 @@
 //!   selector, ...]`).
 //! - `provide*`/`prepare*` MUST resolve the document URI and position from
 //!   either shape and forward to the matching
-//!   `LanguageFeature::Registry::Trait` call, returning the provider's JSON
-//!   result (`null` when no provider answers).
+//!   `LanguageFeature::Registry::Trait` call (or, for `NewSymbolNames` and
+//!   `StructuralDiff`, the inherent `MountainEnvironment` helper), returning
+//!   the provider's JSON result (`null` when no provider answers).
 //! - `unregister` MUST remove the provider registered under the handle.
 //! - Refuses a wire with no row and no handler with `None` (mechanism: `?` on
 //!   `ProviderOf` and the fall-through arm).
@@ -40,10 +41,10 @@
 //!
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
-//! - The `NewSymbolNames` and `StructuralDiff` registrations have no dedicated
-//!   provider invocation here and are acknowledged with `null`;
-//!   `$provideNewSymbolNames` and `$provideStructuralDiff` are not handled by
-//!   this module.
+//! - `provideNewSymbolNames` and `provideStructuralDiff` dispatch through
+//!   `MountainEnvironment`'s inherent helpers because `Registry::Trait` does
+//!   not declare those two provider kinds; the cancellation token argument of
+//!   the `$provide*` wire is not forwarded.
 //! - The `emit*` events and file-data resolvers have no Mountain backend and
 //!   return `null`.
 
@@ -115,6 +116,10 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	("register_folding_range_provider", ProviderType::Enum::FoldingRange),
 	("register_selection_range_provider", ProviderType::Enum::SelectionRange),
 	("register_semantic_tokens_provider", ProviderType::Enum::SemanticTokens),
+	(
+		"register_document_range_semantic_tokens_provider",
+		ProviderType::Enum::DocumentRangeSemanticTokens,
+	),
 	("register_inlay_hints_provider", ProviderType::Enum::InlayHint),
 	("register_type_hierarchy_provider", ProviderType::Enum::TypeHierarchy),
 	("register_call_hierarchy_provider", ProviderType::Enum::CallHierarchy),
@@ -132,6 +137,14 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 		ProviderType::Enum::EvaluatableExpression,
 	),
 	("register_inline_values_provider", ProviderType::Enum::InlineValues),
+	(
+		"register_new_symbol_names_provider",
+		ProviderType::Enum::NewSymbolNames,
+	),
+	(
+		"register_structural_diff_provider",
+		ProviderType::Enum::StructuralDiff,
+	),
 	// Providers added in VS Code >=1.87 - registration wires the handle into
 	// the ProviderRegistration map so the Language Feature dispatch layer can
 	// proxy back to Cocoon for `$provideXxx` requests.
@@ -182,7 +195,7 @@ pub const MAIN_REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	),
 	(
 		"registerDocumentRangeSemanticTokensProvider",
-		ProviderType::Enum::SemanticTokens,
+		ProviderType::Enum::DocumentRangeSemanticTokens,
 	),
 	(
 		"registerDocumentSemanticTokensProvider",
@@ -208,6 +221,10 @@ pub const MAIN_REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 		ProviderType::Enum::MultiDocumentHighlight,
 	),
 	("registerNavigateTypeSupport", ProviderType::Enum::TypeHierarchy),
+	(
+		"registerNewSymbolNamesProvider",
+		ProviderType::Enum::NewSymbolNames,
+	),
 	("registerOnTypeFormattingSupport", ProviderType::Enum::OnTypeFormatting),
 	("registerPasteEditProvider", ProviderType::Enum::DocumentPasteEdit),
 	(
@@ -218,6 +235,10 @@ pub const MAIN_REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	("registerRenameSupport", ProviderType::Enum::Rename),
 	("registerSelectionRangeProvider", ProviderType::Enum::SelectionRange),
 	("registerSignatureHelpProvider", ProviderType::Enum::SignatureHelp),
+	(
+		"registerStructuralDiffProvider",
+		ProviderType::Enum::StructuralDiff,
+	),
 	("registerTypeDefinitionSupport", ProviderType::Enum::TypeDefinition),
 	("registerTypeHierarchyProvider", ProviderType::Enum::TypeHierarchy),
 ];
@@ -485,8 +506,8 @@ pub fn CreateEffect<R:Runtime>(
 
 /// Builds the effect for a MainThread language-feature support method
 /// (`unregister`, the `emit*` events, the file-data resolvers, the
-/// `provide*`/`prepare*` calls and the two registrations without a
-/// `ProviderType`), or returns `None` when the method has no handler.
+/// `provide*`/`prepare*` calls), or returns `None` when the method has no
+/// handler.
 ///
 /// # Errors
 ///
@@ -521,16 +542,6 @@ pub fn CreateSupportEffect<R:Runtime>(
 					.Extension
 					.ProviderRegistration
 					.UnregisterProvider(Handle);
-
-				Ok(json!(null))
-			})
-		},
-
-		// MainThreadLanguageFeaturesShape provider registrations without a
-		// Registry provider kind: acknowledge so the extension host proceeds.
-		"registerNewSymbolNamesProvider" | "registerStructuralDiffProvider" => {
-			effect!(run_time, {
-				let _ = run_time;
 
 				Ok(json!(null))
 			})
@@ -1142,6 +1153,56 @@ pub fn CreateSupportEffect<R:Runtime>(
 				let Outcome:Result<Option<Value>, _> = run_time
 					.Environment
 					.ProvideInlineValues(URI, Range, Context)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideNewSymbolNames" => {
+			effect!(run_time, {
+				let Some(URI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let Range = ArgOf(&Parameters, 2);
+
+				let TriggerKind = ArgOf(&Parameters, 3);
+
+				let Outcome:Result<Option<Value>, _> = run_time
+					.Environment
+					.ProvideNewSymbolNames(URI, Range, TriggerKind)
+					.await;
+
+				JsonOf(Outcome)
+			})
+		},
+
+		"provideStructuralDiff" => {
+			effect!(run_time, {
+				let Some(OriginalURI) = UrlOf(&ResourceOf(&Parameters)) else {
+					return Ok(Value::Null);
+				};
+
+				let OriginalVersion = ArgOf(&Parameters, 2);
+
+				let Some(ModifiedURI) = UrlOf(&ArgOf(&Parameters, 3)) else {
+					return Ok(Value::Null);
+				};
+
+				let ModifiedVersion = ArgOf(&Parameters, 4);
+
+				let Context = ArgOf(&Parameters, 5);
+
+				let Outcome:Result<Option<Value>, _> = run_time
+					.Environment
+					.ProvideStructuralDiff(
+						OriginalURI,
+						OriginalVersion,
+						ModifiedURI,
+						ModifiedVersion,
+						Context,
+					)
 					.await;
 
 				JsonOf(Outcome)

@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - Suite over `Track::Derive` and its readers against Mountain's real tree:
-//!   asserts the 27-domain dispatch sequence, Shim as the only declining
-//!   domain, the `LanguageFeatures` registration predicate, the 34 provider
+//!   asserts the 29-domain dispatch sequence, Shim as the only declining
+//!   domain, the `LanguageFeatures` registration predicate, the claims-derived
+//!   predicates read from `Generated/EffectClaims.rs`, the 37 provider
 //!   rows in source order, the proven findings, emitted Rust determinism and
 //!   input list, the observation export, upstream capability and codec binding,
 //!   stat realisations, Cocoon delegation surface, reachability, predicate
 //!   forms and exact extraction, plus fixture refusals for declining mismatches
-//!   and malformed registration rows.
+//!   and malformed registration or claim rows.
 //! - `MUST` fail when the tree's dispatch source changes shape without the
 //!   derived model following: counts are asserted with names and order
 //!   (mechanism: `assert_eq!` on derived fields).
@@ -29,14 +30,16 @@
 //!   as lexical candidates, not a proven set difference.
 //!
 //! Test harness: the test functions share `Root`, `Model`, `Scratch`, `Write`,
-//! `Dispatcher`, `Domain`, `Tree`, `TableError`, `Expression` and `Fixture`;
-//! splitting the suite would disturb the tree-wide assertions and fixtures.
+//! `Dispatcher`, `Domain`, `Tree`, `TableError`, `ClaimTable`, `ClaimError`,
+//! `Expression` and `Fixture`; splitting the suite would disturb the tree-wide
+//! assertions and fixtures.
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 
 use crate::Track::{
+	Claims,
 	Derive,
 	Domain,
 	Emit,
@@ -62,17 +65,19 @@ fn Model() -> Record::Struct {
 	}))
 }
 
-/// Asserts 27 domains in order, Shim first, Authentication last, and `Order`
-/// equal to position.
+/// Asserts 29 domains in order, Shim first, SCM after Debug, MainThread last,
+/// and `Order` equal to position.
 #[test]
 fn keeps_the_dispatch_sequence() {
 	let Model = Model();
 
-	assert_eq!(Model.Domain.len(), 27);
+	assert_eq!(Model.Domain.len(), 29);
 
 	assert_eq!(Model.Domain[0].Name, "Shim");
 
-	assert_eq!(Model.Domain[26].Name, "Authentication");
+	assert_eq!(Model.Domain[19].Name, "SCM");
+
+	assert_eq!(Model.Domain[28].Name, "MainThread");
 
 	for Each in &Model.Domain {
 		assert_eq!(
@@ -132,13 +137,13 @@ fn states_the_registration_predicate_as_a_conjunction() {
 	);
 }
 
-/// Asserts 34 provider rows in source order, first Hover, last
+/// Asserts 37 provider rows in source order, first Hover, last
 /// DocumentDropEdit, all realised by `CreateProviderEffect`.
 #[test]
-fn derives_all_thirty_four_registrations_in_source_order() {
+fn derives_all_thirty_seven_registrations_in_source_order() {
 	let Model = Model();
 
-	assert_eq!(Model.Provider.len(), 34);
+	assert_eq!(Model.Provider.len(), 37);
 
 	assert_eq!(Model.Provider[0].Wire, "register_hover_provider");
 
@@ -148,9 +153,9 @@ fn derives_all_thirty_four_registrations_in_source_order() {
 
 	assert_eq!(Model.Provider[1].Provider, "Completion");
 
-	assert_eq!(Model.Provider[33].Wire, "register_document_drop_edit_provider");
+	assert_eq!(Model.Provider[36].Wire, "register_document_drop_edit_provider");
 
-	assert_eq!(Model.Provider[33].Provider, "DocumentDropEdit");
+	assert_eq!(Model.Provider[36].Provider, "DocumentDropEdit");
 
 	for Each in &Model.Provider {
 		assert_eq!(Each.Realization, "CreateProviderEffect");
@@ -170,20 +175,42 @@ fn reports_the_findings_it_can_prove() {
 			.any(|Each| Each.Domain == Domain && Each.Subject == Subject)
 	};
 
-	// FileSystem claims three folded aliases and has no arm for them.
-	assert!(Named("FileSystem", "openDocument"));
+	// FileSystem's claims now include the three folded aliases and every one
+	// of them has a handler arm; the former `Unimplemented` findings are gone.
+	assert!(!Named("FileSystem", "openDocument"));
 
-	assert!(Named("FileSystem", "readFile"));
+	assert!(!Named("FileSystem", "readFile"));
 
-	assert!(Named("FileSystem", "stat"));
+	assert!(!Named("FileSystem", "stat"));
 
 	// FileWatcher's five claims (`Watch`, `Unwatch`, `WatchStatus`,
 	// `Register`, `Unregister`) are all handled by the domain; repairing the
 	// former three-method gap removed its `Unimplemented` findings.
 	assert!(!Named("FileWatcher", "FileWatcher.Watch"));
 
-	// Workspace implements a method its predicate does not claim.
-	assert!(Named("Workspace", "window.revealRange"));
+	// Workspace's predicate now claims `window.revealRange`, so its handler is
+	// no longer unclaimed.
+	assert!(!Named("Workspace", "window.revealRange"));
+
+	// Handlers whose names no claims-table predicate accepts remain the
+	// `Unclaimed` findings.
+	assert!(Named("Terminal", "setEnvironmentVariableCollection"));
+
+	assert!(Named("StatusBar", "setStatusBarText"));
+
+	assert!(Named("WindowUI", "dispose"));
+
+	assert!(Named("WindowUI", "show"));
+
+	assert!(Named("SCM", "git.openChange"));
+
+	assert!(Named("SCM", "git.openFile"));
+
+	// The two language-feature support methods MainThread now answers are not
+	// in the generated claims table yet, so they are reported as unclaimed.
+	assert!(Named("MainThread", "provideNewSymbolNames"));
+
+	assert!(Named("MainThread", "provideStructuralDiff"));
 
 	for Each in &Model.Finding {
 		assert!(
@@ -239,7 +266,7 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 }
 
 /// Asserts emitted Rust contains the chosen wires and `pub fn Provider(` and
-/// the model still has 34 rows.
+/// the model still has 37 rows.
 #[test]
 fn emits_valid_rust_with_every_registration() {
 	let Text = match Emit::Fn(&Root()) {
@@ -259,9 +286,9 @@ fn emits_valid_rust_with_every_registration() {
 	assert!(Text.contains("pub fn Provider("));
 
 	// Every row is emitted; the table itself is asserted by
-	// `derives_all_thirty_four_registrations_in_source_order`. Counting the
+	// `derives_all_thirty_seven_registrations_in_source_order`. Counting the
 	// enum path here would also count the special bodies, which mention it.
-	assert_eq!(Model().Provider.len(), 34);
+	assert_eq!(Model().Provider.len(), 37);
 }
 
 /// Asserts two emissions produce the same text and input list, and the input
@@ -280,6 +307,7 @@ fn reproduces_identically_on_unchanged_input() {
 	// stale model after a change to one of them.
 	for Each in [
 		"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
+		"Configuration/Source/Generated/EffectClaims.rs",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/\
 		 LanguageFeatures.rs",
 		"Configuration/Source/RPC/CocoonService.rs",
@@ -370,6 +398,10 @@ const REGISTRATION_MODULE:&str = "pub fn Matches(MethodName:&str) -> bool {\n	\
 	 REGISTRATION:&[(&str, ProviderType::Enum)] = \
 	 &[(\"register_hover_provider\", ProviderType::Enum::Hover)];\n";
 
+/// The minimal effect-claim table a fixture tree needs to derive.
+const CLAIMS_MODULE:&str = "pub const Rows:&[(&str, &str, &str)] = \
+	 &[(\"Shim\", \"*\", \"Gate\")];\n";
+
 /// Build one fixture tree.
 fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	let Root = Scratch(Name);
@@ -387,6 +419,11 @@ fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	Write(&Base.join("Shim.rs"), &Domain(Declining));
 
 	Write(&Base.join("LanguageFeatures.rs"), REGISTRATION_MODULE);
+
+	Write(
+		&Root.join("Configuration/Source/Generated/EffectClaims.rs"),
+		CLAIMS_MODULE,
+	);
 
 	Root
 }
@@ -511,6 +548,139 @@ fn reads_a_table_in_source_order() {
 	assert_eq!(Rows[0].Wire, "b");
 
 	assert_eq!(Rows[1].Provider, "Hover");
+}
+
+/// Parses one claim table.
+fn ClaimTable(Source:&str) -> Claims::Table {
+	let File = syn::parse_file(Source).expect("the fixture must parse");
+
+	Claims::Fn(&File).expect("the claim table must read")
+}
+
+/// Asserts claim rows group by domain in source order.
+#[test]
+fn reads_the_effect_claim_table() {
+	let Table = ClaimTable(
+		"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"one\", \"Exact\"), \
+		 (\"A\", \"pre\", \"Prefix\"), (\"B\", \"suf\", \"Suffix\"), \
+		 (\"B\", \"*\", \"Gate\")];",
+	);
+
+	assert_eq!(
+		Table.get("A").unwrap(),
+		&vec![
+			("one".to_string(), "Exact".to_string()),
+			("pre".to_string(), "Prefix".to_string()),
+		]
+	);
+
+	assert_eq!(
+		Table.get("B").unwrap(),
+		&vec![
+			("suf".to_string(), "Suffix".to_string()),
+			("*".to_string(), "Gate".to_string()),
+		]
+	);
+}
+
+/// Returns the refusal for one malformed claim table.
+fn ClaimError(Source:&str) -> String {
+	let File = syn::parse_file(Source).expect("the fixture must parse");
+
+	match Claims::Fn(&File) {
+		Ok(_) => panic!("the claim reader must refuse this fixture"),
+
+		Err(Each) => Each,
+	}
+}
+
+/// Asserts malformed claim rows, unknown kinds, duplicates and a missing table
+/// are refused.
+#[test]
+fn refuses_an_unreadable_claim_row() {
+	assert!(
+		ClaimError(
+			"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"m\", \
+			 \"Bogus\")];"
+		)
+		.contains("unknown claim kind")
+	);
+
+	assert!(
+		ClaimError(
+			"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"m\", \
+			 \"Exact\"), (\"A\", \"m\", \"Exact\")];"
+		)
+		.contains("duplicate claim row")
+	);
+
+	assert!(
+		ClaimError(
+			"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"m\")];"
+		)
+		.contains("not a triple")
+	);
+
+	assert!(
+		ClaimError("pub fn Matches() {}").contains("no `Rows` claim table")
+	);
+}
+
+/// Asserts `EffectClaims::Claims` becomes `Any` of the domain's exact claims,
+/// `EffectClaims::Matches` reads every claim kind, and a `Gate` claim is
+/// unreadable rather than a wildcard.
+#[test]
+fn reads_effect_claim_calls_through_the_table() {
+	let Table = ClaimTable(
+		"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"one\", \"Exact\"), \
+		 (\"A\", \"two\", \"Exact\"), (\"B\", \"pre\", \"Prefix\"), \
+		 (\"B\", \"suf\", \"Suffix\"), (\"B\", \"exact\", \"Exact\"), \
+		 (\"C\", \"*\", \"Gate\")];",
+	);
+
+	assert_eq!(
+		Forms::With(
+			&Expression(
+				r#"crate::EffectClaims::Claims("A").contains(&MethodName)"#
+			),
+			&Table,
+		),
+		Predicate::Enum::Any(vec![
+			Predicate::Enum::Exact("one".to_string()),
+			Predicate::Enum::Exact("two".to_string()),
+		])
+	);
+
+	assert_eq!(
+		Forms::With(
+			&Expression(r#"crate::EffectClaims::Matches("B", MethodName)"#),
+			&Table,
+		),
+		Predicate::Enum::Any(vec![
+			Predicate::Enum::Prefix("pre".to_string()),
+			Predicate::Enum::Suffix("suf".to_string()),
+			Predicate::Enum::Exact("exact".to_string()),
+		])
+	);
+
+	// `Claims` is the exact-method lookup; the prefix row is not part of it.
+	assert_eq!(
+		Forms::With(
+			&Expression(
+				r#"crate::EffectClaims::Claims("B").contains(&MethodName)"#
+			),
+			&Table,
+		),
+		Predicate::Enum::Any(vec![Predicate::Enum::Exact("exact".to_string())])
+	);
+
+	assert!(matches!(
+		Forms::With(
+			&Expression(r#"crate::EffectClaims::Matches("C", MethodName)"#),
+			&Table,
+		),
+		Predicate::Enum::Unsupported(_)
+	));
 }
 
 /// Asserts four stat realisations with distinct link policies, authority
@@ -725,7 +895,7 @@ fn a_prefix_rejects_a_name_it_does_not_cover() {
 	assert!(!Enumeration::Fn(&Form));
 }
 
-/// Asserts `LanguageFeatures` lists 34 operations and no unclaimed handler.
+/// Asserts `LanguageFeatures` lists 37 operations and no unclaimed handler.
 #[test]
 fn reads_the_registration_table_as_the_declared_operations() {
 	let Model = Model();
@@ -738,7 +908,7 @@ fn reads_the_registration_table_as_the_declared_operations() {
 
 	// The table is the declaration; an absent match is not a missing
 	// implementation.
-	assert_eq!(LanguageFeatures.Operation.len(), 34);
+	assert_eq!(LanguageFeatures.Operation.len(), 37);
 
 	assert!(LanguageFeatures.Unclaimed.is_empty());
 }
@@ -858,9 +1028,9 @@ fn publishes_the_observation() {
 
 	assert_eq!(Value["Input"].as_array().unwrap().len(), Model.Input.len());
 
-	assert_eq!(Value["Domain"].as_array().unwrap().len(), 27);
+	assert_eq!(Value["Domain"].as_array().unwrap().len(), 29);
 
-	assert_eq!(Value["Binding"].as_array().unwrap().len(), 34 + 120);
+	assert_eq!(Value["Binding"].as_array().unwrap().len(), 37 + 120);
 
 	// Every input carries a content digest, so a consumer can tell whether the
 	// observation still describes the tree it was taken from.
@@ -880,7 +1050,7 @@ fn publishes_the_observation() {
 	);
 }
 
-/// Asserts capability lookup resolves the 34 wires against the pinned Editor,
+/// Asserts capability lookup resolves the 37 wires against the pinned Editor,
 /// or skips when absent.
 #[test]
 fn resolves_the_upstream_identity_of_each_registration() {
@@ -901,7 +1071,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 		},
 	};
 
-	assert_eq!(Rows.len(), 34);
+	assert_eq!(Rows.len(), 37);
 
 	let Find = |Kind:&str| {
 		Rows.iter()
@@ -929,7 +1099,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 
 	assert!(
 		Resolved >= 30,
-		"only {Resolved} of 34 resolved to an upstream API"
+		"only {Resolved} of 37 resolved to an upstream API"
 	);
 }
 
@@ -1109,7 +1279,7 @@ fn derives_the_file_type_contract() {
 	assert_eq!(Rows.len(), 4);
 }
 
-/// Asserts the literal inventory finds 34 registration wires and every row has
+/// Asserts the literal inventory finds 37 registration wires and every row has
 /// an owner and line.
 #[test]
 fn inventories_the_static_values_of_a_file() {
@@ -1132,7 +1302,7 @@ fn inventories_the_static_values_of_a_file() {
 					&& Each.Value.ends_with("_provider")
 			})
 			.count(),
-		34
+		37
 	);
 
 	assert!(

@@ -38,7 +38,10 @@
 //!   they are not retained for replay.
 //! - Quick-diff, history-provider and artifact-provider data callbacks to the
 //!   extension host (`$provideOriginalResource`, `$provideHistoryItems`,
-//!   `$provideArtifacts`, `$validateInput`) are not invoked from here.
+//!   `$provideArtifacts`, `$validateInput`) are not invoked from here; Sky's
+//!   SCM shim calls them through Cocoon's `cocoon:request` reverse routes
+//!   (`scm.provideOriginalResource`, `scm.provideHistoryItems`,
+//!   `scm.provideArtifacts`, `scm.validateInput`).
 
 /// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
 /// starts with `$scm:`.

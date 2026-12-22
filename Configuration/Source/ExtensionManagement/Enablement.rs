@@ -4,13 +4,19 @@
 //!
 //! - `Disabled(<Environment>) -> Vec<String>`: reads the global and workspace
 //!   memento at the generated `DisabledExtensionsStoragePath` key and returns
-//!   lowercased, sorted, deduplicated ids.
+//!   lowercased, sorted, deduplicated ids. Workspace-level overrides stored at
+//!   `EnabledExtensionsStoragePath` are subtracted, so an extension disabled
+//!   globally but re-enabled in the workspace is not reported disabled.
 //! - `IsDisabled(<Environment>, <ID>) -> bool`: case-insensitive membership in
 //!   `Disabled`.
 //! - `Parse(<Value>) -> Vec<String>`: parses a JSON string, array of `{id}` or
 //!   array of strings into lowercased, sorted, deduplicated ids.
-//! - `SetDisabled(<Environment>, <IDs>)`: writes `[{id}]` JSON under the
-//!   storage key to the global memento and the storage provider.
+//! - `SetDisabled(<Environment>, <IDs>)`: normalises the ids (lowercase,
+//!   sorted, deduplicated) and writes `[{id}]` JSON under the storage key to
+//!   the global memento and the storage provider.
+//! - `SetDisabledScoped(<Environment>, <IDs>, <Workspace>)`: the same write for
+//!   either the global scope (`Workspace = false`) or the workspace memento
+//!   and workspace storage provider (`Workspace = true`).
 //! - `Remember(<Environment>)`: records the current disabled set as the host's
 //!   last-applied state.
 //! - `Sync(<Environment>)`: diffs the current set against the recorded set and
@@ -23,7 +29,8 @@
 //!
 //! ## Limits
 //!
-//! - `SetDisabled` ignores storage-provider errors and does not call `Sync`.
+//! - `SetDisabled` logs storage-provider errors and does not call `Sync`; the
+//!   `extensions:setDisabled` router calls `Sync` after the write.
 //! - `Sync` records the current set and returns without sending when no prior
 //!   `Remember` has run.
 //! - `Applied` is a process-wide static and tracks only one environment state.
@@ -41,7 +48,7 @@ use Common::{
 };
 use serde_json::{Value, json};
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// The disabled set the extension host was last given.
 static Applied:Mutex<Option<Vec<String>>> = Mutex::new(None);
@@ -63,6 +70,23 @@ pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
 
 			None => {},
 		}
+	}
+
+	// A workspace can re-enable an extension that is disabled globally
+	// (`extensionsIdentifiers/enabled` in workspace storage). The effective
+	// disabled set Cocoon must honour subtracts those overrides.
+	let mut Enabled:Vec<String> = Vec::new();
+
+	if let Some(Each) = Environment
+		.ApplicationState
+		.Configuration
+		.GetWorkSpaceMementoValue(crate::Constants::EnabledExtensionsStoragePath)
+	{
+		collect(&Each, &mut Enabled);
+	}
+
+	if !Enabled.is_empty() {
+		Out.retain(|ID| !Enabled.iter().any(|Each| Each == ID));
 	}
 
 	Out.sort();
@@ -95,27 +119,73 @@ pub fn Parse(Value:&Value) -> Vec<String> {
 /// Persist the disabled list under the storage key and update the global
 /// memento and storage provider.
 pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
-	let Serialized =
-		json!(IDs.iter().map(|ID| json!({ "id": ID })).collect::<Vec<_>>());
+	SetDisabledScoped(Environment, IDs, false).await;
+}
+
+/// Persist the disabled list for one scope: `Workspace = false` writes the
+/// global memento and global storage provider; `Workspace = true` writes the
+/// workspace memento and workspace storage provider.
+pub async fn SetDisabledScoped(
+	Environment:&MountainEnvironment,
+	IDs:&[String],
+	Workspace:bool,
+) {
+	let mut Normalized:Vec<String> =
+		IDs.iter().map(|ID| ID.to_lowercase()).collect();
+
+	Normalized.sort();
+
+	Normalized.dedup();
+
+	let Serialized = json!(Normalized
+		.iter()
+		.map(|ID| json!({ "id": ID }))
+		.collect::<Vec<_>>());
 
 	let Text =
 		serde_json::to_string(&Serialized).unwrap_or_else(|_| "[]".to_string());
 
-	Environment.ApplicationState.Configuration.SetGlobalMementoValue(
-		crate::Constants::DisabledExtensionsStoragePath.to_string(),
-		Value::String(Text.clone()),
-	);
+	match Workspace {
+		true => {
+			Environment
+				.ApplicationState
+				.Configuration
+				.SetWorkSpaceMementoValue(
+					crate::Constants::DisabledExtensionsStoragePath.to_string(),
+					Value::String(Text.clone()),
+				);
+		},
+
+		false => {
+			Environment
+				.ApplicationState
+				.Configuration
+				.SetGlobalMementoValue(
+					crate::Constants::DisabledExtensionsStoragePath.to_string(),
+					Value::String(Text.clone()),
+				);
+		},
+	}
 
 	let Provider:std::sync::Arc<dyn Storage::Provider::Trait> =
 		Environment.Require();
 
-	let _ = Provider
+	if let Err(Error) = Provider
 		.UpdateStorageValue(
-			true,
+			!Workspace,
 			crate::Constants::DisabledExtensionsStoragePath.to_string(),
 			Some(Value::String(Text)),
 		)
-		.await;
+		.await
+	{
+		dev_log!(
+			"extensions",
+			"warn: [Enablement] failed to persist disabled extensions \
+			 (workspace={}): {}",
+			Workspace,
+			Error
+		);
+	}
 }
 
 /// Record the disabled set the boot path already applied to Cocoon's init

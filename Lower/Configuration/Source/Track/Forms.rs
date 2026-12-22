@@ -27,8 +27,8 @@
 //! - A comparison other than `==`, a method call other than `starts_with` or
 //!   `ends_with` on `MethodName` (or `contains` on an `EffectClaims::Claims`
 //!   receiver), and any other operator are `Unsupported`.
-//! - `Fn` reads with an empty claim table, so a claims call without `With` is
-//!   `Unsupported`; only `Matches` supplies the real table.
+//! - `Fn` reads with an empty claim table, so a claims call without `With`
+//!   accepts no method; only `Matches` supplies the real table.
 //!
 //! Implementation detail: `MatchForms`, `Body`, `IsMethod`, `Literal`,
 //! `Render`, `ClaimForm`, `ClaimDomain`, `ClaimDomainCall`, `IsEffectClaims`
@@ -215,7 +215,7 @@ fn ClaimDomain(Expression:&syn::Expr, Name:&str) -> Option<String> {
 		return None;
 	};
 
-	if Each.method != Name || Each.args.len() != 1 {
+	if Each.method.to_string() != Name || Each.args.len() != 1 {
 		return None;
 	}
 

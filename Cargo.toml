@@ -225,10 +225,19 @@ sysinfo = { workspace = true }
 # a build that cannot start.
 tauri = { workspace = true, features = [
 	"compression",
-	# Embed frontendDist assets and serve them through the custom protocol.
-	# The Tauri CLI would add this feature for `tauri build`, but workspace
-	# inheritance prevents it from rewriting the list; Mountain has no devUrl,
-	# so the asset protocol is always the right mode.
+	# Platform defaults dropped by `default-features = false`: Windows visual
+	# styles for native controls (`common-controls-v6`) and the Linux tray /
+	# dbus integration (`x11`, `dbus`).
+	"common-controls-v6",
+	"dbus",
+	"x11",
+	# Keep `custom-protocol` compiled in for every profile: `tauri_build::is_dev()`
+	# is derived from this feature, and `Configuration/Build.rs` skips
+	# `tauri_build::build()` when `is_dev()` holds - which would leave
+	# `generate_context!` without the `acl-manifests.json` that resolves the
+	# capability permissions. Debug windows still load `build.devUrl`
+	# (`WindowBuild` publishes it as `Route::Dev_URL`); Maintain Build passes
+	# the per-host `frontendDist` through `--config`.
 	"custom-protocol",
 	"devtools",
 	"image-png",

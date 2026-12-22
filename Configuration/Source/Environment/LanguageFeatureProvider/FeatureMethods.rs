@@ -6,6 +6,8 @@
 //!   Result<Option<Value>, Error_Common::Enum>` and its sibling
 //!   `Provide*`/`Prepare*` delegators: forward to the same-named child module's
 //!   `Fn` and return its result unchanged.
+//! - `ProvideNewSymbolNames` and `ProvideStructuralDiff` delegate the two
+//!   provider kinds the `Registry::Trait` contract does not declare.
 //! - `MUST` propagate child errors as `Error_Common::Enum`.
 //!
 //! ## Limits
@@ -13,8 +15,8 @@
 //! - The child modules own each operation; the delegators add no validation,
 //!   fallback or error mapping.
 //!
-//! Cohesive mechanism: the delegators forward the Registry::Trait surface to
-//! one child module per operation.
+//! Cohesive mechanism: the delegators forward the Registry::Trait surface (plus
+//! the two auxiliary provider kinds) to one child module per operation.
 
 /// Invokes a registered language provider over reverse-RPC.
 pub mod InvokeProvider;
@@ -49,8 +51,14 @@ pub mod ProvideCodeLenses;
 /// Computes completion items at a position.
 pub mod ProvideCompletions;
 
+/// Provides declaration locations at a position.
+pub mod ProvideDeclaration;
+
 /// Resolves definition locations at a position.
 pub mod ProvideDefinition;
+
+/// Provides color information for a document.
+pub mod ProvideDocumentColors;
 
 /// Computes whole-document formatting edits.
 pub mod ProvideDocumentFormattingEdits;
@@ -64,8 +72,14 @@ pub mod ProvideDocumentLinks;
 /// Computes range formatting edits.
 pub mod ProvideDocumentRangeFormattingEdits;
 
+/// Provides range semantic tokens for a document.
+pub mod ProvideDocumentRangeSemanticTokens;
+
 /// Lists document symbols (outline).
 pub mod ProvideDocumentSymbols;
+
+/// Provides the evaluatable expression at a position.
+pub mod ProvideEvaluatableExpression;
 
 /// Computes file decoration for a resource URI.
 pub mod ProvideFileDecoration;
@@ -76,14 +90,23 @@ pub mod ProvideFoldingRanges;
 /// Computes hover information at a position.
 pub mod ProvideHover;
 
+/// Provides implementation locations at a position.
+pub mod ProvideImplementation;
+
 /// Computes inlay hints for a range.
 pub mod ProvideInlayHints;
 
 /// Computes inline completion items at a position.
 pub mod ProvideInlineCompletionItems;
 
+/// Provides inline values for a viewport range.
+pub mod ProvideInlineValues;
+
 /// Computes linked editing ranges at a position.
 pub mod ProvideLinkedEditingRanges;
+
+/// Provides new symbol names for a range.
+pub mod ProvideNewSymbolNames;
 
 /// Computes on-type formatting edits.
 pub mod ProvideOnTypeFormattingEdits;
@@ -102,6 +125,12 @@ pub mod ProvideSemanticTokensFull;
 
 /// Computes signature help at a position.
 pub mod ProvideSignatureHelp;
+
+/// Provides a structural diff between two documents.
+pub mod ProvideStructuralDiff;
+
+/// Provides type-definition locations at a position.
+pub mod ProvideTypeDefinition;
 
 /// Lists subtypes for a type hierarchy item.
 pub mod ProvideTypeHierarchySubtypes;
@@ -187,6 +216,39 @@ pub(super) async fn ProvideDefinition(
 	ProvideDefinition::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Provides type-definition locations at a position.
+pub(super) async fn ProvideTypeDefinition(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	position_dto:Position::Struct,
+) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+	ProvideTypeDefinition::Fn(Environment, document_uri, position_dto).await
+}
+
+/// Provides implementation locations at a position.
+pub(super) async fn ProvideImplementation(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	position_dto:Position::Struct,
+) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+	ProvideImplementation::Fn(Environment, document_uri, position_dto).await
+}
+
+/// Provides declaration locations at a position.
+pub(super) async fn ProvideDeclaration(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	position_dto:Position::Struct,
+) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+	ProvideDeclaration::Fn(Environment, document_uri, position_dto).await
+}
+
 /// Computes whole-document formatting edits.
 pub(super) async fn ProvideDocumentFormattingEdits(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -217,6 +279,15 @@ pub(super) async fn ProvideDocumentLinks(
 	document_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
 	ProvideDocumentLinks::Fn(Environment, document_uri).await
+}
+
+/// Provides color information for a document.
+pub(super) async fn ProvideDocumentColors(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideDocumentColors::Fn(Environment, document_uri).await
 }
 
 /// Computes range formatting edits.
@@ -354,6 +425,44 @@ pub(super) async fn ProvideSemanticTokensFull(
 	ProvideSemanticTokensFull::Fn(Environment, document_uri).await
 }
 
+/// Provides range semantic tokens for a document.
+pub(super) async fn ProvideDocumentRangeSemanticTokens(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	range_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideDocumentRangeSemanticTokens::Fn(Environment, document_uri, range_dto)
+		.await
+}
+
+/// Provides the evaluatable expression at a position.
+pub(super) async fn ProvideEvaluatableExpression(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideEvaluatableExpression::Fn(Environment, document_uri, position_dto)
+		.await
+}
+
+/// Provides inline values for a viewport range.
+pub(super) async fn ProvideInlineValues(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	range_dto:Value,
+
+	context_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideInlineValues::Fn(Environment, document_uri, range_dto, context_dto)
+		.await
+}
+
 /// Computes inlay hints for a range.
 pub(super) async fn ProvideInlayHints(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -480,6 +589,50 @@ pub(super) async fn ProvideInlineCompletionItems(
 		Environment,
 		document_uri,
 		position_dto,
+		context_dto,
+	)
+	.await
+}
+
+/// Provides new symbol names for a range.
+pub(super) async fn ProvideNewSymbolNames(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	range_dto:Value,
+
+	trigger_kind_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideNewSymbolNames::Fn(
+		Environment,
+		document_uri,
+		range_dto,
+		trigger_kind_dto,
+	)
+	.await
+}
+
+/// Provides a structural diff between two documents.
+pub(super) async fn ProvideStructuralDiff(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	original_uri:Url,
+
+	original_version_dto:Value,
+
+	modified_uri:Url,
+
+	modified_version_dto:Value,
+
+	context_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideStructuralDiff::Fn(
+		Environment,
+		original_uri,
+		original_version_dto,
+		modified_uri,
+		modified_version_dto,
 		context_dto,
 	)
 	.await

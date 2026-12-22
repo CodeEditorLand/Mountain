@@ -4,9 +4,12 @@
 //!
 //! - `Fn(Service, Request<GenericNotificationMsg>) -> Result<Response<Empty>,
 //!   Status>`: routes a legacy `send_mountain_notification` method:
-//!   `register_*` names go to `LanguageProviders::Dispatch::Fn`; 18 method keys
-//!   resolve through the `SkyEmitHandlers` table to 16 sky-emit handlers; the
-//!   remaining arms handle `registerCommand`, `unregisterCommand`,
+//!   `register_*` names go to `LanguageProviders::Dispatch::Fn`; 38 method keys
+//!   resolve through the `SkyEmitHandlers` table to 26 distinct sky-emit
+//!   handlers; `statusBar.*`, `debug.*`, `webview.*` and `tests.*` families
+//!   resolve by prefix to `StatusBarLifecycle`, `DebugLifecycle`,
+//!   `WebviewLifecycle` and `TestsLifecycle` (30 sky-emit handlers in total);
+//!   the remaining arms handle `registerCommand`, `unregisterCommand`,
 //!   `storeSecret`, `deleteSecret` and `writeFile`.
 //! - `MUST` route every method starting with `register_` through
 //!   `LanguageProviders::Dispatch::Fn` and return `Empty` without falling
@@ -25,6 +28,8 @@
 //! - Does not accept base64 text for `writeFile` content: only a JSON byte
 //!   array is decoded, and a missing or invalid value becomes empty.
 //! - Does not report malformed parameter JSON as an error.
+//! - Does not emit a channel for an unknown `statusBar.*`, `debug.*`,
+//!   `webview.*` or `tests.*` suffix: the family handlers log and ignore it.
 //!
 //! Implementation detail: `SkyEmitHandler` and `SkyEmitHandlers` are used by
 //! `Fn` alone, so they live here rather than at their own addresses.
@@ -94,6 +99,68 @@ static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 				"set_language_configuration",
 				SkyEmit::SetLanguageConfiguration::Fn as SkyEmitHandler,
 			),
+			("tree.refresh", SkyEmit::TreeRefresh::Fn as SkyEmitHandler),
+			("markers.change", SkyEmit::MarkersChange::Fn as SkyEmitHandler),
+			(
+				"language.markers.change",
+				SkyEmit::MarkersChange::Fn as SkyEmitHandler,
+			),
+			(
+				"window.showMessage",
+				SkyEmit::WindowShowMessage::Fn as SkyEmitHandler,
+			),
+			("task.completed", SkyEmit::TaskCompleted::Fn as SkyEmitHandler),
+			("tasks.completed", SkyEmit::TaskCompleted::Fn as SkyEmitHandler),
+			(
+				"languageClient.status",
+				SkyEmit::LanguageServerStatus::Fn as SkyEmitHandler,
+			),
+			(
+				"languageServer.status",
+				SkyEmit::LanguageServerStatus::Fn as SkyEmitHandler,
+			),
+			(
+				"security.incident",
+				SkyEmit::SecurityIncident::Fn as SkyEmitHandler,
+			),
+			("output.replace", SkyEmit::OutputReplace::Fn as SkyEmitHandler),
+			(
+				"outputChannel.create",
+				SkyEmit::OutputCreate::Fn as SkyEmitHandler,
+			),
+			(
+				"outputChannel.append",
+				SkyEmit::OutputAppend::Fn as SkyEmitHandler,
+			),
+			(
+				"outputChannel.appendLine",
+				SkyEmit::OutputAppendLine::Fn as SkyEmitHandler,
+			),
+			(
+				"outputChannel.clear",
+				SkyEmit::OutputClear::Fn as SkyEmitHandler,
+			),
+			(
+				"outputChannel.replace",
+				SkyEmit::OutputReplace::Fn as SkyEmitHandler,
+			),
+			(
+				"outputChannel.show",
+				SkyEmit::OutputShow::Fn as SkyEmitHandler,
+			),
+			(
+				"outputChannel.dispose",
+				SkyEmit::OutputDispose::Fn as SkyEmitHandler,
+			),
+			(
+				"statusBar.message",
+				SkyEmit::StatusBarMessage::Fn as SkyEmitHandler,
+			),
+			(
+				"progress.report",
+				SkyEmit::ProgressReport::Fn as SkyEmitHandler,
+			),
+			("progress.end", SkyEmit::ProgressEnd::Fn as SkyEmitHandler),
 		])
 	});
 
@@ -147,6 +214,35 @@ pub async fn Fn(
 		},
 
 		None => {},
+	}
+
+	// ---- Family handlers keyed by a dotted prefix ----
+	// The table above keeps the exact aliases (`statusBar.setText`,
+	// `statusBar.dispose`, `webview.postMessage`, `webview.dispose`); every
+	// other method in these families resolves by suffix so a new notification
+	// spelling reaches the same Sky channel without a table row.
+	if Method.starts_with("statusBar.") {
+		SkyEmit::StatusBarLifecycle::Fn(Method, Params, &Service.Environment);
+
+		return Ok(Response::new(Empty {}));
+	}
+
+	if Method.starts_with("debug.") {
+		SkyEmit::DebugLifecycle::Fn(Method, Params, &Service.Environment);
+
+		return Ok(Response::new(Empty {}));
+	}
+
+	if Method.starts_with("webview.") {
+		SkyEmit::WebviewLifecycle::Fn(Method, Params, &Service.Environment);
+
+		return Ok(Response::new(Empty {}));
+	}
+
+	if Method.starts_with("tests.") {
+		SkyEmit::TestsLifecycle::Fn(Method, Params, &Service.Environment);
+
+		return Ok(Response::new(Empty {}));
 	}
 
 	match Method {

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Params, Environment)`: reads `itemId` from `Params` (defaulting to the
+//! - `Fn(Params, Environment)`: reads `id` (falling back to `itemId`, then the
 //!   empty string) and emits `sky://statusbar/dispose` to window `main` with `{
 //!   "id": <ItemID> }`.
-//! - `MUST` emit the event even when `itemId` is missing, defaulting `id` to
-//!   the empty string (mechanism: `Texted` + `Or("")`).
+//! - `MUST` emit the event even when `id`/`itemId` is missing, defaulting `id`
+//!   to the empty string (mechanism: `Texted` + `Or("")`).
 //!
 //! ## Limits
 //!
@@ -23,6 +23,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://statusbar/dispose",
-		json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic) }),
+		json!({ "id": M!(Params |> Key("id") |> Texted |> Or_Else(|| M!(Params |> Key("itemId") |> Texted)) |> Or("") |> Genic) }),
 	);
 }

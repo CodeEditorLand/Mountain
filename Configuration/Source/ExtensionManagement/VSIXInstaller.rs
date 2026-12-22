@@ -5,9 +5,11 @@
 //! - `InstallVSIX(<VSIXPath>, <InstallRoot>) -> Result<InstallOutcome,
 //!   InstallError>`: reads `extension/package.json` facts, installs the
 //!   `extension/` payload under `<InstallRoot>/<publisher>.<name>-<version>`,
-//!   reuses a valid existing install (healing executable bits) or wipes an
-//!   unreadable one and re-extracts, sets `IsBuiltin = false`, and returns the
-//!   outcome.
+//!   reuses a valid existing install (healing executable bits) or replaces an
+//!   unreadable one, sets `IsBuiltin = false`, and returns the outcome.
+//!   Extraction goes to a sibling staging directory and is swapped into place
+//!   only after the staged manifest parses; a failed extraction, manifest or
+//!   swap leaves the previous install intact (mechanism: staging + rename).
 //! - `UninstallExtension(<InstallDir>) -> Result<(), InstallError>`:
 //!   recursively deletes the install directory; `Ok` when already absent.
 //! - `ReadFullManifest(<VSIXPath>) -> Result<Value, InstallError>`: reads and
@@ -17,7 +19,8 @@
 //!   `node_modules`; errors are swallowed.
 //! - Refuses a missing source with `InstallError::SourceMissing`, archive,
 //!   manifest or field failures with `ArchiveRead`/`ManifestMissing`/
-//!   `ManifestFieldMissing`, IO failures with `FilesystemIO` (mechanism:
+//!   `ManifestFieldMissing`, an unsafe publisher/name/version field with
+//!   `ManifestFieldInvalid`, IO failures with `FilesystemIO` (mechanism:
 //!   `Result`/`map_err`), and zip-slip entries with `ArchiveRead`.
 //!
 //! ## Limits
@@ -26,12 +29,17 @@
 //!   placeholders in the manifest.
 //! - An existing install whose manifest parses is returned as-is without
 //!   comparing VSIX contents.
+//! - A crash between the staging rename and the backup cleanup can leave a
+//!   hidden `.<publisher>.<name>-<version>.backup-*` directory under the
+//!   install root; the next install does not sweep it.
 //! - `HealExecutableBits` is Unix-only and best-effort.
 
 use std::{
 	fs::{self, File},
 	io::{self, Read},
 	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
 };
 
 use serde_json::Value;
@@ -92,9 +100,62 @@ pub enum InstallError {
 	#[error("VSIX manifest missing required field '{0}'")]
 	ManifestFieldMissing(&'static str),
 
+	/// A manifest field contains an empty, dot-only, separator-bearing or
+	/// reserved value that must not become part of the install path.
+	#[error("VSIX manifest field '{0}' is invalid")]
+	ManifestFieldInvalid(&'static str),
+
 	/// Filesystem operation failed during install.
 	#[error("Filesystem error during install: {0}")]
 	FilesystemIO(String),
+}
+
+/// Monotonic suffix for staging/backup directory names.
+static Staging_Counter:AtomicU64 = AtomicU64::new(0);
+
+/// A unique hidden sibling name under the install root for one staging or
+/// backup directory.
+fn Sibling_Name(Base:&str, Kind:&str) -> String {
+	let Stamp = SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map(|Each| Each.as_nanos())
+		.unwrap_or(0);
+
+	format!(
+		".{Base}.{Kind}-{}-{Stamp}-{}",
+		std::process::id(),
+		Staging_Counter.fetch_add(1, Ordering::Relaxed)
+	)
+}
+
+/// Rejects an empty, whitespace-padded, dot-only, separator-bearing, reserved
+/// or overlong manifest field. Publisher, name and version become one
+/// directory name under the install root, so a value carrying `/`, `\`, `..`
+/// or a Windows-reserved character must never reach `Path::join`.
+fn Validate_Field(
+	Field:&'static str,
+	Value:&str,
+) -> Result<(), InstallError> {
+	if Value.is_empty() || Value.trim() != Value || Value == "." || Value == ".."
+	{
+		return Err(InstallError::ManifestFieldInvalid(Field));
+	}
+
+	if Value.chars().any(|Character| {
+		Character.is_control()
+			|| matches!(
+				Character,
+				'/' | '\\' | '<' | '>' | ':' | '"' | '|' | '?' | '*'
+			)
+	}) {
+		return Err(InstallError::ManifestFieldInvalid(Field));
+	}
+
+	if Value.len() > 200 || Value.ends_with('.') {
+		return Err(InstallError::ManifestFieldInvalid(Field));
+	}
+
+	Ok(())
 }
 
 /// Open `VSIXPath` and install its payload under `InstallRoot`. On success the
@@ -117,8 +178,9 @@ pub fn InstallVSIX(
 
 	let Facts = ReadManifestFacts(VSIXPath)?;
 
-	let InstalledAt = InstallRoot
-		.join(format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version));
+	let Base = format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version);
+
+	let InstalledAt = InstallRoot.join(Base.as_str());
 
 	let Identifier = format!("{}.{}", Facts.Publisher, Facts.Name);
 
@@ -162,23 +224,88 @@ pub fn InstallVSIX(
 			Err(_) => {},
 		}
 
-		// Corrupt / partial previous install - wipe and re-extract below.
+		// Corrupt / partial previous install - replace it with the staged
+		// payload below once extraction succeeds.
 		dev_log!(
 			"extensions",
-			"[VSIXInstaller] Existing install at {} is unreadable - wiping \
-			 and reinstalling",
+			"[VSIXInstaller] Existing install at {} is unreadable - \
+			 reinstalling through a staging directory",
 			InstalledAt.display()
 		);
-
-		fs::remove_dir_all(&InstalledAt)
-			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 	}
 
 	CreateParent(&InstalledAt)?;
 
-	ExtractPayload(VSIXPath, &InstalledAt)?;
+	// Extract into a sibling staging directory and validate the staged
+	// manifest before touching the real install. A corrupt archive, a
+	// zip-slip entry or an unreadable manifest therefore leaves an existing
+	// install (including one that failed the early parse) untouched.
+	let Staging = InstallRoot.join(Sibling_Name(&Base, "staging"));
 
-	let Description = BuildDescription(&InstalledAt)?;
+	let _ = fs::remove_dir_all(&Staging);
+
+	if let Err(Error) = ExtractPayload(VSIXPath, &Staging) {
+		let _ = fs::remove_dir_all(&Staging);
+
+		return Err(Error);
+	}
+
+	if let Err(Error) = BuildDescription(&Staging) {
+		let _ = fs::remove_dir_all(&Staging);
+
+		return Err(Error);
+	}
+
+	let Backup = match InstalledAt.exists() {
+		true => Some(InstallRoot.join(Sibling_Name(&Base, "backup"))),
+
+		false => None,
+	};
+
+	if let Some(BackupPath) = &Backup {
+		if let Err(Error) = fs::rename(&InstalledAt, BackupPath) {
+			let _ = fs::remove_dir_all(&Staging);
+
+			return Err(InstallError::FilesystemIO(Error.to_string()));
+		}
+	}
+
+	if let Err(Error) = fs::rename(&Staging, &InstalledAt) {
+		if let Some(BackupPath) = &Backup {
+			let _ = fs::rename(BackupPath, &InstalledAt);
+		}
+
+		let _ = fs::remove_dir_all(&Staging);
+
+		return Err(InstallError::FilesystemIO(Error.to_string()));
+	}
+
+	let Description = match BuildDescription(&InstalledAt) {
+		Ok(Description) => Description,
+
+		Err(Error) => {
+			// The staged manifest parsed, so this should be unreachable in
+			// practice; restore the previous install if it existed.
+			let _ = fs::remove_dir_all(&InstalledAt);
+
+			if let Some(BackupPath) = &Backup {
+				let _ = fs::rename(BackupPath, &InstalledAt);
+			}
+
+			return Err(Error);
+		},
+	};
+
+	if let Some(BackupPath) = &Backup {
+		if let Err(Error) = fs::remove_dir_all(BackupPath) {
+			dev_log!(
+				"extensions",
+				"warn: [VSIXInstaller] could not remove backup {}: {}",
+				BackupPath.display(),
+				Error
+			);
+		}
+	}
 
 	dev_log!(
 		"extensions",
@@ -232,11 +359,17 @@ fn ReadManifestFacts(VSIXPath:&Path) -> Result<ManifestFacts, InstallError> {
 
 	let Publisher = ReadStringField(&Manifest, "publisher")?;
 
-	Ok(ManifestFacts {
-		Name:ReadStringField(&Manifest, "name")?,
-		Publisher,
-		Version:ReadStringField(&Manifest, "version")?,
-	})
+	let Name = ReadStringField(&Manifest, "name")?;
+
+	let Version = ReadStringField(&Manifest, "version")?;
+
+	Validate_Field("publisher", &Publisher)?;
+
+	Validate_Field("name", &Name)?;
+
+	Validate_Field("version", &Version)?;
+
+	Ok(ManifestFacts { Name, Publisher, Version })
 }
 
 /// Read the full `extension/package.json` from a `.vsix` without extracting
@@ -646,4 +779,33 @@ fn BuildDescription(
 	let _ = &mut ManifestValue;
 
 	Ok(Description)
+}
+
+/// Proves the manifest-field guard rejects every shape that could escape the
+/// install root or collide with a reserved Windows name.
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	/// Ordinary registry values pass; path and reserved shapes do not.
+	#[test]
+	fn validates_manifest_fields() {
+		assert!(Validate_Field("name", "my-extension").is_ok());
+
+		assert!(Validate_Field("version", "1.2.3-beta+build").is_ok());
+
+		assert!(Validate_Field("name", "").is_err());
+
+		assert!(Validate_Field("name", "..").is_err());
+
+		assert!(Validate_Field("name", "../evil").is_err());
+
+		assert!(Validate_Field("name", "a/b").is_err());
+
+		assert!(Validate_Field("name", "a\\b").is_err());
+
+		assert!(Validate_Field("name", "a:b").is_err());
+
+		assert!(Validate_Field("name", "trailing.").is_err());
+	}
 }

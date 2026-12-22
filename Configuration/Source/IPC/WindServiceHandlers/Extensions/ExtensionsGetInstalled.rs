@@ -193,7 +193,10 @@ pub async fn Fn(
 				if IsBuiltin { ExtensionTypeSystem } else { ExtensionTypeUser };
 
 			match TypeFilter {
-				Some(Wanted) => {
+				Some(Wanted)
+					if Wanted == ExtensionTypeSystem
+						|| Wanted == ExtensionTypeUser =>
+				{
 					if Wanted != ExtensionType {
 						return None;
 					}

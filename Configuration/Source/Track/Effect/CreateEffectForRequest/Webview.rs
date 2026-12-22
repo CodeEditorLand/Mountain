@@ -22,9 +22,10 @@
 //!   reads (`{ handle, viewType, title, options }`, `{ handle, title }`, `{
 //!   handle, message }`, `{ handle, html }`, `{ handle, options }`, `{ viewId,
 //!   options }`, `{ viewType, options }`).
-//! - `$registerSerializer` and `$unregisterSerializer` are claimed but emit
-//!   nothing: no Sky channel exists for serializer registration; they log a
-//!   warning and return `null`.
+//! - `$registerSerializer` and `$unregisterSerializer` emit
+//!   `sky://webview/registerSerializer` / `sky://webview/unregisterSerializer`
+//!   with `{ viewType, options }` / `{ viewType }` so Sky can register or
+//!   dispose its workbench panel reviver.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
 //!   (mechanism: `match`; the dispatcher reports matched-without-handler).
 //! - Refuses an empty resource URI, an invalid URI or an empty webview handle
@@ -1100,34 +1101,65 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// `$registerSerializer(viewType, options)` and
-		// `$unregisterSerializer(viewType)`: no Sky channel exists for
-		// serializer registration. Accept the call (the dispatcher would
-		// otherwise report an unknown method) and log that the reviver is not
-		// bridged.
+		// `$unregisterSerializer(viewType)`: forward to Sky so its workbench
+		// panel reviver can call `webview.deserialize` back into the ext host.
 		"$registerSerializer" | "registerSerializer" => {
-			dev_log!(
-				"ipc",
-				"warn: [WebviewEffect] {} has no Sky channel; serializer \
-				 registration is not bridged",
-				MethodName
-			);
+			effect!(run_time, {
+				let ViewType = TextAt(&Parameters, "viewType", 0);
 
-			Some(Store::Discard::Ack(Store::Discard::Reason::New(
-				"Effect:Webview",
-			)))
+				let Options = Field(&Parameters, "options", 1);
+
+				let Payload =
+					json!({ "viewType": ViewType, "options": Options });
+
+				if let Err(Error) = LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
+
+					"sky://webview/registerSerializer",
+
+					&Payload,
+				) {
+					dev_log!(
+						"ipc",
+
+						"warn: [WebviewEffect] emit \
+						 sky://webview/registerSerializer failed: {}",
+						Error
+					);
+				}
+
+				Store::Discard::Ack(Store::Discard::Reason::New(
+					"Effect:Webview",
+				))
+			})
 		},
 
 		"$unregisterSerializer" | "unregisterSerializer" => {
-			dev_log!(
-				"ipc",
-				"warn: [WebviewEffect] {} has no Sky channel; serializer \
-				 unregistration is not bridged",
-				MethodName
-			);
+			effect!(run_time, {
+				let ViewType = TextAt(&Parameters, "viewType", 0);
 
-			Some(Store::Discard::Ack(Store::Discard::Reason::New(
-				"Effect:Webview",
-			)))
+				let Payload = json!({ "viewType": ViewType });
+
+				if let Err(Error) = LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
+
+					"sky://webview/unregisterSerializer",
+
+					&Payload,
+				) {
+					dev_log!(
+						"ipc",
+
+						"warn: [WebviewEffect] emit \
+						 sky://webview/unregisterSerializer failed: {}",
+						Error
+					);
+				}
+
+				Store::Discard::Ack(Store::Discard::Reason::New(
+					"Effect:Webview",
+				))
+			})
 		},
 
 		// ---- MainThread custom editors ----

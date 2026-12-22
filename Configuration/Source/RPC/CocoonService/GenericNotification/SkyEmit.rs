@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Declares the sixteen sky-emit handler modules: `DisposeStatusBarItem`,
-//!   `OnDidReceiveMessage`, `OpenExternal`, `OutputAppend`, `OutputAppendLine`,
-//!   `OutputClear`, `OutputCreate`, `OutputDispose`, `OutputShow`,
-//!   `ProgressComplete`, `ProgressStart`, `ProgressUpdate`,
-//!   `SetLanguageConfiguration`, `SetStatusBarText`, `WebviewDispose` and
-//!   `WebviewPostMessage`.
+//! - Declares the thirty sky-emit handler modules:
+//!   `DebugLifecycle`, `DisposeStatusBarItem`, `LanguageServerStatus`,
+//!   `MarkersChange`, `OnDidReceiveMessage`, `OpenExternal`, `OutputAppend`,
+//!   `OutputAppendLine`, `OutputClear`, `OutputCreate`, `OutputDispose`,
+//!   `OutputReplace`, `OutputShow`, `ProgressComplete`, `ProgressEnd`,
+//!   `ProgressReport`, `ProgressStart`, `ProgressUpdate`, `SecurityIncident`,
+//!   `SetLanguageConfiguration`, `SetStatusBarText`, `StatusBarLifecycle`,
+//!   `StatusBarMessage`, `TaskCompleted`, `TestsLifecycle`, `TreeRefresh`,
+//!   `WebviewDispose`, `WebviewLifecycle`, `WebviewPostMessage` and
+//!   `WindowShowMessage`.
 //! - `MUST` keep one notification handler per module so each channel is an
 //!   independent atom.
 //!
@@ -66,3 +70,45 @@ pub mod WebviewDispose;
 
 /// Emits `sky://webview/message` with the panel id, method and params.
 pub mod WebviewPostMessage;
+
+/// Emits `sky://debug/<suffix>` for `debug.*` notifications.
+pub mod DebugLifecycle;
+
+/// Emits `sky://language/server-status` with the parameters verbatim.
+pub mod LanguageServerStatus;
+
+/// Applies `markers.change` to the diagnostics provider.
+pub mod MarkersChange;
+
+/// Replaces an output channel with a `sky://output/clear` plus append pair.
+pub mod OutputReplace;
+
+/// Emits `sky://security/incident` with the parameters verbatim.
+pub mod SecurityIncident;
+
+/// Emits `sky://statusbar/<suffix>` for `statusBar.update`/`dispose`.
+pub mod StatusBarLifecycle;
+
+/// Emits `sky://statusbar/set-message` with text and hide delay.
+pub mod StatusBarMessage;
+
+/// Removes a finished task and emits `sky://task/completed`.
+pub mod TaskCompleted;
+
+/// Emits `sky://tests/*` for test-run notifications.
+pub mod TestsLifecycle;
+
+/// Emits `sky://tree-view/refresh` with the parameters verbatim.
+pub mod TreeRefresh;
+
+/// Emits `sky://webview/<suffix>` for webview lifecycle notifications.
+pub mod WebviewLifecycle;
+
+/// Emits `sky://notification/show` with the parameters verbatim.
+pub mod WindowShowMessage;
+
+/// Emits `sky://notification/progress-update` with id, increment and message.
+pub mod ProgressReport;
+
+/// Emits `sky://notification/progress-end` with the report id.
+pub mod ProgressEnd;

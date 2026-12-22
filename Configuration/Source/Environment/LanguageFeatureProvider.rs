@@ -5,6 +5,11 @@
 //! - `LanguageFeature::Registry::Trait` for `MountainEnvironment`: the impl
 //!   delegates `RegisterProvider` and `UnregisterProvider` to `Registration`
 //!   and every LSP feature method to `FeatureMethods`.
+//! - `ProvideNewSymbolNames` and `ProvideStructuralDiff` are inherent helpers
+//!   for the two provider kinds the `Registry::Trait` contract does not
+//!   declare; they delegate to `FeatureMethods` so the
+//!   `provideNewSymbolNames`/`provideStructuralDiff` effect arms can dispatch
+//!   to the registered provider.
 //! - `MUST` propagate child errors as `Error_Common::Enum`.
 //!
 //! ## Limits
@@ -46,6 +51,68 @@ pub mod ProviderLookup;
 
 /// Dispatches each LSP feature method to its child module.
 mod FeatureMethods;
+
+impl MountainEnvironment {
+	/// Provides new symbol names for a range through the matching
+	/// `NewSymbolNames` provider.
+	///
+	/// The `Registry::Trait` contract does not declare this provider kind, so
+	/// the effect layer reaches the dispatch through this inherent helper.
+	///
+	/// # Errors
+	///
+	/// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
+	pub(crate) async fn ProvideNewSymbolNames(
+		&self,
+
+		DocumentURI:Url,
+
+		RangeDTO:Value,
+
+		TriggerKindDTO:Value,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideNewSymbolNames(
+			self,
+			DocumentURI,
+			RangeDTO,
+			TriggerKindDTO,
+		)
+		.await
+	}
+
+	/// Provides a structural diff between two documents through the matching
+	/// `StructuralDiff` provider.
+	///
+	/// The `Registry::Trait` contract does not declare this provider kind, so
+	/// the effect layer reaches the dispatch through this inherent helper.
+	///
+	/// # Errors
+	///
+	/// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
+	pub(crate) async fn ProvideStructuralDiff(
+		&self,
+
+		OriginalURI:Url,
+
+		OriginalVersionDTO:Value,
+
+		ModifiedURI:Url,
+
+		ModifiedVersionDTO:Value,
+
+		ContextDTO:Value,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideStructuralDiff(
+			self,
+			OriginalURI,
+			OriginalVersionDTO,
+			ModifiedURI,
+			ModifiedVersionDTO,
+			ContextDTO,
+		)
+		.await
+	}
+}
 
 #[async_trait]
 impl Registry::Trait for MountainEnvironment {
@@ -144,6 +211,39 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideDefinition(self, DocumentURI, Position).await
 	}
 
+	/// Resolves type-definition locations at a position.
+	async fn ProvideTypeDefinition(
+		&self,
+
+		DocumentURI:Url,
+
+		Position:Position::Struct,
+	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		FeatureMethods::ProvideTypeDefinition(self, DocumentURI, Position).await
+	}
+
+	/// Resolves implementation locations at a position.
+	async fn ProvideImplementation(
+		&self,
+
+		DocumentURI:Url,
+
+		Position:Position::Struct,
+	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		FeatureMethods::ProvideImplementation(self, DocumentURI, Position).await
+	}
+
+	/// Resolves declaration locations at a position.
+	async fn ProvideDeclaration(
+		&self,
+
+		DocumentURI:Url,
+
+		Position:Position::Struct,
+	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		FeatureMethods::ProvideDeclaration(self, DocumentURI, Position).await
+	}
+
 	/// Computes whole-document formatting edits.
 	async fn ProvideDocumentFormattingEdits(
 		&self,
@@ -179,6 +279,15 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentLinks(self, DocumentURI).await
+	}
+
+	/// Computes color information for a document.
+	async fn ProvideDocumentColors(
+		&self,
+
+		DocumentURI:Url,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideDocumentColors(self, DocumentURI).await
 	}
 
 	/// Computes range formatting edits.
@@ -320,6 +429,53 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideSemanticTokensFull(self, DocumentURI).await
+	}
+
+	/// Computes range semantic tokens for a document.
+	async fn ProvideDocumentRangeSemanticTokens(
+		&self,
+
+		DocumentURI:Url,
+
+		RangeDTO:Value,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideDocumentRangeSemanticTokens(
+			self,
+			DocumentURI,
+			RangeDTO,
+		)
+		.await
+	}
+
+	/// Computes the evaluatable expression at a position.
+	async fn ProvideEvaluatableExpression(
+		&self,
+
+		DocumentURI:Url,
+
+		Position:Position::Struct,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideEvaluatableExpression(self, DocumentURI, Position)
+			.await
+	}
+
+	/// Computes inline values for a viewport range and context.
+	async fn ProvideInlineValues(
+		&self,
+
+		DocumentURI:Url,
+
+		RangeDTO:Value,
+
+		ContextDTO:Value,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		FeatureMethods::ProvideInlineValues(
+			self,
+			DocumentURI,
+			RangeDTO,
+			ContextDTO,
+		)
+		.await
 	}
 
 	/// Computes inlay hints for a range.

@@ -23,13 +23,13 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:50`
+//! `Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:26`
 //! (`Fn` forwards `Request.message` and optional `Request.items` to
 //! `Environment.ShowMessage(Severity::Warning, ...)` and returns
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
-//! Dispatcher.rs:280` (`showWarningMessage` route) and
+//! Dispatcher.rs:251` (`showWarningMessage` route) and
 //! `Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/
-//! ShowMessage.rs:66` (shared message/items extraction).
+//! ShowMessage.rs:30` (shared message/items extraction).
 
 use serde_json::{Value, json};
 
@@ -44,9 +44,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:50 Fn forwards message+items to Environment.ShowMessage(Severity::Warning)",
-	"Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:280 showWarningMessage route (Severity::Warning)",
-	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowMessage.rs:66 Environment.ShowMessage(Severity, Message, Item)",
+	"Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:26 Fn forwards message+items to Environment.ShowMessage(Severity::Warning)",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs:251 showWarningMessage route (Severity::Warning)",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowMessage.rs:30 Fn extracts message/items and calls Environment.ShowMessage(Severity, Message, Item)",
 ];
 
 /// The provider symbol the message instruction targets.

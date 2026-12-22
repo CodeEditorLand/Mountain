@@ -218,16 +218,36 @@ writes into `Configuration/Source/Generated/`.
     an override file wins over the generated file for the same surface. Both are
     off by default so a missing or stale tree never breaks the build.
 
-- **Verified Parity.**
+- **Cocoon Bridges.**
 
-    `cargo check -p Mountain --features Water_Generated` passes with
-    `Error::Common as Error_Common`. The `ProviderLookup` suite verifies the
-    generated table against the map and dictionary, including native handlers
-    and overrides. It writes `Element/Water/Target/receipts/Mountain.json` with
-    `status: verified`. The generated `Surfaces.rs` has 402 rows, all
-    `State: ProductTile`, and 0 candidate rows. Generated `RPC.rs` matches
-    `Vine`'s generated `RPC.rs`. Mountain gates cover `RPC_Route_Gate`,
-    `RPC_Dispatch`, `ProviderLookup` and `Boundary`.
+    `Vine.CocoonService/ProcessMountainRequest` is dispatched by
+    `Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs`: an
+    explicit `Routes` table handles fs, commands, dialogs, window, workspace,
+    secrets, call/type hierarchy, provider acknowledgements (`registerUriHandler`,
+    `registerTaskProvider`, `registerFileSystemProvider`, ...), `asExternalUri`
+    and decoration-change notifications; any other method falls back to
+    `Track::SideCarRequest::DispatchSideCarRequest` for methods claimed by
+    `EffectClaims`. An unclaimed method answers `-32601` ("Method '<method>' not
+    found"). Handler atoms read parameters through `GenericRequest/Parameters.rs`,
+    which accepts both the object shape and the MainThread positional-array shape
+    (`Cocoon`'s `RelayParameters` normalizes the common methods to objects).
+    `cocoon:notify` / `cocoon:request`
+    (`IPC/WindServiceHandlers/Cocoon/{Notify,Request}.rs`) forward Sky/Wind
+    calls to `cocoon-main` (one-way notify, or a request with a 5 s connect wait
+    and 30 s reply timeout). At launch,
+    `ProcessManagement/CocoonManagement/LaunchAndManageCocoonSideCar.rs` writes
+    `CocoonInitData.json` (workspace folders, extensions, environment paths) and
+    passes its path to Cocoon as `LAND_INIT_DATA_FILE`.
+
+- **Parity Gates.**
+
+    The `ProviderLookup` suite verifies the generated table against the map and
+    dictionary, including native handlers and overrides, and writes
+    `Element/Water/Target/receipts/Mountain.json` with `status: verified` when
+    run. The generated `Surfaces.rs` has 402 rows, all `State: ProductTile`, and
+    0 candidate rows. Generated `RPC.rs` matches `Vine`'s generated `RPC.rs`.
+    Mountain gates cover `RPC_Route_Gate`, `RPC_Dispatch`, `ProviderLookup` and
+    `Boundary`. Builds/checks were not re-run in this documentation pass.
 
 - **Path Scheme and Surface Walker.**
 
@@ -407,7 +427,7 @@ graph LR
 | ExtensionManagement | `Configuration/Source/ExtensionManagement/`           | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                                                     |
 | FileSystem          | `Configuration/Source/FileSystem.rs`                  | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                                         |
 | IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (308 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`.                        |
-| ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement`, `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                                                                                                      |
+| ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement` (spawns the sidecar and writes `CocoonInitData.json` for `LAND_INIT_DATA_FILE`), `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                     |
 | RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`; under `Water_Generated` also `Dispatch`, `Gate` and `Family`. |
 | RunTime             | `Configuration/Source/RunTime/`                       | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                                          |
 | Shim                | `Configuration/Source/Shim/`                          | Deep-hook interception layer, gated behind `TierShim` (default `None`, zero overhead): `Gate`, `NativeBus`, `SwallowMap`.                                                                                                  |

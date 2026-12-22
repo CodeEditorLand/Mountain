@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: removes `Arguments[0]` from
+//! - `Fn(Arguments) -> Result<Value, String>`: removes the request id from
 //!   every queue; when it holds a lock, clears the holder and hands the lock to
 //!   the next waiter; answers `null`.
+//! - `MUST` accept both `[requestId]` and the desktop main-process proxy shape
+//!   `[windowId, requestId]` (mechanism: `Request_ID`).
 //! - `MUST` drop table entries with no holder and no waiters.
 //! - Refuses a missing or non-string `requestId` with a parameter error
 //!   (mechanism: `Result` via `ok_or_else`); a release for an unknown or
@@ -19,16 +21,24 @@ use serde_json::{Value, json};
 
 use super::Table::{GrantNext, Map};
 
+/// Reads `requestId` from either `[requestId]` or `[windowId, requestId]`.
+fn Request_ID(Arguments:&[Value]) -> Option<&str> {
+	match Arguments.first() {
+		Some(Value::String(ID)) => Some(ID.as_str()),
+
+		_ => Arguments.get(1).and_then(Value::as_str),
+	}
+}
+
 /// Releases the lock or queue slot held by `Arguments[0]`.
 ///
 /// # Errors
 ///
 /// Returns a parameter error when `requestId` is missing or not a string.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let RequestID =
-		Arguments.first().and_then(Value::as_str).ok_or_else(|| {
-			"extensionLock:release requires a requestId string".to_string()
-		})?;
+	let RequestID = Request_ID(&Arguments).ok_or_else(|| {
+		"extensionLock:release requires a requestId string".to_string()
+	})?;
 
 	let mut Table = Map().lock();
 

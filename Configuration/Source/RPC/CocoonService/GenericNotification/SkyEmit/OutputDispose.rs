@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: removes `channel` from
-//!   `Feature.OutputChannels`, then emits `sky://output/dispose` to `main` with
-//!   `{ channel }`.
+//! - `Fn(<Params>, <Environment>)`: removes `channel` (falling back to `name`,
+//!   then `handle`) from `Feature.OutputChannels`, then emits
+//!   `sky://output/dispose` to `main` with `{ channel }`.
 //! - `MUST` remove retained state before emitting (mechanism: sequential
 //!   `Remove` then `emit_to`).
 //! - A missing `channel` defaults to `""` and the event still fires (mechanism:
@@ -23,6 +23,23 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 /// Remove an output channel and tell the renderer it was disposed.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named =
+				M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
 
 	Environment.ApplicationState.Feature.OutputChannels.Remove(&Channel);
 

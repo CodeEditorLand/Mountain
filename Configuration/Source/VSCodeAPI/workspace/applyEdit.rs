@@ -24,12 +24,12 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:72`
+//! `Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:32`
 //! (`Fn` emits `sky://editor/applyEdits` with `{edits, uri}` and returns
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
-//! WindowDialogs/ApplyEdit.rs:39` (same emit for the generic `applyEdit`
+//! WindowDialogs/ApplyEdit.rs:25` (same emit for the generic `applyEdit`
 //! route) and `Configuration/Source/Track/Effect/CreateEffectForRequest/
-//! Workspace.rs:99` (`sky://workspace/applyEdit` round-trip for the bare
+//! Workspace.rs:95` (`sky://workspace/applyEdit` round-trip for the bare
 //! `applyEdit` method).
 
 use serde_json::{Value, json};
@@ -45,9 +45,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:72 Fn emits sky://editor/applyEdits with {edits, uri}",
-	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ApplyEdit.rs:39 Fn emits sky://editor/applyEdits with {edits, uri}",
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:99 applyEdit round-trips through sky://workspace/applyEdit",
+	"Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:32 Fn emits sky://editor/applyEdits with {edits, uri}",
+	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ApplyEdit.rs:25 Fn emits sky://editor/applyEdits with {edits, uri}",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:95 applyEdit round-trips through sky://workspace/applyEdit",
 ];
 
 /// The relay event emitted for one apply-edit call.

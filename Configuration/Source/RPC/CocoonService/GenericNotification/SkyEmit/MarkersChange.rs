@@ -1,0 +1,38 @@
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::SkyEmit::MarkersChange: update diagnostics
+//!
+//! ## Contract
+//!
+//! - `Fn(<Params>, <Environment>)`: reads `owner` (default `"unknown"`) and
+//!   `entries` (default `[]`) and applies them through
+//!   `Diagnostic::Manager::Trait::SetDiagnostics`; the provider emits
+//!   `sky://diagnostics/changed` with the changed URI set.
+//! - `MUST` run the async provider call on the Tauri runtime so the
+//!   fire-and-forget handler returns immediately (mechanism:
+//!   `tauri::async_runtime::spawn`).
+//!
+//! ## Limits
+//!
+//! - Does not report provider failures: the spawned task discards the
+//!   `Result`.
+//! - A missing or non-array `entries` is forwarded and rejected by the
+//!   provider (the renderer receives no diagnostics for that call).
+
+use serde_json::Value;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+/// Apply one `markers.change` payload to the diagnostics provider.
+pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let Owner = M!(Params |> Key("owner") |> Texted |> Or("unknown") |> Genic);
+
+	let Entries =
+		M!(Params |> Key("entries") |> Clone |> Or(serde_json::json!([])));
+
+	let Environment = Environment.clone();
+
+	tauri::async_runtime::spawn(async move {
+		use Common::{Diagnostic, Diagnostic::Manager::Trait as _};
+
+		let _ = Environment.SetDiagnostics(Owner, Entries).await;
+	});
+}

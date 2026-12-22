@@ -1372,7 +1372,33 @@ impl MountainService for MountainVinegRPCService {
 					.await;
 				},
 
+				"debug.dap-message" | "debug.breakpointsChanged"
+				| "debug.sessionStart" | "debug.sessionEnd" | "debug.start"
+				| "debug.stop" | "debug.register" => {
+					Vine::Server::Notification::DebugLifecycle::Fn(
+						self,
+
+						&MethodName,
+
+						&Parameter,
+					)
+					.await;
+				},
+
 				"statusBar.update" | "statusBar.dispose" => {
+					Vine::Server::Notification::StatusBarLifecycle::Fn(
+						self,
+
+						&MethodName,
+
+						&Parameter,
+					)
+					.await;
+				},
+
+				"statusBar.create" | "statusBar.set-entry"
+				| "statusBar.dispose-entry" | "statusBar.set-message"
+				| "statusBar.dispose-message" => {
 					Vine::Server::Notification::StatusBarLifecycle::Fn(
 						self,
 

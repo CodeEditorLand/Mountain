@@ -18,10 +18,11 @@
 # the command set grows.
 #
 # Source of truth for the list: the `invoke_handler(generate_handler![
-# ... ])` block in `Source/Binary/Main/Entry.rs`. Add a new command
-# there + here in the same PR. The permission identifier convention
-# is `allow-<exact-rust-fn-name>` (case-sensitive - Tauri's authority
-# matches the command name verbatim against `commands.allow`).
+# ... ])` block in `Configuration/Source/Binary/Main/Entry/Window.rs`.
+# Add a new command there + here in the same PR. The permission
+# identifier convention is `allow-<exact-rust-fn-name>` (case-sensitive
+# - Tauri's authority matches the command name verbatim against
+# `commands.allow`).
 #
 # The aggregate `default` permission set is what
 # `capabilities/default.json` references via the bare `"default"`
@@ -33,7 +34,7 @@ permissions = ["allow-mountain-commands"]
 
 [[permission]]
 identifier = "allow-mountain-commands"
-description = "Aggregate allow-list for every #[tauri::command] in Mountain. See Source/Binary/Main/Entry.rs `invoke_handler` block for the source of truth."
+description = "Aggregate allow-list for every #[tauri::command] in Mountain. See Configuration/Source/Binary/Main/Entry/Window.rs `invoke_handler` block for the source of truth."
 commands.allow = [
 	"SwitchTrayIcon",
 	"MountainGetWorkbenchConfiguration",
@@ -43,7 +44,26 @@ commands.allow = [
 	"MountainProvideDefinition",
 	"MountainProvideReferences",
 	"GetAllSourceControlManagementState",
+	"GetSCMResourceChanges",
+	"GetSCMRepositoryStatus",
+	"GetSCMChangedFiles",
+	"DiscoverSCMRepositories",
+	"GetSCMTags",
+	"GetSCMStashes",
+	"GetSCMBlame",
+	"GetSCMSubmodules",
+	"GetSCMLfsFiles",
+	"GetSCMConflicts",
+	"ExecuteSCMCommand",
+	"GetSCMBranches",
+	"CheckoutSCMBranch",
+	"GetSCMCommitHistory",
+	"StageSCMResource",
 	"GetResolvedKeybinding",
+	"GetUserKeybindings",
+	"RegisterExtensionKeybindings",
+	"UnregisterExtensionKeybindings",
+	"CheckKeybindingConflicts",
 	"DispatchFrontendCommand",
 	"ResolveUIRequest",
 	"MountainWebviewPostMessageFromGuest",
@@ -89,4 +109,41 @@ commands.allow = [
 	"RenderDevLog",
 	"vine_subscribe_notifications",
 	"vine_subscriber_count",
+	"GetTreeViewItem",
+	"OnTreeViewExpansionChanged",
+	"OnTreeViewSelectionChanged",
+	"PersistTreeView",
+	"RefreshTreeView",
+	"RestoreTreeView",
+	"RevealTreeViewItem",
+	"MountainProvideCodeActions",
+	"MountainProvideDocumentHighlights",
+	"get_configuration_data",
+	"save_configuration_data",
+	"mountain_get_configuration_status",
+	"mountain_get_wind_desktop_configuration",
+	"mountain_synchronize_configuration",
+	"mountain_update_configuration_from_wind",
+	"mountain_add_document_for_sync",
+	"mountain_get_sync_status",
+	"mountain_subscribe_to_updates",
+	"mountain_ipc_get_status",
+	"mountain_ipc_receive_message",
+	"MountainChannelFrame",
+	"mountain_attempt_recovery",
+	"mountain_get_comprehensive_status",
+	"mountain_discover_services",
+	"mountain_perform_health_check",
+	"mountain_get_health_status",
+	"mountain_get_ipc_status_history",
+	"mountain_get_performance_metrics",
+	"mountain_get_service_info",
+	"mountain_get_service_registry",
+	"mountain_start_service_discovery",
+	"mountain_start_ipc_status_reporting",
+	"mountain_get_ipc_status",
+	"mountain_create_collaboration_session",
+	"mountain_get_cache_stats",
+	"mountain_get_collaboration_sessions",
+	"mountain_get_performance_stats",
 ]

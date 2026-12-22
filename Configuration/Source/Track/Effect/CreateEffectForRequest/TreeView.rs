@@ -27,6 +27,10 @@
 //!   `null` and register/unregister log a warning.
 //! - Does not call the provider for an empty `ViewID` in unregister; it returns
 //!   `null`.
+//! - `$tree:resolveDropFileData` is the Relay target of
+//!   `MainThreadTreeViewsShape/$resolveDropFileData`, but this module has no
+//!   transfer cache and answers `null`; file bytes need Sky's request-id cache
+//!   and a VSBuffer-capable Relay result.
 //!
 //! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
 //! arm.
@@ -302,8 +306,11 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// Drop-file data resolution is not backed by a transfer service in
-		// Mountain; answer with an empty payload.
+		// Cocoon's Relay maps `MainThreadTreeViewsShape/$resolveDropFileData`
+		// here. Mountain has no transfer cache and Sky does not yet expose its
+		// request-id file cache, so answer with an empty payload; a real reverse
+		// path needs Sky's `sky://tree-view/resolveDropFileData` handler plus a
+		// VSBuffer-capable Relay result.
 		"$tree:resolveDropFileData"
 		| "tree.resolveDropFileData"
 		| "resolveDropFileData" => {

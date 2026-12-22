@@ -32,6 +32,9 @@
 //!
 //! - Does not track debug sessions or adapters; the provider owns that state.
 //! - Does not report `debug.dap-response` emit failures.
+//! - Does not emit active stack-item focus: Sky's `InstallDebug` subscribes to
+//!   the workbench debug view model and sends `debug.focusStackFrame` through
+//!   Cocoon's reverse bridge to `ExtHostDebugService.$acceptStackFrameFocus`.
 
 /// Returns `true` when `MethodName` is one of the four debug methods.
 pub fn Matches(MethodName:&str) -> bool {
