@@ -8,7 +8,9 @@
 //!   to `u8`), calls `AdvanceAndBroadcast` (which emits
 //!   `sky://lifecycle/phaseChanged`), and returns the current phase as JSON.
 //! - `MUST` reveal the hidden-until-ready `main` window at phase `>= 3` when it
-//!   is not visible, log the reveal and call `set_focus`.
+//!   is not visible, log the reveal and call `set_focus`; on the dev path
+//!   (`LandDevURL` set) any phase `>= 1` reveals it so the live page does not
+//!   wait for the workbench to reach Restored.
 //! - Refuses nothing: window lookup, visibility, show and focus failures are
 //!   logged and swallowed, and the current phase is still returned (mechanism:
 //!   `match` arms, never `Err`).
@@ -51,7 +53,9 @@ pub async fn Fn(
 		.Lifecycle
 		.AdvanceAndBroadcast(NewPhase, &ApplicationHandle);
 
-	if NewPhase >= 3 {
+	if NewPhase >= 3
+		|| (!crate::Route::Dev_URL().is_empty() && NewPhase >= 1)
+	{
 		match ApplicationHandle.get_webview_window("main") {
 			Some(MainWindow) => {
 				match MainWindow.is_visible() {
