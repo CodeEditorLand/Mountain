@@ -169,11 +169,8 @@ pub async fn Fn(
 		.map(|p| p.join("settings.json"))
 		.ok();
 
-	let workspace_settings_path = Environment
-		.ApplicationState
-		.Workspace
-		.GetConfigurationPath()
-		.clone();
+	let workspace_settings_path =
+		Environment.ApplicationState.Workspace.GetConfigurationPath().clone();
 
 	let user_config =
 		ReadAndParseConfigurationFile(Environment, &user_settings_path).await?;

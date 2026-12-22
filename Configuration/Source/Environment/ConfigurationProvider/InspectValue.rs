@@ -47,11 +47,8 @@ pub(super) async fn InspectConfigurationValue(
 		.map(|p| p.join("settings.json"))
 		.ok();
 
-	let workspace_settings_path = Environment
-		.ApplicationState
-		.Workspace
-		.GetConfigurationPath()
-		.clone();
+	let workspace_settings_path =
+		Environment.ApplicationState.Workspace.GetConfigurationPath().clone();
 
 	// Read each configuration layer individually.
 	let default_config = super::Loading::CollectDefaultConfigurations(

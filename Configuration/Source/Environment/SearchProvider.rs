@@ -656,14 +656,15 @@ impl Search::Trait for MountainEnvironment {
 				Explicit.iter().filter_map(|Each| Folder_Path(Each)).collect()
 			},
 
-			_ => self
-				.ApplicationState
-				.Workspace
-				.GetWorkSpaceFolders()
-				.clone()
-				.into_iter()
-				.filter_map(|Folder| Folder.URI.to_file_path().ok())
-				.collect(),
+			_ => {
+				self.ApplicationState
+					.Workspace
+					.GetWorkSpaceFolders()
+					.clone()
+					.into_iter()
+					.filter_map(|Folder| Folder.URI.to_file_path().ok())
+					.collect()
+			},
 		};
 
 		if Folders.is_empty() {
@@ -945,9 +946,9 @@ impl Search::Trait for MountainEnvironment {
 									Err(_) => {},
 								}
 
-						ignore::WalkState::Continue
-					})
-				});
+								ignore::WalkState::Continue
+							})
+						});
 					}
 				}
 			}

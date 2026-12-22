@@ -390,6 +390,7 @@ pub async fn ConstructSandboxConfiguration(
 	});
 
 	let ProductSection = match crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn()
+
 	{
 		Some(Root) => {
 			let ProductPath = std::path::Path::new(&Root).join("product.json");
@@ -397,6 +398,7 @@ pub async fn ConstructSandboxConfiguration(
 			match std::fs::read_to_string(&ProductPath)
 				.ok()
 				.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
+
 			{
 				Some(Value::Object(mut Base)) => {
 					if let Some(Overlay) = IdentitySection.as_object() {

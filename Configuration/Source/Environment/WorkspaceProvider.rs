@@ -260,11 +260,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	async fn GetWorkSpaceConfigurationPath(
 		&self,
 	) -> Result<Option<PathBuf>, Error_Common::Enum> {
-		Ok(self
-			.ApplicationState
-			.Workspace
-			.GetConfigurationPath()
-			.clone())
+		Ok(self.ApplicationState.Workspace.GetConfigurationPath().clone())
 	}
 
 	/// Checks if the current workspace is trusted.

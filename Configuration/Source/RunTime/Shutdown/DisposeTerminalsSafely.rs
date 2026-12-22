@@ -41,18 +41,16 @@ impl ApplicationRunTime {
 
 		let mut TerminalIdentifiers:Vec<u64> = Vec::new();
 
-		let _ = self
-			.Environment
-			.ApplicationState
-			.Feature
-			.Terminals
-			.with_active(|Map| {
-				Map.scan::<u64, ()>(.., |Identifier, _| {
-					TerminalIdentifiers.push(*Identifier);
+		let _ =
+			self.Environment.ApplicationState.Feature.Terminals.with_active(
+				|Map| {
+					Map.scan::<u64, ()>(.., |Identifier, _| {
+						TerminalIdentifiers.push(*Identifier);
 
-					std::ops::ControlFlow::Continue(())
-				})
-			});
+						std::ops::ControlFlow::Continue(())
+					})
+				},
+			);
 
 		let mut DisposalErrors:Vec<String> = Vec::new();
 

@@ -218,7 +218,13 @@ pub mod Tables {
 	}
 }
 
-pub use Tables::{AgentDirectories, Constants, EffectClaims, Lifecycle, TauriConfig};
+pub use Tables::{
+	AgentDirectories,
+	Constants,
+	EffectClaims,
+	Lifecycle,
+	TauriConfig,
+};
 
 /// Water-generated tile tree (`Configuration/Generated/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module

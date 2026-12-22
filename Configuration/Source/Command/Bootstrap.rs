@@ -423,7 +423,9 @@ fn CommandVSCodeOpen(
 								match M!(Object |> Key("fsPath") |> Texted) {
 									Some(FSPath) => {
 										match FSPath.starts_with('/') {
-											true => Hosted::URL::File::Fn(FSPath),
+											true => {
+												Hosted::URL::File::Fn(FSPath)
+											},
 
 											false => FSPath.to_string(),
 										}

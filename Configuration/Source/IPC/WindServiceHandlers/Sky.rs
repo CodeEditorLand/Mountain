@@ -562,11 +562,7 @@ where
 ///
 /// Same ordering as [`ReplaySCMGroups`]: the map is read under the guard,
 /// the guard is released, and only then is the event emitted.
-fn ReplayTerminals<F>(
-	Terminals:&TerminalState,
-
-	Emit:F,
-) -> usize
+fn ReplayTerminals<F>(Terminals:&TerminalState, Emit:F) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
 	let mut Count:usize = 0;

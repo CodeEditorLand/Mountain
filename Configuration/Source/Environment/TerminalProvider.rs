@@ -338,7 +338,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		// Clone the shared handle so the reader task can consult
 		// auto-reply rules without holding any locks across await points.
-		let TerminalsForOutput = self.ApplicationState.Feature.Terminals.clone();
+		let TerminalsForOutput =
+			self.ApplicationState.Feature.Terminals.clone();
 
 		// portable-pty's reader is a blocking `std::io::Read`. Reading it on a
 		// tokio task pinned one runtime worker per terminal; read on the
@@ -593,11 +594,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.await;
 		});
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Terminals
-			.with_active_mut(|Map| {
+		let _ =
+			self.ApplicationState.Feature.Terminals.with_active_mut(|Map| {
 				Map.insert(
 					TerminalIdentifier,
 					Arc::new(Mutex::new(TerminalState.clone())),

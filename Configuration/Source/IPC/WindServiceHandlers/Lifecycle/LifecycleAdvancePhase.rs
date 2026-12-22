@@ -53,9 +53,7 @@ pub async fn Fn(
 		.Lifecycle
 		.AdvanceAndBroadcast(NewPhase, &ApplicationHandle);
 
-	if NewPhase >= 3
-		|| (!crate::Route::Dev_URL().is_empty() && NewPhase >= 1)
-	{
+	if NewPhase >= 3 || (!crate::Route::Dev_URL().is_empty() && NewPhase >= 1) {
 		match ApplicationHandle.get_webview_window("main") {
 			Some(MainWindow) => {
 				match MainWindow.is_visible() {

@@ -592,8 +592,9 @@ pub fn AppLifecycleSetup(
 						return BundleResources;
 					}
 
-					// Monorepo layout: `Element/Mountain/Target/<profile>/<bin>` →
-					// `Element/Sky/Target/`. Used by both debug runs and raw-
+					// Monorepo layout:
+					// `Element/Mountain/Target/<profile>/<bin>` → `Element/Sky/
+					// Target/`. Used by both debug runs and raw-
 					// release launches from inside the repo.
 					let RepoSky = ExeParent.join("../../../Sky/Target");
 
@@ -602,8 +603,8 @@ pub fn AppLifecycleSetup(
 					}
 
 					// Last resort: alongside the binary. A broken bundle layout
-					// then surfaces as visible "asset not found" 404s instead of
-					// silent empty-string joins.
+					// then surfaces as visible "asset not found" 404s instead
+					// of silent empty-string joins.
 					ExeParent
 				})
 		});

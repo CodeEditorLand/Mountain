@@ -29,17 +29,14 @@
 //!
 //! ## Limits
 //!
-//! - The id counter is guarded by the single `Inner` mutex; ids are unique
-//!   but carry no cross-thread ordering guarantee.
+//! - The id counter is guarded by the single `Inner` mutex; ids are unique but
+//!   carry no cross-thread ordering guarantee.
 //! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert` and
 //!   the return of `remove`, so a failed mutation is not reported.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
 //! - `AutoReplyRule::UseCustomAnswer` is carried but never consulted.
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-};
+use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
@@ -122,6 +119,7 @@ impl TerminalState {
 	/// Runs `f` with the active-terminals map while `Inner` is locked.
 	pub fn with_active<R>(
 		&self,
+
 		f:impl FnOnce(&BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>) -> R,
 	) -> R {
 		let Guard = self.Inner.lock();
@@ -133,6 +131,7 @@ impl TerminalState {
 	/// locked.
 	pub fn with_active_mut<R>(
 		&self,
+
 		f:impl FnOnce(&mut BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>) -> R,
 	) -> R {
 		let mut Guard = self.Inner.lock();
@@ -143,6 +142,7 @@ impl TerminalState {
 	/// Runs `f` with the revived-id map for mutation while `Inner` is locked.
 	pub fn with_revived<R>(
 		&self,
+
 		f:impl FnOnce(&mut BBTreeMap<u64, u64>) -> R,
 	) -> R {
 		let mut Guard = self.Inner.lock();
@@ -154,6 +154,7 @@ impl TerminalState {
 	/// locked.
 	pub fn with_auto_replies<R>(
 		&self,
+
 		f:impl FnOnce(&mut Vec<AutoReplyRule>) -> R,
 	) -> R {
 		let mut Guard = self.Inner.lock();
@@ -191,9 +192,7 @@ impl TerminalState {
 	pub fn Get(&self, id:u64) -> Option<TerminalStateDTO> {
 		let Guard = self.Inner.lock();
 
-		Guard
-			.ActiveTerminals
-			.read(&id, |_, Terminal| Terminal.lock().clone())
+		Guard.ActiveTerminals.read(&id, |_, Terminal| Terminal.lock().clone())
 	}
 
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
@@ -207,9 +206,8 @@ impl TerminalState {
 	pub fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
 		let Guard = self.Inner.lock();
 
-		let _ = Guard
-			.ActiveTerminals
-			.insert(id, Arc::new(Mutex::new(terminal)));
+		let _ =
+			Guard.ActiveTerminals.insert(id, Arc::new(Mutex::new(terminal)));
 
 		drop(Guard);
 

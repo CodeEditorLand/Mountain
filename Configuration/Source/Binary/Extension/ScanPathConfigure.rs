@@ -143,13 +143,18 @@ pub fn ScanPathConfigure(
 						// launches): walk up to the workspace root
 						// (`pnpm-workspace.yaml`) and prefer the compiled
 						// tree over any bundle copy.
-						if let Some(LandRoot) = std::env::current_exe().ok().and_then(|Exe| {
-							Exe.ancestors()
-								.find(|Dir| Dir.join("pnpm-workspace.yaml").is_file())
-								.map(|Dir| Dir.to_path_buf())
-						}) {
-							let RestExtensions = LandRoot
-								.join("Element/Rest/Target/Microsoft/VSCode/extensions");
+						if let Some(LandRoot) =
+							std::env::current_exe().ok().and_then(|Exe| {
+								Exe.ancestors()
+									.find(|Dir| {
+										Dir.join("pnpm-workspace.yaml")
+											.is_file()
+									})
+									.map(|Dir| Dir.to_path_buf())
+							}) {
+							let RestExtensions = LandRoot.join(
+								"Element/Rest/Target/Microsoft/VSCode/extensions",
+							);
 
 							if RestExtensions.is_dir() {
 								let RestExtensions = Normalize(RestExtensions);
@@ -193,7 +198,8 @@ pub fn ScanPathConfigure(
 							Parent.join(ExtensionScan::StaticExtensionsPath);
 
 						if StaticExtensionsPath.exists() {
-							let StaticExtensionsPath = Normalize(StaticExtensionsPath);
+							let StaticExtensionsPath =
+								Normalize(StaticExtensionsPath);
 
 							dev_log!(
 								"extensions",

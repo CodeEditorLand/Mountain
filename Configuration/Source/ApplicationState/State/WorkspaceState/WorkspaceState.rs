@@ -157,6 +157,7 @@ impl State {
 		let mut guard = self.Inner.lock();
 
 		guard.WorkSpaceFolders = folders;
+
 		dev_log!(
 			"workspaces",
 			"[WorkspaceState] Workspace folders updated ({} folders)",
@@ -200,6 +201,7 @@ impl State {
 			.collect();
 
 		guard.WorkSpaceFolders = folders;
+
 		dev_log!(
 			"workspaces",
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
@@ -219,6 +221,7 @@ impl State {
 	/// Sets the window state.
 	pub fn SetWindowState(&self, state:WindowStateDTO) {
 		self.Inner.lock().WindowState = state;
+
 		dev_log!("workspaces", "[WorkspaceState] Window state updated");
 	}
 }

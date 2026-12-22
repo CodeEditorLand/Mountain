@@ -62,11 +62,7 @@ impl Default for NavigationHistoryState {
 		);
 
 		Self {
-			Inner:Arc::new(Mutex::new(History {
-				Index:0,
-
-				Stack:Vec::new(),
-			})),
+			Inner:Arc::new(Mutex::new(History { Index:0, Stack:Vec::new() })),
 		}
 	}
 }
@@ -203,39 +199,60 @@ mod Test {
 		let State = NavigationHistoryState::default();
 
 		assert!(!State.CanGoBack());
+
 		assert!(!State.CanGoForward());
+
 		assert_eq!(State.GoBack(), None);
+
 		assert_eq!(State.GoForward(), None);
+
 		assert_eq!(State.GetStack(), Vec::<String>::new());
+
 		AssertInvariant(&State);
 
 		State.Push("a".to_string());
+
 		State.Push("b".to_string());
+
 		State.Push("c".to_string());
 
 		assert_eq!(
 			State.GetStack(),
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
+
 		assert!(State.CanGoBack());
+
 		assert!(!State.CanGoForward());
+
 		assert_eq!(State.GoForward(), None);
+
 		AssertInvariant(&State);
 
 		assert_eq!(State.GoBack(), Some("b".to_string()));
+
 		assert!(State.CanGoBack());
+
 		assert!(State.CanGoForward());
+
 		AssertInvariant(&State);
 
 		assert_eq!(State.GoForward(), Some("c".to_string()));
+
 		assert!(!State.CanGoForward());
+
 		assert_eq!(State.GoForward(), None);
 
 		assert_eq!(State.GoBack(), Some("b".to_string()));
+
 		assert_eq!(State.GoBack(), Some("a".to_string()));
+
 		assert_eq!(State.GoBack(), None);
+
 		assert!(!State.CanGoBack());
+
 		assert!(State.CanGoForward());
+
 		AssertInvariant(&State);
 	}
 
@@ -245,22 +262,27 @@ mod Test {
 		let State = NavigationHistoryState::default();
 
 		State.Push("a".to_string());
+
 		State.Push("b".to_string());
+
 		State.Push("c".to_string());
 
 		assert_eq!(State.GoBack(), Some("b".to_string()));
+
 		assert_eq!(State.GoBack(), Some("a".to_string()));
 
 		State.Push("d".to_string());
 
-		assert_eq!(
-			State.GetStack(),
-			vec!["a".to_string(), "d".to_string()]
-		);
+		assert_eq!(State.GetStack(), vec!["a".to_string(), "d".to_string()]);
+
 		assert!(!State.CanGoForward());
+
 		assert_eq!(State.GoForward(), None);
+
 		assert!(State.CanGoBack());
+
 		assert_eq!(State.GoBack(), Some("a".to_string()));
+
 		AssertInvariant(&State);
 	}
 
@@ -270,6 +292,7 @@ mod Test {
 		let State = NavigationHistoryState::default();
 
 		State.Push("a".to_string());
+
 		State.Push("b".to_string());
 
 		assert_eq!(State.GoBack(), Some("a".to_string()));
@@ -277,18 +300,27 @@ mod Test {
 		State.Clear();
 
 		assert_eq!(State.GetStack(), Vec::<String>::new());
+
 		assert!(!State.CanGoBack());
+
 		assert!(!State.CanGoForward());
+
 		assert_eq!(State.GoBack(), None);
+
 		assert_eq!(State.GoForward(), None);
+
 		AssertInvariant(&State);
 
 		State.Push("c".to_string());
 
 		assert_eq!(State.GetStack(), vec!["c".to_string()]);
+
 		assert!(!State.CanGoBack());
+
 		assert!(!State.CanGoForward());
+
 		assert_eq!(State.GoBack(), None);
+
 		AssertInvariant(&State);
 	}
 
@@ -296,17 +328,19 @@ mod Test {
 	#[test]
 	fn test_clone_shares_history() {
 		let State = NavigationHistoryState::default();
+
 		let Clone = State.clone();
 
 		Clone.Push("a".to_string());
+
 		Clone.Push("b".to_string());
 
-		assert_eq!(
-			State.GetStack(),
-			vec!["a".to_string(), "b".to_string()]
-		);
+		assert_eq!(State.GetStack(), vec!["a".to_string(), "b".to_string()]);
+
 		assert_eq!(State.GoBack(), Some("a".to_string()));
+
 		assert_eq!(Clone.GoForward(), Some("b".to_string()));
+
 		AssertInvariant(&State);
 	}
 }

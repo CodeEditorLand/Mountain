@@ -15,8 +15,8 @@
 //! - `with_global<R>(<closure>) -> R` / `with_workspace<R>(<closure>) -> R`:
 //!   run the closure with the locked configuration tree and no clone;
 //!   `GetGlobalConfiguration`/`GetWorkSpaceConfiguration` clone out through
-//!   them, and hot paths read through the closure instead of cloning the
-//!   whole tree.
+//!   them, and hot paths read through the closure instead of cloning the whole
+//!   tree.
 //!
 //! ## Limits
 //!
@@ -78,7 +78,10 @@ impl Default for State {
 
 impl State {
 	/// Runs `Access` with the locked global configuration tree (no clone).
-	pub fn with_global<R>(&self, Access:impl FnOnce(&serde_json::Value) -> R) -> R {
+	pub fn with_global<R>(
+		&self,
+		Access:impl FnOnce(&serde_json::Value) -> R,
+	) -> R {
 		let Guard = self.GlobalConfiguration.lock();
 
 		Access(&Guard)

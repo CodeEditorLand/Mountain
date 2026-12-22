@@ -30,12 +30,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	let mut Serialized:Vec<Value> = Vec::new();
 
-	let _ = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Terminals
-		.with_active(|Map| {
+	let _ = RunTime.Environment.ApplicationState.Feature.Terminals.with_active(
+		|Map| {
 			Map.scan::<u64, ()>(.., |TerminalID, ArcState| {
 				let State = ArcState.lock();
 
@@ -65,7 +61,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 				std::ops::ControlFlow::Continue(())
 			})
-		});
+		},
+	);
 
 	Ok(Value::Array(Serialized))
 }

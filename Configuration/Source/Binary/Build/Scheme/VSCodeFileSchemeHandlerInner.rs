@@ -384,16 +384,26 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.status(200)
 							.header("Content-Type", Mime)
 							.header("Access-Control-Allow-Origin", "*")
-							.header("Cross-Origin-Resource-Policy", "cross-origin")
-							.header("Cross-Origin-Embedder-Policy", "require-corp")
+							.header(
+								"Cross-Origin-Resource-Policy",
+								"cross-origin",
+							)
+							.header(
+								"Cross-Origin-Embedder-Policy",
+								"require-corp",
+							)
 							.header("Cache-Control", "no-store")
 							.body(Body)
 							.unwrap_or_else(|_| {
-								BuildErrorResponse(500, "Failed to build response")
+								BuildErrorResponse(
+									500,
+									"Failed to build response",
+								)
 							});
 					},
 
-					Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
+					Err(Error)
+						if Error.kind() == std::io::ErrorKind::NotFound => {},
 
 					Err(Error) => {
 						dev_log!(
