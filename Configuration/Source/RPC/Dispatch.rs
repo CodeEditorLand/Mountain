@@ -8,7 +8,7 @@
 //!   generated gap row) or `Discard` (no generated row matches; carries the
 //!   reason).
 //! - `Resolve(<Surface>) -> Outcome`: splits the surface with
-//!   `Hosted::ExtHostRPC::Split`, returns `Gap` for a shape with an explicit
+//!   `Hosted::ExtHostRPC::Split::Fn`, returns `Gap` for a shape with an explicit
 //!   gap row, resolves an exact `MainThread*Shape` method through
 //!   `Find_Dispatch`, resolves a known `$method` through `METHODS`, resolves a
 //!   shape surface through `HANDLERS`, and returns `Discard` for malformed or
@@ -25,7 +25,7 @@
 //!   never resolve as `Handler`.
 //! - Only compiled with `Water_Generated`; the module is absent otherwise.
 
-use Hosted::ExtHostRPC::Split;
+use Hosted::ExtHostRPC::Split::Fn as Split;
 
 use crate::Generated::RPC::{
 	Dispatch as Dispatch_Row,
