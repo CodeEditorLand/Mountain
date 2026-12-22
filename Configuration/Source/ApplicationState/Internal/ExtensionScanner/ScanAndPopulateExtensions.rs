@@ -94,6 +94,15 @@ pub async fn Fn(
 							// supplement below merges in the background
 							// and bumps the getInstalled cache generation when
 							// it lands.
+							//
+							// Bump the generation here too: a
+							// `extensions:getInstalled` call that timed out
+							// waiting for `ScanReady` before this point
+							// cached an empty response under the old
+							// generation; without the bump it would stay
+							// empty forever.
+							BumpScanGeneration();
+
 							_State.ScanReady.notify_waiters();
 
 							// Supplementary live-scan of user-writable paths
