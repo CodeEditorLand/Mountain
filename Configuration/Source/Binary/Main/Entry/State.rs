@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not resolve the log level, build the Tauri app or run the event
-//!   loop; `Window` and `Run` own those steps.
+//! - Does not resolve the log level, build the Tauri app or run the event loop;
+//!   `Window` and `Run` own those steps.
 //!
 //! Because: every workspace-dependent subsystem reads the seeded state, the
 //! scheduler and the localhost port once this step returns.
@@ -25,7 +25,6 @@ use Echo::Scheduler::{
 	Struct as Scheduler,
 };
 
-use crate::dev_log;
 use crate::{
 	ApplicationState::State::ApplicationState::{
 		ApplicationState,
@@ -35,6 +34,7 @@ use crate::{
 		BuildURL as BuildPortURL,
 		Select as SelectPort,
 	},
+	dev_log,
 };
 
 /// The boot values prepared before Tauri builder construction.
@@ -58,6 +58,7 @@ pub struct Prepared {
 /// Builds state and workspace, scheduler, port and localhost URL.
 pub async fn Fn(
 	InitialFolders:Vec<std::path::PathBuf>,
+
 	Route:crate::Route::Struct,
 ) -> Option<Prepared> {
 	// ---------------------------------------------------------------------
@@ -74,7 +75,8 @@ pub async fn Fn(
 	// span enrichment and emits the session-start span. No-op in
 	// release builds or when the OTLP gate is closed.
 	// ---------------------------------------------------------------------
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Mountain).await;
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Mountain)
+		.await;
 
 	// ---------------------------------------------------------------------
 	// [Boot] [State] ApplicationState (using StateBuild module)
@@ -92,12 +94,14 @@ pub async fn Fn(
 	// CLIParse::ParseWorkSpaceFolders.
 	// -------------------------------------------------------------------
 	{
-		let InitialFolderPaths = crate::Binary::Initialize::CLIParse::ParseWorkSpaceFolders(InitialFolders);
+		let InitialFolderPaths =
+			crate::Binary::Initialize::CLIParse::ParseWorkSpaceFolders(
+				InitialFolders,
+			);
 
 		if InitialFolderPaths.is_empty() {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 			);
 		} else {
@@ -106,32 +110,29 @@ pub async fn Fn(
 			let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 			for (Index, Path) in InitialFolderPaths.iter().enumerate() {
+				match WorkSpaceFolderStateDTO::New(
+					M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
+						dev_log!(
+							"lifecycle",
+							"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
+							Path.display()
+						);
 
-
-				match WorkSpaceFolderStateDTO::New(M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
-					dev_log!(
-						"lifecycle",
-
-						"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
-
-						Path.display()
-					);
-
-					continue;
-				})), Path
-					.file_name()
-					.and_then(|N| N.to_str())
-					.map(str::to_string)
-					.unwrap_or_else(|| Path.display().to_string()), Index) {
+						continue;
+					})),
+					Path.file_name()
+						.and_then(|N| N.to_str())
+						.map(str::to_string)
+						.unwrap_or_else(|| Path.display().to_string()),
+					Index,
+				) {
 					Ok(Dto) => Folders.push(Dto),
+
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build folder DTO for {}: {}",
-
 							Path.display(),
-
 							Error
 						);
 					},
@@ -148,9 +149,7 @@ pub async fn Fn(
 
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Workspace] Seeded {} workspace folder(s).",
-
 					InitialFolderPaths.len()
 				);
 			}
@@ -159,9 +158,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [State] ApplicationState created with {} workspace folders.",
-
 		AppState.Workspace.GetWorkSpaceFolders().len()
 	);
 
@@ -181,7 +178,6 @@ pub async fn Fn(
 	let ServerPort = M!(Let_Some(SelectPort(), ServerPort, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Localhost] No free port available"
 		);
 

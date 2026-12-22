@@ -583,9 +583,7 @@ fn Dev_Active() -> bool {
 /// session or earlier dev edit; the handler's own in-process asset map already
 /// avoids re-reading embedded bytes on every request, and the dev path reads
 /// files fresh from disk.
-fn CacheControlFor(_CleanPath:&str) -> &'static str {
-	"no-store"
-}
+fn CacheControlFor(_CleanPath:&str) -> &'static str { "no-store" }
 
 /// True when the request carries an `If-None-Match` header that
 /// matches `ETag` (exact tag match or `*`).

@@ -80,6 +80,7 @@ impl State {
 	/// Runs `Access` with the locked global configuration tree (no clone).
 	pub fn with_global<R>(
 		&self,
+
 		Access:impl FnOnce(&serde_json::Value) -> R,
 	) -> R {
 		let Guard = self.GlobalConfiguration.lock();

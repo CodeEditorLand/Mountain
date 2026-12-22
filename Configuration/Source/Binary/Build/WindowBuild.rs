@@ -109,56 +109,62 @@ pub fn WindowBuild(
 	// and process the keystroke normally - only the native NSUndoManager path
 	// is blocked.
 
-	let mut WindowBuilder =
-		WebviewWindowBuilder::new(Application, "main", if crate::Route::Embedded_Branch(Route) {
-		#[cfg(feature = "RouteEmbedded")]
-		{
-			WebviewUrl::App("index.html".into())
-		}
+	let mut WindowBuilder = WebviewWindowBuilder::new(
+		Application,
+		"main",
+		if crate::Route::Embedded_Branch(Route) {
+			#[cfg(feature = "RouteEmbedded")]
+			{
+				WebviewUrl::App("index.html".into())
+			}
 
-		#[cfg(not(feature = "RouteEmbedded"))]
-		{
-			return Err(
+			#[cfg(not(feature = "RouteEmbedded"))]
+			{
+				return Err(
 				"Route Workbench=Embedded requires the RouteEmbedded feature"
 					.into(),
 			);
-		}
-	} else {
-		let InitialURL =
-			crate::Route::Initial_URL(Route, &LocalhostURL, &ServerURL, &Query);
+			}
+		} else {
+			let InitialURL = crate::Route::Initial_URL(
+				Route,
+				&LocalhostURL,
+				&ServerURL,
+				&Query,
+			);
 
-		WebviewUrl::External(InitialURL.parse::<tauri::Url>()?)
-	})
-			.use_https_scheme(false)
-			.initialization_script(Script!("Binary/Build/WindowBuild/TauriDiag"))
-			.initialization_script(Script!("Binary/Build/WindowBuild/UndoRedo"))
-			.zoom_hotkeys_enabled(true)
-			.browser_extensions_enabled(false)
-			// Dev path: a non-persistent WKWebsiteDataStore keeps the
-			// WebView HTTP cache and website data out of the process
-			// entirely, so a restarted dev app never serves stale modules
-			// or product.json from an earlier launch (the live dev server
-			// already sends Cache-Control: no-store).
-			.incognito(Dev)
-
-			// macOS first-responder: by default WKWebView swallows the
-			// first click on an unfocused window as a "make me key"
-			// no-op and the click never reaches the inner content. With
-			// `Inspect=1` running DevTools alongside the main window
-			// every switch-back to the editor needed two clicks - first
-			// to focus the NSWindow, second to actually focus the
-			// Monaco textarea - which the user reports as "I clicked,
-			// I'm typing, nothing's happening". `accept_first_mouse`
-			// flips the responder chain so the first click already
-			// reaches WKWebView's content and the textarea picks up
-			// keyboard input immediately.
-			.accept_first_mouse(true)
-			.title(crate::TauriConfig::ProductName)
-			.resizable(true)
-			.inner_size(1400.0, 900.0)
-			.shadow(true)
-			.visible(!Dev)
-			.focused(Dev);
+			WebviewUrl::External(InitialURL.parse::<tauri::Url>()?)
+		},
+	)
+	.use_https_scheme(false)
+	.initialization_script(Script!("Binary/Build/WindowBuild/TauriDiag"))
+	.initialization_script(Script!("Binary/Build/WindowBuild/UndoRedo"))
+	.zoom_hotkeys_enabled(true)
+	.browser_extensions_enabled(false)
+	// Dev path: a non-persistent WKWebsiteDataStore keeps the
+	// WebView HTTP cache and website data out of the process
+	// entirely, so a restarted dev app never serves stale modules
+	// or product.json from an earlier launch (the live dev server
+	// already sends Cache-Control: no-store).
+	.incognito(Dev)
+	// macOS first-responder: by default WKWebView swallows the
+	// first click on an unfocused window as a "make me key"
+	// no-op and the click never reaches the inner content. With
+	// `Inspect=1` running DevTools alongside the main window
+	// every switch-back to the editor needed two clicks - first
+	// to focus the NSWindow, second to actually focus the
+	// Monaco textarea - which the user reports as "I clicked,
+	// I'm typing, nothing's happening". `accept_first_mouse`
+	// flips the responder chain so the first click already
+	// reaches WKWebView's content and the textarea picks up
+	// keyboard input immediately.
+	.accept_first_mouse(true)
+	.title(crate::TauriConfig::ProductName)
+	.resizable(true)
+	.inner_size(1400.0, 900.0)
+	.shadow(true)
+	.visible(!Dev)
+	.focused(Dev);
 
 	#[cfg(target_os = "macos")]
 	{
@@ -206,9 +212,9 @@ pub fn WindowBuild(
 			// Installed at document start (`initialization_script`), not after
 			// load: early script errors, CSP/TrustedTypes violations and
 			// unhandled rejections must reach the debug console buffer too.
-			WindowBuilder = WindowBuilder.initialization_script(
-				Script!("Binary/Build/WindowBuild/DebugConsole"),
-			);
+			WindowBuilder = WindowBuilder.initialization_script(Script!(
+				"Binary/Build/WindowBuild/DebugConsole"
+			));
 		}
 	}
 
@@ -222,9 +228,9 @@ pub fn WindowBuild(
 	// page can stay blank; the first click or key press reloads it once
 	// (debounced) when the workbench never mounted.
 	if Dev {
-		WindowBuilder = WindowBuilder.initialization_script(
-			Script!("Binary/Build/WindowBuild/DevClickReload"),
-		);
+		WindowBuilder = WindowBuilder.initialization_script(Script!(
+			"Binary/Build/WindowBuild/DevClickReload"
+		));
 	}
 
 	let Window = WindowBuilder.build()?;

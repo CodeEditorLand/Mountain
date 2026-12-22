@@ -4,8 +4,8 @@
 //!
 //! - `Fn(MainWindow)`: when a window exists and `Gate::IsLandDisabled()` is
 //!   false, intercepts `WindowEvent::CloseRequested`, prevents the close, and
-//!   emits `sky://window/close-requested` to the webview so Cmd+W routes through
-//!   the workbench instead of killing the window.
+//!   emits `sky://window/close-requested` to the webview so Cmd+W routes
+//!   through the workbench instead of killing the window.
 //! - `Disable=true` skips the intercept and logs it (Cmd+W closes natively).
 //!
 //! ## Limits

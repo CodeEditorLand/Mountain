@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(AppHandle, Scheduler, ApplicationState, Route) -> Arc<MountainEnvironment>`:
-//!   creates `MountainEnvironment` and `ApplicationRunTime`, manages the
-//!   runtime on the app handle, registers the status reporter and advanced
-//!   features, and registers Wind advanced sync when `Route::Uses_Shims` is
-//!   true.
+//! - `Fn(AppHandle, Scheduler, ApplicationState, Route) ->
+//!   Arc<MountainEnvironment>`: creates `MountainEnvironment` and
+//!   `ApplicationRunTime`, manages the runtime on the app handle, registers the
+//!   status reporter and advanced features, and registers Wind advanced sync
+//!   when `Route::Uses_Shims` is true.
 //! - Non-critical registration failures (status reporter, advanced features,
 //!   Wind sync) are logged only (mechanism: `match` on each register call).
 //!
@@ -23,21 +23,26 @@ use std::sync::Arc;
 use tauri::Manager;
 use Echo::Scheduler::Struct as Scheduler;
 
-use crate::dev_log;
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
-	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister,
-	Binary::Register::StatusReporterRegister::StatusReporterRegister,
-	Binary::Register::WindSyncRegister::WindSyncRegister,
+	Binary::Register::{
+		AdvancedFeaturesRegister::AdvancedFeaturesRegister,
+		StatusReporterRegister::StatusReporterRegister,
+		WindSyncRegister::WindSyncRegister,
+	},
 	Environment::MountainEnvironment::MountainEnvironment,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
 };
 
 /// Creates the environment/runtime and registers lifecycle IPC services.
 pub fn Fn(
 	app_handle:&tauri::AppHandle,
+
 	scheduler:&Arc<Scheduler>,
+
 	app_state:&Arc<ApplicationState>,
+
 	Route:&crate::Route::Struct,
 ) -> Arc<MountainEnvironment> {
 	// -------------------------------------------------------------------------

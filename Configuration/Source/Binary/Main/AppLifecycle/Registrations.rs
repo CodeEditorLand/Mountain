@@ -17,19 +17,25 @@
 
 use std::sync::Arc;
 
-use crate::dev_log;
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
-	Binary::Register::CommandRegister::CommandRegister,
-	Binary::Register::IPCServerRegister::IPCServerRegister,
-	Binary::Tray::EnableTray as EnableTrayFn,
+	Binary::{
+		Register::{
+			CommandRegister::CommandRegister,
+			IPCServerRegister::IPCServerRegister,
+		},
+		Tray::EnableTray as EnableTrayFn,
+	},
+	dev_log,
 };
 
 /// Enables the tray and registers native commands and the IPC server.
 #[Rail::gated]
 pub fn Fn(
 	app:&mut tauri::App,
+
 	app_handle:&tauri::AppHandle,
+
 	app_state:&Arc<ApplicationState>,
 ) {
 	// -------------------------------------------------------------------------
@@ -62,10 +68,9 @@ pub fn Fn(
 	// headless build this argument is `()` and no relay code, trait or
 	// `sky://` string is compiled. See `Command::Composition`.
 	#[Rail::when("Capability/CommandRelay")]
-	let Relay:crate::Command::Composition::Relay =
-		Some(Arc::new(crate::Command::Relay::SkyCommandRelay::New(
-			app_handle.clone(),
-		)));
+	let Relay:crate::Command::Composition::Relay = Some(Arc::new(
+		crate::Command::Relay::SkyCommandRelay::New(app_handle.clone()),
+	));
 
 	#[Rail::unless("Capability/CommandRelay")]
 	let Relay:crate::Command::Composition::Relay = ();

@@ -147,7 +147,9 @@ fn Esbuild() -> std::path::PathBuf {
 /// subdirectories.
 fn Walk(
 	Root:&Path,
+
 	Dir:&Path,
+
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	for Each in std::fs::read_dir(Dir)? {

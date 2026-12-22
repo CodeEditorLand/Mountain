@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(App, LocalhostURL, ServerPort, Route, scheduler, app_state) -> Result<(), Box<dyn Error>>`:
-//!   initializes the service registry and registers the `land://` services,
-//!   manages the R5 `ChannelServer` state when routed, starts the DNS server
-//!   and Mist WebSocket transport, then calls `AppLifecycleSetup`.
+//! - `Fn(App, LocalhostURL, ServerPort, Route, scheduler, app_state) ->
+//!   Result<(), Box<dyn Error>>`: initializes the service registry and
+//!   registers the `land://` services, manages the R5 `ChannelServer` state
+//!   when routed, starts the DNS server and Mist WebSocket transport, then
+//!   calls `AppLifecycleSetup`.
 //! - Refuses a setup failure by logging it and returning `Ok(())` (mechanism:
 //!   `match` on `AppLifecycleSetup`).
 //!
@@ -19,31 +20,32 @@
 use std::sync::Arc;
 
 use Echo::Scheduler::Struct as Scheduler;
+use tauri::{App, Manager};
 
-use tauri::{
-	App,
-	Manager,
-};
-
-use crate::dev_log;
 use crate::{
 	ApplicationState::State::ApplicationState::SharedApplicationState,
-	Binary::Build::Scheme::{
-		DNSPort,
-		InitServiceRegistry,
-		RegisterLandService,
+	Binary::{
+		Build::{
+			Scheme::{DNSPort, InitServiceRegistry, RegisterLandService},
+			ServiceRegistry::ServiceRegistry as ServiceRegistryFn,
+		},
+		Main::AppLifecycle::AppLifecycleSetup,
 	},
-	Binary::Build::ServiceRegistry::ServiceRegistry as ServiceRegistryFn,
-	Binary::Main::AppLifecycle::AppLifecycleSetup,
+	dev_log,
 };
 
 /// Runs the Tauri setup hook body for the built application.
 pub fn Fn(
 	app:&mut App,
+
 	LocalhostURL:String,
+
 	ServerPort:u16,
+
 	Route:crate::Route::Struct,
+
 	scheduler:Arc<Scheduler>,
+
 	app_state:SharedApplicationState,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
@@ -56,7 +58,6 @@ pub fn Fn(
 	// ---------------------------------------------------------
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] Initializing ServiceRegistry for land:// scheme..."
 	);
 
@@ -70,9 +71,7 @@ pub fn Fn(
 	// Register the main code editor service
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] Registering code.editor.land service on port {}",
-
 		ServerPort
 	);
 
@@ -100,13 +99,9 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [R5] ChannelServer active \
 				 (Transport={})",
-
-				crate::Route::Transport::As_Str(
-					Route.Transport
-				)
+				crate::Route::Transport::As_Str(Route.Transport)
 			);
 		}
 
@@ -114,34 +109,24 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] [R5] ChannelServer is not \
 				 compiled (RouteIPC feature off); build \
 				 with RouteIPC for Transport={}",
-				crate::Route::Transport::As_Str(
-					Route.Transport
-				)
+				crate::Route::Transport::As_Str(Route.Transport)
 			);
 		}
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] ChannelServer inactive \
 			 (Transport={}, Workbench={})",
-			crate::Route::Transport::As_Str(
-				Route.Transport
-			),
-
-			crate::Route::Workbench::As_Str(
-				Route.Workbench
-			)
+			crate::Route::Transport::As_Str(Route.Transport),
+			crate::Route::Workbench::As_Str(Route.Workbench)
 		);
 	}
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] ServiceRegistry initialized and services registered."
 	);
 
@@ -159,7 +144,6 @@ pub fn Fn(
 	// process-wide for anything that races the task.
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
 	);
 
@@ -167,61 +151,51 @@ pub fn Fn(
 		let DNSAppHandle = app.handle().clone();
 
 		tauri::async_runtime::spawn_blocking(move || {
-		let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
-			dev_log!(
-				"lifecycle",
-
-				"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
-
-				e
-			);
-
-			// Fallback to random port if preferred port fails
-			Mist::start(0).unwrap_or_else(|e| {
+			let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
 				dev_log!(
 					"lifecycle",
-
-					"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
-
+					"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
 					e
 				);
 
-				0 // Return 0 as error indicator
-			})
-		});
+				// Fallback to random port if preferred port fails
+				Mist::start(0).unwrap_or_else(|e| {
+					dev_log!(
+						"lifecycle",
+						"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
+						e
+					);
 
-		if BoundPort == 0 {
-			dev_log!(
-				"lifecycle",
+					0 // Return 0 as error indicator
+				})
+			});
 
-				"warn: [Lifecycle] [Setup] DNS server failed to start, land:// protocol will not be \
+			if BoundPort == 0 {
+				dev_log!(
+					"lifecycle",
+					"warn: [Lifecycle] [Setup] DNS server failed to start, land:// protocol will not be \
 				 available"
-			);
-		} else {
-			dev_log!(
-				"lifecycle",
+				);
+			} else {
+				dev_log!(
+					"lifecycle",
+					"[Lifecycle] [Setup] DNS server started successfully on port {}",
+					BoundPort
+				);
 
-				"[Lifecycle] [Setup] DNS server started successfully on port {}",
+				// Initialize DNS startup time for tracking
+				crate::Binary::Build::DNSCommands::StartupTime::Init::Fn();
+			}
 
-				BoundPort
-			);
-
-			// Initialize DNS startup time for tracking
-			crate::Binary::Build::DNSCommands::StartupTime::Init::Fn();
-		}
-
-		// Register DNSPort as managed state for Tauri commands
-		// (0 on failure).
-		DNSAppHandle.manage(DNSPort(BoundPort));
-	});
+			// Register DNSPort as managed state for Tauri commands
+			// (0 on failure).
+			DNSAppHandle.manage(DNSPort(BoundPort));
+		});
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
-
 			Route.Route,
-
 			crate::Route::Workbench::As_Str(Route.Workbench)
 		);
 	}
@@ -243,13 +217,9 @@ pub fn Fn(
 	let TierWebSocketSetting = std::env::var("TierWebSocket")
 		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
-	if TierWebSocketSetting == "Mist"
-		&& crate::Route::Uses_Shims(&Route)
-
-	{
+	if TierWebSocketSetting == "Mist" && crate::Route::Uses_Shims(&Route) {
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
 		);
 
@@ -272,12 +242,12 @@ pub fn Fn(
 
 		tokio::spawn(async move {
 			MistRegistry
-				.RegisterDefault(std::sync::Arc::new(move |Method:String, Params:serde_json::Value| {
-					let HandleForCall = MistAppHandle.clone();
+				.RegisterDefault(std::sync::Arc::new(
+					move |Method:String, Params:serde_json::Value| {
+						let HandleForCall = MistAppHandle.clone();
 
-					Box::pin(async move {
-
-						crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
+						Box::pin(async move {
+							crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
 							HandleForCall,
 
 							Method,
@@ -291,33 +261,43 @@ pub fn Fn(
 						}; Eliminated },
 						)
 						.await
-					})
-
-						as futures_util::future::BoxFuture<'static, Result<serde_json::Value, String>>
-				}))
+						})
+							as futures_util::future::BoxFuture<
+								'static,
+								Result<serde_json::Value, String>,
+							>
+					},
+				))
 				.await;
 
 			dev_log!(
 				"lifecycle",
-
 				"[Lifecycle] [Mist] IPC bridge registered - all MountainIPCInvoke methods reachable \
 				 over WebSocket"
 			);
 
-			match Mist::WebSocket::Serve::Fn(5051, Some(MistSecret), MistRegistry).await {
-	Err(Error) => {
-					dev_log!("lifecycle", "warn: [Lifecycle] [Mist] WebSocket server exited: {:?}", Error);
+			match Mist::WebSocket::Serve::Fn(
+				5051,
+				Some(MistSecret),
+				MistRegistry,
+			)
+			.await
+			{
+				Err(Error) => {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Mist] WebSocket server exited: {:?}",
+						Error
+					);
+				},
 
-	},
-
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		});
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Setup] TierWebSocket={} - WebSocket transport disabled",
-
 			TierWebSocketSetting
 		);
 	}
@@ -330,26 +310,24 @@ pub fn Fn(
 	// Setup application lifecycle through AppLifecycle module
 	// ---------------------------------------------------------
 
-
 	match AppLifecycleSetup(
 		app,
-
 		AppHandle.clone(),
-
 		LocalhostURL.clone(),
-
 		Route.clone(),
-
 		scheduler.clone(),
-
 		app_state.clone(),
 	) {
-	Err(e) => {
-			dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
+		Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Lifecycle] [Setup] Failed to setup lifecycle: {}",
+				e
+			);
+		},
 
-	},
-
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	Ok(())
 }

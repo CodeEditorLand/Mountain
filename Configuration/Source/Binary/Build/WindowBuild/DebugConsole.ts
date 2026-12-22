@@ -32,9 +32,12 @@
 			if (typeof arg === "object") {
 				try { return JSON.stringify(arg); } catch (e) { return String(arg); }
 			}
+
 			return String(arg);
 		});
+
 		window.__MOUNTAIN_DEBUG_CONSOLE.push({ level: level, messages: argStrings, timestamp: Date.now() });
+
 		if (window.__MOUNTAIN_DEBUG_CONSOLE.length > 1000) {
 			window.__MOUNTAIN_DEBUG_CONSOLE = window.__MOUNTAIN_DEBUG_CONSOLE.slice(-1000);
 		}
@@ -42,8 +45,10 @@
 
 	["log", "error", "warn", "info", "debug"].forEach(function(level) {
 		var orig = console[level];
+
 		console[level] = function() {
 			pushLog(level, arguments);
+
 			if (orig) { orig.apply(console, arguments); }
 		};
 	});

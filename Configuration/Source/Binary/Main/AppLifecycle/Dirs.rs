@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(App, ApplicationState) -> JoinHandle<()>`: resolves the Tauri
-//!   app-data/home dirs and the static application root (`DevSkyTargetDir`
-//!   when `LandDevURL` is set, otherwise resource-dir / bundle / monorepo /
+//!   app-data/home dirs and the static application root (`DevSkyTargetDir` when
+//!   `LandDevURL` is set, otherwise resource-dir / bundle / monorepo /
 //!   exe-parent fallback), publishes the Wind userdata and application-root
 //!   paths, hands the global memento path to `Memento`, and returns the
 //!   blocking task that creates the userdata directories, writes default files
@@ -26,8 +26,10 @@ use std::sync::Arc;
 
 use tauri::Manager;
 
-use crate::dev_log;
-use crate::ApplicationState::State::ApplicationState::ApplicationState;
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 use super::Memento;
 
 /// Resolves the Land repo's `Element/Sky/Target` from the executable ancestry
@@ -65,6 +67,7 @@ fn DevSkyTargetDir() -> Option<std::path::PathBuf> {
 /// Resolves userdata paths and spawns the blocking directory/trust setup task.
 pub fn Fn(
 	app:&tauri::App,
+
 	app_state:&Arc<ApplicationState>,
 ) -> tauri::async_runtime::JoinHandle<()> {
 	// -------------------------------------------------------------------------
@@ -166,11 +169,10 @@ pub fn Fn(
 		// The app-data layout is owned by `Common::Profile::Layout`;
 		// route-specific directories are feature-gated so a Server-only
 		// or headless build never creates window/app-shell paths.
-		let mut Dirs:Vec<std::path::PathBuf> =
-			Common::Profile::Layout::Dirs
-				.iter()
-				.map(|Each| AppDataDir.join(Each))
-				.collect();
+		let mut Dirs:Vec<std::path::PathBuf> = Common::Profile::Layout::Dirs
+			.iter()
+			.map(|Each| AppDataDir.join(Each))
+			.collect();
 
 		// Log directories - VS Code stats {logsPath}/window1/output_{ts}
 		#[cfg(feature = "RouteWindow")]
@@ -266,10 +268,8 @@ pub fn Fn(
 
 						match serde_json::to_string_pretty(&Parsed) {
 							Ok(Serialized) => {
-								let _ = std::fs::write(
-									&SettingsPath,
-									Serialized,
-								);
+								let _ =
+									std::fs::write(&SettingsPath, Serialized);
 
 								dev_log!(
 									"lifecycle",

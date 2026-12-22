@@ -23,10 +23,7 @@
 //! - `Implementation detail:` `StartupTimeMilliseconds` and `TraceStep!` serve
 //!   the boot leaves only.
 
-use std::sync::atomic::{
-	AtomicU64,
-	Ordering,
-};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Wall-clock milliseconds at the moment `Fn()` is entered. Set once at
 /// startup; read when the first `RunEvent::Ready` fires to derive elapsed
@@ -85,7 +82,8 @@ pub fn Fn() {
 	let Runtime = Boot.Runtime;
 
 	Runtime.block_on(async move {
-		let Some(Prepared) = State::Fn(Boot.InitialFolders, Boot.Route).await else {
+		let Some(Prepared) = State::Fn(Boot.InitialFolders, Boot.Route).await
+		else {
 			return;
 		};
 

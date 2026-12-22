@@ -193,8 +193,8 @@ async fn CreateWebviewPanelInner(
 			"__LAND_INITIAL_STATE__",
 			&json!({
 				"Handle": handle,
-				"ViewType": view_type,
-				"Title": title_clone
+				"Title": title_clone,
+				"ViewType": view_type
 			})
 			.to_string(),
 		),

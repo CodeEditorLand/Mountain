@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `IsLandDisabled() -> bool`: returns `true` when the `Disable` env var equals
-//!   `true` (case-insensitive; matches the single-word env surface in
+//! - `IsLandDisabled() -> bool`: returns `true` when the `Disable` env var
+//!   equals `true` (case-insensitive; matches the single-word env surface in
 //!   `.env.Land.Diagnostics`). When enabled, Mountain skips:
 //!   - `WindowEvent::CloseRequested` intercept (Cmd+W routes natively)
 //!   - Cocoon + Air sidecar spawn

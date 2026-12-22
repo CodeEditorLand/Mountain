@@ -21,17 +21,26 @@
 
 (function() {
 	if (window.__LAND_DEV_CLICK_LOAD__) { return; }
+
 	window.__LAND_DEV_CLICK_LOAD__ = true;
+
 	var Last = 0;
+
 	var Retry = function() {
 		try {
 			if (document.querySelector(".monaco-workbench")) { return; }
+
 			var Now = Date.now();
+
 			if (Now - Last < 2000) { return; }
+
 			Last = Now;
+
 			window.location.reload();
 		} catch (e) {}
 	};
+
 	document.addEventListener("pointerdown", Retry, true);
+
 	document.addEventListener("keydown", Retry, true);
 })();

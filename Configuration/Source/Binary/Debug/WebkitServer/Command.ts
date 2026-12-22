@@ -39,5 +39,5 @@
 		const result = await cmdSvc.executeCommand(__LAND_COMMAND_ID__, ...args);
 
 		return JSON.stringify({ ok: true, result: result ?? null });
-	} catch (e) { return JSON.stringify({ ok:false, error: String(e?.stack||e) }); }
+	} catch (e) { return JSON.stringify({ error: String(e?.stack||e), ok:false }); }
 })()

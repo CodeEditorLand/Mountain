@@ -8,8 +8,8 @@
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
 //!   registers the invoke handler and builds the application.
 //! - `MountainChannelFrame`: Tauri command delegating to
-//!   `IPC::ChannelServer::MountainChannelFrame` when `RouteIPC` is compiled,
-//!   or returning an explicit error when it is off.
+//!   `IPC::ChannelServer::MountainChannelFrame` when `RouteIPC` is compiled, or
+//!   returning an explicit error when it is off.
 //! - Refuses a Tauri build failure by logging and returning `None` (mechanism:
 //!   `M!` on `Take_Ok`).
 //!
@@ -19,17 +19,18 @@
 
 use tauri::App;
 
-use crate::dev_log;
 use crate::{
-	Binary::Build::LocalhostPlugin::LocalhostPlugin,
-	Binary::Build::LoggingPlugin::LoggingPlugin,
-	Binary::Build::TauriBuild::TauriBuild,
-	Binary::Initialize::LogLevel::Resolve as ResolveLogLevel,
+	Binary::{
+		Build::{
+			LocalhostPlugin::LocalhostPlugin,
+			LoggingPlugin::LoggingPlugin,
+			TauriBuild::TauriBuild,
+		},
+		Initialize::LogLevel::Resolve as ResolveLogLevel,
+	},
+	dev_log,
 };
-use super::{
-	Setup,
-	State,
-};
+use super::{Setup, State};
 
 /// Tauri command `MountainChannelFrame` (R5 channel frame invoke).
 ///
@@ -81,11 +82,8 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
-
 			Prepared.Route.Route,
-
 			crate::Route::Workbench::As_Str(Prepared.Route.Workbench)
 		);
 	}
@@ -106,10 +104,15 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 			move |app:&mut App| {
 				Setup::Fn(
 					app,
+
 					LocalhostURL,
+
 					ServerPortForClosure,
+
 					RouteForClosure,
+
 					SchedulerForClosure,
+
 					AppStateArcForClosure,
 				)
 			}
@@ -484,13 +487,10 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 		])
 		.build(tauri::generate_context!());
 
-
 	Some(M!(Take_Ok(Built, App, Error, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Tauri] Failed to build application: {}",
-
 			Error
 		);
 

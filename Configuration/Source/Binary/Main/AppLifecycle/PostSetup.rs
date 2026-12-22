@@ -20,14 +20,20 @@
 
 use std::sync::Arc;
 
-use crate::dev_log;
 use crate::{
-	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
-	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
-	Binary::Service::AirStart::Fn as AirStartFn,
-	Binary::Service::CocoonStart::Fn as CocoonStartFn,
-	Binary::Service::ConfigurationInitialize::Fn as ConfigurationInitializeFn,
+	Binary::{
+		Extension::{
+			ExtensionPopulate::Fn as ExtensionPopulateFn,
+			ScanPathConfigure::ScanPathConfigure,
+		},
+		Service::{
+			AirStart::Fn as AirStartFn,
+			CocoonStart::Fn as CocoonStartFn,
+			ConfigurationInitialize::Fn as ConfigurationInitializeFn,
+		},
+	},
 	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
 };
 #[cfg(feature = "RouteCocoon")]
 use crate::Binary::Service::VineStart::Fn as VineStartFn;
@@ -36,8 +42,11 @@ use super::Gate;
 /// Spawns the async post-setup sequence and lifecycle phase fallbacks.
 pub fn Fn(
 	PostSetupAppHandle:tauri::AppHandle,
+
 	PostSetupEnvironment:Arc<MountainEnvironment>,
+
 	PostSetupRoute:crate::Route::Struct,
+
 	DirsReady:tauri::async_runtime::JoinHandle<()>,
 ) {
 	// -------------------------------------------------------------------------

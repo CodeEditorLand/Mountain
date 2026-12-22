@@ -40,8 +40,10 @@ use std::sync::Arc;
 
 use Echo::Scheduler::Struct as Scheduler;
 
-use crate::dev_log;
-use crate::ApplicationState::State::ApplicationState::ApplicationState;
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 
 /// Logs a lifecycle checkpoint through `dev_log!`.
 macro_rules! TraceStep {
@@ -112,30 +114,17 @@ pub fn AppLifecycleSetup(
 
 	Registrations::Fn(app, &app_handle_for_setup, &app_state);
 
-	let MainWindow = Window::Fn(
-		app,
-		&app_handle_for_setup,
-		localhost_url,
-		&Route,
-	)?;
+	let MainWindow =
+		Window::Fn(app, &app_handle_for_setup, localhost_url, &Route)?;
 
 	Close::Fn(MainWindow.as_ref());
 
 	let DirsReady = Dirs::Fn(app, &app_state);
 
-	let Environment = Services::Fn(
-		&app_handle_for_setup,
-		&scheduler,
-		&app_state,
-		&Route,
-	);
+	let Environment =
+		Services::Fn(&app_handle_for_setup, &scheduler, &app_state, &Route);
 
-	PostSetup::Fn(
-		app_handle_for_setup,
-		Environment,
-		Route,
-		DirsReady,
-	);
+	PostSetup::Fn(app_handle_for_setup, Environment, Route, DirsReady);
 
 	Ok(())
 }

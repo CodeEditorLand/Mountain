@@ -24,14 +24,14 @@
 
 	const Stamp = (Reason) => ({
 		at: Date.now(),
-		reason: Reason,
+		hasIPCPostMessage: typeof window.ipc?.postMessage === 'function',
+		hasTAURI: typeof window.__TAURI__ === 'object' && window.__TAURI__ !== null,
 		hasTAURI_INTERNALS: typeof window.__TAURI_INTERNALS__ === 'object' && window.__TAURI_INTERNALS__ !== null,
 		invokeOnInternals: typeof window.__TAURI_INTERNALS__?.invoke === 'function',
-		hasTAURI: typeof window.__TAURI__ === 'object' && window.__TAURI__ !== null,
 		invokeOnTauriCore: typeof window.__TAURI__?.core?.invoke === 'function',
 		invokeOnTauriDirect: typeof window.__TAURI__?.invoke === 'function',
-		hasIPCPostMessage: typeof window.ipc?.postMessage === 'function',
 		origin: window.location.origin,
+		reason: Reason,
 		url: window.location.href,
 	});
 

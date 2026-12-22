@@ -30,5 +30,5 @@
 		await cmdSvc.executeCommand(vscode.diff, URI.parse(__LAND_LEFT__), URI.parse(__LAND_RIGHT__), __LAND_TITLE__);
 
 		return JSON.stringify({ok:true});
-	} catch (e) { return JSON.stringify({ok:false,error:String(e?.stack||e)}); }
+	} catch (e) { return JSON.stringify({error:String(e?.stack||e),ok:false}); }
 })()

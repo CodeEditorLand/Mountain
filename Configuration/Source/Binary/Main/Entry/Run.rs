@@ -23,10 +23,12 @@ use std::sync::{
 use Echo::Scheduler::Struct as Scheduler;
 use tauri::RunEvent;
 
-use crate::dev_log;
-use crate::Binary::Shutdown::{
-	RuntimeShutdown::RuntimeShutdown,
-	SchedulerShutdown::SchedulerShutdown,
+use crate::{
+	Binary::Shutdown::{
+		RuntimeShutdown::RuntimeShutdown,
+		SchedulerShutdown::SchedulerShutdown,
+	},
+	dev_log,
 };
 use super::StartupTimeMilliseconds;
 
@@ -137,5 +139,8 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 	_ => {}}
 	});
 
-	dev_log!("lifecycle", "[Lifecycle] [Exit] Mountain application has shut down.");
+	dev_log!(
+		"lifecycle",
+		"[Lifecycle] [Exit] Mountain application has shut down."
+	);
 }

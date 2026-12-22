@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(App, AppHandle, LocalhostURL, Route) -> Result<Option<WebviewWindow>, Box<dyn Error>>`:
-//!   resolves the optional route server URL, builds the main window when the
-//!   route opens one (propagating `WindowBuild` errors), schedules the
-//!   hidden-until-ready safety reveal, removes native Undo/Redo from the menu,
-//!   and installs debug-build DevTools auto-open and DebugServer hooks.
+//! - `Fn(App, AppHandle, LocalhostURL, Route) -> Result<Option<WebviewWindow>,
+//!   Box<dyn Error>>`: resolves the optional route server URL, builds the main
+//!   window when the route opens one (propagating `WindowBuild` errors),
+//!   schedules the hidden-until-ready safety reveal, removes native Undo/Redo
+//!   from the menu, and installs debug-build DevTools auto-open and DebugServer
+//!   hooks.
 //! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
 //! - `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`) gates
 //!   debug-build DevTools auto-open.
@@ -19,20 +20,24 @@
 //! Because: the window must exist before the close intercept and reveal timers
 //! can attach to it.
 
-use crate::dev_log;
-use crate::Binary::Build::AppMenu::SetAppMenu;
+use crate::{Binary::Build::AppMenu::SetAppMenu, dev_log};
 #[cfg(debug_assertions)]
 use crate::Binary::Debug::WebkitServer;
 #[cfg(feature = "RouteWindow")]
 use crate::Binary::Build::WindowBuild::WindowBuild;
 
-/// Builds the main window for the route and installs its reveal and debug hooks.
+/// Builds the main window for the route and installs its reveal and debug
+/// hooks.
 pub fn Fn(
 	app:&mut tauri::App,
+
 	app_handle:&tauri::AppHandle,
+
 	localhost_url:String,
+
 	Route:&crate::Route::Struct,
-) -> Result<Option<tauri::WebviewWindow<tauri::Wry>>, Box<dyn std::error::Error>> {
+) -> Result<Option<tauri::WebviewWindow<tauri::Wry>>, Box<dyn std::error::Error>>
+{
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Build main window
 	// -------------------------------------------------------------------------
@@ -110,12 +115,7 @@ pub fn Fn(
 		if crate::Route::Opens_Window(Route) {
 			#[cfg(feature = "RouteWindow")]
 			{
-				Some(WindowBuild(
-					app,
-					localhost_url.clone(),
-					ServerURL,
-					Route,
-				)?)
+				Some(WindowBuild(app, localhost_url.clone(), ServerURL, Route)?)
 			}
 
 			#[cfg(not(feature = "RouteWindow"))]

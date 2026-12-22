@@ -281,16 +281,22 @@ fn HandleConnection(
 				},
 
 				"iframe" => {
-					let wrapped = Script!("Binary/Debug/WebkitServer/IFrameExecute")
-						.replace(
-							"__LAND_IFRAME_SELECTOR__",
-							&json!(format!(
-								"iframe#{}",
-								parsed_body["iframeId"].as_str().unwrap_or("")
-							))
-							.to_string(),
-						)
-						.replace("__LAND_IFRAME_JS__", &json!(js).to_string());
+					let wrapped =
+						Script!("Binary/Debug/WebkitServer/IFrameExecute")
+							.replace(
+								"__LAND_IFRAME_SELECTOR__",
+								&json!(format!(
+									"iframe#{}",
+									parsed_body["iframeId"]
+										.as_str()
+										.unwrap_or("")
+								))
+								.to_string(),
+							)
+							.replace(
+								"__LAND_IFRAME_JS__",
+								&json!(js).to_string(),
+							);
 
 					match EvalJS(window_opt, &wrapped) {
 						Ok(v) => (200, json!({"result": v})),

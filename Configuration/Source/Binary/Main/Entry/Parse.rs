@@ -7,8 +7,8 @@
 //!   profile banner, panic hook), builds the Tokio runtime, parses the CLI verb
 //!   through `CLI::Run` and resolves the `Route` record.
 //! - `MUST` install the panic hook before building the Tokio runtime.
-//! - Refuses a runtime build failure by logging and returning `None`; CLI
-//!   query errors exit `1`, route errors exit `2` (mechanism: `match` + `exit`).
+//! - Refuses a runtime build failure by logging and returning `None`; CLI query
+//!   errors exit `1`, route errors exit `2` (mechanism: `match` + `exit`).
 //!
 //! ## Limits
 //!
@@ -299,9 +299,7 @@ pub fn Fn() -> Option<Outcome> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
-
 				Error
 			);
 
@@ -316,26 +314,26 @@ pub fn Fn() -> Option<Outcome> {
 		// ---------------------------------------------------------------------
 		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse();
 
+		let (_InitialFolders, _WorkSpaceConfigurationPath) =
+			match match crate::CLI::Run::Fn(Parsed.Verb) {
+				Ok(Each) => Each,
 
-		let (_InitialFolders, _WorkSpaceConfigurationPath) = match match crate::CLI::Run::Fn(Parsed.Verb) {
-			Ok(Each) => Each,
+				Err(Cause) => {
+					eprintln!("Error: {}", Cause);
 
-			Err(Cause) => {
-				eprintln!("Error: {}", Cause);
-
-				std::process::exit(1);
-			},
-		}
-
-		{
-			crate::CLI::Run::Outcome::Enum::Launch { Folder, Workspace } => {
-				(Folder, Workspace)
-			},
-		};
+					std::process::exit(1);
+				},
+			} {
+				crate::CLI::Run::Outcome::Enum::Launch {
+					Folder,
+					Workspace,
+				} => (Folder, Workspace),
+			};
 
 		// ---------------------------------------------------------------------
-		// [Boot] [Route] Resolve the build-organization route record. An invalid
-		// combination is refused naming the field before any service starts.
+		// [Boot] [Route] Resolve the build-organization route record. An
+		// invalid combination is refused naming the field before any service
+		// starts.
 		// ---------------------------------------------------------------------
 		let Route = match crate::Route::Resolve() {
 			Ok(Route) => Route,
@@ -351,17 +349,13 @@ pub fn Fn() -> Option<Outcome> {
 
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] {}",
-
 			crate::Route::Describe(&Route)
 		);
 
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] path={}",
-
 			crate::Route::Runtime_Path(&Route)
 		);
 

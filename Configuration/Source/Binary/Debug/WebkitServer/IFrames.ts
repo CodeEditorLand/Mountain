@@ -24,8 +24,8 @@
 
 	frames.forEach(f => {
 		arr.push({
-			src: f.src, id: f.id, name: f.name,
-			contentWindow: !!f.contentWindow
+			contentWindow: !!f.contentWindow, id: f.id, name: f.name,
+			src: f.src
 		});
 	});
 

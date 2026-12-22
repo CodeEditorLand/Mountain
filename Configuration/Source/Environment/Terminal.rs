@@ -139,6 +139,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			// immediately and the user's config never loaded.
 			if std::fs::write(&TmpDir.join(".zshrc"), format!(
 				"export LAND_ORIG_ZDOTDIR=\"{}\"\nsource \"{}\"\n",
+
 				M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default))).replace('"', "\\\""),
 
 				Script.to_string_lossy().replace('"', "\\\""),
