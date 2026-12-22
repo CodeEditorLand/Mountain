@@ -1,0 +1,321 @@
+//! # Mountain::Binary::Main::AppLifecycle::PostSetup: detached async post-setup services
+//!
+//! ## Contract
+//!
+//! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
+//!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
+//!   configuration pass 1 in parallel with extension scan, then configuration
+//!   re-merge in parallel with Vine gRPC start, then Cocoon and Air sidecars
+//!   (skipped when `Gate::IsLandDisabled()` or the route forbids them), then
+//!   advances the lifecycle phase to Ready and schedules the 8 s / 15 s
+//!   Restored/Eventually fallbacks.
+//! - `Disable=true` skips the Cocoon and Air sidecar spawns.
+//!
+//! ## Limits
+//!
+//! - Runs in a detached task; `AppLifecycleSetup` returns before it finishes.
+//!
+//! Because: configuration, extension scan and sidecar startup are long-running
+//! and must not block the Tauri setup hook.
+
+use std::sync::Arc;
+
+use crate::dev_log;
+use crate::{
+	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
+	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
+	Binary::Service::AirStart::Fn as AirStartFn,
+	Binary::Service::CocoonStart::Fn as CocoonStartFn,
+	Binary::Service::ConfigurationInitialize::Fn as ConfigurationInitializeFn,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+#[cfg(feature = "RouteCocoon")]
+use crate::Binary::Service::VineStart::Fn as VineStartFn;
+use super::Gate;
+
+/// Spawns the async post-setup sequence and lifecycle phase fallbacks.
+pub fn Fn(
+	PostSetupAppHandle:tauri::AppHandle,
+	PostSetupEnvironment:Arc<MountainEnvironment>,
+	PostSetupRoute:crate::Route::Struct,
+	DirsReady:tauri::async_runtime::JoinHandle<()>,
+) {
+	// -------------------------------------------------------------------------
+	// [Lifecycle] [PostSetup] Async initialization work
+	// -------------------------------------------------------------------------
+	tauri::async_runtime::spawn(async move {
+		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
+
+		#[cfg(feature = "Telemetry")]
+		let PostSetupStart = crate::IPC::DevLog::NowNano::Fn();
+
+		let AppStateForSetup = PostSetupEnvironment.ApplicationState.clone();
+
+		TraceStep!("[Lifecycle] [PostSetup] AppState cloned.");
+
+		// [Dirs] Gate on the background userdata-dir task: the first
+		// configuration merge below reads User/settings.json, whose
+		// default content and trust-key injection happen in that task.
+		let _ = DirsReady.await;
+
+		// [Workspace] [Trust] Desktop app - trust local workspace by default
+		AppStateForSetup.Workspace.SetTrustStatus(true);
+
+		// Stage 1: configuration pass 1 ∥ extension scan. Independent -
+		// the merge reads settings.json files while the scan walks
+		// extension directories into `ScannedExtensions`.
+		tokio::join!(
+			async {
+				// [Config]
+				// First-pass merge runs against the (still-populating)
+				// `ScannedExtensions` map. User / workspace
+				// `settings.json` overrides land here, but extension
+				// `contributes.configuration.properties[*].default` keys
+				// cannot be relied on yet. Without a second pass after
+				// the scan, `getConfiguration('git').get('enabled')`
+				// returns undefined, vscode.git's `_activate` takes the
+				// `if (!enabled) return;` short-circuit, and the SCM
+				// viewlet stays empty even though Cocoon successfully
+				// activated the extension. The second pass below repairs
+				// this without disturbing the existing initial merge
+				// that the rest of bootstrap depends on.
+				#[cfg(feature = "Telemetry")]
+				let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
+
+				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
+
+				otel_span!("lifecycle:config:initialize", ConfigStart);
+			},
+			async {
+				// [Extensions] [ScanPaths]
+				#[cfg(feature = "Telemetry")]
+				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
+
+				let _ = ScanPathConfigure(&AppStateForSetup);
+
+				// [Extensions] [Scan]
+				let _ = ExtensionPopulateFn(
+					PostSetupAppHandle.clone(),
+					&AppStateForSetup,
+				)
+				.await;
+
+				otel_span!("lifecycle:extensions:scan", ExtScanStart);
+			}
+		);
+
+		// Stage 2: configuration re-merge ∥ Vine gRPC server start. The
+		// re-merge needs the finished extension scan (stage 1); Vine only
+		// binds its listeners and needs neither configuration nor scan.
+		tokio::join!(
+			async {
+				// [Config] [Re-merge] - now that ScannedExtensions is
+				// populated, run the merge a second time so
+				// `CollectDefaultConfigurations`
+				// can walk extension manifests and seed `git.enabled = true`,
+				// `git.path = null`, `git.autoRepositoryDetection = true`, plus
+				// every other `contributes.configuration.properties[*].default`
+				// the scanned extensions declare. The first-pass merge
+				// logged "0 top-level keys"; this pass should
+				// log a much larger count. User / workspace
+				// overrides applied during the first pass are
+				// preserved because the merge order is Default → User →
+				// Workspace and the cached User/Workspace JSON
+				// files are re-read each call.
+				#[cfg(feature = "Telemetry")]
+				let ConfigRemergeStart = crate::IPC::DevLog::NowNano::Fn();
+
+				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
+
+				otel_span!(
+					"lifecycle:config:remerge-after-extension-scan",
+					ConfigRemergeStart
+				);
+			},
+			async {
+				// [Vine] [gRPC]
+				#[cfg(feature = "RouteCocoon")]
+				{
+					#[cfg(feature = "Telemetry")]
+					let VineStart = crate::IPC::DevLog::NowNano::Fn();
+
+					let _ = VineStartFn(
+						PostSetupAppHandle.clone(),
+						"127.0.0.1:50051".to_string(),
+						"127.0.0.1:50052".to_string(),
+					)
+					.await;
+
+					otel_span!("lifecycle:vine:start", VineStart);
+				}
+
+				#[cfg(not(feature = "RouteCocoon"))]
+				{
+					let _ = &PostSetupAppHandle;
+
+					dev_log!(
+						"lifecycle",
+						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
+					);
+				}
+			}
+		);
+
+		// Stage 3: Cocoon ∥ Air. Both sidecars connect back to the Vine
+		// pool started in stage 2; Cocoon additionally consumes the
+		// finished extension scan (stage 1) for its init payload. They
+		// have no dependency on each other.
+		tokio::join!(
+			async {
+				// [Cocoon] [Sidecar] - skipped when Disable=true so the
+				// workbench loads without an extension host. Useful for
+				// bisecting whether typing-input regressions originate in
+				// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
+				if !crate::Route::Spawns_Cocoon(&PostSetupRoute) {
+					dev_log!(
+						"cocoon",
+						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+						crate::Route::ExtensionHost::As_Str(
+							PostSetupRoute.ExtensionHost
+						)
+					);
+				} else if Gate::IsLandDisabled() {
+					dev_log!(
+						"cocoon",
+						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
+						 (workbench will run without extensions)"
+					);
+				} else {
+					#[cfg(feature = "Telemetry")]
+					let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
+
+					let _ = CocoonStartFn(
+						&PostSetupAppHandle,
+						&PostSetupEnvironment,
+					)
+					.await;
+
+					otel_span!("lifecycle:cocoon:start", CocoonStart);
+				}
+			},
+			async {
+				// [Air] [Sidecar] - daemon for updates / downloads / signing /
+				// indexing / system monitoring. Spawn parallel to Cocoon; both
+				// are sidecars in the Vine pool. AirStart returns Ok(()) even
+				// on spawn failure (graceful degradation - workbench works
+				// without Air, just without those background capabilities).
+				// Skipped under `Disable=true` for parity with Cocoon.
+				if Gate::IsLandDisabled() {
+					dev_log!(
+						"grpc",
+						"[Air] [Start] Disable=true: Air spawn SKIPPED"
+					);
+				} else {
+					#[cfg(feature = "Telemetry")]
+					let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
+
+					let _ =
+						AirStartFn(&PostSetupAppHandle, &PostSetupEnvironment)
+							.await;
+
+					otel_span!("lifecycle:air:start", AirStartT0);
+				}
+			}
+		);
+
+		// [Lifecycle] [Phase] Advance Starting → Ready now that the gRPC
+		// server + Cocoon sidecar + extension scan have all finished. Wind's
+		// `TauriChannel("lifecycle").listen("onDidChangePhase")` subscribers
+		// fire so long-running services can start pulling.
+		AppStateForSetup
+			.Feature
+			.Lifecycle
+			.AdvanceAndBroadcast(2, &PostSetupAppHandle);
+
+		crate::otel_event!(
+			"mountain:lifecycle:phase",
+			&[
+				("lifecycle.phase", "ready"),
+				("lifecycle.transition", "starting->ready")
+			]
+		);
+
+		// Schedule a background transition to Restored (3), then Eventually
+		// (4). Sky/Wind are the authoritative signal - they call
+		// `lifecycle:advancePhase` over Tauri IPC when the workbench is
+		// truly interactive (`Restored`) and when late-binding extensions
+		// should stop blocking (`Eventually`). `AdvanceAndBroadcast`
+		// rejects backwards/same-phase advances, so the timers below are pure
+		// fallbacks: if Sky has already driven the phase, these become no-ops
+		// and log nothing visible.
+		//
+		// The windows are deliberately generous - a debug-electron cold
+		// boot with 98 extensions has been observed to finish its
+		// `$activateByEvent("*")` burst at ~3.5 s on an M4 mini and
+		// noticeably later on older hardware. The previous 2 s / 5 s
+		// timings ran the risk of flipping Restored while the burst was
+		// still in flight, which prematurely unblocked services gated on
+		// "the editor is interactive". 8 s / 15 s keeps a safety margin
+		// without visibly delaying late-binding extensions that legitimately
+		// need Eventually to fire.
+		let LifecycleStateClone = AppStateForSetup.Feature.Lifecycle.clone();
+
+		let AppHandleForPhase = PostSetupAppHandle.clone();
+
+		tauri::async_runtime::spawn(async move {
+			tokio::time::sleep(tokio::time::Duration::from_millis(8_000)).await;
+
+			if LifecycleStateClone.GetPhase() < 3 {
+				dev_log!(
+					"lifecycle",
+					"[Lifecycle] [Fallback] Sky did not advance to Restored \
+					 within 8s; Mountain auto-advancing (current phase={})",
+					LifecycleStateClone.GetPhase()
+				);
+
+				LifecycleStateClone.AdvanceAndBroadcast(3, &AppHandleForPhase);
+
+				crate::otel_event!(
+					"mountain:lifecycle:phase",
+					&[
+						("lifecycle.phase", "restored"),
+						("lifecycle.transition", "fallback")
+					]
+				);
+			}
+
+			tokio::time::sleep(tokio::time::Duration::from_millis(15_000))
+				.await;
+
+			if LifecycleStateClone.GetPhase() < 4 {
+				dev_log!(
+					"lifecycle",
+					"[Lifecycle] [Fallback] Sky did not advance to Eventually \
+					 within 23s total; Mountain auto-advancing (current \
+					 phase={})",
+					LifecycleStateClone.GetPhase()
+				);
+
+				LifecycleStateClone.AdvanceAndBroadcast(4, &AppHandleForPhase);
+
+				crate::otel_event!(
+					"mountain:lifecycle:phase",
+					&[
+						("lifecycle.phase", "eventually"),
+						("lifecycle.transition", "fallback")
+					]
+				);
+			}
+		});
+
+		// Hidden-until-ready safety reveal lives in `Window` right after
+		// `WindowBuild` (scheduled before post-setup), so a slow
+		// post-setup never delays or loses it.
+		otel_span!("lifecycle:postsetup:complete", PostSetupStart);
+
+		dev_log!(
+			"lifecycle",
+			"[Lifecycle] [PostSetup] Complete. System ready."
+		);
+	});
+}

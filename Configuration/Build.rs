@@ -128,6 +128,21 @@ fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
+/// The esbuild binary to run: the workspace binary when present, else `esbuild`
+/// from `PATH` (the same preference as `Esbuild::Path`; the pnpm global shim
+/// can be a dangling link).
+fn Esbuild() -> std::path::PathBuf {
+	let Local = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("../..")
+		.join("node_modules/esbuild/bin/esbuild");
+
+	match Local.is_file() {
+		true => Local,
+
+		false => std::path::PathBuf::from("esbuild"),
+	}
+}
+
 /// Compile every `.ts`/`.cts` under one directory, descending into
 /// subdirectories.
 fn Walk(
@@ -163,7 +178,7 @@ fn Walk(
 
 		println!("cargo:rerun-if-changed={}", Path.display());
 
-		let Status = std::process::Command::new("esbuild")
+		let Status = std::process::Command::new(Esbuild())
 			.arg(&Path)
 			.arg("--target=esnext")
 			.arg(format!("--outfile={}", Out.display()))

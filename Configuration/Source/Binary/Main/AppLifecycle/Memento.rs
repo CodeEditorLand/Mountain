@@ -1,0 +1,66 @@
+//! # Mountain::Binary::Main::AppLifecycle::Memento: global memento path and boot hydration
+//!
+//! ## Contract
+//!
+//! - `Fn(ApplicationState, GlobalMementoFile)`: sets `GlobalMementoPath` to the
+//!   real Tauri app-data `global.json` and hydrates the global memento map with
+//!   the crash-safe best-effort loader (`LoadInitialMementoFromDisk`).
+//! - `MUST` quarantine a corrupted `global.json` to a timestamped
+//!   `.json.corrupted.<ts>` sibling and start with an empty map rather than
+//!   panicking the boot path (mechanism: `LoadInitialMementoFromDisk`).
+//!
+//! ## Limits
+//!
+//! - Hydrates the global memento only; workspace memento is loaded on
+//!   `UpdateWorkSpaceMementoPathAndReload`.
+//!
+//! Because: the webview's first `storage:getItems` must see the hydrated map.
+
+use std::sync::Arc;
+
+use crate::dev_log;
+use crate::ApplicationState::State::ApplicationState::ApplicationState;
+
+/// Publishes the global memento path and hydrates the in-memory map.
+pub fn Fn(
+	app_state:&Arc<ApplicationState>,
+	GlobalMementoFile:&std::path::PathBuf,
+) {
+	{
+		let mut Path = app_state.GlobalMementoPath.lock();
+
+		*Path = GlobalMementoFile.clone();
+		dev_log!(
+			"lifecycle",
+			"[Lifecycle] [Dirs] GlobalMementoPath: {}",
+			Path.display()
+		);
+	}
+
+	// Boot-time memento hydration: use the crash-safe best-effort loader.
+	// A corrupted global.json (partial write during a previous crash, disk
+	// corruption, manual edit gone wrong) gets quarantined to a timestamped
+	// `.json.corrupted.<ts>` sibling and the in-memory map starts empty
+	// rather than panicking the boot path. Workspace memento is loaded on
+	// `UpdateWorkSpaceMementoPathAndReload` so we only hydrate global here.
+	// Kept synchronous: the webview's first `storage:getItems` must see
+	// the hydrated map or the workbench loses its persisted state.
+	{
+		let LoadedGlobal =
+			crate::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk::Fn(
+				GlobalMementoFile,
+			);
+
+		if !LoadedGlobal.is_empty() {
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [Memento] Hydrated GlobalMemento ({} keys) \
+				 from {}",
+				LoadedGlobal.len(),
+				GlobalMementoFile.display()
+			);
+		}
+
+		app_state.Configuration.SetGlobalMemento(LoadedGlobal);
+	}
+}
