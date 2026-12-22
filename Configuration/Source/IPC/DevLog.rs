@@ -21,8 +21,12 @@
 //! - Nothing at this level: declaration file; each helper owns its own
 //!   behaviour.
 //! - Without the `DevLog` feature the macro body is absent (empty expansion);
-//!   the helper modules stay declared for `SessionTimestamp` and the
-//!   telemetry-gated paths.
+//!   `SessionTimestamp`, `IsEnabled`, `IsShort`, `AliasPath`, `AppDataPrefix`,
+//!   `DebugOnce`, `IsBenignEnoent` and `NowNano` stay declared for path
+//!   derivation and diagnostics. The sink/eager/dedup/OTLP helpers
+//!   (`DedupState`, `EmitOTLPSpan`, `FlushDedup`, `InitEager`) are gated on
+//!   `any(feature = "DevLog", feature = "Telemetry")` so a product build
+//!   carries no dev-log sink code at all.
 //! Schema index: this file declares its children and owns only the exported
 //! `dev_log!` macro.
 
@@ -32,12 +36,16 @@ pub mod AppDataPrefix;
 
 pub mod DebugOnce;
 
+#[cfg(any(feature = "DevLog", feature = "Telemetry"))]
 pub mod DedupState;
 
+#[cfg(any(feature = "DevLog", feature = "Telemetry"))]
 pub mod EmitOTLPSpan;
 
+#[cfg(any(feature = "DevLog", feature = "Telemetry"))]
 pub mod FlushDedup;
 
+#[cfg(any(feature = "DevLog", feature = "Telemetry"))]
 pub mod InitEager;
 
 pub mod IsBenignEnoent;
