@@ -35,8 +35,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 		let Folders:Vec<std::path::PathBuf> = AppState
 			.Workspace
-			.WorkSpaceFolders
-			.lock()
+			.GetWorkSpaceFolders()
 			.iter()
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
 			.collect::<Vec<_>>();
