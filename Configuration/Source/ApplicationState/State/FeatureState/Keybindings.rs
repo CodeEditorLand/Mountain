@@ -14,6 +14,9 @@
 //! - Every mutation bumps `Revision`; `GetResolvedCache`/`SetResolvedCache`
 //!   hold the resolved rule list keyed by that revision and the user
 //!   `keybindings.json` file stamp, so callers never rebuild an unchanged list.
+//! - `MUST` keep the entry list and the resolved cache behind one mutex
+//!   (`Inner: Arc<Mutex<Keybindings>>`): a cache write and an entry mutation
+//!   cannot interleave, and there is no second lock to order.
 //!
 //! ## Limits
 //!
@@ -76,19 +79,27 @@ pub struct KeybindingEntry {
 	pub Source:Option<String>,
 }
 
+/// One lock's worth of keybinding state: the entry list and the resolved
+/// cache share the same mutex so a cache write cannot interleave with an
+/// entry mutation.
+struct Keybindings {
+	/// Registered keybinding entries in insertion order.
+	Entries:Vec<KeybindingEntry>,
+
+	/// Most recent resolved keybinding list, reused while the revision and
+	/// user file stamp still match.
+	ResolvedCache:Option<ResolvedKeybindingCache>,
+}
+
 /// Stores dynamically registered keyboard shortcuts.
 #[derive(Clone)]
 pub struct KeybindingState {
-	/// Registered keybinding entries in insertion order.
-	Entries:Arc<Mutex<Vec<KeybindingEntry>>>,
+	/// Entries and resolved cache behind one mutex.
+	Inner:Arc<Mutex<Keybindings>>,
 
 	/// Monotonic counter bumped on every entry mutation; cached resolved
 	/// lists keyed on an older revision are ignored.
 	Revision:Arc<AtomicU64>,
-
-	/// Most recent resolved keybinding list, reused while the revision and
-	/// user file stamp still match.
-	ResolvedCache:Arc<Mutex<Option<ResolvedKeybindingCache>>>,
 }
 
 impl Default for KeybindingState {
@@ -99,11 +110,13 @@ impl Default for KeybindingState {
 		);
 
 		Self {
-			Entries:Arc::new(Mutex::new(Vec::new())),
+			Inner:Arc::new(Mutex::new(Keybindings {
+				Entries:Vec::new(),
+
+				ResolvedCache:None,
+			})),
 
 			Revision:Arc::new(AtomicU64::new(0)),
-
-			ResolvedCache:Arc::new(Mutex::new(None)),
 		}
 	}
 }
@@ -120,11 +133,11 @@ impl KeybindingState {
 
 		When:Option<String>,
 	) {
-		let mut Guard = self.Entries.lock();
+		let mut Guard = self.Inner.lock();
 
-		Guard.retain(|E| E.CommandID != CommandID);
+		Guard.Entries.retain(|E| E.CommandID != CommandID);
 
-		Guard.push(KeybindingEntry {
+		Guard.Entries.push(KeybindingEntry {
 			CommandID:CommandID.clone(),
 			Keybinding,
 			Source:None,
@@ -156,14 +169,14 @@ impl KeybindingState {
 
 		Source:String,
 	) {
-		let mut Guard = self.Entries.lock();
+		let mut Guard = self.Inner.lock();
 
-		Guard.retain(|E| {
+		Guard.Entries.retain(|E| {
 			!(E.CommandID == CommandID
 				&& E.Source.as_deref() == Some(Source.as_str()))
 		});
 
-		Guard.push(KeybindingEntry {
+		Guard.Entries.push(KeybindingEntry {
 			CommandID:CommandID.clone(),
 			Keybinding,
 			Source:Some(Source.clone()),
@@ -183,13 +196,13 @@ impl KeybindingState {
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
 	pub fn RemoveKeybindingsBySource(&self, Source:&str) -> usize {
-		let mut Guard = self.Entries.lock();
+		let mut Guard = self.Inner.lock();
 
-		let Before = Guard.len();
+		let Before = Guard.Entries.len();
 
-		Guard.retain(|E| E.Source.as_deref() != Some(Source));
+		Guard.Entries.retain(|E| E.Source.as_deref() != Some(Source));
 
-		let Removed = Before - Guard.len();
+		let Removed = Before - Guard.Entries.len();
 
 		if Removed > 0 {
 			self.Revision.fetch_add(1, Ordering::Release);
@@ -207,13 +220,13 @@ impl KeybindingState {
 
 	/// Remove all dynamic keybindings for a command.
 	pub fn RemoveKeybinding(&self, CommandID:&str) {
-		let mut Guard = self.Entries.lock();
+		let mut Guard = self.Inner.lock();
 
-		let Before = Guard.len();
+		let Before = Guard.Entries.len();
 
-		Guard.retain(|E| E.CommandID != CommandID);
+		Guard.Entries.retain(|E| E.CommandID != CommandID);
 
-		if Guard.len() != Before {
+		if Guard.Entries.len() != Before {
 			self.Revision.fetch_add(1, Ordering::Release);
 		}
 
@@ -226,8 +239,9 @@ impl KeybindingState {
 
 	/// Return the resolved keybinding string for a command, or `None`.
 	pub fn LookupKeybinding(&self, CommandID:&str) -> Option<String> {
-		self.Entries
+		self.Inner
 			.lock()
+			.Entries
 			.iter()
 			.find(|E| E.CommandID == CommandID)
 			.map(|E| E.Keybinding.clone())
@@ -235,7 +249,7 @@ impl KeybindingState {
 
 	/// Return all registered dynamic keybinding entries.
 	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
-		self.Entries.lock().clone()
+		self.Inner.lock().Entries.clone()
 	}
 
 	/// Current revision of the dynamic keybinding entries; cache stamps
@@ -248,9 +262,9 @@ impl KeybindingState {
 
 		Stamp:&ResolvedKeybindingStamp,
 	) -> Option<serde_json::Value> {
-		let Guard = self.ResolvedCache.lock();
+		let Guard = self.Inner.lock();
 
-		match Guard.as_ref() {
+		match Guard.ResolvedCache.as_ref() {
 			Some(Cache) if Cache.Stamp == *Stamp => Some(Cache.Rules.clone()),
 
 			_ => None,
@@ -265,7 +279,7 @@ impl KeybindingState {
 
 		Rules:serde_json::Value,
 	) {
-		*self.ResolvedCache.lock() =
+		self.Inner.lock().ResolvedCache =
 			Some(ResolvedKeybindingCache { Stamp, Rules });
 	}
 }
