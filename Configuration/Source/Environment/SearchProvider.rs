@@ -16,7 +16,10 @@
 //! - Refuses an invalid regex with `InvalidArgument` and propagates query
 //!   deserialisation errors (mechanism: `Result`); unreadable files are logged
 //!   and skipped; non-UTF-8 bytes are converted lossily.
-//! - `MUST` return `Ok(json!([]))` when no workspace folder is open.
+//! - `MUST` return `Ok(json!([]))` when no workspace folder is open and no
+//!   explicit `folders` option is given (the renderer passes `folders` from
+//!   `ITextQuery.folderQueries` so a `?folder=` workspace searches without a
+//!   main-process workspace sync).
 //!
 //! ## Limits
 //!
@@ -194,6 +197,29 @@ struct TextSearchOptions {
 	/// `sky://search/progress` events this search emits.
 	#[serde(default, rename = "clientId")]
 	client_id:Option<String>,
+
+	/// Explicit folder roots (`file://` URIs) to search instead of the
+	/// main-process workspace folders - the renderer opened a folder via
+	/// `?folder=` without syncing it to Mountain.
+	#[serde(default)]
+	folders:Option<Vec<String>>,
+}
+
+/// Resolve one `folders` entry (`file://` URI or absolute path) to a path.
+fn Folder_Path(Text:&str) -> Option<PathBuf> {
+	match url::Url::parse(Text) {
+		Ok(Url) => Url.to_file_path().ok(),
+
+		Err(_) => {
+			let Path = PathBuf::from(Text);
+
+			match Path.is_absolute() {
+				true => Some(Path),
+
+				false => None,
+			}
+		},
+	}
 }
 
 /// Per-match column range within the preview line.
@@ -625,8 +651,20 @@ impl Search::Trait for MountainEnvironment {
 
 		let AllMatches = Arc::new(Mutex::new(SearchResults::default()));
 
-		let Folders =
-			self.ApplicationState.Workspace.WorkSpaceFolders.lock().clone();
+		let Folders:Vec<PathBuf> = match Options.folders.as_deref() {
+			Some(Explicit) if !Explicit.is_empty() => {
+				Explicit.iter().filter_map(|Each| Folder_Path(Each)).collect()
+			},
+
+			_ => self
+				.ApplicationState
+				.Workspace
+				.GetWorkSpaceFolders()
+				.clone()
+				.into_iter()
+				.filter_map(|Folder| Folder.URI.to_file_path().ok())
+				.collect(),
+		};
 
 		if Folders.is_empty() {
 			dev_log!(
@@ -744,15 +782,15 @@ impl Search::Trait for MountainEnvironment {
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
 
 		match tokio::task::spawn_blocking(move || {
-			for Folder in Folders {
+			for FolderPath in Folders {
 				if CancelFlag.as_ref().is_some_and(|F| {
 					F.load(std::sync::atomic::Ordering::Relaxed)
 				}) {
 					break;
 				}
 
-				match Folder.URI.to_file_path() {
-					Ok(FolderPath) => {
+				{
+					{
 						let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
 
 						// Hidden files: off by default unless caller opts in.
@@ -907,12 +945,10 @@ impl Search::Trait for MountainEnvironment {
 									Err(_) => {},
 								}
 
-								ignore::WalkState::Continue
-							})
-						});
-					},
-
-					Err(_) => {},
+						ignore::WalkState::Continue
+					})
+				});
+					}
 				}
 			}
 		})

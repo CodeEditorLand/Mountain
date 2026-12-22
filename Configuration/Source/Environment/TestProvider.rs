@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the DTO children `TestControllerState`, `TestProviderState`,
-//!   `TestResult`, `TestRun` and `TestRunStatus`, and implements
-//!   `Testing::Trait` for `MountainEnvironment`.
+//! - Declares the DTO children `TestControllerState`, `TestResult`, `TestRun`
+//!   and `TestRunStatus`, and implements `Testing::Trait` for
+//!   `MountainEnvironment`.
 //! - `RegisterTestController(<ControllerID>, <Label>) -> Result<(),
 //!   Error_Common::Enum>`: stores a controller with sidecar `cocoon-main`,
 //!   `IsActive: true` and supported types `unit`/`integration`, then emits
@@ -37,10 +37,6 @@
 /// Test controller registration - stores identifier, label, owning sidecar,
 /// and active state in `ApplicationState`.
 pub mod TestControllerState;
-
-/// Aggregate state - holds the controller registry and active-runs map behind
-/// a `tokio::sync::RwLock`.
-pub mod TestProviderState;
 
 /// Per-test outcome - identifier, name, status, optional duration and error
 /// details.

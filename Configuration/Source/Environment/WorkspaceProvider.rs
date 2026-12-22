@@ -206,7 +206,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		);
 
 		let FoldersGuard =
-			self.ApplicationState.Workspace.WorkSpaceFolders.lock();
+			self.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 		Ok(FoldersGuard
 			.iter()
@@ -226,7 +226,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		URIToMatch:Url,
 	) -> Result<Option<(Url, String, usize)>, Error_Common::Enum> {
 		let FoldersGuard =
-			self.ApplicationState.Workspace.WorkSpaceFolders.lock();
+			self.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 		for Folder in FoldersGuard.iter() {
 			if URIToMatch.as_str().starts_with(Folder.URI.as_str()) {
@@ -263,8 +263,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		Ok(self
 			.ApplicationState
 			.Workspace
-			.WorkSpaceConfigurationPath
-			.lock()
+			.GetConfigurationPath()
 			.clone())
 	}
 
@@ -274,11 +273,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	///
 	/// Currently never returns `Err`.
 	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Error_Common::Enum> {
-		Ok(self
-			.ApplicationState
-			.Workspace
-			.IsTrusted
-			.load(std::sync::atomic::Ordering::Relaxed))
+		Ok(self.ApplicationState.Workspace.GetTrustStatus())
 	}
 
 	/// Not implemented: logs a warning and reports the workspace as trusted.
@@ -428,8 +423,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Folders:Vec<PathBuf> = self
 			.ApplicationState
 			.Workspace
-			.WorkSpaceFolders
-			.lock()
+			.GetWorkSpaceFolders()
 			.iter()
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
 			.collect();

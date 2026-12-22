@@ -336,10 +336,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let AppHandleForOutput = self.ApplicationHandle.clone();
 
-		// Arc clone so the reader task can read auto-reply rules without
-		// holding any locks across await points.
-		let AutoRepliesForOutput =
-			Arc::clone(&self.ApplicationState.Feature.Terminals.AutoReplies);
+		// Clone the shared handle so the reader task can consult
+		// auto-reply rules without holding any locks across await points.
+		let TerminalsForOutput = self.ApplicationState.Feature.Terminals.clone();
 
 		// portable-pty's reader is a blocking `std::io::Read`. Reading it on a
 		// tokio task pinned one runtime worker per terminal; read on the
@@ -399,9 +398,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						// scan): auto-reply lists are tiny (<10 entries) and
 						// the hot path is the empty-list case (one
 						// `is_empty()` check, ~10 ns on an M-series core).
-						{
-							let Rules = AutoRepliesForOutput.lock();
-
+						TerminalsForOutput.with_auto_replies(|Rules| {
 							if !Rules.is_empty() {
 								for Rule in Rules.iter() {
 									if DataString.contains(&Rule.Match) {
@@ -410,7 +407,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 									}
 								}
 							}
-						}
+						});
 
 						// Fan out in two directions so both consumers see
 						// the bytes:
@@ -551,8 +548,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				.ApplicationState
 				.Feature
 				.Terminals
-				.ActiveTerminals
-				.remove(&TermIDForExit);
+				.with_active_mut(|Map| {
+					Map.remove(&TermIDForExit);
+				});
 
 			// Drop the recent-output replay buffer; nothing left to replay
 			// after the shell has exited.
@@ -595,10 +593,16 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.await;
 		});
 
-		let _ = self.ApplicationState.Feature.Terminals.ActiveTerminals.insert(
-			TerminalIdentifier,
-			Arc::new(Mutex::new(TerminalState.clone())),
-		);
+		let _ = self
+			.ApplicationState
+			.Feature
+			.Terminals
+			.with_active_mut(|Map| {
+				Map.insert(
+					TerminalIdentifier,
+					Arc::new(Mutex::new(TerminalState.clone())),
+				)
+			});
 
 		// Let Sky render the new terminal panel without waiting for Cocoon
 		// to round-trip a notification. The `sky://` event channel is already
@@ -736,9 +740,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.ActiveTerminals
-			.read(&TerminalID, |_, TerminalArc| {
-				TerminalArc.lock().PTYInputTransmitter.clone()
+			.with_active(|Map| {
+				Map.read(&TerminalID, |_, TerminalArc| {
+					TerminalArc.lock().PTYInputTransmitter.clone()
+				})
 			})
 			.flatten()
 		{
@@ -780,8 +785,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.ActiveTerminals
-			.remove(&TerminalID);
+			.with_active_mut(|Map| Map.remove(&TerminalID));
 
 		match TerminalArc {
 			Some(TerminalArc) => {
@@ -867,11 +871,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.ActiveTerminals
-			.read(&TerminalID, |_, t| {
-				let g = t.lock();
+			.with_active(|Map| {
+				Map.read(&TerminalID, |_, t| {
+					let g = t.lock();
 
-				g.OSProcessIdentifier
+					g.OSProcessIdentifier
+				})
 			})
 			.flatten())
 	}
@@ -909,9 +914,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.ActiveTerminals
-			.read(&TerminalID, |_, TerminalArc| {
-				TerminalArc.lock().PTYMaster.clone()
+			.with_active(|Map| {
+				Map.read(&TerminalID, |_, TerminalArc| {
+					TerminalArc.lock().PTYMaster.clone()
+				})
 			})
 			.flatten();
 
