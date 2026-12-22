@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MUST` declare `ExtensionGetManifest`, `ExtensionInstall`,
-//!   `ExtensionUninstall`, `ExtensionZip`, `NotifyCocoonDeltaExtensions`,
+//!   `ExtensionUninstall`, `ExtensionZIP`, `NotifyCocoonDeltaExtensions`,
 //!   `UserExtensionDirectory` and `VsixPathFromArgs`.
 //!
 //! ## Limits
@@ -25,7 +25,7 @@ pub mod ExtensionInstall;
 pub mod ExtensionUninstall;
 
 /// `extensions:zip` and VSIX packaging helpers.
-pub mod ExtensionZip;
+pub mod ExtensionZIP;
 
 /// Post-install/uninstall `$deltaExtensions` notification.
 pub mod NotifyCocoonDeltaExtensions;

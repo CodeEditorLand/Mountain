@@ -817,7 +817,7 @@ pub(crate) async fn route(
 			"extensions:zip" => {
 				let Extension = Arguments.first().cloned().unwrap_or(Value::Null);
 
-				Some(crate::IPC::WindServiceHandlers::Extension::ExtensionZip::Fn(&Extension))
+				Some(crate::IPC::WindServiceHandlers::Extension::ExtensionZIP::Fn(&Extension))
 			},
 
 			// No tips feed, no per-profile extension copies.
@@ -853,7 +853,7 @@ pub(crate) async fn route(
 
 				let Source = std::path::PathBuf::from(Location);
 
-				match crate::IPC::WindServiceHandlers::Extension::ExtensionZip::Directory_To_Vsix(&Source) {
+				match crate::IPC::WindServiceHandlers::Extension::ExtensionZIP::Directory_To_Vsix(&Source) {
 					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn(

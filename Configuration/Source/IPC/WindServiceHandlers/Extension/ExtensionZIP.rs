@@ -1,4 +1,4 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionZip: extension zip and VSIX packaging
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionZIP: extension zip and VSIX packaging
 //!
 //! ## Contract
 //!

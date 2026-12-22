@@ -139,6 +139,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			// immediately and the user's config never loaded.
 			if std::fs::write(
 				&TmpDir.join(".zshrc"),
+
 				format!(
 					include_str!("Terminal/ZSHrc.sh"),
 
