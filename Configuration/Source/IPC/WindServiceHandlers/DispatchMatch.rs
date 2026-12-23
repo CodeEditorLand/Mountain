@@ -5443,19 +5443,19 @@ pub async fn mountain_ipc_invoke(
 			// =====================================================================
 
 			// Returns the serialized list of all registered SCM providers
-			// directly from ApplicationState, avoiding a Cocoon round-trip.
+			// through the SCM provider trait (single owner of provider
+			// serialization), avoiding a Cocoon round-trip.
 			Store::Vocabulary::IPC::Scm_Get_Source_Controls => {
-				let Providers:Vec<_> = RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Markers
-					.SourceControlManagementProviders
-					.range_cloned::<u64, _>(..)
-					.map(|(_, Provider)| Provider)
-					.collect();
+				use Common::SourceControlManagement::Provider::Trait as _;
 
-				Ok(json!(Providers))
+				let Provider:Arc<dyn Common::SourceControlManagement::Provider::Trait> =
+					RunTime.Environment.Require();
+
+				Provider
+					.GetSourceControls()
+					.await
+					.map(|Providers| json!(Providers))
+					.map_err(|Error| Error.to_string())
 			},
 
 			// Records the active provider handle in ApplicationState so
@@ -5484,245 +5484,49 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// =====================================================================
-			// Debug - Mountain-native pre-processing + Cocoon forward
+			// Debug - native state/provider queries + Cocoon relay fallback
 			// =====================================================================
+			// The Debug router owns the colon and Grove dot debug methods
+			// (`debug:*` / `debug.*`) so the provider store, session state and
+			// breakpoint fan-out are shared instead of duplicated per arm.
+			command if command.starts_with("debug:") || command.starts_with("debug.") => {
+				match Debug::route(
+					ApplicationHandle.clone(),
 
-			// `debug:startDebugging`: call DebugProvider::StartDebugging
-			// (via the Debug.Start effect) to register the session and
-			// optionally spawn the DAP adapter before forwarding to
-			// Cocoon so vscode.debug extension listeners see a live
-			// session.
-			Store::Vocabulary::IPC::Debug_Start_Debugging => {
-				let _ = TierDebug;
+					RunTime.clone(),
 
-				let FolderURIStr = ArgStringOr(&Arguments, 0, "");
+					&command,
 
-				let Config = ArgVal(&Arguments, 1);
+					Arguments.clone(),
+				)
+				.await
+				{
+					Some(Result) => Result,
 
-				let DebugStartParams = json!([FolderURIStr, Config]);
-
-				let StartEffect = crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
-						"Debug.Start",
-
-						DebugStartParams,
-					);
-
-				match StartEffect {
-					Some(EffectResult) => {
-						match EffectResult {
-							Ok(task) => {
-								match task(RunTime.clone()).await {
-									Ok(_) => {},
-
-									Err(e) => {
-										dev_log!(
-											"exthost",
-
-											"warn: debug:startDebugging \
-											 effect failed: {}",
-											e
-										)
-									},
-								}
-							},
-
-							Err(e) => {
-								dev_log!(
-									"exthost",
-
-									"warn: debug:startDebugging effect build \
-									 error: {}",
-									e
-								);
-							},
-						}
-					},
-
-					None => {},
+					None => forward_to_cocoon!("debug", command, Arguments),
 				}
-
-				forward_to_cocoon!("debug", command, Arguments)
-			},
-
-			// `debug:addBreakpoints`: store in ApplicationState and emit
-			// sky://debug/breakpointsChanged for renderer decorations,
-			// then forward to Cocoon for onDidChangeBreakpoints.
-			Store::Vocabulary::IPC::Debug_Add_Breakpoints => {
-				let _ = TierDebug;
-
-				match Arguments.first() {
-					Some(serde_json::Value::Array(RawBreakpoints)) => {
-						let Entries:Vec<
-								crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry,
-
-							> = crate::IPC::WindServiceHandlers::Debug::BreakpointEntries(
-								RawBreakpoints,
-							);
-
-						match Entries.is_empty() {
-							false => {
-								RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Debug
-									.AddBreakpoints(Entries);
-
-								let _ = ApplicationHandle.emit(
-									"sky://debug/breakpointsChanged",
-
-									json!({
-										"added": RawBreakpoints,
-										"removed": [],
-										"changed": [],
-									}),
-								);
-							},
-
-							true => {},
-						}
-					},
-
-					_ => {},
-				}
-
-				forward_to_cocoon!("debug", command, Arguments)
-			},
-
-			// `debug:getBreakpoints`: served from Mountain's local store;
-			// no Cocoon round-trip needed.
-			Store::Vocabulary::IPC::Debug_Get_Breakpoints => {
-				let _ = TierDebug;
-
-				let Bps = RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Debug
-					.GetBreakpoints();
-
-				Ok(json!(Bps))
-			},
-
-			// `debug:removeBreakpoints`: evict from local store and emit
-			// change event, then forward to Cocoon.
-			Store::Vocabulary::IPC::Debug_Remove_Breakpoints => {
-				let _ = TierDebug;
-
-				match Arguments.first() {
-					Some(serde_json::Value::Array(RawIDs)) => {
-						let IDs:Vec<String> = RawIDs
-							.iter()
-							.filter_map(|V| V.as_str().map(str::to_string))
-							.collect();
-
-						match IDs.is_empty() {
-							false => {
-								RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Debug
-									.RemoveBreakpoints(&IDs);
-
-								let _ = ApplicationHandle.emit(
-									"sky://debug/breakpointsChanged",
-
-									json!({
-										"added": [],
-										"removed": RawIDs,
-										"changed": [],
-									}),
-								);
-							},
-
-							true => {},
-						}
-					},
-
-					_ => {},
-				}
-
-				forward_to_cocoon!("debug", command, Arguments)
-			},
-
-			// `debug:stopDebugging`: tear the session down in Mountain (DAP
-			// `disconnect`, unregister, Cocoon termination notice,
-			// `sky://debug/sessionEnd`) via the Debug.Stop effect before
-			// forwarding to Cocoon, mirroring `Debug_Start_Debugging`.
-			Store::Vocabulary::IPC::Debug_Stop_Debugging => {
-				let _ = TierDebug;
-
-				let SessionID = ArgStringOr(&Arguments, 0, "");
-
-				let StopEffect =
-					crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
-						"Debug.Stop",
-
-						json!([SessionID]),
-					);
-
-				match StopEffect {
-					Some(EffectResult) => {
-						match EffectResult {
-							Ok(task) => {
-								match task(RunTime.clone()).await {
-									Ok(_) => {},
-
-									Err(e) => {
-										dev_log!(
-											"exthost",
-
-											"warn: debug:stopDebugging \
-										 effect failed: {}",
-											e
-										)
-									},
-								}
-							},
-
-							Err(e) => {
-								dev_log!(
-									"exthost",
-
-									"warn: debug:stopDebugging effect build \
-									 error: {}",
-									e
-								);
-							},
-						}
-					},
-
-					None => {},
-				}
-
-				forward_to_cocoon!("debug", command, Arguments)
-			},
-
-			Store::Vocabulary::IPC::Debug_Get_Sessions => {
-				let _ = TierDebug;
-
-				forward_to_cocoon!("debug", command, Arguments)
 			},
 
 			// =====================================================================
-			// Tasks - forward to Cocoon's vscode.tasks namespace
+			// Tasks - native provider/execution flow with Cocoon relay fallback
 			// =====================================================================
-			Store::Vocabulary::IPC::Tasks_Execute_Task | Store::Vocabulary::IPC::Tasks_Get_Tasks => {
-				forward_to_cocoon!("tasks", command, Arguments)
-			},
+			// The Task router owns the native `tasks:*` / Grove `tasks.*`
+			// commands; anything it does not claim falls back to Cocoon's
+			// vscode.tasks namespace.
+			command if command.starts_with("tasks:") || command.starts_with("tasks.") => {
+				match crate::Track::Effect::CreateEffectForRequest::Task::RouteCommand(
+					&RunTime,
 
-			// Look up an active task execution by run-ID from the
-			// in-process registry. Returns the stored definition JSON
-			// or null if the ID is unknown (task already ended or never
-			// started via Mountain's gRPC path).
-			Store::Vocabulary::IPC::Tasks_Get_Task_Execution => {
-				let ID = ArgU64(&Arguments, 0);
+					&command,
 
-				let Result =
-					RunTime.Environment.ApplicationState.Feature.Tasks.Get(ID);
+					&Arguments,
+				)
+				.await
+				{
+					Some(Result) => Result,
 
-				Ok(Result.unwrap_or(Value::Null))
+					None => forward_to_cocoon!("tasks", command, Arguments),
+				}
 			},
 
 			// =====================================================================

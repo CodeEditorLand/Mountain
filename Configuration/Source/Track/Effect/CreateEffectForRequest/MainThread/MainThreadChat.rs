@@ -73,53 +73,7 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
-/// into its string form.
-fn KeyText(Value:&Value) -> String {
-	match Value {
-		Value::String(Text) => Text.clone(),
-
-		Value::Number(Number) => Number.to_string(),
-
-		Value::Bool(Flag) => Flag.to_string(),
-
-		Value::Object(Object) => {
-			Object
-				.get("external")
-				.or_else(|| Object.get("value"))
-				.or_else(|| Object.get("path"))
-				.or_else(|| Object.get("fsPath"))
-				.or_else(|| Object.get("id"))
-				.or_else(|| Object.get("handle"))
-				.or_else(|| Object.get("sessionResource"))
-				.or_else(|| Object.get("resource"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
-		},
-
-		_ => String::new(),
-	}
-}
-
-/// Reads the positional argument at `Index` as text.
-fn KeyAt(Parameters:&Value, Index:usize) -> String {
-	KeyText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
-}
-
-/// Reads the positional argument at `Index` as an owned value.
-fn ValueAt(Parameters:&Value, Index:usize) -> Value {
-	Parameters.get(Index).cloned().unwrap_or(Value::Null)
-}
-
-/// Current wall-clock time in milliseconds since the Unix epoch.
-fn NowMillis() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}
+use super::Utilities::{HandleValue, KeyAt, KeyText, NowMillis, ValueAt};
 
 /// Returns the registry key for one provided chat resource (URI first, then
 /// name, then id); `None` when the value is not a resource record.
@@ -163,16 +117,6 @@ fn ProvideResources(Registry:&Registry, Parameters:&Value) -> Value {
 	}
 
 	Value::Array(Registry.Values())
-}
-
-/// Converts an ext-host registry key to the numeric handle the vanilla RPC
-/// expects, keeping the raw text for non-numeric keys.
-fn HandleValue(Text:&str) -> Value {
-	match Text.parse::<u64>() {
-		Ok(Number) => json!(Number),
-
-		Err(_) => json!(Text),
-	}
 }
 
 /// Normalizes one prompt-file resource returned by the ext host into the

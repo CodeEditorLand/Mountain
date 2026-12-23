@@ -198,72 +198,14 @@ use crate::{
 	Track::Effect::MappedEffectType::MappedEffect,
 	dev_log,
 };
-
-/// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
-/// into its string form.
-fn KeyText(Value:&Value) -> String {
-	match Value {
-		Value::String(Text) => Text.clone(),
-
-		Value::Number(Number) => Number.to_string(),
-
-		Value::Bool(Flag) => Flag.to_string(),
-
-		Value::Object(Object) => {
-			Object
-				.get("external")
-				.or_else(|| Object.get("value"))
-				.or_else(|| Object.get("path"))
-				.or_else(|| Object.get("fsPath"))
-				.or_else(|| Object.get("id"))
-				.or_else(|| Object.get("handle"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
-		},
-
-		_ => String::new(),
-	}
-}
-
-/// Reads the positional argument at `Index` as text.
-fn KeyAt(Parameters:&Value, Index:usize) -> String {
-	KeyText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
-}
-
-/// Reads the positional argument at `Index` as an owned value.
-fn ValueAt(Parameters:&Value, Index:usize) -> Value {
-	Parameters.get(Index).cloned().unwrap_or(Value::Null)
-}
-
-/// Current wall-clock time in milliseconds since the Unix epoch.
-fn NowMillis() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}
-
-/// Sends one reverse request to the extension host with a raw ext-host method
-/// name (`ExtHostEmbeddings$provideEmbeddings`, ...) and returns its reply.
-async fn ReverseRequest(
-	run_time:&Arc<ApplicationRunTime>,
-
-	Method:&str,
-
-	Parameters:Value,
-
-	Timeout:u64,
-) -> Result<Value, String> {
-	crate::Vine::Client::SendRequest::Fn(
-		"cocoon-main",
-		Method.to_string(),
-		Parameters,
-		Timeout,
-	)
-	.await
-	.map_err(|Error| format!("{}: {:?}", Method, Error))
-}
+use super::Utilities::{
+	HandleValue,
+	KeyAt,
+	KeyText,
+	NowMillis,
+	ReverseRequest,
+	ValueAt,
+};
 
 /// Sends one reverse request that can be aborted by `CancelSignal`. On cancel
 /// Vine returns `RequestCanceled` and sends `CancelOperation` for the wire
@@ -291,16 +233,6 @@ async fn ReverseRequestCancellable(
 	)
 	.await
 	.map_err(|Error| format!("{}: {:?}", Method, Error))
-}
-
-/// Converts a stored provider handle key into the numeric handle the vanilla
-/// ext-host maps expect, keeping the raw text when it is not numeric.
-fn HandleValue(Text:&str) -> Value {
-	match Text.parse::<u64>() {
-		Ok(Number) => json!(Number),
-
-		Err(_) => json!(Text),
-	}
 }
 
 /// Builds one ext-host `$getTools` / `$onDidChangeTools` DTO from a stored

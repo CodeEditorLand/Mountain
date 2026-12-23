@@ -16,6 +16,14 @@
 //!   dataItemId)` to Sky on `sky://tree-view/resolveDropFileData` through
 //!   `SendUserInterfaceRequest` and returns Sky's reply (`{ buffer: base64 }`
 //!   or `null`).
+//! - Register/unregister delegate wholly to `TreeView::Provider::Trait`: the
+//!   provider stores/removes `ActiveTreeViews` and emits
+//!   `sky://tree-view/create`/`dispose` once (this effect does not emit a
+//!   second copy). `tree.reveal`/`$tree:reveal` normalize the positional
+//!   `[viewId, itemHandle, options]` or object `{ viewId, itemHandle|handle|
+//!   elementHandle|element, options }` shape and call
+//!   `Provider::RevealTreeItem`, which emits `sky://tree-view/reveal` with `{
+//!   viewId, itemHandle, options }`.
 //! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
 //!   spelling for register and unregister/dispose so neither falls through.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
@@ -27,8 +35,8 @@
 //!
 //! - Does not cover every method under the claimed prefixes; an unlisted
 //!   `$tree:*` or `tree.*` method fails in the dispatcher.
-//! - Does not report `LogSkyEmit` failures to the caller; `tree.reveal` returns
-//!   `null` and register/unregister log a warning.
+//! - Does not report provider emit failures to the caller; `tree.reveal` logs
+//!   and returns `null`, and register/unregister propagate the provider error.
 //! - Does not call the provider for an empty `ViewID` in unregister; it returns
 //!   `null`.
 //! - `$tree:resolveDropFileData` depends on Sky's request-id drop-file cache
@@ -57,7 +65,6 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
-	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{StrAt, StringAt, ValAt},
@@ -119,25 +126,6 @@ pub fn CreateEffect<R:Runtime>(
 					if Result.is_ok() { "ok" } else { "err" }
 				);
 
-				if Result.is_ok() {
-					match LogSkyEmit(
-						&run_time.Environment.ApplicationHandle,
-						SkyEvent::Enum::TreeViewCreate.AsStr(),
-						json!({ "viewId": ViewID, "options": Options }),
-					) {
-						Err(Error) => {
-							dev_log!(
-								"tree-view",
-								"warn: [TreeView] emit failed view={}: {}",
-								ViewID,
-								Error
-							);
-						},
-
-						Ok(_) => {},
-					}
-				}
-
 				Result.map(|_| json!(null)).map_err(|E| E.to_string())
 			})
 		},
@@ -161,50 +149,63 @@ pub fn CreateEffect<R:Runtime>(
 				let Result =
 					provider.UnregisterTreeDataProvider(ViewID.clone()).await;
 
-				if Result.is_ok() {
-					match LogSkyEmit(
-						&run_time.Environment.ApplicationHandle,
-						SkyEvent::Enum::TreeViewDispose.AsStr(),
-						json!({ "viewId": ViewID }),
-					) {
-						Err(Error) => {
-							dev_log!(
-								"tree-view",
-								"warn: [TreeView] dispose emit failed \
-								 view={}: {}",
-								ViewID,
-								Error
-							);
-						},
-
-						Ok(_) => {},
-					}
-				}
-
 				Result.map(|_| json!(null)).map_err(|E| E.to_string())
 			})
 		},
 
 		// `treeView.reveal(element, options)` - extension asks Mountain to
-		// scroll the native panel to a specific tree item. Emits
-		// `sky://tree-view/reveal` with the payload.
+		// scroll the native panel to a specific tree item. The provider owns
+		// the `sky://tree-view/reveal` emit so there is one payload shape.
 		"tree.reveal" | "$tree:reveal" => {
 			effect!(run_time, {
-				let Payload = if Parameters.is_object() {
-					Parameters.clone()
+				let (ViewID, ItemHandle, Options) = if Parameters.is_object() {
+					let Handle = Parameters
+						.get("itemHandle")
+						.or_else(|| Parameters.get("handle"))
+						.or_else(|| Parameters.get("elementHandle"))
+						.or_else(|| Parameters.get("element"))
+						.map(|Element| {
+							match Element {
+								Value::String(Text) => Text.clone(),
+
+								Value::Object(Object) => {
+									Object
+										.get("handle")
+										.and_then(Value::as_str)
+										.unwrap_or("")
+										.to_string()
+								},
+
+								_ => String::new(),
+							}
+						})
+						.unwrap_or_default();
+
+					(
+						Parameters
+							.get("viewId")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+						Handle,
+						Parameters
+							.get("options")
+							.cloned()
+							.unwrap_or(Value::Null),
+					)
 				} else {
-					json!({
-						"viewId": ValAt(&Parameters, 0),
-						"element": ValAt(&Parameters, 1),
-						"options": ValAt(&Parameters, 2),
-					})
+					(
+						StringAt(&Parameters, 0),
+						StringAt(&Parameters, 1),
+						ValAt(&Parameters, 2),
+					)
 				};
 
-				match LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://tree-view/reveal",
-					Payload,
-				) {
+				let provider:Arc<dyn TreeView::Provider::Trait> =
+					run_time.Environment.Require();
+
+				match provider.RevealTreeItem(ViewID, ItemHandle, Options).await
+				{
 					Err(Error) => {
 						dev_log!(
 							"tree-view",

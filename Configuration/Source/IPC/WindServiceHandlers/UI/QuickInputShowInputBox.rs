@@ -4,8 +4,9 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `quickInput:showInputBox`; builds `InputBox::Struct` from the object in
-//!   argument 0 (`prompt`, `placeholder`, `password`, `value`, `title`), calls
-//!   `ShowInputBox` and returns the entered string, or `null` when cancelled.
+//!   argument 0 (`prompt`, `placeholder`, `password`, `value`, `title`,
+//!   `ignoreFocusOut`), calls `ShowInputBox` and returns the entered string, or
+//!   `null` when cancelled.
 //! - `MUST` treat a missing or non-string option as `None`, with `password`
 //!   defaulting to `false` (mechanism: `M!`/`Texted`/`Flagged`/`Default`).
 //! - Refuses a provider failure by returning `"quickInput:showInputBox failed:
@@ -13,8 +14,6 @@
 //!
 //! ## Limits
 //!
-//! - `IgnoreFocusOut` is always `None`; the handler never reads it from the
-//!   caller.
 //! - Does not validate the option values or anything beyond the provider call.
 
 use std::sync::Arc;
@@ -38,7 +37,13 @@ pub async fn Fn(
 	let Result = RunTime
 		.Environment
 		.ShowInputBox(Some(InputBox::Struct {
-			IgnoreFocusOut:None,
+			IgnoreFocusOut:Some(M!(
+				Arguments
+					|> First
+					|> Child("ignoreFocusOut")
+					|> Flagged
+					|> Default
+			)),
 
 			IsPassword:Some(M!(
 				Arguments

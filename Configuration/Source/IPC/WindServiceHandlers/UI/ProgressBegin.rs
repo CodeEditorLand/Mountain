@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
-//!   wire method `progress:begin`; derives an id from the current millisecond,
-//!   emits Sky `ProgressBegin` (`sky://progress/begin`) with `{ id, location,
-//!   title, cancellable }` and returns the id as a JSON string.
+//!   wire method `progress:begin`; mints a unique `progress-<n>` id through the
+//!   shared `NewID` sequence, emits Sky `ProgressBegin`
+//!   (`sky://progress/begin`) with `{ id, location, title, cancellable }` and
+//!   returns the id as a JSON string.
 //! - `MUST` read location from argument 0 (default `"notification"`), title
 //!   from argument 1 and `cancellable` from argument 2 (default `false`)
 //!   (mechanism: `ArgStringOr`/`ArgString`/`ArgBool`).
@@ -14,35 +15,18 @@
 //!
 //! ## Limits
 //!
-//! - Two calls in the same millisecond mint the same id (`NewProgressID` stamps
-//!   the wall clock); ids are not checked for uniqueness.
+//! - The numeric suffix is shared with every other `NewID` caller, so it is
+//!   unique but not contiguous per prefix.
 //! - A missing or non-string title becomes the empty string.
 //! - Does not verify that an earlier progress item with the same id has ended.
-//!
-//! Implementation detail: `NewProgressID` is read by `Fn` alone, so it lives
-//! here rather than at its own address.
-
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use Common::IPC::SkyEvent;
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-	ArgBool,
-	ArgString,
-	ArgStringOr,
+use crate::IPC::WindServiceHandlers::Utilities::{
+	JSONValueHelpers::{ArgBool, ArgString, ArgStringOr},
+	NewID,
 };
-
-/// Returns `progress-<milliseconds since the UNIX epoch>`, using `0` when the
-/// clock is before the epoch.
-fn NewProgressID() -> String {
-	format!(
-		"progress-{}",
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|D| D.as_millis())
-			.unwrap_or(0)
-	)
-}
 
 /// Emits a progress-begin event and returns the derived id.
 ///
@@ -60,7 +44,7 @@ pub async fn Fn(
 
 	let Cancellable = ArgBool(&Arguments, 2);
 
-	let ID = NewProgressID();
+	let ID = NewID::Fn("progress");
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::ProgressBegin.AsStr(),

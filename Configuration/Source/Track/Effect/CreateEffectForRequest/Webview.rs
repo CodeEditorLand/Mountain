@@ -19,8 +19,12 @@
 //!   `dispose`, `save`, `saveAs`, `undo`, `redo`, `revert`, `disposeEdits`);
 //!   returns `None` otherwise.
 //! - The panel arms emit `sky://webview/<suffix>` and return `null`;
-//!   `$resolveCustomEditor` calls the custom-editor provider and returns
-//!   `null`. `$registerCustomEditorProvider`/`$unregisterEditorProvider` also
+//!   `$resolveCustomEditor` normalizes the positional `[viewType, resource,
+//!   handle, initData?, position?]` or object `{ viewType, resource, handle,
+//!   initData?, position? }` shape and calls the custom-editor provider's
+//!   detailed resolve with the supplied `initData`/`position` (defaulting to
+//!   the minimal init data and position 0 when absent), returning `null`.
+//!   `$registerCustomEditorProvider`/`$unregisterEditorProvider` also
 //!   record/remove the view type in `Environment::CustomEditorProvider` before
 //!   emitting the Sky capability event; `webview.customEditor.*` calls the
 //!   provider's create/resolve/dispose/save/save-as/undo/redo/revert/
@@ -97,6 +101,102 @@ use crate::{
 	},
 	dev_log,
 };
+
+/// Emits one webview Sky event, logging (but not propagating) an emit failure.
+fn EmitWebviewEvent(
+	run_time:&Arc<ApplicationRunTime>,
+
+	EventName:&str,
+
+	Payload:Value,
+) {
+	if let Err(Error) =
+		LogSkyEmit(&run_time.Environment.ApplicationHandle, EventName, &Payload)
+	{
+		dev_log!(
+			"ipc",
+			"warn: [WebviewEffect] emit {} failed: {}",
+			EventName,
+			Error
+		);
+	}
+}
+
+/// Flattens the vanilla panel init-data option groups (`panelOptions`,
+/// `webviewOptions`, `options`) into the single `options` object Sky reads,
+/// then overlays any explicit `Extra` options object.
+fn PanelOptionsOf(
+	InitData:&Value,
+
+	Extra:Option<&Value>,
+) -> serde_json::Map<String, Value> {
+	let mut Options = serde_json::Map::new();
+
+	for Key in ["panelOptions", "webviewOptions", "options"] {
+		if let Some(Value::Object(Map)) = InitData.get(Key) {
+			for (Name, Value) in Map {
+				Options.insert(Name.clone(), Value.clone());
+			}
+		}
+	}
+
+	if let Some(Value::Object(Map)) = Extra {
+		for (Name, Value) in Map {
+			Options.insert(Name.clone(), Value.clone());
+		}
+	}
+
+	Options
+}
+
+/// Builds the `sky://webview/create` payload shared by the positional
+/// `$webview:create` and `$createWebviewPanel` arms.
+fn PanelCreatePayload(
+	Extension:Value,
+
+	Handle:Value,
+
+	ViewType:String,
+
+	InitData:&Value,
+
+	ShowOptions:&Value,
+
+	ExtraOptions:Option<&Value>,
+) -> Value {
+	let Title = match InitData.get("title") {
+		Some(Value::String(Text)) => Text.clone(),
+
+		_ => ViewType.clone(),
+	};
+
+	json!({
+		"extension": Extension,
+		"handle": Handle,
+		"iconPath": InitData.get("iconPath").cloned().unwrap_or(Value::Null),
+		"options": Value::Object(PanelOptionsOf(InitData, ExtraOptions)),
+		"preserveFocus": ShowOptions
+			.get("preserveFocus")
+			.and_then(Value::as_bool)
+			.unwrap_or(false),
+		"title": Title,
+		"viewColumn": ShowOptions
+			.get("viewColumn")
+			.cloned()
+			.unwrap_or(Value::Null),
+		"viewType": ViewType,
+	})
+}
+
+/// Builds the `sky://webview/reveal` payload shared by `$reveal`, `reveal` and
+/// `$show`.
+fn RevealPayload(Handle:Value, PreserveFocus:bool, ViewColumn:Value) -> Value {
+	json!({
+		"handle": Handle,
+		"preserveFocus": PreserveFocus,
+		"viewColumn": ViewColumn,
+	})
+}
 
 /// Returns a clone of the named field when `Parameters` is an object, or the
 /// positional value at `Index` otherwise (`Null` when neither is present).
@@ -214,8 +314,11 @@ fn WebviewBuffersOf(Parameters:&Value) -> Value {
 
 /// Reads the view id for a webview view provider from a named
 /// `viewId`/`viewType` field, a positional `[extensionData, viewType, ...]` or
-/// `[handle, viewId]` array, or a named `args` array.
-fn WebviewViewIDOf(Parameters:&Value) -> String {
+/// `[handle, viewId]` array, or a named `args` array. When
+/// `RequireNonEmptySecond` is true (unregistration) an empty second element
+/// falls through to the first; registration keeps an explicit empty second so
+/// the provider's empty-id validation reports it.
+fn WebviewViewIDOf(Parameters:&Value, RequireNonEmptySecond:bool) -> String {
 	if let Some(ViewID) = Parameters
 		.get("viewId")
 		.or_else(|| Parameters.get("viewType"))
@@ -234,40 +337,7 @@ fn WebviewViewIDOf(Parameters:&Value) -> String {
 
 	if let Some(Items) = Positional {
 		if let Some(Text) = Items.get(1).and_then(Value::as_str) {
-			return Text.to_string();
-		}
-
-		if let Some(Text) = Items.first().and_then(Value::as_str) {
-			return Text.to_string();
-		}
-	}
-
-	String::new()
-}
-
-/// Reads the view id for a webview view-provider unregistration from a named
-/// `viewId`/`viewType` field, a positional `[handle, viewId]` or `[viewType]`
-/// array, or a named `args` array.
-fn WebviewUnregisterViewIDOf(Parameters:&Value) -> String {
-	if let Some(ViewID) = Parameters
-		.get("viewId")
-		.or_else(|| Parameters.get("viewType"))
-		.and_then(Value::as_str)
-	{
-		if !ViewID.is_empty() {
-			return ViewID.to_string();
-		}
-	}
-
-	let Positional = match Parameters.get("args") {
-		Some(Value::Array(Items)) => Some(Items),
-
-		_ => Parameters.as_array(),
-	};
-
-	if let Some(Items) = Positional {
-		if let Some(Text) = Items.get(1).and_then(Value::as_str) {
-			if !Text.is_empty() {
+			if !RequireNonEmptySecond || !Text.is_empty() {
 				return Text.to_string();
 			}
 		}
@@ -299,7 +369,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let ViewID = WebviewViewIDOf(&Parameters);
+				let ViewID = WebviewViewIDOf(&Parameters, false);
 
 				let Options = OptionsOf(&Parameters, 2);
 
@@ -326,7 +396,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let ViewID = WebviewUnregisterViewIDOf(&Parameters);
+				let ViewID = WebviewViewIDOf(&Parameters, true);
 
 				M!(provider
 					.UnregisterWebviewViewProvider(ViewID)
@@ -666,22 +736,10 @@ pub fn CreateEffect<R:Runtime>(
 								}
 							}
 
-							let mut Options = serde_json::Map::new();
-
-							for Key in
-								["panelOptions", "webviewOptions", "options"]
-							{
-								if let Some(Value::Object(Map)) =
-									InitData.get(Key)
-								{
-									for (Name, Value) in Map {
-										Options.insert(
-											Name.clone(),
-											Value.clone(),
-										);
-									}
-								}
-							}
+							let Options = PanelOptionsOf(
+								&Value::Object(InitData.clone()),
+								None,
+							);
 
 							if !Options.is_empty() {
 								Object.insert(
@@ -729,45 +787,16 @@ pub fn CreateEffect<R:Runtime>(
 
 						let ViewType = Third.as_str().unwrap_or("").to_string();
 
-						let Title = match InitData.get("title") {
-							Some(Value::String(Text)) => Text.clone(),
-
-							_ => ViewType.clone(),
-						};
-
-						let mut Options = serde_json::Map::new();
-
-						for Key in ["panelOptions", "webviewOptions", "options"]
-						{
-							if let Some(Value::Object(Map)) = InitData.get(Key)
-							{
-								for (Name, Value) in Map {
-									Options.insert(Name.clone(), Value.clone());
-								}
-							}
-						}
-
 						(
 							"sky://webview/create".to_string(),
-							json!({
-								"handle": Second,
-								"viewType": ViewType,
-								"title": Title,
-								"options": Value::Object(Options),
-								"preserveFocus": ShowOptions
-									.get("preserveFocus")
-									.and_then(Value::as_bool)
-									.unwrap_or(false),
-								"viewColumn": ShowOptions
-									.get("viewColumn")
-									.cloned()
-									.unwrap_or(Value::Null),
-								"iconPath": InitData
-									.get("iconPath")
-									.cloned()
-									.unwrap_or(Value::Null),
-								"extension": First,
-							}),
+							PanelCreatePayload(
+								First,
+								Second,
+								ViewType,
+								&InitData,
+								&ShowOptions,
+								None,
+							),
 						)
 					},
 
@@ -945,22 +974,7 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				};
 
-				match LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					&EventName,
-					&Payload,
-				) {
-					Err(Error) => {
-						dev_log!(
-							"ipc",
-							"warn: [WebviewEffect] emit {} failed: {}",
-							EventName,
-							Error
-						);
-					},
-
-					Ok(_) => {},
-				}
+				EmitWebviewEvent(&run_time, &EventName, Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -988,70 +1002,28 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ShowOptions = Field(&Parameters, "showOptions", 4);
 
-				let Title = match Parameters.get("title") {
-					Some(Value::String(Text)) => Text.clone(),
+				let mut InitData = match InitData {
+					Value::Object(_) => InitData,
 
-					_ => {
-						match InitData.get("title") {
-							Some(Value::String(Text)) => Text.clone(),
-
-							_ => ViewType.clone(),
-						}
-					},
+					_ => json!({}),
 				};
 
-				// `panelOptions` carries `enableFindWidget` /
-				// `retainContextWhenHidden`; `webviewOptions` carries
-				// `enableScripts` / `enableForms` / `localResourceRoots`.
-				// Sky reads one flat `options` object.
-				let mut Options = serde_json::Map::new();
-
-				for Key in ["panelOptions", "webviewOptions", "options"] {
-					if let Some(Value::Object(Map)) = InitData.get(Key) {
-						for (Name, Value) in Map {
-							Options.insert(Name.clone(), Value.clone());
-						}
+				if let Some(Title) = Parameters.get("title") {
+					if let Some(Object) = InitData.as_object_mut() {
+						Object.insert("title".to_string(), Title.clone());
 					}
 				}
 
-				if let Some(Value::Object(Map)) = Parameters.get("options") {
-					for (Name, Value) in Map {
-						Options.insert(Name.clone(), Value.clone());
-					}
-				}
+				let Payload = PanelCreatePayload(
+					At(&Parameters, 0),
+					Handle,
+					ViewType,
+					&InitData,
+					&ShowOptions,
+					Parameters.get("options"),
+				);
 
-				let Payload = json!({
-					"handle": Handle,
-					"viewType": ViewType,
-					"title": Title,
-					"options": Value::Object(Options),
-					"preserveFocus": ShowOptions
-						.get("preserveFocus")
-						.and_then(Value::as_bool)
-						.unwrap_or(false),
-					"viewColumn": ShowOptions
-						.get("viewColumn")
-						.cloned()
-						.unwrap_or(Value::Null),
-					"iconPath": InitData
-						.get("iconPath")
-						.cloned()
-						.unwrap_or(Value::Null),
-					"extension": At(&Parameters, 0),
-				});
-
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/create",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/create \
-						 failed: {}",
-						Error
-					);
-				}
+				EmitWebviewEvent(&run_time, "sky://webview/create", Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1077,18 +1049,7 @@ pub fn CreateEffect<R:Runtime>(
 					"handle": Handle,
 				});
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/dispose",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/dispose \
-						 failed: {}",
-						Error
-					);
-				}
+				EmitWebviewEvent(&run_time, "sky://webview/dispose", Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1119,27 +1080,16 @@ pub fn CreateEffect<R:Runtime>(
 					})
 					.unwrap_or(false);
 
-				let Payload = json!({
-					"handle": Handle,
-					"preserveFocus": PreserveFocus,
-					"viewColumn": ShowOptions
+				let Payload = RevealPayload(
+					Handle,
+					PreserveFocus,
+					ShowOptions
 						.get("viewColumn")
 						.cloned()
 						.unwrap_or(Value::Null),
-				});
+				);
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/reveal",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/reveal \
-						 failed: {}",
-						Error
-					);
-				}
+				EmitWebviewEvent(&run_time, "sky://webview/reveal", Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1164,18 +1114,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload = json!({ "handle": Handle, "title": Title });
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/setTitle",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/setTitle \
-						 failed: {}",
-						Error
-					);
-				}
+				EmitWebviewEvent(&run_time, "sky://webview/setTitle", Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1200,18 +1139,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload = json!({ "handle": Handle, "iconPath": IconPath });
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
+				EmitWebviewEvent(
+					&run_time,
 					"sky://webview/setIconPath",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/setIconPath failed: {}",
-						Error
-					);
-				}
+					Payload,
+				);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1242,18 +1174,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload = json!({ "handle": Handle, "html": HTML });
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/set-html",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/set-html \
-						 failed: {}",
-						Error
-					);
-				}
+				EmitWebviewEvent(&run_time, "sky://webview/set-html", Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1278,18 +1199,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload = json!({ "handle": Handle, "options": Options });
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
+				EmitWebviewEvent(
+					&run_time,
 					"sky://webview/setOptions",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/setOptions \
-						 failed: {}",
-						Error
-					);
-				}
+					Payload,
+				);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1320,18 +1234,11 @@ pub fn CreateEffect<R:Runtime>(
 					"buffers": WebviewBuffersOf(&Parameters),
 				});
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
+				EmitWebviewEvent(
+					&run_time,
 					"sky://webview/post-message",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/post-message failed: {}",
-						Error
-					);
-				}
+					Payload,
+				);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1351,7 +1258,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewID = WebviewViewIDOf(&Parameters);
+				let ViewID = WebviewViewIDOf(&Parameters, false);
 
 				let Options = OptionsOf(&Parameters, 2);
 
@@ -1385,7 +1292,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewID = WebviewUnregisterViewIDOf(&Parameters);
+				let ViewID = WebviewViewIDOf(&Parameters, true);
 
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
@@ -1402,7 +1309,22 @@ pub fn CreateEffect<R:Runtime>(
 		// `$setWebviewViewDescription(handle, value)` and
 		// `$setWebviewViewBadge(handle, value)` share the `updateView`
 		// channel with a single named field.
-		"$setWebviewViewTitle" | "setWebviewViewTitle" => {
+		"$setWebviewViewTitle"
+		| "setWebviewViewTitle"
+		| "$setWebviewViewDescription"
+		| "setWebviewViewDescription"
+		| "$setWebviewViewBadge"
+		| "setWebviewViewBadge" => {
+			let FieldName = match MethodName {
+				"$setWebviewViewDescription" | "setWebviewViewDescription" => {
+					"description"
+				},
+
+				"$setWebviewViewBadge" | "setWebviewViewBadge" => "badge",
+
+				_ => "title",
+			};
+
 			dev_log!(
 				"ipc",
 				"[WebviewEffect] dispatch-enter method={}",
@@ -1414,93 +1336,21 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Handle = Field(&Parameters, "handle", 0);
 
-				let Title = Field(&Parameters, "title", 1);
+				let Value_ = Field(&Parameters, FieldName, 1);
 
-				let Payload = json!({ "handle": Handle, "title": Title });
+				let mut Payload = serde_json::Map::new();
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
+				Payload.insert("handle".to_string(), Handle);
+
+				Payload.insert(FieldName.to_string(), Value_);
+
+				let Payload = Value::Object(Payload);
+
+				EmitWebviewEvent(
+					&run_time,
 					"sky://webview/updateView",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/updateView failed: {}",
-						Error
-					);
-				}
-
-				Store::Discard::Ack(Store::Discard::Reason::New(
-					"Effect:Webview",
-				))
-			})
-		},
-
-		"$setWebviewViewDescription" | "setWebviewViewDescription" => {
-			dev_log!(
-				"ipc",
-				"[WebviewEffect] dispatch-enter method={}",
-				MethodName
-			);
-
-			effect!(run_time, {
-				let Parameters = Parameters.clone();
-
-				let Handle = Field(&Parameters, "handle", 0);
-
-				let Description = Field(&Parameters, "description", 1);
-
-				let Payload =
-					json!({ "handle": Handle, "description": Description });
-
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/updateView",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/updateView failed: {}",
-						Error
-					);
-				}
-
-				Store::Discard::Ack(Store::Discard::Reason::New(
-					"Effect:Webview",
-				))
-			})
-		},
-
-		"$setWebviewViewBadge" | "setWebviewViewBadge" => {
-			dev_log!(
-				"ipc",
-				"[WebviewEffect] dispatch-enter method={}",
-				MethodName
-			);
-
-			effect!(run_time, {
-				let Parameters = Parameters.clone();
-
-				let Handle = Field(&Parameters, "handle", 0);
-
-				let Badge = Field(&Parameters, "badge", 1);
-
-				let Payload = json!({ "handle": Handle, "badge": Badge });
-
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/updateView",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/updateView failed: {}",
-						Error
-					);
-				}
+					Payload,
+				);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1527,23 +1377,9 @@ pub fn CreateEffect<R:Runtime>(
 					.or_else(|| Parameters.get(1).and_then(Value::as_bool))
 					.unwrap_or(false);
 
-				let Payload = json!({
-					"handle": Handle,
-					"preserveFocus": PreserveFocus,
-				});
+				let Payload = RevealPayload(Handle, PreserveFocus, Value::Null);
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
-					"sky://webview/reveal",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit sky://webview/reveal \
-						 failed: {}",
-						Error
-					);
-				}
+				EmitWebviewEvent(&run_time, "sky://webview/reveal", Payload);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1666,18 +1502,11 @@ pub fn CreateEffect<R:Runtime>(
 					"extension": At(&Parameters, 0),
 				});
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
+				EmitWebviewEvent(
+					&run_time,
 					"sky://webview/registerCustomEditor",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/registerCustomEditor failed: {}",
-						Error
-					);
-				}
+					Payload,
+				);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1716,18 +1545,11 @@ pub fn CreateEffect<R:Runtime>(
 				let Payload =
 					json!({ "handle": ViewType, "viewType": ViewType });
 
-				if let Err(Error) = LogSkyEmit(
-					&run_time.Environment.ApplicationHandle,
+				EmitWebviewEvent(
+					&run_time,
 					"sky://webview/unregisterCustomEditor",
-					&Payload,
-				) {
-					dev_log!(
-						"ipc",
-						"warn: [WebviewEffect] emit \
-						 sky://webview/unregisterCustomEditor failed: {}",
-						Error
-					);
-				}
+					Payload,
+				);
 
 				Store::Discard::Ack(Store::Discard::Reason::New(
 					"Effect:Webview",
@@ -1737,12 +1559,20 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$resolveCustomEditor" | "resolveCustomEditor" => {
 			effect!(run_time, {
-				let provider:Arc<dyn CustomEditor::Trait> =
-					run_time.Environment.Require();
-
-				let view_type = StringAt(&Parameters, 0);
-
-				let resource_uri_str = StrAt(&Parameters, 1);
+				let (view_type, resource_uri_str, webview_handle) =
+					if Parameters.is_object() {
+						(
+							TextAt(&Parameters, "viewType", 0),
+							TextAt(&Parameters, "resource", 1),
+							TextAt(&Parameters, "handle", 2),
+						)
+					} else {
+						(
+							StringAt(&Parameters, 0),
+							StrAt(&Parameters, 1).to_string(),
+							StringAt(&Parameters, 2),
+						)
+					};
 
 				// Do not substitute a fallback path for a missing or
 				// malformed URI: a silent swap would create a file on
@@ -1766,7 +1596,7 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				let resource_uri =
-					M!(Take_Ok(Url::parse(resource_uri_str), u, parse_err, {
+					M!(Take_Ok(Url::parse(&resource_uri_str), u, parse_err, {
 						dev_log!(
 							"grpc",
 							"warn: [$resolveCustomEditor] invalid URI uri={} \
@@ -1782,8 +1612,6 @@ pub fn CreateEffect<R:Runtime>(
 							resource_uri_str, parse_err
 						));
 					}));
-
-				let webview_handle = StringAt(&Parameters, 2);
 
 				if webview_handle.is_empty() {
 					dev_log!(
@@ -1801,20 +1629,108 @@ pub fn CreateEffect<R:Runtime>(
 					));
 				}
 
-				M!(provider
-					.ResolveCustomEditor(
+				// Forward the optional `initData`/`position` when the caller
+				// supplies them; the ext-host `$resolveCustomEditor` otherwise
+				// receives the provider's minimal default init data.
+				let InitData = Field(&Parameters, "initData", 3);
+
+				let Position = Parameters
+					.get("position")
+					.and_then(Value::as_u64)
+					.or_else(|| Parameters.get(4).and_then(Value::as_u64))
+					.unwrap_or(0)
+					.min(u64::from(u32::MAX))
+					as u32;
+
+				run_time
+					.Environment
+					.ResolveCustomEditorDetailed(
 						view_type,
-
 						resource_uri,
-
 						webview_handle,
+						InitData,
+						Position,
 					)
 					.await
 					.map(|_| json!(null))
-					|> Text)
+					.map_err(|Error| {
+						format!("$resolveCustomEditor failed: {:?}", Error)
+					})
 			})
 		},
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	#[test]
+	fn PanelOptionsOf_Flattens_Option_Groups_And_Overlays_Extra() {
+		let InitData = json!({
+			"options": { "enableForms": false },
+			"panelOptions": { "retainContextWhenHidden": true },
+			"webviewOptions": { "enableScripts": true },
+		});
+
+		let Options = PanelOptionsOf(
+			&InitData,
+			Some(&json!({ "enableScripts": false, "localResourceRoots": [] })),
+		);
+
+		assert_eq!(Options.get("retainContextWhenHidden"), Some(&json!(true)));
+
+		assert_eq!(Options.get("enableForms"), Some(&json!(false)));
+
+		assert_eq!(Options.get("enableScripts"), Some(&json!(false)));
+
+		assert_eq!(Options.get("localResourceRoots"), Some(&json!([])));
+	}
+
+	#[test]
+	fn WebviewViewIDOf_Reads_Named_Positional_And_Empty_Second() {
+		assert_eq!(
+			WebviewViewIDOf(&json!({ "viewId": "named" }), true),
+			"named"
+		);
+
+		assert_eq!(WebviewViewIDOf(&json!(["ext", "second"]), true), "second");
+
+		// Registration keeps an explicit empty second so the provider refuses
+		// it; unregistration falls through to the first element.
+		assert_eq!(WebviewViewIDOf(&json!(["first", ""]), false), "");
+
+		assert_eq!(WebviewViewIDOf(&json!(["first", ""]), true), "first");
+
+		assert_eq!(
+			WebviewViewIDOf(&json!({ "args": ["handle", "view"] }), true),
+			"view"
+		);
+	}
+
+	#[test]
+	fn PanelCreatePayload_Defaults_Title_To_View_Type() {
+		let Payload = PanelCreatePayload(
+			json!({ "identifier": "ext" }),
+			json!("panel-1"),
+			"custom.view".to_string(),
+			&json!({ "panelOptions": { "enableFindWidget": true } }),
+			&json!({ "preserveFocus": true, "viewColumn": 2 }),
+			None,
+		);
+
+		assert_eq!(Payload["title"], json!("custom.view"));
+
+		assert_eq!(Payload["handle"], json!("panel-1"));
+
+		assert_eq!(Payload["preserveFocus"], json!(true));
+
+		assert_eq!(Payload["viewColumn"], json!(2));
+
+		assert_eq!(Payload["options"]["enableFindWidget"], json!(true));
 	}
 }

@@ -41,6 +41,12 @@
 //!   `$handleTextSearchResult` callback: Mountain has no streaming
 //!   `$startTextSearch` request/response session, so the callback is only
 //!   reached through the workbench's own `MainThreadWorkspace` proxy path.
+//! - `PruneSearchProviders(<Environment>, <Handle>, <Scheme>)`: removes the
+//!   search-provider registrations owned by `Handle` (and any file/text row
+//!   registered under a non-empty `Scheme`) from
+//!   `MainThread.Services.{FileSearchProviders, TextSearchProviders,
+//!   AITextSearchProviders}`; called by the shared bare `$unregisterProvider`
+//!   atom so a disposed extension search provider stops being invoked.
 
 use std::{
 	io,
@@ -69,6 +75,47 @@ use tauri::Emitter;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
+
+/// Removes the search-provider registrations owned by `Handle` (and any
+/// file/text row registered under a non-empty `Scheme`) from the MainThread
+/// search-provider registries.
+///
+/// The bare `$unregisterProvider(handle)` wire name is shared by the file
+/// system and search shapes; the shared unregister atom calls this so a
+/// disposed extension search provider is no longer invoked by
+/// `Workspace::Provider::Trait::{InvokeFileSearchProvider,
+/// InvokeTextSearchProvider}`. File/text registrations are keyed by scheme
+/// with the handle stored in the entry; AI text-search registrations are
+/// keyed by handle.
+pub(crate) fn PruneSearchProviders(
+	Environment:&MountainEnvironment,
+
+	Handle:u64,
+
+	Scheme:&str,
+) {
+	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
+
+	let Scheme = Scheme.trim();
+
+	for Registry in
+		[&Services.FileSearchProviders, &Services.TextSearchProviders]
+	{
+		for Key in Registry.Keys() {
+			let MatchesHandle = Registry
+				.Get(&Key)
+				.and_then(|Entry| Entry.get("handle").and_then(Value::as_u64))
+				.map(|EntryHandle| EntryHandle == Handle)
+				.unwrap_or(false);
+
+			if MatchesHandle || (!Scheme.is_empty() && Key == Scheme) {
+				Registry.Remove(&Key);
+			}
+		}
+	}
+
+	Services.AITextSearchProviders.Remove(&Handle.to_string());
+}
 
 // Implemented below: regex capture groups, cancellation, include/exclude
 // globs, hidden files, symlinks, the max-results cap, context lines, the max

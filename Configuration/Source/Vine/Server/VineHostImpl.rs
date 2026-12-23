@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `TauriRendererEmitter::New(<Handle>) -> Self`: wraps a Tauri `AppHandle`;
-//!   `Emit(<Channel>, <Payload>)` forwards the event through `AppHandle::emit`.
+//!   `Emit(<Channel>, <Payload>)` forwards the event through the renderer
+//!   transport port (`Transport::RendererAdapter::Emit_On`).
 //! - `UpdateSCMGroupMarkers(<RunTime>, <SCMHandle>, <GroupID>,
 //!   <ResourceStates>)`: reads resource objects from an array payload
 //!   (`resourceUri`, else `sourceUri`, else `uri`), skips entries with no URI,
@@ -13,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - `Emit` discards the Tauri emit result because the `RendererEmitter` trait
-//!   returns `()`; a delivery failure is invisible to the caller.
+//! - `Emit` discards the transport emit result because the `RendererEmitter`
+//!   trait returns `()`; a delivery failure is invisible to the caller.
 //! - `UpdateSCMGroupMarkers` discards the registry update result and does not
 //!   report malformed entries beyond skipping a missing URI.
 
@@ -22,9 +23,12 @@ use std::{collections::HashMap, sync::Arc};
 
 use Common::SourceControlManagement::DTO::Resource;
 use serde_json::Value;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	Transport::RendererAdapter::Emit_On,
+};
 
 /// Satisfies `Vine::Host::RendererEmitter` by forwarding events to a
 /// Tauri `AppHandle`.
@@ -41,7 +45,7 @@ impl TauriRendererEmitter {
 impl Vine::Host::RendererEmitter for TauriRendererEmitter {
 	/// Emits an event on the given Tauri channel with the provided payload.
 	fn Emit(&self, Channel:&str, Payload:Value) {
-		let _ = self.Handle.emit(Channel, Payload);
+		let _ = Emit_On(&self.Handle, Channel, Payload);
 	}
 }
 

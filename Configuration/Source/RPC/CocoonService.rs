@@ -29,8 +29,8 @@
 //! - `Vine.proto` pruned every per-method typed RPC once the generated
 //!   `MainContext` table covered the surfaces; only the four generic RPCs above
 //!   remain. The unreachable typed handlers were removed; the legacy domain
-//!   modules still declared below are retained only because checked-in tests
-//!   or generated tables name their files (`SkyChannels.ts` `EmittedFrom`,
+//!   modules still declared below are retained only because checked-in tests or
+//!   generated tables name their files (`SkyChannels.ts` `EmittedFrom`,
 //!   `ReverseRoutes.ts`, the Track `Stat` derivation, `EditorBridge.test.ts`
 //!   and the VSCodeAPI `EVIDENCE` rows): `Auth::GetAuthenticationSession`,
 //!   `Debug`, `FileSystem::Stat`, `Output`,
@@ -55,9 +55,9 @@
 //!
 //! - Does not implement typed RPC behavior itself; the four trait methods
 //!   delegate to the generic dispatchers, the read pump and `CancelOperation`.
-//! - Cancellation only covers operations registered through the generic
-//!   request path; the retained legacy typed handlers are unreachable and their
-//!   proto requests carry no request id.
+//! - Cancellation only covers operations registered through the generic request
+//!   path; the retained legacy typed handlers are unreachable and their proto
+//!   requests carry no request id.
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!

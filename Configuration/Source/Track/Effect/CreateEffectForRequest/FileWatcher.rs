@@ -315,26 +315,6 @@ fn HandleOf(Value:&Value) -> String {
 	}
 }
 
-/// Reads a URI-shaped parameter (bare string or `UriComponents` object) into
-/// its string form.
-fn ResourceOf(Value:&Value) -> String {
-	match Value {
-		Value::String(Text) => Text.clone(),
-
-		Value::Object(Object) => {
-			Object
-				.get("external")
-				.or_else(|| Object.get("value"))
-				.or_else(|| Object.get("path"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
-		},
-
-		_ => String::new(),
-	}
-}
-
 /// Parses the options for `FileWatcher.Watch` into `(recursive, pattern)`.
 fn WatchOptions(Parameters:&Value) -> (bool, Option<String>) {
 	match Parameters.get(1) {
@@ -703,7 +683,11 @@ pub fn CreateEffect<R:Runtime>(
 					return Ok(json!(null));
 				}
 
-				let Root = StripFileURI(&ResourceOf(&Resource));
+				// `WatchResourceURI` already accepts bare strings and
+				// `UriComponents` objects (including a `file:` scheme); the
+				// provider-scheme branch above returned before this point, so
+				// `StripFileURI` yields the local root path.
+				let Root = StripFileURI(&WatchResourceURI(&Resource));
 
 				let IsRecursive = Options
 					.get("recursive")

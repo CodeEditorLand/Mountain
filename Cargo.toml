@@ -163,6 +163,9 @@ Composite = { workspace = true }
 Compositional = { workspace = true }
 Connective = { workspace = true }
 Console = { workspace = true }
+# Mountain's derived module trees (`Grammar::ModuleTree!`) expand at compile
+# time from the Source files and the Water surface table.
+Grammar = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Rail = { workspace = true }

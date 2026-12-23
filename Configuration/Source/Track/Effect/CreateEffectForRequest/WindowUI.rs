@@ -176,6 +176,27 @@ fn FileUriText(Value:&Value) -> Option<String> {
 	}
 }
 
+/// Reads the output-channel id from the named `channelId`/`channel` field or
+/// the first positional argument; returns `""` when absent.
+fn OutputChannelOf(Parameters:&Value) -> String {
+	match Parameters {
+		Value::Array(Items) => {
+			Items.first().and_then(Value::as_str).unwrap_or("").to_string()
+		},
+
+		Value::Object(Object) => {
+			Object
+				.get("channelId")
+				.or_else(|| Object.get("channel"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
+
+		_ => String::new(),
+	}
+}
+
 /// Returns the lowercase scheme of a URI string (text before the first `:`).
 fn OpenUriScheme(URI:&str) -> String {
 	URI.splitn(2, ':').next().unwrap_or("").trim().to_lowercase()
@@ -635,12 +656,9 @@ pub fn CreateEffect<R:Runtime>(
 				let Timeout =
 					Parameters.get(1).and_then(Value::as_u64).unwrap_or(0);
 
-				let Stamp = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|D| D.as_millis())
-					.unwrap_or(0);
-
-				let ID = format!("window-status-{}", Stamp);
+				let ID = crate::IPC::WindServiceHandlers::Utilities::NewID::Fn(
+					"window-status",
+				);
 
 				M!(provider
 					.SetStatusBarMessage(ID.clone(), Text)
@@ -678,12 +696,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Priority = Parameters.get(1).and_then(Value::as_f64);
 
-				let Stamp = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|D| D.as_millis())
-					.unwrap_or(0);
-
-				let ID = format!("statusbar-item-{}", Stamp);
+				let ID = crate::IPC::WindServiceHandlers::Utilities::NewID::Fn(
+					"statusbar-item",
+				);
 
 				let Entry = StatusBarStruct {
 					EntryIdentifier:ID.clone(),
@@ -734,16 +749,14 @@ pub fn CreateEffect<R:Runtime>(
 					_ => String::new(),
 				};
 
-				let Stamp = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|D| D.as_millis())
-					.unwrap_or(0);
+				let ID = crate::IPC::WindServiceHandlers::Utilities::NewID::Fn(
+					"output",
+				);
 
-				let ID = format!("output-{}", Stamp);
-
-				let _ = run_time.Environment.ApplicationHandle.emit(
-					"sky://output/create",
+				crate::RPC::CocoonService::GenericNotification::SkyEmit::OutputCreate::Fn(
 					json!({ "id": ID, "name": Name }),
+
+					&run_time.Environment,
 				);
 
 				Ok(json!(ID))
@@ -996,12 +1009,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ID = match Label.is_empty() {
 					true => {
-						let Stamp = std::time::SystemTime::now()
-							.duration_since(std::time::UNIX_EPOCH)
-							.map(|D| D.as_millis())
-							.unwrap_or(0);
-
-						format!("output-{}", Stamp)
+						crate::IPC::WindServiceHandlers::Utilities::NewID::Fn(
+							"output",
+						)
 					},
 
 					false => Label.clone(),
@@ -1028,26 +1038,7 @@ pub fn CreateEffect<R:Runtime>(
 		// one complete snapshot; clear maps to the clear channel.
 		"output.replace" => {
 			effect!(run_time, {
-				let Channel = match &Parameters {
-					Value::Array(_) => {
-						Parameters
-							.get(0)
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					Value::Object(Object) => {
-						Object
-							.get("channelId")
-							.or_else(|| Object.get("channel"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					_ => String::new(),
-				};
+				let Channel = OutputChannelOf(&Parameters);
 
 				let Mode = match &Parameters {
 					Value::Array(_) => {
@@ -1107,26 +1098,7 @@ pub fn CreateEffect<R:Runtime>(
 		// `$reveal(channelId, preserveFocus)`.
 		"output.show" => {
 			effect!(run_time, {
-				let Channel = match &Parameters {
-					Value::Array(_) => {
-						Parameters
-							.get(0)
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					Value::Object(Object) => {
-						Object
-							.get("channelId")
-							.or_else(|| Object.get("channel"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					_ => String::new(),
-				};
+				let Channel = OutputChannelOf(&Parameters);
 
 				let PreserveFocus = match &Parameters {
 					Value::Array(_) => {
@@ -1162,26 +1134,7 @@ pub fn CreateEffect<R:Runtime>(
 		// `$close(channelId)` / `$dispose(channelId)`.
 		"output.dispose" => {
 			effect!(run_time, {
-				let Channel = match &Parameters {
-					Value::Array(_) => {
-						Parameters
-							.get(0)
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					Value::Object(Object) => {
-						Object
-							.get("channelId")
-							.or_else(|| Object.get("channel"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					_ => String::new(),
-				};
+				let Channel = OutputChannelOf(&Parameters);
 
 				if let Ok(mut Map) = OutputChannelFiles.lock() {
 					Map.remove(&Channel);

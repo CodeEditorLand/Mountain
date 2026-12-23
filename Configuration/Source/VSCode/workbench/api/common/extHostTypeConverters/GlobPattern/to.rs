@@ -10,7 +10,8 @@
 //!   `path` converted from URI form / `fsPath` verbatim), for a
 //!   `RelativePattern`-shaped object.
 //! - Refuses unrecognised shapes with `None` (mechanism: `Option` chain).
-//! - `SURFACE`: `VSCode/workbench/api/common/extHostTypeConverters/GlobPattern/to`
+//! - `SURFACE`:
+//!   `VSCode/workbench/api/common/extHostTypeConverters/GlobPattern/to`
 //!   (upstream counterpart: `vs/workbench/api/common/extHostTypeConverters.ts`
 //!   `GlobPattern.to` and `RelativePattern`; wire shape `IRelativePatternDto`,
 //!   type `IRelativePattern` in `vs/base/common/glob.ts`).

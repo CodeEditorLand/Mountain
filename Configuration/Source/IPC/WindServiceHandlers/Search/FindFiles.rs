@@ -3,14 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
-//!   delegates to `Workspace::Provider::Trait::FindFilesInWorkSpace` with
-//!   include/exclude patterns, max results, ignore-files (default `true`) and
-//!   follow-symlinks flags, returning URI strings as a JSON array.
+//!   delegates to the `Search` Track effect `findFiles`
+//!   (`CreateEffectForRequest::Search::CreateEffect("findFiles", [include,
+//!   options])`), which runs `Workspace::Provider::Trait::FindFilesInWorkSpace`
+//!   with include/exclude patterns, max results, ignore-files (default `true`)
+//!   and follow-symlinks flags, returning URI strings as a JSON array. One
+//!   implementation serves both the Wind `search:findFiles` route and the
+//!   ext-host `findFiles` effect.
 //! - `MUST` default ignore-files to `true` and follow-symlinks to `false`.
-//! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing:
-//!   `Err("search:findFiles requires include pattern in slot 0")` (mechanism:
-//!   `Option::ok_or_else` on `Result`); provider errors are stringified
-//!   (mechanism: `Result::map_err`).
+//! - Refuses when slot 0 is missing: `Err("search:findFiles requires include
+//!   pattern in slot 0")` (mechanism: `Option::ok_or_else` on `Result`); effect
+//!   build/run errors are stringified.
 //!
 //! ## Limits
 //!
@@ -28,7 +31,7 @@ use crate::{
 		ArgBoolTrue,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
+	Track::Effect::CreateEffectForRequest::Search,
 };
 
 /// Finds workspace files for the include/exclude patterns in the argument
@@ -37,14 +40,12 @@ use crate::{
 /// # Errors
 ///
 /// Returns `Err` when slot 0 (the include pattern) is missing or when the
-/// workspace provider returns an error.
+/// `findFiles` effect cannot be built or fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::{Workspace, Workspace::Provider::Trait as _};
-
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
 		"search:findFiles requires include pattern in slot 0".to_string()
 	})?;
@@ -53,28 +54,26 @@ pub async fn Fn(
 
 	let FollowSymlinks = ArgBool(&Arguments, 4);
 
-	dev_log!(
-		"search",
-		"search:fileSearch delegating to \
-		 WorkspaceProvider::FindFilesInWorkSpace (ignore={}, symlinks={})",
-		UseIgnoreFiles,
-		FollowSymlinks
-	);
+	// The Track `findFiles` effect owns the `FindFilesInWorkSpace` call and
+	// its option defaults; this handler only translates the positional wire
+	// shape into the effect's `[pattern, options]` parameters.
+	let Options = json!({
+		"exclude": Arguments.get(1).cloned().filter(|V| !V.is_null()),
+		"followSymlinks": FollowSymlinks,
+		"maxResults": Arguments.get(2).and_then(Value::as_u64),
+		"useIgnoreFiles": UseIgnoreFiles,
+	});
 
-	Ok(json!(
-		RunTime
-			.Environment
-			.FindFilesInWorkSpace(
-				IncludePattern,
-				Arguments.get(1).cloned().filter(|V| !V.is_null()),
-				Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize),
-				UseIgnoreFiles,
-				FollowSymlinks,
-			)
-			.await
-			.map_err(|Error| Error.to_string())?
-			.into_iter()
-			.map(|U| U.to_string())
-			.collect::<Vec<_>>()
-	))
+	let Parameters = json!([IncludePattern, Options]);
+
+	match Search::CreateEffect::<tauri::Wry>("findFiles", Parameters) {
+		Some(Ok(Effect)) => Effect(RunTime).await,
+
+		Some(Err(Error)) => Err(Error),
+
+		None => {
+			Err("search:findFiles requires include pattern in slot 0"
+				.to_string())
+		},
+	}
 }

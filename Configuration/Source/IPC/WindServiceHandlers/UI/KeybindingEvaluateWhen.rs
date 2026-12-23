@@ -5,22 +5,27 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `keybinding:evaluateWhen`; evaluates argument 0 (when clause) against
 //!   argument 1 (context object) via `deserialize::EvaluateClause` and returns
-//!   the boolean as JSON.
+//!   the boolean as JSON. When argument 1 is absent or not an object, the
+//!   clause is evaluated against the provider's live context snapshot
+//!   (`Keybinding::Trait::EvaluateWhenClause`: workspace trust, folder count,
+//!   open documents and terminals).
 //! - `MUST` answer `true` for an absent or empty clause and `false` for an
 //!   unparseable clause (mechanism: `deserialize::EvaluateClause`).
-//! - `MUST` treat a missing or non-object context as `{}` (mechanism:
-//!   `filter(|V| V.is_object()).unwrap_or(&EmptyContext)`).
+//! - `MUST` use the provider's live `EvaluateWhenClause` context when argument
+//!   1 is missing or not an object (mechanism: `filter(|V| V.is_object())` +
+//!   `Keybinding::Trait::EvaluateWhenClause`).
 //! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
 //!   `Ok` body).
 //!
 //! ## Limits
 //!
-//! - Evaluates only against the caller-supplied snapshot; it does not read
-//!   Sky's live context store.
+//! - The live-context fallback reads Mountain's state snapshot, not Sky's live
+//!   context store; a caller-supplied object still takes precedence.
 //! - A non-string clause argument is treated as absent and answers `true`.
 
 use std::sync::Arc;
 
+use Common::{Environment::Requires::Trait as _, Keybinding::Trait as _};
 use serde_json::{Value, json};
 
 use crate::{
@@ -34,12 +39,31 @@ use crate::{
 ///
 /// Never returns `Err`.
 pub async fn Fn(
-	_RunTime:Arc<ApplicationRunTime>,
+	RunTime:Arc<ApplicationRunTime>,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	Ok(json!(deserialize::EvaluateClause(
-		Arguments.first().and_then(|V| V.as_str()),
-		Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&json!({}))
-	)))
+	let Clause = Arguments.first().and_then(|V| V.as_str());
+
+	if let Some(Context) = Arguments.get(1).filter(|V| V.is_object()) {
+		return Ok(json!(deserialize::EvaluateClause(Clause, Context)));
+	}
+
+	// No caller snapshot: evaluate against the provider's live state context
+	// (workspace trust, folder count, open documents, terminals).
+	let Provider:Arc<dyn Common::Keybinding::Trait> =
+		RunTime.Environment.Require();
+
+	let Result = match Clause {
+		Some(Clause) if !Clause.is_empty() => {
+			Provider
+				.EvaluateWhenClause(Clause.to_string())
+				.await
+				.unwrap_or(false)
+		},
+
+		_ => true,
+	};
+
+	Ok(json!(Result))
 }

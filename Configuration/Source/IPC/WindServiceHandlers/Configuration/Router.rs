@@ -8,6 +8,11 @@
 //!   `configuration:get`/`:getValue`/`:lookup`, `:update`/`:updateValue`,
 //!   `:onDidChange`, `:inspect`, `environment:get` and
 //!   `workbench:getConfiguration` commands.
+//! - `configuration:inspect` reads the key in argument 0 and the optional
+//!   `Overrides::Struct` in argument 1, and answers the scope object `{ value,
+//!   defaultValue, userValue, workspaceValue, workspaceFolderValue, memoryValue
+//!   }`; when the provider has no per-scope entry it falls back to the merged
+//!   value.
 //! - `MUST` NOT emit `sky://configuration/changed` itself: the provider's
 //!   `UpdateConfigurationValue` already emits it once per successful write
 //!   (mechanism: delegate and return the result unchanged).
@@ -45,6 +50,30 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
+/// Builds the all-null scope object answered when inspection fails.
+fn NullScope() -> Value {
+	json!({
+		"defaultValue": Value::Null,
+		"memoryValue": Value::Null,
+		"userValue": Value::Null,
+		"value": Value::Null,
+		"workspaceFolderValue": Value::Null,
+		"workspaceValue": Value::Null,
+	})
+}
+
+/// Projects one inspected result into the scope object the workbench reads.
+fn ScopeObject(Result:&Configuration::DTO::InspectResult::Struct) -> Value {
+	json!({
+		"defaultValue": Result.DefaultValue,
+		"memoryValue": Result.MemoryValue,
+		"userValue": Result.UserValue,
+		"value": Result.EffectiveValue,
+		"workspaceFolderValue": Result.WorkSpaceFolderValue,
+		"workspaceValue": Result.WorkSpaceValue,
+	})
+}
 
 /// Routes configuration, environment, and workbench-configuration commands.
 ///
@@ -103,24 +132,21 @@ pub(crate) async fn route(
 			let Inspector:Arc<dyn Configuration::Inspector::Trait> =
 				RunTime.Environment.Require();
 
+			let Overrides = Arguments
+				.get(1)
+				.filter(|Each| Each.is_object())
+				.cloned()
+				.and_then(|Each| {
+					serde_json::from_value::<Overrides::Struct>(Each).ok()
+				})
+				.unwrap_or_default();
+
 			Some(
 				match Inspector
-					.InspectConfigurationValue(
-						Key.to_string(),
-						Overrides::Struct::default(),
-					)
+					.InspectConfigurationValue(Key.to_string(), Overrides)
 					.await
 				{
-					Ok(Some(Result)) => {
-						Ok(json!({
-							"defaultValue": Result.DefaultValue,
-							"memoryValue": Result.MemoryValue,
-							"userValue": Result.UserValue,
-							"value": Result.EffectiveValue,
-							"workspaceFolderValue": Result.WorkSpaceFolderValue,
-							"workspaceValue": Result.WorkSpaceValue,
-						}))
-					},
+					Ok(Some(Result)) => Ok(ScopeObject(&Result)),
 
 					Ok(None) => {
 						// Key not found in any scope - fall back to the merged
@@ -151,14 +177,7 @@ pub(crate) async fn route(
 							Error
 						);
 
-						Ok(json!({
-							"defaultValue": Value::Null,
-							"memoryValue": Value::Null,
-							"userValue": Value::Null,
-							"value": Value::Null,
-							"workspaceFolderValue": Value::Null,
-							"workspaceValue": Value::Null,
-						}))
+						Ok(NullScope())
 					},
 				},
 			)

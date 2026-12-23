@@ -217,7 +217,7 @@ pub const SURFACES:&[Row] = &[
 		Surface:"VSCodeAPI/env/isNewAppInstall",
 		Tile:"Mountain/VSCodeAPI/env/isNewAppInstall",
 		Match:"exact",
-		Provider:"Relay",
+		Provider:"Native",
 		State:"Override",
 	},
 	Row {

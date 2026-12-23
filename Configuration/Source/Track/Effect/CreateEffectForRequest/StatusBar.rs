@@ -16,8 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not claim `setStatusBarText`: `Matches` rejects it, so its
-//!   `CreateEffect` arm is unreachable through the `Try!` dispatcher.
+//! - Does not claim `setStatusBarText`: the ext host sends it as the
+//!   `GenericNotification` notification, which the notification dispatcher
+//!   forwards to `SkyEmit::SetStatusBarText`; there is no duplicate effect arm.
 //! - Does not validate `text` or optional fields; missing values become empty
 //!   strings, `false` or `None`.
 //!
@@ -154,6 +155,28 @@ fn EntryFromParameters(Parameters:&Value) -> Result<Struct, String> {
 	})
 }
 
+/// Reads an entry or message id from the named field aliases on an object, or
+/// the first positional string, or a bare string. Returns `""` when absent.
+fn IDOf(Parameters:&Value, Names:&[&str]) -> String {
+	match Parameters {
+		Value::Array(Items) => {
+			Items.first().and_then(Value::as_str).unwrap_or("").to_string()
+		},
+
+		Value::Object(Object) => {
+			Names
+				.iter()
+				.find_map(|Name| Object.get(*Name).and_then(Value::as_str))
+				.unwrap_or("")
+				.to_string()
+		},
+
+		Value::String(Text) => Text.clone(),
+
+		_ => String::new(),
+	}
+}
+
 /// Builds the effect for a status-bar method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -171,51 +194,7 @@ pub fn CreateEffect<R:Runtime>(
 				// The extension host serialises this as an object with named
 				// fields, matching the shape used by the RPC
 				// layer (EntryIdentifier = id).
-				let Parameters = Parameters.clone();
-
-				let entry_id = M!(Parameters
-					|> Key("id")
-					|> Texted
-					|> Require("$statusBar:set: missing 'id' field"))?;
-
-				let item_id =
-					M!(Parameters |> Key("itemId") |> Texted |> Or(entry_id));
-
-				let ext_id = ObjStr(&Parameters, "extensionId");
-
-				let text = ObjStr(&Parameters, "text").to_string();
-
-				let tooltip = M!(Parameters |> Key("tooltip") |> Clone);
-
-				let command = M!(Parameters |> Key("command") |> Clone);
-
-				let color = M!(Parameters |> Key("color") |> Clone);
-
-				let background_color =
-					M!(Parameters |> Key("backgroundColor") |> Clone);
-
-				let is_aligned_left = ObjBool(&Parameters, "alignLeft");
-
-				let priority = ObjF64(&Parameters, "priority");
-
-				let accessibility =
-					M!(Parameters |> Key("accessibilityInformation") |> Clone);
-
-				let entry = Struct {
-					EntryIdentifier:entry_id.to_string(),
-					ItemIdentifier:item_id.to_string(),
-					ExtensionIdentifier:ext_id.to_string(),
-					Name:None,
-					Text:text,
-					Tooltip:tooltip,
-					HasTooltipProvider:false,
-					Command:command,
-					Color:color,
-					BackgroundColor:background_color,
-					IsAlignedLeft:is_aligned_left,
-					Priority:priority,
-					AccessibilityInformation:accessibility,
-				};
+				let entry = EntryFromParameters(&Parameters)?;
 
 				M!(provider
 					.SetStatusBarEntry(entry)
@@ -231,14 +210,17 @@ pub fn CreateEffect<R:Runtime>(
 
 				// Require a non-empty id so a missing id cannot silently
 				// target the wrong entry.
-				let id = M!(Parameters
-					|> Key(0)
-					|> Texted
-					|> Filtered(|s| !s.is_empty())
-					|> Require("$statusBar:dispose: missing or empty entry id"))?;
+				let id = IDOf(&Parameters, &["id", "entryId", "handle"]);
+
+				if id.is_empty() {
+					return Err(
+						"$statusBar:dispose: missing or empty entry id"
+							.to_string(),
+					);
+				}
 
 				M!(provider
-					.DisposeStatusBarEntry(id.to_string())
+					.DisposeStatusBarEntry(id)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -271,27 +253,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let id = match &Parameters {
-					Value::Array(Items) => {
-						Items
-							.first()
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					Value::Object(Object) => {
-						Object
-							.get("id")
-							.or_else(|| Object.get("entryId"))
-							.or_else(|| Object.get("handle"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					_ => String::new(),
-				};
+				let id = IDOf(&Parameters, &["id", "entryId", "handle"]);
 
 				if id.is_empty() {
 					return Err(
@@ -314,25 +276,18 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let (id, text) = match &Parameters {
-					Value::Object(Object) => {
-						let ID = Object
-							.get("id")
-							.or_else(|| Object.get("messageId"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string();
+				let id = IDOf(&Parameters, &["id", "messageId"]);
 
-						let Text = Object
+				let text = match &Parameters {
+					Value::Object(Object) => {
+						Object
 							.get("text")
 							.and_then(Value::as_str)
 							.unwrap_or("")
-							.to_string();
-
-						(ID, Text)
+							.to_string()
 					},
 
-					_ => (StringAt(&Parameters, 0), StringAt(&Parameters, 1)),
+					_ => StringAt(&Parameters, 1),
 				};
 
 				if id.is_empty() {
@@ -355,18 +310,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let id = match &Parameters {
-					Value::Object(Object) => {
-						Object
-							.get("id")
-							.or_else(|| Object.get("messageId"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
-
-					_ => StringAt(&Parameters, 0),
-				};
+				let id = IDOf(&Parameters, &["id", "messageId"]);
 
 				if id.is_empty() {
 					return Err(
@@ -378,38 +322,6 @@ pub fn CreateEffect<R:Runtime>(
 
 				M!(provider
 					.DisposeStatusBarMessage(id)
-					.await
-					.map(|_| json!(null))
-					|> Text)
-			})
-		},
-
-		// Cocoon's `Window/Status/Bar.ts` sends `setStatusBarText` when an
-		// extension's StatusBarItem text mutates (`set text(...)`). It carries
-		// `{ itemID, text }` only - the rest of the entry (id, alignment,
-		// priority, etc.) was set when the item was first created. Forward to
-		// the StatusBarProvider's text-only mutation path. `Matches` does not
-		// claim `setStatusBarText`, so this arm is unreachable through the
-		// `Try!` dispatcher.
-		"setStatusBarText" => {
-			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
-
-				let item_id = ObjStr(&Parameters, "itemId");
-
-				if item_id.is_empty() {
-					return Err(
-						"setStatusBarText: missing 'itemId' field".to_string()
-					);
-				}
-
-				let text = ObjStr(&Parameters, "text").to_string();
-
-				// Re-use the text-only message path (same semantics as
-				// `$setStatusBarMessage`). The item lives under itemID
-				// from the prior `$statusBar:set` registration.
-				M!(provider
-					.SetStatusBarMessage(item_id.to_string(), text)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -461,5 +373,63 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	#[test]
+	fn EntryFromParameters_Reads_Object_And_Positional_Shapes() {
+		let Object = EntryFromParameters(&json!({
+			"alignLeft": true,
+			"command": "cmd.open",
+			"extensionId": "ext",
+			"id": "entry-1",
+			"priority": 7.0,
+			"text": "hello",
+		}))
+		.expect("object entry");
+
+		assert_eq!(Object.EntryIdentifier, "entry-1");
+
+		assert_eq!(Object.ItemIdentifier, "entry-1");
+
+		assert_eq!(Object.Text, "hello");
+
+		assert_eq!(Object.Priority, Some(7.0));
+
+		let Positional = EntryFromParameters(&json!([
+			"entry-2", "item-2", "ext", "name", "text", null, false, "cmd.run",
+			null, null, false, 1.5
+		]))
+		.expect("positional entry");
+
+		assert_eq!(Positional.EntryIdentifier, "entry-2");
+
+		assert_eq!(Positional.ItemIdentifier, "item-2");
+
+		assert_eq!(Positional.Name.as_deref(), Some("name"));
+
+		assert_eq!(Positional.IsAlignedLeft, false);
+
+		assert!(EntryFromParameters(&json!({ "text": "missing id" })).is_err());
+	}
+
+	#[test]
+	fn IDOf_Reads_Named_Aliases_And_Positional() {
+		assert_eq!(
+			IDOf(&json!({ "messageId": "m-1" }), &["id", "messageId"]),
+			"m-1"
+		);
+
+		assert_eq!(IDOf(&json!(["p-1"]), &["id"]), "p-1");
+
+		assert_eq!(IDOf(&json!("bare"), &["id"]), "bare");
+
+		assert!(IDOf(&json!({}), &["id"]).is_empty());
 	}
 }

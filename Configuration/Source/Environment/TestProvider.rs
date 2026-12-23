@@ -259,9 +259,9 @@ fn ResultStateName(State:u64) -> &'static str {
 	}
 }
 
-/// Derives a run status from its per-test results map (same encoding as
-/// `MainThreadTesting`).
-fn RunStatusFromResults(Results:&Value) -> &'static str {
+/// Derives a run status from its per-test results map. Shared with
+/// `MainThreadTesting`, which used to carry an identical copy.
+pub fn RunStatusFromResults(Results:&Value) -> &'static str {
 	let Some(Map) = Results.as_object() else {
 		return "passed";
 	};

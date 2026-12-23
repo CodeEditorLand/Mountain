@@ -229,6 +229,23 @@ fn MirrorPairsFor(
 		.collect()
 }
 
+/// Sends the legacy `$acceptDiagnosticsChanged` mirror notification to Cocoon;
+/// the result is best-effort and ignored.
+async fn NotifyDiagnosticsChanged(
+	Owner:&str,
+
+	URIs:Vec<String>,
+
+	Entries:Vec<Value>,
+) {
+	let _ = crate::Vine::Client::SendNotification::Fn(
+		"cocoon-main".to_string(),
+		"$acceptDiagnosticsChanged".to_string(),
+		json!({ "entries": Entries, "owner": Owner, "uris": URIs }),
+	)
+	.await;
+}
+
 /// Builds the diagnostics effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -288,16 +305,8 @@ pub fn CreateEffect<R:Runtime>(
 
 						let Pairs = MirrorPairsFor(&ChangedURIs, &AllMarkers);
 
-						let _ = crate::Vine::Client::SendNotification::Fn(
-							"cocoon-main".to_string(),
-							"$acceptDiagnosticsChanged".to_string(),
-							json!({
-								"owner": owner,
-								"uris": ChangedURIs,
-								"entries": Pairs,
-							}),
-						)
-						.await;
+						NotifyDiagnosticsChanged(&owner, ChangedURIs, Pairs)
+							.await;
 					}
 				}
 
@@ -344,16 +353,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					let Pairs = MirrorPairsFor(&PriorURIs, &AllMarkers);
 
-					let _ = crate::Vine::Client::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptDiagnosticsChanged".to_string(),
-						json!({
-							"owner": owner,
-							"uris": PriorURIs,
-							"entries": Pairs,
-						}),
-					)
-					.await;
+					NotifyDiagnosticsChanged(&owner, PriorURIs, Pairs).await;
 				}
 
 				Result

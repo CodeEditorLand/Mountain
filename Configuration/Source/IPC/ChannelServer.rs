@@ -9,10 +9,14 @@
 //! - `MountainChannelFrame(App, Frame: Vec<u8>) -> Result<ChannelReply,
 //!   String>`: feeds one raw frame into the managed `Server` state machine
 //!   (`Server.rs`), executes the matching handler (`Registry.rs` /
-//!   `StorageChannel.rs`) and returns the reply frame (`Initialize`,
-//!   `PromiseSuccess`, `PromiseError`) when the frame produces one.
-//! - `Publish(App, Channel, Event, Data)`: emits one `MountainChannelFrame`
-//!   event frame per subscribed listener.
+//!   `StorageChannel.rs`) through a `TauriRendererTransport` and returns the
+//!   reply frame (`Initialize`, `PromiseSuccess`, `PromiseError`) when the
+//!   frame produces one.
+//! - `Publish(Transport, Channel, Event, Data)`: emits one
+//!   `MountainChannelFrame` event frame per subscribed listener through the
+//!   transport's `Emit` sink.
+//! - `Emit_Frame(Transport, Frame)`: the channel server's single push site; it
+//!   never names `tauri::Emitter`.
 //! - `New_State() -> Shared`: the managed `Arc<Mutex<Server>>` state; `Entry`
 //!   manages it at boot when the route uses the channel server
 //!   (`Route::Uses_Channel_Server`).
@@ -46,10 +50,13 @@ pub mod VQL;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
-use crate::dev_log;
+use crate::{
+	Transport::RendererAdapter::{RendererTransport, TauriRendererTransport},
+	dev_log,
+};
 use self::Server::{Begin, CallKind, Server as State};
 
 /// Tauri command name the renderer invokes (`invoke("MountainChannelFrame")`).
@@ -81,9 +88,9 @@ pub type Shared = Arc<Mutex<State>>;
 pub fn New_State() -> Shared { Arc::new(Mutex::new(State::new())) }
 
 /// Emits one server-pushed frame on the `MountainChannelFrame` event.
-fn Emit_Frame(ApplicationHandle:&AppHandle, Frame:Vec<u8>) {
-	if let Err(Error) =
-		ApplicationHandle.emit(Frame_Event, ChannelFrame { frame:Frame })
+fn Emit_Frame(Transport:&dyn RendererTransport, Frame:Vec<u8>) {
+	if let Err(Error) = Transport
+		.Emit(Frame_Event, serde_json::json!(ChannelFrame { frame:Frame }))
 	{
 		dev_log!(
 			"channel",
@@ -96,7 +103,7 @@ fn Emit_Frame(ApplicationHandle:&AppHandle, Frame:Vec<u8>) {
 
 /// Publishes one channel event to every subscribed listener.
 pub async fn Publish(
-	ApplicationHandle:&AppHandle,
+	Transport:&dyn RendererTransport,
 
 	Channel:&str,
 
@@ -104,6 +111,10 @@ pub async fn Publish(
 
 	Data:&serde_json::Value,
 ) {
+	let Some(ApplicationHandle) = Transport.Application_Handle() else {
+		return;
+	};
+
 	let Some(Shared) = ApplicationHandle.try_state::<Shared>() else {
 		return;
 	};
@@ -113,7 +124,7 @@ pub async fn Publish(
 	let Frames = Shared.lock().await.Publish(Channel, Event, Data);
 
 	for Frame in Frames {
-		Emit_Frame(ApplicationHandle, Frame);
+		Emit_Frame(Transport, Frame);
 	}
 }
 
@@ -135,6 +146,8 @@ pub async fn MountainChannelFrame(
 		.inner()
 		.clone();
 
+	let Transport = TauriRendererTransport::New(App.clone());
+
 	let Outcome = {
 		let mut Guard = Shared.lock().await;
 
@@ -147,7 +160,8 @@ pub async fn MountainChannelFrame(
 		Begin::None => Ok(ChannelReply { frame:None }),
 
 		Begin::Call { ID, Kind: CallKind::Promise, Channel, Command, Arg } => {
-			let Outcome = Registry::Call(&App, &Channel, &Command, &Arg).await;
+			let Outcome =
+				Registry::Call(&Transport, &Channel, &Command, &Arg).await;
 
 			let (Reply_Frame, Events) = {
 				let mut Guard = Shared.lock().await;
@@ -168,7 +182,7 @@ pub async fn MountainChannelFrame(
 
 			for Published in Events {
 				Publish(
-					&App,
+					&Transport,
 					&Published.Channel,
 					&Published.Event,
 					&Published.Data,

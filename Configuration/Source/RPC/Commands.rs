@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the command-registration children: `Command` (the definition
-//!   DTO) and `CommandValidation` (the input-check handle).
+//! - Declares the command-registration children: `Command` (the definition DTO)
+//!   and `CommandValidation` (the input-check handle).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits

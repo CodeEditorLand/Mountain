@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the server children: `Initialize`, `MountainVinegRPCService`,
-//!   `VineHostImpl` and `Notification`.
+//!   `RendererService`, `VineHostImpl` and `Notification`.
 //! - `MUST NOT` hold a definition of its own: this is a schema index.
 //!
 //! ## Limits
@@ -19,6 +19,10 @@ pub mod Initialize;
 
 /// MountainService implementation (handles Cocoon -> Mountain calls).
 pub mod MountainVinegRPCService;
+
+/// Generic RendererService implementation (renderer -> Mountain traffic).
+#[cfg(feature = "RouteCocoon")]
+pub mod RendererService;
 
 /// Vine host implementation and renderer emitter.
 pub mod VineHostImpl;

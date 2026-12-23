@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `VSCode/<module-path>/<Symbol>/<member>` surfaces for
-//!   Mountain's hand-coded VS Code module/symbol payload builders: one file per
-//!   surface under `Configuration/Source/VSCode/<module-path>/<Symbol>/
-//!   <member>.rs`, reached through inline modules and `#[path]` leaves.
+//! - Derives the `VSCode/<module-path>/<Symbol>/<member>` module tree at
+//!   compile time with `Grammar::ModuleTree!` from the one-file-per-surface
+//!   tree under `Configuration/Source/VSCode/<module-path>/<Symbol>/
+//!   <member>.rs`; there is no hand-authored inline-module list.
 //! - `base::common::uri::URI::parse::Fn` (surface
 //!   `VSCode/base/common/uri/URI/parse`): parses a URL string into a tagged URI
 //!   payload.
@@ -48,9 +48,9 @@
 //!   maps a file extension to a language identifier (upstream
 //!   `vs/workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl.ts`
 //!   `LanguageDetectionService.getLanguageId`).
-//! - `MUST` keep each leaf's `#[path]` aligned with its surface id so
+//! - `MUST` derive each leaf's `#[path]` from its Source path so
 //!   `Common::Surface::Path::SourceFile(SURFACE)` names the same file
-//!   (mechanism: `Test/SurfacePaths.rs`).
+//!   (mechanism: `Grammar::ModuleTree!` + `Test/SurfacePaths.rs`).
 //!
 //! ## Limits
 //!
@@ -59,135 +59,15 @@
 //!   GlobPattern wire extraction, the language-id extension map, the contextkey
 //!   when-clause and the text position-offset helpers are declared here; other
 //!   VS Code module/symbol surfaces are not re-homed yet.
+//! - No Water table carries `VSCode/*` rows, so the Source file set is the
+//!   data: a surface with no file is not declared, and `Missing` is empty.
 
-/// `base` module path.
-pub mod base {
-	/// `common` module path.
-	pub mod common {
-		/// `uri` module path.
-		pub mod uri {
-			/// `URI` symbol.
-			pub mod URI {
-				/// `VSCode/base/common/uri/URI/parse` surface.
-				#[path = "parse.rs"]
-				pub mod parse;
+// The VS Code module/symbol module tree, derived at compile time from the
+// files under `Configuration/Source/VSCode` by `Grammar::ModuleTree!`. A new
+// surface file is declared without editing this file; the leaf `#[path]`
+// matches `Common::Surface::Path::SourceFile(SURFACE)`.
+Grammar::ModuleTree! {
+	Directory: "Configuration/Source/VSCode",
 
-				/// `VSCode/base/common/uri/URI/file` surface.
-				#[path = "file.rs"]
-				pub mod file;
-
-				/// `VSCode/base/common/uri/URI/revive` surface.
-				#[path = "revive.rs"]
-				pub mod revive;
-
-				/// `VSCode/base/common/uri/URI/toJSON` surface.
-				#[path = "toJSON.rs"]
-				pub mod toJSON;
-
-				/// `VSCode/base/common/uri/URI/percentDecode` surface.
-				#[path = "percentDecode.rs"]
-				pub mod percentDecode;
-
-				/// `VSCode/base/common/uri/URI/from` surface.
-				#[path = "from.rs"]
-				pub mod from;
-			}
-		}
-
-		/// `marshallingIDs` module path.
-		pub mod marshallingIDs {
-			/// `MarshalledID` symbol.
-			pub mod MarshalledID {
-				/// `VSCode/base/common/marshallingIDs/MarshalledID/URI`
-				/// surface.
-				#[path = "URI.rs"]
-				pub mod URI;
-			}
-		}
-	}
-}
-
-/// `editor` module path.
-pub mod editor {
-	/// `common` module path.
-	pub mod common {
-		/// `core` module path.
-		pub mod core {
-			/// `text` module path.
-			pub mod text {
-				/// `positionToOffsetImpl` module path.
-				pub mod positionToOffsetImpl {
-					/// `PositionOffsetTransformer` symbol.
-					pub mod PositionOffsetTransformer {
-						/// `VSCode/editor/common/core/text/
-						/// positionToOffsetImpl/PositionOffsetTransformer/
-						/// getOffset` surface.
-						#[path = "getOffset.rs"]
-						pub mod getOffset;
-					}
-				}
-			}
-		}
-	}
-}
-
-/// `platform` module path.
-pub mod platform {
-	/// `contextkey` module path.
-	pub mod contextkey {
-		/// `common` module path.
-		pub mod common {
-			/// `contextkey` module path.
-			pub mod contextkey {
-				/// `ContextKeyExpr` symbol.
-				pub mod ContextKeyExpr {
-					/// `VSCode/platform/contextkey/common/contextkey/
-					/// ContextKeyExpr/deserialize` surface.
-					#[path = "deserialize.rs"]
-					pub mod deserialize;
-				}
-			}
-		}
-	}
-}
-
-/// `workbench` module path.
-pub mod workbench {
-	/// `api` module path.
-	pub mod api {
-		/// `common` module path.
-		pub mod common {
-			/// `extHostTypeConverters` module path.
-			pub mod extHostTypeConverters {
-				/// `GlobPattern` symbol.
-				pub mod GlobPattern {
-					/// `VSCode/workbench/api/common/extHostTypeConverters/
-					/// GlobPattern/to` surface.
-					#[path = "to.rs"]
-					pub mod to;
-				}
-			}
-		}
-	}
-
-	/// `services` module path.
-	pub mod services {
-		/// `languageDetection` module path.
-		pub mod languageDetection {
-			/// `browser` module path.
-			pub mod browser {
-				/// `languageDetectionWorkerServiceImpl` module path.
-				pub mod languageDetectionWorkerServiceImpl {
-					/// `LanguageDetectionService` symbol.
-					pub mod LanguageDetectionService {
-						/// `VSCode/workbench/services/languageDetection/browser/
-						/// languageDetectionWorkerServiceImpl/
-						/// LanguageDetectionService/getLanguageId` surface.
-						#[path = "getLanguageId.rs"]
-						pub mod getLanguageId;
-					}
-				}
-			}
-		}
-	}
+	Family: "VSCode",
 }

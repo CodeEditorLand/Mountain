@@ -137,6 +137,53 @@ fn LanguageStatusItemOf(Status:&Value) -> LanguageStatusItem::Struct {
 	}
 }
 
+/// Reads the numeric language-status handle from the first positional argument
+/// or the named `handle` field.
+fn StatusHandleOf(Parameters:&Value) -> u32 {
+	match Parameters {
+		Value::Array(Items) => {
+			Items.first().and_then(Value::as_u64).unwrap_or(0) as u32
+		},
+
+		Value::Object(Object) => {
+			Object.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32
+		},
+
+		_ => 0,
+	}
+}
+
+/// Reads `(source, languageId)` from the positional
+/// `[source, languageId]` or object `{ source, languageId | language }` shape.
+fn SourceAndLanguageOf(Parameters:&Value) -> (String, String) {
+	match Parameters {
+		Value::Array(Items) => {
+			(
+				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
+				Items.get(1).and_then(Value::as_str).unwrap_or("").to_string(),
+			)
+		},
+
+		Value::Object(Object) => {
+			(
+				Object
+					.get("source")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				Object
+					.get("languageId")
+					.or_else(|| Object.get("language"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+			)
+		},
+
+		_ => (String::new(), String::new()),
+	}
+}
+
 /// Builds the `Languages.GetAll` effect, or returns `None` for a method this
 /// module does not handle.
 ///
@@ -417,31 +464,22 @@ pub fn CreateEffect<R:Runtime>(
 		// language-status registry and removal disposes it by that handle.
 		"setLanguageStatus" => {
 			effect!(run_time, {
-				let (Handle, Status) = match &Parameters {
+				let Handle = StatusHandleOf(&Parameters);
+
+				let Status = match &Parameters {
 					Value::Array(Items) => {
-						(
-							Items.first().and_then(Value::as_u64).unwrap_or(0)
-								as u32,
-							Items.get(1).cloned().unwrap_or(Value::Null),
-						)
+						Items.get(1).cloned().unwrap_or(Value::Null)
 					},
 
 					Value::Object(Object) => {
-						(
-							Object
-								.get("handle")
-								.and_then(Value::as_u64)
-								.unwrap_or(0)
-								as u32,
-							Object
-								.get("status")
-								.or_else(|| Object.get("item"))
-								.cloned()
-								.unwrap_or(Value::Null),
-						)
+						Object
+							.get("status")
+							.or_else(|| Object.get("item"))
+							.cloned()
+							.unwrap_or(Value::Null)
 					},
 
-					_ => (0, Value::Null),
+					_ => Value::Null,
 				};
 
 				if !Status.is_object() {
@@ -462,21 +500,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"removeLanguageStatus" => {
 			effect!(run_time, {
-				let Handle = match &Parameters {
-					Value::Array(Items) => {
-						Items.first().and_then(Value::as_u64).unwrap_or(0)
-							as u32
-					},
-
-					Value::Object(Object) => {
-						Object
-							.get("handle")
-							.and_then(Value::as_u64)
-							.unwrap_or(0) as u32
-					},
-
-					_ => 0,
-				};
+				let Handle = StatusHandleOf(&Parameters);
 
 				run_time
 					.Environment
@@ -493,40 +517,7 @@ pub fn CreateEffect<R:Runtime>(
 		// whole-source default token list and colour map.
 		"computeFullSyntaxHighlighting" => {
 			effect!(run_time, {
-				let (Source, LanguageID) = match &Parameters {
-					Value::Array(Items) => {
-						(
-							Items
-								.first()
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string(),
-							Items
-								.get(1)
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string(),
-						)
-					},
-
-					Value::Object(Object) => {
-						(
-							Object
-								.get("source")
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string(),
-							Object
-								.get("languageId")
-								.or_else(|| Object.get("language"))
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string(),
-						)
-					},
-
-					_ => (String::new(), String::new()),
-				};
+				let (Source, LanguageID) = SourceAndLanguageOf(&Parameters);
 
 				let Highlighting = run_time
 					.Environment

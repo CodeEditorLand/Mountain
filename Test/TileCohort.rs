@@ -25,6 +25,13 @@
 //! - `ApplyEditAndSaveAll_Relay_Editor_Events`: proves `applyEdit` and
 //!   `saveAll` return their `sky://editor/*` relay events with normalized
 //!   payloads.
+//! - `NewAppInstall_Resolves_False`: proves the `env.isNewAppInstall` tile
+//!   returns `false` for any JSON arguments, refuses non-JSON arguments, and
+//!   carries its exact surface identity; also proves the documented distinction
+//!   from `InitData.environment.isNewAppInstall`, whose shared storage-marker
+//!   helper is `true` for a fresh profile and `false` once
+//!   `User/globalStorage/storage.json` exists, and that `telemetryInfo` uses
+//!   the fixed 2024-01-01 `firstSessionDate` seed.
 //! - `Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native`:
 //!   proves the override table is sorted, marks `onDid*`/`onWill*`/`register*`
 //!   surfaces `Discard`, marks the manual-tile instruction surfaces `Native`,
@@ -61,6 +68,7 @@ use LibraryMountain::{
 	},
 	VSCodeAPI::{
 		commands::executeCommand as Command_Tile,
+		env::isNewAppInstall as NewInstall_Tile,
 		window::showInformationMessage as Info_Tile,
 		workspace::getConfiguration as Config_Tile,
 	},
@@ -313,7 +321,7 @@ fn MainThreadCommandsExecuteCommand_Resolves_Through_Generated_Dispatch() {
 fn Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None() {
 	let Tiles = LibraryMountain::Tile::TILES;
 
-	assert_eq!(Tiles.len(), 50);
+	assert_eq!(Tiles.len(), 51);
 
 	let mut Sorted = Tiles.to_vec();
 
@@ -798,8 +806,67 @@ fn ApplyEditAndSaveAll_Relay_Editor_Events() {
 }
 
 #[test]
-fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native()
- {
+fn NewAppInstall_Resolves_False() {
+	assert_eq!(NewInstall_Tile::Resolve("[]").expect("empty args"), "false");
+
+	assert_eq!(NewInstall_Tile::Resolve("{}").expect("object args"), "false");
+
+	assert!(
+		NewInstall_Tile::Resolve("not json")
+			.expect_err("invalid")
+			.starts_with("Invalid_Args:")
+	);
+
+	assert_eq!(NewInstall_Tile::TILE, "Mountain/VSCodeAPI/env/isNewAppInstall");
+
+	assert_eq!(NewInstall_Tile::SURFACE, "VSCodeAPI/env/isNewAppInstall");
+
+	assert_eq!(NewInstall_Tile::Tile::SURFACE, "VSCodeAPI/env/isNewAppInstall");
+
+	// The tile mirrors the extension API value derived from the fixed
+	// `telemetryInfo.firstSessionDate` seed, not the separate dynamic
+	// `environment.isNewAppInstall` init-data field.
+	assert_eq!(
+		LibraryMountain::ProcessManagement::InitializationData::FirstSessionDate,
+		"2024-01-01T00:00:00.000Z"
+	);
+
+	let Root = std::env::temp_dir()
+		.join(format!("mountain-new-install-cohort-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("temp root");
+
+	assert!(
+		LibraryMountain::ProcessManagement::InitializationData::IsNewAppInstallAt(
+			&Root
+		),
+		"environment.isNewAppInstall is true for a fresh profile"
+	);
+
+	let Marker =
+		LibraryMountain::ProcessManagement::InitializationData::NewInstallMarker(
+			&Root,
+		);
+
+	std::fs::create_dir_all(Marker.parent().expect("marker parent"))
+		.expect("marker dir");
+
+	std::fs::write(&Marker, "{}").expect("marker write");
+
+	assert!(
+		!LibraryMountain::ProcessManagement::InitializationData::IsNewAppInstallAt(
+			&Root
+		),
+		"environment.isNewAppInstall turns false once storage.json exists"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native() {
 	let Rows = OverrideSurfaces::SURFACES;
 
 	assert_eq!(Rows.len(), 195, "override row count");
@@ -854,6 +921,7 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native()
 	for Surface in [
 		"VSCodeAPI/commands/executeCommand",
 		"VSCodeAPI/commands/getCommands",
+		"VSCodeAPI/env/isNewAppInstall",
 		"VSCodeAPI/window/showErrorMessage",
 		"VSCodeAPI/window/showInformationMessage",
 		"VSCodeAPI/window/showWarningMessage",
@@ -894,12 +962,9 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native()
 		108
 	);
 
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Provider == "Native").count(),
-		45
-	);
+	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Native").count(), 46);
 
-	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Relay").count(), 42);
+	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Relay").count(), 41);
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),

@@ -1,11 +1,12 @@
-//! # LibraryMountain::IPC::SkyEmit: logged Tauri emit wrapper
+//! # LibraryMountain::IPC::SkyEmit: logged renderer emit wrapper
 //!
 //! ## Contract
 //!
-//! - `LogSkyEmit(Handle, Channel, Payload) -> tauri::Result<()>`: emits
-//!   `Payload` on `Channel` through `Emitter::emit` and logs an ok/fail line
+//! - `LogSkyEmit(Handle, Channel, Payload) -> Result<(), String>`: serialises
+//!   `Payload` to JSON, emits it on `Channel` through the renderer transport
+//!   port (`Transport::RendererAdapter::Emit_On`) and logs an ok/fail line
 //!   under the `sky-emit` tag.
-//! - `MUST` return the underlying `tauri::Result` unchanged.
+//! - `MUST` return the transport error text unchanged.
 //! - `PayloadBytes` measures the serialised size only when the `trace` feature,
 //!   `debug_assertions` and the `sky-emit` tag all hold; otherwise it returns
 //!   `0` without serialising.
@@ -16,44 +17,48 @@
 //!
 //! - Log lines are subject to `dev_log!` gating and are not emitted in release
 //!   builds.
+//! - The payload is serialised to a JSON `Value` once at the port boundary; the
+//!   transport then emits that value (the Tauri wire form is unchanged).
 //! - `bytes=0` means "not measured" or a failed/empty measurement; the value
 //!   cannot distinguish them.
 //! - The measurement is a second serialisation of the payload when compiled and
 //!   selected; it is not cached.
 
 use serde::Serialize;
-use tauri::Emitter;
+use tauri::AppHandle;
 
-use crate::dev_log;
+use crate::{Transport::RendererAdapter::Emit_On, dev_log};
 
-/// Emit a tagged log line around any `ApplicationHandle::emit`. Returns
-/// the same `Result` as the underlying emit so callers using
+/// Emit a tagged log line around any renderer emit. Returns
+/// the transport error text so callers using
 /// `let _ = ...` / `?` / `if let Err(e) = ...` keep their existing shape.
 ///
 /// # Errors
-/// Returns the error produced by `Emitter::emit` unchanged.
+/// Returns the error produced by the renderer transport unchanged.
 pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
-	Handle:&impl Emitter<R>,
+	Handle:&AppHandle<R>,
 
 	Channel:&str,
 
 	Payload:P,
-) -> tauri::Result<()> {
+) -> Result<(), String> {
 	EmitMeasured(Channel, Payload, |Channel, Payload| {
-		Handle.emit(Channel, Payload)
+		let Value = serde_json::to_value(&Payload)
+			.map_err(|Error| Error.to_string())?;
+
+		Emit_On(Handle, Channel, Value)
 	})
 }
 
 /// Measure, emit, then log - the body of [`LogSkyEmit`].
 ///
-/// The emit is a closure rather than an `&impl Emitter<R>` because
-/// `tauri::Emitter` is sealed: it has no implementation a test can
-/// supply, so the counting test in this file stands in for the handle
+/// The emit is a closure rather than a handle because the transport is
+/// swappable: the counting test in this file stands in for the transport
 /// and records what a real emit costs.
-fn EmitMeasured<P, E>(Channel:&str, Payload:P, Emit:E) -> tauri::Result<()>
+fn EmitMeasured<P, E>(Channel:&str, Payload:P, Emit:E) -> Result<(), String>
 where
 	P: Serialize,
-	E: FnOnce(&str, P) -> tauri::Result<()>, {
+	E: FnOnce(&str, P) -> Result<(), String>, {
 	let Bytes = PayloadBytes(&Payload);
 
 	match Emit(Channel, Payload) {
@@ -152,10 +157,10 @@ mod Test {
 		}
 	}
 
-	/// Stand-in for `tauri::Emitter::emit`, which is sealed. A real emit
-	/// serialises the payload exactly once (`EmitPayload::Serialize`), so
-	/// the mock does the same and the count is the emission's own cost.
-	fn MockEmit(Channel:&str, Payload:CountedPayload) -> tauri::Result<()> {
+	/// Stand-in for the transport emit. A real emit serialises the payload
+	/// exactly once, so the mock does the same and the count is the
+	/// emission's own cost.
+	fn MockEmit(Channel:&str, Payload:CountedPayload) -> Result<(), String> {
 		assert_eq!(Channel, "sky://test/payload");
 
 		serde_json::to_value(&Payload)

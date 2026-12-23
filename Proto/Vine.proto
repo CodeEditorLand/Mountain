@@ -51,6 +51,35 @@ service CocoonService {
   rpc OpenChannelFromMountain(stream Envelope) returns (stream Envelope);
 }
 
+// Service running on the Mountain host, listening for requests from the
+// renderer (Sky / Wind).
+//
+// Generic only: every method reuses the envelope / request / notification
+// messages above, so the renderer surface stays one wire contract and no
+// per-method typed RPC is added here. `Call` and `Notify` dispatch through
+// Mountain's shared renderer dispatch path, `Cancel` cancels an in-flight
+// unary request, `OpenStream` multiplexes requests, notifications, responses
+// and cancels over one bidirectional stream, and `Watch` is the
+// server-streaming event subscription fallback.
+service RendererService {
+  // A generic request-response method for the renderer to call Mountain.
+  rpc Call(GenericRequest) returns (GenericResponse);
+
+  // A generic fire-and-forget method for the renderer to notify Mountain.
+  rpc Notify(GenericNotification) returns (Empty);
+
+  // A method for the renderer to cancel a long-running operation.
+  rpc Cancel(CancelOperationRequest) returns (Empty);
+
+  // Bidirectional streaming channel multiplexing `Envelope` frames.
+  rpc OpenStream(stream Envelope) returns (stream Envelope);
+
+  // Server-streaming event subscription. The notification `Method` is the
+  // event channel filter (`*` or empty matches every channel) and matching
+  // Mountain emits arrive as `Envelope` notification frames.
+  rpc Watch(GenericNotification) returns (stream Envelope);
+}
+
 // Represents an empty message, typically used for RPCs that don't need to return data.
 message Empty {}
 

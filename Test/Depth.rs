@@ -28,6 +28,12 @@
 //! - `Debug_Rename_Rejects_Unknown_Session`: `Debug.rs` resolves the live
 //!   session through `GetDebugSession`, returns `Unknown debug session` for a
 //!   missing one, and sends `$acceptDebugSessionNameChanged`.
+//! - `Debug_And_Task_Ipc_Routes_Delegate_To_Providers`: `DispatchMatch.rs`
+//!   delegates `debug:*`/`debug.*` to `WindServiceHandlers::Debug::route` and
+//!   `tasks:*`/`tasks.*` to `Track/.../Task::RouteCommand`; the Debug router
+//!   handles the Grove dot registrations, active-session/console/stack and
+//!   source-URI queries, and breakpoints through `Debug::Trait`; the Task
+//!   router claims the native IPC task commands.
 //! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `MainThreadServices.rs`
 //!   calls `SendCreateCommentThreadTemplate`,
 //!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread` and
@@ -115,6 +121,29 @@
 //!   `LocalizationProvider.rs` substitutes `{0}`/`{1}` placeholders in one
 //!   pass; `UserInterfaceProvider.rs` refuses non-path dialog results; and
 //!   `Air/Updates/UpdateManager.rs` verifies Ed25519 signatures fail-closed.
+//! - `SCM_Terminal_Search_FileSystem_FileWatcher_Git_Are_Wired`: source gate
+//!   over the Track `SCM`/`Terminal`/`Search`/`FileSystem`/`FileWatcher`/`Git`
+//!   domains, their Environment providers and the Wind service handlers: SCM
+//!   provider/group/input-box/quick-diff/history/commands arms and provider
+//!   helpers, `scm:getSourceControls` delegating to
+//!   `SourceControlManagement::Provider::Trait::GetSourceControls`, terminal
+//!   create/send/dispose/resize/process/profile/link/completion/quick-fix/
+//!   environment-collection arms with PTY/profile/shell integration,
+//!   `findFiles`/`findTextInFiles`/`Search.TextSearch`/result batches plus
+//!   `PruneSearchProviders` wired from the shared `$unregisterProvider` atom,
+//!   file-system read/write/stat/directory/delete/rename/copy/activation/change
+//!   arms with the scheme-bridge `ResolveSchemePair`/`Bridge` paths, watcher
+//!   register/watch/status/unwatch with provider-scheme `Bridge::Watch` and
+//!   `$onFileEvent` delivery, and `$gitExec`'s 30 s timeout/JSON envelope. Also
+//!   asserts the deduplicated helpers (`ProviderIDParamOf`, `ResourceOf`) are
+//!   gone.
+//! - `MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms`: source
+//!   gate over `MainThread/Utilities.rs`, the chat/language-model/notebook/
+//!   testing/service family files, `MainThread.rs`, `TestProvider.rs` and
+//!   `AuthenticationProvider.rs`: the shared handle/argument/clock/reverse
+//!   helpers live once in `Utilities`, `RunStatusFromResults`, `SessionKey` and
+//!   `EmitCommentsChanged` are imported from their owner modules, and the
+//!   fallback match no longer duplicates family-owned arms.
 //!
 //! ## Limits
 //!
@@ -349,6 +378,56 @@ fn Debug_Rename_Rejects_Unknown_Session() {
 			"GetDebugSession(&SessionID)",
 			"Unknown debug session",
 			"$acceptDebugSessionNameChanged",
+		],
+	);
+}
+
+#[test]
+fn Debug_And_Task_Ipc_Routes_Delegate_To_Providers() {
+	let DispatchMatch =
+		Read("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs");
+
+	Contains_All(
+		&DispatchMatch,
+		"DispatchMatch.rs",
+		&[
+			"Debug::route(",
+			"Task::RouteCommand(",
+			"command.starts_with(\"debug:\") || command.starts_with(\"debug.\")",
+			"command.starts_with(\"tasks:\") || command.starts_with(\"tasks.\")",
+		],
+	);
+
+	let Debug = Read("Configuration/Source/IPC/WindServiceHandlers/Debug.rs");
+
+	Contains_All(
+		&Debug,
+		"Debug.rs",
+		&[
+			"\"debug:activeDebugSession\"",
+			"\"debug:activeDebugConsole\"",
+			"\"debug:activeStackItem\"",
+			"\"debug:asDebugSourceUri\"",
+			"\"debug.registerDebugConfigurationProvider\"",
+			"\"debug.registerDebugAdapterDescriptorFactory\"",
+			"\"debug.registerDebugAdapterTrackerFactory\"",
+			".AddBreakpoints(Breakpoints)",
+			".RemoveBreakpoints(Breakpoints)",
+		],
+	);
+
+	let Task = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/Task.rs",
+	);
+
+	Contains_All(
+		&Task,
+		"Task.rs",
+		&[
+			"pub fn HandlesCommand",
+			"pub async fn RouteCommand",
+			"\"tasks:taskExecutions\"",
+			"RegisterTaskProvider(TaskType, Handle, Sidecar)",
 		],
 	);
 }
@@ -1347,4 +1426,422 @@ fn Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localiza
 			"Update signature did not verify for {:?}",
 		],
 	);
+}
+
+#[test]
+fn SCM_Terminal_Search_FileSystem_FileWatcher_Git_Are_Wired() {
+	let SCM =
+		Read("Configuration/Source/Track/Effect/CreateEffectForRequest/SCM.rs");
+
+	Contains_All(
+		&SCM,
+		"Track SCM.rs",
+		&[
+			"\"$scm:createSourceControl\"",
+			"\"$scm:registerSourceControl\"",
+			"\"$scm:registerGroups\"",
+			"\"$scm:setInputBoxValue\"",
+			"\"$scm:onInputBoxValueChange\"",
+			"\"$scm:setSelectedSourceControl\"",
+			"\"$scm:executeResourceCommand\"",
+			"\"$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs\"",
+			"\"$scm:onDidChangeHistoryProviderHistoryItemRefs\"",
+			"\"$scm:onDidChangeArtifacts\"",
+			"\"$scm:registerQuickDiffProvider\"",
+			"\"$scm:createSourceControlDiffInformation\"",
+			"\"sky://editor/diff\"",
+			"\"git.openChange\"",
+			"\"git.openFile\"",
+			"SkyRequest(Environment, \"sky://scm/command\", Payload).await",
+		],
+	);
+
+	let SCMProvider = Read(
+		"Configuration/Source/Environment/SourceControlManagementProvider.rs",
+	);
+
+	Contains_All(
+		&SCMProvider,
+		"SourceControlManagementProvider.rs",
+		&[
+			"async fn CreateSourceControl(",
+			"async fn UpdateSourceControlGroup(",
+			"async fn RegisterInputBox(",
+			"async fn RegisterQuickDiffProvider(",
+			"pub(crate) async fn OnInputBoxValueChange(",
+			"pub(crate) async fn SetSelectedSourceControl(",
+			"pub(crate) async fn ExecuteResourceCommand(",
+			"StoreInputBoxValue",
+			"StoreInputBoxPlaceholder",
+			"StoreInputBoxEnablement",
+			"StoreInputBoxVisibility",
+		],
+	);
+
+	let DispatchMatch =
+		Read("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs");
+
+	Contains_All(
+		&DispatchMatch,
+		"DispatchMatch.rs SCM arm",
+		&[
+			"use Common::SourceControlManagement::Provider::Trait as _;",
+			".GetSourceControls()",
+		],
+	);
+
+	let Terminal = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs",
+	);
+
+	Contains_All(
+		&Terminal,
+		"Track Terminal.rs",
+		&[
+			"\"$terminal:create\"",
+			"\"Terminal.CreateTerminal\"",
+			"\"Terminal.Resize\"",
+			"\"Terminal.GetProcessId\"",
+			"\"Terminal.GetProviders\"",
+			"\"Terminal.RegisterProfileProvider\"",
+			"\"Terminal.ProvideLinks\"",
+			"\"Terminal.ProvideTerminalCompletions\"",
+			"\"Terminal.ProvideTerminalQuickFixes\"",
+			"\"Terminal.CreateContributedProfileTerminal\"",
+			"\"Terminal.SetEnvironmentVariableCollection\"",
+			"\"$terminal:sendProcessData\"",
+			"\"sendProcessExit\"",
+			"fn ProviderIDOf(",
+			"fn TerminalIDOf(",
+		],
+	);
+
+	assert!(
+		!Terminal.contains("ProviderIDParamOf"),
+		"the duplicate provider-id parser is gone"
+	);
+
+	let TerminalProvider =
+		Read("Configuration/Source/Environment/TerminalProvider.rs");
+
+	Contains_All(
+		&TerminalProvider,
+		"TerminalProvider.rs",
+		&[
+			"ResolveTerminalProfiles",
+			"VSCODE_NONCE",
+			"shellIntegrationNonce",
+			"ExtensionTerminalMap",
+			"GetTerminalProcessID",
+			"RegisterTerminalProfileProvider",
+			"SendDefaultProfileAtInit",
+		],
+	);
+
+	let TerminalRouter = Read(
+		"Configuration/Source/IPC/WindServiceHandlers/Terminal/TerminalRouter.rs",
+	);
+
+	Contains_All(
+		&TerminalRouter,
+		"TerminalRouter.rs",
+		&[
+			"Terminal_Create",
+			"Local_Pty_Create_Process",
+			"Local_Pty_Get_Profiles",
+			"Local_Pty_Set_Shell_Integration_Active",
+			"Local_Pty_Shell_Execution_Start",
+			"Local_Pty_Install_Auto_Reply",
+		],
+	);
+
+	let Search = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/Search.rs",
+	);
+
+	Contains_All(
+		&Search,
+		"Track Search.rs",
+		&[
+			"\"findFiles\"",
+			"\"findTextInFiles\"",
+			"\"Search.TextSearch\"",
+			"\"handleFileMatch\"",
+			"\"handleTextMatch\"",
+			"\"handleKeywordResult\"",
+			"\"registerFileSearchProvider\"",
+			"\"registerTextSearchProvider\"",
+			"\"registerAITextSearchProvider\"",
+			"RecordSearchBatch",
+			"FindFilesInWorkSpace",
+			"\"sky://search/progress\"",
+		],
+	);
+
+	let SearchProvider =
+		Read("Configuration/Source/Environment/SearchProvider.rs");
+
+	Contains_All(
+		&SearchProvider,
+		"SearchProvider.rs",
+		&[
+			"async fn TextSearch(",
+			"pub(crate) fn PruneSearchProviders(",
+			"FileSearchProviders",
+			"TextSearchProviders",
+			"AITextSearchProviders",
+		],
+	);
+
+	let SearchRouter = Read(
+		"Configuration/Source/IPC/WindServiceHandlers/Search/SearchRouter.rs",
+	);
+
+	Contains_All(
+		&SearchRouter,
+		"SearchRouter.rs",
+		&[
+			"Search_Find_In_Files",
+			"Search_Find_Files",
+			"Search_Cancel",
+			"Search_Clear_Cache",
+		],
+	);
+
+	let Unregister = Read(
+		"Configuration/Source/RPC/CocoonService/GenericRequest/FileSystem/UnregisterProvider.rs",
+	);
+
+	Contains_All(
+		&Unregister,
+		"UnregisterProvider.rs",
+		&[
+			"crate::Environment::SearchProvider::PruneSearchProviders(",
+			"Handle,",
+			"&Scheme,",
+		],
+	);
+
+	let FileSystem = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem.rs",
+	);
+
+	Contains_All(
+		&FileSystem,
+		"Track FileSystem.rs",
+		&[
+			"\"FileSystem.ReadFile\"",
+			"\"FileSystem.WriteFile\"",
+			"\"FileSystem.ReadDirectory\"",
+			"\"FileSystem.Stat\"",
+			"\"FileSystem.CreateDirectory\"",
+			"\"FileSystem.Delete\"",
+			"\"FileSystem.Rename\"",
+			"\"FileSystem.Copy\"",
+			"\"ensureActivation\"",
+			"\"onFileSystemChange\"",
+			"fn LocalPathOf(",
+			"EmitProviderFileEvents",
+			"\"sky://vfs/fileChange\"",
+		],
+	);
+
+	let FileSystemProvider =
+		Read("Configuration/Source/Environment/FileSystemProvider.rs");
+
+	Contains_All(
+		&FileSystemProvider,
+		"FileSystemProvider.rs",
+		&[
+			"impl Reader::Trait for MountainEnvironment",
+			"impl Writer::Trait for MountainEnvironment",
+			"impl FileSystem::Provider::Trait for MountainEnvironment",
+			"fn ResolveSchemePair(",
+			"fn UrlScheme(",
+			"Bridge::ReadFile",
+			"Bridge::WriteFile",
+			"Bridge::Rename",
+			"Bridge::Copy",
+		],
+	);
+
+	let Bridge =
+		Read("Configuration/Source/Environment/FileSystemProvider/Bridge.rs");
+
+	Contains_All(
+		&Bridge,
+		"Bridge.rs",
+		&[
+			"pub async fn Watch(",
+			"pub async fn Unwatch(",
+			"\"fs.readFile\"",
+			"\"fs.writeFile\"",
+			"\"fs.stat\"",
+		],
+	);
+
+	let FileWatcher = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/FileWatcher.rs",
+	);
+
+	Contains_All(
+		&FileWatcher,
+		"Track FileWatcher.rs",
+		&[
+			"\"FileWatcher.Watch\"",
+			"\"FileWatcher.Unwatch\"",
+			"\"FileWatcher.WatchStatus\"",
+			"\"FileWatcher.Register\"",
+			"\"FileWatcher.Unregister\"",
+			"\"watch\"",
+			"\"unwatch\"",
+			"EmitProviderFileEvents",
+			"\"$onFileEvent\"",
+			"Bridge::Watch",
+			"Bridge::Unwatch",
+			"WatchFilterOf",
+		],
+	);
+
+	assert!(
+		!FileWatcher.contains("fn ResourceOf("),
+		"the duplicate resource-string helper is gone"
+	);
+
+	let NativeWatch = Read(
+		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileWatch.rs",
+	);
+
+	Contains_All(
+		&NativeWatch,
+		"FileWatch.rs",
+		&[
+			"WatchHandleSequence",
+			"HasSessionShape",
+			"\"file:watch: missing resource\"",
+		],
+	);
+
+	let Git =
+		Read("Configuration/Source/Track/Effect/CreateEffectForRequest/Git.rs");
+
+	Contains_All(
+		&Git,
+		"Track Git.rs",
+		&[
+			"\"$gitExec\"",
+			"Duration::from_secs(30)",
+			"\"exitCode\": ExitCode",
+			"\"stdout\": Stdout",
+			"\"stderr\": Stderr",
+		],
+	);
+}
+
+#[test]
+fn MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms() {
+	let Utilities = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/Utilities.rs",
+	);
+
+	Contains_All(
+		&Utilities,
+		"MainThread/Utilities.rs",
+		&[
+			"pub fn KeyText(",
+			"pub fn KeyAt(",
+			"pub fn ValueAt(",
+			"pub fn NowMillis(",
+			"pub fn HandleValue(",
+			"pub async fn ReverseRequest(",
+		],
+	);
+
+	for Name in [
+		"MainThreadChat.rs",
+		"MainThreadLanguageModels.rs",
+		"MainThreadNotebooks.rs",
+		"MainThreadTesting.rs",
+		"MainThreadServices.rs",
+	] {
+		let Source = Read(&format!(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/{Name}"
+		));
+
+		assert!(
+			Source.contains("use super::Utilities::"),
+			"{Name}: imports the shared MainThread helpers"
+		);
+
+		for Helper in
+			["fn KeyText(", "fn KeyAt(", "fn ValueAt(", "fn NowMillis("]
+		{
+			assert!(
+				!Source.contains(Helper),
+				"{Name}: local {Helper} duplicate must be gone"
+			);
+		}
+	}
+
+	let Chat = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat.rs",
+	);
+
+	assert!(!Chat.contains("fn HandleValue("));
+
+	let Testing = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadTesting.rs",
+	);
+
+	assert!(!Testing.contains("fn RunStatusFromResults("));
+
+	assert!(Testing.contains("RunStatusFromResults,"));
+
+	let TestProvider = Read("Configuration/Source/Environment/TestProvider.rs");
+
+	assert!(TestProvider.contains("pub fn RunStatusFromResults("));
+
+	let Services = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices.rs",
+	);
+
+	assert!(!Services.contains("fn EmitCommentsChanged("));
+
+	assert!(
+		Services.contains("Environment::CommentsProvider::EmitCommentsChanged")
+	);
+
+	let Auth = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication.rs",
+	);
+
+	assert!(!Auth.contains("fn SessionKey("));
+
+	assert!(Auth.contains("Environment::AuthenticationProvider::SessionKey"));
+
+	let AuthProvider =
+		Read("Configuration/Source/Environment/AuthenticationProvider.rs");
+
+	assert!(AuthProvider.contains("pub(crate) fn SessionKey("));
+
+	let MainThread = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs",
+	);
+
+	for Owned in [
+		"\"registerAgent\"",
+		"\"tryCreateNotebook\"",
+		"\"registerTestController\"",
+		"\"registerLanguageModelProvider\"",
+		"\"registerCommentController\"",
+		"\"updateCommentThread\"",
+		"\"publishTestRunProfile\"",
+		"\"registerNotebookSerializer\"",
+		"\"provideCustomAgents\"",
+	] {
+		assert!(
+			!MainThread.contains(Owned),
+			"MainThread.rs: family-owned arm {Owned} must not be duplicated"
+		);
+	}
 }

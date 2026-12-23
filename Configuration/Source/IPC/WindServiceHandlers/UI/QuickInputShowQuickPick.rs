@@ -5,9 +5,9 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `quickInput:showQuickPick`; maps the item array in argument 0 (`label`,
 //!   `description`, `detail`, `picked`) and the options object in argument 1
-//!   (`placeholder`, `canPickMany`, `title`) to the provider DTOs, calls
-//!   `ShowQuickPick` and returns the selected labels as an array when
-//!   `canPickMany` is true, otherwise the first label or `null`.
+//!   (`placeholder`, `canPickMany`, `title`, `ignoreFocusOut`) to the provider
+//!   DTOs, calls `ShowQuickPick` and returns the selected labels as an array
+//!   when `canPickMany` is true, otherwise the first label or `null`.
 //! - `MUST` return `null` when the provider returns `None` (mechanism: `match`
 //!   on the provider result).
 //! - Refuses a provider failure by returning `"quickInput:showQuickPick failed:
@@ -99,6 +99,14 @@ pub async fn Fn(
 				|> Texted
 				|> Map(|S| S.to_string())
 		),
+
+		IgnoreFocusOut:Some(M!(
+			Arguments
+				|> Key(1)
+				|> Child("ignoreFocusOut")
+				|> Flagged
+				|> Default
+		)),
 		..Default::default()
 	};
 

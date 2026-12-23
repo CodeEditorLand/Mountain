@@ -205,6 +205,29 @@ fn KeyText(Value:&Value) -> String {
 	}
 }
 
+/// Resolves an inline-adapter handle to the session id that owns it, falling
+/// back to the raw handle text for an unknown adapter.
+fn AdapterSessionID(
+	RunTime:&crate::RunTime::ApplicationRunTime::ApplicationRunTime,
+
+	Handle:&Value,
+) -> String {
+	let HandleText = KeyText(Handle);
+
+	HandleText
+		.parse::<u32>()
+		.ok()
+		.and_then(|Handle| {
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.GetDebugSessionIDByAdapterHandle(Handle)
+		})
+		.unwrap_or(HandleText)
+}
+
 /// Current wall-clock time in milliseconds since the Unix epoch.
 fn NowMillis() -> u64 {
 	std::time::SystemTime::now()
@@ -606,20 +629,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let message = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let HandleText = KeyText(&Handle);
-
-				let SessionID = HandleText
-					.parse::<u32>()
-					.ok()
-					.and_then(|Handle| {
-						run_time
-							.Environment
-							.ApplicationState
-							.Feature
-							.Debug
-							.GetDebugSessionIDByAdapterHandle(Handle)
-					})
-					.unwrap_or(HandleText);
+				let SessionID = AdapterSessionID(&run_time, &Handle);
 
 				let SidecarID = run_time
 					.Environment
@@ -997,21 +1007,9 @@ pub fn CreateEffect<R:Runtime>(
 		// stack): surface the adapter error in the debug console.
 		"acceptDAError" => {
 			effect!(run_time, {
-				let SessionID =
-					KeyText(&Parameters.get(0).cloned().unwrap_or(Value::Null));
+				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let SessionID = SessionID
-					.parse::<u32>()
-					.ok()
-					.and_then(|Handle| {
-						run_time
-							.Environment
-							.ApplicationState
-							.Feature
-							.Debug
-							.GetDebugSessionIDByAdapterHandle(Handle)
-					})
-					.unwrap_or(SessionID);
+				let SessionID = AdapterSessionID(&run_time, &Handle);
 
 				let Name = StringAt(&Parameters, 1);
 
@@ -1057,21 +1055,9 @@ pub fn CreateEffect<R:Runtime>(
 		// report the adapter exit in the debug console.
 		"acceptDAExit" => {
 			effect!(run_time, {
-				let SessionID =
-					KeyText(&Parameters.get(0).cloned().unwrap_or(Value::Null));
+				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
-				let SessionID = SessionID
-					.parse::<u32>()
-					.ok()
-					.and_then(|Handle| {
-						run_time
-							.Environment
-							.ApplicationState
-							.Feature
-							.Debug
-							.GetDebugSessionIDByAdapterHandle(Handle)
-					})
-					.unwrap_or(SessionID);
+				let SessionID = AdapterSessionID(&run_time, &Handle);
 
 				let Code = Parameters
 					.get(1)
@@ -1117,57 +1103,18 @@ pub fn CreateEffect<R:Runtime>(
 					}),
 				);
 
-				// An inline adapter exit ends the session: unregister it, tell
-				// Sky and notify the owning sidecar that it terminated.
-				if let Some(Entry) = run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.Debug
-					.GetDebugSession(&SessionID)
-				{
-					let Sidecar = Entry.SideCarIdentifier.clone();
+				// An inline adapter exit ends the session through the same
+				// teardown path the spawned/connected adapter readers use.
+				let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+					run_time.Environment.Require();
 
-					let Dto = json!({
-						"id": SessionID,
-						"type": Entry.DebugType,
-					});
-
-					let _ = run_time
-						.Environment
-						.ApplicationState
-						.Feature
-						.Debug
-						.UnregisterDebugSession(&SessionID);
-
-					let _ = run_time
-						.Environment
-						.ApplicationState
-						.Feature
-						.Debug
-						.UnregisterDebugAdapterHandle(&SessionID);
-
-					let _ = run_time.Environment.ApplicationHandle.emit(
-						"sky://debug/sessionEnd",
-						json!({ "sessionId": SessionID }),
-					);
-
-					let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
-						run_time.Environment.Require();
-
-					let _ = IPCProvider
-						.SendNotificationToSideCar(
-							Sidecar,
-							format!(
-								"{}$acceptDebugSessionTerminated",
-
-								Common::IPC::DTO::Target::Enum::ExtHostDebugService
-									.GetTargetPrefix()
-							),
-							json!([Dto]),
-						)
-						.await;
-				}
+				crate::Environment::DebugProvider::HandleAdapterExit(
+					&run_time.Environment.ApplicationState,
+					&run_time.Environment.ApplicationHandle,
+					IPCProvider,
+					&SessionID,
+				)
+				.await;
 
 				Ok(json!(null))
 			})

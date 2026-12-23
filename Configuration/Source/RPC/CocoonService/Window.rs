@@ -8,22 +8,22 @@
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
 //!   so no live path calls this module. `CreateStatusBarItem`,
 //!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
-//!   `OpenExternal`, `PostWebviewMessage`, `ReportProgress`, `SetStatusBarText`,
-//!   `SetWebviewHTML`, `ShowErrorMessage`, `ShowInformationMessage`,
-//!   `ShowProgress`, `ShowTextDocument` and `ShowWarningMessage` are retained
-//!   because `SkyChannels.ts` `EmittedFrom` lists them (plus the VSCodeAPI
-//!   `EVIDENCE` rows for the message handlers and `EditorBridge.test.ts` for
-//!   `ShowTextDocument`); `ShowInputBox` and `ShowQuickPick` were removed with
-//!   the other unreachable typed handlers.
-//!
-//! ## Contract
-//!
-//! - Declares the fourteen window-domain handler modules: `CreateStatusBarItem`,
-//!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
 //!   `OpenExternal`, `PostWebviewMessage`, `ReportProgress`,
 //!   `SetStatusBarText`, `SetWebviewHTML`, `ShowErrorMessage`,
 //!   `ShowInformationMessage`, `ShowProgress`, `ShowTextDocument` and
-//!   `ShowWarningMessage`.
+//!   `ShowWarningMessage` are retained because `SkyChannels.ts` `EmittedFrom`
+//!   lists them (plus the VSCodeAPI `EVIDENCE` rows for the message handlers
+//!   and `EditorBridge.test.ts` for `ShowTextDocument`); `ShowInputBox` and
+//!   `ShowQuickPick` were removed with the other unreachable typed handlers.
+//!
+//! ## Contract
+//!
+//! - Declares the fourteen window-domain handler modules:
+//!   `CreateStatusBarItem`, `CreateWebviewPanel`, `DisposeWebviewPanel`,
+//!   `OnDidReceiveMessage`, `OpenExternal`, `PostWebviewMessage`,
+//!   `ReportProgress`, `SetStatusBarText`, `SetWebviewHTML`,
+//!   `ShowErrorMessage`, `ShowInformationMessage`, `ShowProgress`,
+//!   `ShowTextDocument` and `ShowWarningMessage`.
 //! - `MUST` expose each handler only through its child module (mechanism: `pub
 //!   mod` declarations).
 //!

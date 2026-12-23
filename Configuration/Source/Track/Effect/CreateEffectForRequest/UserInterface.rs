@@ -19,6 +19,17 @@
 //! - Refuses an unparseable dialog or quick-pick object by logging a warning
 //!   and using the DTO default (mechanism: `match` on
 //!   `serde_json::from_value`).
+//! - `showMessage` (MainThreadMessageServiceShape.$showMessage) accepts both
+//!   the Relay object shape `{ severity, message, options, commands }` and the
+//!   positional `[severity, message, options, commands]` shape, normalizes the
+//!   commands to `{ title }` action objects in `options.Actions` and returns
+//!   the selected action's numeric handle/index (its `handle` field when
+//!   present, otherwise its position in `commands`) or `null` when dismissed or
+//!   unmatched. The ext host's `$showMessage` reply is `number | undefined` and
+//!   indexes the original command list with it.
+//! - `showInformationMessage` / `showWarningMessage` / `showErrorMessage`
+//!   return the selected action title (the extension-facing API contract),
+//!   while `showMessage` returns the numeric handle.
 //!
 //! ## Limits
 //!
@@ -46,9 +57,13 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
 use crate::{
+	RPC::CocoonService::GenericRequest::WindowDialogs::ShowMessage::{
+		ActionHandle,
+		ActionTitles,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{StringAt, StringAtOr},
+		CreateEffectForRequest::Utilities::Params::StringAt,
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -81,6 +96,50 @@ fn SeverityOf(Value_:&Value) -> Severity::Enum {
 	}
 }
 
+/// Deserializes the optional options object at positional index 0 into the DTO
+/// `T`, logging a warning and falling back to `T::default()` when the object
+/// is malformed. Returns `None` when argument 0 is absent or not an object.
+fn DialogOptionsOf<T>(Parameters:&Value, Label:&str) -> Option<T>
+where
+	T: serde::de::DeserializeOwned + Default, {
+	let Value::Object(Object) = Parameters.get(0)? else {
+		return None;
+	};
+
+	match serde_json::from_value::<T>(Value::Object(Object.clone())) {
+		Ok(dto) => Some(dto),
+
+		Err(Error) => {
+			dev_log!("ipc", "warn: Failed to deserialize {}: {}", Label, Error);
+
+			Some(T::default())
+		},
+	}
+}
+
+/// Reads the optional actions list from a message payload: the named Relay
+/// `commands` array or the positional index 3.
+fn MessageCommandsOf(Parameters:&Value) -> Vec<Value> {
+	match Parameters {
+		Value::Object(Object) => {
+			Object
+				.get("commands")
+				.or_else(|| Object.get("items"))
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+		},
+
+		_ => {
+			Parameters
+				.get(3)
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+		},
+	}
+}
+
 /// Builds the effect for a user-interface method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -91,33 +150,6 @@ pub fn CreateEffect<R:Runtime>(
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
-		"UserInterface.ShowMessage" => {
-			effect!(run_time, {
-				let Parameters = Parameters.clone();
-
-				let provider:Arc<dyn Provider::Trait> =
-					run_time.Environment.Require();
-
-				let severity_str = StringAtOr(&Parameters, 0, "info");
-
-				let message = StringAt(&Parameters, 1);
-
-				let options = Parameters.get(2).cloned();
-
-				let severity = match severity_str.as_str() {
-					"warning" => Severity::Enum::Warning,
-					"error" => Severity::Enum::Error,
-					_ => Severity::Enum::Info,
-				};
-
-				M!(provider
-					.ShowMessage(severity, message, options)
-					.await
-					.map(|_| json!(null))
-					|> Text)
-			})
-		},
-
 		"UserInterface.ShowQuickPick" | "showQuickPick" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Provider::Trait> =
@@ -140,28 +172,12 @@ pub fn CreateEffect<R:Runtime>(
 				})
 				.collect::<Vec<_>>();
 
-				let options = Parameters.get(1).and_then(|V| {
-					if V.is_object() {
-						match serde_json::from_value::<
-							Common::UserInterface::DTO::QuickPick::Struct,
-						>(V.clone())
-						{
-							Ok(dto) => Some(dto),
-							Err(e) => {
-								dev_log!(
-									"ipc",
-									"warn: Failed to deserialize \
-									 QuickPick::Struct: {}",
-									e
-								);
-
-								Some(Default::default())
-							},
-						}
-					} else {
-						None
-					}
-				});
+				let options = DialogOptionsOf::<
+					Common::UserInterface::DTO::QuickPick::Struct,
+				>(
+					&Parameters.get(1).cloned().unwrap_or(Value::Null),
+					"QuickPick::Struct",
+				);
 
 				M!(provider
 					.ShowQuickPick(items, options)
@@ -176,29 +192,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = match Parameters.get(0) {
-					Some(Value::Object(obj)) => {
-						match serde_json::from_value::<
-							Common::UserInterface::DTO::InputBox::Struct,
-						>(Value::Object(
-							obj.clone(),
-						)) {
-							Ok(dto) => Some(dto),
-							Err(e) => {
-								dev_log!(
-									"ipc",
-									"warn: Failed to deserialize \
-									 InputBox::Struct: {}",
-									e
-								);
-
-								Some(Common::UserInterface::DTO::InputBox::Struct::default())
-							},
-						}
-					},
-
-					_ => None,
-				};
+				let options = DialogOptionsOf::<
+					Common::UserInterface::DTO::InputBox::Struct,
+				>(&Parameters, "InputBox::Struct");
 
 				M!(provider
 					.ShowInputBox(options)
@@ -213,29 +209,10 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = match Parameters.get(0) {
-					Some(Value::Object(obj)) => {
-						match serde_json::from_value::<
-							Common::UserInterface::DTO::OpenDialog::Struct,
-						>(Value::Object(
-							obj.clone(),
-						)) {
-							Ok(dto) => Some(dto),
-							Err(e) => {
-								dev_log!(
-									"ipc",
-									"warn: Failed to deserialize \
-									 OpenDialog::Struct: {}",
-									e
-								);
-
-								Some(Default::default())
-							},
-						}
-					},
-
-					_ => None,
-				};
+				let options =
+					DialogOptionsOf::<
+						Common::UserInterface::DTO::OpenDialog::Struct,
+					>(&Parameters, "OpenDialog::Struct");
 
 				M!(provider
 					.ShowOpenDialog(options)
@@ -250,29 +227,10 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = match Parameters.get(0) {
-					Some(Value::Object(obj)) => {
-						match serde_json::from_value::<
-							Common::UserInterface::DTO::SaveDialog::Struct,
-						>(Value::Object(
-							obj.clone(),
-						)) {
-							Ok(dto) => Some(dto),
-							Err(e) => {
-								dev_log!(
-									"ipc",
-									"warn: Failed to deserialize \
-									 SaveDialog::Struct: {}",
-									e
-								);
-
-								Some(Default::default())
-							},
-						}
-					},
-
-					_ => None,
-				};
+				let options =
+					DialogOptionsOf::<
+						Common::UserInterface::DTO::SaveDialog::Struct,
+					>(&Parameters, "SaveDialog::Struct");
 
 				M!(provider
 					.ShowSaveDialog(options)
@@ -283,47 +241,54 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// MainThreadMessageServiceShape.$showMessage(severity, message,
-		// options, commands).
-		"showMessage" => {
+		// options, commands) and `UserInterface.ShowMessage`. The ext host
+		// expects a numeric handle/index into `commands`, not the selected
+		// title.
+		"UserInterface.ShowMessage" | "showMessage" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let Severity_ =
-					SeverityOf(Parameters.get(0).unwrap_or(&Value::Null));
-
-				let Message = StringAt(&Parameters, 1);
-
-				let mut Options =
-					Parameters.get(2).cloned().unwrap_or(Value::Null);
-
-				if let Some(Commands) =
-					Parameters.get(3).and_then(Value::as_array)
+				let (Severity_, Message, mut Options) = if Parameters
+					.is_object()
 				{
-					if !Commands.is_empty() {
-						let Actions:Vec<Value> = Commands
-							.iter()
-							.map(|Entry| {
-								if Entry.is_string() {
-									json!({ "title": Entry })
-								} else {
-									Entry.clone()
-								}
-							})
-							.collect();
+					(
+						SeverityOf(
+							Parameters.get("severity").unwrap_or(&Value::Null),
+						),
+						Parameters
+							.get("message")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+						Parameters
+							.get("options")
+							.cloned()
+							.unwrap_or(Value::Null),
+					)
+				} else {
+					(
+						SeverityOf(Parameters.get(0).unwrap_or(&Value::Null)),
+						StringAt(&Parameters, 1),
+						Parameters.get(2).cloned().unwrap_or(Value::Null),
+					)
+				};
 
-						if Options.is_null() {
-							Options = json!({});
-						}
+				let Commands = MessageCommandsOf(&Parameters);
 
-						if let Some(Object) = Options.as_object_mut() {
-							Object
-								.insert("Actions".to_string(), json!(Actions));
-						}
+				if !Commands.is_empty() {
+					let Actions = ActionTitles(&Commands);
+
+					if Options.is_null() {
+						Options = json!({});
+					}
+
+					if let Some(Object) = Options.as_object_mut() {
+						Object.insert("Actions".to_string(), json!(Actions));
 					}
 				}
 
-				M!(provider
+				let Selected = M!(provider
 					.ShowMessage(
 						Severity_,
 
@@ -336,8 +301,17 @@ pub fn CreateEffect<R:Runtime>(
 						},
 					)
 					.await
-					.map(|_| json!(null))
-					|> Text)
+					|> Text)?;
+
+				match Selected {
+					Some(Selected) => {
+						let Handle = ActionHandle(&Commands, &Selected);
+
+						Ok(Handle.map_or(Value::Null, |Handle| json!(Handle)))
+					},
+
+					None => Ok(Value::Null),
+				}
 			})
 		},
 
@@ -362,19 +336,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Items:Vec<Value> = Parameters
 					.as_array()
-					.map(|Array| {
-						Array
-							.iter()
-							.skip(1)
-							.map(|Entry| {
-								if Entry.is_string() {
-									json!({ "title": Entry })
-								} else {
-									Entry.clone()
-								}
-							})
-							.collect()
-					})
+					.map(|Array| ActionTitles(&Array[1..]))
 					.unwrap_or_default();
 
 				let Options = if Items.is_empty() {
@@ -414,12 +376,9 @@ pub fn CreateEffect<R:Runtime>(
 					.and_then(Value::as_bool)
 					.unwrap_or(false);
 
-				let Stamp = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|D| D.as_millis())
-					.unwrap_or(0);
-
-				let ID = format!("progress-{}", Stamp);
+				let ID = crate::IPC::WindServiceHandlers::Utilities::NewID::Fn(
+					"progress",
+				);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://progress/begin",
@@ -436,5 +395,59 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	#[test]
+	fn DialogOptionsOf_Deserializes_And_Falls_Back_To_Default() {
+		let Options =
+			DialogOptionsOf::<Common::UserInterface::DTO::QuickPick::Struct>(
+				&json!([{ "canPickMany": true, "title": "Pick" }]),
+				"QuickPick::Struct",
+			)
+			.expect("object options");
+
+		assert_eq!(Options.CanPickMany, Some(true));
+
+		assert_eq!(Options.Title.as_deref(), Some("Pick"));
+
+		// Malformed field types fall back to the DTO default.
+		let Fallback =
+			DialogOptionsOf::<Common::UserInterface::DTO::QuickPick::Struct>(
+				&json!([{ "canPickMany": "yes" }]),
+				"QuickPick::Struct",
+			)
+			.expect("malformed object still yields a DTO");
+
+		assert_eq!(Fallback.CanPickMany, None);
+
+		assert!(
+			DialogOptionsOf::<Common::UserInterface::DTO::QuickPick::Struct>(
+				&json!(["not-an-object"]),
+				"QuickPick::Struct",
+			)
+			.is_none()
+		);
+	}
+
+	#[test]
+	fn MessageCommandsOf_Reads_Named_And_Positional_Commands() {
+		assert_eq!(
+			MessageCommandsOf(&json!({ "commands": ["a", "b"] })),
+			vec![json!("a"), json!("b")]
+		);
+
+		assert_eq!(
+			MessageCommandsOf(&json!([1, "message", {}, ["x"]])),
+			vec![json!("x")]
+		);
+
+		assert!(MessageCommandsOf(&json!({ "message": "m" })).is_empty());
 	}
 }

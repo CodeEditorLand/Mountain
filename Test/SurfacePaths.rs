@@ -4,16 +4,20 @@
 //!
 //! - `VSCode_Uri_Surfaces_Resolve_To_Their_Source_Files`: for each moved
 //!   `SURFACE` (`parse`, `file`, `revive`, `toJSON`, `percentDecode`, `from`
-//!   and `MarshalledID::URI`),
-//!   `Common::Surface::Path::SourceFile(SURFACE)` equals
-//!   `Configuration/Source/<SURFACE>.rs`, that source file exists, and
+//!   and `MarshalledID::URI`), `Common::Surface::Path::SourceFile(SURFACE)`
+//!   equals `Configuration/Source/<SURFACE>.rs`, that source file exists, and
 //!   `Common::Surface::Identity::Check(SURFACE)` returns
 //!   `Ok(Common::Surface::Identity::Kind::VSCode)`.
 //! - `VSCode_Utility_Surfaces_Resolve_To_Their_Source_Files`: the same checks
-//!   for the moved contextkey when-clause (`ContextKeyExpr::deserialize`),
-//!   text position-offset (`PositionOffsetTransformer::getOffset`),
-//!   glob-pattern wire extraction (`GlobPattern::to`) and language-id
-//!   extension map (`LanguageDetectionService::getLanguageId`) surfaces.
+//!   for the moved contextkey when-clause (`ContextKeyExpr::deserialize`), text
+//!   position-offset (`PositionOffsetTransformer::getOffset`), glob-pattern
+//!   wire extraction (`GlobPattern::to`) and language-id extension map
+//!   (`LanguageDetectionService::getLanguageId`) surfaces.
+//! - `Derived_ModuleTrees_Match_Their_Source_Files`: every surface in the
+//!   compile-time `Implemented` lists of `VSCodeAPI`, `ExtHostRPC` and `VSCode`
+//!   (derived by `Grammar::ModuleTree!`) resolves to an existing Source file
+//!   and passes `Identity::Check`; every surface in `VSCodeAPI::Missing` and
+//!   `ExtHostRPC::Missing` has no Source file, and `VSCode::Missing` is empty.
 //!
 //! ## Limits
 //!
@@ -115,4 +119,44 @@ fn VSCode_Utility_Surfaces_Resolve_To_Their_Source_Files() {
 			"surface identity for {Surface}"
 		);
 	}
+}
+
+#[test]
+fn Derived_ModuleTrees_Match_Their_Source_Files() {
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	for Surface in LibraryMountain::VSCodeAPI::Implemented
+		.iter()
+		.chain(LibraryMountain::ExtHostRPC::Implemented.iter())
+		.chain(LibraryMountain::VSCode::Implemented.iter())
+	{
+		let Relative = Common::Surface::Path::SourceFile(Surface);
+
+		assert!(
+			Root.join(&Relative).is_file(),
+			"derived module `{Surface}` has no source file"
+		);
+
+		assert!(
+			Identity::Check(Surface).is_ok(),
+			"derived module `{Surface}` is not a valid surface id"
+		);
+	}
+
+	for Surface in LibraryMountain::VSCodeAPI::Missing
+		.iter()
+		.chain(LibraryMountain::ExtHostRPC::Missing.iter())
+	{
+		let Relative = Common::Surface::Path::SourceFile(Surface);
+
+		assert!(
+			!Root.join(&Relative).is_file(),
+			"surface `{Surface}` is in Missing but has a source file"
+		);
+	}
+
+	assert!(
+		LibraryMountain::VSCode::Missing.is_empty(),
+		"VSCode has no Water table; its Missing list must be empty"
+	);
 }

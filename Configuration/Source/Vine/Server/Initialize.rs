@@ -5,16 +5,19 @@
 //! - `Initialize(<ApplicationHandle>, <MountainAddressString>,
 //!   <CocoonAddressString>) -> Result<(), VineError>`: validates both socket
 //!   addresses, retrieves `Arc<ApplicationRunTime>` from Tauri state, builds
-//!   `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both on
-//!   `<MountainAddressString>` through `Vine::Server::SpawnBindTask::Fn`
-//!   (route-aware `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
-//!   `Vine::Server::Constants::MaxConnections` and `ConnectionTimeout`) with a
-//!   4 MB message limit.
+//!   `MountainVinegRPCService`, `CocoonServiceImpl` and `RendererService`, and
+//!   serves them on `<MountainAddressString>` through
+//!   `Vine::Server::SpawnBindTask::Fn` (route-aware `Route::Assert_Bind`, then
+//!   `ConnectionLimit::Limit` with `Vine::Server::Constants::MaxConnections`
+//!   and `ConnectionTimeout`) with a 4 MB message limit.
 //! - `MUST` validate both addresses before binding: non-empty, at most 256
 //!   characters, parseable, loopback; port `0` is accepted as ephemeral and a
 //!   port below 1024 only logs a warning.
 //! - `MUST` keep the session-token interceptor and the 4 MB message-size cap on
-//!   both services.
+//!   every mounted service.
+//! - `RendererService` is mounted on the same authenticated router and is not
+//!   selected by any route yet; it is the generic `Vine.RendererService`
+//!   surface (`Call`/`Notify`/`Cancel`/`OpenStream`/`Watch`).
 //! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
 //!   remote Cocoon endpoint only.
 //! - Refuses an empty, overlong or unparseable address with `VineError`
@@ -37,10 +40,14 @@ use Vine::{
 	Generated::{
 		cocoon_service_server::CocoonServiceServer,
 		mountain_service_server::MountainServiceServer,
+		renderer_service_server::RendererServiceServer,
 	},
 };
 
-use super::MountainVinegRPCService::MountainVinegRPCService;
+use super::{
+	MountainVinegRPCService::MountainVinegRPCService,
+	RendererService::RendererService,
+};
 use crate::{
 	RPC::CocoonService::CocoonServiceImpl,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -50,11 +57,11 @@ use crate::{
 /// Initializes and starts the gRPC servers on detached tasks.
 ///
 /// Validates both addresses, retrieves `ApplicationRunTime` from Tauri state,
-/// builds `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both
-/// on the Mountain address through `Vine::Server::SpawnBindTask::Fn`, which
-/// applies the route bind assertion and the `ConnectionLimit::Limit` connection
-/// ceiling. The Cocoon address is validated and logged only; Cocoon's own
-/// server is started by Cocoon.
+/// builds `MountainVinegRPCService`, `CocoonServiceImpl` and `RendererService`,
+/// and serves them on the Mountain address through
+/// `Vine::Server::SpawnBindTask::Fn`, which applies the route bind assertion
+/// and the `ConnectionLimit::Limit` connection ceiling. The Cocoon address is
+/// validated and logged only; Cocoon's own server is started by Cocoon.
 ///
 /// # Errors
 ///
@@ -131,6 +138,12 @@ pub fn Initialize(
 	let cocoon_service_impl =
 		CocoonServiceImpl::new(RunTime.Environment.clone());
 
+	// Create the generic renderer gRPC surface (renderer -> Mountain). No
+	// route selects it yet; it shares the Mountain router, interceptor and
+	// message caps with the other two services.
+	let renderer_service_impl =
+		RendererService::Create(ApplicationHandle.clone());
+
 	dev_log!("grpc", "[VineServer] Service implementations created");
 
 	// Per-session shared-secret authentication, route policy and optional TLS.
@@ -165,7 +178,7 @@ pub fn Initialize(
 		Vine::Security::TLSEnabled()
 	);
 
-	// Add both services to the router, then let Vine's shared bind helper
+	// Add all three services to the router, then let Vine's shared bind helper
 	// assert the address against the route policy, wrap the listener with
 	// `ConnectionLimit::Limit` (`Constants::MaxConnections` /
 	// `ConnectionTimeout`) and spawn the serve task.
@@ -188,6 +201,16 @@ pub fn Initialize(
 				.max_encoding_message_size(
 					Vine::Server::Constants::MaxMessageSize,
 				),
+			Interceptor.clone(),
+		))
+		.add_service(InterceptedService::new(
+			RendererServiceServer::new(renderer_service_impl)
+				.max_decoding_message_size(
+					Vine::Server::Constants::MaxMessageSize,
+				)
+				.max_encoding_message_size(
+					Vine::Server::Constants::MaxMessageSize,
+				),
 			Interceptor,
 		));
 
@@ -199,8 +222,10 @@ pub fn Initialize(
 
 	// NOTE: CocoonServiceServer (CocoonServiceImpl: the four generic RPCs -
 	// process_mountain_request, send_mountain_notification, cancel_operation
-	// and open_channel_from_mountain) is mounted on the SAME tonic router as
-	// MountainServiceServer, so both services share the Mountain port.
+	// and open_channel_from_mountain) and RendererServiceServer (the five
+	// generic renderer RPCs - call, notify, cancel, open_stream and watch) are
+	// mounted on the SAME tonic router as MountainServiceServer, so all three
+	// services share the Mountain port and the session interceptor.
 	// Port 50052 is still reserved for Cocoon's own gRPC server (started by
 	// Cocoon's Effect-TS bootstrap, Stage 5); Mountain connects to it as a
 	// CLIENT via Vine::Client::ConnectToSideCar and never binds 50052.

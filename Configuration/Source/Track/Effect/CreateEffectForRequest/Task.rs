@@ -7,6 +7,14 @@
 //!   `fetchTasks`, `executeTask`, `terminateTask`, `createTaskId`,
 //!   `customExecutionComplete`, `getTaskExecution`,
 //!   `registerSupportedExecutions` and `registerTaskSystem`.
+//! - `HandlesCommand(&str) -> bool` and `RouteCommand(&Arc<RunTime>, &str,
+//!   &[Value]) -> Option<Result<Value, String>>`: route the native IPC task
+//!   commands (`tasks:executeTask`/`tasks.executeTask`,
+//!   `tasks:fetchTasks`/`tasks:getTasks`, `tasks:taskExecutions`,
+//!   `tasks:getTaskExecution` and the Grove
+//!   `tasks.registerTaskProvider`/`tasks.unregisterTaskProvider` notifications)
+//!   through the same `FetchTasks`/`ExecuteTask`/ `Tasks::Trait` paths; an
+//!   unclaimed wire returns `None` so the caller can relay it to Cocoon.
 //! - `CreateEffect<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for a matched method and returns `None`
 //!   otherwise.
@@ -96,6 +104,27 @@ pub fn Matches(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("Task").contains(&MethodName)
 }
 
+/// Returns whether `MethodName` is an IPC task command routed natively by
+/// `RouteCommand` (the remaining `tasks:*` wires stay on the Cocoon tier).
+pub fn HandlesCommand(MethodName:&str) -> bool {
+	matches!(
+		MethodName,
+		"tasks:executeTask"
+			| "tasks.executeTask"
+			| "tasks:fetchTasks"
+			| "tasks.fetchTasks"
+			| "tasks:getTasks"
+			| "tasks.getTasks"
+			| "tasks:taskExecutions"
+			| "tasks.taskExecutions"
+			| "tasks:getTaskExecution"
+			| "tasks.getTaskExecution"
+			| "tasks.registerTaskProvider"
+			| "tasks.unregisterTaskProvider"
+			| "tasks.unregisterEvent"
+	)
+}
+
 use std::{
 	collections::HashMap,
 	process::Stdio,
@@ -107,6 +136,7 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _},
 	Output,
 	Output::Manager::Trait as _,
+	Tasks::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -217,6 +247,26 @@ pub fn ParseTaskID(Text:&str) -> Option<u64> {
 	Text.parse::<u64>().ok().or_else(|| {
 		Text.strip_prefix("task-").and_then(|Rest| Rest.parse::<u64>().ok())
 	})
+}
+
+/// Reads an extHost task-provider handle from a number, numeric string or
+/// `{ handle }` wrapper.
+fn ProviderHandleOf(Value:&Value) -> Option<u32> {
+	match Value {
+		Value::Number(Number) => {
+			Number.as_u64().and_then(|Raw| {
+				(Raw <= u64::from(u32::MAX)).then_some(Raw as u32)
+			})
+		},
+
+		Value::String(Text) => Text.parse::<u32>().ok(),
+
+		Value::Object(Map) => {
+			Map.get("handle").and_then(|Inner| ProviderHandleOf(Inner))
+		},
+
+		_ => None,
+	}
 }
 
 /// Reads the run id from a number, numeric/`task-<n>` string or id-bearing
@@ -1207,6 +1257,131 @@ pub async fn TerminateTask(
 	}
 }
 
+/// Routes one IPC task command (`tasks:*` or Grove's `tasks.*`) through the
+/// shared task flow, returning `None` for a command this domain does not own.
+pub async fn RouteCommand(
+	RunTime:&Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>,
+
+	MethodName:&str,
+
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
+	match MethodName {
+		"tasks:executeTask" | "tasks.executeTask" => {
+			let Raw = Arguments.first().cloned().unwrap_or(Value::Null);
+
+			let Task = Raw
+				.get("task")
+				.filter(|Inner| Inner.is_object())
+				.cloned()
+				.unwrap_or(Raw);
+
+			Some(ExecuteTask(RunTime, Task).await)
+		},
+
+		"tasks:fetchTasks" | "tasks.fetchTasks" | "tasks:getTasks"
+		| "tasks.getTasks" => {
+			let Raw = Arguments.first().cloned().unwrap_or(Value::Null);
+
+			let Filter = Raw.get("filter").cloned().unwrap_or(Raw);
+
+			Some(FetchTasks(RunTime, Filter).await.map(|Tasks| json!(Tasks)))
+		},
+
+		"tasks:taskExecutions" | "tasks.taskExecutions" => {
+			Some(
+				RunTime
+					.Environment
+					.GetTaskExecutions()
+					.await
+					.map(|Executions| json!(Executions))
+					.map_err(|Error| format!("{}: {:?}", MethodName, Error)),
+			)
+		},
+
+		"tasks:getTaskExecution" | "tasks.getTaskExecution" => {
+			let Raw = Arguments.first().cloned().unwrap_or(Value::Null);
+
+			let Stored = ExecutionID(&Raw).and_then(|ID| {
+				RunTime.Environment.ApplicationState.Feature.Tasks.Get(ID)
+			});
+
+			Some(Ok(Stored.unwrap_or(Value::Null)))
+		},
+
+		"tasks.registerTaskProvider" => {
+			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+			let Handle = Payload
+				.get("handle")
+				.and_then(ProviderHandleOf)
+				.or_else(|| Arguments.first().and_then(ProviderHandleOf));
+
+			let Some(Handle) = Handle else {
+				return Some(Err(
+					"tasks.registerTaskProvider: missing handle".to_string()
+				));
+			};
+
+			let TaskType = Payload
+				.get("type")
+				.and_then(Value::as_str)
+				.or_else(|| Arguments.get(1).and_then(Value::as_str))
+				.unwrap_or("")
+				.to_string();
+
+			let Sidecar = Payload
+				.get("extension_id")
+				.and_then(Value::as_str)
+				.unwrap_or("cocoon-main")
+				.to_string();
+
+			Some(
+				RunTime
+					.Environment
+					.RegisterTaskProvider(TaskType, Handle, Sidecar)
+					.await
+					.map(|_| json!(null))
+					.map_err(|Error| format!("{}: {:?}", MethodName, Error)),
+			)
+		},
+
+		"tasks.unregisterTaskProvider" => {
+			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+			let Handle = Payload
+				.get("handle")
+				.and_then(ProviderHandleOf)
+				.or_else(|| Arguments.first().and_then(ProviderHandleOf));
+
+			let Some(Handle) = Handle else {
+				return Some(Err(
+					"tasks.unregisterTaskProvider: missing handle".to_string(),
+				));
+			};
+
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.UnregisterProvider(Handle);
+
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Task:UnregisterProvider",
+			)))
+		},
+
+		"tasks.unregisterEvent" => {
+			Some(Store::Discard::Ack(Store::Discard::Reason::New(
+				"Task:UnregisterEvent",
+			)))
+		},
+
+		_ => None,
+	}
+}
+
 /// Resolves a task handle or DTO to `{ id, task }`, storing the definition.
 pub fn GetTaskExecution(
 	RunTime:&crate::RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -1464,7 +1639,14 @@ pub fn CreateEffect<R:Runtime>(
 mod Test {
 	use serde_json::json;
 
-	use super::{ExecutionID, ParseTask, QuoteArg, ShellLine};
+	use super::{
+		ExecutionID,
+		HandlesCommand,
+		ParseTask,
+		ProviderHandleOf,
+		QuoteArg,
+		ShellLine,
+	};
 
 	/// A shell task with command + args becomes a quoted shell line.
 	#[test]
@@ -1545,5 +1727,38 @@ mod Test {
 		assert_eq!(ExecutionID(&json!({ "task": { "id": 9 } })), Some(9));
 
 		assert_eq!(ExecutionID(&json!({ "id": "x" })), None);
+	}
+
+	/// IPC task commands are claimed natively; other task wires stay on the
+	/// Cocoon tier.
+	#[test]
+	fn ClaimsIpcTaskCommands() {
+		assert!(HandlesCommand("tasks:executeTask"));
+
+		assert!(HandlesCommand("tasks.executeTask"));
+
+		assert!(HandlesCommand("tasks:fetchTasks"));
+
+		assert!(HandlesCommand("tasks:taskExecutions"));
+
+		assert!(HandlesCommand("tasks.registerTaskProvider"));
+
+		assert!(!HandlesCommand("tasks:unknown"));
+
+		assert!(!HandlesCommand("Task.Execute"));
+	}
+
+	/// Provider handles are read from numbers, numeric strings and objects.
+	#[test]
+	fn ReadsProviderHandles() {
+		assert_eq!(ProviderHandleOf(&json!(7)), Some(7));
+
+		assert_eq!(ProviderHandleOf(&json!("9")), Some(9));
+
+		assert_eq!(ProviderHandleOf(&json!({ "handle": 11 })), Some(11));
+
+		assert_eq!(ProviderHandleOf(&json!({ "handle": "12" })), Some(12));
+
+		assert_eq!(ProviderHandleOf(&json!({ "handle": "x" })), None);
 	}
 }

@@ -41,6 +41,11 @@
 //!   provider writes the language block.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
+//! - `config.get` and `Configuration.Inspect` accept the object shape `{ key |
+//!   section, overrides? }` and the positional `[key, overrides?]` shape; the
+//!   overrides (`resource`, `overrideIdentifier`) are forwarded to
+//!   `InspectConfigurationValue` so folder and language-scoped inspection is
+//!   answered for the requested scope instead of always the base scope.
 //!
 //! ## Limits
 //!
@@ -85,11 +90,7 @@ use tauri::Runtime;
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			StrObjOrPos,
-			StringAt,
-			ValAt,
-		},
+		CreateEffectForRequest::Utilities::Params::{StringAt, ValAt},
 		MappedEffectType::MappedEffect,
 	},
 };
@@ -315,11 +316,36 @@ fn ConfigurationUpdateRequestOf(Parameters:&Value) -> ConfigurationRequest {
 	// The extHost sends five positional arguments for
 	// `$updateConfigurationOption` and four for `$removeConfigurationOption`;
 	// a four-element payload whose last entry is an object is an update with
-	// omitted trailing flags.
+	// omitted trailing flags. A two-element payload is always a remove, and a
+	// three-element payload whose last entry is an overrides-only object (or
+	// null) is a remove with omitted trailing flags.
 	let Length = Parameters.as_array().map(|Each| Each.len()).unwrap_or(0);
 
-	let Remove =
-		Length == 4 && !Parameters.get(3).is_some_and(|Each| Each.is_object());
+	let Remove = match Length {
+		2 => true,
+
+		3 => {
+			Parameters.get(2).is_some_and(|Each| {
+				Each.is_null()
+					|| Each.as_object().is_some_and(|Object| {
+						!Object.is_empty()
+							&& Object.keys().all(|Key| {
+								matches!(
+									Key.as_str(),
+									"resource"
+										| "overrideIdentifier"
+										| "_resource"
+										| "_overrideIdentifier"
+								)
+							})
+					})
+			})
+		},
+
+		4 => !Parameters.get(3).is_some_and(|Each| Each.is_object()),
+
+		_ => false,
+	};
 
 	MainThreadRequestOf(Parameters, Remove)
 }
@@ -359,6 +385,54 @@ async fn UpdateConfigurationValueAndNotify(
 	M!(result.map(|_| json!(null)) |> Text)
 }
 
+/// Parses an inspect request (`config.get` / `Configuration.Inspect`) from the
+/// object `{ key | section, overrides? }` or positional `[key, overrides?]`
+/// shape.
+fn InspectRequestOf(Parameters:&Value) -> (String, Overrides::Struct) {
+	if let Some(Object) = Parameters.as_object() {
+		let Key = Object
+			.get("key")
+			.or_else(|| Object.get("section"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let Overrides = Object
+			.get("overrides")
+			.or_else(|| Object.get("scope"))
+			.map(OverridesOf)
+			.unwrap_or_default();
+
+		return (Key, Overrides);
+	}
+
+	(StringAt(Parameters, 0), OverridesOf(Parameters.get(1)))
+}
+
+/// Inspects one configuration key for the requested overrides.
+async fn InspectValue(
+	run_time:&Arc<ApplicationRunTime>,
+
+	Key:String,
+
+	Overrides:Overrides::Struct,
+) -> Result<Value, String> {
+	let provider:Arc<dyn Configuration::Inspector::Trait> =
+		run_time.Environment.Require();
+
+	let result = provider.InspectConfigurationValue(Key, Overrides).await;
+
+	M!(result
+		.map(|Inspection| {
+			Inspection
+				.map(|Inspection| {
+					serde_json::to_value(Inspection).unwrap_or(Value::Null)
+				})
+				.unwrap_or(Value::Null)
+		})
+		|> Text)
+}
+
 /// Builds the configuration effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -374,20 +448,9 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"config.get" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Configuration::Inspector::Trait> =
-					run_time.Environment.Require();
+				let (Key, Overrides) = InspectRequestOf(&Parameters);
 
-				let Key = StrObjOrPos(&Parameters, "key", 0).to_string();
-
-				let result = provider
-					.InspectConfigurationValue(Key, Default::default())
-					.await;
-
-				M!(result
-					.map(|Inspection| {
-						serde_json::to_value(Inspection).unwrap_or(Value::Null)
-					})
-					|> Text)
+				InspectValue(&run_time, Key, Overrides).await
 			})
 		},
 
@@ -406,20 +469,9 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Configuration.Inspect" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Configuration::Inspector::Trait> =
-					run_time.Environment.Require();
+				let (Key, Overrides) = InspectRequestOf(&Parameters);
 
-				let section = StringAt(&Parameters, 0);
-
-				let result = provider
-					.InspectConfigurationValue(section, Default::default())
-					.await;
-
-				M!(result
-					.map(|Inspection| {
-						serde_json::to_value(Inspection).unwrap_or(Value::Null)
-					})
-					|> Text)
+				InspectValue(&run_time, Key, Overrides).await
 			})
 		},
 
@@ -472,5 +524,95 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	#[test]
+	fn InspectRequestOf_Reads_Key_And_Overrides() {
+		let (Key, Overrides) = InspectRequestOf(&json!({
+			"key": "editor.tabSize",
+			"overrides": { "overrideIdentifier": "typescript" },
+		}));
+
+		assert_eq!(Key, "editor.tabSize");
+
+		assert_eq!(Overrides.OverrideIdentifier.as_deref(), Some("typescript"));
+
+		let (Key, Overrides) = InspectRequestOf(
+			&json!(["editor.tabSize", { "overrideIdentifier": "json" }]),
+		);
+
+		assert_eq!(Key, "editor.tabSize");
+
+		assert_eq!(Overrides.OverrideIdentifier.as_deref(), Some("json"));
+
+		let (Key, Overrides) = InspectRequestOf(&json!(["editor.tabSize"]));
+
+		assert_eq!(Key, "editor.tabSize");
+
+		assert!(Overrides.OverrideIdentifier.is_none());
+	}
+
+	#[test]
+	fn ConfigurationUpdateRequestOf_Detects_Update_And_Remove_Shapes() {
+		// Five positional args: update with value and overrides.
+		let Update = ConfigurationUpdateRequestOf(&json!([
+			5,
+
+			"editor.tabSize",
+
+			4,
+
+			{ "overrideIdentifier": "typescript" },
+
+			true
+		]));
+
+		assert_eq!(Update.Key, "editor.tabSize");
+
+		assert_eq!(Update.Value, json!(4));
+
+		assert_eq!(Update.Target, Target::Enum::Workspace);
+
+		assert_eq!(Update.ScopeToLanguage, Some(true));
+
+		// Four positional args ending in a boolean: remove.
+		let Remove = ConfigurationUpdateRequestOf(&json!([
+			5,
+			"editor.tabSize",
+			{},
+			false
+		]));
+
+		assert!(Remove.Value.is_null());
+
+		// Three positional args ending in an overrides-only object: remove.
+		let Remove = ConfigurationUpdateRequestOf(&json!([
+			6,
+
+			"editor.tabSize",
+
+			{ "resource": { "path": "/a.ts", "scheme": "file" } }
+		]));
+
+		assert!(Remove.Value.is_null());
+
+		// Three positional args ending in a scalar: update.
+		let Update =
+			ConfigurationUpdateRequestOf(&json!([2, "editor.tabSize", 8]));
+
+		assert_eq!(Update.Value, json!(8));
+
+		// Two positional args: remove.
+		let Remove =
+			ConfigurationUpdateRequestOf(&json!([2, "editor.tabSize"]));
+
+		assert!(Remove.Value.is_null());
 	}
 }

@@ -116,6 +116,15 @@ fn LocalPathOfUrl(URI:&Url) -> Result<PathBuf, Error_Common::Enum> {
 	})
 }
 
+/// Returns the non-`file` scheme of `URI`, or `None` for a local `file:` URI.
+fn UrlScheme(URI:&Url) -> Option<String> {
+	match URI.scheme() {
+		"file" => None,
+
+		Scheme => Some(Scheme.to_string()),
+	}
+}
+
 /// Refuses a cross-scheme rename/copy with the two schemes named.
 fn CrossSchemeRefusal(
 	Operation:&str,
@@ -132,6 +141,40 @@ fn CrossSchemeRefusal(
 			 provider operations are bridged",
 			Operation, SourceScheme, TargetScheme
 		),
+	}
+}
+
+/// Resolves a rename/copy scheme pair: `Ok(None)` for two local (`file`) paths,
+/// `Ok(Some(scheme))` for two matching non-`file` schemes, and the
+/// cross-scheme refusal otherwise. Shared by the path and `Url` rename/copy
+/// implementations so both enforce the same same-scheme rule.
+fn ResolveSchemePair(
+	Operation:&str,
+
+	SourceScheme:Option<String>,
+
+	TargetScheme:Option<String>,
+) -> Result<Option<String>, Error_Common::Enum> {
+	match (SourceScheme, TargetScheme) {
+		(None, None) => Ok(None),
+
+		(Some(SourceScheme), Some(TargetScheme))
+			if SourceScheme == TargetScheme =>
+		{
+			Ok(Some(SourceScheme))
+		},
+
+		(Some(SourceScheme), Some(TargetScheme)) => {
+			Err(CrossSchemeRefusal(Operation, &SourceScheme, &TargetScheme))
+		},
+
+		(Some(SourceScheme), None) => {
+			Err(CrossSchemeRefusal(Operation, &SourceScheme, "file"))
+		},
+
+		(None, Some(TargetScheme)) => {
+			Err(CrossSchemeRefusal(Operation, "file", &TargetScheme))
+		},
 	}
 }
 
@@ -295,21 +338,20 @@ impl Writer::Trait for MountainEnvironment {
 
 		overwrite:bool,
 	) -> Result<(), Error_Common::Enum> {
-		let SourceScheme = SchemeOfPath(source);
+		let Scheme = ResolveSchemePair(
+			"rename",
+			SchemeOfPath(source),
+			SchemeOfPath(Target),
+		)?;
 
-		let TargetScheme = SchemeOfPath(Target);
-
-		match (SourceScheme, TargetScheme) {
-			(None, None) => {
+		match Scheme {
+			None => {
 				WriteOperations::RenameImpl(self, source, Target, overwrite)
 					.await
 			},
 
-			(Some(SourceScheme), Some(TargetScheme))
-				if SourceScheme == TargetScheme =>
-			{
-				let Registration =
-					RequireRegistration(&SourceScheme, "Source")?;
+			Some(Scheme) => {
+				let Registration = RequireRegistration(&Scheme, "Source")?;
 
 				Bridge::Rename(
 					&Registration,
@@ -319,18 +361,6 @@ impl Writer::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(BridgeFailure)
-			},
-
-			(Some(SourceScheme), Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("rename", &SourceScheme, &TargetScheme))
-			},
-
-			(Some(SourceScheme), None) => {
-				Err(CrossSchemeRefusal("rename", &SourceScheme, "file"))
-			},
-
-			(None, Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("rename", "file", &TargetScheme))
 			},
 		}
 	}
@@ -346,20 +376,19 @@ impl Writer::Trait for MountainEnvironment {
 
 		overwrite:bool,
 	) -> Result<(), Error_Common::Enum> {
-		let SourceScheme = SchemeOfPath(source);
+		let Scheme = ResolveSchemePair(
+			"copy",
+			SchemeOfPath(source),
+			SchemeOfPath(Target),
+		)?;
 
-		let TargetScheme = SchemeOfPath(Target);
-
-		match (SourceScheme, TargetScheme) {
-			(None, None) => {
+		match Scheme {
+			None => {
 				WriteOperations::CopyImpl(self, source, Target, overwrite).await
 			},
 
-			(Some(SourceScheme), Some(TargetScheme))
-				if SourceScheme == TargetScheme =>
-			{
-				let Registration =
-					RequireRegistration(&SourceScheme, "Source")?;
+			Some(Scheme) => {
+				let Registration = RequireRegistration(&Scheme, "Source")?;
 
 				Bridge::Copy(
 					&Registration,
@@ -369,18 +398,6 @@ impl Writer::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(BridgeFailure)
-			},
-
-			(Some(SourceScheme), Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("copy", &SourceScheme, &TargetScheme))
-			},
-
-			(Some(SourceScheme), None) => {
-				Err(CrossSchemeRefusal("copy", &SourceScheme, "file"))
-			},
-
-			(None, Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("copy", "file", &TargetScheme))
 			},
 		}
 	}
@@ -630,20 +647,14 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		let Overwrite =
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
-		let SourceScheme = match Source.scheme() {
-			"file" => None,
+		let Scheme = ResolveSchemePair(
+			"rename",
+			UrlScheme(&Source),
+			UrlScheme(&Target),
+		)?;
 
-			Scheme => Some(Scheme.to_string()),
-		};
-
-		let TargetScheme = match Target.scheme() {
-			"file" => None,
-
-			Scheme => Some(Scheme.to_string()),
-		};
-
-		match (SourceScheme, TargetScheme) {
-			(None, None) => {
+		match Scheme {
+			None => {
 				let SourcePath = LocalPathOfUrl(&Source)?;
 
 				let TargetPath = LocalPathOfUrl(&Target)?;
@@ -657,11 +668,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				.await
 			},
 
-			(Some(SourceScheme), Some(TargetScheme))
-				if SourceScheme == TargetScheme =>
-			{
-				let Registration =
-					RequireRegistration(&SourceScheme, "Source")?;
+			Some(Scheme) => {
+				let Registration = RequireRegistration(&Scheme, "Source")?;
 
 				Bridge::Rename(
 					&Registration,
@@ -671,18 +679,6 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(BridgeFailure)
-			},
-
-			(Some(SourceScheme), Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("rename", &SourceScheme, &TargetScheme))
-			},
-
-			(Some(SourceScheme), None) => {
-				Err(CrossSchemeRefusal("rename", &SourceScheme, "file"))
-			},
-
-			(None, Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("rename", "file", &TargetScheme))
 			},
 		}
 	}
@@ -700,20 +696,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		let Overwrite =
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
-		let SourceScheme = match Source.scheme() {
-			"file" => None,
+		let Scheme =
+			ResolveSchemePair("copy", UrlScheme(&Source), UrlScheme(&Target))?;
 
-			Scheme => Some(Scheme.to_string()),
-		};
-
-		let TargetScheme = match Target.scheme() {
-			"file" => None,
-
-			Scheme => Some(Scheme.to_string()),
-		};
-
-		match (SourceScheme, TargetScheme) {
-			(None, None) => {
+		match Scheme {
+			None => {
 				let SourcePath = LocalPathOfUrl(&Source)?;
 
 				let TargetPath = LocalPathOfUrl(&Target)?;
@@ -727,11 +714,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				.await
 			},
 
-			(Some(SourceScheme), Some(TargetScheme))
-				if SourceScheme == TargetScheme =>
-			{
-				let Registration =
-					RequireRegistration(&SourceScheme, "Source")?;
+			Some(Scheme) => {
+				let Registration = RequireRegistration(&Scheme, "Source")?;
 
 				Bridge::Copy(
 					&Registration,
@@ -741,18 +725,6 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(BridgeFailure)
-			},
-
-			(Some(SourceScheme), Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("copy", &SourceScheme, &TargetScheme))
-			},
-
-			(Some(SourceScheme), None) => {
-				Err(CrossSchemeRefusal("copy", &SourceScheme, "file"))
-			},
-
-			(None, Some(TargetScheme)) => {
-				Err(CrossSchemeRefusal("copy", "file", &TargetScheme))
 			},
 		}
 	}

@@ -22,7 +22,11 @@
 //!   proxy/ignored-file/embedding/related-information/settings-search
 //!   providers, and chat prompt-file/participant-detection/customization/
 //!   session-controller/session-content/agent-completion/context/debug-log
-//!   providers (and the context items of a removed context provider).
+//!   providers (and the context items of a removed context provider). It also
+//!   prunes the MainThread search-provider registries through
+//!   `Environment::SearchProvider::PruneSearchProviders`: file/text search rows
+//!   whose entry carries the handle (or whose key is the payload scheme) and
+//!   the AI text-search row keyed by the handle string.
 //!
 //! ## Limits
 //!
@@ -58,6 +62,16 @@ pub fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let Handle = Registry::NumberAt(&Params, "handle", 0);
+
+	let Scheme = {
+		let Primary = super::super::Parameters::Text(&Params, "scheme", 1);
+
+		match Primary.is_empty() {
+			true => super::super::Parameters::Text(&Params, "scheme", 0),
+
+			false => Primary,
+		}
+	};
 
 	// The bare `unregisterProvider` wire name is shared by the file-system,
 	// speech, language-model and chat-artifact shapes; prune the handle from
@@ -109,17 +123,16 @@ pub fn Fn(
 		Chat.ContextItems.Remove(&HandleText);
 
 		Chat.DebugLogProviders.Remove(&HandleText);
+
+		// Search providers are keyed by scheme (file/text, handle in the
+		// entry) or by handle (AI text search); prune the matching rows so a
+		// disposed extension search provider stops being invoked.
+		crate::Environment::SearchProvider::PruneSearchProviders(
+			Environment,
+			Handle,
+			&Scheme,
+		);
 	}
-
-	let Scheme = {
-		let Primary = super::super::Parameters::Text(&Params, "scheme", 1);
-
-		match Primary.is_empty() {
-			true => super::super::Parameters::Text(&Params, "scheme", 0),
-
-			false => Primary,
-		}
-	};
 
 	let Removed = match Handle {
 		Some(Handle) => {

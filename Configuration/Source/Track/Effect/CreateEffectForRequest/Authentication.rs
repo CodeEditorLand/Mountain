@@ -102,6 +102,7 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
 use crate::{
+	Environment::AuthenticationProvider::SessionKey,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
 			Params::StringAt,
@@ -111,12 +112,6 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Builds the `ProviderID/SessionID` storage key used by
-/// `AuthenticationProvider`.
-fn SessionKey(ProviderID:&str, SessionID:&str) -> String {
-	format!("{}/{}", ProviderID, SessionID)
-}
 
 /// Whether `Session` carries the fields `AuthenticationProvider::SessionsFor`
 /// requires to deserialize an `AuthenticationSession` (so a partial event

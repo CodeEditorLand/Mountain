@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the configuration children: `ConfigurationScope` (the scope
-//!   enum) and `ConfigurationUpdate` (the update DTO).
+//! - Declares the configuration children: `ConfigurationScope` (the scope enum)
+//!   and `ConfigurationUpdate` (the update DTO).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits

@@ -250,10 +250,12 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
+	Environment::CommentsProvider::EmitCommentsChanged,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::MappedEffectType::MappedEffect,
 	dev_log,
 };
+use super::Utilities::{KeyAt, KeyText, NowMillis, ValueAt};
 
 /// Collects the stored MCP server definitions (objects carrying a `launch`)
 /// in registry order for `$onDidChangeMcpServerDefinitions`.
@@ -275,28 +277,6 @@ fn McpDefinitionSnapshot(
 	}
 
 	Definitions
-}
-
-/// Emits one `sky://comments/threads-changed` snapshot so Sky can mirror
-/// comment state instead of leaving it Mountain-only.
-fn EmitCommentsChanged(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
-
-	Action:&str,
-
-	ControllerHandle:&str,
-
-	ThreadHandle:&str,
-
-	Thread:Option<Value>,
-) {
-	crate::Environment::CommentsProvider::EmitCommentsChanged(
-		Environment,
-		Action,
-		ControllerHandle,
-		ThreadHandle,
-		Thread,
-	);
 }
 
 /// Finds the registered link-presentation provider handle whose provider id
@@ -563,33 +543,6 @@ pub async fn SendInlineCompletionsUnificationState(
 	.map_err(|Error| format!("{:?}", Error))
 }
 
-/// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
-/// into its string form.
-fn KeyText(Value:&Value) -> String {
-	match Value {
-		Value::String(Text) => Text.clone(),
-
-		Value::Number(Number) => Number.to_string(),
-
-		Value::Bool(Flag) => Flag.to_string(),
-
-		Value::Object(Object) => {
-			Object
-				.get("external")
-				.or_else(|| Object.get("value"))
-				.or_else(|| Object.get("path"))
-				.or_else(|| Object.get("fsPath"))
-				.or_else(|| Object.get("id"))
-				.or_else(|| Object.get("handle"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
-		},
-
-		_ => String::new(),
-	}
-}
-
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into its
 /// canonical string form (`scheme://authority/path?query#fragment`).
 fn URIText(Value:&Value) -> String {
@@ -647,11 +600,6 @@ fn URIText(Value:&Value) -> String {
 
 		_ => String::new(),
 	}
-}
-
-/// Reads the positional argument at `Index` as text.
-fn KeyAt(Parameters:&Value, Index:usize) -> String {
-	KeyText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
 }
 
 /// Reads the positional argument at `Index` as a URI string.
@@ -714,19 +662,6 @@ fn CustomEditorResourceParameterAt(Parameters:&Value, Index:usize) -> Value {
 	}
 
 	Value::Null
-}
-
-/// Reads the positional argument at `Index` as an owned value.
-fn ValueAt(Parameters:&Value, Index:usize) -> Value {
-	Parameters.get(Index).cloned().unwrap_or(Value::Null)
-}
-
-/// Current wall-clock time in milliseconds since the Unix epoch.
-fn NowMillis() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
 }
 
 /// Normalizes an external-URI-opener schemes parameter (`"http"` or

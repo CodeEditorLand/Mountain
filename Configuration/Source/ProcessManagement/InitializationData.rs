@@ -13,6 +13,15 @@
 //!   Cocoon (environment URLs, resolved `appLanguage`/`appUriScheme`, enabled
 //!   extensions, workspace folders, telemetry ids and version/quality/commit),
 //!   including `landConfiguration`; resolves language/URI scheme before return.
+//!   The `environment` block seeds `shell` (the `env.shell` terminal-profile
+//!   resolution with `SHELL`/`COMSPEC` fallback), `isNewAppInstall` (through
+//!   the local `IsNewAppInstallAt` storage-marker helper: `true` until the
+//!   profile's `User/globalStorage/storage.json` exists) and `isPortable:
+//!   false` so the extension host's `env` namespace no longer falls back to
+//!   synthesized defaults. `environment.isNewAppInstall` is distinct from the
+//!   extension API `env.isNewAppInstall` surface: vanilla computes that value
+//!   from `telemetryInfo.firstSessionDate` (the fixed `FirstSessionDate` seed),
+//!   so the `VSCodeAPI/env/isNewAppInstall` tile is `false`.
 //! - `ConstructConfigurationInitializationData(<Environment>) -> Value`: builds
 //!   the vanilla `IConfigurationInitData` shape (`defaults`, `policy`,
 //!   `application`, `userLocal`, `userRemote`, `workspace`, `folders`,
@@ -25,6 +34,14 @@
 //!   swallowed.
 //! - `SessionID() -> &'static str`: returns the process-wide session UUID,
 //!   generated once on first access.
+//! - `FirstSessionDate`: the fixed `2024-01-01T00:00:00.000Z` seed for
+//!   `telemetryInfo.firstSessionDate`; vanilla derives the extension API
+//!   `env.isNewAppInstall` from it (install age under 24 hours), so the
+//!   `VSCodeAPI/env/isNewAppInstall` tile is `false`.
+//! - `NewInstallMarker(<AppDataDir>) -> PathBuf` and
+//!   `IsNewAppInstallAt(<AppDataDir>) -> bool`: the
+//!   `User/globalStorage/storage.json` marker and the
+//!   `environment.isNewAppInstall` policy (`true` until the marker exists).
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
 //! - `MUST` read every default-profile path from `Common::Profile::Layout`
@@ -54,7 +71,7 @@
 use std::{
 	collections::HashMap,
 	env,
-	path::PathBuf,
+	path::{Path, PathBuf},
 	sync::{Arc, OnceLock},
 };
 
@@ -76,7 +93,7 @@ pub(crate) fn SessionID() -> &'static str {
 static MachineCache:OnceLock<String> = OnceLock::new();
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::{Requires::Trait as _, Values::Trait as _},
 	Error::Common as Error_Common,
 	ExtensionManagement,
 	ExtensionManagement::Trait as _,
@@ -92,6 +109,37 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
+
+/// The seeded `telemetryInfo.firstSessionDate` for the extension host.
+///
+/// Vanilla `extHost.api.impl.ts` computes the extension API
+/// `env.isNewAppInstall` from this value (install age under 24 hours; an
+/// unparsable date is `false`), so the fixed 2024-01-01 seed makes that API
+/// value `false`. It is distinct from `environment.isNewAppInstall`, which
+/// tracks the storage marker below.
+pub const FirstSessionDate:&str = "2024-01-01T00:00:00.000Z";
+
+/// The app-data-relative marker whose existence ends the
+/// `environment.isNewAppInstall` new-install state:
+/// `User/globalStorage/storage.json`.
+pub fn NewInstallMarker(AppDataDir:&Path) -> PathBuf {
+	AppDataDir
+		.join(Common::Profile::Layout::GlobalStorageDir)
+		.join("storage.json")
+}
+
+/// Whether the profile at `AppDataDir` is still a new app install: `true`
+/// while `User/globalStorage/storage.json` does not exist and `false` once it
+/// does.
+///
+/// This owns `IExtensionHostInitData.environment.isNewAppInstall` only. The
+/// extension API `env.isNewAppInstall` surface is a different field: vanilla
+/// computes it from `telemetryInfo.firstSessionDate` (the [`FirstSessionDate`]
+/// seed), so the `VSCodeAPI/env/isNewAppInstall` tile is `false` regardless of
+/// this marker.
+pub fn IsNewAppInstallAt(AppDataDir:&Path) -> bool {
+	!NewInstallMarker(AppDataDir).exists()
+}
 
 /// Loads the persistent machine ID from `machine-id.txt` in `app_data_dir`,
 /// generating and saving a new UUID when the file is missing or empty.
@@ -1066,6 +1114,24 @@ pub async fn ConstructExtensionHostInitializationData(
 	let LandConfiguration =
 		ConstructConfigurationInitializationData(Environment);
 
+	// Ext-host `IEnvironment` shell and new-install flags. The shell comes from
+	// the same terminal-profile resolution as `env.shell`; an unresolved shell
+	// falls back to the platform environment. The new-install flag is the
+	// `environment.isNewAppInstall` field: true until
+	// `User/globalStorage/storage.json` exists (`IsNewAppInstallAt`), distinct
+	// from the extension API `env.isNewAppInstall` tile derived from
+	// `telemetryInfo.firstSessionDate`.
+	let Shell = Environment
+		.GetShell()
+		.await
+		.ok()
+		.flatten()
+		.or_else(|| env::var("SHELL").ok().filter(|Text| !Text.is_empty()))
+		.or_else(|| env::var("COMSPEC").ok().filter(|Text| !Text.is_empty()))
+		.unwrap_or_default();
+
+	let IsNewAppInstall = IsNewAppInstallAt(&AppData);
+
 	Ok(json!({
 
 		// Cocoon's `Drive` calls `$startExtensionHost` itself; a true value
@@ -1108,6 +1174,12 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"isExtensionTelemetryLoggingOnly": true,
 
+			"isNewAppInstall": IsNewAppInstall,
+
+			"isPortable": false,
+
+			"shell": Shell,
+
 			"workspaceStorageHome": DirectoryURL(&WorkSpaceStorage)?,
 
 		},
@@ -1142,7 +1214,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		"telemetryInfo": {
 
-			"firstSessionDate": "2024-01-01T00:00:00.000Z",
+			"firstSessionDate": FirstSessionDate,
 
 			"machineId": GetOrGenerateMachineID(&AppData).await,
 
@@ -1422,5 +1494,52 @@ mod Test {
 		assert_eq!(Data["folders"], json!([]));
 
 		assert_eq!(Data["configurationScopes"], json!([]));
+	}
+
+	/// The marker is the profile's `User/globalStorage/storage.json` path.
+	#[test]
+	fn NewInstallMarkerJoinsGlobalStorageStorageJson() {
+		let Root = std::env::temp_dir().join(format!(
+			"mountain-new-install-marker-{}",
+			std::process::id()
+		));
+
+		assert_eq!(
+			NewInstallMarker(&Root),
+			Root.join(Common::Profile::Layout::GlobalStorageDir)
+				.join("storage.json")
+		);
+	}
+
+	/// `environment.isNewAppInstall` stays true until the storage marker
+	/// exists, then turns false; the extension API tile is separate.
+	#[test]
+	fn IsNewAppInstallAtTracksStorageMarker() {
+		let Root = std::env::temp_dir()
+			.join(format!("mountain-new-install-{}", std::process::id()));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("temp root");
+
+		assert!(IsNewAppInstallAt(&Root), "fresh profile is a new install");
+
+		let Marker = NewInstallMarker(&Root);
+
+		std::fs::create_dir_all(Marker.parent().expect("marker parent"))
+			.expect("marker dir");
+
+		std::fs::write(&Marker, "{}").expect("marker write");
+
+		assert!(!IsNewAppInstallAt(&Root), "existing storage is not new");
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	/// The telemetry seed is the fixed 2024-01-01 value that makes the
+	/// extension API `env.isNewAppInstall` false.
+	#[test]
+	fn FirstSessionDateIsFixedSeed() {
+		assert_eq!(FirstSessionDate, "2024-01-01T00:00:00.000Z");
 	}
 }

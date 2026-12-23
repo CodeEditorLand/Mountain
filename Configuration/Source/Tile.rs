@@ -59,7 +59,7 @@ pub use crate::VSCodeAPI::{
 
 /// Every manual tile surface id, sorted.
 #[cfg(feature = "Water_Generated")]
-pub const TILES:[&str; 50] = [
+pub const TILES:[&str; 51] = [
 	crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE,
 	crate::VSCodeAPI::authentication::getAccounts::SURFACE,
 	crate::VSCodeAPI::authentication::getSession::SURFACE,
@@ -71,6 +71,7 @@ pub const TILES:[&str; 50] = [
 	crate::VSCodeAPI::env::appRoot::SURFACE,
 	crate::VSCodeAPI::env::asExternalUri::SURFACE,
 	crate::VSCodeAPI::env::isAppPortable::SURFACE,
+	crate::VSCodeAPI::env::isNewAppInstall::SURFACE,
 	crate::VSCodeAPI::env::language::SURFACE,
 	crate::VSCodeAPI::env::logLevel::SURFACE,
 	crate::VSCodeAPI::env::machineId::SURFACE,
@@ -163,6 +164,10 @@ pub fn Evidence_Of(Surface:&str) -> &'static [&'static str] {
 
 	if Surface == crate::VSCodeAPI::env::isAppPortable::SURFACE {
 		return &crate::VSCodeAPI::env::isAppPortable::EVIDENCE;
+	}
+
+	if Surface == crate::VSCodeAPI::env::isNewAppInstall::SURFACE {
+		return &crate::VSCodeAPI::env::isNewAppInstall::EVIDENCE;
 	}
 
 	if Surface == crate::VSCodeAPI::env::language::SURFACE {
@@ -530,6 +535,10 @@ fn Manual_Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 
 	if Surface == crate::VSCodeAPI::env::isAppPortable::SURFACE {
 		return Some(crate::VSCodeAPI::env::isAppPortable::Resolve(Args));
+	}
+
+	if Surface == crate::VSCodeAPI::env::isNewAppInstall::SURFACE {
+		return Some(crate::VSCodeAPI::env::isNewAppInstall::Resolve(Args));
 	}
 
 	if Surface == crate::VSCodeAPI::env::language::SURFACE {

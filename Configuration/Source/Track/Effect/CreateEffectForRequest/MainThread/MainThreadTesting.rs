@@ -133,56 +133,13 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
 use crate::{
-	Environment::TestProvider::TestControllerState,
+	Environment::TestProvider::{RunStatusFromResults, TestControllerState},
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 		MappedEffectType::MappedEffect,
 	},
 };
-
-/// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
-/// into its string form.
-fn KeyText(Value:&Value) -> String {
-	match Value {
-		Value::String(Text) => Text.clone(),
-
-		Value::Number(Number) => Number.to_string(),
-
-		Value::Bool(Flag) => Flag.to_string(),
-
-		Value::Object(Object) => {
-			Object
-				.get("external")
-				.or_else(|| Object.get("value"))
-				.or_else(|| Object.get("path"))
-				.or_else(|| Object.get("id"))
-				.or_else(|| Object.get("handle"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
-		},
-
-		_ => String::new(),
-	}
-}
-
-/// Reads the positional argument at `Index` as text.
-fn KeyAt(Parameters:&Value, Index:usize) -> String {
-	KeyText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
-}
-
-/// Reads the positional argument at `Index` as an owned value.
-fn ValueAt(Parameters:&Value, Index:usize) -> Value {
-	Parameters.get(Index).cloned().unwrap_or(Value::Null)
-}
-
-/// Current wall-clock time in milliseconds since the Unix epoch.
-fn NowMillis() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}
+use super::Utilities::{KeyAt, KeyText, NowMillis, ValueAt};
 
 /// Maps the numeric `TestResultState` enum to its camel-case name.
 fn StateName(State:u64) -> &'static str {
@@ -200,45 +157,6 @@ fn StateName(State:u64) -> &'static str {
 		6 => "errored",
 
 		_ => "unset",
-	}
-}
-
-/// Derives a run status from its per-test results map.
-fn RunStatusFromResults(Results:&Value) -> &'static str {
-	let Some(Map) = Results.as_object() else {
-		return "passed";
-	};
-
-	let mut Failed = false;
-
-	let mut Errored = false;
-
-	let mut Skipped = 0usize;
-
-	for Entry in Map.values() {
-		let State = Entry.get("state").and_then(Value::as_u64).unwrap_or(0);
-
-		match State {
-			4 => Failed = true,
-
-			6 => Errored = true,
-
-			5 => Skipped += 1,
-
-			_ => {},
-		}
-	}
-
-	if Errored {
-		"errored"
-	} else if Failed {
-		"failed"
-	} else if Map.is_empty() {
-		"passed"
-	} else if Skipped == Map.len() {
-		"skipped"
-	} else {
-		"passed"
 	}
 }
 

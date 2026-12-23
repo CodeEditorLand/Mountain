@@ -116,8 +116,9 @@ fn Invalid(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
 	}
 }
 
-/// Builds the session registry key `ProviderID/SessionID`.
-fn SessionKey(ProviderID:&str, SessionID:&str) -> String {
+/// Builds the session registry key `ProviderID/SessionID`. Shared with the
+/// authentication effect, which used to carry an identical copy.
+pub(crate) fn SessionKey(ProviderID:&str, SessionID:&str) -> String {
 	format!("{}/{}", ProviderID, SessionID)
 }
 

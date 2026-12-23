@@ -8,14 +8,16 @@
 //! - `Prefix(Channel) -> Option<&'static str>`: the Mountain prefix, or `None`
 //!   for an unregistered channel.
 //! - `Method(Channel, Command) -> Option<String>`: `"{prefix}:{command}"`.
-//! - `Call(ApplicationHandle, Channel, Command, Arg) -> Result<Reply, String>`:
+//! - `Call(Transport, Channel, Command, Arg) -> Result<Reply, String>`:
 //!   - `storage` -> `StorageChannel::Call` (vanilla command names, two-scope
 //!     provider), returning its `Value` plus the `onDidChangeStorage` change
 //!     list as `Published` events;
-//!   - every mapped channel -> `mountain_ipc_invoke("{prefix}:{command}",
-//!     Arguments, None)` where `Arguments` is `Arg` when it is an array, `[]`
-//!     when `null`/`undefined`, `[Arg]` otherwise;
+//!   - every mapped channel -> `dispatch_renderer_method(Transport,
+//!     "{prefix}:{command}", Arguments, None)` where `Arguments` is `Arg` when
+//!     it is an array, `[]` when `null`/`undefined`, `[Arg]` otherwise;
 //!   - unmapped channel -> `Err("Unknown channel: <channel>")`.
+//! - `Transport: &dyn RendererTransport`: the channel path carries the
+//!   transport, not a Tauri handle; `Registry` never names `tauri`.
 //! - `Reply { Value, Events }` / `Published { Channel, Event, Data }`: the JSON
 //!   reply and the server-pushed channel events to publish after it.
 //! - `Has_Channel(Channel) -> bool`.
@@ -32,8 +34,11 @@
 //! - `onDidChangeStorage` is emitted only for writes made through this channel.
 
 use serde_json::Value;
-use tauri::AppHandle;
 
+use crate::Transport::RendererAdapter::{
+	RendererTransport,
+	dispatch_renderer_method,
+};
 use super::StorageChannel;
 
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
@@ -195,7 +200,7 @@ fn Arguments_Of(Arg:&Value) -> Vec<Value> {
 /// Returns `Unknown channel: <channel>` for an unregistered channel, or the
 /// storage/handler error text (e.g. `Unhandled IPC command: ...`).
 pub async fn Call(
-	ApplicationHandle:&AppHandle,
+	Transport:&dyn RendererTransport,
 
 	Channel:&str,
 
@@ -204,8 +209,7 @@ pub async fn Call(
 	Arg:&Value,
 ) -> Result<Reply, String> {
 	if Channel == "storage" {
-		let Outcome =
-			StorageChannel::Call(ApplicationHandle, Command, Arg).await?;
+		let Outcome = StorageChannel::Call(Transport, Command, Arg).await?;
 
 		let Events = match Outcome.Changes.is_empty() {
 			true => Vec::new(),
@@ -245,12 +249,15 @@ pub async fn Call(
 		return Ok(Reply { Value:Outcome.Value, Events });
 	}
 
+	let IPC_Method = Method(Channel, Command)
+		.ok_or_else(|| format!("Unknown channel: {}", Channel))?;
+
 	Ok(Reply::Plain(
-		crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
-			ApplicationHandle.clone(),
-			Method(Channel, Command)
-				.ok_or_else(|| format!("Unknown channel: {}", Channel))?,
-			Arguments_Of(Arg),
+		dispatch_renderer_method(
+			Transport,
+			IPC_Method,
+			Value::Array(Arguments_Of(Arg)),
+			None,
 		)
 		.await?,
 	))

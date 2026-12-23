@@ -56,7 +56,7 @@ use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 use tonic::{Request, Response, Status};
 use Vine::Generated::{
 	CancelOperationRequest,
@@ -350,7 +350,11 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 	}
 
 	fn EmitToRenderer(&self, Channel:&str, Payload:serde_json::Value) {
-		let _ = self.ApplicationHandle.emit(Channel, Payload);
+		let _ = crate::Transport::RendererAdapter::Emit_On(
+			&self.ApplicationHandle,
+			Channel,
+			Payload,
+		);
 	}
 
 	fn RendererEmitter(&self) -> Arc<dyn Vine::Host::RendererEmitter> {
@@ -1215,9 +1219,13 @@ impl MountainService for MountainVinegRPCService {
 					// Emit sky://webview/ready so the workbench can react.
 					let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });
 
-					let _ = self
-						.ApplicationHandle
-						.emit("sky://webview/ready", &Payload);
+					let _ = crate::Transport::RendererAdapter::Emit_On(
+						&self.ApplicationHandle,
+
+						"sky://webview/ready",
+
+						Payload,
+					);
 				},
 
 				"progress.start" => {
@@ -2117,9 +2125,13 @@ impl MountainService for MountainVinegRPCService {
 				},
 
 				"languageClient.status" | "languageServer.status" => {
-					let _ = self
-						.ApplicationHandle
-						.emit("sky://language/server-status", Parameter.clone());
+					let _ = crate::Transport::RendererAdapter::Emit_On(
+						&self.ApplicationHandle,
+
+						"sky://language/server-status",
+
+						Parameter.clone(),
+					);
 				},
 
 				"extension.activating" => {
@@ -2146,9 +2158,13 @@ impl MountainService for MountainVinegRPCService {
 						.Tasks
 						.Remove(TaskID);
 
-					let _ = self
-						.ApplicationHandle
-						.emit("sky://task/completed", Parameter.clone());
+					let _ = crate::Transport::RendererAdapter::Emit_On(
+						&self.ApplicationHandle,
+
+						"sky://task/completed",
+
+						Parameter.clone(),
+					);
 				},
 
 				"debug.session.stopped" | "debug.stopped" => {
@@ -2163,9 +2179,13 @@ impl MountainService for MountainVinegRPCService {
 							.UnregisterDebugSession(&SessionID);
 					}
 
-					let _ = self
-						.ApplicationHandle
-						.emit("sky://debug/stopped", Parameter.clone());
+					let _ = crate::Transport::RendererAdapter::Emit_On(
+						&self.ApplicationHandle,
+
+						"sky://debug/stopped",
+
+						Parameter.clone(),
+					);
 				},
 			},
 
@@ -2290,7 +2310,13 @@ impl MountainService for MountainVinegRPCService {
 
 				let EventName = format!("cocoon:{}", SanitizedMethod);
 
-				match self.ApplicationHandle.emit(&EventName, &Parameter) {
+				match crate::Transport::RendererAdapter::Emit_On(
+					&self.ApplicationHandle,
+
+					&EventName,
+
+					Parameter,
+				) {
 					Err(Error) => {
 						dev_log!(
 							"grpc",

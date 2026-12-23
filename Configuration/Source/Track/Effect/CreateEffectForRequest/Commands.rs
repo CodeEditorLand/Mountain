@@ -44,7 +44,7 @@ use tauri::{Emitter, Runtime};
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
-			Params::{StringAt, ValAt},
+			Params::StringAt,
 			Proxy::ProxyCocoon,
 		},
 		MappedEffectType::MappedEffect,
@@ -58,6 +58,169 @@ use crate::{
 /// Cocoon fallback: the command was found and already ran.
 fn IsCommandNotFound(Error:&str) -> bool {
 	Error.starts_with("Command '") && Error.ends_with("' not found")
+}
+
+/// One parsed command invocation: the command id/args plus the Cocoon
+/// `ExtHostCommands` fallback shape the `VSCodeAPI/commands/executeCommand`
+/// tile produced.
+struct CommandInvocation {
+	/// Command id to execute.
+	CommandID:String,
+
+	/// Arguments passed to the command.
+	Args:Value,
+
+	/// Cocoon proxy method used when Mountain's registry does not know the id.
+	FallbackMethod:String,
+
+	/// Parameters for the Cocoon fallback proxy.
+	FallbackParams:Value,
+
+	/// Timeout in milliseconds for the fallback proxy.
+	FallbackTimeout:u64,
+}
+
+/// Extracts the command invocation from `Parameters` through the shared
+/// `VSCodeAPI/commands/executeCommand` tile.
+fn CommandInvocationOf(Parameters:&Value) -> CommandInvocation {
+	let Params_JSON =
+		serde_json::to_string(Parameters).unwrap_or_else(|_| "{}".to_string());
+
+	let Instruction = crate::Tile::Dispatch(
+		crate::VSCodeAPI::commands::executeCommand::SURFACE,
+		&Params_JSON,
+	)
+	.unwrap_or_else(|_| "{}".to_string());
+
+	let Parsed:Value =
+		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+
+	let CommandID =
+		Parsed.get("command").and_then(Value::as_str).unwrap_or("").to_string();
+
+	let Args = Parsed.get("args").cloned().unwrap_or(Value::Null);
+
+	let Fallback = Parsed.get("fallback").cloned().unwrap_or(Value::Null);
+
+	let FallbackMethod = Fallback
+		.get("method")
+		.and_then(Value::as_str)
+		.unwrap_or("ExecuteContributedCommand")
+		.to_string();
+
+	let FallbackParams = Fallback
+		.get("params")
+		.cloned()
+		.unwrap_or_else(|| json!([CommandID.clone(), Args.clone()]));
+
+	let FallbackTimeout =
+		Fallback.get("timeoutMs").and_then(Value::as_u64).unwrap_or(30_000);
+
+	CommandInvocation {
+		Args,
+
+		CommandID,
+
+		FallbackMethod,
+
+		FallbackParams,
+
+		FallbackTimeout,
+	}
+}
+
+/// Executes one command through Mountain's executor and forwards to Cocoon's
+/// `ExtHostCommands` only when the executor reports `CommandNotFound`.
+async fn ExecuteCommandOrForward(
+	run_time:&Arc<ApplicationRunTime>,
+
+	Invocation:CommandInvocation,
+
+	LogLabel:&str,
+) -> Result<Value, String> {
+	let command_executor:Arc<dyn Executor::Trait> =
+		run_time.Environment.Require();
+
+	let CommandID = Invocation.CommandID;
+
+	let Args = Invocation.Args;
+
+	match M!(command_executor.ExecuteCommand(CommandID.clone(), Args).await |> Text)
+	{
+		Err(E) if IsCommandNotFound(&E) => {
+			dev_log!(
+				"commands",
+				"[{}] '{}' missing from Mountain registry; forwarding to \
+				 Cocoon extension host.",
+				LogLabel,
+				CommandID
+			);
+
+			ProxyCocoon(
+				run_time,
+				Target::Enum::ExtHostCommands,
+				&Invocation.FallbackMethod,
+				Invocation.FallbackParams,
+				Invocation.FallbackTimeout,
+			)
+			.await
+		},
+
+		Other => Other,
+	}
+}
+
+/// Reads the command ids from a `$registerCommand` payload: an object (or the
+/// first element of an array when it is an object) carrying `commands:
+/// [{ id | commandId }]` or a single `id`/`commandId`, or a positional string
+/// list.
+fn RegisteredCommandIDsOf(Parameters:&Value) -> Vec<String> {
+	let Object = match Parameters {
+		Value::Array(Items) => {
+			match Items.first() {
+				Some(Value::Object(Object)) => Some(Object),
+
+				_ => {
+					return Items
+						.iter()
+						.filter_map(Value::as_str)
+						.map(str::to_string)
+						.collect();
+				},
+			}
+		},
+
+		Value::Object(Object) => Some(Object),
+
+		_ => None,
+	};
+
+	let Some(Object) = Object else {
+		return Vec::new();
+	};
+
+	match Object.get("commands").and_then(Value::as_array) {
+		Some(List) => {
+			List.iter()
+				.filter_map(|Entry| {
+					Entry
+						.get("id")
+						.or_else(|| Entry.get("commandId"))
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				})
+				.collect()
+		},
+
+		None => {
+			Object
+				.get("id")
+				.or_else(|| Object.get("commandId"))
+				.and_then(Value::as_str)
+				.map(|ID| vec![ID.to_string()])
+				.unwrap_or_default()
+		},
+	}
 }
 
 /// Builds the command effect for `MethodName`, or returns `None` for a method
@@ -76,163 +239,29 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"executeCommand" => {
 			effect!(run_time, {
-				let command_executor:Arc<dyn Executor::Trait> =
-					run_time.Environment.Require();
+				let Invocation = CommandInvocationOf(&Parameters);
 
-				// The `VSCodeAPI/commands/executeCommand` tile owns id/args
-				// extraction and the Cocoon fallback shape; this effect keeps
-				// the executor call and the proxy.
-				let Params_JSON = serde_json::to_string(&Parameters)
-					.unwrap_or_else(|_| "{}".to_string());
-
-				let Instruction = crate::Tile::Dispatch(
-					crate::VSCodeAPI::commands::executeCommand::SURFACE,
-					&Params_JSON,
-				)
-				.unwrap_or_else(|_| "{}".to_string());
-
-				let Parsed:Value =
-					serde_json::from_str(&Instruction).unwrap_or(Value::Null);
-
-				let command_id = Parsed
-					.get("command")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
-
-				let args = Parsed.get("args").cloned().unwrap_or(Value::Null);
-
-				let FallbackID = command_id.clone();
-
-				let FallbackArgs = args.clone();
-
-				let Fallback =
-					Parsed.get("fallback").cloned().unwrap_or(Value::Null);
-
-				let Fallback_Method = Fallback
-					.get("method")
-					.and_then(Value::as_str)
-					.unwrap_or("ExecuteContributedCommand")
-					.to_string();
-
-				let Fallback_Params = Fallback
-					.get("params")
-					.cloned()
-					.unwrap_or_else(|| json!([FallbackID, FallbackArgs]));
-
-				let Fallback_Timeout = Fallback
-					.get("timeoutMs")
-					.and_then(Value::as_u64)
-					.unwrap_or(30_000);
-
-				match M!(command_executor.ExecuteCommand(command_id, args).await |> Text)
-				{
-					Err(E) if IsCommandNotFound(&E) => {
-						dev_log!(
-							"commands",
-							"[executeCommand] '{}' missing from Mountain \
-							 registry; forwarding to Cocoon extension host.",
-							FallbackID
-						);
-
-						ProxyCocoon(
-							&run_time,
-							Target::Enum::ExtHostCommands,
-							&Fallback_Method,
-							Fallback_Params,
-							Fallback_Timeout,
-						)
-						.await
-					},
-
-					Other => Other,
-				}
+				ExecuteCommandOrForward(&run_time, Invocation, "executeCommand")
+					.await
 			})
 		},
 
 		"Command.Execute" => {
 			effect!(run_time, {
-				let command_executor:Arc<dyn Executor::Trait> =
-					run_time.Environment.Require();
-
-				// The `VSCodeAPI/commands/executeCommand` tile owns id/args
-				// extraction and the Cocoon fallback shape.
-				let Params_JSON = serde_json::to_string(&Parameters)
-					.unwrap_or_else(|_| "{}".to_string());
-
-				let Instruction = crate::Tile::Dispatch(
-					crate::VSCodeAPI::commands::executeCommand::SURFACE,
-					&Params_JSON,
-				)
-				.unwrap_or_else(|_| "{}".to_string());
-
-				let Parsed:Value =
-					serde_json::from_str(&Instruction).unwrap_or(Value::Null);
-
-				let command_id = Parsed
-					.get("command")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
-
-				let args = Parsed.get("args").cloned().unwrap_or(Value::Null);
-
-				let Fallback =
-					Parsed.get("fallback").cloned().unwrap_or(Value::Null);
-
-				let Fallback_Method = Fallback
-					.get("method")
-					.and_then(Value::as_str)
-					.unwrap_or("ExecuteContributedCommand")
-					.to_string();
-
-				let Fallback_Timeout = Fallback
-					.get("timeoutMs")
-					.and_then(Value::as_u64)
-					.unwrap_or(30_000);
+				let Invocation = CommandInvocationOf(&Parameters);
 
 				// Capture before the move so the tier-gated dual-emit can
-				// reuse them. The executor consumes both by value.
-				let BroadcastID = command_id.clone();
+				// reuse them.
+				let BroadcastID = Invocation.CommandID.clone();
 
-				let BroadcastArgs = args.clone();
+				let BroadcastArgs = Invocation.Args.clone();
 
-				let ExecResult = M!(command_executor.ExecuteCommand(command_id, args).await |> Text);
-
-				// Palette-invoked extension commands: when the id never made
-				// it into Mountain's registry (lost/raced `registerCommand`
-				// notification and no `onCommand:` activation event), forward
-				// to the Cocoon extension host over the same proxied-RPC
-				// method `CommandProvider` uses for registered Proxied
-				// commands, instead of dead-ending with CommandNotFound.
-				let ExecResult = match ExecResult {
-					Err(E) if IsCommandNotFound(&E) => {
-						dev_log!(
-							"commands",
-							"[Command.Execute] '{}' missing from Mountain \
-							 registry; forwarding to Cocoon extension host.",
-							BroadcastID
-						);
-
-						ProxyCocoon(
-							&run_time,
-							Target::Enum::ExtHostCommands,
-							&Fallback_Method,
-							Fallback.get("params").cloned().unwrap_or_else(
-								|| {
-									json!([
-										BroadcastID.clone(),
-										BroadcastArgs.clone()
-									])
-								},
-							),
-							Fallback_Timeout,
-						)
-						.await
-					},
-
-					Other => Other,
-				};
+				let ExecResult = ExecuteCommandOrForward(
+					&run_time,
+					Invocation,
+					"Command.Execute",
+				)
+				.await;
 
 				// `vscode.commands.onDidExecuteCommand` symmetry. The
 				// renderer-originated `commands:execute` Tauri-IPC arm
@@ -269,7 +298,7 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Command.GetAll" => {
+		"Command.GetAll" | "getCommands" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
@@ -290,76 +319,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				let Entries:Vec<String> = match &Parameters {
-					Value::Array(Items) => {
-						match Items.first() {
-							Some(Value::Object(Object)) => {
-								match Object
-									.get("commands")
-									.and_then(Value::as_array)
-								{
-									Some(List) => {
-										List.iter()
-											.filter_map(|Entry| {
-												Entry
-													.get("id")
-													.or_else(|| {
-														Entry.get("commandId")
-													})
-													.and_then(Value::as_str)
-													.map(str::to_string)
-											})
-											.collect()
-									},
-
-									None => {
-										Object
-											.get("id")
-											.or_else(|| Object.get("commandId"))
-											.and_then(Value::as_str)
-											.map(|ID| vec![ID.to_string()])
-											.unwrap_or_default()
-									},
-								}
-							},
-
-							_ => {
-								Items
-									.iter()
-									.filter_map(Value::as_str)
-									.map(str::to_string)
-									.collect()
-							},
-						}
-					},
-
-					Value::Object(Object) => {
-						match Object.get("commands").and_then(Value::as_array) {
-							Some(List) => {
-								List.iter()
-									.filter_map(|Entry| {
-										Entry
-											.get("id")
-											.or_else(|| Entry.get("commandId"))
-											.and_then(Value::as_str)
-											.map(str::to_string)
-									})
-									.collect()
-							},
-
-							None => {
-								Object
-									.get("id")
-									.or_else(|| Object.get("commandId"))
-									.and_then(Value::as_str)
-									.map(|ID| vec![ID.to_string()])
-									.unwrap_or_default()
-							},
-						}
-					},
-
-					_ => Vec::new(),
-				};
+				let Entries = RegisteredCommandIDsOf(&Parameters);
 
 				for CommandID in Entries {
 					M!(provider
@@ -439,20 +399,6 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// MainThreadCommandsShape.$getCommands.
-		"getCommands" => {
-			effect!(run_time, {
-				let provider:Arc<dyn Executor::Trait> =
-					run_time.Environment.Require();
-
-				M!(provider
-					.GetAllCommands()
-					.await
-					.map(|cmds| json!(cmds))
-					|> Text)
-			})
-		},
-
 		// MainThreadCommandsShape.$fireCommandActivationEvent: fire
 		// `onCommand:<id>` so the contributing extension activates.
 		"fireCommandActivationEvent" => {
@@ -491,5 +437,34 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	#[test]
+	fn RegisteredCommandIDsOf_Reads_Object_List_And_Positional_Strings() {
+		assert_eq!(
+			RegisteredCommandIDsOf(&json!({
+				"commands": [{ "id": "a" }, { "commandId": "b" }],
+			})),
+			vec!["a".to_string(), "b".to_string()]
+		);
+
+		assert_eq!(
+			RegisteredCommandIDsOf(&json!([{ "id": "only" }])),
+			vec!["only".to_string()]
+		);
+
+		assert_eq!(
+			RegisteredCommandIDsOf(&json!(["x", "y"])),
+			vec!["x".to_string(), "y".to_string()]
+		);
+
+		assert!(RegisteredCommandIDsOf(&json!({})).is_empty());
 	}
 }

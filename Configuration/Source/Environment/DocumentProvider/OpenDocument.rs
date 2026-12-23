@@ -82,9 +82,8 @@ pub(super) async fn OpenDocument(
 
 	content:Option<String>,
 ) -> Result<Url, Error_Common::Enum> {
-	let uri = crate::VSCode::base::common::uri::URI::from::Fn(
-		&uri_components_dto,
-	)?;
+	let uri =
+		crate::VSCode::base::common::uri::URI::from::Fn(&uri_components_dto)?;
 
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
 

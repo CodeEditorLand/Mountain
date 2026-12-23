@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares the five terminal-domain handler modules:
-//!   `AcceptTerminalClosed`, `AcceptTerminalOpened`,
-//!   `AcceptTerminalProcessData`, `AcceptTerminalProcessID` and
-//!   `ResizeTerminal`.
+//! - Declares the five terminal-domain handler modules: `AcceptTerminalClosed`,
+//!   `AcceptTerminalOpened`, `AcceptTerminalProcessData`,
+//!   `AcceptTerminalProcessID` and `ResizeTerminal`.
 //! - Only `ResizeTerminal` has a live caller: the `terminal.resize`
-//!   notification reaches it through `GenericNotification::TerminalResize`.
-//!   The four `AcceptTerminal*` modules are legacy typed handlers with no RPC
-//!   in `Vine.proto` and no live caller; they are retained because the
-//!   generated `SkyChannels.ts` `EmittedFrom` lists them.
+//!   notification reaches it through `GenericNotification::TerminalResize`. The
+//!   four `AcceptTerminal*` modules are legacy typed handlers with no RPC in
+//!   `Vine.proto` and no live caller; they are retained because the generated
+//!   `SkyChannels.ts` `EmittedFrom` lists them.
 //! - `MUST` expose each handler only through its child module (mechanism: `pub
 //!   mod` declarations).
 //!

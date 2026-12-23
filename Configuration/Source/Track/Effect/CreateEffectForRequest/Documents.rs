@@ -83,6 +83,31 @@ fn UriString(Value_:&Value) -> String {
 	}
 }
 
+/// Parses `Text` as a URI, returning the labelled error string on failure.
+fn ParsedURI(Text:&str, Label:&str) -> Result<Url, String> {
+	Url::parse(Text).map_err(|Error| {
+		format!("{}: invalid URI '{}': {}", Label, Text, Error)
+	})
+}
+
+/// Saves the document at `URI` through the document provider.
+async fn SaveDocumentAt(
+	run_time:&std::sync::Arc<
+		crate::RunTime::ApplicationRunTime::ApplicationRunTime,
+	>,
+
+	URI:Url,
+) -> Result<Value, String> {
+	let document_provider:Arc<dyn Document::Provider::Trait> =
+		run_time.Environment.Require();
+
+	M!(document_provider
+		.SaveDocument(URI)
+		.await
+		.map(|success| json!(success))
+		|> Text)
+}
+
 /// Builds the document effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -98,9 +123,6 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Document.Save" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::Trait> =
-					run_time.Environment.Require();
-
 				let uri_str = StrAt(&Parameters, 0);
 
 				if uri_str.is_empty() {
@@ -109,14 +131,9 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let uri = M!(Url::parse(uri_str)
-					|> Spanned("Document.Save: invalid URI '{}': {}", uri_str))?;
+				let uri = ParsedURI(uri_str, "Document.Save")?;
 
-				M!(document_provider
-					.SaveDocument(uri)
-					.await
-					.map(|success| json!(success))
-					|> Text)
+				SaveDocumentAt(&run_time, uri).await
 			})
 		},
 
@@ -133,8 +150,8 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let original_uri = M!(Url::parse(original_uri_str)
-						|> Spanned("Document.SaveAs: invalid URI '{}': {}", original_uri_str))?;
+				let original_uri =
+					ParsedURI(original_uri_str, "Document.SaveAs")?;
 
 				let target_uri = Parameters
 					.get(1)
@@ -154,9 +171,6 @@ pub fn CreateEffect<R:Runtime>(
 		// MainThreadDocumentsShape.$trySaveDocument(uri).
 		"trySaveDocument" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::Trait> =
-					run_time.Environment.Require();
-
 				let uri_str = UriString(&ValAt(&Parameters, 0));
 
 				if uri_str.is_empty() {
@@ -166,14 +180,9 @@ pub fn CreateEffect<R:Runtime>(
 					);
 				}
 
-				let uri = M!(Url::parse(&uri_str)
-					|> Spanned("trySaveDocument: invalid URI '{}': {}", uri_str))?;
+				let uri = ParsedURI(&uri_str, "trySaveDocument")?;
 
-				M!(document_provider
-					.SaveDocument(uri)
-					.await
-					.map(|success| json!(success))
-					|> Text)
+				SaveDocumentAt(&run_time, uri).await
 			})
 		},
 

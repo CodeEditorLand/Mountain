@@ -28,6 +28,8 @@
 //!   `Registry::CHANNELS` (Mountain-served), listed in
 //!   `Registry::RENDERER_CHANNELS` (renderer-registered) or documented in
 //!   `Registry::KNOWN_UNSERVED` (no undocumented gap).
+//! - `Registry_Call_Is_Transport_Neutral`: `Registry::Call` takes `&dyn
+//!   RendererTransport` and the registry source never names `AppHandle`.
 //! - `Vanilla_IPCClient_Round_Trip`: drives Rest's real `IPCClient`/
 //!   `ChannelClient` (Node fixture `Test/Fixtures/ChannelClientRoundTrip.mjs`)
 //!   through the Rust `Server`: echo call resolves, unknown method and unknown
@@ -1009,4 +1011,23 @@ fn Workbench_Requested_Channels_Are_Registered() {
 			Name
 		);
 	}
+}
+
+/// The channel path carries the transport, not a Tauri handle: `Registry::Call`
+/// takes `&dyn RendererTransport` and the registry source never names
+/// `AppHandle`.
+#[test]
+fn Registry_Call_Is_Transport_Neutral() {
+	let Source =
+		include_str!("../Configuration/Source/IPC/ChannelServer/Registry.rs");
+
+	assert!(
+		Source.contains("Transport:&dyn RendererTransport"),
+		"Registry::Call must take the renderer transport"
+	);
+
+	assert!(
+		!Source.contains("AppHandle"),
+		"Registry must not depend on a Tauri AppHandle"
+	);
 }

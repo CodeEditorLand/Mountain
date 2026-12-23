@@ -14,24 +14,30 @@
 //!   `Kind: "Overlay"` row exists in `Route::OVERLAYS`; `Route: "Unchanged"`
 //!   rows imply `None` (tier-only), mapped rows imply the same preset and
 //!   dimensions.
-//! - `Derived_Profile_Table_Equals_Generated_Route_Rows`: the profile ->
-//!   preset table derived from the generated `Kind: "Profile"` rows equals
-//!   `Route::PROFILES` exactly (37 rows).
+//! - `Derived_Profile_Table_Equals_Generated_Route_Rows`: the profile -> preset
+//!   table derived from the generated `Kind: "Profile"` rows equals
+//!   `Route::PROFILES` exactly (39 rows).
 //! - `Derived_Overlay_Table_Equals_Generated_Route_Rows`: the overlay ->
 //!   implied preset table derived from the generated `Kind: "Overlay"` rows
 //!   equals `Route::OVERLAYS` exactly (13 rows).
 //! - `Preset_Dimensions_Match_Generated_Route_Rows_Or_Finer_Workbench`: every
-//!   preset's dimensions match a generated `ROUTES` row; the 15 presets whose
+//!   preset's dimensions match a generated `ROUTES` row; the 20 presets whose
 //!   workbench is a core value match a `Kind: "Combination"` row, while the 3
-//!   finer-workbench presets (`Embedded`, `Minimal`, `Remote`) stay outside
-//!   the Combination grid and match generated `Profile` rows.
-//! - `Route_Table_Pins_Are_18_37_13`: the public route-table pins stay `18`
-//!   presets, `37` profiles and `13` overlays.
+//!   finer-workbench presets (`Embedded`, `Minimal`, `Remote`) stay outside the
+//!   Combination grid and match generated `Profile` rows.
+//! - `Route_Table_Pins_Are_23_39_13`: the public route-table pins stay `23`
+//!   presets, `39` profiles and `13` overlays.
 //! - `Generated_Valid_Combinations_Pass_Mountain_Validate`: every Water-emitted
 //!   valid combination row is accepted by `Route::Validate`.
 //! - `Generated_VineGRPC_Combinations_Are_Present`: the generated table carries
 //!   the `12` Tauri `VineGRPC` combinations (`Static`/`Bundled`/`Sky` x four
 //!   extension hosts), and no `VineGRPC` row uses another shell or workbench.
+//! - `Generated_VineGRPCWeb_Combinations_Are_Present`: the generated table
+//!   carries the `24` `VineGRPCWeb` combinations (`Tauri` and `Browser` x
+//!   `Static`/`Bundled`/`Sky` x four extension hosts).
+//! - `Four_Way_Validation_Parity_On_Generated_Combinations`: every generated
+//!   valid combination is accepted by Mountain `Validate` and the Vine, Wind
+//!   and Cocoon records carry the matching `VineGRPCWeb` vocabulary/validation.
 //! - `Generated_Invariants_Name_A_Field`: every Water-emitted invariant starts
 //!   with `Invalid_Route: ` and names one of the five dimension fields; the
 //!   table counts stay consistent (`ROUTES.len() == COUNT`).
@@ -282,11 +288,7 @@ fn Derived_Overlays() -> Vec<(&'static str, Option<&'static str>)> {
 		.map(|Row| {
 			(
 				Row.ID.strip_prefix("Overlay/").unwrap_or(Row.ID),
-				if Row.Route == "Unchanged" {
-					None
-				} else {
-					Some(Row.Route)
-				},
+				if Row.Route == "Unchanged" { None } else { Some(Row.Route) },
 			)
 		})
 		.collect()
@@ -298,15 +300,14 @@ fn Derived_Profile_Table_Equals_Generated_Route_Rows() {
 
 	let mut Declared = Route::PROFILES.to_vec();
 
-	assert_eq!(Derived.len(), 37, "37 generated profile rows");
+	assert_eq!(Derived.len(), 39, "39 generated profile rows");
 
 	Derived.sort();
 
 	Declared.sort();
 
 	assert_eq!(
-		Derived,
-		Declared,
+		Derived, Declared,
 		"Route::PROFILES must equal the generated Kind: \"Profile\" rows"
 	);
 }
@@ -324,8 +325,7 @@ fn Derived_Overlay_Table_Equals_Generated_Route_Rows() {
 	Declared.sort();
 
 	assert_eq!(
-		Derived,
-		Declared,
+		Derived, Declared,
 		"Route::OVERLAYS must equal the generated Kind: \"Overlay\" rows"
 	);
 }
@@ -359,10 +359,8 @@ fn Preset_Dimensions_Match_Generated_Route_Rows_Or_Finer_Workbench() {
 			Mountain.Compile
 		);
 
-		let Combination = ROUTES
-			.iter()
-			.filter(|Row| Row.Kind == "Combination")
-			.any(|Row| {
+		let Combination =
+			ROUTES.iter().filter(|Row| Row.Kind == "Combination").any(|Row| {
 				Row.Shell == Shell::As_Str(Mountain.Shell)
 					&& Row.Workbench == Workbench::As_Str(Mountain.Workbench)
 					&& Row.ExtensionHost
@@ -396,16 +394,19 @@ fn Preset_Dimensions_Match_Generated_Route_Rows_Or_Finer_Workbench() {
 		Matched += 1;
 	}
 
-	assert_eq!(Finer, 3, "Embedded/Minimal/Remote are the finer-workbench presets");
+	assert_eq!(
+		Finer, 3,
+		"Embedded/Minimal/Remote are the finer-workbench presets"
+	);
 
-	assert_eq!(Matched, 15, "15 presets match generated ROUTES rows");
+	assert_eq!(Matched, 20, "20 presets match generated ROUTES rows");
 }
 
 #[test]
-fn Route_Table_Pins_Are_18_37_13() {
-	assert_eq!(Route::PRESETS.len(), 18, "18 presets");
+fn Route_Table_Pins_Are_23_39_13() {
+	assert_eq!(Route::PRESETS.len(), 23, "23 presets");
 
-	assert_eq!(Route::PROFILES.len(), 37, "37 profiles");
+	assert_eq!(Route::PROFILES.len(), 39, "39 profiles");
 
 	assert_eq!(Route::OVERLAYS.len(), 13, "13 overlays");
 }
@@ -508,5 +509,134 @@ fn Generated_VineGRPC_Combinations_Are_Present() {
 	assert_eq!(
 		Seen, 12,
 		"generated table must carry the 12 Tauri VineGRPC combinations"
+	);
+}
+
+#[test]
+fn Generated_VineGRPCWeb_Combinations_Are_Present() {
+	let mut Seen = 0usize;
+
+	let mut Tauri = 0usize;
+
+	let mut Browser = 0usize;
+
+	for Row in ROUTES.iter().filter(|Row| {
+		Row.Kind == "Combination" && Row.Transport == "VineGRPCWeb"
+	}) {
+		Seen += 1;
+
+		match Row.Shell {
+			"Tauri" => Tauri += 1,
+
+			"Browser" => Browser += 1,
+
+			Other => panic!("VineGRPCWeb combination {} shell {Other}", Row.ID),
+		}
+
+		assert!(
+			matches!(Row.Workbench, "Static" | "Bundled" | "Sky"),
+			"VineGRPCWeb combination {} workbench {}",
+			Row.ID,
+			Row.Workbench
+		);
+
+		assert!(
+			matches!(
+				Row.ExtensionHost,
+				"CocoonNode" | "GroveWASM" | "WebWorker" | "None"
+			),
+			"VineGRPCWeb combination {} extension host {}",
+			Row.ID,
+			Row.ExtensionHost
+		);
+	}
+
+	assert_eq!(
+		Seen, 24,
+		"generated table must carry 24 VineGRPCWeb combinations"
+	);
+
+	assert_eq!(Tauri, 12, "12 Tauri VineGRPCWeb combinations");
+
+	assert_eq!(Browser, 12, "12 Browser VineGRPCWeb combinations");
+}
+
+#[test]
+fn Four_Way_Validation_Parity_On_Generated_Combinations() {
+	let mut Combinations = 0usize;
+
+	for Row in ROUTES.iter().filter(|Row| Row.Kind == "Combination") {
+		Combinations += 1;
+
+		let Generated = Struct_Of(Row, "Combination")
+			.unwrap_or_else(|Error| panic!("{Error}"));
+
+		assert_eq!(
+			Validate(&Generated),
+			Ok(()),
+			"Mountain must accept generated combination {}",
+			Row.ID
+		);
+	}
+
+	assert_eq!(Combinations, 120, "120 generated valid combinations");
+
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Vine = std::fs::read_to_string(
+		Root.join("../Vine/Configuration/Source/Route.rs"),
+	)
+	.expect("read Vine Route.rs");
+
+	// Vine has no transport allow-list: `Policy_Of` maps the generated
+	// dimensions and only special-cases the `Bridge` transport, and the Vine
+	// policy enum keeps its four variants.
+	assert!(
+		Vine.contains("Record.Transport == \"Bridge\""),
+		"Vine Policy_Of must stay transport-neutral for VineGRPCWeb"
+	);
+
+	let Policy_Enum = Vine
+		.split("pub enum Transport")
+		.nth(1)
+		.and_then(|Rest| Rest.split('}').next())
+		.unwrap_or("");
+
+	assert!(
+		!Policy_Enum.contains("VineGRPCWeb"),
+		"Vine policy enum must not add a VineGRPCWeb transport variant"
+	);
+
+	let Wind = std::fs::read_to_string(
+		Root.join("../Wind/Source/Configuration/Route.ts"),
+	)
+	.expect("read Wind Route.ts");
+
+	assert!(
+		Wind.contains("\"VineGRPC\"") && Wind.contains("\"VineGRPCWeb\""),
+		"Wind TransportValue must carry VineGRPC and VineGRPCWeb"
+	);
+
+	assert!(
+		Wind.split("export function ValidateRoute")
+			.nth(1)
+			.is_some_and(|Rest| Rest.contains("VineGRPCWeb")),
+		"Wind ValidateRoute must validate VineGRPCWeb"
+	);
+
+	let Cocoon = std::fs::read_to_string(
+		Root.join("../Cocoon/Source/Configuration/Route.ts"),
+	)
+	.expect("read Cocoon Route.ts");
+
+	assert!(
+		Cocoon.contains("LandTransport") && Cocoon.contains("RouteFromEnv"),
+		"Cocoon RouteFromEnv must parse the LandTransport record value"
+	);
+
+	assert!(
+		Cocoon.contains("export function PolicyOf")
+			&& Cocoon.contains("Record.Transport === \"Bridge\""),
+		"Cocoon PolicyOf must stay transport-neutral for VineGRPCWeb"
 	);
 }

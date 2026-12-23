@@ -9,6 +9,11 @@
 //!   under `Configuration/Source` with the OXC pipeline into
 //!   `OUT_DIR/<relative>.js`, watching each source, so the crate can
 //!   `include_str!` the emitted JavaScript through `Script!`.
+//! - Watches the Source module-tree directories and Water tables read by
+//!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
+//!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
+//!   `Configuration/Generated/Water/Surfaces.rs`), because a proc macro's
+//!   directory reads are invisible to Cargo.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
 //!   composition live in `Maintain::Build::Mountain` (mechanism: one call).
 //! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` and a
@@ -78,6 +83,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
 
 	Scripts()?;
+
+	// `Grammar::ModuleTree!` derives the VSCodeAPI, ExtHostRPC and VSCode
+	// module trees from these directories and tables at compile time. Cargo
+	// does not track a proc macro's directory reads, so watch the trees and
+	// data tables for added or removed files.
+	for Each in [
+		"Configuration/Source/VSCodeAPI",
+		"Configuration/Source/ExtHostRPC",
+		"Configuration/Source/VSCode",
+		"Configuration/Generated/Water/Surfaces.rs",
+	] {
+		println!("cargo:rerun-if-changed={}", Root.join(Each).display());
+	}
 
 	Maintain::Build::Mountain::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;

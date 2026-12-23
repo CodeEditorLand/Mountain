@@ -5,16 +5,18 @@
 //! - `Outcome { Value, Changes }`: the JSON result plus the storage changes
 //!   (`(key, Some(value))` for a write, `(key, None)` for a delete) the caller
 //!   publishes as `onDidChangeStorage`.
-//! - `Call(ApplicationHandle: &AppHandle, Command: &str, Arg: &Value) ->
+//! - `Call(Transport: &dyn RendererTransport, Command: &str, Arg: &Value) ->
 //!   Result<Outcome, String>`: implements the vanilla `StorageDatabaseChannel`
-//!   commands over Mountain's `Storage::Provider::Trait`:
+//!   commands over Mountain's `Storage::Provider::Trait`; the transport
+//!   supplies the Tauri handle that owns the managed runtime:
 //!   - `getValue` `{ key }` -> stored value or `null`;
 //!   - `getItems` -> `[[key, value], ...]` tuples of the scope;
 //!   - `updateItems` `{ insert?: [[key, value], ...], delete?: [key, ...] }` ->
 //!     writes/deletes each entry, returns `null`;
 //!   - `compareAndSwap` `{ key, expectedValue, newValue }` -> `{ swapped,
 //!     currentValue }`;
-//!   - `optimize` -> delegates to `mountain_ipc_invoke("storage:optimize")`;
+//!   - `optimize` -> delegates to `dispatch_renderer_method(Transport,
+//!     "storage:optimize", [], None)`;
 //!   - `isUsed` -> `false` (Mountain keeps JSON mementos, no sqlite path);
 //!   - `getFallbackApplicationStorageItems` -> `[]`.
 //! - Scope: a non-null `Arg.workspace` selects workspace storage (`IsGlobal =
@@ -40,9 +42,12 @@ use Common::{
 	Storage::Provider::Trait as _,
 };
 use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
+use tauri::Manager;
 
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	Transport::RendererAdapter::{RendererTransport, dispatch_renderer_method},
+};
 
 /// Result of one storage channel call: the JSON reply plus the change list
 /// for `onDidChangeStorage` publication.
@@ -65,8 +70,13 @@ fn Global_Scope(Arg:&Value) -> bool { !Is_Workspace(Arg) }
 
 /// Resolves the storage provider from the managed runtime.
 fn Provider_Of(
-	ApplicationHandle:&AppHandle,
+	Transport:&dyn RendererTransport,
 ) -> Result<std::sync::Arc<dyn Storage::Provider::Trait>, String> {
+	let ApplicationHandle =
+		Transport.Application_Handle().ok_or_else(|| {
+			"ApplicationRunTime not found in app state".to_string()
+		})?;
+
 	let RunTime:std::sync::Arc<ApplicationRunTime> = ApplicationHandle
 		.try_state::<std::sync::Arc<ApplicationRunTime>>()
 		.ok_or_else(|| "ApplicationRunTime not found in app state".to_string())?
@@ -92,7 +102,7 @@ fn Key_Of(Arg:&Value) -> Result<String, String> {
 /// Returns a string error for an unknown command, a malformed request or a
 /// provider failure.
 pub async fn Call(
-	ApplicationHandle:&AppHandle,
+	Transport:&dyn RendererTransport,
 
 	Command:&str,
 
@@ -102,7 +112,7 @@ pub async fn Call(
 		"getValue" => {
 			let Key = Key_Of(Arg)?;
 
-			let Provider = Provider_Of(ApplicationHandle)?;
+			let Provider = Provider_Of(Transport)?;
 
 			let Stored = Provider
 				.GetStorageValue(Global_Scope(Arg), &Key)
@@ -118,7 +128,7 @@ pub async fn Call(
 		},
 
 		"getItems" => {
-			let Provider = Provider_Of(ApplicationHandle)?;
+			let Provider = Provider_Of(Transport)?;
 
 			let State =
 				Provider.GetAllStorage(Global_Scope(Arg)).await.map_err(
@@ -139,7 +149,7 @@ pub async fn Call(
 		},
 
 		"updateItems" => {
-			let Provider = Provider_Of(ApplicationHandle)?;
+			let Provider = Provider_Of(Transport)?;
 
 			let Is_Global = Global_Scope(Arg);
 
@@ -207,7 +217,7 @@ pub async fn Call(
 		"compareAndSwap" => {
 			let Key = Key_Of(Arg)?;
 
-			let Provider = Provider_Of(ApplicationHandle)?;
+			let Provider = Provider_Of(Transport)?;
 
 			let Is_Global = Global_Scope(Arg);
 
@@ -260,10 +270,11 @@ pub async fn Call(
 		},
 
 		"optimize" => {
-			crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
-				ApplicationHandle.clone(),
+			dispatch_renderer_method(
+				Transport,
 				Store::Vocabulary::IPC::Storage_Optimize.to_string(),
-				Vec::new(),
+				Value::Array(Vec::new()),
+				None,
 			)
 			.await?;
 

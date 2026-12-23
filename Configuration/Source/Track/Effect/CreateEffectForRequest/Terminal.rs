@@ -193,12 +193,9 @@ fn TerminalIDOf(Raw:&Value) -> Option<u64> {
 	match Raw {
 		Value::Number(Number) => Number.as_u64(),
 
-		Value::String(Text) => Text
-			.rsplit(':')
-			.next()
-			.unwrap_or(Text.as_str())
-			.parse::<u64>()
-			.ok(),
+		Value::String(Text) => {
+			Text.rsplit(':').next().unwrap_or(Text.as_str()).parse::<u64>().ok()
+		},
 
 		_ => None,
 	}
