@@ -5,7 +5,25 @@
 //! - `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
 //!   watchers feed a single forwarder task that sends `$fileWatcher:event`
 //!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events
-//!   are debounced per `(handle, path, kind)` for 100 ms.
+//!   are debounced per `(handle, path, kind)` for 100 ms. The Cocoon payload
+//!   is the vanilla `FileSystemEvents` shape
+//!   (`{ created, changed, deleted }` per-kind `file:` URI arrays plus
+//!   `session` for `fs-event-<session>` handles) with `handle`, `kind` and
+//!   `path` retained as legacy-compatible alias fields; the Sky payload stays
+//!   the legacy `{ handle, kind, path }` object. Cocoon's `Protocol/Reverse`
+//!   adapts both `$fileWatcher:event` and vanilla `$onFileEvent` to
+//!   `ExtHostFileSystemEventService.$onFileEvent(events)`.
+//! - State machine: `RegisterWatcher`/`RegisterFilteredWatcher` records a
+//!   handle (primary, alias or deferred) with its base `Root` and
+//!   `WatchFilter`; an event is emitted only for a live handle whose path is
+//!   within its root and whose kind is not ignored; `UnregisterWatcher`
+//!   disposes the handle (and, for a primary, its aliases). Events for an
+//!   unknown/disposed handle or outside the root are dropped with an explicit
+//!   warning; unknown unwatch stays an idempotent no-op with a warning.
+//! - `MUST` honor `ignoreCreateEvents`/`ignoreChangeEvents`/
+//!   `ignoreDeleteEvents` per recipient handle (`WatchFilter`); the vanilla
+//!   extension host also filters ignore flags locally because uncorrelated
+//!   `$watch` does not transmit them.
 //! - `MUST` deduplicate watchers with the same `(root, recursive, pattern)`
 //!   triple, aliasing later handles to the primary watcher.
 //! - `MUST` treat a watch on an absent path as deferred: record the
@@ -22,7 +40,16 @@
 //!   handle; a path that never appears keeps one lightweight task alive until
 //!   `UnregisterWatcher` removes the handle. Dedup/alias handling does not
 //!   apply while a registration is still deferred.
-//! - A primary unregister leaves existing aliases dangling.
+//! - A primary unregister disposes its aliases too (they share the single OS
+//!   watcher); an alias is not promoted to primary. An extension that aliased
+//!   a disposed primary must register again.
+//! - Cocoon notifications are coalesced per session and at most one
+//!   session-less broadcast is sent per OS event; Sky still receives one
+//!   legacy payload per recipient handle.
+//! - Base-root matching compares normalized path text (separators, case on
+//!   Windows/macOS and `\\?\` prefixes normalized); a symlinked root whose OS
+//!   event path is reported under a different canonical spelling is treated as
+//!   outside the root and dropped.
 //!
 //! Cohesive mechanism: WatcherEntry, WatcherState, the forwarder task and the
 //! FileSystem::Watcher::Trait impl share process-wide watcher state.
@@ -81,6 +108,51 @@ pub struct WatcherEntry {
 
 	/// Last event time per `(path, kind)` for debouncing.
 	LastSeen:HashMap<(PathBuf, &'static str), Instant>,
+
+	/// Base root this watcher was registered for. Events outside this root are
+	/// rejected by the forwarder as a defense-in-depth base-URI check.
+	Root:PathBuf,
+}
+
+/// Per-registration event-kind ignore flags carried from the watch request.
+///
+/// The vanilla extension host keeps its own `FileSystemWatcher` ignore flags
+/// and does not send them through `$watch` for uncorrelated watchers; when a
+/// caller does provide them (legacy `FileWatcher.Watch` / `Register` options,
+/// workbench registrations, or the correlated `filter` bitmask) Mountain
+/// carries and honors them before the IPC hop.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WatchFilter {
+	/// Suppress create events (`ignoreCreateEvents`).
+	pub IgnoreCreate:bool,
+
+	/// Suppress change events (`ignoreChangeEvents`).
+	pub IgnoreChange:bool,
+
+	/// Suppress delete events (`ignoreDeleteEvents`).
+	pub IgnoreDelete:bool,
+}
+
+impl WatchFilter {
+	/// Whether `Kind` is suppressed by this registration's ignore flags.
+	pub fn Ignores(
+		&self,
+		Kind:&Common::FileSystem::Watcher::EventKind::Enum,
+	) -> bool {
+		match Kind {
+			Common::FileSystem::Watcher::EventKind::Enum::Create => {
+				self.IgnoreCreate
+			},
+
+			Common::FileSystem::Watcher::EventKind::Enum::Change => {
+				self.IgnoreChange
+			},
+
+			Common::FileSystem::Watcher::EventKind::Enum::Delete => {
+				self.IgnoreDelete
+			},
+		}
+	}
 }
 
 /// Composite key used to detect duplicate watcher registrations. Two
@@ -123,6 +195,10 @@ pub struct WatcherState {
 	/// Registrations whose root path was absent. Each entry owns at most one
 	/// poller task that re-attempts `RegisterWatcher` when the path appears.
 	pub Deferred:Arc<Mutex<BBTreeMap<String, DeferredWatcher>>>,
+
+	/// Per-handle ignore flags (primary, alias and deferred registrations).
+	/// Missing entries default to no ignore flags.
+	pub Filters:Arc<Mutex<BBTreeMap<String, WatchFilter>>>,
 }
 
 impl WatcherState {
@@ -149,6 +225,7 @@ impl WatcherState {
 					Deferred:Arc::new(Mutex::new(BBTreeMap::new())),
 					Entries:Arc::new(Mutex::new(BBTreeMap::new())),
 					EventSender:tx,
+					Filters:Arc::new(Mutex::new(BBTreeMap::new())),
 					HandleToPrimary:Arc::new(Mutex::new(BBTreeMap::new())),
 				});
 
@@ -171,6 +248,48 @@ impl WatcherState {
 					{
 						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
 							env_clone.Require();
+
+						// State-machine guard: the primary entry owns the
+						// registration and its base root. An event that was
+						// queued before disposal (or for a handle that never
+						// registered) is dropped with an explicit warning
+						// instead of being delivered to a dead watcher.
+						let Root = match state_clone
+							.Entries
+							.lock()
+							.ok()
+							.and_then(|Guard| {
+								Guard.get(&Handle).map(|Entry| Entry.Root.clone())
+							}) {
+							Some(Root) => Root,
+
+							None => {
+								dev_log!(
+									"filewatcher",
+									"warn: [FileWatcherProvider] dropping event \
+									 for unknown handle={} kind={} path={:?}",
+									Handle,
+									Kind.AsString(),
+									Path
+								);
+
+								continue;
+							},
+						};
+
+						if !PathWithinRoot(&Root, &Path) {
+							dev_log!(
+								"filewatcher",
+								"warn: [FileWatcherProvider] dropping event \
+								 outside watcher root handle={} root={} \
+								 path={:?}",
+								Handle,
+								Root.display(),
+								Path
+							);
+
+							continue;
+						}
 
 						// Fan events to the primary handle plus every alias
 						// registered against it. Without this, the second
@@ -202,83 +321,141 @@ impl WatcherState {
 
 						let IPCProvider = &ipc_provider;
 
-						// Send every recipient's notification concurrently:
-						// one event can fan out to many aliased handles and
-						// a burst (git checkout, build) must not pay one
-						// gRPC round trip per recipient in sequence.
-						let Sends =
-							Recipients.into_iter().map(|RecipientHandle| {
-								let Payload = json!({
-									"handle": &RecipientHandle,
-									"kind": KindRef,
-									"path": PathStringRef,
-								});
+						// Cocoon delivery is keyed by ext-host watcher
+						// identity: one notification per session-scoped handle
+						// and at most one session-less broadcast for legacy
+						// handles. Sky still gets one legacy-shaped event per
+						// recipient below.
+						let mut SentSessions:Vec<f64> = Vec::new();
 
-								// Dual-emit to Wind/Sky so the Explorer tree,
-								// search index, and any other webview-side
-								// consumer can react to disk mutations without
-								// going through Cocoon. Wind's `TauriChannel`
-								// subscribes to `sky://vfs/fileChange` under
-								// the localFilesystem channel. Aliased handles
-								// each get their own emit so per-handle
-								// listeners on the Sky side fire correctly.
-								// Emitting before the send lets the payload
-								// move into the notification instead of cloning
-								// it.
-								if crate::IPC::WindServiceHandlers::Watcher::Verbose()
+						let mut BroadcastSent = false;
 
-								{
+						let mut Sends = Vec::new();
+
+						for RecipientHandle in Recipients {
+							if !WatcherHandleKnown(&state_clone, &RecipientHandle)
+							{
+								dev_log!(
+									"filewatcher",
+									"warn: [FileWatcherProvider] dropping \
+									 event for unknown recipient handle={}",
+									RecipientHandle
+								);
+
+								continue;
+							}
+
+							let SkyPayload = json!({
+								"handle": &RecipientHandle,
+								"kind": KindRef,
+								"path": PathStringRef,
+							});
+
+							// Dual-emit to Wind/Sky so the Explorer tree,
+							// search index, and any other webview-side
+							// consumer can react to disk mutations without
+							// going through Cocoon. Wind's `TauriChannel`
+							// subscribes to `sky://vfs/fileChange` under
+							// the localFilesystem channel. Aliased handles
+							// each get their own emit so per-handle
+							// listeners on the Sky side fire correctly.
+							if crate::IPC::WindServiceHandlers::Watcher::Verbose()
+
+							{
+								dev_log!(
+									"watcher",
+
+									"[Watcher] emit {}",
+
+									SkyEvent::Enum::VFSFileChange.AsStr()
+								);
+							}
+
+							match (&env_clone.ApplicationHandle).emit(
+								SkyEvent::Enum::VFSFileChange.AsStr(),
+								&SkyPayload,
+							) {
+								Err(Error) => {
 									dev_log!(
-										"watcher",
-
-										"[Watcher] emit {}",
-
-										SkyEvent::Enum::VFSFileChange.AsStr()
+										"filewatcher",
+										"warn: [FileWatcherProvider] \
+										 sky://vfs/fileChange emit failed: {}",
+										Error
 									);
+								},
+
+								Ok(_) => {},
+							}
+
+							// Ignore flags are per handle: a handle that
+							// suppresses this kind skips the Cocoon
+							// notification while other aliases still receive
+							// it.
+							if FilterOf(&state_clone, &RecipientHandle)
+								.Ignores(&Kind)
+							{
+								continue;
+							}
+
+							let Session = SessionOfHandle(&RecipientHandle);
+
+							if let Some(Session) = Session {
+								if SentSessions
+									.iter()
+									.any(|Existing| *Existing == Session)
+								{
+									continue;
 								}
 
-								match (&env_clone.ApplicationHandle).emit(
-									SkyEvent::Enum::VFSFileChange.AsStr(),
-									&Payload,
-								) {
-									Err(Error) => {
+								SentSessions.push(Session);
+							} else {
+								if BroadcastSent {
+									continue;
+								}
+
+								BroadcastSent = true;
+							}
+
+							let CocoonPayload = CocoonFileEventPayload(
+								&RecipientHandle,
+								&Kind,
+								&Path,
+								Session.is_some(),
+							);
+
+							let RecipientForLog = RecipientHandle.clone();
+
+							// Send every recipient's notification
+							// concurrently: one event can fan out to many
+							// aliased handles and a burst (git checkout,
+							// build) must not pay one gRPC round trip per
+							// recipient in sequence.
+							Sends.push(async move {
+								match IPCProvider
+									.SendNotificationToSideCar(
+										"cocoon-main".to_string(),
+										"$fileWatcher:event".to_string(),
+										CocoonPayload,
+									)
+									.await
+								{
+									Err(error) => {
 										dev_log!(
 											"filewatcher",
-											"warn: [FileWatcherProvider] \
-										 sky://vfs/fileChange emit failed: {}",
-											Error
+											"warn: [FileWatcherProvider] Failed \
+											 to forward event handle={} kind={} \
+											 path={:?}: {:?}",
+											RecipientForLog,
+											KindRef,
+											PathRef,
+											error
 										);
 									},
 
 									Ok(_) => {},
 								}
-
-								async move {
-									match IPCProvider
-										.SendNotificationToSideCar(
-											"cocoon-main".to_string(),
-											"$fileWatcher:event".to_string(),
-											Payload,
-										)
-										.await
-									{
-										Err(error) => {
-											dev_log!(
-												"filewatcher",
-												"warn: [FileWatcherProvider] Failed \
-											 to forward event handle={} kind={} \
-											 path={:?}: {:?}",
-												RecipientHandle,
-												KindRef,
-												PathRef,
-												error
-											);
-										},
-
-										Ok(_) => {},
-									}
-								}
 							});
+						}
 
 						futures::future::join_all(Sends).await;
 					}
@@ -288,6 +465,174 @@ impl WatcherState {
 			})
 			.clone()
 	}
+}
+
+/// Ensures a handle has an entry in the filter map (default: honor every kind).
+fn EnsureFilter(State:&Arc<WatcherState>, Handle:&str) {
+	if let Ok(mut Guard) = State.Filters.lock() {
+		if !Guard.contains_key(Handle) {
+			let _ = Guard.insert(Handle.to_string(), WatchFilter::default());
+		}
+	}
+}
+
+/// Removes the filter entry for a disposed handle.
+fn RemoveFilter(State:&Arc<WatcherState>, Handle:&str) {
+	if let Ok(mut Guard) = State.Filters.lock() {
+		let _ = Guard.remove(Handle);
+	}
+}
+
+/// Reads the filter entry for a handle (default: honor every kind).
+fn FilterOf(State:&Arc<WatcherState>, Handle:&str) -> WatchFilter {
+	State
+		.Filters
+		.lock()
+		.ok()
+		.and_then(|Guard| Guard.get(Handle).copied())
+		.unwrap_or_default()
+}
+
+/// Whether `Handle` is a live primary, alias or deferred registration.
+fn WatcherHandleKnown(State:&Arc<WatcherState>, Handle:&str) -> bool {
+	if State
+		.Entries
+		.lock()
+		.ok()
+		.map(|Guard| Guard.contains_key(Handle))
+		.unwrap_or(false)
+	{
+		return true;
+	}
+
+	if State
+		.HandleToPrimary
+		.lock()
+		.ok()
+		.map(|Guard| Guard.contains_key(Handle))
+		.unwrap_or(false)
+	{
+		return true;
+	}
+
+	State
+		.Deferred
+		.lock()
+		.ok()
+		.map(|Guard| Guard.contains_key(Handle))
+		.unwrap_or(false)
+}
+
+/// Parses the numeric session from an `fs-event-<session>` handle.
+fn SessionOfHandle(Handle:&str) -> Option<f64> {
+	let Suffix = Handle.strip_prefix("fs-event-")?;
+
+	if Suffix.is_empty() {
+		return None;
+	}
+
+	let Session = Suffix.parse::<f64>().ok()?;
+
+	if Session.is_finite() { Some(Session) } else { None }
+}
+
+/// Builds a `file:` URI string for `Path`, falling back to the raw path when
+/// the URL conversion fails (Cocoon then converts it with `pathToFileURL`).
+fn FileUriOf(Path:&std::path::Path) -> String {
+	match url::Url::from_file_path(Path) {
+		Ok(Url) => Url.to_string(),
+
+		Err(_) => Path.to_string_lossy().to_string(),
+	}
+}
+
+/// Tolerant base-URI check: `Path` must equal `Root` or be below it. Relative
+/// roots and non-absolute event paths are left to the OS watcher scope.
+fn PathWithinRoot(Root:&std::path::Path, Path:&std::path::Path) -> bool {
+	if !Root.is_absolute() || !Path.is_absolute() {
+		return true;
+	}
+
+	let mut RootText = Root.to_string_lossy().replace('\\', "/");
+
+	let mut PathText = Path.to_string_lossy().replace('\\', "/");
+
+	// Windows extended-length prefixes (`\\?\C:\...` / `\\?\UNC\...`) are
+	// normalized away so a canonicalized notify path still compares to the
+	// caller's root.
+	let StrippedRoot = RootText.strip_prefix("//?/").map(str::to_string);
+
+	if let Some(StrippedRoot) = StrippedRoot {
+		RootText = StrippedRoot;
+	}
+
+	let StrippedPath = PathText.strip_prefix("//?/").map(str::to_string);
+
+	if let Some(StrippedPath) = StrippedPath {
+		PathText = StrippedPath;
+	}
+
+	let (RootCmp, PathCmp) =
+		if cfg!(any(target_os = "windows", target_os = "macos")) {
+			(RootText.to_lowercase(), PathText.to_lowercase())
+		} else {
+			(RootText, PathText)
+		};
+
+	let RootTrimmed = RootCmp.trim_end_matches('/');
+
+	if RootTrimmed.is_empty() {
+		return PathCmp.starts_with('/');
+	}
+
+	PathCmp == RootTrimmed
+		|| PathCmp.starts_with(&format!("{}/", RootTrimmed))
+}
+
+/// Builds the vanilla `FileSystemEvents` payload Mountain sends to Cocoon.
+///
+/// The per-kind URI arrays are the narrow exit consumed by
+/// `ExtHostFileSystemEventService.$onFileEvent`; `handle`, `kind` and `path`
+/// stay in the payload as the legacy-compatible alias fields and `session` is
+/// included only for `fs-event-<session>` watchers.
+fn CocoonFileEventPayload(
+	Handle:&str,
+	Kind:&Common::FileSystem::Watcher::EventKind::Enum,
+	Path:&std::path::Path,
+	IncludeSession:bool,
+) -> serde_json::Value {
+	let Uri = FileUriOf(Path);
+
+	let (Created, Changed, Deleted) = match Kind {
+		Common::FileSystem::Watcher::EventKind::Enum::Create => {
+			(vec![Uri], Vec::new(), Vec::new())
+		},
+
+		Common::FileSystem::Watcher::EventKind::Enum::Change => {
+			(Vec::new(), vec![Uri], Vec::new())
+		},
+
+		Common::FileSystem::Watcher::EventKind::Enum::Delete => {
+			(Vec::new(), Vec::new(), vec![Uri])
+		},
+	};
+
+	let mut Payload = json!({
+		"changed": Changed,
+		"created": Created,
+		"deleted": Deleted,
+		"handle": Handle,
+		"kind": Kind.AsString(),
+		"path": Path.to_string_lossy().to_string(),
+	});
+
+	if IncludeSession {
+		if let Some(Session) = SessionOfHandle(Handle) {
+			Payload["session"] = json!(Session);
+		}
+	}
+
+	Payload
 }
 
 /// Maps a `notify` event kind to the exposed watcher event kind.
@@ -524,6 +869,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					Handle
 				);
 
+				EnsureFilter(&state, &Handle);
+
 				return Ok(());
 			}
 		}
@@ -563,6 +910,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					let _ = Guard.insert(Handle.clone(), PrimaryHandle.clone());
 				}
 
+				EnsureFilter(&state, &Handle);
+
 				dev_log!(
 					"filewatcher",
 					"[FileWatcherProvider] dedup hit; handle={} aliased \
@@ -592,6 +941,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				Handle,
 				Root.display()
 			);
+
+			EnsureFilter(&state, &Handle);
 
 			DeferWatcher(self, &state, Handle, Root, IsRecursive, Pattern);
 
@@ -740,10 +1091,13 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 						Handle.clone(),
 						WatcherEntry {
 							LastSeen:HashMap::new(),
+							Root:Root.clone(),
 							Watcher:watcher,
 						},
 					);
 				}
+
+				EnsureFilter(&state, &Handle);
 
 				if let Ok(mut Guard) = state.DedupIndex.lock() {
 					if !Guard.contains_key(&DedupKeyValue) {
@@ -790,6 +1144,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					// removes the deferred record.
 					drop(watcher);
 
+					EnsureFilter(&state, &Handle);
+
 					DeferWatcher(
 						self,
 						&state,
@@ -832,6 +1188,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		Handle:String,
 	) -> Result<(), Error_Common::Enum> {
 		let state = WatcherState::Get(self);
+
+		// Drop the per-handle filter state first; every removal path below
+		// disposes the handle, and an unknown handle leaves no state behind.
+		RemoveFilter(&state, &Handle);
 
 		// Step 0: deferred removal. A handle whose path has not appeared yet
 		// has no live watcher; removing its deferred record stops the poller.
@@ -890,21 +1250,55 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		}
 
 		// Step 2: primary removal. Drop the OS watcher and clear the
-		// dedup index entry. Any still-aliased handles are left dangling -
-		// callers requesting a primary unregister while aliases still
-		// exist is unusual but not fatal; the alias entries simply
-		// stop receiving events.
-
-		if state
+		// dedup index entry. Aliases share this OS watcher, so they are
+		// disposed with the primary: keeping their handles in the alias
+		// maps would report them active and let queued events fan out to
+		// dead watchers.
+		let PrimaryRemoved = state
 			.Entries
 			.lock()
 			.ok()
 			.and_then(|mut Guard| Guard.remove(&Handle))
-			.is_some()
-		{
+			.is_some();
+
+		if PrimaryRemoved {
+			let AliasList = state
+				.Aliases
+				.lock()
+				.ok()
+				.and_then(|mut Guard| Guard.remove(&Handle))
+				.unwrap_or_default();
+
+			if !AliasList.is_empty() {
+				dev_log!(
+					"filewatcher",
+					"warn: [FileWatcherProvider] primary handle={} \
+					 unregistered with {} aliases; disposing aliases",
+					Handle,
+					AliasList.len()
+				);
+			}
+
+			for Alias in AliasList {
+				if let Ok(mut Guard) = state.HandleToPrimary.lock() {
+					let _ = Guard.remove(&Alias);
+				}
+
+				RemoveFilter(&state, &Alias);
+			}
+
 			dev_log!(
 				"filewatcher",
 				"[FileWatcherProvider] Unregistered watcher handle={}",
+				Handle
+			);
+		} else {
+			// Unknown handles stay a no-op for idempotent disposal, but the
+			// drop is explicit in the log instead of silent.
+			dev_log!(
+				"filewatcher",
+				"warn: [FileWatcherProvider] UnregisterWatcher: unknown \
+				 handle={}",
 				Handle
 			);
 		}
@@ -925,6 +1319,53 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		}
 
 		Ok(())
+	}
+}
+
+impl MountainEnvironment {
+	/// Registers a watcher and records its per-handle ignore flags before the
+	/// first event can be delivered.
+	///
+	/// # Errors
+	///
+	/// Returns the same registration errors as
+	/// `Common::FileSystem::Watcher::Trait::RegisterWatcher`.
+	pub async fn RegisterFilteredWatcher(
+		&self,
+
+		Handle:String,
+
+		Root:PathBuf,
+
+		IsRecursive:bool,
+
+		Pattern:Option<String>,
+
+		Filter:WatchFilter,
+	) -> Result<(), Error_Common::Enum> {
+		let State = WatcherState::Get(self);
+
+		// Record the filter before the trait registration so the forwarder
+		// honors it from the first event. A re-armed deferred handle keeps
+		// the caller's current options.
+		if let Ok(mut Guard) = State.Filters.lock() {
+			let _ = Guard.insert(Handle.clone(), Filter);
+		}
+
+		let Result = <Self as Common::FileSystem::Watcher::Trait>::RegisterWatcher(
+			self,
+			Handle.clone(),
+			Root,
+			IsRecursive,
+			Pattern,
+		)
+		.await;
+
+		if Result.is_err() && !WatcherHandleKnown(&State, &Handle) {
+			RemoveFilter(&State, &Handle);
+		}
+
+		Result
 	}
 }
 

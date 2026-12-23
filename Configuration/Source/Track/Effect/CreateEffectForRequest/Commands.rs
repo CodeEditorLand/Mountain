@@ -21,6 +21,10 @@
 //!   them to Sky on `sky://command/register` / `sky://command/unregister`.
 //! - The `$acceptCommandExecuted` broadcast is best-effort: its notification
 //!   result is discarded.
+//! - This vanilla ext host has no `ExtHostCommands` proxy method for an
+//!   executed-command event, so Cocoon's reverse bridge keeps
+//!   `$acceptCommandExecuted` unmapped; only `$executeContributedCommand` and
+//!   `$getContributedCommandMetadata` exist on the proxy.
 
 /// Returns `true` when `MethodName` is one of the command methods.
 pub fn Matches(MethodName:&str) -> bool {

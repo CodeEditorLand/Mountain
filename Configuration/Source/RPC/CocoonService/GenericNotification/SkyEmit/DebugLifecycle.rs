@@ -10,14 +10,18 @@
 //!   `sky://debug/stopped`).
 //! - `MUST` log and ignore any other suffix instead of emitting a channel
 //!   Sky has no listener for (mechanism: `match` arm `Other`).
+//! - `MUST` fan `debug.addBreakpoints` and `debug.removeBreakpoints` back to
+//!   `cocoon-main` as `$onDidChangeBreakpoints` with `{added, changed: [],
+//!   removed}` so other extensions observe the change (mechanism: spawned
+//!   `SendNotificationToSideCar`).
 //!
 //! ## Limits
 //!
-//! - Does not fan breakpoint changes back to other extensions; that
-//!   fan-back lives in `Vine::Server::Notification::DebugLifecycle`.
+//! - Does not await the fan-back; a queued or failed send is invisible here.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::Value;
+use Common::IPC::Provider::Trait as _;
+use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -54,5 +58,43 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 				Other
 			);
 		},
+	}
+
+	if Suffix == "addBreakpoints" || Suffix == "removeBreakpoints" {
+		let Added:Vec<Value> = if Suffix == "addBreakpoints" {
+			M!(Params |> Key("breakpoints") |> Listed |> Clone |> Default)
+		} else {
+			Vec::new()
+		};
+
+		let Removed:Vec<Value> = if Suffix == "removeBreakpoints" {
+			M!(Params |> Key("breakpoints") |> Listed |> Clone |> Default)
+		} else {
+			Vec::new()
+		};
+
+		dev_log!(
+			"grpc",
+			"[SkyEmit::DebugLifecycle] fan-back debug.{} added={} removed={}",
+			Suffix,
+			Added.len(),
+			Removed.len()
+		);
+
+		let Environment = Environment.clone();
+
+		tauri::async_runtime::spawn(async move {
+			let _ = Environment
+				.SendNotificationToSideCar(
+					"cocoon-main".to_string(),
+					"$onDidChangeBreakpoints".to_string(),
+					json!({
+						"added": Added,
+						"changed": [],
+						"removed": Removed,
+					}),
+				)
+				.await;
+		});
 	}
 }

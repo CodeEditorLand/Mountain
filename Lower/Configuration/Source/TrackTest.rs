@@ -1254,7 +1254,7 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 	// `Missing` compares Common's declared channels with the literal arms of
 	// the largest `namespace:name` match in the dispatch file. The declared
 	// count is pinned; the two differences are only checked non-empty.
-	assert_eq!(Declared, 500);
+	assert_eq!(Declared, 531);
 
 	assert!(Dispatched.len() > 0);
 

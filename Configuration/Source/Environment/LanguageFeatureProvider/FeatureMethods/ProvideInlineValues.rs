@@ -45,8 +45,8 @@ pub(crate) async fn Fn(
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			range_dto,
-			context_dto,
+			super::Wire::Range(&range_dto),
+			super::Wire::Context(&context_dto),
 		],
 	)
 	.await

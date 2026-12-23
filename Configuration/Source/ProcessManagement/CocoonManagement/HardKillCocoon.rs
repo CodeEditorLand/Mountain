@@ -4,6 +4,10 @@
 //!
 //! - `Fn()`: takes the stored child handle; if still alive sends SIGKILL
 //!   (`start_kill`) and waits up to 2 s, then sets `IsRunning = false`.
+//! - Clears the extension file-system provider registry
+//!   (`Environment::FileSystemProvider::Registry::Clear`): the killed host
+//!   owned every registered provider, so later provider calls fail as
+//!   unsupported instead of reaching a dead sidecar.
 //! - Refuses no stored child as a no-op (mechanism: `match` on `take()`);
 //!   kill/wait failures are logged (mechanism: `dev_log!`).
 //!
@@ -18,6 +22,11 @@ use crate::dev_log;
 
 /// Force-terminates the stored Cocoon child and marks it not running.
 pub(crate) async fn Fn() {
+	// The extension host that owned every registered file-system provider is
+	// gone; drop its scheme entries so later calls fail as unsupported rather
+	// than reaching a dead sidecar.
+	crate::Environment::FileSystemProvider::Registry::Clear();
+
 	let mut State = super::CocoonState.lock().await;
 
 	match State.ChildProcess.take() {

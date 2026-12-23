@@ -15,6 +15,10 @@
 //!   wildcard in `language` and `scheme`.
 //! - Refuses a sidecar identifier over 128 bytes (mechanism: `Result` with
 //!   `String`).
+//! - `Handle` is the extension-host handle for every provider kind; decoration
+//!   and text-document-content registrations store the handle received from
+//!   `$registerDecorationProvider` / `$registerTextContentProvider` so their
+//!   reverse calls carry the handle the extension host knows.
 //!
 //! ## Limits
 //!

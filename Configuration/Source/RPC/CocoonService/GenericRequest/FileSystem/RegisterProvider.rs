@@ -9,6 +9,9 @@
 //!   (object field or positional `3`), then records scheme → handle in
 //!   `Environment::FileSystemProvider::Registry` and replies
 //!   `{ "handle", "scheme", "success": true }`.
+//! - `MUST` also record `extensionId` / `extension_id` (object field or
+//!   positional `5`) when the payload carries it (mechanism:
+//!   `Registry::RegisterWithExtension`).
 //! - `MUST` accept the ext host's positional argument array
 //!   `[handle, scheme, capabilities, readOnlyMessage]` and the named object
 //!   shape (mechanism: `Registry::NumberAt` + `Parameters::Text`).
@@ -54,6 +57,16 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	})
 	.cloned();
 
+	let ExtensionIdentifier = super::super::Parameters::At(
+		&Params,
+		"extensionId",
+		5,
+	)
+	.or_else(|| {
+		super::super::Parameters::At(&Params, "extension_id", 5)
+	})
+	.cloned();
+
 	let SideCar = {
 		let Primary = super::super::Parameters::Text(&Params, "sidecar", 4);
 
@@ -90,12 +103,13 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		);
 	}
 
-	match Registry::Register(
+	match Registry::RegisterWithExtension(
 		&Scheme,
 		Handle,
 		Capabilities,
 		ReadOnlyMessage,
 		&SideCar,
+		ExtensionIdentifier,
 	) {
 		Ok(Registration) => super::Ok::Fn(
 			RequestID,

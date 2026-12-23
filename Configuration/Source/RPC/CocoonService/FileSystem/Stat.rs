@@ -5,6 +5,10 @@
 //! - `Fn(Service, Request) -> Result<Response<StatResponse>, Status>`: reads
 //!   metadata for the request URI path and returns `is_file`, `is_directory`,
 //!   `size` and `mtime` in milliseconds since the Unix epoch.
+//! - A URI with a non-`file` scheme is forwarded to the extension-host
+//!   provider through `Bridge::Stat` and mapped with `Bridge::StatFromIStat`;
+//!   an unregistered scheme is refused with `Status::invalid_argument` naming
+//!   the scheme (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` report `mtime: 0` when the modification time is unavailable or
 //!   precedes the Unix epoch (mechanism: `.ok()` / `duration_since(...).ok()`
 //!   + `unwrap_or(0)`).
@@ -21,10 +25,15 @@
 //!   permission errors.
 use std::time::UNIX_EPOCH;
 
+use Common::FileSystem::DTO::Type;
 use tonic::{Response, Status};
 use Vine::Generated::{StatRequest, StatResponse};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Returns file metadata (`is_file`, `is_directory`, `size`, `mtime`) for a
 /// URI path.
@@ -38,6 +47,33 @@ pub async fn Fn(
 
 	Request:StatRequest,
 ) -> Result<Response<StatResponse>, Status> {
+	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+
+	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
+		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+			Status::invalid_argument(format!("stat: {}", Message))
+		})?;
+
+		let Reply = Bridge::Stat(
+			&Registration,
+			Registry::Components(RawUri),
+		)
+		.await
+		.map_err(|Message| Status::internal(format!("stat: {}", Message)))?;
+
+		let Info = Bridge::StatFromIStat(&Reply)
+			.map_err(|Message| Status::internal(format!("stat: {}", Message)))?;
+
+		let Bits = Type::Bits::Struct::New(Info.FileType);
+
+		return Ok(Response::new(StatResponse {
+			is_directory:Bits.IsDirectory(),
+			is_file:Bits.IsFile(),
+			mtime:Info.ModificationTime,
+			size:Info.Size,
+		}));
+	}
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("stat: missing or empty URI"),
 	)?;

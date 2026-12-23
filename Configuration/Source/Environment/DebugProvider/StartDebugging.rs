@@ -4,23 +4,49 @@
 //!
 //! - `Fn(<Environment>, <FolderURI>, <Configuration>) -> Result<String,
 //!   Error_Common::Enum>`: mints a UUID session id, resolves configuration and
-//!   adapter descriptor via Cocoon reverse-RPC (`$resolveDebugConfiguration`,
-//!   `$createDebugAdapterDescriptor`, 5 s each), spawns or connects by
+//!   adapter descriptor via Cocoon reverse-RPC using the provider/factory
+//!   handles stored by `RegisterDebugConfigurationProvider` /
+//!   `RegisterDebugAdapterDescriptorFactory`:
+//!   `ExtHostDebugService.$resolveDebugConfiguration(handle, folderUri,
+//!   configuration)` (5 s), `ExtHostDebugService.$substituteVariables(
+//!   folderUri, configuration)` (15 s, best effort), and, when the provider
+//!   registration recorded `HasResolve2Method`,
+//!   `ExtHostDebugService.$resolveDebugConfigurationWithSubstitutedVariables(
+//!   handle, folderUri, configuration)` (5 s); then
+//!   `ExtHostDebugService.$provideDebugAdapter(factoryHandle, sessionDto)` (5
+//!   s). The session DTO carries `{ id, type, name, folderUri, configuration }`
+//!   so the ext host can revive the workspace folder. Spawns or connects by
 //!   descriptor type (`executable`, `server`, `pipeServer`, `implementation`),
 //!   registers the session in `DebugState`, notifies Cocoon
-//!   `$onDidStartDebugSession` and emits `sky://debug/sessionStart`.
+//!   `ExtHostDebugService.$acceptDebugSessionStarted(sessionDto)` and emits
+//!   `sky://debug/sessionStart`. For an `implementation` descriptor it also
+//!   starts the ext-host adapter with
+//!   `ExtHostDebugService.$startDASession(handle, sessionDto)` and records
+//!   that numeric handle for `SendCommand`.
 //! - Refuses a missing `type` field (mechanism: `Result` returning
-//!   `InvalidArgument`); adapter setup and reverse-RPC errors propagate.
+//!   `InvalidArgument`) and a null/undefined configuration-provider result
+//!   (mechanism: `Result` returning `InvalidArgument`); adapter setup and
+//!   reverse-RPC errors propagate.
 //! - `MUST` register unknown descriptor types without a spawn and log a warning
 //!   (mechanism: `match` default arm).
 //!
 //! ## Limits
 //!
-//! - Ignores `FolderURI`.
+//! - When no configuration provider or adapter descriptor factory is
+//!   registered for the debug type, or the provider did not advertise
+//!   `resolveDebugConfiguration`, the corresponding reverse call is skipped
+//!   (the raw configuration is used / the descriptor stays `null`).
+//! - A failed `$substituteVariables` call only logs a warning; the
+//!   unsubstituted resolved configuration is used so a missing variable
+//!   resolver cannot block the session.
 //! - Does not fail when session registration or the start notification fails;
 //!   both only log a warning.
+//! - A failed `$startDASession` call only logs a warning; the handle recorded
+//!   before the call is removed and the session is still registered without an
+//!   ext-host adapter handle (preserving the legacy `SendCommand` fallback).
 //! - `implementation` adapters stay inside Cocoon; `SendCommand` routes their
-//!   frames by reverse-RPC.
+//!   frames through `ExtHostDebugService.$sendDAMessage` with the handle
+//!   allocated here.
 
 use std::sync::Arc;
 
@@ -45,7 +71,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
-	_FolderURI:Option<Url>,
+	FolderURI:Option<Url>,
 
 	Configuration:Value,
 ) -> Result<String, Error_Common::Enum> {
@@ -70,15 +96,31 @@ pub(crate) async fn Fn(
 		})?
 		.to_string();
 
-	// Look up the registered debug configuration provider to get the
-	// sidecar that handles this debug type. Falls back to "cocoon-main"
-	// (the only extension host today; Grove multi-host will need routing).
-	let TargetSideCar = Environment
+	// Look up the registered configuration provider and adapter descriptor
+	// factory. The ext host requires the numeric handles it minted in
+	// `$registerDebugConfigurationProvider` / `$registerDebugAdapterDescriptorFactory`,
+	// not the debug type string. The owning sidecar is taken from the provider
+	// (then the factory), falling back to "cocoon-main".
+	let ProviderRegistration = Environment
 		.ApplicationState
 		.Feature
 		.Debug
-		.GetDebugConfigurationProvider(&DebugType)
-		.map(|R| R.SideCarIdentifier.clone())
+		.GetDebugConfigurationProvider(&DebugType);
+
+	let FactoryRegistration = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.GetDebugAdapterDescriptorFactory(&DebugType);
+
+	let TargetSideCar = ProviderRegistration
+		.as_ref()
+		.map(|Registration| Registration.SideCarIdentifier.clone())
+		.or_else(|| {
+			FactoryRegistration
+				.as_ref()
+				.map(|Registration| Registration.SideCarIdentifier.clone())
+		})
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	// 1. Resolve configuration (Reverse-RPC to Cocoon)
@@ -90,32 +132,207 @@ pub(crate) async fn Fn(
 
 	dev_log!("exthost", "[DebugProvider] Resolving debug configuration...");
 
-	let ResolvedConfig = IPCProvider
+	let FolderUriValue = FolderURI.as_ref().map(|Url| Url.as_str());
+
+	let ResolvedConfig = match ProviderRegistration.as_ref() {
+		Some(Registration) if Registration.HasResolveMethod => {
+			IPCProvider
+				.SendRequestToSideCar(
+					TargetSideCar.clone(),
+					format!(
+						"{}$resolveDebugConfiguration",
+						Target::Enum::ExtHostDebugService.GetTargetPrefix()
+					),
+					json!([
+						Registration.ProviderHandle,
+						FolderUriValue,
+						Configuration.clone(),
+					]),
+					5000,
+				)
+				.await?
+		},
+
+		Some(_) => {
+			dev_log!(
+				"exthost",
+				"warn: [DebugProvider] Debug configuration provider for type \
+				 '{}' has no resolveDebugConfiguration method - using the raw \
+				 configuration.",
+				DebugType
+			);
+
+			Configuration.clone()
+		},
+
+		None => {
+			dev_log!(
+				"exthost",
+				"warn: [DebugProvider] No debug configuration provider \
+				 registered for type '{}' - using the raw configuration.",
+				DebugType
+			);
+
+			Configuration.clone()
+		},
+	};
+
+	if ResolvedConfig.is_null() {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"Configuration".into(),
+
+			Reason:"Debug configuration provider returned null/undefined \
+			        (launch aborted)."
+				.into(),
+		});
+	}
+
+	// Substitute variables exactly like the workbench does between the two
+	// configuration-provider passes. Best effort: a missing resolver must not
+	// block a session whose configuration has no variables.
+	let SubstitutedConfig = match IPCProvider
 		.SendRequestToSideCar(
 			TargetSideCar.clone(),
 			format!(
-				"{}$resolveDebugConfiguration",
-				Target::Enum::ExtHostDebug.GetTargetPrefix()
+				"{}$substituteVariables",
+				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
-			json!([DebugType.clone(), Configuration]),
-			5000,
+			json!([FolderUriValue, ResolvedConfig.clone()]),
+			15000,
 		)
-		.await?;
+		.await
+	{
+		Ok(Substituted) if !Substituted.is_null() => Substituted,
+
+		Ok(_) => ResolvedConfig.clone(),
+
+		Err(Error) => {
+			dev_log!(
+				"exthost",
+				"warn: [DebugProvider] $substituteVariables failed for type \
+				 '{}' - using the unsubstituted configuration: {:?}",
+				DebugType,
+				Error
+			);
+
+			ResolvedConfig.clone()
+		},
+	};
+
+	// Second provider pass, only when the registration advertised
+	// `resolveDebugConfigurationWithSubstitutedVariables` (`hasResolve2`).
+	let ResolvedConfig = match ProviderRegistration.as_ref() {
+		Some(Registration) if Registration.HasResolve2Method => {
+			let Resolved = IPCProvider
+				.SendRequestToSideCar(
+					TargetSideCar.clone(),
+					format!(
+						"{}$resolveDebugConfigurationWithSubstitutedVariables",
+						Target::Enum::ExtHostDebugService.GetTargetPrefix()
+					),
+					json!([
+						Registration.ProviderHandle,
+						FolderUriValue,
+						SubstitutedConfig.clone(),
+					]),
+					5000,
+				)
+				.await?;
+
+			if Resolved.is_null() {
+				return Err(Error_Common::Enum::InvalidArgument {
+					ArgumentName:"Configuration".into(),
+
+					Reason:"Debug configuration provider returned \
+					        null/undefined after variable substitution \
+					        (launch aborted)."
+						.into(),
+				});
+			}
+
+			Resolved
+		},
+
+		_ => SubstitutedConfig,
+	};
+
+	// A configuration provider may rewrite `type`. Re-resolve the adapter
+	// factory for the final type so the handle sent to `$provideDebugAdapter`
+	// belongs to the type the session actually starts as, and keep the
+	// session/adapter sidecar aligned with that factory.
+	let ResolvedType = M!(ResolvedConfig
+		|> Key("type")
+		|> Texted
+		|> Or(DebugType.as_str())
+		|> Genic);
+
+	let FactoryRegistration = if ResolvedType == DebugType {
+		FactoryRegistration
+	} else {
+		Environment
+			.ApplicationState
+			.Feature
+			.Debug
+			.GetDebugAdapterDescriptorFactory(&ResolvedType)
+	};
+
+	let TargetSideCar = FactoryRegistration
+		.as_ref()
+		.map(|Registration| Registration.SideCarIdentifier.clone())
+		.or_else(|| {
+			ProviderRegistration
+				.as_ref()
+				.map(|Registration| Registration.SideCarIdentifier.clone())
+		})
+		.unwrap_or_else(|| "cocoon-main".to_string());
+
+	// Session DTO shared by `$provideDebugAdapter`, `$startDASession` and
+	// `$acceptDebugSessionStarted`; matches `IDebugSessionDTO` in
+	// extHostDebugService. `folderUri` lets the ext host revive the workspace
+	// folder for the session.
+	let SessionName = M!(ResolvedConfig
+		|> Key("name")
+		|> Texted
+		|> Or(ResolvedType.as_str())
+		|> Genic);
+
+	let SessionDto = json!({
+		"configuration": ResolvedConfig.clone(),
+		"folderUri": FolderUriValue,
+		"id": SessionID.clone(),
+		"name": SessionName,
+		"type": ResolvedType.clone(),
+	});
 
 	// 2. Get the Debug Adapter Descriptor (Reverse-RPC to Cocoon)
 	dev_log!("exthost", "[DebugProvider] Creating debug adapter descriptor...");
 
-	let Descriptor = IPCProvider
-		.SendRequestToSideCar(
-			TargetSideCar.clone(),
-			format!(
-				"{}$createDebugAdapterDescriptor",
-				Target::Enum::ExtHostDebug.GetTargetPrefix()
-			),
-			json!([DebugType, &ResolvedConfig]),
-			5000,
-		)
-		.await?;
+	let Descriptor = match FactoryRegistration.as_ref() {
+		Some(Registration) => {
+			IPCProvider
+				.SendRequestToSideCar(
+					TargetSideCar.clone(),
+					format!(
+						"{}$provideDebugAdapter",
+						Target::Enum::ExtHostDebugService.GetTargetPrefix()
+					),
+					json!([Registration.FactoryHandle, SessionDto.clone()]),
+					5000,
+				)
+				.await?
+		},
+
+		None => {
+			dev_log!(
+				"exthost",
+				"warn: [DebugProvider] No debug adapter descriptor factory \
+				 registered for type '{}' - continuing without a descriptor.",
+				ResolvedType
+			);
+
+			Value::Null
+		},
+	};
 
 	// 3. Spawn the Debug Adapter process based on the descriptor.
 	dev_log!(
@@ -136,7 +353,7 @@ pub(crate) async fn Fn(
 	// connects over TCP, `pipeServer` connects over a Unix domain socket or
 	// Windows named pipe, and `implementation` keeps the adapter inside
 	// Cocoon - `SendCommand` routes its DAP frames through the
-	// `$sendDAPRequest` reverse-RPC.
+	// `$sendDAMessage` reverse-RPC with the handle allocated below.
 	let DescriptorType =
 		M!(Descriptor |> Key("type") |> Texted |> Or("") |> Genic);
 
@@ -188,6 +405,58 @@ pub(crate) async fn Fn(
 		},
 
 		"implementation" => {
+			let AdapterHandle =
+				Environment.ApplicationState.GetNextProviderHandle();
+
+			// Record the handle before `$startDASession` so DAP messages the
+			// adapter emits while starting already resolve to this session id
+			// through `DebugState.GetDebugSessionIDByAdapterHandle`.
+			if let Err(RegisterError) = Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.RegisterDebugAdapterHandle(&SessionID, AdapterHandle)
+			{
+				dev_log!(
+					"exthost",
+					"warn: [DebugProvider] Failed to record ext-host debug \
+					 adapter handle for session '{}': {}",
+					SessionID,
+					RegisterError
+				);
+			}
+
+			match IPCProvider
+				.SendRequestToSideCar(
+					TargetSideCar.clone(),
+					format!(
+						"{}$startDASession",
+						Target::Enum::ExtHostDebugService.GetTargetPrefix()
+					),
+					json!([AdapterHandle, SessionDto.clone()]),
+					10000,
+				)
+				.await
+			{
+				Ok(_) => {},
+
+				Err(Error) => {
+					dev_log!(
+						"exthost",
+						"warn: [DebugProvider] $startDASession failed for \
+						 session '{}': {:?}",
+						SessionID,
+						Error
+					);
+
+					let _ = Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugAdapterHandle(&SessionID);
+				},
+			}
+
 			dev_log!(
 				"exthost",
 				"[DebugProvider] Inline implementation adapter for session \
@@ -227,7 +496,7 @@ pub(crate) async fn Fn(
 		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
 			ChildPID:AdapterChildPID,
 
-			DebugType:DebugType.clone(),
+			DebugType:ResolvedType.clone(),
 
 			SessionID:SessionID.clone(),
 
@@ -261,18 +530,13 @@ pub(crate) async fn Fn(
 		.SendNotificationToSideCar(
 			TargetSideCar.clone(),
 
-			format!(
-		"{}$onDidStartDebugSession",
+		format!(
+		"{}$acceptDebugSessionStarted",
 
-		Target::Enum::ExtHostDebug.GetTargetPrefix()
+		Target::Enum::ExtHostDebugService.GetTargetPrefix()
 	),
 
-			json!([json!({
-		"configuration": ResolvedConfig.clone(),
-		"id": SessionID.clone(),
-		"name": M!(ResolvedConfig |> Key("name") |> Texted |> Or(DebugType.as_str())),
-		"type": DebugType.clone(),
-	})]),
+			json!([SessionDto.clone()]),
 		)
 		.await
 	{
@@ -301,7 +565,7 @@ pub(crate) async fn Fn(
 		json!({
 			"configuration": ResolvedConfig.clone(),
 			"sessionId": SessionID.clone(),
-			"type": DebugType.clone(),
+			"type": ResolvedType.clone(),
 		}),
 	);
 

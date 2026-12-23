@@ -10,6 +10,13 @@
 //!   sets the dock badge count or label from slot 0 and returns `null`.
 //! - `Get_Active_Window_Position(&AppHandle) -> Result<Value, String>`: returns
 //!   the `main` window outer rectangle as `{ x, y, width, height }`.
+//! - `Set_Zoom(&AppHandle, &Arc<ApplicationRunTime>, &[Value]) ->
+//!   Result<Value, String>`: applies a VS Code zoom level (`window.zoomLevel`,
+//!   where 0 is 100% and each step scales by 1.2) to the `main` webview via
+//!   `WebviewWindow::set_zoom(1.2^level)`, records it in the workspace
+//!   `WindowStateDTO` and returns the applied level.
+//! - `Get_Zoom(&AppHandle, &Arc<ApplicationRunTime>) -> Result<Value, String>`:
+//!   returns the zoom level recorded in the workspace `WindowStateDTO`.
 //! - `Get_Free_Disk_Space(&[Value]) -> Result<Value, String>`: returns the
 //!   available bytes of the longest matching mount point for slot 0.
 //! - `Open_Window(AppHandle<Wry>) -> Result<Value, String>`: delegates to
@@ -24,6 +31,13 @@
 //!   `get_webview_window("main")`).
 //! - Refuses `Get_Active_Window_Position` when the platform cannot report the
 //!   outer position or size: `null` (mechanism: `match` on `Result`).
+//! - Refuses `Set_Zoom` when the level is missing, non-numeric, non-finite,
+//!   outside `WindowStateDTO`'s `-20.0..=20.0` range, or when no `main` window
+//!   exists; `Get_Zoom` answers the recorded level in those cases.
+//! - `Get_Zoom` reports the last `window:setZoom`/recorded level; Tauri 2.13's
+//!   `WebviewWindow` exposes `set_zoom` but no zoom-factor getter, so a native
+//!   zoom change made outside this command (e.g. `zoom_hotkeys_enabled`) is not
+//!   reflected until the next `window:setZoom`.
 //! - Refuses `Get_Free_Disk_Space` when `sysinfo` cannot list disks:
 //!   `Err("disks: ...")` (mechanism: `Result`).
 //!
@@ -40,9 +54,13 @@
 //! - The three constant probes query no platform state.
 
 use serde_json::{Value, json};
+use std::sync::Arc;
 use tauri::{AppHandle, Manager, Wry};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
+use crate::{
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+};
 
 /// `nativeHost:hideWindow`: hides the main window and returns `null`; no-op
 /// when no `main` window exists.
@@ -252,4 +270,67 @@ pub fn Request_Screen_Capture_Access() -> Result<Value, String> {
 /// handle is exposed.
 pub fn Get_Native_Window_Handle() -> Result<Value, String> {
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:WindowExtras"))
+}
+
+/// `window:setZoom(level)`: applies a VS Code zoom level to the main webview
+/// and records it in the workspace window state.
+///
+/// # Errors
+///
+/// Returns `Err` when the level is missing/non-numeric/non-finite, outside the
+/// `WindowStateDTO` range, no `main` window exists, or the webview refuses the
+/// zoom factor.
+pub fn Set_Zoom(
+	ApplicationHandle:&AppHandle,
+
+	RunTime:&Arc<ApplicationRunTime>,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	let Level = Arguments
+		.first()
+		.and_then(Value::as_f64)
+		.ok_or_else(|| "window:setZoom: level must be a number".to_string())?;
+
+	if !Level.is_finite() {
+		return Err("window:setZoom: level must be finite".to_string());
+	}
+
+	let Window = match ApplicationHandle.get_webview_window("main") {
+		Some(Window) => Window,
+
+		None => {
+			return Err("window:setZoom: main window not found".to_string());
+		},
+	};
+
+	let mut State =
+		RunTime.Environment.ApplicationState.Workspace.GetWindowState();
+
+	State.SetZoomLevel(Level)?;
+
+	Window
+		.set_zoom(1.2f64.powf(Level))
+		.map_err(|Error| format!("window:setZoom: {Error}"))?;
+
+	RunTime
+		.Environment
+		.ApplicationState
+		.Workspace
+		.SetWindowState(State);
+
+	Ok(json!(Level))
+}
+
+/// `window:getZoom()`: returns the VS Code zoom level recorded in the
+/// workspace `WindowStateDTO`.
+pub fn Get_Zoom(
+	_ApplicationHandle:&AppHandle,
+
+	RunTime:&Arc<ApplicationRunTime>,
+) -> Result<Value, String> {
+	let Stored =
+		RunTime.Environment.ApplicationState.Workspace.GetWindowState();
+
+	Ok(json!(Stored.ZoomLevel))
 }

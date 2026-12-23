@@ -5,8 +5,9 @@
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) ->
 //!   Result<Option<Vec<Location::Struct>>, Error_Common::Enum>`: finds the
 //!   matching `Definition` provider and invokes `InvokeProvider::Fn` with
-//!   `[handle, tagged URI, position]`, then deserialises a non-null reply into
-//!   `Vec<Location::Struct>`.
+//!   `[handle, tagged URI, one-based position]`, then maps a non-null extHost
+//!   location or `LocationLink` DTO reply into `Vec<Location::Struct>` through
+//!   `Wire::Locations`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `Vec<Location::Struct>`
@@ -49,7 +50,7 @@ pub(crate) async fn Fn(
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			json!(position_dto),
+			super::Wire::Position(&position_dto),
 		],
 	)
 	.await?
@@ -57,12 +58,11 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	};
 
-	serde_json::from_value(response).map_err(|error| {
+	super::Wire::Locations(&response).ok_or_else(|| {
 		Error_Common::Enum::SerializationError {
-			Description:format!(
-				"Failed to deserialize Vec<Location::Struct>: {}",
-				error
-			),
+			Description:"Failed to map extHost location DTOs into \
+			 Vec<Location::Struct>"
+				.to_string(),
 		}
 	})
 }

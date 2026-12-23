@@ -290,11 +290,13 @@ writes into `Configuration/Source/Generated/`.
     `Element/Water/Target/receipts/Mountain.json` with `status: verified` when
     run. The generated `Surfaces.rs` has 402 rows (28 `Native` / 374
     `Passthrough`, all `State: ProductTile`, 0 candidate rows); the authored
-    override table has 116 rows (108 `Discard` / 8 `Passthrough`) and wins over
-    the generated rows, leaving 79 `VSCodeAPI` surfaces `Passthrough`.
-    `Tile.rs` has 10 manual tiles (including the 5 new `commands/getCommands`,
-    `window/showWarningMessage`, `window/showErrorMessage`,
-    `workspace/applyEdit` and `workspace/saveAll`). Generated `RPC.rs` matches
+    override table has 195 rows (108 `Discard` / 48 `Passthrough` / 39 `Relay`)
+    and wins over the generated rows. All 195 generated `VSCodeAPI`
+    `Passthrough` rows are covered by the override table (108 `Discard` /
+    48 `Passthrough` / 39 `Relay`). `Tile.rs` has 50 manual tiles (including
+    `commands/getCommands`, `window/showWarningMessage`,
+    `window/showErrorMessage`, `workspace/applyEdit` and
+    `workspace/saveAll`). Generated `RPC.rs` matches
     `Vine`'s generated `RPC.rs`.
     **Fidelity:** Water is the accurate generation pipeline (probes -> Tiles ->
     exported representations); the manual method currently used - reading VS

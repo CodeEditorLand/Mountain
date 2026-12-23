@@ -28,6 +28,10 @@
 //! - `WriteFileImpl` writes in place, not through a temporary file and atomic
 //!   rename.
 //! - `CopyImpl` dereferences symlinks during directory copies.
+//! - These functions only serve local disk paths: a non-`file` URI scheme is
+//!   intercepted by the `Writer` trait impl (or `CreateFileImpl`) in the
+//!   parent module and forwarded through the bridge, so `PathSecurity` is not
+//!   applied to provider paths.
 //!
 //! Cohesive mechanism: the write operations share path security and the
 //! filesystem writer surface; CopyDirectoryRecursive is used only by CopyImpl.

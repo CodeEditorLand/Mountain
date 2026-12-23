@@ -36,6 +36,8 @@
 //! - `getManifest`/`getGalleryManifest` refuse with an error naming the
 //!   missing configuration when `product.json` has no `extensionsGallery`
 //!   object.
+//! - The static gallery object is read from `product.json`; the process-local
+//!   `extensionGalleryManifest` store is not consulted.
 
 use serde_json::{Value, json};
 
@@ -493,7 +495,7 @@ async fn Download(Arguments:&[Value]) -> Result<Value, String> {
 
 /// Dispatches one `extensionGallery:*` / `extensionsGallery:*` command, or
 /// `None` when unknown.
-pub async fn Route(
+pub(crate) async fn Route(
 	Command:&str,
 
 	Arguments:&[Value],
@@ -523,5 +525,46 @@ pub async fn Route(
 		})),
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::Route;
+
+	/// The gallery dispatcher answers the target platform and control manifest
+	/// under both prefixes, refuses unknown commands, and names the missing
+	/// product gallery when `getManifest` has no configuration.
+	#[tokio::test]
+	async fn gallery_route_answers_platform_and_control_manifest() {
+		let Platform = Route("extensionGallery:getTargetPlatform", &[])
+			.await
+			.expect("known command")
+			.expect("target platform");
+
+		assert!(
+			Platform.as_str().is_some_and(|Text| !Text.is_empty()),
+			"{Platform}"
+		);
+
+		let Control =
+			Route("extensionsGallery:getExtensionsControlManifest", &[])
+				.await
+				.expect("known command")
+				.expect("control manifest");
+
+		assert!(Control.is_object(), "{Control}");
+
+		assert!(Route("extensionGallery:unknown", &[]).await.is_none());
+
+		let Error = Route("extensionGallery:getManifest", &[])
+			.await
+			.expect("known command")
+			.expect_err("no product gallery");
+
+		assert!(
+			Error.contains("product.json has no extensionsGallery object"),
+			"{Error}"
+		);
 	}
 }

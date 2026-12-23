@@ -7,6 +7,9 @@
 //! - `ShowMessage`, `ShowQuickPick` and `ShowInputBox` use the request/response
 //!   channel: UUID request id, oneshot sender stored in
 //!   `PendingUserInterfaceRequest`, Sky event emitted, 300 s timeout.
+//! - `ShowQuickPick` normalizes a reply of label strings or selected item
+//!   objects (`{ label, description, detail, picked, ... }`) into the selected
+//!   labels; a single selection and a multi-selection array are both accepted.
 //! - `ShowOpenDialog` and `ShowSaveDialog` drive `tauri-plugin-dialog` in
 //!   `tokio::task::spawn_blocking`; `MUST NOT` block the UI thread.
 //! - `SendUserInterfaceRequest(<Environment>, <EventName>, <Payload>) ->
@@ -16,8 +19,8 @@
 //!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
 //!   `map_err`/`match` on `timeout`), a dialog task failure with
 //!   `UserInterfaceInteraction`, and malformed quick-pick/input-box JSON with
-//!   `Error_Common::Enum::SerializationError` (mechanism:
-//!   `serde_json::from_value` `Result`).
+//!   `Error_Common::Enum::SerializationError` (mechanism: explicit reply-shape
+//!   checks for quick picks and `serde_json::from_value` for input boxes).
 //!
 //! ## Limits
 //!
@@ -286,7 +289,8 @@ impl Provider::Trait for MountainEnvironment {
 	///
 	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the request
 	/// fails or times out, and `Error_Common::Enum::SerializationError` when
-	/// the response is not a JSON string list.
+	/// the response is neither a label string, an item object with a string
+	/// `label`, nor an array of those.
 	async fn ShowQuickPick(
 		&self,
 
@@ -308,22 +312,14 @@ impl Provider::Trait for MountainEnvironment {
 		// (`sky://ui/show-quick-pick-request`) had no Sky listener and
 		// every emit silently disappeared.
 
-		serde_json::from_value(
-			SendUserInterfaceRequest(
-				self,
-				SkyEvent::Enum::QuickPickShow.AsStr(),
-				Payload,
-			)
-			.await?,
+		let Response = SendUserInterfaceRequest(
+			self,
+			SkyEvent::Enum::QuickPickShow.AsStr(),
+			Payload,
 		)
-		.map_err(|Error| {
-			Error_Common::Enum::SerializationError {
-				Description:format!(
-					"Failed to deserialize quick pick response: {}",
-					Error
-				),
-			}
-		})
+		.await?;
+
+		QuickPickSelection(Response)
 	}
 
 	/// Shows an input box to solicit a string input from the user.
@@ -364,6 +360,79 @@ impl Provider::Trait for MountainEnvironment {
 }
 
 // --- Internal Helper Functions ---
+
+/// Extracts the label from one selected quick-pick item.
+///
+/// Sky's native `QuickInput` path resolves selected items as objects
+/// (`{ label, description, detail, picked, ... }`) while its fallback path
+/// resolves plain label strings. Both shapes normalize to the label string
+/// this provider's `ShowQuickPick` contract returns.
+fn QuickPickLabel(Item:&Value) -> Option<String> {
+	match Item {
+		Value::String(Label) => Some(Label.clone()),
+
+		Value::Object(Object) => Object
+			.get("label")
+			.and_then(Value::as_str)
+			.map(str::to_string),
+
+		_ => None,
+	}
+}
+
+/// Normalizes one quick-pick reply into the selected label list.
+///
+/// A `null` reply is a cancelled pick. A single label string or item object is
+/// a one-item selection; an array is a multi-item selection whose entries may
+/// each be a label string or an item object. Anything else is malformed and
+/// reported as `SerializationError`.
+fn QuickPickSelection(
+	Response:Value,
+) -> Result<Option<Vec<String>>, Error_Common::Enum> {
+	let Malformed = |Detail:String| Error_Common::Enum::SerializationError {
+		Description:format!(
+			"Failed to deserialize quick pick response: {}",
+			Detail
+		),
+	};
+
+	match &Response {
+		Value::Null => Ok(None),
+
+		Value::String(Label) => Ok(Some(vec![Label.clone()])),
+
+		Value::Object(_) => {
+			match QuickPickLabel(&Response) {
+				Some(Label) => Ok(Some(vec![Label])),
+
+				None => Err(Malformed(
+					"selected item has no string label".to_string(),
+				)),
+			}
+		},
+
+		Value::Array(Items) => {
+			let mut Labels = Vec::with_capacity(Items.len());
+
+			for Item in Items {
+				match QuickPickLabel(Item) {
+					Some(Label) => Labels.push(Label),
+
+					None => {
+						return Err(Malformed(format!(
+							"selected item {} has no string label",
+							Item
+						)));
+					},
+				}
+			}
+
+			Ok(Some(Labels))
+		},
+
+		Other => Err(Malformed(format!("unexpected value {}", Other))),
+	}
+}
 
 /// Sends a UI request to the Sky (Tauri) frontend and waits for a response.
 ///

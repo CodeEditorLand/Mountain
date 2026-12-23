@@ -4,12 +4,18 @@
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<GetTreeChildrenResponse>,
 //!   Status>`: resolves the provider by `ViewIDHandle::Fn(&Request.view_id)`,
-//!   sends `$provideTreeChildren` to `"cocoon-main"` with `{handle,
-//!   treeItemHandle, viewId}` and a 15 s timeout, maps `{items}` into proto
+//!   sends the vanilla `ExtHostTreeViews.$getChildren(viewId, [handle]?)`
+//!   request (`$getChildren` with `[viewId]` or `[viewId, [treeItemHandle]]`)
+//!   to `"cocoon-main"` with a 15 s timeout, adapts the vanilla
+//!   `[[index, ...items]]` tuple reply (or a legacy `{items}` reply) into proto
 //!   `TreeItem`s (`handle`, `label`, `is_collapsed`, `icon`) and returns them.
 //! - `MUST` return an empty item list when no provider is registered or the
 //!   sidecar request fails or times out (mechanism: `match` returns `Ok` with
 //!   empty `items`).
+//! - `MUST` accept both vanilla tree items (`collapsibleState` 0/1/2, label
+//!   string or `{label}` object) and legacy `{items}` entries
+//!   (`isCollapsed`, string label) (mechanism: `IsCollapsedOf`, `LabelOf`,
+//!   `IconOf`).
 //!
 //! ## Limits
 //!
@@ -17,7 +23,7 @@
 //!   item lists.
 //! - Does not distinguish a timeout from a sidecar error or an empty tree.
 //! - Drops non-string `handle`/`label`/`icon` values and non-boolean
-//!   `isCollapsed` values to defaults (`""`, `false`).
+//!   `collapsibleState` values to defaults (`""`, `false`).
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use Vine::{
@@ -29,6 +35,80 @@ use crate::{
 	RPC::CocoonService::{CocoonServiceImpl, TreeView::ViewIDHandle},
 	dev_log,
 };
+
+/// Extracts the tree items from a vanilla tuple reply or a legacy `{items}`
+/// reply.
+fn ItemsOf(Reply:&Value) -> Vec<Value> {
+	match Reply {
+		Value::Array(Items) => match Items.first() {
+			Some(Value::Array(Tuple)) => {
+				Tuple.iter().skip(1).cloned().collect()
+			},
+
+			Some(Value::Object(_)) => Items.clone(),
+
+			_ => Vec::new(),
+		},
+
+		Value::Object(Object) => Object
+			.get("items")
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default(),
+
+		_ => Vec::new(),
+	}
+}
+
+/// Reads a tree item's string handle.
+fn HandleOf(Item:&Value) -> String {
+	Item.get("handle")
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string()
+}
+
+/// Reads a tree item's label, accepting a string or a `{label}` object.
+fn LabelOf(Item:&Value) -> String {
+	match Item.get("label") {
+		Some(Value::String(Text)) => Text.clone(),
+
+		Some(Value::Object(Object)) => Object
+			.get("label")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		_ => String::new(),
+	}
+}
+
+/// Reads a tree item's icon, accepting a string or a `{light, dark}` object.
+fn IconOf(Item:&Value) -> String {
+	match Item.get("icon") {
+		Some(Value::String(Text)) => Text.clone(),
+
+		Some(Value::Object(Object)) => Object
+			.get("light")
+			.or_else(|| Object.get("dark"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		_ => String::new(),
+	}
+}
+
+/// Reads a tree item's collapsed state from `isCollapsed` or the vanilla
+/// `collapsibleState` (1 = collapsed).
+fn IsCollapsedOf(Item:&Value) -> bool {
+	if let Some(Collapsed) = Item.get("isCollapsed").and_then(Value::as_bool)
+	{
+		return Collapsed;
+	}
+
+	Item.get("collapsibleState").and_then(Value::as_u64) == Some(1)
+}
 
 /// Fetches children for `Request.tree_item_handle` from the view's provider.
 pub async fn Fn(
@@ -72,10 +152,18 @@ pub async fn Fn(
 	dev_log!(
 		"tree-view",
 		"[TreeView] get-children view={} parent_handle={} - forwarding to \
-		 Cocoon $provideTreeChildren",
+		 Cocoon $getChildren",
 		Request.view_id,
 		Request.tree_item_handle
 	);
+
+	let Parameters = match Request.tree_item_handle.is_empty() {
+		true => json!([Request.view_id.clone()]),
+
+		false => {
+			json!([Request.view_id.clone(), [Request.tree_item_handle.clone()]])
+		},
+	};
 
 	// 15 s timeout: matches the Wind path. Cold tree-view scans on a
 	// multi-repo workspace (npm, gitlens) can exceed 5 s on first
@@ -83,12 +171,8 @@ pub async fn Fn(
 	// don't lock.
 	let Reply = match SendRequest(
 		"cocoon-main",
-		"$provideTreeChildren".to_string(),
-		json!({
-			"handle": Handle,
-			"treeItemHandle": Request.tree_item_handle,
-			"viewId": Request.view_id,
-		}),
+		"$getChildren".to_string(),
+		Parameters,
 		15000,
 	)
 	.await
@@ -110,28 +194,18 @@ pub async fn Fn(
 		},
 	};
 
-	let Items = M!(Reply
-		|> Key("items")
-		|> Listed
-		|> Map(|A| A.clone())
-		|> Default)
-	.into_iter()
-	.map(|Item| {
-		let Handle = M!(Item |> Key("handle") |> Texted |> Or("") |> Genic);
+	let Items = ItemsOf(&Reply)
+		.into_iter()
+		.map(|Item| TreeItem {
+			handle:HandleOf(&Item),
 
-		let Label = M!(Item |> Key("label") |> Texted |> Or("") |> Genic);
+			icon:IconOf(&Item),
 
-		let IsCollapsed =
-			M!(Item |> Key("isCollapsed") |> Flagged |> Or(false));
+			is_collapsed:IsCollapsedOf(&Item),
 
-		TreeItem {
-			handle:Handle,
-			icon:M!(Item |> Key("icon") |> Texted |> Or("") |> Genic),
-			is_collapsed:IsCollapsed,
-			label:Label,
-		}
-	})
-	.collect::<Vec<TreeItem>>();
+			label:LabelOf(&Item),
+		})
+		.collect::<Vec<TreeItem>>();
 
 	dev_log!(
 		"tree-view",

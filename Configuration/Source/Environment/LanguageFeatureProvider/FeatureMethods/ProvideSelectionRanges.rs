@@ -43,7 +43,7 @@ pub(crate) async fn Fn(
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			json!(positions),
+			super::Wire::Positions(&positions),
 		],
 	)
 	.await

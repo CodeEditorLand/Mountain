@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Declares the thirty sky-emit handler modules:
+//! - Declares the thirty-one sky-emit handler modules:
 //!   `DebugLifecycle`, `DisposeStatusBarItem`, `LanguageServerStatus`,
 //!   `MarkersChange`, `OnDidReceiveMessage`, `OpenExternal`, `OutputAppend`,
 //!   `OutputAppendLine`, `OutputClear`, `OutputCreate`, `OutputDispose`,
-//!   `OutputReplace`, `OutputShow`, `ProgressComplete`, `ProgressEnd`,
-//!   `ProgressReport`, `ProgressStart`, `ProgressUpdate`, `SecurityIncident`,
+//!   `OutputHide`, `OutputReplace`, `OutputShow`, `ProgressComplete`,
+//!   `ProgressEnd`, `ProgressReport`, `ProgressStart`, `ProgressUpdate`,
+//!   `SecurityIncident`,
 //!   `SetLanguageConfiguration`, `SetStatusBarText`, `StatusBarLifecycle`,
 //!   `StatusBarMessage`, `TaskCompleted`, `TestsLifecycle`, `TreeRefresh`,
 //!   `WebviewDispose`, `WebviewLifecycle`, `WebviewPostMessage` and
@@ -46,6 +47,9 @@ pub mod OutputCreate;
 
 /// Removes a stored output channel and emits `sky://output/dispose`.
 pub mod OutputDispose;
+
+/// Marks an output channel hidden and emits `sky://output/hide`.
+pub mod OutputHide;
 
 /// Marks an output channel visible and emits `sky://output/show`.
 pub mod OutputShow;

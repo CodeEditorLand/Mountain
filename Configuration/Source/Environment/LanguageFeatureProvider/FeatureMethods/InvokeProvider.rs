@@ -5,11 +5,17 @@
 //! - `Fn(<Environment>, <Registration>, <Arguments>) -> Result<Value,
 //!   Error_Common::Enum>`: resolves the exact `ExtHostLanguageFeaturesShape`
 //!   method from the generated `Provide_Method` table (falling back to
-//!   `$provide{ProviderType}` only when the table has no row) and forwards
-//!   `Arguments` to the registration's sidecar through `ForwardCancellable`; a
-//!   non-empty string at argument index 3 becomes the renderer request id;
-//!   the task-local `ForwardRequestIdentifier` bound by the effect layer from
-//!   the `$provide*` wire's cancellation token takes precedence.
+//!   `$provide{ProviderType}` only when the table has no row and the provider
+//!   kind has a single vanilla method) and forwards `Arguments` to the
+//!   registration's sidecar through `ForwardCancellable`; a non-empty string
+//!   at argument index 3 becomes the renderer request id; the task-local
+//!   `ForwardRequestIdentifier` bound by the effect layer from the `$provide*`
+//!   wire's cancellation token takes precedence.
+//! - `MUST` refuse `CallHierarchy`/`TypeHierarchy` with
+//!   `Error_Common::Enum::IPCError` when no generated method exists: those
+//!   provider kinds have four direction-specific vanilla methods and no
+//!   single `$provideCallHierarchy`/`$provideTypeHierarchy` wire name
+//!   (mechanism: `ResolveMethod` `match`).
 //! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>,
 //!   <Cancellations>, <RequestIdentifier>) -> Result<Value,
 //!   Error_Common::Enum>`: spawns the cancellable send with a 5 s timeout,
@@ -29,6 +35,7 @@
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
+use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{Client::SendRequest::Cancellable, Error::VineError};
@@ -43,6 +50,92 @@ use crate::{
 /// Per-forward timeout in milliseconds.
 const ForwardTimeoutMilliseconds:u64 = 5000;
 
+/// Exact `ExtHostLanguageFeaturesShape` method for each single-method provider
+/// kind, mirroring Water's generated `Provide_Methods` table so the fallback
+/// stays vanilla even when the generated table is not compiled in.
+fn FallbackMethod(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
+	Some(match ProviderKind {
+		ProviderType::Enum::Completion => "$provideCompletionItems",
+		ProviderType::Enum::Hover => "$provideHover",
+		ProviderType::Enum::SignatureHelp => "$provideSignatureHelp",
+		ProviderType::Enum::Definition => "$provideDefinition",
+		ProviderType::Enum::TypeDefinition => "$provideTypeDefinition",
+		ProviderType::Enum::Implementation => "$provideImplementation",
+		ProviderType::Enum::References => "$provideReferences",
+		ProviderType::Enum::DocumentHighlight => "$provideDocumentHighlights",
+		ProviderType::Enum::DocumentSymbol => "$provideDocumentSymbols",
+		ProviderType::Enum::WorkspaceSymbol => "$provideWorkspaceSymbols",
+		ProviderType::Enum::CodeAction => "$provideCodeActions",
+		ProviderType::Enum::CodeLens => "$provideCodeLenses",
+		ProviderType::Enum::DocumentFormatting => {
+			"$provideDocumentFormattingEdits"
+		},
+		ProviderType::Enum::DocumentRangeFormatting => {
+			"$provideDocumentRangeFormattingEdits"
+		},
+		ProviderType::Enum::OnTypeFormatting => {
+			"$provideOnTypeFormattingEdits"
+		},
+		ProviderType::Enum::Rename => "$provideRenameEdits",
+		ProviderType::Enum::DocumentLink => "$provideDocumentLinks",
+		ProviderType::Enum::Color => "$provideDocumentColors",
+		ProviderType::Enum::FoldingRange => "$provideFoldingRanges",
+		ProviderType::Enum::Declaration => "$provideDeclaration",
+		ProviderType::Enum::SelectionRange => "$provideSelectionRanges",
+		ProviderType::Enum::InlayHint => "$provideInlayHints",
+		ProviderType::Enum::SemanticTokens => {
+			"$provideDocumentSemanticTokens"
+		},
+		ProviderType::Enum::DocumentRangeSemanticTokens => {
+			"$provideDocumentRangeSemanticTokens"
+		},
+		ProviderType::Enum::LinkedEditingRange => {
+			"$provideLinkedEditingRanges"
+		},
+		ProviderType::Enum::EvaluatableExpression => {
+			"$provideEvaluatableExpression"
+		},
+		ProviderType::Enum::InlineValues => "$provideInlineValues",
+		ProviderType::Enum::DocumentPasteEdit => "$providePasteEdits",
+		ProviderType::Enum::DocumentDropEdit => {
+			"$provideDocumentOnDropEdits"
+		},
+		ProviderType::Enum::InlineCompletion => "$provideInlineCompletions",
+		ProviderType::Enum::MultiDocumentHighlight => {
+			"$provideMultiDocumentHighlights"
+		},
+		ProviderType::Enum::NewSymbolNames => "$provideNewSymbolNames",
+		ProviderType::Enum::StructuralDiff => "$provideStructuralDiff",
+		_ => return None,
+	})
+}
+
+/// Resolves the single vanilla provider method for a registration kind.
+///
+/// # Errors
+///
+/// Returns `IPCError` for a hierarchy provider kind that has no single
+/// vanilla method; callers must use `Forward::Request_Method` with the exact
+/// direction-specific method instead.
+fn ResolveMethod(ProviderKind:ProviderType::Enum) -> Result<String, Error_Common::Enum> {
+	#[cfg(feature = "Water_Generated")]
+	if let Some(Method) = crate::Generated::Provide_Method(ProviderKind) {
+		return Ok(Method.to_string());
+	}
+
+	if let Some(Method) = FallbackMethod(ProviderKind) {
+		return Ok(Method.to_string());
+	}
+
+	Err(Error_Common::Enum::IPCError {
+		Description:format!(
+			"{:?} provider has no single vanilla ExtHostLanguageFeatures \
+			 method",
+			ProviderKind
+		),
+	})
+}
+
 /// Invokes the registration's provider with its exact protocol method.
 ///
 /// # Errors
@@ -55,17 +148,7 @@ pub(crate) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, Error_Common::Enum> {
-	#[cfg(feature = "Water_Generated")]
-	let rpc_method =
-		crate::Generated::Provide_Method(registration.ProviderType)
-			.map(str::to_string)
-			.unwrap_or_else(|| {
-				format!("$provide{}", registration.ProviderType.to_string())
-			});
-
-	#[cfg(not(feature = "Water_Generated"))]
-	let rpc_method =
-		format!("$provide{}", registration.ProviderType.to_string());
+	let rpc_method = ResolveMethod(registration.ProviderType)?;
 
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
 	// task-local, then fall back to the renderer-supplied request id at

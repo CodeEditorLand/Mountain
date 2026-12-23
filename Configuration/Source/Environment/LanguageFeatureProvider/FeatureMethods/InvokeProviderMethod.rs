@@ -9,7 +9,7 @@
 //!   the task-local `ForwardRequestIdentifier` bound by the effect layer from
 //!   the `$provide*` wire's cancellation token takes precedence.
 //! - `MUST NOT` derive the RPC name from `ProviderType`; the caller supplies
-//!   the exact method (for example `$prepareCallHierarchyItems`).
+//!   the exact method (for example `$prepareCallHierarchy`).
 //! - Refuses a cancelled request, a Vine error or a task join error as
 //!   `Error_Common::Enum::IPCError` (mechanism: `Result` returned by
 //!   `ForwardCancellable`, propagated with `?`).

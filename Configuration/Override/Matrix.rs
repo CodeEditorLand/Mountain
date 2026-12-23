@@ -3,24 +3,16 @@
 //
 // ## Contract
 //
-// - `TILE`: rows of `(tile, surface, match)` that win over `Generated` for the
-//   same tile.
-// - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit`
-//   overwrites it (mechanism: generated output).
+// - `TILE`: rows of `(tile, surface, match)` for each authored override `.rs` module; every row names a surface present in `Override::Surfaces::SURFACES`.
+// - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit` overwrites it (mechanism: generated output).
 //
 // ## Limits
 //
-// - This is a fixture slice with one row; it does not list the full set of
-//   authored overrides.
-// - Does not define the lookup or precedence logic; `Generated` and `Override`
-//   tables are selected by the caller.
-//
-// Cohesive mechanism: the single `TILE` table is one generated data set.
-// Fixture: wins over Generated for the same tile.
-
-/// Override tile rows as `(tile, surface, match)`.
-pub const TILE:&[(&str, &str, &str)] = &[(
-	"Mountain/VSCodeAPI/languages/registerDefinitionProvider",
-	"VSCodeAPI/languages/registerDefinitionProvider",
-	"exact",
-)];
+// - Lists only authored override `.rs` modules, not every `Overrides.rs` row; the full override row table is `Override::Surfaces::SURFACES`.
+pub const TILE: &[(&str, &str, &str)] = &[
+    (
+        "Mountain/VSCodeAPI/languages/registerDefinitionProvider",
+        "VSCodeAPI/languages/registerDefinitionProvider",
+        "exact",
+    ),
+];

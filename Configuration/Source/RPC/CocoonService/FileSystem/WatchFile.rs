@@ -5,6 +5,15 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: registers a
 //!   recursive watcher with handle `grpc-watch-<n>` for the request URI path
 //!   via `FileWatcherProvider::RegisterWatcher`, with no pattern filter.
+//! - `MUST` bridge a non-`file` URI scheme through
+//!   `Environment::FileSystemProvider::Registry` and `Bridge::Watch`: the
+//!   provider is looked up by scheme, a fresh numeric session is allocated
+//!   from `WatchSequence`, and `fs.watch` is sent to the registration's
+//!   sidecar (which the extension host maps to `ExtHostFileSystem.$watch`)
+//!   with a recursive option.
+//! - Refuses an unregistered provider scheme with `Status::invalid_argument`
+//!   naming the scheme (mechanism: `Registry::SchemeOf` + `Registry::Lookup`),
+//!   and a failed reverse call with `Status::internal("watch_file: ...")`.
 //! - `MUST` treat a missing or empty URI as a no-op returning `Empty`.
 //! - `MUST` allocate a distinct handle per call from `WatchSequence`.
 //! - Refuses a registration failure with `Status::internal("watch_file: ...")`
@@ -17,6 +26,10 @@
 //! - Does not reject a malformed URI: a parse or `to_file_path` failure falls
 //!   back to `PathBuf::from(&URI)`.
 //! - Does not return the generated handle or a way to cancel the watcher.
+//! - The legacy `watch_file` RPC has no unwatch counterpart, so a provider
+//!   session is not closed from this handler; `Bridge::Unwatch` (`fs.unwatch`)
+//!   exists for a caller that learns the session and can cancel it. A provider
+//!   watch therefore lives until the extension host restarts.
 //!
 //! Implementation detail: `WatchSequence` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
@@ -27,19 +40,27 @@ use std::{
 };
 
 use Common::FileSystem::Watcher::Trait;
+use serde_json::json;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, WatchFileRequest};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
-/// Monotonic counter for `grpc-watch-<n>` watcher handles.
+/// Monotonic counter for `grpc-watch-<n>` watcher handles and provider watch
+/// sessions.
 static WatchSequence:AtomicU64 = AtomicU64::new(1);
 
 /// Registers a recursive watcher for a URI path and returns `Empty`.
 ///
 /// # Errors
 ///
-/// Returns `Status::internal` when watcher registration fails.
+/// Returns `Status::invalid_argument` for a provider scheme with no
+/// registration, and `Status::internal` when watcher registration or the
+/// provider watch reverse call fails.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -53,6 +74,38 @@ pub async fn Fn(
 		.to_string();
 
 	if URI.is_empty() {
+		return Ok(Response::new(Empty {}));
+	}
+
+	if let Some(Scheme) = Registry::SchemeOf(&URI) {
+		let Registration = Registry::Lookup(&Scheme).ok_or_else(|| {
+			Status::invalid_argument(format!(
+				"watch_file: {}",
+				Registry::UnsupportedSchemeMessage(&Scheme)
+			))
+		})?;
+
+		let Session = WatchSequence.fetch_add(1, Ordering::Relaxed);
+
+		dev_log!(
+			"filewatcher",
+			"[CocoonService] watch_file provider scheme='{}' handle={} \
+			 session={} uri={}",
+			Registration.Scheme,
+			Registration.Handle,
+			Session,
+			URI
+		);
+
+		Bridge::Watch(
+			&Registration,
+			Registry::Components(&URI),
+			Session,
+			json!({ "recursive": true }),
+		)
+		.await
+		.map_err(|Message| Status::internal(format!("watch_file: {}", Message)))?;
+
 		return Ok(Response::new(Empty {}));
 	}
 

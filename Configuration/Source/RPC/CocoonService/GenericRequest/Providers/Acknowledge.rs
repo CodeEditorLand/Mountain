@@ -9,10 +9,17 @@
 //!
 //! ## Limits
 //!
-//! - Does not persist provider state. The MainThread provider registries (URI
-//!   handlers, decorations, content providers, task providers and file-system
-//!   providers) are owned by the extension host/workbench side; Mountain has no
-//!   generic registry for them yet.
+//! - Does not persist provider state itself. Mountain now keeps two provider
+//!   registries on this side of the bridge: decoration and text-document
+//!   content handles are stored by the `ProviderBoundary` route through
+//!   `GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary`
+//!   (which also routes the legacy `register_*` notification spellings), and
+//!   file-system providers are recorded/removed by the dedicated
+//!   `RegisterFileSystemProvider` / `UnregisterFileSystemProvider` routes in
+//!   `Environment::FileSystemProvider::Registry`. This handler remains the
+//!   state-free acknowledgement for the remaining provider boundaries (URI
+//!   handlers, task providers and other MainThread shapes), whose registries
+//!   live on the extension-host/workbench side.
 //! - Does not validate the handle or the scheme.
 //!
 //! Because: the callers await an acknowledgement, and an honest ack is

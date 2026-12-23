@@ -2,22 +2,36 @@
 //!
 //! ## Contract
 //!
-//! - `Diagnostic::Manager::Trait` for `MountainEnvironment`: `SetDiagnostics`
-//!   stores per-owner, per-URI markers (empty array or `None` clears) and emits
-//!   `sky://diagnostics/changed` with both `Uris` and `changedURIs`;
-//!   `ClearDiagnostics` removes an owner and emits empty marker sets;
-//!   `GetAllDiagnostics` aggregates all owners, optionally filtered by URI and
-//!   severity (`severity`/`minSeverity` caps the level).
-//! - Refuses an unparseable entries payload (mechanism: `Result` returning
-//!   `InvalidArgument`); a bad URI entry is skipped with a warning while the
-//!   rest of the batch is kept (mechanism: `match` `continue`); emit failures
-//!   are logged.
+//! - `Diagnostic::Manager::Trait` for `MountainEnvironment`: owns the durable
+//!   per-owner URI->markers state (`ApplicationState.Feature.Diagnostics`).
+//!   `SetDiagnostics` transitions `OwnerMarkersSet`/`MarkersChanged`: it
+//!   replaces one URI's markers (empty array or `None` clears) and emits
+//!   `sky://diagnostics/changed` with both `Uris` and `changedURIs`; each
+//!   changed URI appears once with its post-update full marker DTOs (empty
+//!   markers for a cleared URI). `ClearDiagnostics` transitions
+//!   `MarkersCleared`: it removes the owner and emits empty marker arrays for
+//!   every URI the owner previously held. `GetAllDiagnostics` aggregates all
+//!   owners, optionally filtered by URI and severity (`severity`/`minSeverity`
+//!   caps the level).
+//! - Accepts both the vanilla `$changeMany` entry shape
+//!   `[uri, markers, isTruncated]` (third element ignored) and Mountain's
+//!   `[uri, markers]` / `{ uri, markers }` forms, so the ext host's
+//!   `MainThreadDiagnostics.$changeMany` payload reaches the state unchanged.
+//! - Preserves full `MarkerDataDTO` fields (severity, 1-based range, message,
+//!   source, code, tags, relatedInformation) through storage and the
+//!   `sky://diagnostics/changed` fan-out.
+//! - Refuses a non-array entries payload (mechanism: `Result` returning
+//!   `InvalidArgument`); a bad URI or malformed marker entry is skipped with a
+//!   warning while the rest of the batch is kept (mechanism: `match`
+//!   `continue`); emit failures are logged.
 //!
 //! ## Limits
 //!
 //! - Does not implement code actions/quick fixes, inline messages, history,
 //!   export, suppression comments, telemetry, remote diagnostics or caching.
 //! - Emit failures are logged and not propagated.
+//! - Ignores `isTruncated` from vanilla `$changeMany`; truncation stays the
+//!   ext host's responsibility.
 
 use Common::{
 	Diagnostic,
@@ -27,6 +41,7 @@ use Common::{
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
+use std::collections::{HashMap, HashSet};
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::{
@@ -40,10 +55,84 @@ use crate::{
 // remote diagnostics, caching. Implemented below: per-owner storage, clear,
 // URI filtering and minimum-severity filtering (an object filter carrying
 // `severity`, or `minSeverity`, keeps markers at or below that level).
+
+/// Extracts `(uri, markers)` from one entry in either the vanilla
+/// `[uri, markers, isTruncated]` shape or the `{ uri, markers }` object shape.
+/// Returns `None` for a malformed entry or a non-array `markers` value.
+fn DiagnosticEntryOf(
+	Entry:&Value,
+) -> Option<(Value, Option<Vec<MarkerDataDTO>>)> {
+	let (URIValue, MarkersValue) = match Entry {
+		Value::Array(Parts) => {
+			let URI = Parts.first()?.clone();
+
+			let Markers = Parts.get(1).cloned().unwrap_or(Value::Null);
+
+			(URI, Markers)
+		},
+
+		Value::Object(Map) => {
+			let URI = Map
+				.get("uri")
+				.or_else(|| Map.get("resource"))
+				.or_else(|| Map.get("uriComponents"))
+				.cloned()?;
+
+			let Markers = Map
+				.get("markers")
+				.or_else(|| Map.get("diagnostics"))
+				.cloned()
+				.unwrap_or(Value::Null);
+
+			(URI, Markers)
+		},
+
+		_ => return None,
+	};
+
+	let MarkersOption = match MarkersValue {
+		Value::Null => None,
+
+		Value::Array(Items) => {
+			let mut Markers = Vec::with_capacity(Items.len());
+
+			for Item in Items {
+				match serde_json::from_value::<MarkerDataDTO>(Item.clone()) {
+					Ok(Marker) => Markers.push(Marker),
+
+					Err(Error) => {
+						dev_log!(
+							"extensions",
+							"warn: [DiagnosticProvider] skipping malformed \
+							 marker: {}",
+							Error
+						);
+					},
+				}
+			}
+
+			Some(Markers)
+		},
+
+		_ => {
+			dev_log!(
+				"extensions",
+				"warn: [DiagnosticProvider] skipping diagnostic entry with \
+				 non-array markers"
+			);
+
+			return None;
+		},
+	};
+
+	Some((URIValue, MarkersOption))
+}
+
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
-	/// owner. Empty marker arrays or `None` clear diagnostics for that URI.
+	/// owner (`OwnerMarkersSet` / `MarkersChanged`). Empty marker arrays or
+	/// `None` clear diagnostics for that URI.
 	async fn SetDiagnostics(
 		&self,
 
@@ -57,21 +146,21 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			Owner
 		);
 
-		let DeserializedEntries:Vec<(Value, Option<Vec<MarkerDataDTO>>)> =
-			serde_json::from_value(EntriesDTOValue).map_err(|Error| {
-				Error_Common::Enum::InvalidArgument {
-					ArgumentName:"EntriesDTOValue".to_string(),
-					Reason:format!(
-						"Failed to deserialize diagnostic entries: {}",
-						Error
-					),
-				}
-			})?;
+		let Entries = EntriesDTOValue.as_array().ok_or_else(|| {
+			Error_Common::Enum::InvalidArgument {
+				ArgumentName:"EntriesDTOValue".to_string(),
+				Reason:"Failed to deserialize diagnostic entries: expected an \
+				         array of [uri, markers] entries"
+					.to_string(),
+			}
+		})?;
 
 		let DiagnosticsMap =
 			&self.ApplicationState.Feature.Diagnostics.DiagnosticsMap;
 
 		let mut ChangedURIKeys = Vec::new();
+
+		let mut SeenURIs:HashSet<String> = HashSet::new();
 
 		// `ChangedEntries` carries the post-update marker set per URI so the
 		// Sky-side `cel:diagnostics:changed` listener can call
@@ -79,9 +168,20 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// IPC round-trip per change. URIs whose markers were cleared still
 		// appear here with an empty array, so the workbench replaces the
 		// previous owner-set rather than leaving stale red squiggles.
-		let mut ChangedEntries:Vec<serde_json::Value> = Vec::new();
+		for Entry in Entries {
+			let Some((URIComponentsValue, MarkersOption)) =
+				DiagnosticEntryOf(Entry)
+			else {
+				dev_log!(
+					"extensions",
+					"warn: [DiagnosticProvider] skipping malformed diagnostic \
+					 entry: {:?}",
+					Entry
+				);
 
-		for (URIComponentsValue, MarkersOption) in DeserializedEntries {
+				continue;
+			};
+
 			// Per-entry tolerance: a single malformed URI (extension
 			// passed an empty `.path`, exotic scheme, or non-string
 			// authority) used to fail the entire batch via `?`-prop -
@@ -121,45 +221,55 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				false => {},
 			}
 
-			ChangedURIKeys.push(URIKey.clone());
+			match MarkersOption {
+				Some(Markers) if Markers.is_empty() => {
+					let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
+						OwnerMap.remove(&URIKey);
+					});
+				},
 
-			ChangedEntries.push(json!({
-				"markers": (match MarkersOption {
 				Some(Markers) => {
-					if Markers.is_empty() {
-						let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
-							OwnerMap.remove(&URIKey);
-						});
+					let _ = DiagnosticsMap.update_or_insert(
+						Owner.clone(),
 
-						Vec::new()
-					} else {
-						let MarkersClone = Markers.clone();
+						HashMap::new(),
 
-						let _ = DiagnosticsMap.update_or_insert(
-							Owner.clone(),
-
-							std::collections::HashMap::new(),
-
-							|_, OwnerMap, _| {
-								OwnerMap.insert(URIKey.clone(), Markers);
-							},
-						);
-
-						MarkersClone
-					}
+						|_, OwnerMap, _| {
+							OwnerMap.insert(URIKey.clone(), Markers);
+						},
+					);
 				},
 
 				None => {
 					let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
 						OwnerMap.remove(&URIKey);
 					});
-
-					Vec::new()
 				},
-			}),
-				"uri": URIKey,
-			}));
+			}
+
+			if SeenURIs.insert(URIKey.clone()) {
+				ChangedURIKeys.push(URIKey);
+			}
 		}
+
+		// Build the fan-out from the post-update state so every changed URI
+		// carries its exact full marker DTOs (and `[]` for a cleared URI),
+		// never a stale partial delta.
+		let OwnerMarkers = self
+			.ApplicationState
+			.Feature
+			.Diagnostics
+			.GetByOwner(&Owner);
+
+		let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
+			.iter()
+			.map(|URIKey| {
+				let Markers =
+					OwnerMarkers.get(URIKey).cloned().unwrap_or_default();
+
+				json!({ "markers": Markers, "uri": URIKey })
+			})
+			.collect();
 
 		// Notify the frontend that diagnostics have changed. Both keys are
 		// included for backward compatibility - older listeners read `Uris`
@@ -205,7 +315,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		Ok(())
 	}
 
-	/// Clears all diagnostics from a specific owner.
+	/// Clears all diagnostics from a specific owner (`MarkersCleared`).
 	async fn ClearDiagnostics(
 		&self,
 

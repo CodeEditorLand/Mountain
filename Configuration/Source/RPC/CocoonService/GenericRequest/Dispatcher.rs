@@ -19,12 +19,21 @@
 //! - `MUST NOT` silently answer `null` for an unresolved method (mechanism:
 //!   both the explicit and fallback paths end in `Ok` or `Err`).
 //! - Routes MainThread provider-boundary methods (`registerUriHandler`,
-//!   `registerTaskProvider`, `registerTextDocumentContentProvider`,
-//!   `registerDecorationProvider`, `unregister*`) to `Providers::Acknowledge`,
-//!   which logs and replies `{ "success": true }`; `asExternalUri` resolves
-//!   through `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange`
-//!   and its bare Relay spelling `onDidChange` are acknowledged through
+//!   `unregisterUriHandler`) to `Providers::Acknowledge`, which logs and
+//!   replies `{ "success": true }`; `asExternalUri` resolves through
+//!   `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange` and
+//!   its bare Relay spelling `onDidChange` are acknowledged through
 //!   `Providers::DecorationsChanged`.
+//! - Routes `registerTaskProvider`, `unregisterTaskProvider` and their
+//!   `MainThreadTaskShape.*` spellings to `Providers::TaskProvider`, which
+//!   stores or removes the extHost provider handle and task type in
+//!   `ApplicationState.Feature.Tasks` before acknowledging.
+//! - Decoration and text-document-content provider registrations and
+//!   unregistrations are routed to `ProviderBoundary`, which stores or removes
+//!   the extHost handle through
+//!   `GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary`
+//!   before acknowledging; `ProviderAcknowledge` remains for URI handlers,
+//!   task providers and other state-free boundaries.
 //! - `MUST` route `registerFileSystemProvider`,
 //!   `MainThreadFileSystemShape.registerFileSystemProvider`,
 //!   `unregisterProvider`, `unregisterFileSystemProvider` and
@@ -47,12 +56,14 @@
 //!   theoretically handle it.
 //! - The fallback does not normalise MainThread argument names beyond the SCM
 //!   bare-name rewrite owned by `Passthrough`.
-//! - Provider-boundary acknowledgements other than the file-system provider
-//!   routes do not persist provider state; the registries for URI handlers,
-//!   decorations, content providers and task providers live on the
-//!   extension-host side. File-system providers are recorded in Mountain's
+//! - Provider-boundary acknowledgements other than the file-system,
+//!   decoration, text-document-content and task-provider routes do not persist
+//!   provider state; the registry for URI handlers lives on the extension-host
+//!   side. File-system providers are recorded in Mountain's
 //!   `Registry` so non-`file` `fs.*`/`FileSystem.*` operations can be
-//!   forwarded to `ExtHostFileSystem`.
+//!   forwarded to `ExtHostFileSystem`; decoration and text-document-content
+//!   handles are recorded in `ProviderRegistration` so their reverse calls
+//!   carry the handle the extHost registered.
 //!
 //! Because: the legacy `process_mountain_request` endpoint multiplexes many
 //! Cocoon methods over one generic envelope.
@@ -216,6 +227,13 @@ enum Route {
 	/// Acknowledge a MainThread provider registration or unregistration.
 	ProviderAcknowledge,
 
+	/// Store or remove an extHost task provider handle and task type.
+	TaskProvider,
+
+	/// Persist or remove a decoration/text-document-content provider handle and
+	/// acknowledge the boundary call.
+	ProviderBoundary,
+
 	/// Record an extension file-system provider registration.
 	RegisterFileSystemProvider,
 
@@ -313,38 +331,39 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 			"MainThreadUrlsShape.unregisterUriHandler",
 			Route::ProviderAcknowledge,
 		),
-		("registerFileDecorationProvider", Route::ProviderAcknowledge),
-		("registerDecorationProvider", Route::ProviderAcknowledge),
-		("unregisterDecorationProvider", Route::ProviderAcknowledge),
+		("registerFileDecorationProvider", Route::ProviderBoundary),
+		("registerDecorationProvider", Route::ProviderBoundary),
+		("unregisterDecorationProvider", Route::ProviderBoundary),
+		("unregisterFileDecorationProvider", Route::ProviderBoundary),
 		(
 			"MainThreadDecorationsShape.registerDecorationProvider",
-			Route::ProviderAcknowledge,
+			Route::ProviderBoundary,
 		),
 		(
 			"MainThreadDecorationsShape.unregisterDecorationProvider",
-			Route::ProviderAcknowledge,
+			Route::ProviderBoundary,
 		),
-		("registerTextDocumentContentProvider", Route::ProviderAcknowledge),
-		("unregisterTextDocumentContentProvider", Route::ProviderAcknowledge),
-		("registerTextContentProvider", Route::ProviderAcknowledge),
-		("unregisterTextContentProvider", Route::ProviderAcknowledge),
+		("registerTextDocumentContentProvider", Route::ProviderBoundary),
+		("unregisterTextDocumentContentProvider", Route::ProviderBoundary),
+		("registerTextContentProvider", Route::ProviderBoundary),
+		("unregisterTextContentProvider", Route::ProviderBoundary),
 		(
 			"MainThreadDocumentContentProvidersShape.registerTextContentProvider",
-			Route::ProviderAcknowledge,
+			Route::ProviderBoundary,
 		),
 		(
 			"MainThreadDocumentContentProvidersShape.unregisterTextContentProvider",
-			Route::ProviderAcknowledge,
+			Route::ProviderBoundary,
 		),
-		("registerTaskProvider", Route::ProviderAcknowledge),
-		("unregisterTaskProvider", Route::ProviderAcknowledge),
+		("registerTaskProvider", Route::TaskProvider),
+		("unregisterTaskProvider", Route::TaskProvider),
 		(
 			"MainThreadTaskShape.registerTaskProvider",
-			Route::ProviderAcknowledge,
+			Route::TaskProvider,
 		),
 		(
 			"MainThreadTaskShape.unregisterTaskProvider",
-			Route::ProviderAcknowledge,
+			Route::TaskProvider,
 		),
 		("registerFileSystemProvider", Route::RegisterFileSystemProvider),
 		("unregisterProvider", Route::UnregisterFileSystemProvider),
@@ -824,6 +843,40 @@ pub async fn Fn(
 		},
 
 		Route::ProviderAcknowledge => {
+			Providers::Acknowledge::Fn(
+				RequestID,
+				&Request.method,
+				Params,
+				Environment,
+			)
+		},
+
+		Route::TaskProvider => {
+			Providers::TaskProvider::Fn(
+				RequestID,
+				&Request.method,
+				Params,
+				Environment,
+			)
+		},
+
+		Route::ProviderBoundary => {
+			let Recognised =
+				crate::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary(
+					&Request.method,
+					&Params,
+					Environment,
+				);
+
+			if !Recognised {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonService] provider boundary method '{}' was \
+					 not recognised for handle storage",
+					Request.method
+				);
+			}
+
 			Providers::Acknowledge::Fn(
 				RequestID,
 				&Request.method,

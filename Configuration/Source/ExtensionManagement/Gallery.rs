@@ -916,8 +916,24 @@ fn Timestamp_Ms(Value:&Value) -> u64 {
 	}
 }
 
+/// The `engines.vscode` string of an optional engines object.
+fn Engine_String(Engines:&Option<Value>) -> String {
+	Engines
+		.as_ref()
+		.and_then(|Each| Each.get("vscode"))
+		.and_then(Value::as_str)
+		.or_else(|| Engines.as_ref().and_then(Value::as_str))
+		.unwrap_or("")
+		.to_string()
+}
+
 /// One row of the gallery `versions` array.
-fn Version_Row(Version:&str, TargetPlatform:&str, Download:&str) -> Value {
+fn Version_Row(
+	Version:&str,
+	TargetPlatform:&str,
+	Download:&str,
+	Engine:&str,
+) -> Value {
 	let Files = match Download.is_empty() {
 		true => Vec::new(),
 
@@ -929,6 +945,7 @@ fn Version_Row(Version:&str, TargetPlatform:&str, Download:&str) -> Value {
 
 	json!({
 		"assetUri": Download,
+		"engine": Engine,
 		"fallbackAssetUri": Download,
 		"files": Files,
 		"properties": [],
@@ -1019,6 +1036,7 @@ fn Search_Versions(
 					&Each.Version,
 					&Each.TargetPlatform,
 					&Each.Download,
+					&Engine_String(&Each.Engines),
 				));
 			}
 		}
@@ -1046,12 +1064,20 @@ fn Detail_Versions(
 
 	let mut Rows:Vec<Value> = Vec::new();
 
-	let Primary_Accepted = Primary_Candidate(Meta)
-		.map(|Each| Candidate_Accepted(&Each, Options))
+	let Primary_Candidate_Value = Primary_Candidate(Meta);
+
+	let Primary_Accepted = Primary_Candidate_Value
+		.as_ref()
+		.map(|Each| Candidate_Accepted(Each, Options))
 		.unwrap_or(true);
 
+	let Primary_Engine = Primary_Candidate_Value
+		.as_ref()
+		.map(|Each| Engine_String(&Each.Engines))
+		.unwrap_or_default();
+
 	if !Primary.is_empty() && Is_Safe_Segment(Primary) && Primary_Accepted {
-		Rows.push(Version_Row(Primary, Platform, Download));
+		Rows.push(Version_Row(Primary, Platform, Download, &Primary_Engine));
 	}
 
 	if Include_All {
@@ -1066,6 +1092,7 @@ fn Detail_Versions(
 				&Candidate.Version,
 				&Candidate.TargetPlatform,
 				&Candidate.Download,
+				&Engine_String(&Candidate.Engines),
 			));
 		}
 	}
@@ -1172,14 +1199,6 @@ fn To_Extension(
 
 	if !Is_Safe_Segment(Namespace) || !Is_Safe_Segment(Name) {
 		return None;
-	}
-
-	if Options.Filters_Compatibility() {
-		if let Some(Engines) = Entry.get("engines") {
-			if !Is_Engine_Compatible(Engines, &Options.ProductVersion) {
-				return None;
-			}
-		}
 	}
 
 	let Versions = Search_Versions(Entry, Preferred, Options);

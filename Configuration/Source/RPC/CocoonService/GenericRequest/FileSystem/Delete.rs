@@ -44,15 +44,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Recursive = Params
-			.get("recursive")
-			.and_then(Value::as_bool)
-			.unwrap_or(true);
+		let Recursive =
+			super::ProviderForward::Flag(&Params, "recursive", true);
 
-		let UseTrash = Params
-			.get("useTrash")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let UseTrash =
+			super::ProviderForward::Flag(&Params, "useTrash", false);
 
 		let Resource = super::ProviderForward::Resource(&Params, &Raw);
 

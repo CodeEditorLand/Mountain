@@ -10,6 +10,10 @@
 //! - `Request_Method(Environment, Provider, DocumentURI, Method, Parameters) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: the same for an explicit
 //!   provider method name.
+//! - `Request_Registration(Environment, Registration, Method, Parameters) ->
+//!   Result<Option<Value>, Error_Common::Enum>`: the same for an already
+//!   resolved registration, so a caller that identified the provider by its
+//!   extHost handle (hierarchy traversal) does not repeat the URI lookup.
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
 //!   `?`).
 //!
@@ -27,6 +31,8 @@ use Common::{
 };
 use serde_json::{Value, json};
 use url::Url;
+
+use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
 /// Resolves the matching provider and invokes it with `[handle,
 /// Parameters...]`.
@@ -91,27 +97,43 @@ pub(crate) async fn Request_Method(
 
 	match provider {
 		Some(registration) => {
-			let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
-
-			Args.push(json!(registration.Handle));
-
-			Args.extend(Parameters);
-
-			let response = super::InvokeProviderMethod::Fn(
+			Request_Registration(
 				Environment,
 				&registration,
 				Method,
-				Args,
+				Parameters,
 			)
-			.await?;
-
-			Ok(match response.is_null() {
-				true => None,
-
-				false => Some(response),
-			})
+			.await
 		},
 
 		None => Ok(None),
 	}
+}
+
+/// Invokes an already resolved registration under `Method` with `[handle,
+/// Parameters...]`.
+pub(crate) async fn Request_Registration(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Registration:&ProviderRegistrationDTO,
+
+	Method:&str,
+
+	Parameters:Vec<Value>,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
+
+	Args.push(json!(Registration.Handle));
+
+	Args.extend(Parameters);
+
+	let response =
+		super::InvokeProviderMethod::Fn(Environment, Registration, Method, Args)
+			.await?;
+
+	Ok(match response.is_null() {
+		true => None,
+
+		false => Some(response),
+	})
 }

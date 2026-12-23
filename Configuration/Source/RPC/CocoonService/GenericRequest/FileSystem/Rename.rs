@@ -102,10 +102,8 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 					},
 				};
 
-			let Overwrite = Params
-				.get("overwrite")
-				.and_then(Value::as_bool)
-				.unwrap_or(true);
+			let Overwrite =
+				super::ProviderForward::Flag(&Params, "overwrite", true);
 
 			let Source =
 				Registry::ResourceFrom(SourceRaw.as_ref(), &SourceText);

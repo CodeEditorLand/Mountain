@@ -6,9 +6,10 @@
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
 //!   `InlineCompletion` provider and invokes `InvokeProviderMethod::Fn` with
 //!   the exact `$provideInlineCompletions` method and `[handle, tagged URI,
-//!   {"line": line, "character": column}, context]`.
-//! - `MUST` send the position as `line`/`character` keys, not the `Position`
-//!   struct shape.
+//!   one-based position, context]`.
+//! - `MUST` send the position through `Wire::Position` (one-based
+//!   `{lineNumber, column}`) and normalise the context's
+//!   `selectedSuggestionInfo.range` through `Wire::Context`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -51,8 +52,8 @@ pub(crate) async fn Fn(
 		"$provideInlineCompletions",
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			json!({ "line": position_dto.LineNumber, "character": position_dto.Column }),
-			context_dto,
+			super::Wire::Position(&position_dto),
+			super::Wire::Context(&context_dto),
 		],
 	)
 	.await

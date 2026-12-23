@@ -20,8 +20,10 @@
 //!   through `Environment::FileSystemProvider::Bridge` (mechanism: `StripFileURI`
 //!   leaves non-`file` schemes verbatim).
 //! - `ensureActivation` reports whether the scheme has a registered provider
-//!   (mechanism: `Registry::Lookup`) and still acknowledges so activation
-//!   requests do not stall; `onFileSystemChange` emits
+//!   (mechanism: `Registry::Lookup`), asks the extension host to fire
+//!   `onFileSystem:<scheme>` activation through `$activateByEvent` when the
+//!   scheme is non-empty, and still acknowledges so activation requests do
+//!   not stall; `onFileSystemChange` emits
 //!   `sky://vfs/fileChange` with `{handle, changes}`.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
@@ -46,6 +48,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use Common::{
 	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
+	IPC::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -295,12 +298,29 @@ pub fn CreateEffect<R:Runtime>(
 		// not stall while the registration notification is in flight.
 		"ensureActivation" => {
 			effect!(run_time, {
-				let Scheme = StrAt(&Parameters, 0);
+				let Scheme = StrObjOrPos(&Parameters, "scheme", 0);
 
 				let Registered = crate::Environment::FileSystemProvider::Registry::Lookup(
-					&Scheme,
+					Scheme,
 				)
 				.is_some();
+
+				if !Scheme.is_empty() {
+					let ActivationEvent = format!("onFileSystem:{}", Scheme);
+
+					let _ = run_time
+						.Environment
+						.SendRequestToSideCar(
+							"cocoon-main".to_string(),
+
+							"$activateByEvent".to_string(),
+
+							json!({ "activationEvent": ActivationEvent }),
+
+							15000,
+						)
+						.await;
+				}
 
 				dev_log!(
 					"fs",

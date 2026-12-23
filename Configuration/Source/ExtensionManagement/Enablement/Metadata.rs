@@ -15,7 +15,7 @@
 //! - `Apply(<Description>)`: overlays the persisted metadata fields
 //!   (`pinned`, `preRelease`, `isApplicationScoped`, `isMachineScoped`,
 //!   `isWorkspaceScoped`, `hasPreReleaseVersion`, `publisherId`, `uuid`,
-//!   `installedTimestamp`, `source`, `targetPlatform`, `validations`) onto a
+//!   `installedTimestamp`, `source`, `validations`) onto a
 //!   scanned `ExtensionDescriptionStateDTO`.
 //! - `Apply_With(<Description>, <Persisted>)`: the same overlay against a map
 //!   already loaded with `All`, for callers scanning many extensions.
@@ -251,18 +251,6 @@ pub fn Apply_With(
 
 	if let Some(Text) = Fields.get("source").and_then(Value::as_str) {
 		Description.Source = Some(Text.to_string());
-	}
-
-	if Description.TargetPlatform.is_none() {
-		if let Some(Text) = Fields.get("targetPlatform").and_then(Value::as_str)
-		{
-			if !Text.trim().is_empty()
-				&& Text != "undefined"
-				&& Text != "universal"
-			{
-				Description.TargetPlatform = Some(Text.to_string());
-			}
-		}
 	}
 
 	if let Some(Validations) = Fields.get("validations") {

@@ -34,7 +34,7 @@
 //!   is not implemented.
 //! - The `targetPlatform` field of an identifier object
 //!   (`properties.targetPlatform` or a top-level `targetPlatform`) selects the
-//!   platform-specific asset through `Gallery::Download_With`; an absent
+//!   platform-specific asset through `Gallery::Download_With_Options`; an absent
 //!   value selects the host platform. The selected platform is passed to
 //!   `VSIXInstaller::InstallVSIX_WithPlatform` so the install directory and
 //!   returned description carry it.
@@ -267,7 +267,13 @@ pub async fn Fn(
 	.await
 	|> Context("extensions:install join error"))?;
 
-	let Outcome = M!(Joined |> Context("extensions:install failed"))?;
+	let mut Outcome = M!(Joined |> Context("extensions:install failed"))?;
+
+	// Overlay persisted metadata (pinned, preRelease, scopes, ...) so the
+	// returned envelope agrees with the next `extensions:getInstalled` read.
+	crate::ExtensionManagement::Enablement::Metadata::Apply(
+		&mut Outcome.Description,
+	);
 
 	// Update path: when the scanner already knows a different version of this
 	// identifier under the user extension root, remove that old directory

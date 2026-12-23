@@ -6,11 +6,18 @@
 //!   <SideCarIdentifier>) -> Result<Registration, String>`: records the
 //!   scheme → provider handle/capabilities entry in a process-global map,
 //!   replacing any previous entry for the same scheme or handle.
+//! - `RegisterWithExtension(<Scheme>, <Handle>, <Capabilities>,
+//!   <ReadOnlyMessage>, <SideCarIdentifier>, <ExtensionIdentifier>)`: same as
+//!   `Register` while also recording the contributing extension id when the
+//!   caller has one (the ext host's positional registration has none).
 //! - `UnregisterByHandle(<Handle>) -> Option<Registration>` and
 //!   `UnregisterByScheme(<Scheme>) -> Option<Registration>`: remove the entry
 //!   and its reverse handle mapping.
 //! - `Lookup(<Scheme>) -> Option<Registration>`: returns the registration for
 //!   a URI scheme.
+//! - `Clear()`: removes every registration; called by the Cocoon lifecycle
+//!   (`LaunchAndManageCocoonSideCar` before spawning a fresh host and
+//!   `HardKillCocoon` when the host is killed) and by tests.
 //! - `SchemeOf(<Text>) -> Option<String>`: extracts a non-`file` URI scheme
 //!   from a path or URI string; returns `None` for bare paths, Windows drive
 //!   paths (`C:\...`), and `file:` URIs.
@@ -21,6 +28,11 @@
 //! - `NumberAt(<Params>, <Key>, <Index>) -> Option<u64>`: reads a handle or
 //!   capability count from an object field or positional argument, accepting
 //!   a number, a numeric string, or a `{ "value": ... }` wrapper.
+//! - `RegisterFromParams(<Params>) -> Result<Registration, String>` and
+//!   `UnregisterFromParams(<Params>) -> Option<Registration>`: convenience
+//!   adapters for the legacy `register_file_system_provider` /
+//!   `unregister_file_system_provider` notification payloads
+//!   (`{scheme, handle, capabilities, readOnlyMessage, sidecar}`).
 //! - `MUST` normalize schemes to lowercase so URI scheme comparisons are
 //!   stable (mechanism: `to_ascii_lowercase`).
 //! - Refuses an empty or invalid scheme, the reserved `file` scheme, and a
@@ -29,14 +41,20 @@
 //! ## Limits
 //!
 //! - The registry is in-memory and process-global: it is not persisted to
-//!   `ApplicationState` or disk, so a Mountain restart or extension-host
-//!   reload clears it until the next `registerFileSystemProvider` arrives.
+//!   `ApplicationState` or disk. It is cleared on every Cocoon launch (restart
+//!   or reload) and on hard kill, so a new extension host starts empty until
+//!   the next `registerFileSystemProvider` arrives.
 //! - Capability bits are stored but only `Readonly`, `FileFolderCopy` and
 //!   `PathCaseSensitive` are consulted by the bridge; the remaining VS Code
 //!   flags (`Trash`, `FileOpenReadWriteClose`, atomic flags) are passed through
 //!   as recorded but not enforced.
 //! - A registration is keyed by scheme, not by authority: two providers for
 //!   the same scheme (one per remote authority) cannot coexist.
+//! - A raw URI object's `path`/`query`/`fragment` are forwarded verbatim
+//!   (VS Code `URIComponents` are already decoded); only string URIs are
+//!   parsed and percent-decoded.
+//! - A relative local path containing a colon (`foo:bar`) is treated as a URI
+//!   with scheme `foo`; absolute paths and Windows drive paths are not.
 //!
 //! Because: the generic-request handlers that forward `workspace.fs` calls do
 //! not receive a `MountainEnvironment`, so the scheme table is shared process
@@ -95,6 +113,10 @@ pub struct Registration {
 
 	/// Optional `IMarkdownString` explaining why the provider is read-only.
 	pub ReadOnlyMessage:Option<Value>,
+
+	/// Optional contributing extension identifier (from an object payload's
+	/// `extensionId` / `extension_id`, when present).
+	pub ExtensionIdentifier:Option<Value>,
 }
 
 impl Registration {
@@ -190,9 +212,8 @@ pub fn UnsupportedSchemeMessage(Scheme:&str) -> String {
 ///
 /// # Errors
 ///
-/// Returns `Err` when `Scheme` is empty/invalid, is the reserved `file` scheme,
-/// or when `Handle` is absent (callers pass `u64`; a missing handle is rejected
-/// by the request parser before this call).
+/// Returns `Err` when `Scheme` is empty/invalid or is the reserved `file`
+/// scheme.
 pub fn Register(
 	Scheme:&str,
 
@@ -203,6 +224,36 @@ pub fn Register(
 	ReadOnlyMessage:Option<Value>,
 
 	SideCarIdentifier:&str,
+) -> Result<Registration,String> {
+	RegisterWithExtension(
+		Scheme,
+		Handle,
+		Capabilities,
+		ReadOnlyMessage,
+		SideCarIdentifier,
+		None,
+	)
+}
+
+/// Registers or replaces a provider for `Scheme`, recording the contributing
+/// extension identifier when known.
+///
+/// # Errors
+///
+/// Returns `Err` when `Scheme` is empty/invalid or is the reserved `file`
+/// scheme.
+pub fn RegisterWithExtension(
+	Scheme:&str,
+
+	Handle:u64,
+
+	Capabilities:u64,
+
+	ReadOnlyMessage:Option<Value>,
+
+	SideCarIdentifier:&str,
+
+	ExtensionIdentifier:Option<Value>,
 ) -> Result<Registration,String> {
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
@@ -231,11 +282,13 @@ pub fn Register(
 		false => SideCarIdentifier.trim().to_string(),
 	};
 
-	let Registration = Registration {
+	let Entry = Registration {
 		Capabilities,
 
 		CaseSensitive:Capabilities & CapabilityPathCaseSensitive
 			== CapabilityPathCaseSensitive,
+
+		ExtensionIdentifier,
 
 		Handle,
 
@@ -253,9 +306,12 @@ pub fn Register(
 
 		// Drop a stale handle mapping from a previous registration of this
 		// scheme.
-		if let Some(Previous) = Guard.ByScheme.get(&Normalized) {
-			if Previous.Handle != Handle {
-				Guard.ByHandle.remove(&Previous.Handle);
+		let PreviousHandle =
+			Guard.ByScheme.get(&Normalized).map(|Previous| Previous.Handle);
+
+		if let Some(PreviousHandle) = PreviousHandle {
+			if PreviousHandle != Handle {
+				Guard.ByHandle.remove(&PreviousHandle);
 			}
 		}
 
@@ -268,18 +324,18 @@ pub fn Register(
 
 		Guard.ByHandle.insert(Handle, Normalized.clone());
 
-		Guard.ByScheme.insert(Normalized, Registration.clone());
+		Guard.ByScheme.insert(Normalized, Entry.clone());
 	}
 
 	dev_log!(
 		"provider-register",
 		"[FileSystemProvider] registered scheme='{}' handle={} capabilities={}",
-		Registration.Scheme,
-		Registration.Handle,
-		Registration.Capabilities
+		Entry.Scheme,
+		Entry.Handle,
+		Entry.Capabilities
 	);
 
-	Ok(Registration)
+	Ok(Entry)
 }
 
 /// Removes the provider registered under `Handle`.
@@ -348,6 +404,15 @@ pub fn Snapshot() -> Vec<Registration> {
 	Registry.read().ByScheme.values().cloned().collect()
 }
 
+/// Removes every registration.
+pub fn Clear() {
+	let mut Guard = Registry.write();
+
+	Guard.ByScheme.clear();
+
+	Guard.ByHandle.clear();
+}
+
 /// Extracts a numeric field from an object or positional parameter.
 pub fn NumberAt(Params:&Value, Key:&str, Index:usize) -> Option<u64> {
 	let Raw = match Params {
@@ -359,6 +424,98 @@ pub fn NumberAt(Params:&Value, Key:&str, Index:usize) -> Option<u64> {
 	}?;
 
 	NumberValue(Raw)
+}
+
+/// Reads a string field from an object parameter, unwrapping `{ "value": ... }`.
+fn TextField(Params:&Value, Key:&str) -> Option<String> {
+	let Value::Object(Map) = Params else {
+		return None;
+	};
+
+	match Map.get(Key)? {
+		Value::String(Text) => Some(Text.clone()),
+
+		Value::Object(Inner) => {
+			Inner.get("value").and_then(Value::as_str).map(str::to_string)
+		},
+
+		_ => None,
+	}
+}
+
+/// Registers a provider from a legacy notification payload object.
+///
+/// # Errors
+///
+/// Returns `Err` when the payload lacks a valid `handle`/`scheme` or the
+/// registry rejects the scheme.
+pub fn RegisterFromParams(Params:&Value) -> Result<Registration, String> {
+	let Scheme = TextField(Params, "scheme")
+		.or_else(|| TextField(Params, "Scheme"))
+		.unwrap_or_default();
+
+	let Handle = NumberAt(Params, "handle", 0).ok_or_else(|| {
+		"register_file_system_provider: missing or invalid 'handle'"
+			.to_string()
+	})?;
+
+	let mut Capabilities = NumberAt(Params, "capabilities", 1)
+		.unwrap_or(CapabilityFileReadWrite);
+
+	if Params
+		.get("isReadonly")
+		.and_then(Value::as_bool)
+		.unwrap_or(false)
+	{
+		Capabilities |= CapabilityReadonly;
+	}
+
+	if Params
+		.get("isCaseSensitive")
+		.and_then(Value::as_bool)
+		.unwrap_or(false)
+	{
+		Capabilities |= CapabilityPathCaseSensitive;
+	}
+
+	let ReadOnlyMessage = Params
+		.get("readOnlyMessage")
+		.or_else(|| Params.get("readonlyMessage"))
+		.cloned();
+
+	let SideCar = TextField(Params, "sidecar")
+		.or_else(|| TextField(Params, "sidecarId"))
+		.unwrap_or_else(|| DefaultSideCarIdentifier.to_string());
+
+	let ExtensionIdentifier = Params
+		.get("extensionId")
+		.or_else(|| Params.get("extension_id"))
+		.cloned();
+
+	RegisterWithExtension(
+		&Scheme,
+		Handle,
+		Capabilities,
+		ReadOnlyMessage,
+		&SideCar,
+		ExtensionIdentifier,
+	)
+}
+
+/// Removes a provider from a legacy notification payload object, by `handle`
+/// when present or by `scheme` otherwise.
+pub fn UnregisterFromParams(Params:&Value) -> Option<Registration> {
+	if let Some(Handle) = NumberAt(Params, "handle", 0) {
+		return UnregisterByHandle(Handle);
+	}
+
+	match TextField(Params, "scheme") {
+		Some(Scheme) if !Scheme.trim().is_empty() => {
+			UnregisterByScheme(&Scheme)
+		},
+
+		_ => None,
+	}
 }
 
 /// Reads a number, numeric string, or `{ "value": ... }` wrapper as `u64`.
@@ -401,7 +558,21 @@ pub fn Components(Text:&str) -> Value {
 
 	match url::Url::parse(Trimmed) {
 		Ok(Parsed) => {
-			let mut Authority = Parsed.host_str().unwrap_or("").to_string();
+			let mut Authority = String::new();
+
+			if !Parsed.username().is_empty() {
+				Authority.push_str(Parsed.username());
+
+				if let Some(Password) = Parsed.password() {
+					Authority.push(':');
+
+					Authority.push_str(Password);
+				}
+
+				Authority.push('@');
+			}
+
+			Authority.push_str(Parsed.host_str().unwrap_or(""));
 
 			if let Some(Port) = Parsed.port() {
 				Authority.push(':');
@@ -504,8 +675,8 @@ fn FindUriObject(Raw:&Value) -> Option<Value> {
 /// Builds URI components for a request argument, preferring a raw URI object
 /// in `Raw` and falling back to parsing `FallbackText`.
 pub fn ResourceFrom(Raw:Option<&Value>, FallbackText:&str) -> Value {
-	if let Some(Value) = Raw {
-		if let Some(Found) = FindUriObject(Value) {
+	if let Some(RawValue) = Raw {
+		if let Some(Found) = FindUriObject(RawValue) {
 			return Found;
 		}
 	}

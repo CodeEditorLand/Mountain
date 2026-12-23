@@ -19,6 +19,11 @@
 //!   `Override::Surfaces::SURFACES` first under `Water_Override`). `Native` and
 //!   `Handle` dispatch through `Generated::Index::Contract::Registry::{Native,
 //!   Handle}`.
+//! - `ProvideRawValue(<Environment>, <ProviderType>, <DocumentURI>,
+//!   <Parameters>) -> Result<Option<Value>, Error_Common::Enum>`: resolves the
+//!   matching provider and returns its raw sidecar reply without DTO
+//!   deserialisation, for callers whose reply carries extension-host wire
+//!   shapes (`$mid` URI components, compressed suggestion arrays).
 //! - Under `Water_Override`, a row whose `Provider` is `"Relay"` dispatches
 //!   through `crate::Relay::Handle(Surface, Args)` and falls back to
 //!   `Err("Relay:<Surface>")` when no relay route handles the surface.
@@ -195,7 +200,7 @@ pub fn ResolveNative(
 /// otherwise inferred from the URI extension, defaulting to `plaintext`.
 /// Returns `Ok(None)` when no provider matches; the function has no error
 /// path today.
-pub(super) async fn GetMatchingProvider(
+pub(crate) async fn GetMatchingProvider(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:&Url,
@@ -297,4 +302,34 @@ pub(super) async fn GetMatchingProvider(
 	);
 
 	Ok(None)
+}
+
+/// Forwards one provider request and returns the raw sidecar reply.
+///
+/// The Wind IPC language-feature bridge uses this for provider kinds whose
+/// extension-host reply is not shaped like the typed `Common::LanguageFeature`
+/// DTOs: URI fields arrive as `$mid` URI components and completion results
+/// arrive as the compressed suggest DTO. The raw reply is returned unchanged
+/// so the renderer can revive URIs and inflate suggestions.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as
+/// `Error_Common::Enum`.
+pub(crate) async fn ProvideRawValue(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Provider:ProviderType::Enum,
+
+	DocumentURI:&Url,
+
+	Parameters:Vec<serde_json::Value>,
+) -> Result<Option<serde_json::Value>, Error_Common::Enum> {
+	super::FeatureMethods::Forward::Request(
+		Environment,
+		Provider,
+		DocumentURI,
+		Parameters,
+	)
+	.await
 }

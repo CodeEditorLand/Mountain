@@ -4,8 +4,11 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: finds the matching `CallHierarchy` provider and
-//!   invokes `$prepareCallHierarchyItems` via `InvokeProviderMethod::Fn` with
-//!   `[handle, tagged URI, {"Character": column, "Line": line}]`.
+//!   invokes the exact `ExtHostLanguageFeaturesShape` method
+//!   `$prepareCallHierarchy` via `InvokeProviderMethod::Fn` with `[handle,
+//!   tagged URI, one-based position]`.
+//! - `MUST` send the position as the one-based `{lineNumber, column}` extHost
+//!   wire shape (`Wire::Position`), not the zero-based `Position::Struct`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -25,7 +28,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 /// Prepares the call-hierarchy root item at the given position through
-/// `$prepareCallHierarchyItems`.
+/// `$prepareCallHierarchy`.
 ///
 /// # Errors
 ///
@@ -41,10 +44,10 @@ pub(crate) async fn Fn(
 		Environment,
 		ProviderType::Enum::CallHierarchy,
 		&document_uri,
-		"$prepareCallHierarchyItems",
+		"$prepareCallHierarchy",
 		vec![
 			json!({ "$mid": 1, "external": document_uri.to_string() }),
-			json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber }),
+			super::Wire::Position(&position_dto),
 		],
 	)
 	.await

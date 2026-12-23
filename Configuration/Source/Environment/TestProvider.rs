@@ -13,8 +13,12 @@
 //!   looks up the controller, mints a UUID run id, records a `Queued` run,
 //!   emits `TestRunStarted`, and either runs it through `RunProxiedTests` or
 //!   marks it `Skipped` when no sidecar is attached.
-//! - `RunProxiedTests`: marks the run `Running`, reverse-calls Cocoon
-//!   `ExtHostTesting$runTests` with a 300 s timeout, stores the parsed
+//! - `RunProxiedTests`: marks the run `Running`, resolves the ext-host run
+//!   profile (from `profileId` on the request or the first profile published
+//!   for the controller in `ApplicationState.Feature.MainThread.Testing`),
+//!   reverse-calls Cocoon `ExtHostTesting$runControllerTests` with
+//!   `{ ControllerIdentifier, ProfileIdentifier, RunIdentifier,
+//!   TestRunRequest }` and a 300 s timeout, stores the parsed
 //!   `Vec<TestResult>`, computes the final status and emits
 //!   `TestRunStatusChanged`.
 //! - `CalculateRunStatus`: empty results -> `Passed`; any `Errored` ->
@@ -33,6 +37,10 @@
 //! - `RegisterTestController` always assigns `cocoon-main` as the sidecar.
 //! - Result-parse failures and status-update failures inside `RunProxiedTests`
 //!   are logged and swallowed; only the proxy failure returns `Err`.
+//! - The ext host's `$runControllerTests` returns only per-request error
+//!   envelopes, not per-test outcomes; detailed results stream through
+//!   `MainThreadTesting` (`applyTestRunUpdates` / `finishedExtensionTestRun`)
+//!   and are not copied into this run's `Results`.
 
 /// Test controller registration - stores identifier, label, owning sidecar,
 /// and active state in `ApplicationState`.
@@ -209,6 +217,7 @@ impl Testing::Trait for MountainEnvironment {
 				Self::RunProxiedTests(
 					self,
 					SideCarIdentifier,
+					&ControllerIdentifier,
 					&RunIdentifier,
 					TestRunRequest,
 				)
@@ -248,6 +257,8 @@ impl MountainEnvironment {
 
 		SideCarIdentifier:&str,
 
+		ControllerIdentifier:&str,
+
 		RunIdentifier:&str,
 
 		TestRunRequest:Value,
@@ -272,12 +283,42 @@ impl MountainEnvironment {
 			.inner()
 			.clone();
 
-		let RPCParams = json!({ "RunIdentifier": RunIdentifier, "TestRunRequest": TestRunRequest });
+		// Resolve the vanilla ext-host profile id. The ext host keys run
+		// profiles by `controllerId/profileId`; Mountain mirrors the published
+		// profiles in `MainThread.Testing.Profiles`.
+		let ProfileIdentifier = TestRunRequest
+			.get("profileId")
+			.or_else(|| TestRunRequest.get("profileID"))
+			.or_else(|| TestRunRequest.get("profile"))
+			.and_then(Value::as_str)
+			.map(str::to_string)
+			.or_else(|| {
+				let Prefix = format!("{}/", ControllerIdentifier);
+
+				self.ApplicationState
+					.Feature
+					.MainThread
+					.Testing
+					.Profiles
+					.Keys()
+					.into_iter()
+					.find_map(|Key| {
+						Key.strip_prefix(&Prefix).map(str::to_string)
+					})
+			})
+			.unwrap_or_default();
+
+		let RPCParams = json!({
+			"ControllerIdentifier": ControllerIdentifier,
+			"ProfileIdentifier": ProfileIdentifier,
+			"RunIdentifier": RunIdentifier,
+			"TestRunRequest": TestRunRequest,
+		});
 
 		match ProxyCocoon(
 			&run_time,
 			Target::Enum::ExtHostTesting,
-			"runTests",
+			"runControllerTests",
 			RPCParams,
 			300000,
 		)

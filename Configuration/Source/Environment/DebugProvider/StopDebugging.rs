@@ -4,15 +4,21 @@
 //!
 //! - `Fn(<Environment>, <SessionID>) -> Result<(), Error_Common::Enum>`: sends
 //!   a graceful DAP `disconnect` frame when the session has a live stdin
-//!   sender, unregisters the session (closing its stdin pipe), notifies Cocoon
-//!   `$onDidTerminateDebugSession` and emits `sky://debug/sessionEnd`.
+//!   sender, stops any ext-host inline adapter through
+//!   `ExtHostDebugService.$stopDASession(handle)`, unregisters the session
+//!   (closing its stdin pipe), notifies Cocoon
+//!   `ExtHostDebugService.$acceptDebugSessionTerminated(sessionDto)` on the
+//!   owning sidecar (default `cocoon-main`) and emits
+//!   `sky://debug/sessionEnd`.
 //! - `MUST` tolerate unknown sessions and serialize/send/notify failures and
 //!   always return `Ok(())`.
 //!
 //! ## Limits
 //!
 //! - Always returns `Ok(())`: failures are logged, not reported to the caller.
-//! - Notifies `cocoon-main` directly rather than the session's owning sidecar.
+//! - The termination DTO carries only `{ id, type }` because `DebugState` does
+//!   not retain the resolved configuration; the ext host reuses its cached
+//!   session for a known id.
 
 use std::sync::Arc;
 
@@ -45,8 +51,10 @@ pub(crate) async fn Fn(
 	// pending state and let the debuggee detach cleanly. Failures
 	// are logged-and-tolerated; the unregister below force-closes
 	// the stdin pipe regardless.
-	match Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID)
-	{
+	let SessionEntry =
+		Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID);
+
+	match SessionEntry.as_ref() {
 		Some(Entry) => {
 			match Entry.StdinSender.as_ref() {
 				Some(Sender) => {
@@ -89,11 +97,72 @@ pub(crate) async fn Fn(
 	// stdin writer task will see the channel close on its next `recv`
 	// and shut the adapter's stdin, which most adapters interpret
 	// as a graceful disconnect.
+	if let Some(AdapterHandle) = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.GetDebugAdapterHandle(&SessionID)
+	{
+		let TargetSidecar = SessionEntry
+			.as_ref()
+			.map(|Entry| Entry.SideCarIdentifier.clone())
+			.unwrap_or_else(|| "cocoon-main".to_string());
+
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		let StopMethod = format!(
+			"{}$stopDASession",
+			Target::Enum::ExtHostDebugService.GetTargetPrefix()
+		);
+
+		match IPCProvider
+			.SendRequestToSideCar(
+				TargetSidecar,
+				StopMethod,
+				json!([AdapterHandle]),
+				5000,
+			)
+			.await
+		{
+			Ok(_) => {},
+
+			Err(Error) => {
+				dev_log!(
+					"exthost",
+					"warn: [DebugProvider] $stopDASession failed for session \
+					 '{}': {:?}",
+					SessionID,
+					Error
+				);
+			},
+		}
+
+		let _ = Environment
+			.ApplicationState
+			.Feature
+			.Debug
+			.UnregisterDebugAdapterHandle(&SessionID);
+	}
+
 	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Debug
 		.UnregisterDebugSession(&SessionID);
+
+	let TerminationSidecar = SessionEntry
+		.as_ref()
+		.map(|Entry| Entry.SideCarIdentifier.clone())
+		.unwrap_or_else(|| "cocoon-main".to_string());
+
+	let TerminationDto = match SessionEntry.as_ref() {
+		Some(Entry) => json!({
+			"id": SessionID.clone(),
+			"type": Entry.DebugType.clone(),
+		}),
+
+		None => json!({ "id": SessionID.clone() }),
+	};
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
@@ -101,12 +170,12 @@ pub(crate) async fn Fn(
 		Eliminated
 	}
 	.SendNotificationToSideCar(
-		"cocoon-main".to_string(),
+		TerminationSidecar,
 		format!(
-			"{}$onDidTerminateDebugSession",
-			Target::Enum::ExtHostDebug.GetTargetPrefix()
+			"{}$acceptDebugSessionTerminated",
+			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		),
-		json!([{ "id": SessionID.clone() }]),
+		json!([TerminationDto]),
 	)
 	.await
 	{

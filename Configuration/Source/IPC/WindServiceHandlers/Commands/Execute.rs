@@ -6,9 +6,9 @@
 //!   Result<Value, String>`: delegates the command id to the
 //!   `VSCodeAPI/commands/executeCommand` tile
 //!   (`VSCodeAPI::commands::executeCommand::Resolve(&args_json)`), executes it
-//!   with slot 1 as its argument, emits `sky://commands/executed` to the
-//!   renderer, notifies Cocoon `$acceptCommandExecuted`, and returns the
-//!   command result.
+//!   with every post-id argument as its argument array, emits
+//!   `sky://commands/executed` to the renderer, notifies Cocoon
+//!   `$acceptCommandExecuted`, and returns the command result.
 //! - `MUST` emit and notify after a successful execution with `{ "arguments":
 //!   <remaining args>, "command": <id> }` (mechanism: `?` early return on
 //!   execution error).
@@ -21,8 +21,10 @@
 //! ## Limits
 //!
 //! - Does not surface emit or Cocoon notification failures; both are ignored.
-//! - Does not pass more than the first argument to `ExecuteCommand`; all
-//!   remaining arguments are still forwarded in the event payload.
+//! - Passes the post-id arguments as one JSON array (`Value::Array`); a
+//!   single-argument call therefore reaches `ExecuteCommand` as a one-element
+//!   array rather than the bare value. Callers that need the positional
+//!   scalar shape use the MainThread positional form.
 
 use std::sync::Arc;
 
@@ -76,7 +78,10 @@ pub async fn Fn(
 
 	let CommandArgs:Vec<Value> = Arguments.into_iter().skip(1).collect();
 
-	let Argument = M!(CommandArgs |> First |> Clone |> Default);
+	// Forward every post-id argument as one positional array. The provider
+	// (and the native handler contracts) understand the array shape, so
+	// multi-argument calls such as `setContext` keep their full argument list.
+	let Argument = Value::Array(CommandArgs.clone());
 
 	dev_log!("ipc", "commands:execute id={}", CommandID);
 

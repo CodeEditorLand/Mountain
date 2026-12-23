@@ -10,6 +10,9 @@
 //!   task.
 //! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
 //!   a successful spawn.
+//! - `MUST` clear the extension file-system provider registry
+//!   (`Environment::FileSystemProvider::Registry::Clear`) before spawning so a
+//!   restarted or reloaded extension host starts with no stale scheme entries.
 //! - Spawns a detached task that calls
 //!   `Vine::Client::ConnectToSideCar::Fn("cocoon-main",
 //!   "http://127.0.0.1:<CocoonGRPCPort>")`, letting the Vine client own the
@@ -54,6 +57,17 @@ pub(crate) async fn Fn(
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
+
+	// A fresh extension host starts with no providers registered: drop every
+	// scheme recorded by the previous Cocoon instance so a stale provider
+	// handle is never called after a restart/reload.
+	crate::Environment::FileSystemProvider::Registry::Clear();
+
+	dev_log!(
+		"cocoon",
+		"[CocoonManagement] Cleared extension file-system provider registry \
+		 for fresh Cocoon"
+	);
 
 	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
 	// its child, leaving the stale node process holding the gRPC port. Probe

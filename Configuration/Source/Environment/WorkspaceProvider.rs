@@ -37,6 +37,12 @@
 //!   `FileSystem::Watcher::Trait::RegisterWatcher`, and
 //!   `UpdateWorkspaceFolders` replaces a folder range through
 //!   `WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify`.
+//! - `RegisterFileSystemProvider` delegates to
+//!   `FileSystem::Provider::Trait::RegisterFileSystemProvider`, which records
+//!   the scheme → handle/capabilities entry in
+//!   `Environment::FileSystemProvider::Registry`; the workspace trait has no
+//!   unregister counterpart (`UnregisterFileSystemProvider` lives on
+//!   `FileSystem::Provider::Trait`).
 //!
 //! ## Limits
 //!
@@ -55,8 +61,10 @@
 //! - `ApplyWorkSpaceEdit` reports per-URI disk failures through `Ok(false)`
 //!   rather than an `Err`.
 //! - `IsResourceTrusted` is workspace-level, not per-resource; tunnel methods
-//!   and the provider-registration family keep the trait's honest
-//!   `NotImplemented` defaults.
+//!   and the remaining provider-registration family (text-document content,
+//!   task, notebook serializer, search, tunnel, timeline and related
+//!   providers) keep the trait's honest `NotImplemented` defaults. Only
+//!   `RegisterFileSystemProvider` is wired.
 //! - `CreateFileSystemWatcher` ignores the per-kind ignore flags and always
 //!   registers a recursive watcher; its numeric handle is allocated from the
 //!   provider-handle counter.
@@ -1241,6 +1249,31 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		.await?;
 
 		Ok(ID)
+	}
+
+	/// Registers a file-system provider for `Scheme` by delegating to the
+	/// `FileSystem::Provider::Trait` implementation, which records the
+	/// scheme → handle/capabilities entry in
+	/// `Environment::FileSystemProvider::Registry`.
+	async fn RegisterFileSystemProvider(
+		&self,
+
+		Scheme:String,
+
+		ProviderHandle:u32,
+
+		SideCarIdentifier:String,
+
+		Options:Option<Value>,
+	) -> Result<(), Error_Common::Enum> {
+		Common::FileSystem::Provider::Trait::RegisterFileSystemProvider(
+			self,
+			Scheme,
+			ProviderHandle,
+			SideCarIdentifier,
+			Options,
+		)
+		.await
 	}
 
 	/// Replaces the `[Start, Start + DeleteCount)` folder range with `Added`

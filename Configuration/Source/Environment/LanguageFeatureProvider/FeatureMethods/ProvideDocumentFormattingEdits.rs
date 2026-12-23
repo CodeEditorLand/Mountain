@@ -5,8 +5,9 @@
 //! - `Fn(<Environment>, <DocumentURI>, <Options>) ->
 //!   Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum>`: finds the
 //!   matching `DocumentFormatting` provider and invokes `InvokeProvider::Fn`
-//!   with `[handle, tagged URI, options]`, then deserialises a non-null reply
-//!   into `Vec<TextEdit::Struct>`.
+//!   with `[handle, tagged URI, options]`, then maps a non-null extHost
+//!   TextEdit DTO reply (`range` plus `text`/`newText`) into
+//!   `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`
@@ -57,12 +58,11 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	};
 
-	serde_json::from_value(response).map_err(|error| {
+	super::Wire::TextEdits(&response).ok_or_else(|| {
 		Error_Common::Enum::SerializationError {
-			Description:format!(
-				"Failed to deserialize Vec<TextEdit::Struct>: {}",
-				error
-			),
+			Description:"Failed to map extHost TextEdit DTOs into \
+			 Vec<TextEdit::Struct>"
+				.to_string(),
 		}
 	})
 }

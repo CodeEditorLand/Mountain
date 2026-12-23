@@ -74,7 +74,7 @@ mod Registration;
 pub mod ProviderLookup;
 
 /// Dispatches each LSP feature method to its child module.
-mod FeatureMethods;
+pub(crate) mod FeatureMethods;
 
 impl MountainEnvironment {
 	/// Runs `Future` with `RequestIdentifier` bound as the current provider

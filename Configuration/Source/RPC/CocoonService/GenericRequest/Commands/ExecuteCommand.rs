@@ -10,16 +10,15 @@
 //! - `MUST` wrap the command's return value as `{ "result": <value> }` for the
 //!   object shape, and return the value unchanged for the MainThread positional
 //!   shape `[id, args, retry]` (mechanism: `match`).
-//! - `MUST` pass the whole positional argument array for the MainThread shape
-//!   and only the first object `arguments` element for the legacy shape
-//!   (mechanism: `match`).
+//! - `MUST` pass the whole extracted `args` value for both the MainThread
+//!   positional shape and the legacy object shape (mechanism: `match`); an
+//!   array is passed through unchanged so multi-argument calls keep every
+//!   argument.
 //! - Refuses a command failure: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and the error text (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - For the object shape only the first element of `arguments` is passed; the
-//!   rest are ignored.
 //! - A missing `commandId` defaults to `""` (tile `Resolve` returns the empty
 //!   string for an absent/non-string id).
 
@@ -55,19 +54,12 @@ pub async fn Fn(
 	let CommandID =
 		Parsed.get("command").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Argument = match MainThreadShape {
-		true => Parsed.get("args").cloned().unwrap_or(Value::Null),
-
-		false => {
-			Parsed
-				.get("args")
-				.cloned()
-				.and_then(|Each| {
-					Each.as_array().and_then(|Items| Items.first().cloned())
-				})
-				.unwrap_or(Value::Null)
-		},
-	};
+	// The tile normalizes both shapes to `args`: for the MainThread positional
+	// form it is the full second element (the argument array), and for the
+	// legacy object form it is the whole `arguments` value. Forward it
+	// unchanged; taking only the first element here truncated multi-argument
+	// calls such as `setContext`.
+	let Argument = Parsed.get("args").cloned().unwrap_or(Value::Null);
 
 	match Environment.ExecuteCommand(CommandID, Argument).await {
 		Ok(V) => {

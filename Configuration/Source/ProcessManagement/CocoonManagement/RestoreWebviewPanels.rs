@@ -3,9 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(SideCarID: &str, Environment: &Arc<MountainEnvironment>)`: reads the
-//!   `__webview_panel_state__` array from global storage, sends
-//!   `ExtHostWebviewPanels$deserializeWebviewPanel` for each entry with a
-//!   non-empty `viewType` (5 s timeout), then clears the key.
+//!   `__webview_panel_state__` array from global storage, sends the vanilla
+//!   `webview.deserialize` request with `{ handle, viewType, initData:
+//!   { active, panelOptions, state, title, webviewOptions }, position }` for
+//!   each entry with a non-empty `viewType` (5 s timeout), then clears the
+//!   key. A fresh UUID is minted for `handle` and `initData.state` carries
+//!   the persisted panel state.
 //! - Refuses entries without `viewType` by skipping them (mechanism: empty
 //!   check / `continue`); per-panel failures are logged (mechanism: `match`);
 //!   read failures and missing/non-array storage do nothing (mechanism:
@@ -54,15 +57,23 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 						let State = M!(Entry |> Key("state") |> Clone |> Null);
 
+						let RequestPayload = serde_json::json!({
+							"handle": uuid::Uuid::new_v4().to_string(),
+							"initData": {
+								"active": false,
+								"panelOptions": {},
+								"state": State,
+								"title": "",
+								"webviewOptions": {},
+							},
+							"position": 0,
+							"viewType": ViewType,
+						});
+
 						match crate::Vine::Client::SendRequest::Fn(
 							SideCarID,
-							"ExtHostWebviewPanels$deserializeWebviewPanel"
-								.to_string(),
-							serde_json::json!([
-								ViewType,
-								serde_json::Value::Null,
-								State
-							]),
+							"webview.deserialize".to_string(),
+							RequestPayload,
 							5_000,
 						)
 						.await

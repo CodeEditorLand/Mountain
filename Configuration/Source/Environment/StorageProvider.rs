@@ -9,12 +9,15 @@
 //! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(),
 //!   Error_Common::Enum>`: validates the key (non-empty, at most 1024 bytes)
 //!   and the encoded value (at most 10 MB), updates the map, queues a debounced
-//!   write, and emits `sky://storage/changed` with `{ scope, key, deleted }`.
+//!   write, and emits `sky://storage/changed` with `{ scope, key, deleted,
+//!   value }`; `value` is the unsealed value for an update and `null` for a
+//!   delete.
 //! - `GetAllStorage(<IsGlobal>) -> Result<Value, Error_Common::Enum>` /
 //!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Error_Common::Enum>`:
 //!   read or replace the whole map (opening sealed values on read and sealing
 //!   sensitive values on write); `SetAllStorage` queues a debounced write and
-//!   emits `sky://storage/changed` with `key: null, deleted: false`.
+//!   emits `sky://storage/changed` with `key: null, deleted: false, value:
+//!   null`.
 //! - `FlushPendingWrites(<GlobalPath>, <WorkspacePath>, <GlobalData>,
 //!   <WorkspaceData>)`: writes each supplied non-empty map to disk immediately.
 //! - `MUST` enforce a 64 MB encoded-size quota per scope on
@@ -238,14 +241,15 @@ fn TotalEncodedBytes(Map:&BBTreeMap<String, Value>) -> usize {
 	Total
 }
 
-/// Seals a value for a sensitive key into a `{ "$land.encrypted": <base64> }`
-/// envelope. Non-sensitive keys and sealing failures keep the plain value.
-async fn SealStorageValue(Key:&str, Value:Value) -> Value {
+/// Seals a borrowed value for a sensitive key into a
+/// `{ "$land.encrypted": <base64> }` envelope. Non-sensitive keys and sealing
+/// failures keep the plain value.
+async fn SealStorageValueRef(Key:&str, Value:&Value) -> Value {
 	if !IsSensitiveKey(Key) {
-		return Value;
+		return Value.clone();
 	}
 
-	let Plaintext = match serde_json::to_string(&Value) {
+	let Plaintext = match serde_json::to_string(Value) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -257,7 +261,7 @@ async fn SealStorageValue(Key:&str, Value:Value) -> Value {
 				Error
 			);
 
-			return Value;
+			return Value.clone();
 		},
 	};
 
@@ -279,7 +283,7 @@ async fn SealStorageValue(Key:&str, Value:Value) -> Value {
 					Value::Object(Envelope)
 				},
 
-				_ => Value,
+				_ => Value.clone(),
 			}
 		},
 
@@ -292,9 +296,15 @@ async fn SealStorageValue(Key:&str, Value:Value) -> Value {
 				Error
 			);
 
-			Value
+			Value.clone()
 		},
 	}
+}
+
+/// Seals an owned value for a sensitive key; wrapper around
+/// `SealStorageValueRef` for callers that already own the value.
+async fn SealStorageValue(Key:&str, Value:Value) -> Value {
+	SealStorageValueRef(Key, &Value).await
 }
 
 /// Opens a sealed value envelope for a sensitive key, returning the plain JSON
@@ -498,7 +508,10 @@ pub async fn FlushPendingWrites(
 // (batch + rollback), sync via Air.
 
 /// Emits `sky://storage/changed` so the shell and the workbench can observe
-/// storage mutations. Emission failures are logged and never fail the write.
+/// storage mutations. The payload always carries `scope`, `key`, `deleted`
+/// and `value`; `value` is the unsealed value for a non-delete key update and
+/// `null` for a delete or a whole-map replacement. Emission failures are
+/// logged and never fail the write.
 fn EmitStorageChanged(
 	env:&MountainEnvironment,
 
@@ -507,8 +520,19 @@ fn EmitStorageChanged(
 	Key:Option<&str>,
 
 	Deleted:bool,
+
+	ChangedValue:Option<&Value>,
 ) {
-	let Payload = json!({ "deleted": Deleted, "key": Key, "scope": (if IsGlobalScope { "global" } else { "workspace" }) });
+	let Payload = json!({
+		"deleted": Deleted,
+		"key": Key,
+		"scope": (if IsGlobalScope { "global" } else { "workspace" }),
+		"value": (match Deleted {
+			true => Value::Null,
+
+			false => ChangedValue.cloned().unwrap_or(Value::Null),
+		}),
+	});
 
 	match env
 		.ApplicationHandle
@@ -675,9 +699,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		let ChangedKey = Key.clone();
 
 		// Seal sensitive values before they enter the map so the in-memory
-		// map and the persisted file hold the same at-rest form.
-		let StoredValue = match ValueToSet {
-			Some(Value) => Some(SealStorageValue(&Key, Value).await),
+		// map and the persisted file hold the same at-rest form. `ValueToSet`
+		// stays available so the change event can carry the unsealed value.
+		let StoredValue = match ValueToSet.as_ref() {
+			Some(Value) => Some(SealStorageValueRef(&Key, Value).await),
 
 			None => None,
 		};
@@ -744,6 +769,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			IsGlobalScope,
 			Some(ChangedKey.as_str()),
 			Deleted,
+			if Deleted { None } else { ValueToSet.as_ref() },
 		);
 
 		Ok(())
@@ -893,7 +919,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			None => {},
 		}
 
-		EmitStorageChanged(self, IsGlobalScope, None, false);
+		EmitStorageChanged(self, IsGlobalScope, None, false, None);
 
 		Ok(())
 	}

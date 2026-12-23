@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Acknowledge`, `AsExternalUri` and `DecorationsChanged`, one
+//! - Declares `Acknowledge`, `AsExternalUri`, `DecorationsChanged` and
+//!   `TaskProvider`, one
 //!   module per provider or MainThread boundary request that has no dedicated
 //!   Mountain provider registry yet.
 //!
@@ -22,3 +23,6 @@ pub mod AsExternalUri;
 
 /// Acknowledges a MainThread decoration change notification.
 pub mod DecorationsChanged;
+
+/// Stores and removes extHost task provider handles.
+pub mod TaskProvider;

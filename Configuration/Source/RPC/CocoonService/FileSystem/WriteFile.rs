@@ -5,6 +5,11 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: writes the
 //!   request `content` bytes to the request URI path with `tokio::fs::write`,
 //!   creating missing parent directories first.
+//! - A URI with a non-`file` scheme is forwarded to the extension-host
+//!   provider through `Bridge::WriteFile` with `{create: true, overwrite:
+//!   true}`; an unregistered scheme is refused with
+//!   `Status::invalid_argument` naming the scheme (mechanism:
+//!   `Registry::SchemeOf` + `match`).
 //! - `MUST` create non-empty parent directories before writing.
 //! - Refuses an absent, empty or pathless URI with `Status::invalid_argument`
 //!   (mechanism: `URIToPath` + `ok_or_else`).
@@ -16,10 +21,16 @@
 //! - Does not write atomically or `fsync`; a failed write can leave a partial
 //!   file.
 //! - Does not remove created parent directories when the write fails.
+//! - Provider-scheme writes ensure the parent directory through the bridge;
+//!   the local `file:` path keeps its `create_dir_all` pre-step.
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, WriteFileRequest};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Writes bytes to a file, creating missing parent directories.
 ///
@@ -32,6 +43,25 @@ pub async fn Fn(
 
 	Request:WriteFileRequest,
 ) -> Result<Response<Empty>, Status> {
+	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+
+	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
+		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+			Status::invalid_argument(format!("write_file: {}", Message))
+		})?;
+
+		Bridge::WriteFile(
+			&Registration,
+			Registry::Components(RawUri),
+			Request.content.clone(),
+			serde_json::json!({ "create": true, "overwrite": true }),
+		)
+		.await
+		.map_err(|Message| Status::internal(format!("write_file: {}", Message)))?;
+
+		return Ok(Response::new(Empty {}));
+	}
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("write_file: missing or empty URI"),
 	)?;

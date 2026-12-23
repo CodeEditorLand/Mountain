@@ -32,7 +32,24 @@
 //!   either shape and forward to the matching
 //!   `LanguageFeature::Registry::Trait` call (or, for `NewSymbolNames` and
 //!   `StructuralDiff`, the inherent `MountainEnvironment` helper), returning
-//!   the provider's JSON result (`null` when no provider answers).
+//!   the provider's JSON result (`null` when no provider answers). Position
+//!   input may be zero-based `{line, character}`/`_line`/`_character` or
+//!   one-based `{lineNumber, column}`; the effect always builds a zero-based
+//!   `Position::Struct` and the feature methods convert it to the one-based
+//!   extHost wire position before forwarding.
+//! - Hover, completion, location and formatting providers (`provideHover`,
+//!   `provideCompletionItems`, `provideDefinition`, `provideTypeDefinition`,
+//!   `provideImplementation`, `provideDeclaration`, `provideReferences`,
+//!   `provideDocumentFormattingEdits`, `provideDocumentRangeFormattingEdits`,
+//!   `provideOnTypeFormattingEdits`) MUST forward raw sidecar replies through
+//!   `ProviderLookup::ProvideRawValue`: the extHost returns the compressed
+//!   suggest DTO, `$mid` URI `LocationLink`/location shapes, TextEdit DTOs
+//!   keyed `text` and verbose-hover fields (not the typed Common DTOs).
+//! - Hierarchy traversal MUST preserve the provider `handle`, `sessionId`,
+//!   `itemId` and optional `uri` from either `[handle, sessionId, itemId,
+//!   token]`, `[handle, item]` or a named object into the item DTO so the
+//!   feature method can resolve the registration by handle and send `[handle,
+//!   sessionId, itemId]` (mechanism: `HierarchyItemOf`).
 //! - `provide*`/`prepare*` MUST bind the wire's cancellation token (the last
 //!   positional argument, or the named `token`/`cancellationToken`/`requestId`
 //!   field) as `MountainEnvironment::WithRequestIdentifier` around the effect
@@ -48,6 +65,9 @@
 //! - `provideNewSymbolNames` and `provideStructuralDiff` dispatch through
 //!   `MountainEnvironment`'s inherent helpers because `Registry::Trait` does
 //!   not declare those two provider kinds.
+//! - Does not forward the hover verbosity context or a semantic-token
+//!   `previousResultId`: `ProvideHover` has no context parameter and the
+//!   Cocoon reverse route supplies `undefined`/`0` for those arguments.
 //! - The `emit*` events and file-data resolvers have no Mountain backend and
 //!   return `null`.
 
@@ -61,13 +81,8 @@ use std::sync::Arc;
 
 use Common::LanguageFeature::{
 	DTO::{
-		CompletionContext,
-		CompletionList,
-		HoverResult,
-		Location,
 		Position,
 		ProviderType,
-		TextEdit,
 	},
 	Registry::Trait as _,
 };
@@ -78,6 +93,10 @@ use url::Url;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::{
+		FeatureMethods::Wire,
+		ProviderLookup::ProvideRawValue,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{ObjStr, ObjVal},
@@ -315,22 +334,118 @@ fn UrlOf(Value:&Value) -> Option<Url> {
 	}
 }
 
-/// Reads a `{ line, character }` (or `_line`/`_character`) value into the
-/// DTO position.
+/// Reads a `{ line, character }` (or `_line`/`_character`) zero-based value or
+/// a `{ lineNumber, column }` one-based value into the zero-based DTO
+/// position.
 fn PositionOf(Value:&Value) -> Position::Struct {
-	let Line = Value
-		.get("line")
-		.or_else(|| Value.get("_line"))
-		.and_then(Value::as_u64)
-		.unwrap_or(0) as u32;
+	let ZeroBased = Value.get("line").is_some()
+		|| Value.get("character").is_some()
+		|| Value.get("_line").is_some()
+		|| Value.get("_character").is_some()
+		|| Value.get("Line").is_some()
+		|| Value.get("Character").is_some();
 
-	let Character = Value
-		.get("character")
-		.or_else(|| Value.get("_character"))
-		.and_then(Value::as_u64)
-		.unwrap_or(0) as u32;
+	let (Line, Character) = match ZeroBased {
+		true => {
+			let Line = Value
+				.get("line")
+				.or_else(|| Value.get("_line"))
+				.or_else(|| Value.get("Line"))
+				.and_then(Value::as_u64)
+				.unwrap_or(0);
 
-	Position::Struct { Column:Character, LineNumber:Line }
+			let Character = Value
+				.get("character")
+				.or_else(|| Value.get("_character"))
+				.or_else(|| Value.get("Character"))
+				.and_then(Value::as_u64)
+				.unwrap_or(0);
+
+			(Line, Character)
+		},
+
+		false => {
+			let Line = Value
+				.get("lineNumber")
+				.and_then(Value::as_u64)
+				.unwrap_or(1);
+
+			let Column = Value
+				.get("column")
+				.and_then(Value::as_u64)
+				.unwrap_or(1);
+
+			(Line.saturating_sub(1), Column.saturating_sub(1))
+		},
+	};
+
+	Position::Struct {
+		Column:Character as u32,
+		LineNumber:Line as u32,
+	}
+}
+
+/// Builds the hierarchy item DTO from either the positional
+/// `[handle, sessionId, itemId, token]` / `[handle, item]` shape or a named
+/// object, preserving the provider handle and any `uri` for lookup.
+fn HierarchyItemOf(Parameters:&Value) -> Value {
+	let mut Item = serde_json::Map::new();
+
+	let Keys = [
+		"handle",
+		"sessionId",
+		"itemId",
+		"uri",
+		"resource",
+		"_sessionId",
+		"_itemId",
+	];
+
+	if let Some(Object) = Parameters.as_object() {
+		for Key in Keys {
+			if let Some(Value_) = Object.get(Key) {
+				Item.insert(Key.to_string(), Value_.clone());
+			}
+		}
+
+		if let Some(Inner) = Object.get("item").and_then(Value::as_object) {
+			for Key in Keys {
+				if let Some(Value_) = Inner.get(Key) {
+					if !Item.contains_key(Key) {
+						Item.insert(Key.to_string(), Value_.clone());
+					}
+				}
+			}
+		}
+	} else if let Some(Array) = Parameters.as_array() {
+		if let Some(Handle) = Array.first() {
+			Item.insert("handle".to_string(), Handle.clone());
+		}
+
+		match Array.get(1) {
+			Some(Value::Object(Inner)) => {
+				for Key in Keys {
+					if let Some(Value_) = Inner.get(Key) {
+						Item.insert(Key.to_string(), Value_.clone());
+					}
+				}
+			},
+
+			Some(SessionId) => {
+				Item.insert("sessionId".to_string(), SessionId.clone());
+			},
+
+			None => {},
+		}
+
+		if !matches!(Array.get(1), Some(Value::Object(_))) {
+			if let Some(ItemId) = Array.get(2) {
+				Item.insert("itemId".to_string(), ItemId.clone());
+			}
+		}
+	}
+
+	Value::Object(Item)
 }
 
 /// Reads the resource argument of a `provide*` call from either the positional
@@ -637,8 +752,16 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<HoverResult::Struct>, _> =
-					run_time.Environment.ProvideHover(URI, Position_).await;
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::Hover,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+					],
+				)
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -652,7 +775,11 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Context = ArgOf(&Parameters, 3);
+				let Context = match ArgOf(&Parameters, 3) {
+					Value::Object(_) => ArgOf(&Parameters, 3),
+
+					_ => json!({ "triggerKind": 0 }),
+				};
 
 				let CancellationToken = Parameters
 					.get(4)
@@ -661,25 +788,18 @@ pub fn CreateSupportEffect<R:Runtime>(
 					.or_else(|| Parameters.get("token").cloned())
 					.unwrap_or(Value::Null);
 
-				let ContextDTO = CompletionContext::Struct {
-					TriggerCharacter:Context
-						.get("triggerCharacter")
-						.and_then(Value::as_str)
-						.map(str::to_string),
-
-					TriggerKind:CompletionContext::TriggerKind::Enum::Invoke,
-				};
-
-				let Outcome:Result<Option<CompletionList::Struct>, _> =
-					run_time
-						.Environment
-						.ProvideCompletions(
-							URI,
-							Position_,
-							ContextDTO,
-							Some(CancellationToken),
-						)
-						.await;
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::Completion,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+						Context,
+						CancellationToken,
+					],
+				)
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -693,9 +813,15 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
-					.Environment
-					.ProvideDefinition(URI, Position_)
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::Definition,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+					],
+				)
 					.await;
 
 				JsonOf(Outcome)
@@ -710,11 +836,22 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Context = ArgOf(&Parameters, 3);
+				let Context = match ArgOf(&Parameters, 3) {
+					Value::Object(_) => ArgOf(&Parameters, 3),
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
-					.Environment
-					.ProvideReferences(URI, Position_, Context)
+					_ => json!({ "includeDeclaration": true }),
+				};
+
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::References,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+						Context,
+					],
+				)
 					.await;
 
 				JsonOf(Outcome)
@@ -741,7 +878,11 @@ pub fn CreateSupportEffect<R:Runtime>(
 							.to_string()
 					},
 
-					_ => String::new(),
+					_ => Parameters
+						.get("query")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string(),
 				};
 
 				JsonOf(
@@ -787,10 +928,16 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Options = ArgOf(&Parameters, 2);
 
-				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> = run_time
-					.Environment
-					.ProvideDocumentFormattingEdits(URI, Options)
-					.await;
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::DocumentFormatting,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Options,
+					],
+				)
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -806,10 +953,17 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Options = ArgOf(&Parameters, 3);
 
-				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> = run_time
-					.Environment
-					.ProvideDocumentRangeFormattingEdits(URI, Range, Options)
-					.await;
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::DocumentRangeFormatting,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Range(&Range),
+						Options,
+					],
+				)
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -828,12 +982,18 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Options = ArgOf(&Parameters, 4);
 
-				let Outcome:Result<Option<Vec<TextEdit::Struct>>, _> = run_time
-					.Environment
-					.ProvideOnTypeFormattingEdits(
-						URI, Position_, Character, Options,
-					)
-					.await;
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::OnTypeFormatting,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+						json!(Character),
+						Options,
+					],
+				)
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -953,10 +1113,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 		"provideCallHierarchyIncomingCalls" => {
 			effect!(run_time, {
-				let Item = json!({
-					"itemId": ArgOf(&Parameters, 2),
-					"sessionId": ArgOf(&Parameters, 1),
-				});
+				let Item = HierarchyItemOf(&Parameters);
 
 				JsonOf(
 					run_time
@@ -969,10 +1126,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 		"provideCallHierarchyOutgoingCalls" => {
 			effect!(run_time, {
-				let Item = json!({
-					"itemId": ArgOf(&Parameters, 2),
-					"sessionId": ArgOf(&Parameters, 1),
-				});
+				let Item = HierarchyItemOf(&Parameters);
 
 				JsonOf(
 					run_time
@@ -985,10 +1139,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 		"provideTypeHierarchySubtypes" => {
 			effect!(run_time, {
-				let Item = json!({
-					"itemId": ArgOf(&Parameters, 2),
-					"sessionId": ArgOf(&Parameters, 1),
-				});
+				let Item = HierarchyItemOf(&Parameters);
 
 				JsonOf(
 					run_time
@@ -1001,10 +1152,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 		"provideTypeHierarchySupertypes" => {
 			effect!(run_time, {
-				let Item = json!({
-					"itemId": ArgOf(&Parameters, 2),
-					"sessionId": ArgOf(&Parameters, 1),
-				});
+				let Item = HierarchyItemOf(&Parameters);
 
 				JsonOf(
 					run_time
@@ -1127,9 +1275,15 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
-					.Environment
-					.ProvideTypeDefinition(URI, Position_)
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::TypeDefinition,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+					],
+				)
 					.await;
 
 				JsonOf(Outcome)
@@ -1144,9 +1298,15 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
-					.Environment
-					.ProvideImplementation(URI, Position_)
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::Implementation,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+					],
+				)
 					.await;
 
 				JsonOf(Outcome)
@@ -1161,9 +1321,15 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				let Position_ = PositionOf(&ArgOf(&Parameters, 2));
 
-				let Outcome:Result<Option<Vec<Location::Struct>>, _> = run_time
-					.Environment
-					.ProvideDeclaration(URI, Position_)
+				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
+					&run_time.Environment,
+					ProviderType::Enum::Declaration,
+					&URI,
+					vec![
+						json!({ "external": URI.to_string(), "$mid": 1 }),
+						Wire::Position(&Position_),
+					],
+				)
 					.await;
 
 				JsonOf(Outcome)

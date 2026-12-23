@@ -5,6 +5,10 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: creates the
 //!   directory and any missing parents at the request URI via
 //!   `tokio::fs::create_dir_all`.
+//! - A URI with a non-`file` scheme is forwarded to the extension-host
+//!   provider through `Bridge::CreateDirectory` with `Recursive == true`; an
+//!   unregistered scheme is refused with `Status::invalid_argument` naming the
+//!   scheme (mechanism: `Registry::SchemeOf` + `match`).
 //! - Refuses an absent, empty or pathless URI with
 //!   `Status::invalid_argument("create_directory: missing URI")` (mechanism:
 //!   `URIToPath` + `ok_or_else`).
@@ -18,7 +22,11 @@
 use tonic::{Response, Status};
 use Vine::Generated::{CreateDirectoryRequest, Empty};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Creates a directory and its missing parents from the request URI.
 ///
@@ -31,6 +39,26 @@ pub async fn Fn(
 
 	Request:CreateDirectoryRequest,
 ) -> Result<Response<Empty>, Status> {
+	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+
+	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
+		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+			Status::invalid_argument(format!("create_directory: {}", Message))
+		})?;
+
+		Bridge::CreateDirectory(
+			&Registration,
+			Registry::Components(RawUri),
+			true,
+		)
+		.await
+		.map_err(|Message| {
+			Status::internal(format!("create_directory: {}", Message))
+		})?;
+
+		return Ok(Response::new(Empty {}));
+	}
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("create_directory: missing URI"),
 	)?;

@@ -20,6 +20,10 @@
 //! - `StatFileImpl` sets `Permissions` to `None` and reports timestamp `0` when
 //!   the platform cannot supply it.
 //! - Directory entries whose type cannot be read are classified `Unknown`.
+//! - These functions only serve local disk paths: a non-`file` URI scheme is
+//!   intercepted by the `Reader` trait impl in the parent module and forwarded
+//!   to the extension-host provider instead of reaching `ReadFileImpl`,
+//!   `StatFileImpl` or `ReadDirectoryImpl`.
 //!
 //! Cohesive mechanism: ReadFileImpl, StatFileImpl and ReadDirectoryImpl share
 //! path security and the read-operation surface.

@@ -13,6 +13,12 @@
 //!   emits `sky://command/execute` with a `RequestIdentifier` and awaits the
 //!   matching `ResolveUIRequest` reply; arguments are normalized into the
 //!   positional array Sky's `ICommandService.executeCommand` expects.
+//! - `ExecuteCommand(<ID>, <Argument>)` accepts either the legacy single-value
+//!   argument or a positional argument array (the IPC/MainThread shapes); the
+//!   full array reaches the relay and sidecar proxy, a multi-argument array
+//!   reaches a native handler intact, and a one-element array is unwrapped to
+//!   its element so single-argument native handlers keep their scalar shape.
+//!   Parameter validation inspects the first array element.
 //! - `MUST` treat view-action auto-commands, workbench-internal no-ops and
 //!   activation-race commands as silent no-ops.
 //! - `MUST` retry once after lazy activation: send `$activateByEvent`
@@ -169,9 +175,20 @@ impl Executor::Trait for MountainEnvironment {
 				// a missing URI / context key / save target refuses with
 				// `CommandExecution` instead of reaching the handler and
 				// failing later (or silently succeeding).
+				//
+				// Multi-argument callers (the IPC and MainThread shapes)
+				// deliver a positional array. The parameter contracts in
+				// `ValidateCommandParameters` describe the command's first
+				// argument, so validate that element while the handler below
+				// still receives the full array.
+				let ValidationArgument:&Value = Argument
+					.as_array()
+					.and_then(|Items| Items.first())
+					.unwrap_or(&Argument);
+
 				crate::Command::Bootstrap::ValidateCommandParameters(
 					&CommandIdentifier,
-					&Argument,
+					ValidationArgument,
 				)
 				.map_err(|Reason| {
 					Error_Common::Enum::CommandExecution {
@@ -202,7 +219,7 @@ impl Executor::Trait for MountainEnvironment {
 					self.ApplicationHandle.clone(),
 					MainWindow,
 					RunTime,
-					Argument,
+					NativeArgument(Argument),
 				)
 				.await
 				.map_err(|Error| {
@@ -537,7 +554,7 @@ impl Executor::Trait for MountainEnvironment {
 										self.ApplicationHandle.clone(),
 										MainWindow,
 										(*RunTime).clone(),
-										Argument,
+										NativeArgument(Argument),
 									)
 									.await
 									.map_err(|Error| {
@@ -696,6 +713,21 @@ fn LookupCommandContributingExtension(
 		});
 
 	Found
+}
+
+/// Normalizes the value handed to a native command handler.
+///
+/// Multi-argument callers deliver a positional array, which a handler that
+/// cares about positions inspects directly. A one-element array is unwrapped
+/// to its element so single-argument native handlers keep the scalar shape
+/// they already accept (e.g. `vscode.open(uri)` and
+/// `workbench.action.files.save(uri)`).
+fn NativeArgument(Argument:Value) -> Value {
+	match Argument {
+		Value::Array(mut Items) if Items.len() == 1 => Items.remove(0),
+
+		Other => Other,
+	}
 }
 
 /// Normalizes one command argument into the positional argument array Sky's

@@ -20,6 +20,14 @@
 //!
 //! - A handle that names a different provider than expected is still removed;
 //!   the payload carries no scheme to cross-check.
+//! - The bare `unregisterProvider` wire name is shared by several MainThread
+//!   shapes (file system, search, speech, language models, chat artifacts).
+//!   The ext-host handle pools are per-proxy, so a bare unregistration from
+//!   another shape whose numeric handle collides with a registered file-system
+//!   handle would remove that file-system entry. Relay should shape-qualify
+//!   `MainThreadFileSystemShape/$unregisterProvider` to
+//!   `unregisterFileSystemProvider` to eliminate the ambiguity; this handler
+//!   cannot distinguish the callers from the payload alone.
 //! - The reply carries no provider details beyond `removed`.
 
 use serde_json::{Value, json};
@@ -43,7 +51,13 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	};
 
 	let Removed = match Handle {
-		Some(Handle) => Registry::UnregisterByHandle(Handle),
+		Some(Handle) => Registry::UnregisterByHandle(Handle).or_else(|| {
+			match Scheme.trim().is_empty() {
+				true => None,
+
+				false => Registry::UnregisterByScheme(&Scheme),
+			}
+		}),
 
 		None => match Scheme.trim().is_empty() {
 			true => None,

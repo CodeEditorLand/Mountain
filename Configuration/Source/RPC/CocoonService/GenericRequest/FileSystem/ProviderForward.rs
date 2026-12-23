@@ -7,6 +7,9 @@
 //!   when the preferred one is empty.
 //! - `Resource(<Params>, <Raw>) -> Value`: URI components for the first URI
 //!   argument, preferring a raw URI object in `Params` over parsing `Raw`.
+//! - `Flag(<Params>, <Key>, <Default>) -> bool`: reads a boolean from the
+//!   object field `Key` or from `options`/`opts`'s `Key`, falling back to
+//!   `Default`.
 //! - `ForwardError(<RequestID>, <Operation>, <Message>) ->
 //!   Response<GenericResponse>`: `FileSystem::Err::Fn` with code `-32000` and
 //!   `"<Operation>: <Message>"`.
@@ -57,6 +60,19 @@ pub fn Text(Params:&Value, PreferUri:bool) -> String {
 /// Builds URI components for the first URI argument in `Params`.
 pub fn Resource(Params:&Value, Raw:&str) -> Value {
 	Registry::ResourceFrom(Some(Params), Raw)
+}
+
+/// Reads a boolean flag from the top-level object or from `options`/`opts`.
+pub fn Flag(Params:&Value, Key:&str, Default:bool) -> bool {
+	let Direct = Params.get(Key).and_then(Value::as_bool);
+
+	let Nested = Params
+		.get("options")
+		.or_else(|| Params.get("opts"))
+		.and_then(|Options| Options.get(Key))
+		.and_then(Value::as_bool);
+
+	Direct.or(Nested).unwrap_or(Default)
 }
 
 /// Builds a `-32000` error response labelled with `Operation`.

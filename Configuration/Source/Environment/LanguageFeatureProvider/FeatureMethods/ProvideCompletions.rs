@@ -5,9 +5,13 @@
 //! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>,
 //!   <CancellationToken>) -> Result<Option<CompletionList::Struct>,
 //!   Error_Common::Enum>`: finds the matching `Completion` provider and invokes
-//!   `InvokeProvider::Fn` with `[handle, tagged URI, position, context,
-//!   cancellation token]`, then deserialises a non-null reply into
+//!   `InvokeProvider::Fn` with `[handle, tagged URI, one-based position, wire
+//!   context, cancellation token]`, then deserialises a non-null reply into
 //!   `CompletionList::Struct`.
+//! - `MUST` send the position through `Wire::Position` and the context as the
+//!   extHost wire shape `{triggerKind: 0|1, triggerCharacter?}` (mechanism:
+//!   `Wire::Position` and the `serde_json::Map` built from the DTO); the
+//!   Common `TriggerKind` discriminants (1/2) are not the extHost wire values.
 //! - `MUST` send a `None` cancellation token as JSON `null`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
@@ -32,7 +36,7 @@ use Common::{
 		ProviderType,
 	},
 };
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use url::Url;
 
 /// Provides completion items for the given position through the matching
@@ -54,14 +58,32 @@ pub(crate) async fn Fn(
 
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionList::Struct>, Error_Common::Enum> {
+	let mut WireContext = Map::new();
+
+	WireContext.insert(
+		"triggerKind".to_string(),
+		json!(match context_dto.TriggerKind {
+			CompletionContext::TriggerKind::Enum::TriggerCharacter => 1u8,
+
+			CompletionContext::TriggerKind::Enum::Invoke => 0u8,
+		}),
+	);
+
+	if let Some(TriggerCharacter) = &context_dto.TriggerCharacter {
+		WireContext.insert(
+			"triggerCharacter".to_string(),
+			json!(TriggerCharacter),
+		);
+	}
+
 	let Some(response) = super::Forward::Request(
 		Environment,
 		ProviderType::Enum::Completion,
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			json!(position_dto),
-			json!(context_dto),
+			super::Wire::Position(&position_dto),
+			Value::Object(WireContext),
 			cancellation_token_value.unwrap_or_else(|| json!(null)),
 		],
 	)

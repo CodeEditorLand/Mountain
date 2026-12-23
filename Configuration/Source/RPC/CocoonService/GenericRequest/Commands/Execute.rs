@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   runs the command named by `id` with `arg` (default `null`) and returns its
-//!   value through `FileSystem::Ok::Fn`.
+//!   runs the command named by `id` with the whole `arg` / `args` /
+//!   `arguments` value (default `null`) and returns its value through
+//!   `FileSystem::Ok::Fn`.
 //! - `MUST` pass the command's return value through unchanged (mechanism:
 //!   `Ok::Fn(RequestID, &V)`).
 //! - Refuses a command failure: returns `FileSystem::Err::Fn` with code
@@ -13,7 +14,8 @@
 //! ## Limits
 //!
 //! - Does not check that `id` is non-empty; the provider resolves it.
-//! - Only one argument is passed; a missing `arg` is `null`.
+//! - The argument value is forwarded unchanged; a missing argument is `null`.
+//!   An array is passed as-is, so multi-argument callers keep every argument.
 
 use serde_json::Value;
 use tonic::Response;
@@ -30,10 +32,19 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+	// Accept the legacy `arg` field plus the `args` / `arguments` aliases used
+	// by the object-shaped command callers. Forward the whole value so an
+	// array argument list is not reduced to its first element.
+	let Argument = ["arg", "args", "arguments"]
+		.iter()
+		.find_map(|Key| Params.get(*Key).filter(|Each| !Each.is_null()))
+		.cloned()
+		.unwrap_or(Value::Null);
+
 	match Environment
 		.ExecuteCommand(
 			M!(Params |> Key("id") |> Texted |> Or("") |> Genic),
-			M!(Params |> Key("arg") |> Clone |> Null),
+			Argument,
 		)
 		.await
 	{

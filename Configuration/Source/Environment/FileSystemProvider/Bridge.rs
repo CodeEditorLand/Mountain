@@ -12,6 +12,11 @@
 //!   `newUri`), base64 `content` for `fs.writeFile`, and `options`
 //!   (`{create, overwrite}` / `{recursive, useTrash}` / `{overwrite}`) where
 //!   the ext-host proxy expects them (mechanism: `json!` payload builders).
+//! - `Watch` and `Unwatch` forward one provider watch lifecycle to the
+//!   extension host through `Vine::Client::SendRequest::Fn` using the reverse
+//!   route names `fs.watch` (`{handle, session, resource, options}`) and
+//!   `fs.unwatch` (`{handle, session}`), which the extension host maps to
+//!   `ExtHostFileSystem.$watch` / `$unwatch`.
 //! - `MUST` decode a `fs.readFile` reply from `{ "buffer": "<base64>" }`,
 //!   `{ "data": "<base64>" }`, a bare base64 string, a byte array or a
 //!   numeric-keyed object, and refuse any other shape (mechanism:
@@ -20,9 +25,14 @@
 //!   `Readonly` capability, and `Copy` against a provider without the
 //!   `FileFolderCopy` capability, before any reverse call (mechanism:
 //!   `RequireWritable` / `HasCapability`).
+//! - `Delete` clears `useTrash` when the provider lacks the `Trash`
+//!   capability, matching `IFileService.del`'s fallback to a normal delete.
 //! - `CreateDirectory` with `Recursive == true` creates missing ancestors by
 //!   calling `fs.mkdir` from the root segment down, tolerating an "already
 //!   exists" failure when a follow-up `fs.stat` reports a directory.
+//! - `WriteFile` with `create == true`, `Rename` and `Copy` ensure the target's
+//!   parent directory exists (recursive `fs.mkdir` walk) before the write or
+//!   move, mirroring `IFileService`'s mkdirp behaviour.
 //! - Refuses an unregistered scheme with `Registry::UnsupportedSchemeMessage`
 //!   and a transport/remote failure with the Vine error text (mechanism:
 //!   `Result<_, String>`).
@@ -37,8 +47,13 @@
 //!   modelled.
 //! - `ReadFile` and `ReadDirectory` allocate the whole reply in memory; chunked
 //!   streaming (`$open`/`$read`/`$close`) is not bridged.
+//! - Provider watches are addressed by a caller-supplied numeric session; the
+//!   bridge does not persist sessions or synthesize file events (the extension
+//!   host owns the provider watch and pushes events through its own channel).
 //! - Provider error codes are carried as message text: the reverse bridge does
 //!   not preserve `FileSystemProviderErrorCode` separately from the message.
+//! - `Rename`/`Copy` ensure the target parent before the provider validates the
+//!   source, so a failed move can leave newly created empty target parents.
 //!
 //! Because: Mountain is the main-thread side of the extension-host bridge, so
 //! `workspace.fs` and `FileSystem.*` operations on a non-`file` scheme must
@@ -88,14 +103,77 @@ pub fn RegistrationFor(Scheme:&str) -> Result<Registration, String> {
 fn RequireWritable(Registration:&Registration) -> Result<(), String> {
 	match Registration.ReadOnly {
 		true => {
-			Err(format!(
+			let Base = format!(
 				"File system provider for scheme '{}' is read-only",
 				Registration.Scheme
-			))
+			);
+
+			let Reason = match Registration.ReadOnlyMessage.as_ref() {
+				Some(Value::String(Text)) if !Text.is_empty() => {
+					Some(Text.as_str())
+				},
+
+				Some(Message) => Message
+					.get("value")
+					.and_then(Value::as_str)
+					.filter(|Text| !Text.is_empty()),
+
+				None => None,
+			};
+
+			Err(match Reason {
+				Some(Text) => format!("{}: {}", Base, Text),
+
+				None => Base,
+			})
 		},
 
 		false => Ok(()),
 	}
+}
+
+/// Ensures the parent directory of `Resource` exists, creating missing
+/// ancestors recursively.
+pub async fn EnsureParentDirectory(
+	Registration:&Registration,
+
+	Resource:&Value,
+) -> Result<(), String> {
+	let Path = Resource.get("path").and_then(Value::as_str).unwrap_or("");
+
+	let Trimmed = Path.trim_end_matches('/');
+
+	let Some(Index) = Trimmed.rfind('/') else {
+		return Ok(());
+	};
+
+	let RawParent = &Trimmed[..Index];
+
+	if RawParent.is_empty() && !Trimmed.starts_with('/') {
+		return Ok(());
+	}
+
+	let ParentPath = match RawParent.is_empty() {
+		true => "/",
+
+		false => RawParent,
+	};
+
+	if ParentPath == "/" {
+		return Ok(());
+	}
+
+	let mut Parent = Resource.clone();
+
+	if let Some(Object) = Parent.as_object_mut() {
+		Object.insert("path".to_string(), Value::String(ParentPath.to_string()));
+
+		Object.insert("query".to_string(), Value::String(String::new()));
+
+		Object.insert("fragment".to_string(), Value::String(String::new()));
+	}
+
+	CreateDirectory(Registration, Parent, true).await
 }
 
 /// Returns metadata for `Resource`.
@@ -167,6 +245,15 @@ pub async fn WriteFile(
 	Options:Value,
 ) -> Result<(), String> {
 	RequireWritable(Registration)?;
+
+	let Create = Options
+		.get("create")
+		.and_then(Value::as_bool)
+		.unwrap_or(true);
+
+	if Create {
+		EnsureParentDirectory(Registration, &Resource).await?;
+	}
 
 	let Encoded = STANDARD.encode(&Content);
 
@@ -295,9 +382,22 @@ pub async fn Delete(
 
 	Resource:Value,
 
-	Options:Value,
+	mut Options:Value,
 ) -> Result<(), String> {
 	RequireWritable(Registration)?;
+
+	// A provider without the Trash capability falls back to a normal delete,
+	// matching `IFileService.del`'s capability check.
+	if Options
+		.get("useTrash")
+		.and_then(Value::as_bool)
+		.unwrap_or(false)
+		&& !Registration.HasCapability(Registry::CapabilityTrash)
+	{
+		if let Some(Object) = Options.as_object_mut() {
+			Object.insert("useTrash".to_string(), Value::Bool(false));
+		}
+	}
 
 	Send(
 		Registration,
@@ -324,6 +424,8 @@ pub async fn Rename(
 	Options:Value,
 ) -> Result<(), String> {
 	RequireWritable(Registration)?;
+
+	EnsureParentDirectory(Registration, &NewUri).await?;
 
 	Send(
 		Registration,
@@ -359,6 +461,8 @@ pub async fn Copy(
 		));
 	}
 
+	EnsureParentDirectory(Registration, &NewUri).await?;
+
 	Send(
 		Registration,
 		"fs.copy",
@@ -374,6 +478,51 @@ pub async fn Copy(
 	.map(|_| ())
 }
 
+/// Asks the extension host to watch `Resource` under `Session` for the
+/// provider handle.
+pub async fn Watch(
+	Registration:&Registration,
+
+	Resource:Value,
+
+	Session:u64,
+
+	Options:Value,
+) -> Result<(), String> {
+	Send(
+		Registration,
+		"fs.watch",
+		json!({
+			"handle": Registration.Handle,
+			"options": Options,
+			"resource": Resource,
+			"session": Session,
+		}),
+		ReadTimeoutMilliseconds,
+	)
+	.await
+	.map(|_| ())
+}
+
+/// Asks the extension host to stop watching `Session` for the provider handle.
+pub async fn Unwatch(
+	Registration:&Registration,
+
+	Session:u64,
+) -> Result<(), String> {
+	Send(
+		Registration,
+		"fs.unwatch",
+		json!({
+			"handle": Registration.Handle,
+			"session": Session,
+		}),
+		ReadTimeoutMilliseconds,
+	)
+	.await
+	.map(|_| ())
+}
+
 /// Decodes a `fs.readFile` reply into raw bytes.
 ///
 /// # Errors
@@ -383,7 +532,7 @@ pub async fn Copy(
 pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 	match Reply {
 		Value::String(Text) => STANDARD.decode(Text).map_err(|Error| {
-			format!("fs.readFile: invalid base64 reply: {}", Error)
+			format!("invalid base64 reply: {}", Error)
 		}),
 
 		Value::Array(Items) => {
@@ -397,8 +546,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 
 					_ => {
 						return Err(
-							"fs.readFile: reply array contains a non-byte \
-							 value"
+							"reply array contains a non-byte value"
 								.to_string(),
 						);
 					},
@@ -427,8 +575,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 
 					_ => {
 						return Err(
-							"fs.readFile: numeric reply object contains a \
-							 non-byte value"
+							"numeric reply object contains a non-byte value"
 								.to_string(),
 						);
 					},
@@ -437,7 +584,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 
 			if Pairs.is_empty() {
 				return Err(
-					"fs.readFile: reply object is not a buffer".to_string()
+					"reply object is not a buffer".to_string()
 				);
 			}
 
@@ -446,7 +593,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 			Ok(Pairs.into_iter().map(|(_, Byte)| Byte).collect())
 		},
 
-		_ => Err("fs.readFile: reply is not a buffer".to_string()),
+		_ => Err("reply is not a buffer".to_string()),
 	}
 }
 
@@ -458,7 +605,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 pub fn StatFromIStat(Reply:&Value) -> Result<Stat::Struct, String> {
 	let Object = Reply
 		.as_object()
-		.ok_or_else(|| "fs.stat: provider returned a non-object stat".to_string())?;
+		.ok_or_else(|| "provider returned a non-object stat".to_string())?;
 
 	let Number = |Key:&str| -> u64 {
 		Object.get(Key).and_then(Value::as_u64).unwrap_or(0)
@@ -516,7 +663,7 @@ pub fn TypeFromBits(Bits:u8) -> Type::Enum {
 pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 	let Items = Reply
 		.as_array()
-		.ok_or_else(|| "fs.readdir: provider returned a non-array listing".to_string())?;
+		.ok_or_else(|| "provider returned a non-array listing".to_string())?;
 
 	let mut Entries = Vec::with_capacity(Items.len());
 
@@ -526,7 +673,7 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 				let Name = Pair[0]
 					.as_str()
 					.ok_or_else(|| {
-						"fs.readdir: entry name is not a string".to_string()
+						"entry name is not a string".to_string()
 					})?
 					.to_string();
 
@@ -541,7 +688,7 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 					.get("name")
 					.and_then(Value::as_str)
 					.ok_or_else(|| {
-						"fs.readdir: entry object has no name".to_string()
+						"entry object has no name".to_string()
 					})?
 					.to_string();
 
@@ -555,7 +702,7 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 
 			_ => {
 				return Err(
-					"fs.readdir: unrecognised entry shape".to_string()
+					"unrecognised entry shape".to_string()
 				);
 			},
 		}

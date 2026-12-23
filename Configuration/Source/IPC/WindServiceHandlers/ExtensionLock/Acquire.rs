@@ -43,10 +43,17 @@ fn Request_Triple(
 	Arguments:&[Value],
 ) -> Option<(Option<String>, &str, &str)> {
 	let (WindowID, Request_Index, Extension_Index) = match Arguments.first() {
-		// The plain `[requestId, extensionId]` shape. A three-argument call is
-		// always the proxy shape, even when its window id is a string label
-		// such as `"main"` rather than a number.
-		Some(Value::String(_)) if Arguments.len() < 3 => (None, 0, 1),
+		// The plain `[requestId, extensionId]` shape. A string first argument
+		// followed by a numeric second argument is not the proxy shape (the
+		// proxy's second argument is a request-id string), so a string window
+		// label such as `"main"` still routes through the proxy arm below.
+		Some(Value::String(_))
+			if Arguments
+				.get(1)
+				.is_some_and(|Each| Each.is_number()) =>
+		{
+			(None, 0, 1)
+		},
 
 		Some(First) if Arguments.len() >= 3 => {
 			let WindowID = match First {

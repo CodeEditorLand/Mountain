@@ -18,6 +18,12 @@
 //!   when the method is not in the set.
 //! - `MUST` keep real state in
 //!   `ApplicationState.Feature.MainThread.Services`.
+//! - `onVirtualDocumentChange(<uri>, <content>)` MUST update the matching
+//!   `OpenDocuments` entry (next version, full content, clean), emit
+//!   `sky://editor/apply-text-edits` for the workbench, and send
+//!   `$acceptModelChanged` (full-content replacement) to the sidecar that owns
+//!   the text-document-content provider; unknown URIs and non-string content
+//!   are logged and ignored.
 //! - `MUST` answer awaited calls with typed values: `startPowerSaveBlocker`
 //!   returns a numeric id, `stopPowerSaveBlocker`/`closeTab`-style booleans
 //!   return real results, `getTunnels` returns stored tunnels, `getExtension`
@@ -45,10 +51,12 @@
 //!   OAuth exchange.
 //! - MCP servers are not connected: state/messages/logs reflect what the
 //!   extension host reports.
-//! - `unregisterProvider` is routed by Cocoon's generic-request dispatcher
-//!   (`Route::ProviderAcknowledge`) and is not a MainThread claim, so speech,
-//!   voice-live, automation and language-model provider registrations are
-//!   not pruned from these registries on disposal.
+//! - `unregisterProvider` is routed by Cocoon's generic-request dispatcher to
+//!   `Route::UnregisterFileSystemProvider` (`FileSystem::UnregisterProvider`),
+//!   which removes the matching scheme/handle entry from
+//!   `Environment::FileSystemProvider::Registry`; it is not a MainThread
+//!   claim, so speech, voice-live, automation and language-model provider
+//!   registrations are not pruned from these registries on disposal.
 
 use std::sync::Arc;
 
@@ -56,6 +64,9 @@ use Common::{
 	Environment::Requires::Trait as _,
 	ExtensionManagement,
 	ExtensionManagement::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+	LanguageFeature::DTO::ProviderType,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -2241,7 +2252,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// ---- Custom editor / document events ----
-		"onContentChange" | "onDidEdit" | "onVirtualDocumentChange"
+		"onContentChange" | "onDidEdit"
 		| "onDidChangeCustomEditorOutline"
 		| "onDidChangeCustomTextEditorSelection" => {
 			let MethodNameOwned = MethodName.to_string();
@@ -2256,6 +2267,243 @@ pub fn CreateEffect<R:Runtime>(
 						"parameters": Parameters,
 					}),
 				);
+
+				Ok(json!(null))
+			})
+		},
+
+		// A text-document-content provider fired `onDidChange`: replace the
+		// open document's content, push the replacement to the workbench
+		// (`sky://editor/apply-text-edits`) and tell the owning extension host
+		// through the existing `$acceptModelChanged` full-content channel so
+		// its document mirror sees the new version.
+		"onVirtualDocumentChange" => {
+			effect!(run_time, {
+				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+
+				State.DocumentEvents.Append(
+					"onVirtualDocumentChange".to_string(),
+					json!({
+						"at": NowMillis(),
+						"parameters": Parameters.clone(),
+					}),
+				);
+
+				let (UriValue, ContentValue) = match &Parameters {
+					Value::Array(_) => (
+						ValueAt(&Parameters, 0),
+						ValueAt(&Parameters, 1),
+					),
+
+					Value::Object(Object) => (
+						Object
+							.get("uri")
+							.or_else(|| Object.get("uriComponents"))
+							.cloned()
+							.unwrap_or(Value::Null),
+						Object
+							.get("value")
+							.or_else(|| Object.get("content"))
+							.cloned()
+							.unwrap_or(Value::Null),
+					),
+
+					_ => (Value::Null, Value::Null),
+				};
+
+				let Content = match ContentValue {
+					Value::String(Text) => Text,
+
+					_ => {
+						dev_log!(
+							"model",
+							"warn: [MainThreadServices] onVirtualDocumentChange \
+							 received no string content; ignoring"
+						);
+
+						return Ok(json!(null));
+					},
+				};
+
+				let Uri = match crate::Environment::Utility::URIParsing::Fn(
+					&UriValue,
+				) {
+					Ok(Uri) => Uri,
+
+					Err(Error) => {
+						dev_log!(
+							"model",
+							"warn: [MainThreadServices] onVirtualDocumentChange \
+							 received invalid URI: {}",
+							Error
+						);
+
+						return Ok(json!(null));
+					},
+				};
+
+				let mut UpdateOutcome = None;
+
+				let mut NewVersion = 0i64;
+
+				let mut FullRange = None;
+
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Documents
+					.OpenDocuments
+					.update(Uri.as_str(), |_, Document| {
+						let LastLine = Document
+							.Lines
+							.last()
+							.cloned()
+							.unwrap_or_default();
+
+						let EndLine = Document.Lines.len().max(1);
+
+						let EndColumn =
+							LastLine.encode_utf16().count() + 1;
+
+						let Version = Document.Version + 1;
+
+						let Outcome = Document.ApplyChanges(
+							Version,
+							&Value::String(Content.clone()),
+							false,
+						);
+
+						if Outcome.is_ok() {
+							NewVersion = Version;
+
+							FullRange = Some(json!({
+								"endColumn": EndColumn,
+								"endLineNumber": EndLine,
+								"startColumn": 1,
+								"startLineNumber": 1,
+							}));
+						}
+
+						UpdateOutcome = Some(Outcome);
+					});
+
+				match UpdateOutcome {
+					Some(Ok(Outcome)) if Outcome.ShouldNotify() => {},
+
+					Some(Ok(_)) => {
+						dev_log!(
+							"model",
+							"warn: [MainThreadServices] Ignoring stale virtual \
+							 document change for {}",
+							Uri
+						);
+
+						return Ok(json!(null));
+					},
+
+					Some(Err(Error)) => {
+						dev_log!(
+							"model",
+							"warn: [MainThreadServices] Failed to apply virtual \
+							 document change for {}: {}",
+							Uri,
+							Error
+						);
+
+						return Ok(json!(null));
+					},
+
+					None => {
+						dev_log!(
+							"model",
+							"warn: [MainThreadServices] Received virtual document \
+							 change for unknown document: {}",
+							Uri
+						);
+
+						return Ok(json!(null));
+					},
+				}
+
+				let URIString = Uri.to_string();
+
+				if let Some(Range) = FullRange {
+					match crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
+						Common::IPC::SkyEvent::Enum::EditorApplyTextEdits.AsStr(),
+						json!({
+							"edits": [{
+								"range": Range,
+								"text": Content.clone(),
+							}],
+							"uri": URIString.clone(),
+						}),
+					) {
+						Err(Error) => {
+							dev_log!(
+								"model",
+								"warn: [MainThreadServices] Failed to emit \
+								 virtual document change: {}",
+								Error
+							);
+						},
+
+						Ok(_) => {},
+					}
+				}
+
+				let SideCar = match crate::Environment::LanguageFeatureProvider::ProviderLookup::GetMatchingProvider(
+					run_time.Environment.as_ref(),
+					&Uri,
+					ProviderType::Enum::TextDocumentContent,
+				)
+				.await
+				{
+					Ok(Some(Registration))
+						if !Registration.SideCarIdentifier.is_empty() =>
+					{
+						Registration.SideCarIdentifier
+					},
+
+					_ => "cocoon-main".to_string(),
+				};
+
+				let Provider:Arc<dyn IPC::Provider::Trait> =
+					run_time.Environment.Require();
+
+				let ModelChanged = json!([
+					{ "$mid": 1, "external": URIString },
+					{
+						"changes": [],
+						"content": Content,
+						"isDirty": false,
+						"isRedoing": false,
+						"isUndoing": false,
+						"versionId": NewVersion,
+					}
+				]);
+
+				match Provider
+					.SendNotificationToSideCar(
+						SideCar,
+						"$acceptModelChanged".to_string(),
+						ModelChanged,
+					)
+					.await
+				{
+					Err(Error) => {
+						dev_log!(
+							"model",
+							"warn: [MainThreadServices] Failed to send \
+							 $acceptModelChanged for virtual document {}: {}",
+							Uri,
+							Error
+						);
+					},
+
+					Ok(_) => {},
+				}
 
 				Ok(json!(null))
 			})

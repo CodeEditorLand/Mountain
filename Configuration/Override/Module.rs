@@ -3,26 +3,14 @@
 //
 // ## Contract
 //
-// - Declares `Surfaces` and one module per authored override file under
-//   `VSCodeAPI/languages/`.
-// - `MUST NOT` be edited by hand: Water writes this index; the next `Water
-//   emit` overwrites it (mechanism: generated output).
+// - Declares `Surfaces` (the emitted override row table) and one module per authored override file under this tree.
+// - `MUST NOT` be edited by hand: Water writes this index; the next `Water Emit` overwrites it (mechanism: generated output).
 //
 // ## Limits
 //
-// - Nothing at this level: declaration file; the child modules own the override
-//   surface table and each override tile.
-// - This is a fixture slice with one override module.
-//
-// Schema index: this file declares its children and holds no definition of
-// its own.
-// Fixture: one VS Code-named override.
-
+// - Nothing at this level: declaration file; the child modules own the override surface table and each override tile.
 /// Authored override surface row table.
 #[path = "Surfaces.rs"]
 pub mod Surfaces;
-
-/// Authored override tile module for
-/// `VSCodeAPI/languages/registerDefinitionProvider`.
 #[path = "VSCodeAPI/languages/registerDefinitionProvider.rs"]
 pub mod VSCodeAPI_languages_registerDefinitionProvider;

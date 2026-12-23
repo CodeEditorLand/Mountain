@@ -24,6 +24,8 @@
 //!   failure: `unwrap_or_default()` yields an empty result list or empty root.
 //! - Does not deduplicate matches across overlapping roots; results are sorted
 //!   so the reply is deterministic despite the parallel walk.
+//! - Workspace folders with a non-`file` URI are skipped (`to_file_path().ok()`);
+//!   extension file-system provider schemes are not searched.
 use globset::Glob;
 use tonic::{Response, Status};
 use Vine::Generated::{FindFilesRequest, FindFilesResponse};

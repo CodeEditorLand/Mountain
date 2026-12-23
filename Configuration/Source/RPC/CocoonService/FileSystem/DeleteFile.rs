@@ -5,6 +5,11 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: removes the
 //!   request URI path with `remove_dir_all` when `Path::is_dir()` is true and
 //!   `remove_file` otherwise.
+//! - A URI with a non-`file` scheme is forwarded to the extension-host
+//!   provider through `Bridge::Delete` with `{recursive: true, useTrash:
+//!   false}`; an unregistered scheme is refused with
+//!   `Status::invalid_argument` naming the scheme (mechanism:
+//!   `Registry::SchemeOf` + `match`).
 //! - Refuses an absent, empty or pathless URI with
 //!   `Status::invalid_argument("delete_file: missing URI")` (mechanism:
 //!   `URIToPath` + `ok_or_else`).
@@ -20,7 +25,11 @@
 use tonic::{Response, Status};
 use Vine::Generated::{DeleteFileRequest, Empty};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Deletes the file or directory at the request URI.
 ///
@@ -33,6 +42,26 @@ pub async fn Fn(
 
 	Request:DeleteFileRequest,
 ) -> Result<Response<Empty>, Status> {
+	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+
+	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
+		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+			Status::invalid_argument(format!("delete_file: {}", Message))
+		})?;
+
+		Bridge::Delete(
+			&Registration,
+			Registry::Components(RawUri),
+			serde_json::json!({ "recursive": true, "useTrash": false }),
+		)
+		.await
+		.map_err(|Message| {
+			Status::internal(format!("delete_file: {}", Message))
+		})?;
+
+		return Ok(Response::new(Empty {}));
+	}
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref())
 		.ok_or_else(|| Status::invalid_argument("delete_file: missing URI"))?;
 

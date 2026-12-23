@@ -5,6 +5,10 @@
 //! - `Fn(Service, Request) -> Result<Response<ReadFileResponse>, Status>`:
 //!   reads the request URI path with `tokio::fs::read` and returns its bytes
 //!   with `encoding: "utf-8"`.
+//! - A URI with a non-`file` scheme is forwarded to the extension-host
+//!   provider through `Bridge::ReadFile`; an unregistered scheme is refused
+//!   with `Status::invalid_argument` naming the scheme (mechanism:
+//!   `Registry::SchemeOf` + `match`).
 //! - `MUST` tag every response `utf-8` regardless of content.
 //! - Refuses an absent, empty or pathless URI with `Status::invalid_argument`
 //!   (mechanism: `URIToPath` + `ok_or_else`).
@@ -20,7 +24,11 @@
 use tonic::{Response, Status};
 use Vine::Generated::{ReadFileRequest, ReadFileResponse};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Reads a file's bytes and reports the `utf-8` encoding tag.
 ///
@@ -33,6 +41,26 @@ pub async fn Fn(
 
 	Request:ReadFileRequest,
 ) -> Result<Response<ReadFileResponse>, Status> {
+	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+
+	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
+		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+			Status::invalid_argument(format!("read_file: {}", Message))
+		})?;
+
+		let Content = Bridge::ReadFile(
+			&Registration,
+			Registry::Components(RawUri),
+		)
+		.await
+		.map_err(|Message| Status::internal(format!("read_file: {}", Message)))?;
+
+		return Ok(Response::new(ReadFileResponse {
+			content:Content,
+			encoding:"utf-8".to_string(),
+		}));
+	}
+
 	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("read_file: missing or empty URI"),
 	)?;

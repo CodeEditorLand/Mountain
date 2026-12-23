@@ -2,31 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Item>) -> Result<Option<Value>, Error_Common::Enum>`: reads the
-//!   item's `uri` string, resolves it as a `Url` (falling back to
-//!   `file:///unknown`), finds the matching `TypeHierarchy` provider for that
-//!   URI and invokes `InvokeProvider::Fn` with `[handle, item]`.
-//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
-//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - `Fn(<Environment>, <Item>) -> Result<Option<Value>, Error_Common::Enum>`:
+//!   resolves the `TypeHierarchy` provider from the item's `handle` (falling
+//!   back to its `uri`/`resource`) and invokes the exact
+//!   `ExtHostLanguageFeaturesShape` method `$provideTypeHierarchySupertypes`
+//!   with `[handle, sessionId, itemId]`.
+//! - Refuses a missing session/item id, provider or `null` reply by returning
+//!   `Ok(None)` (mechanism: `Hierarchy::Request` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
 //!   `?`).
 //!
 //! ## Limits
 //!
-//! - Does not verify that `<Item>` belongs to the resolved document.
-//! - The parse-failure `Ok(None)` branch is unreachable: the `file:///unknown`
-//!   fallback always parses.
+//! - Does not verify that `<Item>` belongs to the resolved document; the
+//!   extHost handle wins over the URI lookup.
 //! - Does not validate the reply; the sidecar JSON value is returned as-is.
 
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-use serde_json::{Value, json};
-use url::Url;
+use serde_json::Value;
 
-/// Lists supertypes for a type-hierarchy item through its owning
-/// `TypeHierarchy` provider.
+/// Lists supertypes for a type-hierarchy item through its owning `TypeHierarchy`
+/// provider.
 ///
 /// # Errors
 ///
@@ -36,22 +35,11 @@ pub(crate) async fn Fn(
 
 	item_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	// Type hierarchy uses the item's URI to find the provider
-	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Or(""));
-
-	let document_uri = M!(Let_Some(
-		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok()),
-		document_uri,
-		{
-			return Ok(None);
-		}
-	));
-
-	super::Forward::Request(
+	super::Hierarchy::Request(
 		Environment,
 		ProviderType::Enum::TypeHierarchy,
-		&document_uri,
-		vec![item_dto],
+		&item_dto,
+		"$provideTypeHierarchySupertypes",
 	)
 	.await
 }

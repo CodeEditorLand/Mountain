@@ -11,9 +11,17 @@
 //!   defaulting true and a non-empty pattern filter; `Unregister` MUST accept
 //!   the same handle shapes.
 //! - `Watch` MUST accept `[root, options?]` where `options` is a boolean
-//!   recursive flag or `{ recursive?, pattern?, excludes? }`; it allocates a
+//!   recursive flag or `{ recursive?, pattern?, excludes?, ignoreCreateEvents?,
+//!   ignoreChangeEvents?, ignoreDeleteEvents?, filter? }`; it allocates a
 //!   process-unique `watch-<n>` handle and registers it through
-//!   `Common::FileSystem::Watcher::Trait`, returning the handle string.
+//!   `MountainEnvironment::RegisterFilteredWatcher` (which delegates to
+//!   `Common::FileSystem::Watcher::Trait` and records the per-handle ignore
+//!   flags), returning the handle string.
+//! - `Register`, `Watch` and `watch` MUST carry the `ignoreCreateEvents` /
+//!   `ignoreChangeEvents` / `ignoreDeleteEvents` flags from the options
+//!   object, and `watch` MUST also map the correlated `filter` bitmask
+//!   (`FileChangeFilter`: UPDATED=2, ADDED=4, DELETED=8) to those flags so
+//!   the provider honors them when emitting events.
 //! - `Unwatch` is the handle-taking alias of `Unregister`.
 //! - `WatchStatus` MUST report live watcher state from
 //!   `Environment::FileWatcherProvider::WatcherState`: for a handle `{ handle,
@@ -29,11 +37,20 @@
 //! - `watch` registers under the session-stable handle `fs-event-<session>` and
 //!   `unwatch` removes the same handle; both delegate to
 //!   `Common::FileSystem::Watcher::Trait`.
+//! - The vanilla extension host filters `ignore*Events` locally and does not
+//!   transmit them through uncorrelated `$watch`; Mountain carries them when a
+//!   caller supplies the flags explicitly (legacy `Watch`/`Register`, a
+//!   workbench registration) or supplies the correlated `filter` mask.
 //! - `Watch` does not emit its own `sky://` event: the provider's forwarder
 //!   already emits `sky://vfs/fileChange` and `$fileWatcher:event` to Cocoon
-//!   for every registered watcher.
+//!   for every registered watcher (the Cocoon payload is the vanilla
+//!   `{ created, changed, deleted, session? }` shape).
 //! - `Watch` allocates handles from its own counter (`watch-<n>`) so they can
 //!   never collide with Wind's numeric `file:watch` handles.
+//! - `watch`/`unwatch` currently register local `FileWatcherProvider` watchers
+//!   for every URI scheme; provider-scheme (`vscode-vfs:`, ...) watches should
+//!   route through `Environment::FileSystemProvider::Bridge::Watch` /
+//!   `Unwatch` instead of touching local disk.
 
 /// Returns `true` when `MethodName` is one of the five file-watcher methods.
 pub fn Matches(MethodName:&str) -> bool {
@@ -50,7 +67,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
-	Environment::FileWatcherProvider::WatcherState,
+	Environment::FileWatcherProvider::{WatchFilter, WatcherState},
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			BoolAtTrue,
@@ -149,6 +166,52 @@ fn WatchOptions(Parameters:&Value) -> (bool, Option<String>) {
 	}
 }
 
+/// Reads per-kind ignore flags from a watch options object. Accepts the
+/// ext-host camelCase flags and the correlated `filter` bitmask
+/// (`FileChangeFilter`: UPDATED=2, ADDED=4, DELETED=8). Absent flags mean
+/// "honor every kind".
+fn WatchFilterOf(Options:&Value) -> WatchFilter {
+	let mut Filter = WatchFilter::default();
+
+	let Some(Map) = Options.as_object() else {
+		return Filter;
+	};
+
+	if Map
+		.get("ignoreCreateEvents")
+		.and_then(Value::as_bool)
+		.unwrap_or(false)
+	{
+		Filter.IgnoreCreate = true;
+	}
+
+	if Map
+		.get("ignoreChangeEvents")
+		.and_then(Value::as_bool)
+		.unwrap_or(false)
+	{
+		Filter.IgnoreChange = true;
+	}
+
+	if Map
+		.get("ignoreDeleteEvents")
+		.and_then(Value::as_bool)
+		.unwrap_or(false)
+	{
+		Filter.IgnoreDelete = true;
+	}
+
+	if let Some(Mask) = Map.get("filter").and_then(Value::as_u64) {
+		Filter.IgnoreChange = Filter.IgnoreChange || (Mask & 2) == 0;
+
+		Filter.IgnoreCreate = Filter.IgnoreCreate || (Mask & 4) == 0;
+
+		Filter.IgnoreDelete = Filter.IgnoreDelete || (Mask & 8) == 0;
+	}
+
+	Filter
+}
+
 /// Reads the live watcher registry into primary and alias handle lists.
 fn WatchRegistrySnapshot(
 	run_time:&crate::RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -191,9 +254,6 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"FileWatcher.Watch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::Trait> =
-					run_time.Environment.Require();
-
 				let Root = StringAt(&Parameters, 0);
 
 				if Root.is_empty() {
@@ -204,13 +264,19 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (IsRecursive, Pattern) = WatchOptions(&Parameters);
 
+				let Options =
+					Parameters.get(1).cloned().unwrap_or(Value::Null);
+
+				let Filter = WatchFilterOf(&Options);
+
 				let Handle = format!(
 					"watch-{}",
 					NextWatchHandle.fetch_add(1, Ordering::Relaxed)
 				);
 
-				M!(provider
-					.RegisterWatcher(
+				M!(run_time
+					.Environment
+					.RegisterFilteredWatcher(
 						Handle.clone(),
 
 						std::path::PathBuf::from(Root),
@@ -218,6 +284,8 @@ pub fn CreateEffect<R:Runtime>(
 						IsRecursive,
 
 						Pattern,
+
+						Filter,
 					)
 					.await
 					.map(|_| json!(Handle))
@@ -282,9 +350,6 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileWatcher.Register" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::Trait> =
-					run_time.Environment.Require();
-
 				// Cocoon's `NextProviderHandle()` returns a number;
 				// older callers pass a string. Accept both shapes
 				// rather than silently collapsing numbers to "".
@@ -301,8 +366,14 @@ pub fn CreateEffect<R:Runtime>(
 					.map(str::to_string)
 					.filter(|Pat| !Pat.is_empty());
 
-				M!(provider
-					.RegisterWatcher(
+				let Options =
+					Parameters.get(4).cloned().unwrap_or(Value::Null);
+
+				let Filter = WatchFilterOf(&Options);
+
+				M!(run_time
+					.Environment
+					.RegisterFilteredWatcher(
 						Handle,
 
 						std::path::PathBuf::from(Root),
@@ -310,6 +381,8 @@ pub fn CreateEffect<R:Runtime>(
 						IsRecursive,
 
 						Pattern,
+
+						Filter,
 					)
 					.await
 					.map(|_| json!(null))
@@ -339,9 +412,6 @@ pub fn CreateEffect<R:Runtime>(
 		// watcher provider under a session-stable handle.
 		"watch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::Trait> =
-					run_time.Environment.Require();
-
 				let Session =
 					Parameters.get(1).map(HandleOf).unwrap_or_default();
 
@@ -371,10 +441,13 @@ pub fn CreateEffect<R:Runtime>(
 					.filter(|Excludes| !Excludes.is_empty())
 					.map(|Excludes| format!("{{{}}}", Excludes.join(",")));
 
+				let Filter = WatchFilterOf(&Options);
+
 				let Handle = format!("fs-event-{}", Session);
 
-				M!(provider
-					.RegisterWatcher(
+				M!(run_time
+					.Environment
+					.RegisterFilteredWatcher(
 						Handle,
 
 						Root,
@@ -382,6 +455,8 @@ pub fn CreateEffect<R:Runtime>(
 						IsRecursive,
 
 						Pattern,
+
+						Filter,
 					)
 					.await
 					.map(|_| json!(null))

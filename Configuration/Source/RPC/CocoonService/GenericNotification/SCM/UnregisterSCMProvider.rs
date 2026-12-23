@@ -1,0 +1,64 @@
+//! # LibraryMountain::RPC::CocoonService::GenericNotification::SCM::UnregisterSCMProvider: `unregister_scm_provider`
+//!
+//! ## Contract
+//!
+//! - `Fn(<Params>, <Environment>)`: reads `scmId` / `scm_id` and the explicit
+//!   `handle`; skips when both are absent. Otherwise resolves the handle (the
+//!   explicit value or the `SCMID`-derived hash), removes the provider
+//!   registration, disposes the SCM provider state, emits `sky://scm/unregister`
+//!   with `{ scmId }` and logs.
+//! - `MUST` skip a missing handle and empty `scmId` without unregistering or
+//!   emitting (mechanism: `if SCMID.is_empty() && DirectHandle.is_none()`).
+//!
+//! ## Limits
+//!
+//! - Does not verify that the handle names an SCM provider; an explicit handle
+//!   is accepted even when `scmId` is empty, and the event carries an empty
+//!   `scmId`.
+//! - A `DisposeSourceControl` failure is ignored; the renderer event still
+//!   fires.
+use Common::SourceControlManagement::Provider::Trait as _;
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use super::{HandleFor, OptionalNumberField, TextField};
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+/// Unregister an SCM provider from legacy notification parameters.
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let SCMID = TextField(&Params, &["scmId", "scm_id"]);
+
+	let DirectHandle = OptionalNumberField(&Params, &["handle"])
+		.map(|Handle| Handle as u32);
+
+	if SCMID.is_empty() && DirectHandle.is_none() {
+		dev_log!(
+			"provider-register",
+			"[ProviderUnregister] scm skip: missing handle / scmId"
+		);
+
+		return;
+	}
+
+	let Handle = DirectHandle.unwrap_or_else(|| HandleFor(&SCMID));
+
+	Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.UnregisterProvider(Handle);
+
+	let _ = Environment.DisposeSourceControl(Handle).await;
+
+	let _ = Environment.ApplicationHandle.emit(
+		"sky://scm/unregister",
+		json!({ "scmId": SCMID }),
+	);
+
+	dev_log!(
+		"provider-register",
+		"[ProviderUnregister] scm scm_id={} handle={}",
+		SCMID,
+		Handle
+	);
+}

@@ -140,7 +140,7 @@ fn System_Version() -> String {
 }
 
 /// Dispatches one `product:*` command, or `None` when unknown.
-pub fn Route(
+pub(crate) fn Route(
 	Command:&str,
 
 	_Arguments:&[Value],
@@ -153,5 +153,43 @@ pub fn Route(
 		"product:getSystemVersion" => Some(Ok(json!(System_Version()))),
 
 		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::Route;
+	use serde_json::json;
+
+	/// The product configuration carries the frozen identity fields and the
+	/// proposals object; the system version is non-empty and unknown commands
+	/// are refused.
+	#[test]
+	fn product_route_answers_configuration_and_system_version() {
+		let Config = Route("product:getProductConfiguration", &[])
+			.expect("known command")
+			.expect("configuration");
+
+		assert_eq!(Config["applicationName"], json!("fiddee"));
+
+		assert_eq!(Config["nameShort"], json!("FIDDEE"));
+
+		assert_eq!(Config["version"], json!("1.118.0"));
+
+		assert!(
+			Config["extensionEnabledApiProposals"].is_object(),
+			"{Config}"
+		);
+
+		let Version = Route("product:getSystemVersion", &[])
+			.expect("known command")
+			.expect("system version");
+
+		assert!(
+			Version.as_str().is_some_and(|Text| !Text.is_empty()),
+			"{Version}"
+		);
+
+		assert!(Route("product:unknown", &[]).is_none());
 	}
 }

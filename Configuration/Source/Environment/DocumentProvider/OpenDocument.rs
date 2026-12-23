@@ -5,16 +5,26 @@
 //! - `OpenDocument(<Environment>, <URIComponentsDTO>, <LanguageIdentifier>, <Content>) -> Result<Url, Error_Common::Enum>`:
 //!   focuses an already-open URI via `sky://window/showTextDocument`;
 //!   otherwise resolves content from the caller, from disk for `file://`, or
-//!   from Cocoon `$provideTextDocumentContent` (10 s) for custom schemes, then
-//!   stores the DTO, emits `sky://documents/open` and sends `$acceptModelAdded`.
+//!   from Cocoon `$provideTextDocumentContent(handle, uri)` (10 s) for custom
+//!   schemes after resolving the matching `TextDocumentContent` provider
+//!   registration; a custom scheme without a text-content provider falls back
+//!   to a registered `FileSystemProvider` read path. It then stores the DTO,
+//!   emits `sky://documents/open` and sends `$acceptModelAdded`.
 //! - Refuses invalid URIs (mechanism: `Result` from `URIParsing`), non-UTF-8
 //!   disk bytes (mechanism: `Result` returning `FileSystemIO`), and non-string
 //!   sidecar content (mechanism: `Result` returning `IPCError`).
+//! - Refuses a custom scheme with neither a matching `TextDocumentContent`
+//!   provider nor a registered `FileSystemProvider` with `IPCError`: the
+//!   extHost method requires the provider handle and cannot be called with
+//!   only a URI (mechanism: `let Some(...) else`).
 //!
 //! ## Limits
 //!
 //! - Emit failures for open/focus events are logged and not propagated.
-//! - Custom-scheme content always asks `cocoon-main`; no multi-host routing.
+//! - Custom-scheme content is requested from the sidecar stored on the
+//!   matching `TextDocumentContent` registration (`cocoon-main` when the
+//!   registration carries no sidecar identifier); a scheme served only by a
+//!   `FileSystemProvider` is read through that registration's sidecar.
 //!
 //! Implementation detail: AlreadyOpenEvent is used only by OpenDocument.
 
@@ -27,6 +37,7 @@ use Common::{
 	FileSystem::ReadFile::Fn as ReadFile,
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
+	LanguageFeature::DTO::ProviderType,
 };
 use serde_json::{Value, json};
 use tauri::Manager;
@@ -35,6 +46,7 @@ use url::Url;
 use crate::{
 	ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
 	Environment::Utility,
+	Environment::LanguageFeatureProvider::ProviderLookup,
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -55,7 +67,8 @@ fn AlreadyOpenEvent(uri:&Url) -> (&'static str, Value) {
 
 /// Opens a document. If the URI scheme is not native (`file`), it attempts to
 /// resolve the content from a registered sidecar provider
-/// (`TextDocumentContentProvider`).
+/// (`TextDocumentContentProvider`), then from a registered `FileSystemProvider`
+/// read path when no text-content provider matches.
 ///
 /// # Errors
 ///
@@ -141,7 +154,8 @@ pub(super) async fn OpenDocument(
 					}
 				})?
 			} else {
-				// Custom scheme: attempt to resolve from a sidecar provider.
+				// Custom scheme: prefer a TextDocumentContent provider, then
+				// fall back to a registered FileSystemProvider read path.
 				dev_log!(
 					"model",
 					"[DocumentProvider] Non-native scheme '{}'. Attempting to \
@@ -149,28 +163,98 @@ pub(super) async fn OpenDocument(
 					uri.scheme()
 				);
 
-				let ipc_provider:Arc<dyn IPC::Provider::Trait> =
-					Environment.Require();
+				let Provider = ProviderLookup::GetMatchingProvider(
+					Environment,
+					&uri,
+					ProviderType::Enum::TextDocumentContent,
+				)
+				.await?;
 
-				let rpc_result = ipc_provider
-					.SendRequestToSideCar(
-						// In a multi-host world, we'd look this up
-						"cocoon-main".to_string(),
-						"$provideTextDocumentContent".to_string(),
-						json!([uri_components_dto]),
-						10000,
-					)
-					.await?;
+				match Provider {
+					Some(Registration) => {
+						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+							Environment.Require();
 
-				rpc_result.as_str().map(String::from).ok_or_else(|| {
-					Error_Common::Enum::IPCError {
-						Description:format!(
-							"Failed to get valid string content for custom \
-							 URI scheme '{}'",
-							uri.scheme()
-						),
-					}
-				})?
+						let rpc_result = ipc_provider
+							.SendRequestToSideCar(
+								match Registration
+									.SideCarIdentifier
+									.is_empty()
+								{
+									true => "cocoon-main".to_string(),
+
+									false => {
+										Registration.SideCarIdentifier.clone()
+									},
+								},
+								"$provideTextDocumentContent".to_string(),
+								json!([
+									Registration.Handle,
+									uri_components_dto
+								]),
+								10000,
+							)
+							.await?;
+
+						rpc_result.as_str().map(String::from).ok_or_else(|| {
+							Error_Common::Enum::IPCError {
+								Description:format!(
+									"Failed to get valid string content for \
+									 custom URI scheme '{}'",
+									uri.scheme()
+								),
+							}
+						})?
+					},
+
+					None => {
+						let Some(FileSystemRegistration) =
+							crate::Environment::FileSystemProvider::Registry::Lookup(
+								uri.scheme(),
+							)
+						else {
+							dev_log!(
+								"model",
+								"[DocumentProvider] No TextDocumentContent or \
+								 file system provider registered for scheme \
+								 '{}'",
+								uri.scheme()
+							);
+
+							return Err(Error_Common::Enum::IPCError {
+								Description:format!(
+									"No TextDocumentContent or file system \
+									 provider registered for scheme '{}'",
+									uri.scheme()
+								),
+							});
+						};
+
+						let Resource =
+							crate::Environment::FileSystemProvider::Registry::Components(
+								uri.as_str(),
+							);
+
+						let Bytes =
+							crate::Environment::FileSystemProvider::Bridge::ReadFile(
+								&FileSystemRegistration,
+								Resource,
+							)
+							.await
+							.map_err(|Reason| {
+								Error_Common::Enum::IPCError {
+									Description:Reason,
+								}
+							})?;
+
+						String::from_utf8(Bytes).map_err(|error| {
+							Error_Common::Enum::FileSystemIO {
+								Description:error.to_string(),
+								Path:std::path::PathBuf::from(uri.path()),
+							}
+						})?
+					},
+				}
 			}
 		},
 	};

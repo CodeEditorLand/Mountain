@@ -188,12 +188,16 @@ impl Reader::Trait for MountainEnvironment {
 					.await
 					.map_err(BridgeFailure)?;
 
-			return Ok(Entries
+			let mut Mapped:Vec<(String, Type::Enum)> = Entries
 				.into_iter()
 				.map(|(Name, Bits)| {
 					(Name, Bridge::TypeFromBits(Bits))
 				})
-				.collect());
+				.collect();
+
+			Mapped.sort_by(|A, B| A.0.cmp(&B.0));
+
+			return Ok(Mapped);
 		}
 
 		ReadOperations::ReadDirectoryImpl(self, path).await
@@ -397,8 +401,8 @@ impl Writer::Trait for MountainEnvironment {
 
 		path:&PathBuf,
 	) -> Result<(), Error_Common::Enum> {
-		// `CreateFileImpl` delegates to `WriteFileImpl`, which forwards a
-		// provider-scheme path through the bridge.
+		// `CreateFileImpl` forwards a provider-scheme path through the bridge
+		// and otherwise delegates to `WriteFileImpl`.
 		WriteOperations::CreateFileImpl(self, path).await
 	}
 }
@@ -419,42 +423,44 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let OptionsValue = Options.unwrap_or(Value::Null);
 
-		let Capabilities = OptionsValue
+		let mut Capabilities = OptionsValue
 			.get("capabilities")
 			.and_then(Value::as_u64)
-			.unwrap_or_else(|| {
-				let mut Bits = Registry::CapabilityFileReadWrite;
+			.unwrap_or(Registry::CapabilityFileReadWrite);
 
-				if OptionsValue
-					.get("isReadonly")
-					.and_then(Value::as_bool)
-					.unwrap_or(false)
-				{
-					Bits |= Registry::CapabilityReadonly;
-				}
+		if OptionsValue
+			.get("isReadonly")
+			.and_then(Value::as_bool)
+			.unwrap_or(false)
+		{
+			Capabilities |= Registry::CapabilityReadonly;
+		}
 
-				if OptionsValue
-					.get("isCaseSensitive")
-					.and_then(Value::as_bool)
-					.unwrap_or(false)
-				{
-					Bits |= Registry::CapabilityPathCaseSensitive;
-				}
-
-				Bits
-			});
+		if OptionsValue
+			.get("isCaseSensitive")
+			.and_then(Value::as_bool)
+			.unwrap_or(false)
+		{
+			Capabilities |= Registry::CapabilityPathCaseSensitive;
+		}
 
 		let ReadOnlyMessage = OptionsValue
 			.get("readOnlyMessage")
 			.or_else(|| OptionsValue.get("readonlyMessage"))
 			.cloned();
 
-		Registry::Register(
+		let ExtensionIdentifier = OptionsValue
+			.get("extensionId")
+			.or_else(|| OptionsValue.get("extension_id"))
+			.cloned();
+
+		Registry::RegisterWithExtension(
 			&Scheme,
 			u64::from(ProviderHandle),
 			Capabilities,
 			ReadOnlyMessage,
 			&SideCarIdentifier,
+			ExtensionIdentifier,
 		)
 		.map(|_| ())
 		.map_err(|Reason| Error_Common::Enum::InvalidArgument {

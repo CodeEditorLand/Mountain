@@ -1302,6 +1302,20 @@ impl MountainService for MountainVinegRPCService {
 					.await;
 				},
 
+				"terminal.resize" => {
+					// Reuse the typed ResizeTerminal handler; it only reads
+					// the shared environment.
+					let Service =
+						crate::RPC::CocoonService::CocoonServiceImpl::new(
+							self.RunTime.Environment.clone(),
+						);
+
+					crate::RPC::CocoonService::GenericNotification::TerminalResize::Fn(
+						&Service, &Parameter,
+					)
+					.await;
+				},
+
 				"tree.refresh" => {
 					Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
@@ -1494,12 +1508,34 @@ impl MountainService for MountainVinegRPCService {
 				},
 
 				"unregister_file_system_provider" => {
+					// Remove the scheme from the shared provider registry so
+					// later `fs.*`/`FileSystem.*` calls on it fail with the
+					// unsupported-scheme error instead of reaching a disposed
+					// provider. The legacy payload may name only the scheme,
+					// so the handle from the removed entry is used to prune
+					// the language-provider map too.
+					let Removed =
+						crate::Environment::FileSystemProvider::Registry::UnregisterFromParams(
+							&Parameter,
+						);
+
+					if let Some(Registration) = &Removed {
+						self.RunTime
+							.Environment
+							.ApplicationState
+							.Extension
+							.ProviderRegistration
+							.UnregisterProvider(Registration.Handle as u32);
+					}
+
 					dev_log!(
 						"provider-register",
 
-						"[ProviderUnregister] file_system scheme={}",
+						"[ProviderUnregister] file_system scheme={} removed={}",
 
-						M!(Parameter |> Key("scheme") |> Texted |> Or(""))
+						M!(Parameter |> Key("scheme") |> Texted |> Or("")),
+
+						Removed.is_some()
 					);
 
 					Vine::Server::Notification::Support::UnregisterByHandle::Fn(
@@ -1704,7 +1740,7 @@ impl MountainService for MountainVinegRPCService {
 					);
 				},
 
-				"output.show" => {
+				"output.show" | "output.reveal" => {
 					Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
 
@@ -1813,10 +1849,10 @@ impl MountainService for MountainVinegRPCService {
 				},
 
 				"outputChannel.hide" => {
-					Vine::Server::Notification::OutputChannelHide::Fn(
-						self, &Parameter,
-					)
-					.await;
+					crate::RPC::CocoonService::GenericNotification::SkyEmit::OutputHide::Fn(
+						Parameter.clone(),
+						self.RunTime.Environment.as_ref(),
+					);
 				},
 
 				"outputChannel.dispose" => {
@@ -1869,6 +1905,34 @@ impl MountainService for MountainVinegRPCService {
 				},
 
 				"register_file_system_provider" => {
+					// Record the scheme → handle entry in the shared provider
+					// registry so non-`file` `fs.*`/`FileSystem.*` calls and
+					// custom-scheme document opens resolve the extension host
+					// provider. The language-feature map below only tracks the
+					// handle and does not drive the file-system bridge.
+					match crate::Environment::FileSystemProvider::Registry::RegisterFromParams(
+						&Parameter,
+					) {
+						Ok(Registration) => {
+							dev_log!(
+								"provider-register",
+								"[FileSystemProvider] registered scheme='{}' \
+								 handle={} from legacy notification",
+								Registration.Scheme,
+								Registration.Handle
+							);
+						},
+
+						Err(Reason) => {
+							dev_log!(
+								"provider-register",
+								"warn: [FileSystemProvider] legacy notification \
+								 registration failed: {}",
+								Reason
+							);
+						},
+					}
+
 					// When an extension registers a file-system provider for a
 					// virtual scheme, fire `onFileSystem:{scheme}` activation so
 					// extensions that declare `"activationEvents":

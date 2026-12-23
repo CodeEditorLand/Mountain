@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Commands`, `Dispatcher`, `LanguageProviders` and `SkyEmit`, the
-//!   modules serving the legacy `send_mountain_notification` endpoint.
+//! - Declares `Commands`, `Dispatcher`, `LanguageProviders`, `SCM`,
+//!   `SkyEmit` and `TerminalResize`, the modules serving the legacy
+//!   `send_mountain_notification` endpoint.
 //!
 //! ## Limits
 //!
@@ -21,5 +22,11 @@ pub mod Dispatcher;
 /// Maps `register_*_provider` methods to provider types and registers them.
 pub mod LanguageProviders;
 
+/// Handles source-control provider, group and unregistration notifications.
+pub mod SCM;
+
 /// Emits `sky://...` events from notifications.
 pub mod SkyEmit;
+
+/// Routes the legacy `terminal.resize` alias to the terminal resize handler.
+pub mod TerminalResize;

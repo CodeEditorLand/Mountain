@@ -2742,6 +2742,28 @@ pub async fn mountain_ipc_invoke(
 				Discard::Ack(Reason::New("Window:TitleSet"))
 			},
 
+			// `window:setZoom` / `window:getZoom` - real native webview zoom
+			// backed by Tauri's `WebviewWindow::set_zoom` and the workspace
+			// `WindowStateDTO.ZoomLevel`. Literal wire names: the Common
+			// Channel registry does not carry them yet; Wind's `webFrame`
+			// calls these exact names and keeps the `--zoom-level` CSS
+			// property as a browser fallback.
+			"window:setZoom" => {
+				dev_log!("window", "window:setZoom");
+
+				NativeHost::WindowExtras::Set_Zoom(
+					&ApplicationHandle,
+
+					&RunTime,
+
+					&Arguments,
+				)
+			},
+
+			"window:getZoom" => {
+				NativeHost::WindowExtras::Get_Zoom(&ApplicationHandle, &RunTime)
+			},
+
 			// Electron BrowserView management - not applicable under Tauri.
 			// updateKeybindings/updateTheme/updateConfiguration forward the
 			// payload to Sky so webview overlays receive live config updates.
@@ -3663,11 +3685,13 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// =====================================================================
-			// Language features (forward to Cocoon Node.js runtime)
+			// Language features (Mountain provider registry)
 			// =====================================================================
-			// Language feature commands: inline completions and cancellation
-			// use Mountain's native provider registry, while hierarchy and
-			// linked-editing calls forward to Cocoon. Sky Bridge inline
+			// Inline completions and cancellation use Mountain's native
+			// provider registry. The remaining provider calls
+			// (`language:provide*` / `language:prepareRename`) are routed by
+			// `LanguageFeatures::Route` below through the same registry;
+			// hierarchy calls still forward to Cocoon. Sky Bridge inline
 			// completion request: Sky's Monaco InlineCompletionsProvider
 			// calls this when the editor requests ghost text for a cursor
 			// position. Uses the public LanguageFeatureProviderRegistry trait
@@ -3689,8 +3713,7 @@ pub async fn mountain_ipc_invoke(
 							|> Numbered
 							|> Default)
 
-							as i64
-							+ 1;
+							as i64;
 
 						let Character = M!(Payload
 							|> Key("position")
@@ -3698,8 +3721,7 @@ pub async fn mountain_ipc_invoke(
 							|> Numbered
 							|> Default)
 
-							as i64
-							+ 1;
+							as i64;
 
 						let Context = M!(Payload
 							|> Key("context")
@@ -3929,6 +3951,20 @@ pub async fn mountain_ipc_invoke(
 					.await
 					.unwrap_or(Value::Array(Vec::new())))
 				}
+			},
+
+			// =====================================================================
+			// Sky language-feature bridge - provider trait dispatch
+			// =====================================================================
+			// Monaco language-feature providers registered by
+			// `Sky/Bridge/InstallLanguageFeatures.ts` call these channels.
+			// Each one resolves the registered Cocoon provider handle and
+			// forwards through `Environment::LanguageFeatureProvider`; the
+			// handler binds the payload's request id for
+			// `language:cancelRequest`.
+			command if LanguageFeatures::Matches(command) => {
+				LanguageFeatures::Route(RunTime.clone(), command, &Arguments)
+					.await
 			},
 
 			// =====================================================================

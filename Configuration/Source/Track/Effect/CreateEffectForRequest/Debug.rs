@@ -31,7 +31,17 @@
 //!   `sky://debug/consoleAppend`, and session names/cached markers, debug
 //!   types, visualizers and visualizer trees are recorded in
 //!   `ApplicationState.Feature.MainThread.Services`. Provider unregistration
-//!   notifications are acknowledged.
+//!   notifications remove the matching handle from `DebugState` and are
+//!   acknowledged. `registerDebugConfigurationProvider` also records the
+//!   provider's `hasProvide` / `hasResolve` / `hasResolve2` capability flags in
+//!   `DebugState` so `StartDebugging` can invoke
+//!   `$resolveDebugConfigurationWithSubstitutedVariables` only when the
+//!   provider implements it. `acceptDAMessage`, `acceptDAError` and
+//!   `acceptDAExit` translate an inline adapter's numeric handle into its
+//!   owning session id through `DebugState.GetDebugSessionIDByAdapterHandle`
+//!   before emitting (and `acceptDAMessage` also resolves the owning sidecar
+//!   from the session entry), falling back to the raw handle text and
+//!   `cocoon-main` for unknown adapters.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -263,17 +273,61 @@ pub fn CreateEffect<R:Runtime>(
 
 				let provider_handle = I64AtOr(&Parameters, 5, 0) as u32;
 
-				M!(provider
+				let has_provide = Parameters
+					.get(2)
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				let has_resolve = Parameters
+					.get(3)
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				let has_resolve2 = Parameters
+					.get(4)
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				match provider
 					.RegisterDebugConfigurationProvider(
-						debug_type,
+						debug_type.clone(),
 
 						provider_handle,
 
 						"cocoon-main".to_string(),
 					)
 					.await
-					.map(|_| json!(null))
-					|> Text)
+				{
+					Ok(_) => {
+						if let Err(Error) = run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.SetDebugConfigurationProviderCapabilities(
+								&debug_type,
+								has_provide,
+								has_resolve,
+								has_resolve2,
+							)
+						{
+							dev_log!(
+								"debug",
+								"warn: [registerDebugConfigurationProvider] \
+								 capability record failed for '{}': {}",
+								debug_type,
+								Error
+							);
+						}
+
+						Ok(json!(null))
+					},
+
+					Err(Error) => Err(format!(
+						"registerDebugConfigurationProvider failed: {:?}",
+						Error
+					)),
+				}
 			})
 		},
 
@@ -449,11 +503,35 @@ pub fn CreateEffect<R:Runtime>(
 
 				let message = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
+				let HandleText = KeyText(&Handle);
+
+				let SessionID = HandleText
+					.parse::<u32>()
+					.ok()
+					.and_then(|Handle| {
+						run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.GetDebugSessionIDByAdapterHandle(Handle)
+					})
+					.unwrap_or(HandleText);
+
+				let SidecarID = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.GetDebugSession(&SessionID)
+					.map(|Entry| Entry.SideCarIdentifier)
+					.unwrap_or_else(|| "cocoon-main".to_string());
+
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",
 					json!({
-						"sessionId": Handle,
-						"sidecarId": "cocoon-main",
+						"sessionId": SessionID,
+						"sidecarId": SidecarID,
 						"message": message,
 					}),
 				);
@@ -656,6 +734,19 @@ pub fn CreateEffect<R:Runtime>(
 					&Parameters.get(0).cloned().unwrap_or(Value::Null),
 				);
 
+				let SessionID = SessionID
+					.parse::<u32>()
+					.ok()
+					.and_then(|Handle| {
+						run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.GetDebugSessionIDByAdapterHandle(Handle)
+					})
+					.unwrap_or(SessionID);
+
 				let Name = StringAt(&Parameters, 1);
 
 				let Message = StringAt(&Parameters, 2);
@@ -696,6 +787,19 @@ pub fn CreateEffect<R:Runtime>(
 				let SessionID = KeyText(
 					&Parameters.get(0).cloned().unwrap_or(Value::Null),
 				);
+
+				let SessionID = SessionID
+					.parse::<u32>()
+					.ok()
+					.and_then(|Handle| {
+						run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.GetDebugSessionIDByAdapterHandle(Handle)
+					})
+					.unwrap_or(SessionID);
 
 				let Code = Parameters
 					.get(1)
@@ -870,9 +974,42 @@ pub fn CreateEffect<R:Runtime>(
 		// Remaining MainThreadDebugServiceShape registrations have no
 		// Mountain-side registry to update; acknowledge so the extension
 		// host does not treat them as unimplemented.
-		"unregisterDebugAdapterDescriptorFactory"
-		| "unregisterDebugConfigurationProvider" => {
-			effect!(_run_time, { Ok(json!(null)) })
+		"unregisterDebugAdapterDescriptorFactory" => {
+			effect!(run_time, {
+				let Handle = KeyText(
+					&Parameters.get(0).cloned().unwrap_or(Value::Null),
+				)
+				.parse::<u32>()
+				.unwrap_or(0);
+
+				let _ = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle);
+
+				Ok(json!(null))
+			})
+		},
+
+		"unregisterDebugConfigurationProvider" => {
+			effect!(run_time, {
+				let Handle = KeyText(
+					&Parameters.get(0).cloned().unwrap_or(Value::Null),
+				)
+				.parse::<u32>()
+				.unwrap_or(0);
+
+				let _ = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.UnregisterDebugConfigurationProviderByHandle(Handle);
+
+				Ok(json!(null))
+			})
 		},
 
 		_ => None,

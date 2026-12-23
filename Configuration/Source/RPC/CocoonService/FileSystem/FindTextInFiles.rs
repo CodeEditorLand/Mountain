@@ -23,6 +23,8 @@
 //! - Does not report a file entry with an empty `resource`: it is skipped.
 //! - Does not cap the returned matches itself; it passes `maxResults: 1000` to
 //!   the provider.
+//! - Delegates to `Search::Trait::TextSearch`, which walks local workspace
+//!   roots; extension file-system provider schemes are not searched.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use Common::{Search, Search::Trait as _};

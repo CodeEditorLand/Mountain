@@ -271,8 +271,8 @@ pub async fn Fn(
 			}
 
 			// Persisted metadata (`<FiddeeRoot>/extensions.metadata.json`)
-			// overrides the scanned DTO fields; the DTO itself already carries
-			// targetPlatform from the scanner/installer.
+			// overrides the scanned metadata fields; `targetPlatform` stays
+			// DTO-derived from the scanner/installer.
 			let Stored = Persisted
 				.get(&ID.to_lowercase())
 				.cloned()
@@ -327,13 +327,6 @@ pub async fn Fn(
 				.get("targetPlatform")
 				.and_then(Value::as_str)
 				.map(str::to_string)
-				.or_else(|| {
-					Stored
-						.as_ref()
-						.and_then(|Fields| Fields.get("targetPlatform"))
-						.and_then(Value::as_str)
-						.map(str::to_string)
-				})
 				.filter(|Each| {
 					!Each.is_empty()
 						&& Each != "universal"
@@ -365,6 +358,7 @@ pub async fn Fn(
 				.and_then(|Fields| Fields.get("validations"))
 				.cloned()
 				.or_else(|| Manifest.get("validations").cloned())
+				.filter(|Each| !Each.is_null())
 				.unwrap_or_else(|| json!([]));
 
 			let Source = Read_String("source").unwrap_or_else(|| {

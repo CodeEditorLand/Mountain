@@ -77,10 +77,8 @@ pub async fn Fn(
 					},
 				};
 
-			let Overwrite = Params
-				.get("overwrite")
-				.and_then(Value::as_bool)
-				.unwrap_or(true);
+			let Overwrite =
+				super::ProviderForward::Flag(&Params, "overwrite", true);
 
 			let SourceRaw = super::super::Parameters::At(
 				&Params, "source", 0,

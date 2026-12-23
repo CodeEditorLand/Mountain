@@ -143,6 +143,9 @@ pub mod Diagnostics;
 /// Language pack channel (`languagePacks`).
 pub mod LanguagePacks;
 
+/// Sky language-feature bridge (`language:provide*`, `language:prepareRename`).
+pub mod LanguageFeatures;
+
 /// Extension tips channel (`extensionTipsService`).
 pub mod ExtensionTipsService;
 

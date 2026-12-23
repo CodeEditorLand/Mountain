@@ -5,6 +5,11 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: resolves the
 //!   source and target URIs to paths, creates the target's parent directories
 //!   when missing, and copies the file with `tokio::fs::copy`.
+//! - Same-scheme non-`file` URIs are forwarded to the extension-host provider
+//!   through `Bridge::Copy`; an unregistered scheme is refused with
+//!   `Status::invalid_argument` naming the scheme, and a cross-scheme copy is
+//!   refused with `Status::invalid_argument` (mechanism: `Registry::SchemeOf`
+//!   + `match`).
 //! - `MUST` create non-empty target parent directories before copying.
 //! - Refuses an absent, empty or pathless source/target URI with
 //!   `Status::invalid_argument` (mechanism: `URIToPath` returns `None` and
@@ -20,7 +25,11 @@
 use tonic::{Response, Status};
 use Vine::Generated::{CopyFileRequest, Empty};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Copies a file to a target URI, creating missing target parent directories.
 ///
@@ -33,6 +42,75 @@ pub async fn Fn(
 
 	Request:CopyFileRequest,
 ) -> Result<Response<Empty>, Status> {
+	let SourceUri = Request
+		.source
+		.as_ref()
+		.map(|Uri| Uri.value.as_str())
+		.unwrap_or("");
+
+	let TargetUri = Request
+		.target
+		.as_ref()
+		.map(|Uri| Uri.value.as_str())
+		.unwrap_or("");
+
+	let SourceScheme = Registry::SchemeOf(SourceUri);
+
+	let TargetScheme = Registry::SchemeOf(TargetUri);
+
+	match (SourceScheme, TargetScheme) {
+		(Some(SourceScheme), Some(TargetScheme))
+			if SourceScheme == TargetScheme =>
+		{
+			let Registration =
+				Bridge::RegistrationFor(&SourceScheme).map_err(|Message| {
+					Status::invalid_argument(format!(
+						"copy_file: {}",
+						Message
+					))
+				})?;
+
+			Bridge::Copy(
+				&Registration,
+				Registry::Components(SourceUri),
+				Registry::Components(TargetUri),
+				serde_json::json!({ "overwrite": true }),
+			)
+			.await
+			.map_err(|Message| {
+				Status::internal(format!("copy_file: {}", Message))
+			})?;
+
+			return Ok(Response::new(Empty {}));
+		},
+
+		(Some(SourceScheme), Some(TargetScheme)) => {
+			return Err(Status::invalid_argument(format!(
+				"copy_file: cannot copy from scheme '{}' to scheme '{}': \
+				 only same-scheme provider operations are bridged",
+				SourceScheme, TargetScheme
+			)));
+		},
+
+		(Some(SourceScheme), None) => {
+			return Err(Status::invalid_argument(format!(
+				"copy_file: cannot copy from scheme '{}' to a local file \
+				 path: only same-scheme provider operations are bridged",
+				SourceScheme
+			)));
+		},
+
+		(None, Some(TargetScheme)) => {
+			return Err(Status::invalid_argument(format!(
+				"copy_file: cannot copy from a local file path to scheme \
+				 '{}': only same-scheme provider operations are bridged",
+				TargetScheme
+			)));
+		},
+
+		(None, None) => {},
+	}
+
 	let SourcePath = CocoonServiceImpl::URIToPath(Request.source.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("copy_file: missing source URI")

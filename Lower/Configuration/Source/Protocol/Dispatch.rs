@@ -3,18 +3,24 @@
 //! ## Contract
 //!
 //! - `Fn(<Root>) -> Result<BBTreeSet<String>, Vec<String>>`: parses
-//!   `DispatchMatch.rs` through `Track::Read`, visits every match, keeps the
-//!   `namespace:name` literal patterns, and returns the set from the match with
-//!   the most such patterns.
-//! - `MUST` choose the largest match by literal-pattern count; the caller can
-//!   compare its size with `Protocol::Channel::Scanned`.
+//!   `DispatchMatch.rs` through `Track::Read`, visits every match and every
+//!   `Compositional::Trigger!`/`Compositional::Lookup!` macro token group,
+//!   keeps the `namespace:name` literal arm patterns, and returns the set from
+//!   the table with the most such patterns.
+//! - `MUST` choose the largest table by literal-pattern count; a tie keeps the
+//!   first table in source order. The caller can compare its size with
+//!   `Protocol::Channel::Scanned`.
 //! - Refuses an unreadable or unparseable file (`Track::Read` `Result`) and no
 //!   channel-shaped literal arm (mechanism: `match` on the empty set).
 //!
 //! ## Limits
 //!
 //! - Only `namespace:name` shapes without spaces are kept; other patterns are
-//!   ignored.
+//!   ignored. Prefix guards (`command.starts_with("terminal:")`) are not
+//!   extracted, only exact literal arm patterns.
+//! - Macro rows are read only from `Compositional::Trigger!`/`Lookup!`
+//!   invocations; a dispatch table outside those macros is read only where
+//!   `syn` sees a real `match`.
 //! - Does not validate the chosen match against Common's channel table and does
 //!   not prove which match is the dispatch beyond its size.
 
@@ -26,12 +32,12 @@ use bbtree::unsync::BBTreeSet;
 pub const SOURCE:&str =
 	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
-/// The channels the dispatch match arms name.
+/// The channels the dispatch table arms name.
 ///
 /// # Errors
 ///
 /// Returns the error from `Track::Read` when the file cannot be read or
-/// parsed, or a message when no match with literal arms is found.
+/// parsed, or a message when no dispatch table with literal arms is found.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
@@ -40,16 +46,27 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	syn::visit::Visit::visit_file(&mut Found, &Parsed);
 
 	match Found.Names.is_empty() {
-		true => Err(vec![format!("`{SOURCE}` has no match with literal arms")]),
+		true => Err(vec![format!("`{SOURCE}` has no dispatch table with literal arms")]),
 
 		false => Ok(Found.Names),
 	}
 }
 
-/// The largest set of literal patterns one match declares.
+/// The largest set of literal patterns one dispatch table declares.
 struct Collector {
-	/// Channel-shaped literal patterns from the largest match seen.
+	/// Channel-shaped literal patterns from the largest table seen.
 	Names:BBTreeSet<String>,
+}
+
+impl Collector {
+	/// Keep `Names` when it is larger than the set already recorded.
+	fn Record(&mut self, Names:BBTreeSet<String>) {
+		match Names.len() > self.Names.len() {
+			true => self.Names = Names,
+
+			false => {},
+		}
+	}
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
@@ -57,23 +74,88 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 		let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 		for Arm in &Node.arms {
-			for Each in crate::Track::Patterns::Fn(&Arm.pat) {
-				match Each.contains(':') && !Each.contains(' ') {
-					true => {
-						Names.insert(Each);
-					},
-
-					false => {},
-				}
-			}
+			ChannelNames(&Arm.pat, &mut Names);
 		}
 
-		match Names.len() > self.Names.len() {
-			true => self.Names = Names,
+		self.Record(Names);
+
+		syn::visit::visit_expr_match(self, Node);
+	}
+
+	fn visit_macro(&mut self, Node:&'ast syn::Macro) {
+		let Segments = &Node.path.segments;
+
+		if Segments
+			.last()
+			.map(|Each| Each.ident == "Trigger" || Each.ident == "Lookup")
+			.unwrap_or(false)
+			&& Segments
+				.first()
+				.map(|Each| Each.ident == "Compositional")
+				.unwrap_or(false)
+		{
+			WalkTokens(&Node.tokens, self);
+		}
+
+		syn::visit::visit_macro(self, Node);
+	}
+}
+
+/// Add the `namespace:name` string literals one arm pattern names.
+fn ChannelNames(Pattern:&syn::Pat, Names:&mut BBTreeSet<String>) {
+	for Each in crate::Track::Patterns::Fn(Pattern) {
+		match Each.contains(':') && !Each.contains(' ') {
+			true => {
+				Names.insert(Each);
+			},
 
 			false => {},
 		}
+	}
+}
 
-		syn::visit::visit_expr_match(self, Node);
+/// Descend macro token groups: parse a group as match arms and record its
+/// top-level patterns, or recurse into nested groups.
+fn WalkTokens(Tokens:&proc_macro2::TokenStream, Collector:&mut Collector) {
+	for Tree in Tokens.clone() {
+		let Group = match Tree {
+			proc_macro2::TokenTree::Group(Value) => Value,
+
+			_ => continue,
+		};
+
+		let Stream = Group.stream();
+
+		let Expression = match syn::parse2::<syn::Expr>(
+			quote::quote! { match __Land { #Stream } },
+		) {
+			Ok(Expression) => Expression,
+
+			Err(_) => {
+				WalkTokens(&Stream, Collector);
+
+				continue;
+			}
+		};
+
+		let syn::Expr::Match(Match) = &Expression else {
+			WalkTokens(&Stream, Collector);
+
+			continue;
+		};
+
+		let mut Names:BBTreeSet<String> = BBTreeSet::new();
+
+		for Arm in &Match.arms {
+			ChannelNames(&Arm.pat, &mut Names);
+		}
+
+		Collector.Record(Names);
+
+		// Visit arm bodies so nested matches and macros keep the same
+		// coverage as a real match in the syntax tree.
+		syn::visit::visit_expr(Collector, &Expression);
+
+		continue;
 	}
 }

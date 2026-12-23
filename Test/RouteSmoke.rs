@@ -54,8 +54,12 @@
 //! - `Electron_Smoke_R7`: `Electron` validates as `Electron`/`Desktop`/
 //!   `ServerNode`/`ElectronIPC`/`[Desktop]` (legacy shell: no Cocoon, shims,
 //!   localhost, Tauri window or channel server).
-//! - `Embedded_Minimal_Smoke_R30_R31` also checks `tauri.conf.prod.json`
-//!   `frontendDist == "../Sky/Target"` and the dev config stays `null`.
+//! - `Embedded_Minimal_Smoke_R30_R31` also checks `tauri.conf.json` keeps
+//!   `frontendDist == null`: Maintain supplies the per-host `frontendDist`
+//!   through `TauriConfigOverride` (`../Sky/Target` for Tauri/Tauri-Embed, a
+//!   URL for Tauri-Server) and does not select `tauri.conf.prod.json`. The
+//!   legacy prod config, if present, must still declare
+//!   `frontendDist == "../Sky/Target"` for any external consumer.
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
 //!   bootstrap bundle is missing.
 //!
@@ -557,9 +561,12 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 		""
 	);
 
-	// R30/R31 load the workbench through the Tauri asset protocol; the
-	// embedded host config must carry the Sky Target frontendDist while the
-	// default dev config stays null (Static/Server hosts use their own URL).
+	// R30/R31 load the workbench through the Tauri asset protocol; the base
+	// `tauri.conf.json` keeps `frontendDist` null because Maintain supplies the
+	// per-host value through `TauriConfigOverride` (`../Sky/Target` for the
+	// Tauri/Tauri-Embed hosts; a URL for Tauri-Server). Maintain does not select
+	// `tauri.conf.prod.json`; it remains a legacy config and must still declare
+	// the embedded Sky Target path for any external consumer.
 	// Tauri configs are JSON5: strip `//` comment lines before parsing.
 	let Parse_Config = |Text:&str| -> serde_json::Value {
 		let Stripped:String = Text
@@ -579,7 +586,8 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 				.expect("tauri.conf.prod.json"),
 		)["build"]["frontendDist"],
 		serde_json::json!("../Sky/Target"),
-		"embedded host must point frontendDist at ../Sky/Target"
+		"legacy tauri.conf.prod.json must still point frontendDist at \
+		 ../Sky/Target (not selected by Maintain)"
 	);
 
 	assert_eq!(
@@ -588,7 +596,8 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 				.expect("tauri.conf.json"),
 		)["build"]["frontendDist"],
 		serde_json::Value::Null,
-		"dev config keeps frontendDist null (Maintain patches it per host)"
+		"base config keeps frontendDist null (Maintain's TauriConfigOverride \
+		 supplies the per-host value)"
 	);
 }
 

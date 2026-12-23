@@ -5,9 +5,13 @@
 //! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value,
 //!   Error_Common::Enum>`: builds a DAP request `{seq, type: "request",
 //!   command, arguments}`; when the session has a live stdin sender, frames it
-//!   with `Content-Length` and returns a stdio ack; otherwise sends
-//!   `$sendDAPRequest` reverse-RPC to the owning sidecar (default
-//!   `cocoon-main`, 15 s timeout).
+//!   with `Content-Length` and returns a stdio ack; otherwise, when the
+//!   session has an ext-host debug adapter handle allocated by
+//!   `StartDebugging` for an `implementation` adapter, sends
+//!   `ExtHostDebugService.$sendDAMessage(handle, request)` (vanilla name) and
+//!   returns an ext-host ack; a session without either path falls back to the
+//!   legacy `ExtHostDebug$sendDAPRequest` reverse-RPC to the owning sidecar
+//!   (default `cocoon-main`, 15 s timeout).
 //! - Refuses serialization failures and closed stdin channels (mechanism:
 //!   `Result` returning `IPCError`); reverse-RPC errors are logged and
 //!   returned.
@@ -133,19 +137,63 @@ pub(crate) async fn Fn(
 		None => {},
 	}
 
-	// No live stdin pipe: route via reverse-RPC into the owning
-	// sidecar. This covers (1) sessions created with
-	// `DebugAdapterInlineImplementation` where the adapter runs
-	// inside the extension host, (2) `server` / `pipeServer`
-	// descriptors awaiting their connection wiring, and (3)
-	// commands fired before `RegisterDebugSession` has landed
-	// (rare race during spawn). The Cocoon-side handler dispatches
-	// based on session-id stored in `extHostDebug.ts`'s session map.
+	// No live stdin pipe: route into the owning sidecar.
 	let TargetSidecar = SessionEntry
 		.as_ref()
 		.map(|E| E.SideCarIdentifier.clone())
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
+	// Inline-implementation adapters live inside the ext host. `StartDebugging`
+	// starts them with `$startDASession` and records the numeric handle, so
+	// forward the DAP message through the vanilla `$sendDAMessage` proxy.
+	if let Some(AdapterHandle) = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.GetDebugAdapterHandle(&SessionID)
+	{
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		let SendMethod = format!(
+			"{}$sendDAMessage",
+			Target::Enum::ExtHostDebugService.GetTargetPrefix()
+		);
+
+		match IPCProvider
+			.SendNotificationToSideCar(
+				TargetSidecar.clone(),
+				SendMethod,
+				json!([AdapterHandle, DapRequest.clone()]),
+			)
+			.await
+		{
+			Ok(_) => {
+				return Ok(json!({
+					"command": Command,
+					"sessionId": SessionID,
+					"success": true,
+					"transport": "exthost",
+				}));
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"exthost",
+					"warn: [DebugProvider] $sendDAMessage failed for \
+					 session {}: {:?}",
+					SessionID,
+					Error
+				);
+
+				return Err(Error);
+			},
+		}
+	}
+
+	// Legacy fallback for sessions that have neither a stdin pipe nor an
+	// ext-host adapter handle (for example `server` / `pipeServer` descriptors
+	// awaiting connection wiring, or commands fired before
+	// `RegisterDebugSession` has landed).
 	let SendDapMethod = format!(
 		"{}$sendDAPRequest",
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
@@ -157,7 +205,15 @@ pub(crate) async fn Fn(
 		.SendRequestToSideCar(
 			TargetSidecar,
 			SendDapMethod,
-			json!([{ "request": DapRequest, "sessionId": SessionID }]),
+			json!([{
+				"request": DapRequest,
+				"sessionId": SessionID,
+				"handle": Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.GetDebugAdapterHandle(&SessionID),
+			}]),
 			15000,
 		)
 		.await

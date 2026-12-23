@@ -5,6 +5,11 @@
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: resolves the
 //!   source and target URIs to paths, creates the target's parent directories
 //!   when missing, and renames with `tokio::fs::rename`.
+//! - Same-scheme non-`file` URIs are forwarded to the extension-host provider
+//!   through `Bridge::Rename`; an unregistered scheme is refused with
+//!   `Status::invalid_argument` naming the scheme, and a cross-scheme rename
+//!   is refused with `Status::invalid_argument` (mechanism:
+//!   `Registry::SchemeOf` + `match`).
 //! - `MUST` create non-empty target parent directories before renaming.
 //! - Refuses an absent, empty or pathless source/target URI with
 //!   `Status::invalid_argument` (mechanism: `URIToPath` + `ok_or_else`).
@@ -19,7 +24,11 @@
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, RenameFileRequest};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 /// Renames a file or directory, creating missing target parent directories.
 ///
@@ -32,6 +41,75 @@ pub async fn Fn(
 
 	Request:RenameFileRequest,
 ) -> Result<Response<Empty>, Status> {
+	let SourceUri = Request
+		.source
+		.as_ref()
+		.map(|Uri| Uri.value.as_str())
+		.unwrap_or("");
+
+	let TargetUri = Request
+		.target
+		.as_ref()
+		.map(|Uri| Uri.value.as_str())
+		.unwrap_or("");
+
+	let SourceScheme = Registry::SchemeOf(SourceUri);
+
+	let TargetScheme = Registry::SchemeOf(TargetUri);
+
+	match (SourceScheme, TargetScheme) {
+		(Some(SourceScheme), Some(TargetScheme))
+			if SourceScheme == TargetScheme =>
+		{
+			let Registration =
+				Bridge::RegistrationFor(&SourceScheme).map_err(|Message| {
+					Status::invalid_argument(format!(
+						"rename_file: {}",
+						Message
+					))
+				})?;
+
+			Bridge::Rename(
+				&Registration,
+				Registry::Components(SourceUri),
+				Registry::Components(TargetUri),
+				serde_json::json!({ "overwrite": true }),
+			)
+			.await
+			.map_err(|Message| {
+				Status::internal(format!("rename_file: {}", Message))
+			})?;
+
+			return Ok(Response::new(Empty {}));
+		},
+
+		(Some(SourceScheme), Some(TargetScheme)) => {
+			return Err(Status::invalid_argument(format!(
+				"rename_file: cannot rename from scheme '{}' to scheme '{}': \
+				 only same-scheme provider operations are bridged",
+				SourceScheme, TargetScheme
+			)));
+		},
+
+		(Some(SourceScheme), None) => {
+			return Err(Status::invalid_argument(format!(
+				"rename_file: cannot rename from scheme '{}' to a local file \
+				 path: only same-scheme provider operations are bridged",
+				SourceScheme
+			)));
+		},
+
+		(None, Some(TargetScheme)) => {
+			return Err(Status::invalid_argument(format!(
+				"rename_file: cannot rename from a local file path to scheme \
+				 '{}': only same-scheme provider operations are bridged",
+				TargetScheme
+			)));
+		},
+
+		(None, None) => {},
+	}
+
 	let OldPath = CocoonServiceImpl::URIToPath(Request.source.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("rename_file: missing source URI")

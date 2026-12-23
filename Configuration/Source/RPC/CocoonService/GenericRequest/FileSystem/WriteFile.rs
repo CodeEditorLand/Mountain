@@ -19,7 +19,8 @@
 //! - `content` may be the object `content` field, the second positional
 //!   argument, a byte array, a VSBuffer wrapper, a numeric-keyed object or a
 //!   base64 string; anything else becomes an empty byte vector.
-//! - Does not create missing parent directories.
+//! - Does not create missing parent directories for local `file:` paths;
+//!   provider-scheme writes ensure the parent directory through the bridge.
 
 use serde_json::Value;
 use tonic::Response;
@@ -47,15 +48,10 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Create = Params
-			.get("create")
-			.and_then(Value::as_bool)
-			.unwrap_or(true);
+		let Create = super::ProviderForward::Flag(&Params, "create", true);
 
-		let Overwrite = Params
-			.get("overwrite")
-			.and_then(Value::as_bool)
-			.unwrap_or(true);
+		let Overwrite =
+			super::ProviderForward::Flag(&Params, "overwrite", true);
 
 		let Resource = super::ProviderForward::Resource(&Params, &Raw);
 

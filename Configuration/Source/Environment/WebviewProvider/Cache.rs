@@ -106,9 +106,10 @@ mod Test {
 	use super::*;
 	use std::time::Duration;
 
-	/// Put stores, replaces and clears one pair; the key includes both parts.
+	/// Put stores, replaces and clears one pair; the key includes both parts,
+	/// and the bounded cache evicts the oldest insertion at capacity.
 	#[test]
-	fn put_get_replace_and_clear() {
+	fn put_get_replace_clear_and_evict() {
 		Clear();
 
 		assert_eq!(Get("ext", "view"), None);
@@ -126,13 +127,6 @@ mod Test {
 		Clear();
 
 		assert_eq!(Get("ext", "view"), None);
-	}
-
-	/// The bounded cache evicts the oldest insertion when a new pair arrives at
-	/// capacity.
-	#[test]
-	fn evicts_the_oldest_entry_at_capacity() {
-		Clear();
 
 		for Index in 0..CacheCapacity {
 			Put("ext", &format!("view-{Index}"), &format!("html-{Index}"));

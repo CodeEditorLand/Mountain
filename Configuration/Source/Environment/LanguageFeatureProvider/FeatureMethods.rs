@@ -8,6 +8,11 @@
 //!   `Fn` and return its result unchanged.
 //! - `ProvideNewSymbolNames` and `ProvideStructuralDiff` delegate the two
 //!   provider kinds the `Registry::Trait` contract does not declare.
+//! - Every child that sends a `Position::Struct` or range to the sidecar MUST
+//!   convert it through `Wire`: positions become the one-based
+//!   `{lineNumber, column}` extHost wire shape and ranges become the flat
+//!   one-based `{startLineNumber, startColumn, endLineNumber, endColumn}`
+//!   shape (mechanism: `Wire::Position`, `Wire::Range`).
 //! - `MUST` propagate child errors as `Error_Common::Enum`.
 //!
 //! ## Limits
@@ -26,6 +31,14 @@ pub mod Forward;
 
 /// Invokes a registered language provider with an explicit method name.
 pub mod InvokeProviderMethod;
+
+/// Resolves a hierarchy item's provider and forwards `[handle, sessionId,
+/// itemId]`.
+pub mod Hierarchy;
+
+/// Converts zero-based DTO positions and ranges to the one-based extHost wire
+/// shapes.
+pub mod Wire;
 
 /// Prepares a call hierarchy root at a document position.
 pub mod PrepareCallHierarchy;

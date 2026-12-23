@@ -8,7 +8,23 @@
 //! - `RegisterDebugConfigurationProvider` and
 //!   `RegisterDebugAdapterDescriptorFactory`: insert a registration and return
 //!   `Ok(())`.
+//! - `SetDebugConfigurationProviderCapabilities`: updates the
+//!   `HasProvideMethod` / `HasResolveMethod` / `HasResolve2Method` flags on an
+//!   existing provider registration so `StartDebugging` can call
+//!   `$resolveDebugConfigurationWithSubstitutedVariables` only for providers
+//!   that implement it.
+//! - `UnregisterDebugConfigurationProviderByHandle` and
+//!   `UnregisterDebugAdapterDescriptorFactoryByHandle`: remove the
+//!   registration whose numeric handle matches and return it (`None` when no
+//!   entry matches).
 //! - `RegisterDebugSession`: replaces any entry with the same `SessionID`.
+//! - `RegisterDebugAdapterHandle` / `GetDebugAdapterHandle` /
+//!   `UnregisterDebugAdapterHandle`: store, read and remove the numeric
+//!   ext-host debug adapter handle allocated for an inline-implementation
+//!   session (used by `SendCommand` and `StopDebugging`).
+//! - `GetDebugSessionIDByAdapterHandle`: reverse-looks up the session id that
+//!   owns an inline adapter handle (used by the `acceptDA*` effects to emit
+//!   messages under the workbench session id).
 //! - `AddBreakpoints`/`RemoveBreakpoints`/`GetBreakpoints`: insert or replace
 //!   entries by id, remove by id, and return stored `raw` payloads.
 //!
@@ -17,6 +33,9 @@
 //! - The `Result<(), String>` register methods never return `Err`.
 //! - A missing debug type, session id or breakpoint id yields `None`; removing
 //!   an absent breakpoint is a no-op.
+//! - Capability flags default to `false` when the provider was registered
+//!   without them; `SetDebugConfigurationProviderCapabilities` returns `Err`
+//!   when no provider is registered for the type.
 //! - `AddBreakpoints` stores `Entry.raw` as given; it does not populate `raw`
 //!   from the other fields.
 
@@ -34,6 +53,16 @@ pub struct DebugConfigurationProviderRegistration {
 
 	/// The sidecar identifier hosting this provider
 	pub SideCarIdentifier:String,
+
+	/// Whether the provider implements `provideDebugConfigurations`.
+	pub HasProvideMethod:bool,
+
+	/// Whether the provider implements `resolveDebugConfiguration`.
+	pub HasResolveMethod:bool,
+
+	/// Whether the provider implements
+	/// `resolveDebugConfigurationWithSubstitutedVariables`.
+	pub HasResolve2Method:bool,
 }
 
 /// Debug adapter descriptor factory registration info
@@ -135,6 +164,12 @@ pub struct DebugState {
 	/// the writer for the targeted session.
 	pub DebugSessions:Arc<BBTreeMap<String, DebugSessionEntry>>,
 
+	/// Numeric ext-host debug adapter handles for inline-implementation
+	/// adapters, keyed by session id. `SendCommand` calls
+	/// `ExtHostDebugService.$sendDAMessage` with this handle and
+	/// `StopDebugging` calls `$stopDASession`.
+	pub DebugAdapterHandles:Arc<BBTreeMap<String, u32>>,
+
 	/// Breakpoints registered via `debug:addBreakpoints`, keyed by
 	/// breakpoint id. Mountain keeps this as the authoritative store so
 	/// `debug:getBreakpoints` can be served locally without a Cocoon
@@ -150,6 +185,8 @@ impl Default for DebugState {
 			Breakpoints:Arc::new(BBTreeMap::new()),
 
 			DebugAdapterDescriptorFactories:Arc::new(BBTreeMap::new()),
+
+			DebugAdapterHandles:Arc::new(BBTreeMap::new()),
 
 			DebugConfigurationProviders:Arc::new(BBTreeMap::new()),
 
@@ -172,7 +209,14 @@ impl DebugState {
 		let _ = self.DebugConfigurationProviders.insert(
 			debug_type,
 			DebugConfigurationProviderRegistration {
+				HasProvideMethod:false,
+
+				HasResolve2Method:false,
+
+				HasResolveMethod:false,
+
 				ProviderHandle:provider_handle,
+
 				SideCarIdentifier:sidecar_identifier,
 			},
 		);
@@ -188,6 +232,70 @@ impl DebugState {
 	) -> Option<DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviders
 			.read(debug_type, |_, Provider| Provider.clone())
+	}
+
+	/// Updates the provider capability flags recorded at registration time.
+	pub fn SetDebugConfigurationProviderCapabilities(
+		&self,
+
+		debug_type:&str,
+
+		has_provide:bool,
+
+		has_resolve:bool,
+
+		has_resolve2:bool,
+	) -> Result<(), String> {
+		let mut Registration = self
+			.DebugConfigurationProviders
+			.read(debug_type, |_, Provider| Provider.clone())
+			.ok_or_else(|| {
+				format!(
+					"debug configuration provider not registered for type \
+					 '{}'",
+					debug_type
+				)
+			})?;
+
+		Registration.HasProvideMethod = has_provide;
+
+		Registration.HasResolveMethod = has_resolve;
+
+		Registration.HasResolve2Method = has_resolve2;
+
+		let _ = self
+			.DebugConfigurationProviders
+			.insert(debug_type.to_string(), Registration);
+
+		Ok(())
+	}
+
+	/// Removes the configuration provider whose handle matches.
+	pub fn UnregisterDebugConfigurationProviderByHandle(
+		&self,
+
+		handle:u32,
+	) -> Option<DebugConfigurationProviderRegistration> {
+		let mut Keys = Vec::new();
+
+		let _ = self.DebugConfigurationProviders.scan::<String, ()>(
+			..,
+			|DebugType, Provider| {
+				if Provider.ProviderHandle == handle {
+					Keys.push(DebugType.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		let mut Removed = None;
+
+		for Key in Keys {
+			Removed = self.DebugConfigurationProviders.remove(&Key);
+		}
+
+		Removed
 	}
 
 	/// Registers a debug adapter descriptor factory.
@@ -219,6 +327,34 @@ impl DebugState {
 	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
 		self.DebugAdapterDescriptorFactories
 			.read(debug_type, |_, Factory| Factory.clone())
+	}
+
+	/// Removes the adapter descriptor factory whose handle matches.
+	pub fn UnregisterDebugAdapterDescriptorFactoryByHandle(
+		&self,
+
+		handle:u32,
+	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
+		let mut Keys = Vec::new();
+
+		let _ = self.DebugAdapterDescriptorFactories.scan::<String, ()>(
+			..,
+			|DebugType, Factory| {
+				if Factory.FactoryHandle == handle {
+					Keys.push(DebugType.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		let mut Removed = None;
+
+		for Key in Keys {
+			Removed = self.DebugAdapterDescriptorFactories.remove(&Key);
+		}
+
+		Removed
 	}
 
 	/// Gets all registered debug configuration providers.
@@ -264,6 +400,47 @@ impl DebugState {
 		SessionID:&str,
 	) -> Option<DebugSessionEntry> {
 		self.DebugSessions.remove(SessionID)
+	}
+
+	/// Records the ext-host debug adapter handle allocated for `SessionID`.
+	pub fn RegisterDebugAdapterHandle(
+		&self,
+
+		SessionID:&str,
+
+		Handle:u32,
+	) -> Result<(), String> {
+		let _ = self.DebugAdapterHandles.insert(SessionID.to_string(), Handle);
+
+		Ok(())
+	}
+
+	/// Returns the ext-host debug adapter handle for `SessionID`.
+	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
+		self.DebugAdapterHandles.read(SessionID, |_, Handle| *Handle)
+	}
+
+	/// Removes the ext-host debug adapter handle for `SessionID`.
+	pub fn UnregisterDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
+		self.DebugAdapterHandles.remove(SessionID)
+	}
+
+	/// Resolves the session id that owns an ext-host debug adapter handle.
+	pub fn GetDebugSessionIDByAdapterHandle(&self, Handle:u32) -> Option<String> {
+		let mut Found = None;
+
+		let _ = self.DebugAdapterHandles.scan::<String, ()>(
+			..,
+			|SessionID, StoredHandle| {
+				if *StoredHandle == Handle {
+					Found = Some(SessionID.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		Found
 	}
 
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
