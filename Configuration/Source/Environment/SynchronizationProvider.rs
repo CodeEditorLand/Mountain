@@ -3,33 +3,32 @@
 //! ## Contract
 //!
 //! - `PushUserData(<UserData>) -> Result<(), Error_Common::Enum>`: requires a
-//!   JSON object whose serialised envelope is at most
-//!   `MaxSnapshotBytes`, writes `{ data, updatedAt }` to
-//!   `<FiddeeRoot>/sync/userdata.json`, and stages through `userdata.json.tmp`
-//!   before renaming over the target.
+//!   JSON object whose serialised envelope is at most `MaxSnapshotBytes`,
+//!   writes `{ data, updatedAt }` to `<FiddeeRoot>/sync/userdata.json`, and
+//!   stages through `userdata.json.tmp` before renaming over the target.
 //! - `PullUserData() -> Result<Value, Error_Common::Enum>`: reads the envelope,
 //!   validates that it is an object with an object `data` field and a numeric
 //!   `updatedAt` timestamp, and returns `data`; returns `Ok(Value::Null)` when
 //!   the file does not exist.
 //! - `MUST` write the snapshot atomically via a staging file and rename
 //!   (mechanism: `tokio::fs::rename`).
-//! - Refuses a non-object payload, an unreadable sync file, invalid
-//!   JSON, an envelope that is not an object, a non-object `data` field or a
-//!   missing/non-numeric `updatedAt` with `Error_Common::Enum::IPCError`
-//!   naming the path (mechanism: `Result`).
+//! - Refuses a non-object payload, an unreadable sync file, invalid JSON, an
+//!   envelope that is not an object, a non-object `data` field or a
+//!   missing/non-numeric `updatedAt` with `Error_Common::Enum::IPCError` naming
+//!   the path (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Local machine only; no remote sync.
 //! - `PushUserData` validates only that the payload is an object and that the
-//!   serialised envelope fits `MaxSnapshotBytes`; it does not validate
-//!   the meaning of individual user-data keys.
+//!   serialised envelope fits `MaxSnapshotBytes`; it does not validate the
+//!   meaning of individual user-data keys.
 //! - `PullUserData` validates `updatedAt` is a non-negative finite number and
 //!   logs it, but does not compare it with any local timestamp, reject stale
 //!   snapshots or resolve conflicts; the returned value is still only `data`.
 //! - A staging file left behind by a failed write or rename is removed on a
-//!   best-effort basis; if that removal also fails the error message names
-//!   the staging path so the operator can delete it.
+//!   best-effort basis; if that removal also fails the error message names the
+//!   staging path so the operator can delete it.
 //!
 //! Because: Settings Sync needs a durable local snapshot so a push is not
 //! discarded and a later pull returns what was pushed.
@@ -225,7 +224,8 @@ impl Synchronization::Trait for MountainEnvironment {
 			});
 		}
 
-		let Data = Envelope.get("data").filter(|Data| Data.is_object()).cloned();
+		let Data =
+			Envelope.get("data").filter(|Data| Data.is_object()).cloned();
 
 		if Data.is_none() {
 			return Err(Error_Common::Enum::IPCError {

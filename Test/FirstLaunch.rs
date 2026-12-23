@@ -6,12 +6,11 @@
 //!   `MOUNTAIN_APP_BINARY`, else `Land/Target/debug/bundle/macos/Mountain.app/
 //!   Contents/MacOS/Mountain`, else `Element/Mountain/Target/debug/bundle/
 //!   macos/Mountain.app/Contents/MacOS/Mountain`), spawns it with `LandRoute`
-//!   and `LandProfile` removed and `MountainSingleInstance=Off`, waits up to
-//!   12 s for the localhost listener, kills it and asserts: the process
-//!   stayed alive until the check, the captured output has no `asset not
-//!   found`, `panicked` or `[ERROR]` lines,
-//!   and the log is non-empty. Passes without a bundle (CI without a built
-//!   app).
+//!   and `LandProfile` removed and `MountainSingleInstance=Off`, waits up to 12
+//!   s for the localhost listener, kills it and asserts: the process stayed
+//!   alive until the check, the captured output has no `asset not found`,
+//!   `panicked` or `[ERROR]` lines, and the log is non-empty. Passes without a
+//!   bundle (CI without a built app).
 //! - `MUST` kill the spawned process before returning (mechanism: `Child::kill`
 //!   + `Child::wait`).
 //!

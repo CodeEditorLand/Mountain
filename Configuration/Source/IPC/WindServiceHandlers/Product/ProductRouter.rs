@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not expose per-field getters beyond the full configuration object
-//!   and the OS version string.
+//! - Does not expose per-field getters beyond the full configuration object and
+//!   the OS version string.
 //! - Reads `product.json` on each call; nothing is cached.
 
 use serde_json::{Map, Value, json};
@@ -135,6 +135,7 @@ fn Product_Configuration() -> Value {
 /// The host OS version string, falling back to the OS name.
 fn System_Version() -> String {
 	sysinfo::System::os_version()
+		.ok()
 		.filter(|Version| !Version.trim().is_empty())
 		.unwrap_or_else(|| std::env::consts::OS.to_string())
 }
@@ -146,9 +147,7 @@ pub(crate) fn Route(
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {
-		"product:getProductConfiguration" => {
-			Some(Ok(Product_Configuration()))
-		},
+		"product:getProductConfiguration" => Some(Ok(Product_Configuration())),
 
 		"product:getSystemVersion" => Some(Ok(json!(System_Version()))),
 
@@ -158,8 +157,9 @@ pub(crate) fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::Route;
 	use serde_json::json;
+
+	use super::Route;
 
 	/// The product configuration carries the frozen identity fields and the
 	/// proposals object; the system version is non-empty and unknown commands
@@ -176,10 +176,7 @@ mod Test {
 
 		assert_eq!(Config["version"], json!("1.118.0"));
 
-		assert!(
-			Config["extensionEnabledApiProposals"].is_object(),
-			"{Config}"
-		);
+		assert!(Config["extensionEnabledApiProposals"].is_object(), "{Config}");
 
 		let Version = Route("product:getSystemVersion", &[])
 			.expect("known command")

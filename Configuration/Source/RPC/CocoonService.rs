@@ -6,8 +6,8 @@
 //!   trait, which `Vine.proto` declares with exactly four RPCs:
 //!   `open_channel_from_mountain`, `process_mountain_request`,
 //!   `send_mountain_notification` and `cancel_operation`.
-//! - `open_channel_from_mountain` opens the bidirectional `Envelope` stream:
-//!   it supersedes every existing `CHANNEL_REGISTRY` entry, stores the new
+//! - `open_channel_from_mountain` opens the bidirectional `Envelope` stream: it
+//!   supersedes every existing `CHANNEL_REGISTRY` entry, stores the new
 //!   outbound sender and starts `SpawnChannelReadPump::Fn`.
 //! - `process_mountain_request` delegates to `GenericRequest::Dispatcher::Fn`;
 //!   `send_mountain_notification` delegates to
@@ -29,13 +29,13 @@
 //! ## Legacy typed handler families
 //!
 //! - `Vine.proto` pruned every per-method typed RPC once the generated
-//!   `MainContext` table covered the surfaces; only the four generic RPCs
-//!   above remain. The typed domain modules declared below are therefore
-//!   unreachable from the live service and are retained as legacy reference
-//!   only: `Auth`, `Command`, `Debug`, `Extension`, `FileSystem`, `Output`,
-//!   `Provider`, `Save`, `SCM`, `Secret`, `Task`, `Terminal` (except
-//!   `ResizeTerminal`), `TreeView`, `Window`, `Workspace`, and
-//!   `Initialization::InitExtensionHost` / `Initialization::InitialHandshake`.
+//!   `MainContext` table covered the surfaces; only the four generic RPCs above
+//!   remain. The typed domain modules declared below are therefore unreachable
+//!   from the live service and are retained as legacy reference only: `Auth`,
+//!   `Command`, `Debug`, `Extension`, `FileSystem`, `Output`, `Provider`,
+//!   `Save`, `SCM`, `Secret`, `Task`, `Terminal` (except `ResizeTerminal`),
+//!   `TreeView`, `Window`, `Workspace`, and `Initialization::InitExtensionHost`
+//!   / `Initialization::InitialHandshake`.
 //! - The only typed handlers with a live caller are
 //!   `Initialization::CancelOperation` (the `cancel_operation` RPC) and
 //!   `Terminal::ResizeTerminal` (called through
@@ -51,8 +51,8 @@
 //! - Does not implement typed RPC behavior itself; the four trait methods
 //!   delegate to the generic dispatchers, the read pump and `CancelOperation`.
 //! - Does not guarantee end-to-end cancellation for legacy typed `Provide*`
-//!   requests; those handlers are unreachable and their proto requests carry
-//!   no request id, so registered operation ids are Mountain-local.
+//!   requests; those handlers are unreachable and their proto requests carry no
+//!   request id, so registered operation ids are Mountain-local.
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!
@@ -704,7 +704,7 @@ impl CocoonService for CocoonServiceImpl {
 		// drop the orphan-contract state registered by the previous host so
 		// URI openers, progress reports, shell integrations and
 		// file-decoration providers cannot route to dead handles.
-		crate::Environment::OrphanProvider::Clear_On_Reconnect(
+		crate::Environment::MountainEnvironment::OrphanProvider::Clear_On_Reconnect(
 			&self.Environment,
 		);
 

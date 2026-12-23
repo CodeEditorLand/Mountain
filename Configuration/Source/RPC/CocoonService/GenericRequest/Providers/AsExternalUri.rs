@@ -6,24 +6,23 @@
 //!   reads the URI from the object `uri` field or the first positional value
 //!   (MainThread `$asExternalUri(uri, options)`), renders a `UriComponents`
 //!   object back to a full URL string (keeping the `file:` scheme, unlike
-//!   `Parameters::Uri` which returns a bare path for `file` components),
-//!   parses it as a URL, resolves it through `ResolveWithTunnel`, and returns
-//!   a `UriComponents`-shaped object `{scheme, authority, path, query,
-//!   fragment, uri}` (`Components`).
-//! - `Components(&Url) -> Value`: the shared reply shape
-//!   `{scheme, authority, path, query, fragment, uri}` where `uri` is the
-//!   resolved URI string; `Fn`, `Window.AsExternalUri` (MainThread
-//!   `$asExternalUri`) and the `env:asExternalUri`/`env:resolveExternalUri`
-//!   IPC handler all return it, so the live paths agree on the resolved
-//!   authority.
+//!   `Parameters::Uri` which returns a bare path for `file` components), parses
+//!   it as a URL, resolves it through `ResolveWithTunnel`, and returns a
+//!   `UriComponents`-shaped object `{scheme, authority, path, query, fragment,
+//!   uri}` (`Components`).
+//! - `Components(&Url) -> Value`: the shared reply shape `{scheme, authority,
+//!   path, query, fragment, uri}` where `uri` is the resolved URI string; `Fn`,
+//!   `Window.AsExternalUri` (MainThread `$asExternalUri`) and the
+//!   `env:asExternalUri`/`env:resolveExternalUri` IPC handler all return it, so
+//!   the live paths agree on the resolved authority.
 //! - `Resolve(&Url, &MountainEnvironment) -> Result<Url, String>`: the shared
 //!   resolver used by `Fn` and `EnvironmentProvider::AsExternalUri`. It MUST
 //!   rewrite a loopback URI through an existing tunnel entry from
-//!   `Feature.MainThread.Services.Tunnels` when one matches its local or
-//!   remote port, swapping the URI authority to the tunnel's `localAddress`
-//!   (object `{host, port}` or a URL/`host:port` string); refuse a loopback
-//!   URI that needs a tunnel (`VSCODE_REMOTE_NAME` set, or the tunnel provider
-//!   is active / has a remote tunnel service) but has no matching entry with
+//!   `Feature.MainThread.Services.Tunnels` when one matches its local or remote
+//!   port, swapping the URI authority to the tunnel's `localAddress` (object
+//!   `{host, port}` or a URL/`host:port` string); refuse a loopback URI that
+//!   needs a tunnel (`VSCODE_REMOTE_NAME` set, or the tunnel provider is active
+//!   / has a remote tunnel service) but has no matching entry with
 //!   `TunnelUnavailable:<host>:<port>`; and leave a non-loopback URI or a
 //!   non-remote loopback URI unchanged.
 //! - `ResolveWithTunnel(&Url, &MountainEnvironment) -> Result<Url, String>`:
@@ -42,20 +41,20 @@
 //!
 //! ## Limits
 //!
-//! - `Resolve` only uses tunnel state that already exists; on-demand opening
-//!   is available through the async `ResolveWithTunnel` used by both `Fn` and
+//! - `Resolve` only uses tunnel state that already exists; on-demand opening is
+//!   available through the async `ResolveWithTunnel` used by both `Fn` and
 //!   `EnvironmentProvider::AsExternalUri`.
-//! - Does not map a remote authority to a different external host: the
-//!   resolved URI keeps the requested scheme, path, query and fragment and
-//!   only swaps its authority to a tunnel's local address.
-//! - On-demand opening trusts the extension host's tunnel DTO; it does not
-//!   wait for `onDidChangeTunnels` or close the tunnel when the URI is no
-//!   longer used.
+//! - Does not map a remote authority to a different external host: the resolved
+//!   URI keeps the requested scheme, path, query and fragment and only swaps
+//!   its authority to a tunnel's local address.
+//! - On-demand opening trusts the extension host's tunnel DTO; it does not wait
+//!   for `onDidChangeTunnels` or close the tunnel when the URI is no longer
+//!   used.
 //! - A bare filesystem path is treated as an invalid URL and becomes `file:///`
 //!   (the IPC handler has the same limit).
-//! - The `VSCodeAPI/env/asExternalUri` manual tile is a pure echo decision
-//!   with no `MountainEnvironment`/tunnel state; it is a non-tunnel
-//!   compatibility path and does not call `ResolveWithTunnel`.
+//! - The `VSCodeAPI/env/asExternalUri` manual tile is a pure echo decision with
+//!   no `MountainEnvironment`/tunnel state; it is a non-tunnel compatibility
+//!   path and does not call `ResolveWithTunnel`.
 //! - The `$asExternalUri` options are not read: `allowTunneling: false` is not
 //!   honored, so a loopback URI is still rewritten when a tunnel matches (or
 //!   refused when one is needed and the tunnel provider is inactive).
@@ -73,8 +72,7 @@ const TunnelForwardTimeoutMilliseconds:u64 = 15_000;
 /// Returns true for a loopback host name (`localhost`, `127.0.0.1`, `::1`).
 pub fn IsLoopback(Host:&str) -> bool {
 	matches!(
-		Host
-			.trim_matches(|Character| Character == '[' || Character == ']')
+		Host.trim_matches(|Character| Character == '[' || Character == ']')
 			.to_ascii_lowercase()
 			.as_str(),
 		"localhost" | "127.0.0.1" | "::1"
@@ -90,12 +88,11 @@ fn AddressOf(Address:&Value) -> Option<(String, u16)> {
 	u16::try_from(Port).ok().map(|Port| (Host, Port))
 }
 
-/// Resolves a tunnel's local address from an object or a URL/`host:port` string.
+/// Resolves a tunnel's local address from an object or a URL/`host:port`
+/// string.
 pub fn LocalAddressOf(Tunnel:&Value) -> Option<(String, u16)> {
 	match Tunnel.get("localAddress") {
-		Some(Value::Object(_)) => {
-			AddressOf(Tunnel.get("localAddress")?)
-		},
+		Some(Value::Object(_)) => AddressOf(Tunnel.get("localAddress")?),
 
 		Some(Value::String(Text)) => {
 			let Trimmed = Text.trim();
@@ -127,15 +124,12 @@ pub fn TunnelForPort(
 
 	Port:u16,
 ) -> Option<Value> {
-	let Services =
-		&Environment.ApplicationState.Feature.MainThread.Services;
+	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	for Tunnel in Services.Tunnels.Values() {
 		let Local = LocalAddressOf(&Tunnel);
 
-		let Remote = Tunnel
-			.get("remoteAddress")
-			.and_then(AddressOf);
+		let Remote = Tunnel.get("remoteAddress").and_then(AddressOf);
 
 		let LocalMatches = Local
 			.as_ref()
@@ -208,7 +202,8 @@ pub fn RecordTunnel(Environment:&MountainEnvironment, Tunnel:&Value) {
 	}
 }
 
-/// Returns true when loopback addresses need a tunnel to be externally reachable.
+/// Returns true when loopback addresses need a tunnel to be externally
+/// reachable.
 pub fn NeedsTunnel(Environment:&MountainEnvironment) -> bool {
 	let RemoteName = std::env::var("VSCODE_REMOTE_NAME")
 		.ok()
@@ -233,13 +228,7 @@ pub fn NeedsTunnel(Environment:&MountainEnvironment) -> bool {
 }
 
 /// Rewrites the parsed URI's host and port to the tunnel's local address.
-pub fn WithAuthority(
-	Parsed:&Url,
-
-	Host:&str,
-
-	Port:u16,
-) -> Option<Url> {
+pub fn WithAuthority(Parsed:&Url, Host:&str, Port:u16) -> Option<Url> {
 	let mut Resolved = Parsed.clone();
 
 	let Formatted = if Host.contains(':') && !Host.starts_with('[') {
@@ -264,6 +253,7 @@ pub fn WithAuthority(
 /// the matching tunnel's local address cannot be applied.
 pub fn Resolve(
 	Parsed:&Url,
+
 	Environment:&MountainEnvironment,
 ) -> Result<Url, String> {
 	let Host = Parsed.host_str().unwrap_or("").to_string();
@@ -283,19 +273,13 @@ pub fn Resolve(
 					WithAuthority(Parsed, &LocalHost, LocalPort)
 				})
 				.ok_or_else(|| {
-					format!(
-						"TunnelAddressInvalid:{}:{}",
-						Host, PortValue
-					)
+					format!("TunnelAddressInvalid:{}:{}", Host, PortValue)
 				})
 		},
 
 		None => {
 			if NeedsTunnel(Environment) {
-				Err(format!(
-					"TunnelUnavailable:{}:{}",
-					Host, PortValue
-				))
+				Err(format!("TunnelUnavailable:{}:{}", Host, PortValue))
 			} else {
 				Ok(Parsed.clone())
 			}
@@ -313,6 +297,7 @@ pub fn Resolve(
 /// returned tunnel has no usable local address, or the transport failure text.
 pub async fn ResolveWithTunnel(
 	URI:&Url,
+
 	Environment:&MountainEnvironment,
 ) -> Result<Url, String> {
 	match Resolve(URI, Environment) {
@@ -354,25 +339,21 @@ pub async fn ResolveWithTunnel(
 
 			let Tunnel = match &Reply {
 				Value::String(Message) => {
-					return Err(format!(
-						"TunnelProviderError:{}",
-						Message
-					));
+					return Err(format!("TunnelProviderError:{}", Message));
 				},
 
-				Value::Object(Object) => Object
-					.get("tunnel")
-					.cloned()
-					.unwrap_or_else(|| Reply.clone()),
+				Value::Object(Object) => {
+					Object
+						.get("tunnel")
+						.cloned()
+						.unwrap_or_else(|| Reply.clone())
+				},
 
 				_ => return Err(Reason),
 			};
 
 			let Some((LocalHost, LocalPort)) = LocalAddressOf(&Tunnel) else {
-				return Err(format!(
-					"TunnelAddressInvalid:{}:{}",
-					Host, Port
-				));
+				return Err(format!("TunnelAddressInvalid:{}:{}", Host, Port));
 			};
 
 			RecordTunnel(Environment, &Tunnel);
@@ -444,6 +425,7 @@ fn UriTextOf(Value:&Value) -> String {
 
 			if !Authority.is_empty() {
 				Text.push_str("//");
+
 				Text.push_str(Authority);
 			}
 
@@ -457,11 +439,13 @@ fn UriTextOf(Value:&Value) -> String {
 
 			if !Query.is_empty() {
 				Text.push('?');
+
 				Text.push_str(Query);
 			}
 
 			if !Fragment.is_empty() {
 				Text.push('#');
+
 				Text.push_str(Fragment);
 			}
 
@@ -483,7 +467,8 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	let URIStr = UriTextOf(&Params);
 
-	let Parsed = match URIStr.parse::<Url>().or_else(|_| Url::parse("file:///")) {
+	let Parsed = match URIStr.parse::<Url>().or_else(|_| Url::parse("file:///"))
+	{
 		Ok(Parsed) => Parsed,
 
 		Err(Why) => {
@@ -491,20 +476,21 @@ pub async fn Fn(
 				RequestID,
 				-32000,
 				format!("asExternalUri: {}", Why),
-			)
+			);
 		},
 	};
 
 	match ResolveWithTunnel(&Parsed, Environment).await {
-		Ok(Resolved) => super::super::FileSystem::Ok::Fn(
-			RequestID,
-			&Components(&Resolved),
-		),
+		Ok(Resolved) => {
+			super::super::FileSystem::Ok::Fn(RequestID, &Components(&Resolved))
+		},
 
-		Err(Reason) => super::super::FileSystem::Err::Fn(
-			RequestID,
-			-32000,
-			format!("asExternalUri: {}", Reason),
-		),
+		Err(Reason) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("asExternalUri: {}", Reason),
+			)
+		},
 	}
 }

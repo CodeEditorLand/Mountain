@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/env/logLevel`.
 //! - `SURFACE`: `VSCodeAPI/env/logLevel`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and returns the Environment:GetValue read instruction for key logLevel.
+//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and
+//!   returns the Environment:GetValue read instruction for key logLevel.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:443,1107.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:443,1107.
 
 use serde_json::{Value, json};
 

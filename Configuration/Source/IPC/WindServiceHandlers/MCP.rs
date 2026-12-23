@@ -25,8 +25,8 @@
 //! - Installed servers are process-local: Mountain does not spawn MCP servers,
 //!   write configuration files or persist the registry across restarts.
 //! - Mountain does not connect or transport MCP servers either: the ext-host
-//!   `$startMcp`/`$stopMcp`/`$sendMessage`/`$resolveMcpLaunch` transport
-//!   routes are driven by the workbench's own `MainThreadMcp` over the
+//!   `$startMcp`/`$stopMcp`/`$sendMessage`/`$resolveMcpLaunch` transport routes
+//!   are driven by the workbench's own `MainThreadMcp` over the
 //!   renderer/ext-host RPC, and `MainThreadServices` records only the
 //!   state/messages/logs reported back.
 //! - `install`/`installFromGallery` record metadata only; `uninstall` removes

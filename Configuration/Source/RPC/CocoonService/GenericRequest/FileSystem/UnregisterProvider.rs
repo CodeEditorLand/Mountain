@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`: removes the
-//!   registration identified by `handle` (object field or positional `0`), or
-//!   by `scheme` (object field, positional `1`, or positional `0` when no
-//!   handle is present), from `Environment::FileSystemProvider::Registry` and
-//!   replies `{ "removed": <bool>, "success": true }`.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   removes the registration identified by `handle` (object field or
+//!   positional `0`), or by `scheme` (object field, positional `1`, or
+//!   positional `0` when no handle is present), from
+//!   `Environment::FileSystemProvider::Registry` and replies `{ "removed":
+//!   <bool>, "success": true }`.
 //! - `MUST` accept `$unregisterProvider(handle)`'s positional array and named
 //!   object shapes (mechanism: `Registry::NumberAt` + `Parameters::Text`).
 //! - An absent handle/scheme is a no-op answered with `"removed": false`; a
@@ -15,8 +16,8 @@
 //! - `MUST` remove the registry entry before replying so later
 //!   `fs.*`/`FileSystem.*` calls on the scheme return the unsupported-scheme
 //!   error instead of calling a disposed provider.
-//! - When a numeric `handle` is present, `MUST` also prune that handle from
-//!   the MainThread provider registries that share the bare `unregisterProvider`
+//! - When a numeric `handle` is present, `MUST` also prune that handle from the
+//!   MainThread provider registries that share the bare `unregisterProvider`
 //!   wire name: speech/voice-live/automation providers, language-model
 //!   proxy/ignored-file/embedding/related-information/settings-search
 //!   providers, and chat prompt-file/participant-detection/customization/
@@ -28,26 +29,24 @@
 //! - A handle that names a different provider than expected is still removed;
 //!   the payload carries no scheme to cross-check.
 //! - The bare `unregisterProvider` wire name is shared by several MainThread
-//!   shapes (file system, search, speech, language models, chat artifacts).
-//!   The ext-host handle pools are per-proxy, so a bare unregistration from
-//!   another shape whose numeric handle collides with a registered file-system
-//!   handle would remove that file-system entry. Relay should shape-qualify
+//!   shapes (file system, search, speech, language models, chat artifacts). The
+//!   ext-host handle pools are per-proxy, so a bare unregistration from another
+//!   shape whose numeric handle collides with a registered file-system handle
+//!   would remove that file-system entry. Relay should shape-qualify
 //!   `MainThreadFileSystemShape/$unregisterProvider` to
 //!   `unregisterFileSystemProvider` to eliminate the ambiguity; this handler
 //!   cannot distinguish the callers from the payload alone.
-//! - The reply carries no provider details beyond `removed`; pruning is
-//!   keyed by the string form of the handle and does not report how many
-//!   sibling registrations were removed.
+//! - The reply carries no provider details beyond `removed`; pruning is keyed
+//!   by the string form of the handle and does not report how many sibling
+//!   registrations were removed.
 
 use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
-use crate::{
-	Environment::{
-		FileSystemProvider::Registry,
-		MountainEnvironment::MountainEnvironment,
-	},
+use crate::Environment::{
+	FileSystemProvider::Registry,
+	MountainEnvironment::MountainEnvironment,
 };
 
 /// Removes the provider registration and acknowledges it.
@@ -67,11 +66,8 @@ pub fn Fn(
 	if let Some(Handle) = Handle {
 		let HandleText = Handle.to_string();
 
-		let Services = &Environment
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services;
+		let Services =
+			&Environment.ApplicationState.Feature.MainThread.Services;
 
 		Services.SpeechProviders.Remove(&HandleText);
 
@@ -79,11 +75,8 @@ pub fn Fn(
 
 		Services.AutomationProviders.Remove(&HandleText);
 
-		let Models = &Environment
-			.ApplicationState
-			.Feature
-			.MainThread
-			.LanguageModels;
+		let Models =
+			&Environment.ApplicationState.Feature.MainThread.LanguageModels;
 
 		Models.ProxyProviders.Remove(&HandleText);
 
@@ -97,8 +90,7 @@ pub fn Fn(
 
 		Models.AiEmbeddingVectorProviders.Remove(&HandleText);
 
-		let Chat =
-			&Environment.ApplicationState.Feature.MainThread.Chat;
+		let Chat = &Environment.ApplicationState.Feature.MainThread.Chat;
 
 		Chat.PromptFileProviders.Remove(&HandleText);
 
@@ -130,38 +122,46 @@ pub fn Fn(
 	};
 
 	let Removed = match Handle {
-		Some(Handle) => Registry::UnregisterByHandle(Handle).or_else(|| {
+		Some(Handle) => {
+			Registry::UnregisterByHandle(Handle).or_else(|| {
+				match Scheme.trim().is_empty() {
+					true => None,
+
+					false => Registry::UnregisterByScheme(&Scheme),
+				}
+			})
+		},
+
+		None => {
 			match Scheme.trim().is_empty() {
 				true => None,
 
 				false => Registry::UnregisterByScheme(&Scheme),
 			}
-		}),
-
-		None => match Scheme.trim().is_empty() {
-			true => None,
-
-			false => Registry::UnregisterByScheme(&Scheme),
 		},
 	};
 
 	match Removed {
-		Some(Registration) => super::Ok::Fn(
-			RequestID,
-			&json!({
-				"handle": Registration.Handle,
-				"removed": true,
-				"scheme": Registration.Scheme,
-				"success": true,
-			}),
-		),
+		Some(Registration) => {
+			super::Ok::Fn(
+				RequestID,
+				&json!({
+					"handle": Registration.Handle,
+					"removed": true,
+					"scheme": Registration.Scheme,
+					"success": true,
+				}),
+			)
+		},
 
-		None => super::Ok::Fn(
-			RequestID,
-			&json!({
-				"removed": false,
-				"success": true,
-			}),
-		),
+		None => {
+			super::Ok::Fn(
+				RequestID,
+				&json!({
+					"removed": false,
+					"success": true,
+				}),
+			)
+		},
 	}
 }

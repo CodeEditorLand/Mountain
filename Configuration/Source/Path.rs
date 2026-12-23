@@ -13,9 +13,9 @@
 //!   `Mountain/` tile prefix.
 //! - Refuses paths outside the tree, paths without a `.rs` suffix, empty
 //!   surfaces, and `Module`/`Matrix`/`ILanguageFeaturesService` table files in
-//!   the Generated and Override trees with `None` (mechanism: `strip_*`/`match`);
-//!   `FromTile` refuses ids without the `Mountain/` prefix or with an empty
-//!   surface (mechanism: `strip_prefix`/`then_some`).
+//!   the Generated and Override trees with `None` (mechanism:
+//!   `strip_*`/`match`); `FromTile` refuses ids without the `Mountain/` prefix
+//!   or with an empty surface (mechanism: `strip_prefix`/`then_some`).
 //!
 //! ## Limits
 //!

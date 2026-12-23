@@ -7,11 +7,11 @@
 //!   commands]` and the object shape `{severity, message, options, commands}`,
 //!   calls `Environment.ShowMessage` with the decoded severity, message,
 //!   optional action list and the ext-host `MainThreadMessageOptions` fields
-//!   (`detail`, `modal`, `title`, `source`, `useCustom`, `notificationId`),
-//!   and returns the selected command's numeric handle for both shapes, or
-//!   `null` when dismissed, unmatched or message-only. Commands reach the
-//!   provider as `{ "actions": [{ "title": ... }, ...] }` in the order the
-//!   ext host offered them.
+//!   (`detail`, `modal`, `title`, `source`, `useCustom`, `notificationId`), and
+//!   returns the selected command's numeric handle for both shapes, or `null`
+//!   when dismissed, unmatched or message-only. Commands reach the provider as
+//!   `{ "actions": [{ "title": ... }, ...] }` in the order the ext host offered
+//!   them.
 //! - `MUST` map numeric severity `2` to `Warning` and `3` to `Error`; every
 //!   other value is `Info` (mechanism: `match`).
 //! - `MUST` map string severities `"warning"`/`"warn"` to `Warning` and
@@ -20,10 +20,11 @@
 //!   host's `$showMessage` reply is `number | undefined` and indexes the
 //!   original `commands`/`items` array with it (mechanism: `ActionHandle`).
 //! - `MUST` forward `detail` and `modal` so Sky can show a modal prompt with
-//!   the detail text (mechanism: `MessageOptions` + `ShowMessage::ActionTitles`).
+//!   the detail text (mechanism: `MessageOptions` +
+//!   `ShowMessage::ActionTitles`).
 //! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
-//!   `Selected`/`Cancelled`; a dismissed/cancelled message skips `Selected`
-//!   and answers `null`.
+//!   `Selected`/`Cancelled`; a dismissed/cancelled message skips `Selected` and
+//!   answers `null`.
 //! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
@@ -102,7 +103,9 @@ pub async fn Fn(
 	let OptionsSource:Option<&Value> = match &Params {
 		Value::Array(Items) => Items.get(2).filter(|Each| Each.is_object()),
 
-		Value::Object(Map) => Map.get("options").filter(|Each| Each.is_object()),
+		Value::Object(Map) => {
+			Map.get("options").filter(|Each| Each.is_object())
+		},
 
 		_ => None,
 	};

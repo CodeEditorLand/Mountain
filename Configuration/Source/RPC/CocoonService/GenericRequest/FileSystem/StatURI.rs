@@ -7,11 +7,11 @@
 //!   string, or the first positional URI after decoding a `file://` URI or
 //!   `UriComponents` object to a native path, where `type` is `2` for a
 //!   directory and `1` otherwise.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::Stat` and mapped with
-//!   `ProviderForward::StatJson`; an unregistered scheme returns `-32000` and
-//!   `"stat: No file system provider registered for scheme '<scheme>'"`
-//!   (mechanism: `Registry::SchemeOf` + `match`).
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::Stat` and mapped with `ProviderForward::StatJson`; an
+//!   unregistered scheme returns `-32000` and `"stat: No file system provider
+//!   registered for scheme '<scheme>'"` (mechanism: `Registry::SchemeOf` +
+//!   `match`).
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
 //!   `FromFilePath::FromRequest`), so percent escapes and the Windows `/C:/...`
 //!   drive form become a real path.
@@ -42,9 +42,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			Err(Message) => {
 				return super::ProviderForward::ForwardError(
-					RequestID,
-					"stat",
-					Message,
+					RequestID, "stat", Message,
 				);
 			},
 		};
@@ -52,21 +50,21 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		let Resource = super::ProviderForward::Resource(&Params, &Raw);
 
 		return match Bridge::Stat(&Registration, Resource).await {
-			Ok(Reply) => match super::ProviderForward::StatJson(&Reply) {
-				Ok(Json) => super::Ok::Fn(RequestID, &Json),
+			Ok(Reply) => {
+				match super::ProviderForward::StatJson(&Reply) {
+					Ok(Json) => super::Ok::Fn(RequestID, &Json),
 
-				Err(Message) => super::ProviderForward::ForwardError(
-					RequestID,
-					"stat",
-					Message,
-				),
+					Err(Message) => {
+						super::ProviderForward::ForwardError(
+							RequestID, "stat", Message,
+						)
+					},
+				}
 			},
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"stat",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(RequestID, "stat", Message)
+			},
 		};
 	}
 

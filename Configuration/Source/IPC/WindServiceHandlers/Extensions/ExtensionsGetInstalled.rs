@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
-//!   `extensions:getInstalled(type?, profileLocation?, productVersion?)`;
-//!   the optional second argument selects the profile-scoped persisted
-//!   metadata entry (`<id>@<location>`, falling back to the base `<id>`) and
-//!   bypasses the profile-agnostic per-type cache; wraps scanned manifests as
+//!   `extensions:getInstalled(type?, profileLocation?, productVersion?)`; the
+//!   optional second argument selects the profile-scoped persisted metadata
+//!   entry (`<id>@<location>`, falling back to the base `<id>`) and bypasses
+//!   the profile-agnostic per-type cache; wraps scanned manifests as
 //!   `ILocalExtension[]` (identifier, manifest with publisher/name/version
 //!   defaults, normalized location) and filters by type (0 System, 1 User, any
 //!   other value all).
@@ -124,13 +124,13 @@ pub async fn Fn(
 	// `profileLocation` (argument 1) selects the profile-scoped metadata
 	// entry; a call with a profile cannot use the profile-agnostic per-type
 	// cache, so it builds fresh and does not overwrite the cached response.
-	let ProfileLocation:Option<String> = Arguments
-		.get(1)
-		.filter(|Each| !Each.is_null())
-		.map(|Each| match Each {
-			Value::String(Text) => Text.clone(),
+	let ProfileLocation:Option<String> =
+		Arguments.get(1).filter(|Each| !Each.is_null()).map(|Each| {
+			match Each {
+				Value::String(Text) => Text.clone(),
 
-			Other => Other.to_string(),
+				Other => Other.to_string(),
+			}
 		});
 
 	// Fast path: return the cached response if it was built against the
@@ -211,8 +211,7 @@ pub async fn Fn(
 		}
 	}
 
-	let Persisted =
-		crate::ExtensionManagement::Enablement::Metadata::All();
+	let Persisted = crate::ExtensionManagement::Enablement::Metadata::All();
 
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
@@ -313,10 +312,12 @@ pub async fn Fn(
 				.and_then(|Key| Persisted.get(Key))
 				.or_else(|| Persisted.get(&ID.to_lowercase()))
 				.cloned()
-				.and_then(|Each| match Each {
-					Value::Object(Fields) => Some(Fields),
+				.and_then(|Each| {
+					match Each {
+						Value::Object(Fields) => Some(Fields),
 
-					_ => None,
+						_ => None,
+					}
 				});
 
 			let Read_Bool = |Key:&str, Default:bool| -> bool {
@@ -341,23 +342,19 @@ pub async fn Fn(
 
 			let Pinned = Read_Bool("pinned", false);
 
-			let IsApplicationScoped =
-				Read_Bool("isApplicationScoped", false);
+			let IsApplicationScoped = Read_Bool("isApplicationScoped", false);
 
 			let IsMachineScoped = Read_Bool("isMachineScoped", false);
 
 			let IsWorkspaceScoped = Read_Bool("isWorkspaceScoped", false);
 
-			let HasPreReleaseVersion =
-				Read_Bool("hasPreReleaseVersion", false);
+			let HasPreReleaseVersion = Read_Bool("hasPreReleaseVersion", false);
 
 			let IsPreReleaseVersion = Read_Bool("isPreReleaseVersion", false)
 				|| Manifest
 					.get("version")
 					.and_then(Value::as_str)
-					.map(
-						crate::ExtensionManagement::Gallery::Is_PreRelease,
-					)
+					.map(crate::ExtensionManagement::Gallery::Is_PreRelease)
 					.unwrap_or(false);
 
 			let TargetPlatform = Manifest
@@ -385,9 +382,7 @@ pub async fn Fn(
 				.and_then(|Fields| Fields.get("installedTimestamp"))
 				.and_then(Value::as_u64)
 				.or_else(|| {
-					Manifest
-						.get("installedTimestamp")
-						.and_then(Value::as_u64)
+					Manifest.get("installedTimestamp").and_then(Value::as_u64)
 				});
 
 			let Validations = Stored

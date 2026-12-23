@@ -15,9 +15,9 @@
 //!   on `Result`).
 //! - `with_memory<R>(<closure>) -> R` / `GetMemoryConfiguration` /
 //!   `SetMemoryConfiguration`: expose the locked in-memory configuration layer
-//!   written by `ConfigurationTarget.Memory`; `Loading::Fn` merges it on top
-//!   of the disk layers so a memory override survives every later disk write
-//!   or re-merge.
+//!   written by `ConfigurationTarget.Memory`; `Loading::Fn` merges it on top of
+//!   the disk layers so a memory override survives every later disk write or
+//!   re-merge.
 //! - `MUST` expose global and workspace configuration, memento get/set/clear
 //!   and whole-map replace helpers.
 //! - `with_global<R>(<closure>) -> R` / `with_workspace<R>(<closure>) -> R`:
@@ -29,8 +29,8 @@
 //! ## Limits
 //!
 //! - `GetGlobalValue` looks up a literal top-level key, not a dot path.
-//! - `MemoryConfiguration` is process-local and is not persisted; it is
-//!   cleared only when the process exits.
+//! - `MemoryConfiguration` is process-local and is not persisted; it is cleared
+//!   only when the process exits.
 //!
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
 //! `State` memento methods in this file.

@@ -109,7 +109,8 @@ pub async fn Fn(
 						.or_else(|| Each.as_u64().map(|N| N.to_string()))
 				})
 				.unwrap_or_else(|| {
-					WatchHandleSequence.fetch_add(1, Ordering::Relaxed)
+					WatchHandleSequence
+						.fetch_add(1, Ordering::Relaxed)
 						.to_string()
 				});
 

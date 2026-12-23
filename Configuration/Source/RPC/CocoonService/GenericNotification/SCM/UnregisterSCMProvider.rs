@@ -5,8 +5,8 @@
 //! - `Fn(<Params>, <Environment>)`: reads `scmId` / `scm_id` and the explicit
 //!   `handle`; skips when both are absent. Otherwise resolves the handle (the
 //!   explicit value or the `SCMID`-derived hash), removes the provider
-//!   registration, disposes the SCM provider state, emits `sky://scm/unregister`
-//!   with `{ scmId }` and logs.
+//!   registration, disposes the SCM provider state, emits
+//!   `sky://scm/unregister` with `{ scmId }` and logs.
 //! - `MUST` skip a missing handle and empty `scmId` without unregistering or
 //!   emitting (mechanism: `if SCMID.is_empty() && DirectHandle.is_none()`).
 //!
@@ -28,8 +28,8 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let SCMID = TextField(&Params, &["scmId", "scm_id"]);
 
-	let DirectHandle = OptionalNumberField(&Params, &["handle"])
-		.map(|Handle| Handle as u32);
+	let DirectHandle =
+		OptionalNumberField(&Params, &["handle"]).map(|Handle| Handle as u32);
 
 	if SCMID.is_empty() && DirectHandle.is_none() {
 		dev_log!(
@@ -50,10 +50,9 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.DisposeSourceControl(Handle).await;
 
-	let _ = Environment.ApplicationHandle.emit(
-		"sky://scm/unregister",
-		json!({ "scmId": SCMID }),
-	);
+	let _ = Environment
+		.ApplicationHandle
+		.emit("sky://scm/unregister", json!({ "scmId": SCMID }));
 
 	dev_log!(
 		"provider-register",

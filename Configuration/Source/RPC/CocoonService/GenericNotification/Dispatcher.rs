@@ -5,22 +5,22 @@
 //! - `Fn(Service, Request<GenericNotificationMsg>) -> Result<Response<Empty>,
 //!   Status>`: routes a generic `send_mountain_notification` method: the SCM
 //!   methods `register_scm_provider`, `register_scm_resource_group`,
-//!   `update_scm_group` and `unregister_scm_provider` go to the `SCM`
-//!   handlers before the generic provider branch; `register_*` and
-//!   `unregister_*` names, plus the camelCase and `MainThread*Shape`-qualified
-//!   decoration / text-document-content boundary spellings, go to
+//!   `update_scm_group` and `unregister_scm_provider` go to the `SCM` handlers
+//!   before the generic provider branch; `register_*` and `unregister_*` names,
+//!   plus the camelCase and `MainThread*Shape`-qualified decoration /
+//!   text-document-content boundary spellings, go to
 //!   `LanguageProviders::Dispatch::Fn`; the `SkyEmitHandlers` table resolves
 //!   the dotted and legacy aliases (including `output.reveal` and
 //!   `outputChannel.hide`) to sky-emit handlers; `statusBar.*`, `debug.*`,
 //!   `webview.*` and `tests.*` families resolve by prefix to
 //!   `StatusBarLifecycle`, `DebugLifecycle`, `WebviewLifecycle` and
 //!   `TestsLifecycle`; `terminal.resize` delegates to the terminal resize
-//!   handler; the remaining arms handle `registerCommand`,
-//!   `unregisterCommand`, `storeSecret`, `deleteSecret` and `writeFile`.
+//!   handler; the remaining arms handle `registerCommand`, `unregisterCommand`,
+//!   `storeSecret`, `deleteSecret` and `writeFile`.
 //! - `MUST` route the SCM methods through the `SCM` handlers and route the
-//!   provider notifications matched by `IsLanguageProviderNotification`
-//!   through `LanguageProviders::Dispatch::Fn`, returning `Empty` without
-//!   falling through.
+//!   provider notifications matched by `IsLanguageProviderNotification` through
+//!   `LanguageProviders::Dispatch::Fn`, returning `Empty` without falling
+//!   through.
 //! - `MUST` parse an empty or invalid JSON `parameter` as `Value::Null`
 //!   (mechanism: `from_slice(...).unwrap_or(Value::Null)`).
 //! - `MUST` return `Ok(Empty)` on every path; unknown methods are logged and
@@ -35,8 +35,8 @@
 //! - Does not accept base64 text for `writeFile` content: only a JSON byte
 //!   array is decoded, and a missing or invalid value becomes empty.
 //! - Does not report malformed parameter JSON as an error.
-//! - Does not propagate SCM handler failures: each SCM handler logs and
-//!   returns `()`.
+//! - Does not propagate SCM handler failures: each SCM handler logs and returns
+//!   `()`.
 //! - Does not emit a channel for an unknown `statusBar.*`, `debug.*`,
 //!   `webview.*` or `tests.*` suffix: the family handlers log and ignore it.
 //!
@@ -172,22 +172,13 @@ static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 				"outputChannel.appendLine",
 				SkyEmit::OutputAppendLine::Fn as SkyEmitHandler,
 			),
-			(
-				"outputChannel.clear",
-				SkyEmit::OutputClear::Fn as SkyEmitHandler,
-			),
+			("outputChannel.clear", SkyEmit::OutputClear::Fn as SkyEmitHandler),
 			(
 				"outputChannel.replace",
 				SkyEmit::OutputReplace::Fn as SkyEmitHandler,
 			),
-			(
-				"outputChannel.show",
-				SkyEmit::OutputShow::Fn as SkyEmitHandler,
-			),
-			(
-				"outputChannel.hide",
-				SkyEmit::OutputHide::Fn as SkyEmitHandler,
-			),
+			("outputChannel.show", SkyEmit::OutputShow::Fn as SkyEmitHandler),
+			("outputChannel.hide", SkyEmit::OutputHide::Fn as SkyEmitHandler),
 			(
 				"outputChannel.dispose",
 				SkyEmit::OutputDispose::Fn as SkyEmitHandler,
@@ -196,10 +187,7 @@ static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 				"statusBar.message",
 				SkyEmit::StatusBarMessage::Fn as SkyEmitHandler,
 			),
-			(
-				"progress.report",
-				SkyEmit::ProgressReport::Fn as SkyEmitHandler,
-			),
+			("progress.report", SkyEmit::ProgressReport::Fn as SkyEmitHandler),
 			("progress.end", SkyEmit::ProgressEnd::Fn as SkyEmitHandler),
 		])
 	});
@@ -255,8 +243,7 @@ pub async fn Fn(
 		},
 
 		"unregister_scm_provider" => {
-			SCM::UnregisterSCMProvider::Fn(Params, &Service.Environment)
-				.await;
+			SCM::UnregisterSCMProvider::Fn(Params, &Service.Environment).await;
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -271,7 +258,8 @@ pub async fn Fn(
 		return Ok(Response::new(Empty {}));
 	}
 
-	// ---- Language Providers (register_*/unregister_* and boundary aliases) ----
+	// ---- Language Providers (register_*/unregister_* and boundary aliases)
+	// ----
 	if IsLanguageProviderNotification(Method) {
 		if !LanguageProviders::Dispatch::Fn(Method, Params, Service) {
 			dev_log!(

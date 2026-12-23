@@ -5,12 +5,12 @@
 //! - Suite over `Track::Derive` and its readers against Mountain's real tree:
 //!   asserts the 29-domain dispatch sequence, Shim as the only declining
 //!   domain, the `LanguageFeatures` registration predicate, the claims-derived
-//!   predicates read from `Generated/EffectClaims.rs`, the 37 provider
-//!   rows in source order, the proven findings, emitted Rust determinism and
-//!   input list, the observation export, upstream capability and codec binding,
-//!   stat realisations, Cocoon delegation surface, reachability, predicate
-//!   forms and exact extraction, plus fixture refusals for declining mismatches
-//!   and malformed registration or claim rows.
+//!   predicates read from `Generated/EffectClaims.rs`, the 37 provider rows in
+//!   source order, the proven findings, emitted Rust determinism and input
+//!   list, the observation export, upstream capability and codec binding, stat
+//!   realisations, Cocoon delegation surface, reachability, predicate forms and
+//!   exact extraction, plus fixture refusals for declining mismatches and
+//!   malformed registration or claim rows.
 //! - `MUST` fail when the tree's dispatch source changes shape without the
 //!   derived model following: counts are asserted with names and order
 //!   (mechanism: `assert_eq!` on derived fields).
@@ -614,10 +614,8 @@ fn refuses_an_unreadable_claim_row() {
 	);
 
 	assert!(
-		ClaimError(
-			"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"m\")];"
-		)
-		.contains("not a triple")
+		ClaimError("pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"m\")];")
+			.contains("not a triple")
 	);
 
 	assert!(
@@ -1426,7 +1424,10 @@ fn reports_no_undeclared_feature_in_the_tree() {
 		Each,
 		Each,
 		{
-			panic!("the fixture feature sets must be readable:\n{}", Each.join("\n"))
+			panic!(
+				"the fixture feature sets must be readable:\n{}",
+				Each.join("\n")
+			)
 		}
 	));
 
@@ -1463,7 +1464,10 @@ fn locates_every_undeclared_feature() {
 		Each,
 		Each,
 		{
-			panic!("the fixture feature sites must be readable:\n{}", Each.join("\n"))
+			panic!(
+				"the fixture feature sites must be readable:\n{}",
+				Each.join("\n")
+			)
 		}
 	));
 

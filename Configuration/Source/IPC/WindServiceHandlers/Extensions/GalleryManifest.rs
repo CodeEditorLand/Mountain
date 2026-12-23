@@ -12,12 +12,12 @@
 //!     `Extension::ExtensionGetManifest::Fn`; with no identifier or path,
 //!     answers the static `extensionsGallery` object from the application
 //!     root's `product.json`;
-//!   - `getExtensions` / `query`: identifier list (array, strings or
-//!     identifier envelopes) through `Gallery::Query_Latest_Options` for
-//!     multiple ids and `Gallery::Query_With_Options` for one, forwarding
-//!     `targetPlatform` and `Query_Options`;
-//!   - `search`: `Gallery::Search_With_Options` with the workbench's
-//!     positional `[text, pageSize, offset, ...]` shape or one options object;
+//!   - `getExtensions` / `query`: identifier list (array, strings or identifier
+//!     envelopes) through `Gallery::Query_Latest_Options` for multiple ids and
+//!     `Gallery::Query_With_Options` for one, forwarding `targetPlatform` and
+//!     `Query_Options`;
+//!   - `search`: `Gallery::Search_With_Options` with the workbench's positional
+//!     `[text, pageSize, offset, ...]` shape or one options object;
 //!   - `download`: `Gallery::Download_With_Options`;
 //!   - `getTargetPlatform`: `Gallery::Current_TargetPlatform()`;
 //!   - `getExtensionsControlManifest`: `Gallery::ControlManifest()`;
@@ -28,8 +28,8 @@
 //!     `{service}/{publisher}/{name}/{version}/file/{path}` layout) and answer
 //!     the text;
 //!   - `getAsset` / `getAssetUri`: fetch (or answer the URL of) one asset path
-//!     named by `path`/`assetPath`/`file` on the first object (with an
-//!     optional object `version`) or by the positional `[identifier, path]` /
+//!     named by `path`/`assetPath`/`file` on the first object (with an optional
+//!     object `version`) or by the positional `[identifier, path]` /
 //!     `[identifier, version, path]` shape;
 //!   - `reportStatistic` / `reportStatistics`: best-effort no-op (`null`),
 //!     aligned with the Rest gallery substitute;
@@ -47,11 +47,10 @@
 //! - Readme/changelog/asset fetches read the registry file through the
 //!   configured resource template; they do not read the downloaded VSIX and do
 //!   not cache. `reportStatistic` is a no-op (no telemetry is sent) and
-//!   `getStatistics` refuses with an explicit error; per-asset requests with
-//!   no `path` also refuse with an explicit error.
-//! - `getManifest`/`getGalleryManifest` refuse with an error naming the
-//!   missing configuration when `product.json` has no `extensionsGallery`
-//!   object.
+//!   `getStatistics` refuses with an explicit error; per-asset requests with no
+//!   `path` also refuse with an explicit error.
+//! - `getManifest`/`getGalleryManifest` refuse with an error naming the missing
+//!   configuration when `product.json` has no `extensionsGallery` object.
 //! - The static gallery object is read from `product.json`; the process-local
 //!   `extensionGalleryManifest` store is not consulted.
 
@@ -119,8 +118,7 @@ fn Asset_URL(
 		Value => Value,
 	};
 
-	if !Safe_Asset_Segment(Publisher, false)
-		|| !Safe_Asset_Segment(Name, false)
+	if !Safe_Asset_Segment(Publisher, false) || !Safe_Asset_Segment(Name, false)
 	{
 		return Err(format!(
 			"extensionGallery: unsafe extension identifier `{Identifier}`"
@@ -157,20 +155,13 @@ fn Asset_URL(
 }
 
 /// The extension identifier an asset request names, or an explicit error.
-fn Asset_Identifier(
-	Arguments:&[Value],
-
-	Method:&str,
-) -> Result<String, String> {
-	Arguments
-		.first()
-		.and_then(Identifier_From_Value)
-		.ok_or_else(|| {
-			format!(
-				"extensionGallery:{Method} requires a publisher.name extension \
+fn Asset_Identifier(Arguments:&[Value], Method:&str) -> Result<String, String> {
+	Arguments.first().and_then(Identifier_From_Value).ok_or_else(|| {
+		format!(
+			"extensionGallery:{Method} requires a publisher.name extension \
 				 identifier"
-			)
-		})
+		)
+	})
 }
 
 /// The identifier, version and asset path of a `getAsset`/`getAssetUri`
@@ -184,9 +175,7 @@ fn Asset_Request(
 ) -> Result<(String, String, String), String> {
 	let Identifier = Asset_Identifier(Arguments, Method)?;
 
-	if let Some(First) =
-		Arguments.first().filter(|First| First.is_object())
-	{
+	if let Some(First) = Arguments.first().filter(|First| First.is_object()) {
 		let Version = First
 			.get("version")
 			.and_then(Value::as_str)
@@ -215,17 +204,11 @@ fn Asset_Request(
 		_ => None,
 	}
 	.filter(|Text| !Text.is_empty())
-	.ok_or_else(|| {
-		format!("extensionGallery:{Method} requires an asset path")
-	})?
+	.ok_or_else(|| format!("extensionGallery:{Method} requires an asset path"))?
 	.to_string();
 
 	let Version = match Arguments.len() {
-		3 => Arguments
-			.get(1)
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		3 => Arguments.get(1).and_then(Value::as_str).unwrap_or("").to_string(),
 
 		_ => String::new(),
 	};
@@ -291,8 +274,7 @@ async fn Asset_Get(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `getAssetUri`: answer the resolved asset URL without fetching it.
 fn Asset_Uri(Arguments:&[Value]) -> Result<Value, String> {
-	let (Identifier, Version, Path) =
-		Asset_Request(Arguments, "getAssetUri")?;
+	let (Identifier, Version, Path) = Asset_Request(Arguments, "getAssetUri")?;
 
 	Asset_URL(&Identifier, &Version, &Path).map(|URL| json!(URL))
 }
@@ -320,9 +302,7 @@ fn Identifier_From_Value(Value:&Value) -> Option<String> {
 			if let (Some(Publisher), Some(Name)) = (
 				Other
 					.get("publisher")
-					.and_then(|Publisher| {
-						Publisher.get("publisherName")
-					})
+					.and_then(|Publisher| Publisher.get("publisherName"))
 					.and_then(Value::as_str),
 				Other.get("name").and_then(Value::as_str),
 			) {
@@ -382,12 +362,14 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 
-		_ => Arguments
-			.first()
-			.and_then(|Each| Each.get("version"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		_ => {
+			Arguments
+				.first()
+				.and_then(|Each| Each.get("version"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 	}
 }
 
@@ -406,17 +388,11 @@ fn Target_Platform_From_Args(Arguments:&[Value]) -> String {
 		}
 	}
 
-	Arguments
-		.get(2)
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string()
+	Arguments.get(2).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 /// The text of a string argument, or the empty string for any other shape.
-fn Text_Of(Value:&Value) -> String {
-	Value.as_str().unwrap_or("").to_string()
-}
+fn Text_Of(Value:&Value) -> String { Value.as_str().unwrap_or("").to_string() }
 
 /// The sort order of an argument: an enum name, `asc`/`desc`, or the numeric
 /// `SortOrder` value (`1` ascending, `2` descending).
@@ -424,12 +400,14 @@ fn Sort_Order_Text(Value:&Value) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 
-		Value::Number(Number) => match Number.as_u64() {
-			Some(1) => String::from("asc"),
+		Value::Number(Number) => {
+			match Number.as_u64() {
+				Some(1) => String::from("asc"),
 
-			Some(2) => String::from("desc"),
+				Some(2) => String::from("desc"),
 
-			_ => String::new(),
+				_ => String::new(),
+			}
 		},
 
 		_ => String::new(),
@@ -443,15 +421,9 @@ fn Looks_Like_Platform(Text:&str) -> bool {
 	let Lower = Text.trim().to_lowercase();
 
 	matches!(Lower.as_str(), "universal" | "undefined" | "web")
-		|| [
-			"win32-",
-			"darwin-",
-			"linux-",
-			"alpine-",
-			"freebsd-",
-		]
-		.iter()
-		.any(|Prefix| Lower.starts_with(*Prefix))
+		|| ["win32-", "darwin-", "linux-", "alpine-", "freebsd-"]
+			.iter()
+			.any(|Prefix| Lower.starts_with(*Prefix))
 }
 
 /// The search query, paging and options of the gallery `search` subcommand.
@@ -476,8 +448,7 @@ fn Search_Params(
 			.and_then(Value::as_u64)
 			.unwrap_or(20);
 
-		let Offset =
-			Options.get("offset").and_then(Value::as_u64).unwrap_or(0);
+		let Offset = Options.get("offset").and_then(Value::as_u64).unwrap_or(0);
 
 		let SortBy = Options.get("sortBy").map(Text_Of).unwrap_or_default();
 
@@ -513,9 +484,9 @@ fn Search_Params(
 
 	let Offset = Arguments.get(2).and_then(Value::as_u64).unwrap_or(0);
 
-	let (SortBy, SortOrder, Category, TargetPlatform) =
-		match Arguments.get(3) {
-			Some(Value::Object(Options)) => (
+	let (SortBy, SortOrder, Category, TargetPlatform) = match Arguments.get(3) {
+		Some(Value::Object(Options)) => {
+			(
 				Options.get("sortBy").map(Text_Of).unwrap_or_default(),
 				Options
 					.get("sortOrder")
@@ -531,14 +502,13 @@ fn Search_Params(
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-			),
+			)
+		},
 
-			Some(Each) => (
+		Some(Each) => {
+			(
 				Text_Of(Each),
-				Arguments
-					.get(4)
-					.map(Sort_Order_Text)
-					.unwrap_or_default(),
+				Arguments.get(4).map(Sort_Order_Text).unwrap_or_default(),
 				Arguments
 					.get(5)
 					.and_then(Value::as_str)
@@ -549,25 +519,20 @@ fn Search_Params(
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-			),
+			)
+		},
 
-			None => (
-				String::new(),
-				String::new(),
-				String::new(),
-				String::new(),
-			),
-		};
+		None => (String::new(), String::new(), String::new(), String::new()),
+	};
 
 	// A positional caller may omit the category slot and pass the platform
 	// directly after `sortOrder`.
-	let (Category, TargetPlatform) = match Arguments.get(6).is_none()
-		&& Looks_Like_Platform(&Category)
-	{
-		true => (String::new(), Category),
+	let (Category, TargetPlatform) =
+		match Arguments.get(6).is_none() && Looks_Like_Platform(&Category) {
+			true => (String::new(), Category),
 
-		false => (Category, TargetPlatform),
-	};
+			false => (Category, TargetPlatform),
+		};
 
 	(Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform)
 }
@@ -580,8 +545,9 @@ async fn Manifest(Arguments:&[Value]) -> Result<Value, String> {
 	// bare string also parses as an identifier.
 	if let Some(First) = Arguments.first() {
 		if let Ok(Path) =
-			crate::IPC::WindServiceHandlers::Utilities::PathExtraction::Fn(First)
-		{
+			crate::IPC::WindServiceHandlers::Utilities::PathExtraction::Fn(
+				First,
+			) {
 			if Path.to_lowercase().ends_with(".vsix")
 				|| std::path::Path::new(&Path).is_file()
 			{
@@ -596,14 +562,15 @@ async fn Manifest(Arguments:&[Value]) -> Result<Value, String> {
 	// A bare string without a `publisher.name` dot names a manifest source
 	// rather than an extension id (for example the gallery itself), so it
 	// falls through to the static product gallery object.
-	let Identifier = Arguments
-		.first()
-		.and_then(Identifier_From_Value)
-		.filter(|Identifier| match Arguments.first() {
-			Some(Value::String(_)) => Identifier.contains('.'),
+	let Identifier = Arguments.first().and_then(Identifier_From_Value).filter(
+		|Identifier| {
+			match Arguments.first() {
+				Some(Value::String(_)) => Identifier.contains('.'),
 
-			_ => true,
-		});
+				_ => true,
+			}
+		},
+	);
 
 	let Some(Identifier) = Identifier else {
 		return Product_Gallery().ok_or_else(|| {
@@ -698,10 +665,8 @@ async fn Search(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `download`: fetch the extension's VSIX and answer its `file://` URI.
 async fn Download(Arguments:&[Value]) -> Result<Value, String> {
-	let Identifier = Arguments
-		.first()
-		.and_then(Identifier_From_Value)
-		.unwrap_or_default();
+	let Identifier =
+		Arguments.first().and_then(Identifier_From_Value).unwrap_or_default();
 
 	if Identifier.is_empty() {
 		return Err(String::from(
@@ -744,18 +709,20 @@ pub(crate) async fn Route(
 			Some(Ok(json!(Gallery::Current_TargetPlatform())))
 		},
 
-		"getExtensionsControlManifest" => {
-			Some(Ok(Gallery::ControlManifest()))
+		"getExtensionsControlManifest" => Some(Ok(Gallery::ControlManifest())),
+
+		"getGalleryManifest" => {
+			Some(Product_Gallery().ok_or_else(|| {
+				String::from(
+					"extensionGallery:getGalleryManifest: product.json has no \
+				 extensionsGallery object",
+				)
+			}))
 		},
 
-		"getGalleryManifest" => Some(Product_Gallery().ok_or_else(|| {
-			String::from(
-				"extensionGallery:getGalleryManifest: product.json has no \
-				 extensionsGallery object",
-			)
-		})),
-
-		"getReadme" => Some(Asset_Text(Arguments, "getReadme", "README.md").await),
+		"getReadme" => {
+			Some(Asset_Text(Arguments, "getReadme", "README.md").await)
+		},
 
 		"getChangelog" => {
 			Some(Asset_Text(Arguments, "getChangelog", "CHANGELOG.md").await)
@@ -767,11 +734,13 @@ pub(crate) async fn Route(
 
 		"reportStatistic" | "reportStatistics" => Some(Ok(Value::Null)),
 
-		"getStatistics" => Some(Err(String::from(
-			"extensionGallery:getStatistics: statistics are not exposed by \
+		"getStatistics" => {
+			Some(Err(String::from(
+				"extensionGallery:getStatistics: statistics are not exposed by \
 			 the Open VSX gallery; reportStatistic is a best-effort no-op \
 			 (aligned with the Rest gallery substitute)",
-		))),
+			)))
+		},
 
 		_ => None,
 	}

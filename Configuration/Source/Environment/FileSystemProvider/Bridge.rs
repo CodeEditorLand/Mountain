@@ -9,24 +9,24 @@
 //!   `fs.readFile`, `fs.readdir`, `fs.writeFile`, `fs.mkdir`, `fs.delete`,
 //!   `fs.rename` and `fs.copy`.
 //! - `MUST` send object payloads with `handle` and `resource` (or `oldUri` /
-//!   `newUri`), base64 `content` for `fs.writeFile`, and `options`
-//!   (`{create, overwrite}` / `{recursive, useTrash}` / `{overwrite}`) where
-//!   the ext-host proxy expects them (mechanism: `json!` payload builders).
+//!   `newUri`), base64 `content` for `fs.writeFile`, and `options` (`{create,
+//!   overwrite}` / `{recursive, useTrash}` / `{overwrite}`) where the ext-host
+//!   proxy expects them (mechanism: `json!` payload builders).
 //! - `Watch` and `Unwatch` forward one provider watch lifecycle to the
 //!   extension host through `Vine::Client::SendRequest::Fn` using the reverse
 //!   route names `fs.watch` (`{handle, session, resource, options}`) and
 //!   `fs.unwatch` (`{handle, session}`), which the extension host maps to
 //!   `ExtHostFileSystem.$watch` / `$unwatch`.
-//! - `MUST` decode a `fs.readFile` reply from `{ "buffer": "<base64>" }`,
-//!   `{ "data": "<base64>" }`, a bare base64 string, a byte array or a
-//!   numeric-keyed object, and refuse any other shape (mechanism:
-//!   `DecodeBytes` `match`).
+//! - `MUST` decode a `fs.readFile` reply from `{ "buffer": "<base64>" }`, `{
+//!   "data": "<base64>" }`, a bare base64 string, a byte array or a
+//!   numeric-keyed object, and refuse any other shape (mechanism: `DecodeBytes`
+//!   `match`).
 //! - `MUST` refuse write-family calls against a provider registered with the
 //!   `Readonly` capability, and `Copy` against a provider without the
 //!   `FileFolderCopy` capability, before any reverse call (mechanism:
 //!   `RequireWritable` / `HasCapability`).
-//! - `Delete` clears `useTrash` when the provider lacks the `Trash`
-//!   capability, matching `IFileService.del`'s fallback to a normal delete.
+//! - `Delete` clears `useTrash` when the provider lacks the `Trash` capability,
+//!   matching `IFileService.del`'s fallback to a normal delete.
 //! - `CreateDirectory` with `Recursive == true` creates missing ancestors by
 //!   calling `fs.mkdir` from the root segment down, tolerating an "already
 //!   exists" failure when a follow-up `fs.stat` reports a directory.
@@ -61,7 +61,6 @@
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::{Stat, Type};
 
 use super::Registry::{self, Registration};
@@ -113,10 +112,12 @@ fn RequireWritable(Registration:&Registration) -> Result<(), String> {
 					Some(Text.as_str())
 				},
 
-				Some(Message) => Message
-					.get("value")
-					.and_then(Value::as_str)
-					.filter(|Text| !Text.is_empty()),
+				Some(Message) => {
+					Message
+						.get("value")
+						.and_then(Value::as_str)
+						.filter(|Text| !Text.is_empty())
+				},
 
 				None => None,
 			};
@@ -166,7 +167,8 @@ pub async fn EnsureParentDirectory(
 	let mut Parent = Resource.clone();
 
 	if let Some(Object) = Parent.as_object_mut() {
-		Object.insert("path".to_string(), Value::String(ParentPath.to_string()));
+		Object
+			.insert("path".to_string(), Value::String(ParentPath.to_string()));
 
 		Object.insert("query".to_string(), Value::String(String::new()));
 
@@ -246,10 +248,7 @@ pub async fn WriteFile(
 ) -> Result<(), String> {
 	RequireWritable(Registration)?;
 
-	let Create = Options
-		.get("create")
-		.and_then(Value::as_bool)
-		.unwrap_or(true);
+	let Create = Options.get("create").and_then(Value::as_bool).unwrap_or(true);
 
 	if Create {
 		EnsureParentDirectory(Registration, &Resource).await?;
@@ -296,11 +295,8 @@ pub async fn CreateDirectory(
 		.map(|_| ());
 	}
 
-	let Path = Resource
-		.get("path")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Path =
+		Resource.get("path").and_then(Value::as_str).unwrap_or("").to_string();
 
 	let Segments:Vec<&str> =
 		Path.split('/').filter(|Segment| !Segment.is_empty()).collect();
@@ -353,19 +349,19 @@ pub async fn CreateDirectory(
 		{
 			// A provider may refuse an existing directory; treat it as
 			// success when stat confirms the entry is a directory.
-			let AlreadyDirectory =
-				match Stat(Registration, Ancestor).await {
-					Ok(Reply) => match StatFromIStat(&Reply) {
-						Ok(Info) => Type::Bits::Struct::New(
-							Info.FileType,
-						)
-						.IsDirectory(),
+			let AlreadyDirectory = match Stat(Registration, Ancestor).await {
+				Ok(Reply) => {
+					match StatFromIStat(&Reply) {
+						Ok(Info) => {
+							Type::Bits::Struct::New(Info.FileType).IsDirectory()
+						},
 
 						Err(_) => false,
-					},
+					}
+				},
 
-					Err(_) => false,
-				};
+				Err(_) => false,
+			};
 
 			if !AlreadyDirectory {
 				return Err(Error);
@@ -388,10 +384,7 @@ pub async fn Delete(
 
 	// A provider without the Trash capability falls back to a normal delete,
 	// matching `IFileService.del`'s capability check.
-	if Options
-		.get("useTrash")
-		.and_then(Value::as_bool)
-		.unwrap_or(false)
+	if Options.get("useTrash").and_then(Value::as_bool).unwrap_or(false)
 		&& !Registration.HasCapability(Registry::CapabilityTrash)
 	{
 		if let Some(Object) = Options.as_object_mut() {
@@ -531,9 +524,11 @@ pub async fn Unwatch(
 /// `{buffer}` / `{data}` wrapper, or a numeric-keyed byte object.
 pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 	match Reply {
-		Value::String(Text) => STANDARD.decode(Text).map_err(|Error| {
-			format!("invalid base64 reply: {}", Error)
-		}),
+		Value::String(Text) => {
+			STANDARD
+				.decode(Text)
+				.map_err(|Error| format!("invalid base64 reply: {}", Error))
+		},
 
 		Value::Array(Items) => {
 			let mut Bytes = Vec::with_capacity(Items.len());
@@ -546,8 +541,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 
 					_ => {
 						return Err(
-							"reply array contains a non-byte value"
-								.to_string(),
+							"reply array contains a non-byte value".to_string()
 						);
 					},
 				}
@@ -583,9 +577,7 @@ pub fn DecodeBytes(Reply:&Value) -> Result<Vec<u8>, String> {
 			}
 
 			if Pairs.is_empty() {
-				return Err(
-					"reply object is not a buffer".to_string()
-				);
+				return Err("reply object is not a buffer".to_string());
 			}
 
 			Pairs.sort_by_key(|(Index, _)| *Index);
@@ -672,13 +664,10 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 			Value::Array(Pair) if Pair.len() >= 2 => {
 				let Name = Pair[0]
 					.as_str()
-					.ok_or_else(|| {
-						"entry name is not a string".to_string()
-					})?
+					.ok_or_else(|| "entry name is not a string".to_string())?
 					.to_string();
 
-				let FileType =
-					Pair[1].as_u64().unwrap_or(0) as u8;
+				let FileType = Pair[1].as_u64().unwrap_or(0) as u8;
 
 				Entries.push((Name, FileType));
 			},
@@ -687,23 +676,18 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 				let Name = Object
 					.get("name")
 					.and_then(Value::as_str)
-					.ok_or_else(|| {
-						"entry object has no name".to_string()
-					})?
+					.ok_or_else(|| "entry object has no name".to_string())?
 					.to_string();
 
-				let FileType = Object
-					.get("type")
-					.and_then(Value::as_u64)
-					.unwrap_or(0) as u8;
+				let FileType =
+					Object.get("type").and_then(Value::as_u64).unwrap_or(0)
+						as u8;
 
 				Entries.push((Name, FileType));
 			},
 
 			_ => {
-				return Err(
-					"unrecognised entry shape".to_string()
-				);
+				return Err("unrecognised entry shape".to_string());
 			},
 		}
 	}
@@ -713,8 +697,9 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	/// `DecodeBytes` accepts base64 strings, byte arrays, `{buffer}`/`{data}`
 	/// wrappers and numeric-keyed byte objects, and refuses other shapes.
@@ -723,18 +708,26 @@ mod Test {
 		let Encoded = STANDARD.encode([1u8, 2, 3]);
 
 		assert_eq!(DecodeBytes(&json!(Encoded)), Ok(vec![1, 2, 3]));
+
 		assert_eq!(DecodeBytes(&json!([4, 5])), Ok(vec![4, 5]));
-		assert_eq!(DecodeBytes(&json!({ "buffer": Encoded })), Ok(vec![1, 2, 3]));
-		assert_eq!(DecodeBytes(&json!({ "data": [6, 7] })), Ok(vec![6, 7]));
+
 		assert_eq!(
-			DecodeBytes(&json!({ "1": 9, "0": 8 })),
-			Ok(vec![8, 9])
+			DecodeBytes(&json!({ "buffer": Encoded })),
+			Ok(vec![1, 2, 3])
 		);
 
+		assert_eq!(DecodeBytes(&json!({ "data": [6, 7] })), Ok(vec![6, 7]));
+
+		assert_eq!(DecodeBytes(&json!({ "1": 9, "0": 8 })), Ok(vec![8, 9]));
+
 		assert!(DecodeBytes(&json!([256])).is_err());
+
 		assert!(DecodeBytes(&json!([-1])).is_err());
+
 		assert!(DecodeBytes(&json!({ "not": "a buffer" })).is_err());
+
 		assert!(DecodeBytes(&json!(true)).is_err());
+
 		assert!(DecodeBytes(&json!("!!!")).is_err());
 	}
 
@@ -745,16 +738,20 @@ mod Test {
 		let Info = StatFromIStat(&json!({
 			"ctime": 10,
 			"mtime": 20,
+			"permissions": 4,
 			"size": 30,
-			"type": 2,
-			"permissions": 4
+			"type": 2
 		}))
 		.expect("object stat");
 
 		assert_eq!(Info.CreationTime, 10);
+
 		assert_eq!(Info.ModificationTime, 20);
+
 		assert_eq!(Info.Size, 30);
+
 		assert_eq!(Info.FileType, 2);
+
 		assert_eq!(Info.Permissions, Some(4));
 
 		assert!(StatFromIStat(&json!("not an object")).is_err());
@@ -764,32 +761,38 @@ mod Test {
 	#[test]
 	fn stat_json_reports_directory_and_file_bits() {
 		let Directory = StatJson(&Stat::Struct {
-			CreationTime: 0,
-			FileType: Type::Bits::Directory,
-			ModificationTime: 5,
-			Permissions: None,
-			Size: 0,
+			CreationTime:0,
+			FileType:Type::Bits::Directory,
+			ModificationTime:5,
+			Permissions:None,
+			Size:0,
 		});
 
-		assert_eq!(Directory, json!({
-			"is_directory": true,
-			"is_file": false,
-			"mtime": 5,
-			"size": 0,
-			"type": 2
-		}));
+		assert_eq!(
+			Directory,
+			json!({
+				"is_directory": true,
+				"is_file": false,
+				"mtime": 5,
+				"size": 0,
+				"type": 2
+			})
+		);
 
 		let File = StatJson(&Stat::Struct {
-			CreationTime: 0,
-			FileType: Type::Bits::File,
-			ModificationTime: 6,
-			Permissions: None,
-			Size: 12,
+			CreationTime:0,
+			FileType:Type::Bits::File,
+			ModificationTime:6,
+			Permissions:None,
+			Size:12,
 		});
 
 		assert_eq!(File["is_directory"], json!(false));
+
 		assert_eq!(File["is_file"], json!(true));
+
 		assert_eq!(File["type"], json!(1));
+
 		assert_eq!(File["size"], json!(12));
 	}
 
@@ -800,12 +803,13 @@ mod Test {
 			TypeFromBits(Type::Bits::SymbolicLink),
 			Type::Enum::SymbolicLink
 		);
-		assert_eq!(
-			TypeFromBits(Type::Bits::Directory),
-			Type::Enum::Directory
-		);
+
+		assert_eq!(TypeFromBits(Type::Bits::Directory), Type::Enum::Directory);
+
 		assert_eq!(TypeFromBits(Type::Bits::File), Type::Enum::File);
+
 		assert_eq!(TypeFromBits(0), Type::Enum::Unknown);
+
 		assert_eq!(
 			TypeFromBits(Type::Bits::File | Type::Bits::Directory),
 			Type::Enum::Directory
@@ -827,8 +831,11 @@ mod Test {
 		);
 
 		assert!(DirectoryEntries(&json!("not an array")).is_err());
+
 		assert!(DirectoryEntries(&json!([[1, 2]])).is_err());
+
 		assert!(DirectoryEntries(&json!([{ "type": 1 }])).is_err());
+
 		assert!(DirectoryEntries(&json!([true])).is_err());
 	}
 

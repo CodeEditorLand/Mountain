@@ -14,9 +14,9 @@
 //!   `Registry::SchemeOf` + `match`).
 //! - `Common::FileSystem::Provider::Trait` for `MountainEnvironment`:
 //!   `RegisterFileSystemProvider` stores scheme → handle/capabilities/options
-//!   in `Registry`, `UnregisterFileSystemProvider` removes it, and the
-//!   resource operations forward `Url`-addressed non-`file` resources through
-//!   `Bridge` (`file:` resources delegate to the local operations).
+//!   in `Registry`, `UnregisterFileSystemProvider` removes it, and the resource
+//!   operations forward `Url`-addressed non-`file` resources through `Bridge`
+//!   (`file:` resources delegate to the local operations).
 //! - `MUST` refuse an unregistered non-`file` scheme with
 //!   `Error_Common::Enum::InvalidArgument` naming the scheme, and a failed
 //!   reverse call with `Error_Common::Enum::IPCError` carrying the bridge
@@ -50,7 +50,8 @@ use Common::{
 	FileSystem::{
 		self,
 		DTO::{Stat, Type},
-		Reader, Writer,
+		Reader,
+		Writer,
 	},
 };
 use async_trait::async_trait;
@@ -102,16 +103,16 @@ fn ResourceOfPath(Path:&PathBuf) -> Value {
 }
 
 /// Builds URI components for a provider-scheme `Url`.
-fn ResourceOfUrl(URI:&Url) -> Value {
-	Registry::Components(URI.as_str())
-}
+fn ResourceOfUrl(URI:&Url) -> Value { Registry::Components(URI.as_str()) }
 
 /// Maps a `Url` with the `file` scheme to a native path.
 fn LocalPathOfUrl(URI:&Url) -> Result<PathBuf, Error_Common::Enum> {
-	URI.to_file_path().map_err(|_| Error_Common::Enum::InvalidArgument {
-		ArgumentName:"URI".to_string(),
+	URI.to_file_path().map_err(|_| {
+		Error_Common::Enum::InvalidArgument {
+			ArgumentName:"URI".to_string(),
 
-		Reason:"Cannot convert file URI to a native path".to_string(),
+			Reason:"Cannot convert file URI to a native path".to_string(),
+		}
 	})
 }
 
@@ -190,9 +191,7 @@ impl Reader::Trait for MountainEnvironment {
 
 			let mut Mapped:Vec<(String, Type::Enum)> = Entries
 				.into_iter()
-				.map(|(Name, Bits)| {
-					(Name, Bridge::TypeFromBits(Bits))
-				})
+				.map(|(Name, Bits)| (Name, Bridge::TypeFromBits(Bits)))
 				.collect();
 
 			Mapped.sort_by(|A, B| A.0.cmp(&B.0));
@@ -322,21 +321,17 @@ impl Writer::Trait for MountainEnvironment {
 				.map_err(BridgeFailure)
 			},
 
-			(Some(SourceScheme), Some(TargetScheme)) => Err(
-				CrossSchemeRefusal("rename", &SourceScheme, &TargetScheme),
-			),
+			(Some(SourceScheme), Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("rename", &SourceScheme, &TargetScheme))
+			},
 
-			(Some(SourceScheme), None) => Err(CrossSchemeRefusal(
-				"rename",
-				&SourceScheme,
-				"file",
-			)),
+			(Some(SourceScheme), None) => {
+				Err(CrossSchemeRefusal("rename", &SourceScheme, "file"))
+			},
 
-			(None, Some(TargetScheme)) => Err(CrossSchemeRefusal(
-				"rename",
-				"file",
-				&TargetScheme,
-			)),
+			(None, Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("rename", "file", &TargetScheme))
+			},
 		}
 	}
 
@@ -357,8 +352,7 @@ impl Writer::Trait for MountainEnvironment {
 
 		match (SourceScheme, TargetScheme) {
 			(None, None) => {
-				WriteOperations::CopyImpl(self, source, Target, overwrite)
-					.await
+				WriteOperations::CopyImpl(self, source, Target, overwrite).await
 			},
 
 			(Some(SourceScheme), Some(TargetScheme))
@@ -377,21 +371,17 @@ impl Writer::Trait for MountainEnvironment {
 				.map_err(BridgeFailure)
 			},
 
-			(Some(SourceScheme), Some(TargetScheme)) => Err(
-				CrossSchemeRefusal("copy", &SourceScheme, &TargetScheme),
-			),
+			(Some(SourceScheme), Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("copy", &SourceScheme, &TargetScheme))
+			},
 
-			(Some(SourceScheme), None) => Err(CrossSchemeRefusal(
-				"copy",
-				&SourceScheme,
-				"file",
-			)),
+			(Some(SourceScheme), None) => {
+				Err(CrossSchemeRefusal("copy", &SourceScheme, "file"))
+			},
 
-			(None, Some(TargetScheme)) => Err(CrossSchemeRefusal(
-				"copy",
-				"file",
-				&TargetScheme,
-			)),
+			(None, Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("copy", "file", &TargetScheme))
+			},
 		}
 	}
 
@@ -463,10 +453,12 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			ExtensionIdentifier,
 		)
 		.map(|_| ())
-		.map_err(|Reason| Error_Common::Enum::InvalidArgument {
-			ArgumentName:"Scheme".to_string(),
+		.map_err(|Reason| {
+			Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Scheme".to_string(),
 
-			Reason,
+				Reason,
+			}
 		})
 	}
 
@@ -517,15 +509,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		let Registration = RequireRegistration(URI.scheme(), "URI")?;
 
-		let Create = Options
-			.get("create")
-			.and_then(Value::as_bool)
-			.unwrap_or(true);
+		let Create =
+			Options.get("create").and_then(Value::as_bool).unwrap_or(true);
 
-		let Overwrite = Options
-			.get("overwrite")
-			.and_then(Value::as_bool)
-			.unwrap_or(true);
+		let Overwrite =
+			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(true);
 
 		Bridge::WriteFile(
 			&Registration,
@@ -538,10 +526,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Returns metadata for `URI`, bridging non-`file` schemes.
-	async fn Stat(
-		&self,
-		URI:Url,
-	) -> Result<Stat::Struct, Error_Common::Enum> {
+	async fn Stat(&self, URI:Url) -> Result<Stat::Struct, Error_Common::Enum> {
 		if URI.scheme() == "file" {
 			let Path = LocalPathOfUrl(&URI)?;
 
@@ -583,10 +568,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Creates the directory at `URI`, creating ancestors.
-	async fn CreateDirectory(
-		&self,
-		URI:Url,
-	) -> Result<(), Error_Common::Enum> {
+	async fn CreateDirectory(&self, URI:Url) -> Result<(), Error_Common::Enum> {
 		if URI.scheme() == "file" {
 			let Path = LocalPathOfUrl(&URI)?;
 
@@ -609,15 +591,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		let Recursive = Options
-			.get("recursive")
-			.and_then(Value::as_bool)
-			.unwrap_or(true);
+		let Recursive =
+			Options.get("recursive").and_then(Value::as_bool).unwrap_or(true);
 
-		let UseTrash = Options
-			.get("useTrash")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let UseTrash =
+			Options.get("useTrash").and_then(Value::as_bool).unwrap_or(false);
 
 		if URI.scheme() == "file" {
 			let Path = LocalPathOfUrl(&URI)?;
@@ -649,10 +627,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		let Overwrite = Options
-			.get("overwrite")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let Overwrite =
+			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
 		let SourceScheme = match Source.scheme() {
 			"file" => None,
@@ -673,7 +649,10 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				let TargetPath = LocalPathOfUrl(&Target)?;
 
 				WriteOperations::RenameImpl(
-					self, &SourcePath, &TargetPath, Overwrite,
+					self,
+					&SourcePath,
+					&TargetPath,
+					Overwrite,
 				)
 				.await
 			},
@@ -694,21 +673,17 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				.map_err(BridgeFailure)
 			},
 
-			(Some(SourceScheme), Some(TargetScheme)) => Err(
-				CrossSchemeRefusal("rename", &SourceScheme, &TargetScheme),
-			),
+			(Some(SourceScheme), Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("rename", &SourceScheme, &TargetScheme))
+			},
 
-			(Some(SourceScheme), None) => Err(CrossSchemeRefusal(
-				"rename",
-				&SourceScheme,
-				"file",
-			)),
+			(Some(SourceScheme), None) => {
+				Err(CrossSchemeRefusal("rename", &SourceScheme, "file"))
+			},
 
-			(None, Some(TargetScheme)) => Err(CrossSchemeRefusal(
-				"rename",
-				"file",
-				&TargetScheme,
-			)),
+			(None, Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("rename", "file", &TargetScheme))
+			},
 		}
 	}
 
@@ -722,10 +697,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		let Overwrite = Options
-			.get("overwrite")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let Overwrite =
+			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
 		let SourceScheme = match Source.scheme() {
 			"file" => None,
@@ -746,7 +719,10 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				let TargetPath = LocalPathOfUrl(&Target)?;
 
 				WriteOperations::CopyImpl(
-					self, &SourcePath, &TargetPath, Overwrite,
+					self,
+					&SourcePath,
+					&TargetPath,
+					Overwrite,
 				)
 				.await
 			},
@@ -767,21 +743,17 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 				.map_err(BridgeFailure)
 			},
 
-			(Some(SourceScheme), Some(TargetScheme)) => Err(
-				CrossSchemeRefusal("copy", &SourceScheme, &TargetScheme),
-			),
+			(Some(SourceScheme), Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("copy", &SourceScheme, &TargetScheme))
+			},
 
-			(Some(SourceScheme), None) => Err(CrossSchemeRefusal(
-				"copy",
-				&SourceScheme,
-				"file",
-			)),
+			(Some(SourceScheme), None) => {
+				Err(CrossSchemeRefusal("copy", &SourceScheme, "file"))
+			},
 
-			(None, Some(TargetScheme)) => Err(CrossSchemeRefusal(
-				"copy",
-				"file",
-				&TargetScheme,
-			)),
+			(None, Some(TargetScheme)) => {
+				Err(CrossSchemeRefusal("copy", "file", &TargetScheme))
+			},
 		}
 	}
 }

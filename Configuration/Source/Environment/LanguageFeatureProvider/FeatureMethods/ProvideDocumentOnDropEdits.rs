@@ -6,18 +6,19 @@
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
 //!   `DocumentDropEdit` provider and invokes the exact
 //!   `ExtHostLanguageFeaturesShape` method `$provideDocumentOnDropEdits`
-//!   through `Forward::Request_Method_With_Handle` with `[handle, requestId, tagged URI,
-//!   position, dataTransfer]`. `requestId` is minted by
+//!   through `Forward::Request_Method_With_Handle` with `[handle, requestId,
+//!   tagged URI, position, dataTransfer]`. `requestId` is minted by
 //!   `FeatureMethods::NextRequestIdentifier` so the extHost can echo it in
 //!   `$resolveDocumentOnDropFileData`.
 //! - `MUST` record each edit's `_cacheId[0]` in the resolve lifecycle and
 //!   annotate each edit with `_providerHandle` so `$resolveDropEdit`/
-//!   `$releaseDocumentOnDropEdits` can be routed by provider handle
-//!   (mechanism: `Resolve::RecordAndAnnotate`).
+//!   `$releaseDocumentOnDropEdits` can be routed by provider handle (mechanism:
+//!   `Resolve::RecordAndAnnotate`).
 //! - `MUST` record the data-transfer `fileData` bytes under the minted request
 //!   id before forwarding and release them when the forward settles or is
 //!   dropped so `$resolveDocumentOnDropFileData` answers with the real bytes
-//!   while the extension's provider runs (mechanism: `DataTransfer::Record`/`Hold`).
+//!   while the extension's provider runs (mechanism:
+//!   `DataTransfer::Record`/`Hold`).
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -60,9 +61,10 @@ pub(crate) async fn Fn(
 		&data_transfer_dto,
 	);
 
-	let _Transfer = crate::Environment::LanguageFeatureProvider::DataTransfer::Hold(
-		RequestIdentifier,
-	);
+	let _Transfer =
+		crate::Environment::LanguageFeatureProvider::DataTransfer::Hold(
+			RequestIdentifier,
+		);
 
 	let Outcome = super::Forward::Request_Method_With_Handle(
 		Environment,

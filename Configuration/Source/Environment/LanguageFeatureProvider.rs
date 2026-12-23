@@ -14,16 +14,15 @@
 //!   declare; they delegate to `FeatureMethods` so the
 //!   `provideNewSymbolNames`/`provideStructuralDiff` effect arms can dispatch
 //!   to the registered provider.
-//! - `WithRequestIdentifier(<Option<String>>, <Future>)` binds the
-//!   `$provide*` wire's cancellation token as a task-local
-//!   `ForwardRequestIdentifier` for the duration of the provider forward;
-//!   `InvokeProvider` reads it when registering the watch sender in
-//!   `LanguageProviderCancellations`, so `language:cancelRequest` can cancel
-//!   the in-flight sidecar request.
+//! - `WithRequestIdentifier(<Option<String>>, <Future>)` binds the `$provide*`
+//!   wire's cancellation token as a task-local `ForwardRequestIdentifier` for
+//!   the duration of the provider forward; `InvokeProvider` reads it when
+//!   registering the watch sender in `LanguageProviderCancellations`, so
+//!   `language:cancelRequest` can cancel the in-flight sidecar request.
 //! - `GetLanguages` returns a sorted, deduplicated builtin baseline merged with
 //!   every scanned extension's `contributes.languages[].id`. `KnownLanguageIds`
-//!   is the same synchronous registry view and `NotifyLanguageIds` pushes it
-//!   to `cocoon-main` as `$acceptLanguageIds` (so the ext host's
+//!   is the same synchronous registry view and `NotifyLanguageIds` pushes it to
+//!   `cocoon-main` as `$acceptLanguageIds` (so the ext host's
 //!   `vscode.languages.getLanguages()` reflects the real registry); it is
 //!   called after the extension scan, on install/uninstall and on enablement
 //!   changes.
@@ -41,8 +40,8 @@
 //!   has no `$provideInlineEdits`/`$provideMappedEdits` protocol method
 //!   (`ExtHostLanguageFeatures` only implements the provider kinds in the
 //!   generated `Provide_Method` table; mapped edits are served through
-//!   `ExtHostCodeMapper.$mapCode` from the chat main thread); `Match` scores
-//!   a selector through `ProviderRegistrationDTO::MatchesSelector` (1/0);
+//!   `ExtHostCodeMapper.$mapCode` from the chat main thread); `Match` scores a
+//!   selector through `ProviderRegistrationDTO::MatchesSelector` (1/0);
 //!   `ComputeFullSyntaxHighlighting` returns one token covering the whole
 //!   source with the default foreground.
 //! - `CreateLanguageStatusItem`/`UpdateLanguageStatusItem`/
@@ -54,8 +53,8 @@
 //!   changes are delivered out-of-band: a `workbench.colorTheme` update in
 //!   `ConfigurationProvider/UpdateValue` sends
 //!   `$acceptSyntaxHighlightingThemeChanged` to `cocoon-main` (the ext host
-//!   fires `onDidChangeSyntaxHighlighting`), and language registry changes
-//!   send `$acceptLanguageIds` as above.
+//!   fires `onDidChangeSyntaxHighlighting`), and language registry changes send
+//!   `$acceptLanguageIds` as above.
 //! - `ProvideDocumentRangesFormattingEdits`, `ProvideColorPresentations`,
 //!   `ProvideMultiDocumentHighlights`, `ProvideDocumentOnDropEdits`,
 //!   `PrepareDocumentPaste` and `ProvidePasteEdits` route to the matching
@@ -68,9 +67,9 @@
 //!   ResolveRequested -> Resolved -> Released`) lives in `Lifecycle`; the
 //!   resolve-capable `FeatureMethods::Provide*` calls record their extHost
 //!   cache id and annotate the reply with `_providerHandle` so
-//!   `FeatureMethods::Resolve` can forward `$resolve*`/`$release*` callbacks
-//!   by provider handle. Inline-completion lists are tracked per
-//!   `(handle, pid)` with the originating request id so
+//!   `FeatureMethods::Resolve` can forward `$resolve*`/`$release*` callbacks by
+//!   provider handle. Inline-completion lists are tracked per `(handle, pid)`
+//!   with the originating request id so
 //!   `$handleInlineCompletion*`/`$freeInlineCompletionsList` notifications are
 //!   validated before they reach the extension host.
 //! - Full-document semantic-token replies are recorded/annotated by
@@ -87,11 +86,11 @@
 //!   `ProviderRegistrationDTO.Options` (semantic-token legends, completion /
 //!   signature-help / on-type trigger characters, drop/paste mime types and
 //!   edit kinds, code-action kinds) and is exposed through the
-//!   `language:getRegistrationMetadata` IPC channel. Semantic-token replies
-//!   are re-encoded from the provider legend into one process-wide extended
-//!   legend (`Metadata::NormalizeSemanticTokenReply`, canonical names first
-//!   plus every provider's custom types/modifiers) and carry `_legend` so
-//!   Sky's `getLegend()` matches the token data.
+//!   `language:getRegistrationMetadata` IPC channel. Semantic-token replies are
+//!   re-encoded from the provider legend into one process-wide extended legend
+//!   (`Metadata::NormalizeSemanticTokenReply`, canonical names first plus every
+//!   provider's custom types/modifiers) and carry `_legend` so Sky's
+//!   `getLegend()` matches the token data.
 //! - Paste/drop file data lives in `DataTransfer`: the provide forwards record
 //!   the `fileData` bytes carried by the data-transfer DTO under the minted
 //!   request id and release them when the forward settles, so the
@@ -113,8 +112,8 @@
 //!   matching and `FeatureMethods` owns each LSP operation.
 //! - `ProvideDocumentOnDropEdits` and `ProvidePasteEdits` mint a monotonic
 //!   request id locally; the file-data resolver only sees bytes that the
-//!   renderer embedded in the `fileData.data` field of the data-transfer DTO.
-//!   A renderer that omits the bytes (or a file whose `data()` throws) makes
+//!   renderer embedded in the `fileData.data` field of the data-transfer DTO. A
+//!   renderer that omits the bytes (or a file whose `data()` throws) makes
 //!   `$resolvePasteFileData`/`$resolveDocumentOnDropFileData` fail explicitly
 //!   instead of returning empty content.
 //! - Hover release has no renderer hook: the compiled extHost exposes
@@ -128,17 +127,17 @@
 //!   provider's custom token types/modifiers to the reply's `_legend` (modifier
 //!   bitmasks are 64-bit, so names past bit 63 are dropped). Registration
 //!   metadata is read from `ProviderRegistrationDTO.Options`; the camelCase,
-//!   snake-case and JSON gRPC `RegisterLanguageProvider` registration paths
-//!   now persist the sender's options (the typed gRPC
-//!   `RegisterProviderRequest` proto has no options field), so metadata is
-//!   only as complete as the payload that supplied it.
+//!   snake-case and JSON gRPC `RegisterLanguageProvider` registration paths now
+//!   persist the sender's options (the typed gRPC `RegisterProviderRequest`
+//!   proto has no options field), so metadata is only as complete as the
+//!   payload that supplied it.
 //! - `ProvideInlineEdits`/`ProvideMappedEdits` cannot forward: no vanilla
 //!   `ExtHostLanguageFeatures` method exists for either provider kind in the
-//!   compiled Rest extension host, so Mountain stops sending the
-//!   non-existent `$provideInlineEdits`/`$provideMappedEdits` requests and
-//!   refuses instead of returning a silent `Ok(None)`. A real mapped-edits
-//!   path would adapt the chat `MainThreadCodeMapper` `$mapCode` request shape
-//!   and its separate provider-handle registry.
+//!   compiled Rest extension host, so Mountain stops sending the non-existent
+//!   `$provideInlineEdits`/`$provideMappedEdits` requests and refuses instead
+//!   of returning a silent `Ok(None)`. A real mapped-edits path would adapt the
+//!   chat `MainThreadCodeMapper` `$mapCode` request shape and its separate
+//!   provider-handle registry.
 //! - `OnDidChangeLanguageStatus`, `OnDidChangeSyntaxHighlighting` and
 //!   `OnDidChangeLanguages` record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only; real event
@@ -167,18 +166,15 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
+		Registry::Trait as _,
 	},
 };
-use Common::LanguageFeature::Registry::Trait as _;
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
 
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 tokio::task_local! {
 	/// Cancellation request identifier from the `$provide*` wire token for the
@@ -355,9 +351,7 @@ impl MountainEnvironment {
 
 		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptLanguageIds".to_string(),
-
 			json!({ "ids": Ids }),
 		)
 		.await
@@ -442,7 +436,9 @@ impl MountainEnvironment {
 		if LanguageChanged {
 			crate::Environment::DocumentProvider::Notifications::NotifyModelLanguageChanged(
 				self,
+
 				&DocumentURI,
+
 				&LanguageID,
 			)
 			.await;
@@ -631,10 +627,9 @@ impl MountainEnvironment {
 			Text:String::new(),
 		};
 
-		State.LanguageStatusItems.Insert(
-			Handle.to_string(),
-			serde_json::to_value(&Item)?,
-		);
+		State
+			.LanguageStatusItems
+			.Insert(Handle.to_string(), serde_json::to_value(&Item)?);
 
 		Ok(Handle)
 	}
@@ -712,6 +707,7 @@ impl MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"languages.onDidChangeLanguageStatus",
+
 			ListenerHandle,
 		);
 
@@ -726,6 +722,7 @@ impl MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"languages.onDidChangeSyntaxHighlighting",
+
 			ListenerHandle,
 		);
 
@@ -740,6 +737,7 @@ impl MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"languages.onDidChangeLanguages",
+
 			ListenerHandle,
 		);
 
@@ -748,7 +746,7 @@ impl MountainEnvironment {
 }
 
 /// Builtin language ids every Mountain language registry starts with.
-const BuiltinLanguageIds: &[&str] = &[
+const BuiltinLanguageIds:&[&str] = &[
 	"plaintext",
 	"typescript",
 	"javascript",
@@ -771,12 +769,11 @@ const BuiltinLanguageIds: &[&str] = &[
 pub(crate) fn LanguageIdsOf(
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ScannedExtensionCollection,
 ) -> Vec<String> {
-	let mut Languages:Vec<String> = BuiltinLanguageIds
-		.iter()
-		.map(|Text| (*Text).to_string())
-		.collect();
+	let mut Languages:Vec<String> =
+		BuiltinLanguageIds.iter().map(|Text| (*Text).to_string()).collect();
 
-	for (_, Extension) in Scanned.ScannedExtensions.range_cloned::<String, _>(..)
+	for (_, Extension) in
+		Scanned.ScannedExtensions.range_cloned::<String, _>(..)
 	{
 		if let Some(Contributed) = Extension
 			.Contributes
@@ -869,14 +866,8 @@ impl Registry::Trait for MountainEnvironment {
 
 	/// Returns the known language ids as JSON strings: a builtin baseline plus
 	/// every scanned extension's `contributes.languages[].id`.
-	async fn GetLanguages(
-		&self,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
-		Ok(self
-			.KnownLanguageIds()
-			.into_iter()
-			.map(Value::String)
-			.collect())
+	async fn GetLanguages(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+		Ok(self.KnownLanguageIds().into_iter().map(Value::String).collect())
 	}
 
 	/// Computes code actions for a range or selection.
@@ -1157,8 +1148,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideSemanticTokensFull(self, DocumentURI, None)
-			.await
+		FeatureMethods::ProvideSemanticTokensFull(self, DocumentURI, None).await
 	}
 
 	/// Computes range semantic tokens for a document.
@@ -1186,8 +1176,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideEvaluatableExpression(self, DocumentURI, Position)
-			.await
+		FeatureMethods::ProvideEvaluatableExpression(
+			self,
+			DocumentURI,
+			Position,
+		)
+		.await
 	}
 
 	/// Computes inline values for a viewport range and context.
@@ -1416,8 +1410,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		ColorInfoDTO:Value,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideColorPresentations(self, DocumentURI, ColorInfoDTO)
-			.await
+		FeatureMethods::ProvideColorPresentations(
+			self,
+			DocumentURI,
+			ColorInfoDTO,
+		)
+		.await
 	}
 
 	/// Provides multi-document highlights through the matching
@@ -1550,8 +1548,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		ContextDTO:Value,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		self.ProvideInlineEditsImpl(DocumentURI, RangeDTO, ContextDTO)
-			.await
+		self.ProvideInlineEditsImpl(DocumentURI, RangeDTO, ContextDTO).await
 	}
 
 	/// Provides mapped edits for `CodeBlocks` in the document at
@@ -1567,8 +1564,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		ContextDTO:Value,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		self.ProvideMappedEditsImpl(DocumentURI, CodeBlocks, ContextDTO)
-			.await
+		self.ProvideMappedEditsImpl(DocumentURI, CodeBlocks, ContextDTO).await
 	}
 
 	/// Returns the match score of `SelectorDTO` against the document at `URI`
@@ -1594,8 +1590,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		LanguageID:String,
 	) -> Result<SyntaxHighlighting::Struct, Error_Common::Enum> {
-		self.ComputeFullSyntaxHighlightingImpl(Source, LanguageID)
-			.await
+		self.ComputeFullSyntaxHighlightingImpl(Source, LanguageID).await
 	}
 
 	/// Creates a language status item and returns its handle (trait override

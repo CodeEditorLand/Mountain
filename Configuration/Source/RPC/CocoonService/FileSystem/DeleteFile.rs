@@ -5,22 +5,20 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: removes the
 //!   request URI path with `remove_dir_all` when `Path::is_dir()` is true and
 //!   `remove_file` otherwise.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::Delete` with `{recursive: true, useTrash:
-//!   false}`; an unregistered scheme is refused with
-//!   `Status::invalid_argument` naming the scheme (mechanism:
-//!   `Registry::SchemeOf` + `match`).
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::Delete` with `{recursive: true, useTrash: false}`; an
+//!   unregistered scheme is refused with `Status::invalid_argument` naming the
+//!   scheme (mechanism: `Registry::SchemeOf` + `match`).
 //! - Refuses an absent, empty or pathless URI with
 //!   `Status::invalid_argument("delete_file: missing URI")` (mechanism:
 //!   `URIToPath` + `ok_or_else`).
@@ -53,12 +51,14 @@ pub async fn Fn(
 
 	Request:DeleteFileRequest,
 ) -> Result<Response<Empty>, Status> {
-	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+	let RawUri =
+		Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
 	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
-		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
-			Status::invalid_argument(format!("delete_file: {}", Message))
-		})?;
+		let Registration =
+			Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+				Status::invalid_argument(format!("delete_file: {}", Message))
+			})?;
 
 		Bridge::Delete(
 			&Registration,

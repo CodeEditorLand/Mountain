@@ -11,20 +11,20 @@
 //!   `useCustom`, `notificationId`) to `Environment.ShowMessage` with
 //!   `<Severity>`, and returns the selected action's numeric command handle
 //!   (its `handle` field when present, otherwise its position in `items`) or
-//!   `null` when dismissed or unmatched. The actions reach the provider as
-//!   `{ "actions": [{ "title": ... }, ...], "detail": ..., "modal": ... }` in
-//!   the offered order.
+//!   `null` when dismissed or unmatched. The actions reach the provider as `{
+//!   "actions": [{ "title": ... }, ...], "detail": ..., "modal": ... }` in the
+//!   offered order.
 //! - `MUST` treat `items` as absent unless it is a non-empty array (mechanism:
 //!   `Filtered`).
 //! - `MUST` resolve a selected title to a number, not a title string: the ext
 //!   host's `$showMessage` reply is `number | undefined` and indexes the
 //!   original `items` array with it (mechanism: `ActionHandle`).
-//! - `MUST` find the options object in the wrapper `{ "options": {...} }` or
-//!   in the positional item list (a `{ modal | detail | source | ... }`
-//!   object) and forward its non-null fields unchanged.
+//! - `MUST` find the options object in the wrapper `{ "options": {...} }` or in
+//!   the positional item list (a `{ modal | detail | source | ... }` object)
+//!   and forward its non-null fields unchanged.
 //! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
-//!   `Selected`/`Cancelled`; a dismissed/cancelled message skips `Selected`
-//!   and answers `null`.
+//!   `Selected`/`Cancelled`; a dismissed/cancelled message skips `Selected` and
+//!   answers `null`.
 //! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
@@ -53,14 +53,16 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 /// `None` when `Selected` matches no action, which callers answer with `null`
 /// (the ext host turns that into `undefined`).
 pub(crate) fn ActionHandle(Items:&[Value], Selected:&str) -> Option<u64> {
-	let Index = Items.iter().position(|Item| match Item {
-		Value::String(Title) => Title == Selected,
+	let Index = Items.iter().position(|Item| {
+		match Item {
+			Value::String(Title) => Title == Selected,
 
-		Value::Object(Object) => {
-			Object.get("title").and_then(Value::as_str) == Some(Selected)
-		},
+			Value::Object(Object) => {
+				Object.get("title").and_then(Value::as_str) == Some(Selected)
+			},
 
-		_ => false,
+			_ => false,
+		}
 	})?;
 
 	Some(
@@ -76,10 +78,12 @@ pub(crate) fn ActionHandle(Items:&[Value], Selected:&str) -> Option<u64> {
 pub(crate) fn ActionTitles(Items:&[Value]) -> Vec<Value> {
 	Items
 		.iter()
-		.map(|Item| match Item {
-			Value::String(Title) => json!({ "title": Title }),
+		.map(|Item| {
+			match Item {
+				Value::String(Title) => json!({ "title": Title }),
 
-			_ => Item.clone(),
+				_ => Item.clone(),
+			}
 		})
 		.collect()
 }
@@ -87,24 +91,25 @@ pub(crate) fn ActionTitles(Items:&[Value]) -> Vec<Value> {
 /// Finds the ext-host `MainThreadMessageOptions` object in `<Params>`.
 fn OptionsSource_Of(Params:&Value) -> Option<&Value> {
 	match Params {
-		Value::Object(Map) => Map
-			.get("options")
-			.filter(|Each| Each.is_object())
-			.or_else(|| {
+		Value::Object(Map) => {
+			Map.get("options").filter(|Each| Each.is_object()).or_else(|| {
 				Params
 					.get("modal")
 					.or_else(|| Params.get("detail"))
 					.and(Some(Params))
-			}),
+			})
+		},
 
-		Value::Array(Items) => Items.iter().find(|Each| {
-			Each.is_object()
-				&& (Each.get("modal").is_some()
-					|| Each.get("detail").is_some()
-					|| Each.get("source").is_some()
-					|| Each.get("useCustom").is_some()
-					|| Each.get("notificationId").is_some())
-		}),
+		Value::Array(Items) => {
+			Items.iter().find(|Each| {
+				Each.is_object()
+					&& (Each.get("modal").is_some()
+						|| Each.get("detail").is_some()
+						|| Each.get("source").is_some()
+						|| Each.get("useCustom").is_some()
+						|| Each.get("notificationId").is_some())
+			})
+		},
 
 		_ => None,
 	}
@@ -128,15 +133,10 @@ pub(crate) fn MessageOptions(
 	if let Some(Source) = Source.and_then(Value::as_object) {
 		for Key in [
 			"detail",
-
 			"modal",
-
 			"title",
-
 			"source",
-
 			"useCustom",
-
 			"notificationId",
 		] {
 			if let Some(Value) = Source.get(Key) {
@@ -191,7 +191,6 @@ pub async fn Fn(
 			.and_then(Value::as_array)
 			.map(Vec::as_slice)
 			.unwrap_or(&[]),
-
 		OptionsSource_Of(&Params),
 	);
 

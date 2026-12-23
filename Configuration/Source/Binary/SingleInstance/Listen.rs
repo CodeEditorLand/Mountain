@@ -15,9 +15,8 @@
 //!   independent of startup duration.
 //! - Each connection reads one JSON line `{ token, args }`, verifies the token,
 //!   converts args through `DeepLink::Parse::Forwarded`, queues the targets,
-//!   requests a show/focus of the primary's `main` window, and replies
-//!   `{ "ok": true }`; an invalid token or malformed line replies
-//!   `{ "ok": false }`.
+//!   requests a show/focus of the primary's `main` window, and replies `{ "ok":
+//!   true }`; an invalid token or malformed line replies `{ "ok": false }`.
 //! - Refuses to block the accept loop forever: read/write timeouts are bounded.
 //!
 //! ## Limits
@@ -29,10 +28,12 @@
 //! - A listener that has not been stored is never recreated; the caller falls
 //!   back to normal boot.
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::{TcpListener, TcpStream};
-use std::sync::OnceLock;
-use std::time::Duration;
+use std::{
+	io::{BufRead, BufReader, Write},
+	net::{TcpListener, TcpStream},
+	sync::OnceLock,
+	time::Duration,
+};
 
 use parking_lot::Mutex;
 
@@ -131,11 +132,13 @@ fn Handle(mut Stream:TcpStream, TokenValue:&str) {
 	let Parsed = serde_json::from_str::<serde_json::Value>(Line.trim());
 
 	let Authorized = match &Parsed {
-		Ok(Value) => Value
-			.get("token")
-			.and_then(serde_json::Value::as_str)
-			.map(|Each| Each == TokenValue)
-			.unwrap_or(false),
+		Ok(Value) => {
+			Value
+				.get("token")
+				.and_then(serde_json::Value::as_str)
+				.map(|Each| Each == TokenValue)
+				.unwrap_or(false)
+		},
 
 		Err(_) => false,
 	};
@@ -149,16 +152,18 @@ fn Handle(mut Stream:TcpStream, TokenValue:&str) {
 	}
 
 	let Args:Vec<String> = match &Parsed {
-		Ok(Value) => Value
-			.get("args")
-			.and_then(serde_json::Value::as_array)
-			.map(|Items| {
-				Items
-					.iter()
-					.filter_map(|Each| Each.as_str().map(str::to_string))
-					.collect()
-			})
-			.unwrap_or_default(),
+		Ok(Value) => {
+			Value
+				.get("args")
+				.and_then(serde_json::Value::as_array)
+				.map(|Items| {
+					Items
+						.iter()
+						.filter_map(|Each| Each.as_str().map(str::to_string))
+						.collect()
+				})
+				.unwrap_or_default()
+		},
 
 		Err(_) => Vec::new(),
 	};

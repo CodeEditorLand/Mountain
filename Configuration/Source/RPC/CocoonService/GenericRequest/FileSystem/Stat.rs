@@ -40,9 +40,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			Err(Message) => {
 				return super::ProviderForward::ForwardError(
-					RequestID,
-					"fs.stat",
-					Message,
+					RequestID, "fs.stat", Message,
 				);
 			},
 		};
@@ -50,21 +48,23 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		let Resource = super::ProviderForward::Resource(&Params, &Raw);
 
 		return match Bridge::Stat(&Registration, Resource).await {
-			Ok(Reply) => match super::ProviderForward::StatJson(&Reply) {
-				Ok(Json) => super::Ok::Fn(RequestID, &Json),
+			Ok(Reply) => {
+				match super::ProviderForward::StatJson(&Reply) {
+					Ok(Json) => super::Ok::Fn(RequestID, &Json),
 
-				Err(Message) => super::ProviderForward::ForwardError(
-					RequestID,
-					"fs.stat",
-					Message,
-				),
+					Err(Message) => {
+						super::ProviderForward::ForwardError(
+							RequestID, "fs.stat", Message,
+						)
+					},
+				}
 			},
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"fs.stat",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID, "fs.stat", Message,
+				)
+			},
 		};
 	}
 

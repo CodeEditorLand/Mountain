@@ -41,8 +41,8 @@
 //!   `cmd`/`%COMSPEC%` on Windows; `$SHELL` -> `bash` -> `zsh` -> `fish` ->
 //!   `sh` elsewhere).
 //! - `IsTelemetryEnabled`: reads `telemetry.telemetryLevel` (absent/`off` ->
-//!   false, any other level -> true) from the same effective configuration,
-//!   so multi-root workspaceFolder and memory settings apply.
+//!   false, any other level -> true) from the same effective configuration, so
+//!   multi-root workspaceFolder and memory settings apply.
 //! - `GetRemoteName`: `$VSCODE_REMOTE_NAME`; `None` when not remote.
 //! - `GetUiKind`: `Desktop`; `GetLogLevel`: `$RUST_LOG` parsed into the
 //!   `LogLevel` enum, defaulting to `Info`.
@@ -51,9 +51,9 @@
 //!   `GenericRequest::Providers::AsExternalUri::ResolveWithTunnel`: a loopback
 //!   URI is rewritten to an existing tunnel entry's local address, a remote
 //!   loopback URI with no matching tunnel opens one on demand through
-//!   `tunnel.forwardPort` when the tunnel provider is active, and a
-//!   non-remote loopback URI (no `VSCODE_REMOTE_NAME`, no tunnel provider) is
-//!   returned unchanged. A tunnel refusal or provider failure maps to
+//!   `tunnel.forwardPort` when the tunnel provider is active, and a non-remote
+//!   loopback URI (no `VSCODE_REMOTE_NAME`, no tunnel provider) is returned
+//!   unchanged. A tunnel refusal or provider failure maps to
 //!   `ExternalServiceError { ServiceName: "Tunnel" }` with the
 //!   `TunnelUnavailable`/`TunnelAddressInvalid`/`TunnelProviderError` reason.
 //! - `OnDidChangeShell`, `OnDidChangeTelemetryEnabled`, `OnDidChangeLogLevel`
@@ -81,17 +81,17 @@
 //! - `TelemetryLevelOf` reports the configured level, not an OS/enterprise
 //!   policy or remote restriction; Land has no product telemetry service to
 //!   further gate it.
-//! - The synchronous `TelemetryLevelOf`/`TelemetryInitPayload` projection
-//!   reads the merged `GlobalConfiguration` (defaults + user + workspace, the
+//! - The synchronous `TelemetryLevelOf`/`TelemetryInitPayload` projection reads
+//!   the merged `GlobalConfiguration` (defaults + user + workspace, the
 //!   single-folder settings file and the memory layer), so it does not apply
 //!   multi-root workspaceFolder layers; the asynchronous environment reads and
 //!   `mountain_get_configuration` do.
 //! - `ResolveTerminalProfiles` reads only `terminal.integrated.*`; shell
 //!   candidates are probed on the filesystem (`PATH`/`PATHEXT`) without being
 //!   executed, and a configured profile `path` is not checked for existence.
-//! - `NormalizeLanguage` collapses non-Chinese regional variants to the language
-//!   subtag and does not check installed language packs; `ResolveLanguage` does
-//!   not consult `LC_MESSAGES`.
+//! - `NormalizeLanguage` collapses non-Chinese regional variants to the
+//!   language subtag and does not check installed language packs;
+//!   `ResolveLanguage` does not consult `LC_MESSAGES`.
 
 use std::{
 	collections::hash_map::DefaultHasher,
@@ -122,11 +122,7 @@ fn LookupDottedValue(Root:&Value, Key:&str) -> Option<Value> {
 		Current = Current.get(Segment)?;
 	}
 
-	if Current.is_null() {
-		None
-	} else {
-		Some(Current.clone())
-	}
+	if Current.is_null() { None } else { Some(Current.clone()) }
 }
 
 /// Looks `Key` up as a dot path in the effective configuration for a
@@ -140,6 +136,7 @@ async fn ConfigurationLookup(
 ) -> Option<Value> {
 	let Effective = crate::Environment::ConfigurationProvider::Loading::EffectiveConfigurationForRead(
 		Environment,
+
 		None,
 	)
 	.await
@@ -157,10 +154,8 @@ fn ConfigurationLookupSync(
 
 	Key:&str,
 ) -> Option<Value> {
-	let Global = Environment
-		.ApplicationState
-		.Configuration
-		.GetGlobalConfiguration();
+	let Global =
+		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
 	LookupDottedValue(&Global, Key)
 }
@@ -185,11 +180,7 @@ async fn ConfigurationTextArray(
 ) -> Option<Vec<String>> {
 	ConfigurationLookup(Environment, Key).await.and_then(|Each| {
 		Each.as_array().map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 	})
 }
@@ -205,10 +196,8 @@ pub fn NormalizeLanguage(Raw:&str) -> String {
 
 	let WithoutEncoding = Trimmed.split('.').next().unwrap_or(Trimmed);
 
-	let WithoutModifier = WithoutEncoding
-		.split('@')
-		.next()
-		.unwrap_or(WithoutEncoding);
+	let WithoutModifier =
+		WithoutEncoding.split('@').next().unwrap_or(WithoutEncoding);
 
 	let Normalized = WithoutModifier.replace('_', "-").to_ascii_lowercase();
 
@@ -236,11 +225,7 @@ pub fn NormalizeLanguage(Raw:&str) -> String {
 		return "pt-br".to_string();
 	}
 
-	Normalized
-		.split('-')
-		.next()
-		.unwrap_or("en")
-		.to_string()
+	Normalized.split('-').next().unwrap_or("en").to_string()
 }
 
 /// Resolves the UI language: an explicit configured `locale` wins, then
@@ -302,11 +287,7 @@ pub fn ResolveUriScheme() -> String {
 
 	let Normalized = Candidate.trim().to_ascii_lowercase();
 
-	if IsScheme(&Normalized) {
-		Normalized
-	} else {
-		"fiddee".to_string()
-	}
+	if IsScheme(&Normalized) { Normalized } else { "fiddee".to_string() }
 }
 
 /// Resolves the default and automation terminal profiles from the
@@ -331,7 +312,9 @@ pub async fn ResolveTerminalProfiles(
 	{
 		Some(Each) => Some(Each),
 
-		None => ConfigurationText(Environment, "terminal.integrated.shell").await,
+		None => {
+			ConfigurationText(Environment, "terminal.integrated.shell").await
+		},
 	};
 
 	let LegacyShellArgs = match ConfigurationTextArray(
@@ -343,11 +326,8 @@ pub async fn ResolveTerminalProfiles(
 		Some(Each) => Some(Each),
 
 		None => {
-			ConfigurationTextArray(
-				Environment,
-				"terminal.integrated.shellArgs",
-			)
-			.await
+			ConfigurationTextArray(Environment, "terminal.integrated.shellArgs")
+				.await
 		},
 	};
 
@@ -360,11 +340,8 @@ pub async fn ResolveTerminalProfiles(
 		Some(Each) => Some(Each),
 
 		None => {
-			ConfigurationText(
-				Environment,
-				"terminal.integrated.defaultProfile",
-			)
-			.await
+			ConfigurationText(Environment, "terminal.integrated.defaultProfile")
+				.await
 		},
 	};
 
@@ -377,11 +354,8 @@ pub async fn ResolveTerminalProfiles(
 		Some(Each) => Some(Each),
 
 		None => {
-			ConfigurationLookup(
-				Environment,
-				"terminal.integrated.profiles",
-			)
-			.await
+			ConfigurationLookup(Environment, "terminal.integrated.profiles")
+				.await
 		},
 	};
 
@@ -410,8 +384,10 @@ pub async fn ResolveTerminalProfiles(
 		Profiles.as_ref(),
 	);
 
-	let AutomationProfile =
-		Terminal::ResolveAutomationProfile(Automation.as_ref(), &DefaultProfile);
+	let AutomationProfile = Terminal::ResolveAutomationProfile(
+		Automation.as_ref(),
+		&DefaultProfile,
+	);
 
 	(DefaultProfile, AutomationProfile)
 }
@@ -519,7 +495,9 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Returns the remote name, or `None` when not remote.
-	async fn GetRemoteName(&self) -> Result<Option<String>, Error_Common::Enum> {
+	async fn GetRemoteName(
+		&self,
+	) -> Result<Option<String>, Error_Common::Enum> {
 		Ok(std::env::var("VSCODE_REMOTE_NAME")
 			.ok()
 			.filter(|Value| !Value.is_empty()))
@@ -574,11 +552,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 	/// Resolves `URI` through the shared tunnel/remote authority resolver,
 	/// opening a tunnel on demand when a remote loopback URI has none.
-	async fn AsExternalUri(
-		&self,
-
-		URI:Url,
-	) -> Result<Url, Error_Common::Enum> {
+	async fn AsExternalUri(&self, URI:Url) -> Result<Url, Error_Common::Enum> {
 		match crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::ResolveWithTunnel(
 			&URI, self,
 		)
@@ -651,8 +625,9 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 /// Projects the configured telemetry setting into the vanilla
 /// `TelemetryLevel` enum (0 none, 1 crash, 2 error, 3 usage/all).
 pub fn TelemetryLevelOf(Environment:&MountainEnvironment) -> u64 {
-	if let Some(Level) = ConfigurationLookupSync(Environment, "telemetry.telemetryLevel")
-		.and_then(|Each| Each.as_str().map(str::to_lowercase))
+	if let Some(Level) =
+		ConfigurationLookupSync(Environment, "telemetry.telemetryLevel")
+			.and_then(|Each| Each.as_str().map(str::to_lowercase))
 	{
 		return match Level.as_str() {
 			"crash" => 1,
@@ -665,8 +640,9 @@ pub fn TelemetryLevelOf(Environment:&MountainEnvironment) -> u64 {
 		};
 	}
 
-	if let Some(Enabled) = ConfigurationLookupSync(Environment, "telemetry.enableTelemetry")
-		.and_then(|Each| Each.as_bool())
+	if let Some(Enabled) =
+		ConfigurationLookupSync(Environment, "telemetry.enableTelemetry")
+			.and_then(|Each| Each.as_bool())
 	{
 		return if Enabled { 3 } else { 0 };
 	}

@@ -13,17 +13,17 @@
 //!   `$terminal:hide`/`Terminal.Hide`; the process-event arms also accept the
 //!   bare Relay spellings (`sendProcessData`, `sendProcessExit`,
 //!   `sendProcessProperty`, `sendProcessReady`).
-//! - Terminal creation normalizes both the ext host's
-//!   `[extHostTerminalId, launchConfig]` array (from
+//! - Terminal creation normalizes both the ext host's `[extHostTerminalId,
+//!   launchConfig]` array (from
 //!   `MainThreadTerminalServiceShape.$createTerminal` via Relay) and a bare
 //!   options object, then injects `extHostTerminalId` into the options passed
 //!   to `Terminal::Provider::Trait::CreateTerminal`, so the provider can emit
 //!   `$acceptTerminalOpened` with the ext host id and reuse the host id on the
 //!   workbench's `localPty:createProcess` follow-up.
-//! - `sendProcessExit` (the ext host's `$sendProcessExit`) retires the
-//!   Mountain extension-pseudoterminal registry entry and, when it existed,
-//!   sends `$acceptTerminalClosed({ id })` and `$closeTerminal([id])` to Cocoon
-//!   so `vscode.window.terminals` and shell integration clean up.
+//! - `sendProcessExit` (the ext host's `$sendProcessExit`) retires the Mountain
+//!   extension-pseudoterminal registry entry and, when it existed, sends
+//!   `$acceptTerminalClosed({ id })` and `$closeTerminal([id])` to Cocoon so
+//!   `vscode.window.terminals` and shell integration clean up.
 //! - The provider-registration arms call the matching
 //!   `Terminal::Provider::Trait` defaults: `registerProfileProvider` /
 //!   `registerCompletionProvider` / `registerQuickFixProvider` store the
@@ -33,15 +33,14 @@
 //!   registration. String wire ids are hashed into the high handle range so
 //!   they never collide with sequentially minted handles.
 //! - `Terminal.GetProviders` publishes the registered profile/link/completion/
-//!   quick-fix providers plus their tracked callback phases (`phases`) so
-//!   Sky's terminal bridge can register matching workbench providers. The
-//!   profile registration arm stores the provider id in
-//!   `Options.providerId` so the snapshot can name it. The snapshot also
-//!   carries `defaultProfile` (`{ name, path, args, automationProfile }`)
-//!   resolved by `EnvironmentProvider::ResolveTerminalProfiles` and
-//!   `defaultProfilePhase` (`ShellResolved` -> `ProfileSelected` ->
-//!   `ChangedNotified`), which the bridge uses to register its built-in
-//!   `land.default` profile provider.
+//!   quick-fix providers plus their tracked callback phases (`phases`) so Sky's
+//!   terminal bridge can register matching workbench providers. The profile
+//!   registration arm stores the provider id in `Options.providerId` so the
+//!   snapshot can name it. The snapshot also carries `defaultProfile` (`{ name,
+//!   path, args, automationProfile }`) resolved by
+//!   `EnvironmentProvider::ResolveTerminalProfiles` and `defaultProfilePhase`
+//!   (`ShellResolved` -> `ProfileSelected` -> `ChangedNotified`), which the
+//!   bridge uses to register its built-in `land.default` profile provider.
 //! - `Terminal.ProvideLinks`/`$terminal:provideLinks`,
 //!   `Terminal.ActivateLink`/`$terminal:activateLink`,
 //!   `Terminal.ProvideTerminalCompletions`/
@@ -49,8 +48,8 @@
 //!   `Terminal.ProvideTerminalQuickFixes`/
 //!   `$terminal:provideTerminalQuickFixes` and
 //!   `Terminal.CreateContributedProfileTerminal`/
-//!   `$terminal:createContributedProfileTerminal` route to
-//!   `TerminalProvider`'s Cocoon senders.
+//!   `$terminal:createContributedProfileTerminal` route to `TerminalProvider`'s
+//!   Cocoon senders.
 //! - `setEnvironmentVariableCollection` mirrors the extension host's
 //!   serializable collection (`[variable, { type, value }][]`) into the
 //!   process-global `Environment::TerminalEnvironmentCollection` registry
@@ -140,7 +139,7 @@ fn ProviderHandleOf(ProviderID:&str) -> u32 {
 		Hash = Hash.wrapping_mul(16_777_619);
 	}
 
-	0x8000_0000 | (Hash & 0x7fff_ffff)
+	0x8000_0000 | (Hash & 0x7FFF_FFFF)
 }
 
 /// Reads the provider id from a named `providerId`/`id` field or positional
@@ -226,10 +225,7 @@ fn ProviderIDParamOf(Parameters:&Value) -> String {
 
 /// Reads an options object from the `options` field or positional index `1`.
 fn OptionsParamOf(Parameters:&Value) -> Value {
-	Parameters
-		.get("options")
-		.cloned()
-		.unwrap_or_else(|| ValAt(Parameters, 1))
+	Parameters.get("options").cloned().unwrap_or_else(|| ValAt(Parameters, 1))
 }
 
 /// Reads a quick-fix match result from the `matchResult` field or positional
@@ -288,9 +284,7 @@ fn TerminalCreateArgumentsOf(Parameters:&Value) -> (Option<String>, Value) {
 	let ExtHostTerminalId = Parameters
 		.get("extHostTerminalId")
 		.and_then(Value::as_str)
-		.or_else(|| {
-			Options.get("extHostTerminalId").and_then(Value::as_str)
-		})
+		.or_else(|| Options.get("extHostTerminalId").and_then(Value::as_str))
 		.map(str::to_string);
 
 	(ExtHostTerminalId, Options)
@@ -299,14 +293,14 @@ fn TerminalCreateArgumentsOf(Parameters:&Value) -> (Option<String>, Value) {
 /// Injects `extHostTerminalId` into a launch-config object for the provider.
 fn WithExtHostTerminalId(
 	Options:Value,
+
 	ExtHostTerminalId:Option<String>,
 ) -> Value {
 	let mut Object:serde_json::Map<String, Value> = match Options {
 		Value::Object(Map) => Map,
 
 		Value::String(Name) => {
-			let mut Map:serde_json::Map<String, Value> =
-				serde_json::Map::new();
+			let mut Map:serde_json::Map<String, Value> = serde_json::Map::new();
 
 			Map.insert("name".to_string(), json!(Name));
 
@@ -346,8 +340,7 @@ pub fn CreateEffect<R:Runtime>(
 				let (ExtHostTerminalId, Options) =
 					TerminalCreateArgumentsOf(&Parameters);
 
-				let Options =
-					WithExtHostTerminalId(Options, ExtHostTerminalId);
+				let Options = WithExtHostTerminalId(Options, ExtHostTerminalId);
 
 				M!(provider.CreateTerminal(Options).await |> Text)
 			})
@@ -365,8 +358,7 @@ pub fn CreateEffect<R:Runtime>(
 				let (ExtHostTerminalId, Options) =
 					TerminalCreateArgumentsOf(&Parameters);
 
-				let Options =
-					WithExtHostTerminalId(Options, ExtHostTerminalId);
+				let Options = WithExtHostTerminalId(Options, ExtHostTerminalId);
 
 				M!(provider.CreateTerminal(Options).await |> Text)?;
 
@@ -755,7 +747,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = M!(crate::Environment::TerminalProvider::ProvideTerminalLinks(
 					&run_time.Environment,
+
 					TerminalID,
+
 					Line
 				)
 				.await
@@ -776,7 +770,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				M!(crate::Environment::TerminalProvider::ActivateTerminalLink(
 					&run_time.Environment,
+
 					TerminalID,
+
 					LinkID
 				)
 				.await
@@ -794,7 +790,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = M!(crate::Environment::TerminalProvider::ProvideTerminalCompletions(
 					&run_time.Environment,
+
 					ProviderID,
+
 					Options
 				)
 				.await
@@ -813,7 +811,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = M!(crate::Environment::TerminalProvider::ProvideTerminalQuickFixes(
 					&run_time.Environment,
+
 					ProviderID,
+
 					MatchResult
 				)
 				.await
@@ -832,7 +832,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = M!(crate::Environment::TerminalProvider::CreateContributedProfileTerminal(
 					&run_time.Environment,
+
 					ProviderID,
+
 					Options
 				)
 				.await
@@ -854,10 +856,8 @@ pub fn CreateEffect<R:Runtime>(
 				let ProviderID = ProviderIDOf(&Parameters);
 
 				if ProviderID.is_empty() {
-					return Err(
-						"registerProfileProvider: empty provider id"
-							.to_string(),
-					);
+					return Err("registerProfileProvider: empty provider id"
+						.to_string());
 				}
 
 				let ExtensionID = ExtensionIDOf(&Parameters);
@@ -867,6 +867,7 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterTerminalProfileProvider(
 						Handle,
+
 						"cocoon-main".to_string()
 					)
 					.await
@@ -891,8 +892,10 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::MarkTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"profile",
+
 						&ProviderID,
 					),
+
 					"ProviderRegistered",
 				);
 
@@ -905,10 +908,8 @@ pub fn CreateEffect<R:Runtime>(
 				let ProviderID = ProviderIDOf(&Parameters);
 
 				if ProviderID.is_empty() {
-					return Err(
-						"unregisterProfileProvider: empty provider id"
-							.to_string(),
-					);
+					return Err("unregisterProfileProvider: empty provider id"
+						.to_string());
 				}
 
 				let Handle = ProviderHandleOf(&ProviderID);
@@ -916,6 +917,7 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::ForgetTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"profile",
+
 						&ProviderID,
 					),
 				);
@@ -931,7 +933,8 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Terminal.RegisterCompletionProvider" | "registerCompletionProvider" => {
+		"Terminal.RegisterCompletionProvider"
+		| "registerCompletionProvider" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -952,6 +955,7 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterTerminalCompletionProvider(
 						Handle,
+
 						"cocoon-main".to_string()
 					)
 					.await
@@ -980,15 +984,9 @@ pub fn CreateEffect<R:Runtime>(
 					.TerminalCompletionProviders;
 
 				Registry.UpdateEntry(&Handle.to_string(), |Entry| {
-					Entry.insert(
-						"extensionId".to_string(),
-						json!(ExtensionID),
-					);
+					Entry.insert("extensionId".to_string(), json!(ExtensionID));
 
-					Entry.insert(
-						"providerId".to_string(),
-						json!(ProviderID),
-					);
+					Entry.insert("providerId".to_string(), json!(ProviderID));
 
 					Entry.insert(
 						"triggerCharacters".to_string(),
@@ -999,8 +997,10 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::MarkTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"completion",
+
 						&ProviderID,
 					),
+
 					"ProviderRegistered",
 				);
 
@@ -1008,7 +1008,8 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Terminal.UnregisterCompletionProvider" | "unregisterCompletionProvider" => {
+		"Terminal.UnregisterCompletionProvider"
+		| "unregisterCompletionProvider" => {
 			effect!(run_time, {
 				let ProviderID = ProviderIDOf(&Parameters);
 
@@ -1024,6 +1025,7 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::ForgetTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"completion",
+
 						&ProviderID,
 					),
 				);
@@ -1049,10 +1051,8 @@ pub fn CreateEffect<R:Runtime>(
 				let ProviderID = ProviderIDOf(&Parameters);
 
 				if ProviderID.is_empty() {
-					return Err(
-						"registerQuickFixProvider: empty provider id"
-							.to_string(),
-					);
+					return Err("registerQuickFixProvider: empty provider id"
+						.to_string());
 				}
 
 				let ExtensionID = ExtensionIDOf(&Parameters);
@@ -1062,6 +1062,7 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterTerminalQuickFixProvider(
 						Handle,
+
 						"cocoon-main".to_string()
 					)
 					.await
@@ -1077,22 +1078,18 @@ pub fn CreateEffect<R:Runtime>(
 					.TerminalQuickFixProviders;
 
 				Registry.UpdateEntry(&Handle.to_string(), |Entry| {
-					Entry.insert(
-						"extensionId".to_string(),
-						json!(ExtensionID),
-					);
+					Entry.insert("extensionId".to_string(), json!(ExtensionID));
 
-					Entry.insert(
-						"providerId".to_string(),
-						json!(ProviderID),
-					);
+					Entry.insert("providerId".to_string(), json!(ProviderID));
 				});
 
 				crate::Environment::TerminalProvider::MarkTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"quickFix",
+
 						&ProviderID,
 					),
+
 					"ProviderRegistered",
 				);
 
@@ -1100,7 +1097,8 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		"Terminal.UnregisterQuickFixProvider" | "unregisterQuickFixProvider" => {
+		"Terminal.UnregisterQuickFixProvider"
+		| "unregisterQuickFixProvider" => {
 			effect!(run_time, {
 				let ProviderID = ProviderIDOf(&Parameters);
 
@@ -1116,6 +1114,7 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::ForgetTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"quickFix",
+
 						&ProviderID,
 					),
 				);
@@ -1149,6 +1148,7 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterTerminalLinkProvider(
 						Handle,
+
 						"cocoon-main".to_string()
 					)
 					.await
@@ -1158,8 +1158,10 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::MarkTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"link",
+
 						"",
 					),
+
 					"ProviderRegistered",
 				);
 
@@ -1194,6 +1196,7 @@ pub fn CreateEffect<R:Runtime>(
 				crate::Environment::TerminalProvider::ForgetTerminalProviderPhase(
 					&crate::Environment::TerminalProvider::TerminalProviderPhaseKey(
 						"link",
+
 						"",
 					),
 				);
@@ -1233,29 +1236,33 @@ pub fn CreateEffect<R:Runtime>(
 				let ExtensionID = match Parameters.get(0) {
 					Some(Value::String(Text)) => Text.clone(),
 
-					_ => Parameters
-						.get("extensionId")
-						.or_else(|| Parameters.get("extension_id"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					_ => {
+						Parameters
+							.get("extensionId")
+							.or_else(|| Parameters.get("extension_id"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 				};
 
 				if ExtensionID.is_empty() {
 					return Err(
 						"setEnvironmentVariableCollection: empty extension \
 						 id"
-							.to_string(),
+						.to_string(),
 					);
 				}
 
 				let Persistent = match Parameters.get(1) {
 					Some(Value::Bool(Flag)) => *Flag,
 
-					_ => Parameters
-						.get("persistent")
-						.and_then(Value::as_bool)
-						.unwrap_or(false),
+					_ => {
+						Parameters
+							.get("persistent")
+							.and_then(Value::as_bool)
+							.unwrap_or(false)
+					},
 				};
 
 				let Collection = Parameters
@@ -1302,23 +1309,29 @@ pub fn CreateEffect<R:Runtime>(
 						}
 
 						match Kind {
-							2 => TerminalEnvironmentCollection::Append(
-								&ExtensionID,
-								Variable,
-								ValueText,
-							),
+							2 => {
+								TerminalEnvironmentCollection::Append(
+									&ExtensionID,
+									Variable,
+									ValueText,
+								)
+							},
 
-							3 => TerminalEnvironmentCollection::Prepend(
-								&ExtensionID,
-								Variable,
-								ValueText,
-							),
+							3 => {
+								TerminalEnvironmentCollection::Prepend(
+									&ExtensionID,
+									Variable,
+									ValueText,
+								)
+							},
 
-							_ => TerminalEnvironmentCollection::Replace(
-								&ExtensionID,
-								Variable,
-								ValueText,
-							),
+							_ => {
+								TerminalEnvironmentCollection::Replace(
+									&ExtensionID,
+									Variable,
+									ValueText,
+								)
+							},
 						}
 					}
 				}
@@ -1333,9 +1346,7 @@ pub fn CreateEffect<R:Runtime>(
 							Entry
 								.as_array()
 								.and_then(|Pair| Pair.get(1))
-								.and_then(|Record| {
-									Record.get("description")
-								})
+								.and_then(|Record| Record.get("description"))
 								.and_then(Value::as_str)
 								.map(str::to_string)
 						})

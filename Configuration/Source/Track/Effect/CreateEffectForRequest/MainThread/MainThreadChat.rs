@@ -10,17 +10,16 @@
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
-//! - `MUST` keep real state in
-//!   `ApplicationState.Feature.MainThread.Chat`: agents, provider
-//!   registrations, session item controllers, sessions and their items, input
-//!   states, context items, debug events, status entries, quotas and
-//!   notifications.
+//! - `MUST` keep real state in `ApplicationState.Feature.MainThread.Chat`:
+//!   agents, provider registrations, session item controllers, sessions and
+//!   their items, input states, context items, debug events, status entries,
+//!   quotas and notifications.
 //! - `MUST` remove every child record when its owner unregisters: removing a
 //!   session item controller drops its sessions/input states, removing a
 //!   context provider drops its items, removing a debug-log provider drops its
 //!   events, and removing a session content provider drops its options.
-//! - `MUST` answer every notification with `null`; `executeChatContextItemCommand`
-//!   records the invocation and returns `null`.
+//! - `MUST` answer every notification with `null`;
+//!   `executeChatContextItemCommand` records the invocation and returns `null`.
 //! - `MUST` pull prompt-file provider resources from the extension host:
 //!   `registerPromptFileProvider` and `onDidChangePromptFiles` reverse-call
 //!   Cocoon `ExtHostChatProvider$providePromptFiles`
@@ -28,9 +27,9 @@
 //!   normalize each resource into the matching `Chat.*` DTO shape and merge it
 //!   into `Chat.CustomAgents` (`agent`), `Chat.Instructions` (`instructions`),
 //!   `Chat.Skills` (`skill`), `Chat.Hooks` (`hook`) or the per-handle
-//!   `PromptFiles["<handle>:resources"]` slot (`prompt`). The `provide*` getters
-//!   pull any provider that has not been pulled yet before answering, so the
-//!   ext host's `getCustomAgents()`/`getInstructions()`/`getSkills()`/
+//!   `PromptFiles["<handle>:resources"]` slot (`prompt`). The `provide*`
+//!   getters pull any provider that has not been pulled yet before answering,
+//!   so the ext host's `getCustomAgents()`/`getInstructions()`/`getSkills()`/
 //!   `getHooks()` observe real provider resources. A change also sends the
 //!   matching `ExtHostChatAgents2.$onDidChangeCustomAgents`/`Instructions`/
 //!   `Skills`/`Hooks` notification so the ext host clears its cache and fires
@@ -40,19 +39,19 @@
 //!
 //! ## Limits
 //!
-//! - No Sky chat channel exists, so state is not forwarded to the renderer;
-//!   the chat workbench UI reads from its own services.
-//! - `provideCustomAgents`/`provideHooks`/`provideInstructions`/`providePlugins`/
-//!   `provideSkills`/`provideSlashCommands` return the resources stored in the
-//!   matching `Chat.*` registry and merge any resource array carried by the
-//!   request payload into that registry (keyed by URI, then name, then id).
-//!   Mountain still has no built-in contributions. Slash commands and agent
-//!   plugins have no ext-host prompt-file provider callback (their ext-host
-//!   `provideSlashCommands`/`providePlugins` getters call back into these
-//!   Mountain handlers), so those two registries still fill only from pushed
-//!   payloads. Prompt-file pulls time out after 15 s and a failed pull leaves
-//!   the provider unpulled so a later getter retries; the provider change
-//!   notification is fire-and-forget.
+//! - No Sky chat channel exists, so state is not forwarded to the renderer; the
+//!   chat workbench UI reads from its own services.
+//! - `provideCustomAgents`/`provideHooks`/`provideInstructions`/
+//!   `providePlugins`/ `provideSkills`/`provideSlashCommands` return the
+//!   resources stored in the matching `Chat.*` registry and merge any resource
+//!   array carried by the request payload into that registry (keyed by URI,
+//!   then name, then id). Mountain still has no built-in contributions. Slash
+//!   commands and agent plugins have no ext-host prompt-file provider callback
+//!   (their ext-host `provideSlashCommands`/`providePlugins` getters call back
+//!   into these Mountain handlers), so those two registries still fill only
+//!   from pushed payloads. Prompt-file pulls time out after 15 s and a failed
+//!   pull leaves the provider unpulled so a later getter retries; the provider
+//!   change notification is fire-and-forget.
 //! - Sessions and debug events are retained until their controller/provider is
 //!   removed.
 
@@ -62,14 +61,18 @@ use Common::IPC::DTO::Target as IPCTarget;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
-use crate::ApplicationState::State::FeatureState::MainThreadFeatures::{
-	ChatState,
-	Registry,
+use crate::{
+	ApplicationState::State::FeatureState::MainThreadFeatures::{
+		ChatState,
+		Registry,
+	},
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+		MappedEffectType::MappedEffect,
+	},
+	dev_log,
 };
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
-use crate::Track::Effect::MappedEffectType::MappedEffect;
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon;
-use crate::dev_log;
 
 /// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
 /// into its string form.
@@ -81,18 +84,20 @@ fn KeyText(Value:&Value) -> String {
 
 		Value::Bool(Flag) => Flag.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("fsPath"))
-			.or_else(|| Object.get("id"))
-			.or_else(|| Object.get("handle"))
-			.or_else(|| Object.get("sessionResource"))
-			.or_else(|| Object.get("resource"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("fsPath"))
+				.or_else(|| Object.get("id"))
+				.or_else(|| Object.get("handle"))
+				.or_else(|| Object.get("sessionResource"))
+				.or_else(|| Object.get("resource"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -123,12 +128,7 @@ fn ResourceKey(Item:&Value) -> Option<String> {
 		.get("uri")
 		.or_else(|| Item.get("URI"))
 		.map(KeyText)
-		.or_else(|| {
-			Item
-				.get("name")
-				.or_else(|| Item.get("Name"))
-				.map(KeyText)
-		})
+		.or_else(|| Item.get("name").or_else(|| Item.get("Name")).map(KeyText))
 		.or_else(|| Item.get("id").map(KeyText))
 		.unwrap_or_default();
 
@@ -138,13 +138,16 @@ fn ResourceKey(Item:&Value) -> Option<String> {
 /// Merges any resource array carried by a `provide*` payload into `Registry`
 /// and returns the registry's current values.
 fn ProvideResources(Registry:&Registry, Parameters:&Value) -> Value {
-	let Nested = Parameters.get(0).and_then(|First| {
-		First
-			.get("value")
-			.and_then(Value::as_array)
-			.or_else(|| First.get("items").and_then(Value::as_array))
-			.or_else(|| First.as_array())
-	}).or_else(|| Parameters.get("value").and_then(Value::as_array))
+	let Nested = Parameters
+		.get(0)
+		.and_then(|First| {
+			First
+				.get("value")
+				.and_then(Value::as_array)
+				.or_else(|| First.get("items").and_then(Value::as_array))
+				.or_else(|| First.as_array())
+		})
+		.or_else(|| Parameters.get("value").and_then(Value::as_array))
 		.or_else(|| Parameters.get("items").and_then(Value::as_array));
 
 	let Items:Vec<Value> = match Nested {
@@ -187,11 +190,13 @@ fn NormalizePromptResource(
 	let ExtensionText = match ExtensionID {
 		Value::String(Text) => Some(Text.clone()),
 
-		Value::Object(Object) => Object
-			.get("value")
-			.or_else(|| Object.get("id"))
-			.and_then(Value::as_str)
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("value")
+				.or_else(|| Object.get("id"))
+				.and_then(Value::as_str)
+				.map(str::to_string)
+		},
 
 		_ => None,
 	};
@@ -213,13 +218,9 @@ fn NormalizePromptResource(
 					.entry("sessionTypes".to_string())
 					.or_insert_with(|| json!([]));
 
-				Object
-					.entry("tools".to_string())
-					.or_insert_with(|| json!([]));
+				Object.entry("tools".to_string()).or_insert_with(|| json!([]));
 
-				Object
-					.entry("model".to_string())
-					.or_insert_with(|| json!([]));
+				Object.entry("model".to_string()).or_insert_with(|| json!([]));
 
 				Object
 					.entry("userInvocable".to_string())
@@ -264,7 +265,11 @@ fn NormalizePromptResource(
 }
 
 /// Returns the `Chat.*` registry that stores one prompt-file type's resources.
-fn PromptFileRegistry<'A>(State:&'A ChatState, Type:&str) -> Option<&'A Registry> {
+fn PromptFileRegistry<'A>(
+	State:&'A ChatState,
+
+	Type:&str,
+) -> Option<&'A Registry> {
 	match Type {
 		"agent" => Some(&State.CustomAgents),
 
@@ -293,15 +298,10 @@ async fn PullPromptFileResources(
 
 	Type:&str,
 ) -> bool {
-	let Provider = State
-		.PromptFileProviders
-		.Get(Handle)
-		.unwrap_or(Value::Null);
+	let Provider = State.PromptFileProviders.Get(Handle).unwrap_or(Value::Null);
 
-	let ExtensionID = Provider
-		.get("extensionId")
-		.cloned()
-		.unwrap_or(Value::Null);
+	let ExtensionID =
+		Provider.get("extensionId").cloned().unwrap_or(Value::Null);
 
 	let Payload = json!({
 		"context": {},
@@ -321,11 +321,13 @@ async fn PullPromptFileResources(
 	let Items = match Response {
 		Ok(Value::Array(Items)) => Items,
 
-		Ok(Other) => Other
-			.get("value")
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_default(),
+		Ok(Other) => {
+			Other
+				.get("value")
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+		},
 
 		Err(Error) => {
 			dev_log!(
@@ -522,7 +524,12 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"registerAgent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -545,7 +552,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateAgent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -573,7 +585,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterAgent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -587,7 +604,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerAgentCompletionsProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -608,7 +630,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterAgentCompletionsProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State.AgentCompletionsProviders.Remove(&KeyAt(&Parameters, 0));
 
@@ -618,15 +645,19 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerChatParticipantDetectionProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.ParticipantDetectionProviders.Insert(
-						Handle.clone(),
-						json!({ "handle": Handle }),
-					);
+					State
+						.ParticipantDetectionProviders
+						.Insert(Handle.clone(), json!({ "handle": Handle }));
 				}
 
 				Ok(json!(null))
@@ -635,7 +666,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatParticipantDetectionProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State
 					.ParticipantDetectionProviders
@@ -647,7 +683,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerChatSessionCustomizationProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -669,7 +710,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatSessionCustomizationProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -683,7 +729,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangeCustomizations" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -697,7 +748,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerPromptFileProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -714,14 +770,11 @@ pub fn CreateEffect<R:Runtime>(
 					);
 
 					// Pull the provider's resources right away so the ext-host
-					// `getCustomAgents()`/`getInstructions()`/... getters answer
-					// real resources instead of an empty list.
+					// `getCustomAgents()`/`getInstructions()`/... getters
+					// answer real resources instead of an empty list.
 					if !Type.is_empty() {
 						PullPromptFileResources(
-							&run_time,
-							State,
-							&Handle,
-							&Type,
+							&run_time, State, &Handle, &Type,
 						)
 						.await;
 					}
@@ -733,7 +786,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterPromptFileProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -764,9 +822,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				State.PromptFiles.Remove(&Handle);
 
-				State
-					.PromptFiles
-					.Remove(&format!("{}:resources", Handle));
+				State.PromptFiles.Remove(&format!("{}:resources", Handle));
 
 				Ok(json!(null))
 			})
@@ -774,7 +830,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangePromptFiles" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -797,10 +858,7 @@ pub fn CreateEffect<R:Runtime>(
 						// its cached `provide*` promise is cleared and the
 						// extension-facing `onDidChange*` event fires.
 						PullPromptFileResources(
-							&run_time,
-							State,
-							&Handle,
-							&Type,
+							&run_time, State, &Handle, &Type,
 						)
 						.await;
 
@@ -818,7 +876,12 @@ pub fn CreateEffect<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -848,7 +911,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatContextProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -862,7 +930,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateWorkspaceContextItems" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -882,7 +955,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"executeChatContextItemCommand" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -899,7 +977,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerChatSessionContentProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -919,11 +1002,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatSessionContentProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
-				State
-					.SessionContentProviders
-					.Remove(&KeyAt(&Parameters, 0));
+				State.SessionContentProviders.Remove(&KeyAt(&Parameters, 0));
 
 				Ok(json!(null))
 			})
@@ -931,7 +1017,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangeChatSessionOptions" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -987,7 +1078,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangeChatSessionProviderOptions" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1009,7 +1105,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerChatSessionItemController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1033,7 +1134,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatSessionItemController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1059,16 +1165,20 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateChatSessionItems" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				let Delta = ValueAt(&Parameters, 1);
 
 				if !Handle.is_empty() {
-					if let Some(Array) = Delta
-						.get("addedOrUpdated")
-						.and_then(Value::as_array)
+					if let Some(Array) =
+						Delta.get("addedOrUpdated").and_then(Value::as_array)
 					{
 						for Item in Array {
 							let Resource = Item
@@ -1084,16 +1194,12 @@ pub fn CreateEffect<R:Runtime>(
 						}
 					}
 
-					if let Some(Array) = Delta
-						.get("removed")
-						.and_then(Value::as_array)
+					if let Some(Array) =
+						Delta.get("removed").and_then(Value::as_array)
 					{
 						for Resource in Array {
-							let Key = format!(
-								"{}/{}",
-								Handle,
-								KeyText(Resource)
-							);
+							let Key =
+								format!("{}/{}", Handle, KeyText(Resource));
 
 							State.Sessions.Remove(&Key);
 						}
@@ -1106,22 +1212,24 @@ pub fn CreateEffect<R:Runtime>(
 
 		"addOrUpdateChatSessionItem" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				let Item = ValueAt(&Parameters, 1);
 
-				let Resource = Item
-					.get("resource")
-					.map(KeyText)
-					.unwrap_or_default();
+				let Resource =
+					Item.get("resource").map(KeyText).unwrap_or_default();
 
 				if !Handle.is_empty() && !Resource.is_empty() {
-					State.Sessions.Insert(
-						format!("{}/{}", Handle, Resource),
-						Item,
-					);
+					State
+						.Sessions
+						.Insert(format!("{}/{}", Handle, Resource), Item);
 				}
 
 				Ok(json!(null))
@@ -1130,7 +1238,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidCommitChatSessionItem" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1157,7 +1270,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateChatSessionInputState" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1179,18 +1297,28 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateChatSessionItemControllerCapabilities" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
-				State.SessionItemControllers.UpdateEntry(&Handle, |Controller| {
-					Controller.insert(
-						"hasHandler".to_string(),
-						json!(ValueAt(&Parameters, 1)
-							.as_bool()
-							.unwrap_or(false)),
-					);
-				});
+				State.SessionItemControllers.UpdateEntry(
+					&Handle,
+					|Controller| {
+						Controller.insert(
+							"hasHandler".to_string(),
+							json!(
+								ValueAt(&Parameters, 1)
+									.as_bool()
+									.unwrap_or(false)
+							),
+						);
+					},
+				);
 
 				Ok(json!(null))
 			})
@@ -1198,7 +1326,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerChatDebugLogProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1215,7 +1348,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatDebugLogProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1235,7 +1373,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"acceptChatDebugEvent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1259,7 +1402,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"subscribeToCoreDebugEvents" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State
 					.CoreDebugSubscriptions
@@ -1271,7 +1419,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unsubscribeFromCoreDebugEvents" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State
 					.CoreDebugSubscriptions
@@ -1283,7 +1436,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerChatOutputRenderer" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let ViewType = KeyAt(&Parameters, 0);
 
@@ -1304,7 +1462,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterChatOutputRenderer" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State.OutputRenderers.Remove(&KeyAt(&Parameters, 0));
 
@@ -1314,7 +1477,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setEntry" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -1331,7 +1499,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"disposeEntry" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State.StatusEntries.Remove(&KeyAt(&Parameters, 0));
 
@@ -1341,7 +1514,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateQuotas" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Quotas = ValueAt(&Parameters, 0);
 
@@ -1359,14 +1537,17 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setNotification" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Notification = ValueAt(&Parameters, 0);
 
-				let ID = Notification
-					.get("id")
-					.map(KeyText)
-					.unwrap_or_default();
+				let ID =
+					Notification.get("id").map(KeyText).unwrap_or_default();
 
 				if !ID.is_empty() {
 					State.Notifications.Insert(
@@ -1381,7 +1562,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"disposeNotification" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State.Notifications.Remove(&KeyAt(&Parameters, 0));
 
@@ -1391,7 +1577,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"handleAnchorResolve" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
@@ -1411,7 +1602,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"handleProgressChunk" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
@@ -1428,7 +1624,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"handleProgressComplete" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1448,7 +1649,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"transferActiveChatSession" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				State.ActiveChatSession.Insert(
 					"workspace".to_string(),
@@ -1469,7 +1675,12 @@ pub fn CreateEffect<R:Runtime>(
 		// calls observe real resources instead of a hard-coded empty list.
 		"provideCustomAgents" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				EnsurePromptFileResources(&run_time, State, "agent").await;
 
@@ -1479,9 +1690,15 @@ pub fn CreateEffect<R:Runtime>(
 
 		"provideInstructions" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
-				EnsurePromptFileResources(&run_time, State, "instructions").await;
+				EnsurePromptFileResources(&run_time, State, "instructions")
+					.await;
 
 				Ok(ProvideResources(&State.Instructions, &Parameters))
 			})
@@ -1489,7 +1706,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"provideSkills" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				EnsurePromptFileResources(&run_time, State, "skill").await;
 
@@ -1499,7 +1721,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"provideSlashCommands" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				Ok(ProvideResources(&State.SlashCommands, &Parameters))
 			})
@@ -1507,7 +1734,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"provideHooks" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				EnsurePromptFileResources(&run_time, State, "hook").await;
 
@@ -1517,7 +1749,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"providePlugins" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Chat;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat;
 
 				Ok(ProvideResources(&State.Plugins, &Parameters))
 			})

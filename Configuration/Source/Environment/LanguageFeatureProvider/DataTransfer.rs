@@ -2,21 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Record(<requestId>, <dataTransfer>)`: walks the extHost
-//!   `DataTransferDTO` (`{ items: [[mime, item], ...] }`), reads each item's
-//!   `fileData` descriptor (`id`, `name`, `uri`, `data`/`bytes`) and stores the
-//!   decoded bytes under `(requestId, dataId)`. `data` accepts a base64 string,
-//!   a byte array or an object `{ buffer }`/`{ data }`; an item without readable
-//!   bytes is skipped.
+//! - `Record(<requestId>, <dataTransfer>)`: walks the extHost `DataTransferDTO`
+//!   (`{ items: [[mime, item], ...] }`), reads each item's `fileData`
+//!   descriptor (`id`, `name`, `uri`, `data`/`bytes`) and stores the decoded
+//!   bytes under `(requestId, dataId)`. `data` accepts a base64 string, a byte
+//!   array or an object `{ buffer }`/`{ data }`; an item without readable bytes
+//!   is skipped.
 //! - `Resolve(<requestId>, <dataId>) -> Option<Vec<u8>>`: returns the bytes
 //!   recorded for the request/data pair, or `None` when the request has
 //!   completed, the item carried no bytes, or the id is unknown.
 //! - `Release(<requestId>)`: removes every entry recorded for the request.
 //! - `Hold(<requestId>) -> RequestGuard`: returns a drop guard that calls
-//!   `Release` when it leaves scope, so a cancelled or dropped provider
-//!   forward still removes its cached file data.
-//! - `MUST` keep the entry alive only while the provider forward is in
-//!   flight: `ProvidePasteEdits`/`ProvideDocumentOnDropEdits` record before the
+//!   `Release` when it leaves scope, so a cancelled or dropped provider forward
+//!   still removes its cached file data.
+//! - `MUST` keep the entry alive only while the provider forward is in flight:
+//!   `ProvidePasteEdits`/`ProvideDocumentOnDropEdits` record before the
 //!   `$provide*` request and release after it settles, mirroring the upstream
 //!   `DataTransferFileCache` lifetime (the extension resolves file data while
 //!   its provider callback runs).
@@ -29,15 +29,17 @@
 //!   lost on restart; an abandoned request (for example a cancelled forward
 //!   whose release path is skipped) leaves its entries until the process exits
 //!   or a later request reuses the same numeric request id.
-//! - Stores only file bytes; string/URI-list items and the `prepareDocumentPaste`
-//!   data transfer are not cached because the extHost throws
-//!   `NotImplementedError` for file resolution during prepare.
+//! - Stores only file bytes; string/URI-list items and the
+//!   `prepareDocumentPaste` data transfer are not cached because the extHost
+//!   throws `NotImplementedError` for file resolution during prepare.
 //! - Does not validate that the `dataId` belongs to the request's provider
 //!   handle: the request id is the isolation key, as in upstream
 //!   `DataTransferFileCache`.
 
-use std::collections::BTreeMap;
-use std::sync::{LazyLock, Mutex};
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
@@ -66,11 +68,13 @@ fn BytesOf(Value:&Value) -> Option<Vec<u8>> {
 			Some(Bytes)
 		},
 
-		Value::Object(Object) => Object
-			.get("buffer")
-			.or_else(|| Object.get("data"))
-			.or_else(|| Object.get("bytes"))
-			.and_then(BytesOf),
+		Value::Object(Object) => {
+			Object
+				.get("buffer")
+				.or_else(|| Object.get("data"))
+				.or_else(|| Object.get("bytes"))
+				.and_then(BytesOf)
+		},
 
 		_ => None,
 	}
@@ -105,17 +109,20 @@ pub(crate) fn Record(RequestId:u64, DataTransfer:&Value) {
 		return;
 	};
 
-	let mut Registry =
-		FileDataRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = FileDataRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	for Entry in Items {
 		// ExtHost `DataTransferDTO.items` is `[[mime, item], ...]`; accept a
 		// bare item object too so a flattened producer still resolves.
 		let Item = match Entry {
-			Value::Array(Pair) => match Pair.get(1) {
-				Some(Item) => Item,
+			Value::Array(Pair) => {
+				match Pair.get(1) {
+					Some(Item) => Item,
 
-				None => continue,
+					None => continue,
+				}
 			},
 
 			Value::Object(_) => Entry,
@@ -131,16 +138,18 @@ pub(crate) fn Record(RequestId:u64, DataTransfer:&Value) {
 
 /// Returns the bytes recorded for `(RequestId, DataId)`.
 pub(crate) fn Resolve(RequestId:u64, DataId:&str) -> Option<Vec<u8>> {
-	let Registry =
-		FileDataRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let Registry = FileDataRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Registry.get(&(RequestId, DataId.to_string())).cloned()
 }
 
 /// Removes every entry recorded for `RequestId`.
 pub(crate) fn Release(RequestId:u64) {
-	let mut Registry =
-		FileDataRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = FileDataRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Registry.retain(|(EntryRequestId, _), _| *EntryRequestId != RequestId);
 }
@@ -152,12 +161,8 @@ pub(crate) struct RequestGuard {
 }
 
 impl Drop for RequestGuard {
-	fn drop(&mut self) {
-		Release(self.RequestId);
-	}
+	fn drop(&mut self) { Release(self.RequestId); }
 }
 
 /// Returns a guard that releases `RequestId`'s cached file data on drop.
-pub(crate) fn Hold(RequestId:u64) -> RequestGuard {
-	RequestGuard { RequestId }
-}
+pub(crate) fn Hold(RequestId:u64) -> RequestGuard { RequestGuard { RequestId } }

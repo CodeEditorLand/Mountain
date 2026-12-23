@@ -2,33 +2,32 @@
 //!
 //! ## Contract
 //!
-//! - Tracks the language-feature provider lifecycle
-//!   `ProviderRegistered -> ItemProvided -> ResolveRequested -> Resolved ->
-//!   Released` in a process-local registry keyed by
-//!   `(handle, kind, sessionId)`.
+//! - Tracks the language-feature provider lifecycle `ProviderRegistered ->
+//!   ItemProvided -> ResolveRequested -> Resolved -> Released` in a
+//!   process-local registry keyed by `(handle, kind, sessionId)`.
 //! - `ProviderRegistered(<handle>, <kind>)` records a provider registration and
 //!   clears any stale sessions for that handle;
-//!   `ProviderUnregistered(<handle>)` removes the provider and every session and
-//!   inline-completion list owned by it.
+//!   `ProviderUnregistered(<handle>)` removes the provider and every session
+//!   and inline-completion list owned by it.
 //! - `Reconcile(<IsRegistered>)` removes every provider, session and
 //!   inline-completion list whose handle is no longer present in the live
 //!   `LanguageProviders` map. `ProviderLookup::ReconcileLifecycle` supplies the
 //!   membership test, and `EnsureProvider` self-heals handles that reached the
 //!   provider map through an RPC boundary (gRPC `RegisterProvider`,
-//!   generic-notification dispatch, MainThread registration effects) instead
-//!   of `Registration::RegisterProvider`.
+//!   generic-notification dispatch, MainThread registration effects) instead of
+//!   `Registration::RegisterProvider`.
 //! - `RecordItem(<handle>, <kind>, <reply>)` extracts the extHost cache id from
 //!   a provide reply (`x`, `cacheId`, `pid` or the first `_cacheId[0]` of an
 //!   edit array; hierarchy arrays fall back to each item's `_sessionId`),
-//!   records each session in the `ItemProvided` phase and returns the number
-//!   of sessions recorded.
+//!   records each session in the `ItemProvided` phase and returns the number of
+//!   sessions recorded.
 //! - `ResolveRequested(<handle>, <kind>, <sessionId>)` returns `false` when the
 //!   provider handle is not registered or its kind differs; otherwise it moves
 //!   the session to `ResolveRequested` (recording an out-of-order session with
 //!   a warning when the caller skipped `ItemProvided`).
-//! - `Resolved(<handle>, <kind>, <sessionId>)` moves the session to
-//!   `Resolved`; `Released(<handle>, <kind>, <sessionId>)` moves it to
-//!   `Released` and removes it.
+//! - `Resolved(<handle>, <kind>, <sessionId>)` moves the session to `Resolved`;
+//!   `Released(<handle>, <kind>, <sessionId>)` moves it to `Released` and
+//!   removes it.
 //! - Inline-completion lists are tracked by `(handle, pid)` with the
 //!   originating request id: `RecordInlineList`, `InlineListAlive`,
 //!   `ReleaseInlineList` and `InlineRequestOf` let the caller validate
@@ -43,15 +42,16 @@
 //! - The registry is a `LazyLock<Mutex<...>>` static rather than
 //!   `ApplicationState` state because the lifecycle is private to
 //!   `LanguageFeatureProvider`.
-//! - No time-based eviction: a session lives until it is released, its
-//!   provider is unregistered, or `Reconcile` observes the handle missing from
-//!   the live provider map (the next provider lookup, resolve/release or
-//!   Sky language-feature IPC request runs that reconciliation), so a caller
-//!   that never releases keeps its entry only while the provider stays
-//!   registered.
+//! - No time-based eviction: a session lives until it is released, its provider
+//!   is unregistered, or `Reconcile` observes the handle missing from the live
+//!   provider map (the next provider lookup, resolve/release or Sky
+//!   language-feature IPC request runs that reconciliation), so a caller that
+//!   never releases keeps its entry only while the provider stays registered.
 
-use std::collections::BTreeMap;
-use std::sync::{LazyLock, Mutex};
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
@@ -126,7 +126,9 @@ pub(crate) enum Kind {
 impl Kind {
 	/// Maps a provider type to its lifecycle kind, or `None` when the provider
 	/// kind has no resolve/release lifecycle tracked here.
-	pub(crate) fn FromProvider(ProviderKind:ProviderType::Enum) -> Option<Self> {
+	pub(crate) fn FromProvider(
+		ProviderKind:ProviderType::Enum,
+	) -> Option<Self> {
 		Some(match ProviderKind {
 			ProviderType::Enum::Completion => Kind::Completion,
 			ProviderType::Enum::CodeAction => Kind::CodeAction,
@@ -217,31 +219,39 @@ fn ReplySessionIdOf(Kind:Kind, Reply:&Value) -> Option<u64> {
 	match Reply {
 		Value::Object(Object) => {
 			let Candidate = match Kind {
-				Kind::InlineCompletion => Object
-					.get("pid")
-					.or_else(|| Object.get("x"))
-					.or_else(|| Object.get("cacheId")),
+				Kind::InlineCompletion => {
+					Object
+						.get("pid")
+						.or_else(|| Object.get("x"))
+						.or_else(|| Object.get("cacheId"))
+				},
 
-				Kind::Completion => Object
-					.get("x")
-					.or_else(|| Object.get("cacheId"))
-					.or_else(|| Object.get("pid")),
+				Kind::Completion => {
+					Object
+						.get("x")
+						.or_else(|| Object.get("cacheId"))
+						.or_else(|| Object.get("pid"))
+				},
 
-				_ => Object
-					.get("cacheId")
-					.or_else(|| Object.get("pid"))
-					.or_else(|| Object.get("x"))
-					.or_else(|| Object.get("id")),
+				_ => {
+					Object
+						.get("cacheId")
+						.or_else(|| Object.get("pid"))
+						.or_else(|| Object.get("x"))
+						.or_else(|| Object.get("id"))
+				},
 			};
 
 			Candidate.and_then(SessionIdOf)
 		},
 
-		Value::Array(Items) => Items.iter().find_map(|Item| {
-			Item.get("_cacheId")
-				.and_then(SessionIdOf)
-				.or_else(|| Item.get("cacheId").and_then(SessionIdOf))
-		}),
+		Value::Array(Items) => {
+			Items.iter().find_map(|Item| {
+				Item.get("_cacheId")
+					.and_then(SessionIdOf)
+					.or_else(|| Item.get("cacheId").and_then(SessionIdOf))
+			})
+		},
 
 		_ => None,
 	}
@@ -249,66 +259,52 @@ fn ReplySessionIdOf(Kind:Kind, Reply:&Value) -> Option<u64> {
 
 /// Records a provider registration and clears stale sessions for the handle.
 pub(crate) fn ProviderRegistered(Handle:u32, Kind:Kind) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-	Registry
-		.Sessions
-		.retain(|(SessionHandle, _, _), _| *SessionHandle != Handle);
+	Registry.Sessions.retain(|(SessionHandle, ..), _| *SessionHandle != Handle);
 
-	Registry
-		.InlineLists
-		.retain(|(ListHandle, _), _| *ListHandle != Handle);
+	Registry.InlineLists.retain(|(ListHandle, _), _| *ListHandle != Handle);
 
-	Registry
-		.Providers
-		.insert(
-			Handle,
-			Provider {
-				Kind,
-				Phase:Phase::ProviderRegistered,
-				SessionCount:0,
-			},
-		);
+	Registry.Providers.insert(
+		Handle,
+		Provider { Kind, Phase:Phase::ProviderRegistered, SessionCount:0 },
+	);
 }
 
 /// Removes a provider and every session and inline list it owns.
 pub(crate) fn ProviderUnregistered(Handle:u32) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Registry.Providers.remove(&Handle);
 
-	Registry
-		.Sessions
-		.retain(|(SessionHandle, _, _), _| *SessionHandle != Handle);
+	Registry.Sessions.retain(|(SessionHandle, ..), _| *SessionHandle != Handle);
 
-	Registry
-		.InlineLists
-		.retain(|(ListHandle, _), _| *ListHandle != Handle);
+	Registry.InlineLists.retain(|(ListHandle, _), _| *ListHandle != Handle);
 }
 
 /// Removes every provider, session and inline list whose handle is no longer
 /// present in the live provider registration map.
 pub(crate) fn Reconcile(IsRegistered:impl Fn(u32) -> bool) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Registry.Providers.retain(|Handle, _| IsRegistered(*Handle));
 
-	Registry
-		.Sessions
-		.retain(|(Handle, _, _), _| IsRegistered(*Handle));
+	Registry.Sessions.retain(|(Handle, ..), _| IsRegistered(*Handle));
 
-	Registry
-		.InlineLists
-		.retain(|(Handle, _), _| IsRegistered(*Handle));
+	Registry.InlineLists.retain(|(Handle, _), _| IsRegistered(*Handle));
 }
 
 /// Ensures a provider entry exists without clearing sessions.
 pub(crate) fn EnsureProvider(Handle:u32, Kind:Kind) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	// A handle reused for a different provider kind (an RPC-boundary
 	// re-registration) replaces the stale entry and its sessions/lists.
@@ -320,30 +316,26 @@ pub(crate) fn EnsureProvider(Handle:u32, Kind:Kind) {
 	if KindChanged {
 		Registry
 			.Sessions
-			.retain(|(SessionHandle, _, _), _| *SessionHandle != Handle);
+			.retain(|(SessionHandle, ..), _| *SessionHandle != Handle);
 
-		Registry
-			.InlineLists
-			.retain(|(ListHandle, _), _| *ListHandle != Handle);
+		Registry.InlineLists.retain(|(ListHandle, _), _| *ListHandle != Handle);
 
 		Registry.Providers.remove(&Handle);
 	}
 
-	Registry
-		.Providers
-		.entry(Handle)
-		.or_insert(Provider {
-			Kind,
-			Phase:Phase::ProviderRegistered,
-			SessionCount:0,
-		});
+	Registry.Providers.entry(Handle).or_insert(Provider {
+		Kind,
+		Phase:Phase::ProviderRegistered,
+		SessionCount:0,
+	});
 }
 
 /// Records one or more `ItemProvided` sessions from a provide reply and returns
 /// the number of sessions recorded.
 pub(crate) fn RecordItem(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	if !Registry.Providers.contains_key(&Handle) {
 		dev_log!(
@@ -352,16 +344,10 @@ pub(crate) fn RecordItem(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 			Handle
 		);
 
-		Registry
-			.Providers
-			.insert(
-				Handle,
-				Provider {
-					Kind,
-					Phase:Phase::ProviderRegistered,
-					SessionCount:0,
-				},
-			);
+		Registry.Providers.insert(
+			Handle,
+			Provider { Kind, Phase:Phase::ProviderRegistered, SessionCount:0 },
+		);
 	}
 
 	let mut Recorded = 0u32;
@@ -373,12 +359,14 @@ pub(crate) fn RecordItem(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 					.get("_cacheId")
 					.and_then(SessionIdOf)
 					.or_else(|| Item.get("cacheId").and_then(SessionIdOf))
-					.or_else(|| match Kind {
-						Kind::CallHierarchy | Kind::TypeHierarchy => Item
-							.get("_sessionId")
-							.and_then(SessionIdOf),
+					.or_else(|| {
+						match Kind {
+							Kind::CallHierarchy | Kind::TypeHierarchy => {
+								Item.get("_sessionId").and_then(SessionIdOf)
+							},
 
-						_ => None,
+							_ => None,
+						}
 					})
 				else {
 					continue;
@@ -421,7 +409,8 @@ pub(crate) fn RecordItem(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 
 	if Recorded > 0 {
 		if let Some(Provider) = Registry.Providers.get_mut(&Handle) {
-			Provider.SessionCount = Provider.SessionCount.saturating_add(Recorded);
+			Provider.SessionCount =
+				Provider.SessionCount.saturating_add(Recorded);
 		}
 	}
 
@@ -430,9 +419,16 @@ pub(crate) fn RecordItem(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 
 /// Moves a session to `ResolveRequested`; returns `false` only when the
 /// provider handle is not registered or its kind differs.
-pub(crate) fn ResolveRequested(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> bool {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+pub(crate) fn ResolveRequested(
+	Handle:u32,
+
+	Kind:Kind,
+
+	SessionId:Option<u64>,
+) -> bool {
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	let Some(Provider) = Registry.Providers.get(&Handle) else {
 		dev_log!(
@@ -469,12 +465,10 @@ pub(crate) fn ResolveRequested(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> 
 	let Session = Registry
 		.Sessions
 		.entry((Handle, Kind, SessionId))
-		.or_insert(Session {
-			ItemCount:0,
-			Phase:Phase::ResolveRequested,
-		});
+		.or_insert(Session { ItemCount:0, Phase:Phase::ResolveRequested });
 
-	if Session.Phase == Phase::ItemProvided || Session.Phase == Phase::Resolved {
+	if Session.Phase == Phase::ItemProvided || Session.Phase == Phase::Resolved
+	{
 		Session.Phase = Phase::ResolveRequested;
 	} else if Session.Phase != Phase::ResolveRequested {
 		dev_log!(
@@ -493,28 +487,33 @@ pub(crate) fn ResolveRequested(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> 
 
 /// Marks a session `Resolved`.
 pub(crate) fn Resolved(Handle:u32, Kind:Kind, SessionId:Option<u64>) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	let Some(SessionId) = SessionId else {
 		return;
 	};
 
-	if let Some(Session) = Registry.Sessions.get_mut(&(Handle, Kind, SessionId)) {
+	if let Some(Session) = Registry.Sessions.get_mut(&(Handle, Kind, SessionId))
+	{
 		Session.Phase = Phase::Resolved;
 	}
 }
 
 /// Marks a session `Released` and removes it.
 pub(crate) fn Released(Handle:u32, Kind:Kind, SessionId:Option<u64>) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	let Some(SessionId) = SessionId else {
 		return;
 	};
 
-	if let Some(mut Session) = Registry.Sessions.remove(&(Handle, Kind, SessionId)) {
+	if let Some(mut Session) =
+		Registry.Sessions.remove(&(Handle, Kind, SessionId))
+	{
 		Session.Phase = Phase::Released;
 	}
 }
@@ -522,8 +521,9 @@ pub(crate) fn Released(Handle:u32, Kind:Kind, SessionId:Option<u64>) {
 /// Records an inline-completion list under `(handle, pid)` with the request id
 /// that produced it.
 pub(crate) fn RecordInlineList(Handle:u32, Pid:u64, RequestId:Option<String>) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	if !Registry.Providers.contains_key(&Handle) {
 		Registry.Providers.insert(
@@ -544,16 +544,18 @@ pub(crate) fn RecordInlineList(Handle:u32, Pid:u64, RequestId:Option<String>) {
 
 /// Returns whether an inline-completion list is still alive.
 pub(crate) fn InlineListAlive(Handle:u32, Pid:u64) -> bool {
-	let Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Registry.InlineLists.contains_key(&(Handle, Pid))
 }
 
 /// Returns the request id recorded for an inline-completion list.
 pub(crate) fn InlineRequestOf(Handle:u32, Pid:u64) -> Option<String> {
-	let Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Registry
 		.InlineLists
@@ -564,14 +566,13 @@ pub(crate) fn InlineRequestOf(Handle:u32, Pid:u64) -> Option<String> {
 /// Marks an inline-completion list `Released` and removes it together with its
 /// session entry.
 pub(crate) fn ReleaseInlineList(Handle:u32, Pid:u64) {
-	let mut Registry =
-		LifecycleRegistry.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry = LifecycleRegistry
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	if let Some(mut List) = Registry.InlineLists.remove(&(Handle, Pid)) {
 		List.Phase = Phase::Released;
 	}
 
-	Registry
-		.Sessions
-		.remove(&(Handle, Kind::InlineCompletion, Pid));
+	Registry.Sessions.remove(&(Handle, Kind::InlineCompletion, Pid));
 }

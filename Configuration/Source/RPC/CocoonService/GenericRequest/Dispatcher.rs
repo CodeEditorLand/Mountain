@@ -47,12 +47,11 @@
 //! - A bare `unregisterProvider` payload that is a single positional string or
 //!   `{ vendor }` naming a registered language-model vendor removes that
 //!   provider from `ApplicationState.Feature.MainThread.LanguageModels` and
-//!   calls `MainThreadLanguageModels::RefreshChatModelSetForEnvironment`,
-//!   which sends `ExtHostChatProvider$onChatModelsChange` only when the
-//!   remaining model-id set changed, replying `{ removed: true, success: true }`;
-//!   every other payload falls through to
-//!   `FileSystem::UnregisterProvider` (the shared wire name is disambiguated by
-//!   payload shape).
+//!   calls `MainThreadLanguageModels::RefreshChatModelSetForEnvironment`, which
+//!   sends `ExtHostChatProvider$onChatModelsChange` only when the remaining
+//!   model-id set changed, replying `{ removed: true, success: true }`; every
+//!   other payload falls through to `FileSystem::UnregisterProvider` (the
+//!   shared wire name is disambiguated by payload shape).
 //! - Refuses a failed file-system, command, secret or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //!
@@ -70,19 +69,19 @@
 //!   that token and still run to completion.
 //! - The fallback does not normalise MainThread argument names beyond the SCM
 //!   bare-name rewrite owned by `Passthrough`.
-//! - Provider-boundary acknowledgements other than the file-system,
-//!   decoration, text-document-content and task-provider routes do not persist
-//!   provider state; the registry for URI handlers lives on the extension-host
-//!   side. File-system providers are recorded in Mountain's
-//!   `Registry` so non-`file` `fs.*`/`FileSystem.*` operations can be
-//!   forwarded to `ExtHostFileSystem`; decoration and text-document-content
-//!   handles are recorded in `ProviderRegistration` so their reverse calls
-//!   carry the handle the extHost registered.
+//! - Provider-boundary acknowledgements other than the file-system, decoration,
+//!   text-document-content and task-provider routes do not persist provider
+//!   state; the registry for URI handlers lives on the extension-host side.
+//!   File-system providers are recorded in Mountain's `Registry` so non-`file`
+//!   `fs.*`/`FileSystem.*` operations can be forwarded to `ExtHostFileSystem`;
+//!   decoration and text-document-content handles are recorded in
+//!   `ProviderRegistration` so their reverse calls carry the handle the extHost
+//!   registered.
 //! - The bare `unregisterProvider` language-model branch treats a positional
-//!   string as a vendor only when it matches a registered vendor; a
-//!   file-system scheme that happens to equal a registered language-model
-//!   vendor would be removed as a language-model provider instead of a
-//!   file-system registration.
+//!   string as a vendor only when it matches a registered vendor; a file-system
+//!   scheme that happens to equal a registered language-model vendor would be
+//!   removed as a language-model provider instead of a file-system
+//!   registration.
 //!
 //! Because: the generic `process_mountain_request` endpoint multiplexes many
 //! Cocoon methods over one generic envelope.
@@ -376,14 +375,8 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		),
 		("registerTaskProvider", Route::TaskProvider),
 		("unregisterTaskProvider", Route::TaskProvider),
-		(
-			"MainThreadTaskShape.registerTaskProvider",
-			Route::TaskProvider,
-		),
-		(
-			"MainThreadTaskShape.unregisterTaskProvider",
-			Route::TaskProvider,
-		),
+		("MainThreadTaskShape.registerTaskProvider", Route::TaskProvider),
+		("MainThreadTaskShape.unregisterTaskProvider", Route::TaskProvider),
 		("registerFileSystemProvider", Route::RegisterFileSystemProvider),
 		("unregisterProvider", Route::UnregisterFileSystemProvider),
 		("unregisterFileSystemProvider", Route::UnregisterFileSystemProvider),
@@ -468,23 +461,30 @@ pub async fn Fn(
 				_ = Cancellation.cancelled() => {
 					dev_log!(
 						"cocoon",
+
 						"[CocoonService] generic passthrough '{}' id={} \
 						 cancelled",
 						Request.method,
+
 						RequestID
 					);
 
 					super::FileSystem::Err::Fn(
 						RequestID,
+
 						-32000,
+
 						format!("Request '{}' cancelled", Request.method),
 					)
 				},
 
 				Response = Passthrough::Fn(
 					RequestID,
+
 					&Request.method,
+
 					Params,
+
 					Environment,
 				) => Response,
 			};
@@ -913,7 +913,9 @@ pub async fn Fn(
 			let Recognised =
 				crate::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary(
 					&Request.method,
+
 					&Params,
+
 					Environment,
 				);
 
@@ -949,10 +951,12 @@ pub async fn Fn(
 					Items[0].as_str().map(str::to_string)
 				},
 
-				Value::Object(Object) => Object
-					.get("vendor")
-					.and_then(Value::as_str)
-					.map(str::to_string),
+				Value::Object(Object) => {
+					Object
+						.get("vendor")
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				},
 
 				_ => None,
 			};

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Register(<Scheme>, <Handle>, <Capabilities>, <ReadOnlyMessage>,
-//!   <SideCarIdentifier>) -> Result<Registration, String>`: records the
-//!   scheme → provider handle/capabilities entry in a process-global map,
-//!   replacing any previous entry for the same scheme or handle.
+//!   <SideCarIdentifier>) -> Result<Registration, String>`: records the scheme
+//!   → provider handle/capabilities entry in a process-global map, replacing
+//!   any previous entry for the same scheme or handle.
 //! - `RegisterWithExtension(<Scheme>, <Handle>, <Capabilities>,
 //!   <ReadOnlyMessage>, <SideCarIdentifier>, <ExtensionIdentifier>)`: same as
 //!   `Register` while also recording the contributing extension id when the
@@ -13,8 +13,8 @@
 //! - `UnregisterByHandle(<Handle>) -> Option<Registration>` and
 //!   `UnregisterByScheme(<Scheme>) -> Option<Registration>`: remove the entry
 //!   and its reverse handle mapping.
-//! - `Lookup(<Scheme>) -> Option<Registration>`: returns the registration for
-//!   a URI scheme.
+//! - `Lookup(<Scheme>) -> Option<Registration>`: returns the registration for a
+//!   URI scheme.
 //! - `Clear()`: removes every registration; called by the Cocoon lifecycle
 //!   (`LaunchAndManageCocoonSideCar` before spawning a fresh host and
 //!   `HardKillCocoon` when the host is killed) and by tests.
@@ -26,15 +26,15 @@
 //!   component object sent to `ExtHostFileSystem`; a raw URI object in the
 //!   request parameters wins over parsing the text.
 //! - `NumberAt(<Params>, <Key>, <Index>) -> Option<u64>`: reads a handle or
-//!   capability count from an object field or positional argument, accepting
-//!   a number, a numeric string, or a `{ "value": ... }` wrapper.
+//!   capability count from an object field or positional argument, accepting a
+//!   number, a numeric string, or a `{ "value": ... }` wrapper.
 //! - `RegisterFromParams(<Params>) -> Result<Registration, String>` and
 //!   `UnregisterFromParams(<Params>) -> Option<Registration>`: convenience
 //!   adapters for the legacy `register_file_system_provider` /
-//!   `unregister_file_system_provider` notification payloads
-//!   (`{scheme, handle, capabilities, readOnlyMessage, sidecar}`).
-//! - `MUST` normalize schemes to lowercase so URI scheme comparisons are
-//!   stable (mechanism: `to_ascii_lowercase`).
+//!   `unregister_file_system_provider` notification payloads (`{scheme, handle,
+//!   capabilities, readOnlyMessage, sidecar}`).
+//! - `MUST` normalize schemes to lowercase so URI scheme comparisons are stable
+//!   (mechanism: `to_ascii_lowercase`).
 //! - Refuses an empty or invalid scheme, the reserved `file` scheme, and a
 //!   missing handle with `Err(String)`.
 //!
@@ -48,11 +48,11 @@
 //!   `PathCaseSensitive` are consulted by the bridge; the remaining VS Code
 //!   flags (`Trash`, `FileOpenReadWriteClose`, atomic flags) are passed through
 //!   as recorded but not enforced.
-//! - A registration is keyed by scheme, not by authority: two providers for
-//!   the same scheme (one per remote authority) cannot coexist.
-//! - A raw URI object's `path`/`query`/`fragment` are forwarded verbatim
-//!   (VS Code `URIComponents` are already decoded); only string URIs are
-//!   parsed and percent-decoded.
+//! - A registration is keyed by scheme, not by authority: two providers for the
+//!   same scheme (one per remote authority) cannot coexist.
+//! - A raw URI object's `path`/`query`/`fragment` are forwarded verbatim (VS
+//!   Code `URIComponents` are already decoded); only string URIs are parsed and
+//!   percent-decoded.
 //! - A relative local path containing a colon (`foo:bar`) is treated as a URI
 //!   with scheme `foo`; absolute paths and Windows drive paths are not.
 //!
@@ -224,7 +224,7 @@ pub fn Register(
 	ReadOnlyMessage:Option<Value>,
 
 	SideCarIdentifier:&str,
-) -> Result<Registration,String> {
+) -> Result<Registration, String> {
 	RegisterWithExtension(
 		Scheme,
 		Handle,
@@ -254,11 +254,13 @@ pub fn RegisterWithExtension(
 	SideCarIdentifier:&str,
 
 	ExtensionIdentifier:Option<Value>,
-) -> Result<Registration,String> {
+) -> Result<Registration, String> {
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
 	if Normalized.is_empty() {
-		return Err("registerFileSystemProvider: scheme is required".to_string());
+		return Err(
+			"registerFileSystemProvider: scheme is required".to_string()
+		);
 	}
 
 	if !ValidScheme(&Normalized) {
@@ -426,7 +428,8 @@ pub fn NumberAt(Params:&Value, Key:&str, Index:usize) -> Option<u64> {
 	NumberValue(Raw)
 }
 
-/// Reads a string field from an object parameter, unwrapping `{ "value": ... }`.
+/// Reads a string field from an object parameter, unwrapping `{ "value": ...
+/// }`.
 fn TextField(Params:&Value, Key:&str) -> Option<String> {
 	let Value::Object(Map) = Params else {
 		return None;
@@ -455,26 +458,17 @@ pub fn RegisterFromParams(Params:&Value) -> Result<Registration, String> {
 		.unwrap_or_default();
 
 	let Handle = NumberAt(Params, "handle", 0).ok_or_else(|| {
-		"register_file_system_provider: missing or invalid 'handle'"
-			.to_string()
+		"register_file_system_provider: missing or invalid 'handle'".to_string()
 	})?;
 
-	let mut Capabilities = NumberAt(Params, "capabilities", 1)
-		.unwrap_or(CapabilityFileReadWrite);
+	let mut Capabilities =
+		NumberAt(Params, "capabilities", 1).unwrap_or(CapabilityFileReadWrite);
 
-	if Params
-		.get("isReadonly")
-		.and_then(Value::as_bool)
-		.unwrap_or(false)
-	{
+	if Params.get("isReadonly").and_then(Value::as_bool).unwrap_or(false) {
 		Capabilities |= CapabilityReadonly;
 	}
 
-	if Params
-		.get("isCaseSensitive")
-		.and_then(Value::as_bool)
-		.unwrap_or(false)
-	{
+	if Params.get("isCaseSensitive").and_then(Value::as_bool).unwrap_or(false) {
 		Capabilities |= CapabilityPathCaseSensitive;
 	}
 
@@ -525,9 +519,7 @@ fn NumberValue(Raw:&Value) -> Option<u64> {
 
 		Value::String(Text) => Text.trim().parse::<u64>().ok(),
 
-		Value::Object(Map) => {
-			Map.get("value").and_then(NumberValue)
-		},
+		Value::Object(Map) => Map.get("value").and_then(NumberValue),
 
 		_ => None,
 	}
@@ -536,10 +528,7 @@ fn NumberValue(Raw:&Value) -> Option<u64> {
 /// Builds URI components from an already-parsed JSON object.
 fn ComponentsFromObject(Map:&serde_json::Map<String, Value>) -> Value {
 	let Field = |Key:&str| -> String {
-		Map.get(Key)
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string()
+		Map.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 	};
 
 	json!({
@@ -625,13 +614,15 @@ pub fn Components(Text:&str) -> Value {
 					})
 				},
 
-				None => json!({
-					"authority": "",
-					"fragment": "",
-					"path": Trimmed,
-					"query": "",
-					"scheme": "",
-				}),
+				None => {
+					json!({
+						"authority": "",
+						"fragment": "",
+						"path": Trimmed,
+						"query": "",
+						"scheme": "",
+					})
+				},
 			}
 		},
 	}
@@ -646,15 +637,8 @@ fn FindUriObject(Raw:&Value) -> Option<Value> {
 			}
 
 			for Key in [
-				"uri",
-				"path",
-				"resource",
-				"source",
-				"target",
-				"from",
-				"to",
-				"oldUri",
-				"newUri",
+				"uri", "path", "resource", "source", "target", "from", "to",
+				"oldUri", "newUri",
 			] {
 				if let Some(Inner) = Map.get(Key) {
 					if let Some(Found) = FindUriObject(Inner) {
@@ -686,21 +670,30 @@ pub fn ResourceFrom(Raw:Option<&Value>, FallbackText:&str) -> Value {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	/// Extracts only non-`file` URI schemes; bare paths and Windows drive
 	/// paths are not schemes.
 	#[test]
 	fn scheme_of_extracts_only_non_file_uri_schemes() {
 		assert_eq!(SchemeOf("memfs:/a/b"), Some("memfs".to_string()));
+
 		assert_eq!(SchemeOf("  MEMFS:/a  "), Some("memfs".to_string()));
+
 		assert_eq!(SchemeOf("a+b-c.d://host/x"), Some("a+b-c.d".to_string()));
+
 		assert_eq!(SchemeOf("file:///tmp/a"), None);
+
 		assert_eq!(SchemeOf("C:\\Users\\a"), None);
+
 		assert_eq!(SchemeOf("/tmp/a"), None);
+
 		assert_eq!(SchemeOf("plain"), None);
+
 		assert_eq!(SchemeOf(""), None);
+
 		assert_eq!(SchemeOf("1abc:/x"), None);
 	}
 
@@ -718,15 +711,23 @@ mod Test {
 		.expect("valid scheme");
 
 		assert_eq!(Entry.Scheme, "landtest-reg");
+
 		assert_eq!(Entry.Handle, 101);
+
 		assert_eq!(Entry.SideCarIdentifier, DefaultSideCarIdentifier);
+
 		assert!(Entry.ReadOnly);
+
 		assert!(Entry.CaseSensitive);
+
 		assert!(Entry.HasCapability(CapabilityReadonly));
+
 		assert!(!Entry.HasCapability(CapabilityTrash));
 
 		assert!(Register("", 1, 0, None, "s").is_err());
+
 		assert!(Register("file", 1, 0, None, "s").is_err());
+
 		assert!(Register("bad scheme", 1, 0, None, "s").is_err());
 
 		let _ = UnregisterByHandle(101);
@@ -744,16 +745,29 @@ mod Test {
 		let Second = Register("landtest-lookup-b", 202, 2, None, "cocoon-b")
 			.expect("second");
 
-		assert_eq!(Lookup("LANDTEST-LOOKUP-A").map(|Entry| Entry.Handle), Some(201));
-		assert_eq!(UnregisterByHandle(201).map(|Entry| Entry.Scheme), Some("landtest-lookup-a".to_string()));
+		assert_eq!(
+			Lookup("LANDTEST-LOOKUP-A").map(|Entry| Entry.Handle),
+			Some(201)
+		);
+
+		assert_eq!(
+			UnregisterByHandle(201).map(|Entry| Entry.Scheme),
+			Some("landtest-lookup-a".to_string())
+		);
+
 		assert_eq!(Lookup("landtest-lookup-a"), None);
 
-		assert_eq!(UnregisterByScheme("LANDTEST-LOOKUP-B").map(|Entry| Entry.Handle), Some(202));
+		assert_eq!(
+			UnregisterByScheme("LANDTEST-LOOKUP-B").map(|Entry| Entry.Handle),
+			Some(202)
+		);
+
 		assert_eq!(Lookup("landtest-lookup-b"), None);
 
 		let Snapshot = Snapshot();
 
 		assert!(!Snapshot.iter().any(|Entry| Entry.Scheme == First.Scheme));
+
 		assert!(!Snapshot.iter().any(|Entry| Entry.Scheme == Second.Scheme));
 	}
 
@@ -762,21 +776,38 @@ mod Test {
 	#[test]
 	fn replacing_a_scheme_or_handle_drops_stale_mappings() {
 		let _ = Register("landtest-replace-a", 301, 2, None, "s").expect("a");
+
 		let _ = Register("landtest-replace-b", 302, 2, None, "s").expect("b");
 
 		// Same handle re-registered under a new scheme removes the old scheme.
 		let _ = Register("landtest-replace-c", 301, 2, None, "s").expect("c");
 
 		assert_eq!(Lookup("landtest-replace-a"), None);
-		assert_eq!(Lookup("landtest-replace-c").map(|Entry| Entry.Handle), Some(301));
+
+		assert_eq!(
+			Lookup("landtest-replace-c").map(|Entry| Entry.Handle),
+			Some(301)
+		);
 
 		// Same scheme re-registered with a new handle removes the old handle.
 		let _ = Register("landtest-replace-b", 303, 2, None, "s").expect("b2");
 
-		assert_eq!(Lookup("landtest-replace-b").map(|Entry| Entry.Handle), Some(303));
+		assert_eq!(
+			Lookup("landtest-replace-b").map(|Entry| Entry.Handle),
+			Some(303)
+		);
+
 		assert_eq!(UnregisterByHandle(302), None);
-		assert_eq!(UnregisterByHandle(303).map(|Entry| Entry.Scheme), Some("landtest-replace-b".to_string()));
-		assert_eq!(UnregisterByHandle(301).map(|Entry| Entry.Scheme), Some("landtest-replace-c".to_string()));
+
+		assert_eq!(
+			UnregisterByHandle(303).map(|Entry| Entry.Scheme),
+			Some("landtest-replace-b".to_string())
+		);
+
+		assert_eq!(
+			UnregisterByHandle(301).map(|Entry| Entry.Scheme),
+			Some("landtest-replace-c".to_string())
+		);
 	}
 
 	/// `Components` parses a string URI with userinfo/port/percent-decoding,
@@ -787,29 +818,41 @@ mod Test {
 		let Parsed = Components("memfs://user:pass@host:1234/a%20b?x=1#frag");
 
 		assert_eq!(Parsed["scheme"], json!("memfs"));
+
 		assert_eq!(Parsed["authority"], json!("user:pass@host:1234"));
+
 		assert_eq!(Parsed["path"], json!("/a b"));
+
 		assert_eq!(Parsed["query"], json!("x=1"));
+
 		assert_eq!(Parsed["fragment"], json!("frag"));
 
 		let Raw = ResourceFrom(
-			Some(&json!({ "uri": { "scheme": "MEMFS", "path": "/raw", "query": "q", "fragment": "f" } })),
+			Some(
+				&json!({ "uri": { "fragment": "f", "path": "/raw", "query": "q", "scheme": "MEMFS" } }),
+			),
 			"file:///fallback",
 		);
 
 		assert_eq!(Raw["scheme"], json!("memfs"));
+
 		assert_eq!(Raw["path"], json!("/raw"));
+
 		assert_eq!(Raw["query"], json!("q"));
+
 		assert_eq!(Raw["fragment"], json!("f"));
 
-		let Fallback = ResourceFrom(Some(&json!({ "other": true })), "file:///tmp/a");
+		let Fallback =
+			ResourceFrom(Some(&json!({ "other": true })), "file:///tmp/a");
 
 		assert_eq!(Fallback["scheme"], json!("file"));
+
 		assert_eq!(Fallback["path"], json!("/tmp/a"));
 
 		let Bare = Components("/tmp/a");
 
 		assert_eq!(Bare["scheme"], json!(""));
+
 		assert_eq!(Bare["path"], json!("/tmp/a"));
 	}
 
@@ -818,9 +861,16 @@ mod Test {
 	#[test]
 	fn number_at_reads_object_positional_string_and_wrapper() {
 		assert_eq!(NumberAt(&json!({ "handle": 5 }), "handle", 0), Some(5));
+
 		assert_eq!(NumberAt(&json!([7, 8]), "handle", 1), Some(8));
+
 		assert_eq!(NumberAt(&json!({ "handle": "9" }), "handle", 0), Some(9));
-		assert_eq!(NumberAt(&json!({ "handle": { "value": 10 } }), "handle", 0), Some(10));
+
+		assert_eq!(
+			NumberAt(&json!({ "handle": { "value": 10 } }), "handle", 0),
+			Some(10)
+		);
+
 		assert_eq!(NumberAt(&json!({}), "handle", 0), None);
 	}
 
@@ -828,39 +878,60 @@ mod Test {
 	#[test]
 	fn register_and_unregister_from_params() {
 		let Entry = RegisterFromParams(&json!({
-			"scheme": "LandTest-Params",
-			"handle": 401,
 			"capabilities": 2,
-			"isReadonly": true,
+			"extensionId": "publisher.ext",
+			"handle": 401,
 			"isCaseSensitive": true,
-			"sidecar": "cocoon-params",
-			"extensionId": "publisher.ext"
+			"isReadonly": true,
+			"scheme": "LandTest-Params",
+			"sidecar": "cocoon-params"
 		}))
 		.expect("legacy registration");
 
 		assert_eq!(Entry.Scheme, "landtest-params");
+
 		assert_eq!(Entry.Handle, 401);
+
 		assert_eq!(Entry.SideCarIdentifier, "cocoon-params");
+
 		assert!(Entry.ReadOnly);
+
 		assert!(Entry.CaseSensitive);
+
 		assert_eq!(Entry.ExtensionIdentifier, Some(json!("publisher.ext")));
 
 		let Removed = UnregisterFromParams(&json!({ "handle": 401 }));
 
-		assert_eq!(Removed.map(|Entry| Entry.Scheme), Some("landtest-params".to_string()));
+		assert_eq!(
+			Removed.map(|Entry| Entry.Scheme),
+			Some("landtest-params".to_string())
+		);
 
 		let ByScheme = RegisterFromParams(&json!({
-			"scheme": "landtest-params-2",
-			"handle": "402"
+			"handle": "402",
+			"scheme": "landtest-params-2"
 		}))
 		.expect("numeric string handle");
 
 		assert_eq!(ByScheme.Handle, 402);
+
 		assert_eq!(ByScheme.Capabilities, CapabilityFileReadWrite);
+
 		assert_eq!(ByScheme.SideCarIdentifier, DefaultSideCarIdentifier);
 
-		assert!(UnregisterFromParams(&json!({ "scheme": "landtest-params-2" })).is_some());
-		assert!(RegisterFromParams(&json!({ "scheme": "landtest-params-3" })).is_err());
-		assert!(RegisterFromParams(&json!({ "scheme": "file", "handle": 1 })).is_err());
+		assert!(
+			UnregisterFromParams(&json!({ "scheme": "landtest-params-2" }))
+				.is_some()
+		);
+
+		assert!(
+			RegisterFromParams(&json!({ "scheme": "landtest-params-3" }))
+				.is_err()
+		);
+
+		assert!(
+			RegisterFromParams(&json!({ "scheme": "file", "handle": 1 }))
+				.is_err()
+		);
 	}
 }

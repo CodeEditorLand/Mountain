@@ -10,8 +10,8 @@
 //!   `CompletionList::Struct`.
 //! - `MUST` send the position through `Wire::Position` and the context as the
 //!   extHost wire shape `{triggerKind: 0|1, triggerCharacter?}` (mechanism:
-//!   `Wire::Position` and the `serde_json::Map` built from the DTO); the
-//!   Common `TriggerKind` discriminants (1/2) are not the extHost wire values.
+//!   `Wire::Position` and the `serde_json::Map` built from the DTO); the Common
+//!   `TriggerKind` discriminants (1/2) are not the extHost wire values.
 //! - `MUST` send a `None` cancellation token as JSON `null`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
@@ -73,10 +73,8 @@ pub(crate) async fn Fn(
 	);
 
 	if let Some(TriggerCharacter) = &context_dto.TriggerCharacter {
-		WireContext.insert(
-			"triggerCharacter".to_string(),
-			json!(TriggerCharacter),
-		);
+		WireContext
+			.insert("triggerCharacter".to_string(), json!(TriggerCharacter));
 	}
 
 	let Some(response) = super::Forward::Request(

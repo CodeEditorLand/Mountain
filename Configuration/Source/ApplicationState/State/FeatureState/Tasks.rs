@@ -3,19 +3,19 @@
 //! ## Contract
 //!
 //! - `TaskExecutionState`: holds `ActiveExecutions` (run-ID -> full execution
-//!   state JSON with `state`, `pid`, `exitCode` and `taskId`), `TaskDefinitions`
-//!   (run-ID -> fetched/resolved task DTO), `TaskProviders` (extHost provider
-//!   handle -> `{ handle, type }`), `TaskSignatures` (canonical task signature
-//!   -> run-ID, used to keep a custom-execution id stable) and the
-//!   `NextExecutionID` counter behind `Arc`.
+//!   state JSON with `state`, `pid`, `exitCode` and `taskId`),
+//!   `TaskDefinitions` (run-ID -> fetched/resolved task DTO), `TaskProviders`
+//!   (extHost provider handle -> `{ handle, type }`), `TaskSignatures`
+//!   (canonical task signature -> run-ID, used to keep a custom-execution id
+//!   stable) and the `NextExecutionID` counter behind `Arc`.
 //! - `NextID() -> u64`: returns the current counter value and increments it.
 //! - `Insert(<ID>, <Definition>) -> ()`: stores or replaces the definition for
 //!   `<ID>`.
 //! - `Get(<ID>) -> Option<Value>`: clone of the stored definition.
 //! - `Remove(<ID>) -> ()`: drops the entry for `<ID>`.
 //! - `Finish(<ID>, <ExitCode>) -> ()`: marks the execution `ended` with its
-//!   exit code while keeping the state entry readable (the task id stays
-//!   stable across start and end).
+//!   exit code while keeping the state entry readable (the task id stays stable
+//!   across start and end).
 //! - `SetState(<ID>, <State>) -> ()`: updates the `state` field of an existing
 //!   execution.
 //! - `StoreTask(<ID>, <DTO>) -> ()` / `GetTask(<ID>) -> Option<Value>`: store
@@ -47,8 +47,8 @@
 //!   insertion is not reported.
 //! - Does not inspect or validate the stored JSON.
 //! - Eviction is approximate FIFO: execution/definition ids are monotonic, so
-//!   oldest means smallest run id, and signature eviction is lexicographic
-//!   (the map is keyed by signature, not insertion order).
+//!   oldest means smallest run id, and signature eviction is lexicographic (the
+//!   map is keyed by signature, not insertion order).
 //! - Provider handles are the numeric handles the extHost sends; the registry
 //!   does not verify that a handle is still alive on the extHost side.
 
@@ -213,6 +213,7 @@ impl TaskExecutionState {
 
 		for ID in Ended.into_iter().take(Excess) {
 			self.ActiveExecutions.remove(&ID);
+
 			self.TaskDefinitions.remove(&ID);
 		}
 	}
@@ -307,7 +308,10 @@ impl TaskExecutionState {
 
 	/// Returns every registered task provider as `{ handle, type }`.
 	pub fn Providers(&self) -> Vec<Value> {
-		self.TaskProviders.range_cloned::<u32, _>(..).map(|(_, Provider)| Provider).collect()
+		self.TaskProviders
+			.range_cloned::<u32, _>(..)
+			.map(|(_, Provider)| Provider)
+			.collect()
 	}
 
 	/// Returns whether at least one task provider is registered.
@@ -317,17 +321,20 @@ impl TaskExecutionState {
 
 	/// Returns the handle registered for `task_type`, if any.
 	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
-		self.TaskProviders
-			.range_cloned::<u32, _>(..)
-			.find_map(|(_, Provider)| {
+		self.TaskProviders.range_cloned::<u32, _>(..).find_map(
+			|(_, Provider)| {
 				let Type = Provider.get("type").and_then(Value::as_str);
 
 				if Type == Some(task_type) {
-					Provider.get("handle").and_then(Value::as_u64).map(|Handle| Handle as u32)
+					Provider
+						.get("handle")
+						.and_then(Value::as_u64)
+						.map(|Handle| Handle as u32)
 				} else {
 					None
 				}
-			})
+			},
+		)
 	}
 
 	/// Remembers the id minted for a canonical task signature.

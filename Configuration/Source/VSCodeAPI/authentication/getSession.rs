@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/authentication/getSession`.
 //! - `SURFACE`: `VSCodeAPI/authentication/getSession`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the Cocoon ExtHostAuthentication getSession proxy instruction.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   Cocoon ExtHostAuthentication getSession proxy instruction.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication.rs:67-96.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication.rs:
+//! 67-96.
 
 use serde_json::{Value, json};
 
@@ -57,20 +60,24 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (ProviderID, Scopes, Options) = match &Parsed {
-		Value::Array(Items) => (
-			Items.first().cloned().unwrap_or(Value::Null),
-			Items.get(1).cloned().unwrap_or_else(|| json!([])),
-			Items.get(2).cloned().unwrap_or_else(|| json!({})),
-		),
+		Value::Array(Items) => {
+			(
+				Items.first().cloned().unwrap_or(Value::Null),
+				Items.get(1).cloned().unwrap_or_else(|| json!([])),
+				Items.get(2).cloned().unwrap_or_else(|| json!({})),
+			)
+		},
 
-		Value::Object(Map) => (
-			Map.get("providerId")
-				.or_else(|| Map.get("providerID"))
-				.cloned()
-				.unwrap_or(Value::Null),
-			Map.get("scopes").cloned().unwrap_or_else(|| json!([])),
-			Map.get("options").cloned().unwrap_or_else(|| json!({})),
-		),
+		Value::Object(Map) => {
+			(
+				Map.get("providerId")
+					.or_else(|| Map.get("providerID"))
+					.cloned()
+					.unwrap_or(Value::Null),
+				Map.get("scopes").cloned().unwrap_or_else(|| json!([])),
+				Map.get("options").cloned().unwrap_or_else(|| json!({})),
+			)
+		},
 
 		_ => (Value::Null, json!([]), json!({})),
 	};

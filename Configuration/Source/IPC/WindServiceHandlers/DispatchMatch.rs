@@ -21,27 +21,27 @@
 //!   `managedSettings:*`, `dialog:show*`/`showOpenDialog`/`showSaveDialog`
 //!   aliases, `workspace:find`/`workspace:findFiles`, `product:*` and the
 //!   `extensionGallery:*`/`extensionsGallery:*` gallery families to their
-//!   handlers; result-bearing commands return structured values and
-//!   intentional null acknowledgements stay typed `Discard::Ack`.
+//!   handlers; result-bearing commands return structured values and intentional
+//!   null acknowledgements stay typed `Discard::Ack`.
 //! - `logger:setLogLevel(level)` applies the workbench `LogLevel` enum to the
 //!   Rust `log` filter and also forwards the numeric level to the extension
-//!   host as `ExtHostLoggerService$setLogLevel([level] | [level, resource])`
-//!   so an extension's `LogOutputChannel.logLevel` / `onDidChangeLogLevel`
-//!   track the workbench setting (compiled `mainThreadLogService.js` calls
+//!   host as `ExtHostLoggerService$setLogLevel([level] | [level, resource])` so
+//!   an extension's `LogOutputChannel.logLevel` / `onDidChangeLogLevel` track
+//!   the workbench setting (compiled `mainThreadLogService.js` calls
 //!   `ExtHostLogLevelServiceShape.$setLogLevel(logLevel, resource?)`). The
-//!   workbench's `setLogLevel` channel call arrives as `[level]` or
-//!   `[resource, level]`; both shapes are accepted and a resource-scoped
-//!   level is forwarded with its resource. A failed Cocoon send is ignored;
-//!   the local filter still applies. The high-frequency short-circuit block
-//!   also forwards `Logger_Set_Level` (after applying the same local filter),
-//!   so every level change reaches the extension host whether or not it is
-//!   handled on the fast path.
+//!   workbench's `setLogLevel` channel call arrives as `[level]` or `[resource,
+//!   level]`; both shapes are accepted and a resource-scoped level is forwarded
+//!   with its resource. A failed Cocoon send is ignored; the local filter still
+//!   applies. The high-frequency short-circuit block also forwards
+//!   `Logger_Set_Level` (after applying the same local filter), so every level
+//!   change reaches the extension host whether or not it is handled on the fast
+//!   path.
 //! - `url:registerExternalUriOpener` accepts positional `[opener_id, schemes,
-//!   extension_id, options?, label?]` or an object `{ id, schemes,
-//!   extensionId, options?, label? }` and writes the unified multi-opener
-//!   registry `Feature.MainThread.Services.UriOpeners` (keyed by opener id,
-//!   `kind: "externalUriOpener"`, normalized `schemes`, `options`, `priority`,
-//!   `state: "Registered"`) while mirroring one legacy scheme row into
+//!   extension_id, options?, label?]` or an object `{ id, schemes, extensionId,
+//!   options?, label? }` and writes the unified multi-opener registry
+//!   `Feature.MainThread.Services.UriOpeners` (keyed by opener id, `kind:
+//!   "externalUriOpener"`, normalized `schemes`, `options`, `priority`, `state:
+//!   "Registered"`) while mirroring one legacy scheme row into
 //!   `Feature.ExternalURIOpeners`. The ext-host RPC arm
 //!   `MainThreadServices::registerUriOpener` writes the same unified entry;
 //!   `NativeHost/OpenExternal` evaluates `ExtHostUriOpeners$canOpenUri` over
@@ -52,19 +52,19 @@
 //!   `onDidChangeTabs`), group-level changes emit `$acceptTabGroupUpdate` for
 //!   the changed group only (driving precise `onDidChangeTabGroups`), and a
 //!   group-set or order change (or the first snapshot) emits the full
-//!   `$acceptTabsChanged` resync. Stable Sky tab ids are kept in the mirror
-//!   and reused by `closeTab`/`moveTab`. Every tab carries Sky's `input`
-//!   descriptor (`AnyInputDto`: text, text diff, text merge, notebook,
-//!   notebook diff, custom editor, webview, terminal, interactive, chat or
-//!   multi-diff, and `kind: 0` only when the workbench input type is unknown);
-//!   `TabSnapshot` preserves it in the mirror and every `tabDto` (full resync
-//!   and open/close/update/move operations) forwards it so Cocoon maps it to
-//!   the matching `TabInputKind`. Extension-initiated `closeTab`/`closeGroup`
+//!   `$acceptTabsChanged` resync. Stable Sky tab ids are kept in the mirror and
+//!   reused by `closeTab`/`moveTab`. Every tab carries Sky's `input` descriptor
+//!   (`AnyInputDto`: text, text diff, text merge, notebook, notebook diff,
+//!   custom editor, webview, terminal, interactive, chat or multi-diff, and
+//!   `kind: 0` only when the workbench input type is unknown); `TabSnapshot`
+//!   preserves it in the mirror and every `tabDto` (full resync and
+//!   open/close/update/move operations) forwards it so Cocoon maps it to the
+//!   matching `TabInputKind`. Extension-initiated `closeTab`/`closeGroup`
 //!   (`MainThreadEditors`) remove the mirrored tabs and emit
 //!   `sky://editor/tab-close` / `sky://editor/tab-group-close` so Sky closes
-//!   the live workbench tabs/groups; the next snapshot agrees with the
-//!   mirror on success (no duplicate `$acceptTabOperation` close) or re-opens
-//!   the tab/group when the workbench vetoed the close.
+//!   the live workbench tabs/groups; the next snapshot agrees with the mirror
+//!   on success (no duplicate `$acceptTabOperation` close) or re-opens the
+//!   tab/group when the workbench vetoed the close.
 //!
 //! ## Limits
 //!
@@ -490,11 +490,7 @@ fn TabSnapshotOf(Tab:&Value) -> TabSnapshot {
 			.unwrap_or("")
 			.to_string(),
 
-		Uri:Tab
-			.get("uri")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Uri:Tab.get("uri").and_then(Value::as_str).unwrap_or("").to_string(),
 
 		IsActive:Flag("isActive", "active"),
 
@@ -504,10 +500,7 @@ fn TabSnapshotOf(Tab:&Value) -> TabSnapshot {
 
 		IsPreview:Flag("isPreview", "preview"),
 
-		Input:Tab
-			.get("input")
-			.filter(|Input| !Input.is_null())
-			.cloned(),
+		Input:Tab.get("input").filter(|Input| !Input.is_null()).cloned(),
 	}
 }
 
@@ -516,12 +509,12 @@ fn TabSnapshotOf(Tab:&Value) -> TabSnapshot {
 fn TabSnapshotDto(Tab:&TabSnapshot) -> Value {
 	let mut Dto = json!({
 		"id": Tab.Id,
-		"label": Tab.Label,
-		"uri": Tab.Uri,
 		"isActive": Tab.IsActive,
 		"isDirty": Tab.IsDirty,
 		"isPinned": Tab.IsPinned,
 		"isPreview": Tab.IsPreview,
+		"label": Tab.Label,
+		"uri": Tab.Uri,
 	});
 
 	if let Some(Input) = &Tab.Input {
@@ -561,10 +554,8 @@ fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
 			false => RawID,
 		};
 
-		let mut IsActive = Group
-			.get("isActive")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let mut IsActive =
+			Group.get("isActive").and_then(Value::as_bool).unwrap_or(false);
 
 		if IsActive {
 			match ActiveGroupSeen {
@@ -600,7 +591,8 @@ fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
 			let EditorID =
 				Tab.get("editorId").and_then(Value::as_str).unwrap_or("");
 
-			let TypeID = Tab.get("typeId").and_then(Value::as_str).unwrap_or("");
+			let TypeID =
+				Tab.get("typeId").and_then(Value::as_str).unwrap_or("");
 
 			let Base = match (EditorID.is_empty(), Uri.is_empty()) {
 				(false, false) => {
@@ -636,12 +628,12 @@ fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
 
 			let mut NormalizedTab = json!({
 				"id": ID,
-				"label": Snapshot.Label,
-				"uri": Snapshot.Uri,
 				"isActive": Snapshot.IsActive,
 				"isDirty": Snapshot.IsDirty,
 				"isPinned": Snapshot.IsPinned,
 				"isPreview": Snapshot.IsPreview,
+				"label": Snapshot.Label,
+				"uri": Snapshot.Uri,
 			});
 
 			if let Some(Input) = &Snapshot.Input {
@@ -654,10 +646,8 @@ fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
 		let mut TabActiveSeen = false;
 
 		for Tab in Tabs.iter_mut() {
-			let Active = Tab
-				.get("isActive")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let Active =
+				Tab.get("isActive").and_then(Value::as_bool).unwrap_or(false);
 
 			if !Active {
 				continue;
@@ -676,8 +666,8 @@ fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
 			"groupId": GroupID,
 			"index": GroupIndex,
 			"isActive": IsActive,
-			"viewColumn": ViewColumn,
 			"tabs": Tabs,
+			"viewColumn": ViewColumn,
 		}));
 	}
 
@@ -691,15 +681,18 @@ fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
 /// Vanilla `IEditorTabGroupDto` wire shape.
 fn TabGroupSnapshotDto(
 	GroupID:&str,
+
 	IsActive:bool,
+
 	ViewColumn:i64,
+
 	Tabs:&[TabSnapshot],
 ) -> Value {
 	json!({
 		"groupId": GroupID,
 		"isActive": IsActive,
-		"viewColumn": ViewColumn,
 		"tabs": Tabs.iter().map(TabSnapshotDto).collect::<Vec<Value>>(),
+		"viewColumn": ViewColumn,
 	})
 }
 
@@ -748,6 +741,7 @@ fn TabStateEntry(Tab:&TabSnapshot, GroupID:&str, Index:usize) -> Value {
 ///   rebuild-on-group-structure model.
 fn ApplySkyTabSnapshot(
 	State:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::EditorState,
+
 	Groups:&[Value],
 ) -> Vec<(String, Value)> {
 	let mut Notifications:Vec<(String, Value)> = Vec::new();
@@ -755,20 +749,13 @@ fn ApplySkyTabSnapshot(
 	let mut OldGroups:Vec<Value> = State.Groups.Values();
 
 	OldGroups.sort_by_key(|Group| {
-		Group
-			.get("index")
-			.and_then(Value::as_i64)
-			.unwrap_or(i64::MAX)
+		Group.get("index").and_then(Value::as_i64).unwrap_or(i64::MAX)
 	});
 
 	let OldGroupIDs:Vec<String> = OldGroups
 		.iter()
 		.map(|Group| {
-			Group
-				.get("id")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
+			Group.get("id").and_then(Value::as_str).unwrap_or("").to_string()
 		})
 		.collect();
 
@@ -805,10 +792,8 @@ fn ApplySkyTabSnapshot(
 				.unwrap_or("")
 				.to_string();
 
-			let IsActive = Group
-				.get("isActive")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let IsActive =
+				Group.get("isActive").and_then(Value::as_bool).unwrap_or(false);
 
 			let ViewColumn = Group
 				.get("viewColumn")
@@ -831,16 +816,16 @@ fn ApplySkyTabSnapshot(
 			let ActiveTab = Tabs
 				.iter()
 				.find(|Tab| Tab.IsActive)
-				.map(|Tab| {
-					json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
-				})
+				.map(
+					|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+				)
 				.unwrap_or(Value::Null);
 
 			let TabRefs:Vec<Value> = Tabs
 				.iter()
-				.map(|Tab| {
-					json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
-				})
+				.map(
+					|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+				)
 				.collect();
 
 			State.Groups.Insert(
@@ -880,10 +865,8 @@ fn ApplySkyTabSnapshot(
 			.unwrap_or("")
 			.to_string();
 
-		let NewIsActive = Group
-			.get("isActive")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let NewIsActive =
+			Group.get("isActive").and_then(Value::as_bool).unwrap_or(false);
 
 		let NewViewColumn = Group
 			.get("viewColumn")
@@ -915,9 +898,7 @@ fn ApplySkyTabSnapshot(
 			.collect();
 
 		OldTabValues.sort_by_key(|Tab| {
-			Tab.get("index")
-				.and_then(Value::as_i64)
-				.unwrap_or(i64::MAX)
+			Tab.get("index").and_then(Value::as_i64).unwrap_or(i64::MAX)
 		});
 
 		let OldTabs:Vec<TabSnapshot> =
@@ -946,9 +927,9 @@ fn ApplySkyTabSnapshot(
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
 				json!({
-					"kind": 1,
 					"groupId": GroupID,
 					"index": Index,
+					"kind": 1,
 					"tabDto": TabSnapshotDto(Tab),
 				}),
 			));
@@ -959,7 +940,9 @@ fn ApplySkyTabSnapshot(
 		// 2. Moves of surviving tabs into their new relative order.
 		let Survivors:Vec<String> = NewTabs
 			.iter()
-			.filter(|NewTab| OldTabs.iter().any(|OldTab| OldTab.Id == NewTab.Id))
+			.filter(|NewTab| {
+				OldTabs.iter().any(|OldTab| OldTab.Id == NewTab.Id)
+			})
 			.map(|Tab| Tab.Id.clone())
 			.collect();
 
@@ -985,9 +968,9 @@ fn ApplySkyTabSnapshot(
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
 				json!({
-					"kind": 3,
 					"groupId": GroupID,
 					"index": TargetIndex,
+					"kind": 3,
 					"oldIndex": CurrentIndex,
 					"tabDto": TabSnapshotDto(Tab),
 				}),
@@ -1007,9 +990,9 @@ fn ApplySkyTabSnapshot(
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
 				json!({
-					"kind": 0,
 					"groupId": GroupID,
 					"index": TargetIndex,
+					"kind": 0,
 					"tabDto": TabSnapshotDto(Tab),
 				}),
 			));
@@ -1045,17 +1028,15 @@ fn ApplySkyTabSnapshot(
 				continue;
 			}
 
-			let FinalIndex = Current
-				.iter()
-				.position(|Each| Each == &Tab.Id)
-				.unwrap_or(0);
+			let FinalIndex =
+				Current.iter().position(|Each| Each == &Tab.Id).unwrap_or(0);
 
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
 				json!({
-					"kind": 2,
 					"groupId": GroupID,
 					"index": FinalIndex,
+					"kind": 2,
 					"tabDto": TabSnapshotDto(Tab),
 				}),
 			));
@@ -1072,7 +1053,10 @@ fn ApplySkyTabSnapshot(
 			Notifications.push((
 				"$acceptTabGroupUpdate".to_string(),
 				TabGroupSnapshotDto(
-					&GroupID, NewIsActive, NewViewColumn, &NewTabs,
+					&GroupID,
+					NewIsActive,
+					NewViewColumn,
+					&NewTabs,
 				),
 			));
 		}
@@ -1083,8 +1067,7 @@ fn ApplySkyTabSnapshot(
 				.Tabs
 				.Get(&Key)
 				.and_then(|Tab| {
-					Tab
-						.get("groupId")
+					Tab.get("groupId")
 						.and_then(Value::as_str)
 						.map(|Text| Text == GroupID.as_str())
 				})
@@ -1096,25 +1079,24 @@ fn ApplySkyTabSnapshot(
 		}
 
 		for (TabIndex, Tab) in NewTabs.iter().enumerate() {
-			State.Tabs.Insert(
-				Tab.Id.clone(),
-				TabStateEntry(Tab, &GroupID, TabIndex),
-			);
+			State
+				.Tabs
+				.Insert(Tab.Id.clone(), TabStateEntry(Tab, &GroupID, TabIndex));
 		}
 
 		let ActiveTab = NewTabs
 			.iter()
 			.find(|Tab| Tab.IsActive)
-			.map(|Tab| {
-				json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
-			})
+			.map(
+				|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+			)
 			.unwrap_or(Value::Null);
 
 		let TabRefs:Vec<Value> = NewTabs
 			.iter()
-			.map(|Tab| {
-				json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
-			})
+			.map(
+				|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+			)
 			.collect();
 
 		State.Groups.Insert(
@@ -1539,6 +1521,7 @@ pub async fn mountain_ipc_invoke(
 				if Arguments.first().and_then(|Each| Each.as_u64()).is_none() {
 					if let Some(ScopedLevel) =
 						Arguments.get(1).and_then(|Each| Each.as_u64())
+
 					{
 						Level = ScopedLevel;
 
@@ -1573,7 +1556,9 @@ pub async fn mountain_ipc_invoke(
 				// `onDidChangeLogLevel` track it.
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostLoggerService$setLogLevel".to_string(),
+
 					Payload,
 				)
 				.await;
@@ -2112,6 +2097,7 @@ pub async fn mountain_ipc_invoke(
 				if Arguments.first().and_then(|Each| Each.as_u64()).is_none() {
 					if let Some(ScopedLevel) =
 						Arguments.get(1).and_then(|Each| Each.as_u64())
+
 					{
 						Level = ScopedLevel;
 
@@ -2145,7 +2131,9 @@ pub async fn mountain_ipc_invoke(
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostLoggerService$setLogLevel".to_string(),
+
 					Payload,
 				)
 				.await;
@@ -2414,6 +2402,7 @@ pub async fn mountain_ipc_invoke(
 					Ok(Parsed) => {
 						match crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::ResolveWithTunnel(
 							&Parsed,
+
 							&RunTime.Environment,
 						)
 						.await
@@ -2426,6 +2415,7 @@ pub async fn mountain_ipc_invoke(
 
 							Err(Why) => Err(format!(
 								"asExternalUri: {} ({})",
+
 								URIStr, Why
 							)),
 						}
@@ -2900,6 +2890,7 @@ pub async fn mountain_ipc_invoke(
 			// delegate to `ExtensionManagement::Gallery`.
 			command
 				if command.starts_with("extensionGallery:")
+
 					|| command.starts_with("extensionsGallery:") =>
 			{
 				Extensions::GalleryManifest::Route(&command, &Arguments)
@@ -2915,7 +2906,7 @@ pub async fn mountain_ipc_invoke(
 
 			// Product channel family: product configuration and host version.
 			command if command.starts_with("product:") => {
-				Product::Route(&command, &Arguments).unwrap_or_else(|| {
+				Product::ProductRouter::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: product.{}",
 
@@ -3465,6 +3456,7 @@ pub async fn mountain_ipc_invoke(
 				// order, and the in-memory `Memory` layer (shared read helper).
 				let Config = crate::Environment::ConfigurationProvider::Loading::EffectiveConfigurationForRead(
 					RunTime.Environment.as_ref(),
+
 					None,
 				)
 				.await
@@ -3704,9 +3696,13 @@ pub async fn mountain_ipc_invoke(
 				//     label?, priority? }
 				let (
 					OpenerID,
+
 					SchemesValue,
+
 					ExtensionIDValue,
+
 					OptionsValue,
+
 					LabelValue,
 				) = match Arguments.first() {
 					Some(Value::Object(Object)) => (
@@ -3717,19 +3713,23 @@ pub async fn mountain_ipc_invoke(
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_owned(),
+
 						Object
 							.get("schemes")
 							.cloned()
 							.unwrap_or(Value::Null),
+
 						Object
 							.get("extensionId")
 							.or_else(|| Object.get("extension"))
 							.cloned()
 							.unwrap_or(Value::Null),
+
 						Object
 							.get("options")
 							.cloned()
 							.unwrap_or(Value::Null),
+
 						Object
 							.get("label")
 							.cloned()
@@ -3742,18 +3742,22 @@ pub async fn mountain_ipc_invoke(
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_owned(),
+
 						Arguments
 							.get(1)
 							.cloned()
 							.unwrap_or(Value::Null),
+
 						Arguments
 							.get(2)
 							.cloned()
 							.unwrap_or(Value::Null),
+
 						Arguments
 							.get(3)
 							.cloned()
 							.unwrap_or(Value::Null),
+
 						Arguments
 							.get(4)
 							.cloned()
@@ -3783,7 +3787,9 @@ pub async fn mountain_ipc_invoke(
 								let Scheme = Text.trim().to_lowercase();
 
 								if !Scheme.is_empty()
+
 									&& !Schemes.contains(&Scheme)
+
 								{
 									Schemes.push(Scheme);
 								}
@@ -4182,6 +4188,7 @@ pub async fn mountain_ipc_invoke(
 							"ipc",
 
 							"warn: sky:notebook:closed effect failed: {}",
+
 							Error
 						);
 					}
@@ -4260,8 +4267,11 @@ pub async fn mountain_ipc_invoke(
 					.unwrap_or(0);
 
 				if Handle.is_empty()
+
 					|| RequestID.is_empty()
+
 					|| NotebookURI.is_null()
+
 				{
 					Ok(json!([]))
 				} else {
@@ -4954,8 +4964,11 @@ pub async fn mountain_ipc_invoke(
 
 							json!([
 								OriginalStart,
+
 								OriginalEndExclusive,
+
 								ModifiedStart,
+
 								ModifiedEndExclusive
 							])
 						})
@@ -4999,8 +5012,10 @@ pub async fn mountain_ipc_invoke(
 						};
 
 						if ResourceText.is_empty()
+
 							|| (!ModifiedText.ends_with(&ResourceText)
 								&& ResourceText != ModifiedText)
+
 						{
 							continue;
 						}
@@ -5016,6 +5031,7 @@ pub async fn mountain_ipc_invoke(
 
 							json!([
 								Handle,
+
 								{
 									"changes": Changes.clone(),
 									"documentVersion": DocumentVersion,
@@ -6023,22 +6039,22 @@ mod Test {
 	fn tab_snapshot_dto_preserves_input_descriptor() {
 		let Input = json!({
 			"kind": 2,
-			"original": "file:///tmp/a.ts",
-			"modified": "file:///tmp/b.ts"
+			"modified": "file:///tmp/b.ts",
+			"original": "file:///tmp/a.ts"
 		});
 
 		let Groups = NormalizeSkyTabGroups(&json!({
 			"groups": [{
 				"id": "g1",
 				"isActive": true,
-				"viewColumn": 1,
 				"tabs": [{
 					"id": "g1~diff",
-					"label": "a.ts <-> b.ts",
-					"uri": "file:///tmp/b.ts",
+					"input": Input,
 					"isActive": true,
-					"input": Input
-				}]
+					"label": "a.ts <-> b.ts",
+					"uri": "file:///tmp/b.ts"
+				}],
+				"viewColumn": 1
 			}]
 		}));
 

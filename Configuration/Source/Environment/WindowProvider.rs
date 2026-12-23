@@ -22,32 +22,33 @@
 //!   `workbench.colorTheme` through the configuration provider and classifies
 //!   its kind; `GetActiveTerminal` returns the most recently created live
 //!   terminal (Mountain tracks no separate focused-terminal id) and
-//!   `GetTerminals` returns every live terminal as `{ id, name, pid,
-//!   shellType, cwd, isPty }`.
+//!   `GetTerminals` returns every live terminal as `{ id, name, pid, shellType,
+//!   cwd, isPty }`.
 //! - Quick-pick/input-box sessions: `CreateQuickPick`/`CreateInputBox` mint an
 //!   id from `ServiceState.NextQuickPickID`/`NextInputBoxID` and store a full
-//!   session snapshot; `Update*`, `SetQuickPick*`, `SetQuickPickValidationMessage`,
-//!   `ValidateInputBox` and `ShowQuickInput` mutate that snapshot and emit the
-//!   `sky://quickpick/show` / `sky://input-box/show` session payload (the Sky
-//!   listener treats a payload with `id`/`sessionId` and no
-//!   `RequestIdentifier` as a live create-or-update). `HideQuickInput` emits
-//!   the dedicated `sky://quickpick/hide` / `sky://input-box/hide` channel
-//!   with `{ id, sessionId, type, visible: false, dispose: false }` (the
-//!   session stays stored and can be shown again); `DisposeQuickInput` removes
-//!   the session and emits the same hide channel with `dispose: true`.
+//!   session snapshot; `Update*`, `SetQuickPick*`,
+//!   `SetQuickPickValidationMessage`, `ValidateInputBox` and `ShowQuickInput`
+//!   mutate that snapshot and emit the `sky://quickpick/show` /
+//!   `sky://input-box/show` session payload (the Sky listener treats a payload
+//!   with `id`/`sessionId` and no `RequestIdentifier` as a live
+//!   create-or-update). `HideQuickInput` emits the dedicated
+//!   `sky://quickpick/hide` / `sky://input-box/hide` channel with `{ id,
+//!   sessionId, type, visible: false, dispose: false }` (the session stays
+//!   stored and can be shown again); `DisposeQuickInput` removes the session
+//!   and emits the same hide channel with `dispose: true`.
 //!   `GetQuickPickSession` and `GetInputBoxSession` rebuild the DTO from the
 //!   snapshot; unknown sessions answer `Ok(None)`.
 //! - `ValidateInputBox` evaluates the session's optional `validation` rule
 //!   (`minLength`, `maxLength`, `required`, `pattern`, `message`, `severity`),
-//!   stores the resulting message/severity on the session and returns
-//!   `{ content, severity }` or `None` when the value is valid; with no rule
+//!   stores the resulting message/severity on the session and returns `{
+//!   content, severity }` or `None` when the value is valid; with no rule
 //!   configured every value is valid.
 //! - Browser tabs: `OpenBrowserTab` mints `browser-tab-<n>` from
 //!   `ServiceState.NextBrowserTabID`, marks it active (clearing other active
 //!   flags) and stores `{ id, url, title, viewColumn, active, state }`;
-//!   `CloseBrowserTab` removes it, promotes the next tab when the closed tab was
-//!   active, and refuses an unknown id with `InvalidArgument`. Both notify the
-//!   ext host: open sends `ExtHostBrowsers$onDidOpenBrowserTab(dto)` and
+//!   `CloseBrowserTab` removes it, promotes the next tab when the closed tab
+//!   was active, and refuses an unknown id with `InvalidArgument`. Both notify
+//!   the ext host: open sends `ExtHostBrowsers$onDidOpenBrowserTab(dto)` and
 //!   `$onDidChangeActiveBrowserTab(id)`, close sends
 //!   `$onDidCloseBrowserTab(id)` and (when a tab was promoted)
 //!   `$onDidChangeActiveBrowserTab(next)`.
@@ -80,18 +81,18 @@
 //! ## Limits
 //!
 //! - Quick-pick `ActiveItems`/`SelectedItems` are stored as identifiers
-//!   (string/number/`id`/`label`/`handle`) in the DTO snapshot; the emitted
-//!   Sky payload carries the original opaque item values.
+//!   (string/number/`id`/`label`/`handle`) in the DTO snapshot; the emitted Sky
+//!   payload carries the original opaque item values.
 //! - `ValidateInputBox` does not call the extension host's `validateInput`
 //!   callback; it only applies the rule carried on the session. The Sky side
 //!   validates through Cocoon's `quickInput.validate` route.
 //! - Browser tabs and comments have no dedicated hide/dispose Sky channel;
 //!   browser-tab state stays in memory only. Quick-input hide/dispose use the
 //!   dedicated `sky://quickpick/hide` / `sky://input-box/hide` channels, and
-//!   the payload still carries `visible: false` for a listener that only
-//!   knows the show channel. The ext-host browser-tab
-//!   callbacks are fire-and-forget: a failed Vine send is logged and does not
-//!   roll back the tab change, and no CDP session is started by this provider.
+//!   the payload still carries `visible: false` for a listener that only knows
+//!   the show channel. The ext-host browser-tab callbacks are fire-and-forget:
+//!   a failed Vine send is logged and does not roll back the tab change, and no
+//!   CDP session is started by this provider.
 //! - Tab and group records are only populated from the ext-host close/move
 //!   calls (and derived from editors when absent); Sky's workbench tab feed is
 //!   not consumed here.
@@ -130,6 +131,7 @@ fn NowMillis() -> u64 {
 fn UnknownSession(Kind:&str, SessionID:u32) -> Error_Common::Enum {
 	Error_Common::Enum::InvalidArgument {
 		ArgumentName:"SessionID".to_string(),
+
 		Reason:format!("Unknown {} session {}", Kind, SessionID),
 	}
 }
@@ -139,14 +141,16 @@ fn URIText(Value_:&Value) -> Option<String> {
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("fsPath"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.filter(|Text| !Text.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("fsPath"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -221,18 +225,14 @@ fn EditorFromStored(Stored:&Value) -> Option<Window::DTO::TextEditor> {
 
 	let DocumentURI = ParseURI(&Text).ok()?;
 
-	let ViewColumn = Stored
-		.get("viewColumn")
-		.and_then(Value::as_u64)
-		.unwrap_or(1) as u32;
+	let ViewColumn =
+		Stored.get("viewColumn").and_then(Value::as_u64).unwrap_or(1) as u32;
 
 	let IsActive =
 		Stored.get("active").and_then(Value::as_bool).unwrap_or(false);
 
-	let IsVisible = Stored
-		.get("visible")
-		.and_then(Value::as_bool)
-		.unwrap_or(true);
+	let IsVisible =
+		Stored.get("visible").and_then(Value::as_bool).unwrap_or(true);
 
 	let Selections = Stored
 		.get("selections")
@@ -299,58 +299,72 @@ fn StoredEditors(
 
 /// Builds a tab DTO from a stored tab record.
 fn TabFromStored(Key:&str, Stored:&Value) -> Window::DTO::Tab {
-	let Kind = Stored.get("inputKind").and_then(Value::as_u64).unwrap_or(1) as u8;
+	let Kind =
+		Stored.get("inputKind").and_then(Value::as_u64).unwrap_or(1) as u8;
 
 	let InputKind = match Kind {
 		0 => Window::DTO::TabInputKind::UnknownInput,
+
 		1 => Window::DTO::TabInputKind::TextInput,
+
 		2 => Window::DTO::TabInputKind::TextDiffInput,
+
 		3 => Window::DTO::TabInputKind::TextMergeInput,
+
 		4 => Window::DTO::TabInputKind::NotebookInput,
+
 		5 => Window::DTO::TabInputKind::NotebookDiffInput,
+
 		6 => Window::DTO::TabInputKind::CustomEditorInput,
+
 		7 => Window::DTO::TabInputKind::WebviewEditorInput,
+
 		8 => Window::DTO::TabInputKind::TerminalEditorInput,
+
 		9 => Window::DTO::TabInputKind::InteractiveEditorInput,
+
 		10 => Window::DTO::TabInputKind::ChatEditorInput,
+
 		11 => Window::DTO::TabInputKind::MultiDiffInput,
+
 		_ => Window::DTO::TabInputKind::UnknownInput,
 	};
 
-	let Label = TextField(Stored, &["label"]).unwrap_or_else(|| Key.to_string());
+	let Label =
+		TextField(Stored, &["label"]).unwrap_or_else(|| Key.to_string());
 
-	let Input = Stored.get("input").cloned().unwrap_or_else(|| {
-		json!({ "uri": Stored.get("uri").cloned().unwrap_or(Value::Null) })
-	});
+	let Input = Stored.get("input").cloned().unwrap_or_else(
+		|| json!({ "uri": Stored.get("uri").cloned().unwrap_or(Value::Null) }),
+	);
 
 	Window::DTO::Tab {
 		Label,
 
-		IsActive: Stored
+		IsActive:Stored
 			.get("active")
 			.or_else(|| Stored.get("isActive"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsDirty: Stored
+		IsDirty:Stored
 			.get("dirty")
 			.or_else(|| Stored.get("isDirty"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsPinned: Stored
+		IsPinned:Stored
 			.get("pinned")
 			.or_else(|| Stored.get("isPinned"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsPreview: Stored
+		IsPreview:Stored
 			.get("preview")
 			.or_else(|| Stored.get("isPreview"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsGroupActive: Stored
+		IsGroupActive:Stored
 			.get("groupActive")
 			.or_else(|| Stored.get("isGroupActive"))
 			.and_then(Value::as_bool)
@@ -397,7 +411,8 @@ fn TabFromEditor(Editor:&Window::DTO::TextEditor) -> Window::DTO::Tab {
 fn BuildTabGroups(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 	let Editors = &Environment.ApplicationState.Feature.MainThread.Editors;
 
-	let ActiveURI = Environment.ApplicationState.Workspace.GetActiveDocumentURI();
+	let ActiveURI =
+		Environment.ApplicationState.Workspace.GetActiveDocumentURI();
 
 	let EditorList = StoredEditors(Environment, ActiveURI.as_deref());
 
@@ -433,7 +448,8 @@ fn BuildTabGroups(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 		}
 
 		let ViewColumn =
-			Stored.get("viewColumn").and_then(Value::as_u64).unwrap_or(1) as u32;
+			Stored.get("viewColumn").and_then(Value::as_u64).unwrap_or(1)
+				as u32;
 
 		let mut GroupTabs = Vec::new();
 
@@ -444,11 +460,13 @@ fn BuildTabGroups(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 
 					Value::Number(Number) => Number.to_string(),
 
-					Value::Object(Object) => Object
-						.get("id")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("id")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
@@ -459,7 +477,11 @@ fn BuildTabGroups(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 			}
 		}
 
-		Groups.push(Window::DTO::TabGroup { IsActive, ViewColumn, Tabs:GroupTabs });
+		Groups.push(Window::DTO::TabGroup {
+			IsActive,
+			ViewColumn,
+			Tabs:GroupTabs,
+		});
 	}
 
 	if Groups.is_empty() {
@@ -482,24 +504,27 @@ fn BuildTabGroups(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 
 	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsById.is_empty()
 	{
-		let AllTabs:Vec<Window::DTO::Tab> = TabsById.values().cloned().collect();
+		let AllTabs:Vec<Window::DTO::Tab> =
+			TabsById.values().cloned().collect();
 
-		let TargetIndex = Groups.iter().position(|Group| Group.IsActive).unwrap_or(0);
+		let TargetIndex =
+			Groups.iter().position(|Group| Group.IsActive).unwrap_or(0);
 
 		Groups[TargetIndex].Tabs = AllTabs;
 	}
 
-	let ActiveTabGroup = Groups
-		.iter()
-		.find(|Group| Group.IsActive)
-		.cloned()
-		.unwrap_or_else(|| Window::DTO::TabGroup {
-			IsActive:true,
+	let ActiveTabGroup =
+		Groups.iter().find(|Group| Group.IsActive).cloned().unwrap_or_else(
+			|| {
+				Window::DTO::TabGroup {
+					IsActive:true,
 
-			ViewColumn:1,
+					ViewColumn:1,
 
-			Tabs:Vec::new(),
-		});
+					Tabs:Vec::new(),
+				}
+			},
+		);
 
 	Window::DTO::TabGroups { All:Groups, ActiveTabGroup }
 }
@@ -752,7 +777,8 @@ fn ValidateAgainst(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 		.unwrap_or("Invalid value")
 		.to_string();
 
-	let Severity = Object.get("severity").and_then(Value::as_u64).unwrap_or(3) as u8;
+	let Severity =
+		Object.get("severity").and_then(Value::as_u64).unwrap_or(3) as u8;
 
 	let Length = Input.chars().count() as u64;
 
@@ -791,11 +817,8 @@ fn ValidateAgainst(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 fn BrowserTabFromStored(Stored:&Value) -> Option<Window::DTO::BrowserTab> {
 	let ID = Stored.get("id").and_then(Value::as_str)?.to_string();
 
-	let URL = Stored
-		.get("url")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let URL =
+		Stored.get("url").and_then(Value::as_str).unwrap_or("").to_string();
 
 	let Title = Stored
 		.get("title")
@@ -810,25 +833,24 @@ fn BrowserTabFromStored(Stored:&Value) -> Option<Window::DTO::BrowserTab> {
 
 	let Active = Stored.get("active").and_then(Value::as_bool).unwrap_or(false);
 
-	let State = Stored
-		.get("state")
-		.filter(|Value_| !Value_.is_null())
-		.cloned();
+	let State = Stored.get("state").filter(|Value_| !Value_.is_null()).cloned();
 
-	Some(Window::DTO::BrowserTab {
-		ID,
-		URL,
-		Title,
-		ViewColumn,
-		Active,
-		State,
-	})
+	Some(Window::DTO::BrowserTab { ID, URL, Title, ViewColumn, Active, State })
 }
 
 /// Converts a terminal record to the opaque terminal payload shape.
-fn TerminalToValue(Terminal:&crate::ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO) -> Value {
+fn TerminalToValue(
+	Terminal:&crate::ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO,
+) -> Value {
 	json!({
+		"cwd": Terminal
+			.CurrentWorkingDirectory
+			.as_ref()
+			.map(|Path| Path.to_string_lossy().to_string()),
+
 		"id": Terminal.Identifier,
+
+		"isPty": Terminal.IsPTY,
 
 		"name": if Terminal.Title.is_empty() {
 			Terminal.Name.clone()
@@ -839,13 +861,6 @@ fn TerminalToValue(Terminal:&crate::ApplicationState::DTO::TerminalStateDTO::Ter
 		"pid": Terminal.OSProcessIdentifier,
 
 		"shellType": Terminal.ShellType,
-
-		"cwd": Terminal
-			.CurrentWorkingDirectory
-			.as_ref()
-			.map(|Path| Path.to_string_lossy().to_string()),
-
-		"isPty": Terminal.IsPTY,
 	})
 }
 
@@ -860,7 +875,8 @@ impl Window::Trait for MountainEnvironment {
 
 		let Editors = StoredEditors(self, ActiveURI.as_deref());
 
-		if let Some(Active) = Editors.iter().find(|Editor| Editor.IsActive).cloned()
+		if let Some(Active) =
+			Editors.iter().find(|Editor| Editor.IsActive).cloned()
 		{
 			return Ok(Some(Active));
 		}
@@ -943,10 +959,9 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<Window::DTO::TextEditor, Error_Common::Enum> {
 		let URI = DocumentURI.to_string();
 
-		let ViewColumn = Options
-			.get("viewColumn")
-			.and_then(Value::as_u64)
-			.unwrap_or(1) as u32;
+		let ViewColumn =
+			Options.get("viewColumn").and_then(Value::as_u64).unwrap_or(1)
+				as u32;
 
 		let Registry =
 			&self.ApplicationState.Feature.MainThread.Editors.TextEditors;
@@ -1004,13 +1019,10 @@ impl Window::Trait for MountainEnvironment {
 			Record.insert("uri".to_string(), json!(URI));
 		});
 
-		self.ApplicationState
-			.Workspace
-			.SetActiveDocumentURI(Some(URI.clone()));
+		self.ApplicationState.Workspace.SetActiveDocumentURI(Some(URI.clone()));
 
 		let _ = self.ApplicationHandle.emit(
 			SkyEvent::Enum::WindowShowTextDocument.AsStr(),
-
 			json!({ "uri": URI, "viewColumn": ViewColumn }),
 		);
 
@@ -1048,7 +1060,8 @@ impl Window::Trait for MountainEnvironment {
 			}
 		}
 
-		if let Some(Active) = self.ApplicationState.Workspace.GetActiveDocumentURI()
+		if let Some(Active) =
+			self.ApplicationState.Workspace.GetActiveDocumentURI()
 		{
 			if let Ok(DocumentURI) = ParseURI(&Active) {
 				let Editor = Window::DTO::TextEditor {
@@ -1075,7 +1088,9 @@ impl Window::Trait for MountainEnvironment {
 	}
 
 	/// Returns every tab and tab group.
-	async fn GetTabs(&self) -> Result<Window::DTO::TabGroups, Error_Common::Enum> {
+	async fn GetTabs(
+		&self,
+	) -> Result<Window::DTO::TabGroups, Error_Common::Enum> {
 		Ok(BuildTabGroups(self))
 	}
 
@@ -1099,22 +1114,20 @@ impl Window::Trait for MountainEnvironment {
 		})
 	}
 
-	/// Reads the active colour theme from configuration and classifies its kind.
+	/// Reads the active colour theme from configuration and classifies its
+	/// kind.
 	async fn GetActiveColorTheme(
 		&self,
 	) -> Result<Window::DTO::ColorTheme, Error_Common::Enum> {
 		let Configured = self
 			.GetConfigurationValue(
 				Some("workbench.colorTheme".to_string()),
-
 				Overrides::Struct::default(),
 			)
 			.await?;
 
-		let ID = Configured
-			.as_str()
-			.unwrap_or("Default Dark Modern")
-			.to_string();
+		let ID =
+			Configured.as_str().unwrap_or("Default Dark Modern").to_string();
 
 		let Lower = ID.to_lowercase();
 
@@ -1140,10 +1153,12 @@ impl Window::Trait for MountainEnvironment {
 		let Latest = All.keys().copied().max();
 
 		match Latest {
-			Some(ID) => match All.get(&ID) {
-				Some(Terminal) => Ok(Some(TerminalToValue(Terminal))),
+			Some(ID) => {
+				match All.get(&ID) {
+					Some(Terminal) => Ok(Some(TerminalToValue(Terminal))),
 
-				None => Ok(None),
+					None => Ok(None),
+				}
 			},
 
 			None => Ok(None),
@@ -1286,7 +1301,8 @@ impl Window::Trait for MountainEnvironment {
 		Ok(ID)
 	}
 
-	/// Merges `Options` into the quick-pick session and re-emits it when visible.
+	/// Merges `Options` into the quick-pick session and re-emits it when
+	/// visible.
 	async fn UpdateQuickPick(
 		&self,
 
@@ -1318,7 +1334,8 @@ impl Window::Trait for MountainEnvironment {
 		Ok(())
 	}
 
-	/// Merges `Options` into the input-box session and re-emits it when visible.
+	/// Merges `Options` into the input-box session and re-emits it when
+	/// visible.
 	async fn UpdateInputBox(
 		&self,
 
@@ -1467,7 +1484,8 @@ impl Window::Trait for MountainEnvironment {
 			return Err(UnknownSession("input-box", SessionID));
 		};
 
-		let Validator = Current.get("validation").cloned().unwrap_or(Value::Null);
+		let Validator =
+			Current.get("validation").cloned().unwrap_or(Value::Null);
 
 		let Outcome = ValidateAgainst(&Validator, &Input);
 
@@ -1487,10 +1505,7 @@ impl Window::Trait for MountainEnvironment {
 				},
 
 				None => {
-					Object.insert(
-						"validationMessage".to_string(),
-						Value::Null,
-					);
+					Object.insert("validationMessage".to_string(), Value::Null);
 
 					Object.insert("severity".to_string(), Value::Null);
 				},
@@ -1503,15 +1518,21 @@ impl Window::Trait for MountainEnvironment {
 			EmitInputBox(self, SessionID, &Updated, true);
 		}
 
-		Ok(Outcome
-			.map(|(Message, Severity)| json!({ "content": Message, "severity": Severity })))
+		Ok(Outcome.map(
+			|(Message, Severity)| json!({ "content": Message, "severity": Severity }),
+		))
 	}
 
 	/// Shows the quick-pick or input-box session identified by `SessionID`.
-	async fn ShowQuickInput(&self, SessionID:u32) -> Result<(), Error_Common::Enum> {
+	async fn ShowQuickInput(
+		&self,
+
+		SessionID:u32,
+	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		if let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
+		if let Some(Current) =
+			State.QuickPickSessions.Get(&SessionID.to_string())
 		{
 			let mut Updated = Current.clone();
 
@@ -1519,14 +1540,17 @@ impl Window::Trait for MountainEnvironment {
 				Object.insert("visible".to_string(), json!(true));
 			}
 
-			State.QuickPickSessions.Insert(SessionID.to_string(), Updated.clone());
+			State
+				.QuickPickSessions
+				.Insert(SessionID.to_string(), Updated.clone());
 
 			EmitQuickPick(self, SessionID, &Updated, true);
 
 			return Ok(());
 		}
 
-		if let Some(Current) = State.InputBoxSessions.Get(&SessionID.to_string())
+		if let Some(Current) =
+			State.InputBoxSessions.Get(&SessionID.to_string())
 		{
 			let mut Updated = Current.clone();
 
@@ -1534,7 +1558,9 @@ impl Window::Trait for MountainEnvironment {
 				Object.insert("visible".to_string(), json!(true));
 			}
 
-			State.InputBoxSessions.Insert(SessionID.to_string(), Updated.clone());
+			State
+				.InputBoxSessions
+				.Insert(SessionID.to_string(), Updated.clone());
 
 			EmitInputBox(self, SessionID, &Updated, true);
 
@@ -1545,10 +1571,15 @@ impl Window::Trait for MountainEnvironment {
 	}
 
 	/// Hides the quick-pick or input-box session identified by `SessionID`.
-	async fn HideQuickInput(&self, SessionID:u32) -> Result<(), Error_Common::Enum> {
+	async fn HideQuickInput(
+		&self,
+
+		SessionID:u32,
+	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		if let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
+		if let Some(Current) =
+			State.QuickPickSessions.Get(&SessionID.to_string())
 		{
 			let mut Updated = Current.clone();
 
@@ -1556,14 +1587,17 @@ impl Window::Trait for MountainEnvironment {
 				Object.insert("visible".to_string(), json!(false));
 			}
 
-			State.QuickPickSessions.Insert(SessionID.to_string(), Updated.clone());
+			State
+				.QuickPickSessions
+				.Insert(SessionID.to_string(), Updated.clone());
 
 			EmitQuickPickHide(self, SessionID, &Updated, false);
 
 			return Ok(());
 		}
 
-		if let Some(Current) = State.InputBoxSessions.Get(&SessionID.to_string())
+		if let Some(Current) =
+			State.InputBoxSessions.Get(&SessionID.to_string())
 		{
 			let mut Updated = Current.clone();
 
@@ -1571,7 +1605,9 @@ impl Window::Trait for MountainEnvironment {
 				Object.insert("visible".to_string(), json!(false));
 			}
 
-			State.InputBoxSessions.Insert(SessionID.to_string(), Updated.clone());
+			State
+				.InputBoxSessions
+				.Insert(SessionID.to_string(), Updated.clone());
 
 			EmitInputBoxHide(self, SessionID, &Updated, false);
 
@@ -1590,14 +1626,16 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		if let Some(Removed) = State.QuickPickSessions.Remove(&SessionID.to_string())
+		if let Some(Removed) =
+			State.QuickPickSessions.Remove(&SessionID.to_string())
 		{
 			EmitQuickPickHide(self, SessionID, &Removed, true);
 
 			return Ok(());
 		}
 
-		if let Some(Removed) = State.InputBoxSessions.Remove(&SessionID.to_string())
+		if let Some(Removed) =
+			State.InputBoxSessions.Remove(&SessionID.to_string())
 		{
 			EmitInputBoxHide(self, SessionID, &Removed, true);
 		}
@@ -1795,14 +1833,12 @@ impl Window::Trait for MountainEnvironment {
 					Tab.insert("active".to_string(), json!(true));
 				});
 
-				if let Err(Error) =
-					crate::Vine::Client::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"ExtHostBrowsers$onDidChangeActiveBrowserTab"
-							.to_string(),
-						json!({ "browserId": Next.clone() }),
-					)
-					.await
+				if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostBrowsers$onDidChangeActiveBrowserTab".to_string(),
+					json!({ "browserId": Next.clone() }),
+				)
+				.await
 				{
 					crate::dev_log!(
 						"cocoon",
@@ -2106,7 +2142,8 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns the link-presentation rules derived from registered providers.
 	async fn GetLinkPresentationRules(
 		&self,
-	) -> Result<Vec<Window::DTO::LinkPresentationRule>, Error_Common::Enum> {
+	) -> Result<Vec<Window::DTO::LinkPresentationRule>, Error_Common::Enum>
+	{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let mut Rules = Vec::new();
@@ -2136,7 +2173,11 @@ impl Window::Trait for MountainEnvironment {
 				.unwrap_or("")
 				.to_string();
 
-			Rules.push(Window::DTO::LinkPresentationRule { ID, URIPattern, Kind });
+			Rules.push(Window::DTO::LinkPresentationRule {
+				ID,
+				URIPattern,
+				Kind,
+			});
 		}
 
 		Ok(Rules)
@@ -2167,10 +2208,12 @@ impl Window::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Known = State.LinkPresentationProviders.Contains(&ProviderID)
-			|| State.LinkPresentationProviders.Values().iter().any(|Provider| {
-				Provider.get("id").and_then(Value::as_str)
-					== Some(ProviderID.as_str())
-			});
+			|| State.LinkPresentationProviders.Values().iter().any(
+				|Provider| {
+					Provider.get("id").and_then(Value::as_str)
+						== Some(ProviderID.as_str())
+				},
+			);
 
 		if !Known {
 			return Err(Error_Common::Enum::InvalidArgument {
@@ -2253,7 +2296,8 @@ impl Window::Trait for MountainEnvironment {
 		{
 			use tauri::Manager;
 
-			if let Some(Window_) = self.ApplicationHandle.get_webview_window("main")
+			if let Some(Window_) =
+				self.ApplicationHandle.get_webview_window("main")
 			{
 				if let Ok(Handle) = Window_.hwnd() {
 					let Raw = Handle.0 as isize;
@@ -2339,10 +2383,9 @@ impl Window::Trait for MountainEnvironment {
 			.map(str::to_string)
 			.unwrap_or_else(|| ID.clone());
 
-		let Priority = SelectorDTO
-			.get("priority")
-			.and_then(Value::as_i64)
-			.unwrap_or(0) as i32;
+		let Priority =
+			SelectorDTO.get("priority").and_then(Value::as_i64).unwrap_or(0)
+				as i32;
 
 		State.ShareProviders.Insert(
 			ProviderHandle.to_string(),
@@ -2392,7 +2435,8 @@ impl Window::Trait for MountainEnvironment {
 				.unwrap_or_else(|| ID.clone());
 
 			let Priority =
-				Stored.get("priority").and_then(Value::as_i64).unwrap_or(0) as i32;
+				Stored.get("priority").and_then(Value::as_i64).unwrap_or(0)
+					as i32;
 
 			Providers.push(Window::DTO::ShareProvider { ID, Label, Priority });
 		}

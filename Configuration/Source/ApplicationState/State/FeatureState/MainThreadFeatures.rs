@@ -4,20 +4,20 @@
 //!
 //! - `Registry`: mutex-guarded `BTreeMap<String, Value>` with `Insert`, `Get`,
 //!   `Remove`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`, `Update`,
-//!   `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`,
-//!   `Increment`, `Clear` and `Take` operations; every read clones the stored
-//!   value so no lock is held across an effect `.await`.
+//!   `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`, `Increment`,
+//!   `Clear` and `Take` operations; every read clones the stored value so no
+//!   lock is held across an effect `.await`.
 //! - `IdCounter`: relaxed atomic counter with `Next` and `Peek`.
 //! - `State`: aggregates the MainThread feature registries into six groups -
-//!   `Testing`, `Notebooks`, `Chat`, `LanguageModels`, `Editors` and
-//!   `Services` - so the `MainThread*` effect families keep real state instead
-//!   of returning typed defaults.
+//!   `Testing`, `Notebooks`, `Chat`, `LanguageModels`, `Editors` and `Services`
+//!   - so the `MainThread*` effect families keep real state instead of
+//!   returning typed defaults.
 //! - `ServiceState.UriOpeners` is the unified external-URI-opener registry
-//!   keyed by opener id (multiple openers per scheme; entries carry
-//!   `kind: "externalUriOpener"`, `schemes`, `extensionId`, `label`,
-//!   `options`, `priority` and `state: "Registered"`).
-//!   `ServiceState.UriOpenAttempts` holds the latest open attempt per URI
-//!   (`CandidateListed -> CanOpenEvaluated -> Opened` / `OpenFailed`).
+//!   keyed by opener id (multiple openers per scheme; entries carry `kind:
+//!   "externalUriOpener"`, `schemes`, `extensionId`, `label`, `options`,
+//!   `priority` and `state: "Registered"`). `ServiceState.UriOpenAttempts`
+//!   holds the latest open attempt per URI (`CandidateListed ->
+//!   CanOpenEvaluated -> Opened` / `OpenFailed`).
 //! - `MUST` start every id counter at 1 in `Default`.
 //! - Refuses an unknown key: `Get`/`Remove`/`Update` return `None`/`false`
 //!   (mechanism: `Option`/`bool`).
@@ -98,8 +98,7 @@ impl Registry {
 	/// Applies `Change` to the value stored under `Key`; `false` when absent.
 	pub fn Update<F>(&self, Key:&str, Change:F) -> bool
 	where
-		F:FnOnce(&mut Value),
-	{
+		F: FnOnce(&mut Value), {
 		let mut Guard = self.Entries.lock();
 
 		match Guard.get_mut(Key) {
@@ -117,8 +116,7 @@ impl Registry {
 	/// or non-object entry to an empty object first; `false` when absent.
 	pub fn UpdateEntry<F>(&self, Key:&str, Change:F) -> bool
 	where
-		F:FnOnce(&mut serde_json::Map<String, Value>),
-	{
+		F: FnOnce(&mut serde_json::Map<String, Value>), {
 		let mut Guard = self.Entries.lock();
 
 		match Guard.get_mut(Key) {
@@ -179,9 +177,8 @@ impl Registry {
 	pub fn Append(&self, Key:impl Into<String>, Item:Value) {
 		let mut Guard = self.Entries.lock();
 
-		let Slot = Guard
-			.entry(Key.into())
-			.or_insert_with(|| Value::Array(Vec::new()));
+		let Slot =
+			Guard.entry(Key.into()).or_insert_with(|| Value::Array(Vec::new()));
 
 		if !Slot.is_array() {
 			*Slot = Value::Array(Vec::new());
@@ -351,10 +348,8 @@ impl TestingState {
 			.filter_map(|Key| {
 				let Run = self.Runs.Get(&Key)?;
 
-				let Status = Run
-					.get("status")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Status =
+					Run.get("status").and_then(Value::as_str).unwrap_or("");
 
 				let Done = Run.get("finishedAt").is_some()
 					|| matches!(
@@ -755,7 +750,8 @@ pub struct EditorState {
 	/// Decoration type key -> options.
 	pub DecorationTypes:Registry,
 
-	/// Text-editor id -> `{ id, uri, visible, viewColumn, options, selections, reveal }`.
+	/// Text-editor id -> `{ id, uri, visible, viewColumn, options, selections,
+	/// reveal }`.
 	pub TextEditors:Registry,
 
 	/// Text-editor id -> diff information.

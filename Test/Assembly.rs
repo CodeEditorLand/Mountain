@@ -50,4 +50,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use LibraryMountain as Mountain;
+
 Compositional::Element_Assembly_Test!(Mountain, "Mountain");

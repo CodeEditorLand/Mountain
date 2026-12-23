@@ -17,18 +17,16 @@
 //!   the provider handle and sidecar in
 //!   `ApplicationState.Feature.Webviews.{ViewProviders,Serializers}` (view
 //!   providers and serializers also store their options) and emit
-//!   `sky://webview/registerView` /
-//!   `sky://webview/registerSerializer` with the view id or view type,
-//!   provider handle and sidecar (plus `options` for both); a zero
-//!   `ProviderHandle` is replaced by a freshly minted handle. An empty view id
-//!   or view type is refused with `InvalidArgument` and an emit failure
-//!   propagates as `IPCError`.
+//!   `sky://webview/registerView` / `sky://webview/registerSerializer` with the
+//!   view id or view type, provider handle and sidecar (plus `options` for
+//!   both); a zero `ProviderHandle` is replaced by a freshly minted handle. An
+//!   empty view id or view type is refused with `InvalidArgument` and an emit
+//!   failure propagates as `IPCError`.
 //! - `UnregisterWebviewViewProvider` removes the view provider from
-//!   `Feature.Webviews.ViewProviders` and emits
-//!   `sky://webview/unregisterView` with the view id and the removed provider
-//!   handle as `handle`/`providerHandle` (`null` when no registration was
-//!   recorded); an unknown view id is still emitted so the shell can drop a
-//!   stale resolver.
+//!   `Feature.Webviews.ViewProviders` and emits `sky://webview/unregisterView`
+//!   with the view id and the removed provider handle as
+//!   `handle`/`providerHandle` (`null` when no registration was recorded); an
+//!   unknown view id is still emitted so the shell can drop a stale resolver.
 //! - Registration events also carry `known` (whether a previous registration
 //!   was replaced) and `previousHandle`; an unregister of an unknown id emits
 //!   `known: false` instead of failing. `UnregisterWebviewPanelSerializer`
@@ -39,9 +37,9 @@
 //!   an explicit cluster; `GetWebviewRuntime`/`GetWebviewClusters` report the
 //!   runtime state and grouping.
 //! - `RegisterWebviewCustomProtocol`/`UnregisterWebviewCustomProtocol` update
-//!   the panel's navigation allow-list; `Lifecycle` installs an
-//!   `on_navigation` policy that allows loopback `http`/`https`, the Tauri
-//!   schemes and registered custom schemes only.
+//!   the panel's navigation allow-list; `Lifecycle` installs an `on_navigation`
+//!   policy that allows loopback `http`/`https`, the Tauri schemes and
+//!   registered custom schemes only.
 //! - `MigrateWebviewSession` moves a panel's last HTML and runtime state from
 //!   an old handle to an existing new handle.
 //! - `MUST NOT` implement panel/HTML/messaging behaviour in this file; the
@@ -50,9 +48,8 @@
 //!
 //! ## Limits
 //!
-//! - Panel validation, state, caching, theming and events live in the
-//!   children; this file owns registration state/events and the runtime
-//!   feature surface.
+//! - Panel validation, state, caching, theming and events live in the children;
+//!   this file owns registration state/events and the runtime feature surface.
 //! - View-provider and serializer registrations are process-local and are not
 //!   persisted; a restart loses them until the extension host re-registers.
 //!   Unregistering an unknown view id is an idempotent emit, not an error.
@@ -60,20 +57,19 @@
 //!   registers URI-scheme handlers on the app `Builder` before windows exist,
 //!   so a panel cannot install a runtime protocol handler here.
 //! - Screenshot/thumbnail capture and its options are explicitly not
-//!   implemented: Tauri 2.13's `WebviewWindow` exposes no screenshot API, so
-//!   no screenshot option is accepted and `GetWebviewRuntime` reports
+//!   implemented: Tauri 2.13's `WebviewWindow` exposes no screenshot API, so no
+//!   screenshot option is accepted and `GetWebviewRuntime` reports
 //!   activity/visibility counters instead of CPU, memory or pixels.
 //! - Offline mode is a provider state plus content-script event; it does not
 //!   intercept network requests.
-//! - Session migration copies state between handles that already exist; it
-//!   does not recreate a disposed panel or serialize state across restarts.
+//! - Session migration copies state between handles that already exist; it does
+//!   not recreate a disposed panel or serialize state across restarts.
 //! - Serializer options are stored as the opaque ext-host `options` value
 //!   (`WebviewProviderRegistration.Options`) and emitted on
 //!   `sky://webview/registerSerializer` as `options`; they are not validated,
 //!   interpreted or persisted across restarts (the registration record is
 //!   process-local). The ext-host `$registerSerializer(viewType, options)`
-//!   request forwards `options` through the Common trait's `Options`
-//!   parameter.
+//!   request forwards `options` through the Common trait's `Options` parameter.
 //! - The private `WebviewMessageContext` declared here is not used by the trait
 //!   impl; `Messaging.rs` declares its own.
 //! - `PostMessageToWebview` normalizes a `{ message, buffers | transfer |
@@ -255,17 +251,14 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.GetSerializer(&ViewType)
 			.map(|Registration| Registration.Handle);
 
-		self.ApplicationState
-			.Feature
-			.Webviews
-			.RegisterSerializer(
-				ViewType.clone(),
-				WebviewProviderRegistration {
-					Handle:EffectiveHandle,
-					Options:Options.clone(),
-					Sidecar:SideCarIdentifier.clone(),
-				},
-			);
+		self.ApplicationState.Feature.Webviews.RegisterSerializer(
+			ViewType.clone(),
+			WebviewProviderRegistration {
+				Handle:EffectiveHandle,
+				Options:Options.clone(),
+				Sidecar:SideCarIdentifier.clone(),
+			},
+		);
 
 		self.ApplicationHandle
 			.emit::<Value>(
@@ -279,11 +272,13 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					"viewType": ViewType,
 				}),
 			)
-			.map_err(|Error| Error_Common::Enum::IPCError {
-				Description:format!(
-					"Failed to emit webview serializer registration: {}",
-					Error
-				),
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit webview serializer registration: {}",
+						Error
+					),
+				}
 			})
 	}
 
@@ -321,17 +316,14 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.GetViewProvider(&ViewID)
 			.map(|Registration| Registration.Handle);
 
-		self.ApplicationState
-			.Feature
-			.Webviews
-			.RegisterViewProvider(
-				ViewID.clone(),
-				WebviewProviderRegistration {
-					Handle:EffectiveHandle,
-					Options:Options.clone(),
-					Sidecar:SideCarIdentifier.clone(),
-				},
-			);
+		self.ApplicationState.Feature.Webviews.RegisterViewProvider(
+			ViewID.clone(),
+			WebviewProviderRegistration {
+				Handle:EffectiveHandle,
+				Options:Options.clone(),
+				Sidecar:SideCarIdentifier.clone(),
+			},
+		);
 
 		self.ApplicationHandle
 			.emit::<Value>(
@@ -347,11 +339,13 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					"viewType": ViewID,
 				}),
 			)
-			.map_err(|Error| Error_Common::Enum::IPCError {
-				Description:format!(
-					"Failed to emit webview view registration: {}",
-					Error
-				),
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit webview view registration: {}",
+						Error
+					),
+				}
 			})
 	}
 
@@ -391,11 +385,13 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					"viewId": ViewID,
 				}),
 			)
-			.map_err(|Error| Error_Common::Enum::IPCError {
-				Description:format!(
-					"Failed to emit webview view unregistration: {}",
-					Error
-				),
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit webview view unregistration: {}",
+						Error
+					),
+				}
 			})
 	}
 
@@ -435,11 +431,13 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					"viewType": ViewType,
 				}),
 			)
-			.map_err(|Error| Error_Common::Enum::IPCError {
-				Description:format!(
-					"Failed to emit webview serializer unregistration: {}",
-					Error
-				),
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit webview serializer unregistration: {}",
+						Error
+					),
+				}
 			})
 	}
 
@@ -451,22 +449,15 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		Paused:bool,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&Handle)
-		{
+		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
 		let Now = Runtime::NowMilliseconds();
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.UpdateRuntime(&Handle, |State| {
+		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
+			&Handle,
+			|State| {
 				State.Paused = Paused;
 
 				State.Performance.LastActivityAtMs = Now;
@@ -477,17 +468,17 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					State.Performance.PausedDurationMs = State
 						.Performance
 						.PausedDurationMs
-						.saturating_add(
-							Now.saturating_sub(
-								State.Performance.PauseStartedAtMs,
-							),
-						);
+						.saturating_add(Now.saturating_sub(
+							State.Performance.PauseStartedAtMs,
+						));
 
 					State.Performance.PauseStartedAtMs = 0;
 				}
-			});
+			},
+		);
 
-		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle) {
+		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
+		{
 			let Script = if Paused {
 				Runtime::PauseScript()
 			} else {
@@ -515,38 +506,31 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		Offline:bool,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&Handle)
-		{
+		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
 		let Now = Runtime::NowMilliseconds();
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.UpdateRuntime(&Handle, |State| {
+		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
+			&Handle,
+			|State| {
 				State.Offline = Offline;
 
 				State.Performance.LastActivityAtMs = Now;
-			});
+			},
+		);
 
-		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle) {
-			Window
-				.eval(Runtime::OfflineScript(Offline))
-				.map_err(|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
-						Reason:format!(
-							"Failed to evaluate offline script: {}",
-							Error
-						),
-					}
-				})?;
+		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
+		{
+			Window.eval(Runtime::OfflineScript(Offline)).map_err(|Error| {
+				Error_Common::Enum::UserInterfaceInteraction {
+					Reason:format!(
+						"Failed to evaluate offline script: {}",
+						Error
+					),
+				}
+			})?;
 		}
 
 		Ok(())
@@ -560,12 +544,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		Cluster:Option<String>,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&Handle)
-		{
+		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
@@ -579,13 +558,12 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			}
 		}
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.UpdateRuntime(&Handle, |State| {
+		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
+			&Handle,
+			|State| {
 				State.Cluster = Cluster;
-			});
+			},
+		);
 
 		Ok(())
 	}
@@ -600,12 +578,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&Handle)
-		{
+		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
@@ -622,15 +595,14 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		let _ = Options;
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.UpdateRuntime(&Handle, |State| {
+		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
+			&Handle,
+			|State| {
 				if !State.CustomProtocols.iter().any(|Each| Each == &Scheme) {
 					State.CustomProtocols.push(Scheme);
 				}
-			});
+			},
+		);
 
 		Ok(())
 	}
@@ -643,22 +615,16 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		Scheme:String,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&Handle)
-		{
+		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.UpdateRuntime(&Handle, |State| {
+		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
+			&Handle,
+			|State| {
 				State.CustomProtocols.retain(|Each| Each != &Scheme);
-			});
+			},
+		);
 
 		Ok(())
 	}
@@ -669,12 +635,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		Handle:String,
 	) -> Result<Value, Error_Common::Enum> {
-		match self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.GetRuntime(&Handle)
-		{
+		match self.ApplicationState.Feature.Webviews.GetRuntime(&Handle) {
 			Some(State) => Ok(Runtime::RuntimeSnapshot(&State)),
 
 			None => Err(Error_Common::Enum::WebviewNotFound { Handle }),
@@ -688,9 +649,10 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		let mut Object = serde_json::Map::new();
 
 		for (Cluster, Handles) in Clusters {
-			Object.insert(Cluster, Value::Array(
-				Handles.into_iter().map(Value::String).collect(),
-			));
+			Object.insert(
+				Cluster,
+				Value::Array(Handles.into_iter().map(Value::String).collect()),
+			);
 		}
 
 		Ok(Value::Object(Object))
@@ -704,37 +666,23 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		ToHandle:String,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&FromHandle)
-		{
+		if !self.ApplicationState.Feature.Webviews.Contains(&FromHandle) {
 			return Err(Error_Common::Enum::WebviewNotFound {
 				Handle:FromHandle,
 			});
 		}
 
-		if !self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.Contains(&ToHandle)
-		{
-			return Err(Error_Common::Enum::WebviewNotFound { Handle:ToHandle });
+		if !self.ApplicationState.Feature.Webviews.Contains(&ToHandle) {
+			return Err(Error_Common::Enum::WebviewNotFound {
+				Handle:ToHandle,
+			});
 		}
 
-		if let Some(HTML) = self
-			.ApplicationState
-			.Feature
-			.Webviews
-			.GetHTML(&FromHandle)
+		if let Some(HTML) =
+			self.ApplicationState.Feature.Webviews.GetHTML(&FromHandle)
 		{
-			let _ = self
-				.ApplicationState
-				.Feature
-				.Webviews
-				.SetHTML(&ToHandle, HTML);
+			let _ =
+				self.ApplicationState.Feature.Webviews.SetHTML(&ToHandle, HTML);
 		}
 
 		if self

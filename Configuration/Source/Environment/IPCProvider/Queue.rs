@@ -6,8 +6,8 @@
 //!   `(Method, Parameters)` pair for a sidecar, dropping the oldest entry past
 //!   64 per sidecar, and starts one flusher task per sidecar.
 //! - `EnqueueBatch(<SideCarIdentifier>, <Notifications>) -> usize`: parks an
-//!   ordered batch under one admission, dropping the oldest entries past 64
-//!   per sidecar, and starts one flusher task per sidecar.
+//!   ordered batch under one admission, dropping the oldest entries past 64 per
+//!   sidecar, and starts one flusher task per sidecar.
 //! - `MUST` await `Vine::Client::WaitForClientConnection` with a 10 s budget
 //!   and then send every queued notification in order via
 //!   `Vine::Client::SendNotification`.

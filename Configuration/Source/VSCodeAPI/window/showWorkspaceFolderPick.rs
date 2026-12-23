@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/window/showWorkspaceFolderPick`.
 //! - `SURFACE`: `VSCodeAPI/window/showWorkspaceFolderPick`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the Command:PickWorkspaceFolder instruction with the options argument.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   Command:PickWorkspaceFolder instruction with the options argument.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -50,11 +51,12 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 	let Options = match &Parsed {
 		Value::Array(Items) => Items.first().cloned().unwrap_or(Value::Null),
 
-		Value::Object(Map) => Map
-			.get("options")
-			.cloned()
-			.or_else(|| Map.get("0").cloned())
-			.unwrap_or(Value::Null),
+		Value::Object(Map) => {
+			Map.get("options")
+				.cloned()
+				.or_else(|| Map.get("0").cloned())
+				.unwrap_or(Value::Null)
+		},
 
 		_ => Value::Null,
 	};

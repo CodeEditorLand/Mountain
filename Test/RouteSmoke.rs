@@ -564,9 +564,9 @@ fn Embedded_Minimal_Smoke_R30_R31() {
 	// R30/R31 load the workbench through the Tauri asset protocol; the base
 	// `tauri.conf.json` keeps `frontendDist` null because Maintain supplies the
 	// per-host value through `TauriConfigOverride` (`../Sky/Target` for the
-	// Tauri/Tauri-Embed hosts; a URL for Tauri-Server). Maintain does not select
-	// `tauri.conf.prod.json`; it remains a legacy config and must still declare
-	// the embedded Sky Target path for any external consumer.
+	// Tauri/Tauri-Embed hosts; a URL for Tauri-Server). Maintain does not
+	// select `tauri.conf.prod.json`; it remains a legacy config and must still
+	// declare the embedded Sky Target path for any external consumer.
 	// Tauri configs are JSON5: strip `//` comment lines before parsing.
 	let Parse_Config = |Text:&str| -> serde_json::Value {
 		let Stripped:String = Text

@@ -5,20 +5,19 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<ReadFileResponse>, Status>`:
 //!   reads the request URI path with `tokio::fs::read` and returns its bytes
 //!   with `encoding: "utf-8"`.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::ReadFile`; an unregistered scheme is refused
-//!   with `Status::invalid_argument` naming the scheme (mechanism:
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::ReadFile`; an unregistered scheme is refused with
+//!   `Status::invalid_argument` naming the scheme (mechanism:
 //!   `Registry::SchemeOf` + `match`).
 //! - `MUST` tag every response `utf-8` regardless of content.
 //! - Refuses an absent, empty or pathless URI with `Status::invalid_argument`
@@ -52,19 +51,21 @@ pub async fn Fn(
 
 	Request:ReadFileRequest,
 ) -> Result<Response<ReadFileResponse>, Status> {
-	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+	let RawUri =
+		Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
 	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
-		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
-			Status::invalid_argument(format!("read_file: {}", Message))
-		})?;
+		let Registration =
+			Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+				Status::invalid_argument(format!("read_file: {}", Message))
+			})?;
 
-		let Content = Bridge::ReadFile(
-			&Registration,
-			Registry::Components(RawUri),
-		)
-		.await
-		.map_err(|Message| Status::internal(format!("read_file: {}", Message)))?;
+		let Content =
+			Bridge::ReadFile(&Registration, Registry::Components(RawUri))
+				.await
+				.map_err(|Message| {
+					Status::internal(format!("read_file: {}", Message))
+				})?;
 
 		return Ok(Response::new(ReadFileResponse {
 			content:Content,

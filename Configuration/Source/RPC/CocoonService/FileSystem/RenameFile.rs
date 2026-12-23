@@ -5,11 +5,10 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
@@ -18,9 +17,9 @@
 //!   when missing, and renames with `tokio::fs::rename`.
 //! - Same-scheme non-`file` URIs are forwarded to the extension-host provider
 //!   through `Bridge::Rename`; an unregistered scheme is refused with
-//!   `Status::invalid_argument` naming the scheme, and a cross-scheme rename
-//!   is refused with `Status::invalid_argument` (mechanism:
-//!   `Registry::SchemeOf` + `match`).
+//!   `Status::invalid_argument` naming the scheme, and a cross-scheme rename is
+//!   refused with `Status::invalid_argument` (mechanism: `Registry::SchemeOf` +
+//!   `match`).
 //! - `MUST` create non-empty target parent directories before renaming.
 //! - Refuses an absent, empty or pathless source/target URI with
 //!   `Status::invalid_argument` (mechanism: `URIToPath` + `ok_or_else`).
@@ -52,17 +51,11 @@ pub async fn Fn(
 
 	Request:RenameFileRequest,
 ) -> Result<Response<Empty>, Status> {
-	let SourceUri = Request
-		.source
-		.as_ref()
-		.map(|Uri| Uri.value.as_str())
-		.unwrap_or("");
+	let SourceUri =
+		Request.source.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
-	let TargetUri = Request
-		.target
-		.as_ref()
-		.map(|Uri| Uri.value.as_str())
-		.unwrap_or("");
+	let TargetUri =
+		Request.target.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
 	let SourceScheme = Registry::SchemeOf(SourceUri);
 

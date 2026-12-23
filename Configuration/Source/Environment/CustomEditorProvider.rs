@@ -3,18 +3,18 @@
 //! ## Contract
 //!
 //! - `CustomEditor::Trait` for `MountainEnvironment`: maintains a
-//!   process-global `ViewType -> SidecarID` provider registry and a
-//!   `ViewType -> Options` provider-options registry;
-//!   `RegisterCustomEditorProvider` validates a non-empty `ViewType`, reads
-//!   `sidecarId` from options (default `cocoon-main`) and records
-//!   `ProviderRegistered`; `UnregisterCustomEditorProvider` removes the entry
-//!   and disposes every document registered for the view type.
+//!   process-global `ViewType -> SidecarID` provider registry and a `ViewType
+//!   -> Options` provider-options registry; `RegisterCustomEditorProvider`
+//!   validates a non-empty `ViewType`, reads `sidecarId` from options (default
+//!   `cocoon-main`) and records `ProviderRegistered`;
+//!   `UnregisterCustomEditorProvider` removes the entry and disposes every
+//!   document registered for the view type.
 //! - One `CustomEditorDocumentState` per `(ViewType, Resource)` is kept in a
 //!   process-global registry and mirrored into
 //!   `ApplicationState.Feature.Markers.ActiveCustomDocuments` as a
 //!   `CustomDocumentStateDTO`. The state machine is
-//!   `ProviderRegistered(ViewType)` -> `ResourceOpened` ->
-//!   `Resolved(Handle, InitData, Position)` -> `Edited` -> `Saved` ->
+//!   `ProviderRegistered(ViewType)` -> `ResourceOpened` -> `Resolved(Handle,
+//!   InitData, Position)` -> `Edited` -> `Saved` ->
 //!   `Reverted`/`Undone`/`Redone` -> `Disposed`.
 //! - `NoteCustomEditorEdit`, `NoteCustomEditorContentChange`,
 //!   `NoteCustomEditorOutline` and `NoteCustomEditorSelection` (called by
@@ -26,11 +26,11 @@
 //!   edits/content changes/reverts/undo/redo/outline and
 //!   `sky://customEditor/saved` for saves. Disposal emits
 //!   `sky://webview/dispose` for a live handle and removes the mirrored DTO.
-//! - `ResolveCustomEditor` / `ResolveCustomEditorDetailed` require a
-//!   registered provider and a non-empty handle, route to the registered
-//!   sidecar, and mark the document `Resolved` with a live webview panel;
-//!   `OnSaveCustomDocument` proxies `ExtHostCustomEditors$onSave` (30 s), marks
-//!   the document `Saved` and emits `sky://customEditor/saved`.
+//! - `ResolveCustomEditor` / `ResolveCustomEditorDetailed` require a registered
+//!   provider and a non-empty handle, route to the registered sidecar, and mark
+//!   the document `Resolved` with a live webview panel; `OnSaveCustomDocument`
+//!   proxies `ExtHostCustomEditors$onSave` (30 s), marks the document `Saved`
+//!   and emits `sky://customEditor/saved`.
 //! - `CreateCustomEditorDocument`, `SaveCustomEditorDocumentAs`,
 //!   `UndoCustomEditor`, `RedoCustomEditor`, `RevertCustomEditor`,
 //!   `ResolveCustomEditorOutline`, `ResolveCustomEditorInlineDiff`,
@@ -68,20 +68,18 @@
 //!   on `sky://editor/apply-text-edits`; there is no dedicated Sky outline UI.
 //! - Reverse requests resolve the owning sidecar through
 //!   `LookupSidecarForViewType` when the method receives a `ViewType`, and
-//!   through `LookupSidecarForHandle` for handle-only navigation methods;
-//!   both fall back to `cocoon-main` when the view type/handle is unknown.
+//!   through `LookupSidecarForHandle` for handle-only navigation methods; both
+//!   fall back to `cocoon-main` when the view type/handle is unknown.
 //! - `ResolveCustomEditorOutline`, `ResolveCustomTextEditorNavigation`,
 //!   `DisposeCustomTextEditorNavigation`, `RevealCustomTextEditorRange`,
-//!   `CaptureCustomTextEditorViewState`,
-//!   `RestoreCustomTextEditorViewState`,
-//!   `ReleaseCustomTextEditorViewState` and
-//!   `RevealCustomEditorOutlineSymbol` are exposed helpers with no
-//!   Sky/workbench caller yet (the workbench custom-editor navigation surface
-//!   is a proposed API): Mountain can send the outline/navigation/reveal
-//!   requests to the ext host, but no Sky UI flow consumes the returned
-//!   outline or navigation controller or paints the navigation state. The
-//!   custom-editor outline and selection snapshots are still mirrored on
-//!   `sky://editor/apply-text-edits`.
+//!   `CaptureCustomTextEditorViewState`, `RestoreCustomTextEditorViewState`,
+//!   `ReleaseCustomTextEditorViewState` and `RevealCustomEditorOutlineSymbol`
+//!   are exposed helpers with no Sky/workbench caller yet (the workbench
+//!   custom-editor navigation surface is a proposed API): Mountain can send the
+//!   outline/navigation/reveal requests to the ext host, but no Sky UI flow
+//!   consumes the returned outline or navigation controller or paints the
+//!   navigation state. The custom-editor outline and selection snapshots are
+//!   still mirrored on `sky://editor/apply-text-edits`.
 //!
 //! Cohesive mechanism: the provider registries, the document state registry,
 //! `NoteCustomEditor*`, the reverse helpers and the `CustomEditor::Trait` impl
@@ -135,12 +133,10 @@ pub fn LookupSidecarForViewType(ViewType:&str) -> String {
 /// or `"cocoon-main"` when no document currently holds that handle.
 pub fn LookupSidecarForHandle(Handle:&str) -> String {
 	WithDocuments(|Documents| {
-		Documents
-			.range_cloned::<String, _>(..)
-			.find_map(|(_, State)| {
-				(State.Handle.as_deref() == Some(Handle))
-					.then(|| State.Sidecar.clone())
-			})
+		Documents.range_cloned::<String, _>(..).find_map(|(_, State)| {
+			(State.Handle.as_deref() == Some(Handle))
+				.then(|| State.Sidecar.clone())
+		})
 	})
 	.unwrap_or_else(|| "cocoon-main".to_string())
 }
@@ -168,8 +164,11 @@ async fn ProxyCustomEditor(
 
 	M!(ipc.SendRequestToSideCar(
 		Sidecar.to_string(),
+
 		method,
+
 		params,
+
 		timeout_ms,
 	)
 	.await
@@ -181,18 +180,25 @@ async fn ProxyCustomEditor(
 pub enum CustomEditorPhase {
 	/// A provider is registered and a document was opened for it.
 	ResourceOpened,
+
 	/// The webview panel handle and init data were resolved.
 	Resolved,
+
 	/// The extension reported an edit or content change.
 	Edited,
+
 	/// The document was saved (or saved as) through the provider.
 	Saved,
+
 	/// The document was reverted through the provider.
 	Reverted,
+
 	/// An edit was undone.
 	Undone,
+
 	/// An edit was redone.
 	Redone,
+
 	/// The document or its provider was disposed.
 	Disposed,
 }
@@ -202,12 +208,19 @@ impl CustomEditorPhase {
 	pub fn AsStr(&self) -> &'static str {
 		match self {
 			Self::ResourceOpened => "ResourceOpened",
+
 			Self::Resolved => "Resolved",
+
 			Self::Edited => "Edited",
+
 			Self::Saved => "Saved",
+
 			Self::Reverted => "Reverted",
+
 			Self::Undone => "Undone",
+
 			Self::Redone => "Redone",
+
 			Self::Disposed => "Disposed",
 		}
 	}
@@ -316,13 +329,12 @@ impl MountainEnvironment {
 		.await
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
 
-		let Editable = Result
-			.get("editable")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let Editable =
+			Result.get("editable").and_then(Value::as_bool).unwrap_or(false);
 
-		let State =
-			NoteCustomEditorDocumentOpened(&ViewType, &Resource, &Sidecar, Editable);
+		let State = NoteCustomEditorDocumentOpened(
+			&ViewType, &Resource, &Sidecar, Editable,
+		);
 
 		self.MirrorCustomEditorDocument(&State);
 
@@ -408,19 +420,18 @@ impl MountainEnvironment {
 			&run_time,
 			&Sidecar,
 			"onSave",
-			json!([
-				json!({ "external": Resource }),
-				ViewType.clone(),
-				0
-			]),
+			json!([json!({ "external": Resource }), ViewType.clone(), 0]),
 			30_000,
 		)
 		.await
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
 
-		if let Some(State) =
-			NoteCustomEditorSaved(&self.ApplicationHandle, &ViewType, &Resource, None)
-		{
+		if let Some(State) = NoteCustomEditorSaved(
+			&self.ApplicationHandle,
+			&ViewType,
+			&Resource,
+			None,
+		) {
 			self.MirrorCustomEditorDocument(&State);
 		}
 
@@ -599,19 +610,17 @@ impl MountainEnvironment {
 			&run_time,
 			&Sidecar,
 			"revert",
-			json!([
-				json!({ "external": Resource }),
-				ViewType.clone(),
-				0
-			]),
+			json!([json!({ "external": Resource }), ViewType.clone(), 0]),
 			30_000,
 		)
 		.await
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
 
-		if let Some(State) =
-			NoteCustomEditorReverted(&self.ApplicationHandle, &ViewType, &Resource)
-		{
+		if let Some(State) = NoteCustomEditorReverted(
+			&self.ApplicationHandle,
+			&ViewType,
+			&Resource,
+		) {
 			self.MirrorCustomEditorDocument(&State);
 		}
 
@@ -640,12 +649,7 @@ impl MountainEnvironment {
 			&run_time,
 			&Sidecar,
 			"resolveCustomEditorOutline",
-			json!([
-				Handle,
-				ViewType,
-				json!({ "external": Resource }),
-				0
-			]),
+			json!([Handle, ViewType, json!({ "external": Resource }), 0]),
 			30_000,
 		)
 		.await
@@ -675,12 +679,7 @@ impl MountainEnvironment {
 			&run_time,
 			&Sidecar,
 			"resolveCustomTextEditorNavigation",
-			json!([
-				Handle,
-				ViewType,
-				json!({ "external": Resource }),
-				0
-			]),
+			json!([Handle, ViewType, json!({ "external": Resource }), 0]),
 			30_000,
 		)
 		.await
@@ -706,12 +705,10 @@ impl MountainEnvironment {
 		IPCProvider
 			.SendNotificationToSideCar(
 				LookupSidecarForHandle(&Handle),
-
 				format!(
 					"{}$disposeCustomTextEditorNavigation",
 					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 				),
-
 				json!([Handle]),
 			)
 			.await?;
@@ -833,12 +830,10 @@ impl MountainEnvironment {
 		IPCProvider
 			.SendNotificationToSideCar(
 				LookupSidecarForHandle(&Handle),
-
 				format!(
 					"{}$releaseCustomTextEditorViewState",
 					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 				),
-
 				json!([Handle, StateID]),
 			)
 			.await?;
@@ -880,7 +875,8 @@ impl MountainEnvironment {
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })
 	}
 
-	/// Resolves an inline custom-editor diff through `$resolveCustomEditorInlineDiff`.
+	/// Resolves an inline custom-editor diff through
+	/// `$resolveCustomEditorInlineDiff`.
 	pub async fn ResolveCustomEditorInlineDiff(
 		&self,
 
@@ -1006,16 +1002,15 @@ impl MountainEnvironment {
 					"{}$disposeCustomDocument",
 					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 				),
-				json!([
-					json!({ "external": Resource }),
-					ViewType.clone()
-				]),
+				json!([json!({ "external": Resource }), ViewType.clone()]),
 			)
 			.await?;
 
-		if let Some(State) =
-			NoteCustomEditorDisposed(&self.ApplicationHandle, &ViewType, &Resource)
-		{
+		if let Some(State) = NoteCustomEditorDisposed(
+			&self.ApplicationHandle,
+			&ViewType,
+			&Resource,
+		) {
 			self.RemoveCustomEditorDocumentMirror(&ViewType, &Resource);
 
 			let _ = State;
@@ -1090,8 +1085,10 @@ impl MountainEnvironment {
 pub struct CustomEditorEdit {
 	/// Ext-host edit id (`entry.addEdit`).
 	pub EditID:u32,
+
 	/// Optional edit label from the extension.
 	pub Label:String,
+
 	/// Millisecond timestamp when Mountain observed the edit.
 	pub At:u64,
 }
@@ -1101,34 +1098,49 @@ pub struct CustomEditorEdit {
 pub struct CustomEditorDocumentState {
 	/// Registered view type that owns the document.
 	pub ViewType:String,
+
 	/// Canonical resource URI string.
 	pub Resource:String,
+
 	/// Sidecar identifier that owns the provider.
 	pub Sidecar:String,
+
 	/// Live webview panel handle once resolved.
 	pub Handle:Option<String>,
+
 	/// Vanilla custom-editor init data from the last resolve.
 	pub InitData:Value,
+
 	/// Editor-group position from the last resolve.
 	pub Position:u32,
+
 	/// Current state-machine phase.
 	pub Phase:CustomEditorPhase,
+
 	/// Whether the document has unsaved edits.
 	pub Dirty:bool,
+
 	/// Whether the provider supports editing (`{ editable }`).
 	pub IsEditable:bool,
+
 	/// Whether the resolved webview panel is still live.
 	pub WebviewLive:bool,
+
 	/// Optional backup identifier from the open request.
 	pub BackupIdentifier:Option<String>,
+
 	/// Recorded edit ids/labels in document order.
 	pub Edits:Vec<CustomEditorEdit>,
+
 	/// Current edit cursor (`-1` when no edit is applied).
 	pub CurrentEditIndex:i64,
+
 	/// Edit cursor at the last save (`-1` before any save).
 	pub SavePoint:i64,
+
 	/// Last outline snapshot from `$onDidChangeCustomEditorOutline`.
 	pub Outline:Option<Value>,
+
 	/// Last selection snapshot from `$onDidChangeCustomTextEditorSelection`.
 	pub Selection:Option<Value>,
 }
@@ -1171,8 +1183,8 @@ static CustomEditorProviderOptions:OnceLock<Mutex<BBTreeMap<String, Value>>> =
 	OnceLock::new();
 
 /// Returns the document state registry, initializing it on first use.
-fn DocumentRegistry() -> &'static Mutex<BBTreeMap<String, CustomEditorDocumentState>>
-{
+fn DocumentRegistry()
+-> &'static Mutex<BBTreeMap<String, CustomEditorDocumentState>> {
 	CustomEditorDocuments.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
@@ -1193,7 +1205,9 @@ fn WithDocuments<R>(
 }
 
 /// Runs `F` with the provider-options registry locked.
-fn WithProviderOptions<R>(F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R) -> R {
+fn WithProviderOptions<R>(
+	F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R,
+) -> R {
 	let mut Guard = ProviderOptionsRegistry()
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -1226,25 +1240,40 @@ fn NewDocumentState(
 ) -> CustomEditorDocumentState {
 	CustomEditorDocumentState {
 		BackupIdentifier:None,
+
 		CurrentEditIndex:-1,
+
 		Dirty:false,
+
 		Edits:Vec::new(),
+
 		Handle:None,
+
 		InitData:json!({
 			"active": false,
 			"contentOptions": {},
 			"options": {},
 			"title": "",
 		}),
+
 		IsEditable,
+
 		Outline:None,
+
 		Phase:CustomEditorPhase::ResourceOpened,
+
 		Position:0,
+
 		Resource:Resource.to_string(),
+
 		SavePoint:-1,
+
 		Selection:None,
+
 		Sidecar:Sidecar.to_string(),
+
 		ViewType:ViewType.to_string(),
+
 		WebviewLive:false,
 	}
 }
@@ -1358,30 +1387,31 @@ pub fn NoteCustomEditorResolved(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
+			});
 
-		State.Handle = Some(Handle.to_string());
+			State.Handle = Some(Handle.to_string());
 
-		State.InitData = InitData;
+			State.InitData = InitData;
 
-		State.Position = Position;
+			State.Position = Position;
 
-		State.Phase = CustomEditorPhase::Resolved;
+			State.Phase = CustomEditorPhase::Resolved;
 
-		State.WebviewLive = true;
+			State.WebviewLive = true;
 
-		let _ = Documents.insert(Key.clone(), State.clone());
+			let _ = Documents.insert(Key.clone(), State.clone());
 
-		Some(State)
-	})?;
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1413,34 +1443,35 @@ pub fn NoteCustomEditorEdit(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
-
-		if !State.Edits.iter().any(|Edit| Edit.EditID == EditID) {
-			State.Edits.push(CustomEditorEdit {
-				At:NowMillis(),
-				EditID,
-				Label:Label.to_string(),
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
 			});
-		}
 
-		State.CurrentEditIndex = State.Edits.len() as i64 - 1;
+			if !State.Edits.iter().any(|Edit| Edit.EditID == EditID) {
+				State.Edits.push(CustomEditorEdit {
+					At:NowMillis(),
+					EditID,
+					Label:Label.to_string(),
+				});
+			}
 
-		State.Phase = CustomEditorPhase::Edited;
+			State.CurrentEditIndex = State.Edits.len() as i64 - 1;
 
-		State.Dirty = true;
+			State.Phase = CustomEditorPhase::Edited;
 
-		let _ = Documents.insert(Key.clone(), State.clone());
+			State.Dirty = true;
 
-		Some(State)
-	})?;
+			let _ = Documents.insert(Key.clone(), State.clone());
+
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1469,24 +1500,25 @@ pub fn NoteCustomEditorContentChange(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
+			});
 
-		State.Phase = CustomEditorPhase::Edited;
+			State.Phase = CustomEditorPhase::Edited;
 
-		State.Dirty = true;
+			State.Dirty = true;
 
-		let _ = Documents.insert(Key.clone(), State.clone());
+			let _ = Documents.insert(Key.clone(), State.clone());
 
-		Some(State)
-	})?;
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1515,28 +1547,29 @@ pub fn NoteCustomEditorOutline(
 
 	Active:i64,
 ) -> Option<CustomEditorDocumentState> {
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let Entries:Vec<(String, CustomEditorDocumentState)> =
-			Documents.range_cloned::<String, _>(..).collect();
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let Entries:Vec<(String, CustomEditorDocumentState)> =
+				Documents.range_cloned::<String, _>(..).collect();
 
-		for (Key, mut State) in Entries {
-			if State.Handle.as_deref() != Some(Handle) {
-				continue;
+			for (Key, mut State) in Entries {
+				if State.Handle.as_deref() != Some(Handle) {
+					continue;
+				}
+
+				State.Outline = Some(json!({
+					"active": Active,
+					"symbols": Symbols,
+					"version": Version,
+				}));
+
+				let _ = Documents.insert(Key, State.clone());
+
+				return Some(State);
 			}
 
-			State.Outline = Some(json!({
-				"active": Active,
-				"symbols": Symbols,
-				"version": Version,
-			}));
-
-			let _ = Documents.insert(Key, State.clone());
-
-			return Some(State);
-		}
-
-		None
-	})?;
+			None
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1562,24 +1595,25 @@ pub fn NoteCustomEditorSelection(
 
 	Selection:Value,
 ) -> Option<CustomEditorDocumentState> {
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let Entries:Vec<(String, CustomEditorDocumentState)> =
-			Documents.range_cloned::<String, _>(..).collect();
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let Entries:Vec<(String, CustomEditorDocumentState)> =
+				Documents.range_cloned::<String, _>(..).collect();
 
-		for (Key, mut State) in Entries {
-			if State.Handle.as_deref() != Some(Handle) {
-				continue;
+			for (Key, mut State) in Entries {
+				if State.Handle.as_deref() != Some(Handle) {
+					continue;
+				}
+
+				State.Selection = Some(Selection);
+
+				let _ = Documents.insert(Key, State.clone());
+
+				return Some(State);
 			}
 
-			State.Selection = Some(Selection);
-
-			let _ = Documents.insert(Key, State.clone());
-
-			return Some(State);
-		}
-
-		None
-	})?;
+			None
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1609,40 +1643,41 @@ pub fn NoteCustomEditorSaved(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
+			});
 
-		State.Phase = CustomEditorPhase::Saved;
+			State.Phase = CustomEditorPhase::Saved;
 
-		State.Dirty = false;
+			State.Dirty = false;
 
-		State.SavePoint = State.CurrentEditIndex;
+			State.SavePoint = State.CurrentEditIndex;
 
-		if let Some(Target) = TargetResource {
-			if !Target.is_empty() && Target != State.Resource {
-				State.Resource = Target.to_string();
+			if let Some(Target) = TargetResource {
+				if !Target.is_empty() && Target != State.Resource {
+					State.Resource = Target.to_string();
 
-				let NewKey = CustomEditorDocumentKey(ViewType, Target);
+					let NewKey = CustomEditorDocumentKey(ViewType, Target);
 
-				let _ = Documents.insert(NewKey, State.clone());
+					let _ = Documents.insert(NewKey, State.clone());
 
-				let _ = Documents.remove(&Key);
+					let _ = Documents.remove(&Key);
 
-				return Some(State);
+					return Some(State);
+				}
 			}
-		}
 
-		let _ = Documents.insert(Key, State.clone());
+			let _ = Documents.insert(Key, State.clone());
 
-		Some(State)
-	})?;
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1671,32 +1706,33 @@ pub fn NoteCustomEditorUndone(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
+			});
 
-		State.Phase = CustomEditorPhase::Undone;
+			State.Phase = CustomEditorPhase::Undone;
 
-		State.Dirty = IsDirty;
+			State.Dirty = IsDirty;
 
-		if let Some(Position) =
-			State.Edits.iter().position(|Edit| Edit.EditID == EditID)
-		{
-			State.CurrentEditIndex = Position as i64 - 1;
-		} else if State.CurrentEditIndex > -1 {
-			State.CurrentEditIndex -= 1;
-		}
+			if let Some(Position) =
+				State.Edits.iter().position(|Edit| Edit.EditID == EditID)
+			{
+				State.CurrentEditIndex = Position as i64 - 1;
+			} else if State.CurrentEditIndex > -1 {
+				State.CurrentEditIndex -= 1;
+			}
 
-		let _ = Documents.insert(Key, State.clone());
+			let _ = Documents.insert(Key, State.clone());
 
-		Some(State)
-	})?;
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1728,32 +1764,33 @@ pub fn NoteCustomEditorRedone(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
+			});
 
-		State.Phase = CustomEditorPhase::Redone;
+			State.Phase = CustomEditorPhase::Redone;
 
-		State.Dirty = IsDirty;
+			State.Dirty = IsDirty;
 
-		if let Some(Position) =
-			State.Edits.iter().position(|Edit| Edit.EditID == EditID)
-		{
-			State.CurrentEditIndex = Position as i64;
-		} else if State.CurrentEditIndex + 1 < State.Edits.len() as i64 {
-			State.CurrentEditIndex += 1;
-		}
+			if let Some(Position) =
+				State.Edits.iter().position(|Edit| Edit.EditID == EditID)
+			{
+				State.CurrentEditIndex = Position as i64;
+			} else if State.CurrentEditIndex + 1 < State.Edits.len() as i64 {
+				State.CurrentEditIndex += 1;
+			}
 
-		let _ = Documents.insert(Key, State.clone());
+			let _ = Documents.insert(Key, State.clone());
 
-		Some(State)
-	})?;
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1781,34 +1818,35 @@ pub fn NoteCustomEditorReverted(
 ) -> Option<CustomEditorDocumentState> {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
-			NewDocumentState(
-				ViewType,
-				Resource,
-				&LookupSidecarForViewType(ViewType),
-				true,
-			)
-		});
+	let State =
+		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
+			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
+				NewDocumentState(
+					ViewType,
+					Resource,
+					&LookupSidecarForViewType(ViewType),
+					true,
+				)
+			});
 
-		State.Phase = CustomEditorPhase::Reverted;
+			State.Phase = CustomEditorPhase::Reverted;
 
-		State.Dirty = false;
+			State.Dirty = false;
 
-		if State.SavePoint < 0 {
-			State.Edits.clear();
+			if State.SavePoint < 0 {
+				State.Edits.clear();
 
-			State.CurrentEditIndex = -1;
-		} else {
-			State.Edits.truncate((State.SavePoint + 1) as usize);
+				State.CurrentEditIndex = -1;
+			} else {
+				State.Edits.truncate((State.SavePoint + 1) as usize);
 
-			State.CurrentEditIndex = State.SavePoint;
-		}
+				State.CurrentEditIndex = State.SavePoint;
+			}
 
-		let _ = Documents.insert(Key, State.clone());
+			let _ = Documents.insert(Key, State.clone());
 
-		Some(State)
-	})?;
+			Some(State)
+		})?;
 
 	EmitSky(
 		ApplicationHandle,
@@ -1856,8 +1894,8 @@ pub fn NoteCustomEditorDisposed(
 		ApplicationHandle,
 		"sky://editor/apply-text-edits",
 		json!({
-			"disposed": true,
 			"dirty": false,
+			"disposed": true,
 			"edits": [],
 			"phase": State.Phase.AsStr(),
 			"uri": Resource,
@@ -1940,10 +1978,7 @@ fn NormalizeCustomEditorInitData(Value:Value) -> Value {
 
 	let mut Object = Raw.as_object().cloned().unwrap_or_default();
 
-	let Active = Object
-		.get("active")
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
+	let Active = Object.get("active").and_then(Value::as_bool).unwrap_or(false);
 
 	let ContentOptions = Object
 		.get("contentOptions")
@@ -2045,7 +2080,10 @@ impl CustomEditor::Trait for MountainEnvironment {
 				);
 			}
 
-			self.RemoveCustomEditorDocumentMirror(&State.ViewType, &State.Resource);
+			self.RemoveCustomEditorDocumentMirror(
+				&State.ViewType,
+				&State.Resource,
+			);
 		}
 
 		dev_log!(

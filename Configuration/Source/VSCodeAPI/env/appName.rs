@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/env/appName`.
 //! - `SURFACE`: `VSCodeAPI/env/appName`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and returns the constant product name from TauriConfig.
+//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and
+//!   returns the constant product name from TauriConfig.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:1076.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:1076.
 
 use serde_json::{Value, json};
 
@@ -34,7 +36,6 @@ pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1076 environment appName uses crate::TauriConfig::ProductName",
 	"Configuration/Source/Generated/TauriConfig.rs:9 ProductName constant",
 ];
-
 
 /// The pure decision for one call.
 ///

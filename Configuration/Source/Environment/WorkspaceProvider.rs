@@ -23,9 +23,9 @@
 //!   is already trusted; otherwise it prompts through
 //!   `UserInterface::Provider::Trait::ShowMessage` with the caller's `message`
 //!   and `buttons` (defaulting to "Trust Workspace" / "Don't Trust"), stores
-//!   the answer through `WorkspaceState::SetTrustStatus`, persists it to
-//!   global memento storage, emits `sky://workspace/trustChanged` and returns
-//!   it. A dismissed prompt is `false`; a prompt failure propagates as
+//!   the answer through `WorkspaceState::SetTrustStatus`, persists it to global
+//!   memento storage, emits `sky://workspace/trustChanged` and returns it. A
+//!   dismissed prompt is `false`; a prompt failure propagates as
 //!   `UserInterfaceInteraction`.
 //! - On a trust transition `RequestWorkSpaceTrust` also sends the Cocoon
 //!   notifications `$onDidGrantWorkspaceTrust` (only for false -> true) and
@@ -38,11 +38,10 @@
 //!   `GetWorkSpaceFile` and `GetRootPath` derive from the folder/config state,
 //!   `GetTextDocuments` serialises the open-document mirror,
 //!   `GetWorkSpaceFolder`/`AsRelativePath` use folder-boundary matching,
-//!   `IsResourceTrusted` answers from workspace trust,
-//!   `FindTextInFiles` delegates to `Search::Trait::TextSearch`,
-//!   `CreateFileSystemWatcher` registers through
-//!   `RegisterFilteredWatcher` with the caller's per-kind ignore flags, and
-//!   `UpdateWorkspaceFolders` replaces a folder range through
+//!   `IsResourceTrusted` answers from workspace trust, `FindTextInFiles`
+//!   delegates to `Search::Trait::TextSearch`, `CreateFileSystemWatcher`
+//!   registers through `RegisterFilteredWatcher` with the caller's per-kind
+//!   ignore flags, and `UpdateWorkspaceFolders` replaces a folder range through
 //!   `WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify`.
 //! - `RegisterFileSystemProvider` delegates to
 //!   `FileSystem::Provider::Trait::RegisterFileSystemProvider`, which records
@@ -54,8 +53,8 @@
 //!   `RegisterTextDocumentContentProvider` and
 //!   `RegisterRemoteAuthorityResolver` delegate to
 //!   `LanguageFeature::Registry::Trait::RegisterProvider`;
-//!   `RegisterTaskProvider` stores the handle/type in
-//!   `Feature.Tasks`; `RegisterNotebookSerializer` stores the serializer in
+//!   `RegisterTaskProvider` stores the handle/type in `Feature.Tasks`;
+//!   `RegisterNotebookSerializer` stores the serializer in
 //!   `MainThread.Notebooks.Serializers`; the search, tunnel, canonical-URI,
 //!   edit-session-identity, port-attributes, timeline, workspace-timeline and
 //!   AI-text-search providers are stored in their `MainThread.Services`
@@ -75,9 +74,10 @@
 //!   (Track `$updateWorkspaceFolders`, `UpdateWorkspaceFolders` and Cocoon's
 //!   `update_work_space_folders`). Each provider registry entry carries a
 //!   `state` transition (`registered` -> `requested` -> `replied`/`matched` or
-//!   `failed`) and the last request/reply fields. `UnregisterCanonicalUriProvider`
-//!   and `UnregisterEditSessionIdentityProvider` remove the entry whose
-//!   `handle` matches the unregistered provider.
+//!   `failed`) and the last request/reply fields.
+//!   `UnregisterCanonicalUriProvider` and
+//!   `UnregisterEditSessionIdentityProvider` remove the entry whose `handle`
+//!   matches the unregistered provider.
 //! - The typed and proposed workspace surface is backed by state:
 //!   `GetWorkSpaceFolders`/`ResolveWorkSpaceFolder` return typed
 //!   `DTO::WorkspaceFolder` values; `GetTextDiff` computes a line-level LCS
@@ -90,8 +90,8 @@
 //!   workspace walk/search for the `file` scheme and, for a registered
 //!   non-`file` scheme, forward to the owning extension host over the
 //!   `search.provideFileSearchResults`/`search.provideTextSearchResults`
-//!   reverse routes with `{ handle, session, query }` and collect the
-//!   streamed `$handleFileMatch`/`$handleTextMatch` batches into the returned
+//!   reverse routes with `{ handle, session, query }` and collect the streamed
+//!   `$handleFileMatch`/`$handleTextMatch` batches into the returned
 //!   `Vec<Url>`/`Value`; an unregistered scheme returns `FeatureNotAvailable`
 //!   and a transport failure returns `IPCError`; every
 //!   `OnWill*`/`OnDid*`/`OnDidChangeTunnels` subscription records its
@@ -99,8 +99,8 @@
 //! - `RunWillFileOperation(Operation, Files)`: runs the
 //!   `workspace.onWill*Files` participants before a real file operation. It
 //!   sends `$onWillRunFileOperation` to `cocoon-main` with the real
-//!   `FileOperation` (0 create, 1 delete, 2 move, 3 copy), the file entries
-//!   (`{ uri }` for create/delete/copy, `{ oldUri, newUri }` for move) and
+//!   `FileOperation` (0 create, 1 delete, 2 move, 3 copy), the file entries (`{
+//!   uri }` for create/delete/copy, `{ oldUri, newUri }` for move) and
 //!   `files.participants.timeout` (default 5 s), applies the returned text
 //!   edits through `ApplyWorkSpaceEdit`, and returns the participant extension
 //!   names. The operation then runs and the existing `$acceptDid*Files`
@@ -110,10 +110,10 @@
 //!
 //! - Trust persistence covers the workspace as a whole (not individual
 //!   resources): the decision is stored under a workspace-identifier key in
-//!   global memento storage and is written through the debounced storage
-//!   path. No workspace (`NO_WORKSPACE`) stores no decision.
-//! - Hydration happens when a workspace-trust provider method runs, not
-//!   eagerly at boot; before the first call, readers of
+//!   global memento storage and is written through the debounced storage path.
+//!   No workspace (`NO_WORKSPACE`) stores no decision.
+//! - Hydration happens when a workspace-trust provider method runs, not eagerly
+//!   at boot; before the first call, readers of
 //!   `WorkspaceState::GetTrustStatus` see the default flag.
 //! - `GetWorkSpaceFolderInfo` matches by URI path boundary (a trailing `/`
 //!   after the folder URI, case-insensitive on Windows), not by resolving `..`
@@ -132,9 +132,9 @@
 //!   workspace trait has no cancel or `clearCache` call.
 //! - `GetRemoteExecServer` never reports an available exec server; the local
 //!   host has none and remote authorities answer `Available: false`.
-//! - `GetTextDiff` computes line-level changes only (no inner character
-//!   changes or moves) and falls back to one coarse change block with
-//!   `MayBeIncomplete` when either changed remainder exceeds 2000 lines.
+//! - `GetTextDiff` computes line-level changes only (no inner character changes
+//!   or moves) and falls back to one coarse change block with `MayBeIncomplete`
+//!   when either changed remainder exceeds 2000 lines.
 //! - `CreateFileSystemWatcher` always registers a recursive watcher; its
 //!   numeric handle is allocated from the provider-handle counter and the
 //!   per-kind ignore flags are carried in the `WatchFilter`.
@@ -143,21 +143,21 @@
 //!   bookkeeping only; real will-event delivery is the out-of-band
 //!   `RunWillFileOperation` call made by the native file handlers, and did
 //!   events stay on the existing `$acceptDid*Files` notifications.
-//! - `RunWillFileOperation` applies text-edit participants only:
-//!   file-operation edits (`oldResource`/`newResource`) in a participant
-//!   `WorkspaceEdit` are dropped, and a participant edit failure is logged
-//!   without blocking the real file operation.
+//! - `RunWillFileOperation` applies text-edit participants only: file-operation
+//!   edits (`oldResource`/`newResource`) in a participant `WorkspaceEdit` are
+//!   dropped, and a participant edit failure is logged without blocking the
+//!   real file operation.
 //! - The will request is not cancellable: it carries no per-request
 //!   cancellation token, fails open at `timeout + 5 s`, and returns an empty
 //!   participant list immediately when `cocoon-main` is not connected.
 //! - `ProvideCanonicalUri` returns `None` when no provider is registered for
 //!   the URI scheme or the reverse request fails; `IsResourceTrusted` then
 //!   keeps the original URI (trust itself stays workspace-level, so the
-//!   canonical URI does not change the answer). Edit-session identity
-//!   requests are best-effort: a missing provider, transport failure or empty
-//!   identity yields no identity, and `AnnounceWorkspaceFolderIdentity` only
-//!   compares identities already recorded for other folders of the same
-//!   scheme (no incoming edit-session payload exists in Land yet).
+//!   canonical URI does not change the answer). Edit-session identity requests
+//!   are best-effort: a missing provider, transport failure or empty identity
+//!   yields no identity, and `AnnounceWorkspaceFolderIdentity` only compares
+//!   identities already recorded for other folders of the same scheme (no
+//!   incoming edit-session payload exists in Land yet).
 
 use std::{
 	collections::{HashMap, HashSet},
@@ -173,16 +173,10 @@ use std::{
 
 use bbtree::unsync::BBTreeMap;
 use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
 	Error::Common as Error_Common,
-	Configuration::{
-		DTO::Overrides,
-		Provider::Trait as _,
-	},
-	LanguageFeature::{
-		DTO::ProviderType,
-		Registry::Trait as _,
-	},
+	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 	Storage::Provider::Trait as _,
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
@@ -345,8 +339,7 @@ struct SearchInvocation {
 
 /// Returns the process-wide table of active search invocations keyed by the
 /// numeric session identifier passed to the ext host's `$provide*` method.
-fn SearchInvocations()
--> &'static Mutex<HashMap<String, SearchInvocation>> {
+fn SearchInvocations() -> &'static Mutex<HashMap<String, SearchInvocation>> {
 	static Invocations:OnceLock<Mutex<HashMap<String, SearchInvocation>>> =
 		OnceLock::new();
 
@@ -387,9 +380,7 @@ fn CloseSearchInvocation(Session:u64) -> Vec<Value> {
 struct SearchSessionGuard(u64);
 
 impl Drop for SearchSessionGuard {
-	fn drop(&mut self) {
-		let _ = CloseSearchInvocation(self.0);
-	}
+	fn drop(&mut self) { let _ = CloseSearchInvocation(self.0); }
 }
 
 /// Waits for the relayed `$handleFileMatch`/`$handleTextMatch` batches that
@@ -455,7 +446,8 @@ pub fn RecordSearchBatch(Parameters:&Value) {
 
 	if let Ok(mut Invocations) = SearchInvocations().lock() {
 		if let Some(Invocation) = Invocations.get_mut(&SessionKey) {
-			if Handle.map(|Value_| Value_ == Invocation.Handle).unwrap_or(true) {
+			if Handle.map(|Value_| Value_ == Invocation.Handle).unwrap_or(true)
+			{
 				Invocation.Batches.push(Data);
 
 				Invocation.LastBatchAt = Instant::now();
@@ -495,22 +487,28 @@ fn SearchGlobMap(Patterns:&[String]) -> Value {
 /// expect from the shared `SearchOptions` and optional per-folder encoding.
 fn SearchFolderQueries(
 	Environment:&MountainEnvironment,
+
 	Options:&Common::Workspace::DTO::SearchOptions,
+
 	Encoding:Option<&str>,
 ) -> Vec<Value> {
 	let Folders:Vec<Url> = match Options.Folder.trim() {
-		"" => Environment
-			.ApplicationState
-			.Workspace
-			.GetWorkSpaceFolders()
-			.into_iter()
-			.map(|Folder| Folder.URI)
-			.collect(),
+		"" => {
+			Environment
+				.ApplicationState
+				.Workspace
+				.GetWorkSpaceFolders()
+				.into_iter()
+				.map(|Folder| Folder.URI)
+				.collect()
+		},
 
-		Text => match Url::parse(Text) {
-			Ok(Folder) => vec![Folder],
+		Text => {
+			match Url::parse(Text) {
+				Ok(Folder) => vec![Folder],
 
-			Err(_) => Vec::new(),
+				Err(_) => Vec::new(),
+			}
 		},
 	};
 
@@ -530,12 +528,19 @@ fn SearchFolderQueries(
 			});
 
 			if let Some(Object) = Query.as_object_mut() {
-				if !Includes.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
+				if !Includes
+					.as_object()
+					.map(|Map| Map.is_empty())
+					.unwrap_or(true)
 				{
-					Object.insert("includePattern".to_string(), Includes.clone());
+					Object
+						.insert("includePattern".to_string(), Includes.clone());
 				}
 
-				if !Excludes.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
+				if !Excludes
+					.as_object()
+					.map(|Map| Map.is_empty())
+					.unwrap_or(true)
 				{
 					Object.insert(
 						"excludePattern".to_string(),
@@ -543,13 +548,9 @@ fn SearchFolderQueries(
 					);
 				}
 
-				if let Some(Encoding) =
-					Encoding.filter(|Text| !Text.is_empty())
+				if let Some(Encoding) = Encoding.filter(|Text| !Text.is_empty())
 				{
-					Object.insert(
-						"fileEncoding".to_string(),
-						json!(Encoding),
-					);
+					Object.insert("fileEncoding".to_string(), json!(Encoding));
 				}
 			}
 
@@ -564,11 +565,13 @@ fn SearchCacheKey(Session:&Option<Value>) -> Option<String> {
 	match Session {
 		Some(Value::String(Text)) if !Text.is_empty() => Some(Text.clone()),
 
-		Some(Value::Object(Object)) => Object
-			.get("cacheKey")
-			.and_then(Value::as_str)
-			.filter(|Text| !Text.is_empty())
-			.map(str::to_string),
+		Some(Value::Object(Object)) => {
+			Object
+				.get("cacheKey")
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -594,13 +597,10 @@ fn UrlFromSearchResource(Resource:&Value) -> Option<Url> {
 			let Scheme =
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
-			let Path =
-				Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			let mut Text = format!("{}://{}{}", Scheme, Authority, Path);
 
@@ -669,11 +669,9 @@ fn TextSearchMatches(Batches:Vec<Value>) -> Value {
 			Value::Array(Items) => {
 				for mut Item in Items {
 					if let Some(Object) = Item.as_object_mut() {
-						if let Some(Resource) =
-							Object.get("resource").cloned()
+						if let Some(Resource) = Object.get("resource").cloned()
 						{
-							if let Some(URL) =
-								UrlFromSearchResource(&Resource)
+							if let Some(URL) = UrlFromSearchResource(&Resource)
 							{
 								Object.insert(
 									"resource".to_string(),
@@ -700,6 +698,7 @@ fn TextSearchMatches(Batches:Vec<Value>) -> Value {
 /// provider handle and owning sidecar.
 fn SearchRegistration(
 	Registry:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::Registry,
+
 	Scheme:&str,
 ) -> Option<(u64, String)> {
 	let Entry = Registry.Get(Scheme)?;
@@ -720,11 +719,13 @@ fn SearchRegistration(
 /// `Scheme`, returning the provider handle and owning sidecar.
 fn ProviderRegistration(
 	Registry:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::Registry,
+
 	Scheme:&str,
 ) -> Option<(u32, String)> {
 	let Entry = Registry.Get(Scheme)?;
 
-	let Handle = Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
+	let Handle =
+		Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
 
 	let SideCar = Entry
 		.get("sidecar")
@@ -740,6 +741,7 @@ fn ProviderRegistration(
 /// returns its scheme.
 fn RemoveProviderByHandle(
 	Registry:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::Registry,
+
 	ProviderHandle:u32,
 ) -> Option<String> {
 	for Scheme in Registry.Keys() {
@@ -792,9 +794,13 @@ fn UrlFromCanonicalValue(Value:&Value) -> Option<Url> {
 /// Records one provider state transition on the entry keyed by `Scheme`.
 fn SetProviderState(
 	Registry:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::Registry,
+
 	Scheme:&str,
+
 	State:&str,
+
 	Field:&str,
+
 	Value:Value,
 ) {
 	let _ = Registry.UpdateEntry(Scheme, |Entry| {
@@ -935,19 +941,13 @@ async fn WorkspaceDocumentText(
 
 	let Path = URI.to_file_path().map_err(|_| {
 		Error_Common::Enum::FileSystemIO {
-			Description:format!(
-				"Cannot resolve document text for '{}'",
-				Key
-			),
+			Description:format!("Cannot resolve document text for '{}'", Key),
 			Path:PathBuf::from(URI.path()),
 		}
 	})?;
 
 	std::fs::read_to_string(&Path).map_err(|Error| {
-		Error_Common::Enum::FileSystemIO {
-			Description:Error.to_string(),
-			Path,
-		}
+		Error_Common::Enum::FileSystemIO { Description:Error.to_string(), Path }
 	})
 }
 
@@ -972,11 +972,7 @@ fn TextDiffChanges(
 	IgnoreWhitespace:bool,
 ) -> (Vec<Common::Workspace::DTO::TextDiffChange>, bool) {
 	let Normalize = |Line:&String| {
-		if IgnoreWhitespace {
-			Line.trim().to_string()
-		} else {
-			Line.clone()
-		}
+		if IgnoreWhitespace { Line.trim().to_string() } else { Line.clone() }
 	};
 
 	let A:Vec<String> = Original.iter().map(Normalize).collect();
@@ -1054,9 +1050,7 @@ fn TextDiffChanges(
 				break;
 			}
 
-			if I < ALen
-				&& (J >= BLen || Table[I + 1][J] >= Table[I][J + 1])
-			{
+			if I < ALen && (J >= BLen || Table[I + 1][J] >= Table[I][J + 1]) {
 				I += 1;
 			} else if J < BLen {
 				J += 1;
@@ -1081,27 +1075,33 @@ fn TextDiffChanges(
 /// `{ value }` carrier).
 fn DecodeContentBytes(Content:&Value) -> Vec<u8> {
 	match Content {
-		Value::Array(Items) => Items
-			.iter()
-			.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))
-			.collect(),
+		Value::Array(Items) => {
+			Items
+				.iter()
+				.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))
+				.collect()
+		},
 
 		Value::String(Text) => Text.clone().into_bytes(),
 
-		Value::Object(Object) => match Object.get("value") {
-			Some(Value::Array(_)) => DecodeContentBytes(
-				Object.get("value").unwrap_or(&Value::Null),
-			),
+		Value::Object(Object) => {
+			match Object.get("value") {
+				Some(Value::Array(_)) => {
+					DecodeContentBytes(
+						Object.get("value").unwrap_or(&Value::Null),
+					)
+				},
 
-			Some(Value::String(Text)) => {
-				use base64::Engine as _;
+				Some(Value::String(Text)) => {
+					use base64::Engine as _;
 
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.unwrap_or_else(|_| Text.clone().into_bytes())
-			},
+					base64::engine::general_purpose::STANDARD
+						.decode(Text)
+						.unwrap_or_else(|_| Text.clone().into_bytes())
+				},
 
-			_ => Vec::new(),
+				_ => Vec::new(),
+			}
 		},
 
 		_ => Vec::new(),
@@ -1403,9 +1403,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		);
 
 		if Trusted != WasTrusted {
-			// Mirror the transition to the extension host. `$onDidGrantWorkspaceTrust`
-			// fires only when trust is granted (false -> true);
-			// `$onDidChangeWorkspaceTrustedFolders` fires on every trust change.
+			// Mirror the transition to the extension host.
+			// `$onDidGrantWorkspaceTrust` fires only when trust is granted
+			// (false -> true); `$onDidChangeWorkspaceTrustedFolders` fires on
+			// every trust change.
 			if Trusted {
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
@@ -1942,26 +1943,24 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 	/// Returns the single workspace folder's native path, if there is exactly
 	/// one folder.
-	async fn GetRootPath(
-		&self,
-	) -> Result<Option<String>, Error_Common::Enum> {
+	async fn GetRootPath(&self) -> Result<Option<String>, Error_Common::Enum> {
 		let Folders = self.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 		match Folders.as_slice() {
-			[Single] => Ok(Single
-				.URI
-				.to_file_path()
-				.ok()
-				.map(|Path| Path.to_string_lossy().into_owned())),
+			[Single] => {
+				Ok(Single
+					.URI
+					.to_file_path()
+					.ok()
+					.map(|Path| Path.to_string_lossy().into_owned()))
+			},
 
 			_ => Ok(None),
 		}
 	}
 
 	/// Returns the open documents from the document mirror as JSON values.
-	async fn GetTextDocuments(
-		&self,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetTextDocuments(&self) -> Result<Vec<Value>, Error_Common::Enum> {
 		let Documents = self.ApplicationState.Feature.Documents.GetAll();
 
 		Ok(Documents
@@ -2003,17 +2002,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Info = self.GetWorkSpaceFolderInfo(URI.clone()).await?;
 
 		let Relative = match (&Info, URI.to_file_path()) {
-			(Some((FolderURI, _, _)), Ok(FilePath)) => {
+			(Some((FolderURI, ..)), Ok(FilePath)) => {
 				match FolderURI.to_file_path() {
 					Ok(FolderPath) => {
 						match FilePath.strip_prefix(&FolderPath) {
-							Ok(Rel) => {
-								Rel.to_string_lossy().replace('\\', "/")
-							},
+							Ok(Rel) => Rel.to_string_lossy().replace('\\', "/"),
 
-							Err(_) => FilePath
-								.to_string_lossy()
-								.replace('\\', "/"),
+							Err(_) => {
+								FilePath.to_string_lossy().replace('\\', "/")
+							},
 						}
 					},
 
@@ -2089,30 +2086,33 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Root = match ExtractRelativeBase(&GlobPattern) {
 			Some(Base) => PathBuf::from(Base),
 
-			None => self
-				.ApplicationState
-				.Workspace
-				.GetWorkSpaceFolders()
-				.first()
-				.and_then(|Folder| Folder.URI.to_file_path().ok())
-				.ok_or_else(|| Error_Common::Enum::InvalidArgument {
-					ArgumentName:"GlobPattern".into(),
-					Reason:"CreateFileSystemWatcher requires a workspace \
+			None => {
+				self.ApplicationState
+					.Workspace
+					.GetWorkSpaceFolders()
+					.first()
+					.and_then(|Folder| Folder.URI.to_file_path().ok())
+					.ok_or_else(|| {
+						Error_Common::Enum::InvalidArgument {
+							ArgumentName:"GlobPattern".into(),
+							Reason:
+								"CreateFileSystemWatcher requires a workspace \
 					         folder or a RelativePattern base"
-						.into(),
-				})?,
+									.into(),
+						}
+					})?
+			},
 		};
 
 		let ID = self.ApplicationState.GetNextProviderHandle();
 
-		let Filter =
-			crate::Environment::FileWatcherProvider::WatchFilter {
-				IgnoreChange,
+		let Filter = crate::Environment::FileWatcherProvider::WatchFilter {
+			IgnoreChange,
 
-				IgnoreCreate,
+			IgnoreCreate,
 
-				IgnoreDelete,
-			};
+			IgnoreDelete,
+		};
 
 		self.RegisterFilteredWatcher(
 			format!("workspace-watcher:{}", ID),
@@ -2180,13 +2180,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			let URIString = match &URIValue {
 				Value::String(Text) => Text.clone(),
 
-				Value::Object(Object) => Object
-					.get("value")
-					.or_else(|| Object.get("external"))
-					.or_else(|| Object.get("path"))
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string(),
+				Value::Object(Object) => {
+					Object
+						.get("value")
+						.or_else(|| Object.get("external"))
+						.or_else(|| Object.get("path"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string()
+				},
 
 				_ => String::new(),
 			};
@@ -2219,10 +2221,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let Changed = DeleteCount > 0 || !ParsedAdded.is_empty();
 
-		let AddedURIs:Vec<Url> = ParsedAdded
-			.iter()
-			.map(|Folder| Folder.URI.clone())
-			.collect();
+		let AddedURIs:Vec<Url> =
+			ParsedAdded.iter().map(|Folder| Folder.URI.clone()).collect();
 
 		Folders.splice(StartIndex..EndIndex, ParsedAdded);
 
@@ -2272,13 +2272,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 	/// Returns every open tunnel descriptor.
 	async fn GetTunnels(&self) -> Result<Vec<Value>, Error_Common::Enum> {
-		Ok(self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.Tunnels
-			.Values())
+		Ok(self.ApplicationState.Feature.MainThread.Services.Tunnels.Values())
 	}
 
 	/// Registers a text-document content provider for `Scheme` in the
@@ -2337,21 +2331,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.Serializers
-			.Insert(
-				ProviderHandle.to_string(),
-				json!({
-					"handle": ProviderHandle,
-					"notebookType": NotebookType,
-					"options": Options,
-					"sidecar": SideCarIdentifier,
-					"viewType": NotebookType,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Notebooks.Serializers.Insert(
+			ProviderHandle.to_string(),
+			json!({
+				"handle": ProviderHandle,
+				"notebookType": NotebookType,
+				"options": Options,
+				"sidecar": SideCarIdentifier,
+				"viewType": NotebookType,
+			}),
+		);
 
 		Ok(())
 	}
@@ -2644,19 +2633,21 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// `DTO::WorkspaceFolder`.
 	async fn GetWorkSpaceFolders(
 		&self,
-	) -> Result<Vec<Common::Workspace::DTO::WorkspaceFolder>,
-		Error_Common::Enum> {
+	) -> Result<Vec<Common::Workspace::DTO::WorkspaceFolder>, Error_Common::Enum>
+	{
 		Ok(self
 			.ApplicationState
 			.Workspace
 			.GetWorkSpaceFolders()
 			.into_iter()
-			.map(|Folder| Common::Workspace::DTO::WorkspaceFolder {
-				Index:Folder.Index,
+			.map(|Folder| {
+				Common::Workspace::DTO::WorkspaceFolder {
+					Index:Folder.Index,
 
-				Name:Folder.Name,
+					Name:Folder.Name,
 
-				URI:Folder.URI,
+					URI:Folder.URI,
+				}
 			})
 			.collect())
 	}
@@ -2666,18 +2657,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		&self,
 
 		URI:Url,
-	) -> Result<Option<Common::Workspace::DTO::WorkspaceFolder>,
-		Error_Common::Enum> {
-		Ok(self
-			.GetWorkSpaceFolderInfo(URI)
-			.await?
-			.map(|(URI, Name, Index)| Common::Workspace::DTO::WorkspaceFolder {
-				Index,
-
-				Name,
-
-				URI,
-			}))
+	) -> Result<
+		Option<Common::Workspace::DTO::WorkspaceFolder>,
+		Error_Common::Enum,
+	> {
+		Ok(self.GetWorkSpaceFolderInfo(URI).await?.map(|(URI, Name, Index)| {
+			Common::Workspace::DTO::WorkspaceFolder { Index, Name, URI }
+		}))
 	}
 
 	/// Computes a line-level diff between the documents at `OriginalURI` and
@@ -2690,13 +2676,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		ModifiedURI:Url,
 
 		Options:Option<Common::Workspace::DTO::TextDiffOptions>,
-	) -> Result<Common::Workspace::DTO::TextDiffResponse,
-		Error_Common::Enum> {
-		let OriginalText =
-			WorkspaceDocumentText(self, &OriginalURI).await?;
+	) -> Result<Common::Workspace::DTO::TextDiffResponse, Error_Common::Enum>
+	{
+		let OriginalText = WorkspaceDocumentText(self, &OriginalURI).await?;
 
-		let ModifiedText =
-			WorkspaceDocumentText(self, &ModifiedURI).await?;
+		let ModifiedText = WorkspaceDocumentText(self, &ModifiedURI).await?;
 
 		let SplitLines = |Text:&str| -> Vec<String> {
 			Text.split('\n')
@@ -2737,8 +2721,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		&self,
 
 		Authority:String,
-	) -> Result<Option<Common::Workspace::DTO::RemoteExecServer>,
-		Error_Common::Enum> {
+	) -> Result<
+		Option<Common::Workspace::DTO::RemoteExecServer>,
+		Error_Common::Enum,
+	> {
 		if Authority.trim().is_empty() {
 			return Ok(None);
 		}
@@ -2786,10 +2772,12 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.map(str::to_ascii_lowercase);
 
 		let Bytes:Vec<u8> = match Encoding.as_deref() {
-			Some("utf16le") | Some("utf-16le") => Content
-				.encode_utf16()
-				.flat_map(|Unit| Unit.to_le_bytes())
-				.collect(),
+			Some("utf16le") | Some("utf-16le") => {
+				Content
+					.encode_utf16()
+					.flat_map(|Unit| Unit.to_le_bytes())
+					.collect()
+			},
 
 			Some("latin1") | Some("iso8859-1") | Some("iso-8859-1") => {
 				Content.chars().map(|Each| Each as u8).collect()
@@ -2798,9 +2786,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			_ => Content.into_bytes(),
 		};
 
-		Ok(Value::Array(
-			Bytes.into_iter().map(|Byte| json!(Byte)).collect(),
-		))
+		Ok(Value::Array(Bytes.into_iter().map(|Byte| json!(Byte)).collect()))
 	}
 
 	/// Finds files matching several glob patterns using `findFiles2` options.
@@ -2820,9 +2806,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.and_then(Value::as_bool)
 			.unwrap_or(true);
 
-		let FollowSymlinks = OptionsRef
-			.and_then(|Each| Each.FollowSymlinks)
-			.unwrap_or(false);
+		let FollowSymlinks =
+			OptionsRef.and_then(|Each| Each.FollowSymlinks).unwrap_or(false);
 
 		let Exclude = OptionsRef
 			.and_then(|Each| Each.Exclude.as_ref())
@@ -2837,11 +2822,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			let PatternValue = match Pattern {
 				Value::String(Text) => Value::String(Text),
 
-				Other => Other
-					.get("pattern")
-					.or_else(|| Other.get("value"))
-					.cloned()
-					.unwrap_or(Value::Null),
+				Other => {
+					Other
+						.get("pattern")
+						.or_else(|| Other.get("value"))
+						.cloned()
+						.unwrap_or(Value::Null)
+				},
 			};
 
 			if PatternValue.is_null() {
@@ -2902,6 +2889,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onWillSaveTextDocument",
+
 			ListenerHandle,
 		);
 
@@ -2916,6 +2904,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onWillCreateFiles",
+
 			ListenerHandle,
 		);
 
@@ -2930,6 +2919,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidCreateFiles",
+
 			ListenerHandle,
 		);
 
@@ -2944,6 +2934,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onWillDeleteFiles",
+
 			ListenerHandle,
 		);
 
@@ -2958,6 +2949,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidDeleteFiles",
+
 			ListenerHandle,
 		);
 
@@ -2972,6 +2964,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onWillRenameFiles",
+
 			ListenerHandle,
 		);
 
@@ -2986,6 +2979,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidRenameFiles",
+
 			ListenerHandle,
 		);
 
@@ -3000,6 +2994,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidChangeWorkspaceFolders",
+
 			ListenerHandle,
 		);
 
@@ -3014,6 +3009,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidGrantWorkspaceTrust",
+
 			ListenerHandle,
 		);
 
@@ -3036,19 +3032,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			let Pattern = if !Query.Pattern.is_empty() {
 				Query.Pattern
 			} else {
-				Options
-					.Search
-					.Includes
-					.first()
-					.cloned()
-					.unwrap_or_default()
+				Options.Search.Includes.first().cloned().unwrap_or_default()
 			};
 
-			let Exclude = Options
-				.Search
-				.Excludes
-				.first()
-				.map(|Pattern| json!(Pattern));
+			let Exclude =
+				Options.Search.Excludes.first().map(|Pattern| json!(Pattern));
 
 			return self
 				.FindFilesInWorkSpace(
@@ -3070,11 +3058,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.FileSearchProviders,
 			&Scheme,
 		)
-		.ok_or_else(|| Error_Common::Enum::FeatureNotAvailable {
-			FeatureName:format!(
-				"Workspace::InvokeFileSearchProvider('{}')",
-				Scheme
-			),
+		.ok_or_else(|| {
+			Error_Common::Enum::FeatureNotAvailable {
+				FeatureName:format!(
+					"Workspace::InvokeFileSearchProvider('{}')",
+					Scheme
+				),
+			}
 		})?;
 
 		let FolderQueries = SearchFolderQueries(self, &Options.Search, None);
@@ -3137,12 +3127,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		match Outcome {
 			Ok(_) => Ok(FileSearchUrls(&Batches)),
 
-			Err(Error) => Err(Error_Common::Enum::IPCError {
-				Description:format!(
-					"Workspace::InvokeFileSearchProvider('{}'): {}",
-					Scheme, Error
-				),
-			}),
+			Err(Error) => {
+				Err(Error_Common::Enum::IPCError {
+					Description:format!(
+						"Workspace::InvokeFileSearchProvider('{}'): {}",
+						Scheme, Error
+					),
+				})
+			},
 		}
 	}
 
@@ -3192,11 +3184,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.TextSearchProviders,
 			&Scheme,
 		)
-		.ok_or_else(|| Error_Common::Enum::FeatureNotAvailable {
-			FeatureName:format!(
-				"Workspace::InvokeTextSearchProvider('{}')",
-				Scheme
-			),
+		.ok_or_else(|| {
+			Error_Common::Enum::FeatureNotAvailable {
+				FeatureName:format!(
+					"Workspace::InvokeTextSearchProvider('{}')",
+					Scheme
+				),
+			}
 		})?;
 
 		let FolderQueries = SearchFolderQueries(
@@ -3276,12 +3270,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		match Outcome {
 			Ok(_) => Ok(TextSearchMatches(Batches)),
 
-			Err(Error) => Err(Error_Common::Enum::IPCError {
-				Description:format!(
-					"Workspace::InvokeTextSearchProvider('{}'): {}",
-					Scheme, Error
-				),
-			}),
+			Err(Error) => {
+				Err(Error_Common::Enum::IPCError {
+					Description:format!(
+						"Workspace::InvokeTextSearchProvider('{}'): {}",
+						Scheme, Error
+					),
+				})
+			},
 		}
 	}
 
@@ -3293,6 +3289,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidChangeTunnels",
+
 			ListenerHandle,
 		);
 
@@ -3561,20 +3558,16 @@ fn WillUriStringOf(Value:&Value) -> Option<String> {
 
 			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			let Query =
 				Object.get("query").and_then(Value::as_str).unwrap_or("");
 
-			let Fragment = Object
-				.get("fragment")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Fragment =
+				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
 			let mut URI = if Authority.is_empty() {
 				match Scheme {
@@ -3629,10 +3622,8 @@ fn WillWorkspaceEditOf(Reply:&Value) -> Option<Struct> {
 			continue;
 		};
 
-		let NewText = TextEdit
-			.get("text")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let NewText =
+			TextEdit.get("text").and_then(Value::as_str).unwrap_or("");
 
 		let Range = TextEdit.get("range").cloned().unwrap_or(Value::Null);
 
@@ -3661,6 +3652,7 @@ impl MountainEnvironment {
 	/// from `MainThread.Services.CanonicalUriProviders`.
 	pub(crate) fn UnregisterCanonicalUriProvider(
 		&self,
+
 		ProviderHandle:u32,
 	) -> Option<String> {
 		RemoveProviderByHandle(
@@ -3675,9 +3667,11 @@ impl MountainEnvironment {
 	}
 
 	/// Removes the edit-session identity provider registered under
-	/// `ProviderHandle` from `MainThread.Services.EditSessionIdentityProviders`.
+	/// `ProviderHandle` from
+	/// `MainThread.Services.EditSessionIdentityProviders`.
 	pub(crate) fn UnregisterEditSessionIdentityProvider(
 		&self,
+
 		ProviderHandle:u32,
 	) -> Option<String> {
 		RemoveProviderByHandle(
@@ -3705,22 +3699,26 @@ impl MountainEnvironment {
 		}
 
 		match self.ProvideCanonicalUri(URI, URI.scheme()).await {
-			Some(Reply) => match UrlFromCanonicalValue(&Reply) {
-				Some(Canonical) => Canonical,
+			Some(Reply) => {
+				match UrlFromCanonicalValue(&Reply) {
+					Some(Canonical) => Canonical,
 
-				None => URI.clone(),
+					None => URI.clone(),
+				}
 			},
 
 			None => URI.clone(),
 		}
 	}
 
-	/// Sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)` to
-	/// the provider sidecar registered for the URI scheme and records the
+	/// Sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)`
+	/// to the provider sidecar registered for the URI scheme and records the
 	/// `registered -> requested -> replied/failed` state transition.
 	pub(crate) async fn ProvideCanonicalUri(
 		&self,
+
 		URI:&Url,
+
 		TargetScheme:&str,
 	) -> Option<Value> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
@@ -3797,11 +3795,12 @@ impl MountainEnvironment {
 		}
 	}
 
-	/// Sends `ExtHostWorkspace$getEditSessionIdentifier(workspaceFolder, token)`
-	/// to the identity provider sidecar registered for the folder scheme,
-	/// records the reply and stores the identity per folder URI.
+	/// Sends `ExtHostWorkspace$getEditSessionIdentifier(workspaceFolder,
+	/// token)` to the identity provider sidecar registered for the folder
+	/// scheme, records the reply and stores the identity per folder URI.
 	pub(crate) async fn GetEditSessionIdentifier(
 		&self,
+
 		Folder:&Url,
 	) -> Option<String> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
@@ -3840,10 +3839,7 @@ impl MountainEnvironment {
 				let _ = State.EditSessionIdentityProviders.UpdateEntry(
 					Scheme,
 					|Entry| {
-						Entry.insert(
-							"state".to_string(),
-							json!("replied"),
-						);
+						Entry.insert("state".to_string(), json!("replied"));
 
 						Entry.insert(
 							"lastIdentity".to_string(),
@@ -3862,8 +3858,7 @@ impl MountainEnvironment {
 							},
 
 							None => {
-								let mut Identities =
-									serde_json::Map::new();
+								let mut Identities = serde_json::Map::new();
 
 								Identities.insert(
 									Folder.as_str().to_string(),
@@ -3908,8 +3903,11 @@ impl MountainEnvironment {
 	/// identity1, identity2, token)` and records `matched`/`failed`.
 	pub(crate) async fn MatchEditSessionIdentity(
 		&self,
+
 		Folder:&Url,
+
 		Identity1:&str,
+
 		Identity2:&str,
 	) -> Option<Value> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
@@ -3992,7 +3990,9 @@ impl MountainEnvironment {
 	/// ext host acknowledged the participant event.
 	pub(crate) async fn WillCreateEditSessionIdentity(
 		&self,
+
 		Folder:&Url,
+
 		TimeoutMilliseconds:u64,
 	) -> bool {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
@@ -4028,9 +4028,8 @@ impl MountainEnvironment {
 			&SideCar,
 			"ExtHostWorkspace$onWillCreateEditSessionIdentity".to_string(),
 			Request,
-			Timeout.saturating_add(
-				EditSessionIdentityTransportGraceMilliseconds,
-			),
+			Timeout
+				.saturating_add(EditSessionIdentityTransportGraceMilliseconds),
 		)
 		.await
 		{
@@ -4173,33 +4172,29 @@ impl MountainEnvironment {
 		let Timeout = match self
 			.GetConfigurationValue(
 				Some("files.participants.timeout".to_string()),
-
 				Overrides::Struct::default(),
 			)
 			.await
 		{
-			Ok(Value::Number(Number)) => Number
-				.as_u64()
-				.filter(|Milliseconds| *Milliseconds > 0)
-				.unwrap_or(DefaultWillFileOperationTimeoutMilliseconds),
+			Ok(Value::Number(Number)) => {
+				Number
+					.as_u64()
+					.filter(|Milliseconds| *Milliseconds > 0)
+					.unwrap_or(DefaultWillFileOperationTimeoutMilliseconds)
+			},
 
 			_ => DefaultWillFileOperationTimeoutMilliseconds,
 		};
 
 		let Reply = match crate::Vine::Client::SendRequest::Fn(
 			&crate::Relay::TARGET.to_string(),
-
 			"$onWillRunFileOperation".to_string(),
-
 			json!({
 				"files": Files,
 				"operation": Operation,
 				"timeout": Timeout,
 			}),
-
-			Timeout.saturating_add(
-				WillFileOperationTransportGraceMilliseconds,
-			),
+			Timeout.saturating_add(WillFileOperationTransportGraceMilliseconds),
 		)
 		.await
 		{

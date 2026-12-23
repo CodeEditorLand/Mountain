@@ -6,9 +6,9 @@
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
 //!   `DocumentPasteEdit` provider and invokes the exact
 //!   `ExtHostLanguageFeaturesShape` method `$providePasteEdits` through
-//!   `Forward::Request_Method_With_Handle` with `[handle, requestId, tagged URI, one-based
-//!   ranges, dataTransfer, context]`; the ranges are normalised through
-//!   `Wire::Ranges` and `requestId` is minted by
+//!   `Forward::Request_Method_With_Handle` with `[handle, requestId, tagged
+//!   URI, one-based ranges, dataTransfer, context]`; the ranges are normalised
+//!   through `Wire::Ranges` and `requestId` is minted by
 //!   `FeatureMethods::NextRequestIdentifier` so the extHost can echo it in
 //!   `$resolvePasteFileData`.
 //! - `MUST` record each edit's `_cacheId[0]` in the resolve lifecycle and
@@ -63,9 +63,10 @@ pub(crate) async fn Fn(
 		&data_transfer_dto,
 	);
 
-	let _Transfer = crate::Environment::LanguageFeatureProvider::DataTransfer::Hold(
-		RequestIdentifier,
-	);
+	let _Transfer =
+		crate::Environment::LanguageFeatureProvider::DataTransfer::Hold(
+			RequestIdentifier,
+		);
 
 	let Outcome = super::Forward::Request_Method_With_Handle(
 		Environment,

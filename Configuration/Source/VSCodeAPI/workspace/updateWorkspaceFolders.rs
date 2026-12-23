@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/workspace/updateWorkspaceFolders`.
 //! - `SURFACE`: `VSCodeAPI/workspace/updateWorkspaceFolders`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the Workspace:UpdateWorkspaceFolders instruction with additions and removals.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   Workspace:UpdateWorkspaceFolders instruction with additions and removals.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:211-303.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs:
+//! 211-303.
 
 use serde_json::{Value, json};
 

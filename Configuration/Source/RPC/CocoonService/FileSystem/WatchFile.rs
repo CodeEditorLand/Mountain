@@ -5,11 +5,10 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
@@ -18,10 +17,10 @@
 //!   via `FileWatcherProvider::RegisterWatcher`, with no pattern filter.
 //! - `MUST` bridge a non-`file` URI scheme through
 //!   `Environment::FileSystemProvider::Registry` and `Bridge::Watch`: the
-//!   provider is looked up by scheme, a fresh numeric session is allocated
-//!   from `WatchSequence`, and `fs.watch` is sent to the registration's
-//!   sidecar (which the extension host maps to `ExtHostFileSystem.$watch`)
-//!   with a recursive option.
+//!   provider is looked up by scheme, a fresh numeric session is allocated from
+//!   `WatchSequence`, and `fs.watch` is sent to the registration's sidecar
+//!   (which the extension host maps to `ExtHostFileSystem.$watch`) with a
+//!   recursive option.
 //! - Refuses an unregistered provider scheme with `Status::invalid_argument`
 //!   naming the scheme (mechanism: `Registry::SchemeOf` + `Registry::Lookup`),
 //!   and a failed reverse call with `Status::internal("watch_file: ...")`.
@@ -115,7 +114,9 @@ pub async fn Fn(
 			json!({ "recursive": true }),
 		)
 		.await
-		.map_err(|Message| Status::internal(format!("watch_file: {}", Message)))?;
+		.map_err(|Message| {
+			Status::internal(format!("watch_file: {}", Message))
+		})?;
 
 		return Ok(Response::new(Empty {}));
 	}

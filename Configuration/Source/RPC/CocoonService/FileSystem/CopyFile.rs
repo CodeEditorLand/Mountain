@@ -5,11 +5,10 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
@@ -53,17 +52,11 @@ pub async fn Fn(
 
 	Request:CopyFileRequest,
 ) -> Result<Response<Empty>, Status> {
-	let SourceUri = Request
-		.source
-		.as_ref()
-		.map(|Uri| Uri.value.as_str())
-		.unwrap_or("");
+	let SourceUri =
+		Request.source.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
-	let TargetUri = Request
-		.target
-		.as_ref()
-		.map(|Uri| Uri.value.as_str())
-		.unwrap_or("");
+	let TargetUri =
+		Request.target.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
 	let SourceScheme = Registry::SchemeOf(SourceUri);
 
@@ -75,10 +68,7 @@ pub async fn Fn(
 		{
 			let Registration =
 				Bridge::RegistrationFor(&SourceScheme).map_err(|Message| {
-					Status::invalid_argument(format!(
-						"copy_file: {}",
-						Message
-					))
+					Status::invalid_argument(format!("copy_file: {}", Message))
 				})?;
 
 			Bridge::Copy(

@@ -493,10 +493,12 @@ impl Sink for PerFileSink {
 					}
 				},
 
-				_ => match self.matcher.find_at(SearchBytes, StartByte) {
-					Ok(Some(M)) => (M.start(), M.end()),
+				_ => {
+					match self.matcher.find_at(SearchBytes, StartByte) {
+						Ok(Some(M)) => (M.start(), M.end()),
 
-					_ => break,
+						_ => break,
+					}
 				},
 			};
 
@@ -511,11 +513,8 @@ impl Sink for PerFileSink {
 
 			// `WholeEnd == WholeStart` happens for zero-width matches
 			// (e.g. `\b`); advance by one byte to avoid an infinite loop.
-			StartByte = if WholeEnd == WholeStart {
-				WholeEnd + 1
-			} else {
-				WholeEnd
-			};
+			StartByte =
+				if WholeEnd == WholeStart { WholeEnd + 1 } else { WholeEnd };
 		}
 
 		let NewMatch = TextMatch {

@@ -4,11 +4,11 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   builds an `OpenDialog` from the options carried by `Params` and asks
-//!   `Environment.ShowOpenDialog`; returns the chosen paths as
-//!   `UriComponents` objects or `null` when cancelled, matching
-//!   `MainThreadDiaglogsShape.$showOpenDialog`'s `UriComponents[] |
-//!   undefined` contract (the ext host maps a falsy reply to `undefined` and
-//!   revives each component with `URI.revive`).
+//!   `Environment.ShowOpenDialog`; returns the chosen paths as `UriComponents`
+//!   objects or `null` when cancelled, matching
+//!   `MainThreadDiaglogsShape.$showOpenDialog`'s `UriComponents[] | undefined`
+//!   contract (the ext host maps a falsy reply to `undefined` and revives each
+//!   component with `URI.revive`).
 //! - `MUST` forward every ext-host `OpenDialogOptions` field: `title`,
 //!   `defaultUri`/`defaultPath` (to `Base.DefaultPath`), `filters` (map or
 //!   array; to `Base.FilterList`), `canSelectFiles`, `canSelectFolders`,
@@ -52,21 +52,23 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 /// `{ "options": {...} }` and a bare options object.
 pub(crate) fn Options_Of(Params:&Value) -> &Value {
 	match Params {
-		Value::Array(Items) => Items
-			.first()
-			.filter(|Each| Each.is_object())
-			.unwrap_or(&Value::Null),
+		Value::Array(Items) => {
+			Items
+				.first()
+				.filter(|Each| Each.is_object())
+				.unwrap_or(&Value::Null)
+		},
 
-		Value::Object(Map) => Map
-			.get("options")
-			.filter(|Each| Each.is_object())
-			.unwrap_or(Params),
+		Value::Object(Map) => {
+			Map.get("options").filter(|Each| Each.is_object()).unwrap_or(Params)
+		},
 
 		_ => &Value::Null,
 	}
 }
 
-/// Reads a non-empty string field from `<Options>` (unwrapping `{ "value": ... }`).
+/// Reads a non-empty string field from `<Options>` (unwrapping `{ "value": ...
+/// }`).
 pub(crate) fn Text_Of(Options:&Value, Key:&str) -> Option<String> {
 	Options
 		.get(Key)
@@ -89,9 +91,8 @@ pub(crate) fn DefaultPath_Of(Options:&Value) -> Option<String> {
 		}
 	}
 
-	let Raw = Options
-		.get("defaultUri")
-		.or_else(|| Options.get("defaultPath"))?;
+	let Raw =
+		Options.get("defaultUri").or_else(|| Options.get("defaultPath"))?;
 
 	if let Some(Text) = Raw.as_str() {
 		if Text.is_empty() {
@@ -141,9 +142,7 @@ pub(crate) fn DefaultPath_Of(Options:&Value) -> Option<String> {
 /// Normalizes the ext-host `filters` map/array and the DTO `filterList` into
 /// `FileFilter` entries.
 pub(crate) fn Filters_Of(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
-	let Raw = Options
-		.get("filters")
-		.or_else(|| Options.get("filterList"))?;
+	let Raw = Options.get("filters").or_else(|| Options.get("filterList"))?;
 
 	let mut Filters:Vec<FileFilter::Struct> = Vec::new();
 
@@ -198,11 +197,7 @@ pub(crate) fn Filters_Of(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
 					.unwrap_or_default();
 
 				if !ExtensionList.is_empty() {
-					Filters.push(FileFilter::Struct {
-						Name,
-
-						ExtensionList,
-					});
+					Filters.push(FileFilter::Struct { Name, ExtensionList });
 				}
 			}
 		},
@@ -250,26 +245,29 @@ pub async fn Fn(
 	let HasMultiSelections =
 		Properties.iter().any(|Each| Each.as_str() == "multiSelections");
 
-	let CanSelectFolders = Flag_Of(Options, "canSelectFolders")
-		.or_else(|| match HasOpenDirectory {
+	let CanSelectFolders = Flag_Of(Options, "canSelectFolders").or_else(|| {
+		match HasOpenDirectory {
 			true => Some(true),
 
 			false => None,
-		});
+		}
+	});
 
-	let CanSelectFiles = Flag_Of(Options, "canSelectFiles")
-		.or_else(|| match HasOpenDirectory {
+	let CanSelectFiles = Flag_Of(Options, "canSelectFiles").or_else(|| {
+		match HasOpenDirectory {
 			true => Some(false),
 
 			false => None,
-		});
+		}
+	});
 
-	let CanSelectMany = Flag_Of(Options, "canSelectMany")
-		.or_else(|| match HasMultiSelections {
+	let CanSelectMany = Flag_Of(Options, "canSelectMany").or_else(|| {
+		match HasMultiSelections {
 			true => Some(true),
 
 			false => None,
-		});
+		}
+	});
 
 	match Environment
 		.ShowOpenDialog(Some(OpenDialog::Struct {
@@ -310,12 +308,7 @@ pub async fn Fn(
 			super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))
 		},
 
-		Ok(None) => {
-			super::super::FileSystem::Ok::Fn(
-				RequestID,
-				&Value::Null,
-			)
-		},
+		Ok(None) => super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(

@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   builds a `SaveDialog` from the options carried by `Params` and asks
-//!   `Environment.ShowSaveDialog`; returns the chosen path as a
-//!   `UriComponents` object, or `null` when cancelled (the JSON wire form the
-//!   ext host maps to `undefined` and revives with `URI.revive`, matching
+//!   `Environment.ShowSaveDialog`; returns the chosen path as a `UriComponents`
+//!   object, or `null` when cancelled (the JSON wire form the ext host maps to
+//!   `undefined` and revives with `URI.revive`, matching
 //!   `MainThreadDiaglogsShape.$showSaveDialog`'s `UriComponents | undefined`
 //!   contract).
 //! - `MUST` forward every ext-host `SaveDialogOptions` field: `title`,
@@ -40,7 +40,6 @@ use Common::UserInterface::{
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::ShowOpenDialog::{DefaultPath_Of, Filters_Of, Options_Of, Text_Of};
 
 /// Show the save dialog and return the chosen URI.

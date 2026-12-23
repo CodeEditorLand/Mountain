@@ -47,8 +47,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		let Recursive =
 			super::ProviderForward::Flag(&Params, "recursive", true);
 
-		let UseTrash =
-			super::ProviderForward::Flag(&Params, "useTrash", false);
+		let UseTrash = super::ProviderForward::Flag(&Params, "useTrash", false);
 
 		let Resource = super::ProviderForward::Resource(&Params, &Raw);
 
@@ -61,11 +60,13 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		{
 			Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"fs.delete",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.delete",
+					Message,
+				)
+			},
 		};
 	}
 

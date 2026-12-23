@@ -14,12 +14,12 @@
 //!   `$acceptTerminalTitleChange` and property 5 (shell type) as
 //!   `$acceptTerminalShellType` to Cocoon in addition to storing the value and
 //!   emitting `sky://terminal/property-changed`.
-//! - `localPty:installAutoReply` accepts the object payload
-//!   (`{ match, answer | reply, useCustomAnswer }`) and the upstream
-//!   positional `[match, reply, useCustomAnswer?]` shape, ignores an empty
-//!   match or answer, and stores the rule in `Terminals.AutoReplies`. A
-//!   `useCustomAnswer: true` rule replaces a default rule with the same
-//!   `match`; a default rule never replaces an existing custom rule.
+//! - `localPty:installAutoReply` accepts the object payload (`{ match, answer |
+//!   reply, useCustomAnswer }`) and the upstream positional `[match, reply,
+//!   useCustomAnswer?]` shape, ignores an empty match or answer, and stores the
+//!   rule in `Terminals.AutoReplies`. A `useCustomAnswer: true` rule replaces a
+//!   default rule with the same `match`; a default rule never replaces an
+//!   existing custom rule.
 //! - Refuses unreadable layout storage by logging and returning `null`
 //!   (mechanism: `match`).
 //!

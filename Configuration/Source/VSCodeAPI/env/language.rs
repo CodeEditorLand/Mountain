@@ -22,7 +22,8 @@
 //!   `environment.appLanguage`, which uses the full `GetLanguage` resolution.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:462,1090.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:462,1090.
 
 use serde_json::{Value, json};
 
@@ -40,7 +41,6 @@ pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:462 window configuration resolves appLanguage via EnvironmentProvider::ResolveLanguage",
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1090 environment appLanguage resolves through Environment::Values::GetLanguage",
 ];
-
 
 /// The pure decision for one call.
 ///

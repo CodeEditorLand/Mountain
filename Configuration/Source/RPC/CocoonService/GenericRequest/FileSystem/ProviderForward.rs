@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Text(<Params>, <PreferUri>) -> String`: reads the request's URI or path
-//!   text from the generic parameters, falling back to the other extractor
-//!   when the preferred one is empty.
+//!   text from the generic parameters, falling back to the other extractor when
+//!   the preferred one is empty.
 //! - `Resource(<Params>, <Raw>) -> Value`: URI components for the first URI
 //!   argument, preferring a raw URI object in `Params` over parsing `Raw`.
 //! - `Flag(<Params>, <Key>, <Default>) -> bool`: reads a boolean from the
@@ -37,17 +37,19 @@ use crate::Environment::FileSystemProvider::{Bridge, Registry};
 /// Reads the URI/path text, preferring the requested extractor.
 pub fn Text(Params:&Value, PreferUri:bool) -> String {
 	let (Preferred, Fallback) = match PreferUri {
-		true => (
-			super::super::Parameters::Uri(Params),
+		true => {
+			(
+				super::super::Parameters::Uri(Params),
+				super::super::Parameters::Path(Params),
+			)
+		},
 
-			super::super::Parameters::Path(Params),
-		),
-
-		false => (
-			super::super::Parameters::Path(Params),
-
-			super::super::Parameters::Uri(Params),
-		),
+		false => {
+			(
+				super::super::Parameters::Path(Params),
+				super::super::Parameters::Uri(Params),
+			)
+		},
 	};
 
 	match Preferred.is_empty() {

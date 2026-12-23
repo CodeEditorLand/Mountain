@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/env/appHost`.
 //! - `SURFACE`: `VSCodeAPI/env/appHost`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and returns the constant appHost "desktop".
+//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and
+//!   returns the constant appHost "desktop".
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:461,1072.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:461,1072.
 
 use serde_json::{Value, json};
 
@@ -34,7 +36,6 @@ pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:461 window configuration sets appHost desktop",
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1072 extension-host environment sets appHost desktop",
 ];
-
 
 /// The pure decision for one call.
 ///

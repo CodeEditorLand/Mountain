@@ -8,21 +8,19 @@
 //!   `runTests`, `startedExtensionTestRun`, `finishedExtensionTestRun`,
 //!   `startedTestRunTask`, `finishedTestRunTask`, `applyTestRunUpdates`,
 //!   `appendOutputToRun`, `appendCoverage`, `appendTestMessagesInRun`,
-//!   `updateTestStateInRun`, `addTestsToRun`, `markTestRetired`,
-//!   `publishDiff`, `subscribeToDiffs`, `unsubscribeFromDiffs` and
-//!   `getCoverageDetails`, plus the standalone Mountain cancel command
-//!   `cancelExtensionTestRun`).
+//!   `updateTestStateInRun`, `addTestsToRun`, `markTestRetired`, `publishDiff`,
+//!   `subscribeToDiffs`, `unsubscribeFromDiffs` and `getCoverageDetails`, plus
+//!   the standalone Mountain cancel command `cancelExtensionTestRun`).
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
-//! - `MUST` keep real state in
-//!   `ApplicationState.Feature.MainThread.Testing`: controllers, test items,
-//!   runs (results/tasks/status), profiles, run configurations, output,
-//!   coverage, messages, diffs and retirement marks.
+//! - `MUST` keep real state in `ApplicationState.Feature.MainThread.Testing`:
+//!   controllers, test items, runs (results/tasks/status), profiles, run
+//!   configurations, output, coverage, messages, diffs and retirement marks.
 //! - `registerTestController` / `unregisterTestController` mirror the
-//!   controller into `ApplicationState.TestProviderState.Controllers` (and
-//!   drop its active runs on unregister) so `Testing::Trait::RunTests` can
-//!   resolve controllers created through the ext-host path.
+//!   controller into `ApplicationState.TestProviderState.Controllers` (and drop
+//!   its active runs on unregister) so `Testing::Trait::RunTests` can resolve
+//!   controllers created through the ext-host path.
 //! - `addTestsToRun` / `applyTestRunUpdates` accept `id` / `extId` / `testId`
 //!   item keys and stamp `controllerId` from the run when the item does not
 //!   carry one.
@@ -49,21 +47,21 @@
 //! - `MUST` answer awaited calls with typed values: `runTests` returns the
 //!   minted run id (or `null` when the request has no targets) and every
 //!   notification returns `null`.
-//! - `getCoverageDetails` implements the vanilla
-//!   `(resultId, taskIndex, uri, token)` contract: it resolves the stored
-//!   `$appendCoverage` entry for the run (by task index, or a task id string
-//!   for legacy senders) and URI, then reverse-calls Cocoon
-//!   `ExtHostTesting$getCoverageDetails(coverageId, undefined, token)` so the
-//!   real per-line details come from the ext host's coverage tracker. When
-//!   the entry carries no coverage id, or the reverse call fails, it falls
-//!   back to any stored `detailedCoverage` array and answers `[]` otherwise.
+//! - `getCoverageDetails` implements the vanilla `(resultId, taskIndex, uri,
+//!   token)` contract: it resolves the stored `$appendCoverage` entry for the
+//!   run (by task index, or a task id string for legacy senders) and URI, then
+//!   reverse-calls Cocoon `ExtHostTesting$getCoverageDetails(coverageId,
+//!   undefined, token)` so the real per-line details come from the ext host's
+//!   coverage tracker. When the entry carries no coverage id, or the reverse
+//!   call fails, it falls back to any stored `detailedCoverage` array and
+//!   answers `[]` otherwise.
 //! - Refuses an unknown run/controller silently: updates are dropped, removals
 //!   are no-ops (mechanism: `Registry` `Option`/`bool` returns).
 //! - Extension-host callback state machine: every run record starts with
 //!   `phase: "RunStarted"`. When `runTests` or `finishedExtensionTestRun`
 //!   finalizes a run, the real stored results are published to Cocoon through
-//!   `ExtHostTesting$publishTestResults` (`PublishTestRunResults`), which
-//!   fires the extension host's `onDidChangeTestResults`, and the run moves to
+//!   `ExtHostTesting$publishTestResults` (`PublishTestRunResults`), which fires
+//!   the extension host's `onDidChangeTestResults`, and the run moves to
 //!   `phase: "ResultsPublished"`. Pruned runs are sent
 //!   `ExtHostTesting$disposeRun` (`RetainFinishedRunsAndDispose`), and
 //!   `unregisterTestController` disposes every removed run (`phase:
@@ -80,10 +78,10 @@
 //!   `Feature.MainThread.Testing.Diffs`. `subscribeToDiffs` builds a full
 //!   reviver batch (mirroring the workbench `getReviverDiff()`): an
 //!   `IncrementPendingExtHosts` op, Add ops for every test item in
-//!   `Feature.MainThread.Testing.Items`, then every accumulated
-//!   `publishDiff` batch in publish order, and sends it as
-//!   `ExtHostTesting$acceptDiff` so the ext host's mirrored test collection
-//!   receives the same diff state Mountain holds.
+//!   `Feature.MainThread.Testing.Items`, then every accumulated `publishDiff`
+//!   batch in publish order, and sends it as `ExtHostTesting$acceptDiff` so the
+//!   ext host's mirrored test collection receives the same diff state Mountain
+//!   holds.
 //! - `cancelExtensionTestRun` is the standalone Mountain cancel command:
 //!   accepts `{ runId, taskId }` or positional `(runId, taskId)` (`null`/empty
 //!   ids cancel every run / every task), sends
@@ -98,8 +96,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not execute tests itself: the extension host remains the test
-//!   runner and reports results through `applyTestRunUpdates`/`finished*`.
+//! - Does not execute tests itself: the extension host remains the test runner
+//!   and reports results through `applyTestRunUpdates`/`finished*`.
 //! - `runTests` awaits the Cocoon run RPC (300 s timeout); a proxy failure
 //!   finalizes the run as `errored`; multiple targets run sequentially because
 //!   each proxy call is awaited for its final status.
@@ -108,21 +106,21 @@
 //!   detailed per-line coverage for the workbench `TestCoverage` object is
 //!   owned by Rest's `ApplyTestCoverage`/`__CEL_SERVICES__` relay (the
 //!   `test.getCoverageDetails` Cocoon reverse route). Mountain's own
-//!   `getCoverageDetails` only serves the ext-host/extension `getDetailedCoverage`
-//!   path. Its numeric `taskIndex` addresses the stored coverage entries (one
-//!   per `$appendCoverage` call) rather than the run's full task list, so a
-//!   multi-task run with only some tasks covered can shift the index; a task
-//!   id string still matches `taskId` exactly.
+//!   `getCoverageDetails` only serves the ext-host/extension
+//!   `getDetailedCoverage` path. Its numeric `taskIndex` addresses the stored
+//!   coverage entries (one per `$appendCoverage` call) rather than the run's
+//!   full task list, so a multi-task run with only some tasks covered can shift
+//!   the index; a task id string still matches `taskId` exactly.
 //! - Finished runs are pruned to the most recent `MaxFinishedRuns` entries by
 //!   `TestingState::RetainFinishedRuns` after `runTests` completes and on
 //!   `finishedExtensionTestRun` (their outputs, coverage and messages are
 //!   dropped with them); retired items and diffs are retained in memory and
 //!   nothing is persisted.
 //! - Emit failures never fail the effect; they are logged at warn level.
-//! - The ext-host callbacks are fire-and-forget notifications; a failed send
-//!   is logged and the run stays publishable until a later attempt succeeds.
-//! - `finishedExtensionTestRun` publishes the result before pruning; a run
-//!   that never receives a terminal status is never published.
+//! - The ext-host callbacks are fire-and-forget notifications; a failed send is
+//!   logged and the run stays publishable until a later attempt succeeds.
+//! - `finishedExtensionTestRun` publishes the result before pruning; a run that
+//!   never receives a terminal status is never published.
 //! - `subscribeToDiffs` builds the reviver Add ops from Mountain's
 //!   `Feature.MainThread.Testing.Items` registry (items reported through
 //!   `UpdateTestItems`/`addTestsToRun`/`applyTestRunUpdates`) plus the
@@ -134,11 +132,13 @@ use Common::IPC::DTO::Target as IPCTarget;
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
-	MappedEffectType::MappedEffect,
+use crate::{
+	Environment::TestProvider::TestControllerState,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+		MappedEffectType::MappedEffect,
+	},
 };
-use crate::Environment::TestProvider::TestControllerState;
 
 /// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
 /// into its string form.
@@ -150,15 +150,17 @@ fn KeyText(Value:&Value) -> String {
 
 		Value::Bool(Flag) => Flag.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("id"))
-			.or_else(|| Object.get("handle"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("id"))
+				.or_else(|| Object.get("handle"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -214,10 +216,7 @@ fn RunStatusFromResults(Results:&Value) -> &'static str {
 	let mut Skipped = 0usize;
 
 	for Entry in Map.values() {
-		let State = Entry
-			.get("state")
-			.and_then(Value::as_u64)
-			.unwrap_or(0);
+		let State = Entry.get("state").and_then(Value::as_u64).unwrap_or(0);
 
 		match State {
 			4 => Failed = true,
@@ -282,7 +281,12 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"registerTestController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -303,12 +307,16 @@ pub fn CreateEffect<R:Runtime>(
 					}),
 				);
 
-				// Keep the Testing trait registry in sync so a provider-initiated
-				// `Testing::Trait::RunTests` can find a controller created through
-				// the ext-host `MainThreadTesting` path.
+				// Keep the Testing trait registry in sync so a
+				// provider-initiated `Testing::Trait::RunTests` can find a
+				// controller created through the ext-host `MainThreadTesting`
+				// path.
 				{
-					let mut ProviderState =
-						run_time.Environment.ApplicationState.TestProviderState.write();
+					let mut ProviderState = run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.write();
 
 					ProviderState.Controllers.insert(
 						ControllerID.clone(),
@@ -344,7 +352,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterTestController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -355,14 +368,17 @@ pub fn CreateEffect<R:Runtime>(
 				State.Controllers.Remove(&ControllerID);
 
 				{
-					let mut ProviderState =
-						run_time.Environment.ApplicationState.TestProviderState.write();
+					let mut ProviderState = run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.write();
 
 					ProviderState.Controllers.remove(&ControllerID);
 
-					ProviderState
-						.ActiveRuns
-						.retain(|_, Run| Run.ControllerIdentifier != ControllerID);
+					ProviderState.ActiveRuns.retain(|_, Run| {
+						Run.ControllerIdentifier != ControllerID
+					});
 				}
 
 				let ProfilePrefix = format!("{}/", ControllerID);
@@ -374,10 +390,8 @@ pub fn CreateEffect<R:Runtime>(
 						if let Some(ProfileID) =
 							Key.strip_prefix(&ProfilePrefix)
 						{
-							let _ = run_time
-								.Environment
-								.ApplicationHandle
-								.emit(
+							let _ =
+								run_time.Environment.ApplicationHandle.emit(
 									"sky://tests/profile-removed",
 									json!({
 										"controllerId": ControllerID,
@@ -399,8 +413,7 @@ pub fn CreateEffect<R:Runtime>(
 						.Items
 						.Get(&Key)
 						.and_then(|Item| {
-							Item
-								.get("controllerId")
+							Item.get("controllerId")
 								.and_then(Value::as_str)
 								.map(|Text| Text == ControllerID.as_str())
 						})
@@ -418,8 +431,7 @@ pub fn CreateEffect<R:Runtime>(
 						.Runs
 						.Get(&Key)
 						.and_then(|Run| {
-							Run
-								.get("controllerId")
+							Run.get("controllerId")
 								.and_then(Value::as_str)
 								.map(|Text| Text == ControllerID.as_str())
 						})
@@ -482,7 +494,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -507,7 +524,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"publishTestRunProfile" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let Profile = ValueAt(&Parameters, 0);
 
@@ -543,7 +565,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"removeTestProfile" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -575,7 +602,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateTestRunConfig" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -616,14 +648,22 @@ pub fn CreateEffect<R:Runtime>(
 
 		"runTests" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let Request = ValueAt(&Parameters, 0);
 
-				let Group = Request.get("group").cloned().unwrap_or(Value::Null);
+				let Group =
+					Request.get("group").cloned().unwrap_or(Value::Null);
 
-				let Exclude =
-					Request.get("exclude").cloned().unwrap_or_else(|| json!([]));
+				let Exclude = Request
+					.get("exclude")
+					.cloned()
+					.unwrap_or_else(|| json!([]));
 
 				let PreserveFocus = Request
 					.get("preserveFocus")
@@ -659,8 +699,7 @@ pub fn CreateEffect<R:Runtime>(
 							.Keys()
 							.into_iter()
 							.find_map(|Key| {
-								Key.strip_prefix(&Prefix)
-									.map(str::to_string)
+								Key.strip_prefix(&Prefix).map(str::to_string)
 							})
 							.unwrap_or_default();
 					}
@@ -764,7 +803,7 @@ pub fn CreateEffect<R:Runtime>(
 						.await;
 					}
 
-					let mut ErrorUpdates: Vec<Value> = Vec::new();
+					let mut ErrorUpdates:Vec<Value> = Vec::new();
 
 					if let Ok(Value::Array(Envelopes)) = &Response {
 						for Envelope in Envelopes {
@@ -804,7 +843,8 @@ pub fn CreateEffect<R:Runtime>(
 									.or_insert_with(|| json!({}));
 
 								if let Some(Object) = Results.as_object_mut() {
-									Object.insert(TestID.clone(), Record.clone());
+									Object
+										.insert(TestID.clone(), Record.clone());
 								}
 							});
 
@@ -887,10 +927,7 @@ pub fn CreateEffect<R:Runtime>(
 						.PublishTestRunResults(&RunID)
 						.await;
 
-					run_time
-						.Environment
-						.RetainFinishedRunsAndDispose()
-						.await;
+					run_time.Environment.RetainFinishedRunsAndDispose().await;
 				}
 
 				Ok(FirstRunID)
@@ -899,7 +936,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"startedExtensionTestRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let DTO = ValueAt(&Parameters, 0);
 
@@ -939,10 +981,8 @@ pub fn CreateEffect<R:Runtime>(
 					.cloned()
 					.unwrap_or_else(|| json!(true));
 
-				let Persist = DTO
-					.get("persist")
-					.cloned()
-					.unwrap_or_else(|| json!(true));
+				let Persist =
+					DTO.get("persist").cloned().unwrap_or_else(|| json!(true));
 
 				State.Runs.Insert(
 					RunID.clone(),
@@ -986,7 +1026,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"finishedExtensionTestRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1029,15 +1074,10 @@ pub fn CreateEffect<R:Runtime>(
 					}),
 				);
 
-				let _ = run_time
-					.Environment
-					.PublishTestRunResults(&RunID)
-					.await;
+				let _ =
+					run_time.Environment.PublishTestRunResults(&RunID).await;
 
-				run_time
-					.Environment
-					.RetainFinishedRunsAndDispose()
-					.await;
+				run_time.Environment.RetainFinishedRunsAndDispose().await;
 
 				Ok(json!(null))
 			})
@@ -1045,7 +1085,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"startedTestRunTask" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1083,7 +1128,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"finishedTestRunTask" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1113,7 +1163,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"applyTestRunUpdates" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -1129,8 +1184,10 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or_default();
 
 				for Update in &Updates {
-					let UpdateType =
-						Update.get("type").and_then(Value::as_str).unwrap_or("");
+					let UpdateType = Update
+						.get("type")
+						.and_then(Value::as_str)
+						.unwrap_or("");
 
 					match UpdateType {
 						"state" => {
@@ -1159,39 +1216,43 @@ pub fn CreateEffect<R:Runtime>(
 										.entry("results".to_string())
 										.or_insert_with(|| json!({}));
 
-									if let Some(Object) = Results.as_object_mut() {
-										Object.insert(TestID.clone(), Record.clone());
+									if let Some(Object) =
+										Results.as_object_mut()
+									{
+										Object.insert(
+											TestID.clone(),
+											Record.clone(),
+										);
 									}
 								});
 
-								let _ = run_time.Environment.ApplicationHandle.emit(
-									"sky://tests/result",
-									json!({
-										"controllerId": ControllerID,
-										"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
-										"message": Update.get("message").cloned().unwrap_or(Value::Null),
-										"runId": RunID,
-										"state": TestState,
-										"stateName": StateName(TestState),
-										"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
-										"testId": TestID,
-									}),
-								);
+								let _ = run_time
+									.Environment
+									.ApplicationHandle
+									.emit(
+										"sky://tests/result",
+										json!({
+											"controllerId": ControllerID,
+											"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
+											"message": Update.get("message").cloned().unwrap_or(Value::Null),
+											"runId": RunID,
+											"state": TestState,
+											"stateName": StateName(TestState),
+											"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
+											"testId": TestID,
+										}),
+									);
 							}
 						},
 
 						"output" => {
-							State.Outputs.Append(
-								RunID.clone(),
-								Update.clone(),
-							);
+							State.Outputs.Append(RunID.clone(), Update.clone());
 						},
 
 						"messages" => {
-							State.Messages.Append(
-								RunID.clone(),
-								Update.clone(),
-							);
+							State
+								.Messages
+								.Append(RunID.clone(), Update.clone());
 						},
 
 						"tests" => {
@@ -1226,18 +1287,14 @@ pub fn CreateEffect<R:Runtime>(
 						},
 
 						"markRetired" => {
-							if let Some(TestIDs) = Update
-								.get("testIds")
-								.and_then(Value::as_array)
+							if let Some(TestIDs) =
+								Update.get("testIds").and_then(Value::as_array)
 							{
 								for TestID in TestIDs {
 									let Key = KeyText(TestID);
 
 									if !Key.is_empty() {
-										State.Retired.Insert(
-											Key,
-											json!(true),
-										);
+										State.Retired.Insert(Key, json!(true));
 									}
 								}
 							}
@@ -1262,7 +1319,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"appendOutputToRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1283,10 +1345,7 @@ pub fn CreateEffect<R:Runtime>(
 						"type": "output",
 					});
 
-					State.Outputs.Append(
-						RunID.clone(),
-						Update.clone(),
-					);
+					State.Outputs.Append(RunID.clone(), Update.clone());
 
 					let ControllerID = State
 						.Runs
@@ -1310,7 +1369,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"appendCoverage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1350,7 +1414,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"appendTestMessagesInRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1368,10 +1437,7 @@ pub fn CreateEffect<R:Runtime>(
 						"type": "messages",
 					});
 
-					State.Messages.Append(
-						RunID.clone(),
-						Update.clone(),
-					);
+					State.Messages.Append(RunID.clone(), Update.clone());
 
 					let ControllerID = State
 						.Runs
@@ -1395,7 +1461,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateTestStateInRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1469,7 +1540,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"addTestsToRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -1480,7 +1556,9 @@ pub fn CreateEffect<R:Runtime>(
 				let Items = Tests
 					.as_array()
 					.cloned()
-					.or_else(|| Tests.get("tests").and_then(Value::as_array).cloned())
+					.or_else(|| {
+						Tests.get("tests").and_then(Value::as_array).cloned()
+					})
 					.unwrap_or_default();
 
 				let ControllerID = if ControllerID.is_empty() {
@@ -1541,7 +1619,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"markTestRetired" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let TestIDs = ValueAt(&Parameters, 0);
 
@@ -1565,7 +1648,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"publishDiff" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let ControllerID = KeyAt(&Parameters, 0);
 
@@ -1576,10 +1664,7 @@ pub fn CreateEffect<R:Runtime>(
 					// MainThreadTesting keeps the workbench collection, whose
 					// reviver diff is the whole tree). The accumulated ops feed
 					// the full reviver batch sent by `subscribeToDiffs`.
-					let Incoming = Diff
-						.as_array()
-						.cloned()
-						.unwrap_or_default();
+					let Incoming = Diff.as_array().cloned().unwrap_or_default();
 
 					let mut Accumulated = match State.Diffs.Get(&ControllerID) {
 						Some(Value::Array(Batch)) => Batch,
@@ -1609,7 +1694,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"subscribeToDiffs" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				State.DiffSubscribers.Insert("active".to_string(), json!(true));
 
@@ -1703,9 +1793,16 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unsubscribeFromDiffs" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
-				State.DiffSubscribers.Insert("active".to_string(), json!(false));
+				State
+					.DiffSubscribers
+					.Insert("active".to_string(), json!(false));
 
 				Ok(json!(null))
 			})
@@ -1713,7 +1810,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"getCoverageDetails" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunID = KeyAt(&Parameters, 0);
 
@@ -1772,14 +1874,10 @@ pub fn CreateEffect<R:Runtime>(
 							// components when the two sides cached different
 							// URI spellings.
 							KeyText(&StoredUri) == URI
-								|| (StoredUri
-									.get("path")
-									.is_some()
+								|| (StoredUri.get("path").is_some()
 									&& StoredUri.get("path")
 										== UriArg.get("path"))
-								|| (StoredUri
-									.get("external")
-									.is_some()
+								|| (StoredUri.get("external").is_some()
 									&& StoredUri.get("external")
 										== UriArg.get("external"))
 						};
@@ -1798,22 +1896,16 @@ pub fn CreateEffect<R:Runtime>(
 							let mut Pulled = false;
 
 							if !CoverageID.is_empty() {
-								if let Ok(Value::Array(Items)) =
-									ProxyCocoon(
-										&run_time,
-										IPCTarget::Enum::ExtHostTesting,
-										"getCoverageDetails",
-										json!([
-											CoverageID,
-											Value::Null,
-										]),
-										15000,
-									)
-									.await
+								if let Ok(Value::Array(Items)) = ProxyCocoon(
+									&run_time,
+									IPCTarget::Enum::ExtHostTesting,
+									"getCoverageDetails",
+									json!([CoverageID, Value::Null,]),
+									15000,
+								)
+								.await
 								{
-									Details.extend(
-										Items.into_iter(),
-									);
+									Details.extend(Items.into_iter());
 
 									Pulled = true;
 								}
@@ -1824,10 +1916,7 @@ pub fn CreateEffect<R:Runtime>(
 									.get("detailedCoverage")
 									.and_then(Value::as_array)
 								{
-									Details.extend(
-										Detailed.iter()
-											.cloned(),
-									);
+									Details.extend(Detailed.iter().cloned());
 								}
 							}
 						}
@@ -1840,7 +1929,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"cancelExtensionTestRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Testing;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
 
 				let RunRaw = Parameters
 					.get("runId")
@@ -1858,17 +1952,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let TaskID = KeyText(&TaskRaw);
 
-				let RunOption = if RunID.is_empty() {
-					None
-				} else {
-					Some(RunID.clone())
-				};
+				let RunOption =
+					if RunID.is_empty() { None } else { Some(RunID.clone()) };
 
-				let TaskOption = if TaskID.is_empty() {
-					None
-				} else {
-					Some(TaskID.clone())
-				};
+				let TaskOption =
+					if TaskID.is_empty() { None } else { Some(TaskID.clone()) };
 
 				// State machine: `RunStarted` -> `Cancelled` (Mountain's run
 				// record is finalized and the workbench sees `run-ended`) ->
@@ -1880,8 +1968,14 @@ pub fn CreateEffect<R:Runtime>(
 					.SendTestingNotification(
 						"cancelExtensionTestRun",
 						json!([
-							RunOption.clone().unwrap_or(Value::Null),
-							TaskOption.clone().unwrap_or(Value::Null),
+							RunOption
+								.clone()
+								.map(Value::String)
+								.unwrap_or(Value::Null),
+							TaskOption
+								.clone()
+								.map(Value::String)
+								.unwrap_or(Value::Null),
 						]),
 					)
 					.await;
@@ -1889,33 +1983,35 @@ pub fn CreateEffect<R:Runtime>(
 				let Targets:Vec<String> = match &RunOption {
 					Some(RunKey) => vec![RunKey.clone()],
 
-					None => State
-						.Runs
-						.Keys()
-						.into_iter()
-						.filter(|Key| {
-							State
-								.Runs
-								.Get(Key)
-								.map(|Run| {
-									let Status = Run
-										.get("status")
-										.and_then(Value::as_str)
-										.unwrap_or("");
+					None => {
+						State
+							.Runs
+							.Keys()
+							.into_iter()
+							.filter(|Key| {
+								State
+									.Runs
+									.Get(Key)
+									.map(|Run| {
+										let Status = Run
+											.get("status")
+											.and_then(Value::as_str)
+											.unwrap_or("");
 
-									Run.get("finishedAt").is_none()
-										&& !matches!(
-											Status,
-											"passed"
-												| "failed"
-												| "skipped"
-												| "errored"
-												| "cancelled"
-										)
-								})
-								.unwrap_or(false)
-						})
-						.collect(),
+										Run.get("finishedAt").is_none()
+											&& !matches!(
+												Status,
+												"passed"
+													| "failed"
+													| "skipped"
+													| "errored"
+													| "cancelled"
+											)
+									})
+									.unwrap_or(false)
+							})
+							.collect()
+					},
 				};
 
 				let mut Cancelled:Vec<String> = Vec::new();
@@ -1989,10 +2085,7 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				if !Cancelled.is_empty() {
-					run_time
-						.Environment
-						.RetainFinishedRunsAndDispose()
-						.await;
+					run_time.Environment.RetainFinishedRunsAndDispose().await;
 				}
 
 				Ok(json!({

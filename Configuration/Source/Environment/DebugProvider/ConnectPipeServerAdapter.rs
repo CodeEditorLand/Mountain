@@ -15,21 +15,26 @@
 //! ## Limits
 //!
 //! - Write and read errors only log and end the corresponding task; the
-//!   returned sender does not report them. When the reader ends (adapter
-//!   exit), the session is unregistered, `sky://debug/sessionEnd` is emitted
-//!   and the owning sidecar receives `$acceptDebugSessionTerminated`
+//!   returned sender does not report them. When the reader ends (adapter exit),
+//!   the session is unregistered, `sky://debug/sessionEnd` is emitted and the
+//!   owning sidecar receives `$acceptDebugSessionTerminated`
 //!   (`HandleAdapterExit`).
 //! - Malformed JSON bodies are emitted as `null`.
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, Error::Common as Error_Common};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	Environment::DebugProvider::{HandleAdapterExit, ObserveDapMessage},
-	Environment::MountainEnvironment::MountainEnvironment,
+	Environment::{
+		DebugProvider::{HandleAdapterExit, ObserveDapMessage},
+		MountainEnvironment::MountainEnvironment,
+	},
 	dev_log,
 };
 
@@ -145,7 +150,8 @@ pub(crate) async fn Fn(
 
 	let PipeReaderEnvironment = Environment.clone();
 
-	let PipeReaderIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
+	let PipeReaderIPC:Arc<dyn Common::IPC::Provider::Trait> =
+		Environment.Require();
 
 	tokio::spawn(async move {
 		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};

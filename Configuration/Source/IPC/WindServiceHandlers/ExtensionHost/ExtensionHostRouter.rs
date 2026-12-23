@@ -76,10 +76,8 @@ fn Attach_Arguments(
 			.unwrap_or("cocoon-main")
 			.to_string();
 
-		let PID = Fields
-			.get("pid")
-			.and_then(Value::as_u64)
-			.map(|Each| Each as u32);
+		let PID =
+			Fields.get("pid").and_then(Value::as_u64).map(|Each| Each as u32);
 
 		let DebugType = Fields
 			.get("debugType")
@@ -101,21 +99,21 @@ fn Attach_Arguments(
 	let Extra = Arguments.get(3);
 
 	let PID = Extra
-		.and_then(|Each| match Each {
-			Value::Number(Number) => Number.as_u64(),
+		.and_then(|Each| {
+			match Each {
+				Value::Number(Number) => Number.as_u64(),
 
-			Value::Object(Fields) => {
-				Fields.get("pid").and_then(Value::as_u64)
-			},
+				Value::Object(Fields) => {
+					Fields.get("pid").and_then(Value::as_u64)
+				},
 
-			_ => None,
+				_ => None,
+			}
 		})
 		.map(|Each| Each as u32);
 
 	let DebugType = Extra
-		.and_then(|Each| {
-			Each.get("debugType").or_else(|| Each.get("type"))
-		})
+		.and_then(|Each| Each.get("debugType").or_else(|| Each.get("type")))
 		.and_then(Value::as_str)
 		.filter(|Each| !Each.is_empty())
 		.unwrap_or("extensionHost")
@@ -143,11 +141,7 @@ fn Session_Argument(Arguments:&[Value]) -> String {
 		return Text.to_string();
 	}
 
-	Arguments
-		.get(1)
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string()
+	Arguments.get(1).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 /// Routes extension host commands, returning `Some(result)` for handled
@@ -216,7 +210,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"exthost",
+
 					"extensionhostdebugservice:reload id={}",
+
 					SessionID
 				);
 
@@ -237,7 +233,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"exthost",
+
 					"extensionhostdebugservice:close id={}",
+
 					SessionID
 				);
 

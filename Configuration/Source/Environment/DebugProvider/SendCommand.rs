@@ -5,14 +5,14 @@
 //! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value,
 //!   Error_Common::Enum>`: builds a DAP request `{seq, type: "request",
 //!   command, arguments}`; when the session has a live stdin sender, frames it
-//!   with `Content-Length`, registers a pending response keyed by the
-//!   allocated DAP `seq` and awaits the correlated `response` for up to 15 s,
-//!   returning it; otherwise, when the session has an ext-host debug adapter
-//!   handle allocated by `StartDebugging` for an `implementation` adapter,
-//!   sends `ExtHostDebugService.$sendDAMessage(handle, request)` (vanilla
-//!   name) and awaits the response the same way; a session without either path
-//!   falls back to the legacy `ExtHostDebug$sendDAPRequest` reverse-RPC to the
-//!   owning sidecar (default `cocoon-main`, 15 s timeout).
+//!   with `Content-Length`, registers a pending response keyed by the allocated
+//!   DAP `seq` and awaits the correlated `response` for up to 15 s, returning
+//!   it; otherwise, when the session has an ext-host debug adapter handle
+//!   allocated by `StartDebugging` for an `implementation` adapter, sends
+//!   `ExtHostDebugService.$sendDAMessage(handle, request)` (vanilla name) and
+//!   awaits the response the same way; a session without either path falls back
+//!   to the legacy `ExtHostDebug$sendDAPRequest` reverse-RPC to the owning
+//!   sidecar (default `cocoon-main`, 15 s timeout).
 //! - Refuses serialization failures and closed stdin channels (mechanism:
 //!   `Result` returning `IPCError`); reverse-RPC errors are logged and
 //!   returned.
@@ -242,13 +242,13 @@ pub(crate) async fn Fn(
 			TargetSidecar,
 			SendDapMethod,
 			json!([{
-				"request": DapRequest,
-				"sessionId": SessionID,
 				"handle": Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.GetDebugAdapterHandle(&SessionID),
+				"request": DapRequest,
+				"sessionId": SessionID,
 			}]),
 			15000,
 		)

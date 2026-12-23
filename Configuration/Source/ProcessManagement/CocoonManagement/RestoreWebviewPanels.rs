@@ -4,11 +4,11 @@
 //!
 //! - `Fn(SideCarID: &str, Environment: &Arc<MountainEnvironment>)`: reads the
 //!   `__webview_panel_state__` array from global storage, sends the vanilla
-//!   `webview.deserialize` request with `{ handle, viewType, initData:
-//!   { active, panelOptions, state, title, webviewOptions }, position }` for
-//!   each entry with a non-empty `viewType` (5 s timeout), then clears the
-//!   key. A fresh UUID is minted for `handle` and `initData.state` carries
-//!   the persisted panel state.
+//!   `webview.deserialize` request with `{ handle, viewType, initData: {
+//!   active, panelOptions, state, title, webviewOptions }, position }` for each
+//!   entry with a non-empty `viewType` (5 s timeout), then clears the key. A
+//!   fresh UUID is minted for `handle` and `initData.state` carries the
+//!   persisted panel state.
 //! - Refuses entries without `viewType` by skipping them (mechanism: empty
 //!   check / `continue`); per-panel failures are logged (mechanism: `match`);
 //!   read failures and missing/non-array storage do nothing (mechanism:

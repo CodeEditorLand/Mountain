@@ -19,7 +19,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:460,1096.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:460,1096.
 
 use serde_json::{Value, json};
 
@@ -37,7 +38,6 @@ pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:460 window configuration resolves appUriScheme via EnvironmentProvider::ResolveUriScheme",
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1096 environment appUriScheme resolves through EnvironmentProvider::ResolveUriScheme",
 ];
-
 
 /// The pure decision for one call.
 ///

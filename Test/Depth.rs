@@ -1,4 +1,4 @@
-//! # LibraryMountain::Test::Depth: static gates for the wave-9 depth features
+//! # LibraryMountain::Test::Depth: static gates for the depth features
 //!
 //! ## Contract
 //!
@@ -7,9 +7,9 @@
 //!   `a.b` stores the leaf under its parent object, a scalar intermediate is
 //!   replaced by an object, and an empty path is refused.
 //! - `Configuration_State_Keeps_Global_And_Memory_Layers`: drives the public
-//!   `ConfigurationState::State`: `SetGlobalValue("a.b")` nests under `a`,
-//!   the in-memory layer round-trips, and a too-deep path leaves the global
-//!   tree unchanged.
+//!   `ConfigurationState::State`: `SetGlobalValue("a.b")` nests under `a`, the
+//!   in-memory layer round-trips, and a too-deep path leaves the global tree
+//!   unchanged.
 //! - `Configuration_Memory_MultiRoot_And_Inspect_Are_Wired`: source gate over
 //!   `ConfigurationProvider/{Loading,UpdateValue,InspectValue}.rs`,
 //!   `EnvironmentProvider.rs` and `DispatchMatch.rs`: the memory layer is
@@ -29,9 +29,10 @@
 //!   session through `GetDebugSession`, returns `Unknown debug session` for a
 //!   missing one, and sends `$acceptDebugSessionNameChanged`.
 //! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `MainThreadServices.rs`
-//!   calls `SendCreateCommentThreadTemplate`, `SendUpdateCommentThreadTemplate`,
-//!   `SendDeleteCommentThread` and `SendSetActiveComment` from the comment
-//!   actions; `CommentsProvider.rs` defines those senders.
+//!   calls `SendCreateCommentThreadTemplate`,
+//!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread` and
+//!   `SendSetActiveComment` from the comment actions; `CommentsProvider.rs`
+//!   defines those senders.
 //! - `LanguageFeature_Metadata_Persists_Options`: `Metadata.rs` exposes
 //!   `CanonicalLegend`, `RegistrationMetadata` and
 //!   `NormalizeSemanticTokenReply`; the provider exposes registration metadata.
@@ -42,8 +43,9 @@
 //!   routes.
 //! - `Notebook_Trait_Callers_Reach_Reverse_Routes`: `Common`'s notebook trait
 //!   declares `SearchInNotebooks`, `ExecuteCells` and `CancelCells`, and
-//!   `NotebookProvider.rs` forwards them to `ExtHostNotebook$searchInNotebooks`,
-//!   `ExtHostNotebookKernels$executeCells` and `$cancelCells`.
+//!   `NotebookProvider.rs` forwards them to
+//!   `ExtHostNotebook$searchInNotebooks`, `ExtHostNotebookKernels$executeCells`
+//!   and `$cancelCells`.
 //! - `TreeView_Carries_Full_Item_And_View_State`: `Common`'s
 //!   `TreeView::DTO::Item::Struct` has `CheckboxState`, the view state DTO
 //!   holds `Title`/`Description`/`Message`/`Badge`, and `StatePersistence.rs`
@@ -69,16 +71,16 @@
 //!   `Common` channel tables list `model:revert`, `model:setEncoding` and
 //!   `model:setReadonly`, and `DispatchMatch.rs` sends every `model:` command
 //!   through `ModelRouter`.
-//! - `Wave11_Update_AutoReply_Gallery_And_DocumentDiff_Are_Wired`:
-//!   `TerminalRouter.rs` accepts the object and positional
-//!   `localPty:installAutoReply` shapes with `useCustomAnswer` and protects a
-//!   custom rule from a default overwrite; `GalleryManifest.rs` serves
+//! - `Update_AutoReply_Gallery_And_DocumentDiff_Are_Wired`: `TerminalRouter.rs`
+//!   accepts the object and positional `localPty:installAutoReply` shapes with
+//!   `useCustomAnswer` and protects a custom rule from a default overwrite;
+//!   `GalleryManifest.rs` serves
 //!   `getReadme`/`getChangelog`/`getAsset`/`getAssetUri` through
 //!   `resourceUrlTemplate` and refuses unsafe asset paths; and
-//!   `MainThreadServices.rs`'s `computeDocumentDiff` answers the full
-//!   `{ changes, identical, moves, quitEarly }` DTO with inner ranges and the
+//!   `MainThreadServices.rs`'s `computeDocumentDiff` answers the full `{
+//!   changes, identical, moves, quitEarly }` DTO with inner ranges and the
 //!   LCS/coarse fallback helpers.
-//! - `Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired`:
+//! - `Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired`:
 //!   `WorkspaceProvider.rs` sends `ExtHostWorkspace$provideCanonicalUri` and
 //!   the three edit-session-identity routes with `registered -> requested ->
 //!   replied/matched` provider state; `Track/.../Workspace.rs` stores/removes
@@ -93,7 +95,7 @@
 //!   `InstallProgressTerminalWorkSpace` verifies the nonce,
 //!   `InstallEditorOperations` paints insets, `InstallSearch` forwards
 //!   cancellation and `InstallUIRequests` handles the hide channels.
-//! - `Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired`:
+//! - `Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired`:
 //!   `Workspace.rs`/`InstallEditorAndOutput.ts`/`CELExposeAccessor.ts` target
 //!   `ITextFileService.save`/`saveAs` for `workspace.save(uri)`/`saveAs(uri)`;
 //!   `MainThreadEditors.rs` emits `sky://editor/tab-close`/
@@ -116,10 +118,9 @@
 //!
 //! ## Limits
 //!
-//! - The source gates read the checked-in Rust/TypeScript files with
-//!   `std::fs`; they prove the wiring markers exist, not that every runtime
-//!   path executes end to end. The two configuration gates call the public
-//!   Rust API directly.
+//! - The source gates read the checked-in Rust/TypeScript files with `std::fs`;
+//!   they prove the wiring markers exist, not that every runtime path executes
+//!   end to end. The two configuration gates call the public Rust API directly.
 //! - The keybinding backup gate reads the current `KeybindingProvider.rs`
 //!   contract (dynamic keybindings file). A malformed *entry* in the user
 //!   keybindings.json is skipped per entry while the remaining entries apply;
@@ -141,7 +142,6 @@
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::MergedConfigurationStateDTO::MergedConfigurationStateDTO,
 	State::ConfigurationState::State as ConfigurationState,
@@ -172,8 +172,7 @@ fn Contains_All(Text:&str, Label:&str, Markers:&[&str]) {
 fn Configuration_SetValue_Writes_Nested_Leaves_And_Refuses_Empty() {
 	let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
 
-	Dto.SetValue("editor.fontSize", json!(16))
-		.expect("set leaf");
+	Dto.SetValue("editor.fontSize", json!(16)).expect("set leaf");
 
 	assert_eq!(Dto.GetValue(Some("editor.fontSize")), json!(16));
 
@@ -183,29 +182,23 @@ fn Configuration_SetValue_Writes_Nested_Leaves_And_Refuses_Empty() {
 		"a.b must store b under a, never replace a"
 	);
 
-	Dto.SetValue("editor.tabSize", json!(4))
-		.expect("set sibling");
+	Dto.SetValue("editor.tabSize", json!(4)).expect("set sibling");
 
 	assert_eq!(
 		Dto.GetValue(Some("editor")),
 		json!({ "fontSize": 16, "tabSize": 4 })
 	);
 
-	assert!(
-		Dto.SetValue("", json!(1)).is_err(),
-		"empty path must be refused"
-	);
+	assert!(Dto.SetValue("", json!(1)).is_err(), "empty path must be refused");
 
 	let mut Scalar =
 		MergedConfigurationStateDTO::Create(json!({ "editor": "on" }));
 
-	Scalar.SetValue("editor.fontSize", json!(14))
+	Scalar
+		.SetValue("editor.fontSize", json!(14))
 		.expect("replace scalar intermediate");
 
-	assert_eq!(
-		Scalar.GetValue(Some("editor")),
-		json!({ "fontSize": 14 })
-	);
+	assert_eq!(Scalar.GetValue(Some("editor")), json!({ "fontSize": 14 }));
 }
 
 #[test]
@@ -226,10 +219,8 @@ fn Configuration_State_Keeps_Global_And_Memory_Layers() {
 		json!({ "editor.fontSize": 20 })
 	);
 
-	let Deep = (0..52)
-		.map(|Index| format!("k{Index}"))
-		.collect::<Vec<_>>()
-		.join(".");
+	let Deep =
+		(0..52).map(|Index| format!("k{Index}")).collect::<Vec<_>>().join(".");
 
 	State.SetGlobalValue(&Deep, json!(1));
 
@@ -283,9 +274,8 @@ fn Configuration_Memory_MultiRoot_And_Inspect_Are_Wired() {
 		&["MemoryValue", "LanguageIdentifiers", "LanguageValueFor"],
 	);
 
-	let EnvironmentProvider = Read(
-		"Configuration/Source/Environment/EnvironmentProvider.rs",
-	);
+	let EnvironmentProvider =
+		Read("Configuration/Source/Environment/EnvironmentProvider.rs");
 
 	Contains_All(
 		&EnvironmentProvider,
@@ -293,17 +283,13 @@ fn Configuration_Memory_MultiRoot_And_Inspect_Are_Wired() {
 		&["EffectiveConfigurationForRead"],
 	);
 
-	let DispatchMatch = Read(
-		"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-	);
+	let DispatchMatch =
+		Read("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs");
 
 	Contains_All(
 		&DispatchMatch,
 		"DispatchMatch.rs",
-		&[
-			"\"mountain_get_configuration\"",
-			"EffectiveConfigurationForRead",
-		],
+		&["\"mountain_get_configuration\"", "EffectiveConfigurationForRead"],
 	);
 }
 
@@ -339,17 +325,13 @@ fn Power_Monitor_And_Notifiers_Are_Wired() {
 
 #[test]
 fn Logger_SetLogLevel_Forwards_To_ExtHost() {
-	let DispatchMatch = Read(
-		"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-	);
+	let DispatchMatch =
+		Read("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs");
 
 	Contains_All(
 		&DispatchMatch,
 		"DispatchMatch.rs",
-		&[
-			"\"logger:setLogLevel\"",
-			"ExtHostLoggerService$setLogLevel",
-		],
+		&["\"logger:setLogLevel\"", "ExtHostLoggerService$setLogLevel"],
 	);
 }
 
@@ -427,9 +409,8 @@ fn LanguageFeature_Metadata_Persists_Options() {
 		],
 	);
 
-	let Provider = Read(
-		"Configuration/Source/Environment/LanguageFeatureProvider.rs",
-	);
+	let Provider =
+		Read("Configuration/Source/Environment/LanguageFeatureProvider.rs");
 
 	Contains_All(
 		&Provider,
@@ -506,11 +487,14 @@ fn Notebook_Trait_Callers_Reach_Reverse_Routes() {
 fn TreeView_Carries_Full_Item_And_View_State() {
 	let Item = Read("../Common/Configuration/Source/TreeView/DTO/Item.rs");
 
-	Contains_All(&Item, "Common TreeView Item.rs", &["pub CheckboxState:Option<Value>"]);
-
-	let ViewState = Read(
-		"Configuration/Source/ApplicationState/DTO/TreeViewStateDTO.rs",
+	Contains_All(
+		&Item,
+		"Common TreeView Item.rs",
+		&["pub CheckboxState:Option<Value>"],
 	);
+
+	let ViewState =
+		Read("Configuration/Source/ApplicationState/DTO/TreeViewStateDTO.rs");
 
 	Contains_All(
 		&ViewState,
@@ -556,28 +540,20 @@ fn Search_Regex_Captures_Are_Reported() {
 
 #[test]
 fn FileSystem_Atomic_Write_And_Trash() {
-	let WriteOperations =
-		Read("Configuration/Source/Environment/FileSystemProvider/WriteOperations.rs");
+	let WriteOperations = Read(
+		"Configuration/Source/Environment/FileSystemProvider/WriteOperations.rs",
+	);
 
 	Contains_All(
 		&WriteOperations,
 		"WriteOperations.rs",
-		&[
-			"MoveItemToTrash",
-			"tmp-",
-			"WriteFileImpl",
-			"DeleteImpl",
-		],
+		&["MoveItemToTrash", "tmp-", "WriteFileImpl", "DeleteImpl"],
 	);
 
 	let Bridge =
 		Read("Configuration/Source/Environment/FileSystemProvider/Bridge.rs");
 
-	Contains_All(
-		&Bridge,
-		"Bridge.rs",
-		&["CapabilityTrash", "useTrash"],
-	);
+	Contains_All(&Bridge, "Bridge.rs", &["CapabilityTrash", "useTrash"]);
 }
 
 #[test]
@@ -618,12 +594,14 @@ fn Snippet_Expansion_Supports_Variables() {
 #[test]
 fn Hover_And_CodeAction_Contexts_Are_Forwarded() {
 	// Covers the live JSON-IPC Track path (`language:provideHover` /
-	// `language:provideCodeActions` -> `CreateEffectForRequest::LanguageFeatures`
+	// `language:provideCodeActions` ->
+	// `CreateEffectForRequest::LanguageFeatures`
 	// -> `Environment::ProvideCodeActions`). The legacy typed gRPC
 	// `RPC/CocoonService/Provider/ProvideCodeActions.rs` is unreachable and is
 	// not what this test reads.
-	let LanguageFeatures =
-		Read("Configuration/Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs");
+	let LanguageFeatures = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs",
+	);
 
 	Contains_All(
 		&LanguageFeatures,
@@ -673,9 +651,8 @@ fn Model_Revert_Encoding_Readonly_Routes_Exist() {
 		],
 	);
 
-	let DispatchMatch = Read(
-		"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-	);
+	let DispatchMatch =
+		Read("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs");
 
 	Contains_All(
 		&DispatchMatch,
@@ -685,7 +662,7 @@ fn Model_Revert_Encoding_Readonly_Routes_Exist() {
 }
 
 #[test]
-fn Wave11_Update_AutoReply_Gallery_And_DocumentDiff_Are_Wired() {
+fn Update_AutoReply_Gallery_And_DocumentDiff_Are_Wired() {
 	let TerminalRouter = Read(
 		"Configuration/Source/IPC/WindServiceHandlers/Terminal/TerminalRouter.rs",
 	);
@@ -741,7 +718,7 @@ fn Wave11_Update_AutoReply_Gallery_And_DocumentDiff_Are_Wired() {
 }
 
 #[test]
-fn Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
+fn Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
 	let WorkspaceProvider =
 		Read("Configuration/Source/Environment/WorkspaceProvider.rs");
 
@@ -790,7 +767,8 @@ fn Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
 		],
 	);
 
-	let WindowProvider = Read("Configuration/Source/Environment/WindowProvider.rs");
+	let WindowProvider =
+		Read("Configuration/Source/Environment/WindowProvider.rs");
 
 	Contains_All(
 		&WindowProvider,
@@ -825,7 +803,8 @@ fn Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
 		],
 	);
 
-	let WebviewProvider = Read("Configuration/Source/Environment/WebviewProvider.rs");
+	let WebviewProvider =
+		Read("Configuration/Source/Environment/WebviewProvider.rs");
 
 	Contains_All(
 		&WebviewProvider,
@@ -886,8 +865,7 @@ fn Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
 		],
 	);
 
-	let Comments =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts");
+	let Comments = Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts");
 
 	Contains_All(
 		&Comments,
@@ -922,9 +900,8 @@ fn Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
 		],
 	);
 
-	let EditorOperations = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts",
-	);
+	let EditorOperations =
+		Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts");
 
 	Contains_All(
 		&EditorOperations,
@@ -975,7 +952,8 @@ fn Wave12_Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired() {
 }
 
 #[test]
-fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired() {
+fn Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired()
+ {
 	let Workspace = Read(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs",
 	);
@@ -1005,9 +983,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let EditorAndOutput = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
-	);
+	let EditorAndOutput =
+		Read("../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts");
 
 	Contains_All(
 		&EditorAndOutput,
@@ -1039,9 +1016,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let EditorOperations = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts",
-	);
+	let EditorOperations =
+		Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts");
 
 	Contains_All(
 		&EditorOperations,
@@ -1062,9 +1038,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let DispatchMatch = Read(
-		"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-	);
+	let DispatchMatch =
+		Read("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs");
 
 	Contains_All(
 		&DispatchMatch,
@@ -1097,9 +1072,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let LanguageFeatures = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
-	);
+	let LanguageFeatures =
+		Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts");
 
 	Contains_All(
 		&LanguageFeatures,
@@ -1116,12 +1090,13 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 	Contains_All(
 		&Services,
 		"Services.d.ts",
-		&["WorkspaceSymbolProviderRegistry?: CelWorkspaceSymbolProviderRegistryLike;"],
+		&[
+			"WorkspaceSymbolProviderRegistry?: CelWorkspaceSymbolProviderRegistryLike;",
+		],
 	);
 
-	let CommentsProvider = Read(
-		"Configuration/Source/Environment/CommentsProvider.rs",
-	);
+	let CommentsProvider =
+		Read("Configuration/Source/Environment/CommentsProvider.rs");
 
 	Contains_All(
 		&CommentsProvider,
@@ -1135,9 +1110,7 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let Comments = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallComments.ts",
-	);
+	let Comments = Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts");
 
 	Contains_All(
 		&Comments,
@@ -1169,9 +1142,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let Notebooks = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
-	);
+	let Notebooks =
+		Read("../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts");
 
 	Contains_All(
 		&Notebooks,
@@ -1192,20 +1164,18 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		&Reverse,
 		"Reverse.ts",
 		&[
-			"Wave13NormalizeNotebookChangeEvents",
-			"Wave13NotebookDocumentChangeRoute",
+			"NormalizeNotebookChangeEvents",
+			"NotebookDocumentChangeRoute",
 			"\"ExtHostNotebookDocuments$acceptModelChanged\"",
-			"Wave7NormalizeNotebookItem(Item)",
-			"Wave7WrapSerializable({",
+			"NormalizeNotebookItem(Item)",
+			"WrapSerializable({",
 			"const IconPair =",
 			"(\"light\" in Item.icon || \"dark\" in Item.icon)",
 			"iconDark: IconDark.length > 0 ? IconDark : undefined,",
 		],
 	);
 
-	let TreeView = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallTreeView.ts",
-	);
+	let TreeView = Read("../Sky/Source/Function/Sky/Bridge/InstallTreeView.ts");
 
 	Contains_All(
 		&TreeView,
@@ -1233,9 +1203,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let Keybinding = Read(
-		"Configuration/Source/Environment/KeybindingProvider.rs",
-	);
+	let Keybinding =
+		Read("Configuration/Source/Environment/KeybindingProvider.rs");
 
 	Contains_All(
 		&Keybinding,
@@ -1250,9 +1219,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let Synchronization = Read(
-		"Configuration/Source/Environment/SynchronizationProvider.rs",
-	);
+	let Synchronization =
+		Read("Configuration/Source/Environment/SynchronizationProvider.rs");
 
 	Contains_All(
 		&Synchronization,
@@ -1267,9 +1235,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let DebugProvider = Read(
-		"Configuration/Source/Environment/DebugProvider.rs",
-	);
+	let DebugProvider =
+		Read("Configuration/Source/Environment/DebugProvider.rs");
 
 	Contains_All(
 		&DebugProvider,
@@ -1287,9 +1254,7 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 	Contains_All(
 		&SpawnAdapter,
 		"SpawnExecutableAdapter.rs",
-		&[
-			"ObserveDapMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)",
-		],
+		&["ObserveDapMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)"],
 	);
 
 	let ServerAdapter = Read(
@@ -1299,9 +1264,7 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 	Contains_All(
 		&ServerAdapter,
 		"ConnectServerAdapter.rs",
-		&[
-			"ObserveDapMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"
-		],
+		&["ObserveDapMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"],
 	);
 
 	let PipeAdapter = Read(
@@ -1318,22 +1281,17 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let CommonWebview = Read(
-		"../Common/Configuration/Source/Webview/Provider.rs",
-	);
+	let CommonWebview =
+		Read("../Common/Configuration/Source/Webview/Provider.rs");
 
 	Contains_All(
 		&CommonWebview,
 		"Common Webview/Provider.rs",
-		&[
-			"async fn RegisterWebviewPanelSerializer(",
-			"Options:Option<Value>,",
-		],
+		&["async fn RegisterWebviewPanelSerializer(", "Options:Option<Value>,"],
 	);
 
-	let WebviewProvider = Read(
-		"Configuration/Source/Environment/WebviewProvider.rs",
-	);
+	let WebviewProvider =
+		Read("Configuration/Source/Environment/WebviewProvider.rs");
 
 	Contains_All(
 		&WebviewProvider,
@@ -1346,9 +1304,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let Localization = Read(
-		"Configuration/Source/Environment/LocalizationProvider.rs",
-	);
+	let Localization =
+		Read("Configuration/Source/Environment/LocalizationProvider.rs");
 
 	Contains_All(
 		&Localization,
@@ -1362,9 +1319,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let UserInterface = Read(
-		"Configuration/Source/Environment/UserInterfaceProvider.rs",
-	);
+	let UserInterface =
+		Read("Configuration/Source/Environment/UserInterfaceProvider.rs");
 
 	Contains_All(
 		&UserInterface,
@@ -1376,9 +1332,8 @@ fn Wave13_Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_L
 		],
 	);
 
-	let AirUpdate = Read(
-		"../Air/Configuration/Source/Updates/UpdateManager.rs",
-	);
+	let AirUpdate =
+		Read("../Air/Configuration/Source/Updates/UpdateManager.rs");
 
 	Contains_All(
 		&AirUpdate,

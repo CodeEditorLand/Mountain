@@ -27,8 +27,8 @@
 //!   emitting: ext-host handles are allocated per provider shape, so the shared
 //!   `ProviderRegistration` map can hold another shape under the same numeric
 //!   handle. Cocoon's `DecorationProviderEntries` and Sky's
-//!   `IDecorationsService` provider own the decoration-provider set; the
-//!   ext host only sends `$onDidChange` for a decoration handle it registered.
+//!   `IDecorationsService` provider own the decoration-provider set; the ext
+//!   host only sends `$onDidChange` for a decoration handle it registered.
 //! - Does not call an extHost method itself: `ExtHostDecorationsShape` exposes
 //!   only `$provideDecorations`. The provider's `onDidChange` is the upstream
 //!   trigger (`MainThreadDecorationsShape.$onDidChange`), and the extHost

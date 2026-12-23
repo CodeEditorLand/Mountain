@@ -23,11 +23,7 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let TaskID = M!(Params |> Key("id") |> Numbered |> Or(0));
 
-	Environment
-		.ApplicationState
-		.Feature
-		.Tasks
-		.Remove(TaskID);
+	Environment.ApplicationState.Feature.Tasks.Remove(TaskID);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

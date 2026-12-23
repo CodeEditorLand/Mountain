@@ -6,12 +6,11 @@
 //!   <State>) -> Result<(), Box<dyn Error>>`: runs the setup sequence:
 //!   localhost URL registration, tray, command registration, IPC server, main
 //!   window, menu, debug DevTools/DebugServer, CloseRequested intercept and
-//!   Destroyed extension-lock cleanup,
-//!   readiness-gated deep-link delivery, userdata directories, memento
-//!   hydration, environment/runtime creation, status reporter, advanced
-//!   features, Wind sync and async post-setup services. It also calls
-//!   `DeepLink::Register::MaybeRegister` once (no-op unless `RegisterProtocol`
-//!   is explicitly enabled).
+//!   Destroyed extension-lock cleanup, readiness-gated deep-link delivery,
+//!   userdata directories, memento hydration, environment/runtime creation,
+//!   status reporter, advanced features, Wind sync and async post-setup
+//!   services. It also calls `DeepLink::Register::MaybeRegister` once (no-op
+//!   unless `RegisterProtocol` is explicitly enabled).
 //! - `MUST` seed `Common::Profile::Layout::TrustSettingKey` (`false`) into the
 //!   user settings file when absent so workspace trust does not disable in-repo
 //!   built-in extensions.

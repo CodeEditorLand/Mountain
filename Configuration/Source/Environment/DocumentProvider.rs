@@ -196,6 +196,7 @@ impl Document::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidOpenTextDocument",
+
 			ListenerHandle,
 		);
 
@@ -210,6 +211,7 @@ impl Document::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidCloseTextDocument",
+
 			ListenerHandle,
 		);
 
@@ -224,6 +226,7 @@ impl Document::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidChangeTextDocument",
+
 			ListenerHandle,
 		);
 
@@ -238,6 +241,7 @@ impl Document::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onWillSaveTextDocument",
+
 			ListenerHandle,
 		);
 
@@ -252,6 +256,7 @@ impl Document::Provider::Trait
 	) -> Result<(), Common::Error::Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidSaveTextDocument",
+
 			ListenerHandle,
 		);
 

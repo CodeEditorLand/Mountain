@@ -6,8 +6,8 @@
 //!   `model:setEncoding`; parses `Arguments[0]` as the document URI and
 //!   `Arguments[1]` as the encoding name, calls
 //!   `MountainEnvironment::SetDocumentEncoding` (which updates the open
-//!   document and sends `$acceptEncodingChanged`) and returns
-//!   `{ changed, encoding, uri }`.
+//!   document and sends `$acceptEncodingChanged`) and returns `{ changed,
+//!   encoding, uri }`.
 //! - Refuses a missing or non-string URI, a missing or non-string encoding, an
 //!   empty encoding and a provider error as an `Err(String)` naming
 //!   `model:setEncoding`.
@@ -51,9 +51,8 @@ pub async fn Fn(
 		return Err("model:setEncoding requires a non-empty encoding".into());
 	}
 
-	let Parsed = url::Url::parse(&URI).map_err(|Error| {
-		format!("model:setEncoding invalid uri: {}", Error)
-	})?;
+	let Parsed = url::Url::parse(&URI)
+		.map_err(|Error| format!("model:setEncoding invalid uri: {}", Error))?;
 
 	let Changed = RunTime
 		.Environment

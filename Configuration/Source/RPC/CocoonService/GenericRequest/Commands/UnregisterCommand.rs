@@ -42,8 +42,7 @@ pub async fn Fn(
 	// Cocoon's Relay sends `{ commandId, id }`; accept either field so an
 	// `id`-only object shape does not silently unregister the empty id.
 	let CommandID = {
-		let Named =
-			super::super::Parameters::Text(&Params, "commandId", 0);
+		let Named = super::super::Parameters::Text(&Params, "commandId", 0);
 
 		if Named.is_empty() {
 			super::super::Parameters::Text(&Params, "id", 0)

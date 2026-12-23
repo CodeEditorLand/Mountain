@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/workspace/findFiles`.
 //! - `SURFACE`: `VSCodeAPI/workspace/findFiles`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the Workspace:FindFiles instruction with pattern and options.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   Workspace:FindFiles instruction with pattern and options.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/Search.rs:67-148.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Search.rs:67-148.
 
 use serde_json::{Value, json};
 
@@ -49,15 +51,19 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (Pattern, Options) = match &Parsed {
-		Value::Object(Map) => (
-			Map.get("pattern").cloned().unwrap_or(Value::Null),
-			Map.get("options").cloned().unwrap_or(Value::Null),
-		),
+		Value::Object(Map) => {
+			(
+				Map.get("pattern").cloned().unwrap_or(Value::Null),
+				Map.get("options").cloned().unwrap_or(Value::Null),
+			)
+		},
 
-		Value::Array(Items) => (
-			Items.first().cloned().unwrap_or(Value::Null),
-			Items.get(1).cloned().unwrap_or(Value::Null),
-		),
+		Value::Array(Items) => {
+			(
+				Items.first().cloned().unwrap_or(Value::Null),
+				Items.get(1).cloned().unwrap_or(Value::Null),
+			)
+		},
 
 		_ => (Parsed.clone(), Value::Null),
 	};

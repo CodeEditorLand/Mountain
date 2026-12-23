@@ -4,17 +4,17 @@
 //!
 //! - `Compute(<AppHandle>, <ShellPath>) -> Option<Injection>`: resolves the
 //!   resource-dir script
-//!   `scripts/shell-integration/{bash.rc,zsh.zsh,fish.fish,powershell.ps1}`
-//!   and returns an `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
+//!   `scripts/shell-integration/{bash.rc,zsh.zsh,fish.fish,powershell.ps1}` and
+//!   returns an `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
 //! - bash appends `--init-file <script>`; zsh writes a temp `ZDOTDIR` `.zshrc`
 //!   that sources the script and exports `LAND_ORIG_ZDOTDIR`; fish appends
-//!   `--init-command source "<script>"`; PowerShell appends `-NoExit -Command
-//!   . "<script>"` (the same shape upstream uses for `powershell.exe`/`pwsh`).
+//!   `--init-command source "<script>"`; PowerShell appends `-NoExit -Command .
+//!   "<script>"` (the same shape upstream uses for `powershell.exe`/`pwsh`).
 //! - Refuses `LAND_SHELL_INTEGRATION=0`, a missing script, an unsupported shell
 //!   or a temp-dir/`.zshrc` write failure with `None` (mechanism: `Option`).
 //! - `MUST NOT` return an `Injection` for a shell other than `bash`, `zsh`,
-//!   `fish`, `powershell.exe`, `powershell`, `pwsh.exe` or `pwsh`
-//!   (mechanism: `match` default arm).
+//!   `fish`, `powershell.exe`, `powershell`, `pwsh.exe` or `pwsh` (mechanism:
+//!   `match` default arm).
 //! - `PlatformKey() -> &'static str`: `windows`, `osx` or `linux` for the
 //!   terminal platform-suffixed settings (`terminal.integrated.*.<platform>`).
 //! - `FindExecutable(<Name>) -> Option<String>`: resolves an executable on
@@ -26,11 +26,11 @@
 //!   `terminal.integrated.defaultProfile.<platform>` (a configured entry in
 //!   `terminal.integrated.profiles.<platform>`, a known profile name such as
 //!   `PowerShell`/`Command Prompt`/`Git Bash`/`bash`/`zsh`/`fish`/`cmd`, or a
-//!   resolvable executable), then the platform default (`pwsh` ->
-//!   `powershell` -> `cmd`/`%COMSPEC%` on Windows; `$SHELL` -> `bash` ->
-//!   `zsh` -> `fish` -> `sh` elsewhere). Empty/missing settings fall through;
-//!   a configured profile entry with a non-empty `path` wins over the known
-//!   name mapping and carries its `args`.
+//!   resolvable executable), then the platform default (`pwsh` -> `powershell`
+//!   -> `cmd`/`%COMSPEC%` on Windows; `$SHELL` -> `bash` -> `zsh` -> `fish` ->
+//!   `sh` elsewhere). Empty/missing settings fall through; a configured profile
+//!   entry with a non-empty `path` wins over the known name mapping and carries
+//!   its `args`.
 //! - `ResolveAutomationProfile(<Automation>, <Default>) -> ResolvedProfile`:
 //!   uses `terminal.integrated.automationProfile.<platform>` (`{ path, args,
 //!   name }`) when it has a non-empty `path`, otherwise the default profile.
@@ -148,15 +148,8 @@ pub fn FindExecutable(Name:&str) -> Option<String> {
 
 	let Candidate = Path::new(Name);
 
-	if Candidate.is_absolute()
-		|| Name.contains('/')
-		|| Name.contains('\\')
-	{
-		return if Candidate.is_file() {
-			Some(Name.to_string())
-		} else {
-			None
-		};
+	if Candidate.is_absolute() || Name.contains('/') || Name.contains('\\') {
+		return if Candidate.is_file() { Some(Name.to_string()) } else { None };
 	}
 
 	let Paths = std::env::var_os("PATH")?;
@@ -176,8 +169,7 @@ pub fn FindExecutable(Name:&str) -> Option<String> {
 			}
 
 			for Extension in &Extensions {
-				let Direct =
-					Directory.join(format!("{}{}", Name, Extension));
+				let Direct = Directory.join(format!("{}{}", Name, Extension));
 
 				if Direct.is_file() {
 					return Some(Direct.to_string_lossy().into_owned());
@@ -199,10 +191,7 @@ pub fn FindExecutable(Name:&str) -> Option<String> {
 fn ResolveNamedShell(Name:&str) -> Option<String> {
 	let Key = Name.trim().to_lowercase();
 
-	if matches!(
-		Key.as_str(),
-		"command prompt" | "cmd" | "cmd.exe"
-	) {
+	if matches!(Key.as_str(), "command prompt" | "cmd" | "cmd.exe") {
 		if let Ok(Comspec) = std::env::var("COMSPEC") {
 			if !Comspec.is_empty() {
 				return Some(Comspec);
@@ -214,11 +203,7 @@ fn ResolveNamedShell(Name:&str) -> Option<String> {
 
 	let Candidates:&[&str] = match Key.as_str() {
 		"powershell" | "powershell core" | "pwsh" | "pwsh.exe" => {
-			if cfg!(windows) {
-				&["pwsh", "powershell"]
-			} else {
-				&["pwsh"]
-			}
+			if cfg!(windows) { &["pwsh", "powershell"] } else { &["pwsh"] }
 		},
 
 		"windows powershell" | "powershell.exe" => &["powershell"],
@@ -287,12 +272,9 @@ pub fn PlatformDefaultProfile(Platform:&str) -> Option<ResolvedProfile> {
 		}
 	}
 
-	for (Executable, Name) in [
-		("bash", "bash"),
-		("zsh", "zsh"),
-		("fish", "fish"),
-		("sh", "sh"),
-	] {
+	for (Executable, Name) in
+		[("bash", "bash"), ("zsh", "zsh"), ("fish", "fish"), ("sh", "sh")]
+	{
 		if let Some(Path) = FindExecutable(Executable) {
 			return Some(ResolvedProfile {
 				Args:Vec::new(),
@@ -325,11 +307,7 @@ fn StringArrayOf(Value:Option<&Value>) -> Vec<String> {
 	Value
 		.and_then(Value::as_array)
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default()
 }
@@ -380,10 +358,10 @@ pub fn ResolveDefaultProfile(
 ) -> ResolvedProfile {
 	if let Some(Path) = LegacyShell.filter(|Each| !Each.is_empty()) {
 		return ResolvedProfile {
-			Args:LegacyShellArgs
-				.map(|Each| Each.to_vec())
-				.unwrap_or_default(),
+			Args:LegacyShellArgs.map(|Each| Each.to_vec()).unwrap_or_default(),
+
 			Name:ShellName(Path).to_string(),
+
 			Path:Path.to_string(),
 		};
 	}
@@ -396,7 +374,9 @@ pub fn ResolveDefaultProfile(
 		if let Some(Path) = ResolveNamedShell(Name) {
 			return ResolvedProfile {
 				Args:Vec::new(),
+
 				Name:Name.to_string(),
+
 				Path,
 			};
 		}
@@ -422,6 +402,7 @@ pub fn ResolveDefaultProfile(
 /// Resolves the automation profile, falling back to the default profile.
 pub fn ResolveAutomationProfile(
 	Automation:Option<&Value>,
+
 	Default:&ResolvedProfile,
 ) -> ResolvedProfile {
 	if let Some(Value::Object(Object)) = Automation {
@@ -432,11 +413,13 @@ pub fn ResolveAutomationProfile(
 		{
 			return ResolvedProfile {
 				Args:StringArrayOf(Object.get("args")),
+
 				Name:Object
 					.get("name")
 					.and_then(Value::as_str)
 					.unwrap_or("Automation")
 					.to_string(),
+
 				Path:Path.to_string(),
 			};
 		}

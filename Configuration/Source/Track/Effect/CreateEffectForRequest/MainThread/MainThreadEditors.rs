@@ -13,37 +13,35 @@
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
-//! - `MUST` keep real state in
-//!   `ApplicationState.Feature.MainThread.Editors` (tabs, groups, insets,
-//!   decoration types, text-editor records, diff information) and update the
-//!   notebook editor selections in
+//! - `MUST` keep real state in `ApplicationState.Feature.MainThread.Editors`
+//!   (tabs, groups, insets, decoration types, text-editor records, diff
+//!   information) and update the notebook editor selections in
 //!   `ApplicationState.Feature.MainThread.Notebooks.Editors` when the id is a
 //!   notebook editor.
 //! - `MUST` resolve the editor id to a URI through the notebook/text editor
 //!   registries before emitting `sky://decoration/set-ranges`,
 //!   `sky://editor/revealRange` and `sky://editor/apply-text-edits`; when the
 //!   id is not a known editor but already looks like a URI it is used as-is.
-//!   `tryApplyEdits` falls back to `sky://editor/applyEdits` when no URI can
-//!   be resolved.
+//!   `tryApplyEdits` falls back to `sky://editor/applyEdits` when no URI can be
+//!   resolved.
 //! - `MUST` answer awaited calls with typed values: `closeTab`/`closeGroup`
 //!   return whether any tracked tab/group was handled, `tryApplyEdits` returns
-//!   the emit result, `MainThreadEditorInsetsShape.postMessage` returns
-//!   whether the inset exists, `getDiffInformation` returns the stored diff
-//!   array (or `[]`), and every other notification returns `null`.
+//!   the emit result, `MainThreadEditorInsetsShape.postMessage` returns whether
+//!   the inset exists, `getDiffInformation` returns the stored diff array (or
+//!   `[]`), and every other notification returns `null`.
 //! - `closeTab(tabIds, preserveFocus?)` removes each known tab from
 //!   `Editors.Tabs` and its group's `tabs`, reindexes the remaining tabs in
-//!   that group, moves the group's `activeTab` when the removed tab was
-//!   active, sends `$acceptTabOperation` close
-//!   (`{ kind: 1, groupId, index, tabDto }`) to Cocoon so the ext host drops
-//!   the tab and fires `onDidChangeTabs`, and emits
-//!   `sky://editor/tab-close` (`{ preserveFocus, tabIds, tabs: [{ id,
+//!   that group, moves the group's `activeTab` when the removed tab was active,
+//!   sends `$acceptTabOperation` close (`{ kind: 1, groupId, index, tabDto }`)
+//!   to Cocoon so the ext host drops the tab and fires `onDidChangeTabs`, and
+//!   emits `sky://editor/tab-close` (`{ preserveFocus, tabIds, tabs: [{ id,
 //!   groupId, index, uri }] }`) so Sky closes the live workbench tabs through
 //!   `IEditorGroupsService` (`group.closeEditors([editor], { preserveFocus })`,
-//!   falling back to `IEditorService.closeEditors`). State machine:
-//!   `TabClosed` (mirror) -> `Notified` (`$acceptTabOperation` close); the
-//!   next Sky snapshot either agrees with the mirror or re-opens the tab when
-//!   the close was vetoed or Sky could not close it. Returns true when at
-//!   least one tab was removed from the mirror.
+//!   falling back to `IEditorService.closeEditors`). State machine: `TabClosed`
+//!   (mirror) -> `Notified` (`$acceptTabOperation` close); the next Sky
+//!   snapshot either agrees with the mirror or re-opens the tab when the close
+//!   was vetoed or Sky could not close it. Returns true when at least one tab
+//!   was removed from the mirror.
 //! - `closeGroup(groupIds, preserveFocus?)` removes every tab of each known
 //!   group from `Editors.Tabs` (highest index first, so each emitted close
 //!   index still addresses the tab present in the ext-host model), sends one
@@ -51,32 +49,31 @@
 //!   `activeTab`, and emits `sky://editor/tab-group-close` (`{ preserveFocus,
 //!   groupIds, groups: [{ id, index }] }`) so Sky closes all editors in the
 //!   group (`group.closeAllEditors()`, then `EditorGroups.removeGroup(group)`
-//!   when the group is empty). The group record stays in the mirror until
-//!   Sky's next snapshot reports the workbench group removal (the structural
+//!   when the group is empty). The group record stays in the mirror until Sky's
+//!   next snapshot reports the workbench group removal (the structural
 //!   `$acceptTabsChanged` resync) or the surviving last empty group. State
-//!   machine: `TabClosed` -> `GroupClosed` -> `Notified`. Returns true when
-//!   at least one requested group was tracked or a tab was removed.
+//!   machine: `TabClosed` -> `GroupClosed` -> `Notified`. Returns true when at
+//!   least one requested group was tracked or a tab was removed.
 //! - `tryInsertSnippet(id, versionId, snippet, ranges, options)` expands the
 //!   snippet text to plain text (`ExpandSnippet`) and emits one
 //!   `sky://editor/apply-text-edits` per call: one edit per supplied range,
 //!   with the editor id resolved to a URI through `ResolveEditorURI`. It
-//!   records the last snippet on the editor entry and returns whether the
-//!   emit succeeded. State machine: SnippetRequested -> Expanded ->
-//!   EditsEmitted (or EmitFailed); ranges absent fall back to the editor's
-//!   stored selections.
+//!   records the last snippet on the editor entry and returns whether the emit
+//!   succeeded. State machine: SnippetRequested -> Expanded -> EditsEmitted (or
+//!   EmitFailed); ranges absent fall back to the editor's stored selections.
 //! - Refuses an empty editor id by dropping the update (mechanism: `if`
 //!   guards).
-//! - Editor insets: `createEditorInset(handle, id, uri, line, height,
-//!   options, extensionId, extensionLocation)` stores the inset in
+//! - Editor insets: `createEditorInset(handle, id, uri, line, height, options,
+//!   extensionId, extensionLocation)` stores the inset in
 //!   `ApplicationState.Feature.MainThread.Editors.Insets` and emits
 //!   `sky://editor/inset-created`; `disposeEditorInset(handle)` removes it and
 //!   emits `sky://editor/inset-disposed` only when an entry was removed. The
 //!   `MainThreadEditorInsetsShape.postMessage`/`setHtml`/`setOptions`
-//!   notifications update the stored inset and emit `sky://editor/inset-message`,
-//!   `sky://editor/inset-set-html` and `sky://editor/inset-set-options`; a
-//!   `postMessage` for an unknown handle is not emitted and returns `false`.
-//!   State machine: `Created -> Html/OptionsUpdated -> MessagePosted ->
-//!   Disposed`.
+//!   notifications update the stored inset and emit
+//!   `sky://editor/inset-message`, `sky://editor/inset-set-html` and
+//!   `sky://editor/inset-set-options`; a `postMessage` for an unknown handle is
+//!   not emitted and returns `false`. State machine: `Created ->
+//!   Html/OptionsUpdated -> MessagePosted -> Disposed`.
 //!
 //! ## Limits
 //!
@@ -90,10 +87,10 @@
 //!   handler and the exposed `IEditorGroupsService`/`IEditorService`; without
 //!   Sky (or when the workbench vetoes a dirty close) the next snapshot
 //!   re-opens the tab/group in the mirror. The effect returns before Sky
-//!   finishes closing, so the ext-host `tabGroups.close()` result reflects
-//!   the mirror update, not a workbench veto. `closeGroup` leaves the group
-//!   record for the snapshot to prune and never removes the last root group
-//!   (the workbench keeps it). `moveTab` only updates the mirror.
+//!   finishes closing, so the ext-host `tabGroups.close()` result reflects the
+//!   mirror update, not a workbench veto. `closeGroup` leaves the group record
+//!   for the snapshot to prune and never removes the last root group (the
+//!   workbench keeps it). `moveTab` only updates the mirror.
 //! - Snippet expansion is textual, not a snippet session: tabstop placeholders
 //!   are replaced by their default text, choices by their first option, and
 //!   transformations by empty text. Known variables (date/time, random, UUID,
@@ -111,10 +108,9 @@
 //!   keeps the state mirror plus `cel:editor:inset-*` DOM events. Mountain
 //!   itself never creates an iframe or view zone, and the
 //!   `ExtHostEditorInsets$onDidReceiveMessage`/`$onDidDispose` relays stay
-//!   owned by Sky. The
-//!   `sky://webview/*` fallback arms in `MainThread.rs` are unreachable for
-//!   the `MainThreadEditorInsetsShape.*` names because this module claims
-//!   them.
+//!   owned by Sky. The `sky://webview/*` fallback arms in `MainThread.rs` are
+//!   unreachable for the `MainThreadEditorInsetsShape.*` names because this
+//!   module claims them.
 
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -135,16 +131,18 @@ fn KeyText(Value:&Value) -> String {
 
 		Value::Bool(Flag) => Flag.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("fsPath"))
-			.or_else(|| Object.get("id"))
-			.or_else(|| Object.get("handle"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("fsPath"))
+				.or_else(|| Object.get("id"))
+				.or_else(|| Object.get("handle"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -184,7 +182,8 @@ fn ResolveEditorURI(RunTime:&ApplicationRunTime, ID:&str) -> String {
 		}
 	}
 
-	if ID.contains("://") || ID.starts_with('/') || ID.starts_with("untitled:") {
+	if ID.contains("://") || ID.starts_with('/') || ID.starts_with("untitled:")
+	{
 		return ID.to_string();
 	}
 
@@ -217,7 +216,13 @@ fn ArgAt(Parameters:&Value, Index:usize, Name:&str) -> Value {
 /// Reads snippet text until `Terminator`, honoring backslash escapes and
 /// (for `}`) one level of nested braces. Returns the text and the index after
 /// the terminator.
-fn ReadSnippetUntil(Chars:&[char], Start:usize, Terminator:char) -> (String, usize) {
+fn ReadSnippetUntil(
+	Chars:&[char],
+
+	Start:usize,
+
+	Terminator:char,
+) -> (String, usize) {
 	let mut Out = String::new();
 
 	let mut Index = Start;
@@ -275,18 +280,11 @@ struct SnippetContext {
 
 impl SnippetContext {
 	/// Derives the file parts from an editor URI string.
-	fn FromURI(URI:&str) -> Self {
-		Self {
-			URI:URI.to_string(),
-		}
-	}
+	fn FromURI(URI:&str) -> Self { Self { URI:URI.to_string() } }
 
 	/// The path portion of the URI, without a leading `file://`.
 	fn Path(&self) -> String {
-		self.URI
-			.strip_prefix("file://")
-			.unwrap_or(&self.URI)
-			.replace('\\', "/")
+		self.URI.strip_prefix("file://").unwrap_or(&self.URI).replace('\\', "/")
 	}
 
 	/// The last path segment.
@@ -320,11 +318,7 @@ impl SnippetContext {
 
 	/// The last segment of the directory path.
 	fn WorkspaceName(&self) -> String {
-		self.Directory()
-			.rsplit('/')
-			.next()
-			.unwrap_or("")
-			.to_string()
+		self.Directory().rsplit('/').next().unwrap_or("").to_string()
 	}
 }
 
@@ -335,25 +329,45 @@ fn ExpandSnippetVariable(Name:&str, Context:&SnippetContext) -> Option<String> {
 
 	let Value = match Name {
 		"TM_FILENAME" => Context.FileName(),
+
 		"TM_FILENAME_BASE" => Context.FileBaseName(),
+
 		"TM_DIRECTORY" => Context.Directory(),
+
 		"TM_FILEPATH" | "RELATIVE_FILEPATH" => Context.Path(),
+
 		"WORKSPACE_NAME" => Context.WorkspaceName(),
+
 		"CURRENT_YEAR" => Now.format("%Y").to_string(),
+
 		"CURRENT_YEAR_SHORT" => Now.format("%y").to_string(),
+
 		"CURRENT_MONTH" => Now.format("%m").to_string(),
+
 		"CURRENT_MONTH_NAME" => Now.format("%B").to_string(),
+
 		"CURRENT_MONTH_NAME_SHORT" => Now.format("%b").to_string(),
+
 		"CURRENT_DATE" => Now.format("%d").to_string(),
+
 		"CURRENT_DAY_NAME" => Now.format("%A").to_string(),
+
 		"CURRENT_DAY_NAME_SHORT" => Now.format("%a").to_string(),
+
 		"CURRENT_HOUR" => Now.format("%H").to_string(),
+
 		"CURRENT_MINUTE" => Now.format("%M").to_string(),
+
 		"CURRENT_SECOND" => Now.format("%S").to_string(),
+
 		"CURRENT_SECONDS_UNIX" => Now.timestamp().to_string(),
+
 		"RANDOM" => format!("{:06}", rand::random::<u32>() % 1_000_000),
+
 		"RANDOM_HEX" => format!("{:06x}", rand::random::<u32>() & 0xFF_FFFF),
+
 		"UUID" => uuid::Uuid::new_v4().to_string(),
+
 		_ => return None,
 	};
 
@@ -463,8 +477,7 @@ fn ExpandSnippet(Snippet:&str, Context:&SnippetContext) -> String {
 		}
 
 		if Next == Some('{') {
-			let (Text, End) =
-				ExpandSnippetBraced(&Chars, Index + 2, Context);
+			let (Text, End) = ExpandSnippetBraced(&Chars, Index + 2, Context);
 
 			Out.push_str(&Text);
 
@@ -473,7 +486,8 @@ fn ExpandSnippet(Snippet:&str, Context:&SnippetContext) -> String {
 			continue;
 		}
 
-		if matches!(Next, Some(Each) if Each.is_ascii_alphabetic() || Each == '_') {
+		if matches!(Next, Some(Each) if Each.is_ascii_alphabetic() || Each == '_')
+		{
 			let mut End = Index + 1;
 
 			while End < Chars.len()
@@ -522,11 +536,14 @@ fn SnippetPositionOf(Range:&Value, Name:&str, Pointer:&str) -> Option<i64> {
 /// Reads one 1-based range from a snippet range or a stored selection.
 fn SnippetRangeOf(Range:&Value) -> Option<Value> {
 	let StartLine = SnippetPositionOf(Range, "startLineNumber", "/start/line")
-		.or_else(|| SnippetPositionOf(Range, "startLineNumber", "/start/_line"));
+		.or_else(|| {
+			SnippetPositionOf(Range, "startLineNumber", "/start/_line")
+		});
 
 	let StartColumn =
-		SnippetPositionOf(Range, "startColumn", "/start/character")
-			.or_else(|| SnippetPositionOf(Range, "startColumn", "/start/_character"));
+		SnippetPositionOf(Range, "startColumn", "/start/character").or_else(
+			|| SnippetPositionOf(Range, "startColumn", "/start/_character"),
+		);
 
 	let EndLine = SnippetPositionOf(Range, "endLineNumber", "/end/line")
 		.or_else(|| SnippetPositionOf(Range, "endLineNumber", "/end/_line"));
@@ -535,12 +552,14 @@ fn SnippetRangeOf(Range:&Value) -> Option<Value> {
 		.or_else(|| SnippetPositionOf(Range, "endColumn", "/end/_character"));
 
 	match (StartLine, StartColumn, EndLine, EndColumn) {
-		(Some(SL), Some(SC), Some(EL), Some(EC)) => Some(json!({
-			"endColumn": EC.max(1),
-			"endLineNumber": EL.max(1),
-			"startColumn": SC.max(1),
-			"startLineNumber": SL.max(1),
-		})),
+		(Some(SL), Some(SC), Some(EL), Some(EC)) => {
+			Some(json!({
+				"endColumn": EC.max(1),
+				"endLineNumber": EL.max(1),
+				"startColumn": SC.max(1),
+				"startLineNumber": SL.max(1),
+			}))
+		},
 
 		_ => None,
 	}
@@ -554,7 +573,8 @@ pub fn TryInsertSnippet(
 
 	Parameters:&Value,
 ) -> Result<Value, String> {
-	let State = &RunTime.Environment.ApplicationState.Feature.MainThread.Editors;
+	let State =
+		&RunTime.Environment.ApplicationState.Feature.MainThread.Editors;
 
 	let ID = KeyAt(Parameters, 0);
 
@@ -571,10 +591,7 @@ pub fn TryInsertSnippet(
 	let mut Ranges:Vec<Value> = RawRanges
 		.as_array()
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(SnippetRangeOf)
-				.collect::<Vec<Value>>()
+			Items.iter().filter_map(SnippetRangeOf).collect::<Vec<Value>>()
 		})
 		.unwrap_or_default();
 
@@ -680,7 +697,12 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"registerTextEditorDecorationType" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Key = KeyAt(&Parameters, 1);
 
@@ -709,7 +731,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"removeTextEditorDecorationType" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Key = KeyAt(&Parameters, 0);
 
@@ -729,7 +756,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"trySetDecorations" | "trySetDecorationsFast" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -771,7 +803,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryRevealRange" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -782,8 +819,14 @@ pub fn CreateEffect<R:Runtime>(
 				let URI = ResolveEditorURI(&run_time, &ID);
 
 				if !ID.is_empty() {
-					if let Some(Editor) =
-						run_time.Environment.ApplicationState.Feature.MainThread.Notebooks.Editors.Get(&ID)
+					if let Some(Editor) = run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Notebooks
+						.Editors
+						.Get(&ID)
 					{
 						if let Some(Selections) = Editor.get("selections") {
 							State.TextEditors.UpdateEntry(&ID, |Record| {
@@ -796,7 +839,10 @@ pub fn CreateEffect<R:Runtime>(
 					}
 
 					State.TextEditors.UpdateEntry(&ID, |Record| {
-						Record.insert("reveal".to_string(), json!({ "range": Range, "revealType": RevealType }));
+						Record.insert(
+							"reveal".to_string(),
+							json!({ "range": Range, "revealType": RevealType }),
+						);
 					});
 				}
 
@@ -819,7 +865,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryApplyEdits" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -833,7 +884,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				if !ID.is_empty() {
 					State.TextEditors.UpdateEntry(&ID, |Record| {
-						Record.insert("lastEdit".to_string(), json!({ "edits": Edits, "options": Options, "versionId": VersionID }));
+						Record.insert(
+							"lastEdit".to_string(),
+							json!({ "edits": Edits, "options": Options, "versionId": VersionID }),
+						);
 					});
 				}
 
@@ -883,7 +937,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryShowEditor" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -891,10 +950,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				if !ID.is_empty() {
 					if !State.TextEditors.Contains(&ID) {
-						State.TextEditors.Insert(
-							ID.clone(),
-							json!({ "id": ID }),
-						);
+						State
+							.TextEditors
+							.Insert(ID.clone(), json!({ "id": ID }));
 					}
 
 					State.TextEditors.UpdateEntry(&ID, |Record| {
@@ -910,7 +968,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryHideEditor" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -926,7 +989,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"trySetOptions" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -934,10 +1002,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				if !ID.is_empty() {
 					if !State.TextEditors.Contains(&ID) {
-						State.TextEditors.Insert(
-							ID.clone(),
-							json!({ "id": ID }),
-						);
+						State
+							.TextEditors
+							.Insert(ID.clone(), json!({ "id": ID }));
 					}
 
 					State.TextEditors.UpdateEntry(&ID, |Record| {
@@ -965,7 +1032,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"trySetSelections" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -991,17 +1063,13 @@ pub fn CreateEffect<R:Runtime>(
 
 					if !Updated {
 						if !State.TextEditors.Contains(&ID) {
-							State.TextEditors.Insert(
-								ID.clone(),
-								json!({ "id": ID }),
-							);
+							State
+								.TextEditors
+								.Insert(ID.clone(), json!({ "id": ID }));
 						}
 
 						State.TextEditors.UpdateEntry(&ID, |Record| {
-							Record.insert(
-								"selections".to_string(),
-								Selections,
-							);
+							Record.insert("selections".to_string(), Selections);
 						});
 					}
 				}
@@ -1012,37 +1080,40 @@ pub fn CreateEffect<R:Runtime>(
 
 		"getDiffInformation" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let ID = KeyAt(&Parameters, 0);
 
-				Ok(State
-					.DiffInformation
-					.Get(&ID)
-					.unwrap_or_else(|| json!([])))
+				Ok(State.DiffInformation.Get(&ID).unwrap_or_else(|| json!([])))
 			})
 		},
 
 		"closeTab" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Raw = ValueAt(&Parameters, 0);
 
 				let IDs:Vec<String> = match &Raw {
-					Value::Array(Array) => {
-						Array.iter().map(KeyText).collect()
-					},
+					Value::Array(Array) => Array.iter().map(KeyText).collect(),
 
 					Value::Null => Vec::new(),
 
 					Other => vec![KeyText(Other)],
 				};
 
-				let PreserveFocus = Parameters
-					.get(1)
-					.and_then(Value::as_bool)
-					.unwrap_or(false);
+				let PreserveFocus =
+					Parameters.get(1).and_then(Value::as_bool).unwrap_or(false);
 
 				let Requested:Vec<String> = IDs.clone();
 
@@ -1057,18 +1128,24 @@ pub fn CreateEffect<R:Runtime>(
 
 					let GroupID = Tab
 						.as_ref()
-						.and_then(|Tab| Tab.get("groupId").and_then(Value::as_str))
+						.and_then(|Tab| {
+							Tab.get("groupId").and_then(Value::as_str)
+						})
 						.unwrap_or("")
 						.to_string();
 
 					let Index = Tab
 						.as_ref()
-						.and_then(|Tab| Tab.get("index").and_then(Value::as_u64))
+						.and_then(|Tab| {
+							Tab.get("index").and_then(Value::as_u64)
+						})
 						.unwrap_or(0) as usize;
 
 					let RemovedWasActive = Tab
 						.as_ref()
-						.and_then(|Tab| Tab.get("active").and_then(Value::as_bool))
+						.and_then(|Tab| {
+							Tab.get("active").and_then(Value::as_bool)
+						})
 						.unwrap_or(false);
 
 					let Dto = Tab.as_ref().map(|Tab| {
@@ -1084,6 +1161,7 @@ pub fn CreateEffect<R:Runtime>(
 
 						if let Some(Input) =
 							Tab.get("input").filter(|Input| !Input.is_null())
+
 						{
 							Dto["input"] = Input.clone();
 						}
@@ -1097,8 +1175,9 @@ pub fn CreateEffect<R:Runtime>(
 
 					for GroupKey in State.Groups.Keys() {
 						State.Groups.UpdateEntry(&GroupKey, |Group| {
-							if let Some(Tabs) =
-								Group.get_mut("tabs").and_then(Value::as_array_mut)
+							if let Some(Tabs) = Group
+								.get_mut("tabs")
+								.and_then(Value::as_array_mut)
 							{
 								Tabs.retain(|Tab| KeyText(Tab) != ID);
 							}
@@ -1129,7 +1208,10 @@ pub fn CreateEffect<R:Runtime>(
 										.and_then(|Tabs| Tabs.first().cloned())
 										.unwrap_or(Value::Null);
 
-									Group.insert("activeTab".to_string(), Active);
+									Group.insert(
+										"activeTab".to_string(),
+										Active,
+									);
 								});
 							}
 
@@ -1143,12 +1225,10 @@ pub fn CreateEffect<R:Runtime>(
 								})
 								.map(|Tab| {
 									(
-										Tab
-											.get("index")
+										Tab.get("index")
 											.and_then(Value::as_i64)
 											.unwrap_or(i64::MAX),
-										Tab
-											.get("id")
+										Tab.get("id")
 											.and_then(Value::as_str)
 											.unwrap_or("")
 											.to_string(),
@@ -1162,7 +1242,10 @@ pub fn CreateEffect<R:Runtime>(
 								Remaining.iter().enumerate()
 							{
 								State.Tabs.UpdateEntry(TabID, |Tab| {
-									Tab.insert("index".to_string(), json!(Position));
+									Tab.insert(
+										"index".to_string(),
+										json!(Position),
+									);
 
 									if RemovedWasActive {
 										Tab.insert(
@@ -1186,9 +1269,7 @@ pub fn CreateEffect<R:Runtime>(
 				for Notification in Notifications {
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"$acceptTabOperation".to_string(),
-
 						Notification,
 					)
 					.await;
@@ -1218,24 +1299,25 @@ pub fn CreateEffect<R:Runtime>(
 
 		"closeGroup" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Raw = ValueAt(&Parameters, 0);
 
 				let IDs:Vec<String> = match &Raw {
-					Value::Array(Array) => {
-						Array.iter().map(KeyText).collect()
-					},
+					Value::Array(Array) => Array.iter().map(KeyText).collect(),
 
 					Value::Null => Vec::new(),
 
 					Other => vec![KeyText(Other)],
 				};
 
-				let PreserveFocus = Parameters
-					.get(1)
-					.and_then(Value::as_bool)
-					.unwrap_or(false);
+				let PreserveFocus =
+					Parameters.get(1).and_then(Value::as_bool).unwrap_or(false);
 
 				let Requested:Vec<String> = IDs.clone();
 
@@ -1250,7 +1332,9 @@ pub fn CreateEffect<R:Runtime>(
 
 					let GroupIndex = Group
 						.as_ref()
-						.and_then(|Group| Group.get("index").and_then(Value::as_i64))
+						.and_then(|Group| {
+							Group.get("index").and_then(Value::as_i64)
+						})
 						.unwrap_or(0);
 
 					// Collect this group's tabs, highest index first so each
@@ -1297,6 +1381,7 @@ pub fn CreateEffect<R:Runtime>(
 							if let Some(Input) = Tab
 								.get("input")
 								.filter(|Input| !Input.is_null())
+
 							{
 								Dto["input"] = Input.clone();
 							}
@@ -1342,9 +1427,7 @@ pub fn CreateEffect<R:Runtime>(
 				for Notification in Notifications {
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"$acceptTabOperation".to_string(),
-
 						Notification,
 					)
 					.await;
@@ -1374,7 +1457,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"moveTab" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let TabID = KeyAt(&Parameters, 0);
 
@@ -1396,7 +1484,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"createEditorInset" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1440,7 +1533,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"disposeEditorInset" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1458,7 +1556,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadEditorInsetsShape.postMessage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1490,7 +1593,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadEditorInsetsShape.setHtml" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1514,7 +1622,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadEditorInsetsShape.setOptions" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Editors;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
 
 				let Handle = KeyAt(&Parameters, 0);
 

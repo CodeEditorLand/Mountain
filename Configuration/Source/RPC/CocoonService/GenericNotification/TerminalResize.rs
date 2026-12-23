@@ -31,15 +31,20 @@ pub fn RequestFrom(Params:&Value) -> ResizeTerminalRequest {
 	let TerminalID = match DirectID {
 		Some(Number) => Number as u32,
 
-		None => match Params.get("handle") {
-			Some(Value::Number(Number)) => Number.as_u64().unwrap_or(0) as u32,
+		None => {
+			match Params.get("handle") {
+				Some(Value::Number(Number)) => {
+					Number.as_u64().unwrap_or(0) as u32
+				},
 
-			Some(Value::String(Text)) => Text
-				.trim_start_matches("terminal:")
-				.parse::<u32>()
-				.unwrap_or(0),
+				Some(Value::String(Text)) => {
+					Text.trim_start_matches("terminal:")
+						.parse::<u32>()
+						.unwrap_or(0)
+				},
 
-			_ => 0,
+				_ => 0,
+			}
 		},
 	};
 
@@ -49,12 +54,9 @@ pub fn RequestFrom(Params:&Value) -> ResizeTerminalRequest {
 		.and_then(Value::as_u64)
 		.unwrap_or(80) as u32;
 
-	let Rows = Params
-		.get("rows")
-		.and_then(Value::as_u64)
-		.unwrap_or(24) as u32;
+	let Rows = Params.get("rows").and_then(Value::as_u64).unwrap_or(24) as u32;
 
-	ResizeTerminalRequest { terminal_id: TerminalID, cols: Cols, rows: Rows }
+	ResizeTerminalRequest { terminal_id:TerminalID, cols:Cols, rows:Rows }
 }
 
 /// Resize a terminal through the existing `ResizeTerminal` handler.
@@ -68,36 +70,43 @@ pub async fn Fn(Service:&CocoonServiceImpl, Params:&Value) {
 
 #[cfg(test)]
 mod Test {
-	use super::RequestFrom;
 	use serde_json::json;
+
+	use super::RequestFrom;
 
 	/// Reads the terminal id from the direct aliases first, then from
 	/// `handle` (number or `terminal:<id>`), and defaults dimensions.
 	#[test]
 	fn reads_terminal_id_and_dimension_aliases() {
 		let Direct = RequestFrom(&json!({
-			"terminalId": 7,
 			"cols": 120,
-			"rows": 40
+			"rows": 40,
+			"terminalId": 7
 		}));
 
 		assert_eq!(Direct.terminal_id, 7);
+
 		assert_eq!(Direct.cols, 120);
+
 		assert_eq!(Direct.rows, 40);
 
 		let Aliased = RequestFrom(&json!({
-			"terminal_id": 3,
-			"columns": 90
+			"columns": 90,
+			"terminal_id": 3
 		}));
 
 		assert_eq!(Aliased.terminal_id, 3);
+
 		assert_eq!(Aliased.cols, 90);
+
 		assert_eq!(Aliased.rows, 24);
 
 		let Handled = RequestFrom(&json!({ "handle": "terminal:42" }));
 
 		assert_eq!(Handled.terminal_id, 42);
+
 		assert_eq!(Handled.cols, 80);
+
 		assert_eq!(Handled.rows, 24);
 
 		let NumericHandle = RequestFrom(&json!({ "handle": 5 }));
@@ -107,7 +116,9 @@ mod Test {
 		let Empty = RequestFrom(&json!({}));
 
 		assert_eq!(Empty.terminal_id, 0);
+
 		assert_eq!(Empty.cols, 80);
+
 		assert_eq!(Empty.rows, 24);
 	}
 
@@ -115,8 +126,8 @@ mod Test {
 	#[test]
 	fn direct_id_precedence_and_unparsable_handle() {
 		let Direct = RequestFrom(&json!({
-			"id": 9,
-			"handle": "terminal:1"
+			"handle": "terminal:1",
+			"id": 9
 		}));
 
 		assert_eq!(Direct.terminal_id, 9);

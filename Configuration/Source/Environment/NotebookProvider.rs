@@ -10,21 +10,21 @@
 //!   matching serializer (`MainThreadNotebooks::SaveNotebook` ->
 //!   `ExtHostNotebook$notebookToData`) and sends the real bytes to Sky's
 //!   `sky://workspace/save`; clears the dirty flag, marks `state: "saved"` and
-//!   bumps the document version only after Sky acknowledges. Without a
-//!   managed run time it falls back to the local state update.
+//!   bumps the document version only after Sky acknowledges. Without a managed
+//!   run time it falls back to the local state update.
 //! - `ApplyNotebookDocumentChanges`: records the new version and the applied
 //!   changes on the document, marks it dirty with `state: "edited"`; creates a
 //!   minimal document when the notebook was not opened through this provider,
 //!   and clears the `synthetic` flag of a document created on demand by
 //!   `MainThreadNotebooks::createExecution` once real cells arrive.
-//! - Document lifecycle state is stored in `Document.state`:
-//!   `opened` (created), `hydrated` (serializer content stored by
-//!   `HydrateNotebookFromEnvironment`), `edited` (`ApplyNotebookDocumentChanges`
-//!   or execution output projection), `saved` (`SaveNotebookDocument`) and
-//!   removed by the MainThread `CloseNotebook` effect.
+//! - Document lifecycle state is stored in `Document.state`: `opened`
+//!   (created), `hydrated` (serializer content stored by
+//!   `HydrateNotebookFromEnvironment`), `edited`
+//!   (`ApplyNotebookDocumentChanges` or execution output projection), `saved`
+//!   (`SaveNotebookDocument`) and removed by the MainThread `CloseNotebook`
+//!   effect.
 //! - `RegisterNotebookSerializer` / `RegisterNotebookController` /
-//!   `RegisterNotebookRenderer` /
-//!   `RegisterNotebookCellStatusBarItemProvider` /
+//!   `RegisterNotebookRenderer` / `RegisterNotebookCellStatusBarItemProvider` /
 //!   `RegisterNotebookKernelSourceActionProvider` store their registrations in
 //!   `Notebooks.{Serializers,Controllers,Renderers,CellStatusBarProviders,`
 //!   `KernelSourceActionProviders}`.
@@ -52,14 +52,13 @@
 //!   `sky://notebook/document-changed` and the kernel lifecycle channels
 //!   `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
 //!   `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`.
-//! - Serializer and cell-status-bar registrations are stored here; the
-//!   reverse `$dataToNotebook`/`$notebookToData`/
-//!   `$provideNotebookCellStatusBarItems` calls are issued by
-//!   `MainThreadNotebooks`' `tryOpenNotebook`/`tryShowNotebookDocument` and
-//!   `OpenNotebookDocument` (`HydrateNotebookFromEnvironment`) hydration and
-//!   status-bar helpers and by `SaveNotebookDocument`'s serialization, not by
-//!   this provider directly; `MainThreadNotebooks` also releases each
-//!   returned `cacheId` through
+//! - Serializer and cell-status-bar registrations are stored here; the reverse
+//!   `$dataToNotebook`/`$notebookToData`/ `$provideNotebookCellStatusBarItems`
+//!   calls are issued by `MainThreadNotebooks`'
+//!   `tryOpenNotebook`/`tryShowNotebookDocument` and `OpenNotebookDocument`
+//!   (`HydrateNotebookFromEnvironment`) hydration and status-bar helpers and by
+//!   `SaveNotebookDocument`'s serialization, not by this provider directly;
+//!   `MainThreadNotebooks` also releases each returned `cacheId` through
 //!   `ExtHostNotebook$releaseNotebookCellStatusBarItems`.
 //! - Hydration is limited to `file:` URIs (see `MainThreadNotebooks`'
 //!   `ReadNotebookBytes`): `file://` strings, `scheme: "file"` components and
@@ -69,8 +68,7 @@
 //!   are refused with a warning in the `ipc` log and stay empty. Extending
 //!   hydration to a scheme requires a reader for that scheme in
 //!   `ReadNotebookBytes`; the provider does not implement one.
-//! - Cocoon's reverse table also maps
-//!   `ExtHostNotebook$searchInNotebooks` and
+//! - Cocoon's reverse table also maps `ExtHostNotebook$searchInNotebooks` and
 //!   `ExtHostNotebookKernels$executeCells`/`$cancelCells` (with
 //!   `notebook.*`/bare aliases) for Sky and workbench callers. The Common
 //!   `Notebook::Trait` now exposes `SearchInNotebooks`, `ExecuteCells` and
@@ -81,8 +79,8 @@
 //!   no close-notebook operation exists in the Common `Notebook::Trait` (the
 //!   MainThread `CloseNotebook` effect evicts them instead).
 //! - `SearchInNotebooks` returns the ext host's opaque reply; `ExecuteCells`
-//!   and `CancelCells` are fire-and-result requests whose reply is discarded.
-//!   A failed or timed-out reverse request becomes `IPCError`. Sky can still
+//!   and `CancelCells` are fire-and-result requests whose reply is discarded. A
+//!   failed or timed-out reverse request becomes `IPCError`. Sky can still
 //!   invoke the same routes directly through `cocoon:request`.
 
 use std::sync::Arc;
@@ -91,11 +89,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Notebook,
-	Notebook::DTO::{
-		NotebookCell,
-		NotebookCellKind,
-		NotebookDocument,
-	},
+	Notebook::DTO::{NotebookCell, NotebookCellKind, NotebookDocument},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -103,7 +97,6 @@ use tauri::{Emitter, Manager};
 use url::Url;
 
 use super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 /// Maps a stored notebook-document JSON value to the live DTO.
@@ -121,29 +114,25 @@ fn NotebookDocumentOf(Key:&str, Document:&Value) -> NotebookDocument {
 		.unwrap_or("")
 		.to_string();
 
-	let Version = Document
-		.get("version")
-		.and_then(Value::as_i64)
-		.unwrap_or(1) as i32;
+	let Version =
+		Document.get("version").and_then(Value::as_i64).unwrap_or(1) as i32;
 
-	let Metadata = Document
-		.get("metadata")
-		.cloned()
-		.filter(|Each| !Each.is_null());
+	let Metadata =
+		Document.get("metadata").cloned().filter(|Each| !Each.is_null());
 
 	let mut Cells = Vec::new();
 
 	if let Some(Array) = Document.get("cells").and_then(Value::as_array) {
 		for (Index, Cell) in Array.iter().enumerate() {
-			let Kind = Cell
-				.get("kind")
-				.and_then(Value::as_u64)
-				.and_then(|Kind| match Kind {
-					1 => Some(NotebookCellKind::Markup),
+			let Kind =
+				Cell.get("kind").and_then(Value::as_u64).and_then(|Kind| {
+					match Kind {
+						1 => Some(NotebookCellKind::Markup),
 
-					2 => Some(NotebookCellKind::Code),
+						2 => Some(NotebookCellKind::Code),
 
-					_ => None,
+						_ => None,
+					}
 				});
 
 			let DocumentURI = Cell
@@ -244,8 +233,11 @@ impl Notebook::Trait for MountainEnvironment {
 
 			let _ = crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadNotebooks::HydrateNotebookFromEnvironment(
 				self,
+
 				&Key,
+
 				&UriValue,
+
 				&ViewType,
 			)
 			.await;
@@ -299,12 +291,14 @@ impl Notebook::Trait for MountainEnvironment {
 		{
 			return crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadNotebooks::SaveNotebook(
 				&RunTime,
+
 				&json!(Key),
 			)
 			.await
 			.map_err(|Error| Error_Common::Enum::IPCError {
 				Description:format!(
 					"Notebook.SaveNotebookDocument failed: {}",
+
 					Error
 				),
 			});
@@ -318,11 +312,9 @@ impl Notebook::Trait for MountainEnvironment {
 
 				Object.insert("state".to_string(), json!("saved"));
 
-				let Version = Object
-					.get("version")
-					.and_then(Value::as_i64)
-					.unwrap_or(0)
-					+ 1;
+				let Version =
+					Object.get("version").and_then(Value::as_i64).unwrap_or(0)
+						+ 1;
 
 				Object.insert("version".to_string(), json!(Version));
 			}
@@ -398,21 +390,16 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.Serializers
-			.Insert(
-				ProviderHandle.to_string(),
-				json!({
-					"handle": ProviderHandle,
-					"notebookType": NotebookType,
-					"options": Options,
-					"sidecar": SideCarIdentifier,
-					"viewType": NotebookType,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Notebooks.Serializers.Insert(
+			ProviderHandle.to_string(),
+			json!({
+				"handle": ProviderHandle,
+				"notebookType": NotebookType,
+				"options": Options,
+				"sidecar": SideCarIdentifier,
+				"viewType": NotebookType,
+			}),
+		);
 
 		Ok(())
 	}
@@ -427,19 +414,14 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Label:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.Controllers
-			.Insert(
-				ControllerID.clone(),
-				json!({
-					"controllerId": ControllerID,
-					"label": Label,
-					"notebookType": NotebookType,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Notebooks.Controllers.Insert(
+			ControllerID.clone(),
+			json!({
+				"controllerId": ControllerID,
+				"label": Label,
+				"notebookType": NotebookType,
+			}),
+		);
 
 		Ok(())
 	}
@@ -452,18 +434,13 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.Renderers
-			.Insert(
-				RendererID.clone(),
-				json!({
-					"options": Options,
-					"rendererId": RendererID,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Notebooks.Renderers.Insert(
+			RendererID.clone(),
+			json!({
+				"options": Options,
+				"rendererId": RendererID,
+			}),
+		);
 
 		Ok(())
 	}
@@ -542,12 +519,8 @@ impl Notebook::Trait for MountainEnvironment {
 	async fn GetNotebookDocuments(
 		&self,
 	) -> Result<Vec<NotebookDocument>, Error_Common::Enum> {
-		let Registry = &self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.Documents;
+		let Registry =
+			&self.ApplicationState.Feature.MainThread.Notebooks.Documents;
 
 		let Documents:Vec<(String, Value)> = Registry
 			.Keys()
@@ -711,21 +684,23 @@ impl Notebook::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		crate::Vine::Client::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostNotebook$searchInNotebooks".to_string(),
-
 			json!([
 				Handle,
 				TextQuery,
 				ViewTypeFileTargets,
 				OtherViewTypeFileTargets
 			]),
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Notebook.SearchInNotebooks failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Notebook.SearchInNotebooks failed: {}",
+					Error
+				),
+			}
 		})
 	}
 
@@ -741,17 +716,16 @@ impl Notebook::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Vine::Client::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostNotebookKernels$executeCells".to_string(),
-
 			json!([KernelHandle, NotebookURI, CellHandles]),
-
 			5000,
 		)
 		.await
 		.map(|_| ())
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Notebook.ExecuteCells failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!("Notebook.ExecuteCells failed: {}", Error),
+			}
 		})
 	}
 
@@ -767,17 +741,16 @@ impl Notebook::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Vine::Client::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostNotebookKernels$cancelCells".to_string(),
-
 			json!([KernelHandle, NotebookURI, CellHandles]),
-
 			5000,
 		)
 		.await
 		.map(|_| ())
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Notebook.CancelCells failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!("Notebook.CancelCells failed: {}", Error),
+			}
 		})
 	}
 }

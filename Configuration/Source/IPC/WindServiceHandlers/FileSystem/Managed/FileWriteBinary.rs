@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(RunTime, Arguments) -> Result<Value, String>`: writes the bytes of
-//!   `Arguments[1]` to `Arguments[0]` via `Writer::WriteFile(path, bytes,
-//!   true, true)` and returns `null`.
+//!   `Arguments[1]` to `Arguments[0]` via `Writer::WriteFile(path, bytes, true,
+//!   true)` and returns `null`.
 //! - `MUST` create and overwrite: both flags are `true` (mechanism:
 //!   `Writer::WriteFile` arguments).
 //! - `MUST` accept the same content shapes as `file:write` through

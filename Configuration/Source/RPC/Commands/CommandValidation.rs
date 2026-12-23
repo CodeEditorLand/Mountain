@@ -7,14 +7,14 @@
 //! - `MUST NOT` perform validation: the type has no validation method
 //!   (mechanism: unit struct with only constructors).
 //! - Legacy/unreachable: no live caller references this module; command
-//!   validation is `Command::Bootstrap::ValidateCommandParameters` at
-//!   execution time. Retained as dead scaffolding only.
+//!   validation is `Command::Bootstrap::ValidateCommandParameters` at execution
+//!   time. Retained as dead scaffolding only.
 //!
 //! ## Limits
 //!
 //! - Does not validate any command input: no check exists to call.
-//! - Unreachable dead scaffolding: no production or test source constructs
-//!   this handle.
+//! - Unreachable dead scaffolding: no production or test source constructs this
+//!   handle.
 /// Command validation handle; a unit struct with no validation logic.
 pub struct Struct;
 

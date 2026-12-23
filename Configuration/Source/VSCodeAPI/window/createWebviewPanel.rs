@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/window/createWebviewPanel`.
 //! - `SURFACE`: `VSCodeAPI/window/createWebviewPanel`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the sky://webview/create event instruction with Args as the payload.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   sky://webview/create event instruction with Args as the payload.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs:474-540.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs:474-540.
 
 use serde_json::{Value, json};
 

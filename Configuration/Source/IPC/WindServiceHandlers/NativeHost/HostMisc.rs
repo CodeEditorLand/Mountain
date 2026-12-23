@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Show_Toast(Arguments) -> Result<Value, String>`: on macOS runs `osascript
-//!   display notification` from the `title`/`body` options; on Windows it
-//!   shows a WinRT toast through `powershell` under the app's
-//!   `fiddee.editor.binary` AppUserModelID; on Linux it runs `notify-send
-//!   --app-name Land -- <title> [body]` (libnotify) when `notify-send` is on
-//!   PATH. A non-empty `id` is recorded in `Live_Toasts` when the notification
-//!   was dispatched; answers `{ "supported": <dispatched>, "clicked": false }`.
-//!   Other hosts, and Linux without a working `notify-send`, answer `{
-//!   "supported": false, "clicked": false }`.
+//!   display notification` from the `title`/`body` options; on Windows it shows
+//!   a WinRT toast through `powershell` under the app's `fiddee.editor.binary`
+//!   AppUserModelID; on Linux it runs `notify-send --app-name Land -- <title>
+//!   [body]` (libnotify) when `notify-send` is on PATH. A non-empty `id` is
+//!   recorded in `Live_Toasts` when the notification was dispatched; answers `{
+//!   "supported": <dispatched>, "clicked": false }`. Other hosts, and Linux
+//!   without a working `notify-send`, answer `{ "supported": false, "clicked":
+//!   false }`.
 //! - `Clear_Toast(Arguments)` / `Clear_Toasts()`: remove one / all recorded
 //!   toast ids.
 //! - `Create_Zip_File(Arguments)`: writes entries (inline `contents` or a
@@ -21,43 +21,42 @@
 //!   `ArgBool(Arguments, 0)` to the main window's cursor-event toggle.
 //! - `Get_Media_Access_Status(Arguments)`: validates `Arguments[0]` as
 //!   `microphone`, `camera` or `screen` (refuses anything else) and answers
-//!   `"granted"` on non-macOS hosts (no per-app capture gate). On macOS it
-//!   asks `AVCaptureDevice.authorizationStatusForMediaType` for camera and
+//!   `"granted"` on non-macOS hosts (no per-app capture gate). On macOS it asks
+//!   `AVCaptureDevice.authorizationStatusForMediaType` for camera and
 //!   microphone through `osascript -l JavaScript` (JXA ObjC bridge), falling
-//!   back to an `osascript -e` AppleScript ObjC-bridge call when JXA fails,
-//!   and `CGPreflightScreenCaptureAccess` for screen, mapping `0/1/2/3` to
+//!   back to an `osascript -e` AppleScript ObjC-bridge call when JXA fails, and
+//!   `CGPreflightScreenCaptureAccess` for screen, mapping `0/1/2/3` to
 //!   `not-determined`/`restricted`/`denied`/`granted` and answering `unknown`
 //!   when the script cannot run.
 //! - `Get_App_Windows(Arguments)`: on Windows enumerates visible top-level
-//!   application windows through `EnumWindows` (front-to-back z-order, excluding
-//!   the host process) in `powershell` and answers `{ "kind": "windows",
-//!   "windows": [{ "sourceId": "window:<hwnd>:0", "title": ..., "bounds": { "x",
-//!   "y", "width", "height" }, "iconDataUrl": "data:image/png;base64,..." }]
-//!   }`; `iconDataUrl` is omitted when the process path or icon cannot be read.
-//!   A failed script, or any non-Windows host, answers `{ "kind":
-//!   "systemPicker" }`.
+//!   application windows through `EnumWindows` (front-to-back z-order,
+//!   excluding the host process) in `powershell` and answers `{ "kind":
+//!   "windows", "windows": [{ "sourceId": "window:<hwnd>:0", "title": ...,
+//!   "bounds": { "x", "y", "width", "height" }, "iconDataUrl":
+//!   "data:image/png;base64,..." }] }`; `iconDataUrl` is omitted when the
+//!   process path or icon cannot be read. A failed script, or any non-Windows
+//!   host, answers `{ "kind": "systemPicker" }`.
 //! - `Sync_System_Wide_Keybindings(Arguments)`: this host registers no global
-//!   shortcuts, so every requested binding in `Arguments[0]` is reported in
-//!   `{ "failed": [<userSettingsLabel or accelerator>] }`; an empty list
-//!   answers `{ "failed": [] }`.
-//! - `Windows_Get_String_Reg_Key(Arguments)`: on Windows reads
-//!   `Arguments[0]` (`HKEY_*` hive), `Arguments[1]` (subkey path) and
-//!   `Arguments[2]` (value name) through `reg query` and answers the
-//!   `REG_SZ`/`REG_EXPAND_SZ` string, or `null` when the key/value is missing
-//!   or is not a string value; refuses an unknown hive, an empty path/name or
-//!   a non-Windows host with `Err`.
+//!   shortcuts, so every requested binding in `Arguments[0]` is reported in `{
+//!   "failed": [<userSettingsLabel or accelerator>] }`; an empty list answers
+//!   `{ "failed": [] }`.
+//! - `Windows_Get_String_Reg_Key(Arguments)`: on Windows reads `Arguments[0]`
+//!   (`HKEY_*` hive), `Arguments[1]` (subkey path) and `Arguments[2]` (value
+//!   name) through `reg query` and answers the `REG_SZ`/`REG_EXPAND_SZ` string,
+//!   or `null` when the key/value is missing or is not a string value; refuses
+//!   an unknown hive, an empty path/name or a non-Windows host with `Err`.
 //! - `Set_Window_Folder_Location(Arguments)` / `Set_Window_Assignment_Context(
-//!   Arguments)`: record the location / non-empty assignment context per
-//!   window in the process-local `Window_Folder_Locations` /
+//!   Arguments)`: record the location / non-empty assignment context per window
+//!   in the process-local `Window_Folder_Locations` /
 //!   `Window_Assignment_Contexts` maps, keyed by `options.targetWindowId`, a
 //!   numeric `Arguments[0]` window id or `"main"`; a null location or an
 //!   absent/empty context removes the entry.
 //! - `Tracing(Command, Arguments)`: refuses `nativeHost:startTracing` with an
-//!   explicit unsupported error (no content-tracing backend records a
-//!   renderer trace) and acknowledges `nativeHost:stopTracing` (no session is
-//!   in progress).
-//! - `Profile_Renderer(Arguments)`: refuses with an explicit unsupported
-//!   error (no V8 CPU-profiling backend is attached to the webview).
+//!   explicit unsupported error (no content-tracing backend records a renderer
+//!   trace) and acknowledges `nativeHost:stopTracing` (no session is in
+//!   progress).
+//! - `Profile_Renderer(Arguments)`: refuses with an explicit unsupported error
+//!   (no V8 CPU-profiling backend is attached to the webview).
 //! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy` and
 //!   answers `{ environment: {}, autoDetect, wpadDhcp: {}, wpadDns: {},
 //!   configuredPac: {}, pac: null, staticRules: [], platform: { http, https,
@@ -90,13 +89,13 @@
 //! - Windows toasts need an installed Start-menu shortcut carrying the
 //!   `fiddee.editor.binary` AppUserModelID (the NSIS installer creates one);
 //!   when PowerShell fails the call reports `supported: false`. Linux toasts
-//!   need a working `notify-send` plus a notification daemon/DBus session;
-//!   when the binary is missing or exits non-zero the call reports
-//!   `supported: false` and records no toast id.
-//! - macOS media status depends on the JXA ObjC bridge; a missing framework
-//!   or a refused automation prompt yields `unknown`. Camera/microphone fall
-//!   back to the AppleScript ObjC bridge (`use framework "AVFoundation"`) when
-//!   JXA fails; screen has no AppleScript fallback because
+//!   need a working `notify-send` plus a notification daemon/DBus session; when
+//!   the binary is missing or exits non-zero the call reports `supported:
+//!   false` and records no toast id.
+//! - macOS media status depends on the JXA ObjC bridge; a missing framework or
+//!   a refused automation prompt yields `unknown`. Camera/microphone fall back
+//!   to the AppleScript ObjC bridge (`use framework "AVFoundation"`) when JXA
+//!   fails; screen has no AppleScript fallback because
 //!   `CGPreflightScreenCaptureAccess` is a C function the bridge may not
 //!   expose, so a JXA failure there stays `unknown`.
 //! - Windows window enumeration follows `EnumWindows` z-order (front to back);
@@ -144,8 +143,7 @@ fn Live_Toasts() -> &'static Mutex<Vec<String>> {
 
 /// Folder locations reported by `Set_Window_Folder_Location`, keyed by window.
 fn Window_Folder_Locations() -> &'static Mutex<BTreeMap<String, Value>> {
-	static Locations:OnceLock<Mutex<BTreeMap<String, Value>>> =
-		OnceLock::new();
+	static Locations:OnceLock<Mutex<BTreeMap<String, Value>>> = OnceLock::new();
 
 	Locations.get_or_init(|| Mutex::new(BTreeMap::new()))
 }
@@ -245,7 +243,10 @@ fn Windows_Toast(Title:&str, Body:&str) -> bool {
 	// `-EncodedCommand` takes UTF-16LE base64, so neither the title nor the
 	// XML ever passes through a shell command line.
 	let Encoded = STANDARD.encode(
-		Script.encode_utf16().flat_map(|Unit| Unit.to_le_bytes()).collect::<Vec<u8>>(),
+		Script
+			.encode_utf16()
+			.flat_map(|Unit| Unit.to_le_bytes())
+			.collect::<Vec<u8>>(),
 	);
 
 	std::process::Command::new("powershell")
@@ -275,16 +276,20 @@ fn Dispatch_Toast(Title:&str, Body:&str) -> bool {
 	#[cfg(target_os = "macos")]
 	{
 		let Script = match Body.is_empty() {
-			true => format!(
-				"display notification \"\" with title \"{}\"",
-				AppleScript_Escape(Title)
-			),
+			true => {
+				format!(
+					"display notification \"\" with title \"{}\"",
+					AppleScript_Escape(Title)
+				)
+			},
 
-			false => format!(
-				"display notification \"{}\" with title \"{}\"",
-				AppleScript_Escape(Body),
-				AppleScript_Escape(Title)
-			),
+			false => {
+				format!(
+					"display notification \"{}\" with title \"{}\"",
+					AppleScript_Escape(Body),
+					AppleScript_Escape(Title)
+				)
+			},
 		};
 
 		std::process::Command::new("osascript")
@@ -302,7 +307,6 @@ fn Dispatch_Toast(Title:&str, Body:&str) -> bool {
 	{
 		Linux_Toast(Title, Body)
 	}
-
 }
 
 /// Escape a string for an AppleScript double-quoted literal.
@@ -666,11 +670,8 @@ fn Mac_Media_Access_Status(MediaType:&str) -> &'static str {
 /// Returns `Err` when `Arguments[0]` is not `microphone`, `camera` or
 /// `screen`.
 pub fn Get_Media_Access_Status(Arguments:&[Value]) -> Result<Value, String> {
-	let MediaType = Arguments
-		.first()
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_lowercase();
+	let MediaType =
+		Arguments.first().and_then(Value::as_str).unwrap_or("").to_lowercase();
 
 	match MediaType.as_str() {
 		"microphone" | "camera" | "screen" => {},
@@ -704,9 +705,10 @@ fn Windows_App_Windows() -> Option<Vec<Value>> {
 	let OwnPID = std::process::id();
 
 	// The script returns one row per visible titled top-level window in
-	// `EnumWindows` order. Each row is `hwnd\x1fpid\x1fleft\x1ftop\x1fwidth\x1fheight\x1ftitle`
-	// and is turned into the `INativeAppWindow` JSON shape in PowerShell so
-	// the title and icon never pass through a shell command line.
+	// `EnumWindows` order. Each row is
+	// `hwnd\x1fpid\x1fleft\x1ftop\x1fwidth\x1fheight\x1ftitle` and is turned
+	// into the `INativeAppWindow` JSON shape in PowerShell so the title and
+	// icon never pass through a shell command line.
 	let Script = r##"$ErrorActionPreference='Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 Add-Type -AssemblyName System.Drawing
@@ -819,8 +821,7 @@ ConvertTo-Json -InputObject @($Rows) -Compress -Depth 5"##
 			"title": Row.get("title").and_then(Value::as_str).unwrap_or(""),
 		});
 
-		if let Some(Bounds) =
-			Row.get("bounds").filter(|Each| Each.is_object())
+		if let Some(Bounds) = Row.get("bounds").filter(|Each| Each.is_object())
 		{
 			Entry["bounds"] = Bounds.clone();
 		}
@@ -854,7 +855,9 @@ pub fn Get_App_Windows(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `nativeHost:syncSystemWideKeybindings(keybindings)`: this host registers no
 /// global shortcuts, so every requested binding is reported as failed.
-pub fn Sync_System_Wide_Keybindings(Arguments:&[Value]) -> Result<Value, String> {
+pub fn Sync_System_Wide_Keybindings(
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	let Requested:Vec<Value> = Arguments
 		.first()
 		.and_then(Value::as_array)
@@ -1209,11 +1212,7 @@ pub fn Set_Window_Assignment_Context(
 /// `nativeHost:startTracing(categories, options?)` / `stopTracing`: no
 /// content-tracing backend records a renderer trace, so a start is refused
 /// explicitly and a stop with no session is acknowledged.
-pub fn Tracing(
-	Command:&str,
-
-	Arguments:&[Value],
-) -> Result<Value, String> {
+pub fn Tracing(Command:&str, Arguments:&[Value]) -> Result<Value, String> {
 	match Command {
 		"nativeHost:startTracing" => {
 			let Categories =
@@ -1225,12 +1224,12 @@ pub fn Tracing(
 		},
 
 		"nativeHost:stopTracing" => {
-			Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+			Store::Discard::Ack(Store::Discard::Reason::New(
+				"NativeHost:HostMisc",
+			))
 		},
 
-		_ => Err(format!(
-			"nativeHost: unknown tracing command '{Command}'"
-		)),
+		_ => Err(format!("nativeHost: unknown tracing command '{Command}'")),
 	}
 }
 
@@ -1239,8 +1238,7 @@ pub fn Tracing(
 pub fn Profile_Renderer(Arguments:&[Value]) -> Result<Value, String> {
 	let Session = Arguments.first().and_then(Value::as_str).unwrap_or("");
 
-	let Duration =
-		Arguments.get(1).and_then(Value::as_u64).unwrap_or(0);
+	let Duration = Arguments.get(1).and_then(Value::as_u64).unwrap_or(0);
 
 	Err(format!(
 		"nativeHost:profileRenderer is not supported by this host: no V8 CPU-profiling backend is attached to the webview (session='{Session}', duration={Duration})"

@@ -50,13 +50,13 @@
 //!   `provideCompletionItems`, `provideDefinition`, `provideTypeDefinition`,
 //!   `provideImplementation`, `provideDeclaration`, `provideReferences`,
 //!   `provideDocumentFormattingEdits`, `provideDocumentRangeFormattingEdits`,
-//!   `provideDocumentRangesFormattingEdits`,
-//!   `provideOnTypeFormattingEdits`) MUST forward raw sidecar replies through
-//!   `ProviderLookup::ProvideRawValue` (or `Forward::Request_Method` for
-//!   `provideDocumentRangesFormattingEdits`, whose provider kind maps to the
-//!   single-range method): the extHost returns the compressed suggest DTO,
-//!   `$mid` URI `LocationLink`/location shapes, TextEdit DTOs keyed `text`
-//!   and verbose-hover fields (not the typed Common DTOs).
+//!   `provideDocumentRangesFormattingEdits`, `provideOnTypeFormattingEdits`)
+//!   MUST forward raw sidecar replies through `ProviderLookup::ProvideRawValue`
+//!   (or `Forward::Request_Method` for `provideDocumentRangesFormattingEdits`,
+//!   whose provider kind maps to the single-range method): the extHost returns
+//!   the compressed suggest DTO, `$mid` URI `LocationLink`/location shapes,
+//!   TextEdit DTOs keyed `text` and verbose-hover fields (not the typed Common
+//!   DTOs).
 //! - `provideCompletionItems` MUST use `Resolve::CompletionItemsRaw` rather
 //!   than `ProvideRawValue` so the raw `$provideCompletionItems` reply has its
 //!   `x` cache id recorded and is annotated with `_providerHandle` for
@@ -70,9 +70,9 @@
 //! - `provideDocumentSemanticTokens`/`provideSemanticTokensFull` MUST forward
 //!   the wire's optional `previousResultId` (numeric or string) as a string
 //!   through `ProvideSemanticTokensFullWithPrevious`; the extHost expects the
-//!   numeric adapter id, which Cocoon coerces. `provideDocumentRangeSemanticTokens`
-//!   forwards only the range because the compiled extHost range method takes
-//!   no previous result id.
+//!   numeric adapter id, which Cocoon coerces.
+//!   `provideDocumentRangeSemanticTokens` forwards only the range because the
+//!   compiled extHost range method takes no previous result id.
 //! - Hierarchy traversal MUST preserve the provider `handle`, `sessionId`,
 //!   `itemId` and optional `uri` from either `[handle, sessionId, itemId,
 //!   token]`, `[handle, item]` or a named object into the item DTO so the
@@ -85,14 +85,14 @@
 //! - `provideNewSymbolNames` MUST ask the ext host whether the provider
 //!   supports the automatic trigger kind through
 //!   `MainThreadServices::SendSupportsAutomaticNewSymbolNamesTriggerKind`
-//!   (`ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`)
-//!   and store the answer in
+//!   (`ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`) and
+//!   store the answer in
 //!   `MainThread.Services.NewSymbolNamesTriggerSupport[<handle>]` before
 //!   forwarding the provider call; a failed probe does not fail the provide.
 //!   `emitInlineCompletionsChange` MUST push the current inline-completions
 //!   unification state (`{ codeUnification, modelUnification,
-//!   extensionUnification, expAssignments }`, with `extensionUnification`
-//!   read from `chat.extensionUnification.enabled`) through
+//!   extensionUnification, expAssignments }`, with `extensionUnification` read
+//!   from `chat.extensionUnification.enabled`) through
 //!   `MainThreadServices::SendInlineCompletionsUnificationState`
 //!   (`ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState`).
 //! - `unregister` MUST remove the provider registered under the handle.
@@ -116,9 +116,9 @@
 //! - The `emit*` events have no Mountain backend and return `null`.
 //! - The `resolvePasteFileData`/`resolveDocumentOnDropFileData` arms answer
 //!   from `DataTransfer`'s per-request cache (`{ "buffer": <base64> }`); the
-//!   bytes are only present while the originating provide forward is in
-//!   flight and only when the renderer embedded them, so a missing request or
-//!   data id fails explicitly instead of returning empty content.
+//!   bytes are only present while the originating provide forward is in flight
+//!   and only when the renderer embedded them, so a missing request or data id
+//!   fails explicitly instead of returning empty content.
 
 /// Returns `true` when `MethodName` is claimed by the `LanguageFeatures`
 /// domain.
@@ -129,13 +129,12 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
-use Common::LanguageFeature::{
-	DTO::{
-		Position,
-		ProviderType,
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
 	},
-	Registry::Trait as _,
 };
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -214,14 +213,8 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 		ProviderType::Enum::EvaluatableExpression,
 	),
 	("register_inline_values_provider", ProviderType::Enum::InlineValues),
-	(
-		"register_new_symbol_names_provider",
-		ProviderType::Enum::NewSymbolNames,
-	),
-	(
-		"register_structural_diff_provider",
-		ProviderType::Enum::StructuralDiff,
-	),
+	("register_new_symbol_names_provider", ProviderType::Enum::NewSymbolNames),
+	("register_structural_diff_provider", ProviderType::Enum::StructuralDiff),
 	// Providers added in VS Code >=1.87 - registration wires the handle into
 	// the ProviderRegistration map so the Language Feature dispatch layer can
 	// proxy back to Cocoon for `$provideXxx` requests.
@@ -298,10 +291,7 @@ pub const MAIN_REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 		ProviderType::Enum::MultiDocumentHighlight,
 	),
 	("registerNavigateTypeSupport", ProviderType::Enum::WorkspaceSymbol),
-	(
-		"registerNewSymbolNamesProvider",
-		ProviderType::Enum::NewSymbolNames,
-	),
+	("registerNewSymbolNamesProvider", ProviderType::Enum::NewSymbolNames),
 	("registerOnTypeFormattingSupport", ProviderType::Enum::OnTypeFormatting),
 	("registerPasteEditProvider", ProviderType::Enum::DocumentPasteEdit),
 	(
@@ -312,10 +302,7 @@ pub const MAIN_REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	("registerRenameSupport", ProviderType::Enum::Rename),
 	("registerSelectionRangeProvider", ProviderType::Enum::SelectionRange),
 	("registerSignatureHelpProvider", ProviderType::Enum::SignatureHelp),
-	(
-		"registerStructuralDiffProvider",
-		ProviderType::Enum::StructuralDiff,
-	),
+	("registerStructuralDiffProvider", ProviderType::Enum::StructuralDiff),
 	("registerTypeDefinitionSupport", ProviderType::Enum::TypeDefinition),
 	("registerTypeHierarchyProvider", ProviderType::Enum::TypeHierarchy),
 ];
@@ -417,24 +404,17 @@ fn PositionOf(Value:&Value) -> Position::Struct {
 		},
 
 		false => {
-			let Line = Value
-				.get("lineNumber")
-				.and_then(Value::as_u64)
-				.unwrap_or(1);
+			let Line =
+				Value.get("lineNumber").and_then(Value::as_u64).unwrap_or(1);
 
-			let Column = Value
-				.get("column")
-				.and_then(Value::as_u64)
-				.unwrap_or(1);
+			let Column =
+				Value.get("column").and_then(Value::as_u64).unwrap_or(1);
 
 			(Line.saturating_sub(1), Column.saturating_sub(1))
 		},
 	};
 
-	Position::Struct {
-		Column:Character as u32,
-		LineNumber:Line as u32,
-	}
+	Position::Struct { Column:Character as u32, LineNumber:Line as u32 }
 }
 
 /// Builds the hierarchy item DTO from either the positional
@@ -536,24 +516,30 @@ fn PreviousResultIdOf(Parameters:&Value, Index:usize) -> Option<String> {
 				Number.as_u64().map(|Value_| Value_.to_string())
 			},
 
-			Value::Object(Object) => Object
-				.get("previousResultId")
-				.or_else(|| Object.get("resultId"))
-				.or_else(|| Object.get("id"))
-				.and_then(TextOf),
+			Value::Object(Object) => {
+				Object
+					.get("previousResultId")
+					.or_else(|| Object.get("resultId"))
+					.or_else(|| Object.get("id"))
+					.and_then(TextOf)
+			},
 
 			_ => None,
 		}
 	}
 
 	let Raw = match Parameters {
-		Value::Array(_) => Parameters.get(Index).cloned().unwrap_or(Value::Null),
+		Value::Array(_) => {
+			Parameters.get(Index).cloned().unwrap_or(Value::Null)
+		},
 
-		Value::Object(_) => Parameters
-			.get("previousResultId")
-			.or_else(|| Parameters.get("previous_result_id"))
-			.cloned()
-			.unwrap_or(Value::Null),
+		Value::Object(_) => {
+			Parameters
+				.get("previousResultId")
+				.or_else(|| Parameters.get("previous_result_id"))
+				.cloned()
+				.unwrap_or(Value::Null)
+		},
 
 		_ => Value::Null,
 	};
@@ -664,7 +650,8 @@ fn CreateProviderEffect(
 			.ProviderRegistration
 			.RegisterProvider(Handle, Dto);
 
-		if let Some(LifecycleKind) = Lifecycle::Kind::FromProvider(ProviderKind) {
+		if let Some(LifecycleKind) = Lifecycle::Kind::FromProvider(ProviderKind)
+		{
 			Lifecycle::ProviderRegistered(Handle, LifecycleKind);
 		}
 
@@ -732,10 +719,12 @@ fn CancellationTokenOf(Parameters:&Value) -> Option<String> {
 
 		Value::Array(_) => None,
 
-		Value::Object(Object) => Object
-			.get("cancellationToken")
-			.or_else(|| Object.get("token"))
-			.or_else(|| Object.get("requestId")),
+		Value::Object(Object) => {
+			Object
+				.get("cancellationToken")
+				.or_else(|| Object.get("token"))
+				.or_else(|| Object.get("requestId"))
+		},
 
 		_ => None,
 	};
@@ -745,13 +734,15 @@ fn CancellationTokenOf(Parameters:&Value) -> Option<String> {
 	match Candidate {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
-		Value::Object(Object) => Object
-			.get("requestId")
-			.or_else(|| Object.get("requestID"))
-			.or_else(|| Object.get("id"))
-			.and_then(Value::as_str)
-			.filter(|Text| !Text.is_empty())
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object
+				.get("requestId")
+				.or_else(|| Object.get("requestID"))
+				.or_else(|| Object.get("id"))
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -821,7 +812,6 @@ pub fn CreateSupportEffect<R:Runtime>(
 					.Environment
 					.GetConfigurationValue(
 						Some("chat.extensionUnification.enabled".to_string()),
-
 						Overrides::Struct::default(),
 					)
 					.await
@@ -839,12 +829,14 @@ pub fn CreateSupportEffect<R:Runtime>(
 				if let Err(Error) =
 					super::MainThread::MainThreadServices::SendInlineCompletionsUnificationState(
 						&run_time.Environment,
+
 						UnificationState,
 					)
 					.await
 				{
 					dev_log!(
 						"language-features",
+
 						"warn: [emitInlineCompletionsChange] acceptInlineCompletionsUnificationState \
 						 failed: {}",
 						Error
@@ -880,27 +872,30 @@ pub fn CreateSupportEffect<R:Runtime>(
 		"resolvePasteFileData" | "resolveDocumentOnDropFileData" => {
 			effect!(run_time, {
 				let (RequestID, DataID) = match &Parameters {
-					Value::Array(Items) => (
-						Items.get(1).and_then(Value::as_u64),
+					Value::Array(Items) => {
+						(
+							Items.get(1).and_then(Value::as_u64),
+							Items
+								.get(2)
+								.and_then(Value::as_str)
+								.map(str::to_string),
+						)
+					},
 
-						Items.get(2)
-							.and_then(Value::as_str)
-							.map(str::to_string),
-					),
-
-					Value::Object(Object) => (
-						Object
-							.get("requestId")
-							.or_else(|| Object.get("requestID"))
-							.and_then(Value::as_u64),
-
-						Object
-							.get("dataId")
-							.or_else(|| Object.get("dataItemId"))
-							.or_else(|| Object.get("id"))
-							.and_then(Value::as_str)
-							.map(str::to_string),
-					),
+					Value::Object(Object) => {
+						(
+							Object
+								.get("requestId")
+								.or_else(|| Object.get("requestID"))
+								.and_then(Value::as_u64),
+							Object
+								.get("dataId")
+								.or_else(|| Object.get("dataItemId"))
+								.or_else(|| Object.get("id"))
+								.and_then(Value::as_str)
+								.map(str::to_string),
+						)
+					},
 
 					_ => (None, None),
 				};
@@ -917,6 +912,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 				match crate::Environment::LanguageFeatureProvider::DataTransfer::Resolve(
 					RequestID,
+
 					&DataID,
 				) {
 					Some(Bytes) => {
@@ -925,6 +921,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 
 					None => Err(format!(
 						"no file data for request {} id {}",
+
 						RequestID, DataID
 					)),
 				}
@@ -1016,7 +1013,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 						Wire::Position(&Position_),
 					],
 				)
-					.await;
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -1046,7 +1043,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 						Context,
 					],
 				)
-					.await;
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -1072,11 +1069,13 @@ pub fn CreateSupportEffect<R:Runtime>(
 							.to_string()
 					},
 
-					_ => Parameters
-						.get("query")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					_ => {
+						Parameters
+							.get("query")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 				};
 
 				JsonOf(
@@ -1230,7 +1229,8 @@ pub fn CreateSupportEffect<R:Runtime>(
 					false => 1usize,
 				};
 
-				let Some(URI) = UrlOf(&ArgOf(&Parameters, ResourceIndex)) else {
+				let Some(URI) = UrlOf(&ArgOf(&Parameters, ResourceIndex))
+				else {
 					return Ok(Value::Null);
 				};
 
@@ -1328,11 +1328,13 @@ pub fn CreateSupportEffect<R:Runtime>(
 					false => 1usize,
 				};
 
-				let Some(URI) = UrlOf(&ArgOf(&Parameters, ResourceIndex)) else {
+				let Some(URI) = UrlOf(&ArgOf(&Parameters, ResourceIndex))
+				else {
 					return Ok(Value::Null);
 				};
 
-				let Position_ = PositionOf(&ArgOf(&Parameters, ResourceIndex + 1));
+				let Position_ =
+					PositionOf(&ArgOf(&Parameters, ResourceIndex + 1));
 
 				let DataTransfer = ArgOf(&Parameters, ResourceIndex + 2);
 
@@ -1632,7 +1634,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 						Wire::Position(&Position_),
 					],
 				)
-					.await;
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -1655,7 +1657,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 						Wire::Position(&Position_),
 					],
 				)
-					.await;
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -1678,7 +1680,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 						Wire::Position(&Position_),
 					],
 				)
-					.await;
+				.await;
 
 				JsonOf(Outcome)
 			})
@@ -1767,10 +1769,12 @@ pub fn CreateSupportEffect<R:Runtime>(
 							as u32
 					},
 
-					Value::Object(_) => Parameters
-						.get("handle")
-						.and_then(Value::as_u64)
-						.unwrap_or(0) as u32,
+					Value::Object(_) => {
+						Parameters
+							.get("handle")
+							.and_then(Value::as_u64)
+							.unwrap_or(0) as u32
+					},
 
 					_ => 0,
 				};
@@ -1779,6 +1783,7 @@ pub fn CreateSupportEffect<R:Runtime>(
 					if let Ok(Supported) =
 						super::MainThread::MainThreadServices::SendSupportsAutomaticNewSymbolNamesTriggerKind(
 							&run_time.Environment,
+
 							Handle,
 						)
 						.await
@@ -1841,20 +1846,21 @@ pub fn CreateSupportEffect<R:Runtime>(
 	match (Outcome, RequestIdentifier) {
 		(Some(Ok(Effect)), Some(Identifier)) => {
 			let Wrapped:MappedEffect = Box::new(
-				move |run_time:Arc<ApplicationRunTime>|
-					-> std::pin::Pin<
-						Box<
-							dyn std::future::Future<
-									Output = Result<Value, String>,
-								> + Send,
-						>,
-					> {
+				move |run_time:Arc<ApplicationRunTime>| -> std::pin::Pin<
+					Box<
+						dyn std::future::Future<Output = Result<Value, String>>
+							+ Send,
+					>,
+				> {
 					let InnerFuture = Effect(run_time.clone());
 
 					Box::pin(async move {
 						run_time
 							.Environment
-							.WithRequestIdentifier(Some(Identifier), InnerFuture)
+							.WithRequestIdentifier(
+								Some(Identifier),
+								InnerFuture,
+							)
 							.await
 					})
 				},

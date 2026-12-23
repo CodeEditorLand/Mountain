@@ -6,10 +6,10 @@
 //!   handler on it. When `Gate::IsLandDisabled()` is false, intercepts
 //!   `WindowEvent::CloseRequested`, prevents the close, and emits
 //!   `sky://window/close-requested` to the webview so Cmd+W routes through the
-//!   workbench instead of killing the window. On `WindowEvent::Destroyed`
-//!   (the final teardown, after Sky calls `nativeHost:closeWindow` or after a
-//!   native close under `Disable=true`) it releases every extension lock and
-//!   waiter owned by the closing window through
+//!   workbench instead of killing the window. On `WindowEvent::Destroyed` (the
+//!   final teardown, after Sky calls `nativeHost:closeWindow` or after a native
+//!   close under `Disable=true`) it releases every extension lock and waiter
+//!   owned by the closing window through
 //!   `IPC::WindServiceHandlers::ExtensionLock::Acquire::Release_Window`.
 //! - `MUST` release extension locks only on `Destroyed`, never on the
 //!   intercepted `CloseRequested`: Cmd+W may close an editor tab while the
@@ -22,9 +22,8 @@
 //! - `WindowEvent::Focused(Focused)`: records the main-window focus in
 //!   `WorkspaceState::SetWindowFocused` (`IsFocused`, with `IsActive` derived
 //!   from it), then sends the ext host the base64 bytes of the Windows `HWND`
-//!   (the same bytes `Window::Provider::Trait::GetNativeHandle` returns;
-//!   `null` on blur/non-Windows, so the ext host's handle becomes
-//!   `undefined`) through
+//!   (the same bytes `Window::Provider::Trait::GetNativeHandle` returns; `null`
+//!   on blur/non-Windows, so the ext host's handle becomes `undefined`) through
 //!   `ExtHostWindow$onDidChangeActiveNativeWindowHandle`, plus
 //!   `ExtHostWindow$onDidChangeWindowFocus` / `$onDidChangeWindowActive` with
 //!   the new boolean when the corresponding flag changed. State machine:
@@ -40,8 +39,8 @@
 //!
 //! - Does not build the window or handle the webview's close reply; Sky calls
 //!   `nativeHost:closeWindow` for the final teardown.
-//! - Does not release extension locks on process exit (`Shutdown::Exit`):
-//!   the lock table is in-process memory and disappears with the process.
+//! - Does not release extension locks on process exit (`Shutdown::Exit`): the
+//!   lock table is in-process memory and disappears with the process.
 //! - `Implementation detail:` `ReleaseExtensionLocks` serves the `Destroyed`
 //!   arm only.
 //! - The native window handle is Windows-only; macOS/Linux send `null` on both
@@ -49,8 +48,8 @@
 //!   there is no startup send: the ext host learns the handle on the first
 //!   focus event after it connects.
 //! - Focus/active notifications are only sent when the flag changed; a
-//!   disconnected Cocoon drops them silently and the ext host reads the
-//!   current state from `$getInitialState` when it connects.
+//!   disconnected Cocoon drops them silently and the ext host reads the current
+//!   state from `$getInitialState` when it connects.
 //! - Only the main window's `Focused` event is tracked; Tauri exposes no
 //!   separate occlusion/minimize event here, so `active` mirrors `focused`.
 //!
@@ -61,7 +60,9 @@ use crate::dev_log;
 use super::Gate;
 
 /// Base64-encoded native window handle bytes for `Window`, when available.
-fn EncodedNativeHandle(Window:&tauri::WebviewWindow<tauri::Wry>) -> Option<String> {
+fn EncodedNativeHandle(
+	Window:&tauri::WebviewWindow<tauri::Wry>,
+) -> Option<String> {
 	#[cfg(target_os = "windows")]
 	{
 		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
@@ -205,8 +206,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 					// Focused -> Active/Inactive: record the event in the
 					// workspace window state and derive active from focus.
 					let (FocusValue, ActiveValue, FocusChanged, ActiveChanged) =
-						match CloseEmitter
-							.try_state::<SharedApplicationState>()
+						match CloseEmitter.try_state::<SharedApplicationState>()
 						{
 							Some(State) => {
 								let Transition = State
@@ -230,10 +230,8 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 					tauri::async_runtime::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
-
 							"ExtHostWindow$onDidChangeActiveNativeWindowHandle"
 								.to_string(),
-
 							serde_json::json!([Handle]),
 						)
 						.await;
@@ -241,10 +239,8 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						if FocusChanged {
 							let _ = crate::Vine::Client::SendNotification::Fn(
 								"cocoon-main".to_string(),
-
 								"ExtHostWindow$onDidChangeWindowFocus"
 									.to_string(),
-
 								serde_json::json!([FocusValue]),
 							)
 							.await;
@@ -253,10 +249,8 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						if ActiveChanged {
 							let _ = crate::Vine::Client::SendNotification::Fn(
 								"cocoon-main".to_string(),
-
 								"ExtHostWindow$onDidChangeWindowActive"
 									.to_string(),
-
 								serde_json::json!([ActiveValue]),
 							)
 							.await;

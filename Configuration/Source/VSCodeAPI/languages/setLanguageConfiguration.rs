@@ -5,7 +5,9 @@
 //! - `TILE`: `Mountain/VSCodeAPI/languages/setLanguageConfiguration`.
 //! - `SURFACE`: `VSCodeAPI/languages/setLanguageConfiguration`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the sky://language/configure event instruction with language and configuration.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   sky://language/configure event instruction with language and
+//!   configuration.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +18,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/Languages.rs:191-238.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Languages.rs:
+//! 191-238.
 
 use serde_json::{Value, json};
 
@@ -49,23 +53,23 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (LanguageID, Configuration) = match &Parsed {
-		Value::Object(Map) => (
-			Map.get("languageId")
-				.or_else(|| Map.get("language"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string(),
-			Map.get("configuration").cloned().unwrap_or(Value::Null),
-		),
+		Value::Object(Map) => {
+			(
+				Map.get("languageId")
+					.or_else(|| Map.get("language"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				Map.get("configuration").cloned().unwrap_or(Value::Null),
+			)
+		},
 
-		Value::Array(Items) => (
-			Items
-				.get(1)
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string(),
-			Items.get(2).cloned().unwrap_or(Value::Null),
-		),
+		Value::Array(Items) => {
+			(
+				Items.get(1).and_then(Value::as_str).unwrap_or("").to_string(),
+				Items.get(2).cloned().unwrap_or(Value::Null),
+			)
+		},
 
 		_ => (String::new(), Value::Null),
 	};

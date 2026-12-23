@@ -6,15 +6,15 @@
 //!   `HealthCheckIntervalSeconds`, calls `CheckOnce`, and exits when the child
 //!   is gone (a respawn starts a fresh monitor, so two monitors never observe
 //!   the same child).
-//! - `CheckOnce(&Arc<Mutex<CocoonProcessState>>, bool) -> bool`: checks `try_wait`;
-//!   on exit it records the last exit, clears the child/running/PID/start-time
-//!   state, adds a `ProcessCrashed` health issue and schedules a restart with
-//!   backoff `1, 2, 4, 8, 16` s up to `MaxRestartAttempts` unless
-//!   `RestartSuppressed` is set for a deliberate shutdown/close. A one-shot
-//!   `ForceRestart` (reload) bypasses an exhausted budget and resets it. The
-//!   budget also resets after `RestartWindowSeconds` without a restart.
-//!   Returns `true` while a child is still running and `false` when it exited
-//!   or was absent.
+//! - `CheckOnce(&Arc<Mutex<CocoonProcessState>>, bool) -> bool`: checks
+//!   `try_wait`; on exit it records the last exit, clears the
+//!   child/running/PID/start-time state, adds a `ProcessCrashed` health issue
+//!   and schedules a restart with backoff `1, 2, 4, 8, 16` s up to
+//!   `MaxRestartAttempts` unless `RestartSuppressed` is set for a deliberate
+//!   shutdown/close. A one-shot `ForceRestart` (reload) bypasses an exhausted
+//!   budget and resets it. The budget also resets after `RestartWindowSeconds`
+//!   without a restart. Returns `true` while a child is still running and
+//!   `false` when it exited or was absent.
 //! - Refuses a missing child by logging once and returning `false`; check
 //!   errors are logged and recorded as `ProcessCheckError` (mechanism:
 //!   `match`).
@@ -151,9 +151,7 @@ pub(crate) async fn CheckOnce(
 			} else {
 				// Reset the crash-loop budget after a quiet window.
 				if let Some(Last) = state_guard.LastRestartTime {
-					if Last.elapsed().as_secs()
-						>= super::RestartWindowSeconds
-					{
+					if Last.elapsed().as_secs() >= super::RestartWindowSeconds {
 						state_guard.RestartCount = 0;
 					}
 				}

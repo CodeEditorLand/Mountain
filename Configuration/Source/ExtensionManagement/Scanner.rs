@@ -6,9 +6,9 @@
 //!   Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum>`: scans
 //!   subdirectories for `package.json`, resolves NLS placeholders from
 //!   `package.nls.json` overlaid with `package.nls.<locale>.json` for the
-//!   current display locale(s), stamps `ExtensionLocation` and `Identifier`, sets
-//!   `IsBuiltin = !IsUserExtensionScanPath`, persists `TargetPlatform` from the
-//!   manifest's `__metadata.targetPlatform` or the
+//!   current display locale(s), stamps `ExtensionLocation` and `Identifier`,
+//!   sets `IsBuiltin = !IsUserExtensionScanPath`, persists `TargetPlatform`
+//!   from the manifest's `__metadata.targetPlatform` or the
 //!   `<id>-<version>-<platform>` folder suffix, overlays persisted extension
 //!   metadata (`pinned`, `preRelease`, ...), heals user-path executable bits on
 //!   Unix, and skips denied/test-only directories.
@@ -275,7 +275,7 @@ pub async fn ScanDirectoryForExtensions(
 				continue;
 			}
 
-			let PotentialExtensionPath = DirectoryPath.join(EntryName);
+			let PotentialExtensionPath = DirectoryPath.join(&EntryName);
 
 			let PackageJSONPath = PotentialExtensionPath.join("package.json");
 
@@ -358,10 +358,11 @@ pub async fn ScanDirectoryForExtensions(
 					}
 
 					// VS Code stamps installation metadata into package.json
-					// under `__metadata` (`targetPlatform`, `installedTimestamp`,
-					// `size`). Capture the platform before serde consumes the
-					// manifest value.
-					let Embedded_Platform = Platform_From_Manifest(&ManifestValue);
+					// under `__metadata` (`targetPlatform`,
+					// `installedTimestamp`, `size`). Capture the platform
+					// before serde consumes the manifest value.
+					let Embedded_Platform =
+						Platform_From_Manifest(&ManifestValue);
 
 					match serde_json::from_value::<ExtensionDescriptionStateDTO>(
 						ManifestValue,
@@ -413,9 +414,9 @@ pub async fn ScanDirectoryForExtensions(
 							// A platform-specific install uses VS Code's
 							// `<publisher>.<name>-<version>-<targetPlatform>`
 							// folder name (e.g. `foo.bar-1.2.3-win32-x64`). The
-							// manifest `__metadata` wins when present; the folder
-							// suffix is the fallback for VSIX payloads that do not
-							// carry the stamped metadata.
+							// manifest `__metadata` wins when present; the
+							// folder suffix is the fallback for VSIX payloads
+							// that do not carry the stamped metadata.
 							let Folder_Platform =
 								Platform_From_Folder(&EntryName, &Description);
 
@@ -598,11 +599,10 @@ fn Normalise_Platform(Raw:&str) -> Option<String> {
 	}
 
 	if Text.len() > 64
-		|| !Text
-			.chars()
-			.all(|Character| Character.is_ascii_alphanumeric()
-				|| matches!(Character, '-' | '_' | '.'))
-	{
+		|| !Text.chars().all(|Character| {
+			Character.is_ascii_alphanumeric()
+				|| matches!(Character, '-' | '_' | '.')
+		}) {
 		return None;
 	}
 
@@ -623,6 +623,7 @@ fn Platform_From_Manifest(Manifest:&Value) -> Option<String> {
 /// (`<publisher>.<name>-<version>-<platform>`), when the folder carries one.
 fn Platform_From_Folder(
 	FolderName:&str,
+
 	Description:&ExtensionDescriptionStateDTO,
 ) -> Option<String> {
 	let Identifier = Identifier_Of(Description);
@@ -767,10 +768,12 @@ async fn Read_NLS_File(
 		let Message = match RawValue.as_str() {
 			Some(Text) => Some(Text.to_string()),
 
-			None => RawValue
-				.get("message")
-				.and_then(Value::as_str)
-				.map(str::to_string),
+			None => {
+				RawValue
+					.get("message")
+					.and_then(Value::as_str)
+					.map(str::to_string)
+			},
 		};
 
 		if let Some(Message) = Message {

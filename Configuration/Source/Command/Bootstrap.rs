@@ -7,9 +7,9 @@
 //!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
 //!   `_workbench.pickWorkspaceFolder` picker, the routes from
 //!   `Registry::Routes()` (`Knowledge.redb`). The former native explorer
-//!   tree-view provider registration (`workbench.view.explorer`) was removed
-//!   as unreachable dead scaffolding: the workbench owns its Explorer view and
-//!   no Sky/IPC route ever pulls a tree view with that id.
+//!   tree-view provider registration (`workbench.view.explorer`) was removed as
+//!   unreachable dead scaffolding: the workbench owns its Explorer view and no
+//!   Sky/IPC route ever pulls a tree view with that id.
 //! - `MUST` register the workbench-internal `_workbench.*` commands (other than
 //!   the native `_workbench.pickWorkspaceFolder`) as relay routes only where
 //!   `Capability/CommandRelay` is composed and `Relay` is `Some` (mechanism:
@@ -379,9 +379,20 @@ fn IsExternalVSCodeOpenScheme(Scheme:&str) -> bool {
 	matches!(
 		Scheme,
 		"http"
-			| "https" | "mailto" | "ftp" | "ftps" | "tel" | "callto" | "sms"
-			| "ssh" | "slack" | "teams" | "zoommtg" | "x-github-client"
-			| "github-windows" | "vsls"
+			| "https"
+			| "mailto"
+			| "ftp"
+			| "ftps"
+			| "tel"
+			| "callto"
+			| "sms"
+			| "ssh"
+			| "slack"
+			| "teams"
+			| "zoommtg"
+			| "x-github-client"
+			| "github-windows"
+			| "vsls"
 	)
 }
 
@@ -439,7 +450,7 @@ fn CommandVSCodeOpen(
 		// `columnOrOptions` is either a VS Code `ViewColumn` number or an
 		// options object (`{ viewColumn, preserveFocus, preview, selection,
 		// position }`; `position` is the ext-host 0-based group column).
-		let (ViewColumn, PreserveFocus, Selection, Pinned): (
+		let (ViewColumn, PreserveFocus, Selection, Pinned):(
 			Option<i64>,
 			bool,
 			Option<Value>,
@@ -574,7 +585,6 @@ fn CommandVSCodeOpen(
 			// openers first, platform opener fallback).
 			match crate::IPC::WindServiceHandlers::NativeHost::OpenExternal::Fn(
 				RunTime.clone(),
-
 				vec![Value::String(URIString)],
 			)
 			.await
@@ -586,9 +596,7 @@ fn CommandVSCodeOpen(
 				Err(Error) => {
 					dev_log!(
 						"commands",
-
 						"warn: [vscode.open] external open failed: {}",
-
 						Error
 					);
 
@@ -610,10 +618,12 @@ fn CommandVSCodeOpen(
 			}
 
 			if let Some(Pinned) = Pinned {
-				Payload["pinned"] = Pinned;
+				Payload["pinned"] = serde_json::Value::Bool(Pinned);
 			}
 
-			match ApplicationHandle.emit("sky://window/showTextDocument", Payload) {
+			match ApplicationHandle
+				.emit("sky://window/showTextDocument", Payload)
+			{
 				Err(Error) => {
 					dev_log!(
 						"commands",

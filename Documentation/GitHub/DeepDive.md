@@ -795,30 +795,30 @@ Terminal/LocalPTYCreateProcess.rs → pub struct LocalPTYCreateProcess; ...
 
 **Domain subdirectories** currently in `WindServiceHandlers/`:
 
-| Directory        | Responsibility                                                   |
-| :--------------- | :--------------------------------------------------------------- |
-| `Cocoon/`        | `cocoon:request`, `cocoon:notify`, `cocoon:extensionHostMessage` |
-| `Commands/`      | `commands:*` execution and registration                          |
-| `Configuration/` | `config:*` read/write/watch                                      |
-| `Encryption/`    | `encryption:encrypt` / `encryption:decrypt`                      |
-| `Extension/`     | Per-extension info queries                                       |
-| `ExtensionHost/` | `extensionHostStarter:*`, `extensionhostdebugservice:*`          |
-| `Extensions/`    | `extensions:*` scan, install, get-installed                      |
-| `FileSystem/`    | `file:*` read, write, watch, stat, fd table                      |
-| `Git/`           | `git:*` operations                                               |
-| `Model/`         | `sky:model:*` content sync                                       |
-| `NativeDialog/`  | `nativeDialog:*` file/folder pickers                             |
-| `NativeHost/`    | `nativeHost:*` OS-level helpers (clipboard, paths, dialogs)      |
-| `Navigation/`    | `editor:*` navigation requests                                   |
-| `Output/`        | Output channel forwarding                                        |
-| `Search/`        | `search:*` file-content search                                   |
-| `Sky/`           | `sky:replay-events` and related Sky bridge handlers              |
-| `Storage/`       | `storage:get` / `storage:set` key-value persistence              |
-| `Terminal/`      | `localPty:*` - PTY create, resize, attach, revive                |
-| `TreeView/`      | `tree:getChildren`, `tree:selectionChanged`, reveal              |
-| `UI/`            | `window:*`, decorations, progress                                |
+| Directory        | Responsibility                                                                                                                                                                                                       |
+| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cocoon/`        | `cocoon:request`, `cocoon:notify`, `cocoon:extensionHostMessage`                                                                                                                                                     |
+| `Commands/`      | `commands:*` execution and registration                                                                                                                                                                              |
+| `Configuration/` | `config:*` read/write/watch                                                                                                                                                                                          |
+| `Encryption/`    | `encryption:encrypt` / `encryption:decrypt`                                                                                                                                                                          |
+| `Extension/`     | Per-extension info queries                                                                                                                                                                                           |
+| `ExtensionHost/` | `extensionHostStarter:*`, `extensionhostdebugservice:*`                                                                                                                                                              |
+| `Extensions/`    | `extensions:*` scan, install, get-installed                                                                                                                                                                          |
+| `FileSystem/`    | `file:*` read, write, watch, stat, fd table                                                                                                                                                                          |
+| `Git/`           | `git:*` operations                                                                                                                                                                                                   |
+| `Model/`         | `sky:model:*` content sync                                                                                                                                                                                           |
+| `NativeDialog/`  | `nativeDialog:*` file/folder pickers                                                                                                                                                                                 |
+| `NativeHost/`    | `nativeHost:*` OS-level helpers (clipboard, paths, dialogs)                                                                                                                                                          |
+| `Navigation/`    | `editor:*` navigation requests                                                                                                                                                                                       |
+| `Output/`        | Output channel forwarding                                                                                                                                                                                            |
+| `Search/`        | `search:*` file-content search                                                                                                                                                                                       |
+| `Sky/`           | `sky:replay-events` and related Sky bridge handlers                                                                                                                                                                  |
+| `Storage/`       | `storage:get` / `storage:set` key-value persistence                                                                                                                                                                  |
+| `Terminal/`      | `localPty:*` - PTY create, resize, attach, revive                                                                                                                                                                    |
+| `TreeView/`      | `tree:getChildren`, `tree:selectionChanged`, reveal                                                                                                                                                                  |
+| `UI/`            | `window:*`, decorations, progress                                                                                                                                                                                    |
 | `Update/`        | `update:*` lifecycle: `update:checkForUpdates` reads the release feed and compares versions; download/apply/quit-and-install handlers exist; `update:setEarlyStagingDefault` / `update:setInternalOrg` are stub acks |
-| `Utilities/`     | Shared helpers used across handler files                         |
+| `Utilities/`     | Shared helpers used across handler files                                                                                                                                                                             |
 
 ---
 

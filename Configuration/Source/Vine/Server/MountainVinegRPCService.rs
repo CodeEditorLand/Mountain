@@ -9,14 +9,15 @@
 //!   and `cancel_operation`; `open_channel_from_cocoon` carries bidirectional
 //!   `Envelope` frames over the same paths.
 //! - `send_cocoon_notification` dispatches the explicit notification atoms
-//!   first; an unhandled method claimed by a Track domain (`EffectClaims::Domain`,
-//!   exact spelling first, then the `$`-stripped Relay spelling) is routed
-//!   through `Track::SideCarRequest::DispatchSideCarRequest` so
-//!   MainContext-style `$onDid*` / `$accept*` / `$update*` / `$set*` /
-//!   `$show*` / `$hide*` / `$dispose*` / `$register*` / `$unregister*` /
-//!   `$provide*` notifications reach the same providers and Sky channels as
-//!   their request counterparts. Only methods no domain claims are logged as
-//!   `notif-drop` and emitted as `cocoon:<method>`.
+//!   first; an unhandled method claimed by a Track domain
+//!   (`EffectClaims::Domain`, exact spelling first, then the `$`-stripped Relay
+//!   spelling) is routed through
+//!   `Track::SideCarRequest::DispatchSideCarRequest` so MainContext-style
+//!   `$onDid*` / `$accept*` / `$update*` / `$set*` / `$show*` / `$hide*` /
+//!   `$dispose*` / `$register*` / `$unregister*` / `$provide*` notifications
+//!   reach the same providers and Sky channels as their request counterparts.
+//!   Only methods no domain claims are logged as `notif-drop` and emitted as
+//!   `cocoon:<method>`.
 //! - `Create(<ApplicationHandle>, <RunTime>) -> Self` builds the service and
 //!   installs its request handler on `Vine::Multiplexer::Multiplexer`.
 //! - `RegisterLanguageProvider(Handle, TypeName, Payload) -> bool` maps every
@@ -28,8 +29,8 @@
 //!   type uses the caller's `languageSelector`/`language_selector` (default
 //!   `[{"language":"*"}]`) and persists the payload's `options` object (or the
 //!   whole payload when no `options` object is present) as `Options`, so
-//!   semantic-token legends, trigger characters and edit kinds survive the
-//!   gRPC registration path.
+//!   semantic-token legends, trigger characters and edit kinds survive the gRPC
+//!   registration path.
 //! - `MUST` validate each request before dispatch: non-empty method name of at
 //!   most 128 bytes and parameter payload of at most 4 MB (`ValidateRequest`).
 //! - `MUST` register every validated request in `ActiveOperations` and
@@ -739,11 +740,11 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 
 			_ => {
 				let Selector = M!(Alias_Valued(
-						Payload,
-						"languageSelector",
-						"language_selector",
-						serde_json::json!([{"language":"*"}])
-					));
+					Payload,
+					"languageSelector",
+					"language_selector",
+					serde_json::json!([{"language":"*"}])
+				));
 
 				// Persist the sender's registration options so semantic-token
 				// legends, trigger characters and edit kinds survive the gRPC
@@ -1881,6 +1882,7 @@ impl MountainService for MountainVinegRPCService {
 				"outputChannel.hide" => {
 					crate::RPC::CocoonService::GenericNotification::SkyEmit::OutputHide::Fn(
 						Parameter.clone(),
+
 						self.RunTime.Environment.as_ref(),
 					);
 				},
@@ -1946,9 +1948,11 @@ impl MountainService for MountainVinegRPCService {
 						Ok(Registration) => {
 							dev_log!(
 								"provider-register",
+
 								"[FileSystemProvider] registered scheme='{}' \
 								 handle={} from legacy notification",
 								Registration.Scheme,
+
 								Registration.Handle
 							);
 						},
@@ -1956,6 +1960,7 @@ impl MountainService for MountainVinegRPCService {
 						Err(Reason) => {
 							dev_log!(
 								"provider-register",
+
 								"warn: [FileSystemProvider] legacy notification \
 								 registration failed: {}",
 								Reason
@@ -2181,9 +2186,11 @@ impl MountainService for MountainVinegRPCService {
 					MethodName.as_str(),
 				)
 				.is_some()
+
 				{
 					Some(MethodName.as_str())
 				} else if crate::EffectClaims::Domain(StrippedMethod).is_some()
+
 				{
 					Some(StrippedMethod)
 				} else {

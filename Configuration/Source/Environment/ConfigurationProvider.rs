@@ -7,10 +7,9 @@
 //!   (merged-cache read plus workspaceFolder/resource and memory overlays),
 //!   `UpdateValue` (normalized dot-path persist + re-merge, including the
 //!   persistent in-memory `Memory` layer), `InspectValue` (per-scope
-//!   introspection with folder, memory and multi-identifier language
-//!   overrides) and the public `Loading` module (normalizing parse/cache/merge
-//!   of default, user, workspace, per-folder `.vscode/settings.json` and
-//!   memory layers).
+//!   introspection with folder, memory and multi-identifier language overrides)
+//!   and the public `Loading` module (normalizing parse/cache/merge of default,
+//!   user, workspace, per-folder `.vscode/settings.json` and memory layers).
 //! - Dotted configuration keys are normalized into the nested tree on load and
 //!   on update, so a value written through `UpdateConfigurationValue` reads
 //!   back through `GetConfigurationValue` (theme readers, Wind
@@ -107,6 +106,7 @@ impl Configuration::Provider::Trait
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"workspace.onDidChangeConfiguration",
+
 			ListenerHandle,
 		);
 

@@ -8,8 +8,8 @@
 //!   `DocumentStateDTO` in `Documents`, sets the active document URI, notifies
 //!   Cocoon `window.didChangeActiveTextEditor`, and returns `{ uri, content,
 //!   version, languageId }`.
-//! - Sets `IsReadonly` from the on-disk read-only permission bit (a failed
-//!   stat is treated as writable).
+//! - Sets `IsReadonly` from the on-disk read-only permission bit (a failed stat
+//!   is treated as writable).
 //! - `MUST` strip a literal `file://` prefix for the disk read and use the
 //!   original URI as the document key.
 //! - Refuses a missing URI by returning `"model:open requires uri"` and a read

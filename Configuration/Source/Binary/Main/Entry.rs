@@ -5,9 +5,9 @@
 //! - `Fn()`: boot sequence: single-instance claim/forward (before any
 //!   environment, keyring, logging or runtime setup), env/keyring/dev-log
 //!   setup, panic hook, Tokio runtime, CLI query/parse, state and workspace
-//!   seeding, Echo scheduler, port/log level, Tauri builder with
-//!   plugins/URI schemes/invoke handler, `AppLifecycleSetup`, then the event
-//!   loop with startup timing and graceful shutdown.
+//!   seeding, Echo scheduler, port/log level, Tauri builder with plugins/URI
+//!   schemes/invoke handler, `AppLifecycleSetup`, then the event loop with
+//!   startup timing and graceful shutdown.
 //! - `MUST` install the panic hook before building the Tokio runtime.
 //! - `MUST` run `SingleInstance::Startup::Claim` before `Parse::Fn`: a second
 //!   launch forwards its argv to the primary and returns from `Fn` (exit 0)
@@ -92,9 +92,7 @@ pub fn Fn() {
 	let _InstanceGuard = match crate::Binary::SingleInstance::Startup::Claim() {
 		crate::Binary::SingleInstance::Startup::ClaimOutcome::Primary(
 			LockGuard,
-		) => {
-			Some(LockGuard)
-		},
+		) => Some(LockGuard),
 
 		crate::Binary::SingleInstance::Startup::ClaimOutcome::Secondary => {
 			return;

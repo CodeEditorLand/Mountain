@@ -31,8 +31,8 @@
 //! - Does not propagate `GetAllStorage` errors or non-object state;
 //!   `Storage.GetItems` reports both as an empty array.
 //! - Does not validate keys; a missing key becomes `""`.
-//! - Records sync keys locally only: Mountain has no Air transport for the
-//!   sync payload, so nothing pushes or pulls the registered keys.
+//! - Records sync keys locally only: Mountain has no Air transport for the sync
+//!   payload, so nothing pushes or pulls the registered keys.
 //!
 //! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
 //! arm.
@@ -175,7 +175,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let value = Parameters.get(2).cloned().unwrap_or(json!({}));
 
-				M!(provider
+				let _ = M!(provider
 					.SetAllStorage(shared, value.clone())
 					.await
 					.map(|_| json!(null))

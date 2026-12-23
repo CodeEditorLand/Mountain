@@ -8,9 +8,9 @@
 //!   `source`, sorted by `(key, command)`.
 //! - `GetAllKeybindings` returns the same resolved array. `AddKeybinding`
 //!   parses `command`/`CommandId`, `key`/`keybinding` and optional `when` from
-//!   the rule and replaces the dynamic entry for that command; `RemoveKeybinding`
-//!   drops every dynamic entry for the rule's command; a missing command or key
-//!   is refused with `InvalidArgument`.
+//!   the rule and replaces the dynamic entry for that command;
+//!   `RemoveKeybinding` drops every dynamic entry for the rule's command; a
+//!   missing command or key is refused with `InvalidArgument`.
 //! - `LookupKeybinding` returns the first resolved rule whose key matches and
 //!   whose `when` equals the supplied clause (when given); `ResolveKeybinding`
 //!   returns the same rule; `EvaluateWhenClause` evaluates the clause against
@@ -27,10 +27,10 @@
 //!   re-read per call; a dynamic add/remove or a touched/created/removed user
 //!   file invalidates it.
 //! - `MUST` persist user-level dynamic entries (`AddKeybinding` /
-//!   `keybinding:add`, `Source: None`) to
-//!   `<app config dir>/dynamic-keybindings.json`, beside `keybindings.json`,
-//!   and load them again on the next resolution: entries added through the
-//!   raw `keybinding:add` IPC are mirrored to the file on the next
+//!   `keybinding:add`, `Source: None`) to `<app config
+//!   dir>/dynamic-keybindings.json`, beside `keybindings.json`, and load them
+//!   again on the next resolution: entries added through the raw
+//!   `keybinding:add` IPC are mirrored to the file on the next
 //!   `GetResolvedKeybinding`/`GetAllKeybindings`, and the provider-level
 //!   `AddKeybinding`/`RemoveKeybinding` write the file immediately. On the
 //!   first resolution in a process the persisted entries are hydrated into
@@ -42,33 +42,31 @@
 //! - Malformed extension contributions and rules are skipped silently.
 //! - User `keybindings.json` is parsed entry by entry: a malformed entry is
 //!   logged and skipped while the remaining entries still apply. Only a file
-//!   that is not a JSON array (or cannot be read as JSON at all) is treated
-//!   as malformed as a whole; its raw bytes are copied to
-//!   `keybindings.json.bak` and a warning notification reports the parse
-//!   error. A summary warning is emitted when entries were skipped. The same
-//!   per-entry recovery applies to `dynamic-keybindings.json`. Dynamic
-//!   entries carry no `args`.
-//! - Only `User/keybindings.json` and extension `contributes.keybindings`
-//!   and user-level dynamic entries in `dynamic-keybindings.json` survive a
-//!   restart. Entries owned by an extension
-//!   (`RegisterExtensionKeybindings`, `Source: Some`) live only in
-//!   `ApplicationState.Feature.Keybindings` (process memory) and are expected
-//!   to be re-registered by the extension host; the provider does not write
-//!   them to disk. Hydration is remembered per dynamic-file path for the
-//!   process lifetime: a raw `keybinding:remove` of the last user entry clears
-//!   the dynamic file on the next resolution (the process knows it hydrated
-//!   the file), while a fresh process with an empty state hydrates whatever
-//!   the file holds. Hydration calls `KeybindingState::AddKeybinding`, so a
-//!   persisted user entry for a command also removes an extension-owned
-//!   dynamic entry for that command (the user entry is the one that wins in
-//!   resolution). An external edit of `dynamic-keybindings.json` is not picked
-//!   up while the resolved cache stamp (revision + user file metadata) is
-//!   unchanged, and hydration itself is one-shot per process. A malformed
-//!   dynamic file (not a JSON array) is logged and skipped and is not
-//!   overwritten on that resolution; malformed individual dynamic entries are
-//!   logged and skipped. A failed dynamic-file write is logged and the
-//!   in-memory entry still applies for this session. The write goes through a
-//!   sibling `dynamic-keybindings.json.tmp` rename.
+//!   that is not a JSON array (or cannot be read as JSON at all) is treated as
+//!   malformed as a whole; its raw bytes are copied to `keybindings.json.bak`
+//!   and a warning notification reports the parse error. A summary warning is
+//!   emitted when entries were skipped. The same per-entry recovery applies to
+//!   `dynamic-keybindings.json`. Dynamic entries carry no `args`.
+//! - Only `User/keybindings.json` and extension `contributes.keybindings` and
+//!   user-level dynamic entries in `dynamic-keybindings.json` survive a
+//!   restart. Entries owned by an extension (`RegisterExtensionKeybindings`,
+//!   `Source: Some`) live only in `ApplicationState.Feature.Keybindings`
+//!   (process memory) and are expected to be re-registered by the extension
+//!   host; the provider does not write them to disk. Hydration is remembered
+//!   per dynamic-file path for the process lifetime: a raw `keybinding:remove`
+//!   of the last user entry clears the dynamic file on the next resolution (the
+//!   process knows it hydrated the file), while a fresh process with an empty
+//!   state hydrates whatever the file holds. Hydration calls
+//!   `KeybindingState::AddKeybinding`, so a persisted user entry for a command
+//!   also removes an extension-owned dynamic entry for that command (the user
+//!   entry is the one that wins in resolution). An external edit of
+//!   `dynamic-keybindings.json` is not picked up while the resolved cache stamp
+//!   (revision + user file metadata) is unchanged, and hydration itself is
+//!   one-shot per process. A malformed dynamic file (not a JSON array) is
+//!   logged and skipped and is not overwritten on that resolution; malformed
+//!   individual dynamic entries are logged and skipped. A failed dynamic-file
+//!   write is logged and the in-memory entry still applies for this session.
+//!   The write goes through a sibling `dynamic-keybindings.json.tmp` rename.
 
 use std::sync::Arc;
 
@@ -166,12 +164,11 @@ async fn LoadDynamicKeybindings(
 /// already been updated.
 async fn SaveDynamicKeybindings(
 	Path:&std::path::Path,
+
 	Entries:&[KeybindingEntry],
 ) -> Result<(), String> {
-	let UserEntries:Vec<&KeybindingEntry> = Entries
-		.iter()
-		.filter(|Entry| Entry.Source.is_none())
-		.collect();
+	let UserEntries:Vec<&KeybindingEntry> =
+		Entries.iter().filter(|Entry| Entry.Source.is_none()).collect();
 
 	let Body = serde_json::to_vec_pretty(&UserEntries)
 		.map_err(|Error| format!("serialize: {}", Error))?;
@@ -397,11 +394,12 @@ impl Keybinding::Trait for MountainEnvironment {
 		let InMemoryEntries =
 			self.ApplicationState.Feature.Keybindings.GetAllKeybindings();
 
-		let LiveUserCommands:std::collections::HashSet<String> = InMemoryEntries
-			.iter()
-			.filter(|Entry| Entry.Source.is_none())
-			.map(|Entry| Entry.CommandID.clone())
-			.collect();
+		let LiveUserCommands:std::collections::HashSet<String> =
+			InMemoryEntries
+				.iter()
+				.filter(|Entry| Entry.Source.is_none())
+				.map(|Entry| Entry.CommandID.clone())
+				.collect();
 
 		for Entry in &InMemoryEntries {
 			let Rule = KeybindingRule {
@@ -435,35 +433,34 @@ impl Keybinding::Trait for MountainEnvironment {
 			.inner()
 			.clone();
 
-		match RunTime.Run(ReadFile(UserKeybindingsPath)).await {
+		match RunTime.Run(ReadFile(UserKeybindingsPath.clone())).await {
 			Ok(Content) => {
 				match serde_json::from_slice::<Vec<Value>>(&Content) {
 					Ok(RawUserKeybindings) => {
 						let mut SkippedEntries = 0usize;
 
 						for RawUserKeybinding in RawUserKeybindings {
-							let mut UserKeybinding = match serde_json::from_value::<
-								KeybindingRule,
-							>(
-								RawUserKeybinding,
-							) {
-								Ok(UserKeybinding) => UserKeybinding,
+							let mut UserKeybinding =
+								match serde_json::from_value::<KeybindingRule>(
+									RawUserKeybinding,
+								) {
+									Ok(UserKeybinding) => UserKeybinding,
 
-								Err(Error) => {
-									SkippedEntries += 1;
+									Err(Error) => {
+										SkippedEntries += 1;
 
-									dev_log!(
-										"keybinding",
-										"warn: [KeybindingProvider] \
+										dev_log!(
+											"keybinding",
+											"warn: [KeybindingProvider] \
 										 skipping malformed entry in {}: \
 										 {}",
-										UserKeybindingsPath.display(),
-										Error
-									);
+											UserKeybindingsPath.display(),
+											Error
+										);
 
-									continue;
-								},
-							};
+										continue;
+									},
+								};
 
 							let UniqueKey = format!(
 								"{}{}",
@@ -517,23 +514,24 @@ impl Keybinding::Trait for MountainEnvironment {
 						let BackupPath =
 							UserKeybindingsPath.with_extension("json.bak");
 
-						let BackupNote = match tokio::fs::write(
-							&BackupPath,
-							&Content,
-						)
-						.await
-						{
-							Ok(()) => format!(
-								"A copy was saved to {}.",
-								BackupPath.display()
-							),
+						let BackupNote =
+							match tokio::fs::write(&BackupPath, &Content).await
+							{
+								Ok(()) => {
+									format!(
+										"A copy was saved to {}.",
+										BackupPath.display()
+									)
+								},
 
-							Err(BackupError) => format!(
-								"A backup could not be saved to {}: {}",
-								BackupPath.display(),
-								BackupError
-							),
-						};
+								Err(BackupError) => {
+									format!(
+										"A backup could not be saved to {}: {}",
+										BackupPath.display(),
+										BackupError
+									)
+								},
+							};
 
 						let Message = format!(
 							"Failed to parse user keybindings.json ({}): {}. {}",
@@ -588,12 +586,13 @@ impl Keybinding::Trait for MountainEnvironment {
 		// removed the last entry after hydration); a fresh start with no file
 		// writes nothing. A malformed file is never overwritten.
 		if !DynamicMalformed
-			&& (!LiveUserCommands.is_empty()
-				|| DynamicKeybindingsPath.exists())
+			&& (!LiveUserCommands.is_empty() || DynamicKeybindingsPath.exists())
 		{
-			if let Err(Error) =
-				SaveDynamicKeybindings(&DynamicKeybindingsPath, &InMemoryEntries)
-					.await
+			if let Err(Error) = SaveDynamicKeybindings(
+				&DynamicKeybindingsPath,
+				&InMemoryEntries,
+			)
+			.await
 			{
 				dev_log!(
 					"keybinding",
@@ -650,10 +649,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			});
 		}
 
-		let When = Rule
-			.get("when")
-			.and_then(Value::as_str)
-			.map(str::to_string);
+		let When = Rule.get("when").and_then(Value::as_str).map(str::to_string);
 
 		self.ApplicationState
 			.Feature
@@ -713,10 +709,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			});
 		}
 
-		self.ApplicationState
-			.Feature
-			.Keybindings
-			.RemoveKeybinding(&Command);
+		self.ApplicationState.Feature.Keybindings.RemoveKeybinding(&Command);
 
 		let DynamicKeybindingsPath = self
 			.ApplicationHandle
@@ -804,17 +797,14 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		When:String,
 	) -> Result<bool, Error_Common::Enum> {
-		let FolderCount = self
-			.ApplicationState
-			.Workspace
-			.GetWorkSpaceFolders()
-			.len();
+		let FolderCount =
+			self.ApplicationState.Workspace.GetWorkSpaceFolders().len();
 
 		let Context = json!({
-			"workspaceFolderCount": FolderCount,
-			"workspaceTrusted": self.ApplicationState.Workspace.GetTrustStatus(),
 			"openDocuments": self.ApplicationState.Feature.Documents.Count(),
 			"terminals": self.ApplicationState.Feature.Terminals.Count(),
+			"workspaceFolderCount": FolderCount,
+			"workspaceTrusted": self.ApplicationState.Workspace.GetTrustStatus(),
 		});
 
 		Ok(Utility::WhenClause::EvaluateClause(Some(When.as_str()), &Context))

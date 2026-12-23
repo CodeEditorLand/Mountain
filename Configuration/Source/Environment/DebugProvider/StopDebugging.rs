@@ -8,8 +8,7 @@
 //!   `ExtHostDebugService.$stopDASession(handle)`, unregisters the session
 //!   (closing its stdin pipe), notifies Cocoon
 //!   `ExtHostDebugService.$acceptDebugSessionTerminated(sessionDto)` on the
-//!   owning sidecar (default `cocoon-main`) and emits
-//!   `sky://debug/sessionEnd`.
+//!   owning sidecar (default `cocoon-main`) and emits `sky://debug/sessionEnd`.
 //! - `MUST` tolerate unknown sessions and serialize/send/notify failures and
 //!   always return `Ok(())`.
 //!
@@ -156,10 +155,12 @@ pub(crate) async fn Fn(
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	let TerminationDto = match SessionEntry.as_ref() {
-		Some(Entry) => json!({
-			"id": SessionID.clone(),
-			"type": Entry.DebugType.clone(),
-		}),
+		Some(Entry) => {
+			json!({
+				"id": SessionID.clone(),
+				"type": Entry.DebugType.clone(),
+			})
+		},
 
 		None => json!({ "id": SessionID.clone() }),
 	};

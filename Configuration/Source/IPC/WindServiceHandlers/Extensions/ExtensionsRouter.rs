@@ -22,13 +22,13 @@
 //! - Refuses unknown commands with `None` (mechanism: `Lookup!` fallback).
 //! - `extensions:activate` returns `null` for an empty or disabled id. It
 //!   otherwise calls `MountainEnvironment::ActivateExtension(id)`, which sends
-//!   the exact-id Cocoon `$activate` request and records
-//!   `Registered -> Activating -> Activated/Failed`. Only when that exact
-//!   request fails does it fall back to `$activateByEvent` with
-//!   `{"activationEvent": <event>}` as a request for each activation event the
-//!   extension's scanned manifest declares (`*` only when none is declared or
-//!   the extension is unknown), so unrelated extensions sharing an activation
-//!   event are not activated in the normal path.
+//!   the exact-id Cocoon `$activate` request and records `Registered ->
+//!   Activating -> Activated/Failed`. Only when that exact request fails does
+//!   it fall back to `$activateByEvent` with `{"activationEvent": <event>}` as
+//!   a request for each activation event the extension's scanned manifest
+//!   declares (`*` only when none is declared or the extension is unknown), so
+//!   unrelated extensions sharing an activation event are not activated in the
+//!   normal path.
 //! - `extensions:updateMetadata(<local>, <metadata>, ...)` merges the metadata
 //!   object into the process-local `FeatureState::ExtensionMetadata` store
 //!   keyed by the local extension id and answers the local envelope overlaid
@@ -42,8 +42,8 @@
 //!   `preRelease`, `publisherId`, `uuid` and `installedTimestamp` survive the
 //!   update.
 //! - `extensions:search(<text>, <pageSize>, <offset>, [sortBy, sortOrder,
-//!   category, targetPlatform])` also accepts an options object in slot 3 or
-//!   as the only argument, and forwards sort, filter and platform options to
+//!   category, targetPlatform])` also accepts an options object in slot 3 or as
+//!   the only argument, and forwards sort, filter and platform options to
 //!   `Gallery::Search_With`. A `category:<value>` (or quoted
 //!   `category:"<value>"`) term in the text is extracted into the category
 //!   filter and removed from the free-text query.
@@ -57,8 +57,8 @@
 //! - `extensions:query`/`extensions:getExtensions` accept an optional options
 //!   object in argument 2 whose `targetPlatform` selects the platform asset
 //!   through `Gallery::Query_With`/`Query_Latest`; an absent value selects the
-//!   host platform. A single id returns the full version history; multiple
-//!   ids return only the primary version per row.
+//!   host platform. A single id returns the full version history; multiple ids
+//!   return only the primary version per row.
 //! - `extensions:download` and `extensions:installFromGallery` pass the
 //!   extension envelope's `properties.targetPlatform` (or top-level
 //!   `targetPlatform`), or `extensions:download`'s third string argument, to
@@ -74,11 +74,11 @@
 //! - `extensions:setEnabled(<value>[, <scope>])` is the mirror write for the
 //!   `extensionsIdentifiers/enabled` override list through
 //!   `Enablement::SetEnabledScoped` (same scope mapping and `Sync`). The Rest
-//!   enablement bridge forwards the `extensionsIdentifiers/enabled` storage
-//!   key to this command.
+//!   enablement bridge forwards the `extensionsIdentifiers/enabled` storage key
+//!   to this command.
 //! - `extensions:toggleApplicationScope(<local>, <profileLocation>)` flips
-//!   `isApplicationScoped` on the envelope and stores it in the metadata
-//!   store; built-ins and language packs (non-empty
+//!   `isApplicationScoped` on the envelope and stores it in the metadata store;
+//!   built-ins and language packs (non-empty
 //!   `manifest.contributes.localizations`) are returned unchanged.
 //! - `extensions:installGalleryExtensions` answers one
 //!   `InstallExtensionResult`-shaped row per item (`identifier`, `operation`,
@@ -97,12 +97,12 @@
 //!   `publisherId`, `uuid`, `installedTimestamp` and the scope flags) is
 //!   persisted through `Enablement::Metadata::Merge_Profile` to
 //!   `<FiddeeRoot>/extensions.metadata.json` in addition to the in-memory
-//!   overlay, and the `getInstalled` cache generation is bumped. When the
-//!   third argument (or the metadata object's `profileLocation`) names a
-//!   profile, a second profile-scoped entry keyed `<id>@<location>` is written
-//!   beside the base entry; `Metadata::Apply_With_Profile` selects it for
-//!   overlays that know the profile, while the profile-agnostic scan overlay
-//!   keeps using the base entry.
+//!   overlay, and the `getInstalled` cache generation is bumped. When the third
+//!   argument (or the metadata object's `profileLocation`) names a profile, a
+//!   second profile-scoped entry keyed `<id>@<location>` is written beside the
+//!   base entry; `Metadata::Apply_With_Profile` selects it for overlays that
+//!   know the profile, while the profile-agnostic scan overlay keeps using the
+//!   base entry.
 //! - The `getInstalled` overlay merges top-level fields only; nested metadata
 //!   objects replace the envelope field whole.
 //! - `extensions:activate` still returns `null` even when both the exact
@@ -110,10 +110,10 @@
 //!   is recorded as `Failed` with `error` in
 //!   `Feature.MainThread.Services.Extensions` and logged, not surfaced on the
 //!   channel. The event fallback can activate another extension that shares a
-//!   declared activation event; when the fallback had to synthesize `*`
-//!   (no declared events or unknown extension) it does not overwrite the
-//!   recorded `Failed` state with `Activating`, because no targeted extension
-//!   is known to be activated.
+//!   declared activation event; when the fallback had to synthesize `*` (no
+//!   declared events or unknown extension) it does not overwrite the recorded
+//!   `Failed` state with `Activating`, because no targeted extension is known
+//!   to be activated.
 //! - Several workbench channels have no backing feed or profile scope and
 //!   refuse with an explicit `Err` naming the missing backend instead of
 //!   returning an empty result: `getUninstalled` (no cross-profile registry),
@@ -121,8 +121,8 @@
 //!   provider) and `getCoreTranslation` (language-pack translation assets are
 //!   resolved by the gallery substitute, not this channel).
 //!   `installExtensionsFromProfile` copies directories only: it does not
-//!   read/write per-profile persisted metadata and returns `[]` when the
-//!   source location is not a directory.
+//!   read/write per-profile persisted metadata and returns `[]` when the source
+//!   location is not a directory.
 //! - `toggleApplicationScope` flips `isApplicationScoped` on the envelope and
 //!   metadata only; it does not copy the extension between profile locations
 //!   (profiles are not modelled). `resetPinnedStateForAllUserExtensions` only
@@ -199,10 +199,16 @@ fn Copy_Directory(
 
 /// Builds an `ILocalExtension`-shaped envelope for one extension directory
 /// copied by `installExtensionsFromProfile`.
-fn Local_Envelope(ID:&str, Directory:&std::path::Path, mut Manifest:Value) -> Value {
-	let Location = crate::IPC::URIComponents::Normalize::Fn(Some(&Value::String(
-		crate::IPC::URIComponents::FromFilePath::URL(Directory),
-	)));
+fn Local_Envelope(
+	ID:&str,
+
+	Directory:&std::path::Path,
+
+	mut Manifest:Value,
+) -> Value {
+	let Location = crate::IPC::URIComponents::Normalize::Fn(Some(
+		&Value::String(crate::IPC::URIComponents::FromFilePath::URL(Directory)),
+	));
 
 	if let Value::Object(ref mut Fields) = Manifest {
 		Fields.insert("extensionLocation".to_string(), Location.clone());
@@ -274,10 +280,7 @@ pub(crate) fn Id_From_Value(Value:&Value) -> Option<String> {
 		Value::String(ID) => Some(ID.clone()),
 
 		Other => {
-			if let Some(ID) = Other
-				.get("id")
-				.and_then(Value::as_str)
-			{
+			if let Some(ID) = Other.get("id").and_then(Value::as_str) {
 				return Some(ID.to_string());
 			}
 
@@ -344,9 +347,7 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 }
 
 /// The text of a string argument, or the empty string for any other shape.
-fn Text_Of(Value:&Value) -> String {
-	Value.as_str().unwrap_or("").to_string()
-}
+fn Text_Of(Value:&Value) -> String { Value.as_str().unwrap_or("").to_string() }
 
 /// The sort order of an argument: a VS Code enum name, `asc`/`desc`, or the
 /// numeric `SortOrder` value (`1` ascending, `2` descending).
@@ -354,12 +355,14 @@ fn Sort_Order_Text(Value:&Value) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 
-		Value::Number(Number) => match Number.as_u64() {
-			Some(1) => String::from("asc"),
+		Value::Number(Number) => {
+			match Number.as_u64() {
+				Some(1) => String::from("asc"),
 
-			Some(2) => String::from("desc"),
+				Some(2) => String::from("desc"),
 
-			_ => String::new(),
+				_ => String::new(),
+			}
 		},
 
 		_ => String::new(),
@@ -373,15 +376,9 @@ fn Looks_Like_Platform(Text:&str) -> bool {
 	let Lower = Text.trim().to_lowercase();
 
 	matches!(Lower.as_str(), "universal" | "undefined" | "web")
-		|| [
-			"win32-",
-			"darwin-",
-			"linux-",
-			"alpine-",
-			"freebsd-",
-		]
-		.iter()
-		.any(|Prefix| Lower.starts_with(*Prefix))
+		|| ["win32-", "darwin-", "linux-", "alpine-", "freebsd-"]
+			.iter()
+			.any(|Prefix| Lower.starts_with(*Prefix))
 }
 
 /// Extracts a workbench `category:<value>` (or `category:"<value>"`) filter
@@ -401,13 +398,14 @@ fn Extract_Category(Text:&str) -> (String, Option<String>) {
 	let Rest = &Text[Start..];
 
 	let (Category, End) = match Rest.strip_prefix('"') {
-		Some(Quoted) => match Quoted.find('"') {
-			Some(Close) => (
-				Quoted[..Close].to_string(),
-				Start + 1 + Close + 1,
-			),
+		Some(Quoted) => {
+			match Quoted.find('"') {
+				Some(Close) => {
+					(Quoted[..Close].to_string(), Start + 1 + Close + 1)
+				},
 
-			None => (Quoted.to_string(), Text.len()),
+				None => (Quoted.to_string(), Text.len()),
+			}
 		},
 
 		None => {
@@ -422,10 +420,7 @@ fn Extract_Category(Text:&str) -> (String, Option<String>) {
 
 	let Remaining = format!("{} {}", &Text[..Index], &Text[End..]);
 
-	let Remaining = Remaining
-		.split_whitespace()
-		.collect::<Vec<_>>()
-		.join(" ");
+	let Remaining = Remaining.split_whitespace().collect::<Vec<_>>().join(" ");
 
 	(Remaining, Some(Category))
 }
@@ -453,8 +448,7 @@ fn Search_Arguments(
 			.and_then(Value::as_u64)
 			.unwrap_or(20);
 
-		let Offset =
-			Options.get("offset").and_then(Value::as_u64).unwrap_or(0);
+		let Offset = Options.get("offset").and_then(Value::as_u64).unwrap_or(0);
 
 		let SortBy = Options.get("sortBy").map(Text_Of).unwrap_or_default();
 
@@ -498,9 +492,9 @@ fn Search_Arguments(
 
 	let Offset = Arguments.get(2).and_then(Value::as_u64).unwrap_or(0);
 
-	let (SortBy, SortOrder, Category, TargetPlatform) =
-		match Arguments.get(3) {
-			Some(Value::Object(Options)) => (
+	let (SortBy, SortOrder, Category, TargetPlatform) = match Arguments.get(3) {
+		Some(Value::Object(Options)) => {
+			(
 				Options.get("sortBy").map(Text_Of).unwrap_or_default(),
 				Options
 					.get("sortOrder")
@@ -516,14 +510,13 @@ fn Search_Arguments(
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-			),
+			)
+		},
 
-			Some(Each) => (
+		Some(Each) => {
+			(
 				Text_Of(Each),
-				Arguments
-					.get(4)
-					.map(Sort_Order_Text)
-					.unwrap_or_default(),
+				Arguments.get(4).map(Sort_Order_Text).unwrap_or_default(),
 				Arguments
 					.get(5)
 					.and_then(Value::as_str)
@@ -534,20 +527,20 @@ fn Search_Arguments(
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-			),
+			)
+		},
 
-			None => (String::new(), String::new(), String::new(), String::new()),
-		};
+		None => (String::new(), String::new(), String::new(), String::new()),
+	};
 
 	// A positional caller may omit the category slot and pass the platform
 	// directly after `sortOrder`.
-	let (Category, TargetPlatform) = match Arguments.get(6).is_none()
-		&& Looks_Like_Platform(&Category)
-	{
-		true => (String::new(), Category),
+	let (Category, TargetPlatform) =
+		match Arguments.get(6).is_none() && Looks_Like_Platform(&Category) {
+			true => (String::new(), Category),
 
-		false => (Category, TargetPlatform),
-	};
+			false => (Category, TargetPlatform),
+		};
 
 	let (Query, Extracted_Category) = Extract_Category(&Query);
 
@@ -570,14 +563,16 @@ fn Platform_Target() -> String {
 /// `"workspace"`). Every other shape targets the global memento.
 fn Scope_Is_Workspace(Value:Option<&Value>) -> bool {
 	Value
-		.map(|Each| match Each {
-			Value::Bool(Flag) => *Flag,
+		.map(|Each| {
+			match Each {
+				Value::Bool(Flag) => *Flag,
 
-			Value::Number(Number) => Number.as_i64() == Some(1),
+				Value::Number(Number) => Number.as_i64() == Some(1),
 
-			Value::String(Text) => Text.eq_ignore_ascii_case("workspace"),
+				Value::String(Text) => Text.eq_ignore_ascii_case("workspace"),
 
-			_ => false,
+				_ => false,
+			}
 		})
 		.unwrap_or(false)
 }
@@ -755,10 +750,13 @@ pub(crate) async fn route(
 								Err(Error) => {
 									dev_log!(
 										"extensions",
+
 										"warn: extensions:activate {} fallback \
 										 $activateByEvent({}) failed: {}",
 										ExtensionID,
+
 										Event,
+
 										Error
 									);
 								},
@@ -782,6 +780,7 @@ pub(crate) async fn route(
 							if !Registry.Contains(&ExtensionID) {
 								Registry.Insert(
 									ExtensionID.clone(),
+
 									json!({
 										"extensionId": ExtensionID.clone(),
 										"state": "registered",
@@ -792,16 +791,19 @@ pub(crate) async fn route(
 							Registry.UpdateEntry(&ExtensionID, |Extension| {
 								Extension.insert(
 									"active".to_string(),
+
 									json!(false),
 								);
 
 								Extension.insert(
 									"state".to_string(),
+
 									json!("activating"),
 								);
 
 								Extension.insert(
 									"reason".to_string(),
+
 									json!({
 										"startup": false,
 										"extensionId": {
@@ -813,6 +815,7 @@ pub(crate) async fn route(
 
 								Extension.insert(
 									"fallbackActivationEvents".to_string(),
+
 									json!(DeliveredEvents),
 								);
 
@@ -826,7 +829,9 @@ pub(crate) async fn route(
 					} else {
 						dev_log!(
 							"extensions",
+
 							"extensions:activate {} -> $activate ok",
+
 							ExtensionID
 						);
 					}
@@ -970,7 +975,9 @@ pub(crate) async fn route(
 					true => {
 						crate::ExtensionManagement::Gallery::Query_Latest_Options(
 							&IDs,
+
 							&TargetPlatform,
+
 							&Options,
 						)
 						.await
@@ -979,8 +986,11 @@ pub(crate) async fn route(
 					false => {
 						crate::ExtensionManagement::Gallery::Query_With_Options(
 							&IDs,
+
 							&RequestedVersion,
+
 							&TargetPlatform,
+
 							&Options,
 						)
 						.await
@@ -1014,11 +1024,17 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Extensions_Search => {
 				let (
 					Query,
+
 					Size,
+
 					Offset,
+
 					SortBy,
+
 					SortOrder,
+
 					Category,
+
 					TargetPlatform,
 				) = Search_Arguments(&Arguments);
 
@@ -1051,12 +1067,19 @@ pub(crate) async fn route(
 
 				match crate::ExtensionManagement::Gallery::Search_With_Options(
 					&Query,
+
 					Offset,
+
 					Size,
+
 					&SortBy,
+
 					&SortOrder,
+
 					&Category,
+
 					&TargetPlatform,
+
 					&Options,
 				)
 				.await
@@ -1070,7 +1093,9 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => {
 				dev_log!(
 					"extensions",
+
 					"{} (refused: translation assets are read by the gallery substitute)",
+
 					command
 				);
 
@@ -1209,8 +1234,11 @@ pub(crate) async fn route(
 
 				match crate::ExtensionManagement::Gallery::Download_With_Options(
 					&Identifier,
+
 					&Version,
+
 					&TargetPlatform,
+
 					&Options,
 				)
 				.await
@@ -1264,6 +1292,7 @@ pub(crate) async fn route(
 
 					let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
 						&ID.to_lowercase(),
+
 						&Fields,
 					);
 
@@ -1418,9 +1447,11 @@ pub(crate) async fn route(
 				if !Metadata.contains_key("profileLocation") {
 					if let Some(Profile) =
 						Arguments.get(2).filter(|Each| !Each.is_null())
+
 					{
 						Metadata.insert(
 							"profileLocation".to_string(),
+
 							Profile.clone(),
 						);
 					}
@@ -1428,6 +1459,7 @@ pub(crate) async fn route(
 
 				let Merged = ExtensionMetadata::Merge(
 					&LocalID.to_lowercase(),
+
 					&Metadata,
 				);
 
@@ -1448,7 +1480,9 @@ pub(crate) async fn route(
 
 				let _ = crate::ExtensionManagement::Enablement::Metadata::Merge_Profile(
 					&LocalID.to_lowercase(),
+
 					&Metadata,
+
 					ProfileLocation.as_deref(),
 				);
 
@@ -1633,6 +1667,7 @@ pub(crate) async fn route(
 
 						Fields.insert(
 							"isApplicationScoped".to_string(),
+
 							Value::Bool(Toggled),
 						);
 
@@ -1643,16 +1678,19 @@ pub(crate) async fn route(
 
 							Metadata.insert(
 								"isApplicationScoped".to_string(),
+
 								Value::Bool(Toggled),
 							);
 
 							let _ = ExtensionMetadata::Merge(
 								&ID.to_lowercase(),
+
 								&Metadata,
 							);
 
 							let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
 								&ID.to_lowercase(),
+
 								&Metadata,
 							);
 
@@ -1661,9 +1699,13 @@ pub(crate) async fn route(
 
 						dev_log!(
 							"extensions",
+
 							"{} toggled isApplicationScoped={} for {}",
+
 							command,
+
 							Toggled,
+
 							Id_From_Value(&Updated).unwrap_or_default()
 						);
 
@@ -1785,7 +1827,9 @@ pub(crate) async fn route(
 			| "extensions:getOtherExecutableBasedTips" => {
 				dev_log!(
 					"extensions",
+
 					"{} (refused: no tips provider)",
+
 					command
 				);
 
@@ -1816,6 +1860,7 @@ pub(crate) async fn route(
 
 				match (From, To) {
 					(Some(From), Some(To))
+
 						if From != To && std::path::Path::new(&From).is_dir() =>
 					{
 						let TargetRoot = std::path::Path::new(&To);
@@ -1840,6 +1885,7 @@ pub(crate) async fn route(
 
 								let Ok(Manifest) =
 									serde_json::from_str::<Value>(&Text)
+
 								else {
 									continue;
 								};
@@ -1857,9 +1903,11 @@ pub(crate) async fn route(
 								let ID = format!("{}.{}", Publisher, Name);
 
 								if !Requested.is_empty()
+
 									&& !Requested.iter().any(|Each| {
 										Each.eq_ignore_ascii_case(&ID)
 									})
+
 								{
 									continue;
 								}
@@ -1869,6 +1917,7 @@ pub(crate) async fn route(
 								if !Target.exists() {
 									if let Err(Why) =
 										Copy_Directory(&Source, &Target)
+
 									{
 										Failure = Some(Why);
 
@@ -1888,9 +1937,11 @@ pub(crate) async fn route(
 							None => {
 								dev_log!(
 									"extensions",
+
 									"extensions:installExtensionsFromProfile \
 									 copied/kept {} extension(s) into {}",
 									Installed.len(),
+
 									To
 								);
 

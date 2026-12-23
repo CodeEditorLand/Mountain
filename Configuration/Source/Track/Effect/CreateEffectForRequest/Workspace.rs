@@ -24,14 +24,14 @@
 //!   return `null` or the input URI when Sky does not answer; they do not
 //!   propagate Sky errors.
 //! - `Workspace.RequestWorkspaceTrust` / `requestWorkspaceTrust` route through
-//!   `Workspace::Provider::Trait::RequestWorkSpaceTrust` and return the
-//!   boolean answer; `Workspace.RequestResourceTrust` / `requestResourceTrust`
-//!   route through the same prompt and return `{ "trusted": <answer> }`;
+//!   `Workspace::Provider::Trait::RequestWorkSpaceTrust` and return the boolean
+//!   answer; `Workspace.RequestResourceTrust` / `requestResourceTrust` route
+//!   through the same prompt and return `{ "trusted": <answer> }`;
 //!   `Workspace.IsResourceTrusted` / `isResourceTrusted` route the parsed
 //!   resource URI through `Workspace::Provider::Trait::IsResourceTrusted`
 //!   (falling back to `IsWorkSpaceTrusted` when no URI is present) and return
-//!   `{ "trusted": <answer> }` (the provider answers from workspace trust;
-//!   no per-resource store).
+//!   `{ "trusted": <answer> }` (the provider answers from workspace trust; no
+//!   per-resource store).
 //! - A trust transition inside `RequestWorkSpaceTrust` also emits the Cocoon
 //!   notifications `$onDidGrantWorkspaceTrust` and
 //!   `$onDidChangeWorkspaceTrustedFolders`, so the effect arms make
@@ -42,9 +42,9 @@
 //!   `sky://workspace/save` and `$acceptModelSaved` afterwards. It also reads
 //!   the `saveAs` flag from `$save(uri, { saveAs })` (second positional
 //!   argument or object field): when true it sends `sky://workspace/saveAs`
-//!   instead, so `vscode.workspace.saveAs(uri)` targets the requested URI
-//!   under a new name. The Sky answer is normalized to a `URIComponents`
-//!   object for Cocoon's `URI.revive` and used for `$acceptModelSaved`.
+//!   instead, so `vscode.workspace.saveAs(uri)` targets the requested URI under
+//!   a new name. The Sky answer is normalized to a `URIComponents` object for
+//!   Cocoon's `URI.revive` and used for `$acceptModelSaved`.
 //! - `registerCanonicalUriProvider` / `registerEditSessionIdentityProvider`
 //!   store the provider handle, scheme and owning sidecar in
 //!   `MainThread.Services.CanonicalUriProviders` /
@@ -56,12 +56,12 @@
 //!   `$provideEditSessionIdentityMatch` against known identities).
 //! - `getWorkspaceFolderLocations` (the wire name of
 //!   `MainThreadWorkspaceShape.$getWorkspaceFolderLocations`, a void request)
-//!   sends `ExtHostWorkspace$acceptWorkspaceFolderLocations` with one
-//!   `{ folder, locations: [{ uri, name }] }` row per workspace folder and
-//!   returns `null`; each folder's own URI is its only location because
-//!   Mountain has no `FolderLocationService`. `Workspace.GetWorkspaceFolderLocations`
-//!   keeps returning the flat `{ index, name, uri }` snapshot. Updating the
-//!   workspace folders re-sends the same locations batch after
+//!   sends `ExtHostWorkspace$acceptWorkspaceFolderLocations` with one `{
+//!   folder, locations: [{ uri, name }] }` row per workspace folder and returns
+//!   `null`; each folder's own URI is its only location because Mountain has no
+//!   `FolderLocationService`. `Workspace.GetWorkspaceFolderLocations` keeps
+//!   returning the flat `{ index, name, uri }` snapshot. Updating the workspace
+//!   folders re-sends the same locations batch after
 //!   `UpdateWorkSpaceFoldersAndNotify`.
 //! - Refuses a method outside the list by returning `None` (mechanism: `match`
 //!   in `Matches` and `CreateEffect`).
@@ -121,10 +121,7 @@ use crate::{
 async fn SendWorkspaceFolderLocations(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) {
-	let Folders = Environment
-		.ApplicationState
-		.Workspace
-		.GetWorkSpaceFolders();
+	let Folders = Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 	let Data:Vec<Value> = Folders
 		.iter()
@@ -133,16 +130,14 @@ async fn SendWorkspaceFolderLocations(
 
 			json!({
 				"folder": URI,
-				"locations": [{ "uri": URI, "name": Folder.Name }],
+				"locations": [{ "name": Folder.Name, "uri": URI }],
 			})
 		})
 		.collect();
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostWorkspace$acceptWorkspaceFolderLocations".to_string(),
-
 		json!([Data]),
 	)
 	.await;
@@ -165,21 +160,15 @@ fn UrlFromValue(Value:&Value) -> Option<url::Url> {
 				return url::Url::parse(Inner).ok();
 			}
 
-			let Scheme = Object
-				.get("scheme")
-				.and_then(Value::as_str)
-				.unwrap_or("file");
+			let Scheme =
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
-			let Path =
-				Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			url::Url::parse(&format!("{}://{}{}", Scheme, Authority, Path))
-				.ok()
+			url::Url::parse(&format!("{}://{}{}", Scheme, Authority, Path)).ok()
 		},
 
 		_ => None,
@@ -497,12 +486,12 @@ pub fn CreateEffect<R:Runtime>(
 		// this when an extension calls `vscode.workspace.save(uri)` or
 		// `vscode.workspace.saveAs(uri)`. Upstream's
 		// `MainThreadWorkspaceShape.$save(uri, { saveAs })` is the single entry
-		// point for both, so the `saveAs` flag selects `sky://workspace/saveAs`;
-		// ignoring it would save the requested URI in place instead of asking
-		// for a new target. Route through Sky so the workbench's
-		// `ITextFileService.save(uri)`/`saveAs(source)` can flush the dirty
-		// working copy to disk. Returns the saved/target URI as URIComponents
-		// so Cocoon's ext host `URI.revive(result)` accepts it.
+		// point for both, so the `saveAs` flag selects
+		// `sky://workspace/saveAs`; ignoring it would save the requested URI in
+		// place instead of asking for a new target. Route through Sky so the
+		// workbench's `ITextFileService.save(uri)`/`saveAs(source)` can flush
+		// the dirty working copy to disk. Returns the saved/target URI as
+		// URIComponents so Cocoon's ext host `URI.revive(result)` accepts it.
 		"Workspace.Save" | "save" => {
 			effect!(run_time, {
 				let URIVal = URIFromParams(&Parameters);
@@ -627,6 +616,7 @@ pub fn CreateEffect<R:Runtime>(
 						};
 
 						let NeedsNormalize = matches!(&Resolved, Value::String(_))
+
 							|| matches!(&Resolved, Value::Object(Map) if Map.contains_key("scheme"));
 
 						Ok(if NeedsNormalize {
@@ -869,9 +859,7 @@ pub fn CreateEffect<R:Runtime>(
 					_ => {
 						let _ = run_time
 							.Environment
-							.UnregisterEditSessionIdentityProvider(
-								Handle,
-							);
+							.UnregisterEditSessionIdentityProvider(Handle);
 					},
 				}
 

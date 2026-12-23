@@ -16,14 +16,13 @@
 //!   removed delta.
 //! - `GetWindowState() -> WindowStateDTO` / `SetWindowState(<State>)`: read and
 //!   write the window presentation state.
-//! - `SetWindowFocused(<Focused>) -> WindowFocusTransition`: records one
-//!   Tauri `WindowEvent::Focused` for the main window: writes `IsFocused` and
-//!   derives `IsActive` from it, returning the updated `WindowStateDTO` plus
-//!   whether focus and active changed (`FocusedChanged`/`ActiveChanged`).
-//!   State machine: `Focused -> Active/Inactive -> Notified`; this module
-//!   performs the state step and the caller
-//!   (`Binary/Main/AppLifecycle/Close.rs`) sends the ext-host notifications
-//!   when the flags changed.
+//! - `SetWindowFocused(<Focused>) -> WindowFocusTransition`: records one Tauri
+//!   `WindowEvent::Focused` for the main window: writes `IsFocused` and derives
+//!   `IsActive` from it, returning the updated `WindowStateDTO` plus whether
+//!   focus and active changed (`FocusedChanged`/`ActiveChanged`). State
+//!   machine: `Focused -> Active/Inactive -> Notified`; this module performs
+//!   the state step and the caller (`Binary/Main/AppLifecycle/Close.rs`) sends
+//!   the ext-host notifications when the flags changed.
 //! - `MUST` compare folders by `URI` when computing the delta, so re-indexing
 //!   does not emit spurious add/remove pairs.
 //! - `MUST` keep the folder list, configuration path, window state and active
@@ -278,9 +277,9 @@ impl State {
 		);
 
 		WindowFocusTransition {
-			ActiveChanged: Previous.IsActive != State.IsActive,
+			ActiveChanged:Previous.IsActive != State.IsActive,
 
-			FocusedChanged: Previous.IsFocused != State.IsFocused,
+			FocusedChanged:Previous.IsFocused != State.IsFocused,
 
 			State,
 		}

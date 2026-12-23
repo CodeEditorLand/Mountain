@@ -5,17 +5,16 @@
 //! - `Fn(<Method>, <Params>, <Environment>)`: strips the `webview.` prefix,
 //!   maps `setHtml` to `set-html` and `show` to `reveal`, and emits
 //!   `sky://webview/<suffix>` to `main` with `Params` unchanged for the
-//!   suffixes `setTitle`, `setIconPath`, `setHtml`, `setOptions`,
-//!   `updateView`, `reveal`, `show`, `create`, `registerView`,
-//!   `unregisterView`, `registerCustomEditor`, `unregisterCustomEditor` and
-//!   `ready`.
-//! - `MUST` log and ignore any other suffix instead of emitting a channel
-//!   Sky has no listener for (mechanism: `match` arm `Other`).
+//!   suffixes `setTitle`, `setIconPath`, `setHtml`, `setOptions`, `updateView`,
+//!   `reveal`, `show`, `create`, `registerView`, `unregisterView`,
+//!   `registerCustomEditor`, `unregisterCustomEditor` and `ready`.
+//! - `MUST` log and ignore any other suffix instead of emitting a channel Sky
+//!   has no listener for (mechanism: `match` arm `Other`).
 //!
 //! ## Limits
 //!
-//! - Does not canonicalise positional `[handle, value]` arrays; the Sky
-//!   bridge reads named keys, and the request path reshapes arrays in
+//! - Does not canonicalise positional `[handle, value]` arrays; the Sky bridge
+//!   reads named keys, and the request path reshapes arrays in
 //!   `Track/Effect/CreateEffectForRequest/Webview.rs`.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
@@ -29,11 +28,17 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 	let Suffix = Method.strip_prefix("webview.").unwrap_or(Method);
 
 	let ChannelSuffix = match Suffix {
-		"setTitle" | "setIconPath" | "setOptions" | "updateView" | "reveal"
-		| "create" | "registerView" | "unregisterView"
-		| "registerCustomEditor" | "unregisterCustomEditor" | "ready" => {
-			Suffix
-		},
+		"setTitle"
+		| "setIconPath"
+		| "setOptions"
+		| "updateView"
+		| "reveal"
+		| "create"
+		| "registerView"
+		| "unregisterView"
+		| "registerCustomEditor"
+		| "unregisterCustomEditor"
+		| "ready" => Suffix,
 
 		"setHtml" => "set-html",
 
@@ -52,9 +57,5 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 	let EventName = format!("sky://webview/{}", ChannelSuffix);
 
-	let _ = Environment.ApplicationHandle.emit_to(
-		"main",
-		&EventName,
-		&Params,
-	);
+	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
 }

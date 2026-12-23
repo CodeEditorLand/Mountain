@@ -17,9 +17,9 @@
 //!   `account`, `scopes`).
 //! - `GetSession` first answers from the stored sessions whose `Scopes` cover
 //!   every requested scope; when none matches and the provider is registered it
-//!   reverse-calls `ExtHostAuthentication$getSession` with
-//!   `[ProviderID, Scopes, Options]` (5 s timeout) and stores the returned
-//!   session. `GetAccounts` derives unique accounts from the stored sessions and
+//!   reverse-calls `ExtHostAuthentication$getSession` with `[ProviderID,
+//!   Scopes, Options]` (5 s timeout) and stores the returned session.
+//!   `GetAccounts` derives unique accounts from the stored sessions and
 //!   otherwise reverse-calls `ExtHostAuthentication$getAccounts`.
 //! - `GetSessions` returns the stored sessions of `ProviderID` matching every
 //!   requested scope; when none is stored and the provider is registered it
@@ -27,17 +27,16 @@
 //!   Options]`), stores the returned sessions and returns them. `CreateSession`
 //!   reverse-calls `ExtHostAuthentication$createSession` (`[ProviderID, Scopes,
 //!   Options]` with the caller's object or `{}`), stores the returned session
-//!   and notifies Cocoon with the added
-//!   session. An unregistered non-internal provider is refused with
-//!   `InvalidArgument`; a proxy failure is `IPCError`.
+//!   and notifies Cocoon with the added session. An unregistered non-internal
+//!   provider is refused with `InvalidArgument`; a proxy failure is `IPCError`.
 //! - Workbench-internal providers (`__<extension>`, e.g. the language-model
 //!   access provider) are not registered through
 //!   `RegisterAuthenticationProvider`. `GetSession` returns a stored internal
 //!   session when present and otherwise synthesizes the workbench's fake
 //!   session (`fake-session` / `fake-access-token`, account id = provider id,
-//!   label `Language Models`, requested scopes), stores it, notifies Cocoon
-//!   and re-evaluates the chat model access list. `CreateSession` synthesizes
-//!   the same session instead of rejecting the unknown provider.
+//!   label `Language Models`, requested scopes), stores it, notifies Cocoon and
+//!   re-evaluates the chat model access list. `CreateSession` synthesizes the
+//!   same session instead of rejecting the unknown provider.
 //! - `RemoveSession` reverse-calls `ExtHostAuthentication$removeSession`
 //!   (`[ProviderID, SessionID]`) for a registered non-internal provider, then
 //!   removes the stored session `ProviderID/SessionID` and notifies Cocoon with
@@ -88,11 +87,7 @@
 
 use std::sync::Arc;
 
-use Common::{
-	Authentication,
-	Error::Common as Error_Common,
-	IPC::DTO::Target,
-};
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Manager;
@@ -168,8 +163,13 @@ fn SessionsFor(
 		let Parsed = serde_json::from_value::<
 			Authentication::DTO::AuthenticationSession,
 		>(Stored)
-		.map_err(|Error| Error_Common::Enum::SerializationError {
-			Description:format!("AuthenticationSessions['{}']: {}", Key, Error),
+		.map_err(|Error| {
+			Error_Common::Enum::SerializationError {
+				Description:format!(
+					"AuthenticationSessions['{}']: {}",
+					Key, Error
+				),
+			}
 		})?;
 
 		Sessions.push(Parsed);
@@ -183,14 +183,13 @@ fn SessionsFor(
 /// itself (not through `RegisterAuthenticationProvider`), so Mountain
 /// synthesizes the same fake session its `LanguageModelAccessAuthProvider`
 /// creates instead of reverse-calling the extension host.
-fn IsInternalProvider(ProviderID:&str) -> bool {
-	ProviderID.starts_with("__")
-}
+fn IsInternalProvider(ProviderID:&str) -> bool { ProviderID.starts_with("__") }
 
 /// Builds the fake internal-provider session (`fake-session` /
 /// `fake-access-token`, account id = provider id, default account label).
 fn InternalSession(
 	ProviderID:&str,
+
 	Scopes:&[String],
 ) -> Authentication::DTO::AuthenticationSession {
 	Authentication::DTO::AuthenticationSession {
@@ -243,6 +242,7 @@ async fn StoreInternalSession(
 
 	crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 		Environment,
+
 		ProviderID,
 	)
 	.await;
@@ -260,18 +260,16 @@ async fn NotifySessionsChanged(
 	Removed:Vec<Value>,
 ) {
 	let Payload = json!({
-		"providerId": ProviderID,
-
 		"added": Added,
+
+		"providerId": ProviderID,
 
 		"removed": Removed,
 	});
 
 	if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$onDidChangeAuthenticationSessions".to_string(),
-
 		Payload,
 	)
 	.await
@@ -339,18 +337,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"getSession",
-
-			json!([ProviderID, Scopes, Options.unwrap_or_else(|| json!({}))]),
-
+			json!([ProviderID, Scopes, OptionsValue]),
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Authentication.GetSession failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.GetSession failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		if Answer.is_null() {
@@ -370,6 +369,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 			self,
+
 			&ProviderID,
 		)
 		.await;
@@ -395,8 +395,8 @@ impl Authentication::Trait for MountainEnvironment {
 
 			for Session in Sessions {
 				if Seen.insert(Session.Account.ID.clone()) {
-					let Serialized =
-						serde_json::to_value(&Session.Account).map_err(|Error| {
+					let Serialized = serde_json::to_value(&Session.Account)
+						.map_err(|Error| {
 							Error_Common::Enum::SerializationError {
 								Description:format!(
 									"AuthenticationAccount: {}",
@@ -426,18 +426,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"getAccounts",
-
 			json!([ProviderID]),
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Authentication.GetAccounts failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.GetAccounts failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		Ok(Answer.as_array().cloned().unwrap_or_default())
@@ -460,7 +461,6 @@ impl Authentication::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid(
 				"ProviderID",
-
 				"An authentication provider requires a non-empty id"
 					.to_string(),
 			));
@@ -523,6 +523,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 			self,
+
 			&ProviderID,
 		)
 		.await;
@@ -551,7 +552,6 @@ impl Authentication::Trait for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid(
 				"ProviderID",
-
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
@@ -570,18 +570,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"createSession",
-
 			json!([ProviderID, Scopes, OptionsValue]),
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Authentication.CreateSession failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.CreateSession failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		if Answer.is_null() {
@@ -597,8 +598,13 @@ impl Authentication::Trait for MountainEnvironment {
 		let Session = serde_json::from_value::<
 			Authentication::DTO::AuthenticationSession,
 		>(Answer.clone())
-		.map_err(|Error| Error_Common::Enum::SerializationError {
-			Description:format!("Created authentication session: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::SerializationError {
+				Description:format!(
+					"Created authentication session: {}",
+					Error
+				),
+			}
 		})?;
 
 		let Serialized = serde_json::to_value(&Session).map_err(|Error| {
@@ -616,6 +622,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 			self,
+
 			&ProviderID,
 		)
 		.await;
@@ -638,29 +645,28 @@ impl Authentication::Trait for MountainEnvironment {
 		{
 			let Some(RunTime) = RuntimeOf(self) else {
 				return Err(Error_Common::Enum::IPCError {
-					Description:"ApplicationRunTime is not managed; cannot reach \
+					Description:
+						"ApplicationRunTime is not managed; cannot reach \
 						the extension host authentication provider"
-						.to_string(),
+							.to_string(),
 				});
 			};
 
 			ProxyCocoon(
 				&RunTime,
-
 				Target::Enum::ExtHostAuthentication,
-
 				"removeSession",
-
 				json!([ProviderID, SessionID]),
-
 				5000,
 			)
 			.await
-			.map_err(|Error| Error_Common::Enum::IPCError {
-				Description:format!(
-					"Authentication.RemoveSession failed: {}",
-					Error
-				),
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Authentication.RemoveSession failed: {}",
+						Error
+					),
+				}
 			})?;
 		}
 
@@ -668,12 +674,12 @@ impl Authentication::Trait for MountainEnvironment {
 			.AuthenticationSessions
 			.Remove(&SessionKey(&ProviderID, &SessionID))
 		{
-			NotifySessionsChanged(&ProviderID, Vec::new(), vec![Removed])
-				.await;
+			NotifySessionsChanged(&ProviderID, Vec::new(), vec![Removed]).await;
 		}
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 			self,
+
 			&ProviderID,
 		)
 		.await;
@@ -717,15 +723,17 @@ impl Authentication::Trait for MountainEnvironment {
 		Scopes:Vec<String>,
 
 		Options:Option<Value>,
-	) -> Result<Vec<Authentication::DTO::AuthenticationSession>, Error_Common::Enum>
-	{
+	) -> Result<
+		Vec<Authentication::DTO::AuthenticationSession>,
+		Error_Common::Enum,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Stored:Vec<Authentication::DTO::AuthenticationSession> =
 			SessionsFor(State, &ProviderID)?
-			.into_iter()
-			.filter(|Session| ScopesMatch(Session, &Scopes))
-			.collect();
+				.into_iter()
+				.filter(|Session| ScopesMatch(Session, &Scopes))
+				.collect();
 
 		if !Stored.is_empty()
 			|| IsInternalProvider(&ProviderID)
@@ -742,24 +750,25 @@ impl Authentication::Trait for MountainEnvironment {
 			});
 		};
 
+		let OptionsValue = Options
+			.filter(|Value| Value.is_object())
+			.unwrap_or_else(|| json!({}));
+
 		let Answer = ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"getSessions",
-
-			json!([
-				ProviderID,
-				Scopes,
-				OptionsValue
-			]),
-
+			json!([ProviderID, Scopes, OptionsValue]),
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Authentication.GetSessions failed: {}", Error),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.GetSessions failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		let mut Sessions = Vec::new();
@@ -785,6 +794,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if !Sessions.is_empty() {
 			crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 				self,
+
 				&ProviderID,
 			)
 			.await;
@@ -823,7 +833,6 @@ impl Authentication::Trait for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid(
 				"ProviderID",
-
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
@@ -842,21 +851,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"getSessionsFromChallenges",
-
 			json!([ProviderID, Constraint, OptionsValue]),
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!(
-				"Authentication.GetSessionsFromChallenges failed: {}",
-				Error
-			),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.GetSessionsFromChallenges failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		let mut Sessions = Vec::new();
@@ -882,6 +889,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if !Sessions.is_empty() {
 			crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 				self,
+
 				&ProviderID,
 			)
 			.await;
@@ -906,7 +914,6 @@ impl Authentication::Trait for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid(
 				"ProviderID",
-
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
@@ -925,21 +932,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"createSessionFromChallenges",
-
 			json!([ProviderID, Constraint, OptionsValue]),
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!(
-				"Authentication.CreateSessionFromChallenges failed: {}",
-				Error
-			),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.CreateSessionFromChallenges failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		if Answer.is_null() {
@@ -955,11 +960,13 @@ impl Authentication::Trait for MountainEnvironment {
 		let Session = serde_json::from_value::<
 			Authentication::DTO::AuthenticationSession,
 		>(Answer.clone())
-		.map_err(|Error| Error_Common::Enum::SerializationError {
-			Description:format!(
-				"Created authentication session from challenges: {}",
-				Error
-			),
+		.map_err(|Error| {
+			Error_Common::Enum::SerializationError {
+				Description:format!(
+					"Created authentication session from challenges: {}",
+					Error
+				),
+			}
 		})?;
 
 		let Serialized = serde_json::to_value(&Session).map_err(|Error| {
@@ -977,6 +984,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 			self,
+
 			&ProviderID,
 		)
 		.await;
@@ -1030,21 +1038,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"registerDynamicAuthProvider",
-
 			Payload,
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!(
-				"Authentication.RegisterDynamicAuthProvider failed: {}",
-				Error
-			),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.RegisterDynamicAuthProvider failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		if !ProviderID.is_empty() {
@@ -1088,21 +1094,19 @@ impl Authentication::Trait for MountainEnvironment {
 
 		ProxyCocoon(
 			&RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			"registerXaaAuthProvider",
-
 			Details,
-
 			5000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!(
-				"Authentication.RegisterXaaAuthProvider failed: {}",
-				Error
-			),
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.RegisterXaaAuthProvider failed: {}",
+					Error
+				),
+			}
 		})?;
 
 		Ok(())
@@ -1121,19 +1125,19 @@ impl Authentication::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens"
 				.to_string(),
-
 			json!([ProviderID, ClientID, Tokens]),
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!(
-				"Authentication.OnDidChangeDynamicAuthProviderTokens failed: \
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Authentication.OnDidChangeDynamicAuthProviderTokens failed: \
 				 {}",
-				Error
-			),
+					Error
+				),
+			}
 		})?;
 
 		Ok(())

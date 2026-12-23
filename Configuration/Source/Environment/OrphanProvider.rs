@@ -6,12 +6,11 @@
 //!   implementers: `Decoration::Trait`, `UriHandler::Trait`, `Progress::Trait`
 //!   and `Terminal::ShellIntegration::Trait`.
 //! - `Decoration::Trait`: registration and unregistration store the ext-host
-//!   provider handle in `Extension.ProviderRegistration.LanguageProviders` as
-//!   a `FileDecoration` provider (the same registry the
-//!   `registerDecorationProvider` boundary uses), and
-//!   `ProvideFileDecoration` delegates to
-//!   `LanguageFeature::Registry::Trait::ProvideFileDecoration` so the
-//!   `$provideFileDecoration` reverse call reaches the matching provider.
+//!   provider handle in `Extension.ProviderRegistration.LanguageProviders` as a
+//!   `FileDecoration` provider (the same registry the
+//!   `registerDecorationProvider` boundary uses), and `ProvideFileDecoration`
+//!   delegates to `LanguageFeature::Registry::Trait::ProvideFileDecoration` so
+//!   the `$provideFileDecoration` reverse call reaches the matching provider.
 //! - `UriHandler::Trait`: URI handlers and external URI openers are stored in
 //!   `Feature.MainThread.Services.UriOpeners` (`uriHandler:<handle>` and the
 //!   opener id; openers are the unified multi-opener registry consulted by
@@ -22,20 +21,19 @@
 //!   `Environment::Values::Trait`.
 //! - `Progress::Trait`: progress reports live in
 //!   `ApplicationState.Feature.MainThread.Services.ProgressReports` keyed by a
-//!   monotonic handle minted from `Services.NextProgressID` and are mirrored
-//!   to Sky as `sky://progress/start`, `sky://notification/progress-update`
-//!   and `sky://notification/progress-end`; report/end for an unknown handle
-//!   is an idempotent `Ok(())`.
+//!   monotonic handle minted from `Services.NextProgressID` and are mirrored to
+//!   Sky as `sky://progress/start`, `sky://notification/progress-update` and
+//!   `sky://notification/progress-end`; report/end for an unknown handle is an
+//!   idempotent `Ok(())`.
 //! - `Terminal::ShellIntegration::Trait`: shell-integration registrations live
 //!   in `ApplicationState.Feature.MainThread.Services.ShellIntegrations` keyed
-//!   by the terminal id; `GetShellIntegration`
-//!   answers `Ok(None)` until a provider is registered for a live terminal and
-//!   otherwise reports the terminal's cwd and shell type;
-//!   `ExecuteCommand` writes `CommandLine` plus CR into the terminal's PTY
-//!   input channel and returns `FeatureNotAvailable` when no shell integration
-//!   is registered, the terminal is missing, or its input channel is absent;
-//!   `GetShellType` maps the terminal's shell label to `TerminalShellType`
-//!   (`None` when unknown).
+//!   by the terminal id; `GetShellIntegration` answers `Ok(None)` until a
+//!   provider is registered for a live terminal and otherwise reports the
+//!   terminal's cwd and shell type; `ExecuteCommand` writes `CommandLine` plus
+//!   CR into the terminal's PTY input channel and returns `FeatureNotAvailable`
+//!   when no shell integration is registered, the terminal is missing, or its
+//!   input channel is absent; `GetShellType` maps the terminal's shell label to
+//!   `TerminalShellType` (`None` when unknown).
 //! - Refuses a shell-integration registration for an unknown terminal and a
 //!   command on a terminal without a PTY input channel with
 //!   `FeatureNotAvailable` (mechanism: `Result`).
@@ -60,15 +58,14 @@
 //! - URI handler registrations do not send the `uri.handle` reverse call
 //!   themselves: the workbench/DeepLink route owns dispatch through
 //!   `Protocol/Reverse`.
-//! - `GetShellIntegration` does not track rich command detection or trust
-//!   state from OSC 633 sequences; it reports the terminal's cwd and shell
-//!   type with `isTrusted: true` and `hasRichCommandDetection: false`.
+//! - `GetShellIntegration` does not track rich command detection or trust state
+//!   from OSC 633 sequences; it reports the terminal's cwd and shell type with
+//!   `isTrusted: true` and `hasRichCommandDetection: false`.
 
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,
@@ -123,7 +120,8 @@ pub fn Clear_On_Reconnect(Environment:&MountainEnvironment) {
 	// stale Requested/Reply/Activated rows.
 	crate::Environment::TerminalProvider::ClearTerminalProviderPhases();
 
-	let Registration = &Environment.ApplicationState.Extension.ProviderRegistration;
+	let Registration =
+		&Environment.ApplicationState.Extension.ProviderRegistration;
 
 	let mut DecorationHandles:Vec<u64> = Vec::new();
 
@@ -147,7 +145,9 @@ pub fn Clear_On_Reconnect(Environment:&MountainEnvironment) {
 }
 
 /// Maps a terminal shell label to `TerminalShellType`.
-fn ShellTypeOf(Name:&str) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType> {
+fn ShellTypeOf(
+	Name:&str,
+) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType> {
 	use Common::Terminal::ShellIntegration::DTO::TerminalShellType;
 
 	match Name.trim().to_ascii_lowercase().as_str() {
@@ -221,6 +221,7 @@ impl Decoration::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		<MountainEnvironment as Common::LanguageFeature::Registry::Trait>::ProvideFileDecoration(
 			self,
+
 			ResourceURI,
 		)
 		.await
@@ -241,22 +242,16 @@ impl UriHandler::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let Handle = self.ApplicationState.GetNextProviderHandle();
 
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.UriOpeners
-			.Insert(
-				format!("uriHandler:{}", Handle),
-
-				json!({
-					"handle": Handle,
-					"kind": "uriHandler",
-					"providerHandle": ProviderHandle,
-					"scheme": Scheme,
-					"sideCarIdentifier": SideCarIdentifier,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Services.UriOpeners.Insert(
+			format!("uriHandler:{}", Handle),
+			json!({
+				"handle": Handle,
+				"kind": "uriHandler",
+				"providerHandle": ProviderHandle,
+				"scheme": Scheme,
+				"sideCarIdentifier": SideCarIdentifier,
+			}),
+		);
 
 		Ok(Handle)
 	}
@@ -291,23 +286,17 @@ impl UriHandler::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.UriOpeners
-			.Insert(
-				OpenerID.clone(),
-
-				json!({
-					"extensionId": SideCarIdentifier,
-					"id": OpenerID,
-					"kind": "externalUriOpener",
-					"options": Options,
-					"providerHandle": ProviderHandle,
-					"schemes": Schemes,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Services.UriOpeners.Insert(
+			OpenerID.clone(),
+			json!({
+				"extensionId": SideCarIdentifier,
+				"id": OpenerID,
+				"kind": "externalUriOpener",
+				"options": Options,
+				"providerHandle": ProviderHandle,
+				"schemes": Schemes,
+			}),
+		);
 
 		Ok(())
 	}
@@ -338,18 +327,16 @@ impl UriHandler::Trait for MountainEnvironment {
 	) -> Result<bool, Error_Common::Enum> {
 		<MountainEnvironment as Common::Environment::Values::Trait>::OpenExternal(
 			self,
+
 			URI,
+
 			Options,
 		)
 		.await
 	}
 
 	/// Resolves `URI` through the host's environment values implementation.
-	async fn AsExternalUri(
-		&self,
-
-		URI:Url,
-	) -> Result<Url, Error_Common::Enum> {
+	async fn AsExternalUri(&self, URI:Url) -> Result<Url, Error_Common::Enum> {
 		<MountainEnvironment as Common::Environment::Values::Trait>::AsExternalUri(
 			self, URI,
 		)
@@ -373,7 +360,6 @@ impl Progress::Trait for MountainEnvironment {
 
 		Services.ProgressReports.Insert(
 			Handle.to_string(),
-
 			json!({
 				"handle": Handle,
 				"location": Location,
@@ -381,10 +367,7 @@ impl Progress::Trait for MountainEnvironment {
 			}),
 		);
 
-		let Title = Options
-			.get("title")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let Title = Options.get("title").and_then(Value::as_str).unwrap_or("");
 
 		let Cancellable = Options
 			.get("cancellable")
@@ -393,9 +376,7 @@ impl Progress::Trait for MountainEnvironment {
 
 		let _ = self.ApplicationHandle.emit_to(
 			"main",
-
 			"sky://progress/start",
-
 			json!({
 				"cancellable": Cancellable,
 				"handle": Handle,
@@ -416,15 +397,11 @@ impl Progress::Trait for MountainEnvironment {
 
 		Report:Value,
 	) -> Result<(), Error_Common::Enum> {
-		let Message = Report
-			.get("message")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let Message =
+			Report.get("message").and_then(Value::as_str).unwrap_or("");
 
-		let Increment = Report
-			.get("increment")
-			.and_then(Value::as_f64)
-			.unwrap_or(0.0);
+		let Increment =
+			Report.get("increment").and_then(Value::as_f64).unwrap_or(0.0);
 
 		let Known = self
 			.ApplicationState
@@ -441,9 +418,7 @@ impl Progress::Trait for MountainEnvironment {
 		if Known {
 			let _ = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-update",
-
 				json!({
 					"id": Handle.to_string(),
 					"increment": Increment,
@@ -456,11 +431,7 @@ impl Progress::Trait for MountainEnvironment {
 	}
 
 	/// Removes the stored progress report and closes it in Sky.
-	async fn EndProgress(
-		&self,
-
-		Handle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	async fn EndProgress(&self, Handle:u32) -> Result<(), Error_Common::Enum> {
 		let Removed = self
 			.ApplicationState
 			.Feature
@@ -473,9 +444,7 @@ impl Progress::Trait for MountainEnvironment {
 		if Removed {
 			let _ = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-end",
-
 				json!({ "id": Handle.to_string() }),
 			);
 		}
@@ -512,7 +481,6 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 			.ShellIntegrations
 			.Insert(
 				TerminalID.to_string(),
-
 				json!({
 					"providerHandle": ProviderHandle,
 					"sideCarIdentifier": SideCarIdentifier,
@@ -551,10 +519,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 			.as_ref()
 			.and_then(|Path| Path.to_str().map(str::to_string));
 
-		let ShellType = Terminal
-			.ShellType
-			.as_deref()
-			.and_then(ShellTypeOf);
+		let ShellType = Terminal.ShellType.as_deref().and_then(ShellTypeOf);
 
 		Ok(Some(json!({
 			"cwd": Cwd,
@@ -608,14 +573,13 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 			});
 		};
 
-		Sender
-			.send(format!("{}\r", CommandLine))
-			.await
-			.map_err(|Error| Error_Common::Enum::ExternalServiceError {
+		Sender.send(format!("{}\r", CommandLine)).await.map_err(|Error| {
+			Error_Common::Enum::ExternalServiceError {
 				ServiceName:"terminal".to_string(),
 
 				Description:Error.to_string(),
-			})?;
+			}
+		})?;
 
 		Ok(())
 	}

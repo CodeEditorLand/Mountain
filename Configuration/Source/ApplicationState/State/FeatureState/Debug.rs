@@ -8,8 +8,8 @@
 //!   provided/resolved configuration caches.
 //! - `RegisterDebugConfigurationProvider` and
 //!   `RegisterDebugAdapterDescriptorFactory`: insert a registration and return
-//!   `Ok(())`. Configuration providers are kept both as the latest
-//!   per-type entry (`DebugConfigurationProviders`) and in the ordered
+//!   `Ok(())`. Configuration providers are kept both as the latest per-type
+//!   entry (`DebugConfigurationProviders`) and in the ordered
 //!   `DebugConfigurationProviderLists` so a debug type can register several
 //!   providers (`GetDebugConfigurationProviders`).
 //! - `NextDapSequence`/`RegisterPendingDapRequest`/`ResolvePendingDapRequest`/
@@ -21,14 +21,13 @@
 //!   `$resolveDebugConfigurationWithSubstitutedVariables` only for providers
 //!   that implement it.
 //! - `UnregisterDebugConfigurationProviderByHandle` and
-//!   `UnregisterDebugAdapterDescriptorFactoryByHandle`: remove the
-//!   registration whose numeric handle matches and return it (`None` when no
-//!   entry matches).
+//!   `UnregisterDebugAdapterDescriptorFactoryByHandle`: remove the registration
+//!   whose numeric handle matches and return it (`None` when no entry matches).
 //! - `RegisterDebugSession`: replaces any entry with the same `SessionID`,
 //!   focuses the newly registered session and clears the focused stack item.
 //! - `UnregisterDebugSession`: removes the entry and, when it was the focused
-//!   session, clears or promotes the active pointer and clears a focused
-//!   stack item owned by that session.
+//!   session, clears or promotes the active pointer and clears a focused stack
+//!   item owned by that session.
 //! - `RegisterDebugAdapterHandle` / `GetDebugAdapterHandle` /
 //!   `UnregisterDebugAdapterHandle`: store, read and remove the numeric
 //!   ext-host debug adapter handle allocated for an inline-implementation
@@ -195,7 +194,7 @@ pub struct DebugState {
 
 	/// Pending awaited DAP responses keyed by request `seq`; resolved when a
 	/// DAP `response` message with that `request_seq` arrives.
-	pub PendingDapRequests:Arc<
+	pub PendingDapRequests: Arc<
 		Mutex<HashMap<u64, tokio::sync::oneshot::Sender<serde_json::Value>>>,
 	>,
 
@@ -299,10 +298,9 @@ impl DebugState {
 			SideCarIdentifier:sidecar_identifier,
 		};
 
-		let _ = self.DebugConfigurationProviders.insert(
-			debug_type.clone(),
-			Registration.clone(),
-		);
+		let _ = self
+			.DebugConfigurationProviders
+			.insert(debug_type.clone(), Registration.clone());
 
 		let mut Providers = self
 			.DebugConfigurationProviderLists
@@ -313,9 +311,8 @@ impl DebugState {
 
 		Providers.push(Registration);
 
-		let _ = self
-			.DebugConfigurationProviderLists
-			.insert(debug_type, Providers);
+		let _ =
+			self.DebugConfigurationProviderLists.insert(debug_type, Providers);
 
 		Ok(())
 	}
@@ -441,8 +438,7 @@ impl DebugState {
 				.DebugConfigurationProviderLists
 				.read(&Key, |_, Providers| Providers.clone())
 			{
-				Providers
-					.retain(|Provider| Provider.ProviderHandle != handle);
+				Providers.retain(|Provider| Provider.ProviderHandle != handle);
 
 				if Providers.is_empty() {
 					let _ = self.DebugConfigurationProviderLists.remove(&Key);
@@ -613,11 +609,8 @@ impl DebugState {
 				if Guard.as_deref() == Some(SessionID) {
 					*Guard = None;
 
-					let mut Remaining:Vec<String> = self
-						.GetAllDebugSessions()
-						.keys()
-						.cloned()
-						.collect();
+					let mut Remaining:Vec<String> =
+						self.GetAllDebugSessions().keys().cloned().collect();
 
 					Remaining.sort();
 
@@ -669,7 +662,11 @@ impl DebugState {
 	}
 
 	/// Resolves the session id that owns an ext-host debug adapter handle.
-	pub fn GetDebugSessionIDByAdapterHandle(&self, Handle:u32) -> Option<String> {
+	pub fn GetDebugSessionIDByAdapterHandle(
+		&self,
+
+		Handle:u32,
+	) -> Option<String> {
 		let mut Found = None;
 
 		let _ = self.DebugAdapterHandles.scan::<String, ()>(
@@ -770,7 +767,10 @@ impl DebugState {
 		let mut Lines:Vec<serde_json::Value> = self
 			.DebugConsoles
 			.read(&Key, |_, Entry| {
-				Entry.get("lines").and_then(serde_json::Value::as_array).cloned()
+				Entry
+					.get("lines")
+					.and_then(serde_json::Value::as_array)
+					.cloned()
 			})
 			.flatten()
 			.unwrap_or_default();
@@ -791,11 +791,7 @@ impl DebugState {
 	}
 
 	/// Returns the debug console snapshot recorded for `SessionID`.
-	pub fn GetDebugConsole(
-		&self,
-
-		SessionID:&str,
-	) -> Option<serde_json::Value> {
+	pub fn GetDebugConsole(&self, SessionID:&str) -> Option<serde_json::Value> {
 		self.DebugConsoles.read(SessionID, |_, Entry| Entry.clone())
 	}
 
@@ -872,8 +868,8 @@ mod Test {
 		let Receiver = State.RegisterPendingDapRequest(Seq);
 
 		let Message = serde_json::json!({
-			"type": "response",
-			"request_seq": Seq
+			"request_seq": Seq,
+			"type": "response"
 		});
 
 		assert!(State.ResolvePendingDapRequest(Seq, &Message));

@@ -23,8 +23,8 @@
 //! - Does not surface emit or Cocoon notification failures; both are ignored.
 //! - Passes the post-id arguments as one JSON array (`Value::Array`); a
 //!   single-argument call therefore reaches `ExecuteCommand` as a one-element
-//!   array rather than the bare value. Callers that need the positional
-//!   scalar shape use the MainThread positional form.
+//!   array rather than the bare value. Callers that need the positional scalar
+//!   shape use the MainThread positional form.
 
 use std::sync::Arc;
 

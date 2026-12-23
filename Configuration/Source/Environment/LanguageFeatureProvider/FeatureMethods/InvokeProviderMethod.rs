@@ -5,9 +5,9 @@
 //! - `Fn(<Environment>, <Registration>, <Method>, <Arguments>) -> Result<Value,
 //!   Error_Common::Enum>`: forwards `json!(<Arguments>)` to `<Method>` on the
 //!   registration's sidecar through `InvokeProvider::ForwardCancellable`; a
-//!   non-empty string at argument index 3 becomes the renderer request id;
-//!   the task-local `ForwardRequestIdentifier` bound by the effect layer from
-//!   the `$provide*` wire's cancellation token takes precedence.
+//!   non-empty string at argument index 3 becomes the renderer request id; the
+//!   task-local `ForwardRequestIdentifier` bound by the effect layer from the
+//!   `$provide*` wire's cancellation token takes precedence.
 //! - `MUST NOT` derive the RPC name from `ProviderType`; the caller supplies
 //!   the exact method (for example `$prepareCallHierarchy`).
 //! - Refuses a cancelled request, a Vine error or a task join error as
@@ -18,14 +18,16 @@
 //!
 //! - Does not validate `<Method>` or the reply; the sidecar JSON value is
 //!   returned as-is.
-//! - Does not inspect `<Arguments>` beyond the request-id string at index 3
-//!   and the task-local cancellation key bound by the effect layer.
+//! - Does not inspect `<Arguments>` beyond the request-id string at index 3 and
+//!   the task-local cancellation key bound by the effect layer.
 
 use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 
-use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
-use crate::Environment::LanguageFeatureProvider::ForwardRequestIdentifier;
+use crate::{
+	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::ForwardRequestIdentifier,
+};
 
 /// Forwards `<Arguments>` to the registration's sidecar under the explicit
 /// `<Method>` name.

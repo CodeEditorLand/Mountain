@@ -26,8 +26,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Channel = match Channel.is_empty() {
 		true => {
-			let Named =
-				M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
 
 			match Named.is_empty() {
 				true => {

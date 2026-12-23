@@ -36,7 +36,6 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::ChannelVisibility::{NotifyVisibleChannel, VisibleChannelOf};
 
 /// Registers a new output channel.

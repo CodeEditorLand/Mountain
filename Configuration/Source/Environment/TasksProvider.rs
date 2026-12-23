@@ -37,8 +37,8 @@
 //!   task lifecycle limits (no awaited completion, terminalId 0).
 //! - `GetTaskExecutions` filters `state == "ended"`. Ended entries remain in
 //!   `ActiveExecutions` only for bounded retention: `Finish` evicts the oldest
-//!   ended executions beyond `MaxRetainedExecutions` (256) together with
-//!   their task definitions, while active executions are never evicted.
+//!   ended executions beyond `MaxRetainedExecutions` (256) together with their
+//!   task definitions, while active executions are never evicted.
 //! - `UnregisterTaskProvider` cannot remove a provider whose handle was not
 //!   registered for that type; it logs and returns `Ok(())`.
 //! - `SideCarIdentifier` is accepted by `RegisterTaskProvider` but only logged:
@@ -48,18 +48,19 @@
 //!   callbacks. Cross-sidecar task routing needs the sidecar stored per
 //!   provider and the shared flow to read it (recorded limit; this provider
 //!   cannot route a task without changing that shared state and flow).
-//! - Sky event emission stays in the shared Track task flow (`sky://task/completed`
-//!   on end); this provider does not emit `sky://task/execute` or
-//!   `sky://task/terminate` requests. Those two channels have no live emitter:
-//!   the legacy typed gRPC handlers `RPC/CocoonService/Task/ExecuteTask.rs` and
+//! - Sky event emission stays in the shared Track task flow
+//!   (`sky://task/completed` on end); this provider does not emit
+//!   `sky://task/execute` or `sky://task/terminate` requests. Those two
+//!   channels have no live emitter: the legacy typed gRPC handlers
+//!   `RPC/CocoonService/Task/ExecuteTask.rs` and
 //!   `RPC/CocoonService/Task/TerminateTask.rs` are unreachable because
 //!   `Vine.proto`'s `CocoonService` exposes only the four generic RPCs. Task
 //!   starts and stops travel through the shared Track task flow and the generic
 //!   JSON IPC envelope, not through a typed RPC.
 //! - The `OnDid*` overrides record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
-//!   nothing; task lifecycle events are emitted out-of-band by the shared
-//!   Track task flow and generic Cocoon task notifications.
+//!   nothing; task lifecycle events are emitted out-of-band by the shared Track
+//!   task flow and generic Cocoon task notifications.
 
 use std::sync::Arc;
 
@@ -67,7 +68,10 @@ use Common::{
 	Error::Common as Error_Common,
 	Tasks,
 	Tasks::DTO::{
-		Task as TaskDTO, TaskExecution, TaskPresentationOptions, TaskScope,
+		Task as TaskDTO,
+		TaskExecution,
+		TaskPresentationOptions,
+		TaskScope,
 	},
 };
 use async_trait::async_trait;
@@ -91,10 +95,8 @@ fn TaskDtoOf(
 
 	FallbackSource:&str,
 ) -> TaskDTO {
-	let Definition = TaskValue
-		.get("definition")
-		.cloned()
-		.unwrap_or(Value::Null);
+	let Definition =
+		TaskValue.get("definition").cloned().unwrap_or(Value::Null);
 
 	let Name = TaskValue
 		.get("name")
@@ -108,10 +110,7 @@ fn TaskDtoOf(
 		.and_then(Value::as_str)
 		.map(str::to_string)
 		.or_else(|| {
-			Definition
-				.get("type")
-				.and_then(Value::as_str)
-				.map(str::to_string)
+			Definition.get("type").and_then(Value::as_str).map(str::to_string)
 		})
 		.or_else(|| {
 			if FallbackType.is_empty() {
@@ -139,12 +138,9 @@ fn TaskDtoOf(
 
 	let Execution = TaskValue.get("execution").cloned();
 
-	let Presentation = TaskValue
-		.get("presentation")
-		.cloned()
-		.and_then(|Raw| {
-			serde_json::from_value::<TaskPresentationOptions>(Raw).ok()
-		});
+	let Presentation = TaskValue.get("presentation").cloned().and_then(|Raw| {
+		serde_json::from_value::<TaskPresentationOptions>(Raw).ok()
+	});
 
 	let ProblemMatchers = TaskValue
 		.get("problemMatchers")
@@ -157,39 +153,44 @@ fn TaskDtoOf(
 		})
 		.unwrap_or_default();
 
-	let Detail = TaskValue
-		.get("detail")
-		.and_then(Value::as_str)
-		.map(str::to_string);
+	let Detail =
+		TaskValue.get("detail").and_then(Value::as_str).map(str::to_string);
 
-	let IsBackground = TaskValue
-		.get("isBackground")
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
+	let IsBackground =
+		TaskValue.get("isBackground").and_then(Value::as_bool).unwrap_or(false);
 
-	let Scope = TaskValue
-		.get("scope")
-		.and_then(Value::as_u64)
-		.and_then(|Raw| match Raw {
-			1 => Some(TaskScope::Global),
+	let Scope =
+		TaskValue.get("scope").and_then(Value::as_u64).and_then(|Raw| {
+			match Raw {
+				1 => Some(TaskScope::Global),
 
-			2 => Some(TaskScope::Workspace),
+				2 => Some(TaskScope::Workspace),
 
-			3 => Some(TaskScope::Folder),
+				3 => Some(TaskScope::Folder),
 
-			_ => None,
+				_ => None,
+			}
 		});
 
 	TaskDTO {
 		Definition,
+
 		Detail,
+
 		Execution,
+
 		IsBackground,
+
 		Name,
+
 		Presentation,
+
 		ProblemMatchers,
+
 		Scope,
+
 		Source,
+
 		Type,
 	}
 }
@@ -210,12 +211,11 @@ fn TaskExecutionDtoOf(
 		.map(str::to_string)
 		.unwrap_or_else(|| ExecutionID.to_string());
 
-	let FallbackName = Entry.get("name").and_then(Value::as_str).unwrap_or("Task");
+	let FallbackName =
+		Entry.get("name").and_then(Value::as_str).unwrap_or("Task");
 
-	let FallbackSource = Entry
-		.get("source")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let FallbackSource =
+		Entry.get("source").and_then(Value::as_str).unwrap_or("");
 
 	let Task = match TaskValue {
 		Some(Stored) => TaskDtoOf(Stored, FallbackName, "", FallbackSource),
@@ -231,25 +231,16 @@ fn TaskExecutionDtoOf(
 		},
 	};
 
-	let ProcessID = Entry
-		.get("pid")
-		.and_then(Value::as_u64)
-		.map(|PID| PID as u32);
+	let ProcessID =
+		Entry.get("pid").and_then(Value::as_u64).map(|PID| PID as u32);
 
-	let ExitCode = Entry
-		.get("exitCode")
-		.and_then(Value::as_i64)
-		.map(|Code| Code as i32);
+	let ExitCode =
+		Entry.get("exitCode").and_then(Value::as_i64).map(|Code| Code as i32);
 
-	let IsCompleted = Entry.get("state").and_then(Value::as_str) == Some("ended");
+	let IsCompleted =
+		Entry.get("state").and_then(Value::as_str) == Some("ended");
 
-	TaskExecution {
-		ExitCode,
-		ID,
-		IsCompleted,
-		ProcessID,
-		Task,
-	}
+	TaskExecution { ExitCode, ID, IsCompleted, ProcessID, Task }
 }
 
 #[async_trait]
@@ -362,8 +353,7 @@ impl Tasks::Trait for MountainEnvironment {
 
 			let IdString = format!("task-{}", ID);
 
-			let DTO =
-				TaskExecutionDtoOf(&IdString, &Entry, TaskValue.as_ref());
+			let DTO = TaskExecutionDtoOf(&IdString, &Entry, TaskValue.as_ref());
 
 			Executions.push(serde_json::to_value(DTO).unwrap_or(Value::Null));
 		}
@@ -402,6 +392,7 @@ impl Tasks::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"tasks.onDidStartTask",
+
 			ListenerHandle,
 		);
 
@@ -415,6 +406,7 @@ impl Tasks::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"tasks.onDidEndTask",
+
 			ListenerHandle,
 		);
 
@@ -428,6 +420,7 @@ impl Tasks::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"tasks.onDidStartTaskProcess",
+
 			ListenerHandle,
 		);
 
@@ -441,6 +434,7 @@ impl Tasks::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"tasks.onDidEndTaskProcess",
+
 			ListenerHandle,
 		);
 
@@ -455,9 +449,12 @@ impl MountainEnvironment {
 		self.ApplicationHandle
 			.try_state::<Arc<ApplicationRunTime>>()
 			.map(|State| State.inner().clone())
-			.ok_or_else(|| Error_Common::Enum::IPCError {
-				Description:"TasksProvider: ApplicationRunTime is not managed"
-					.to_string(),
+			.ok_or_else(|| {
+				Error_Common::Enum::IPCError {
+					Description:
+						"TasksProvider: ApplicationRunTime is not managed"
+							.to_string(),
+				}
 			})
 	}
 }

@@ -6,10 +6,10 @@
 //!   `content` bytes to `uri` (object), a bare string, or the first positional
 //!   URI after decoding a `file://` URI or `UriComponents` object to a native
 //!   path, and replies `null`.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::WriteFile`; an unregistered scheme returns
-//!   `-32000` and `"writeFile: No file system provider registered for scheme
-//!   '<scheme>'"` (mechanism: `Registry::SchemeOf` + `match`).
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::WriteFile`; an unregistered scheme returns `-32000` and
+//!   `"writeFile: No file system provider registered for scheme '<scheme>'"`
+//!   (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
 //!   `FromFilePath::ToPath`), so percent escapes and the Windows `/C:/...`
 //!   drive form become a real path.
@@ -68,11 +68,13 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		{
 			Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"writeFile",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID,
+					"writeFile",
+					Message,
+				)
+			},
 		};
 	}
 

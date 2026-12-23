@@ -22,7 +22,9 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://statusbar/dispose",
+
 		json!({ "id": M!(Params |> Key("id") |> Texted |> Or_Else(|| M!(Params |> Key("itemId") |> Texted)) |> Or("") |> Genic) }),
 	);
 }

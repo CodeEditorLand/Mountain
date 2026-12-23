@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `MaybeRegister()`: reads `RegisterProtocol` through
-//!   `LandFixTier::Resolve` (`1`, `true`, `on`, `enabled`, `yes` enable it;
-//!   anything else is a no-op). When enabled on Windows it writes
-//!   `HKCU\Software\Classes\<scheme>` and
-//!   `...\shell\open\command` for `land` and the resolved
-//!   `ProductUrlProtocol` (`fiddee`) through `reg.exe add`, pointing the open
-//!   command at the current executable with `"%1"`.
+//! - `MaybeRegister()`: reads `RegisterProtocol` through `LandFixTier::Resolve`
+//!   (`1`, `true`, `on`, `enabled`, `yes` enable it; anything else is a no-op).
+//!   When enabled on Windows it writes `HKCU\Software\Classes\<scheme>` and
+//!   `...\shell\open\command` for `land` and the resolved `ProductUrlProtocol`
+//!   (`fiddee`) through `reg.exe add`, pointing the open command at the current
+//!   executable with `"%1"`.
 //! - `MUST` run only at runtime and only when explicitly enabled: no build
 //!   step, no new crate and no registry write happens by default.
 //! - On non-Windows platforms the function logs that registration is not
@@ -162,16 +161,7 @@ fn RegisterWindows(Scheme:&str, Exe:&std::path::Path) -> Result<(), String> {
 		"/f",
 	])?;
 
-	RunReg(&[
-		"add",
-		&CommandKey,
-		"/ve",
-		"/t",
-		"REG_SZ",
-		"/d",
-		&Command,
-		"/f",
-	])?;
+	RunReg(&["add", &CommandKey, "/ve", "/t", "REG_SZ", "/d", &Command, "/f"])?;
 
 	Ok(())
 }

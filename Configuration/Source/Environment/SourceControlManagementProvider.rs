@@ -40,16 +40,16 @@
 //! - `StoreInputBoxValue(<Handle>, <Value>)` /
 //!   `StoreInputBoxPlaceholder(<Handle>, <Placeholder>)` /
 //!   `StoreInputBoxEnablement(<Handle>, <Enabled>)` /
-//!   `StoreInputBoxVisibility(<Handle>, <Visible>)`: persist
-//!   extension-written input-box state on the provider without emitting
-//!   `SCMProviderChanged`; the workbench widget is updated by Sky's
-//!   `sky://scm/command` `setInputBoxValue` / `setInputBoxPlaceholder` /
-//!   `setInputBoxEnablement` / `setInputBoxVisibility`. A missing input box is
-//!   created with `Visible: true` and `Enabled: true` before the field write;
-//!   unknown provider handles are logged and return `false`.
-//! - `SetSelectedSourceControl(<Handle>)` (workbench callback helper):
-//!   records `Handle` in `ActiveSourceControlManagementProvider` (or `0` when
-//!   the workbench clears the selection), emits `SCMProviderChanged` through
+//!   `StoreInputBoxVisibility(<Handle>, <Visible>)`: persist extension-written
+//!   input-box state on the provider without emitting `SCMProviderChanged`; the
+//!   workbench widget is updated by Sky's `sky://scm/command`
+//!   `setInputBoxValue` / `setInputBoxPlaceholder` / `setInputBoxEnablement` /
+//!   `setInputBoxVisibility`. A missing input box is created with `Visible:
+//!   true` and `Enabled: true` before the field write; unknown provider handles
+//!   are logged and return `false`.
+//! - `SetSelectedSourceControl(<Handle>)` (workbench callback helper): records
+//!   `Handle` in `ActiveSourceControlManagementProvider` (or `0` when the
+//!   workbench clears the selection), emits `SCMProviderChanged` through
 //!   `SetActiveProvider` for a known handle, and sends
 //!   `$setSelectedSourceControl` to `cocoon-main`; state machine
 //!   `SelectedProvider -> Selected -> Notified`.
@@ -78,8 +78,8 @@
 //!   `SubscriptionProvider` registry (bookkeeping only, no delivery); event
 //!   delivery uses the existing `sky://` channels and extension-host proxies.
 //! - The callback helpers do not reject unknown provider/group/resource
-//!   handles: the ext host answers `undefined` for an unknown source control
-//!   or group, and `SetSelectedSourceControl` logs an unknown handle but still
+//!   handles: the ext host answers `undefined` for an unknown source control or
+//!   group, and `SetSelectedSourceControl` logs an unknown handle but still
 //!   notifies the ext host so a lagging Mountain mirror cannot desync it.
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
@@ -88,8 +88,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::Provider::Trait as _,
-	IPC::SkyEvent,
+	IPC::{Provider::Trait as _, SkyEvent},
 	SourceControlManagement,
 	SourceControlManagement::{
 		DTO::{
@@ -281,14 +280,15 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				match UpdateData.InputBoxValue {
 					Some(value) => {
-						let input_box = Provider.InputBox.get_or_insert_with(|| {
-							InputBox::Struct {
-								Enabled:true,
-								Placeholder:None,
-								Value:String::new(),
-								Visible:true,
-							}
-						});
+						let input_box =
+							Provider.InputBox.get_or_insert_with(|| {
+								InputBox::Struct {
+									Enabled:true,
+									Placeholder:None,
+									Value:String::new(),
+									Visible:true,
+								}
+							});
 
 						input_box.Value = value;
 					},
@@ -298,14 +298,15 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				match UpdateData.InputBoxPlaceholder {
 					Some(placeholder) => {
-						let input_box = Provider.InputBox.get_or_insert_with(|| {
-							InputBox::Struct {
-								Enabled:true,
-								Placeholder:None,
-								Value:String::new(),
-								Visible:true,
-							}
-						});
+						let input_box =
+							Provider.InputBox.get_or_insert_with(|| {
+								InputBox::Struct {
+									Enabled:true,
+									Placeholder:None,
+									Value:String::new(),
+									Visible:true,
+								}
+							});
 
 						input_box.Placeholder = Some(placeholder);
 					},
@@ -505,7 +506,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Returns every registered source-control provider as JSON.
-	async fn GetSourceControls(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetSourceControls(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::Enum> {
 		let Providers:Vec<Provider::Struct> = self
 			.ApplicationState
 			.Feature
@@ -534,13 +537,15 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Markers
 			.SourceControlManagementProviders
 			.read(&u64::from(ProviderHandle), |_, Provider| Provider.clone())
-			.ok_or_else(|| Error_Common::Enum::InvalidArgument {
-				ArgumentName:"ProviderHandle".into(),
+			.ok_or_else(|| {
+				Error_Common::Enum::InvalidArgument {
+					ArgumentName:"ProviderHandle".into(),
 
-				Reason:format!(
-					"Unknown source control provider handle: {}",
-					ProviderHandle
-				),
+					Reason:format!(
+						"Unknown source control provider handle: {}",
+						ProviderHandle
+					),
+				}
 			})?;
 
 		self.ApplicationState
@@ -558,8 +563,10 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 					"provider": Provider,
 				}),
 			)
-			.map_err(|Error| Error_Common::Enum::UserInterfaceInteraction {
-				Reason:Error.to_string(),
+			.map_err(|Error| {
+				Error_Common::Enum::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
 			})
 	}
 
@@ -609,9 +616,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		let mut Providers = Vec::with_capacity(Entries.len());
 
 		for Entry in Entries {
-			Providers.push(serde_json::from_value::<QuickDiff::QuickDiffProvider>(
-				Entry,
-			)?);
+			Providers.push(serde_json::from_value::<
+				QuickDiff::QuickDiffProvider,
+			>(Entry)?);
 		}
 
 		Providers.sort_by_key(|Provider| Provider.Handle);
@@ -669,10 +676,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Markers
 			.SourceControlManagementResources
 			.read(&u64::from(ProviderHandle), |_, Resources| {
-				Resources
-					.get(&GroupIdentifier)
-					.cloned()
-					.unwrap_or_default()
+				Resources.get(&GroupIdentifier).cloned().unwrap_or_default()
 			})
 			.unwrap_or_default();
 
@@ -687,6 +691,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"scm.onDidChangeSourceControlInputBox",
+
 			ListenerHandle,
 		);
 
@@ -701,6 +706,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"scm.onDidChangeSourceControlResourceGroup",
+
 			ListenerHandle,
 		);
 
@@ -746,10 +752,7 @@ fn UpdateInputBoxValue(
 		.Markers
 		.SourceControlManagementProviders
 		.read(&u64::from(ProviderHandle), |_, Provider| {
-			Provider
-				.InputBox
-				.as_ref()
-				.map(|InputBox| InputBox.Value.clone())
+			Provider.InputBox.as_ref().map(|InputBox| InputBox.Value.clone())
 		})
 		.flatten();
 
@@ -931,11 +934,8 @@ pub(crate) async fn OnInputBoxValueChange(
 
 	Value:String,
 ) -> Result<Value, Error_Common::Enum> {
-	let Previous = UpdateInputBoxValue(
-		Environment,
-		ProviderHandle,
-		Value.clone(),
-	);
+	let Previous =
+		UpdateInputBoxValue(Environment, ProviderHandle, Value.clone());
 
 	let Changed = match &Previous {
 		Some(PreviousValue) => PreviousValue.as_deref() != Some(Value.as_str()),
@@ -953,9 +953,7 @@ pub(crate) async fn OnInputBoxValueChange(
 		Provider
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				"$onInputBoxValueChange".to_string(),
-
 				json!([ProviderHandle, Value.clone()]),
 			)
 			.await?;
@@ -1020,9 +1018,7 @@ pub(crate) async fn SetSelectedSourceControl(
 	Provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			"$setSelectedSourceControl".to_string(),
-
 			json!([ProviderHandle]),
 		)
 		.await?;
@@ -1060,16 +1056,8 @@ pub(crate) async fn ExecuteResourceCommand(
 	let Reply = Provider
 		.SendRequestToSideCar(
 			"cocoon-main".to_string(),
-
 			"$executeResourceCommand".to_string(),
-
-			json!([
-				ProviderHandle,
-				GroupHandle,
-				ResourceHandle,
-				PreserveFocus
-			]),
-
+			json!([ProviderHandle, GroupHandle, ResourceHandle, PreserveFocus]),
 			30_000,
 		)
 		.await?;

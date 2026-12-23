@@ -12,10 +12,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not report provider failures: the spawned task discards the
-//!   `Result`.
-//! - A missing or non-array `entries` is forwarded and rejected by the
-//!   provider (the renderer receives no diagnostics for that call).
+//! - Does not report provider failures: the spawned task discards the `Result`.
+//! - A missing or non-array `entries` is forwarded and rejected by the provider
+//!   (the renderer receives no diagnostics for that call).
 
 use serde_json::Value;
 

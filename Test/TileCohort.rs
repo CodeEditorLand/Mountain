@@ -883,10 +883,7 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 		48
 	);
 
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Provider == "Relay").count(),
-		39
-	);
+	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Relay").count(), 39);
 
 	#[cfg(feature = "Water_Override")]
 	assert_eq!(

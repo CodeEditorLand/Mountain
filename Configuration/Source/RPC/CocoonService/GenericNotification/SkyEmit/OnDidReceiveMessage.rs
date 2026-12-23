@@ -7,8 +7,8 @@
 //! - `MUST` relay a `bytesMessage` as a base64 entry in `buffers` with
 //!   `message: null` when `stringMessage` is absent (mechanism:
 //!   `match`/`STANDARD.encode`).
-//! - A missing `stringMessage` and `bytesMessage` yields `message: null` and
-//!   an empty `buffers` list (mechanism: `Default`).
+//! - A missing `stringMessage` and `bytesMessage` yields `message: null` and an
+//!   empty `buffers` list (mechanism: `Default`).
 //!
 //! ## Limits
 //!
@@ -40,9 +40,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			let Bytes:Vec<u8> = Items
 				.iter()
 				.filter_map(|Item| {
-					Item.as_u64()
-						.filter(|N| *N <= 255)
-						.map(|N| N as u8)
+					Item.as_u64().filter(|N| *N <= 255).map(|N| N as u8)
 				})
 				.collect();
 
@@ -55,6 +53,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		SkyEvent::Enum::WebviewPostMessage.AsStr(),
-		json!({ "handle": Handle, "message": Message, "buffers": Buffers }),
+		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
 	);
 }

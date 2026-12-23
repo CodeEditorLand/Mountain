@@ -121,12 +121,14 @@ pub(super) async fn Request(
 		return Ok(None);
 	};
 
-	let Handle = Item.get("handle").and_then(|Value| match Value {
-		Value::Number(Number) => Number.as_u64(),
+	let Handle = Item.get("handle").and_then(|Value| {
+		match Value {
+			Value::Number(Number) => Number.as_u64(),
 
-		Value::String(Text) => Text.parse::<u64>().ok(),
+			Value::String(Text) => Text.parse::<u64>().ok(),
 
-		_ => None,
+			_ => None,
+		}
 	});
 
 	let ByHandle:Option<ProviderRegistrationDTO> = Handle

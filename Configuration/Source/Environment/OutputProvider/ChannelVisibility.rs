@@ -153,12 +153,10 @@ pub(super) async fn NotifyVisibleChannel(
 	if let Err(Error) = IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!(
 				"{}$setVisibleChannel",
 				Target::Enum::ExtHostOutputService.GetTargetPrefix()
 			),
-
 			json!([Channel]),
 		)
 		.await

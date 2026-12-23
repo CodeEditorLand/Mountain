@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Declares the thirty-one sky-emit handler modules:
-//!   `DebugLifecycle`, `DisposeStatusBarItem`, `LanguageServerStatus`,
-//!   `MarkersChange`, `OnDidReceiveMessage`, `OpenExternal`, `OutputAppend`,
-//!   `OutputAppendLine`, `OutputClear`, `OutputCreate`, `OutputDispose`,
-//!   `OutputHide`, `OutputReplace`, `OutputShow`, `ProgressComplete`,
-//!   `ProgressEnd`, `ProgressReport`, `ProgressStart`, `ProgressUpdate`,
-//!   `SecurityIncident`,
+//! - Declares the thirty-one sky-emit handler modules: `DebugLifecycle`,
+//!   `DisposeStatusBarItem`, `LanguageServerStatus`, `MarkersChange`,
+//!   `OnDidReceiveMessage`, `OpenExternal`, `OutputAppend`, `OutputAppendLine`,
+//!   `OutputClear`, `OutputCreate`, `OutputDispose`, `OutputHide`,
+//!   `OutputReplace`, `OutputShow`, `ProgressComplete`, `ProgressEnd`,
+//!   `ProgressReport`, `ProgressStart`, `ProgressUpdate`, `SecurityIncident`,
 //!   `SetLanguageConfiguration`, `SetStatusBarText`, `StatusBarLifecycle`,
 //!   `StatusBarMessage`, `TaskCompleted`, `TestsLifecycle`, `TreeRefresh`,
 //!   `WebviewDispose`, `WebviewLifecycle`, `WebviewPostMessage` and

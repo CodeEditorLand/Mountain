@@ -8,26 +8,26 @@
 //!   replaces one URI's markers (empty array or `None` clears) and emits
 //!   `sky://diagnostics/changed` with both `Uris` and `changedURIs`; each
 //!   changed URI appears once with its post-update full marker DTOs (empty
-//!   markers for a cleared URI), a `truncated` flag and a `truncatedURIs`
-//!   list for `isTruncated` entries. `ClearDiagnostics` transitions
+//!   markers for a cleared URI), a `truncated` flag and a `truncatedURIs` list
+//!   for `isTruncated` entries. `ClearDiagnostics` transitions
 //!   `MarkersCleared`: it removes the owner and emits empty marker arrays for
 //!   every URI the owner previously held. `GetAllDiagnostics` aggregates all
 //!   owners, optionally filtered by URI and severity (`severity`/`minSeverity`
 //!   caps the level).
-//! - Accepts both the vanilla `$changeMany` entry shape
-//!   `[uri, markers, isTruncated]` and Mountain's
-//!   `[uri, markers]` / `{ uri, markers }` forms, so the ext host's
-//!   `MainThreadDiagnostics.$changeMany` payload reaches the state unchanged.
+//! - Accepts both the vanilla `$changeMany` entry shape `[uri, markers,
+//!   isTruncated]` and Mountain's `[uri, markers]` / `{ uri, markers }` forms,
+//!   so the ext host's `MainThreadDiagnostics.$changeMany` payload reaches the
+//!   state unchanged.
 //! - Preserves full `MarkerDataDTO` fields (severity, 1-based range, message,
 //!   source, code, tags, relatedInformation) through storage and the
 //!   `sky://diagnostics/changed` fan-out.
 //! - `CreateDiagnosticCollection` mints a handle from
 //!   `MainThread.Services.NextDiagnosticCollectionID`, stores `{handle, name}`
-//!   in `MainThread.Services.DiagnosticCollections`; `DisposeDiagnosticCollection`
-//!   removes the entry and clears that owner's diagnostics; `GetDiagnosticCollection`
-//!   and `GetDiagnosticCollections` report `EntryCount` from
-//!   `Feature.Diagnostics.GetByOwner(name).len()`; `OnDidChangeDiagnostics`
-//!   subscribes through `SubscriptionProvider` on
+//!   in `MainThread.Services.DiagnosticCollections`;
+//!   `DisposeDiagnosticCollection` removes the entry and clears that owner's
+//!   diagnostics; `GetDiagnosticCollection` and `GetDiagnosticCollections`
+//!   report `EntryCount` from `Feature.Diagnostics.GetByOwner(name).len()`;
+//!   `OnDidChangeDiagnostics` subscribes through `SubscriptionProvider` on
 //!   `languages.onDidChangeDiagnostics`.
 //! - Refuses a non-array entries payload (mechanism: `Result` returning
 //!   `InvalidArgument`); a bad URI or malformed marker entry is skipped with a
@@ -40,9 +40,9 @@
 //!   markers keep their `code`/`source` for matching, and quick fixes are
 //!   served by the LanguageFeatures code-action provider route
 //!   (`language:provideCodeActions`, `MountainProvideCodeActions`, Track
-//!   `provideCodeActions` -> `Registry::ProvideCodeActions`). Inline
-//!   messages, history, export, suppression comments, telemetry, remote
-//!   diagnostics and caching are not implemented.
+//!   `provideCodeActions` -> `Registry::ProvideCodeActions`). Inline messages,
+//!   history, export, suppression comments, telemetry, remote diagnostics and
+//!   caching are not implemented.
 //! - Emit failures are logged and not propagated.
 //! - Propagates `isTruncated` from vanilla `$changeMany` (or a `truncated`
 //!   object field): each `sky://diagnostics/changed` `changedURIs` entry
@@ -56,16 +56,16 @@
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; diagnostic changes fan out through `sky://diagnostics/changed`.
 
+use std::collections::{HashMap, HashSet};
+
 use Common::{
 	Diagnostic,
-	Diagnostic::Manager::Trait as _,
-	Diagnostic::DTO::DiagnosticCollection,
+	Diagnostic::{DTO::DiagnosticCollection, Manager::Trait as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
-use std::collections::{HashMap, HashSet};
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::{
@@ -95,10 +95,8 @@ fn DiagnosticEntryOf(
 
 			let Markers = Parts.get(1).cloned().unwrap_or(Value::Null);
 
-			let Truncated = Parts
-				.get(2)
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let Truncated =
+				Parts.get(2).and_then(Value::as_bool).unwrap_or(false);
 
 			(URI, Markers, Truncated)
 		},
@@ -271,9 +269,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				Some(Markers) => {
 					let _ = DiagnosticsMap.update_or_insert(
 						Owner.clone(),
-
 						HashMap::new(),
-
 						|_, OwnerMap, _| {
 							OwnerMap.insert(URIKey.clone(), Markers);
 						},
@@ -299,11 +295,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// Build the fan-out from the post-update state so every changed URI
 		// carries its exact full marker DTOs (and `[]` for a cleared URI),
 		// never a stale partial delta.
-		let OwnerMarkers = self
-			.ApplicationState
-			.Feature
-			.Diagnostics
-			.GetByOwner(&Owner);
+		let OwnerMarkers =
+			self.ApplicationState.Feature.Diagnostics.GetByOwner(&Owner);
 
 		let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
 			.iter()
@@ -402,9 +395,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			// `IMarkerService.changeOne(owner, uri, [])`.
 			let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
 				.iter()
-				.map(|URI| {
-					json!({ "markers": [], "truncated": false, "uri": URI })
-				})
+				.map(
+					|URI| json!({ "markers": [], "truncated": false, "uri": URI }),
+				)
 				.collect();
 
 			let EventPayload = json!({
@@ -644,18 +637,12 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			return Ok(None);
 		};
 
-		let Name = Entry
-			.get("name")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Name =
+			Entry.get("name").and_then(Value::as_str).unwrap_or("").to_string();
 
-		let EntryCount = self
-			.ApplicationState
-			.Feature
-			.Diagnostics
-			.GetByOwner(&Name)
-			.len() as u32;
+		let EntryCount =
+			self.ApplicationState.Feature.Diagnostics.GetByOwner(&Name).len()
+				as u32;
 
 		Ok(Some(DiagnosticCollection { EntryCount, Handle, Name }))
 	}
@@ -674,10 +661,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			.DiagnosticCollections
 			.Values()
 		{
-			let Handle = Entry
-				.get("handle")
-				.and_then(Value::as_u64)
-				.unwrap_or(0) as u32;
+			let Handle =
+				Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
 
 			let Name = Entry
 				.get("name")
@@ -706,6 +691,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"languages.onDidChangeDiagnostics",
+
 			ListenerHandle,
 		);
 

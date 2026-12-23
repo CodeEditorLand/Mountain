@@ -15,16 +15,16 @@
 //!   `Window.ShowSaveDialog`; returns `None` otherwise.
 //! - `Window.GetInitialState` / `getInitialState` answers the ext host's
 //!   `MainThreadWindowShape.$getInitialState` from the real main-window state
-//!   recorded in `ApplicationState.Workspace.GetWindowState()` as
-//!   `{ isActive, isFocused }` (defaults `true`/`true` until
+//!   recorded in `ApplicationState.Workspace.GetWindowState()` as `{ isActive,
+//!   isFocused }` (defaults `true`/`true` until
 //!   `Binary/Main/AppLifecycle/Close.rs` seeds and updates them from the live
 //!   window).
-//! - `Window.OpenUri` / `openUri` routes by scheme: external schemes
-//!   (`http`, `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`,
-//!   `teams`, `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) go
-//!   directly to `IPC::WindServiceHandlers::NativeHost::OpenExternal` and
-//!   return its boolean; `file`, `untitled` and other schemes send a wrapped
-//!   UI request `{ uri, viewColumn }` on `sky://editor/openDocument` through
+//! - `Window.OpenUri` / `openUri` routes by scheme: external schemes (`http`,
+//!   `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`,
+//!   `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) go directly
+//!   to `IPC::WindServiceHandlers::NativeHost::OpenExternal` and return its
+//!   boolean; `file`, `untitled` and other schemes send a wrapped UI request `{
+//!   uri, viewColumn }` on `sky://editor/openDocument` through
 //!   `SendUserInterfaceRequest` and return Sky's reply. State machine:
 //!   `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; the
 //!   external route creates no pending UI request, and the editor route's
@@ -53,11 +53,11 @@
 //!   `sky://ui/show-message-request` with the offered actions in order and the
 //!   caller's message options (`detail`, `modal`, `title`, `source`, ...) in
 //!   the sibling `MessageOptions` field, and awaits the reply, returning the
-//!   selected action's numeric handle/index
-//!   (its `handle` field when present, otherwise its position) or `null` when
-//!   dismissed or unmatched. State machine: `Requested` -> `OptionsMapped` ->
-//!   `Shown` -> `Selected`/`Cancelled`; a dismissed/cancelled message
-//!   resolves to `null` (the ext host turns that into `undefined`).
+//!   selected action's numeric handle/index (its `handle` field when present,
+//!   otherwise its position) or `null` when dismissed or unmatched. State
+//!   machine: `Requested` -> `OptionsMapped` -> `Shown` ->
+//!   `Selected`/`Cancelled`; a dismissed/cancelled message resolves to `null`
+//!   (the ext host turns that into `undefined`).
 //! - The dialog methods register a pending request, emit the matching `sky://`
 //!   channel with `{ nonce, args }` and await the reply; a dropped sender
 //!   resolves to `null`.
@@ -88,10 +88,10 @@
 //!   `OpenExternal` result directly.
 //! - `Window.AsExternalUri` resolves loopback URIs through the shared
 //!   tunnel/remote state only: it opens a tunnel on demand when the tunnel
-//!   provider is active, otherwise it leaves a loopback URI unchanged (the
-//!   same limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri`
-//!   tile remains a non-tunnel echo compatibility path. The
-//!   `options.allowTunneling` flag is not honored.
+//!   provider is active, otherwise it leaves a loopback URI unchanged (the same
+//!   limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri` tile
+//!   remains a non-tunnel echo compatibility path. The `options.allowTunneling`
+//!   flag is not honored.
 //!
 //! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
 //! arm.
@@ -239,6 +239,7 @@ fn OpenUriText(Value_:&Value) -> Option<String> {
 
 			if !Authority.is_empty() {
 				Text.push_str("//");
+
 				Text.push_str(Authority);
 			}
 
@@ -252,11 +253,13 @@ fn OpenUriText(Value_:&Value) -> Option<String> {
 
 			if !Query.is_empty() {
 				Text.push('?');
+
 				Text.push_str(Query);
 			}
 
 			if !Fragment.is_empty() {
 				Text.push('#');
+
 				Text.push_str(Fragment);
 			}
 
@@ -275,9 +278,20 @@ fn IsExternalOpenScheme(Scheme:&str) -> bool {
 	matches!(
 		Scheme,
 		"http"
-			| "https" | "mailto" | "ftp" | "ftps" | "tel" | "callto" | "sms"
-			| "ssh" | "slack" | "teams" | "zoommtg" | "x-github-client"
-			| "github-windows" | "vsls"
+			| "https"
+			| "mailto"
+			| "ftp"
+			| "ftps"
+			| "tel"
+			| "callto"
+			| "sms"
+			| "ssh"
+			| "slack"
+			| "teams"
+			| "zoommtg"
+			| "x-github-client"
+			| "github-windows"
+			| "vsls"
 	)
 }
 
@@ -371,7 +385,7 @@ fn ShowTextDocumentPayload(Parameters:&Value) -> Value {
 	}
 
 	if let Some(Pinned) = Pinned {
-		Payload["pinned"] = Pinned;
+		Payload["pinned"] = serde_json::Value::Bool(Pinned);
 	}
 
 	Payload
@@ -468,13 +482,14 @@ pub fn CreateEffect<R:Runtime>(
 						},
 					}
 				} else if Text.is_empty() {
-					// No URI to open: resolve immediately instead of emitting an
-					// unresolvable UI request.
+					// No URI to open: resolve immediately instead of emitting
+					// an unresolvable UI request.
 					Ok(json!(false))
 				} else {
-					// Routed(Editor): file, untitled and other schemes. Send the
-					// URI string; Sky lifts `scheme:path` strings (e.g.
-					// `untitled:Untitled-1`) into URI components before opening.
+					// Routed(Editor): file, untitled and other schemes. Send
+					// the URI string; Sky lifts `scheme:path` strings (e.g.
+					// `untitled:Untitled-1`) into URI components before
+					// opening.
 					let Payload = json!({
 						"uri": Text,
 						"viewColumn": Value::Null,
@@ -519,7 +534,9 @@ pub fn CreateEffect<R:Runtime>(
 					},
 
 					Value::Object(Map) => {
-						Map.get("uri").cloned().unwrap_or_else(|| Parameters.clone())
+						Map.get("uri")
+							.cloned()
+							.unwrap_or_else(|| Parameters.clone())
 					},
 
 					_ => Parameters.clone(),
@@ -539,6 +556,7 @@ pub fn CreateEffect<R:Runtime>(
 					Ok(URI) => {
 						match crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::ResolveWithTunnel(
 							&URI,
+
 							&run_time.Environment,
 						)
 						.await
@@ -557,6 +575,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					Err(Why) => Err(format!(
 						"asExternalUri: invalid URI '{}' ({})",
+
 						Text, Why
 					)),
 				}

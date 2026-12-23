@@ -322,9 +322,9 @@ pub(crate) async fn Fn(
 
 				tokio::spawn(async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
-						tokio::time::sleep(
-							tokio::time::Duration::from_millis(Delay),
-						)
+						tokio::time::sleep(tokio::time::Duration::from_millis(
+							Delay,
+						))
 						.await;
 
 						let _ = crate::Vine::Client::SendNotification::Fn(
@@ -347,9 +347,9 @@ pub(crate) async fn Fn(
 
 				tokio::spawn(async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
-						tokio::time::sleep(
-							tokio::time::Duration::from_millis(Delay),
-						)
+						tokio::time::sleep(tokio::time::Duration::from_millis(
+							Delay,
+						))
 						.await;
 
 						RetryEnvironment.NotifyLanguageIds().await;
@@ -357,11 +357,13 @@ pub(crate) async fn Fn(
 				});
 
 				// The ext host's default terminal profile is normally pushed by
-				// the workbench's `MainThreadTerminalService._updateDefaultProfile`;
-				// Land's workbench service is an ext-host shim with dead RPC, so
-				// Mountain owns the push. Send the resolved profile at init (and
-				// across the handshake window, idempotent because the ext host
-				// only fires `env.onDidChangeShell` when the path changes).
+				// the workbench's
+				// `MainThreadTerminalService._updateDefaultProfile`;
+				// Land's workbench service is an ext-host shim with dead RPC,
+				// so Mountain owns the push. Send the resolved profile at init
+				// (and across the handshake window, idempotent because the ext
+				// host only fires `env.onDidChangeShell` when the path
+				// changes).
 				let ProfileEnvironment = Arc::clone(&LanguageEnvironment);
 
 				let _ = crate::Environment::TerminalProvider::SendDefaultProfileAtInit(
@@ -373,9 +375,9 @@ pub(crate) async fn Fn(
 
 				tokio::spawn(async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
-						tokio::time::sleep(
-							tokio::time::Duration::from_millis(Delay),
-						)
+						tokio::time::sleep(tokio::time::Duration::from_millis(
+							Delay,
+						))
 						.await;
 
 						let _ = crate::Environment::TerminalProvider::SendDefaultProfileAtInit(
@@ -388,8 +390,8 @@ pub(crate) async fn Fn(
 				// The ext host's static status-bar map starts empty; upstream
 				// `mainThreadStatusBar.ts` replays every existing entry once at
 				// startup. Do the same here (and across the handshake window so
-				// an early batch is not lost); the map is keyed by `entryId`, so
-				// repeating the batch is idempotent.
+				// an early batch is not lost); the map is keyed by `entryId`,
+				// so repeating the batch is idempotent.
 				crate::Environment::StatusBarProvider::ReplayStatusBarEntries(
 					&StatusBarEnvironment,
 				)
@@ -399,9 +401,9 @@ pub(crate) async fn Fn(
 
 				tokio::spawn(async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
-						tokio::time::sleep(
-							tokio::time::Duration::from_millis(Delay),
-						)
+						tokio::time::sleep(tokio::time::Duration::from_millis(
+							Delay,
+						))
 						.await;
 
 						crate::Environment::StatusBarProvider::ReplayStatusBarEntries(

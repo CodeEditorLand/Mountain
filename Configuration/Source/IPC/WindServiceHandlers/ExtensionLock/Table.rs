@@ -124,9 +124,7 @@ pub fn Release_Window(
 			continue;
 		};
 
-		State
-			.Waiters
-			.retain(|Each| Each.WindowID.as_deref() != Some(WindowID));
+		State.Waiters.retain(|Each| Each.WindowID.as_deref() != Some(WindowID));
 
 		if State.HeldWindow.as_deref() == Some(WindowID) {
 			State.Held = None;
@@ -137,5 +135,6 @@ pub fn Release_Window(
 		}
 	}
 
-	Entries.retain(|_, State| State.Held.is_some() || !State.Waiters.is_empty());
+	Entries
+		.retain(|_, State| State.Held.is_some() || !State.Waiters.is_empty());
 }

@@ -9,23 +9,24 @@
 //!   `RegisterDebugAdapterDescriptorFactory`:
 //!   `ExtHostDebugService.$resolveDebugConfiguration(handle, folderUri,
 //!   configuration)` (5 s) for each registered provider with a resolve method
-//!   (the first non-null result wins), `ExtHostDebugService.$substituteVariables(
-//!   folderUri, configuration)` (15 s, best effort), and, when the resolving
-//!   provider recorded `HasResolve2Method`,
+//!   (the first non-null result wins),
+//!   `ExtHostDebugService.$substituteVariables( folderUri, configuration)` (15
+//!   s, best effort), and, when the resolving provider recorded
+//!   `HasResolve2Method`,
 //!   `ExtHostDebugService.$resolveDebugConfigurationWithSubstitutedVariables(
 //!   handle, folderUri, configuration)` (5 s); then
 //!   `ExtHostDebugService.$provideDebugAdapter(factoryHandle, sessionDto)` (5
 //!   s). The session DTO carries `{ id, type, name, folderUri, configuration }`
 //!   so the ext host can revive the workspace folder. If a provider rewrites
 //!   `type`, the factory lookup, session DTO type and `DebugState` session
-//!   entry all use the resolved type. Spawns or connects by
-//!   descriptor type (`executable`, `server`, `pipeServer`, `implementation`),
-//!   registers the session in `DebugState`, notifies Cocoon
+//!   entry all use the resolved type. Spawns or connects by descriptor type
+//!   (`executable`, `server`, `pipeServer`, `implementation`), registers the
+//!   session in `DebugState`, notifies Cocoon
 //!   `ExtHostDebugService.$acceptDebugSessionStarted(sessionDto)` and emits
 //!   `sky://debug/sessionStart`. For an `implementation` descriptor it also
 //!   starts the ext-host adapter with
-//!   `ExtHostDebugService.$startDASession(handle, sessionDto)` and records
-//!   that numeric handle for `SendCommand`.
+//!   `ExtHostDebugService.$startDASession(handle, sessionDto)` and records that
+//!   numeric handle for `SendCommand`.
 //! - A configuration given only by `name` (the string `nameOrConfig` form of
 //!   `$startDebugging`) is resolved against cached
 //!   `ProvidedConfigurations`/`ResolvedConfigurations` and
@@ -40,13 +41,13 @@
 //!
 //! ## Limits
 //!
-//! - When no configuration provider or adapter descriptor factory is
-//!   registered for the debug type, or no provider advertised
-//!   `resolveDebugConfiguration`, the corresponding reverse call is skipped
-//!   (the raw configuration is used / the descriptor stays `null`).
-//! - A named configuration that matches neither a cached provider
-//!   configuration nor launch.json is left unchanged (the `type` lookup then
-//!   fails as before).
+//! - When no configuration provider or adapter descriptor factory is registered
+//!   for the debug type, or no provider advertised `resolveDebugConfiguration`,
+//!   the corresponding reverse call is skipped (the raw configuration is used /
+//!   the descriptor stays `null`).
+//! - A named configuration that matches neither a cached provider configuration
+//!   nor launch.json is left unchanged (the `type` lookup then fails as
+//!   before).
 //! - A failed `$substituteVariables` call only logs a warning; the
 //!   unsubstituted resolved configuration is used so a missing variable
 //!   resolver cannot block the session.
@@ -188,7 +189,8 @@ fn StripJsonc(Text:&str) -> String {
 		if Current == ',' {
 			let mut Lookahead = Index + 1;
 
-			while Lookahead < Source.len() && Source[Lookahead].is_whitespace() {
+			while Lookahead < Source.len() && Source[Lookahead].is_whitespace()
+			{
 				Lookahead += 1;
 			}
 
@@ -234,7 +236,9 @@ fn ResolveNamedConfiguration(
 
 	let mut Candidates:Vec<Value> = Vec::new();
 
-	for (_, Cached) in Debug.ProvidedConfigurations.range_cloned::<String, Value>(..) {
+	for (_, Cached) in
+		Debug.ProvidedConfigurations.range_cloned::<String, _>(..)
+	{
 		match Cached {
 			Value::Array(Items) => Candidates.extend(Items),
 
@@ -244,7 +248,9 @@ fn ResolveNamedConfiguration(
 		}
 	}
 
-	for (_, Cached) in Debug.ResolvedConfigurations.range_cloned::<String, Value>(..) {
+	for (_, Cached) in
+		Debug.ResolvedConfigurations.range_cloned::<String, _>(..)
+	{
 		if let Value::Object(_) = Cached {
 			Candidates.push(Cached);
 		}
@@ -266,19 +272,21 @@ fn ResolveNamedConfiguration(
 					if let Ok(Parsed) =
 						serde_json::from_str::<Value>(&StripJsonc(&Text))
 					{
-						if let Some(Items) =
-							Parsed.get("configurations").and_then(Value::as_array)
+						if let Some(Items) = Parsed
+							.get("configurations")
+							.and_then(Value::as_array)
 						{
-							if let Some(Found) = Items.iter().find(|Candidate| {
-								Candidate
-									.get("name")
-									.and_then(Value::as_str)
-									== Some(Name)
-									&& Candidate
-										.get("type")
+							if let Some(Found) =
+								Items.iter().find(|Candidate| {
+									Candidate
+										.get("name")
 										.and_then(Value::as_str)
-										.is_some()
-							}) {
+										== Some(Name)
+										&& Candidate
+											.get("type")
+											.and_then(Value::as_str)
+											.is_some()
+								}) {
 								return Found.clone();
 							}
 						}
@@ -315,8 +323,11 @@ pub(crate) async fn Fn(
 
 	// A string `nameOrConfig` from `$startDebugging` arrives as `{ name }`;
 	// resolve it against cached provider configurations and launch.json.
-	let Configuration =
-		ResolveNamedConfiguration(Environment, FolderURI.as_ref(), Configuration);
+	let Configuration = ResolveNamedConfiguration(
+		Environment,
+		FolderURI.as_ref(),
+		Configuration,
+	);
 
 	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
@@ -332,9 +343,10 @@ pub(crate) async fn Fn(
 
 	// Look up the registered configuration provider and adapter descriptor
 	// factory. The ext host requires the numeric handles it minted in
-	// `$registerDebugConfigurationProvider` / `$registerDebugAdapterDescriptorFactory`,
-	// not the debug type string. The owning sidecar is taken from the provider
-	// (then the factory), falling back to "cocoon-main".
+	// `$registerDebugConfigurationProvider` /
+	// `$registerDebugAdapterDescriptorFactory`, not the debug type string. The
+	// owning sidecar is taken from the provider (then the factory), falling
+	// back to "cocoon-main".
 	let Providers = Environment
 		.ApplicationState
 		.Feature
@@ -810,13 +822,10 @@ pub(crate) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			TargetSideCar.clone(),
-
-		format!(
-		"{}$acceptDebugSessionStarted",
-
-		Target::Enum::ExtHostDebugService.GetTargetPrefix()
-	),
-
+			format!(
+				"{}$acceptDebugSessionStarted",
+				Target::Enum::ExtHostDebugService.GetTargetPrefix()
+			),
 			json!([SessionDto.clone()]),
 		)
 		.await
@@ -824,11 +833,9 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] StartDebugging notification failed for \
 				 '{}': {:?}",
 				SessionID,
-
 				error
 			);
 		},

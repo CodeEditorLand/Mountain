@@ -50,11 +50,13 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		{
 			Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"fs.createDir",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.createDir",
+					Message,
+				)
+			},
 		};
 	}
 

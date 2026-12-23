@@ -11,8 +11,9 @@
 //!
 //! ## Limits
 //!
-//! - Mirrors the active Vine notification handlers through `MountainEnvironment`
-//!   rather than constructing a `VineHost`; it does not call Vine directly.
+//! - Mirrors the active Vine notification handlers through
+//!   `MountainEnvironment` rather than constructing a `VineHost`; it does not
+//!   call Vine directly.
 //!
 //! Implementation detail: the shared parsing and URI helpers are used by
 //! several children, so they live here rather than at their own addresses.
@@ -64,20 +65,24 @@ fn HandleFor(Identifier:&str) -> u32 {
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when the
 /// scheme field is absent or empty.
-fn BuildURLFromComponents(Components:&serde_json::Map<String, Value>) -> Option<String> {
+fn BuildURLFromComponents(
+	Components:&serde_json::Map<String, Value>,
+) -> Option<String> {
 	let Scheme = Components.get("scheme").and_then(Value::as_str)?;
 
 	if Scheme.is_empty() {
 		return None;
 	}
 
-	let Authority = Components.get("authority").and_then(Value::as_str).unwrap_or("");
+	let Authority =
+		Components.get("authority").and_then(Value::as_str).unwrap_or("");
 
 	let Path = Components.get("path").and_then(Value::as_str).unwrap_or("");
 
 	let Query = Components.get("query").and_then(Value::as_str).unwrap_or("");
 
-	let Fragment = Components.get("fragment").and_then(Value::as_str).unwrap_or("");
+	let Fragment =
+		Components.get("fragment").and_then(Value::as_str).unwrap_or("");
 
 	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 

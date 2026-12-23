@@ -10,9 +10,9 @@
 //!   sets the dock badge count or label from slot 0 and returns `null`.
 //! - `Get_Active_Window_Position(&AppHandle) -> Result<Value, String>`: returns
 //!   the `main` window outer rectangle as `{ x, y, width, height }`.
-//! - `Set_Zoom(&AppHandle, &Arc<ApplicationRunTime>, &[Value]) ->
-//!   Result<Value, String>`: applies a VS Code zoom level (`window.zoomLevel`,
-//!   where 0 is 100% and each step scales by 1.2) to the `main` webview via
+//! - `Set_Zoom(&AppHandle, &Arc<ApplicationRunTime>, &[Value]) -> Result<Value,
+//!   String>`: applies a VS Code zoom level (`window.zoomLevel`, where 0 is
+//!   100% and each step scales by 1.2) to the `main` webview via
 //!   `WebviewWindow::set_zoom(1.2^level)`, records it in the workspace
 //!   `WindowStateDTO` (preserving the recorded `IsFocused`/`IsActive` flags)
 //!   and returns the applied level.
@@ -54,8 +54,9 @@
 //!   window and its errors.
 //! - The three constant probes query no platform state.
 
-use serde_json::{Value, json};
 use std::sync::Arc;
+
+use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
@@ -314,11 +315,7 @@ pub fn Set_Zoom(
 		.set_zoom(1.2f64.powf(Level))
 		.map_err(|Error| format!("window:setZoom: {Error}"))?;
 
-	RunTime
-		.Environment
-		.ApplicationState
-		.Workspace
-		.SetWindowState(State);
+	RunTime.Environment.ApplicationState.Workspace.SetWindowState(State);
 
 	Ok(json!(Level))
 }

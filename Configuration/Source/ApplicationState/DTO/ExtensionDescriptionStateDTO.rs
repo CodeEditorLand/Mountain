@@ -269,11 +269,7 @@ pub struct ExtensionDescriptionStateDTO {
 	pub PublisherId:Option<String>,
 
 	/// Canonical extension UUID when known.
-	#[serde(
-		default,
-		skip_serializing_if = "Option::is_none",
-		rename = "uuid"
-	)]
+	#[serde(default, skip_serializing_if = "Option::is_none", rename = "uuid")]
 	pub UUID:Option<String>,
 
 	/// Manifest validation results (`[[severity, message], ...]`) when known.
@@ -433,8 +429,9 @@ impl ExtensionDescriptionStateDTO {
 
 #[cfg(test)]
 mod Test {
-	use super::ExtensionDescriptionStateDTO;
 	use serde_json::json;
+
+	use super::ExtensionDescriptionStateDTO;
 
 	/// The discovery metadata defaults to absent/false/zero on a minimal
 	/// package.json and round-trips when present.

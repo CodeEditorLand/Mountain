@@ -4,8 +4,8 @@
 //!
 //! - `GetStorageValue(<IsGlobal>, <Key>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: reads the in-memory memento map and opens an
-//!   encrypted envelope when present; an empty key returns `Ok(None)` and a
-//!   key over 1024 bytes returns `InvalidArgument`.
+//!   encrypted envelope when present; an empty key returns `Ok(None)` and a key
+//!   over 1024 bytes returns `InvalidArgument`.
 //! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(),
 //!   Error_Common::Enum>`: validates the key (non-empty, at most 1024 bytes)
 //!   and the encoded value (at most 10 MB), updates the map, queues a debounced
@@ -18,10 +18,9 @@
 //! - `GetAllStorage(<IsGlobal>) -> Result<Value, Error_Common::Enum>` /
 //!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Error_Common::Enum>`:
 //!   read or replace the whole map (opening sealed/compressed/expiring values
-//!   on read and sealing/compressing values on write); `SetAllStorage` queues
-//!   a debounced write and
-//!   emits `sky://storage/changed` with `key: null, deleted: false, value:
-//!   null`.
+//!   on read and sealing/compressing values on write); `SetAllStorage` queues a
+//!   debounced write and emits `sky://storage/changed` with `key: null,
+//!   deleted: false, value: null`.
 //! - `GetStorageKeys(<IsGlobal>)` / `GetStorageEntries(<IsGlobal>)` enumerate
 //!   the unsealed keys/entries of one scope from `GetAllStorage`; entries whose
 //!   sealed value cannot be opened are omitted consistently with
@@ -37,29 +36,28 @@
 //! - `MUST` seal values for sensitive keys (keys containing `secret`,
 //!   `password`, `passwd`, `token`, `credential`, `api_key`, `apikey`,
 //!   `api-key`, `private_key`, `privatekey`, `access_key`, `accesskey` or
-//!   `authorization`, case-insensitively) into a `{ "$land.encrypted":
-//!   <base64> }` envelope using the machine-derived AES-256-GCM key, and
-//!   open the envelope on read; non-sensitive values stay plain JSON.
+//!   `authorization`, case-insensitively) into a `{ "$land.encrypted": <base64>
+//!   }` envelope using the machine-derived AES-256-GCM key, and open the
+//!   envelope on read; non-sensitive values stay plain JSON.
 //! - `MUST` persist atomically: write `<path>.tmp`, then rename it over the
 //!   target (mechanism: `SaveStorageToDisk`).
 //! - `MUST` coalesce rapid writes per scope through a 100 ms debouncer whose
 //!   timer snapshots the map when it fires (mechanism:
 //!   `StorageWriteDebouncer`).
-//! - `MUST` enforce an 8 MB encoded-size quota per extension owner in
-//!   addition to the 64 MB scope quota. The owner of a key is the segment
-//!   before the first `:` or `/` (`publisher.extension:key` or
-//!   `publisher.extension/key`); keys without a separator belong to
-//!   `default`.
+//! - `MUST` enforce an 8 MB encoded-size quota per extension owner in addition
+//!   to the 64 MB scope quota. The owner of a key is the segment before the
+//!   first `:` or `/` (`publisher.extension:key` or `publisher.extension/key`);
+//!   keys without a separator belong to `default`.
 //! - `MUST` compress stored values whose encoded JSON is at least 4 KB into a
 //!   `{ "$land.compressed": <base64 gzip>, "$land.compressionVersion": 1 }`
 //!   envelope when gzip actually shrinks the value, and transparently
 //!   decompress on read.
 //! - `MUST` persist a `$land.schemaVersion` marker (current version `2`) and
 //!   migrate older maps on read: version 0/1 maps gain the marker and large
-//!   plain values are compressed. `$land.*` keys are reserved metadata and
-//!   are hidden from every public read.
-//! - `MUST` support per-key TTL: a value with an expiry is stored as
-//!   `{ "$land.value": <stored>, "$land.expiresAt": <unix ms> }`; reads return
+//!   plain values are compressed. `$land.*` keys are reserved metadata and are
+//!   hidden from every public read.
+//! - `MUST` support per-key TTL: a value with an expiry is stored as `{
+//!   "$land.value": <stored>, "$land.expiresAt": <unix ms> }`; reads return
 //!   `Ok(None)` (and lazily drop the key) once expired.
 //! - `MUST` support binary values through `SetStorageBinary` /
 //!   `GetStorageBinary`; binary is stored as a base64 JSON string so the
@@ -67,8 +65,8 @@
 //! - `MUST` apply `ApplyStorageTransaction` atomically: all operations are
 //!   validated and staged before the live map is replaced, so a failure leaves
 //!   the previous map untouched (rollback = no mutation).
-//! - `MUST` record extension sync keys through `RegisterStorageKeysToSync`
-//!   and exchange `{ schemaVersion, entries, updatedAt }` payloads through
+//! - `MUST` record extension sync keys through `RegisterStorageKeysToSync` and
+//!   exchange `{ schemaVersion, entries, updatedAt }` payloads through
 //!   `GetStorageSyncPayload` / `ApplyStorageSyncPayload`.
 //! - `MUST` flush both debouncers from `FlushAllPendingWrites`; the shutdown
 //!   save path calls it before persisting the global memento.
@@ -83,29 +81,29 @@
 //!   writes the maps passed to it; it does not clear the supplied maps.
 //! - A shutdown that does not call `FlushAllPendingWrites` (or the
 //!   `FlushPendingWrites` path) can still lose the last debounce window.
-//! - `SetAllStorage` validates keys (non-empty, at most 1024 bytes), values
-//!   (at most 10 MB each) and the scope/extension quotas; a non-object
-//!   `FullState` returns the serde error. Reserved `$land.*` keys in
-//!   `FullState` are dropped.
-//! - Encryption is best-effort at rest: when the machine key cannot be
-//!   derived the sensitive value is stored as plain JSON and a warning is
-//!   logged. A sealed value that fails to open is omitted (read returns
-//!   `Ok(None)`, `GetAllStorage` skips the key) rather than leaking ciphertext.
+//! - `SetAllStorage` validates keys (non-empty, at most 1024 bytes), values (at
+//!   most 10 MB each) and the scope/extension quotas; a non-object `FullState`
+//!   returns the serde error. Reserved `$land.*` keys in `FullState` are
+//!   dropped.
+//! - Encryption is best-effort at rest: when the machine key cannot be derived
+//!   the sensitive value is stored as plain JSON and a warning is logged. A
+//!   sealed value that fails to open is omitted (read returns `Ok(None)`,
+//!   `GetAllStorage` skips the key) rather than leaking ciphertext.
 //! - Sealed values are bound to the machine-derived key; a changed machine id
 //!   makes previously sealed values unreadable (omitted as above).
-//! - Quota accounting scans the whole scope map and measures encoded JSON
-//!   sizes (including sealed and compressed envelopes); key bytes are
-//!   included. Per-extension accounting derives the owner from the key prefix,
-//!   so a key without `:` or `/` counts against `default`.
+//! - Quota accounting scans the whole scope map and measures encoded JSON sizes
+//!   (including sealed and compressed envelopes); key bytes are included.
+//!   Per-extension accounting derives the owner from the key prefix, so a key
+//!   without `:` or `/` counts against `default`.
 //! - Direct readers of `MementoGlobalStorage` / `MementoWorkSpaceStorage`
 //!   (outside this provider) see the sealed/compressed envelopes for
 //!   sensitive/large keys and the reserved `$land.*` metadata.
 //! - `OnDidChangeStorage` records its listener handle in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; storage writes fan out through `sky://storage/changed`.
-//! - Air sync has no transport in Mountain: `RegisterStorageKeysToSync` and
-//!   the payload methods are real local state, but nothing pushes or pulls
-//!   those payloads to/from an Air service.
+//! - Air sync has no transport in Mountain: `RegisterStorageKeysToSync` and the
+//!   payload methods are real local state, but nothing pushes or pulls those
+//!   payloads to/from an Air service.
 //! - A transaction with many operations still seals/compresses each value
 //!   before staging; the rollback is "no mutation", not an undo log.
 //! - Compression is gzip of the JSON form and only when it shrinks the value;
@@ -310,30 +308,24 @@ fn OwnerEncodedBytes(Map:&BBTreeMap<String, Value>, Owner:&str) -> usize {
 
 /// Returns the encoded size of one owner's entries in a plain map, excluding
 /// reserved metadata.
-fn OwnerEncodedBytesInMap(
-	Map:&HashMap<String, Value>,
-	Owner:&str,
-) -> usize {
+fn OwnerEncodedBytesInMap(Map:&HashMap<String, Value>, Owner:&str) -> usize {
 	Map.iter()
 		.filter(|(Key, _)| {
 			!IsReservedKey(Key.as_str()) && OwnerOfKey(Key.as_str()) == Owner
 		})
 		.fold(0usize, |Total, (Key, Value)| {
-			Total
-				.saturating_add(Key.len())
-				.saturating_add(EncodedSize(Value))
+			Total.saturating_add(Key.len()).saturating_add(EncodedSize(Value))
 		})
 }
 
 /// Returns the encoded size of every non-reserved entry in a plain map.
 fn TotalEncodedBytesInMap(Map:&HashMap<String, Value>) -> usize {
-	Map.iter()
-		.filter(|(Key, _)| !IsReservedKey(Key.as_str()))
-		.fold(0usize, |Total, (Key, Value)| {
-			Total
-				.saturating_add(Key.len())
-				.saturating_add(EncodedSize(Value))
-		})
+	Map.iter().filter(|(Key, _)| !IsReservedKey(Key.as_str())).fold(
+		0usize,
+		|Total, (Key, Value)| {
+			Total.saturating_add(Key.len()).saturating_add(EncodedSize(Value))
+		},
+	)
 }
 
 /// Compresses `Stored` into a gzip envelope when its encoded JSON is at least
@@ -379,10 +371,8 @@ fn CompressStoredValue(Stored:&Value) -> Value {
 		Value::String(B64.encode(&Compressed)),
 	);
 
-	Envelope.insert(
-		CompressionVersionField.to_string(),
-		json!(CompressionVersion),
-	);
+	Envelope
+		.insert(CompressionVersionField.to_string(), json!(CompressionVersion));
 
 	Value::Object(Envelope)
 }
@@ -418,20 +408,14 @@ fn DecompressStoredValue(Stored:&Value) -> Option<Value> {
 }
 
 /// Wraps a stored value in an expiry envelope when `ExpiresAt` is present.
-fn WrapStoredValueWithExpiry(
-	Stored:Value,
-	ExpiresAt:Option<u64>,
-) -> Value {
+fn WrapStoredValueWithExpiry(Stored:Value, ExpiresAt:Option<u64>) -> Value {
 	match ExpiresAt {
 		Some(ExpiresAt) => {
 			let mut Envelope = serde_json::Map::new();
 
 			Envelope.insert(ExpiryValueField.to_string(), Stored);
 
-			Envelope.insert(
-				ExpiryEnvelopeField.to_string(),
-				json!(ExpiresAt),
-			);
+			Envelope.insert(ExpiryEnvelopeField.to_string(), json!(ExpiresAt));
 
 			Value::Object(Envelope)
 		},
@@ -454,8 +438,9 @@ enum OpenOutcome {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	/// Sensitive-key markers are case-insensitive and conservative.
 	#[test]
@@ -531,9 +516,7 @@ mod Test {
 fn IsSensitiveKey(Key:&str) -> bool {
 	let Lower = Key.to_ascii_lowercase();
 
-	SensitiveKeyMarkers
-		.iter()
-		.any(|Marker| Lower.contains(Marker))
+	SensitiveKeyMarkers.iter().any(|Marker| Lower.contains(Marker))
 }
 
 /// Returns the encoded size of one whole scope map, including key bytes.
@@ -577,9 +560,9 @@ async fn SealStorageValueRef(Key:&str, Value:&Value) -> Value {
 		},
 	};
 
-	match crate::IPC::WindServiceHandlers::Encryption::Encrypt::Fn(vec![
-		json!(Plaintext),
-	])
+	match crate::IPC::WindServiceHandlers::Encryption::Encrypt::Fn(vec![json!(
+		Plaintext
+	)])
 	.await
 	{
 		Ok(Sealed) => {
@@ -634,9 +617,9 @@ async fn OpenStorageValue(Key:&str, Stored:&Value) -> Option<Value> {
 		_ => return Some(Stored.clone()),
 	};
 
-	match crate::IPC::WindServiceHandlers::Encryption::Decrypt::Fn(vec![
-		json!(Ciphertext),
-	])
+	match crate::IPC::WindServiceHandlers::Encryption::Decrypt::Fn(vec![json!(
+		Ciphertext
+	)])
 	.await
 	{
 		Ok(Plain) => {
@@ -687,7 +670,9 @@ async fn OpenStorageValue(Key:&str, Stored:&Value) -> Option<Value> {
 /// values and wraps the result in an expiry envelope when requested.
 async fn PrepareStoredValue(
 	Key:&str,
+
 	Value:&Value,
+
 	ExpiresAt:Option<u64>,
 ) -> Value {
 	let Sealed = SealStorageValueRef(Key, Value).await;
@@ -700,22 +685,16 @@ async fn PrepareStoredValue(
 /// Opens one stored entry end to end: expiry check, decompression, then
 /// decryption. Expired and unreadable entries are distinguished so callers
 /// can lazily drop the former and silently omit the latter.
-async fn OpenStorageEntry(
-	Key:&str,
-	Stored:&Value,
-	NowMs:u64,
-) -> OpenOutcome {
+async fn OpenStorageEntry(Key:&str, Stored:&Value, NowMs:u64) -> OpenOutcome {
 	let mut Current = Stored.clone();
 
 	if Current.get(ExpiryEnvelopeField).is_some() {
-		let ExpiresAt = match Current
-			.get(ExpiryEnvelopeField)
-			.and_then(Value::as_u64)
-		{
-			Some(ExpiresAt) => ExpiresAt,
+		let ExpiresAt =
+			match Current.get(ExpiryEnvelopeField).and_then(Value::as_u64) {
+				Some(ExpiresAt) => ExpiresAt,
 
-			None => return OpenOutcome::Omitted,
-		};
+				None => return OpenOutcome::Omitted,
+			};
 
 		if ExpiresAt <= NowMs {
 			return OpenOutcome::Expired;
@@ -780,16 +759,14 @@ fn MigrateStorageMap(Map:&BBTreeMap<String, Value>) -> bool {
 		}
 	}
 
-	let _ = Map.insert(SchemaVersionField.to_string(), json!(CurrentSchemaVersion));
+	let _ =
+		Map.insert(SchemaVersionField.to_string(), json!(CurrentSchemaVersion));
 
 	true
 }
 
 /// Builds the quota error for a refused write.
-fn QuotaError(
-	ArgumentName:&str,
-	Reason:String,
-) -> Error_Common::Enum {
+fn QuotaError(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
 	Error_Common::Enum::InvalidArgument {
 		ArgumentName:ArgumentName.to_string(),
 
@@ -802,8 +779,11 @@ fn QuotaError(
 /// deletion, which is always allowed.
 fn CheckSingleWriteQuota(
 	Map:&BBTreeMap<String, Value>,
+
 	Key:&str,
+
 	StoredValue:Option<&Value>,
+
 	ArgumentName:&str,
 ) -> Result<(), Error_Common::Enum> {
 	let Some(StoredValue) = StoredValue else {
@@ -812,15 +792,11 @@ fn CheckSingleWriteQuota(
 
 	let ExistingBytes = Map
 		.read(Key, |StoredKey, Stored| {
-			StoredKey
-				.len()
-				.saturating_add(EncodedSize(Stored))
+			StoredKey.len().saturating_add(EncodedSize(Stored))
 		})
 		.unwrap_or(0);
 
-	let NewBytes = Key
-		.len()
-		.saturating_add(EncodedSize(StoredValue));
+	let NewBytes = Key.len().saturating_add(EncodedSize(StoredValue));
 
 	let Projected = TotalEncodedBytes(Map)
 		.saturating_sub(ExistingBytes)
@@ -860,6 +836,7 @@ fn CheckSingleWriteQuota(
 /// Checks the scope and per-owner quotas for a complete plain map.
 fn CheckMapQuota(
 	Map:&HashMap<String, Value>,
+
 	ArgumentName:&str,
 ) -> Result<(), Error_Common::Enum> {
 	let Total = TotalEncodedBytesInMap(Map);
@@ -905,6 +882,7 @@ fn CheckMapQuota(
 /// writes the current schema marker.
 fn ReplaceStorageMap(
 	Map:&BBTreeMap<String, Value>,
+
 	Data:&HashMap<String, Value>,
 ) {
 	let mut Keys = Vec::new();
@@ -925,7 +903,8 @@ fn ReplaceStorageMap(
 		}
 	}
 
-	let _ = Map.insert(SchemaVersionField.to_string(), json!(CurrentSchemaVersion));
+	let _ =
+		Map.insert(SchemaVersionField.to_string(), json!(CurrentSchemaVersion));
 }
 
 /// Process-wide registry of extension-declared sync keys, keyed by
@@ -949,10 +928,8 @@ fn SyncRegistryKey(IsGlobalScope:bool, ExtensionID:&str) -> String {
 
 /// Returns the deduplicated registered sync keys for one scope.
 fn RegisteredSyncKeys(IsGlobalScope:bool) -> Vec<String> {
-	let Prefix = format!(
-		"{}\u{1f}",
-		if IsGlobalScope { "global" } else { "workspace" }
-	);
+	let Prefix =
+		format!("{}\u{1f}", if IsGlobalScope { "global" } else { "workspace" });
 
 	let Guard = match SyncKeys().lock() {
 		Ok(Guard) => Guard,
@@ -1002,10 +979,12 @@ fn DecodeBinaryValue(Value:&Value) -> Option<Vec<u8>> {
 			Some(Bytes)
 		},
 
-		Value::Object(Object) => Object
-			.get("$land.binary")
-			.and_then(Value::as_str)
-			.and_then(|Encoded| B64.decode(Encoded).ok()),
+		Value::Object(Object) => {
+			Object
+				.get("$land.binary")
+				.and_then(Value::as_str)
+				.and_then(|Encoded| B64.decode(Encoded).ok())
+		},
 
 		_ => None,
 	}
@@ -1092,10 +1071,8 @@ impl StorageWriteDebouncer {
 	/// task, if it is still running, finds an empty slot and writes nothing.
 	async fn FlushNow(&self) {
 		let Item = {
-			let mut Guard = self
-				.Pending
-				.lock()
-				.unwrap_or_else(|Error| Error.into_inner());
+			let mut Guard =
+				self.Pending.lock().unwrap_or_else(|Error| Error.into_inner());
 
 			self.FlushScheduled.store(false, Ordering::Release);
 
@@ -1332,22 +1309,15 @@ async fn UpdateStorageValueInternal(
 		if EncodedSize(Value) > MaximumValueBytes {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"ValueToSet".into(),
-				Reason:"Value size exceeds maximum allowed size of 10MB"
-					.into(),
+				Reason:"Value size exceeds maximum allowed size of 10MB".into(),
 			});
 		}
 	}
 
 	let StorageMap = if IsGlobalScope {
-		env.ApplicationState
-			.Configuration
-			.MementoGlobalStorage
-			.clone()
+		env.ApplicationState.Configuration.MementoGlobalStorage.clone()
 	} else {
-		env.ApplicationState
-			.Configuration
-			.MementoWorkSpaceStorage
-			.clone()
+		env.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
 	};
 
 	if MigrateStorageMap(&StorageMap) {
@@ -1507,14 +1477,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		ValueToSet:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		UpdateStorageValueInternal(
-			self,
-			IsGlobalScope,
-			Key,
-			ValueToSet,
-			None,
-		)
-		.await
+		UpdateStorageValueInternal(self, IsGlobalScope, Key, ValueToSet, None)
+			.await
 	}
 
 	/// Updates or deletes a value with an optional absolute expiry timestamp.
@@ -1676,15 +1640,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		CheckMapQuota(&DeserializedState, "FullState")?;
 
 		let StorageMap = if IsGlobalScope {
-			self.ApplicationState
-				.Configuration
-				.MementoGlobalStorage
-				.clone()
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
 		} else {
-			self.ApplicationState
-				.Configuration
-				.MementoWorkSpaceStorage
-				.clone()
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
 		};
 
 		ReplaceStorageMap(&StorageMap, &DeserializedState);
@@ -1710,9 +1668,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		Ok(All
 			.as_object()
-			.map(|Object| {
-				Object.keys().cloned().collect::<Vec<String>>()
-			})
+			.map(|Object| Object.keys().cloned().collect::<Vec<String>>())
 			.unwrap_or_default())
 	}
 
@@ -1733,9 +1689,11 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			.map(|Object| {
 				Object
 					.iter()
-					.map(|(Key, Value)| Storage::DTO::StorageEntry {
-						Key:Key.clone(),
-						Value:Value.clone(),
+					.map(|(Key, Value)| {
+						Storage::DTO::StorageEntry {
+							Key:Key.clone(),
+							Value:Value.clone(),
+						}
 					})
 					.collect::<Vec<Storage::DTO::StorageEntry>>()
 			})
@@ -1765,12 +1723,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
 		}
 
-		let Stored = match StorageMap.read(Key.as_str(), |_, Value| Value.clone())
-		{
-			Some(Stored) => Stored,
+		let Stored =
+			match StorageMap.read(Key.as_str(), |_, Value| Value.clone()) {
+				Some(Stored) => Stored,
 
-			None => return Ok(()),
-		};
+				None => return Ok(()),
+			};
 
 		let mut Inner = Stored.clone();
 
@@ -1806,7 +1764,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
 
-		match OpenStorageEntry(&Key, &NewStoredForOpen, NowMilliseconds()).await {
+		match OpenStorageEntry(&Key, &NewStoredForOpen, NowMilliseconds()).await
+		{
 			OpenOutcome::Value(Value) => {
 				EmitStorageChanged(
 					self,
@@ -1864,12 +1823,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let Stored = StorageMap.read(Key, |_, Value| Value.clone());
 
-		Ok(Stored
-			.and_then(|Stored| {
-				Stored
-					.get(ExpiryEnvelopeField)
-					.and_then(Value::as_u64)
-			}))
+		Ok(Stored.and_then(|Stored| {
+			Stored.get(ExpiryEnvelopeField).and_then(Value::as_u64)
+		}))
 	}
 
 	/// Stores raw binary bytes as a base64 JSON string.
@@ -1908,12 +1864,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let Stored = PrepareStoredValue(&Key, &ValueToSet, None).await;
 
-		CheckSingleWriteQuota(
-			StorageMap,
-			&Key,
-			Some(&Stored),
-			"Bytes",
-		)?;
+		CheckSingleWriteQuota(StorageMap, &Key, Some(&Stored), "Bytes")?;
 
 		let _ = StorageMap.insert(Key.clone(), Stored);
 
@@ -1975,13 +1926,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 				QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
 
-				EmitStorageChanged(
-					self,
-					IsGlobalScope,
-					Some(Key),
-					true,
-					None,
-				);
+				EmitStorageChanged(self, IsGlobalScope, Some(Key), true, None);
 
 				Ok(None)
 			},
@@ -1999,15 +1944,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		Operations:Vec<(String, Option<Value>)>,
 	) -> Result<(), Error_Common::Enum> {
 		let StorageMap = if IsGlobalScope {
-			self.ApplicationState
-				.Configuration
-				.MementoGlobalStorage
-				.clone()
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
 		} else {
-			self.ApplicationState
-				.Configuration
-				.MementoWorkSpaceStorage
-				.clone()
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
 		};
 
 		if MigrateStorageMap(&StorageMap) {
@@ -2040,8 +1979,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 						});
 					}
 
-					let Stored =
-						PrepareStoredValue(&Key, &Value, None).await;
+					let Stored = PrepareStoredValue(&Key, &Value, None).await;
 
 					Staged.insert(Key.clone(), Stored);
 
@@ -2153,12 +2091,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		let mut ExpiredKeys = Vec::new();
 
 		for Key in Keys {
-			let Stored = match StorageMap.read(Key.as_str(), |_, Value| Value.clone())
-			{
-				Some(Stored) => Stored,
+			let Stored =
+				match StorageMap.read(Key.as_str(), |_, Value| Value.clone()) {
+					Some(Stored) => Stored,
 
-				None => continue,
-			};
+					None => continue,
+				};
 
 			match OpenStorageEntry(&Key, &Stored, NowMs).await {
 				OpenOutcome::Value(Value) => {
@@ -2205,7 +2143,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		Payload:Value,
 	) -> Result<usize, Error_Common::Enum> {
-		if let Some(Version) = Payload.get("schemaVersion").and_then(Value::as_u64)
+		if let Some(Version) =
+			Payload.get("schemaVersion").and_then(Value::as_u64)
 		{
 			if Version > CurrentSchemaVersion {
 				return Err(Error_Common::Enum::InvalidArgument {
@@ -2254,6 +2193,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"storage.onDidChangeStorage",
+
 			ListenerHandle,
 		);
 

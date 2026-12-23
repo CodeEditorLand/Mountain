@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `MUST` declare the model and textFile handler children `ModelClose`,
-//!   `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelRevert`,
-//!   `ModelSetEncoding`, `ModelSetReadonly`, `ModelUpdateContent`,
-//!   `TextfileRead`, `TextfileSave`, `TextfileWrite` and `ModelRouter`.
+//!   `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelRevert`, `ModelSetEncoding`,
+//!   `ModelSetReadonly`, `ModelUpdateContent`, `TextfileRead`, `TextfileSave`,
+//!   `TextfileWrite` and `ModelRouter`.
 //! - `ModelRouter` resolves to `Model/ModelRouter.rs` under
 //!   `Capability/DocumentService` and to `Model/ModelRouterOff.rs` otherwise
 //!   (mechanism: `#[Rail::when]`/`#[Rail::unless]`).

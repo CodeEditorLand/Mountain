@@ -359,7 +359,9 @@ pub async fn PrepareReloadRestart() {
 }
 
 /// Drops a reload's one-shot restart request after the notification failed.
-pub async fn CancelReloadRestart() { CocoonState.lock().await.ForceRestart = false; }
+pub async fn CancelReloadRestart() {
+	CocoonState.lock().await.ForceRestart = false;
+}
 
 /// Re-enables automatic restarts after a close whose notification failed.
 pub async fn AllowRestart() {
@@ -395,5 +397,5 @@ pub async fn ScheduleReloadRestart() {
 /// exit immediately instead of waiting for the health monitor tick. Returns
 /// `true` while a child is still running.
 pub async fn PollCocoonExit() -> bool {
-	super::MonitorCocoonHealthTask::CheckOnce(&*CocoonState, true).await
+	self::MonitorCocoonHealthTask::CheckOnce(&*CocoonState, true).await
 }

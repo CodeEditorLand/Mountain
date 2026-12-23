@@ -7,10 +7,10 @@
 //!   matching `DocumentRangeFormatting` provider (the same registration that
 //!   serves single-range formatting) and invokes the exact
 //!   `ExtHostLanguageFeaturesShape` method
-//!   `$provideDocumentRangesFormattingEdits` through
-//!   `Forward::Request_Method` with `[handle, tagged URI, one-based ranges,
-//!   options]`, then maps a non-null extHost TextEdit DTO reply (`range` plus
-//!   `text`/`newText`) into `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
+//!   `$provideDocumentRangesFormattingEdits` through `Forward::Request_Method`
+//!   with `[handle, tagged URI, one-based ranges, options]`, then maps a
+//!   non-null extHost TextEdit DTO reply (`range` plus `text`/`newText`) into
+//!   `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`
@@ -64,11 +64,13 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	};
 
-	super::Wire::TextEdits(&response).ok_or_else(|| {
-		Error_Common::Enum::SerializationError {
-			Description:"Failed to map extHost TextEdit DTOs into \
-				Vec<TextEdit::Struct>"
-				.to_string(),
-		}
-	})
+	super::Wire::TextEdits(&response)
+		.ok_or_else(|| {
+			Error_Common::Enum::SerializationError {
+				Description:"Failed to map extHost TextEdit DTOs into \
+			 Vec<TextEdit::Struct>"
+					.to_string(),
+			}
+		})
+		.map(Some)
 }

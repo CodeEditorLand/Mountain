@@ -17,10 +17,10 @@
 //!   request identifier for the drop/paste edit provider calls, so the extHost
 //!   can echo it in `$resolveDocumentOnDropFileData` / `$resolvePasteFileData`.
 //! - Every child that sends a `Position::Struct` or range to the sidecar MUST
-//!   convert it through `Wire`: positions become the one-based
-//!   `{lineNumber, column}` extHost wire shape and ranges become the flat
-//!   one-based `{startLineNumber, startColumn, endLineNumber, endColumn}`
-//!   shape (mechanism: `Wire::Position`, `Wire::Range`).
+//!   convert it through `Wire`: positions become the one-based `{lineNumber,
+//!   column}` extHost wire shape and ranges become the flat one-based
+//!   `{startLineNumber, startColumn, endLineNumber, endColumn}` shape
+//!   (mechanism: `Wire::Position`, `Wire::Range`).
 //! - `MUST` propagate child errors as `Error_Common::Enum`.
 //!
 //! ## Limits
@@ -184,6 +184,8 @@ pub mod ProvideTypeHierarchySupertypes;
 /// Searches workspace symbols by query.
 pub mod ProvideWorkSpaceSymbols;
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{
@@ -197,8 +199,6 @@ use Common::{
 };
 use serde_json::Value;
 use url::Url;
-
-use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Monotonic counter behind `NextRequestIdentifier`.
 static RequestIdentifierCounter:AtomicU64 = AtomicU64::new(1);
@@ -729,7 +729,8 @@ pub(super) async fn ProvideColorPresentations(
 
 	color_info_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	ProvideColorPresentations::Fn(Environment, document_uri, color_info_dto).await
+	ProvideColorPresentations::Fn(Environment, document_uri, color_info_dto)
+		.await
 }
 
 /// Provides multi-document highlights at a position.
@@ -780,8 +781,13 @@ pub(super) async fn PrepareDocumentPaste(
 
 	data_transfer_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	PrepareDocumentPaste::Fn(Environment, document_uri, ranges_dto, data_transfer_dto)
-		.await
+	PrepareDocumentPaste::Fn(
+		Environment,
+		document_uri,
+		ranges_dto,
+		data_transfer_dto,
+	)
+	.await
 }
 
 /// Provides document paste edits.

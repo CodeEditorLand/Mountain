@@ -38,7 +38,6 @@
 			);
 
 		if (!cmdSvc)
-
 			return JSON.stringify({ error: "command service unavailable" });
 
 		const args = __LAND_COMMAND_ARGS__;

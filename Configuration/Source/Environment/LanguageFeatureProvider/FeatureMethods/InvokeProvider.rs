@@ -7,15 +7,15 @@
 //!   method from the generated `Provide_Method` table (falling back to
 //!   `$provide{ProviderType}` only when the table has no row and the provider
 //!   kind has a single vanilla method) and forwards `Arguments` to the
-//!   registration's sidecar through `ForwardCancellable`; a non-empty string
-//!   at argument index 3 becomes the renderer request id; the task-local
+//!   registration's sidecar through `ForwardCancellable`; a non-empty string at
+//!   argument index 3 becomes the renderer request id; the task-local
 //!   `ForwardRequestIdentifier` bound by the effect layer from the `$provide*`
 //!   wire's cancellation token takes precedence.
 //! - `MUST` refuse `CallHierarchy`/`TypeHierarchy` with
 //!   `Error_Common::Enum::IPCError` when no generated method exists: those
-//!   provider kinds have four direction-specific vanilla methods and no
-//!   single `$provideCallHierarchy`/`$provideTypeHierarchy` wire name
-//!   (mechanism: `ResolveMethod` `match`).
+//!   provider kinds have four direction-specific vanilla methods and no single
+//!   `$provideCallHierarchy`/`$provideTypeHierarchy` wire name (mechanism:
+//!   `ResolveMethod` `match`).
 //! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>,
 //!   <Cancellations>, <RequestIdentifier>) -> Result<Value,
 //!   Error_Common::Enum>`: spawns the cancellable send with a 5 s timeout,
@@ -34,8 +34,10 @@
 
 use std::sync::Arc;
 
-use Common::Error::Common as Error_Common;
-use Common::LanguageFeature::DTO::ProviderType;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
 use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{Client::SendRequest::Cancellable, Error::VineError};
@@ -73,9 +75,7 @@ fn FallbackMethod(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
 		ProviderType::Enum::DocumentRangeFormatting => {
 			"$provideDocumentRangeFormattingEdits"
 		},
-		ProviderType::Enum::OnTypeFormatting => {
-			"$provideOnTypeFormattingEdits"
-		},
+		ProviderType::Enum::OnTypeFormatting => "$provideOnTypeFormattingEdits",
 		ProviderType::Enum::Rename => "$provideRenameEdits",
 		ProviderType::Enum::DocumentLink => "$provideDocumentLinks",
 		ProviderType::Enum::Color => "$provideDocumentColors",
@@ -83,23 +83,17 @@ fn FallbackMethod(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
 		ProviderType::Enum::Declaration => "$provideDeclaration",
 		ProviderType::Enum::SelectionRange => "$provideSelectionRanges",
 		ProviderType::Enum::InlayHint => "$provideInlayHints",
-		ProviderType::Enum::SemanticTokens => {
-			"$provideDocumentSemanticTokens"
-		},
+		ProviderType::Enum::SemanticTokens => "$provideDocumentSemanticTokens",
 		ProviderType::Enum::DocumentRangeSemanticTokens => {
 			"$provideDocumentRangeSemanticTokens"
 		},
-		ProviderType::Enum::LinkedEditingRange => {
-			"$provideLinkedEditingRanges"
-		},
+		ProviderType::Enum::LinkedEditingRange => "$provideLinkedEditingRanges",
 		ProviderType::Enum::EvaluatableExpression => {
 			"$provideEvaluatableExpression"
 		},
 		ProviderType::Enum::InlineValues => "$provideInlineValues",
 		ProviderType::Enum::DocumentPasteEdit => "$providePasteEdits",
-		ProviderType::Enum::DocumentDropEdit => {
-			"$provideDocumentOnDropEdits"
-		},
+		ProviderType::Enum::DocumentDropEdit => "$provideDocumentOnDropEdits",
 		ProviderType::Enum::InlineCompletion => "$provideInlineCompletions",
 		ProviderType::Enum::MultiDocumentHighlight => {
 			"$provideMultiDocumentHighlights"
@@ -117,7 +111,9 @@ fn FallbackMethod(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
 /// Returns `IPCError` for a hierarchy provider kind that has no single
 /// vanilla method; callers must use `Forward::Request_Method` with the exact
 /// direction-specific method instead.
-fn ResolveMethod(ProviderKind:ProviderType::Enum) -> Result<String, Error_Common::Enum> {
+fn ResolveMethod(
+	ProviderKind:ProviderType::Enum,
+) -> Result<String, Error_Common::Enum> {
 	#[cfg(feature = "Water_Generated")]
 	if let Some(Method) = crate::Generated::Provide_Method(ProviderKind) {
 		return Ok(Method.to_string());

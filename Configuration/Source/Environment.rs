@@ -6,9 +6,9 @@
 //!   chat, command, comments, configuration, document, file system, watcher,
 //!   IPC, keybinding, language features, language model, localization, output,
 //!   search, secret, SCM, status bar, storage, synchronization, tasks,
-//!   terminal, testing, tree view, UI, webview, window, workspace and
-//!   extension management) with `ProviderTraitImplMacro` generating the
-//!   `Requires<dyn T>` boilerplate.
+//!   terminal, testing, tree view, UI, webview, window, workspace and extension
+//!   management) with `ProviderTraitImplMacro` generating the `Requires<dyn T>`
+//!   boilerplate.
 //! - `MUST` expose each provider module through its declared path; the module
 //!   tree is the provider registry.
 //!

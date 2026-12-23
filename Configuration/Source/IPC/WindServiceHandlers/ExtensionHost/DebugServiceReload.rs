@@ -5,9 +5,9 @@
 //! - `Fn(ApplicationHandle, RunTime, SessionID) -> Result<Value, String>`:
 //!   resolves the target sidecar from the debug session registered under
 //!   `SessionID` (`DebugSessionEntry.SideCarIdentifier`, default
-//!   `cocoon-main`), emits `sky://exthost/debug-reload` with
-//!   `{ phase: "Reloading", sessionId, sidecar }`, and notifies that sidecar
-//!   with `extensionHost.reload` and payload `{ sessionId }` (omitted when the
+//!   `cocoon-main`), emits `sky://exthost/debug-reload` with `{ phase:
+//!   "Reloading", sessionId, sidecar }`, and notifies that sidecar with
+//!   `extensionHost.reload` and payload `{ sessionId }` (omitted when the
 //!   session id is empty).
 //! - Refuses a missing/not-ready extension host with an explicit error
 //!   (`extensionhostdebugservice:reload: extension host not ready: ...`) when
@@ -16,22 +16,21 @@
 //! - Refuses a failed notification with the underlying Vine error; a
 //!   `sky://exthost/debug-reload` event with `phase: "Failed"` is emitted
 //!   before the error is returned.
-//! - Reload reattaches through the existing health-monitor restart path:
-//!   the vanilla ext host terminates (deactivate + storage flush) and exits
-//!   the Cocoon process; `MonitorCocoonHealthTask` observes the exit and
-//!   schedules `SpawnRestartHandler`'s respawn after its 1 s backoff. The
-//!   handler calls `PrepareReloadRestart` before sending so a one-shot
-//!   `ForceRestart` bypasses an exhausted crash-loop budget, and polls
-//!   `PollCocoonExit` + `GetCocoonPID` for a different PID for up to 15 s
-//!   (ext-host 5 s budget + Cocoon flush + 1 s backoff + spawn margin). On
-//!   success it emits `sky://exthost/debug-reload` with
-//!   `{ phase: "Reattached", sessionId, sidecar, pid }` and answers the discard
-//!   ack.
+//! - Reload reattaches through the existing health-monitor restart path: the
+//!   vanilla ext host terminates (deactivate + storage flush) and exits the
+//!   Cocoon process; `MonitorCocoonHealthTask` observes the exit and schedules
+//!   `SpawnRestartHandler`'s respawn after its 1 s backoff. The handler calls
+//!   `PrepareReloadRestart` before sending so a one-shot `ForceRestart`
+//!   bypasses an exhausted crash-loop budget, and polls `PollCocoonExit` +
+//!   `GetCocoonPID` for a different PID for up to 15 s (ext-host 5 s budget +
+//!   Cocoon flush + 1 s backoff + spawn margin). On success it emits
+//!   `sky://exthost/debug-reload` with `{ phase: "Reattached", sessionId,
+//!   sidecar, pid }` and answers the discard ack.
 //! - On a 15 s timeout, `MUST` call `HardKillCocoon` (hard-kill only on
-//!   timeout), queue the respawn through `ScheduleReloadRestart` (the hard
-//!   kill takes the child handle before the monitor can observe the exit), and
-//!   wait up to 10 s more for the new PID; a still missing new PID emits
-//!   `phase: "Failed"` and returns an explicit error.
+//!   timeout), queue the respawn through `ScheduleReloadRestart` (the hard kill
+//!   takes the child handle before the monitor can observe the exit), and wait
+//!   up to 10 s more for the new PID; a still missing new PID emits `phase:
+//!   "Failed"` and returns an explicit error.
 //!
 //! ## Limits
 //!
@@ -52,7 +51,6 @@ use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-
 use Common::IPC::SkyEvent;
 
 use crate::{
@@ -102,9 +100,12 @@ fn SideCarOf(RunTime:&ApplicationRunTime, SessionID:&str) -> String {
 /// logged only.
 fn EmitReloadPhase<R:tauri::Runtime>(
 	ApplicationHandle:&AppHandle<R>,
+
 	Payload:Value,
 ) {
-	match ApplicationHandle.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), Payload) {
+	match ApplicationHandle
+		.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), Payload)
+	{
 		Err(Error) => {
 			dev_log!(
 				"exthost",
@@ -119,8 +120,8 @@ fn EmitReloadPhase<R:tauri::Runtime>(
 
 /// Waits for `GetCocoonPID` to report a PID different from `OldPID`.
 async fn WaitForNewPID(OldPID:u32, BudgetMilliseconds:u64) -> Option<u32> {
-	let Deadline = tokio::time::Instant::now()
-		+ Duration::from_millis(BudgetMilliseconds);
+	let Deadline =
+		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
 
 	loop {
 		let _ = PollCocoonExit().await;
@@ -155,17 +156,10 @@ pub async fn Fn(
 
 	SessionID:String,
 ) -> Result<Value, String> {
-	let SessionLabel = if SessionID.is_empty() {
-		"-"
-	} else {
-		SessionID.as_str()
-	};
+	let SessionLabel =
+		if SessionID.is_empty() { "-" } else { SessionID.as_str() };
 
-	dev_log!(
-		"exthost",
-		"extensionhostdebugservice:reload id={}",
-		SessionLabel
-	);
+	dev_log!("exthost", "extensionhostdebugservice:reload id={}", SessionLabel);
 
 	let SideCar = SideCarOf(&RunTime, &SessionID);
 
@@ -266,8 +260,8 @@ pub async fn Fn(
 			EmitReloadPhase(
 				&ApplicationHandle,
 				json!({
-					"pid": PID,
 					"phase": "Reattached",
+					"pid": PID,
 					"sessionId": SessionID.as_str(),
 					"sidecar": SideCar.as_str(),
 				}),

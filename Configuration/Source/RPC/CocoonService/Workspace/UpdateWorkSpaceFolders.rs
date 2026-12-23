@@ -5,11 +5,10 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
@@ -43,8 +42,8 @@
 //! - Does not verify persistence: it delegates to
 //!   `UpdateWorkSpaceFoldersAndNotify`.
 //! - The edit-session identity announcement is skipped when no provider is
-//!   registered for the added folder's scheme, and a reverse failure is
-//!   logged by `WorkspaceProvider` without failing this request.
+//!   registered for the added folder's scheme, and a reverse failure is logged
+//!   by `WorkspaceProvider` without failing this request.
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 

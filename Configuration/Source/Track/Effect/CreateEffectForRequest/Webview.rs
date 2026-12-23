@@ -38,8 +38,8 @@
 //!   (never a synthesized buffer).
 //! - `webview.registerView` / `webview.unregisterView`,
 //!   `$registerWebviewViewProvider` / `$unregisterWebviewViewProvider` and
-//!   `$registerSerializer` call the `Webview::Provider::Trait` defaults, so
-//!   the provider handle and sidecar are stored in `Feature.Webviews` and the
+//!   `$registerSerializer` call the `Webview::Provider::Trait` defaults, so the
+//!   provider handle and sidecar are stored in `Feature.Webviews` and the
 //!   channel is emitted by the provider; `$registerSerializer` also forwards
 //!   the ext-host `options` value (named `options` or positional index 1) as
 //!   the trait's `Options` argument. `$unregisterSerializer` calls
@@ -145,11 +145,13 @@ fn ProviderHandleOf(Parameters:&Value) -> u32 {
 	};
 
 	match Raw {
-		Some(Value::Number(Number)) => Number
-			.as_u64()
-			.filter(|Value| *Value <= u64::from(u32::MAX))
-			.map(|Value| Value as u32)
-			.unwrap_or(0),
+		Some(Value::Number(Number)) => {
+			Number
+				.as_u64()
+				.filter(|Value| *Value <= u64::from(u32::MAX))
+				.map(|Value| Value as u32)
+				.unwrap_or(0)
+		},
 
 		Some(Value::String(Text)) => Text.parse::<u32>().unwrap_or(0),
 
@@ -306,8 +308,11 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterWebviewViewProvider(
 						ViewID,
+
 						ProviderHandle,
+
 						SidecarOf(&Parameters),
+
 						Some(Options)
 					)
 					.await
@@ -331,10 +336,10 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// ---- Custom-editor working-copy effects (Sky -> Mountain -> Cocoon) ----
-		// Sky's custom-editor reviver and its `ICustomEditorModel` call these
-		// through `DispatchFrontendCommand` instead of `cocoon:request` so
-		// Mountain's `CustomEditorProvider` document mirror (phase, handle,
+		// ---- Custom-editor working-copy effects (Sky -> Mountain -> Cocoon)
+		// ---- Sky's custom-editor reviver and its `ICustomEditorModel` call
+		// these through `DispatchFrontendCommand` instead of `cocoon:request`
+		// so Mountain's `CustomEditorProvider` document mirror (phase, handle,
 		// edits, dirty/save state) stays in sync with the ext host.
 		"webview.customEditor.create"
 		| "webview.customEditor.resolve"
@@ -398,16 +403,13 @@ pub fn CreateEffect<R:Runtime>(
 							.get("position")
 							.and_then(Value::as_u64)
 							.unwrap_or(0)
-							.min(u64::from(u32::MAX)) as u32;
+							.min(u64::from(u32::MAX))
+							as u32;
 
 						run_time
 							.Environment
 							.ResolveCustomEditorDetailed(
-								ViewType,
-								Resource,
-								Handle,
-								InitData,
-								Position,
+								ViewType, Resource, Handle, InitData, Position,
 							)
 							.await
 							.map(|_| json!(null))
@@ -416,23 +418,27 @@ pub fn CreateEffect<R:Runtime>(
 							})
 					},
 
-					"webview.customEditor.dispose" => run_time
-						.Environment
-						.DisposeCustomEditorDocument(ViewType, Resource)
-						.await
-						.map(|_| json!(null))
-						.map_err(|Error| {
-							format!("{} failed: {:?}", Method, Error)
-						}),
+					"webview.customEditor.dispose" => {
+						run_time
+							.Environment
+							.DisposeCustomEditorDocument(ViewType, Resource)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
 
-					"webview.customEditor.save" => run_time
-						.Environment
-						.SaveCustomEditorDocument(ViewType, Resource)
-						.await
-						.map(|_| json!(null))
-						.map_err(|Error| {
-							format!("{} failed: {:?}", Method, Error)
-						}),
+					"webview.customEditor.save" => {
+						run_time
+							.Environment
+							.SaveCustomEditorDocument(ViewType, Resource)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
 
 					"webview.customEditor.saveAs" => {
 						let TargetText = TextAt(&Parameters, "target", 2);
@@ -464,7 +470,8 @@ pub fn CreateEffect<R:Runtime>(
 							.get("editId")
 							.and_then(Value::as_u64)
 							.unwrap_or(0)
-							.min(u64::from(u32::MAX)) as u32;
+							.min(u64::from(u32::MAX))
+							as u32;
 
 						let IsDirty = Parameters
 							.get("isDirty")
@@ -488,7 +495,8 @@ pub fn CreateEffect<R:Runtime>(
 							.get("editId")
 							.and_then(Value::as_u64)
 							.unwrap_or(0)
-							.min(u64::from(u32::MAX)) as u32;
+							.min(u64::from(u32::MAX))
+							as u32;
 
 						let IsDirty = Parameters
 							.get("isDirty")
@@ -507,14 +515,16 @@ pub fn CreateEffect<R:Runtime>(
 							})
 					},
 
-					"webview.customEditor.revert" => run_time
-						.Environment
-						.RevertCustomEditor(ViewType, Resource)
-						.await
-						.map(|_| json!(null))
-						.map_err(|Error| {
-							format!("{} failed: {:?}", Method, Error)
-						}),
+					"webview.customEditor.revert" => {
+						run_time
+							.Environment
+							.RevertCustomEditor(ViewType, Resource)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
 
 					"webview.customEditor.disposeEdits" => {
 						let EditIDs = Parameters
@@ -586,9 +596,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Third = At(&Parameters, 2);
 
-				// Legacy `webview.registerCustomEditor` / `webview.unregisterCustomEditor`
-				// notifications also update the provider registry so the
-				// `webview.customEditor.*` effects can validate the view type.
+				// Legacy `webview.registerCustomEditor` /
+				// `webview.unregisterCustomEditor` notifications also update
+				// the provider registry so the `webview.customEditor.*` effects
+				// can validate the view type.
 				if RawSuffix == "registerCustomEditor"
 					|| RawSuffix == "unregisterCustomEditor"
 				{
@@ -599,21 +610,25 @@ pub fn CreateEffect<R:Runtime>(
 							run_time.Environment.Require();
 
 						let Outcome = match RawSuffix {
-							"registerCustomEditor" => provider
-								.RegisterCustomEditorProvider(
-									ViewType.clone(),
-									Parameters
-										.get("options")
-										.cloned()
-										.unwrap_or_else(|| json!({})),
-								)
-								.await,
+							"registerCustomEditor" => {
+								provider
+									.RegisterCustomEditorProvider(
+										ViewType.clone(),
+										Parameters
+											.get("options")
+											.cloned()
+											.unwrap_or_else(|| json!({})),
+									)
+									.await
+							},
 
-							_ => provider
-								.UnregisterCustomEditorProvider(
-									ViewType.clone(),
-								)
-								.await,
+							_ => {
+								provider
+									.UnregisterCustomEditorProvider(
+										ViewType.clone(),
+									)
+									.await
+							},
 						};
 
 						if let Err(Error) = Outcome {
@@ -1346,8 +1361,11 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterWebviewViewProvider(
 						ViewID,
+
 						ProviderHandleOf(&Parameters),
+
 						SidecarOf(&Parameters),
+
 						Some(Options)
 					)
 					.await
@@ -1551,8 +1569,11 @@ pub fn CreateEffect<R:Runtime>(
 				M!(provider
 					.RegisterWebviewPanelSerializer(
 						ViewType,
+
 						ProviderHandleOf(&Parameters),
+
 						SidecarOf(&Parameters),
+
 						Some(Options)
 					)
 					.await
@@ -1625,7 +1646,6 @@ pub fn CreateEffect<R:Runtime>(
 					if let Err(Error) = provider
 						.RegisterCustomEditorProvider(
 							ViewType.clone(),
-
 							Value::Object(Options.clone()),
 						)
 						.await

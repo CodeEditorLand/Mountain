@@ -19,9 +19,11 @@
 //! - Arguments cross as JSON strings, so non-Unicode `OsString` values are
 //!   forwarded lossily (via the caller's `Absolutize` conversion).
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::{SocketAddr, TcpStream};
-use std::time::Duration;
+use std::{
+	io::{BufRead, BufReader, Write},
+	net::{SocketAddr, TcpStream},
+	time::Duration,
+};
 
 use serde_json::json;
 
@@ -53,13 +55,11 @@ pub fn Send(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 		.set_write_timeout(Some(Duration::from_millis(1_000)))
 		.map_err(|_| SendFailure::Busy)?;
 
-	let Payload = json!({ "token": Token, "args": Args });
+	let Payload = json!({ "args": Args, "token": Token });
 
 	let Line = format!("{}\n", Payload);
 
-	Stream
-		.write_all(Line.as_bytes())
-		.map_err(|_| SendFailure::Stale)?;
+	Stream.write_all(Line.as_bytes()).map_err(|_| SendFailure::Stale)?;
 
 	Stream.flush().map_err(|_| SendFailure::Stale)?;
 

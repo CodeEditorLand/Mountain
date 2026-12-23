@@ -4,9 +4,9 @@
 //!
 //! - `GetSCMBranches(State, ProviderIdentifier) -> Result<Value, String>`: runs
 //!   `git branch -a` with
-//!   `--format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%(refname)%09%(symref)`
-//!   via `RunGit` and returns `{ branches: [{ isCurrent, isRemote, name,
-//!   upstream }] }`.
+//!   `--format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%(refname)%09%
+//!   (symref)` via `RunGit` and returns `{ branches: [{ isCurrent, isRemote,
+//!   name, upstream }] }`.
 //! - `MUST` derive `isRemote` from the full refname (`refs/remotes/`), not from
 //!   an `origin/` name heuristic, and skip symbolic refs such as `origin/HEAD`
 //!   whose `%(symref)` field is non-empty.

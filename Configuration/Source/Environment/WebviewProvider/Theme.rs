@@ -8,8 +8,8 @@
 //!   `"light"`, otherwise `"dark"`.
 //! - `Kind(<Environment>) -> String`: reads `workbench.colorTheme` through
 //!   `Configuration::Provider::Trait::GetConfigurationValue` and returns
-//!   `Classify` of the id; a non-string value or a lookup failure falls back
-//!   to `"Default Dark Modern"` (`"dark"`).
+//!   `Classify` of the id; a non-string value or a lookup failure falls back to
+//!   `"Default Dark Modern"` (`"dark"`).
 //! - Refuses a configuration lookup failure by logging a warning and falling
 //!   back to dark (mechanism: `match` on the `Result`).
 //!

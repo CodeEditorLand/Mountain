@@ -22,10 +22,10 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the token array or reply; the decoded
-//!   `{ id, type, data }` sidecar JSON value is returned with
-//!   `_providerHandle` and `_legend` added. Custom token types outside the
-//!   canonical legend fall back to `variable`.
+//! - Does not validate the token array or reply; the decoded `{ id, type, data
+//!   }` sidecar JSON value is returned with `_providerHandle` and `_legend`
+//!   added. Custom token types outside the canonical legend fall back to
+//!   `variable`.
 //! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
@@ -69,14 +69,18 @@ pub(crate) async fn Fn(
 		Some(Handle) => {
 			crate::Environment::LanguageFeatureProvider::Metadata::NormalizeSemanticTokenReply(
 				Environment,
+
 				Some(Handle),
+
 				super::Resolve::Annotate(Handle, Reply),
 			)
 		},
 
 		None => crate::Environment::LanguageFeatureProvider::Metadata::NormalizeSemanticTokenReply(
 			Environment,
+
 			None,
+
 			Reply,
 		),
 	}))

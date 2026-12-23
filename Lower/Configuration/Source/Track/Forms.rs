@@ -171,7 +171,9 @@ pub fn With(Expression:&syn::Expr, Table:&Claims::Table) -> Predicate::Enum {
 /// exact methods only; `Matches` reads every row kind.
 fn ClaimForm(
 	Domain:&str,
+
 	Table:&Claims::Table,
+
 	ExactOnly:bool,
 ) -> Predicate::Enum {
 	let Some(Rows) = Table.get(Domain) else {

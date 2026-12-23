@@ -3,37 +3,36 @@
 //! ## Contract
 //!
 //! - `LanguageModel::Trait` for `MountainEnvironment` over
-//!   `ApplicationState.Feature.MainThread.LanguageModels`:
-//!   `SelectChatModels` reverse-pulls the real model descriptors from every
-//!   registered vendor through
-//!   `ExtHostChatProvider$provideLanguageModelChatInfo(vendor, { silent: true })`
-//!   and filters them by the selector's `vendor`/`id`/`family`;
-//!   `RegisterLanguageModelChatProvider` stores a provider keyed by vendor;
-//!   `RegisterTool` and `RegisterToolDefinition`
+//!   `ApplicationState.Feature.MainThread.LanguageModels`: `SelectChatModels`
+//!   reverse-pulls the real model descriptors from every registered vendor
+//!   through `ExtHostChatProvider$provideLanguageModelChatInfo(vendor, {
+//!   silent: true })` and filters them by the selector's
+//!   `vendor`/`id`/`family`; `RegisterLanguageModelChatProvider` stores a
+//!   provider keyed by vendor; `RegisterTool` and `RegisterToolDefinition`
 //!   store tools keyed by tool name; `GetTools` returns the registered
 //!   `LanguageModelToolInformation` DTOs; `InvokeTool` rejects an unknown tool
 //!   and otherwise records the invocation under a generated call id and
-//!   reverse-calls Cocoon `ExtHostLanguageModelTools$invokeTool` with the
-//!   `{ toolId, callId, parameters }` DTO, returning the ext host's
+//!   reverse-calls Cocoon `ExtHostLanguageModelTools$invokeTool` with the `{
+//!   toolId, callId, parameters }` DTO, returning the ext host's
 //!   `LanguageModelToolResult` DTO; `ComputeEmbeddings` rejects an unknown
 //!   embedding model and otherwise reverse-calls Cocoon
 //!   `ExtHostEmbeddings$provideEmbeddings(handle, inputs, token)` for the
 //!   registered provider handle and returns the real `Vec<Vec<f32>>` vectors;
 //!   when no embeddings provider matches the model it falls back to a
 //!   registered AI embedding-vector provider through
-//!   `ExtHostAiEmbeddingVector$provideAiEmbeddingVector(handle, inputs, token)`;
-//!   `RegisterEmbeddingsProvider` stores the provider keyed by handle and
-//!   announces the new embedding-model set through
+//!   `ExtHostAiEmbeddingVector$provideAiEmbeddingVector(handle, inputs,
+//!   token)`; `RegisterEmbeddingsProvider` stores the provider keyed by handle
+//!   and announces the new embedding-model set through
 //!   `MainThreadLanguageModels::RefreshEmbeddingModelSetForEnvironment`.
 //! - `RegisterLanguageModelProxyProvider`, `RegisterIgnoredFileProvider`,
 //!   `RegisterMcpServerDefinitionProvider` store handle/sidecar registrations;
-//!   `IsFileIgnored` asks each registered ext-host ignored-file provider through
-//!   `ExtHostChatProvider$isFileIgnored(handle, uri, token)` first and falls
-//!   back to matching the URI against the registered ignored-file entries'
-//!   `uris`/`prefixes`/`extensions`/`patterns` (globset) and `ignoreAll` flag.
-//!   `OnDidChangeChatModels` / `OnDidChangeEmbeddingModels` record the
-//!   listener handle in `SubscriptionProvider` (bookkeeping only); the live
-//!   `onDidChangeChatModels` push is
+//!   `IsFileIgnored` asks each registered ext-host ignored-file provider
+//!   through `ExtHostChatProvider$isFileIgnored(handle, uri, token)` first and
+//!   falls back to matching the URI against the registered ignored-file
+//!   entries' `uris`/`prefixes`/`extensions`/`patterns` (globset) and
+//!   `ignoreAll` flag. `OnDidChangeChatModels` / `OnDidChangeEmbeddingModels`
+//!   record the listener handle in `SubscriptionProvider` (bookkeeping only);
+//!   the live `onDidChangeChatModels` push is
 //!   `ExtHostChatProvider$onChatModelsChange` (deduplicated by model-id set in
 //!   `MainThreadLanguageModels::RefreshChatModelSet`), the live
 //!   `onDidChangeEmbeddingModels` push is
@@ -45,8 +44,8 @@
 //!   `MainThreadLanguageModels::selectChatModels` and
 //!   `NotifyAuthenticationAccessChanged` when an internal authentication
 //!   session is created or removed.
-//! - Refuses empty vendor/tool/model/provider ids and unknown tools/models
-//!   with `InvalidArgument` (mechanism: `Result`).
+//! - Refuses empty vendor/tool/model/provider ids and unknown tools/models with
+//!   `InvalidArgument` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -63,10 +62,11 @@
 //!   `SubscriptionProvider` registry (bookkeeping only, no delivery); event
 //!   delivery uses the existing `sky://` channels and extension-host proxies.
 //! - `ComputeEmbeddings`/`InvokeTool`/`IsFileIgnored` are the callers of the
-//!   `ExtHostEmbeddings$provideEmbeddings`, `ExtHostLanguageModelTools$invokeTool`
-//!   and `ExtHostChatProvider$isFileIgnored` routes; the AI embedding-vector
-//!   route (`ExtHostAiEmbeddingVector$provideAiEmbeddingVector`) is called as
-//!   the `ComputeEmbeddings`/`computeEmbeddings` fallback for a registered AI
+//!   `ExtHostEmbeddings$provideEmbeddings`,
+//!   `ExtHostLanguageModelTools$invokeTool` and
+//!   `ExtHostChatProvider$isFileIgnored` routes; the AI embedding-vector route
+//!   (`ExtHostAiEmbeddingVector$provideAiEmbeddingVector`) is called as the
+//!   `ComputeEmbeddings`/`computeEmbeddings` fallback for a registered AI
 //!   embedding-vector provider, and `provideTokenLength` is called by the
 //!   `countTokens` effect in `MainThreadLanguageModels`.
 //! - `ExtHostAiSettingsSearch$startSearch` is sent by the
@@ -75,23 +75,23 @@
 //!   streams results back through `handleSearchResult`. Sky's `InstallSearch`
 //!   bridge registers one workbench settings-search provider and dispatches
 //!   `startAiSettingsSearch` through `DispatchFrontendCommand` when the
-//!   workbench settings editor searches; it forwards the workbench
-//!   cancellation token as a second `startAiSettingsSearch` dispatch with
-//!   `{ cancel: true, searchId }`, which `StartAiSettingsSearch` links to the
-//!   in-flight `$startSearch` request through Vine's cancellable send.
+//!   workbench settings editor searches; it forwards the workbench cancellation
+//!   token as a second `startAiSettingsSearch` dispatch with `{ cancel: true,
+//!   searchId }`, which `StartAiSettingsSearch` links to the in-flight
+//!   `$startSearch` request through Vine's cancellable send.
 //! - The bare `unregisterProvider` pruning path in
 //!   `RPC/CocoonService/GenericRequest/FileSystem/UnregisterProvider.rs`
 //!   removes `EmbeddingProviders` entries without sending
 //!   `$acceptEmbeddingModels`; the ext-host disposal path calls the dedicated
 //!   `unregisterEmbeddingProvider` effect, which does notify.
 
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use url::Url;
-use uuid::Uuid;
-
 use std::sync::Arc;
 
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+use uuid::Uuid;
 use Common::{
 	Error::Common as Error_Common,
 	LanguageModel,
@@ -99,8 +99,10 @@ use Common::{
 };
 
 use super::MountainEnvironment::MountainEnvironment;
-use crate::ApplicationState::State::FeatureState::MainThreadFeatures::LanguageModelState;
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
+use crate::{
+	ApplicationState::State::FeatureState::MainThreadFeatures::LanguageModelState,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+};
 
 /// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
 fn RuntimeOf(
@@ -142,8 +144,10 @@ async fn ReverseRequest(
 		Timeout,
 	)
 	.await
-	.map_err(|Error| Error_Common::Enum::IPCError {
-		Description:format!("{} failed: {:?}", Method, Error),
+	.map_err(|Error| {
+		Error_Common::Enum::IPCError {
+			Description:format!("{} failed: {:?}", Method, Error),
+		}
 	})
 }
 
@@ -220,11 +224,7 @@ fn StringEntries(Entry:&Value, Field:&str) -> Vec<String> {
 		.get(Field)
 		.and_then(Value::as_array)
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default()
 }
@@ -236,11 +236,7 @@ pub(crate) fn IsUriIgnored(State:&LanguageModelState, URI:&Url) -> bool {
 	let Path = URI.path();
 
 	for Entry in State.FileIgnoreProviders.Values() {
-		if Entry
-			.get("ignoreAll")
-			.and_then(Value::as_bool)
-			.unwrap_or(false)
-		{
+		if Entry.get("ignoreAll").and_then(Value::as_bool).unwrap_or(false) {
 			return true;
 		}
 
@@ -254,7 +250,9 @@ pub(crate) fn IsUriIgnored(State:&LanguageModelState, URI:&Url) -> bool {
 
 		for Field in ["prefixes", "paths"] {
 			for Candidate in StringEntries(&Entry, Field) {
-				if UriText.starts_with(&Candidate) || Path.starts_with(&Candidate) {
+				if UriText.starts_with(&Candidate)
+					|| Path.starts_with(&Candidate)
+				{
 					return true;
 				}
 			}
@@ -274,7 +272,9 @@ pub(crate) fn IsUriIgnored(State:&LanguageModelState, URI:&Url) -> bool {
 			.collect();
 
 		for Pattern in Patterns {
-			if PatternMatches(&Pattern, Path) || PatternMatches(&Pattern, UriText) {
+			if PatternMatches(&Pattern, Path)
+				|| PatternMatches(&Pattern, UriText)
+			{
 				return true;
 			}
 		}
@@ -285,11 +285,7 @@ pub(crate) fn IsUriIgnored(State:&LanguageModelState, URI:&Url) -> bool {
 
 /// Extracts a vendor/id/family selector value.
 fn SelectorText(Selector:&Value, Key:&str) -> String {
-	Selector
-		.get(Key)
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string()
+	Selector.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 #[async_trait]
@@ -356,15 +352,11 @@ impl LanguageModel::Trait for MountainEnvironment {
 			};
 
 			for Model in Items {
-				let Metadata = Model
-					.get("metadata")
-					.cloned()
-					.unwrap_or(Value::Null);
+				let Metadata =
+					Model.get("metadata").cloned().unwrap_or(Value::Null);
 
-				let ModelIDText = Metadata
-					.get("id")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let ModelIDText =
+					Metadata.get("id").and_then(Value::as_str).unwrap_or("");
 
 				let ModelFamily = Metadata
 					.get("family")
@@ -414,10 +406,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
 
-		let mut Entry = State
-			.Providers
-			.Get(&Vendor)
-			.unwrap_or_else(|| json!({}));
+		let mut Entry =
+			State.Providers.Get(&Vendor).unwrap_or_else(|| json!({}));
 
 		if let Some(Object) = Entry.as_object_mut() {
 			Object.insert("handle".to_string(), json!(ProviderHandle));
@@ -521,15 +511,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 		match Answer {
 			Ok(Result) => {
 				State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-					Invocation.insert(
-						"status".to_string(),
-						json!("completed"),
-					);
+					Invocation.insert("status".to_string(), json!("completed"));
 
-					Invocation.insert(
-						"finishedAt".to_string(),
-						json!(NowMillis()),
-					);
+					Invocation
+						.insert("finishedAt".to_string(), json!(NowMillis()));
 				});
 
 				Ok(Result)
@@ -542,15 +527,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 						json!(format!("{:?}", Error)),
 					);
 
-					Invocation.insert(
-						"status".to_string(),
-						json!("failed"),
-					);
+					Invocation.insert("status".to_string(), json!("failed"));
 
-					Invocation.insert(
-						"finishedAt".to_string(),
-						json!(NowMillis()),
-					);
+					Invocation
+						.insert("finishedAt".to_string(), json!(NowMillis()));
 				});
 
 				Err(Error)
@@ -618,8 +598,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 					State.Embeddings.Insert(
 						ModelID.clone(),
 						json!({
-							"count": Vectors.len(),
 							"computedAt": NowMillis(),
+							"count": Vectors.len(),
 							"route": "aiEmbeddingVector",
 						}),
 					);
@@ -651,7 +631,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		State.Embeddings.Insert(
 			ModelID,
-			json!({ "count": Count, "computedAt": NowMillis() }),
+			json!({ "computedAt": NowMillis(), "count": Count }),
 		);
 
 		Ok(Vectors)
@@ -679,10 +659,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		let Key = ProviderHandle.to_string();
 
-		let mut Entry = State
-			.EmbeddingProviders
-			.Get(&Key)
-			.unwrap_or_else(|| json!({}));
+		let mut Entry =
+			State.EmbeddingProviders.Get(&Key).unwrap_or_else(|| json!({}));
 
 		if let Some(Object) = Entry.as_object_mut() {
 			Object.insert("handle".to_string(), json!(ProviderHandle));
@@ -774,10 +752,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		let Key = ProviderHandle.to_string();
 
-		let mut Entry = State
-			.FileIgnoreProviders
-			.Get(&Key)
-			.unwrap_or_else(|| json!({}));
+		let mut Entry =
+			State.FileIgnoreProviders.Get(&Key).unwrap_or_else(|| json!({}));
 
 		if let Some(Object) = Entry.as_object_mut() {
 			Object.insert("handle".to_string(), json!(ProviderHandle));
@@ -786,13 +762,9 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.insert("sidecar".to_string(), json!(SideCarIdentifier));
 
-			Object
-				.entry("patterns".to_string())
-				.or_insert_with(|| json!([]));
+			Object.entry("patterns".to_string()).or_insert_with(|| json!([]));
 
-			Object
-				.entry("uris".to_string())
-				.or_insert_with(|| json!([]));
+			Object.entry("uris".to_string()).or_insert_with(|| json!([]));
 		}
 
 		State.FileIgnoreProviders.Insert(Key, Entry);
@@ -844,7 +816,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 	/// Returns every registered tool's information.
 	async fn GetTools(
 		&self,
-	) -> Result<Vec<DTO::LanguageModelToolInformation>, Error_Common::Enum> {
+	) -> Result<Vec<DTO::LanguageModelToolInformation>, Error_Common::Enum>
+	{
 		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
 
 		let mut Tools = Vec::new();
@@ -902,11 +875,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 	/// Reports whether `URI` is ignored by the registered ignored-file
 	/// providers.
-	async fn IsFileIgnored(
-		&self,
-
-		URI:Url,
-	) -> Result<bool, Error_Common::Enum> {
+	async fn IsFileIgnored(&self, URI:Url) -> Result<bool, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
 
 		let UriValue = json!({ "external": URI.as_str() });
@@ -947,6 +916,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"lm.onDidChangeChatModels",
+
 			ListenerHandle,
 		);
 
@@ -967,6 +937,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"lm.onDidChangeEmbeddingModels",
+
 			ListenerHandle,
 		);
 

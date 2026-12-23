@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: marks the stored `channel` (falling back to
-//!   `name`, then `handle`) hidden and emits `sky://output/hide` to `main`
-//!   with `{ channel }`.
-//! - `MUST` set visibility before emitting (mechanism: sequential `update`
-//!   then `emit_to`).
+//!   `name`, then `handle`) hidden and emits `sky://output/hide` to `main` with
+//!   `{ channel }`.
+//! - `MUST` set visibility before emitting (mechanism: sequential `update` then
+//!   `emit_to`).
 //! - A missing `channel` defaults to `""` and the event still fires (mechanism:
 //!   `Or`).
 //!
@@ -27,8 +27,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Channel = match Channel.is_empty() {
 		true => {
-			let Named =
-				M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
 
 			match Named.is_empty() {
 				true => {

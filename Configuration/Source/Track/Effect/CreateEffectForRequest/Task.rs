@@ -18,8 +18,8 @@
 //!   returned as an explicit error instead of silently becoming `[]`.
 //! - `Task.Execute` sends a non-locally-spawnable task with its run id and the
 //!   stored provider list to `ExtHostTaskService$executeTask` (30000 ms), which
-//!   emits the ext-host start lifecycle; the execution is recorded as
-//!   `running` in `ApplicationState.Feature.Tasks` with its stable task id.
+//!   emits the ext-host start lifecycle; the execution is recorded as `running`
+//!   in `ApplicationState.Feature.Tasks` with its stable task id.
 //! - `Task.Terminate`/`terminate_task` sends a non-local execution to
 //!   `ExtHostTaskService$terminateTask` (5000 ms), which emits the ext-host end
 //!   lifecycle; the execution state becomes `ended`.
@@ -48,8 +48,8 @@
 //!   `$onDidEndTaskProcess`; a task with no matchers sends neither.
 //! - `Task.Execute` MUST fall back to the Cocoon proxy when the payload is not
 //!   a locally spawnable task (extension-provided, custom execution or no
-//!   command); Cocoon resolves the provider from the payload list or its
-//!   Relay capture and refuses a type with no provider. A handle DTO is first
+//!   command); Cocoon resolves the provider from the payload list or its Relay
+//!   capture and refuses a type with no provider. A handle DTO is first
 //!   resolved through the stored `TaskDefinitions` entry.
 //! - `Task.Terminate`/`terminate_task` MUST kill a locally spawned process by
 //!   pid (and answer `{ id, terminated: true }`) and fall back to the Cocoon
@@ -77,8 +77,8 @@
 //!   `$onDidStartTaskProcess`, `$OnDidEndTask`).
 //! - Extension/custom tasks started through the reverse `executeTask` route
 //!   pass terminal id `0`; the route does not await their completion, which
-//!   arrives later through `customExecutionComplete` or the provider's own
-//!   end notification. Its process-started event carries the payload's
+//!   arrives later through `customExecutionComplete` or the provider's own end
+//!   notification. Its process-started event carries the payload's
 //!   `processId`/`pid` or `0` when no OS pid is available.
 //! - A task whose type has no registered provider and no local command is
 //!   refused with an explicit error; no local shell spawn is attempted.
@@ -271,11 +271,7 @@ fn CanonicalJSON(Value:&Value) -> String {
 		Value::Array(Items) => {
 			format!(
 				"[{}]",
-				Items
-					.iter()
-					.map(CanonicalJSON)
-					.collect::<Vec<_>>()
-					.join(",")
+				Items.iter().map(CanonicalJSON).collect::<Vec<_>>().join(",")
 			)
 		},
 
@@ -298,10 +294,8 @@ fn TaskSignature(Task:&Value) -> String {
 
 /// Reads the task type from a task or handle DTO.
 fn TaskTypeName(Task:&Value) -> String {
-	let Inner = Task
-		.get("task")
-		.filter(|Inner| Inner.is_object())
-		.unwrap_or(Task);
+	let Inner =
+		Task.get("task").filter(|Inner| Inner.is_object()).unwrap_or(Task);
 
 	let Type = Inner
 		.get("definition")
@@ -329,10 +323,8 @@ fn ResolveTaskDTO(
 		Task = Inner.clone();
 	}
 
-	let HasDefinition = Task
-		.get("definition")
-		.filter(|Inner| Inner.is_object())
-		.is_some();
+	let HasDefinition =
+		Task.get("definition").filter(|Inner| Inner.is_object()).is_some();
 
 	let HasExecution = Task.get("execution").is_some()
 		|| Task.get("command").is_some()
@@ -418,10 +410,7 @@ fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
 	// Accept `{ task: {...} }` and a bare task DTO. A bare DTO may carry both
 	// `definition` and `execution`; keeping `Raw` as the task is what lets the
 	// execution block be read (the previous `definition` fallback dropped it).
-	let Task = Raw
-		.get("task")
-		.filter(|Inner| Inner.is_object())
-		.unwrap_or(Raw);
+	let Task = Raw.get("task").filter(|Inner| Inner.is_object()).unwrap_or(Raw);
 
 	let Execution = Task.get("execution").filter(|Inner| Inner.is_object());
 
@@ -879,10 +868,11 @@ async fn SpawnLocalTask(
 			let _ = Map.remove(&TaskID);
 		}
 
-		MonitorEnvironment.ApplicationState.Feature.Tasks.Finish(
-			TaskID,
-			Some(i64::from(ExitCode)),
-		);
+		MonitorEnvironment
+			.ApplicationState
+			.Feature
+			.Tasks
+			.Finish(TaskID, Some(i64::from(ExitCode)));
 
 		let _ = MonitorHandle.emit(
 			"sky://task/completed",
@@ -955,12 +945,8 @@ pub async fn FetchTasks(
 
 	Filter:Value,
 ) -> Result<Vec<Value>, String> {
-	let Providers = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Tasks
-		.Providers();
+	let Providers =
+		RunTime.Environment.ApplicationState.Feature.Tasks.Providers();
 
 	match ProxyCocoon(
 		RunTime,
@@ -975,11 +961,12 @@ pub async fn FetchTasks(
 			let RawTasks = match Reply {
 				Value::Array(Items) => Items,
 
-				Value::Object(Map) => Map
-					.get("tasks")
-					.and_then(Value::as_array)
-					.cloned()
-					.unwrap_or_default(),
+				Value::Object(Map) => {
+					Map.get("tasks")
+						.and_then(Value::as_array)
+						.cloned()
+						.unwrap_or_default()
+				},
 
 				_ => Vec::new(),
 			};
@@ -1050,12 +1037,8 @@ pub async fn ExecuteTask(
 		}
 	}
 
-	let Providers = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Tasks
-		.Providers();
+	let Providers =
+		RunTime.Environment.ApplicationState.Feature.Tasks.Providers();
 
 	let TaskName = TaskValue
 		.get("name")
@@ -1067,6 +1050,7 @@ pub async fn ExecuteTask(
 
 	let Payload = json!([
 		TaskValue.clone(),
+
 		{
 			"name": TaskName.clone(),
 			"providers": Providers,
@@ -1163,26 +1147,25 @@ pub async fn TerminateTask(
 		}
 	}
 
-	let Providers = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Tasks
-		.Providers();
+	let Providers =
+		RunTime.Environment.ApplicationState.Feature.Tasks.Providers();
 
 	let TaskID = ExecutionID(&Execution);
 
 	let TargetValue = match TaskID {
-		Some(ID) => json!({
-			"id": TaskEventID(ID),
-			"task": Execution.clone(),
-		}),
+		Some(ID) => {
+			json!({
+				"id": TaskEventID(ID),
+				"task": Execution.clone(),
+			})
+		},
 
 		None => Execution.clone(),
 	};
 
 	let Payload = json!([
 		TargetValue,
+
 		{
 			"providers": Providers,
 			"startId": TaskID.map(TaskEventID),
@@ -1282,23 +1265,19 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let TaskDTO = ValAt(&Parameters, 0);
 
-				let State = &run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.Tasks;
+				let State =
+					&run_time.Environment.ApplicationState.Feature.Tasks;
 
 				let Signature = TaskSignature(&TaskDTO);
 
-				let ID = State.TaskIDForSignature(&Signature).unwrap_or_else(
-					|| {
+				let ID =
+					State.TaskIDForSignature(&Signature).unwrap_or_else(|| {
 						let ID = State.NextID();
 
 						State.RememberTaskSignature(Signature.clone(), ID);
 
 						ID
-					},
-				);
+					});
 
 				Ok(json!(TaskEventID(ID)))
 			})
@@ -1308,7 +1287,12 @@ pub fn CreateEffect<R:Runtime>(
 		// the custom-execution result and report completion to Sky.
 		"customExecutionComplete" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let RawID = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
@@ -1317,28 +1301,29 @@ pub fn CreateEffect<R:Runtime>(
 
 					Value::Number(Number) => Number.to_string(),
 
-					Value::Object(Map) => Map
-						.get("_id")
-						.or_else(|| Map.get("id"))
-						.or_else(|| Map.get("taskId"))
-						.map(|Inner| match Inner {
-							Value::String(Text) => Text.clone(),
+					Value::Object(Map) => {
+						Map.get("_id")
+							.or_else(|| Map.get("id"))
+							.or_else(|| Map.get("taskId"))
+							.map(|Inner| {
+								match Inner {
+									Value::String(Text) => Text.clone(),
 
-							Value::Number(Number) => Number.to_string(),
+									Value::Number(Number) => Number.to_string(),
 
-							_ => String::new(),
-						})
-						.unwrap_or_default(),
+									_ => String::new(),
+								}
+							})
+							.unwrap_or_default()
+					},
 
 					_ => String::new(),
 				};
 
 				let Result = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let ExitCode = Result
-					.get("exitCode")
-					.and_then(Value::as_i64)
-					.unwrap_or(0);
+				let ExitCode =
+					Result.get("exitCode").and_then(Value::as_i64).unwrap_or(0);
 
 				let TaskID = ExecutionID(&RawID);
 
@@ -1370,9 +1355,8 @@ pub fn CreateEffect<R:Runtime>(
 							.Finish(TaskID, Some(ExitCode));
 					}
 
-					let EventID = TaskID
-						.map(TaskEventID)
-						.unwrap_or_else(|| ID.clone());
+					let EventID =
+						TaskID.map(TaskEventID).unwrap_or_else(|| ID.clone());
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://task/completed",
@@ -1389,7 +1373,8 @@ pub fn CreateEffect<R:Runtime>(
 						let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
 							run_time.Environment.Require();
 
-						let Prefix = Target::Enum::ExtHostTaskService.GetTargetPrefix();
+						let Prefix =
+							Target::Enum::ExtHostTaskService.GetTargetPrefix();
 
 						let _ = IPCProvider
 							.SendNotificationToSideCar(
@@ -1421,10 +1406,8 @@ pub fn CreateEffect<R:Runtime>(
 		// shape extHost expects (`{ id, task }`) or null when unknown.
 		"getTaskExecution" => {
 			effect!(run_time, {
-				Ok(
-					GetTaskExecution(&run_time, ValAt(&Parameters, 0))
-						.unwrap_or(Value::Null),
-				)
+				Ok(GetTaskExecution(&run_time, ValAt(&Parameters, 0))
+					.unwrap_or(Value::Null))
 			})
 		},
 
@@ -1432,7 +1415,12 @@ pub fn CreateEffect<R:Runtime>(
 		// process): record which execution kinds the extension host supports.
 		"registerSupportedExecutions" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.TaskSupportedExecutions.Insert(
 					"flags".to_string(),
@@ -1451,7 +1439,12 @@ pub fn CreateEffect<R:Runtime>(
 		// system description keyed by its scheme.
 		"registerTaskSystem" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Key = StringAt(&Parameters, 0);
 

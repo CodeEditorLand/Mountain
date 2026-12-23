@@ -6,8 +6,8 @@
 //!   Error_Common::Enum>`: finds the matching `Color` provider and invokes the
 //!   exact `ExtHostLanguageFeaturesShape` method `$provideColorPresentations`
 //!   through `Forward::Request_Method` with `[handle, tagged URI, colorInfo]`;
-//!   the color information's `range` is normalised through `Wire::ColorInfo`
-//!   so a zero-based `{start, end}` range reaches the extHost as the flat
+//!   the color information's `range` is normalised through `Wire::ColorInfo` so
+//!   a zero-based `{start, end}` range reaches the extHost as the flat
 //!   one-based `IRange` shape.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).

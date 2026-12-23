@@ -12,25 +12,24 @@
 //!   sidecar; `StopDebugging` clears or promotes the focused session and fans
 //!   the same notification when the focused session changed.
 //! - Defaults are backed by state/registries: `GetDebugSessions` and
-//!   `GetActiveDebugSession` read `Feature.Debug` sessions plus the
-//!   MainThread name/configuration metadata; `GetActiveStackItem` reads the
-//!   focused DAP stack item; `GetActiveDebugConsole` reads the per-session
-//!   console buffer for the focused session (falling back to the global
-//!   `""` console when no session is focused);
-//!   `GetBreakpoints`/`AddBreakpoints`/`RemoveBreakpoints` read and mutate
-//!   `Feature.Debug.Breakpoints`, emit `sky://debug/breakpointsChanged` and
-//!   send `$onDidChangeBreakpoints` to Cocoon; both deltas carry normalized
-//!   breakpoint records (preserved `id`, `type`/`kind`, `uri`, 0-based
-//!   `line`/`character` and 1-based `lineNumber`/`column` for source
-//!   breakpoints, function/data identifying fields for the other kinds), and
-//!   `RemoveBreakpoints` emits the stored record for each removed id (or
-//!   `{ id }` when the id was not stored) instead of bare id strings;
-//!   `RegisterDebugAdapterTrackerFactory` stores in
+//!   `GetActiveDebugSession` read `Feature.Debug` sessions plus the MainThread
+//!   name/configuration metadata; `GetActiveStackItem` reads the focused DAP
+//!   stack item; `GetActiveDebugConsole` reads the per-session console buffer
+//!   for the focused session (falling back to the global `""` console when no
+//!   session is focused); `GetBreakpoints`/`AddBreakpoints`/`RemoveBreakpoints`
+//!   read and mutate `Feature.Debug.Breakpoints`, emit
+//!   `sky://debug/breakpointsChanged` and send `$onDidChangeBreakpoints` to
+//!   Cocoon; both deltas carry normalized breakpoint records (preserved `id`,
+//!   `type`/`kind`, `uri`, 0-based `line`/`character` and 1-based
+//!   `lineNumber`/`column` for source breakpoints, function/data identifying
+//!   fields for the other kinds), and `RemoveBreakpoints` emits the stored
+//!   record for each removed id (or `{ id }` when the id was not stored)
+//!   instead of bare id strings; `RegisterDebugAdapterTrackerFactory` stores in
 //!   `MainThread.Services.DebugTrackerFactories` and the two visualization
 //!   registrations store in `DebugVisualizers`/`DebugVisualizerTrees`;
 //!   `Evaluate` sends a DAP `evaluate` command through `SendCommand` only when
-//!   the named session (or its inline adapter handle) exists;
-//!   `FetchDebugTasks` returns the stored task definitions;
+//!   the named session (or its inline adapter handle) exists; `FetchDebugTasks`
+//!   returns the stored task definitions;
 //!   `ResolveDebugConfiguration`/`ProvideDebugConfigurations` reverse-call
 //!   `ExtHostDebugService.$resolveDebugConfiguration`/
 //!   `$provideDebugConfigurations` for every provider registered for the debug
@@ -43,23 +42,23 @@
 //!
 //! - Active-session, stack-item, console-buffer and configuration caches are
 //!   process-local and are not persisted across restarts.
-//! - `ResolveDebugConfiguration` returns the input configuration unchanged
-//!   when no provider or no resolve method is registered, and `None` when the
+//! - `ResolveDebugConfiguration` returns the input configuration unchanged when
+//!   no provider or no resolve method is registered, and `None` when the
 //!   provider returns null; `ProvideDebugConfigurations` returns cached
 //!   configurations or an empty list when no provider is registered.
-//! - `Evaluate` refuses an unknown session id; a known session without a
-//!   live stdin pipe or inline adapter handle still falls through
-//!   `SendCommand`'s legacy reverse-RPC path. On the stdio and inline-adapter
-//!   paths `SendCommand` now registers a pending request by DAP `seq` and
-//!   awaits the correlated `response` (resolved from the adapter reader tasks
-//!   and `ObserveDapMessage`) for up to 15 s, returning the real DAP response;
-//!   only a timeout or an unreadable adapter returns the transport ack.
+//! - `Evaluate` refuses an unknown session id; a known session without a live
+//!   stdin pipe or inline adapter handle still falls through `SendCommand`'s
+//!   legacy reverse-RPC path. On the stdio and inline-adapter paths
+//!   `SendCommand` now registers a pending request by DAP `seq` and awaits the
+//!   correlated `response` (resolved from the adapter reader tasks and
+//!   `ObserveDapMessage`) for up to 15 s, returning the real DAP response; only
+//!   a timeout or an unreadable adapter returns the transport ack.
 //! - Spawned/connected adapter reader tasks resolve pending DAP requests and,
 //!   when the adapter stream ends, unregister the session, emit
 //!   `sky://debug/sessionEnd` and notify the owning sidecar
 //!   `$acceptDebugSessionTerminated` (`HandleAdapterExit`).
-//! - Stack-item and console state are observed from messages routed through
-//!   the `debug.dap-response`/`acceptDAMessage`/`acceptDAError`/`acceptDAExit`
+//! - Stack-item and console state are observed from messages routed through the
+//!   `debug.dap-response`/`acceptDAMessage`/`acceptDAError`/`acceptDAExit`
 //!   effects and through `ObserveDapMessage`; the spawned/connected adapter
 //!   readers also route every parsed DAP message through `ObserveDapMessage`
 //!   before the next frame, so they share the same stack-item, console and
@@ -72,13 +71,13 @@
 //! - `MainThread.Services.DebugTrackerFactories` is bookkeeping only: Mountain
 //!   records each `RegisterDebugAdapterTrackerFactory` registration there but
 //!   never reads the registry. The compiled extension host keeps its own
-//!   tracker-factory list (`ExtHostDebugService._trackerFactories`) and
-//!   creates trackers only inside `$startDASession` for inline
-//!   `implementation` adapters, which `StartDebugging` already calls for that
-//!   descriptor type. Adapters Mountain spawns or connects itself
-//!   (`executable`, `server`, `pipeServer`) do not receive tracker callbacks;
-//!   this matches vanilla VS Code, where extension trackers attach to the
-//!   extension-host `ExtensionHostDebugAdapter` only.
+//!   tracker-factory list (`ExtHostDebugService._trackerFactories`) and creates
+//!   trackers only inside `$startDASession` for inline `implementation`
+//!   adapters, which `StartDebugging` already calls for that descriptor type.
+//!   Adapters Mountain spawns or connects itself (`executable`, `server`,
+//!   `pipeServer`) do not receive tracker callbacks; this matches vanilla VS
+//!   Code, where extension trackers attach to the extension-host
+//!   `ExtensionHostDebugAdapter` only.
 //! - The `OnDid*` overrides record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; debug events fan out out-of-band through Cocoon
@@ -128,14 +127,13 @@ use url::Url;
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	ApplicationState::State::ApplicationState::ApplicationState,
-	ApplicationState::State::FeatureState::Debug::{
-		BreakpointEntry,
-		DebugSessionEntry,
+	ApplicationState::State::{
+		ApplicationState::ApplicationState,
+		FeatureState::Debug::{BreakpointEntry, DebugSessionEntry},
 	},
 	IPC::WindServiceHandlers::Debug::BreakpointEntries,
+	dev_log,
 };
-use crate::dev_log;
 
 #[async_trait]
 impl Debug::Trait for MountainEnvironment {
@@ -189,7 +187,11 @@ impl Debug::Trait for MountainEnvironment {
 			StartDebugging::Fn(self, FolderURI.clone(), Configuration.clone())
 				.await?;
 
-		self.RecordStartedSession(&SessionID, FolderURI.as_ref(), &Configuration);
+		self.RecordStartedSession(
+			&SessionID,
+			FolderURI.as_ref(),
+			&Configuration,
+		);
 
 		if let Some(SessionDto) = SessionDtoOf(self, &SessionID) {
 			FanOutActiveDebugSession(self, Some(SessionDto), None).await;
@@ -293,12 +295,7 @@ impl Debug::Trait for MountainEnvironment {
 			Left.get("id")
 				.and_then(Value::as_str)
 				.unwrap_or("")
-				.cmp(
-					Right
-						.get("id")
-						.and_then(Value::as_str)
-						.unwrap_or(""),
-				)
+				.cmp(Right.get("id").and_then(Value::as_str).unwrap_or(""))
 		});
 
 		Ok(Sessions)
@@ -348,17 +345,21 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let mut IDs:Vec<String> = Breakpoints
 			.iter()
-			.filter_map(|Each| match Each {
-				Value::String(Text) => Some(Text.clone()),
+			.filter_map(|Each| {
+				match Each {
+					Value::String(Text) => Some(Text.clone()),
 
-				Value::Object(Object) => Object
-					.get("id")
-					.or_else(|| Object.get("breakpointId"))
-					.or_else(|| Object.get("Id"))
-					.and_then(Value::as_str)
-					.map(str::to_string),
+					Value::Object(Object) => {
+						Object
+							.get("id")
+							.or_else(|| Object.get("breakpointId"))
+							.or_else(|| Object.get("Id"))
+							.and_then(Value::as_str)
+							.map(str::to_string)
+					},
 
-				_ => None,
+					_ => None,
+				}
 			})
 			.filter(|ID| !ID.is_empty())
 			.collect();
@@ -514,8 +515,7 @@ impl Debug::Trait for MountainEnvironment {
 			Arguments["context"] = json!(Context);
 		}
 
-		self.SendCommand(SessionID, "evaluate".to_string(), Arguments)
-			.await
+		self.SendCommand(SessionID, "evaluate".to_string(), Arguments).await
 	}
 
 	/// Returns the stored task definitions as debug tasks.
@@ -555,7 +555,11 @@ impl Debug::Trait for MountainEnvironment {
 			if let Some((ID, Session)) = Sessions.iter().next() {
 				State.SetActiveDebugSession(Some(ID.clone()));
 
-				return Ok(Some(SessionValue(self, Session, Some(ID.as_str()))));
+				return Ok(Some(SessionValue(
+					self,
+					Session,
+					Some(ID.as_str()),
+				)));
 			}
 		}
 
@@ -564,16 +568,16 @@ impl Debug::Trait for MountainEnvironment {
 
 	/// Returns the focused debug stack item, or `None` when no stack frame or
 	/// thread is focused.
-	async fn GetActiveStackItem(&self) -> Result<Option<Value>, Error_Common::Enum> {
+	async fn GetActiveStackItem(
+		&self,
+	) -> Result<Option<Value>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.Debug;
 
 		let Some(Item) = State.GetActiveStackItem() else {
 			return Ok(None);
 		};
 
-		if let Some(SessionID) =
-			Item.get("sessionId").and_then(Value::as_str)
-		{
+		if let Some(SessionID) = Item.get("sessionId").and_then(Value::as_str) {
 			if State.GetDebugSession(SessionID).is_none() {
 				State.SetActiveStackItem(None);
 
@@ -680,7 +684,10 @@ impl Debug::Trait for MountainEnvironment {
 			},
 
 			None => {
-				State.SetResolvedConfiguration(&DebugType, Configuration.clone());
+				State.SetResolvedConfiguration(
+					&DebugType,
+					Configuration.clone(),
+				);
 
 				Ok(Some(Configuration))
 			},
@@ -769,6 +776,7 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"debug.onDidChangeBreakpoints",
+
 			ListenerHandle,
 		);
 
@@ -783,6 +791,7 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"debug.onDidStartDebugSession",
+
 			ListenerHandle,
 		);
 
@@ -797,6 +806,7 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"debug.onDidTerminateDebugSession",
+
 			ListenerHandle,
 		);
 
@@ -811,6 +821,7 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"debug.onDidChangeActiveDebugSession",
+
 			ListenerHandle,
 		);
 
@@ -825,6 +836,7 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"debug.onDidReceiveDebugSessionCustomEvent",
+
 			ListenerHandle,
 		);
 
@@ -878,10 +890,8 @@ pub(crate) async fn HandleAdapterExit(
 		return;
 	};
 
-	let _ = Handle.emit(
-		"sky://debug/sessionEnd",
-		json!({ "sessionId": SessionID }),
-	);
+	let _ = Handle
+		.emit("sky://debug/sessionEnd", json!({ "sessionId": SessionID }));
 
 	if let Err(Error) = IPCProvider
 		.SendNotificationToSideCar(
@@ -1061,9 +1071,9 @@ fn BreakpointDeltaRecord(Entry:&BreakpointEntry, Raw:&Value) -> Value {
 				.and_then(Value::as_u64),
 			Entry.line,
 		) {
-			(Some(Zero), _, _, _) => Some((Zero, Zero + 1)),
+			(Some(Zero), ..) => Some((Zero, Zero + 1)),
 
-			(_, Some(One), _, _) => Some((One.saturating_sub(1), One)),
+			(_, Some(One), ..) => Some((One.saturating_sub(1), One)),
 
 			(_, _, Some(Zero), _) => Some((Zero, Zero + 1)),
 
@@ -1086,9 +1096,9 @@ fn BreakpointDeltaRecord(Entry:&BreakpointEntry, Raw:&Value) -> Value {
 				.and_then(Value::as_u64),
 			Entry.column,
 		) {
-			(Some(Zero), _, _, _) => Some((Zero, Zero + 1)),
+			(Some(Zero), ..) => Some((Zero, Zero + 1)),
 
-			(_, Some(One), _, _) => Some((One.saturating_sub(1), One)),
+			(_, Some(One), ..) => Some((One.saturating_sub(1), One)),
 
 			(_, _, Some(Zero), _) => Some((Zero, Zero + 1)),
 
@@ -1158,11 +1168,7 @@ pub(crate) async fn FanOutActiveDebugSession(
 		.as_ref()
 		.and_then(|Dto| Dto.get("id").and_then(Value::as_str))
 		.and_then(|ID| {
-			Environment
-				.ApplicationState
-				.Feature
-				.Debug
-				.GetDebugSession(ID)
+			Environment.ApplicationState.Feature.Debug.GetDebugSession(ID)
 		})
 		.map(|Session| Session.SideCarIdentifier)
 		.or(TargetSideCarHint)
@@ -1193,10 +1199,22 @@ fn IsStandardDapEvent(EventName:&str) -> bool {
 	matches!(
 		EventName,
 		"initialized"
-			| "loadedSource" | "capabilities" | "stopped" | "continued"
-			| "thread" | "output" | "breakpoint" | "terminated" | "exited"
-			| "progressStart" | "progressUpdate" | "progressEnd"
-			| "invalidated" | "memory" | "process" | "module"
+			| "loadedSource"
+			| "capabilities"
+			| "stopped"
+			| "continued"
+			| "thread"
+			| "output"
+			| "breakpoint"
+			| "terminated"
+			| "exited"
+			| "progressStart"
+			| "progressUpdate"
+			| "progressEnd"
+			| "invalidated"
+			| "memory"
+			| "process"
+			| "module"
 	)
 }
 
@@ -1212,8 +1230,7 @@ pub(crate) async fn ObserveDapMessage(
 ) {
 	let Debug = &Environment.ApplicationState.Feature.Debug;
 
-	let MessageType =
-		Message.get("type").and_then(Value::as_str).unwrap_or("");
+	let MessageType = Message.get("type").and_then(Value::as_str).unwrap_or("");
 
 	// Wake any awaited DAP request (Evaluate/customDebugAdapterRequest) before
 	// recording stack/console side effects.
@@ -1247,9 +1264,8 @@ pub(crate) async fn ObserveDapMessage(
 			},
 
 			Some("continued") | Some("terminated") | Some("exited") => {
-				let FocusedSession = Debug
-					.GetActiveStackItem()
-					.and_then(|Item| {
+				let FocusedSession =
+					Debug.GetActiveStackItem().and_then(|Item| {
 						Item.get("sessionId")
 							.and_then(Value::as_str)
 							.map(str::to_string)
@@ -1279,8 +1295,7 @@ pub(crate) async fn ObserveDapMessage(
 			_ => {},
 		}
 	} else if MessageType == "response"
-		&& Message.get("command").and_then(Value::as_str)
-			== Some("stackTrace")
+		&& Message.get("command").and_then(Value::as_str) == Some("stackTrace")
 	{
 		if let Some(Frame) = Body
 			.and_then(|Body| Body.get("stackFrames"))
@@ -1344,6 +1359,7 @@ pub(crate) async fn ObserveDapMessage(
 			Method,
 			json!([
 				SessionDto,
+
 				{
 					"body": Message.get("body").cloned().unwrap_or(Value::Null),
 					"event": EventName,
@@ -1379,10 +1395,8 @@ impl MountainEnvironment {
 			.GetDebugSession(SessionID)
 			.map(|Session| Session.DebugType);
 
-		let ConfiguredType = Configuration
-			.get("type")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let ConfiguredType =
+			Configuration.get("type").and_then(Value::as_str).unwrap_or("");
 
 		let DebugType = TrackedType.as_deref().unwrap_or(ConfiguredType);
 
@@ -1401,10 +1415,7 @@ impl MountainEnvironment {
 			.Get(SessionID);
 
 		let ExistingName = Existing.as_ref().and_then(|Entry| {
-			Entry
-				.get("name")
-				.and_then(Value::as_str)
-				.map(str::to_string)
+			Entry.get("name").and_then(Value::as_str).map(str::to_string)
 		});
 
 		let Name = ExistingName.unwrap_or(ConfiguredName);
@@ -1434,21 +1445,16 @@ impl MountainEnvironment {
 			.Debug
 			.SetActiveDebugSession(Some(SessionID.to_string()));
 
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DebugSessions
-			.Merge(
-				SessionID.to_string(),
-				json!({
-					"configuration": ConfigurationValue,
-					"folderUri": FolderUriValue,
-					"name": Name,
-					"sessionId": SessionID,
-					"startedAt": NowMillis(),
-					"type": SessionType,
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Services.DebugSessions.Merge(
+			SessionID.to_string(),
+			json!({
+				"configuration": ConfigurationValue,
+				"folderUri": FolderUriValue,
+				"name": Name,
+				"sessionId": SessionID,
+				"startedAt": NowMillis(),
+				"type": SessionType,
+			}),
+		);
 	}
 }

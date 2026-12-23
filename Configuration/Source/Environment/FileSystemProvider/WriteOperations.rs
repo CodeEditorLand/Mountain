@@ -13,9 +13,9 @@
 //!   `CreateFileImpl` perform their named operations.
 //! - `CreateFileImpl` forwards a path whose text carries a non-`file` URI
 //!   scheme to the extension-host provider through `Bridge::WriteFile` with
-//!   `{create: true, overwrite: false}` (mechanism: `Registry::SchemeOf`);
-//!   the Reader/Writer trait impls perform the same check for the other
-//!   operations before calling the local implementations.
+//!   `{create: true, overwrite: false}` (mechanism: `Registry::SchemeOf`); the
+//!   Reader/Writer trait impls perform the same check for the other operations
+//!   before calling the local implementations.
 //! - `MUST` run `Utility::PathSecurity::Fn` on every path before disk access.
 //! - Refuses disallowed paths (mechanism: `Result` from path security), content
 //!   over 1 GB and a file parent for a directory (mechanism: `Result` returning
@@ -33,13 +33,13 @@
 //!   non-recursive deletes.
 //! - `WriteFileImpl` stages in a sibling `.<name>.tmp-<pid>-<n>` file and
 //!   renames it over the target, so a failed write leaves the previous target
-//!   intact. The temporary file is removed on a failed write or rename; a
-//!   crash between write and rename can still leave it behind.
+//!   intact. The temporary file is removed on a failed write or rename; a crash
+//!   between write and rename can still leave it behind.
 //! - `CopyImpl` dereferences symlinks during directory copies.
 //! - These functions only serve local disk paths: a non-`file` URI scheme is
-//!   intercepted by the `Writer` trait impl (or `CreateFileImpl`) in the
-//!   parent module and forwarded through the bridge, so `PathSecurity` is not
-//!   applied to provider paths.
+//!   intercepted by the `Writer` trait impl (or `CreateFileImpl`) in the parent
+//!   module and forwarded through the bridge, so `PathSecurity` is not applied
+//!   to provider paths.
 //!
 //! Cohesive mechanism: the write operations share path security and the
 //! filesystem writer surface; CopyDirectoryRecursive is used only by CopyImpl.
@@ -517,13 +517,14 @@ pub(super) async fn CreateFileImpl(
 	let Text = path.to_string_lossy();
 
 	if let Some(Scheme) = super::Registry::SchemeOf(&Text) {
-		let Registration = super::Registry::Lookup(&Scheme).ok_or_else(
-			|| Error_Common::Enum::InvalidArgument {
-				ArgumentName:"Path".to_string(),
+		let Registration =
+			super::Registry::Lookup(&Scheme).ok_or_else(|| {
+				Error_Common::Enum::InvalidArgument {
+					ArgumentName:"Path".to_string(),
 
-				Reason:super::Registry::UnsupportedSchemeMessage(&Scheme),
-			},
-		)?;
+					Reason:super::Registry::UnsupportedSchemeMessage(&Scheme),
+				}
+			})?;
 
 		return super::Bridge::WriteFile(
 			&Registration,

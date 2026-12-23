@@ -24,8 +24,8 @@ use Common::{
 };
 use serde_json::Value;
 
-/// Lists supertypes for a type-hierarchy item through its owning `TypeHierarchy`
-/// provider.
+/// Lists supertypes for a type-hierarchy item through its owning
+/// `TypeHierarchy` provider.
 ///
 /// # Errors
 ///

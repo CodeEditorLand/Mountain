@@ -3,15 +3,17 @@
 //! ## Contract
 //!
 //! - Implements `Common::Chat::Trait` for `MountainEnvironment` on top of the
-//!   existing `ApplicationState.Feature.MainThread.Chat` registries
-//!   (`Agents`, `ParticipantDetectionProviders`, `SessionCustomizationProviders`,
-//!   `PromptFileProviders`, `SessionItemControllers`, `SessionContentProviders`,
-//!   `ContextProviders`, `ContextItems`, `DebugLogProviders`, `OutputRenderers`,
-//!   `StatusEntries`, `Quotas`, `CustomAgents`, `Instructions`, `Skills`,
-//!   `SlashCommands`, `Hooks`, `Plugins`) and the provider registries in
-//!   `ApplicationState.Feature.MainThread.Services` (`ChatCustomAgentProviders`,
-//!   `ChatInstructionsProviders`, `ChatSkillProviders`, `ChatHookProviders`,
-//!   `ChatMappedEditsProviders`, `RemoteAgentHosts`, `NextChatStatusID`).
+//!   existing `ApplicationState.Feature.MainThread.Chat` registries (`Agents`,
+//!   `ParticipantDetectionProviders`, `SessionCustomizationProviders`,
+//!   `PromptFileProviders`, `SessionItemControllers`,
+//!   `SessionContentProviders`, `ContextProviders`, `ContextItems`,
+//!   `DebugLogProviders`, `OutputRenderers`, `StatusEntries`, `Quotas`,
+//!   `CustomAgents`, `Instructions`, `Skills`, `SlashCommands`, `Hooks`,
+//!   `Plugins`) and the provider registries in
+//!   `ApplicationState.Feature.MainThread.Services`
+//!   (`ChatCustomAgentProviders`, `ChatInstructionsProviders`,
+//!   `ChatSkillProviders`, `ChatHookProviders`, `ChatMappedEditsProviders`,
+//!   `RemoteAgentHosts`, `NextChatStatusID`).
 //! - Every `Register*` stores a record `{ id, handle, sidecar, registeredAt,
 //!   ... }` keyed by the ext-host provider handle (`ProviderHandle` as a
 //!   string) for the registries the MainThread chat handler already keys by
@@ -20,26 +22,26 @@
 //!   `ChatSkillProviders`, `ChatHookProviders`, `RemoteAgentHosts`,
 //!   `Chat.OutputRenderers`). `RegisterChatParticipant` keys `Chat.Agents` by
 //!   `ParticipantID`.
-//! - `UnregisterChatContextProvider` removes every context-provider record whose
-//!   key or `id` matches `ProviderID`, together with its `ContextItems`;
+//! - `UnregisterChatContextProvider` removes every context-provider record
+//!   whose key or `id` matches `ProviderID`, together with its `ContextItems`;
 //!   `UnregisterChatParticipant` removes the participant record.
-//! - `CreateChatStatusItem` mints a handle from
-//!   `ServiceState.NextChatStatusID` and stores a `ChatStatusItem` snapshot in
-//!   `Chat.StatusEntries` keyed by that handle; `UpdateChatStatusItem` merges a
-//!   serialised `DTO::ChatStatusItem` into an existing handle and
-//!   `DisposeChatStatusItem` removes it. An update for an unknown handle is
-//!   refused with `InvalidArgument`.
+//! - `CreateChatStatusItem` mints a handle from `ServiceState.NextChatStatusID`
+//!   and stores a `ChatStatusItem` snapshot in `Chat.StatusEntries` keyed by
+//!   that handle; `UpdateChatStatusItem` merges a serialised
+//!   `DTO::ChatStatusItem` into an existing handle and `DisposeChatStatusItem`
+//!   removes it. An update for an unknown handle is refused with
+//!   `InvalidArgument`.
 //! - `UpdateChatQuotas` stores the serialised `DTO::ChatQuotaSnapshots` under
 //!   `Chat.Quotas["current"]` and mirrors each category field under its own
 //!   key, matching the MainThread `updateQuotas` shape.
 //! - `GetCustomAgents`/`GetInstructions`/`GetSkills`/`GetSlashCommands`/
 //!   `GetHooks`/`GetPlugins` parse the corresponding `Chat.*` resource
-//!   registries into their DTOs; a malformed record is a
-//!   `SerializationError` naming the registry key.
+//!   registries into their DTOs; a malformed record is a `SerializationError`
+//!   naming the registry key.
 //! - `RegisterMappedEditsProvider`/`RegisterMappedEditsProvider2` store version
 //!   tagged records (`v1:<handle>`/`v2:<handle>`) in
-//!   `Services.ChatMappedEditsProviders`; `RegisterRemoteAgentHost` stores
-//!   `{ id, name, address, connectionToken }` in `Services.RemoteAgentHosts`.
+//!   `Services.ChatMappedEditsProviders`; `RegisterRemoteAgentHost` stores `{
+//!   id, name, address, connectionToken }` in `Services.RemoteAgentHosts`.
 //! - Every `OnDid*` method records its `ListenerHandle` through
 //!   `SubscriptionProvider` under the matching `chat.*` channel.
 //! - Refuses an empty participant id, an empty provider id and an unknown chat
@@ -53,8 +55,8 @@
 //! - Resource getters return only what is stored in the `Chat.*` resource
 //!   registries; Mountain contributes no built-in agents, instructions, skills,
 //!   slash commands, hooks or plugins. The MainThread chat family now pulls
-//!   resources from registered prompt-file providers through the Cocoon
-//!   reverse route `ExtHostChatProvider$providePromptFiles`
+//!   resources from registered prompt-file providers through the Cocoon reverse
+//!   route `ExtHostChatProvider$providePromptFiles`
 //!   (`ExtHostChatAgents2.$providePromptFiles`) on provider registration, on
 //!   provider change and on the first `provide*` getter for an unpulled
 //!   provider; the `Chat.*` registries are therefore populated from the
@@ -211,11 +213,12 @@ fn ParseRegistry<T:DeserializeOwned>(
 
 		let Normalized = NormalizeResourceUri(&Stored);
 
-		let Parsed = serde_json::from_value::<T>(Normalized).map_err(|Error| {
-			Error_Common::Enum::SerializationError {
-				Description:format!("{}['{}']: {}", Name, Key, Error),
-			}
-		})?;
+		let Parsed =
+			serde_json::from_value::<T>(Normalized).map_err(|Error| {
+				Error_Common::Enum::SerializationError {
+					Description:format!("{}['{}']: {}", Name, Key, Error),
+				}
+			})?;
 
 		Out.push(Parsed);
 	}
@@ -240,7 +243,6 @@ impl Chat::Trait for MountainEnvironment {
 		if ParticipantID.is_empty() {
 			return Err(Invalid(
 				"ParticipantID",
-
 				"A chat participant requires a non-empty id".to_string(),
 			));
 		}
@@ -373,23 +375,18 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Chat
-			.OutputRenderers
-			.Insert(
-				ViewType.clone(),
-				json!({
-					"handle": ProviderHandle,
+		self.ApplicationState.Feature.MainThread.Chat.OutputRenderers.Insert(
+			ViewType.clone(),
+			json!({
+				"handle": ProviderHandle,
 
-					"registeredAt": NowMillis(),
+				"registeredAt": NowMillis(),
 
-					"sidecar": SideCarIdentifier,
+				"sidecar": SideCarIdentifier,
 
-					"viewType": ViewType,
-				}),
-			);
+				"viewType": ViewType,
+			}),
+		);
 
 		Ok(())
 	}
@@ -404,23 +401,18 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Chat
-			.DebugLogProviders
-			.Insert(
-				ProviderHandle.to_string(),
-				json!({
-					"handle": ProviderHandle,
+		self.ApplicationState.Feature.MainThread.Chat.DebugLogProviders.Insert(
+			ProviderHandle.to_string(),
+			json!({
+				"handle": ProviderHandle,
 
-					"id": ProviderID,
+				"id": ProviderID,
 
-					"registeredAt": NowMillis(),
+				"registeredAt": NowMillis(),
 
-					"sidecar": SideCarIdentifier,
-				}),
-			);
+				"sidecar": SideCarIdentifier,
+			}),
+		);
 
 		Ok(())
 	}
@@ -437,15 +429,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		InsertContextProvider(
 			State,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			"cocoon-main".to_string(),
-
 			"resource",
-
 			Value::Null,
 		);
 
@@ -465,7 +452,6 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid(
 				"ProviderID",
-
 				"A custom-agent provider requires a non-empty id".to_string(),
 			));
 		}
@@ -504,7 +490,6 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid(
 				"ProviderID",
-
 				"An instructions provider requires a non-empty id".to_string(),
 			));
 		}
@@ -576,7 +561,6 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid(
 				"ProviderID",
-
 				"A skill provider requires a non-empty id".to_string(),
 			));
 		}
@@ -615,7 +599,6 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid(
 				"ProviderID",
-
 				"A hook provider requires a non-empty id".to_string(),
 			));
 		}
@@ -754,15 +737,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		InsertContextProvider(
 			State,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"workspace",
-
 			Value::Null,
 		);
 
@@ -783,15 +761,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		InsertContextProvider(
 			State,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"attach",
-
 			Value::Null,
 		);
 
@@ -812,15 +785,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		InsertContextProvider(
 			State,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"explicit",
-
 			Value::Null,
 		);
 
@@ -843,15 +811,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		InsertContextProvider(
 			State,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"tab",
-
 			SelectorDTO,
 		);
 
@@ -966,7 +929,6 @@ impl Chat::Trait for MountainEnvironment {
 		if Name.is_empty() {
 			return Err(Invalid(
 				"Name",
-
 				"A remote agent host requires a non-empty name".to_string(),
 			));
 		}
@@ -974,7 +936,6 @@ impl Chat::Trait for MountainEnvironment {
 		if Address.is_empty() {
 			return Err(Invalid(
 				"Address",
-
 				"A remote agent host requires a non-empty address".to_string(),
 			));
 		}
@@ -1059,7 +1020,6 @@ impl Chat::Trait for MountainEnvironment {
 		if !State.StatusEntries.Contains(&Key) {
 			return Err(Invalid(
 				"Handle",
-
 				format!("Unknown chat status item {}", Handle),
 			));
 		}
@@ -1132,7 +1092,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<Vec<Chat::DTO::ChatCustomAgent>, Error_Common::Enum> {
 		ParseRegistry(
 			&self.ApplicationState.Feature.MainThread.Chat.CustomAgents,
-
 			"Chat.CustomAgents",
 		)
 	}
@@ -1143,7 +1102,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<Vec<Chat::DTO::ChatInstruction>, Error_Common::Enum> {
 		ParseRegistry(
 			&self.ApplicationState.Feature.MainThread.Chat.Instructions,
-
 			"Chat.Instructions",
 		)
 	}
@@ -1154,7 +1112,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<Vec<Chat::DTO::ChatSkill>, Error_Common::Enum> {
 		ParseRegistry(
 			&self.ApplicationState.Feature.MainThread.Chat.Skills,
-
 			"Chat.Skills",
 		)
 	}
@@ -1165,7 +1122,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<Vec<Chat::DTO::ChatSlashCommand>, Error_Common::Enum> {
 		ParseRegistry(
 			&self.ApplicationState.Feature.MainThread.Chat.SlashCommands,
-
 			"Chat.SlashCommands",
 		)
 	}
@@ -1176,7 +1132,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<Vec<Chat::DTO::ChatHook>, Error_Common::Enum> {
 		ParseRegistry(
 			&self.ApplicationState.Feature.MainThread.Chat.Hooks,
-
 			"Chat.Hooks",
 		)
 	}
@@ -1187,7 +1142,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<Vec<Chat::DTO::ChatPlugin>, Error_Common::Enum> {
 		ParseRegistry(
 			&self.ApplicationState.Feature.MainThread.Chat.Plugins,
-
 			"Chat.Plugins",
 		)
 	}
@@ -1226,7 +1180,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		ListenerHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		SubscriptionProvider::Subscribe("chat.onDidChangeSkills", ListenerHandle);
+		SubscriptionProvider::Subscribe(
+			"chat.onDidChangeSkills",
+			ListenerHandle,
+		);
 
 		Ok(())
 	}
@@ -1251,7 +1208,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		ListenerHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		SubscriptionProvider::Subscribe("chat.onDidChangeHooks", ListenerHandle);
+		SubscriptionProvider::Subscribe(
+			"chat.onDidChangeHooks",
+			ListenerHandle,
+		);
 
 		Ok(())
 	}
@@ -1262,7 +1222,10 @@ impl Chat::Trait for MountainEnvironment {
 
 		ListenerHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		SubscriptionProvider::Subscribe("chat.onDidChangePlugins", ListenerHandle);
+		SubscriptionProvider::Subscribe(
+			"chat.onDidChangePlugins",
+			ListenerHandle,
+		);
 
 		Ok(())
 	}

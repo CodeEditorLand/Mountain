@@ -51,15 +51,19 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (ViewID, Options) = match &Parsed {
-		Value::Array(Items) => (
-			Items.first().cloned().unwrap_or(Value::Null),
-			Items.get(1).cloned().unwrap_or(Value::Null),
-		),
+		Value::Array(Items) => {
+			(
+				Items.first().cloned().unwrap_or(Value::Null),
+				Items.get(1).cloned().unwrap_or(Value::Null),
+			)
+		},
 
-		Value::Object(Map) => (
-			Map.get("viewId").cloned().unwrap_or(Value::Null),
-			Map.get("options").cloned().unwrap_or(Value::Null),
-		),
+		Value::Object(Map) => {
+			(
+				Map.get("viewId").cloned().unwrap_or(Value::Null),
+				Map.get("options").cloned().unwrap_or(Value::Null),
+			)
+		},
 
 		_ => (Value::Null, Value::Null),
 	};

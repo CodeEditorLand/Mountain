@@ -6,8 +6,8 @@
 //!   `<home>/<ProductDataFolderName>/run/<identifier>.single-instance.json`
 //!   (`ProductDataFolderName` and `identifier` come from the generated
 //!   environment / Tauri config tables; fallback `.fiddee`).
-//! - `Read(<Path>) -> Result<Record, ReadFailure>`: parses the JSON record
-//!   `{ pid, port, token }`, distinguishing `Missing` from `Malformed`.
+//! - `Read(<Path>) -> Result<Record, ReadFailure>`: parses the JSON record `{
+//!   pid, port, token }`, distinguishing `Missing` from `Malformed`.
 //! - `Publish(<Path>, <Record>) -> Result<bool, String>`: publishes the record
 //!   exclusively and atomically (temp file + hard link, with a `create_new`
 //!   fallback). `Ok(true)` means this process created the lockfile; `Ok(false)`
@@ -26,9 +26,11 @@
 //! - A malformed lockfile is retried before removal so a concurrent atomic
 //!   publish is never mistaken for garbage.
 
-use std::io::Write;
-use std::path::{Path as FsPath, PathBuf};
-use std::sync::OnceLock;
+use std::{
+	io::Write,
+	path::{Path as FsPath, PathBuf},
+	sync::OnceLock,
+};
 
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
@@ -103,13 +105,14 @@ pub fn Read(LockPath:&FsPath) -> Result<Record, ReadFailure> {
 /// Publishes `Record` exclusively: `Ok(true)` when this process created the
 /// lockfile, `Ok(false)` when another instance already owns it.
 pub fn Publish(LockPath:&FsPath, Record:&Record) -> Result<bool, String> {
-	let Content = serde_json::to_vec(Record).map_err(|Error| Error.to_string())?;
+	let Content =
+		serde_json::to_vec(Record).map_err(|Error| Error.to_string())?;
 
-	let TempPath = LockPath.with_extension(format!("tmp.{}", std::process::id()));
+	let TempPath =
+		LockPath.with_extension(format!("tmp.{}", std::process::id()));
 
-	std::fs::write(&TempPath, &Content).map_err(|Error| {
-		format!("write {}: {}", TempPath.display(), Error)
-	})?;
+	std::fs::write(&TempPath, &Content)
+		.map_err(|Error| format!("write {}: {}", TempPath.display(), Error))?;
 
 	// A hard link publishes the complete temp file under the lock name in one
 	// atomic step and fails when the destination exists. Filesystems that do
@@ -196,13 +199,13 @@ pub fn Remember(LockPath:PathBuf, Token:String) {
 pub fn Release() {
 	let Taken = OwnedSlot().lock().take();
 
-	if let Some(Owned) = Taken {
-		ReleaseOwned(&Owned.Path, &Owned.Token);
+	if let Some(Entry) = Taken {
+		ReleaseOwned(&Entry.Path, &Entry.Token);
 
 		dev_log!(
 			"lifecycle",
 			"[SingleInstance] Released lockfile {}",
-			Owned.Path.display()
+			Entry.Path.display()
 		);
 	}
 }

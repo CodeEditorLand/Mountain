@@ -27,7 +27,8 @@ use super::MountainEnvironment::MountainEnvironment;
 // Private submodules containing the actual implementation
 mod EntryManagement;
 
-/// Replays the active status bar entries to a freshly connected extension host.
+/// Replays the active status bar entries to a freshly connected extension
+/// host.
 pub(crate) use EntryManagement::ReplayStatusBarEntries;
 
 mod MessageManagement;

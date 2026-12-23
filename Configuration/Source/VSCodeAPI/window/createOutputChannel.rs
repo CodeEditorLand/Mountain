@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/window/createOutputChannel`.
 //! - `SURFACE`: `VSCodeAPI/window/createOutputChannel`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the sky://output/create event instruction with the channel name.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   sky://output/create event instruction with the channel name.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:695-732.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:
+//! 695-732.
 
 use serde_json::{Value, json};
 
@@ -48,17 +51,13 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let Name = match &Parsed {
-		Value::Array(Items) => Items
-			.first()
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Array(Items) => {
+			Items.first().and_then(Value::as_str).unwrap_or("").to_string()
+		},
 
-		Value::Object(Map) => Map
-			.get("name")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Map) => {
+			Map.get("name").and_then(Value::as_str).unwrap_or("").to_string()
+		},
 
 		_ => String::new(),
 	};

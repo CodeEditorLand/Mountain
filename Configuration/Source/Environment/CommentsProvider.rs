@@ -27,8 +27,8 @@
 //!   `DTO::CommentThreadCollapsibleState` into the thread's `collapsibleState`.
 //! - `DisposeCommentThread` removes the thread; disposing an unknown handle is
 //!   an idempotent no-op.
-//! - `RegisterCommentThreadView` requires a registered controller and stores
-//!   `{ viewId, handle, controllerHandle, registeredAt }` keyed by `ViewID`.
+//! - `RegisterCommentThreadView` requires a registered controller and stores `{
+//!   viewId, handle, controllerHandle, registeredAt }` keyed by `ViewID`.
 //! - `OnDidChangeCommentThreads` and `OnDidChangeActiveCommentThread` record
 //!   their `ListenerHandle` through `SubscriptionProvider` under
 //!   `comments.onDidChangeCommentThreads` and
@@ -39,28 +39,26 @@
 //!   `sky://comments/threads-changed` with `{ action, controllerHandle,
 //!   threadHandle, thread? }` through `EmitCommentsChanged`, matching the
 //!   MainThread services stream so Sky mirrors trait-driven comment state too.
-//! - `CommentsSnapshot` builds the full seed snapshot
-//!   `{ controllers: [{ handle, id?, label?, extensionId?, features?, ranges?,
-//!   ... }], threads: [{ controllerHandle, threadHandle, thread }],
-//!   activeThread: { controllerHandle, threadHandle } | null }` from the live
-//!   `ServiceState` registries (`CommentControllers`, `CommentThreads`,
-//!   `CommentingRanges`). The `sky:comments:snapshot` IPC command returns it
-//!   and Sky's `InstallComments` fetches it on install and on
-//!   `cel:services-ready`, so the mirror starts populated (state machine:
-//!   `CommentLoaded` (mirror observed an event or seed) -> `Synced` (Mountain
-//!   snapshot applied)). The active thread is the first stored thread whose
-//!   `visible` flag is `true` (set by `revealCommentThread`).
+//! - `CommentsSnapshot` builds the full seed snapshot `{ controllers: [{
+//!   handle, id?, label?, extensionId?, features?, ranges?, ... }], threads: [{
+//!   controllerHandle, threadHandle, thread }], activeThread: {
+//!   controllerHandle, threadHandle } | null }` from the live `ServiceState`
+//!   registries (`CommentControllers`, `CommentThreads`, `CommentingRanges`).
+//!   The `sky:comments:snapshot` IPC command returns it and Sky's
+//!   `InstallComments` fetches it on install and on `cel:services-ready`, so
+//!   the mirror starts populated (state machine: `CommentLoaded` (mirror
+//!   observed an event or seed) -> `Synced` (Mountain snapshot applied)). The
+//!   active thread is the first stored thread whose `visible` flag is `true`
+//!   (set by `revealCommentThread`).
 //! - Reverse callback senders: `SendProvideCommentingRanges`,
 //!   `SendCreateCommentThreadTemplate`, `SendUpdateCommentThreadTemplate`,
 //!   `SendUpdateCommentThread`, `SendDeleteCommentThread`,
 //!   `SendSetActiveComment` and `SendToggleReaction` send the compiled
-//!   `extHostComments.js` callbacks
-//!   (`ExtHostComments$provideCommentingRanges`,
+//!   `extHostComments.js` callbacks (`ExtHostComments$provideCommentingRanges`,
 //!   `$createCommentThreadTemplate`, `$updateCommentThreadTemplate`,
-//!   `$updateCommentThread`,
-//!   `$deleteCommentThread`, `$setActiveComment`, `$toggleReaction`) to
-//!   `cocoon-main`; they return the transport error text when the run time or
-//!   sidecar is unavailable.
+//!   `$updateCommentThread`, `$deleteCommentThread`, `$setActiveComment`,
+//!   `$toggleReaction`) to `cocoon-main`; they return the transport error text
+//!   when the run time or sidecar is unavailable.
 //! - Refuses an empty controller id or view id, an unknown controller, thread
 //!   or thread handle with `InvalidArgument` (mechanism: `Result`).
 //!
@@ -104,8 +102,10 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
 use super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::MainThreadFeatures::ServiceState;
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
+use crate::{
+	ApplicationState::State::FeatureState::MainThreadFeatures::ServiceState,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+};
 
 /// Current wall-clock time in milliseconds since the Unix epoch.
 fn NowMillis() -> u64 {
@@ -129,13 +129,15 @@ fn URIText(Value_:&Value) -> String {
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -167,10 +169,9 @@ pub fn EmitCommentsChanged(
 		}
 	}
 
-	let _ = Environment.ApplicationHandle.emit(
-		"sky://comments/threads-changed",
-		Payload,
-	);
+	let _ = Environment
+		.ApplicationHandle
+		.emit("sky://comments/threads-changed", Payload);
 }
 
 /// Builds the full comment-state seed snapshot Sky mirrors on install.
@@ -229,10 +230,11 @@ pub fn CommentsSnapshot(Environment:&MountainEnvironment) -> Value {
 
 			Some(Value::Number(Number)) => Number.to_string(),
 
-			_ => Key
-				.split_once(':')
-				.map(|(_, Handle)| Handle.to_string())
-				.unwrap_or_else(|| Key.clone()),
+			_ => {
+				Key.split_once(':')
+					.map(|(_, Handle)| Handle.to_string())
+					.unwrap_or_else(|| Key.clone())
+			},
 		};
 
 		if ActiveThread.is_none()
@@ -294,7 +296,9 @@ fn ThreadKeyForHandle(State:&ServiceState, ThreadHandle:u32) -> Option<String> {
 }
 
 /// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
-fn RuntimeOf(Environment:&MountainEnvironment) -> Option<Arc<ApplicationRunTime>> {
+fn RuntimeOf(
+	Environment:&MountainEnvironment,
+) -> Option<Arc<ApplicationRunTime>> {
 	Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
@@ -323,11 +327,8 @@ pub async fn SendProvideCommentingRanges(
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostComments$provideCommentingRanges".to_string(),
-
 		json!([ControllerHandle, Uri]),
-
 		5000,
 	)
 	.await
@@ -359,11 +360,8 @@ pub async fn SendCreateCommentThreadTemplate(
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostComments$createCommentThreadTemplate".to_string(),
-
 		json!([ControllerHandle, Uri, Range, EditorId]),
-
 		5000,
 	)
 	.await
@@ -394,11 +392,8 @@ pub async fn SendUpdateCommentThreadTemplate(
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostComments$updateCommentThreadTemplate".to_string(),
-
 		json!([ControllerHandle, ThreadHandle, Range]),
-
 		5000,
 	)
 	.await
@@ -430,11 +425,8 @@ pub async fn SendUpdateCommentThread(
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostComments$updateCommentThread".to_string(),
-
 		json!([ControllerHandle, ThreadHandle, Changes]),
-
 		5000,
 	)
 	.await
@@ -463,9 +455,7 @@ pub async fn SendDeleteCommentThread(
 
 	crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostComments$deleteCommentThread".to_string(),
-
 		json!([ControllerHandle, ThreadHandle]),
 	)
 	.await
@@ -493,11 +483,8 @@ pub async fn SendSetActiveComment(
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostComments$setActiveComment".to_string(),
-
 		json!([ControllerHandle, CommentInfo]),
-
 		5000,
 	)
 	.await
@@ -532,11 +519,8 @@ pub async fn SendToggleReaction(
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostComments$toggleReaction".to_string(),
-
 		json!([ControllerHandle, ThreadHandle, Uri, Comment, Reaction]),
-
 		5000,
 	)
 	.await
@@ -558,11 +542,13 @@ fn ThreadFromStored(
 			serde_json::from_value::<Vec<Comments::DTO::Comment>>(Value::Array(
 				Items.clone(),
 			))
-			.map_err(|Error| Error_Common::Enum::SerializationError {
-				Description:format!(
-					"CommentThreads['{}'].comments: {}",
-					Key, Error
-				),
+			.map_err(|Error| {
+				Error_Common::Enum::SerializationError {
+					Description:format!(
+						"CommentThreads['{}'].comments: {}",
+						Key, Error
+					),
+				}
 			})?
 		},
 
@@ -570,54 +556,66 @@ fn ThreadFromStored(
 	};
 
 	let CollapsibleState = match Stored.get("collapsibleState") {
-		Some(Value_) if !Value_.is_null() => Some(
-			serde_json::from_value::<Comments::DTO::CommentThreadCollapsibleState>(
-				Value_.clone(),
+		Some(Value_) if !Value_.is_null() => {
+			Some(
+				serde_json::from_value::<
+					Comments::DTO::CommentThreadCollapsibleState,
+				>(Value_.clone())
+				.map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreads['{}'].collapsibleState: {}",
+							Key, Error
+						),
+					}
+				})?,
 			)
-			.map_err(|Error| Error_Common::Enum::SerializationError {
-				Description:format!(
-					"CommentThreads['{}'].collapsibleState: {}",
-					Key, Error
-				),
-			})?,
-		),
+		},
 
 		_ => None,
 	};
 
-	let State = match Stored.get("state") {
-		Some(Value_) if !Value_.is_null() => Some(
-			serde_json::from_value::<Comments::DTO::CommentThreadState>(
-				Value_.clone(),
-			)
-			.map_err(|Error| Error_Common::Enum::SerializationError {
-				Description:format!("CommentThreads['{}'].state: {}", Key, Error),
-			})?,
-		),
+	let State =
+		match Stored.get("state") {
+			Some(Value_) if !Value_.is_null() => Some(
+				serde_json::from_value::<Comments::DTO::CommentThreadState>(
+					Value_.clone(),
+				)
+				.map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreads['{}'].state: {}",
+							Key, Error
+						),
+					}
+				})?,
+			),
 
-		_ => None,
-	};
+			_ => None,
+		};
 
 	let Applicability = match Stored.get("applicability") {
-		Some(Value_) if !Value_.is_null() => Some(
-			serde_json::from_value::<Comments::DTO::CommentThreadApplicability>(
-				Value_.clone(),
+		Some(Value_) if !Value_.is_null() => {
+			Some(
+				serde_json::from_value::<
+					Comments::DTO::CommentThreadApplicability,
+				>(Value_.clone())
+				.map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreads['{}'].applicability: {}",
+							Key, Error
+						),
+					}
+				})?,
 			)
-			.map_err(|Error| Error_Common::Enum::SerializationError {
-				Description:format!(
-					"CommentThreads['{}'].applicability: {}",
-					Key, Error
-				),
-			})?,
-		),
+		},
 
 		_ => None,
 	};
 
-	let ContextValue = Stored
-		.get("contextValue")
-		.and_then(Value::as_str)
-		.map(str::to_string);
+	let ContextValue =
+		Stored.get("contextValue").and_then(Value::as_str).map(str::to_string);
 
 	let Label = Stored.get("label").and_then(Value::as_str).map(str::to_string);
 
@@ -646,7 +644,6 @@ impl Comments::Trait for MountainEnvironment {
 		if ID.is_empty() {
 			return Err(Invalid(
 				"ID",
-
 				"A comment controller requires a non-empty id".to_string(),
 			));
 		}
@@ -719,7 +716,13 @@ impl Comments::Trait for MountainEnvironment {
 			}
 		}
 
-		EmitCommentsChanged(self, "unregisterController", &HandleText, "", None);
+		EmitCommentsChanged(
+			self,
+			"unregisterController",
+			&HandleText,
+			"",
+			None,
+		);
 
 		Ok(())
 	}
@@ -743,7 +746,6 @@ impl Comments::Trait for MountainEnvironment {
 		if !State.CommentControllers.Contains(&ControllerText) {
 			return Err(Invalid(
 				"ControllerHandle",
-
 				format!("Unknown comment controller {}", ControllerHandle),
 			));
 		}
@@ -807,17 +809,19 @@ impl Comments::Trait for MountainEnvironment {
 		let Some(Key) = ThreadKeyForHandle(State, ThreadHandle) else {
 			return Err(Invalid(
 				"ThreadHandle",
-
 				format!("Unknown comment thread {}", ThreadHandle),
 			));
 		};
 
-		let Parsed = serde_json::from_value::<Comments::DTO::CommentThreadUpdate>(
-			Update,
-		)
-		.map_err(|Error| Error_Common::Enum::SerializationError {
-			Description:format!("CommentThreadUpdate: {}", Error),
-		})?;
+		let Parsed =
+			serde_json::from_value::<Comments::DTO::CommentThreadUpdate>(
+				Update,
+			)
+			.map_err(|Error| {
+				Error_Common::Enum::SerializationError {
+					Description:format!("CommentThreadUpdate: {}", Error),
+				}
+			})?;
 
 		let mut Patch:Vec<(&str, Value)> = Vec::new();
 
@@ -826,47 +830,57 @@ impl Comments::Trait for MountainEnvironment {
 		}
 
 		if let Some(CommentList) = Parsed.Comments {
-			let Serialized = serde_json::to_value(&CommentList).map_err(|Error| {
-				Error_Common::Enum::SerializationError {
-					Description:format!("CommentThreadUpdate.comments: {}", Error),
-				}
-			})?;
+			let Serialized =
+				serde_json::to_value(&CommentList).map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreadUpdate.comments: {}",
+							Error
+						),
+					}
+				})?;
 
 			Patch.push(("comments", Serialized));
 		}
 
 		if let Some(Collapsible) = Parsed.CollapsibleState {
-			let Serialized = serde_json::to_value(&Collapsible).map_err(|Error| {
-				Error_Common::Enum::SerializationError {
-					Description:format!(
-						"CommentThreadUpdate.collapsibleState: {}",
-						Error
-					),
-				}
-			})?;
+			let Serialized =
+				serde_json::to_value(&Collapsible).map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreadUpdate.collapsibleState: {}",
+							Error
+						),
+					}
+				})?;
 
 			Patch.push(("collapsibleState", Serialized));
 		}
 
 		if let Some(State_) = Parsed.State {
-			let Serialized = serde_json::to_value(&State_).map_err(|Error| {
-				Error_Common::Enum::SerializationError {
-					Description:format!("CommentThreadUpdate.state: {}", Error),
-				}
-			})?;
+			let Serialized =
+				serde_json::to_value(&State_).map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreadUpdate.state: {}",
+							Error
+						),
+					}
+				})?;
 
 			Patch.push(("state", Serialized));
 		}
 
 		if let Some(Applicability) = Parsed.Applicability {
-			let Serialized = serde_json::to_value(&Applicability).map_err(|Error| {
-				Error_Common::Enum::SerializationError {
-					Description:format!(
-						"CommentThreadUpdate.applicability: {}",
-						Error
-					),
-				}
-			})?;
+			let Serialized =
+				serde_json::to_value(&Applicability).map_err(|Error| {
+					Error_Common::Enum::SerializationError {
+						Description:format!(
+							"CommentThreadUpdate.applicability: {}",
+							Error
+						),
+					}
+				})?;
 
 			Patch.push(("applicability", Serialized));
 		}
@@ -934,7 +948,6 @@ impl Comments::Trait for MountainEnvironment {
 		if ViewID.is_empty() {
 			return Err(Invalid(
 				"ViewID",
-
 				"A comment-thread view requires a non-empty id".to_string(),
 			));
 		}
@@ -946,7 +959,6 @@ impl Comments::Trait for MountainEnvironment {
 		if !State.CommentControllers.Contains(&ControllerText) {
 			return Err(Invalid(
 				"ControllerHandle",
-
 				format!("Unknown comment controller {}", ControllerHandle),
 			));
 		}
@@ -1018,7 +1030,6 @@ impl Comments::Trait for MountainEnvironment {
 		let Some(Key) = ThreadKeyForHandle(State, ThreadHandle) else {
 			return Err(Invalid(
 				"ThreadHandle",
-
 				format!("Unknown comment thread {}", ThreadHandle),
 			));
 		};

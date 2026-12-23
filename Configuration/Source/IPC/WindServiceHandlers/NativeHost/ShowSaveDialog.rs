@@ -5,9 +5,9 @@
 //! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: opens a
 //!   blocking Tauri save dialog on a worker thread with title from argument 0's
 //!   `title` (default `"Save"`), `defaultPath` applied via `set_directory` and
-//!   `filters` parsed through `NativeDialog::ParseDialogFilters::Fn` and applied
-//!   via `Builder.add_filter`, returning `{canceled: false, filePath}` or
-//!   `{canceled: true}`.
+//!   `filters` parsed through `NativeDialog::ParseDialogFilters::Fn` and
+//!   applied via `Builder.add_filter`, returning `{canceled: false, filePath}`
+//!   or `{canceled: true}`.
 //! - Refuses a worker join failure when `Err` carries `"showSaveDialog join
 //!   error: ..."` (mechanism: `Result` and `match`).
 //!

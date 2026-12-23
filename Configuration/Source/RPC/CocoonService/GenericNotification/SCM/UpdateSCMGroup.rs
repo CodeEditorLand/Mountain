@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate `resourceStates`; entries without a URI are skipped
-//!   when persisting.
+//! - Does not validate `resourceStates`; entries without a URI are skipped when
+//!   persisting.
 //! - Does not persist when only `providerId` is present and no numeric
 //!   `scmHandle` resolves; the renderer event is still emitted.
 use serde_json::{Value, json};
@@ -27,8 +27,9 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Update an SCM group's resource states from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let DirectHandle = OptionalNumberField(&Params, &["scmHandle", "scm_handle"])
-		.map(|Handle| Handle as u32);
+	let DirectHandle =
+		OptionalNumberField(&Params, &["scmHandle", "scm_handle"])
+			.map(|Handle| Handle as u32);
 
 	let GroupHandle = TextField(&Params, &["groupHandle", "group_handle"]);
 

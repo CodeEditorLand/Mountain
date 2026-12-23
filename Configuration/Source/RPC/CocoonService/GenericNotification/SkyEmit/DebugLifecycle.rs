@@ -8,8 +8,8 @@
 //!   `dap-message`, `breakpointsChanged`, `sessionStart`, `sessionEnd`,
 //!   `start`, `stop`, `register`, `stopped` and `session.stopped` (mapped to
 //!   `sky://debug/stopped`).
-//! - `MUST` log and ignore any other suffix instead of emitting a channel
-//!   Sky has no listener for (mechanism: `match` arm `Other`).
+//! - `MUST` log and ignore any other suffix instead of emitting a channel Sky
+//!   has no listener for (mechanism: `match` arm `Other`).
 //! - `MUST` fan `debug.addBreakpoints` and `debug.removeBreakpoints` back to
 //!   `cocoon-main` as `$onDidChangeBreakpoints` with `{added, changed: [],
 //!   removed}` so other extensions observe the change (mechanism: spawned
@@ -36,11 +36,9 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		| "sessionEnd" | "start" | "stop" | "register" | "stopped" => {
 			let EventName = format!("sky://debug/{}", Suffix);
 
-			let _ = Environment.ApplicationHandle.emit_to(
-				"main",
-				&EventName,
-				&Params,
-			);
+			let _ = Environment
+				.ApplicationHandle
+				.emit_to("main", &EventName, &Params);
 		},
 
 		"session.stopped" => {

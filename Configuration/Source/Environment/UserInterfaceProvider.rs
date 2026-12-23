@@ -162,12 +162,14 @@ impl Provider::Trait for MountainEnvironment {
 						Some(Path) => Resolved.push(Path),
 
 						None => {
-							return Err(Error_Common::Enum::SerializationError {
-								Description:format!(
-									"Failed to deserialize open dialog response: unexpected item {}",
-									Item
-								),
-							});
+							return Err(
+								Error_Common::Enum::SerializationError {
+									Description:format!(
+										"Failed to deserialize open dialog response: unexpected item {}",
+										Item
+									),
+								},
+							);
 						},
 					}
 				}
@@ -179,12 +181,14 @@ impl Provider::Trait for MountainEnvironment {
 				}
 			},
 
-			Ok(Other) => Err(Error_Common::Enum::SerializationError {
-				Description:format!(
-					"Failed to deserialize open dialog response: {}",
-					Other
-				),
-			}),
+			Ok(Other) => {
+				Err(Error_Common::Enum::SerializationError {
+					Description:format!(
+						"Failed to deserialize open dialog response: {}",
+						Other
+					),
+				})
+			},
 
 			Err(Error) => {
 				dev_log!(
@@ -227,15 +231,19 @@ impl Provider::Trait for MountainEnvironment {
 		{
 			Ok(Value::Null) => Ok(None),
 
-			Ok(Other) => match Path_Of_Value(&Other) {
-				Some(Path) => Ok(Some(Path)),
+			Ok(Other) => {
+				match Path_Of_Value(&Other) {
+					Some(Path) => Ok(Some(Path)),
 
-				None => Err(Error_Common::Enum::SerializationError {
-					Description:format!(
-						"Failed to deserialize save dialog response: {}",
-						Other
-					),
-				}),
+					None => {
+						Err(Error_Common::Enum::SerializationError {
+							Description:format!(
+								"Failed to deserialize save dialog response: {}",
+								Other
+							),
+						})
+					},
+				}
 			},
 
 			Err(Error) => {
@@ -332,18 +340,21 @@ impl Provider::Trait for MountainEnvironment {
 /// `{ fsPath | path }` object).
 fn Path_Of_Value(Value:&Value) -> Option<PathBuf> {
 	match Value {
-		Value::String(Text) => match Text.is_empty() {
-			true => None,
+		Value::String(Text) => {
+			match Text.is_empty() {
+				true => None,
 
-			false => Some(PathBuf::from(Text)),
+				false => Some(PathBuf::from(Text)),
+			}
 		},
 
-		Value::Object(Map) => Map
-			.get("fsPath")
-			.or_else(|| Map.get("path"))
-			.and_then(Value::as_str)
-			.filter(|Text| !Text.is_empty())
-			.map(PathBuf::from),
+		Value::Object(Map) => {
+			Map.get("fsPath")
+				.or_else(|| Map.get("path"))
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+				.map(PathBuf::from)
+		},
 
 		_ => None,
 	}
@@ -394,34 +405,20 @@ async fn ShowOpenDialogNative(
 
 			(
 				opts.CanSelectMany.unwrap_or_else(|| {
-					opts
-						.Properties
-						.as_ref()
-						.is_some_and(|List| {
-							List
-								.iter()
-								.any(|Each| Each.as_str() == "multiSelections")
-						})
+					opts.Properties.as_ref().is_some_and(|List| {
+						List.iter()
+							.any(|Each| Each.as_str() == "multiSelections")
+					})
 				}),
 				opts.CanSelectFolders.unwrap_or_else(|| {
-					opts
-						.Properties
-						.as_ref()
-						.is_some_and(|List| {
-							List
-								.iter()
-								.any(|Each| Each.as_str() == "openDirectory")
-						})
+					opts.Properties.as_ref().is_some_and(|List| {
+						List.iter().any(|Each| Each.as_str() == "openDirectory")
+					})
 				}),
 				opts.CanSelectFiles.unwrap_or_else(|| {
-					!opts
-						.Properties
-						.as_ref()
-						.is_some_and(|List| {
-							List
-								.iter()
-								.any(|Each| Each.as_str() == "openDirectory")
-						})
+					!opts.Properties.as_ref().is_some_and(|List| {
+						List.iter().any(|Each| Each.as_str() == "openDirectory")
+					})
 				}),
 			)
 		},
@@ -556,9 +553,11 @@ async fn ShowSaveDialogNative(
 	match Picked.into_path() {
 		Ok(Path) => Ok(Some(Path)),
 
-		Err(_) => Err(Error_Common::Enum::UserInterfaceInteraction {
-			Reason:String::from("Save dialog returned a non-path result"),
-		}),
+		Err(_) => {
+			Err(Error_Common::Enum::UserInterfaceInteraction {
+				Reason:String::from("Save dialog returned a non-path result"),
+			})
+		},
 	}
 }
 
@@ -572,10 +571,9 @@ fn QuickPickLabel(Item:&Value) -> Option<String> {
 	match Item {
 		Value::String(Label) => Some(Label.clone()),
 
-		Value::Object(Object) => Object
-			.get("label")
-			.and_then(Value::as_str)
-			.map(str::to_string),
+		Value::Object(Object) => {
+			Object.get("label").and_then(Value::as_str).map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -590,11 +588,13 @@ fn QuickPickLabel(Item:&Value) -> Option<String> {
 fn QuickPickSelection(
 	Response:Value,
 ) -> Result<Option<Vec<String>>, Error_Common::Enum> {
-	let Malformed = |Detail:String| Error_Common::Enum::SerializationError {
-		Description:format!(
-			"Failed to deserialize quick pick response: {}",
-			Detail
-		),
+	let Malformed = |Detail:String| {
+		Error_Common::Enum::SerializationError {
+			Description:format!(
+				"Failed to deserialize quick pick response: {}",
+				Detail
+			),
+		}
 	};
 
 	match &Response {
@@ -606,9 +606,11 @@ fn QuickPickSelection(
 			match QuickPickLabel(&Response) {
 				Some(Label) => Ok(Some(vec![Label])),
 
-				None => Err(Malformed(
-					"selected item has no string label".to_string(),
-				)),
+				None => {
+					Err(Malformed(
+						"selected item has no string label".to_string(),
+					))
+				},
 			}
 		},
 

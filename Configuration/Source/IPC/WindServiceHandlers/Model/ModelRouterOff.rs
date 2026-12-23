@@ -4,10 +4,10 @@
 //!
 //! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
 //!   Option<Result<Value, String>>`: refuses `textFile:read`, `textFile:write`,
-//!   `model:open`, `model:close`, `model:get`, `model:getAll`,
-//!   `model:revert`, `model:setEncoding`, `model:setReadonly`,
-//!   `model:updateContent` and `text:open` with `"capability `DocumentService`
-//!   is not compiled in this build"`.
+//!   `model:open`, `model:close`, `model:get`, `model:getAll`, `model:revert`,
+//!   `model:setEncoding`, `model:setReadonly`, `model:updateContent` and
+//!   `text:open` with `"capability `DocumentService` is not compiled in this
+//!   build"`.
 //! - Refuses those commands with an `Err` instead of returning `Ok(null)`
 //!   (mechanism: `match` returning `Some(Err(...))`).
 //! - Refuses any other command with `None` (mechanism: `match`).

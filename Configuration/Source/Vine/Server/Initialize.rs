@@ -13,15 +13,14 @@
 //! - `MUST` validate both addresses before binding: non-empty, at most 256
 //!   characters, parseable, loopback; port `0` is accepted as ephemeral and a
 //!   port below 1024 only logs a warning.
-//! - `MUST` keep the session-token interceptor and the 4 MB message-size cap
-//!   on both services.
+//! - `MUST` keep the session-token interceptor and the 4 MB message-size cap on
+//!   both services.
 //! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
 //!   remote Cocoon endpoint only.
 //! - Refuses an empty, overlong or unparseable address with `VineError`
-//!   (`InvalidMessageFormat` / `AddressParseError`), a route-refused address
-//!   or bind failure with the `SpawnBindTask::Bind` error, and a missing
-//!   runtime with `VineError::InternalLockError` (mechanism: `Result` +
-//!   `match`).
+//!   (`InvalidMessageFormat` / `AddressParseError`), a route-refused address or
+//!   bind failure with the `SpawnBindTask::Bind` error, and a missing runtime
+//!   with `VineError::InternalLockError` (mechanism: `Result` + `match`).
 //!
 //! ## Limits
 //!

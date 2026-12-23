@@ -18,10 +18,10 @@
 //!   `Common::FileSystem::Watcher::Trait` and records the per-handle ignore
 //!   flags), returning the handle string.
 //! - `Register`, `Watch` and `watch` MUST carry the `ignoreCreateEvents` /
-//!   `ignoreChangeEvents` / `ignoreDeleteEvents` flags from the options
-//!   object, and `watch` MUST also map the correlated `filter` bitmask
-//!   (`FileChangeFilter`: UPDATED=2, ADDED=4, DELETED=8) to those flags so
-//!   the provider honors them when emitting events.
+//!   `ignoreChangeEvents` / `ignoreDeleteEvents` flags from the options object,
+//!   and `watch` MUST also map the correlated `filter` bitmask
+//!   (`FileChangeFilter`: UPDATED=2, ADDED=4, DELETED=8) to those flags so the
+//!   provider honors them when emitting events.
 //! - `Unwatch` is the handle-taking alias of `Unregister`.
 //! - `WatchStatus` MUST report live watcher state from
 //!   `Environment::FileWatcherProvider::WatcherState`: for a handle `{ handle,
@@ -45,8 +45,8 @@
 //!   workbench registration) or supplies the correlated `filter` mask.
 //! - `Watch` does not emit its own `sky://` event: the provider's forwarder
 //!   already emits `sky://vfs/fileChange` and `$fileWatcher:event` to Cocoon
-//!   for every registered watcher (the Cocoon payload is the vanilla
-//!   `{ created, changed, deleted, session? }` shape).
+//!   for every registered watcher (the Cocoon payload is the vanilla `{
+//!   created, changed, deleted, session? }` shape).
 //! - `Watch` allocates handles from its own counter (`watch-<n>`) so they can
 //!   never collide with Wind's numeric `file:watch` handles.
 //! - `watch`/`unwatch` register local `FileWatcherProvider` watchers for
@@ -61,9 +61,9 @@
 //!   provider scheme is refused with `Err(String)`.
 //! - `EmitProviderFileEvents(Handle, Changes)` fans a provider change batch
 //!   (`MainThreadFileSystemShape.$onFileSystemChange`) to every correlated
-//!   provider watch on that handle as `$onFileEvent` with the original
-//!   ext-host session, so `ExtHostFileSystemEventService` watchers on provider
-//!   schemes fire; uncorrelated provider watches surface through the existing
+//!   provider watch on that handle as `$onFileEvent` with the original ext-host
+//!   session, so `ExtHostFileSystemEventService` watchers on provider schemes
+//!   fire; uncorrelated provider watches surface through the existing
 //!   `sky://vfs/fileChange` provider-change emit.
 
 /// Returns `true` when `MethodName` is one of the five file-watcher methods.
@@ -72,7 +72,9 @@ pub fn Matches(MethodName:&str) -> bool {
 }
 
 use std::sync::{
-	Arc, Mutex, OnceLock,
+	Arc,
+	Mutex,
+	OnceLock,
 	atomic::{AtomicU64, Ordering},
 };
 
@@ -129,18 +131,18 @@ struct ProviderWatch {
 
 /// Ext-host session -> provider watch entry, keyed by the `f64` bit pattern so
 /// distinct random sessions never collide textually.
-static ProviderWatches:OnceLock<Mutex<std::collections::HashMap<String, ProviderWatch>>> =
-	OnceLock::new();
+static ProviderWatches:OnceLock<
+	Mutex<std::collections::HashMap<String, ProviderWatch>>,
+> = OnceLock::new();
 
 /// Returns the session-keyed provider watch table.
-fn ProviderWatchMap() -> &'static Mutex<std::collections::HashMap<String, ProviderWatch>> {
+fn ProviderWatchMap()
+-> &'static Mutex<std::collections::HashMap<String, ProviderWatch>> {
 	ProviderWatches.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
 }
 
 /// Canonical map key for one ext-host session (`f64` bit pattern).
-fn SessionKey(Session:f64) -> String {
-	format!("{:016x}", Session.to_bits())
-}
+fn SessionKey(Session:f64) -> String { format!("{:016x}", Session.to_bits()) }
 
 /// Extracts a URI string from a watch resource (bare string or
 /// `UriComponents`), reconstructing `scheme://authority/path` when the
@@ -163,8 +165,7 @@ fn WatchResourceURI(Resource:&Value) -> String {
 			let Scheme =
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("");
 
-			let Path =
-				Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			if !Scheme.is_empty() {
 				let Authority = Object
@@ -235,8 +236,7 @@ pub(crate) async fn EmitProviderFileEvents(Handle:u32, Changes:&Value) {
 	for Change in Items {
 		let Kind = Change.get("type").and_then(Value::as_u64).unwrap_or(0);
 
-		let Resource =
-			Change.get("resource").cloned().unwrap_or(Value::Null);
+		let Resource = Change.get("resource").cloned().unwrap_or(Value::Null);
 
 		let URI = WatchResourceURI(&Resource);
 
@@ -258,11 +258,13 @@ pub(crate) async fn EmitProviderFileEvents(Handle:u32, Changes:&Value) {
 	}
 
 	let Watches:Vec<ProviderWatch> = match ProviderWatchMap().lock() {
-		Ok(Guard) => Guard
-			.values()
-			.filter(|Watch| Watch.Handle == Handle && Watch.Correlated)
-			.cloned()
-			.collect(),
+		Ok(Guard) => {
+			Guard
+				.values()
+				.filter(|Watch| Watch.Handle == Handle && Watch.Correlated)
+				.cloned()
+				.collect()
+		},
 
 		Err(_) => return,
 	};
@@ -396,27 +398,15 @@ fn WatchFilterOf(Options:&Value) -> WatchFilter {
 		return Filter;
 	};
 
-	if Map
-		.get("ignoreCreateEvents")
-		.and_then(Value::as_bool)
-		.unwrap_or(false)
-	{
+	if Map.get("ignoreCreateEvents").and_then(Value::as_bool).unwrap_or(false) {
 		Filter.IgnoreCreate = true;
 	}
 
-	if Map
-		.get("ignoreChangeEvents")
-		.and_then(Value::as_bool)
-		.unwrap_or(false)
-	{
+	if Map.get("ignoreChangeEvents").and_then(Value::as_bool).unwrap_or(false) {
 		Filter.IgnoreChange = true;
 	}
 
-	if Map
-		.get("ignoreDeleteEvents")
-		.and_then(Value::as_bool)
-		.unwrap_or(false)
-	{
+	if Map.get("ignoreDeleteEvents").and_then(Value::as_bool).unwrap_or(false) {
 		Filter.IgnoreDelete = true;
 	}
 
@@ -483,8 +473,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (IsRecursive, Pattern) = WatchOptions(&Parameters);
 
-				let Options =
-					Parameters.get(1).cloned().unwrap_or(Value::Null);
+				let Options = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
 				let Filter = WatchFilterOf(&Options);
 
@@ -585,8 +574,7 @@ pub fn CreateEffect<R:Runtime>(
 					.map(str::to_string)
 					.filter(|Pat| !Pat.is_empty());
 
-				let Options =
-					Parameters.get(4).cloned().unwrap_or(Value::Null);
+				let Options = Parameters.get(4).cloned().unwrap_or(Value::Null);
 
 				let Filter = WatchFilterOf(&Options);
 
@@ -770,10 +758,8 @@ pub fn CreateEffect<R:Runtime>(
 					.filter(|Value| Value.is_finite());
 
 				if let Some(Session) = Session {
-					let Watch = ProviderWatchMap()
-						.lock()
-						.ok()
-						.and_then(|mut Guard| {
+					let Watch =
+						ProviderWatchMap().lock().ok().and_then(|mut Guard| {
 							Guard.remove(&SessionKey(Session))
 						});
 
@@ -786,9 +772,9 @@ pub fn CreateEffect<R:Runtime>(
 								Watch.NumericSession,
 							)
 							.await
-							.map_err(|Message| {
-								format!("unwatch: {}", Message)
-							})?;
+							.map_err(
+								|Message| format!("unwatch: {}", Message),
+							)?;
 						}
 
 						return Ok(json!(null));

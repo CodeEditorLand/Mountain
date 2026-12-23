@@ -9,8 +9,7 @@
 //!   `$acceptModelChanged` plus `$acceptDirtyStateChanged`) and returns
 //!   `{ reverted, uri }`.
 //! - Refuses a missing or non-string URI and a provider error (non-file URI,
-//!   unknown document, read failure) as an `Err(String)` naming
-//!   `model:revert`.
+//!   unknown document, read failure) as an `Err(String)` naming `model:revert`.
 //!
 //! ## Limits
 //!

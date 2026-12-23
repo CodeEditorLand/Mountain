@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: reads `channel` (falling back to `name`,
-//!   then `handle`, then `""`) and `text` (falling back to `value`, then
-//!   `""`), clears the retained buffer, records the replacement, then emits
-//!   `sky://output/clear` and `sky://output/append` to `main` with
-//!   `{ channel }` and `{ channel, text }`.
+//!   then `handle`, then `""`) and `text` (falling back to `value`, then `""`),
+//!   clears the retained buffer, records the replacement, then emits
+//!   `sky://output/clear` and `sky://output/append` to `main` with `{ channel
+//!   }` and `{ channel, text }`.
 //! - `MUST` clear retained state before emitting the replacement append
 //!   (mechanism: sequential `update`/`RecordAppend` then `emit_to`).
 //!
@@ -27,8 +27,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Channel = match Channel.is_empty() {
 		true => {
-			let Named =
-				M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
 
 			match Named.is_empty() {
 				true => {

@@ -21,9 +21,9 @@
 //! - Opens the staged installer detached and returns without waiting for the
 //!   install; it does not quit the app (the developer "Apply Update from File"
 //!   action leaves the installer to close/replace the running build).
-//! - Does not compare the specific package's version with the running build
-//!   (a same-version reinstall is allowed), does not verify the package type
-//!   and relies on the optional `.sha256` sidecar for checksum verification.
+//! - Does not compare the specific package's version with the running build (a
+//!   same-version reinstall is allowed), does not verify the package type and
+//!   relies on the optional `.sha256` sidecar for checksum verification.
 
 use serde_json::{Value, json};
 

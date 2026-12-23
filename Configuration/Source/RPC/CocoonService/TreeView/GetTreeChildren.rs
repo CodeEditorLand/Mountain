@@ -5,11 +5,10 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
@@ -17,16 +16,15 @@
 //!   Status>`: resolves the provider by `ViewIDHandle::Fn(&Request.view_id)`,
 //!   sends the vanilla `ExtHostTreeViews.$getChildren(viewId, [handle]?)`
 //!   request (`$getChildren` with `[viewId]` or `[viewId, [treeItemHandle]]`)
-//!   to `"cocoon-main"` with a 15 s timeout, adapts the vanilla
-//!   `[[index, ...items]]` tuple reply (or a legacy `{items}` reply) into proto
+//!   to `"cocoon-main"` with a 15 s timeout, adapts the vanilla `[[index,
+//!   ...items]]` tuple reply (or a legacy `{items}` reply) into proto
 //!   `TreeItem`s (`handle`, `label`, `is_collapsed`, `icon`) and returns them.
 //! - `MUST` return an empty item list when no provider is registered or the
 //!   sidecar request fails or times out (mechanism: `match` returns `Ok` with
 //!   empty `items`).
 //! - `MUST` accept both vanilla tree items (`collapsibleState` 0/1/2, label
-//!   string or `{label}` object) and legacy `{items}` entries
-//!   (`isCollapsed`, string label) (mechanism: `IsCollapsedOf`, `LabelOf`,
-//!   `IconOf`).
+//!   string or `{label}` object) and legacy `{items}` entries (`isCollapsed`,
+//!   string label) (mechanism: `IsCollapsedOf`, `LabelOf`, `IconOf`).
 //!
 //! ## Limits
 //!
@@ -51,21 +49,25 @@ use crate::{
 /// reply.
 fn ItemsOf(Reply:&Value) -> Vec<Value> {
 	match Reply {
-		Value::Array(Items) => match Items.first() {
-			Some(Value::Array(Tuple)) => {
-				Tuple.iter().skip(1).cloned().collect()
-			},
+		Value::Array(Items) => {
+			match Items.first() {
+				Some(Value::Array(Tuple)) => {
+					Tuple.iter().skip(1).cloned().collect()
+				},
 
-			Some(Value::Object(_)) => Items.clone(),
+				Some(Value::Object(_)) => Items.clone(),
 
-			_ => Vec::new(),
+				_ => Vec::new(),
+			}
 		},
 
-		Value::Object(Object) => Object
-			.get("items")
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_default(),
+		Value::Object(Object) => {
+			Object
+				.get("items")
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+		},
 
 		_ => Vec::new(),
 	}
@@ -73,10 +75,7 @@ fn ItemsOf(Reply:&Value) -> Vec<Value> {
 
 /// Reads a tree item's string handle.
 fn HandleOf(Item:&Value) -> String {
-	Item.get("handle")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string()
+	Item.get("handle").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 /// Reads a tree item's label, accepting a string or a `{label}` object.
@@ -84,11 +83,13 @@ fn LabelOf(Item:&Value) -> String {
 	match Item.get("label") {
 		Some(Value::String(Text)) => Text.clone(),
 
-		Some(Value::Object(Object)) => Object
-			.get("label")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Some(Value::Object(Object)) => {
+			Object
+				.get("label")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -99,12 +100,14 @@ fn IconOf(Item:&Value) -> String {
 	match Item.get("icon") {
 		Some(Value::String(Text)) => Text.clone(),
 
-		Some(Value::Object(Object)) => Object
-			.get("light")
-			.or_else(|| Object.get("dark"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Some(Value::Object(Object)) => {
+			Object
+				.get("light")
+				.or_else(|| Object.get("dark"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -113,8 +116,7 @@ fn IconOf(Item:&Value) -> String {
 /// Reads a tree item's collapsed state from `isCollapsed` or the vanilla
 /// `collapsibleState` (1 = collapsed).
 fn IsCollapsedOf(Item:&Value) -> bool {
-	if let Some(Collapsed) = Item.get("isCollapsed").and_then(Value::as_bool)
-	{
+	if let Some(Collapsed) = Item.get("isCollapsed").and_then(Value::as_bool) {
 		return Collapsed;
 	}
 
@@ -207,14 +209,16 @@ pub async fn Fn(
 
 	let Items = ItemsOf(&Reply)
 		.into_iter()
-		.map(|Item| TreeItem {
-			handle:HandleOf(&Item),
+		.map(|Item| {
+			TreeItem {
+				handle:HandleOf(&Item),
 
-			icon:IconOf(&Item),
+				icon:IconOf(&Item),
 
-			is_collapsed:IsCollapsedOf(&Item),
+				is_collapsed:IsCollapsedOf(&Item),
 
-			label:LabelOf(&Item),
+				label:LabelOf(&Item),
+			}
 		})
 		.collect::<Vec<TreeItem>>();
 

@@ -23,9 +23,8 @@
 //!   handlers and the 195 authored overrides (108 `Discard` for pure
 //!   notification/registration surfaces, 48 `Passthrough` for manual-tile
 //!   surfaces, 39 `Relay` for Cocoon-relayed surfaces) resolve to the same
-//!   surface identity; records the single
-//!   unmapped schema interface symbol (`setNotebookTypeResolver`) as explicit
-//!   absence (no invented mapping).
+//!   surface identity; records the single unmapped schema interface symbol
+//!   (`setNotebookTypeResolver`) as explicit absence (no invented mapping).
 //! - `MountainParityReceiptIsWrittenAndDeterministic`: writes
 //!   `../Water/Target/receipts/Mountain.json` with parity counts and input
 //!   digests, and asserts the bytes are deterministic.

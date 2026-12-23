@@ -7,8 +7,8 @@
 //!   `sky://tests/controller-created`, `sky://tests/run-started`,
 //!   `sky://tests/run-ended` and `sky://tests/result`, emitting `Params`
 //!   unchanged to `main`.
-//! - `MUST` log and ignore any other method instead of emitting a channel
-//!   Sky has no listener for (mechanism: `match` arm `Other`).
+//! - `MUST` log and ignore any other method instead of emitting a channel Sky
+//!   has no listener for (mechanism: `match` arm `Other`).
 //!
 //! ## Limits
 //!
@@ -42,9 +42,5 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		},
 	};
 
-	let _ = Environment.ApplicationHandle.emit_to(
-		"main",
-		EventName,
-		&Params,
-	);
+	let _ = Environment.ApplicationHandle.emit_to("main", EventName, &Params);
 }

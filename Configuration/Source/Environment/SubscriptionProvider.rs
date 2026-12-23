@@ -7,8 +7,8 @@
 //!   Recording a handle never registers a delivery callback and never causes an
 //!   event to be sent to it.
 //! - `Unsubscribe(Channel, ListenerHandle)`: removes one subscriber.
-//! - `IsSubscribed(Channel, ListenerHandle) -> bool` and
-//!   `Subscribers(Channel) -> Vec<u32>`: read the recorded subscriptions.
+//! - `IsSubscribed(Channel, ListenerHandle) -> bool` and `Subscribers(Channel)
+//!   -> Vec<u32>`: read the recorded subscriptions.
 //! - `Clear(Channel)` and `ClearAll()`: drop subscriptions for one channel or
 //!   all channels. `ClearAll()` is called on Cocoon lifecycle boundaries
 //!   (`LaunchAndManageCocoonSideCar` before a fresh host is spawned and
@@ -114,6 +114,4 @@ pub fn ClearAll() { Registry().lock().clear(); }
 
 /// Returns every channel with at least one recorded subscription (diagnostic
 /// reader; not consulted for delivery).
-pub fn Channels() -> Vec<String> {
-	Registry().lock().keys().cloned().collect()
-}
+pub fn Channels() -> Vec<String> { Registry().lock().keys().cloned().collect() }

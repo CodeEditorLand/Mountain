@@ -18,8 +18,8 @@
 //! - `Serialize() -> Value`: snapshots every non-empty extension collection
 //!   into the `[extensionId, [[variable, { type, value, variable }], ...]]`
 //!   shape `$initEnvironmentVariableCollections` carries, so the extension
-//!   host's `vscode.window.environmentVariableCollection` reflects the
-//!   registry after a restart.
+//!   host's `vscode.window.environmentVariableCollection` reflects the registry
+//!   after a restart.
 //! - `MUST` keep the registry in process-global state (`OnceLock<BBTreeMap>`);
 //!   nothing is persisted to disk.
 //!
@@ -237,6 +237,7 @@ pub fn Serialize() -> Value {
 				.map(|Mut| {
 					json!([
 						Mut.Variable.clone(),
+
 						{
 							"type": Mut.Kind as u8,
 							"value": Mut.Value.clone(),
@@ -268,11 +269,7 @@ mod Test {
 				"variable": "PATH",
 				"value": "/bin"
 			})),
-			(
-				"pub.ext".to_string(),
-				"PATH".to_string(),
-				"/bin".to_string()
-			)
+			("pub.ext".to_string(), "PATH".to_string(), "/bin".to_string())
 		);
 
 		assert_eq!(
@@ -301,7 +298,10 @@ mod Test {
 
 		ApplyToEnvironment(&mut Environment);
 
-		assert_eq!(Environment.get("REPLACED").map(String::as_str), Some("new"));
+		assert_eq!(
+			Environment.get("REPLACED").map(String::as_str),
+			Some("new")
+		);
 
 		assert_eq!(
 			Environment.get("APPENDED").map(String::as_str),
@@ -318,9 +318,8 @@ mod Test {
 		let Row = Serialized
 			.as_array()
 			.and_then(|Rows| {
-				Rows.iter().find(|Row| {
-					Row.get(0).and_then(Value::as_str) == Some(Ext)
-				})
+				Rows.iter()
+					.find(|Row| Row.get(0).and_then(Value::as_str) == Some(Ext))
 			})
 			.expect("the extension collection is serialized");
 

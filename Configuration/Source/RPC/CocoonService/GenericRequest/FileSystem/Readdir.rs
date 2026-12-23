@@ -50,17 +50,18 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::ReadDirectory(&Registration, Resource).await {
 			Ok(Entries) => {
-				let Records =
-					super::ProviderForward::DirectoryRecords(Entries);
+				let Records = super::ProviderForward::DirectoryRecords(Entries);
 
 				super::Ok::Fn(RequestID, &Records)
 			},
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"fs.listDir",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.listDir",
+					Message,
+				)
+			},
 		};
 	}
 

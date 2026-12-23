@@ -9,12 +9,12 @@
 //!   not that the extension host has exited.
 //! - `MUST` mark the current exit deliberate (`SuppressRestart`) before sending
 //!   so the health monitor records the exit without scheduling a respawn.
-//! - After a delivered send, `MUST` wait up to 8 s for the Cocoon child to
-//!   exit (polling `PollCocoonExit` / `GetCocoonPID` / `Last_Exit` every
-//!   100 ms). `PollCocoonExit` checks the child directly, so detection does not
-//!   wait for the health monitor's 5 s tick; the budget still covers the
-//!   vanilla ext-host termination budget (5 s for extension locks +
-//!   `_deactivateAll`) and the Cocoon exit gate's storage flush (1.5 s).
+//! - After a delivered send, `MUST` wait up to 8 s for the Cocoon child to exit
+//!   (polling `PollCocoonExit` / `GetCocoonPID` / `Last_Exit` every 100 ms).
+//!   `PollCocoonExit` checks the child directly, so detection does not wait for
+//!   the health monitor's 5 s tick; the budget still covers the vanilla
+//!   ext-host termination budget (5 s for extension locks + `_deactivateAll`)
+//!   and the Cocoon exit gate's storage flush (1.5 s).
 //! - `MUST` mark the Vine client shutting down and call
 //!   `CocoonManagement::HardKillCocoon` after the wait, even when the graceful
 //!   notification fails. `HardKillCocoon` itself only sends SIGKILL when the
@@ -22,18 +22,18 @@
 //!   hard-kill cleanup runs only when the 8 s budget expires (or the send
 //!   failed and no graceful path exists), and SIGKILLs only a still-alive
 //!   child.
-//! - When the exit was observed before the budget, `MUST` call
-//!   `HardKillCocoon` again after a 1.25 s settle delay as a defensive reap
-//!   for a restart that was already queued before `SuppressRestart` took
-//!   effect; the suppression flag makes a new respawn unlikely.
-//! - When a Cocoon process was running, `MUST` emit
-//!   `sky://exthost/debug-close` lifecycle phases `ShutdownRequested` before
-//!   sending and `Exited` after cleanup (payload
-//!   `{ phase, reason, sidecar, forced }`, where `forced` means the exit was
-//!   not observed before the budget); emit failures are logged only.
+//! - When the exit was observed before the budget, `MUST` call `HardKillCocoon`
+//!   again after a 1.25 s settle delay as a defensive reap for a restart that
+//!   was already queued before `SuppressRestart` took effect; the suppression
+//!   flag makes a new respawn unlikely.
+//! - When a Cocoon process was running, `MUST` emit `sky://exthost/debug-close`
+//!   lifecycle phases `ShutdownRequested` before sending and `Exited` after
+//!   cleanup (payload `{ phase, reason, sidecar, forced }`, where `forced`
+//!   means the exit was not observed before the budget); emit failures are
+//!   logged only.
 //! - Refuses an exhausted graceful shutdown with the last `Error_Common::Enum`
-//!   error (mechanism: `Result`). A delivered `$shutdown` returns `Ok(())`
-//!   even when the post-budget cleanup had to force-terminate the child.
+//!   error (mechanism: `Result`). A delivered `$shutdown` returns `Ok(())` even
+//!   when the post-budget cleanup had to force-terminate the child.
 //!
 //! ## Limits
 //!
@@ -41,11 +41,11 @@
 //!   force-killed after the budget.
 //! - Does not guarantee the `Unknown` fallback error is returned: the loop
 //!   always runs at least once, so `LastError` is `Some` on failure.
-//! - Exit observation is polled at 100 ms through `PollCocoonExit`, not
-//!   awaited as a future on the child handle. A health-monitor restart that
-//!   was already sent on the restart channel before `SuppressRestart` is
-//!   dropped by `SpawnRestartHandler`'s re-check, but a launch already in
-//!   progress can still complete; the settle reap covers that window.
+//! - Exit observation is polled at 100 ms through `PollCocoonExit`, not awaited
+//!   as a future on the child handle. A health-monitor restart that was already
+//!   sent on the restart channel before `SuppressRestart` is dropped by
+//!   `SpawnRestartHandler`'s re-check, but a launch already in progress can
+//!   still complete; the settle reap covers that window.
 
 use std::{sync::Arc, time::Duration};
 
@@ -53,8 +53,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::Provider::Trait as _,
-	IPC::SkyEvent,
+	IPC::{Provider::Trait as _, SkyEvent},
 };
 use tauri::Emitter;
 
@@ -85,11 +84,14 @@ const ExitPollMilliseconds:u64 = 100;
 /// exit so a racing respawn is reaped before shutdown continues.
 const RestartSettleMilliseconds:u64 = 1_250;
 
-/// Emits one ext-host lifecycle phase on the existing `sky://exthost/debug-close`
-/// channel; an emit failure is logged and never fails shutdown.
+/// Emits one ext-host lifecycle phase on the existing
+/// `sky://exthost/debug-close` channel; an emit failure is logged and never
+/// fails shutdown.
 fn EmitExtHostPhase<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
+
 	Phase:&str,
+
 	Forced:bool,
 ) {
 	let Payload = serde_json::json!({
@@ -179,8 +181,7 @@ impl ApplicationRunTime {
 							Error
 						);
 
-						tokio::time::sleep(Duration::from_millis(1_000))
-							.await;
+						tokio::time::sleep(Duration::from_millis(1_000)).await;
 					}
 				},
 			}
@@ -253,8 +254,10 @@ impl ApplicationRunTime {
 			// The health monitor observed the graceful exit and schedules a
 			// restart after a 1 s backoff. Reap a respawn that races the
 			// remainder of shutdown.
-			tokio::time::sleep(Duration::from_millis(RestartSettleMilliseconds))
-				.await;
+			tokio::time::sleep(Duration::from_millis(
+				RestartSettleMilliseconds,
+			))
+			.await;
 
 			HardKillCocoon().await;
 		}

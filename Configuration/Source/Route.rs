@@ -259,7 +259,7 @@ pub mod Transport {
 		/// Legacy `sky://` event bridge only.
 		TauriEvents,
 
-		/// Standalone Cocoon over WebSocket (Mist / B7-S6 direct path).
+		/// Standalone Cocoon over WebSocket (Mist direct path).
 		WebSocketDirect,
 
 		/// Legacy Electron IPC.

@@ -8,10 +8,10 @@
 //!   `Feature.MainThread.Services.UriOpeners` registry (plus the legacy
 //!   `Feature.ExternalURIOpeners` row, deduplicated by opener id), calls
 //!   `ExtHostUriOpeners$canOpenUri(id, uri)` for every candidate, and opens
-//!   through the best valid opener: a `Preferred` (3) or `Default` (2)
-//!   priority wins (`Option` 1 and `None` 0 are never chosen automatically),
-//!   then `ExtHostUriOpeners$openUri(id, { resolvedUri, sourceUri, viewColumn })`
-//!   is sent as a request or the opener's `targetUri` (http/https/command) is
+//!   through the best valid opener: a `Preferred` (3) or `Default` (2) priority
+//!   wins (`Option` 1 and `None` 0 are never chosen automatically), then
+//!   `ExtHostUriOpeners$openUri(id, { resolvedUri, sourceUri, viewColumn })` is
+//!   sent as a request or the opener's `targetUri` (http/https/command) is
 //!   handed to the platform opener. With no valid opener it falls back to the
 //!   platform opener (`open` / `cmd /c start` / Linux `xdg-open`, `gnome-open`,
 //!   `kde-open`, `x-www-browser`) and returns `true`.
@@ -43,8 +43,8 @@
 //!   opener id). A `$canOpenUri` timeout/error is logged and that opener is
 //!   skipped; if no opener remains valid the OS default handles the URI.
 //! - `UriOpenAttempts` keeps only the latest attempt per URI (in-memory).
-//! - A `targetUri` returned by `$canOpenUri` is opened directly by the
-//!   platform opener; it is not routed back through other openers.
+//! - A `targetUri` returned by `$canOpenUri` is opened directly by the platform
+//!   opener; it is not routed back through other openers.
 //! - The `nativeHost:openExternal` / `url:open` channels carry no
 //!   source-document URI, so both `$canOpenUri` and `$openUri.sourceUri`
 //!   receive the URI being opened.
@@ -110,12 +110,14 @@ fn ExtensionIDOf(Value_:&Value) -> String {
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 
-		Value::Object(Object) => Object
-			.get("value")
-			.or_else(|| Object.get("id"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("value")
+				.or_else(|| Object.get("id"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -168,19 +170,16 @@ fn UriStringOf(Value_:&Value) -> Option<String> {
 
 			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let Query = Object.get("query").and_then(Value::as_str).unwrap_or("");
+			let Query =
+				Object.get("query").and_then(Value::as_str).unwrap_or("");
 
-			let Fragment = Object
-				.get("fragment")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Fragment =
+				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
 			let mut Text = format!("{}:", Scheme);
 
@@ -226,7 +225,8 @@ fn OpenerCandidatesOf(
 
 	Scheme:&str,
 ) -> Vec<OpenerCandidate> {
-	let Services = &RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+	let Services =
+		&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
 	let mut Candidates:Vec<OpenerCandidate> = Vec::new();
 
@@ -270,15 +270,11 @@ fn OpenerCandidatesOf(
 			continue;
 		}
 
-		let ExtensionID = Entry
-			.get("extensionId")
-			.map(ExtensionIDOf)
-			.unwrap_or_default();
+		let ExtensionID =
+			Entry.get("extensionId").map(ExtensionIDOf).unwrap_or_default();
 
-		let RegisteredAt = Entry
-			.get("registeredAt")
-			.and_then(Value::as_u64)
-			.unwrap_or(0);
+		let RegisteredAt =
+			Entry.get("registeredAt").and_then(Value::as_u64).unwrap_or(0);
 
 		Candidates.push(OpenerCandidate {
 			OpenerID,
@@ -324,7 +320,11 @@ fn OpenerCandidatesOf(
 
 /// Calls `ExtHostUriOpeners$canOpenUri` for one candidate and normalizes the
 /// numeric-or-object reply.
-async fn EvaluateOpener(Candidate:&OpenerCandidate, URI:&str) -> OpenerEvaluation {
+async fn EvaluateOpener(
+	Candidate:&OpenerCandidate,
+
+	URI:&str,
+) -> OpenerEvaluation {
 	let Response = crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostUriOpeners$canOpenUri".to_string(),
@@ -365,9 +365,8 @@ async fn EvaluateOpener(Candidate:&OpenerCandidate, URI:&str) -> OpenerEvaluatio
 				})
 				.unwrap_or(0);
 
-			Evaluation.TargetUri = Object
-				.get("targetUri")
-				.and_then(UriStringOf);
+			Evaluation.TargetUri =
+				Object.get("targetUri").and_then(UriStringOf);
 		},
 
 		Ok(Other) => {
@@ -388,7 +387,9 @@ async fn EvaluateOpener(Candidate:&OpenerCandidate, URI:&str) -> OpenerEvaluatio
 fn ChooseOpener(Evaluations:&[OpenerEvaluation]) -> Option<OpenerEvaluation> {
 	let mut Valid:Vec<&OpenerEvaluation> = Evaluations
 		.iter()
-		.filter(|Evaluation| Evaluation.Error.is_none() && Evaluation.Priority > 0)
+		.filter(|Evaluation| {
+			Evaluation.Error.is_none() && Evaluation.Priority > 0
+		})
 		.collect();
 
 	if Valid.is_empty() {
@@ -399,11 +400,7 @@ fn ChooseOpener(Evaluations:&[OpenerEvaluation]) -> Option<OpenerEvaluation> {
 
 	let Best = Valid[0];
 
-	if Best.Priority >= 2 {
-		Some((*Best).clone())
-	} else {
-		None
-	}
+	if Best.Priority >= 2 { Some((*Best).clone()) } else { None }
 }
 
 /// Records the latest open attempt for `URI` in `Services.UriOpenAttempts`.
@@ -426,7 +423,8 @@ fn RecordAttempt(
 
 	Error:Option<&str>,
 ) {
-	let Services = &RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+	let Services =
+		&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
 	let CandidateRows:Vec<Value> = Candidates
 		.iter()
@@ -453,7 +451,6 @@ fn RecordAttempt(
 
 	let _ = Services.UriOpenAttempts.Insert(
 		URI.to_string(),
-
 		json!({
 			"at": NowMillis(),
 			"candidates": CandidateRows,
@@ -530,7 +527,8 @@ pub async fn Fn(
 			None,
 		);
 
-		let mut Evaluations:Vec<OpenerEvaluation> = Vec::with_capacity(Candidates.len());
+		let mut Evaluations:Vec<OpenerEvaluation> =
+			Vec::with_capacity(Candidates.len());
 
 		for Candidate in &Candidates {
 			let Evaluation = EvaluateOpener(Candidate, url_str).await;
@@ -574,11 +572,13 @@ pub async fn Fn(
 			if let Some(TargetUri) = Chosen.TargetUri.as_deref() {
 				let TargetScheme = SchemeOf(TargetUri);
 
-				if !matches!(TargetScheme.as_str(), "http" | "https" | "command") {
+				if !matches!(
+					TargetScheme.as_str(),
+					"http" | "https" | "command"
+				) {
 					let Error = format!(
 						"opener '{}' returned unsupported targetUri scheme '{}'",
-						Chosen.OpenerID,
-						TargetScheme
+						Chosen.OpenerID, TargetScheme
 					);
 
 					RecordAttempt(
@@ -600,16 +600,25 @@ pub async fn Fn(
 					crate::IPC::WindServiceHandlers::PlatformOpener::Open_And_Wait(
 						TargetUri,
 					)
+
 				{
 					RecordAttempt(
 						&RunTime,
+
 						url_str,
+
 						&url_scheme,
+
 						"OpenFailed",
+
 						&Candidates,
+
 						&Evaluations,
+
 						Some(&Chosen),
+
 						Some(TargetUri),
+
 						Some(&Error),
 					);
 
@@ -718,11 +727,14 @@ pub async fn Fn(
 	if let Err(Error) =
 		crate::IPC::WindServiceHandlers::PlatformOpener::Open_And_Wait(url_str)
 	{
-		let Services = &RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+		let Services =
+			&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
 		let _ = Services.UriOpenAttempts.UpdateEntry(url_str, |Object| {
 			Object.insert("at".to_string(), json!(NowMillis()));
+
 			Object.insert("error".to_string(), json!(Error.clone()));
+
 			Object.insert("state".to_string(), json!("OpenFailed"));
 		});
 
@@ -730,11 +742,14 @@ pub async fn Fn(
 	}
 
 	{
-		let Services = &RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+		let Services =
+			&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
 		let _ = Services.UriOpenAttempts.UpdateEntry(url_str, |Object| {
 			Object.insert("at".to_string(), json!(NowMillis()));
+
 			Object.insert("chosen".to_string(), Value::Null);
+
 			Object.insert("state".to_string(), json!("Opened"));
 		});
 	}

@@ -9,16 +9,16 @@
 //!   `sky://debug/dap-message` and, for DAP `output` events, also
 //!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, routes
 //!   each parsed message through `ObserveDapMessage` (stack item, console
-//!   buffer, custom-event fan-out), drains stderr into the dev log, and
-//!   returns `(sender, pid)`.
+//!   buffer, custom-event fan-out), drains stderr into the dev log, and returns
+//!   `(sender, pid)`.
 //! - Refuses a missing `command` (mechanism: `Result` returning
 //!   `InvalidArgument`), spawn failures and missing stdio pipes (mechanism:
 //!   `Result` returning `IPCError`).
 //!
 //! ## Limits
 //!
-//! - Write, flush and read errors only log and end the corresponding task;
-//!   when the stdout reader ends (adapter exit), the session is unregistered,
+//! - Write, flush and read errors only log and end the corresponding task; when
+//!   the stdout reader ends (adapter exit), the session is unregistered,
 //!   `sky://debug/sessionEnd` is emitted and the owning sidecar receives
 //!   `$acceptDebugSessionTerminated` (`HandleAdapterExit`).
 //! - Malformed JSON bodies are emitted as `null`.
@@ -26,13 +26,18 @@
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, Error::Common as Error_Common};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	Environment::DebugProvider::{HandleAdapterExit, ObserveDapMessage},
-	Environment::MountainEnvironment::MountainEnvironment,
+	Environment::{
+		DebugProvider::{HandleAdapterExit, ObserveDapMessage},
+		MountainEnvironment::MountainEnvironment,
+	},
 	dev_log,
 };
 
@@ -330,8 +335,13 @@ pub(crate) async fn Fn(
 				.await;
 		}
 
-		HandleAdapterExit(&StdoutState, &StdoutHandle, StdoutIPC, &StdoutSessionID)
-			.await;
+		HandleAdapterExit(
+			&StdoutState,
+			&StdoutHandle,
+			StdoutIPC,
+			&StdoutSessionID,
+		)
+		.await;
 	});
 
 	// Stderr drain: emit each line as a dev_log line so adapter

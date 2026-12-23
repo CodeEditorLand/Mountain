@@ -17,17 +17,16 @@
 //!   `CreateDirectory`, `Delete`, `Rename` and `Copy` pass the request path to
 //!   the `Reader`/`Writer` trait impls unchanged; a path whose text carries a
 //!   non-`file` URI scheme is forwarded there to the extension-host provider
-//!   through `Environment::FileSystemProvider::Bridge` (mechanism: `StripFileURI`
-//!   leaves non-`file` schemes verbatim).
+//!   through `Environment::FileSystemProvider::Bridge` (mechanism:
+//!   `StripFileURI` leaves non-`file` schemes verbatim).
 //! - `ensureActivation` reports whether the scheme has a registered provider
 //!   (mechanism: `Registry::Lookup`), asks the extension host to fire
 //!   `onFileSystem:<scheme>` activation through `$activateByEvent` when the
-//!   scheme is non-empty, and still acknowledges so activation requests do
-//!   not stall; `onFileSystemChange` emits
-//!   `sky://vfs/fileChange` with `{handle, changes}` and fans the same batch
-//!   to correlated provider-scheme watchers as `$onFileEvent` through
-//!   `FileWatcher::EmitProviderFileEvents` (the original ext-host session is
-//!   restored from the provider watch table).
+//!   scheme is non-empty, and still acknowledges so activation requests do not
+//!   stall; `onFileSystemChange` emits `sky://vfs/fileChange` with `{handle,
+//!   changes}` and fans the same batch to correlated provider-scheme watchers
+//!   as `$onFileEvent` through `FileWatcher::EmitProviderFileEvents` (the
+//!   original ext-host session is restored from the provider watch table).
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -303,10 +302,11 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Scheme = StrObjOrPos(&Parameters, "scheme", 0);
 
-				let Registered = crate::Environment::FileSystemProvider::Registry::Lookup(
-					Scheme,
-				)
-				.is_some();
+				let Registered =
+					crate::Environment::FileSystemProvider::Registry::Lookup(
+						Scheme,
+					)
+					.is_some();
 
 				if !Scheme.is_empty() {
 					let ActivationEvent = format!("onFileSystem:{}", Scheme);
@@ -315,11 +315,8 @@ pub fn CreateEffect<R:Runtime>(
 						.Environment
 						.SendRequestToSideCar(
 							"cocoon-main".to_string(),
-
 							"$activateByEvent".to_string(),
-
 							json!({ "activationEvent": ActivationEvent }),
-
 							15000,
 						)
 						.await;
@@ -348,9 +345,7 @@ pub fn CreateEffect<R:Runtime>(
 				let HandleNumber = match &Handle {
 					Value::Number(Number) => Number.as_u64().unwrap_or(0),
 
-					Value::String(Text) => {
-						Text.parse::<u64>().unwrap_or(0)
-					},
+					Value::String(Text) => Text.parse::<u64>().unwrap_or(0),
 
 					_ => 0,
 				};
@@ -358,6 +353,7 @@ pub fn CreateEffect<R:Runtime>(
 				if HandleNumber > 0 {
 					crate::Track::Effect::CreateEffectForRequest::FileWatcher::EmitProviderFileEvents(
 						HandleNumber as u32,
+
 						&Changes,
 					)
 					.await;

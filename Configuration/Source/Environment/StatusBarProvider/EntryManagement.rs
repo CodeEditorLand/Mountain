@@ -72,11 +72,7 @@ fn StaticEntryDTOOf(entry:&Struct) -> Value {
 }
 
 /// Sends one `$acceptStaticEntries` batch to Cocoon; best-effort.
-async fn SendStaticEntries(
-	env:&MountainEnvironment,
-
-	Items:Vec<Value>,
-) {
+async fn SendStaticEntries(env:&MountainEnvironment, Items:Vec<Value>) {
 	if Items.is_empty() {
 		return;
 	}
@@ -86,12 +82,10 @@ async fn SendStaticEntries(
 	let _ = IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!(
 				"{}$acceptStaticEntries",
 				Target::Enum::ExtHostStatusBar.GetTargetPrefix()
 			),
-
 			json!([Items]),
 		)
 		.await;
@@ -169,10 +163,9 @@ fn CommandIDOf(Command:&Option<Value>) -> Option<String> {
 	match Command {
 		Some(Value::String(Text)) => Some(Text.clone()),
 
-		Some(Value::Object(Object)) => Object
-			.get("id")
-			.and_then(Value::as_str)
-			.map(str::to_string),
+		Some(Value::Object(Object)) => {
+			Object.get("id").and_then(Value::as_str).map(str::to_string)
+		},
 
 		_ => None,
 	}

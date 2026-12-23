@@ -7,14 +7,14 @@
 //!   (object field or positional `1`), `capabilities` (object field or
 //!   positional `2`, default `FileReadWrite`) and optional `readOnlyMessage`
 //!   (object field or positional `3`), then records scheme → handle in
-//!   `Environment::FileSystemProvider::Registry` and replies
-//!   `{ "handle", "scheme", "success": true }`.
+//!   `Environment::FileSystemProvider::Registry` and replies `{ "handle",
+//!   "scheme", "success": true }`.
 //! - `MUST` also record `extensionId` / `extension_id` (object field or
 //!   positional `5`) when the payload carries it (mechanism:
 //!   `Registry::RegisterWithExtension`).
-//! - `MUST` accept the ext host's positional argument array
-//!   `[handle, scheme, capabilities, readOnlyMessage]` and the named object
-//!   shape (mechanism: `Registry::NumberAt` + `Parameters::Text`).
+//! - `MUST` accept the ext host's positional argument array `[handle, scheme,
+//!   capabilities, readOnlyMessage]` and the named object shape (mechanism:
+//!   `Registry::NumberAt` + `Parameters::Text`).
 //! - Refuses a missing/invalid handle, a missing scheme, or a registration the
 //!   registry rejects (invalid scheme, reserved `file` scheme) with
 //!   `FileSystem::Err::Fn` code `-32000` (mechanism: `match` on `Option` /
@@ -47,25 +47,19 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Capabilities = Registry::NumberAt(&Params, "capabilities", 2)
 		.unwrap_or(Registry::CapabilityFileReadWrite);
 
-	let ReadOnlyMessage = super::super::Parameters::At(
-		&Params,
-		"readOnlyMessage",
-		3,
-	)
-	.or_else(|| {
-		super::super::Parameters::At(&Params, "readonlyMessage", 3)
-	})
-	.cloned();
+	let ReadOnlyMessage =
+		super::super::Parameters::At(&Params, "readOnlyMessage", 3)
+			.or_else(|| {
+				super::super::Parameters::At(&Params, "readonlyMessage", 3)
+			})
+			.cloned();
 
-	let ExtensionIdentifier = super::super::Parameters::At(
-		&Params,
-		"extensionId",
-		5,
-	)
-	.or_else(|| {
-		super::super::Parameters::At(&Params, "extension_id", 5)
-	})
-	.cloned();
+	let ExtensionIdentifier =
+		super::super::Parameters::At(&Params, "extensionId", 5)
+			.or_else(|| {
+				super::super::Parameters::At(&Params, "extension_id", 5)
+			})
+			.cloned();
 
 	let SideCar = {
 		let Primary = super::super::Parameters::Text(&Params, "sidecar", 4);
@@ -111,14 +105,16 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		&SideCar,
 		ExtensionIdentifier,
 	) {
-		Ok(Registration) => super::Ok::Fn(
-			RequestID,
-			&json!({
-				"handle": Registration.Handle,
-				"scheme": Registration.Scheme,
-				"success": true,
-			}),
-		),
+		Ok(Registration) => {
+			super::Ok::Fn(
+				RequestID,
+				&json!({
+					"handle": Registration.Handle,
+					"scheme": Registration.Scheme,
+					"success": true,
+				}),
+			)
+		},
 
 		Err(Message) => super::Err::Fn(RequestID, -32000, Message),
 	}

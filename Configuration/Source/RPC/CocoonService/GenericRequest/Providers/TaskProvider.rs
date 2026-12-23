@@ -24,9 +24,9 @@
 //!   `$resolveTask`, `$resolveVariables`, `$findExecutable` or
 //!   `$jsonTasksSupported`: provider tasks are resolved through Cocoon's
 //!   `ExtHostTask.$resolveTask` inside the execute-task route, and the
-//!   workbench's own `MainThreadTask` calls the variable/executable helpers over
-//!   the renderer/ext-host RPC. Mountain's local task resolver does not use
-//!   them.
+//!   workbench's own `MainThreadTask` calls the variable/executable helpers
+//!   over the renderer/ext-host RPC. Mountain's local task resolver does not
+//!   use them.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -38,13 +38,17 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// `{ handle }` wrapper.
 fn HandleOf(Value:Option<&Value>) -> Option<u32> {
 	match Value {
-		Some(Value::Number(Number)) => Number
-			.as_u64()
-			.and_then(|Raw| (Raw <= u64::from(u32::MAX)).then_some(Raw as u32)),
+		Some(Value::Number(Number)) => {
+			Number.as_u64().and_then(|Raw| {
+				(Raw <= u64::from(u32::MAX)).then_some(Raw as u32)
+			})
+		},
 
 		Some(Value::String(Text)) => Text.parse::<u32>().ok(),
 
-		Some(Value::Object(Map)) => Map.get("handle").and_then(|Inner| HandleOf(Some(Inner))),
+		Some(Value::Object(Map)) => {
+			Map.get("handle").and_then(|Inner| HandleOf(Some(Inner)))
+		},
 
 		_ => None,
 	}

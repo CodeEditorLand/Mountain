@@ -9,18 +9,17 @@
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods.
 //! - State machine: `OwnerMarkersSet` -> `MarkersChanged` -> `MarkersCleared`.
-//!   The provider owns the per-owner URI->markers map; `Diagnostic.Set`
-//!   applies the entry delta and then sends legacy `$acceptDiagnosticsChanged`
-//!   (`{ owner, uris, entries }`, where `entries` is
-//!   `[[uriComponents, markers], ...]`) to Cocoon for the changed URIs, with
-//!   the post-update full marker DTOs from state (severity, 1-based range,
-//!   message, source, code, tags, relatedInformation and origin are
-//!   preserved). `changeMany` (the ext-host collection path) stamps
-//!   `origin: "extHost0"` on markers that carry no origin; the fan-out reads
-//!   every owner's markers for the changed URIs and omits markers whose origin
-//!   is the reporting ext host, mirroring vanilla `MainThreadDiagnostics`'s
-//!   origin filter so the ext host's own collection and `_generated_mirror`
-//!   do not both hold the same markers.
+//!   The provider owns the per-owner URI->markers map; `Diagnostic.Set` applies
+//!   the entry delta and then sends legacy `$acceptDiagnosticsChanged` (`{
+//!   owner, uris, entries }`, where `entries` is `[[uriComponents, markers],
+//!   ...]`) to Cocoon for the changed URIs, with the post-update full marker
+//!   DTOs from state (severity, 1-based range, message, source, code, tags,
+//!   relatedInformation and origin are preserved). `changeMany` (the ext-host
+//!   collection path) stamps `origin: "extHost0"` on markers that carry no
+//!   origin; the fan-out reads every owner's markers for the changed URIs and
+//!   omits markers whose origin is the reporting ext host, mirroring vanilla
+//!   `MainThreadDiagnostics`'s origin filter so the ext host's own collection
+//!   and `_generated_mirror` do not both hold the same markers.
 //!   `Diagnostic.Clear` snapshots the owner's prior URIs before clearing and
 //!   sends an `entries` pair for every one of them (the remaining markers from
 //!   other owners, or an empty array when none remain), so Cocoon's
@@ -83,18 +82,21 @@ fn ChangedURIKeysOf(Entries:&Value) -> Vec<String> {
 		let (URIValue, MarkersValue) = match Entry {
 			Value::Array(Parts) => (Parts.first(), Parts.get(1)),
 
-			Value::Object(Map) => (
-				Map.get("uri")
-					.or_else(|| Map.get("resource"))
-					.or_else(|| Map.get("uriComponents")),
-
-				Map.get("markers").or_else(|| Map.get("diagnostics")),
-			),
+			Value::Object(Map) => {
+				(
+					Map.get("uri")
+						.or_else(|| Map.get("resource"))
+						.or_else(|| Map.get("uriComponents")),
+					Map.get("markers").or_else(|| Map.get("diagnostics")),
+				)
+			},
 
 			_ => (None, None),
 		};
 
-		let Some(URIValue) = URIValue else { continue; };
+		let Some(URIValue) = URIValue else {
+			continue;
+		};
 
 		// The provider skips an entry whose markers are neither null nor an
 		// array; keep the changed-URI list aligned with that rule.
@@ -125,17 +127,19 @@ fn ChangedURIKeysOf(Entries:&Value) -> Vec<String> {
 /// fragment (unlike `FromURL`, which keeps them inside `path`).
 fn UriComponentsOf(URIKey:&str) -> Value {
 	match url::Url::parse(URIKey) {
-		Ok(URL) => crate::IPC::URIComponents::StampMidURI::Fn(json!({
-			"authority": URL.authority(),
-			"fragment": crate::Environment::Utility::PercentDecode::Fn(
-				URL.fragment().unwrap_or("")
-			),
-			"path": crate::Environment::Utility::PercentDecode::Fn(URL.path()),
-			"query": crate::Environment::Utility::PercentDecode::Fn(
-				URL.query().unwrap_or("")
-			),
-			"scheme": URL.scheme(),
-		})),
+		Ok(URL) => {
+			crate::IPC::URIComponents::StampMidURI::Fn(json!({
+				"authority": URL.authority(),
+				"fragment": crate::Environment::Utility::PercentDecode::Fn(
+					URL.fragment().unwrap_or("")
+				),
+				"path": crate::Environment::Utility::PercentDecode::Fn(URL.path()),
+				"query": crate::Environment::Utility::PercentDecode::Fn(
+					URL.query().unwrap_or("")
+				),
+				"scheme": URL.scheme(),
+			}))
+		},
 
 		Err(_) => crate::IPC::URIComponents::FromURL::Fn(URIKey),
 	}
@@ -159,9 +163,13 @@ fn StampExtHostOrigin(Entries:&Value) -> Value {
 		let Markers = match Entry {
 			Value::Array(Parts) => Parts.get_mut(1),
 
-			Value::Object(Map) => Map
-				.get_mut("markers")
-				.or_else(|| Map.get_mut("diagnostics")),
+			Value::Object(Map) => {
+				if Map.contains_key("markers") {
+					Map.get_mut("markers")
+				} else {
+					Map.get_mut("diagnostics")
+				}
+			},
 
 			_ => None,
 		};
@@ -230,8 +238,12 @@ pub fn CreateEffect<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-	match MethodName {
+	let MethodName = MethodName.to_string();
+
+	match MethodName.as_str() {
 		"Diagnostic.Set" | "changeMany" => {
+			let MethodName = MethodName.clone();
+
 			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();

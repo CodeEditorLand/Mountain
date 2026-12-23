@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `WebviewState`: holds `ActiveWebviews`, a `BBTreeMap<String,
-//!   WebviewStateDTO>` keyed by view id behind `Arc`, plus the
-//!   `ViewProviders` and `Serializers` registration tables keyed by view id
-//!   and view type, and the `Runtime` table keyed by handle.
+//!   WebviewStateDTO>` keyed by view id behind `Arc`, plus the `ViewProviders`
+//!   and `Serializers` registration tables keyed by view id and view type, and
+//!   the `Runtime` table keyed by handle.
 //! - `GetAll() -> HashMap<String, WebviewStateDTO>` and `Get(<ID>) ->
 //!   Option<WebviewStateDTO>`: clones of the stored panels.
 //! - `AddOrUpdate(<ID>, <Webview>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
@@ -15,16 +15,16 @@
 //!   `UnregisterViewProvider(<ViewID>) -> Option<WebviewProviderRegistration>`,
 //!   `GetViewProvider(<ViewID>) -> Option<WebviewProviderRegistration>`,
 //!   `ViewProviderCount() -> usize` and the matching `RegisterSerializer` /
-//!   `UnregisterSerializer` / `GetSerializer` / `SerializerCount` methods
-//!   store and remove webview view-provider and panel-serializer handles.
+//!   `UnregisterSerializer` / `GetSerializer` / `SerializerCount` methods store
+//!   and remove webview view-provider and panel-serializer handles.
 //! - `WebviewProviderRegistration`: the `Handle`, `Sidecar` and optional
 //!   `Options` recorded for one registered view provider or serializer.
 //! - `MarkReady(<ID>) -> bool` and `SetHTML(<ID>, <HTML>) -> bool`: apply the
 //!   change to the entry under `<ID>` and report whether it was present.
 //! - `GetHTML(<ID>) -> Option<String>`: the stored HTML for `<ID>`.
-//! - `WebviewRuntime`: per-panel runtime state (`Paused`, `Offline`,
-//!   `Cluster`, `CustomProtocols`, `Performance`, and an optional visibility
-//!   monitor `AbortHandle`), stored in `Runtime` keyed by handle.
+//! - `WebviewRuntime`: per-panel runtime state (`Paused`, `Offline`, `Cluster`,
+//!   `CustomProtocols`, `Performance`, and an optional visibility monitor
+//!   `AbortHandle`), stored in `Runtime` keyed by handle.
 //! - `WebviewPerformance`: create/first-message/last-activity timestamps,
 //!   posted/received message counts, HTML bytes, visibility changes, paused
 //!   duration and pause-start timestamp.
@@ -256,10 +256,7 @@ impl WebviewState {
 	) {
 		let _ = self.ViewProviders.insert(ViewID, Registration);
 
-		dev_log!(
-			"extensions",
-			"[WebviewState] View provider registered"
-		);
+		dev_log!("extensions", "[WebviewState] View provider registered");
 	}
 
 	/// Removes and returns the view provider registered for `ViewID`.
@@ -287,15 +284,12 @@ impl WebviewState {
 
 		ViewID:&str,
 	) -> Option<WebviewProviderRegistration> {
-		self.ViewProviders
-			.read(ViewID, |_, Registration| Registration.clone())
+		self.ViewProviders.read(ViewID, |_, Registration| Registration.clone())
 	}
 
 	/// Returns how many view providers are registered.
 	pub fn ViewProviderCount(&self) -> usize {
-		self.ViewProviders
-			.range_cloned::<String, _>(..)
-			.count()
+		self.ViewProviders.range_cloned::<String, _>(..).count()
 	}
 
 	/// Stores the panel serializer registered for `ViewType`.
@@ -308,10 +302,7 @@ impl WebviewState {
 	) {
 		let _ = self.Serializers.insert(ViewType, Registration);
 
-		dev_log!(
-			"extensions",
-			"[WebviewState] Panel serializer registered"
-		);
+		dev_log!("extensions", "[WebviewState] Panel serializer registered");
 	}
 
 	/// Removes and returns the panel serializer registered for `ViewType`.
@@ -339,15 +330,12 @@ impl WebviewState {
 
 		ViewType:&str,
 	) -> Option<WebviewProviderRegistration> {
-		self.Serializers
-			.read(ViewType, |_, Registration| Registration.clone())
+		self.Serializers.read(ViewType, |_, Registration| Registration.clone())
 	}
 
 	/// Returns how many panel serializers are registered.
 	pub fn SerializerCount(&self) -> usize {
-		self.Serializers
-			.range_cloned::<String, _>(..)
-			.count()
+		self.Serializers.range_cloned::<String, _>(..).count()
 	}
 
 	/// Returns the runtime entry for `ID`.
@@ -374,9 +362,7 @@ impl WebviewState {
 
 		Update:impl FnOnce(&mut WebviewRuntime),
 	) -> bool {
-		self.Runtime
-			.update(ID, |_, Runtime| Update(Runtime))
-			.is_some()
+		self.Runtime.update(ID, |_, Runtime| Update(Runtime)).is_some()
 	}
 
 	/// Groups active panels by explicit cluster name or by
@@ -384,22 +370,23 @@ impl WebviewState {
 	pub fn GetClusters(&self) -> HashMap<String, Vec<String>> {
 		let mut Clusters:HashMap<String, Vec<String>> = HashMap::new();
 
-		let _ = self.ActiveWebviews.scan::<String, ()>(.., |Handle, Webview| {
-			let Cluster = self
-				.Runtime
-				.read(Handle.as_str(), |_, Runtime| Runtime.Cluster.clone())
-				.flatten()
-				.unwrap_or_else(|| {
-					format!(
-						"{}::{}",
-						Webview.ExtensionIdentifier, Webview.ViewType
-					)
-				});
+		let _ =
+			self.ActiveWebviews.scan::<String, ()>(.., |Handle, Webview| {
+				let Cluster = self
+					.Runtime
+					.read(Handle.as_str(), |_, Runtime| Runtime.Cluster.clone())
+					.flatten()
+					.unwrap_or_else(|| {
+						format!(
+							"{}::{}",
+							Webview.ExtensionIdentifier, Webview.ViewType
+						)
+					});
 
-			Clusters.entry(Cluster).or_default().push(Handle.clone());
+				Clusters.entry(Cluster).or_default().push(Handle.clone());
 
-			std::ops::ControlFlow::Continue(())
-		});
+				std::ops::ControlFlow::Continue(())
+			});
 
 		Clusters
 	}

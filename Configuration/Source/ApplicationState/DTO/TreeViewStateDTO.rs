@@ -23,7 +23,6 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
 /// Maximum view identifier length

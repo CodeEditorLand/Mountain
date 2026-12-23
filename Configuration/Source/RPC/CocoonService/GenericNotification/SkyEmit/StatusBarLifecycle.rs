@@ -22,11 +22,7 @@ use tauri::Emitter;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
-pub fn Fn(
-	Method:&str,
-	mut Params:Value,
-	Environment:&MountainEnvironment,
-) {
+pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 	let Suffix = Method.strip_prefix("statusBar.").unwrap_or(Method);
 
 	let ChannelSuffix = match Suffix {
@@ -72,9 +68,5 @@ pub fn Fn(
 
 	let EventName = format!("sky://statusbar/{}", ChannelSuffix);
 
-	let _ = Environment.ApplicationHandle.emit_to(
-		"main",
-		&EventName,
-		&Params,
-	);
+	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
 }

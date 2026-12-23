@@ -22,13 +22,18 @@
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, Error::Common as Error_Common};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	Environment::DebugProvider::{HandleAdapterExit, ObserveDapMessage},
-	Environment::MountainEnvironment::MountainEnvironment,
+	Environment::{
+		DebugProvider::{HandleAdapterExit, ObserveDapMessage},
+		MountainEnvironment::MountainEnvironment,
+	},
 	dev_log,
 };
 
@@ -247,8 +252,13 @@ pub(crate) async fn Fn(
 				.await;
 		}
 
-		HandleAdapterExit(&ReaderState, &ReaderHandle, ReaderIPC, &ReaderSessionID)
-			.await;
+		HandleAdapterExit(
+			&ReaderState,
+			&ReaderHandle,
+			ReaderIPC,
+			&ReaderSessionID,
+		)
+		.await;
 	});
 
 	dev_log!(

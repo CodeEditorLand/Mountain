@@ -11,8 +11,8 @@
 //!   `[<language>]` and multi-identifier `[a][b]` block values when
 //!   `Overrides.OverrideIdentifier` is set, fills `MemoryValue`/
 //!   `MemoryLanguageValue` from the memory layer, and resolves `EffectiveValue`
-//!   as language-scoped memory > folder > workspace > user > default, then
-//!   base memory > folder > workspace > user > default.
+//!   as language-scoped memory > folder > workspace > user > default, then base
+//!   memory > folder > workspace > user > default.
 //! - `MUST` return `None` when the key is absent from every scope.
 //! - `MUST` populate `WorkSpaceFolderValue` from the containing folder's
 //!   `.vscode/settings.json` when the resource is inside an open folder, from
@@ -26,8 +26,8 @@
 //!
 //! ## Limits
 //!
-//! - Land has no policy layer, so `PolicyValue` and `PolicyLanguageValue`
-//!   stay `None`.
+//! - Land has no policy layer, so `PolicyValue` and `PolicyLanguageValue` stay
+//!   `None`.
 //! - `UserLocalValue`/`UserRemoteValue` and their language variants stay
 //!   `None`; `UserLocal` shares the user settings file and there is no remote
 //!   user settings store.
@@ -67,9 +67,10 @@ pub(super) async fn InspectConfigurationValue(
 	let workspace_settings_path =
 		Environment.ApplicationState.Workspace.GetConfigurationPath().clone();
 
-	// Read each configuration layer individually. `ReadAndParseConfigurationFile`
-	// normalizes dotted keys into the nested tree so inspection and
-	// `GetConfigurationValue` resolve the same key shape.
+	// Read each configuration layer individually.
+	// `ReadAndParseConfigurationFile` normalizes dotted keys into the nested
+	// tree so inspection and `GetConfigurationValue` resolve the same key
+	// shape.
 	let default_config = super::Loading::CollectDefaultConfigurations(
 		&Environment.ApplicationState,
 	)?;

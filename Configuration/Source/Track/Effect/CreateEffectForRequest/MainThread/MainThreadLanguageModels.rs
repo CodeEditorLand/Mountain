@@ -8,11 +8,13 @@
 //!   `tryStartChatRequest`, `reportResponsePart`, `reportResponseDone`,
 //!   `cancelLanguageModelChatRequest`, `selectChatModels`, `countTokens`,
 //!   `countTokensForInvocation`, `fileIsIgnored`, `registerFileIgnoreProvider`,
-//!   `unregisterFileIgnoreProvider`, `registerTool`, `registerToolWithDefinition`,
-//!   `unregisterTool`, `invokeTool`, `acceptToolProgress`, `getTools`,
-//!   `registerEmbeddingProvider`, `unregisterEmbeddingProvider`,
-//!   `computeEmbeddings`, `registerAiEmbeddingVectorProvider`,
-//!   `unregisterAiEmbeddingVectorProvider`, `registerAiRelatedInformationProvider`,
+//!   `unregisterFileIgnoreProvider`, `registerTool`,
+//!   `registerToolWithDefinition`, `unregisterTool`, `invokeTool`,
+//!   `acceptToolProgress`, `getTools`, `registerEmbeddingProvider`,
+//!   `unregisterEmbeddingProvider`, `computeEmbeddings`,
+//!   `registerAiEmbeddingVectorProvider`,
+//!   `unregisterAiEmbeddingVectorProvider`,
+//!   `registerAiRelatedInformationProvider`,
 //!   `unregisterAiRelatedInformationProvider`, `getAiRelatedInformation`,
 //!   `registerAiSettingsSearchProvider`, `unregisterAiSettingsSearchProvider`,
 //!   `handleSearchResult` and the `startAiSettingsSearch` trigger).
@@ -24,11 +26,10 @@
 //!   embedding/AI provider registrations, chat requests, streamed response
 //!   parts, tool invocations and settings-search results.
 //! - `MUST` answer awaited calls with typed values through the
-//!   `LanguageModel::Trait` provider: `selectChatModels` returns the
-//!   ext-host model identifiers matching the selector (pulled from every
-//!   registered vendor through
-//!   `ExtHostChatProvider$provideLanguageModelChatInfo`, which also fills the
-//!   ext host's `_localModels` cache), `getTools` returns the
+//!   `LanguageModel::Trait` provider: `selectChatModels` returns the ext-host
+//!   model identifiers matching the selector (pulled from every registered
+//!   vendor through `ExtHostChatProvider$provideLanguageModelChatInfo`, which
+//!   also fills the ext host's `_localModels` cache), `getTools` returns the
 //!   ext-host `$getTools` DTOs (`id`, `displayName`, `modelDescription`,
 //!   `inputSchema`, `tags`, `fullReferenceName`, `userDescription`,
 //!   `toolReferenceName`, `legacyToolReferenceFullNames`, `source`),
@@ -41,95 +42,94 @@
 //! - `MUST` run extension-owned callbacks through Cocoon reverse routes:
 //!   `computeEmbeddings` resolves the embedding provider handle for the model
 //!   and calls `ExtHostEmbeddings$provideEmbeddings(handle, input, token)`,
-//!   returning the ext host's `number[][]` reply (an unknown model or a
-//!   failed reverse call is an explicit `Err`); `invokeTool` rejects an
-//!   unknown tool and otherwise calls
-//!   `ExtHostLanguageModelTools$invokeTool(dto, token)` and returns its
-//!   `LanguageModelToolResult` DTO (a failed reverse call is an explicit
-//!   `Err`); `getAiRelatedInformation` calls
+//!   returning the ext host's `number[][]` reply (an unknown model or a failed
+//!   reverse call is an explicit `Err`); `invokeTool` rejects an unknown tool
+//!   and otherwise calls `ExtHostLanguageModelTools$invokeTool(dto, token)` and
+//!   returns its `LanguageModelToolResult` DTO (a failed reverse call is an
+//!   explicit `Err`); `getAiRelatedInformation` calls
 //!   `ExtHostAiRelatedInformation$provideAiRelatedInformation(handle, query,
-//!   token)` for every registered provider whose `type` is in `types`,
-//!   filters each reply by `type` and concatenates the results (no matching
-//!   provider is an explicit `Err`). `tryStartChatRequest` hands the request
-//!   to `ExtHostChatProvider$startChatRequest`; `reportResponsePart` /
-//!   `reportResponseDone` forward to `ExtHostChatProvider$acceptResponsePart`
-//!   / `$acceptResponseDone`; `cancelLanguageModelChatRequest` forwards to
-//!   `ExtHostChatProvider$cancelLanguageModelChatRequest`; `fileIsIgnored`
-//!   asks each registered `ExtHostChatProvider$isFileIgnored` provider first
-//!   and falls back to the local pattern decision.
-//! - `MUST` keep the chat request state machine
-//!   `started -> streaming -> done | errored | cancelled`: `tryStartChatRequest`
-//!   records `started` before `$startChatRequest`, `reportResponsePart` appends
-//!   each part to `Responses` and moves the request to `streaming`,
-//!   `reportResponseDone` records `done`/`errored` with `finishedAt`, and
-//!   `cancelLanguageModelChatRequest` records `cancelled` (only while
-//!   `started`/`streaming`) and notifies the provider's cancellation token; a
-//!   late `reportResponseDone` after a cancel keeps `cancelled` while still
-//!   delivering the terminal error to the requester.
+//!   token)` for every registered provider whose `type` is in `types`, filters
+//!   each reply by `type` and concatenates the results (no matching provider is
+//!   an explicit `Err`). `tryStartChatRequest` hands the request to
+//!   `ExtHostChatProvider$startChatRequest`; `reportResponsePart` /
+//!   `reportResponseDone` forward to `ExtHostChatProvider$acceptResponsePart` /
+//!   `$acceptResponseDone`; `cancelLanguageModelChatRequest` forwards to
+//!   `ExtHostChatProvider$cancelLanguageModelChatRequest`; `fileIsIgnored` asks
+//!   each registered `ExtHostChatProvider$isFileIgnored` provider first and
+//!   falls back to the local pattern decision.
+//! - `MUST` keep the chat request state machine `started -> streaming -> done |
+//!   errored | cancelled`: `tryStartChatRequest` records `started` before
+//!   `$startChatRequest`, `reportResponsePart` appends each part to `Responses`
+//!   and moves the request to `streaming`, `reportResponseDone` records
+//!   `done`/`errored` with `finishedAt`, and `cancelLanguageModelChatRequest`
+//!   records `cancelled` (only while `started`/`streaming`) and notifies the
+//!   provider's cancellation token; a late `reportResponseDone` after a cancel
+//!   keeps `cancelled` while still delivering the terminal error to the
+//!   requester.
 //! - `MUST` notify the ext host of model-list and access changes:
 //!   `registerLanguageModelProvider` and `onLMProviderChange` send
 //!   `ExtHostChatProvider$onChatModelsChange` only when the model-id set
 //!   (identifiers pulled through
-//!   `ExtHostChatProvider$provideLanguageModelChatInfo`) differs from the
-//!   last announced set persisted at `SelectedModels["chatModelIds"]`;
-//!   `selectChatModels` sends
-//!   `ExtHostChatProvider$updateModelAccesslist` for a requesting extension
-//!   whose provider extension has a stored internal authentication session
-//!   (`__<extension-id>/...`) and records the requester at
-//!   `SelectedModels["accessRequesters"]`; `NotifyAuthenticationAccessChanged`
-//!   (called by the authentication provider when a session is stored/removed)
-//!   re-sends the access list with `enabled: true/false` for every recorded
-//!   requester. Tool registration/unregistration sends
-//!   `ExtHostLanguageModelTools$onDidChangeTools` with the current DTO list so
-//!   `ExtHostLanguageModelTools._allTools` stays current after `$getTools`.
+//!   `ExtHostChatProvider$provideLanguageModelChatInfo`) differs from the last
+//!   announced set persisted at `SelectedModels["chatModelIds"]`;
+//!   `selectChatModels` sends `ExtHostChatProvider$updateModelAccesslist` for a
+//!   requesting extension whose provider extension has a stored internal
+//!   authentication session (`__<extension-id>/...`) and records the requester
+//!   at `SelectedModels["accessRequesters"]`;
+//!   `NotifyAuthenticationAccessChanged` (called by the authentication provider
+//!   when a session is stored/removed) re-sends the access list with `enabled:
+//!   true/false` for every recorded requester. Tool registration/unregistration
+//!   sends `ExtHostLanguageModelTools$onDidChangeTools` with the current DTO
+//!   list so `ExtHostLanguageModelTools._allTools` stays current after
+//!   `$getTools`.
 //! - `MUST` notify the ext host of embedding-model changes:
 //!   `registerEmbeddingProvider` / `unregisterEmbeddingProvider` (and the
 //!   `LanguageModel::RegisterEmbeddingsProvider` trait path) recompute the
 //!   registered model-id set from `EmbeddingProviders` and send
 //!   `ExtHostEmbeddings$acceptEmbeddingModels(models)` only when that set
 //!   differs from the last announced set at
-//!   `SelectedModels["embeddingModelIds"]`; `vscode.lm.onDidChangeEmbeddingModels`
-//!   fires and `vscode.lm.embeddingModels` reflects the set. State machine:
+//!   `SelectedModels["embeddingModelIds"]`;
+//!   `vscode.lm.onDidChangeEmbeddingModels` fires and
+//!   `vscode.lm.embeddingModels` reflects the set. State machine:
 //!   ProviderRegistered -> ModelsChanged -> Notified; every model-set change
 //!   produces exactly one event.
 //! - Refuses an empty id by dropping the update (mechanism: `if` guards).
 //!
 //! ## Limits
 //!
-//! - Chat-model streaming is forwarded, not buffered in Mountain: the ext
-//!   host provider's `$reportResponsePart`/`$reportResponseDone` calls are
-//!   recorded and immediately relayed to `$acceptResponsePart`/
-//!   `$acceptResponseDone`; a failed start/part/done reverse call is logged
-//!   and swallowed (the ext-host requester then sees its own stream error),
-//!   while a failed `computeEmbeddings`/`invokeTool`/`getAiRelatedInformation`
-//!   call propagates as the handler's `Err` string. Reverse timeouts are 15 s
-//!   for the pull/start/invoke/embedding calls and 5 s for response and
-//!   ignore queries. `computeEmbeddings` calls
-//!   `ExtHostEmbeddings$provideEmbeddings` for a registered embeddings
-//!   provider and falls back to
-//!   `ExtHostAiEmbeddingVector$provideAiEmbeddingVector(handle, strings)` for
-//!   a registered AI embedding-vector provider when no embeddings provider
+//! - Chat-model streaming is forwarded, not buffered in Mountain: the ext host
+//!   provider's `$reportResponsePart`/`$reportResponseDone` calls are recorded
+//!   and immediately relayed to `$acceptResponsePart`/ `$acceptResponseDone`; a
+//!   failed start/part/done reverse call is logged and swallowed (the ext-host
+//!   requester then sees its own stream error), while a failed
+//!   `computeEmbeddings`/`invokeTool`/`getAiRelatedInformation` call propagates
+//!   as the handler's `Err` string. Reverse timeouts are 15 s for the
+//!   pull/start/invoke/embedding calls and 5 s for response and ignore queries.
+//!   `computeEmbeddings` calls `ExtHostEmbeddings$provideEmbeddings` for a
+//!   registered embeddings provider and falls back to
+//!   `ExtHostAiEmbeddingVector$provideAiEmbeddingVector(handle, strings)` for a
+//!   registered AI embedding-vector provider when no embeddings provider
 //!   matches the model; `countTokens` is the only caller of
 //!   `ExtHostChatProvider$provideTokenLength`.
 //! - AI settings search is started by the `startAiSettingsSearch` Track effect
 //!   (`{ query, option }` or `[query, option]`), which sends
 //!   `ExtHostAiSettingsSearch$startSearch(handle, query, option)` to every
 //!   registered settings-search provider; the ext-host progress callback
-//!   streams results back through the existing `handleSearchResult` effect
-//!   into `SettingsSearchResults`. State machine: ProviderRegistered ->
-//!   SearchStarted -> ResultsStreamed, or SearchStarted -> Cancelled (during
-//!   or between provider calls) when a `searchId` is cancelled. Sky's `InstallSearch` bridge wraps the
-//!   workbench `IAiSettingsSearchService` (exposed as
-//!   `__CEL_SERVICES__.AiSettingsSearch` by Rest's `CELExposeAccessor`): it
-//!   registers one bridge settings-search provider per extension provider
-//!   announced on `sky://aiSettingsSearch/providerRegistered`/
-//!   `providerUnregistered`, dispatches `startAiSettingsSearch` through
-//!   `DispatchFrontendCommand` when the workbench starts a search, and feeds
-//!   `sky://aiSettingsSearch/result` payloads back into
-//!   `IAiSettingsSearchService.handleSearchResult`. Wave 12: the effect accepts
-//!   an optional `searchId`, and a `{ cancel: true, searchId }` dispatch on the
-//!   same effect records the id in a process-wide cancellation set so
-//!   `StartAiSettingsSearch` stops before the next provider. The cancel
+//!   streams results back through the existing `handleSearchResult` effect into
+//!   `SettingsSearchResults`. State machine: ProviderRegistered ->
+//!   SearchStarted -> ResultsStreamed, or SearchStarted -> Cancelled (during or
+//!   between provider calls) when a `searchId` is cancelled. Sky's
+//!   `InstallSearch` bridge wraps the workbench `IAiSettingsSearchService`
+//!   (exposed as `__CEL_SERVICES__.AiSettingsSearch` by Rest's
+//!   `CELExposeAccessor`): it registers one bridge settings-search provider per
+//!   extension provider announced on
+//!   `sky://aiSettingsSearch/providerRegistered`/ `providerUnregistered`,
+//!   dispatches `startAiSettingsSearch` through `DispatchFrontendCommand` when
+//!   the workbench starts a search, and feeds `sky://aiSettingsSearch/result`
+//!   payloads back into `IAiSettingsSearchService.handleSearchResult`. The
+//!   effect accepts an optional `searchId`, and a `{ cancel: true, searchId }`
+//!   dispatch on the same effect records the id in a process-wide cancellation
+//!   set so `StartAiSettingsSearch` stops before the next provider. The cancel
 //!   dispatch also wakes a per-search `watch` signal that
 //!   `StartAiSettingsSearch` passes to Vine's `SendRequest::Cancellable` for
 //!   the in-flight `ExtHostAiSettingsSearch$startSearch` request; Vine sends
@@ -140,8 +140,8 @@
 //!   finishes.
 //! - `registerAiEmbeddingVectorProvider` follows the ext-host
 //!   `$registerAiEmbeddingVectorProvider(model, handle)` wire order and stores
-//!   `{ handle, model }` keyed by the handle; `unregisterAiEmbeddingVectorProvider`
-//!   removes by handle.
+//!   `{ handle, model }` keyed by the handle;
+//!   `unregisterAiEmbeddingVectorProvider` removes by handle.
 //! - `fileIsIgnored` consults registered ext-host ignored-file providers
 //!   through `ExtHostChatProvider$isFileIgnored` and falls back to the local
 //!   pattern decision over the stored entries (`uris`/`prefixes`/`extensions`/
@@ -161,8 +161,8 @@
 //!   and forwarded by this effect unchanged, and revived into real `VSBuffer`
 //!   entries inside `SerializableObjectWithBuffers` by the Cocoon `Reverse`
 //!   routes (`ExtHostChatProvider$startChatRequest`/`$acceptResponsePart`);
-//!   text, thinking, image-url and tool-call parts share the same revival
-//!   walk. Mountain verifies the binary envelope before storing or forwarding:
+//!   text, thinking, image-url and tool-call parts share the same revival walk.
+//!   Mountain verifies the binary envelope before storing or forwarding:
 //!   `VerifyChatBinaryParts` requires every `{ "buffer": "<base64>" }` value
 //!   and every string in a `buffers` array to decode as standard base64, and
 //!   `tryStartChatRequest`/`reportResponsePart` refuse a malformed envelope
@@ -188,14 +188,16 @@ use std::{
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use Common::LanguageModel::Trait as _;
 use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
+use tauri::{Emitter, Manager, Runtime};
 use tokio::sync::watch;
 use url::Url;
 
-use crate::ApplicationState::State::FeatureState::MainThreadFeatures::LanguageModelState;
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
-use crate::Track::Effect::MappedEffectType::MappedEffect;
-use crate::dev_log;
+use crate::{
+	ApplicationState::State::FeatureState::MainThreadFeatures::LanguageModelState,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	Track::Effect::MappedEffectType::MappedEffect,
+	dev_log,
+};
 
 /// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
 /// into its string form.
@@ -207,16 +209,18 @@ fn KeyText(Value:&Value) -> String {
 
 		Value::Bool(Flag) => Flag.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("fsPath"))
-			.or_else(|| Object.get("id"))
-			.or_else(|| Object.get("handle"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("fsPath"))
+				.or_else(|| Object.get("id"))
+				.or_else(|| Object.get("handle"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -316,10 +320,8 @@ fn ToolDtoOf(Entry:&Value) -> Option<Value> {
 		return None;
 	}
 
-	let DisplayName = Entry
-		.get("displayName")
-		.and_then(Value::as_str)
-		.unwrap_or(Id);
+	let DisplayName =
+		Entry.get("displayName").and_then(Value::as_str).unwrap_or(Id);
 
 	let ModelDescription = Entry
 		.get("modelDescription")
@@ -348,10 +350,7 @@ fn ToolDtoOf(Entry:&Value) -> Option<Value> {
 		if Object.get("type").and_then(Value::as_str) == Some("extension")
 			&& !Object.contains_key("extensionId")
 		{
-			Object.insert(
-				"extensionId".to_string(),
-				json!({ "value": "" }),
-			);
+			Object.insert("extensionId".to_string(), json!({ "value": "" }));
 		}
 	}
 
@@ -429,9 +428,7 @@ fn HasAuthSession(
 async fn NotifyChatModelsChanged() {
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostChatProvider$onChatModelsChange".to_string(),
-
 		Value::Null,
 	)
 	.await;
@@ -440,7 +437,12 @@ async fn NotifyChatModelsChanged() {
 /// Collects the current ext-host chat model identifiers across every
 /// registered vendor (`ExtHostChatProvider$provideLanguageModelChatInfo`).
 async fn CollectChatModelIds(run_time:&Arc<ApplicationRunTime>) -> Vec<String> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+	let State = &run_time
+		.Environment
+		.ApplicationState
+		.Feature
+		.MainThread
+		.LanguageModels;
 
 	let Vendors:Vec<String> = State.Providers.Keys();
 
@@ -451,10 +453,7 @@ async fn CollectChatModelIds(run_time:&Arc<ApplicationRunTime>) -> Vec<String> {
 			.Providers
 			.Get(&VendorKey)
 			.and_then(|Entry| {
-				Entry
-					.get("vendor")
-					.and_then(Value::as_str)
-					.map(str::to_string)
+				Entry.get("vendor").and_then(Value::as_str).map(str::to_string)
 			})
 			.unwrap_or_else(|| VendorKey.clone());
 
@@ -493,7 +492,12 @@ async fn CollectChatModelIds(run_time:&Arc<ApplicationRunTime>) -> Vec<String> {
 /// changed, mirroring vanilla `MainThreadLanguageModels`' `equalSets` guard
 /// that keeps metadata-only provider re-publishes from spinning listeners.
 pub async fn RefreshChatModelSet(run_time:&Arc<ApplicationRunTime>) {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+	let State = &run_time
+		.Environment
+		.ApplicationState
+		.Feature
+		.MainThread
+		.LanguageModels;
 
 	let Ids = CollectChatModelIds(run_time).await;
 
@@ -502,11 +506,7 @@ pub async fn RefreshChatModelSet(run_time:&Arc<ApplicationRunTime>) {
 		.Get("chatModelIds")
 		.and_then(|Value_| Value_.as_array().cloned())
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default();
 
@@ -518,9 +518,7 @@ pub async fn RefreshChatModelSet(run_time:&Arc<ApplicationRunTime>) {
 		return;
 	}
 
-	State
-		.SelectedModels
-		.Insert("chatModelIds".to_string(), json!(Ids));
+	State.SelectedModels.Insert("chatModelIds".to_string(), json!(Ids));
 
 	NotifyChatModelsChanged().await;
 }
@@ -570,9 +568,7 @@ fn CollectEmbeddingModelIds(State:&LanguageModelState) -> Vec<String> {
 async fn NotifyEmbeddingModelsChanged(Models:Vec<String>) {
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostEmbeddings$acceptEmbeddingModels".to_string(),
-
 		json!([Models]),
 	)
 	.await;
@@ -586,7 +582,12 @@ async fn NotifyEmbeddingModelsChanged(Models:Vec<String>) {
 /// `SelectedModels["embeddingModelIds"]` so a re-registration that leaves the
 /// set unchanged does not spin listeners.
 pub async fn RefreshEmbeddingModelSet(run_time:&Arc<ApplicationRunTime>) {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+	let State = &run_time
+		.Environment
+		.ApplicationState
+		.Feature
+		.MainThread
+		.LanguageModels;
 
 	let Ids = CollectEmbeddingModelIds(State);
 
@@ -595,11 +596,7 @@ pub async fn RefreshEmbeddingModelSet(run_time:&Arc<ApplicationRunTime>) {
 		.Get("embeddingModelIds")
 		.and_then(|Value_| Value_.as_array().cloned())
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default();
 
@@ -653,7 +650,12 @@ pub async fn StartAiSettingsSearch(
 
 	SearchID:Option<String>,
 ) -> Vec<Value> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+	let State = &run_time
+		.Environment
+		.ApplicationState
+		.Feature
+		.MainThread
+		.LanguageModels;
 
 	let mut Started:Vec<Value> = Vec::new();
 
@@ -671,7 +673,8 @@ pub async fn StartAiSettingsSearch(
 			}
 		}
 
-		let Parameters = json!([HandleValue(&Key), Query.clone(), Option.clone()]);
+		let Parameters =
+			json!([HandleValue(&Key), Query.clone(), Option.clone()]);
 
 		let Outcome = if let Some(ID) = SearchID.as_deref() {
 			ReverseRequestCancellable(
@@ -775,11 +778,12 @@ fn SettingsSearchSignal(SearchID:&str) -> watch::Receiver<bool> {
 
 	let Cancelled = State.Cancelled.contains(SearchID);
 
-	let Sender = State.Signals.entry(SearchID.to_string()).or_insert_with(|| {
-		let (Sender, _) = watch::channel(Cancelled);
+	let Sender =
+		State.Signals.entry(SearchID.to_string()).or_insert_with(|| {
+			let (Sender, _) = watch::channel(Cancelled);
 
-		Arc::new(Sender)
-	});
+			Arc::new(Sender)
+		});
 
 	Sender.subscribe()
 }
@@ -805,9 +809,7 @@ async fn NotifyModelAccessChanged(Entries:Vec<Value>) {
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostChatProvider$updateModelAccesslist".to_string(),
-
 		json!([Entries]),
 	)
 	.await;
@@ -852,11 +854,7 @@ pub async fn NotifyAuthenticationAccessChanged(
 		.Get("accessRequesters")
 		.and_then(|Value_| Value_.as_array().cloned())
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default();
 
@@ -899,9 +897,7 @@ pub async fn NotifyAuthenticationAccessChanged(
 async fn NotifyToolsChanged(Tools:Vec<Value>) {
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostLanguageModelTools$onDidChangeTools".to_string(),
-
 		json!([Tools]),
 	)
 	.await;
@@ -920,8 +916,7 @@ fn EstimateTokens(Value:&Value) -> u64 {
 
 /// Extracts an array from a bare array or a `{ value: [...] }` envelope.
 fn ArrayOf(Raw:&Value) -> Vec<Value> {
-	Raw
-		.get("value")
+	Raw.get("value")
 		.and_then(Value::as_array)
 		.cloned()
 		.or_else(|| Raw.as_array().cloned())
@@ -966,10 +961,7 @@ fn VerifyChatBinaryParts(Raw:&Value, Path:&str) -> Result<(), String> {
 			}
 
 			for (Key, Field) in Object {
-				VerifyChatBinaryParts(
-					Field,
-					&format!("{}.{}", Path, Key),
-				)?;
+				VerifyChatBinaryParts(Field, &format!("{}.{}", Path, Key))?;
 			}
 		},
 
@@ -991,20 +983,13 @@ fn UrlOfValue(Raw:&Value) -> Option<Url> {
 				}
 			}
 
-			let Scheme = Object
-				.get("scheme")
-				.and_then(Value::as_str)
-				.unwrap_or("file");
+			let Scheme =
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
-			let Path = Object
-				.get("path")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			let mut Text = format!("{}://", Scheme);
 
@@ -1021,6 +1006,7 @@ fn UrlOfValue(Raw:&Value) -> Option<Url> {
 			if let Some(Query) = Object.get("query").and_then(Value::as_str) {
 				if !Query.is_empty() {
 					Text.push('?');
+
 					Text.push_str(Query);
 				}
 			}
@@ -1030,6 +1016,7 @@ fn UrlOfValue(Raw:&Value) -> Option<Url> {
 			{
 				if !Fragment.is_empty() {
 					Text.push('#');
+
 					Text.push_str(Fragment);
 				}
 			}
@@ -1088,7 +1075,12 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"registerLanguageModelProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Vendor = KeyAt(&Parameters, 0);
 
@@ -1110,12 +1102,18 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onLMProviderChange" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Vendor = KeyAt(&Parameters, 0);
 
 				State.Providers.UpdateEntry(&Vendor, |Provider| {
-					Provider.insert("changedAt".to_string(), json!(NowMillis()));
+					Provider
+						.insert("changedAt".to_string(), json!(NowMillis()));
 				});
 
 				RefreshChatModelSet(&run_time).await;
@@ -1126,7 +1124,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryStartChatRequest" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let From = ValueAt(&Parameters, 0);
 
@@ -1136,10 +1139,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let MessagesRaw = ValueAt(&Parameters, 3);
 
-				VerifyChatBinaryParts(&MessagesRaw, "messages")
-					.map_err(|Error| {
-						format!("tryStartChatRequest: {}", Error)
-					})?;
+				VerifyChatBinaryParts(&MessagesRaw, "messages").map_err(
+					|Error| format!("tryStartChatRequest: {}", Error),
+				)?;
 
 				let Messages = ArrayOf(&MessagesRaw);
 
@@ -1161,9 +1163,9 @@ pub fn CreateEffect<R:Runtime>(
 
 					// Hand the request to the extension host's model provider:
 					// `ExtHostChatProvider.$startChatRequest(modelId,
-					// requestId, from, messages, options, token)`; `MessagesRaw`
-					// keeps the `{ value, buffers }` envelope when the ext
-					// host sent one.
+					// requestId, from, messages, options, token)`;
+					// `MessagesRaw` keeps the `{ value, buffers }` envelope
+					// when the ext host sent one.
 					// The ext host streams parts back through
 					// `reportResponsePart`/`reportResponseDone`.
 					let Start = ReverseRequest(
@@ -1181,25 +1183,20 @@ pub fn CreateEffect<R:Runtime>(
 					.await;
 
 					if let Err(Error) = Start {
-						State.ChatRequests.UpdateEntry(
-							&RequestID,
-							|Request| {
-								Request.insert(
-									"error".to_string(),
-									json!(Error.clone()),
-								);
+						State.ChatRequests.UpdateEntry(&RequestID, |Request| {
+							Request.insert(
+								"error".to_string(),
+								json!(Error.clone()),
+							);
 
-								Request.insert(
-									"status".to_string(),
-									json!("errored"),
-								);
+							Request
+								.insert("status".to_string(), json!("errored"));
 
-								Request.insert(
-									"finishedAt".to_string(),
-									json!(NowMillis()),
-								);
-							},
-						);
+							Request.insert(
+								"finishedAt".to_string(),
+								json!(NowMillis()),
+							);
+						});
 
 						return Err(format!(
 							"tryStartChatRequest failed: {}",
@@ -1214,16 +1211,20 @@ pub fn CreateEffect<R:Runtime>(
 
 		"reportResponsePart" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
 				let ChunkRaw = ValueAt(&Parameters, 1);
 
-				VerifyChatBinaryParts(&ChunkRaw, "responsePart")
-					.map_err(|Error| {
-						format!("reportResponsePart: {}", Error)
-					})?;
+				VerifyChatBinaryParts(&ChunkRaw, "responsePart").map_err(
+					|Error| format!("reportResponsePart: {}", Error),
+				)?;
 
 				let Parts = ArrayOf(&ChunkRaw);
 
@@ -1243,10 +1244,8 @@ pub fn CreateEffect<R:Runtime>(
 							.and_then(Value::as_str)
 							.unwrap_or("");
 
-						let Terminal = matches!(
-							Status,
-							"done" | "errored" | "cancelled"
-						);
+						let Terminal =
+							matches!(Status, "done" | "errored" | "cancelled");
 
 						if !Cancelled && !Terminal {
 							Request.insert(
@@ -1283,7 +1282,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"reportResponseDone" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
@@ -1296,9 +1300,7 @@ pub fn CreateEffect<R:Runtime>(
 						.ChatRequests
 						.Get(&RequestID)
 						.and_then(|Request| {
-							Request
-								.get("cancelled")
-								.and_then(Value::as_bool)
+							Request.get("cancelled").and_then(Value::as_bool)
 						})
 						.unwrap_or(false);
 
@@ -1340,7 +1342,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"cancelLanguageModelChatRequest" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
@@ -1358,8 +1365,7 @@ pub fn CreateEffect<R:Runtime>(
 							.and_then(Value::as_str)
 							.is_some_and(|Status| {
 								Status == "started" || Status == "streaming"
-							})
-						{
+							}) {
 							Request.insert(
 								"status".to_string(),
 								json!("cancelled"),
@@ -1384,7 +1390,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"selectChatModels" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Selector = ValueAt(&Parameters, 0);
 
@@ -1411,10 +1422,8 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
-				let Requester = Selector
-					.get("extension")
-					.map(KeyText)
-					.unwrap_or_default();
+				let Requester =
+					Selector.get("extension").map(KeyText).unwrap_or_default();
 
 				// Remember every extension that resolved chat models so an
 				// authentication session change can push the revoked/restored
@@ -1472,9 +1481,7 @@ pub fn CreateEffect<R:Runtime>(
 									Entry
 										.get("vendor")
 										.and_then(Value::as_str)
-										.map(|Text| {
-											Text == Vendor.as_str()
-										})
+										.map(|Text| Text == Vendor.as_str())
 								})
 								.unwrap_or(false)
 					})
@@ -1529,8 +1536,7 @@ pub fn CreateEffect<R:Runtime>(
 							.and_then(Value::as_str)
 							.unwrap_or("");
 
-						if !WantedID.is_empty()
-							&& ModelID != WantedID.as_str()
+						if !WantedID.is_empty() && ModelID != WantedID.as_str()
 						{
 							continue;
 						}
@@ -1546,10 +1552,9 @@ pub fn CreateEffect<R:Runtime>(
 						};
 
 						if let Some(Text) = Identifier.as_str() {
-							State.SelectedModels.Insert(
-								Text.to_string(),
-								Model.clone(),
-							);
+							State
+								.SelectedModels
+								.Insert(Text.to_string(), Model.clone());
 						}
 
 						// Mirror vanilla MainThreadLanguageModels'
@@ -1630,7 +1635,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"countTokensForInvocation" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let CallID = KeyAt(&Parameters, 0);
 
@@ -1655,7 +1665,8 @@ pub fn CreateEffect<R:Runtime>(
 					}
 
 					State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-						Invocation.insert("tokenCount".to_string(), json!(Count));
+						Invocation
+							.insert("tokenCount".to_string(), json!(Count));
 					});
 				}
 
@@ -1665,7 +1676,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"fileIsIgnored" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let URI = KeyAt(&Parameters, 0);
 
@@ -1684,11 +1700,13 @@ pub fn CreateEffect<R:Runtime>(
 				// falls back to the local pattern decision. A URI that cannot
 				// be parsed is still offered to the providers verbatim.
 				let Ignored = match UrlOfValue(&UriValue) {
-					Some(Uri) => run_time
-						.Environment
-						.IsFileIgnored(Uri)
-						.await
-						.unwrap_or(false),
+					Some(Uri) => {
+						run_time
+							.Environment
+							.IsFileIgnored(Uri)
+							.await
+							.unwrap_or(false)
+					},
 
 					None => {
 						let mut Matched = false;
@@ -1697,9 +1715,7 @@ pub fn CreateEffect<R:Runtime>(
 							let IsProvider = State
 								.FileIgnoreProviders
 								.Get(&Key)
-								.and_then(|Entry| {
-									Entry.get("handle").cloned()
-								})
+								.and_then(|Entry| Entry.get("handle").cloned())
 								.is_some();
 
 							if !IsProvider {
@@ -1732,7 +1748,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerFileIgnoreProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -1814,7 +1835,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterFileIgnoreProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				State.FileIgnoreProviders.Remove(&KeyAt(&Parameters, 0));
 
@@ -1824,11 +1850,17 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerTool" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let ID = KeyAt(&Parameters, 0);
 
-				let Streaming = ValueAt(&Parameters, 1).as_bool().unwrap_or(false);
+				let Streaming =
+					ValueAt(&Parameters, 1).as_bool().unwrap_or(false);
 
 				if !ID.is_empty() {
 					State.Tools.Insert(
@@ -1852,13 +1884,19 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerToolWithDefinition" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let ExtensionID = ValueAt(&Parameters, 0);
 
 				let DTO = ValueAt(&Parameters, 1);
 
-				let Streaming = ValueAt(&Parameters, 2).as_bool().unwrap_or(false);
+				let Streaming =
+					ValueAt(&Parameters, 2).as_bool().unwrap_or(false);
 
 				let ID = DTO
 					.get("id")
@@ -1872,7 +1910,8 @@ pub fn CreateEffect<R:Runtime>(
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert("extensionId".to_string(), ExtensionID);
 
-						Object.insert("streaming".to_string(), json!(Streaming));
+						Object
+							.insert("streaming".to_string(), json!(Streaming));
 
 						Object.insert(
 							"registeredAt".to_string(),
@@ -1891,7 +1930,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterTool" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				State.Tools.Remove(&KeyAt(&Parameters, 0));
 
@@ -1903,7 +1947,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"invokeTool" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Request = ValueAt(&Parameters, 0);
 
@@ -1929,6 +1978,7 @@ pub fn CreateEffect<R:Runtime>(
 				if !CallID.is_empty() {
 					State.ToolInvocations.Insert(
 						CallID.clone(),
+
 						json!({
 							"callId": CallID,
 							"chatRequestId": Request.get("chatRequestId").cloned().unwrap_or(Value::Null),
@@ -1978,16 +2028,14 @@ pub fn CreateEffect<R:Runtime>(
 							);
 						}
 
-						return Err(format!(
-							"invokeTool failed: {}",
-							Error
-						));
+						return Err(format!("invokeTool failed: {}", Error));
 					},
 				};
 
 				if !CallID.is_empty() {
 					State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-						Invocation.insert("status".to_string(), json!("completed"));
+						Invocation
+							.insert("status".to_string(), json!("completed"));
 
 						Invocation.insert(
 							"finishedAt".to_string(),
@@ -2002,7 +2050,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"acceptToolProgress" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let CallID = KeyAt(&Parameters, 0);
 
@@ -2010,10 +2063,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				if !CallID.is_empty() {
 					State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-						Invocation.insert(
-							"progress".to_string(),
-							Progress.clone(),
-						);
+						Invocation
+							.insert("progress".to_string(), Progress.clone());
 
 						Invocation.insert(
 							"progressUpdatedAt".to_string(),
@@ -2041,7 +2092,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerEmbeddingProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2066,7 +2122,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterEmbeddingProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				State.EmbeddingProviders.Remove(&KeyAt(&Parameters, 0));
 
@@ -2078,7 +2139,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"computeEmbeddings" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Model = KeyAt(&Parameters, 0);
 
@@ -2092,13 +2158,9 @@ pub fn CreateEffect<R:Runtime>(
 						.EmbeddingProviders
 						.Get(&Key)
 						.map(|Entry| {
-							Entry
-								.get("model")
-								.and_then(Value::as_str)
+							Entry.get("model").and_then(Value::as_str)
 								== Some(Model.as_str())
-								|| Entry
-									.get("modelId")
-									.and_then(Value::as_str)
+								|| Entry.get("modelId").and_then(Value::as_str)
 									== Some(Model.as_str())
 						})
 						.unwrap_or(false)
@@ -2120,9 +2182,7 @@ pub fn CreateEffect<R:Runtime>(
 							.AiEmbeddingVectorProviders
 							.Get(&Key)
 							.map(|Entry| {
-								Entry
-									.get("model")
-									.and_then(Value::as_str)
+								Entry.get("model").and_then(Value::as_str)
 									== Some(Model.as_str())
 							})
 							.unwrap_or(false)
@@ -2137,10 +2197,7 @@ pub fn CreateEffect<R:Runtime>(
 							)
 							.await
 							.map_err(|Error| {
-								format!(
-									"computeEmbeddings failed: {}",
-									Error
-								)
+								format!("computeEmbeddings failed: {}", Error)
 							})?;
 
 							let Value::Array(Vectors) = Answer else {
@@ -2189,11 +2246,9 @@ pub fn CreateEffect<R:Runtime>(
 				})?;
 
 				let Value::Array(Vectors) = Answer else {
-					return Err(
-						"computeEmbeddings failed: ext host returned \
+					return Err("computeEmbeddings failed: ext host returned \
 						 a non-array reply"
-							.to_string(),
-					);
+						.to_string());
 				};
 
 				State.Embeddings.Insert(
@@ -2210,7 +2265,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerAiEmbeddingVectorProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				// Ext-host wire order:
 				// `$registerAiEmbeddingVectorProvider(model, handle)`.
@@ -2235,7 +2295,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterAiEmbeddingVectorProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				State.AiEmbeddingVectorProviders.Remove(&KeyAt(&Parameters, 0));
 
@@ -2245,7 +2310,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerAiRelatedInformationProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2266,7 +2336,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterAiRelatedInformationProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				State
 					.RelatedInformationProviders
@@ -2278,7 +2353,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"getAiRelatedInformation" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Query = ValueAt(&Parameters, 0);
 
@@ -2300,11 +2380,9 @@ pub fn CreateEffect<R:Runtime>(
 				let Providers = State.RelatedInformationProviders.Keys();
 
 				if Providers.is_empty() {
-					return Err(
-						"getAiRelatedInformation failed: No related \
+					return Err("getAiRelatedInformation failed: No related \
 						 information providers registered"
-							.to_string(),
-					);
+						.to_string());
 				}
 
 				// Select the providers registered for the requested types
@@ -2324,18 +2402,13 @@ pub fn CreateEffect<R:Runtime>(
 						.Get(&Handle)
 						.and_then(|Entry| Entry.get("type").cloned())
 					{
-						Some(Value::Array(Items)) => Items
-							.iter()
-							.map(KeyText)
-							.any(|ItemType| {
-								Types.iter().any(|Wanted| {
-									Wanted == &ItemType
-								})
-							}),
+						Some(Value::Array(Items)) => {
+							Items.iter().map(KeyText).any(|ItemType| {
+								Types.iter().any(|Wanted| Wanted == &ItemType)
+							})
+						},
 
-						_ => Types
-							.iter()
-							.any(|Wanted| Wanted == &ProviderType),
+						_ => Types.iter().any(|Wanted| Wanted == &ProviderType),
 					};
 
 					if Matches {
@@ -2344,12 +2417,10 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				if Selected.is_empty() {
-					return Err(
-						"getAiRelatedInformation failed: No related \
+					return Err("getAiRelatedInformation failed: No related \
 						 information providers registered for the given \
 						 types"
-							.to_string(),
-					);
+						.to_string());
 				}
 
 				let mut Results:Vec<Value> = Vec::new();
@@ -2373,10 +2444,8 @@ pub fn CreateEffect<R:Runtime>(
 					};
 
 					for Item in Items {
-						let ItemType = Item
-							.get("type")
-							.map(KeyText)
-							.unwrap_or_default();
+						let ItemType =
+							Item.get("type").map(KeyText).unwrap_or_default();
 
 						if Types.iter().any(|Wanted| Wanted == &ItemType) {
 							Results.push(Item.clone());
@@ -2390,7 +2459,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerAiSettingsSearchProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2413,7 +2487,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterAiSettingsSearchProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2435,15 +2514,19 @@ pub fn CreateEffect<R:Runtime>(
 
 		"handleSearchResult" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.SettingsSearchResults.Append(
-						Handle.clone(),
-						ValueAt(&Parameters, 1),
-					);
+					State
+						.SettingsSearchResults
+						.Append(Handle.clone(), ValueAt(&Parameters, 1));
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
 						"main",
@@ -2461,27 +2544,36 @@ pub fn CreateEffect<R:Runtime>(
 
 		"startAiSettingsSearch" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.LanguageModels;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.LanguageModels;
 
 				let SearchID = match &Parameters {
-					Value::Object(Object) => Object
-						.get("searchId")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("searchId")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
 
-				// Wave 12 cancellation: Sky reuses the existing
-				// `startAiSettingsSearch` effect with `{ cancel: true, searchId }`
-				// so no new Track claim is needed. The marker is consulted by
-				// `StartAiSettingsSearch` before each provider call.
+				// Cancellation: Sky reuses the existing
+				// `startAiSettingsSearch` effect with `{ cancel: true, searchId
+				// }` so no new Track claim is needed. The marker is consulted
+				// by `StartAiSettingsSearch` before each provider call.
 				let CancelRequested = match &Parameters {
-					Value::Object(Object) => Object
-						.get("cancel")
-						.and_then(Value::as_bool)
-						.unwrap_or(false),
+					Value::Object(Object) => {
+						Object
+							.get("cancel")
+							.and_then(Value::as_bool)
+							.unwrap_or(false)
+					},
 
 					_ => false,
 				};
@@ -2496,20 +2588,20 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				let Query = match &Parameters {
-					Value::Object(Object) => Object
-						.get("query")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Value::Object(Object) => {
+						Object
+							.get("query")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => KeyAt(&Parameters, 0),
 				};
 
 				if Query.is_empty() {
-					return Err(
-						"startAiSettingsSearch failed: missing query"
-							.to_string(),
-					);
+					return Err("startAiSettingsSearch failed: missing query"
+						.to_string());
 				}
 
 				if State.SettingsSearchProviders.Keys().is_empty() {
@@ -2521,17 +2613,19 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				let Option = match &Parameters {
-					Value::Object(Object) => Object
-						.get("option")
-						.or_else(|| Object.get("options"))
-						.cloned(),
+					Value::Object(Object) => {
+						Object
+							.get("option")
+							.or_else(|| Object.get("options"))
+							.cloned()
+					},
 
 					_ => Parameters.get(1).cloned(),
 				}
 				.filter(|Value_| !Value_.is_null())
-				.unwrap_or_else(|| {
-					json!({ "embeddingsOnly": false, "limit": 5 })
-				});
+				.unwrap_or_else(
+					|| json!({ "embeddingsOnly": false, "limit": 5 }),
+				);
 
 				let Started = StartAiSettingsSearch(
 					&run_time,

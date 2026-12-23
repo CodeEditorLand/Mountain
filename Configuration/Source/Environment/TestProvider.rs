@@ -8,36 +8,34 @@
 //! - `RegisterTestController(<ControllerID>, <Label>) -> Result<(),
 //!   Error_Common::Enum>`: stores a controller with sidecar `cocoon-main`,
 //!   `IsActive: true` and supported types `unit`/`integration`, mirrors it into
-//!   `Feature.MainThread.Testing.Controllers`, then emits `TestRegistered`
-//!   plus `TestsControllerCreated` (`sky://tests/controller-created`) so Sky
+//!   `Feature.MainThread.Testing.Controllers`, then emits `TestRegistered` plus
+//!   `TestsControllerCreated` (`sky://tests/controller-created`) so Sky
 //!   registers the controller adapter.
 //! - `RunTests(<ControllerID>, <Request>) -> Result<(), Error_Common::Enum>`:
 //!   looks up the controller, mints a numeric `test-run-<N>` run id from
-//!   `Feature.MainThread.Testing.NextRunID` (so `GetTestRuns`/`EndTestRun`
-//!   can address it by numeric handle), records a `Queued` run,
-//!   mirrors it into `Feature.MainThread.Testing.Runs` (shared with
-//!   `MainThreadTesting`), emits `TestRunStarted` plus `TestsRunStarted`
-//!   (`sky://tests/run-started`) with the run/profile/include/exclude shape,
-//!   and either runs it through `RunProxiedTests` or marks it `Skipped` (and
-//!   emits `TestsRunEnded`) when no sidecar is attached. A sidecar-less
-//!   (native) controller is an explicit unsupported outcome: the run records
-//!   `status: "skipped"`, `unsupported: true` and a `reason`, and
-//!   `TestsRunEnded` carries the same `unsupported`/`reason` fields so Sky and
-//!   diagnostics can tell "no runner" apart from a user-requested skip. The
-//!   `ActiveRuns`
-//!   entry is dropped once the run reaches a terminal status (proxy finish,
-//!   skipped native run or `EndTestRun`).
+//!   `Feature.MainThread.Testing.NextRunID` (so `GetTestRuns`/`EndTestRun` can
+//!   address it by numeric handle), records a `Queued` run, mirrors it into
+//!   `Feature.MainThread.Testing.Runs` (shared with `MainThreadTesting`), emits
+//!   `TestRunStarted` plus `TestsRunStarted` (`sky://tests/run-started`) with
+//!   the run/profile/include/exclude shape, and either runs it through
+//!   `RunProxiedTests` or marks it `Skipped` (and emits `TestsRunEnded`) when
+//!   no sidecar is attached. A sidecar-less (native) controller is an explicit
+//!   unsupported outcome: the run records `status: "skipped"`, `unsupported:
+//!   true` and a `reason`, and `TestsRunEnded` carries the same
+//!   `unsupported`/`reason` fields so Sky and diagnostics can tell "no runner"
+//!   apart from a user-requested skip. The `ActiveRuns` entry is dropped once
+//!   the run reaches a terminal status (proxy finish, skipped native run or
+//!   `EndTestRun`).
 //! - `RunProxiedTests`: marks the run `Running`, resolves the ext-host run
 //!   profile (from `profileId` on the request or the first profile published
 //!   for the controller in `ApplicationState.Feature.MainThread.Testing`),
-//!   reverse-calls Cocoon `ExtHostTesting$runControllerTests` with
-//!   `{ ControllerIdentifier, ProfileIdentifier, RunIdentifier,
-//!   TestRunRequest }` (normalized `include`/`exclude`) and a 300 s timeout,
-//!   merges the returned error envelopes into the shared MainThread run, reads
-//!   the real per-test outcomes that `MainThreadTesting.applyTestRunUpdates`
-//!   stored there, computes the final status, stores it in both registries
-//!   and emits `TestsRunEnded` (`sky://tests/run-ended`) plus
-//!   `TestRunStatusChanged`.
+//!   reverse-calls Cocoon `ExtHostTesting$runControllerTests` with `{
+//!   ControllerIdentifier, ProfileIdentifier, RunIdentifier, TestRunRequest }`
+//!   (normalized `include`/`exclude`) and a 300 s timeout, merges the returned
+//!   error envelopes into the shared MainThread run, reads the real per-test
+//!   outcomes that `MainThreadTesting.applyTestRunUpdates` stored there,
+//!   computes the final status, stores it in both registries and emits
+//!   `TestsRunEnded` (`sky://tests/run-ended`) plus `TestRunStatusChanged`.
 //! - `CalculateRunStatus`: empty results -> `Passed`; any `Errored` ->
 //!   `Errored`; else any `Failed` -> `Failed`; else `Passed`; unknown run ->
 //!   `Errored`.
@@ -45,8 +43,9 @@
 //!   Result<(), Error_Common::Enum>`: stores `{ handle, sidecar }` in
 //!   `Feature.MainThread.Services.TestFollowupProviders` and emits
 //!   `TestPayload` (`sky://test/payload`).
-//! - `CreateTestRun(<ControllerID>, <Request>) -> Result<u32, Error_Common::Enum>`:
-//!   validates the controller in `TestProviderState.Controllers` or
+//! - `CreateTestRun(<ControllerID>, <Request>) -> Result<u32,
+//!   Error_Common::Enum>`: validates the controller in
+//!   `TestProviderState.Controllers` or
 //!   `Feature.MainThread.Testing.Controllers`, mints a numeric handle from
 //!   `Feature.MainThread.Testing.NextRunID`, stores a queued run under
 //!   `test-run-<N>` in `Feature.MainThread.Testing.Runs` (same shape as
@@ -56,36 +55,34 @@
 //!   `test-run-<RunID>` (or `TestRunNotFound`), derives the terminal status
 //!   from the run's results map, stores `status`/`finishedAt` and emits
 //!   `TestsRunEnded` (`sky://tests/run-ended`).
-//! - `PublishTestResults(<RunID>, <Results>) -> Result<(), Error_Common::Enum>`:
-//!   resolves the run (or `TestRunNotFound`), stores each result in the run's
-//!   `results` map keyed by test id, emits one `TestsResult`
-//!   (`sky://tests/result`) per result, and emits `TestsRunUpdated`
-//!   (`sky://tests/run-updated`) with synthetic test items plus state updates
-//!   so Sky can apply per-test states to numeric-handle runs.
+//! - `PublishTestResults(<RunID>, <Results>) -> Result<(),
+//!   Error_Common::Enum>`: resolves the run (or `TestRunNotFound`), stores each
+//!   result in the run's `results` map keyed by test id, emits one
+//!   `TestsResult` (`sky://tests/result`) per result, and emits
+//!   `TestsRunUpdated` (`sky://tests/run-updated`) with synthetic test items
+//!   plus state updates so Sky can apply per-test states to numeric-handle
+//!   runs.
 //! - Extension-host testing callbacks (state machine `RunStarted` ->
-//!   `ResultsPublished` -> `RunDisposed`/`Cancelled`): every run record
-//!   starts with `phase: "RunStarted"`. When a run reaches a terminal state
+//!   `ResultsPublished` -> `RunDisposed`/`Cancelled`): every run record starts
+//!   with `phase: "RunStarted"`. When a run reaches a terminal state
 //!   (`RunProxiedTests`, `EndTestRun`, the skipped native arm, and the
 //!   `MainThreadTesting` `runTests`/`finishedExtensionTestRun` arms) Mountain
 //!   builds the vanilla `ISerializedTestResults` shape from the real stored
 //!   `results` map and `Items` registry (`SerializeTestRun`) and sends
-//!   `ExtHostTesting$publishTestResults` to Cocoon
-//!   (`PublishTestRunResults`), which fires the extension host's
-//!   `onDidChangeTestResults`; the run then records
-//!   `phase: "ResultsPublished"` and `resultsPublishedAt`. A publish is sent
-//!   at most once per run and only for terminal runs with a `finishedAt`
-//!   (or terminal `status`); no result item is invented.
-//!   `SerializeTestRun` fills each serialized task state's `messages` from the
-//!   run's stored `$appendTestMessagesInRun` entries keyed by
-//!   `(taskId, testId)`, attaches each task's real output buffers from the
-//!   stored `$appendOutputToRun` entries as `output`, and sets each task's
-//!   `hasCoverage` from the stored `$appendCoverage` entries naming that task
-//!   (per-task, not run-wide).
+//!   `ExtHostTesting$publishTestResults` to Cocoon (`PublishTestRunResults`),
+//!   which fires the extension host's `onDidChangeTestResults`; the run then
+//!   records `phase: "ResultsPublished"` and `resultsPublishedAt`. A publish is
+//!   sent at most once per run and only for terminal runs with a `finishedAt`
+//!   (or terminal `status`); no result item is invented. `SerializeTestRun`
+//!   fills each serialized task state's `messages` from the run's stored
+//!   `$appendTestMessagesInRun` entries keyed by `(taskId, testId)`, attaches
+//!   each task's real output buffers from the stored `$appendOutputToRun`
+//!   entries as `output`, and sets each task's `hasCoverage` from the stored
+//!   `$appendCoverage` entries naming that task (per-task, not run-wide).
 //! - `RetainFinishedRunsAndDispose` prunes finished runs and sends
 //!   `ExtHostTesting$disposeRun` for every removed run id; `DisposeTestRun`
-//!   sends the notification and marks a retained record
-//!   `phase: "RunDisposed"`. `MainThreadTesting.unregisterTestController`
-//!   disposes each removed run.
+//!   sends the notification and marks a retained record `phase: "RunDisposed"`.
+//!   `MainThreadTesting.unregisterTestController` disposes each removed run.
 //! - `DefaultRunProfiles` builds `{ controllerId: [profileId, ...] }` from the
 //!   published profiles marked `isDefault` and `PublishDefaultRunProfiles`
 //!   sends it as `ExtHostTesting$setDefaultRunProfiles` after profile
@@ -98,29 +95,29 @@
 //!   swallowed. The `ResultsPublished` mark is only written when the
 //!   notification send succeeded, so a disconnected sidecar leaves the run
 //!   eligible for a later publish.
-//! - `UpdateTestItems(<ControllerID>, <Items>) -> Result<(), Error_Common::Enum>`:
-//!   validates the controller, stores each item in
+//! - `UpdateTestItems(<ControllerID>, <Items>) -> Result<(),
+//!   Error_Common::Enum>`: validates the controller, stores each item in
 //!   `Feature.MainThread.Testing.Items` keyed by test id with a `controllerId`
 //!   field, and emits `TestPayload` with `{ kind: "testItemsUpdated", ... }`.
-//! - `GetTestResults() -> Result<Value, Error_Common::Enum>`: returns
-//!   `{ runs, results, providerRuns }` from `Feature.MainThread.Testing.Runs`
-//!   plus the in-flight runs in `TestProviderState.ActiveRuns` (completed
-//!   runs are removed from that registry).
-//! - `GetTestItems(<ControllerID>) -> Result<Vec<Testing::DTO::TestItem>, ...>`:
-//!   maps the stored item JSON to `TestItem`; an unknown controller with no
-//!   items returns `TestControllerNotFound`.
+//! - `GetTestResults() -> Result<Value, Error_Common::Enum>`: returns `{ runs,
+//!   results, providerRuns }` from `Feature.MainThread.Testing.Runs` plus the
+//!   in-flight runs in `TestProviderState.ActiveRuns` (completed runs are
+//!   removed from that registry).
+//! - `GetTestItems(<ControllerID>) -> Result<Vec<Testing::DTO::TestItem>,
+//!   ...>`: maps the stored item JSON to `TestItem`; an unknown controller with
+//!   no items returns `TestControllerNotFound`.
 //! - `RefreshTestController(<ControllerID>) -> Result<(), Error_Common::Enum>`:
-//!   validates the controller, reverse-calls Cocoon `test.refreshTests` with
-//!   `{ controllerId }` (30 s timeout; the existing Cocoon reverse route maps
-//!   it to `ExtHostTesting.$refreshTests`) for a sidecar-backed controller,
+//!   validates the controller, reverse-calls Cocoon `test.refreshTests` with `{
+//!   controllerId }` (30 s timeout; the existing Cocoon reverse route maps it
+//!   to `ExtHostTesting.$refreshTests`) for a sidecar-backed controller,
 //!   records the reverse state (`refreshStatus` `refreshing -> completed |
 //!   failed`, `refreshRequestedAt`, `lastRefreshedAt`, `refreshCount`,
-//!   `lastRefreshError`) on the MainThread testing controller entry, and
-//!   emits `TestPayload` with `{ kind: "refreshTestController", controllerId,
-//!   status }`. A sidecar-less native controller has no runner to refresh:
-//!   the controller entry is marked `refreshStatus: "unsupported"` and the
-//!   payload carries `status: "unsupported"` plus a reason; a failed reverse
-//!   call emits `status: "failed"` and returns `IPCError`.
+//!   `lastRefreshError`) on the MainThread testing controller entry, and emits
+//!   `TestPayload` with `{ kind: "refreshTestController", controllerId, status
+//!   }`. A sidecar-less native controller has no runner to refresh: the
+//!   controller entry is marked `refreshStatus: "unsupported"` and the payload
+//!   carries `status: "unsupported"` plus a reason; a failed reverse call emits
+//!   `status: "failed"` and returns `IPCError`.
 //! - `GetTestRuns() -> Result<Vec<Testing::DTO::TestRun>, Error_Common::Enum>`:
 //!   maps the numeric `test-run-<N>` runs from
 //!   `Feature.MainThread.Testing.Runs` to `TestRun` DTOs.
@@ -144,8 +141,8 @@
 //!   by outcome. The run is still returned as `Ok(())` from `RunTests` because
 //!   the run record and its terminal `Skipped` status are real state, not a
 //!   transport failure.
-//! - `ActiveRuns` holds only in-flight provider runs: a run is removed when
-//!   it reaches a terminal status (proxy finish, skipped native run or
+//! - `ActiveRuns` holds only in-flight provider runs: a run is removed when it
+//!   reaches a terminal status (proxy finish, skipped native run or
 //!   `EndTestRun`) or when its controller is unregistered through the
 //!   `MainThreadTesting` path. Completed runs remain in the shared
 //!   `Feature.MainThread.Testing.Runs` registry and are pruned there to the
@@ -153,34 +150,34 @@
 //! - `RegisterTestController` (and the `MainThreadTesting` mirror) still
 //!   assigns `cocoon-main` as the sidecar because the `Testing::Trait`
 //!   registration carries no sidecar argument; a controller registered for a
-//!   different sidecar is not expressible through this trait. `RunTests`
-//!   routes `$runControllerTests` and `SendTestingNotification` routes the
-//!   run callbacks to the sidecar stored on the controller/run, falling back
-//!   to `cocoon-main`.
+//!   different sidecar is not expressible through this trait. `RunTests` routes
+//!   `$runControllerTests` and `SendTestingNotification` routes the run
+//!   callbacks to the sidecar stored on the controller/run, falling back to
+//!   `cocoon-main`.
 //! - Result-parse failures and status-update failures inside `RunProxiedTests`
 //!   are logged and swallowed; only the proxy failure returns `Err`.
 //! - The ext host's `$runControllerTests` returns only per-request error
-//!   envelopes; detailed per-test outcomes stream through
-//!   `MainThreadTesting` (`applyTestRunUpdates`) into
-//!   `Feature.MainThread.Testing.Runs[RunIdentifier].results` and are read
-//!   back here after the proxy returns. `TestProviderState.ActiveRuns`
-//!   mirrors only the parsed error envelopes and the final status.
+//!   envelopes; detailed per-test outcomes stream through `MainThreadTesting`
+//!   (`applyTestRunUpdates`) into
+//!   `Feature.MainThread.Testing.Runs[RunIdentifier].results` and are read back
+//!   here after the proxy returns. `TestProviderState.ActiveRuns` mirrors only
+//!   the parsed error envelopes and the final status.
 //! - `GetTestRuns` exposes the numeric-handle runs from
-//!   `Feature.MainThread.Testing.Runs` (both `CreateTestRun` and `RunTests`
-//!   now key runs as `test-run-<N>`); `TestProviderState.ActiveRuns` is keyed
-//!   by the same run id and appears in `GetTestResults().providerRuns` while
-//!   the run is in flight.
+//!   `Feature.MainThread.Testing.Runs` (both `CreateTestRun` and `RunTests` now
+//!   key runs as `test-run-<N>`); `TestProviderState.ActiveRuns` is keyed by
+//!   the same run id and appears in `GetTestResults().providerRuns` while the
+//!   run is in flight.
 //! - Result state numbers follow the extHost `TestResultState` encoding
 //!   (`1`=Queued through `6`=Errored) used by `MainThreadTesting`;
 //!   `GetTestItems` reads stored item JSON and synthesizes missing `label` /
 //!   `children` defaults.
 //! - `RefreshTestController` awaits the Cocoon `test.refreshTests` request and
-//!   fails with `IPCError` when that request fails; it does not itself wait
-//!   for the provider's re-published items (the ext host reports those later
+//!   fails with `IPCError` when that request fails; it does not itself wait for
+//!   the provider's re-published items (the ext host reports those later
 //!   through `updateTestItems`). A sidecar-less native controller only records
 //!   and emits the explicit `unsupported` state (no runner exists to refresh).
-//! - Emit failures in the newer methods return `IPCError` even though the
-//!   state mutation may already have happened.
+//! - Emit failures in the newer methods return `IPCError` even though the state
+//!   mutation may already have happened.
 //! - `PublishTestResults` emits one `sky://tests/result` per result and leaves
 //!   the run status to `EndTestRun`.
 //! - The `OnDid*` overrides record listener handles in the reserved
@@ -188,24 +185,23 @@
 //!   nothing; test events fan out out-of-band through `sky://tests/*` channels
 //!   and Cocoon testing notifications.
 //! - `PublishTestRunResults` sends only a notification; it cannot confirm that
-//!   the extension host handled `$publishTestResults` (Vine accepts the
-//!   frame), so `ResultsPublished` means "handed to Cocoon", not "event
-//!   observed". A run that is cancelled after `ResultsPublished` is not
-//!   re-published. The workbench cancel path now goes through Mountain's
-//!   standalone `cancelExtensionTestRun` Track effect
-//!   (`MainThreadTesting`), which sends `$cancelExtensionTestRun` and
-//!   finalizes the matching Mountain run record as `cancelled`; a cancel
-//!   arriving only through Cocoon is reflected in Mountain once the ext host
-//!   reports `$finishedExtensionTestRun`.
+//!   the extension host handled `$publishTestResults` (Vine accepts the frame),
+//!   so `ResultsPublished` means "handed to Cocoon", not "event observed". A
+//!   run that is cancelled after `ResultsPublished` is not re-published. The
+//!   workbench cancel path now goes through Mountain's standalone
+//!   `cancelExtensionTestRun` Track effect (`MainThreadTesting`), which sends
+//!   `$cancelExtensionTestRun` and finalizes the matching Mountain run record
+//!   as `cancelled`; a cancel arriving only through Cocoon is reflected in
+//!   Mountain once the ext host reports `$finishedExtensionTestRun`.
 //! - `SerializeTestRun` flattens the run's stored per-test results into the
 //!   vanilla `items` array (one entry per test id) and aligns each item's
-//!   `tasks` array with the run's `tasks` registry (synthesizing the `run`
-//!   task when no task record exists). Each task state's `messages` carries
-//!   the stored serialized `ITestMessage` entries for that `(taskId, testId)`
-//!   and each serialized task carries an `output` array of its stored output
+//!   `tasks` array with the run's `tasks` registry (synthesizing the `run` task
+//!   when no task record exists). Each task state's `messages` carries the
+//!   stored serialized `ITestMessage` entries for that `(taskId, testId)` and
+//!   each serialized task carries an `output` array of its stored output
 //!   buffers (`{ location, output, testId }`); the vanilla ext host
-//!   `TestResults.to` converter only reads error-type messages, so `output`
-//!   and output-type messages are a Land extension for other consumers.
+//!   `TestResults.to` converter only reads error-type messages, so `output` and
+//!   output-type messages are a Land extension for other consumers.
 //!   `hasCoverage` is per task: true only for tasks named by a stored
 //!   `$appendCoverage` entry; a task with no coverage entry is false.
 
@@ -238,12 +234,8 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
-use super::MountainEnvironment::MountainEnvironment;
-use super::MountainEnvironment::SubscriptionProvider;
-use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
-};
+use super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 /// Key for a numeric-handle test run (`test-run-<N>`).
 fn TestRunKey(RunID:u32) -> String { format!("test-run-{}", RunID) }
@@ -281,10 +273,7 @@ fn RunStatusFromResults(Results:&Value) -> &'static str {
 	let mut Skipped = 0usize;
 
 	for Entry in Map.values() {
-		let State = Entry
-			.get("state")
-			.and_then(Value::as_u64)
-			.unwrap_or(0);
+		let State = Entry.get("state").and_then(Value::as_u64).unwrap_or(0);
 
 		match State {
 			4 => Failed = true,
@@ -331,14 +320,16 @@ fn TaskIDOf(Value:&Value) -> String {
 
 		Value::Number(Number) => Number.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("id"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("id"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -350,7 +341,8 @@ fn UriTextOf(Value:&Value) -> Option<String> {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
 		Value::Object(Object) => {
-			if let Some(External) = Object.get("external").and_then(Value::as_str)
+			if let Some(External) =
+				Object.get("external").and_then(Value::as_str)
 			{
 				if !External.is_empty() {
 					return Some(External.to_string());
@@ -365,13 +357,10 @@ fn UriTextOf(Value:&Value) -> Option<String> {
 
 			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
-			let Path =
-				Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			if Authority.is_empty() {
 				Some(format!("{}:{}", Scheme, Path))
@@ -405,45 +394,45 @@ fn TestItemOf(Record:&Value) -> Testing::DTO::TestItem {
 		.map(|Array| Array.iter().map(TestItemOf).collect())
 		.unwrap_or_default();
 
-	let Description = Record
-		.get("description")
-		.and_then(Value::as_str)
-		.map(str::to_string);
+	let Description =
+		Record.get("description").and_then(Value::as_str).map(str::to_string);
 
-	let SortText = Record
-		.get("sortText")
-		.and_then(Value::as_str)
-		.map(str::to_string);
+	let SortText =
+		Record.get("sortText").and_then(Value::as_str).map(str::to_string);
 
-	let Range = Record
-		.get("range")
-		.cloned()
-		.filter(|Each| !Each.is_null());
+	let Range = Record.get("range").cloned().filter(|Each| !Each.is_null());
 
 	let Error = Record.get("error").and_then(|Each| {
-		Each.as_str()
-			.map(str::to_string)
-			.or_else(|| {
-				Each.get("value")
-					.and_then(Value::as_str)
-					.map(str::to_string)
-			})
+		Each.as_str().map(str::to_string).or_else(|| {
+			Each.get("value").and_then(Value::as_str).map(str::to_string)
+		})
 	});
 
 	Testing::DTO::TestItem {
 		Children,
+
 		Description,
+
 		Error,
+
 		ID,
+
 		Label,
+
 		Range,
+
 		SortText,
+
 		URI,
 	}
 }
 
 /// Whether `ControllerID` is registered through either controller registry.
-fn ControllerKnown(Environment:&MountainEnvironment, ControllerID:&str) -> bool {
+fn ControllerKnown(
+	Environment:&MountainEnvironment,
+
+	ControllerID:&str,
+) -> bool {
 	let MainThreadKnown = Environment
 		.ApplicationState
 		.Feature
@@ -472,7 +461,9 @@ fn NowMillis() -> u64 {
 /// Resolves the ext-host profile id for a provider-initiated run.
 fn ResolveProfileIdentifier(
 	Environment:&MountainEnvironment,
+
 	ControllerIdentifier:&str,
+
 	TestRunRequest:&Value,
 ) -> String {
 	TestRunRequest
@@ -480,8 +471,7 @@ fn ResolveProfileIdentifier(
 		.or_else(|| TestRunRequest.get("profileID"))
 		.or_else(|| TestRunRequest.get("profile"))
 		.and_then(|Each| {
-			Each.as_str()
-				.or_else(|| Each.get("id").and_then(Value::as_str))
+			Each.as_str().or_else(|| Each.get("id").and_then(Value::as_str))
 		})
 		.map(str::to_string)
 		.or_else(|| {
@@ -562,12 +552,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		// Mirror into the shared MainThread testing registry so profile and
 		// run-update operations keyed by the controller id see it.
-		let MainThreadControllers = &self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Testing
-			.Controllers;
+		let MainThreadControllers =
+			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
 
 		if !MainThreadControllers.Contains(&ControllerID) {
 			MainThreadControllers.Insert(
@@ -637,8 +623,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		let ControllerState = {
 			let Found = {
-				let StateGuard =
-					self.ApplicationState.TestProviderState.read();
+				let StateGuard = self.ApplicationState.TestProviderState.read();
 
 				StateGuard.Controllers.get(&ControllerIdentifier).cloned()
 			};
@@ -656,27 +641,30 @@ impl Testing::Trait for MountainEnvironment {
 						.Get(&ControllerIdentifier);
 
 					match FeatureController {
-						Some(Record) => TestControllerState::Struct {
-							ControllerIdentifier:ControllerIdentifier.clone(),
+						Some(Record) => {
+							TestControllerState::Struct {
+								ControllerIdentifier:ControllerIdentifier
+									.clone(),
 
-							IsActive:true,
+								IsActive:true,
 
-							Label:Record
-								.get("label")
-								.and_then(Value::as_str)
-								.map(str::to_string)
-								.unwrap_or_else(|| {
-									ControllerIdentifier.clone()
-								}),
+								Label:Record
+									.get("label")
+									.and_then(Value::as_str)
+									.map(str::to_string)
+									.unwrap_or_else(|| {
+										ControllerIdentifier.clone()
+									}),
 
-							SideCarIdentifier:Some(
-								"cocoon-main".to_string(),
-							),
+								SideCarIdentifier:Some(
+									"cocoon-main".to_string(),
+								),
 
-							SupportedTestTypes:vec![
-								"unit".to_string(),
-								"integration".to_string(),
-							],
+								SupportedTestTypes:vec![
+									"unit".to_string(),
+									"integration".to_string(),
+								],
+							}
 						},
 
 						None => {
@@ -695,12 +683,8 @@ impl Testing::Trait for MountainEnvironment {
 		// Use the numeric `test-run-<N>` key so `GetTestRuns` can recover the
 		// numeric `TestRun.ID` and `EndTestRun`/`GetTestResults` find the run.
 		let RunIdentifier = TestRunKey(
-			self.ApplicationState
-				.Feature
-				.MainThread
-				.Testing
-				.NextRunID
-				.Next() as u32,
+			self.ApplicationState.Feature.MainThread.Testing.NextRunID.Next()
+				as u32,
 		);
 
 		let ProfileIdentifier = ResolveProfileIdentifier(
@@ -755,29 +739,24 @@ impl Testing::Trait for MountainEnvironment {
 		// Mirror the run in the shared MainThread testing registry so the
 		// ext host's `$applyTestRunUpdates` notifications (which key on the
 		// run id) land on the same record and can flow back to Sky.
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Testing
-			.Runs
-			.Insert(
-				RunIdentifier.clone(),
-				json!({
-					"continuous": Continuous,
-					"controllerId": ControllerIdentifier,
-					"exclude": Exclude,
-					"group": Group,
-					"include": Include,
-					"phase": "RunStarted",
-					"preserveFocus": PreserveFocus,
-					"profileId": ProfileIdentifier,
-					"results": {},
-					"runId": RunIdentifier,
-					"startedAt": NowMillis(),
-					"status": "running",
-					"tasks": {},
-				}),
-			);
+		self.ApplicationState.Feature.MainThread.Testing.Runs.Insert(
+			RunIdentifier.clone(),
+			json!({
+				"continuous": Continuous,
+				"controllerId": ControllerIdentifier,
+				"exclude": Exclude,
+				"group": Group,
+				"include": Include,
+				"phase": "RunStarted",
+				"preserveFocus": PreserveFocus,
+				"profileId": ProfileIdentifier,
+				"results": {},
+				"runId": RunIdentifier,
+				"startedAt": NowMillis(),
+				"status": "running",
+				"tasks": {},
+			}),
+		);
 
 		if let Err(Error) = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
@@ -835,6 +814,7 @@ impl Testing::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit test run started event: {}",
+
 					Error
 				),
 			});
@@ -872,34 +852,25 @@ impl Testing::Trait for MountainEnvironment {
 				              has no in-process test runner and the controller \
 				              has no ext-host sidecar";
 
-				self.ApplicationState
-					.Feature
-					.MainThread
-					.Testing
-					.Runs
-					.Update(&RunIdentifier, |Entry| {
+				self.ApplicationState.Feature.MainThread.Testing.Runs.Update(
+					&RunIdentifier,
+					|Entry| {
 						if let Some(Object) = Entry.as_object_mut() {
-							Object.insert(
-								"status".to_string(),
-								json!("skipped"),
-							);
+							Object
+								.insert("status".to_string(), json!("skipped"));
 
-							Object.insert(
-								"unsupported".to_string(),
-								json!(true),
-							);
+							Object
+								.insert("unsupported".to_string(), json!(true));
 
-							Object.insert(
-								"reason".to_string(),
-								json!(Reason),
-							);
+							Object.insert("reason".to_string(), json!(Reason));
 
 							Object.insert(
 								"finishedAt".to_string(),
 								json!(NowMillis()),
 							);
 						}
-					});
+					},
+				);
 
 				let _ = self.ApplicationHandle.emit(
 					SkyEvent::Enum::TestsRunEnded.AsStr(),
@@ -995,16 +966,13 @@ impl Testing::Trait for MountainEnvironment {
 			.or_else(|| Request.get("profileID"))
 			.or_else(|| Request.get("profile"))
 			.and_then(|Each| {
-				Each.as_str()
-					.or_else(|| Each.get("id").and_then(Value::as_str))
+				Each.as_str().or_else(|| Each.get("id").and_then(Value::as_str))
 			})
 			.unwrap_or("")
 			.to_string();
 
-		let IsDebug = Request
-			.get("isDebug")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
+		let IsDebug =
+			Request.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
 		let Exclude =
 			Request.get("exclude").cloned().unwrap_or_else(|| json!([]));
@@ -1086,10 +1054,12 @@ impl Testing::Trait for MountainEnvironment {
 
 				Object.insert(
 					"finishedAt".to_string(),
-					json!(std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|Duration| Duration.as_millis() as u64)
-						.unwrap_or(0)),
+					json!(
+						std::time::SystemTime::now()
+							.duration_since(std::time::UNIX_EPOCH)
+							.map(|Duration| Duration.as_millis() as u64)
+							.unwrap_or(0)
+					),
 				);
 			}
 		});
@@ -1104,8 +1074,13 @@ impl Testing::Trait for MountainEnvironment {
 			}),
 		);
 
-		let Emitted = EmitResult.map_err(|Error| Error_Common::Enum::IPCError {
-			Description:format!("Failed to emit test run ended event: {}", Error),
+		let Emitted = EmitResult.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit test run ended event: {}",
+					Error
+				),
+			}
 		});
 
 		self.ApplicationState
@@ -1166,9 +1141,8 @@ impl Testing::Trait for MountainEnvironment {
 		}
 
 		State.Runs.UpdateEntry(&RunKey, |Run| {
-			let ResultsMap = Run
-				.entry("results".to_string())
-				.or_insert_with(|| json!({}));
+			let ResultsMap =
+				Run.entry("results".to_string()).or_insert_with(|| json!({}));
 
 			if let Some(Object) = ResultsMap.as_object_mut() {
 				for (TestID, Record) in &Records {
@@ -1333,7 +1307,8 @@ impl Testing::Trait for MountainEnvironment {
 
 						Object.insert("runId".to_string(), json!(RunID));
 
-						Object.entry("testId".to_string())
+						Object
+							.entry("testId".to_string())
 							.or_insert_with(|| json!(TestID));
 					}
 
@@ -1436,19 +1411,13 @@ impl Testing::Trait for MountainEnvironment {
 
 		// Record the refresh request in the shared MainThread testing
 		// registry so `GetTestResults`/Sky can observe the reverse state.
-		let MainThreadControllers = &self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Testing
-			.Controllers;
+		let MainThreadControllers =
+			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
 
 		if MainThreadControllers.Contains(&ControllerID) {
 			MainThreadControllers.UpdateEntry(&ControllerID, |Controller| {
-				Controller.insert(
-					"refreshStatus".to_string(),
-					json!("refreshing"),
-				);
+				Controller
+					.insert("refreshStatus".to_string(), json!("refreshing"));
 
 				Controller.insert(
 					"refreshRequestedAt".to_string(),
@@ -1488,11 +1457,13 @@ impl Testing::Trait for MountainEnvironment {
 						"status": "unsupported",
 					}),
 				)
-				.map_err(|Error| Error_Common::Enum::IPCError {
-					Description:format!(
-						"Failed to emit test controller refresh event: {}",
-						Error
-					),
+				.map_err(|Error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to emit test controller refresh event: {}",
+							Error
+						),
+					}
 				})?;
 
 			return Ok(());
@@ -1551,15 +1522,11 @@ impl Testing::Trait for MountainEnvironment {
 
 		if MainThreadControllers.Contains(&ControllerID) {
 			MainThreadControllers.UpdateEntry(&ControllerID, |Controller| {
-				Controller.insert(
-					"refreshStatus".to_string(),
-					json!("completed"),
-				);
+				Controller
+					.insert("refreshStatus".to_string(), json!("completed"));
 
-				Controller.insert(
-					"lastRefreshedAt".to_string(),
-					json!(NowMillis()),
-				);
+				Controller
+					.insert("lastRefreshedAt".to_string(), json!(NowMillis()));
 
 				Controller.insert(
 					"refreshFinishedAt".to_string(),
@@ -1627,16 +1594,17 @@ impl Testing::Trait for MountainEnvironment {
 				.and_then(Value::as_str)
 				.map(str::to_string);
 
-			let IsDebug = Run
-				.get("isDebug")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let IsDebug =
+				Run.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
 			let Status =
 				Run.get("status").and_then(Value::as_str).unwrap_or("");
 
 			let Completed = Run.get("finishedAt").is_some()
-				|| matches!(Status, "passed" | "failed" | "skipped" | "errored");
+				|| matches!(
+					Status,
+					"passed" | "failed" | "skipped" | "errored"
+				);
 
 			Runs.push(Testing::DTO::TestRun {
 				Completed,
@@ -1716,29 +1684,33 @@ impl MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let ControllerID = match Method {
-			"publishTestResults" => Parameters
-				.get(0)
-				.and_then(|Serialized| {
-					Serialized
-						.get("request")
-						.and_then(|Request| Request.get("targets"))
-						.and_then(Value::as_array)
-						.and_then(|Targets| Targets.first())
-						.and_then(|Target| Target.get("controllerId"))
-						.or_else(|| Serialized.get("controllerId"))
-				})
-				.and_then(Value::as_str)
-				.map(str::to_string),
+			"publishTestResults" => {
+				Parameters
+					.get(0)
+					.and_then(|Serialized| {
+						Serialized
+							.get("request")
+							.and_then(|Request| Request.get("targets"))
+							.and_then(Value::as_array)
+							.and_then(|Targets| Targets.first())
+							.and_then(|Target| Target.get("controllerId"))
+							.or_else(|| Serialized.get("controllerId"))
+					})
+					.and_then(Value::as_str)
+					.map(str::to_string)
+			},
 
-			"disposeRun" | "cancelExtensionTestRun" => Parameters
-				.get(0)
-				.and_then(Value::as_str)
-				.and_then(|RunID| State.Runs.Get(RunID))
-				.and_then(|Run| {
-					Run.get("controllerId")
-						.and_then(Value::as_str)
-						.map(str::to_string)
-				}),
+			"disposeRun" | "cancelExtensionTestRun" => {
+				Parameters
+					.get(0)
+					.and_then(Value::as_str)
+					.and_then(|RunID| State.Runs.Get(RunID))
+					.and_then(|Run| {
+						Run.get("controllerId")
+							.and_then(Value::as_str)
+							.map(str::to_string)
+					})
+			},
 
 			_ => None,
 		};
@@ -1746,7 +1718,8 @@ impl MountainEnvironment {
 		if let Some(ControllerID) = ControllerID {
 			let StateGuard = self.ApplicationState.TestProviderState.read();
 
-			if let Some(Controller) = StateGuard.Controllers.get(&ControllerID) {
+			if let Some(Controller) = StateGuard.Controllers.get(&ControllerID)
+			{
 				if let Some(SideCar) = Controller.SideCarIdentifier.as_deref() {
 					if !SideCar.is_empty() {
 						return SideCar.to_string();
@@ -1763,7 +1736,9 @@ impl MountainEnvironment {
 	/// transport; failures are logged at warn level and swallowed.
 	pub(crate) async fn SendTestingNotification(
 		&self,
+
 		Method:&str,
+
 		Parameters:Value,
 	) -> bool {
 		let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> = self.Require();
@@ -1771,50 +1746,60 @@ impl MountainEnvironment {
 		let SideCar = self.TestingSideCarFor(Method, &Parameters);
 
 		let Sent = match Method {
-			"publishTestResults" => IPCProvider
-				.SendNotificationToSideCar(
-					SideCar.clone(),
-					"ExtHostTesting$publishTestResults".to_string(),
-					Parameters,
-				)
-				.await
-				.is_ok(),
+			"publishTestResults" => {
+				IPCProvider
+					.SendNotificationToSideCar(
+						SideCar.clone(),
+						"ExtHostTesting$publishTestResults".to_string(),
+						Parameters,
+					)
+					.await
+					.is_ok()
+			},
 
-			"disposeRun" => IPCProvider
-				.SendNotificationToSideCar(
-					SideCar.clone(),
-					"ExtHostTesting$disposeRun".to_string(),
-					Parameters,
-				)
-				.await
-				.is_ok(),
+			"disposeRun" => {
+				IPCProvider
+					.SendNotificationToSideCar(
+						SideCar.clone(),
+						"ExtHostTesting$disposeRun".to_string(),
+						Parameters,
+					)
+					.await
+					.is_ok()
+			},
 
-			"setDefaultRunProfiles" => IPCProvider
-				.SendNotificationToSideCar(
-					SideCar.clone(),
-					"ExtHostTesting$setDefaultRunProfiles".to_string(),
-					Parameters,
-				)
-				.await
-				.is_ok(),
+			"setDefaultRunProfiles" => {
+				IPCProvider
+					.SendNotificationToSideCar(
+						SideCar.clone(),
+						"ExtHostTesting$setDefaultRunProfiles".to_string(),
+						Parameters,
+					)
+					.await
+					.is_ok()
+			},
 
-			"acceptDiff" => IPCProvider
-				.SendNotificationToSideCar(
-					SideCar.clone(),
-					"ExtHostTesting$acceptDiff".to_string(),
-					Parameters,
-				)
-				.await
-				.is_ok(),
+			"acceptDiff" => {
+				IPCProvider
+					.SendNotificationToSideCar(
+						SideCar.clone(),
+						"ExtHostTesting$acceptDiff".to_string(),
+						Parameters,
+					)
+					.await
+					.is_ok()
+			},
 
-			"cancelExtensionTestRun" => IPCProvider
-				.SendNotificationToSideCar(
-					SideCar.clone(),
-					"ExtHostTesting$cancelExtensionTestRun".to_string(),
-					Parameters,
-				)
-				.await
-				.is_ok(),
+			"cancelExtensionTestRun" => {
+				IPCProvider
+					.SendNotificationToSideCar(
+						SideCar.clone(),
+						"ExtHostTesting$cancelExtensionTestRun".to_string(),
+						Parameters,
+					)
+					.await
+					.is_ok()
+			},
 
 			Other => {
 				dev_log!(
@@ -1902,16 +1887,11 @@ impl MountainEnvironment {
 			.and_then(|Coverage| Coverage.as_array().cloned())
 		{
 			for Entry in &Entries {
-				let TaskID = Entry
-					.get("taskId")
-					.map(TaskIDOf)
-					.unwrap_or_default();
+				let TaskID =
+					Entry.get("taskId").map(TaskIDOf).unwrap_or_default();
 
-				let TaskID = if TaskID.is_empty() {
-					"run".to_string()
-				} else {
-					TaskID
-				};
+				let TaskID =
+					if TaskID.is_empty() { "run".to_string() } else { TaskID };
 
 				CoveredTasks.insert(TaskID);
 			}
@@ -1928,16 +1908,11 @@ impl MountainEnvironment {
 			.and_then(|Outputs| Outputs.as_array().cloned())
 		{
 			for Entry in Entries {
-				let TaskID = Entry
-					.get("taskId")
-					.map(TaskIDOf)
-					.unwrap_or_default();
+				let TaskID =
+					Entry.get("taskId").map(TaskIDOf).unwrap_or_default();
 
-				let TaskID = if TaskID.is_empty() {
-					"run".to_string()
-				} else {
-					TaskID
-				};
+				let TaskID =
+					if TaskID.is_empty() { "run".to_string() } else { TaskID };
 
 				OutputIndex.entry(TaskID).or_default().push(json!({
 					"location": Entry.get("location").cloned().unwrap_or(Value::Null),
@@ -1960,16 +1935,11 @@ impl MountainEnvironment {
 			.and_then(|Messages| Messages.as_array().cloned())
 		{
 			for Entry in Entries {
-				let TaskID = Entry
-					.get("taskId")
-					.map(TaskIDOf)
-					.unwrap_or_default();
+				let TaskID =
+					Entry.get("taskId").map(TaskIDOf).unwrap_or_default();
 
-				let TaskID = if TaskID.is_empty() {
-					"run".to_string()
-				} else {
-					TaskID
-				};
+				let TaskID =
+					if TaskID.is_empty() { "run".to_string() } else { TaskID };
 
 				let TestID = Entry
 					.get("testId")
@@ -1977,7 +1947,8 @@ impl MountainEnvironment {
 					.unwrap_or("")
 					.to_string();
 
-				let Some(List) = Entry.get("messages").and_then(Value::as_array)
+				let Some(List) =
+					Entry.get("messages").and_then(Value::as_array)
 				else {
 					continue;
 				};
@@ -2044,10 +2015,8 @@ impl MountainEnvironment {
 
 		if let Some(Map) = ResultsMap {
 			for (TestID, Result) in Map {
-				let StateValue = Result
-					.get("state")
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let StateValue =
+					Result.get("state").and_then(Value::as_u64).unwrap_or(0);
 
 				let ResultTaskID = Result
 					.get("taskId")
@@ -2137,15 +2106,15 @@ impl MountainEnvironment {
 			}
 		}
 
-		let CompletedAt = Run
-			.get("finishedAt")
-			.and_then(Value::as_u64)
-			.unwrap_or(0);
+		let CompletedAt =
+			Run.get("finishedAt").and_then(Value::as_u64).unwrap_or(0);
 
 		let Request = Run.get("request").cloned().unwrap_or_else(|| {
-			let Include = Run.get("include").cloned().unwrap_or_else(|| json!([]));
+			let Include =
+				Run.get("include").cloned().unwrap_or_else(|| json!([]));
 
-			let Exclude = Run.get("exclude").cloned().unwrap_or_else(|| json!([]));
+			let Exclude =
+				Run.get("exclude").cloned().unwrap_or_else(|| json!([]));
 
 			json!({
 				"exclude": Exclude,
@@ -2217,7 +2186,10 @@ impl MountainEnvironment {
 			State.Runs.UpdateEntry(RunID, |Entry| {
 				Entry.insert("phase".to_string(), json!("ResultsPublished"));
 
-				Entry.insert("resultsPublishedAt".to_string(), json!(NowMillis()));
+				Entry.insert(
+					"resultsPublishedAt".to_string(),
+					json!(NowMillis()),
+				);
 			});
 		}
 
@@ -2227,9 +2199,8 @@ impl MountainEnvironment {
 	/// Sends `ExtHostTesting.$disposeRun` for a removed run and marks a
 	/// retained record `RunDisposed`.
 	pub(crate) async fn DisposeTestRun(&self, RunID:&str) {
-		let Sent = self
-			.SendTestingNotification("disposeRun", json!([RunID]))
-			.await;
+		let Sent =
+			self.SendTestingNotification("disposeRun", json!([RunID])).await;
 
 		if !Sent {
 			return;
@@ -2300,8 +2271,7 @@ impl MountainEnvironment {
 				.and_then(Value::as_str)
 				.map(str::to_string)
 				.or_else(|| {
-					Key.split_once('/')
-						.map(|(_, Profile)| Profile.to_string())
+					Key.split_once('/').map(|(_, Profile)| Profile.to_string())
 				})
 				.unwrap_or_default();
 
@@ -2341,7 +2311,9 @@ impl MountainEnvironment {
 	/// the ext-host's streamed `applyTestRunUpdates` records.
 	fn StoreMainThreadResults(
 		&self,
+
 		RunIdentifier:&str,
+
 		Results:&[TestResult::Struct],
 	) {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
@@ -2363,7 +2335,8 @@ impl MountainEnvironment {
 					.or_insert_with(|| json!({}));
 
 				if let Some(Object) = Results.as_object_mut() {
-					Object.insert(Result.TestIdentifier.clone(), Record.clone());
+					Object
+						.insert(Result.TestIdentifier.clone(), Record.clone());
 				}
 			});
 		}
@@ -2501,21 +2474,14 @@ impl MountainEnvironment {
 						);
 
 						if !Results.is_empty() {
-							let mut Updates:Vec<Value> =
-								Vec::new();
+							let mut Updates:Vec<Value> = Vec::new();
 
 							for Result in &Results {
 								let StateValue =
-									TestRunStatusNumber(
-										&Result.Status,
-									);
+									TestRunStatusNumber(&Result.Status);
 
-								let Label = if Result
-									.FullName
-									.is_empty()
-								{
-									Result.TestIdentifier
-										.clone()
+								let Label = if Result.FullName.is_empty() {
+									Result.TestIdentifier.clone()
 								} else {
 									Result.FullName.clone()
 								};
@@ -2539,15 +2505,14 @@ impl MountainEnvironment {
 								}));
 							}
 
-							let _ =
-								self.ApplicationHandle.emit(
-									"sky://tests/run-updated",
-									json!({
-										"controllerId": ControllerIdentifier,
-										"runId": RunIdentifier,
-										"updates": Updates,
-									}),
-								);
+							let _ = self.ApplicationHandle.emit(
+								"sky://tests/run-updated",
+								json!({
+									"controllerId": ControllerIdentifier,
+									"runId": RunIdentifier,
+									"updates": Updates,
+								}),
+							);
 						}
 					},
 
@@ -2615,24 +2580,19 @@ impl MountainEnvironment {
 
 		let _ = Self::UpdateRunStatus(self, RunIdentifier, FinalStatus).await;
 
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Testing
-			.Runs
-			.Update(RunIdentifier, |Entry| {
+		self.ApplicationState.Feature.MainThread.Testing.Runs.Update(
+			RunIdentifier,
+			|Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"status".to_string(),
 						Value::String(StatusName.to_string()),
 					);
 
-					Object.insert(
-						"finishedAt".to_string(),
-						json!(NowMillis()),
-					);
+					Object.insert("finishedAt".to_string(), json!(NowMillis()));
 				}
-			});
+			},
+		);
 
 		let _ = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunEnded.AsStr(),

@@ -8,8 +8,8 @@
 //!   window's visibility every 500 ms, records visibility transitions and
 //!   paused duration in the panel's `WebviewRuntime`, and evaluates
 //!   `PauseScript`/`ResumeScript` in the content script on each transition.
-//! - `AbortVisibilityMonitor(<Environment>, <Handle>)`: aborts the monitor
-//!   task stored in the runtime entry, if any.
+//! - `AbortVisibilityMonitor(<Environment>, <Handle>)`: aborts the monitor task
+//!   stored in the runtime entry, if any.
 //! - `PauseScript()` / `ResumeScript()` / `OfflineScript(<Offline>)`: the
 //!   content-script events (`land:webview-pause`, `land:webview-resume`,
 //!   `land:webview-offline` with `{ offline }`) the panel dispatches.
@@ -19,10 +19,10 @@
 //!   `data`, `blob`, `about`, `file`).
 //! - `IsNavigationAllowed(<Webviews>, <Handle>, <Url>) -> bool`: allows
 //!   `tauri`, `asset`, `ipc`, `data`, `blob` and `about`; allows `http`/`https`
-//!   only for loopback hosts; allows any other scheme registered in the
-//!   panel's `CustomProtocols`; denies everything else.
-//! - `RuntimeSnapshot(<WebviewRuntime>) -> Value`: serialises the runtime
-//!   state for `GetWebviewRuntime` with camelCase keys.
+//!   only for loopback hosts; allows any other scheme registered in the panel's
+//!   `CustomProtocols`; denies everything else.
+//! - `RuntimeSnapshot(<WebviewRuntime>) -> Value`: serialises the runtime state
+//!   for `GetWebviewRuntime` with camelCase keys.
 //! - `NowMilliseconds() -> u64`: wall clock in unix milliseconds.
 //! - Refuses a non-loopback `http`/`https` navigation and an unregistered
 //!   custom scheme by returning `false` (mechanism: `match` on the URL scheme).
@@ -43,11 +43,13 @@
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::MountainEnvironment;
-use crate::ApplicationState::State::FeatureState::Webviews::{
-	WebviewRuntime,
-	WebviewState,
+use crate::{
+	ApplicationState::State::FeatureState::Webviews::{
+		WebviewRuntime,
+		WebviewState,
+	},
+	dev_log,
 };
-use crate::dev_log;
 
 /// Current wall-clock time in unix milliseconds, saturating at 0.
 pub(super) fn NowMilliseconds() -> u64 {
@@ -106,8 +108,14 @@ pub(super) fn IsValidProtocolScheme(Scheme:&str) -> bool {
 	!matches!(
 		Scheme,
 		"http"
-			| "https" | "tauri" | "asset" | "ipc" | "data" | "blob"
-			| "about" | "file"
+			| "https"
+			| "tauri"
+			| "asset"
+			| "ipc"
+			| "data"
+			| "blob"
+			| "about"
+			| "file"
 	)
 }
 
@@ -122,21 +130,25 @@ pub(super) fn IsNavigationAllowed(
 	match Url.scheme() {
 		"tauri" | "asset" | "ipc" | "data" | "blob" | "about" => true,
 
-		"http" | "https" => match Url.host_str() {
-			Some("localhost") | Some("127.0.0.1") | Some("::1") => true,
+		"http" | "https" => {
+			match Url.host_str() {
+				Some("localhost") | Some("127.0.0.1") | Some("::1") => true,
 
-			_ => false,
+				_ => false,
+			}
 		},
 
-		Scheme => Webviews
-			.GetRuntime(Handle)
-			.map(|Runtime| {
-				Runtime
-					.CustomProtocols
-					.iter()
-					.any(|Registered| Registered == Scheme)
-			})
-			.unwrap_or(false),
+		Scheme => {
+			Webviews
+				.GetRuntime(Handle)
+				.map(|Runtime| {
+					Runtime
+						.CustomProtocols
+						.iter()
+						.any(|Registered| Registered == Scheme)
+				})
+				.unwrap_or(false)
+		},
 	}
 }
 
@@ -146,11 +158,8 @@ pub(super) fn EnsureRuntime(env:&MountainEnvironment, Handle:&str) {
 		return;
 	}
 
-	let mut Runtime = WebviewRuntime {
-		Handle:Handle.to_string(),
-
-		..Default::default()
-	};
+	let mut Runtime =
+		WebviewRuntime { Handle:Handle.to_string(), ..Default::default() };
 
 	Runtime.Performance.CreatedAtMs = NowMilliseconds();
 
@@ -210,11 +219,9 @@ pub(super) fn StartVisibilityMonitor(
 					Runtime.Performance.PausedDurationMs = Runtime
 						.Performance
 						.PausedDurationMs
-						.saturating_add(
-							Now.saturating_sub(
-								Runtime.Performance.PauseStartedAtMs,
-							),
-						);
+						.saturating_add(Now.saturating_sub(
+							Runtime.Performance.PauseStartedAtMs,
+						));
 
 					Runtime.Performance.PauseStartedAtMs = 0;
 				}
@@ -236,18 +243,18 @@ pub(super) fn StartVisibilityMonitor(
 
 	let Abort = Task.abort_handle();
 
-	let _ = env
-		.ApplicationState
-		.Feature
-		.Webviews
-		.UpdateRuntime(&Handle, |Runtime| {
+	let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
+		&Handle,
+		|Runtime| {
 			Runtime.Monitor = Some(Abort);
-		});
+		},
+	);
 }
 
 /// Aborts the visibility monitor task for `Handle`, if one is running.
 pub(super) fn AbortVisibilityMonitor(env:&MountainEnvironment, Handle:&str) {
-	if let Some(Runtime) = env.ApplicationState.Feature.Webviews.GetRuntime(Handle)
+	if let Some(Runtime) =
+		env.ApplicationState.Feature.Webviews.GetRuntime(Handle)
 	{
 		if let Some(Monitor) = Runtime.Monitor {
 			Monitor.abort();

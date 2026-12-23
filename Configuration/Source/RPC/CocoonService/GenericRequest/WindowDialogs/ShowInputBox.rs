@@ -7,8 +7,7 @@
 //!   `Environment.ShowInputBox`, and returns the entered text or `null`.
 //! - `MUST` forward every ext-host `InputBoxOptions` field: `title`,
 //!   `ignoreFocusOut`, `password`/`isPassword`, `placeHolder`/`placeholder`,
-//!   `prompt` and `value` (mechanism: `Options_Of` +
-//!   `Flag_Of`/`Text_Of`).
+//!   `prompt` and `value` (mechanism: `Options_Of` + `Flag_Of`/`Text_Of`).
 //! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
 //!   `Selected`/`Cancelled`; a cancelled input box answers `null` (mechanism:
 //!   `match` on the provider's `Ok(None)`).
@@ -30,7 +29,6 @@ use Common::UserInterface::{DTO::InputBox, Provider, Provider::Trait as _};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::ShowOpenDialog::{Flag_Of, Options_Of, Text_Of};
 
 /// Show an input box built from the first parameter and return its text.

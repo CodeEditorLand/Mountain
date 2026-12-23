@@ -33,12 +33,12 @@
 //!   MainThreadConfiguration positional shape. `removeConfigurationOption`
 //!   sends a null value, which the provider treats as key removal.
 //! - Language overrides (`overrides.overrideIdentifier`) are forwarded to the
-//!   provider and reported in `change.overrides` as
-//!   `[[identifier, [key]]]`; `scopeToLanguage: false` drops the language
-//!   identifier so the write targets the base key; `scopeToLanguage: true`
-//!   always writes the language block; `scopeToLanguage: undefined` (`None`)
-//!   writes the base key unless the target already has a language override for
-//!   the key, in which case the provider writes the language block.
+//!   provider and reported in `change.overrides` as `[[identifier, [key]]]`;
+//!   `scopeToLanguage: false` drops the language identifier so the write
+//!   targets the base key; `scopeToLanguage: true` always writes the language
+//!   block; `scopeToLanguage: undefined` (`None`) writes the base key unless
+//!   the target already has a language override for the key, in which case the
+//!   provider writes the language block.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -161,10 +161,12 @@ fn OverridesOf(Value:Option<&Value>) -> Overrides::Struct {
 			serde_json::from_value(Raw.clone()).unwrap_or_default()
 		},
 
-		Some(Raw) if Raw.is_string() => Overrides::Struct {
-			OverrideIdentifier: Raw.as_str().map(|Each| Each.to_string()),
+		Some(Raw) if Raw.is_string() => {
+			Overrides::Struct {
+				OverrideIdentifier:Raw.as_str().map(|Each| Each.to_string()),
 
-			..Default::default()
+				..Default::default()
+			}
 		},
 
 		_ => Overrides::Struct::default(),
@@ -221,16 +223,18 @@ fn LegacyRequestOf(Parameters:&Value) -> ConfigurationRequest {
 			}
 		},
 
-		None => ConfigurationRequest {
-			Key:StringAt(Parameters, 0),
+		None => {
+			ConfigurationRequest {
+				Key:StringAt(Parameters, 0),
 
-			Overrides:OverridesOf(Parameters.get(3)),
+				Overrides:OverridesOf(Parameters.get(3)),
 
-			ScopeToLanguage:ScopeToLanguageOf(Parameters.get(4)),
+				ScopeToLanguage:ScopeToLanguageOf(Parameters.get(4)),
 
-			Target:LegacyTargetOf(Parameters.get(2)),
+				Target:LegacyTargetOf(Parameters.get(2)),
 
-			Value:ValAt(Parameters, 1),
+				Value:ValAt(Parameters, 1),
+			}
 		},
 	}
 }
@@ -238,11 +242,8 @@ fn LegacyRequestOf(Parameters:&Value) -> ConfigurationRequest {
 /// Parses the MainThreadConfiguration positional shape.
 fn MainThreadRequestOf(Parameters:&Value, Remove:bool) -> ConfigurationRequest {
 	if let Some(Object) = Parameters.as_object() {
-		let Key = Object
-			.get("key")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Key =
+			Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
 
 		let Value_ = if Remove {
 			Value::Null
@@ -265,8 +266,7 @@ fn MainThreadRequestOf(Parameters:&Value, Remove:bool) -> ConfigurationRequest {
 		};
 	}
 
-	let Target =
-		TargetFromInternal(Parameters.get(0).and_then(Value::as_u64));
+	let Target = TargetFromInternal(Parameters.get(0).and_then(Value::as_u64));
 
 	let Key = StringAt(Parameters, 1);
 
@@ -318,8 +318,8 @@ fn ConfigurationUpdateRequestOf(Parameters:&Value) -> ConfigurationRequest {
 	// omitted trailing flags.
 	let Length = Parameters.as_array().map(|Each| Each.len()).unwrap_or(0);
 
-	let Remove = Length == 4
-		&& !Parameters.get(3).is_some_and(|Each| Each.is_object());
+	let Remove =
+		Length == 4 && !Parameters.get(3).is_some_and(|Each| Each.is_object());
 
 	MainThreadRequestOf(Parameters, Remove)
 }

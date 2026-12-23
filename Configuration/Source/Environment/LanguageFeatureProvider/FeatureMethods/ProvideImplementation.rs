@@ -58,11 +58,13 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	};
 
-	super::Wire::Locations(&response).ok_or_else(|| {
-		Error_Common::Enum::SerializationError {
-			Description:"Failed to map extHost location DTOs into \
+	super::Wire::Locations(&response)
+		.ok_or_else(|| {
+			Error_Common::Enum::SerializationError {
+				Description:"Failed to map extHost location DTOs into \
 			 Vec<Location::Struct>"
-				.to_string(),
-		}
-	})
+					.to_string(),
+			}
+		})
+		.map(Some)
 }

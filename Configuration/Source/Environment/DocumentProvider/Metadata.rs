@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `SetDocumentReadonly(<Environment>, <URI>, <IsReadonly>) ->
-//!   Result<bool, Error_Common::Enum>`: updates `IsReadonly` on the open
-//!   document at `URI` and sends `$acceptReadonlyStateChanged(uri, isReadonly)`
-//!   when the flag changed; returns whether it changed.
-//! - `SetDocumentEncoding(<Environment>, <URI>, <Encoding>) ->
-//!   Result<bool, Error_Common::Enum>`: updates `Encoding` on the open
-//!   document and sends `$acceptEncodingChanged(uri, encoding)` when the
-//!   encoding changed; returns whether it changed.
+//! - `SetDocumentReadonly(<Environment>, <URI>, <IsReadonly>) -> Result<bool,
+//!   Error_Common::Enum>`: updates `IsReadonly` on the open document at `URI`
+//!   and sends `$acceptReadonlyStateChanged(uri, isReadonly)` when the flag
+//!   changed; returns whether it changed.
+//! - `SetDocumentEncoding(<Environment>, <URI>, <Encoding>) -> Result<bool,
+//!   Error_Common::Enum>`: updates `Encoding` on the open document and sends
+//!   `$acceptEncodingChanged(uri, encoding)` when the encoding changed; returns
+//!   whether it changed.
 //! - `RevertDocument(<Environment>, <URI>) -> Result<bool,
 //!   Error_Common::Enum>`: reloads a `file://` document from disk, replaces
 //!   its lines and EOL, increments `Version`/`VersionIdentifier`, clears
@@ -17,8 +17,8 @@
 //!   `$acceptDirtyStateChanged(uri, false)` when the document was dirty, and
 //!   returns `true`.
 //! - Refuses an unknown URI, an empty encoding, a non-file revert target and
-//!   disk read failures with `Error_Common::Enum` (mechanism: `Result` and
-//!   `let Some(...) else`).
+//!   disk read failures with `Error_Common::Enum` (mechanism: `Result` and `let
+//!   Some(...) else`).
 //!
 //! ## Limits
 //!
@@ -153,12 +153,7 @@ pub(crate) async fn RevertDocument(
 		});
 	}
 
-	if !Environment
-		.ApplicationState
-		.Feature
-		.Documents
-		.Contains(uri.as_str())
-	{
+	if !Environment.ApplicationState.Feature.Documents.Contains(uri.as_str()) {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"URI".into(),
 
@@ -216,7 +211,11 @@ pub(crate) async fn RevertDocument(
 	};
 
 	super::Notifications::NotifyModelContentReplaced(
-		Environment, uri, Version, &Text, false,
+		Environment,
+		uri,
+		Version,
+		&Text,
+		false,
 	)
 	.await;
 

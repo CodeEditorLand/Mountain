@@ -5,8 +5,8 @@
 //! - `Fn(<Environment>, <Item>) -> Result<Option<Value>, Error_Common::Enum>`:
 //!   resolves the `CallHierarchy` provider from the item's `handle` (falling
 //!   back to its `uri`/`resource`) and invokes the exact
-//!   `ExtHostLanguageFeaturesShape` method
-//!   `$provideCallHierarchyIncomingCalls` with `[handle, sessionId, itemId]`.
+//!   `ExtHostLanguageFeaturesShape` method `$provideCallHierarchyIncomingCalls`
+//!   with `[handle, sessionId, itemId]`.
 //! - Refuses a missing session/item id, provider or `null` reply by returning
 //!   `Ok(None)` (mechanism: `Hierarchy::Request` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:

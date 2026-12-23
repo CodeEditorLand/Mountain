@@ -22,9 +22,9 @@
 //!   before emitting, so `InvokeFileSearchProvider`/`InvokeTextSearchProvider`
 //!   return the streamed results; `handleTelemetry` logs;
 //!   `registerFileSearchProvider`/`registerTextSearchProvider`/
-//!   `registerAITextSearchProvider` store the handle, scheme and sidecar in
-//!   the `MainThread.Services` search-provider registries through the
-//!   workspace provider instead of only acknowledging.
+//!   `registerAITextSearchProvider` store the handle, scheme and sidecar in the
+//!   `MainThread.Services` search-provider registries through the workspace
+//!   provider instead of only acknowledging.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
@@ -228,10 +228,9 @@ pub fn CreateEffect<R:Runtime>(
 			let Kind = MethodName.to_string();
 
 			effect!(run_time, {
-				let Handle = Parameters
-					.get(0)
-					.and_then(Value::as_u64)
-					.unwrap_or(0) as u32;
+				let Handle =
+					Parameters.get(0).and_then(Value::as_u64).unwrap_or(0)
+						as u32;
 
 				let Scheme = Parameters
 					.get(1)
@@ -245,9 +244,7 @@ pub fn CreateEffect<R:Runtime>(
 					"registerFileSearchProvider" => {
 						run_time
 							.Environment
-							.RegisterFileSearchProvider(
-								Scheme, Handle, SideCar,
-							)
+							.RegisterFileSearchProvider(Scheme, Handle, SideCar)
 							.await
 							.map_err(|Error| Error.to_string())?;
 					},
@@ -255,9 +252,7 @@ pub fn CreateEffect<R:Runtime>(
 					"registerTextSearchProvider" => {
 						run_time
 							.Environment
-							.RegisterTextSearchProvider(
-								Scheme, Handle, SideCar,
-							)
+							.RegisterTextSearchProvider(Scheme, Handle, SideCar)
 							.await
 							.map_err(|Error| Error.to_string())?;
 					},
@@ -265,9 +260,7 @@ pub fn CreateEffect<R:Runtime>(
 					_ => {
 						run_time
 							.Environment
-							.RegisterAITextSearchProvider(
-								Handle, SideCar,
-							)
+							.RegisterAITextSearchProvider(Handle, SideCar)
 							.await
 							.map_err(|Error| Error.to_string())?;
 					},

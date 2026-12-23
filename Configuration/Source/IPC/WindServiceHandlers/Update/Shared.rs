@@ -16,9 +16,9 @@
 //! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
 //!   whole and writes it into the cache, returning the file path.
 //! - `Cached_Installer() -> Option<PathBuf>`: the cached installer with the
-//!   highest version parsed from its file name (newest modification time
-//!   breaks ties); unversioned files are used only when no versioned file
-//!   exists, again by newest modification time.
+//!   highest version parsed from its file name (newest modification time breaks
+//!   ties); unversioned files are used only when no versioned file exists,
+//!   again by newest modification time.
 //! - `Is_Cached(&Path) -> bool`: whether the canonical path (falling back to a
 //!   lexical check when canonicalisation fails) starts with the cache
 //!   directory.
@@ -45,9 +45,9 @@
 //!
 //! - `Download_Asset` refuses a non-success HTTP status before writing the
 //!   body.
-//! - `Download_Asset` does not compare the body length with the release
-//!   asset's `size`, so a truncated non-empty download is only caught by the
-//!   optional `.sha256` sidecar check in `Verify_Installer`.
+//! - `Download_Asset` does not compare the body length with the release asset's
+//!   `size`, so a truncated non-empty download is only caught by the optional
+//!   `.sha256` sidecar check in `Verify_Installer`.
 //! - `Platform_Asset` matches by substring and takes the first hit; it does not
 //!   verify that the asset is a runnable installer.
 //! - `Cached_Installer` parses versions from file names; a release asset whose
@@ -64,7 +64,6 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;
 
 /// The release feed the update check reads.
@@ -282,9 +281,10 @@ pub async fn Download_Asset(Name:&str, URL:&str) -> Result<PathBuf, String> {
 		));
 	}
 
-	let Body = Response.bytes().await.map_err(|Error| {
-		format!("update: asset body unreadable: {Error}")
-	})?;
+	let Body = Response
+		.bytes()
+		.await
+		.map_err(|Error| format!("update: asset body unreadable: {Error}"))?;
 
 	tokio::fs::write(&Target, &Body).await.map_err(|Error| {
 		format!("update: writing {} failed: {Error}", Target.display())
@@ -381,22 +381,24 @@ pub fn Cached_Installer() -> Option<PathBuf> {
 		let Wins = match &Best {
 			None => true,
 
-			Some(Current) => match (&Candidate.0, &Current.0) {
-				(Some(Left), Some(Right)) => {
-					match Compare_Version(Left, Right) {
-						Ordering::Greater => true,
+			Some(Current) => {
+				match (&Candidate.0, &Current.0) {
+					(Some(Left), Some(Right)) => {
+						match Compare_Version(Left, Right) {
+							Ordering::Greater => true,
 
-						Ordering::Less => false,
+							Ordering::Less => false,
 
-						Ordering::Equal => Candidate.1 > Current.1,
-					}
-				},
+							Ordering::Equal => Candidate.1 > Current.1,
+						}
+					},
 
-				(Some(_), None) => true,
+					(Some(_), None) => true,
 
-				(None, Some(_)) => false,
+					(None, Some(_)) => false,
 
-				(None, None) => Candidate.1 > Current.1,
+					(None, None) => Candidate.1 > Current.1,
+				}
 			},
 		};
 
@@ -453,10 +455,7 @@ pub fn Verify_Installer(Path:&Path) -> Result<(), String> {
 	}
 
 	let Metadata = std::fs::metadata(Path).map_err(|Error| {
-		format!(
-			"update: installer {} is not readable: {Error}",
-			Path.display()
-		)
+		format!("update: installer {} is not readable: {Error}", Path.display())
 	})?;
 
 	if !Metadata.is_file() {
@@ -467,10 +466,8 @@ pub fn Verify_Installer(Path:&Path) -> Result<(), String> {
 		return Err(format!("update: installer {} is empty", Path.display()));
 	}
 
-	let mut SidecarName = Path
-		.file_name()
-		.map(|Name| Name.to_os_string())
-		.unwrap_or_default();
+	let mut SidecarName =
+		Path.file_name().map(|Name| Name.to_os_string()).unwrap_or_default();
 
 	SidecarName.push(".sha256");
 
@@ -484,11 +481,8 @@ pub fn Verify_Installer(Path:&Path) -> Result<(), String> {
 			)
 		})?;
 
-		let Expected = Text
-			.split_whitespace()
-			.next()
-			.unwrap_or("")
-			.to_ascii_lowercase();
+		let Expected =
+			Text.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
 
 		let Bytes = std::fs::read(Path).map_err(|Error| {
 			format!(

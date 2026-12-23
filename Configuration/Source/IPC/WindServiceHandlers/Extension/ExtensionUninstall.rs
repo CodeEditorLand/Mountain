@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle, Runtime, Args) -> Result<Value, String>`: removes
-//!   the installed extension directory named by `Args[0]` (a bare string,
-//!   `{ id }`, or an `ILocalExtension` envelope with `identifier.id`, also
-//!   wrapped in `{ extension }`), drops its registry entry, bumps the
-//!   `getInstalled` scan generation, notifies Cocoon of the removal, emits
+//!   the installed extension directory named by `Args[0]` (a bare string, `{ id
+//!   }`, or an `ILocalExtension` envelope with `identifier.id`, also wrapped in
+//!   `{ extension }`), drops its registry entry, bumps the `getInstalled` scan
+//!   generation, notifies Cocoon of the removal, emits
 //!   `sky://extensions/uninstalled`, drops any persisted extension metadata
 //!   (`pinned`, `preRelease`, ...) and the process-local
 //!   `FeatureState::ExtensionMetadata` overlay for the identifier, and answers
@@ -71,23 +71,22 @@ pub async fn Fn(
 		},
 	};
 
-	let Scanned = &Runtime
-		.Environment
-		.ApplicationState
-		.Extension
-		.ScannedExtensions;
+	let Scanned =
+		&Runtime.Environment.ApplicationState.Extension.ScannedExtensions;
 
 	let (Registry_Key, Descriptor) = match Scanned.Get(&Identifier) {
 		Some(Description) => (Identifier.clone(), Some(Description)),
 
-		None => match Scanned
-			.GetAll()
-			.into_iter()
-			.find(|(Key, _)| Key.eq_ignore_ascii_case(&Identifier))
-		{
-			Some((Key, Description)) => (Key, Some(Description)),
+		None => {
+			match Scanned
+				.GetAll()
+				.into_iter()
+				.find(|(Key, _)| Key.eq_ignore_ascii_case(&Identifier))
+			{
+				Some((Key, Description)) => (Key, Some(Description)),
 
-			None => (Identifier.clone(), None),
+				None => (Identifier.clone(), None),
+			}
 		},
 	};
 

@@ -137,7 +137,9 @@ pub(super) async fn SaveDocument(
 	if WasDirty {
 		crate::Environment::DocumentProvider::Notifications::NotifyDirtyStateChanged(
 			Environment,
+
 			&uri,
+
 			false,
 		)
 		.await;

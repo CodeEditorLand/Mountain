@@ -6,10 +6,10 @@
 //!   (object), a bare string, or the first positional URI after decoding a
 //!   `file://` URI or `UriComponents` object to a native path and returns its
 //!   bytes as a JSON number array.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::ReadFile`; an unregistered scheme returns
-//!   `-32000` and `"readFile: No file system provider registered for scheme
-//!   '<scheme>'"` (mechanism: `Registry::SchemeOf` + `match`).
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::ReadFile`; an unregistered scheme returns `-32000` and
+//!   `"readFile: No file system provider registered for scheme '<scheme>'"`
+//!   (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
 //!   `FromFilePath::FromRequest`), so percent escapes and the Windows `/C:/...`
 //!   drive form become a real path.
@@ -37,9 +37,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			Err(Message) => {
 				return super::ProviderForward::ForwardError(
-					RequestID,
-					"readFile",
-					Message,
+					RequestID, "readFile", Message,
 				);
 			},
 		};
@@ -49,11 +47,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		return match Bridge::ReadFile(&Registration, Resource).await {
 			Ok(Content) => super::Ok::Fn(RequestID, &Content),
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"readFile",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID, "readFile", Message,
+				)
+			},
 		};
 	}
 

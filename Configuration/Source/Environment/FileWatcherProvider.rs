@@ -5,13 +5,13 @@
 //! - `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
 //!   watchers feed a single forwarder task that sends `$fileWatcher:event`
 //!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events
-//!   are debounced per `(handle, path, kind)` for 100 ms. The Cocoon payload
-//!   is the vanilla `FileSystemEvents` shape
-//!   (`{ created, changed, deleted }` per-kind `file:` URI arrays plus
-//!   `session` for `fs-event-<session>` handles) with `handle`, `kind` and
-//!   `path` retained as legacy-compatible alias fields; the Sky payload stays
-//!   the legacy `{ handle, kind, path }` object. Cocoon's `Protocol/Reverse`
-//!   adapts both `$fileWatcher:event` and vanilla `$onFileEvent` to
+//!   are debounced per `(handle, path, kind)` for 100 ms. The Cocoon payload is
+//!   the vanilla `FileSystemEvents` shape (`{ created, changed, deleted }`
+//!   per-kind `file:` URI arrays plus `session` for `fs-event-<session>`
+//!   handles) with `handle`, `kind` and `path` retained as legacy-compatible
+//!   alias fields; the Sky payload stays the legacy `{ handle, kind, path }`
+//!   object. Cocoon's `Protocol/Reverse` adapts both `$fileWatcher:event` and
+//!   vanilla `$onFileEvent` to
 //!   `ExtHostFileSystemEventService.$onFileEvent(events)`.
 //! - State machine: `RegisterWatcher`/`RegisterFilteredWatcher` records a
 //!   handle (primary, alias or deferred) with its base `Root` and
@@ -41,11 +41,11 @@
 //!   `UnregisterWatcher` removes the handle. Dedup/alias handling does not
 //!   apply while a registration is still deferred.
 //! - A primary unregister disposes its aliases too (they share the single OS
-//!   watcher); an alias is not promoted to primary. An extension that aliased
-//!   a disposed primary must register again.
+//!   watcher); an alias is not promoted to primary. An extension that aliased a
+//!   disposed primary must register again.
 //! - Cocoon notifications are coalesced per session and at most one
-//!   session-less broadcast is sent per OS event; Sky still receives one
-//!   legacy payload per recipient handle.
+//!   session-less broadcast is sent per OS event; Sky still receives one legacy
+//!   payload per recipient handle.
 //! - Base-root matching compares normalized path text (separators, case on
 //!   Windows/macOS and `\\?\` prefixes normalized); a symlinked root whose OS
 //!   event path is reported under a different canonical spelling is treated as
@@ -138,6 +138,7 @@ impl WatchFilter {
 	/// Whether `Kind` is suppressed by this registration's ignore flags.
 	pub fn Ignores(
 		&self,
+
 		Kind:&Common::FileSystem::Watcher::EventKind::Enum,
 	) -> bool {
 		match Kind {
@@ -255,28 +256,29 @@ impl WatcherState {
 						// queued before disposal (or for a handle that never
 						// registered) is dropped with an explicit warning
 						// instead of being delivered to a dead watcher.
-						let Root = match state_clone
-							.Entries
-							.lock()
-							.ok()
-							.and_then(|Guard| {
-								Guard.get(&Handle).map(|Entry| Entry.Root.clone())
-							}) {
-							Some(Root) => Root,
+						let Root =
+							match state_clone.Entries.lock().ok().and_then(
+								|Guard| {
+									Guard
+										.get(&Handle)
+										.map(|Entry| Entry.Root.clone())
+								},
+							) {
+								Some(Root) => Root,
 
-							None => {
-								dev_log!(
-									"filewatcher",
-									"warn: [FileWatcherProvider] dropping event \
+								None => {
+									dev_log!(
+										"filewatcher",
+										"warn: [FileWatcherProvider] dropping event \
 									 for unknown handle={} kind={} path={:?}",
-									Handle,
-									Kind.AsString(),
-									Path
-								);
+										Handle,
+										Kind.AsString(),
+										Path
+									);
 
-								continue;
-							},
-						};
+									continue;
+								},
+							};
 
 						if !PathWithinRoot(&Root, &Path) {
 							dev_log!(
@@ -334,8 +336,10 @@ impl WatcherState {
 						let mut Sends = Vec::new();
 
 						for RecipientHandle in Recipients {
-							if !WatcherHandleKnown(&state_clone, &RecipientHandle)
-							{
+							if !WatcherHandleKnown(
+								&state_clone,
+								&RecipientHandle,
+							) {
 								dev_log!(
 									"filewatcher",
 									"warn: [FileWatcherProvider] dropping \
@@ -360,14 +364,11 @@ impl WatcherState {
 							// the localFilesystem channel. Aliased handles
 							// each get their own emit so per-handle
 							// listeners on the Sky side fire correctly.
-							if crate::IPC::WindServiceHandlers::Watcher::Verbose()
-
-							{
+							if crate::IPC::WindServiceHandlers::Watcher::Verbose(
+							) {
 								dev_log!(
 									"watcher",
-
 									"[Watcher] emit {}",
-
 									SkyEvent::Enum::VFSFileChange.AsStr()
 								);
 							}
@@ -609,8 +610,11 @@ fn PathWithinRoot(Root:&std::path::Path, Path:&std::path::Path) -> bool {
 /// included only for `fs-event-<session>` watchers.
 fn CocoonFileEventPayload(
 	Handle:&str,
+
 	Kind:&Common::FileSystem::Watcher::EventKind::Enum,
+
 	Path:&std::path::Path,
+
 	IncludeSession:bool,
 ) -> serde_json::Value {
 	let Uri = FileUriOf(Path);
@@ -777,16 +781,18 @@ fn DeferWatcher(
 	Pattern:Option<String>,
 ) {
 	let NewlyDeferred = match State.Deferred.lock() {
-		Ok(mut Guard) => Guard
-			.insert(
-				Handle.clone(),
-				DeferredWatcher {
-					IsRecursive,
-					Pattern:Pattern.clone(),
-					Root:Root.clone(),
-				},
-			)
-			.is_none(),
+		Ok(mut Guard) => {
+			Guard
+				.insert(
+					Handle.clone(),
+					DeferredWatcher {
+						IsRecursive,
+						Pattern:Pattern.clone(),
+						Root:Root.clone(),
+					},
+				)
+				.is_none()
+		},
 
 		Err(_) => false,
 	};
@@ -1183,18 +1189,6 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				}
 			},
 		}
-
-		dev_log!(
-			"filewatcher",
-			"[FileWatcherProvider] Registered watcher handle={} root={} \
-			 recursive={} pattern={:?}",
-			Handle,
-			Root.display(),
-			IsRecursive,
-			Pattern
-		);
-
-		Ok(())
 	}
 
 	/// Unregisters a watcher handle, removing an alias or the primary entry.

@@ -13,7 +13,7 @@ service MountainService {
   // A method for Cocoon to request that Mountain cancel a long-running operation.
   rpc CancelOperation(CancelOperationRequest) returns (Empty);
 
-  // LAND-PATCH B7-S6 P2: bidirectional streaming channel.
+  // Bidirectional streaming channel.
   //
   // Multiplexes every notification, request, and response over a
   // single h2 stream. Each side reads frames asynchronously and
@@ -44,7 +44,7 @@ service CocoonService {
   // A method for Mountain to request that Cocoon cancel a long-running operation.
   rpc CancelOperation(CancelOperationRequest) returns (Empty);
 
-  // LAND-PATCH B7-S6 P2: bidirectional streaming channel (mirror of
+  // Bidirectional streaming channel (mirror of
   // MountainService::OpenChannelFromCocoon). Mountain opens this
   // stream once per Cocoon connection; all subsequent traffic
   // multiplexes over it.
@@ -54,7 +54,7 @@ service CocoonService {
 // Represents an empty message, typically used for RPCs that don't need to return data.
 message Empty {}
 
-// LAND-PATCH B7-S6 P2: streaming channel envelope.
+// Streaming channel envelope.
 //
 // One frame on the bidirectional `OpenChannelFromCocoon` /
 // `OpenChannelFromMountain` streams. The sender chooses which

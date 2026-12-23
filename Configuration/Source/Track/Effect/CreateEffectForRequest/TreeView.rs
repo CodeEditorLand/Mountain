@@ -11,10 +11,11 @@
 //!   `$tree:reveal`, `$tree:refresh`/`tree.refresh`, `setMessage`, `setTitle`,
 //!   `setBadge`, `resolveDropFileData` and `logResolveTreeNodeFailure`; returns
 //!   `None` otherwise. The last two also accept their bare Relay spellings
-//!   (`resolveDropFileData`, `logResolveTreeNodeFailure`). `$tree:resolveDropFileData`
-//!   forwards `(destinationViewId, requestId, dataItemId)` to Sky on
-//!   `sky://tree-view/resolveDropFileData` through `SendUserInterfaceRequest`
-//!   and returns Sky's reply (`{ buffer: base64 }` or `null`).
+//!   (`resolveDropFileData`, `logResolveTreeNodeFailure`).
+//!   `$tree:resolveDropFileData` forwards `(destinationViewId, requestId,
+//!   dataItemId)` to Sky on `sky://tree-view/resolveDropFileData` through
+//!   `SendUserInterfaceRequest` and returns Sky's reply (`{ buffer: base64 }`
+//!   or `null`).
 //! - `MUST` claim both the `$`-prefixed internal spelling and the dotted public
 //!   spelling for register and unregister/dispose so neither falls through.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
@@ -328,12 +329,10 @@ pub fn CreateEffect<R:Runtime>(
 								.and_then(Value::as_str)
 								.unwrap_or("")
 								.to_string(),
-
 							Parameters
 								.get("requestId")
 								.cloned()
 								.unwrap_or(Value::Null),
-
 							Parameters
 								.get("dataItemId")
 								.cloned()
@@ -342,9 +341,7 @@ pub fn CreateEffect<R:Runtime>(
 					} else {
 						(
 							StringAt(&Parameters, 0),
-
 							Parameters.get(1).cloned().unwrap_or(Value::Null),
-
 							Parameters.get(2).cloned().unwrap_or(Value::Null),
 						)
 					};
@@ -357,7 +354,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::TreeViewResolveDropFileData.AsStr(),
+
 					Payload,
 				)
 				.await
@@ -367,6 +366,7 @@ pub fn CreateEffect<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"tree-view",
+
 							"warn: [TreeView] resolveDropFileData did not \
 							 answer: {:?}",
 							Error

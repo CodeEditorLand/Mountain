@@ -4,36 +4,37 @@
 //!
 //! - `CreateTerminal(<Options>) -> Result<Value, Error_Common::Enum>`:
 //!   allocates a terminal id, resolves the default shell profile through
-//!   `EnvironmentProvider::ResolveTerminalProfiles` (`terminal.integrated.shell`,
+//!   `EnvironmentProvider::ResolveTerminalProfiles`
+//!   (`terminal.integrated.shell`,
 //!   `terminal.integrated.defaultProfile`/`profiles`, then platform defaults:
 //!   `pwsh` -> `powershell` -> `cmd`/`%COMSPEC%` on Windows and `$SHELL` ->
 //!   `bash` -> `zsh` -> `fish` -> `sh` elsewhere), applies the resolved
 //!   profile's `args` when the launch options carry neither `shellPath` nor
-//!   `shellArgs`, opens a PTY with `portable-pty`, spawns the
-//!   shell with the inherited environment minus `VSCODE_*`/`ELECTRON_*`,
-//!   applies the `TerminalEnvironmentCollection` mutations, sets the terminal
-//!   identity keys (`TERM=xterm-256color` on Unix, `TERM_PROGRAM`,
-//!   `COLORTERM=truecolor`), shell integration (bash/zsh/fish/PowerShell
-//!   script injection) and a per-terminal `VSCODE_NONCE` nonce, stores the
-//!   state in `ActiveTerminals`, and returns `{ id, name, pid }`. The
-//!   `sky://terminal/create` payload carries `shellIntegrationNonce` so Sky
-//!   can mark OSC 633 env reports trusted only when their nonce matches.
+//!   `shellArgs`, opens a PTY with `portable-pty`, spawns the shell with the
+//!   inherited environment minus `VSCODE_*`/`ELECTRON_*`, applies the
+//!   `TerminalEnvironmentCollection` mutations, sets the terminal identity keys
+//!   (`TERM=xterm-256color` on Unix, `TERM_PROGRAM`, `COLORTERM=truecolor`),
+//!   shell integration (bash/zsh/fish/PowerShell script injection) and a
+//!   per-terminal `VSCODE_NONCE` nonce, stores the state in `ActiveTerminals`,
+//!   and returns `{ id, name, pid }`. The `sky://terminal/create` payload
+//!   carries `shellIntegrationNonce` so Sky can mark OSC 633 env reports
+//!   trusted only when their nonce matches.
 //! - `CreateTerminal` accepts the workbench `extHostTerminalId` (injected into
 //!   the launch options by `Track::Effect::CreateEffectForRequest::Terminal`)
 //!   and reuses the existing host terminal id when a `localPty:createProcess`
 //!   follow-up for the same ext host terminal arrives. It emits
-//!   `$acceptDefaultProfile` (default shell path/args) and `$acceptTerminalOpened`
-//!   with `extHostTerminalId` plus the launch-config fields (`executable`,
-//!   `args`, `cwd`, `env`, `hideFromUser`, `titleTemplate`) before returning,
-//!   so the ext host resolves its `ExtHostTerminal._id` before the create RPC
-//!   completes.
+//!   `$acceptDefaultProfile` (default shell path/args) and
+//!   `$acceptTerminalOpened` with `extHostTerminalId` plus the launch-config
+//!   fields (`executable`, `args`, `cwd`, `env`, `hideFromUser`,
+//!   `titleTemplate`) before returning, so the ext host resolves its
+//!   `ExtHostTerminal._id` before the create RPC completes.
 //! - `CreateTerminal` detects `isExtensionCustomPtyTerminal`: it allocates an
 //!   id in `ExtensionTerminals` (no native PTY is spawned and the terminal is
 //!   not placed in `ActiveTerminals`), sends `$acceptTerminalOpened` with
 //!   `extHostTerminalId`, calls `$startExtensionTerminal` (request) so
-//!   `Pseudoterminal.open` runs, emits `sky://terminal/create` with
-//!   `{ id, name, pid: 0, isExtensionTerminal: true, extHostTerminalId }`, and
-//!   returns `{ id, name, pid: 0 }`.
+//!   `Pseudoterminal.open` runs, emits `sky://terminal/create` with `{ id,
+//!   name, pid: 0, isExtensionTerminal: true, extHostTerminalId }`, and returns
+//!   `{ id, name, pid: 0 }`.
 //! - `CreateTerminal` starts input, output (blocking read, coalesced chunks
 //!   fanned out to Cocoon `$acceptTerminalProcessData` and Sky
 //!   `sky://terminal/data`, kept in a 64 KB replay buffer) and exit tasks;
@@ -41,10 +42,10 @@
 //!   the state, drops the replay buffer and emits `sky://terminal/exit` plus
 //!   Cocoon notifications.
 //! - Auto-reply rules installed through `localPty:installAutoReply` are
-//!   consulted on every output chunk: matching rules with
-//!   `UseCustomAnswer: true` win over default rules, and only custom rules are
-//!   sent when any custom rule matches; otherwise every matching default rule
-//!   writes its `Answer` to the PTY input.
+//!   consulted on every output chunk: matching rules with `UseCustomAnswer:
+//!   true` win over default rules, and only custom rules are sent when any
+//!   custom rule matches; otherwise every matching default rule writes its
+//!   `Answer` to the PTY input.
 //! - `$acceptDefaultProfile` carries the resolved default and automation
 //!   profiles as `[{ path, args, name }, { path, args, name }]`. The compiled
 //!   `extHostTerminalService.js` stores both and fires `env.onDidChangeShell`
@@ -54,19 +55,20 @@
 //!   established (alongside the telemetry init notification), so the ext host
 //!   starts with the real default shell instead of waiting for the first
 //!   terminal create. `SendDefaultProfileChanged` is called by the
-//!   configuration writer after a `terminal.integrated.*` update; it re-resolves
-//!   the profiles and sends `$acceptDefaultProfile` only when the default shell
-//!   path changed, which makes the ext host fire `env.onDidChangeShell`.
+//!   configuration writer after a `terminal.integrated.*` update; it
+//!   re-resolves the profiles and sends `$acceptDefaultProfile` only when the
+//!   default shell path changed, which makes the ext host fire
+//!   `env.onDidChangeShell`.
 //! - Default-profile state machine: `ShellResolved` (the shell/profile path was
 //!   resolved from configuration or platform defaults) -> `ProfileSelected`
 //!   (the default and automation profiles were selected) -> `ChangedNotified`
 //!   (`$acceptDefaultProfile` was accepted by Cocoon). A failed send stays at
 //!   `ProfileSelected`; `DefaultProfilePhase` exposes the current phase.
-//! - `CreateContributedProfileTerminal` answers the built-in
-//!   `land.default` profile id by creating a native terminal with the resolved
-//!   default profile and a generated ext-host terminal id (no
-//!   `$createContributedProfileTerminal` request to the extension host); that is
-//!   the provider registered in the workbench for the default shell.
+//! - `CreateContributedProfileTerminal` answers the built-in `land.default`
+//!   profile id by creating a native terminal with the resolved default profile
+//!   and a generated ext-host terminal id (no
+//!   `$createContributedProfileTerminal` request to the extension host); that
+//!   is the provider registered in the workbench for the default shell.
 //! - Before `$acceptDefaultProfile`, `CreateTerminal` seeds the extension host
 //!   with the registered `TerminalEnvironmentCollection` snapshot as
 //!   `$initEnvironmentVariableCollections` (only when at least one collection
@@ -84,17 +86,17 @@
 //!   `ProvideTerminalCompletions`, `ProvideTerminalQuickFixes` and
 //!   `CreateContributedProfileTerminal` send the matching
 //!   `$provideLinks`/`$activateLink`/`$provideTerminalCompletions`/
-//!   `$provideTerminalQuickFixes`/`$createContributedProfileTerminal` calls
-//!   to `cocoon-main` (30 s request timeout) and track the
-//!   `ProviderRegistered -> Requested -> Reply -> Activated` phase in a
-//!   process-wide map read by `TerminalProviderPhasesSnapshot`. Completion
-//!   and quick-fix callbacks end at `Reply` (no activation callback);
-//!   `ActivateTerminalLink` and `CreateContributedProfileTerminal` record
-//!   `Activated`. A missing completion/quick-fix/profile registration is
-//!   refused with `InvalidArgument`; `ProvideTerminalLinks` answers `[]` when
-//!   no link provider is registered, matching the ext host's empty-provider
-//!   answer. The built-in `land.default` id is the one exception: it is handled
-//!   locally as described above.
+//!   `$provideTerminalQuickFixes`/`$createContributedProfileTerminal` calls to
+//!   `cocoon-main` (30 s request timeout) and track the `ProviderRegistered ->
+//!   Requested -> Reply -> Activated` phase in a process-wide map read by
+//!   `TerminalProviderPhasesSnapshot`. Completion and quick-fix callbacks end
+//!   at `Reply` (no activation callback); `ActivateTerminalLink` and
+//!   `CreateContributedProfileTerminal` record `Activated`. A missing
+//!   completion/quick-fix/profile registration is refused with
+//!   `InvalidArgument`; `ProvideTerminalLinks` answers `[]` when no link
+//!   provider is registered, matching the ext host's empty-provider answer. The
+//!   built-in `land.default` id is the one exception: it is handled locally as
+//!   described above.
 //! - `SendTextToTerminal(<ID>, <Text>)`, `DisposeTerminal(<ID>)`,
 //!   `ShowTerminal(<ID>, <PreserveFocus>)`, `HideTerminal(<ID>)`,
 //!   `GetTerminalProcessID(<ID>)` and `ResizeTerminal(<ID>, <Columns>, <Rows>)`
@@ -102,17 +104,17 @@
 //!   forward to the extension host instead of a native PTY:
 //!   `SendTextToTerminal` -> `$acceptProcessInput([id, text])`,
 //!   `ResizeTerminal` -> `$acceptProcessResize([id, cols, rows])` and
-//!   `$acceptTerminalDimensions([id, cols, rows])`,
-//!   `DisposeTerminal` -> `$acceptProcessShutdown([id, true])`,
-//!   `$acceptTerminalClosed({ id })` and `$closeTerminal([id])`.
+//!   `$acceptTerminalDimensions([id, cols, rows])`, `DisposeTerminal` ->
+//!   `$acceptProcessShutdown([id, true])`, `$acceptTerminalClosed({ id })` and
+//!   `$closeTerminal([id])`.
 //! - `MUST` strip `VSCODE_*` and `ELECTRON_*` variables from the child
 //!   environment (mechanism: `filter` on `std::env::vars()`).
 //! - Refuses a missing terminal id, missing input channel or missing PTY master
 //!   with `IPCError`; `ResizeTerminal` refuses zero columns or rows with
 //!   `InvalidArgument`; setup failures return `IPCError`, `FileSystemIO` or
 //!   `ConfigurationLoad` (mechanism: `Result`).
-//! - Refuses a terminal provider registration with a zero `ProviderHandle`
-//!   with `InvalidArgument`.
+//! - Refuses a terminal provider registration with a zero `ProviderHandle` with
+//!   `InvalidArgument`.
 //! - `MUST` treat `DisposeTerminal` as idempotent: an unknown id returns
 //!   `Ok(())` (mechanism: `match` on the removed entry).
 //!
@@ -126,15 +128,16 @@
 //! - `ResizeTerminal` returns `IPCError` for a disposed or unknown terminal;
 //!   resize is not tolerated.
 //! - Auto-reply rules match by substring on each output chunk.
-//! - Native terminals install shell integration through `Environment::Terminal::Compute`
-//!   (bash/zsh/fish scripts plus the PowerShell script) and pass the generated
-//!   `VSCODE_NONCE` to the shell; the scripts must emit that nonce on OSC 633
-//!   env sequences for Sky to mark them trusted. Shells other than those six
-//!   names (e.g. `bash.exe` on Windows) still get no injection.
+//! - Native terminals install shell integration through
+//!   `Environment::Terminal::Compute` (bash/zsh/fish scripts plus the
+//!   PowerShell script) and pass the generated `VSCODE_NONCE` to the shell; the
+//!   scripts must emit that nonce on OSC 633 env sequences for Sky to mark them
+//!   trusted. Shells other than those six names (e.g. `bash.exe` on Windows)
+//!   still get no injection.
 //! - `SendDefaultProfileAtInit`/`SendDefaultProfileChanged` only know about
-//!   changes made through `ConfigurationProvider::UpdateConfigurationValue`;
-//!   a settings file edited externally is picked up on the next terminal
-//!   create or config write.
+//!   changes made through `ConfigurationProvider::UpdateConfigurationValue`; a
+//!   settings file edited externally is picked up on the next terminal create
+//!   or config write.
 //! - The built-in `land.default` profile provider is not stored in
 //!   `ProviderRegistration`; it is resolved from the `defaultProfile` field of
 //!   `Terminal.GetProviders` by the Sky bridge, so it does not appear in the
@@ -158,12 +161,13 @@
 //!   handles in the reserved `SubscriptionProvider` registry (bookkeeping only,
 //!   no delivery).
 //! - Extension-owned pseudoterminals have no OS process: they stay out of
-//!   `ActiveTerminals` and the native PTY replay buffer, so `GetTerminalProcessID`
-//!   returns `None`, `localPty:listProcesses` does not list them and
-//!   `DisposeTerminal` is the only native-path operation that touches the
-//!   registry. `sky://terminal/create` for extension terminals still uses the
-//!   20 ms deferral so the workbench `_ptys.set` wins the ready race; the
-//!   `$acceptTerminalOpened` notification is sent synchronously instead.
+//!   `ActiveTerminals` and the native PTY replay buffer, so
+//!   `GetTerminalProcessID` returns `None`, `localPty:listProcesses` does not
+//!   list them and `DisposeTerminal` is the only native-path operation that
+//!   touches the registry. `sky://terminal/create` for extension terminals
+//!   still uses the 20 ms deferral so the workbench `_ptys.set` wins the ready
+//!   race; the `$acceptTerminalOpened` notification is sent synchronously
+//!   instead.
 //! - Selection, title, shell-type and cwd-change notifications are emitted by
 //!   `IPC::WindServiceHandlers::Terminal::TerminalRouter` (native terminal
 //!   property updates) and the Sky bridge (`onAnyInstanceSelectionChange`);
@@ -337,9 +341,13 @@ pub(crate) fn RemoveExtensionTerminal(TerminalID:u64) -> bool {
 /// Builds the `$acceptTerminalOpened` payload from creation options.
 fn OpenedPayloadOf(
 	TerminalID:u64,
+
 	Name:&str,
+
 	Pid:Option<i64>,
+
 	ExtHostTerminalId:Option<&str>,
+
 	OptionsValue:&Value,
 ) -> Value {
 	let mut Payload:serde_json::Map<String, Value> = serde_json::Map::new();
@@ -363,16 +371,14 @@ fn OpenedPayloadOf(
 		}
 	}
 
-	if let Some(Value) = OptionsValue
-		.get("shellPath")
-		.or_else(|| OptionsValue.get("executable"))
+	if let Some(Value) =
+		OptionsValue.get("shellPath").or_else(|| OptionsValue.get("executable"))
 	{
 		Payload.insert("executable".to_string(), Value.clone());
 	}
 
-	if let Some(Value) = OptionsValue
-		.get("shellArgs")
-		.or_else(|| OptionsValue.get("args"))
+	if let Some(Value) =
+		OptionsValue.get("shellArgs").or_else(|| OptionsValue.get("args"))
 	{
 		Payload.insert("args".to_string(), Value.clone());
 	}
@@ -394,7 +400,9 @@ fn OpenedPayloadOf(
 /// Sends one reverse notification to Cocoon through the IPC provider.
 async fn SendCocoonNotification(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
+
 	Method:&str,
+
 	Payload:Value,
 ) {
 	if let Err(Error) = Provider
@@ -420,19 +428,22 @@ async fn SendCocoonNotification(
 /// `env.onDidChangeShell` only when the default profile path changed.
 async fn SendDefaultProfile(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
+
 	DefaultProfile:&super::Terminal::ResolvedProfile,
+
 	AutomationProfile:&super::Terminal::ResolvedProfile,
 ) -> bool {
 	let Payload = json!([
 		{
-			"path": DefaultProfile.Path,
 			"args": DefaultProfile.Args,
-			"name": DefaultProfile.Name
+			"name": DefaultProfile.Name,
+			"path": DefaultProfile.Path
 		},
+
 		{
-			"path": AutomationProfile.Path,
 			"args": AutomationProfile.Args,
-			"name": AutomationProfile.Name
+			"name": AutomationProfile.Name,
+			"path": AutomationProfile.Path
 		}
 	]);
 
@@ -495,8 +506,11 @@ fn LastNotifiedShellSlot() -> &'static Mutex<Option<String>> {
 /// matches the last one Cocoon accepted.
 async fn AnnounceDefaultProfile(
 	Environment:&MountainEnvironment,
+
 	DefaultProfile:&super::Terminal::ResolvedProfile,
+
 	AutomationProfile:&super::Terminal::ResolvedProfile,
+
 	OnlyWhenChanged:bool,
 ) -> bool {
 	MarkDefaultProfilePhase("ShellResolved");
@@ -504,9 +518,7 @@ async fn AnnounceDefaultProfile(
 	MarkDefaultProfilePhase("ProfileSelected");
 
 	if OnlyWhenChanged {
-		let Same = LastNotifiedShellSlot()
-			.lock()
-			.as_deref()
+		let Same = LastNotifiedShellSlot().lock().as_deref()
 			== Some(DefaultProfile.Path.as_str());
 
 		if Same {
@@ -581,10 +593,8 @@ async fn SendEnvironmentVariableCollections(
 ) {
 	let Collections = super::TerminalEnvironmentCollection::Serialize();
 
-	let HasEntries = Collections
-		.as_array()
-		.map(|Items| !Items.is_empty())
-		.unwrap_or(false);
+	let HasEntries =
+		Collections.as_array().map(|Items| !Items.is_empty()).unwrap_or(false);
 
 	if HasEntries {
 		SendCocoonNotification(
@@ -599,6 +609,7 @@ async fn SendEnvironmentVariableCollections(
 /// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
 async fn StartExtensionTerminal(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
+
 	TerminalID:u64,
 ) {
 	if let Err(Error) = Provider
@@ -620,14 +631,13 @@ async fn StartExtensionTerminal(
 }
 
 /// Refuses a zero provider handle for a terminal provider registration.
-fn RequireProviderHandle(
-	ProviderHandle:u32,
-) -> Result<(), Error_Common::Enum> {
+fn RequireProviderHandle(ProviderHandle:u32) -> Result<(), Error_Common::Enum> {
 	if ProviderHandle == 0 {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"ProviderHandle".into(),
-			Reason:"A terminal provider registration requires a non-zero handle"
-				.into(),
+			Reason:
+				"A terminal provider registration requires a non-zero handle"
+					.into(),
 		});
 	}
 
@@ -703,14 +713,13 @@ fn HasTerminalLinkProvider(Environment:&MountainEnvironment) -> bool {
 		.ProviderRegistration
 		.GetProviders()
 		.values()
-		.any(|Dto| {
-			matches!(Dto.ProviderType, ProviderType::Enum::TerminalLink)
-		})
+		.any(|Dto| matches!(Dto.ProviderType, ProviderType::Enum::TerminalLink))
 }
 
 /// Returns whether a terminal-profile provider is registered for `ProviderID`.
 fn HasTerminalProfileProvider(
 	Environment:&MountainEnvironment,
+
 	ProviderID:&str,
 ) -> bool {
 	Environment
@@ -734,6 +743,7 @@ fn HasTerminalProfileProvider(
 /// `ProviderID`.
 fn HasTerminalCompletionProvider(
 	Environment:&MountainEnvironment,
+
 	ProviderID:&str,
 ) -> bool {
 	Environment
@@ -753,6 +763,7 @@ fn HasTerminalCompletionProvider(
 /// `ProviderID`.
 fn HasTerminalQuickFixProvider(
 	Environment:&MountainEnvironment,
+
 	ProviderID:&str,
 ) -> bool {
 	Environment
@@ -772,7 +783,9 @@ fn HasTerminalQuickFixProvider(
 /// the ext host's reply.
 async fn SendTerminalProviderRequest(
 	Environment:&MountainEnvironment,
+
 	Method:&str,
+
 	Parameters:Value,
 ) -> Result<Value, Error_Common::Enum> {
 	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
@@ -794,7 +807,9 @@ async fn SendTerminalProviderRequest(
 /// providers); a transport failure is returned as `IPCError`.
 pub(crate) async fn ProvideTerminalLinks(
 	Environment:&MountainEnvironment,
+
 	TerminalID:u64,
+
 	Line:String,
 ) -> Result<Value, Error_Common::Enum> {
 	if !HasTerminalLinkProvider(Environment) {
@@ -820,7 +835,9 @@ pub(crate) async fn ProvideTerminalLinks(
 /// Forwards `$activateLink(terminalId, linkId)` to the extension host.
 pub(crate) async fn ActivateTerminalLink(
 	Environment:&MountainEnvironment,
+
 	TerminalID:u64,
+
 	LinkID:u64,
 ) -> Result<(), Error_Common::Enum> {
 	if !HasTerminalLinkProvider(Environment) {
@@ -855,7 +872,9 @@ pub(crate) async fn ActivateTerminalLink(
 /// extension host.
 pub(crate) async fn ProvideTerminalCompletions(
 	Environment:&MountainEnvironment,
+
 	ProviderID:String,
+
 	Options:Value,
 ) -> Result<Value, Error_Common::Enum> {
 	if !HasTerminalCompletionProvider(Environment, &ProviderID) {
@@ -888,7 +907,9 @@ pub(crate) async fn ProvideTerminalCompletions(
 /// extension host.
 pub(crate) async fn ProvideTerminalQuickFixes(
 	Environment:&MountainEnvironment,
+
 	ProviderID:String,
+
 	MatchResult:Value,
 ) -> Result<Value, Error_Common::Enum> {
 	if !HasTerminalQuickFixProvider(Environment, &ProviderID) {
@@ -922,7 +943,9 @@ pub(crate) async fn ProvideTerminalQuickFixes(
 /// host accepted the request.
 pub(crate) async fn CreateContributedProfileTerminal(
 	Environment:&MountainEnvironment,
+
 	ProviderID:String,
+
 	Options:Value,
 ) -> Result<Value, Error_Common::Enum> {
 	// Built-in default profile: the workbench registers `land.default` as its
@@ -943,9 +966,10 @@ pub(crate) async fn CreateContributedProfileTerminal(
 
 		// A generated ext-host terminal id lets the Sky bridge create the
 		// workbench instance for the native terminal (the same path a native
-		// extension terminal takes); the later `localPty:createProcess` for that
-		// id reuses this host terminal instead of spawning a second PTY.
-		let ExtHostTerminalId = format!("land.default.{}", uuid::Uuid::new_v4());
+		// extension terminal takes); the later `localPty:createProcess` for
+		// that id reuses this host terminal instead of spawning a second PTY.
+		let ExtHostTerminalId =
+			format!("land.default.{}", uuid::Uuid::new_v4());
 
 		let Reply = Environment
 			.CreateTerminal(json!({
@@ -1037,8 +1061,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			|> Texted
 			|> Map(|Each| Each.to_string()));
 
-		let IsExtensionCustomPty =
-			M!(OptionsValue |> Key("isExtensionCustomPtyTerminal") |> Flagged |> Or(false));
+		let IsExtensionCustomPty = M!(OptionsValue |> Key("isExtensionCustomPtyTerminal") |> Flagged |> Or(false));
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
@@ -1082,7 +1105,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			let _ = ExtensionTerminalMap().insert(
 				ExtensionID,
 				ExtensionTerminal {
-					ExtHostTerminalId: ExtHostTerminalId.clone(),
+					ExtHostTerminalId:ExtHostTerminalId.clone(),
 				},
 			);
 
@@ -1274,18 +1297,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 
 		// Per-terminal shell-integration nonce. The injected scripts read
-		// `VSCODE_NONCE` and include it on OSC 633 env sequences; Sky stores the
-		// same value from the create payload and trusts only matching reports.
+		// `VSCODE_NONCE` and include it on OSC 633 env sequences; Sky stores
+		// the same value from the create payload and trusts only matching
+		// reports.
 		let ShellIntegrationNonce = format!(
 			"{:016x}{:016x}",
 			rand::random::<u64>(),
 			rand::random::<u64>()
 		);
 
-		MergedEnvironment.insert(
-			"VSCODE_NONCE".into(),
-			ShellIntegrationNonce.clone(),
-		);
+		MergedEnvironment
+			.insert("VSCODE_NONCE".into(), ShellIntegrationNonce.clone());
 
 		// Apply the merged env to the child process. `portable-pty`'s
 		// CommandBuilder doesn't have `envs(IntoIterator)`, so iterate.
@@ -1388,8 +1410,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		SendEnvironmentVariableCollections(&IPCProvider).await;
 
-		AnnounceDefaultProfile(self, &DefaultProfile, &AutomationProfile, false)
-			.await;
+		AnnounceDefaultProfile(
+			self,
+			&DefaultProfile,
+			&AutomationProfile,
+			false,
+		)
+		.await;
 
 		SendCocoonNotification(
 			&IPCProvider,
@@ -1397,9 +1424,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			OpenedPayloadOf(
 				TerminalIdentifier,
 				&Name,
-				TerminalState
-					.OSProcessIdentifier
-					.map(|Pid| i64::from(Pid)),
+				TerminalState.OSProcessIdentifier.map(|Pid| i64::from(Pid)),
 				ExtHostTerminalId.as_deref(),
 				&OptionsValue,
 			),
@@ -1742,7 +1767,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			if let Some(ExtHostId) = &CreateExtHostId {
 				if let Value::Object(Map) = &mut CreatePayload {
-					Map.insert("extHostTerminalId".to_string(), json!(ExtHostId));
+					Map.insert(
+						"extHostTerminalId".to_string(),
+						json!(ExtHostId),
+					);
 				}
 			}
 
@@ -1775,7 +1803,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				Ok(_) => {},
 			}
-
 		});
 
 		dev_log!(

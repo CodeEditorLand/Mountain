@@ -14,10 +14,10 @@
 //!   the same `VSIXInstaller::InstallVSIX` pipeline and post-install steps.
 //! - `MUST` return the envelope with a `$mid: 1` location built by
 //!   `URIFromFilePath`.
-//! - When the scanner already knows a different version of the identifier
-//!   under the user extension root, that old directory is removed after the
-//!   new version is installed (best effort); a built-in or out-of-root
-//!   location is never removed.
+//! - When the scanner already knows a different version of the identifier under
+//!   the user extension root, that old directory is removed after the new
+//!   version is installed (best effort); a built-in or out-of-root location is
+//!   never removed.
 //! - Refuses a missing/non-file argument that is not a gallery identifier or a
 //!   non-`.vsix` path that is not a gallery identifier with a `null` no-op, and
 //!   gallery-download, join/install failures with error strings (mechanism:
@@ -37,8 +37,8 @@
 //!   with an explicit unsupported error instead of a silent pass.
 //! - The `targetPlatform` field of an identifier object
 //!   (`properties.targetPlatform` or a top-level `targetPlatform`) selects the
-//!   platform-specific asset through `Gallery::Download_With_Options`; an absent
-//!   value selects the host platform. The selected platform is passed to
+//!   platform-specific asset through `Gallery::Download_With_Options`; an
+//!   absent value selects the host platform. The selected platform is passed to
 //!   `VSIXInstaller::InstallVSIX_WithPlatform` so the install directory and
 //!   returned description carry it.
 //! - Emit failures are logged and do not fail the install.
@@ -130,9 +130,7 @@ fn Expected_Checksum(Args:&[Value]) -> Option<String> {
 			let Text = Text.trim();
 
 			if Text.len() == 64
-				&& Text
-					.chars()
-					.all(|Character| Character.is_ascii_hexdigit())
+				&& Text.chars().all(|Character| Character.is_ascii_hexdigit())
 			{
 				return Some(Text.to_string());
 			}
@@ -179,9 +177,8 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
-	let Options = crate::ExtensionManagement::Gallery::Query_Options::From_Args(
-		&Args,
-	);
+	let Options =
+		crate::ExtensionManagement::Gallery::Query_Options::From_Args(&Args);
 
 	let ExpectedChecksum = Expected_Checksum(&Args);
 
@@ -193,43 +190,46 @@ pub async fn Fn(
 		Some(Path) => (Path, None),
 
 		None => {
-			let (Identifier, Version, TargetPlatform) = match Gallery_Target(&Args) {
-				Some(Target) => Target,
+			let (Identifier, Version, TargetPlatform) =
+				match Gallery_Target(&Args) {
+					Some(Target) => Target,
 
-				None => {
-					match VSIXPathFromArgs(&Args) {
-						None => {
-							dev_log!(
-								"extensions",
-								"extensions:install no-op: Arguments[0] missing or \
+					None => {
+						match VSIXPathFromArgs(&Args) {
+							None => {
+								dev_log!(
+									"extensions",
+									"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
-							);
+								);
 
-							otel_span!(
-								"extensions:install:noop-missing-arg",
-								OTELStart
-							);
-						},
+								otel_span!(
+									"extensions:install:noop-missing-arg",
+									OTELStart
+								);
+							},
 
-						Some(Path) => {
-							dev_log!(
-								"extensions",
-								"extensions:install no-op: {} is not a .vsix",
-								Path.display()
-							);
+							Some(Path) => {
+								dev_log!(
+									"extensions",
+									"extensions:install no-op: {} is not a .vsix",
+									Path.display()
+								);
 
-							otel_span!(
-								"extensions:install:noop-not-vsix",
-								OTELStart
-							);
-						},
-					}
+								otel_span!(
+									"extensions:install:noop-not-vsix",
+									OTELStart
+								);
+							},
+						}
 
-					return Store::Discard::Ack(Store::Discard::Reason::New(
-						"Extension:ExtensionInstall",
-					));
-				},
-			};
+						return Store::Discard::Ack(
+							Store::Discard::Reason::New(
+								"Extension:ExtensionInstall",
+							),
+						);
+					},
+				};
 
 			dev_log!(
 				"extensions",
@@ -247,13 +247,14 @@ pub async fn Fn(
 				},
 			);
 
-			let URI = crate::ExtensionManagement::Gallery::Download_With_Options(
-				&Identifier,
-				&Version,
-				&TargetPlatform,
-				&Options,
-			)
-			.await?;
+			let URI =
+				crate::ExtensionManagement::Gallery::Download_With_Options(
+					&Identifier,
+					&Version,
+					&TargetPlatform,
+					&Options,
+				)
+				.await?;
 
 			let Path = VSIXPathFromArgs(&[URI]).ok_or_else(|| {
 				String::from(
@@ -273,9 +274,7 @@ pub async fn Fn(
 
 	if let Some(Expected) = &ExpectedChecksum {
 		VSIXInstaller::Verify_SHA256(&VSIXPath, Expected).map_err(|Error| {
-			format!(
-				"extensions:install checksum verification failed: {Error}"
-			)
+			format!("extensions:install checksum verification failed: {Error}")
 		})?;
 	}
 
@@ -292,7 +291,9 @@ pub async fn Fn(
 	let Joined = M!(tokio::task::spawn_blocking(move || {
 		VSIXInstaller::InstallVSIX_WithPlatform(
 			&VSIXPath,
+
 			&InstallRoot,
+
 			RequestedPlatform.as_deref(),
 		)
 	})
@@ -323,15 +324,17 @@ pub async fn Fn(
 	{
 		Some(Previous) => Some((Outcome.Identifier.clone(), Previous)),
 
-		None => Runtime
-			.Environment
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.GetAll()
-			.into_iter()
-			.find(|(Key, _)| Key.eq_ignore_ascii_case(&Outcome.Identifier))
-			.map(|(Key, Previous)| (Key, Previous)),
+		None => {
+			Runtime
+				.Environment
+				.ApplicationState
+				.Extension
+				.ScannedExtensions
+				.GetAll()
+				.into_iter()
+				.find(|(Key, _)| Key.eq_ignore_ascii_case(&Outcome.Identifier))
+				.map(|(Key, Previous)| (Key, Previous))
+		},
 	};
 
 	if let Some((Previous_Key, Previous)) = Previous {
@@ -339,6 +342,7 @@ pub async fn Fn(
 			crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationPath(
 				&Previous.ExtensionLocation,
 			)
+
 		{
 			let Previous_Canonical = Previous_Path.canonicalize().ok();
 
@@ -354,6 +358,7 @@ pub async fn Fn(
 				UserRoot.canonicalize().unwrap_or_else(|_| UserRoot.clone());
 
 			let Inside = Previous_Path.starts_with(Root_Canonical.as_path())
+
 				|| Previous_Canonical
 					.as_ref()
 					.is_some_and(|Each| {
@@ -460,10 +465,8 @@ pub async fn Fn(
 			&Description.Version,
 		);
 
-	let Source = Description
-		.Source
-		.clone()
-		.unwrap_or_else(|| "vsix".to_string());
+	let Source =
+		Description.Source.clone().unwrap_or_else(|| "vsix".to_string());
 
 	let PublisherId = Description
 		.PublisherId
@@ -471,10 +474,8 @@ pub async fn Fn(
 		.map(Value::String)
 		.unwrap_or(Value::Null);
 
-	let Validations = Description
-		.Validations
-		.clone()
-		.unwrap_or_else(|| json!([]));
+	let Validations =
+		Description.Validations.clone().unwrap_or_else(|| json!([]));
 
 	let mut Identifier = json!({ "id": Outcome.Identifier });
 

@@ -8,7 +8,8 @@
 //!   stores the provider metadata in `Markers`, awaits `CreateSourceControl`,
 //!   and emits `sky://scm/register` with `{extensionId, handle, label, rootUri,
 //!   scmId}`.
-//! - `MUST` preserve a wire handle verbatim (mechanism: `Option::unwrap_or_else`).
+//! - `MUST` preserve a wire handle verbatim (mechanism:
+//!   `Option::unwrap_or_else`).
 //!
 //! ## Limits
 //!
@@ -53,9 +54,10 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let RootURIString = ResolveRootURI(&RootURI);
 
-	let Handle = OptionalNumberField(&Params, &["handle", "scmHandle", "scm_handle"])
-		.map(|Handle| Handle as u32)
-		.unwrap_or_else(|| HandleFor(&SCMID));
+	let Handle =
+		OptionalNumberField(&Params, &["handle", "scmHandle", "scm_handle"])
+			.map(|Handle| Handle as u32)
+			.unwrap_or_else(|| HandleFor(&SCMID));
 
 	let ProviderDTO = Provider::Struct {
 		AcceptInputCommand:None,

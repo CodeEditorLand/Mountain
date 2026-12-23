@@ -5,11 +5,10 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
@@ -17,8 +16,8 @@
 //!   the real extHost handle already stored for `Request.r#type` in
 //!   `ApplicationState.Feature.Tasks.TaskProviders`; when none exists, derives
 //!   a fallback handle from `Request.r#type` with a wrapping x31 byte fold.
-//!   Registers a `ProviderRegistrationDTO` of type `Task` under that handle
-//!   and returns `Empty`.
+//!   Registers a `ProviderRegistrationDTO` of type `Task` under that handle and
+//!   returns `Empty`.
 //! - `MUST` use `"cocoon-main"` as `SideCarIdentifier` and the wildcard
 //!   language selector.
 //!
@@ -60,13 +59,12 @@ pub async fn Fn(
 		.Tasks
 		.ProviderHandleForType(&Request.r#type);
 
-	let Handle = RealHandle.unwrap_or_else(|| {
-		Request
-			.r#type
-			.as_bytes()
-			.iter()
-			.fold(0u32, |Acc, B| Acc.wrapping_mul(31).wrapping_add(*B as u32))
-	});
+	let Handle =
+		RealHandle.unwrap_or_else(|| {
+			Request.r#type.as_bytes().iter().fold(0u32, |Acc, B| {
+				Acc.wrapping_mul(31).wrapping_add(*B as u32)
+			})
+		});
 
 	if RealHandle.is_none() {
 		dev_log!(

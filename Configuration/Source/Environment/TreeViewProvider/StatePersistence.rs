@@ -7,10 +7,10 @@
 //!   CanSelectMany, Description, HasHandleDrag, HasHandleDrop, IsVisible,
 //!   Message, Title, ViewIdentifier}` JSON.
 //! - `RestoreTreeViewState(<Environment>, <ViewIdentifier>, <StateValue>) ->
-//!   Result<(), Error_Common::Enum>`: applies persisted `Title`,
-//!   `Description`, `Message`, `Badge`, `CanSelectMany`, `HasHandleDrag`,
-//!   `HasHandleDrop` and `IsVisible` under the map update guard, then emits
-//!   `TreeViewRestoreState` with `{state, viewId}` after dropping the guard.
+//!   Result<(), Error_Common::Enum>`: applies persisted `Title`, `Description`,
+//!   `Message`, `Badge`, `CanSelectMany`, `HasHandleDrag`, `HasHandleDrop` and
+//!   `IsVisible` under the map update guard, then emits `TreeViewRestoreState`
+//!   with `{state, viewId}` after dropping the guard.
 //! - `MUST NOT` hold the `ActiveTreeViews` guard across the emit; a listener
 //!   may re-read the map (covered by the re-entrancy test).
 //! - Refuses an unknown view with
@@ -147,37 +147,40 @@ where
 			}
 
 			match M!(StateValue |> Key("Message") |> Texted) {
-				Some(Message) => match ViewState.SetMessage(Message.to_string())
-				{
-					Ok(()) => {},
+				Some(Message) => {
+					match ViewState.SetMessage(Message.to_string()) {
+						Ok(()) => {},
 
-					Err(Error) => {
-						dev_log!(
-							"extensions",
-							"warn: [TreeViewProvider] persisted message for '{}' \
+						Err(Error) => {
+							dev_log!(
+								"extensions",
+								"warn: [TreeViewProvider] persisted message for '{}' \
 							 skipped: {}",
-							ViewIdentifier,
-							Error
-						);
-					},
+								ViewIdentifier,
+								Error
+							);
+						},
+					}
 				},
 
 				None => {},
 			}
 
 			match M!(StateValue |> Key("Badge") |> Texted) {
-				Some(Badge) => match ViewState.SetBadge(Badge.to_string()) {
-					Ok(()) => {},
+				Some(Badge) => {
+					match ViewState.SetBadge(Badge.to_string()) {
+						Ok(()) => {},
 
-					Err(Error) => {
-						dev_log!(
-							"extensions",
-							"warn: [TreeViewProvider] persisted badge for '{}' \
+						Err(Error) => {
+							dev_log!(
+								"extensions",
+								"warn: [TreeViewProvider] persisted badge for '{}' \
 							 skipped: {}",
-							ViewIdentifier,
-							Error
-						);
-					},
+								ViewIdentifier,
+								Error
+							);
+						},
+					}
 				},
 
 				None => {},

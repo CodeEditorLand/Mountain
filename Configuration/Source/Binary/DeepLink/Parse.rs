@@ -7,14 +7,14 @@
 //! - `Fn(<Argv>) -> Outcome`: walks the full argv (`Argv[0]` is the program
 //!   name). It keeps the program name, the `Open` verb, every flag and the
 //!   values of `--Folder` / `-F` / `--Workspace` in `CliArgs` for clap, and
-//!   extracts positional URI/path-shaped tokens into `Targets`. Tokens that
-//!   are neither flags nor path-shaped stay in `CliArgs` so clap still reports
-//!   an unknown verb.
+//!   extracts positional URI/path-shaped tokens into `Targets`. Tokens that are
+//!   neither flags nor path-shaped stay in `CliArgs` so clap still reports an
+//!   unknown verb.
 //! - `Forwarded(<Args>) -> Vec<Target>`: parses argv forwarded by a second
-//!   instance (`Args` excludes the program name). Flags and `Open` are
-//!   dropped; values of `--Folder` / `-F` / `--Workspace` are extracted as
-//!   targets too, so `Mountain Open --Folder <dir>` forwarded to a running
-//!   primary opens that folder.
+//!   instance (`Args` excludes the program name). Flags and `Open` are dropped;
+//!   values of `--Folder` / `-F` / `--Workspace` are extracted as targets too,
+//!   so `Mountain Open --Folder <dir>` forwarded to a running primary opens
+//!   that folder.
 //! - `Absolutize(<Args>) -> Vec<String>`: converts relative path arguments to
 //!   absolute paths against the current working directory before forwarding,
 //!   leaving URIs and flags untouched.
@@ -27,12 +27,14 @@
 //! - Relative paths are resolved against the process's current working
 //!   directory at parse time (for `Fn`) or at forward time (for `Absolutize`).
 //! - Non-Unicode `OsString` arguments become lossy strings when forwarded.
-//! - A bare word with no extension, separator or existing path (`foo`) is not
-//!   a target; it stays with clap as an unknown argument.
+//! - A bare word with no extension, separator or existing path (`foo`) is not a
+//!   target; it stays with clap as an unknown argument.
 //! - Does not validate that a path exists; the router reports emit failures.
 
-use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::{
+	ffi::OsString,
+	path::{Path, PathBuf},
+};
 
 /// One external target extracted from argv.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -341,10 +343,7 @@ fn LooksLikePath(Token:&str) -> bool {
 
 	let Bytes = Token.as_bytes();
 
-	if Bytes.len() >= 2
-		&& Bytes[0].is_ascii_alphabetic()
-		&& Bytes[1] == b':'
-	{
+	if Bytes.len() >= 2 && Bytes[0].is_ascii_alphabetic() && Bytes[1] == b':' {
 		return true;
 	}
 
@@ -370,9 +369,7 @@ fn Classify(Token:&str) -> Option<Target> {
 	let Path = if Raw.is_absolute() {
 		Raw
 	} else {
-		std::env::current_dir()
-			.map(|Cwd| Cwd.join(&Raw))
-			.unwrap_or(Raw)
+		std::env::current_dir().map(|Cwd| Cwd.join(&Raw)).unwrap_or(Raw)
 	};
 
 	Some(Target::Path(Path))

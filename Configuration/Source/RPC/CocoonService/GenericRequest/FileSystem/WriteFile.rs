@@ -8,8 +8,8 @@
 //! - A path with a non-`file` URI scheme is forwarded to the extension-host
 //!   provider through `Bridge::WriteFile` with `{create, overwrite}` options
 //!   (both default `true`); an unregistered scheme returns `-32000` and
-//!   `"fs.writeFile: No file system provider registered for scheme
-//!   '<scheme>'"` (mechanism: `Registry::SchemeOf` + `match`).
+//!   `"fs.writeFile: No file system provider registered for scheme '<scheme>'"`
+//!   (mechanism: `Registry::SchemeOf` + `match`).
 //! - Refuses a write failure: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"fs.writeFile: <Error>"` (mechanism: `match`).
 //!
@@ -65,11 +65,13 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		{
 			Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"fs.writeFile",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID,
+					"fs.writeFile",
+					Message,
+				)
+			},
 		};
 	}
 

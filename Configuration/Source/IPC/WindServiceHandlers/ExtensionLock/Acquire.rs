@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments) -> Result<Value, String>`: grants the lock for the
-//!   extension id to the request id immediately when free, otherwise queues
-//!   the request and resolves `null` once `Release` hands the lock over.
+//!   extension id to the request id immediately when free, otherwise queues the
+//!   request and resolves `null` once `Release` hands the lock over.
 //! - `MUST` accept both the plain `[requestId, extensionId]` shape and the
-//!   desktop main-process proxy shape `[windowId, requestId, extensionId]`
-//!   (VS Code's `ProxyChannel.toService` prepends the window context to the
-//!   method arguments) (mechanism: `Request_Triple`).
+//!   desktop main-process proxy shape `[windowId, requestId, extensionId]` (VS
+//!   Code's `ProxyChannel.toService` prepends the window context to the method
+//!   arguments) (mechanism: `Request_Triple`).
 //! - `Release_Window(<windowId>)`: releases every lock and waiter owned by one
 //!   window; the Binary window-close lifecycle calls it so a closed window
 //!   cannot keep an extension lock forever.
@@ -32,25 +32,25 @@ use serde_json::{Value, json};
 use tokio::sync::oneshot;
 
 use super::Table::{
-	DropState, ExtensionState, GrantNext, Map, Release_Window as
-	Release_Window_Entries, Waiter,
+	DropState,
+	ExtensionState,
+	GrantNext,
+	Map,
+	Release_Window as Release_Window_Entries,
+	Waiter,
 };
 
 /// Reads `(windowId, requestId, extensionId)` from either
 /// `[requestId, extensionId]` or the proxy shape
 /// `[windowId, requestId, extensionId]`.
-fn Request_Triple(
-	Arguments:&[Value],
-) -> Option<(Option<String>, &str, &str)> {
+fn Request_Triple(Arguments:&[Value]) -> Option<(Option<String>, &str, &str)> {
 	let (WindowID, Request_Index, Extension_Index) = match Arguments.first() {
 		// The plain `[requestId, extensionId]` shape. A string first argument
 		// followed by a numeric second argument is not the proxy shape (the
 		// proxy's second argument is a request-id string), so a string window
 		// label such as `"main"` still routes through the proxy arm below.
 		Some(Value::String(_))
-			if Arguments
-				.get(1)
-				.is_some_and(|Each| Each.is_number()) =>
+			if Arguments.get(1).is_some_and(|Each| Each.is_number()) =>
 		{
 			(None, 0, 1)
 		},
@@ -122,11 +122,9 @@ impl Drop for Guard {
 /// not a string, or when the waiter's channel is closed.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let (WindowID, RequestID, ExtensionID) = match Request_Triple(&Arguments) {
-		Some((WindowID, RequestID, ExtensionID)) => (
-			WindowID,
-			RequestID.to_string(),
-			ExtensionID.to_string(),
-		),
+		Some((WindowID, RequestID, ExtensionID)) => {
+			(WindowID, RequestID.to_string(), ExtensionID.to_string())
+		},
 
 		None => {
 			return Err(
@@ -271,16 +269,12 @@ mod Test {
 		);
 
 		assert!(
-			Release::Fn(vec![json!(1), json!("req-window")])
-				.await
-				.is_ok(),
+			Release::Fn(vec![json!(1), json!("req-window")]).await.is_ok(),
 			"window-prefixed release succeeds"
 		);
 
 		assert!(
-			Fn(vec![json!("req-window-2"), json!("ext.window")])
-				.await
-				.is_ok(),
+			Fn(vec![json!("req-window-2"), json!("ext.window")]).await.is_ok(),
 			"lock freed after window-prefixed release"
 		);
 

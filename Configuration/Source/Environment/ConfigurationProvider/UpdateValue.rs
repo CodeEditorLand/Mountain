@@ -10,17 +10,15 @@
 //!   prunes empty parents), clears the parse cache, re-merges, emits
 //!   `sky://configuration/changed` once and sends Cocoon
 //!   `configuration.changed` once with the full `IConfigurationInitData` plus
-//!   `{ keys, overrides }`. A
-//!   `workbench.colorTheme` update additionally sends
+//!   `{ keys, overrides }`. A `workbench.colorTheme` update additionally sends
 //!   `$acceptSyntaxHighlightingThemeChanged` to Cocoon so the ext host fires
-//!   `vscode.languages.onDidChangeSyntaxHighlighting`.
-//!   A `chat.extensionUnification.enabled` update additionally sends
+//!   `vscode.languages.onDidChangeSyntaxHighlighting`. A
+//!   `chat.extensionUnification.enabled` update additionally sends
 //!   `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState` through
 //!   `MainThreadServices::SendInlineCompletionsUnificationState` with
 //!   `extensionUnification` set to the written boolean (the other flags stay
 //!   `false` and `expAssignments` is empty; Mountain has no experiment
-//!   assignment service).
-//!   A `terminal.integrated.*` update additionally calls
+//!   assignment service). A `terminal.integrated.*` update additionally calls
 //!   `TerminalProvider::SendDefaultProfileChanged`: when the resolved default
 //!   shell path changed, Mountain sends `$acceptDefaultProfile` to Cocoon and
 //!   the ext host fires `env.onDidChangeShell`; an unchanged shell sends
@@ -31,18 +29,17 @@
 //!   `$getConfiguration` read back the written value.
 //! - `MUST` map `User`/`UserLocal` to the app-config `settings.json`,
 //!   `Workspace` to the workspace settings path (or, in a single-folder
-//!   workspace with no workspace file, that folder's
-//!   `.vscode/settings.json`), `WorkspaceFolder` to the
-//!   `.vscode/settings.json` of the most specific open folder containing
-//!   `overrides.resource` (falling back to the first open folder), and
-//!   `Memory` to the process-local `MemoryConfiguration` layer only (also
-//!   normalized by dot path and language override block), which `Loading::Fn`
-//!   merges on top of every disk layer and every later read reapplies, so a
-//!   memory override survives a later disk write.
+//!   workspace with no workspace file, that folder's `.vscode/settings.json`),
+//!   `WorkspaceFolder` to the `.vscode/settings.json` of the most specific open
+//!   folder containing `overrides.resource` (falling back to the first open
+//!   folder), and `Memory` to the process-local `MemoryConfiguration` layer
+//!   only (also normalized by dot path and language override block), which
+//!   `Loading::Fn` merges on top of every disk layer and every later read
+//!   reapplies, so a memory override survives a later disk write.
 //! - `scopeToLanguage`: `false` drops the language identifier (base write);
 //!   `true` always writes the `[<lang>]` block; `None` (undefined) writes the
-//!   base key when the target has no existing language override for the key
-//!   and otherwise writes the language block.
+//!   base key when the target has no existing language override for the key and
+//!   otherwise writes the language block.
 //! - State machine: `Loaded` (Loading merged defaults + user + workspace, the
 //!   single-folder workspace settings file and the persisted memory layer) ->
 //!   `Updated` (target file or memory layer mutated) -> `Notified` (one Sky
@@ -69,8 +66,8 @@
 //! - A failed `WriteFileBytes` leaves the previous file, cache and live tree
 //!   untouched. If the write succeeds but the following `Loading::Fn` re-merge
 //!   fails, the previous file bytes are restored (or the newly created file is
-//!   removed when none existed), the parse cache is cleared and the re-merge
-//!   is retried before the original error is returned. A notification failure
+//!   removed when none existed), the parse cache is cleared and the re-merge is
+//!   retried before the original error is returned. A notification failure
 //!   after a successful re-merge is still not rolled back.
 
 use std::{path::PathBuf, sync::Arc};
@@ -120,6 +117,48 @@ fn EmitSkyConfigurationChanged(
 
 		Ok(_) => {},
 	}
+}
+
+/// Applies a `Memory` target update and releases the state lock before the
+/// async caller re-merges configuration.
+fn UpdateMemoryConfiguration(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	key:&str,
+
+	value:&Value,
+
+	scope_to_language:Option<bool>,
+
+	LanguageOverride:&mut Option<String>,
+) {
+	let mut Guard =
+		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
+
+	let mut Root = match &*Guard {
+		Value::Object(Object) => super::Loading::NormalizeSettingsTree(Object),
+
+		_ => Map::new(),
+	};
+
+	// `scopeToLanguage: undefined` falls back to the base key when the memory
+	// layer has no existing language override for this key.
+	if scope_to_language.is_none() {
+		if let Some(LangID) = LanguageOverride.as_deref() {
+			if !super::Loading::HasLanguageOverride(&Root, LangID, key) {
+				*LanguageOverride = None;
+			}
+		}
+	}
+
+	super::Loading::ApplySettingsWrite(
+		&mut Root,
+		key,
+		value.clone(),
+		LanguageOverride.as_deref(),
+	);
+
+	*Guard = Value::Object(Root);
 }
 
 /// Updates a configuration value in the appropriate `settings.json` file.
@@ -256,21 +295,23 @@ pub(super) async fn UpdateConfigurationValue(
 				&Folders,
 				overrides.Resource.as_ref(),
 			)
-				.or_else(|| Folders.first().cloned())
-				.ok_or_else(|| Error_Common::Enum::ConfigurationLoad {
+			.or_else(|| Folders.first().cloned())
+			.ok_or_else(|| {
+				Error_Common::Enum::ConfigurationLoad {
 					Description:"No workspace folders open for \
 					             WorkspaceFolder target"
 						.into(),
-				})?;
+				}
+			})?;
 
 			super::Loading::FolderSettingsPath(&Selected).ok_or_else(|| {
-					Error_Common::Enum::ConfigurationLoad {
-						Description:format!(
-							"Workspace folder URI is not a local path: {}",
-							Selected.URI
-						),
-					}
-				})?
+				Error_Common::Enum::ConfigurationLoad {
+					Description:format!(
+						"Workspace folder URI is not a local path: {}",
+						Selected.URI
+					),
+				}
+			})?
 		},
 
 		// `Memory` target only updates the persisted in-memory layer for the
@@ -278,42 +319,13 @@ pub(super) async fn UpdateConfigurationValue(
 		// separately from the merged tree so `Loading::Fn` (and every later
 		// disk write) re-applies it instead of dropping the override.
 		Target::Enum::Memory => {
-			let mut Guard = Environment
-				.ApplicationState
-				.Configuration
-				.MemoryConfiguration
-				.lock();
-
-			let mut Root = match &*Guard {
-				Value::Object(Object) => {
-					super::Loading::NormalizeSettingsTree(Object)
-				},
-
-				_ => Map::new(),
-			};
-
-			// `scopeToLanguage: undefined` falls back to the base key when the
-			// memory layer has no existing language override for this key.
-			if scope_to_language.is_none() {
-				if let Some(LangID) = LanguageOverride.as_deref() {
-					if !super::Loading::HasLanguageOverride(
-						&Root, LangID, &key,
-					) {
-						LanguageOverride = None;
-					}
-				}
-			}
-
-			super::Loading::ApplySettingsWrite(
-				&mut Root,
+			UpdateMemoryConfiguration(
+				Environment,
 				&key,
-				value.clone(),
-				LanguageOverride.as_deref(),
+				&value,
+				scope_to_language,
+				&mut LanguageOverride,
 			);
-
-			*Guard = Value::Object(Root);
-
-			drop(Guard);
 
 			// Rebuild the merged tree from the disk layers plus the memory
 			// layer so the override is visible immediately and survives later
@@ -389,9 +401,9 @@ pub(super) async fn UpdateConfigurationValue(
 		.unwrap_or_else(|_| Value::Object(Map::new()));
 
 	let mut current_config:Value = match Parsed.as_object() {
-		Some(Object) => Value::Object(
-			super::Loading::NormalizeSettingsTree(Object),
-		),
+		Some(Object) => {
+			Value::Object(super::Loading::NormalizeSettingsTree(Object))
+		},
 
 		None => Parsed,
 	};
@@ -468,9 +480,8 @@ pub(super) async fn UpdateConfigurationValue(
 					// Base key - written at its dot path so flat and nested
 					// settings files normalize to the same nested tree.
 					if value.is_null() {
-						let _ = super::Loading::RemoveDottedValue(
-							RootMap, &key,
-						);
+						let _ =
+							super::Loading::RemoveDottedValue(RootMap, &key);
 
 						dev_log!(
 							"config",
@@ -519,7 +530,8 @@ pub(super) async fn UpdateConfigurationValue(
 	// fails, restore the previous file so the failed update does not leave a
 	// value on disk that the live tree never accepted.
 	if let Err(Error) =
-		crate::Environment::ConfigurationProvider::Loading::Fn(Environment).await
+		crate::Environment::ConfigurationProvider::Loading::Fn(Environment)
+			.await
 	{
 		match &OriginalBytes {
 			Some(Previous) => {
@@ -586,8 +598,10 @@ pub(super) async fn UpdateConfigurationValue(
 	}
 
 	if key.starts_with("terminal.integrated.") {
-		crate::Environment::TerminalProvider::SendDefaultProfileChanged(Environment)
-			.await;
+		crate::Environment::TerminalProvider::SendDefaultProfileChanged(
+			Environment,
+		)
+		.await;
 	}
 
 	// A color-theme change invalidates syntax highlighting in the ext host.
@@ -627,12 +641,14 @@ pub(super) async fn UpdateConfigurationValue(
 		if let Err(Error) =
 			crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadServices::SendInlineCompletionsUnificationState(
 				Environment,
+
 				UnificationState,
 			)
 			.await
 		{
 			dev_log!(
 				"config",
+
 				"warn: [ConfigurationProvider] \
 				 acceptInlineCompletionsUnificationState failed: {}",
 				Error

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(ToAdd, ToRemove, LanguageIds)`: spawns a fire-and-forget task that
-//!   sends `$deltaExtensions` with `{toAdd, toRemove}` and, when that
-//!   succeeds, `$acceptLanguageIds` with the refreshed `{ ids }` registry and
+//!   sends `$deltaExtensions` with `{toAdd, toRemove}` and, when that succeeds,
+//!   `$acceptLanguageIds` with the refreshed `{ ids }` registry and
 //!   `$activateByEvent` for `onStartupFinished`, each with a 10 s timeout.
 //! - `MUST` return immediately without awaiting the RPCs.
 //! - Refuses missing Cocoon or RPC failures by logging and swallowing them; the

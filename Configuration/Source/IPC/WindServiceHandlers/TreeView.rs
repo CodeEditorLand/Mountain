@@ -14,9 +14,9 @@
 //!   `accessibilityInformation` and any other fields the provider returned.
 //! - `MUST` accept both the vanilla `[[index, ...items]]` tuple reply (items
 //!   carry `collapsibleState` and a string or `{label}` label) and a legacy
-//!   `{items}` reply (items carry `isCollapsed` and a string label), and
-//!   coerce non-object/non-array responses and send errors to `{ "items": []
-//!   }` (mechanism: `ItemsOf`, `LabelOf`, `IconOf`, `IsCollapsedOf`).
+//!   `{items}` reply (items carry `isCollapsed` and a string label), and coerce
+//!   non-object/non-array responses and send errors to `{ "items": [] }`
+//!   (mechanism: `ItemsOf`, `LabelOf`, `IconOf`, `IsCollapsedOf`).
 //! - Refuses an empty `viewId` when no view id is present (mechanism: `Result`
 //!   via `Err`).
 //! - Refuses send errors by logging once per view and returning an empty item
@@ -28,9 +28,9 @@
 //! - Does not surface provider errors to the caller.
 //! - Does not use `ApplicationHandle` or `RunTime`.
 //! - A `{light, dark}` icon pair is flattened to one string (`light`, then
-//!   `dark`); `command`/`tooltip`/`resourceUri`/`accessibilityInformation`
-//!   are passed through unvalidated. The gRPC `GetTreeChildren` proto path
-//!   still carries only `handle`, `label`, `isCollapsed` and `icon`.
+//!   `dark`); `command`/`tooltip`/`resourceUri`/`accessibilityInformation` are
+//!   passed through unvalidated. The gRPC `GetTreeChildren` proto path still
+//!   carries only `handle`, `label`, `isCollapsed` and `icon`.
 //! - `CheckboxChanged(<ApplicationHandle>, <RunTime>, <Arguments>) ->
 //!   Result<Value, String>`: reads `viewId` and `updates` (or
 //!   `checkboxUpdates`), mirrors each `{ treeItemHandle, newState }` pair into
@@ -38,10 +38,9 @@
 //!   `$treeView:checkboxChanged` notification to `cocoon-main` (Cocoon maps it
 //!   to `ExtHostTreeViews.$changeCheckboxState(viewId, updates)`). Send errors
 //!   are logged once per view and answered with `{ "ok": false }`.
-//! - `HasResolve(<ApplicationHandle>, <RunTime>, <Arguments>) ->
-//!   Result<Value, String>`: reads `viewId`, sends
-//!   `ExtHostTreeViews$hasResolve(viewId)` (5 s timeout after the standard
-//!   5 s connection wait), records the boolean in
+//! - `HasResolve(<ApplicationHandle>, <RunTime>, <Arguments>) -> Result<Value,
+//!   String>`: reads `viewId`, sends `ExtHostTreeViews$hasResolve(viewId)` (5 s
+//!   timeout after the standard 5 s connection wait), records the boolean in
 //!   `ActiveTreeViews[viewId].HasResolve`, and returns it. Transport failures
 //!   answer `false`.
 
@@ -56,21 +55,25 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// reply.
 fn ItemsOf(Reply:&Value) -> Vec<Value> {
 	match Reply {
-		Value::Array(Items) => match Items.first() {
-			Some(Value::Array(Tuple)) => {
-				Tuple.iter().skip(1).cloned().collect()
-			},
+		Value::Array(Items) => {
+			match Items.first() {
+				Some(Value::Array(Tuple)) => {
+					Tuple.iter().skip(1).cloned().collect()
+				},
 
-			Some(Value::Object(_)) => Items.clone(),
+				Some(Value::Object(_)) => Items.clone(),
 
-			_ => Vec::new(),
+				_ => Vec::new(),
+			}
 		},
 
-		Value::Object(Object) => Object
-			.get("items")
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_default(),
+		Value::Object(Object) => {
+			Object
+				.get("items")
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+		},
 
 		_ => Vec::new(),
 	}
@@ -78,10 +81,7 @@ fn ItemsOf(Reply:&Value) -> Vec<Value> {
 
 /// Reads a tree item's string handle.
 fn HandleOf(Item:&Value) -> String {
-	Item.get("handle")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string()
+	Item.get("handle").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 /// Reads a tree item's label, accepting a string or a `{label}` object.
@@ -89,11 +89,13 @@ fn LabelOf(Item:&Value) -> String {
 	match Item.get("label") {
 		Some(Value::String(Text)) => Text.clone(),
 
-		Some(Value::Object(Object)) => Object
-			.get("label")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Some(Value::Object(Object)) => {
+			Object
+				.get("label")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -104,12 +106,14 @@ fn IconOf(Item:&Value) -> String {
 	match Item.get("icon") {
 		Some(Value::String(Text)) => Text.clone(),
 
-		Some(Value::Object(Object)) => Object
-			.get("light")
-			.or_else(|| Object.get("dark"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Some(Value::Object(Object)) => {
+			Object
+				.get("light")
+				.or_else(|| Object.get("dark"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -118,8 +122,7 @@ fn IconOf(Item:&Value) -> String {
 /// Reads a tree item's collapsed state from `isCollapsed` or the vanilla
 /// `collapsibleState` (1 = collapsed).
 fn IsCollapsedOf(Item:&Value) -> bool {
-	if let Some(Collapsed) = Item.get("isCollapsed").and_then(Value::as_bool)
-	{
+	if let Some(Collapsed) = Item.get("isCollapsed").and_then(Value::as_bool) {
 		return Collapsed;
 	}
 
@@ -137,7 +140,8 @@ fn ItemOf(Item:&Value) -> Value {
 
 	let _ = Object.insert("handle".to_string(), json!(HandleOf(Item)));
 
-	let _ = Object.insert("isCollapsed".to_string(), json!(IsCollapsedOf(Item)));
+	let _ =
+		Object.insert("isCollapsed".to_string(), json!(IsCollapsedOf(Item)));
 
 	// Flatten a `{light, dark}` icon pair to the string Sky's renderer reads;
 	// other icon spellings pass through.
@@ -237,14 +241,18 @@ pub async fn Fn(
 	)
 	.await
 	{
-		Ok(Value_) => match &Value_ {
-			Value::Object(_) | Value::Array(_) => {
-				Ok(json!({ "items": ItemsOf(&Value_).iter().map(ItemOf).collect::<Vec<_>>() }))
-			},
+		Ok(Value_) => {
+			match &Value_ {
+				Value::Object(_) | Value::Array(_) => {
+					Ok(
+						json!({ "items": ItemsOf(&Value_).iter().map(ItemOf).collect::<Vec<_>>() }),
+					)
+				},
 
-			// Non-conforming shape: force to {items:[]} so the renderer
-			// always has iterable data and avoids TypeError crashes.
-			_ => Ok(json!({ "items": [] })),
+				// Non-conforming shape: force to {items:[]} so the renderer
+				// always has iterable data and avoids TypeError crashes.
+				_ => Ok(json!({ "items": [] })),
+			}
 		},
 
 		Err(Error) => {
@@ -319,10 +327,9 @@ pub async fn CheckboxChanged(
 					.unwrap_or(false);
 
 				if !Handle.is_empty() {
-					let _ = View.CheckboxStates.insert(
-						Handle.to_string(),
-						NewState,
-					);
+					let _ = View
+						.CheckboxStates
+						.insert(Handle.to_string(), NewState);
 				}
 			}
 		});
@@ -334,9 +341,7 @@ pub async fn CheckboxChanged(
 
 	match crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$treeView:checkboxChanged".to_string(),
-
 		Notification,
 	)
 	.await
@@ -390,23 +395,22 @@ pub async fn HasResolve(
 
 	let Answer = crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostTreeViews$hasResolve".to_string(),
-
 		json!([ViewID]),
-
 		5000,
 	)
 	.await
 	.ok()
-	.and_then(|Reply| match Reply {
-		Value::Bool(Flag) => Some(Flag),
+	.and_then(|Reply| {
+		match Reply {
+			Value::Bool(Flag) => Some(Flag),
 
-		Value::Object(Object) => Object
-			.get("hasResolve")
-			.and_then(Value::as_bool),
+			Value::Object(Object) => {
+				Object.get("hasResolve").and_then(Value::as_bool)
+			},
 
-		_ => None,
+			_ => None,
+		}
 	})
 	.unwrap_or(false);
 

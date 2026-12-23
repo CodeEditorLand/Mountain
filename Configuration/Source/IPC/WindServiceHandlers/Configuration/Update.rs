@@ -4,11 +4,11 @@
 //!
 //! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
 //!   Result<Value, String>`: writes the value in slot 1 for the key in slot 0
-//!   to `Target::Enum::User` through the runtime's configuration provider,
-//!   and returns `Value::Null`. The provider's update path emits
+//!   to `Target::Enum::User` through the runtime's configuration provider, and
+//!   returns `Value::Null`. The provider's update path emits
 //!   `sky://configuration/changed` once and sends Cocoon the full
-//!   `configuration.changed` snapshot once; this handler does not send a
-//!   second legacy `configuration.change`.
+//!   `configuration.changed` snapshot once; this handler does not send a second
+//!   legacy `configuration.change`.
 //! - Refuses a missing key with `"Missing configuration key"`, a non-string key
 //!   with `"Configuration key must be a string"`, a missing value with
 //!   `"Missing configuration value"`, and provider failures with `"Failed to

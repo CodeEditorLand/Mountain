@@ -397,7 +397,7 @@ pub fn Fn(Prepared:State::Prepared) -> Option<tauri::App> {
 
 			crate::Binary::IPC::RenderDevLogCommand::RenderDevLog,
 
-			// LAND-PATCH B7-S6 P14.5: Vine notification broadcast
+			// Vine notification broadcast
 			// subscription. `vine_subscribe_notifications` opens a
 			// Tauri Channel that drains the process-wide
 			// `Vine::Client` broadcast into the webview; Effect-TS

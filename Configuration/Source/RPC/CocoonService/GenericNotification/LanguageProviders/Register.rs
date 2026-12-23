@@ -30,11 +30,13 @@ pub fn Fn(
 	ProvType:ProviderType::Enum,
 ) {
 	let Options = match &Params {
-		Value::Object(Object) => Object
-			.get("options")
-			.cloned()
-			.filter(|Each| !Each.is_null())
-			.or_else(|| Some(Params.clone())),
+		Value::Object(Object) => {
+			Object
+				.get("options")
+				.cloned()
+				.filter(|Each| !Each.is_null())
+				.or_else(|| Some(Params.clone()))
+		},
 
 		_ => None,
 	};

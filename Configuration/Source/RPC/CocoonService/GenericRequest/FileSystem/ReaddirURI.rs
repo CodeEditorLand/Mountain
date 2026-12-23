@@ -6,8 +6,8 @@
 //!   (object), a bare string, or the first positional URI as bare entry names
 //!   after decoding a `file://` URI or `UriComponents` object to a native
 //!   path.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::ReadDirectory` and returned as sorted names; an
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::ReadDirectory` and returned as sorted names; an
 //!   unregistered scheme returns `-32000` and `"readdir: No file system
 //!   provider registered for scheme '<scheme>'"` (mechanism:
 //!   `Registry::SchemeOf` + `match`).
@@ -41,9 +41,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			Err(Message) => {
 				return super::ProviderForward::ForwardError(
-					RequestID,
-					"readdir",
-					Message,
+					RequestID, "readdir", Message,
 				);
 			},
 		};
@@ -52,21 +50,19 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::ReadDirectory(&Registration, Resource).await {
 			Ok(Entries) => {
-				let mut Names:Vec<String> = Entries
-					.into_iter()
-					.map(|(Name, _)| Name)
-					.collect();
+				let mut Names:Vec<String> =
+					Entries.into_iter().map(|(Name, _)| Name).collect();
 
 				Names.sort();
 
 				super::Ok::Fn(RequestID, &Names)
 			},
 
-			Err(Message) => super::ProviderForward::ForwardError(
-				RequestID,
-				"readdir",
-				Message,
-			),
+			Err(Message) => {
+				super::ProviderForward::ForwardError(
+					RequestID, "readdir", Message,
+				)
+			},
 		};
 	}
 

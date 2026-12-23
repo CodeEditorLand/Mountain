@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/extensions/all`.
 //! - `SURFACE`: `VSCodeAPI/extensions/all`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and returns the ExtensionManagement:GetAllExtensions read instruction.
+//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and
+//!   returns the ExtensionManagement:GetAllExtensions read instruction.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Environment/MountainEnvironment.rs:502-523.
+//! Because: borrowed from
+//! Configuration/Source/Environment/MountainEnvironment.rs:502-523.
 
 use serde_json::{Value, json};
 

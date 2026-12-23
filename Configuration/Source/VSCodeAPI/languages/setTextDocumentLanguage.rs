@@ -5,7 +5,9 @@
 //! - `TILE`: `Mountain/VSCodeAPI/languages/setTextDocumentLanguage`.
 //! - `SURFACE`: `VSCodeAPI/languages/setTextDocumentLanguage`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the sky://languages/setDocumentLanguage event instruction with uri and languageId.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   sky://languages/setDocumentLanguage event instruction with uri and
+//!   languageId.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +18,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/Languages.rs:240-261.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Languages.rs:
+//! 240-261.
 
 use serde_json::{Value, json};
 
@@ -48,19 +52,23 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (URI, LanguageID) = match &Parsed {
-		Value::Array(Items) => (
-			Items.first().cloned().unwrap_or(Value::Null),
-			Items.get(1).and_then(Value::as_str).unwrap_or("").to_string(),
-		),
+		Value::Array(Items) => {
+			(
+				Items.first().cloned().unwrap_or(Value::Null),
+				Items.get(1).and_then(Value::as_str).unwrap_or("").to_string(),
+			)
+		},
 
-		Value::Object(Map) => (
-			Map.get("uri").cloned().unwrap_or(Value::Null),
-			Map.get("languageId")
-				.or_else(|| Map.get("language"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string(),
-		),
+		Value::Object(Map) => {
+			(
+				Map.get("uri").cloned().unwrap_or(Value::Null),
+				Map.get("languageId")
+					.or_else(|| Map.get("language"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+			)
+		},
 
 		_ => (Value::Null, String::new()),
 	};

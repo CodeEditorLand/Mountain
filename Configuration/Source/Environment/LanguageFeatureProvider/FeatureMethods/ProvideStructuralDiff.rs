@@ -18,8 +18,8 @@
 //! - Does not validate the diff result or reply; the sidecar JSON value is
 //!   returned as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
-//! - Matches the provider selector against the modified document only, mirroring
-//!   VS Code's `structuralDiffProvider.ordered(modifiedModel)`.
+//! - Matches the provider selector against the modified document only,
+//!   mirroring VS Code's `structuralDiffProvider.ordered(modifiedModel)`.
 
 use Common::{
 	Error::Common as Error_Common,

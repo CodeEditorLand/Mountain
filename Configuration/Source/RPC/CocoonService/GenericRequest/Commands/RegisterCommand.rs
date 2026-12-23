@@ -36,8 +36,7 @@ pub async fn Fn(
 	// legacy object shape carries `commandId`. Accept both (and the first
 	// positional element for the MainThread array shape).
 	let CommandID = {
-		let Named =
-			super::super::Parameters::Text(&Params, "commandId", 0);
+		let Named = super::super::Parameters::Text(&Params, "commandId", 0);
 
 		if Named.is_empty() {
 			super::super::Parameters::Text(&Params, "id", 0)

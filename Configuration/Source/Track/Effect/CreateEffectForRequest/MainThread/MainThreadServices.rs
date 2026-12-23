@@ -16,26 +16,23 @@
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
-//! - `MUST` keep real state in
-//!   `ApplicationState.Feature.MainThread.Services`.
-//! - Power change events are pushed to the extension host: a background
-//!   monitor (`StartPowerMonitor`/`EnsurePowerMonitor`) polls the OS every 5 s
-//!   and sends
-//!   `ExtHostPower$onDidChangeOnBatteryPower(isOnBattery)`,
+//! - `MUST` keep real state in `ApplicationState.Feature.MainThread.Services`.
+//! - Power change events are pushed to the extension host: a background monitor
+//!   (`StartPowerMonitor`/`EnsurePowerMonitor`) polls the OS every 5 s and
+//!   sends `ExtHostPower$onDidChangeOnBatteryPower(isOnBattery)`,
 //!   `ExtHostPower$onDidChangeThermalState(state)`,
 //!   `ExtHostPower$onDidLockScreen()` and `ExtHostPower$onDidUnlockScreen()`
 //!   when the snapshot changes, plus `ExtHostPower$onDidSuspend()` and
 //!   `ExtHostPower$onDidResume()` from the Windows suspend/resume notification
 //!   callback or, where no OS registration exists, when the wall clock jumps
-//!   more than 45 s without the monotonic clock advancing (the host slept).
-//!   The monitor is started by the `RunEvent::Ready` startup hook and is
-//!   idempotent; the `isOnBatteryPower` and
-//!   `getCurrentThermalState` probes publish the same snapshot before
-//!   answering, so an on-demand probe also fires a pending change and starts
-//!   the monitor if the startup hook did not run. `Entry::Run` calls
-//!   `NotifyWillShutdown` before graceful shutdown, which sends
-//!   `ExtHostPower$onWillShutdown()`; `NotifySpeedLimit(limit)` is the exposed
-//!   `ExtHostPower$onDidChangeSpeedLimit(limit)` sender.
+//!   more than 45 s without the monotonic clock advancing (the host slept). The
+//!   monitor is started by the `RunEvent::Ready` startup hook and is
+//!   idempotent; the `isOnBatteryPower` and `getCurrentThermalState` probes
+//!   publish the same snapshot before answering, so an on-demand probe also
+//!   fires a pending change and starts the monitor if the startup hook did not
+//!   run. `Entry::Run` calls `NotifyWillShutdown` before graceful shutdown,
+//!   which sends `ExtHostPower$onWillShutdown()`; `NotifySpeedLimit(limit)` is
+//!   the exposed `ExtHostPower$onDidChangeSpeedLimit(limit)` sender.
 //! - Custom-editor relays (`onDidEdit`, `onContentChange`,
 //!   `onDidChangeCustomEditorOutline`, `onDidChangeCustomTextEditorSelection`)
 //!   append to `DocumentEvents` and drive the full document state in
@@ -51,8 +48,8 @@
 //! - `MUST` answer awaited calls with typed values: `startPowerSaveBlocker`
 //!   returns a numeric id, `stopPowerSaveBlocker`/`closeTab`-style booleans
 //!   return real results, `getTunnels` returns stored tunnels, `getExtension`
-//!   reads the extension registry through `ExtensionManagement::Trait` and
-//!   maps it to the camelCase extension-description DTO extHost expects
+//!   reads the extension registry through `ExtensionManagement::Trait` and maps
+//!   it to the camelCase extension-description DTO extHost expects
 //!   (`identifier`, `extensionLocation`, `engines`, ...),
 //!   `fetchBuiltInBundleUri`/`fetchBundleContents` resolve the NLS bundle on
 //!   disk, `openBrowserTab` returns a tab DTO with an id, and
@@ -62,12 +59,13 @@
 //!   per-line character inner changes, or a single coarse prefix/suffix change
 //!   with `quitEarly: true` when the bounded LCS table or the
 //!   `maxComputationTimeMs` deadline (0 = unbounded) is exceeded.
-//! - Tunnel and browser state fan out to the ext host: `openTunnel`/`closeTunnel`
-//!   send `ExtHostTunnelService$onDidTunnelsChange`, `closeTunnel` also sends
-//!   `ExtHostTunnelService$closeTunnel(remote, silent)` to dispose the
-//!   extension-side tunnel, and `setTunnelProvider`/`setRemoteTunnelService`
-//!   send `ExtHostTunnelService$registerCandidateFinder(true)`.
-//!   `openBrowserTab` sends `ExtHostBrowsers$onDidOpenBrowserTab(dto)` and
+//! - Tunnel and browser state fan out to the ext host:
+//!   `openTunnel`/`closeTunnel` send `ExtHostTunnelService$onDidTunnelsChange`,
+//!   `closeTunnel` also sends `ExtHostTunnelService$closeTunnel(remote,
+//!   silent)` to dispose the extension-side tunnel, and
+//!   `setTunnelProvider`/`setRemoteTunnelService` send
+//!   `ExtHostTunnelService$registerCandidateFinder(true)`. `openBrowserTab`
+//!   sends `ExtHostBrowsers$onDidOpenBrowserTab(dto)` and
 //!   `$onDidChangeActiveBrowserTab(id)`, `closeBrowserTab` sends
 //!   `$onDidCloseBrowserTab(id)`, and `closeCDPSession` sends
 //!   `$onCDPSessionClosed(sessionId)`. Failed Vine sends are logged and never
@@ -83,22 +81,23 @@
 //!   `$onDidChangeMcpServerDefinitions` (`{ servers }`) so the extension host's
 //!   `lm.mcpServerDefinitions` and its change event reflect the registry.
 //! - Every comment mutation (`registerCommentController`,
-//!   `unregisterCommentController`, `createCommentThread`, `updateCommentThread`,
-//!   `deleteCommentThread`, `hideCommentThread`/`revealCommentThread`,
+//!   `unregisterCommentController`, `createCommentThread`,
+//!   `updateCommentThread`, `deleteCommentThread`,
+//!   `hideCommentThread`/`revealCommentThread`,
 //!   `updateCommentControllerFeatures`, `updateCommentingRanges`,
 //!   `createCommentThreadsView`, `disposeCommentThreadsView` and
-//!   `runCommentThreadAction`) emits `sky://comments/threads-changed` with
-//!   `{ action, controllerHandle, threadHandle, thread? }` so Sky can mirror
+//!   `runCommentThreadAction`) emits `sky://comments/threads-changed` with `{
+//!   action, controllerHandle, threadHandle, thread? }` so Sky can mirror
 //!   comment state. `updateCommentingRanges` forwards the ext host's
 //!   `commentingRangeProvider.resourceHints` (`{ schemes }`) as `thread` when
-//!   present so Sky can pass it to `ICommentService.updateCommentingRanges`
-//!   and prefetch ranges for those schemes.
+//!   present so Sky can pass it to `ICommentService.updateCommentingRanges` and
+//!   prefetch ranges for those schemes.
 //! - Comment reverse callbacks (`$provideCommentingRanges`,
 //!   `$createCommentThreadTemplate`, `$updateCommentThreadTemplate`,
 //!   `$deleteCommentThread`, `$setActiveComment`, `$toggleReaction`) are sent
 //!   by `Environment::CommentsProvider::Send*` or directly by Sky's
-//!   `Bridge/InstallComments.ts` command events. The `createCommentThread`
-//!   arm invokes `SendCreateCommentThreadTemplate` for a template thread,
+//!   `Bridge/InstallComments.ts` command events. The `createCommentThread` arm
+//!   invokes `SendCreateCommentThreadTemplate` for a template thread,
 //!   `updateCommentThread` invokes `SendUpdateCommentThreadTemplate` when a
 //!   template thread's `range` changes and `SendUpdateCommentThread` for every
 //!   non-empty `CommentThreadChanges` object, `deleteCommentThread` invokes
@@ -109,20 +108,23 @@
 //!   `MainThreadComments` methods.
 //! - Link presentation: `registerLinkPresentationProvider` records the
 //!   provider, `unregisterLinkPresentationProvider` disposes every watcher
-//!   backed by it and sends `ExtHostDataChannels$disposeLinkPresentationWatcher`,
+//!   backed by it and sends
+//!   `ExtHostDataChannels$disposeLinkPresentationWatcher`,
 //!   `createLinkPresentationWatcher` asks the ext host for the provider's
 //!   initial presentation through
 //!   `ExtHostDataChannels$createLinkPresentationWatcher` and delivers it with
 //!   `ExtHostDataChannels$acceptLinkPresentation` (the same numeric handle is
-//!   used for the consumer and provided watcher), `disposeLinkPresentationWatcher`
-//!   removes the watcher and sends `$disposeLinkPresentationWatcher`, and
+//!   used for the consumer and provided watcher),
+//!   `disposeLinkPresentationWatcher` removes the watcher and sends
+//!   `$disposeLinkPresentationWatcher`, and
 //!   `acceptLinkPresentationProviderData` stores the provider data and
 //!   re-delivers it with `$acceptLinkPresentation`. When no extension provider
 //!   matches the requested id, an error presentation is delivered instead.
 //! - Profile content and LF helpers: `SendReadProfile`/`SendSaveProfile` send
 //!   `ExtHostProfileContentHandlers$readProfile`/`$saveProfile` and store the
-//!   reply in `ProfileContent`; `SendSupportsAutomaticNewSymbolNamesTriggerKind`
-//!   sends `ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`;
+//!   reply in `ProfileContent`;
+//!   `SendSupportsAutomaticNewSymbolNamesTriggerKind` sends
+//!   `ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`;
 //!   `SendSetWordDefinitions` and `SendInlineCompletionsUnificationState` send
 //!   the matching `ExtHostLanguageFeatures` notifications and store the last
 //!   accepted value in `ServiceState.WordDefinitions` /
@@ -130,26 +132,26 @@
 //!   `SendSupportsAutomaticNewSymbolNamesTriggerKind` is invoked by
 //!   `LanguageFeatures::provideNewSymbolNames` (answer stored in
 //!   `MainThread.Services.NewSymbolNamesTriggerSupport[<handle>]`);
-//!   `SendSetWordDefinitions` is invoked by `Languages::setLanguageConfiguration`
-//!   when the configuration carries a `wordPattern`;
-//!   `SendInlineCompletionsUnificationState` is invoked by
+//!   `SendSetWordDefinitions` is invoked by
+//!   `Languages::setLanguageConfiguration` when the configuration carries a
+//!   `wordPattern`; `SendInlineCompletionsUnificationState` is invoked by
 //!   `LanguageFeatures::emitInlineCompletionsChange` and by
-//!   `ConfigurationProvider/UpdateValue` when `chat.extensionUnification.enabled`
-//!   changes.
+//!   `ConfigurationProvider/UpdateValue` when
+//!   `chat.extensionUnification.enabled` changes.
 //! - URI openers: `registerUriOpener` is the ext-host `MainThreadUriOpeners.
 //!   $registerUriOpener(id, schemes, extensionId, label)` arm. It and
 //!   `DispatchMatch`'s `url:registerExternalUriOpener` arm write the unified
 //!   multi-opener registry `Feature.MainThread.Services.UriOpeners` (keyed by
 //!   opener id, with `kind: "externalUriOpener"`, normalized `schemes`,
 //!   `extensionId`, `label`, `options`, `priority` and `state: "Registered"`)
-//!   and mirror one legacy scheme entry into
-//!   `Feature.ExternalURIOpeners` for older readers. `unregisterUriOpener`
-//!   removes both the unified entry and every legacy mirror row for that id.
-//!   State machine: `Registered -> CandidateListed -> CanOpenEvaluated ->
-//!   Opened` (the last three are recorded by `NativeHost/OpenExternal` in
-//!   `Services.UriOpenAttempts`). Multiple openers per scheme are preserved;
-//!   priority is evaluated at open time from `ExtHostUriOpeners.$canOpenUri`
-//!   (`None=0`, `Option=1`, `Default=2`, `Preferred=3`).
+//!   and mirror one legacy scheme entry into `Feature.ExternalURIOpeners` for
+//!   older readers. `unregisterUriOpener` removes both the unified entry and
+//!   every legacy mirror row for that id. State machine: `Registered ->
+//!   CandidateListed -> CanOpenEvaluated -> Opened` (the last three are
+//!   recorded by `NativeHost/OpenExternal` in `Services.UriOpenAttempts`).
+//!   Multiple openers per scheme are preserved; priority is evaluated at open
+//!   time from `ExtHostUriOpeners.$canOpenUri` (`None=0`, `Option=1`,
+//!   `Default=2`, `Preferred=3`).
 //! - Refuses missing data by returning a typed default (`null`, `false`, `[]`,
 //!   `0` or `"{}"`) (mechanism: `Option`/`unwrap_or`).
 //!
@@ -157,8 +159,8 @@
 //!
 //! - Power idle/battery/thermal state is probed from the OS where a real API
 //!   exists: on Windows `GetLastInputInfo`/`GetTickCount` give the idle time,
-//!   `GetSystemPowerStatus` gives battery power and `sysinfo::Components`
-//!   gives the hottest sensor temperature mapped to `nominal`/`fair`/
+//!   `GetSystemPowerStatus` gives battery power and `sysinfo::Components` gives
+//!   the hottest sensor temperature mapped to `nominal`/`fair`/
 //!   `serious`/`critical` (no sensor or an unreadable probe answers
 //!   `"unknown"`). Other platforms fall back to idle `0`, `"active"` and
 //!   battery `false`. Screen lock is polled on Windows through
@@ -167,25 +169,24 @@
 //!   polled every 5 s. On Windows suspend/resume is delivered by
 //!   `PowerRegisterSuspendResumeNotification`; other platforms infer it from a
 //!   wall-clock gap the monotonic clock did not see. `$onWillShutdown` is sent
-//!   by `Entry::Run` on
-//!   `RunEvent::ExitRequested` through `NotifyWillShutdown`; the shutdown hook
-//!   lives in the launcher, not in this effect module. No OS speed-limit signal
-//!   is probed, so `$onDidChangeSpeedLimit` is only sent by the exposed
-//!   `NotifySpeedLimit` sender. The last-observed power snapshot lives in
-//!   `ApplicationState.Feature.MainThread.Services.PowerState` (`"current"`).
+//!   by `Entry::Run` on `RunEvent::ExitRequested` through `NotifyWillShutdown`;
+//!   the shutdown hook lives in the launcher, not in this effect module. No OS
+//!   speed-limit signal is probed, so `$onDidChangeSpeedLimit` is only sent by
+//!   the exposed `NotifySpeedLimit` sender. The last-observed power snapshot
+//!   lives in `ApplicationState.Feature.MainThread.Services.PowerState`
+//!   (`"current"`).
 //! - `computeDocumentDiff` matches lines with a bounded LCS table (at most
 //!   4,000,000 cells); a larger document, or one whose computation passes
 //!   `maxComputationTimeMs` (default 5000; 0 disables the deadline), falls back
 //!   to one coarse prefix/suffix change block with `quitEarly: true`.
-//!   `computeMoves` is
-//!   ignored: `moves` is always `[]`. Inner changes are character ranges for
-//!   the paired lines of each hunk (common prefix/suffix removed, UTF-16
-//!   columns); a line inserted without a paired original line carries no inner
-//!   change. When `ignoreTrimWhitespace` is true the lines are trimmed before
-//!   diffing, so inner-change columns refer to the trimmed text.
+//!   `computeMoves` is ignored: `moves` is always `[]`. Inner changes are
+//!   character ranges for the paired lines of each hunk (common prefix/suffix
+//!   removed, UTF-16 columns); a line inserted without a paired original line
+//!   carries no inner change. When `ignoreTrimWhitespace` is true the lines are
+//!   trimmed before diffing, so inner-change columns refer to the trimmed text.
 //! - `getTokenForProviderId`/`getTokenFromServerMetadata` return a stored
-//!   server token when present and `null` otherwise; Mountain performs no
-//!   OAuth exchange.
+//!   server token when present and `null` otherwise; Mountain performs no OAuth
+//!   exchange.
 //! - Mountain does not connect MCP servers: state/messages/logs reflect what
 //!   the extension host reports. The transport reverse routes (`$startMcp`,
 //!   `$stopMcp`, `$sendMessage`, `$resolveMcpLaunch`, `$substituteVariables`,
@@ -204,17 +205,17 @@
 //!   The LF helpers are called from the arms named in the contract above, so
 //!   `$supportsAutomaticNewSymbolNamesTriggerKind` is consulted by the
 //!   `provideNewSymbolNames` arm and word definitions / unification state are
-//!   pushed to Cocoon.
-//!   Trait-driven comment mutations in
+//!   pushed to Cocoon. Trait-driven comment mutations in
 //!   `Environment/CommentsProvider.rs` emit the same channel through the shared
 //!   `CommentsProvider::EmitCommentsChanged` helper.
 //! - Tunnel/port callbacks: no Mountain port scanner exists, so
-//!   `ExtHostTunnelService$providePortAttributes` is only reachable through
-//!   its Cocoon reverse route, and `setCandidateFilter` records
+//!   `ExtHostTunnelService$providePortAttributes` is only reachable through its
+//!   Cocoon reverse route, and `setCandidateFilter` records
 //!   `CandidateFilter.enabled` without asking the ext host for candidates.
-//!   `onFoundNewCandidates` does call `ExtHostTunnelService$applyCandidateFilter`
-//!   (2 s timeout, unfiltered list on failure, skipped when no tunnel provider
-//!   is active) before recording the result.
+//!   `onFoundNewCandidates` does call
+//!   `ExtHostTunnelService$applyCandidateFilter` (2 s timeout, unfiltered list
+//!   on failure, skipped when no tunnel provider is active) before recording
+//!   the result.
 //! - Browser CDP: `startCDPSession`/`sendCDPMessage` only record the session
 //!   and outgoing messages in `CDPSessions`; there is no browser backend that
 //!   produces `$onCDPSessionMessage`, so only `$onCDPSessionClosed` is sent
@@ -249,6 +250,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::MappedEffectType::MappedEffect,
 	dev_log,
 };
@@ -279,9 +281,13 @@ fn McpDefinitionSnapshot(
 /// comment state instead of leaving it Mountain-only.
 fn EmitCommentsChanged(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	Action:&str,
+
 	ControllerHandle:&str,
+
 	ThreadHandle:&str,
+
 	Thread:Option<Value>,
 ) {
 	crate::Environment::CommentsProvider::EmitCommentsChanged(
@@ -297,6 +303,7 @@ fn EmitCommentsChanged(
 /// (or registry key) matches `ProviderId`.
 fn LinkPresentationProviderHandleOf(
 	State:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::ServiceState,
+
 	ProviderId:&str,
 ) -> Option<u32> {
 	if ProviderId.is_empty() {
@@ -335,19 +342,19 @@ fn LinkPresentationProviderHandleOf(
 /// provider's initial presentation.
 async fn SendLinkPresentationCreateWatcher(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	Handle:u32,
+
 	ProviderHandle:u32,
+
 	Resource:Value,
 ) -> Result<Value, String> {
 	let _ = Environment;
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostDataChannels$createLinkPresentationWatcher".to_string(),
-
 		json!([Handle, ProviderHandle, Resource]),
-
 		5000,
 	)
 	.await
@@ -357,16 +364,16 @@ async fn SendLinkPresentationCreateWatcher(
 /// Sends `ExtHostDataChannels$acceptLinkPresentation` for one watcher.
 async fn SendLinkPresentationAccept(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	Handle:u32,
+
 	Data:Value,
 ) -> Result<(), String> {
 	let _ = Environment;
 
 	crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostDataChannels$acceptLinkPresentation".to_string(),
-
 		json!([Handle, Data]),
 	)
 	.await
@@ -376,15 +383,14 @@ async fn SendLinkPresentationAccept(
 /// Sends `ExtHostDataChannels$disposeLinkPresentationWatcher`.
 async fn SendLinkPresentationDispose(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	Handle:u32,
 ) -> Result<(), String> {
 	let _ = Environment;
 
 	crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostDataChannels$disposeLinkPresentationWatcher".to_string(),
-
 		json!([Handle]),
 	)
 	.await
@@ -399,21 +405,22 @@ async fn SendLinkPresentationDispose(
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn SendReadProfile(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	ID:&str,
+
 	Target:Value,
 ) -> Result<Value, String> {
 	if ID.is_empty() {
-		return Err("profileContent.readProfile requires a non-empty handler id"
-			.to_string());
+		return Err(
+			"profileContent.readProfile requires a non-empty handler id"
+				.to_string(),
+		);
 	}
 
 	let Result = crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostProfileContentHandlers$readProfile".to_string(),
-
 		json!([ID, Target]),
-
 		5000,
 	)
 	.await
@@ -438,22 +445,24 @@ pub async fn SendReadProfile(
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn SendSaveProfile(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	ID:&str,
+
 	Name:&str,
+
 	Content:&str,
 ) -> Result<Value, String> {
 	if ID.is_empty() {
-		return Err("profileContent.saveProfile requires a non-empty handler id"
-			.to_string());
+		return Err(
+			"profileContent.saveProfile requires a non-empty handler id"
+				.to_string(),
+		);
 	}
 
 	let Result = crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostProfileContentHandlers$saveProfile".to_string(),
-
 		json!([ID, Name, Content]),
-
 		5000,
 	)
 	.await
@@ -481,18 +490,16 @@ pub async fn SendSaveProfile(
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn SendSupportsAutomaticNewSymbolNamesTriggerKind(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	Handle:u32,
 ) -> Result<Value, String> {
 	let _ = Environment;
 
 	crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind"
 			.to_string(),
-
 		json!([Handle]),
-
 		5000,
 	)
 	.await
@@ -507,6 +514,7 @@ pub async fn SendSupportsAutomaticNewSymbolNamesTriggerKind(
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn SendSetWordDefinitions(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	Definitions:Value,
 ) -> Result<(), String> {
 	Environment
@@ -519,9 +527,7 @@ pub async fn SendSetWordDefinitions(
 
 	crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostLanguageFeatures$setWordDefinitions".to_string(),
-
 		json!([Definitions]),
 	)
 	.await
@@ -536,6 +542,7 @@ pub async fn SendSetWordDefinitions(
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn SendInlineCompletionsUnificationState(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
 	State:Value,
 ) -> Result<(), String> {
 	Environment
@@ -548,10 +555,8 @@ pub async fn SendInlineCompletionsUnificationState(
 
 	crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState"
 			.to_string(),
-
 		json!([State]),
 	)
 	.await
@@ -568,16 +573,18 @@ fn KeyText(Value:&Value) -> String {
 
 		Value::Bool(Flag) => Flag.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("fsPath"))
-			.or_else(|| Object.get("id"))
-			.or_else(|| Object.get("handle"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("fsPath"))
+				.or_else(|| Object.get("id"))
+				.or_else(|| Object.get("handle"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -590,7 +597,9 @@ fn URIText(Value:&Value) -> String {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
-			if let Some(External) = Object.get("external").and_then(Value::as_str) {
+			if let Some(External) =
+				Object.get("external").and_then(Value::as_str)
+			{
 				return External.to_string();
 			}
 
@@ -600,15 +609,11 @@ fn URIText(Value:&Value) -> String {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let Path = Object
-					.get("path")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Path =
+					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-				let Query = Object
-					.get("query")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Query =
+					Object.get("query").and_then(Value::as_str).unwrap_or("");
 
 				let Fragment = Object
 					.get("fragment")
@@ -655,23 +660,17 @@ fn URIAt(Parameters:&Value, Index:usize) -> String {
 }
 
 /// Reads a custom-editor relay argument by array position or named key.
-fn CustomEditorParameterAt(
-	Parameters:&Value,
-
-	Index:usize,
-
-	Key:&str,
-) -> Value {
+fn CustomEditorParameterAt(Parameters:&Value, Index:usize, Key:&str) -> Value {
 	let Source = match Parameters {
-		Value::Object(Object) => Object
-			.get("args")
-			.filter(|Value| Value.is_array())
-			.or_else(|| {
-				Object
-					.get("parameters")
-					.filter(|Value| Value.is_array())
-			})
-			.unwrap_or(Parameters),
+		Value::Object(Object) => {
+			Object
+				.get("args")
+				.filter(|Value| Value.is_array())
+				.or_else(|| {
+					Object.get("parameters").filter(|Value| Value.is_array())
+				})
+				.unwrap_or(Parameters)
+		},
 
 		_ => Parameters,
 	};
@@ -690,10 +689,12 @@ fn CustomEditorParameterAt(
 /// Reads a custom-editor relay argument as an integer.
 fn CustomEditorIntAt(Parameters:&Value, Index:usize, Key:&str) -> i64 {
 	match CustomEditorParameterAt(Parameters, Index, Key) {
-		Value::Number(Number) => Number
-			.as_i64()
-			.or_else(|| Number.as_f64().map(|Value| Value as i64))
-			.unwrap_or(0),
+		Value::Number(Number) => {
+			Number
+				.as_i64()
+				.or_else(|| Number.as_f64().map(|Value| Value as i64))
+				.unwrap_or(0)
+		},
 
 		Value::String(Text) => Text.parse::<i64>().unwrap_or(0),
 
@@ -752,18 +753,20 @@ fn UriOpenerSchemesOf(Value_:&Value) -> Vec<String> {
 			}
 		},
 
-		Value::Object(Object) => match Object.get("schemes") {
-			Some(Value::String(Text)) => Push(Text),
+		Value::Object(Object) => {
+			match Object.get("schemes") {
+				Some(Value::String(Text)) => Push(Text),
 
-			Some(Value::Array(Items)) => {
-				for Item in Items {
-					if let Some(Text) = Item.as_str() {
-						Push(Text);
+				Some(Value::Array(Items)) => {
+					for Item in Items {
+						if let Some(Text) = Item.as_str() {
+							Push(Text);
+						}
 					}
-				}
-			},
+				},
 
-			_ => {},
+				_ => {},
+			}
 		},
 
 		_ => {},
@@ -777,12 +780,14 @@ fn UriOpenerExtensionIDOf(Value_:&Value) -> String {
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 
-		Value::Object(Object) => Object
-			.get("value")
-			.or_else(|| Object.get("id"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("value")
+				.or_else(|| Object.get("id"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -790,15 +795,12 @@ fn UriOpenerExtensionIDOf(Value_:&Value) -> String {
 
 /// Reads an optional numeric priority from an opener `options` object.
 fn UriOpenerPriorityOf(Options:&Value) -> Option<i64> {
-	Options
-		.get("priority")
-		.and_then(Value::as_i64)
-		.or_else(|| {
-			Options
-				.get("priority")
-				.and_then(Value::as_f64)
-				.map(|Number| Number as i64)
-		})
+	Options.get("priority").and_then(Value::as_i64).or_else(|| {
+		Options
+			.get("priority")
+			.and_then(Value::as_f64)
+			.map(|Number| Number as i64)
+	})
 }
 
 /// Mirrors one opener registration into the legacy scheme-keyed
@@ -816,12 +818,12 @@ fn MirrorExternalURIOpener(
 ) {
 	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration;
 
-	let Openers = &RunTime.Environment.ApplicationState.Feature.ExternalURIOpeners;
+	let Openers =
+		&RunTime.Environment.ApplicationState.Feature.ExternalURIOpeners;
 
 	for Scheme in Schemes {
 		let _ = Openers.insert(
 			Scheme.to_string(),
-
 			ExternalURIOpenerRegistration {
 				Scheme:Scheme.to_string(),
 
@@ -839,6 +841,7 @@ fn SystemIdleSeconds() -> u64 {
 	#[repr(C)]
 	struct LastInputInfo {
 		Size:u32,
+
 		TickCount:u32,
 	}
 
@@ -854,6 +857,7 @@ fn SystemIdleSeconds() -> u64 {
 
 	let mut Info = LastInputInfo {
 		Size:std::mem::size_of::<LastInputInfo>() as u32,
+
 		TickCount:0,
 	};
 
@@ -871,9 +875,7 @@ fn SystemIdleSeconds() -> u64 {
 
 /// Non-Windows fallback: no idle probe, report zero idle seconds.
 #[cfg(not(target_os = "windows"))]
-fn SystemIdleSeconds() -> u64 {
-	0
-}
+fn SystemIdleSeconds() -> u64 { 0 }
 
 /// Whether the host is running on battery power.
 #[cfg(target_os = "windows")]
@@ -881,10 +883,15 @@ fn IsOnBatteryPower() -> bool {
 	#[repr(C)]
 	struct SystemPowerStatus {
 		ACLineStatus:u8,
+
 		BatteryFlag:u8,
+
 		BatteryLifePercent:u8,
+
 		SystemStatusFlag:u8,
+
 		BatteryLifeTime:u32,
+
 		BatteryFullLifeTime:u32,
 	}
 
@@ -895,24 +902,27 @@ fn IsOnBatteryPower() -> bool {
 
 	let mut Status = SystemPowerStatus {
 		ACLineStatus:255,
+
 		BatteryFlag:0,
+
 		BatteryLifePercent:255,
+
 		SystemStatusFlag:0,
+
 		BatteryLifeTime:0xFFFF_FFFF,
+
 		BatteryFullLifeTime:0xFFFF_FFFF,
 	};
 
 	// SAFETY: `Status` is a valid, correctly sized `SYSTEM_POWER_STATUS`.
-	let Ok = unsafe { GetSystemPowerStatus(&mut Status) };
+	let Success = unsafe { GetSystemPowerStatus(&mut Status) };
 
-	Ok != 0 && Status.ACLineStatus == 0
+	Success != 0 && Status.ACLineStatus == 0
 }
 
 /// Non-Windows fallback: no battery probe, report mains power.
 #[cfg(not(target_os = "windows"))]
-fn IsOnBatteryPower() -> bool {
-	false
-}
+fn IsOnBatteryPower() -> bool { false }
 
 /// Maps the hottest readable sensor temperature to a VS Code thermal state.
 fn CurrentThermalState() -> &'static str {
@@ -954,7 +964,9 @@ fn IsScreenLocked() -> bool {
 	unsafe extern "system" {
 		fn OpenInputDesktop(
 			Flags:u32,
+
 			Inherit:i32,
+
 			DesiredAccess:u32,
 		) -> *mut std::ffi::c_void;
 
@@ -980,9 +992,7 @@ fn IsScreenLocked() -> bool {
 
 /// Non-Windows fallback: no lock-screen probe, report unlocked.
 #[cfg(not(target_os = "windows"))]
-fn IsScreenLocked() -> bool {
-	false
-}
+fn IsScreenLocked() -> bool { false }
 
 /// Last observed power state used to detect changes for the ext-host events.
 #[derive(Clone)]
@@ -1017,7 +1027,9 @@ mod power_notify {
 
 	unsafe extern "system" fn Callback(
 		_Context:*mut c_void,
+
 		Type:u32,
+
 		_Setting:*mut c_void,
 	) -> u32 {
 		match Type {
@@ -1038,7 +1050,7 @@ mod power_notify {
 
 	#[repr(C)]
 	struct SubscribeParameters {
-		Callback:Option<
+		Callback: Option<
 			unsafe extern "system" fn(*mut c_void, u32, *mut c_void) -> u32,
 		>,
 
@@ -1049,7 +1061,9 @@ mod power_notify {
 	unsafe extern "system" {
 		fn PowerRegisterSuspendResumeNotification(
 			Flags:u32,
+
 			Recipient:*mut c_void,
+
 			RegistrationHandle:*mut *mut c_void,
 		) -> u32;
 	}
@@ -1072,9 +1086,7 @@ mod power_notify {
 			let _ = unsafe {
 				PowerRegisterSuspendResumeNotification(
 					2,
-
 					Parameters as *mut SubscribeParameters as *mut c_void,
-
 					&mut Handle,
 				)
 			};
@@ -1085,7 +1097,6 @@ mod power_notify {
 	pub fn Take() -> (bool, bool) {
 		(
 			PendingSuspend.swap(false, Ordering::SeqCst),
-
 			PendingResume.swap(false, Ordering::SeqCst),
 		)
 	}
@@ -1096,9 +1107,7 @@ mod power_notify {
 mod power_notify {
 	pub fn Register() {}
 
-	pub fn Take() -> (bool, bool) {
-		(false, false)
-	}
+	pub fn Take() -> (bool, bool) { (false, false) }
 }
 
 /// Probes the current power state and emits a notification for each changed
@@ -1152,9 +1161,7 @@ async fn PublishPowerSnapshot(
 	if BatteryChanged {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostPower$onDidChangeOnBatteryPower".to_string(),
-
 			json!([Current.Battery]),
 		)
 		.await;
@@ -1163,9 +1170,7 @@ async fn PublishPowerSnapshot(
 	if ThermalChanged {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostPower$onDidChangeThermalState".to_string(),
-
 			json!([Current.Thermal]),
 		)
 		.await;
@@ -1175,18 +1180,14 @@ async fn PublishPowerSnapshot(
 		if Current.Locked {
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidLockScreen".to_string(),
-
 				json!([]),
 			)
 			.await;
 		} else {
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidUnlockScreen".to_string(),
-
 				json!([]),
 			)
 			.await;
@@ -1210,8 +1211,7 @@ async fn MonitorPowerEvents(
 
 	let mut LastMono = std::time::Instant::now();
 
-	let mut Interval =
-		tokio::time::interval(std::time::Duration::from_secs(5));
+	let mut Interval = tokio::time::interval(std::time::Duration::from_secs(5));
 
 	// Skip missed ticks after a host sleep instead of firing them in a burst;
 	// the wall-clock gap above already reports suspend/resume once.
@@ -1226,7 +1226,7 @@ async fn MonitorPowerEvents(
 
 		let WallGap = Now.duration_since(LastWall).unwrap_or_default();
 
-		let MonoGap = MonoNow.duration_since(LastMono).unwrap_or_default();
+		let MonoGap = MonoNow.duration_since(LastMono);
 
 		LastWall = Now;
 
@@ -1247,9 +1247,7 @@ async fn MonitorPowerEvents(
 		if Suspend {
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidSuspend".to_string(),
-
 				json!([]),
 			)
 			.await;
@@ -1258,9 +1256,7 @@ async fn MonitorPowerEvents(
 		if Resume {
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidResume".to_string(),
-
 				json!([]),
 			)
 			.await;
@@ -1303,9 +1299,7 @@ pub fn StartPowerMonitor(
 pub async fn NotifyWillShutdown() {
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostPower$onWillShutdown".to_string(),
-
 		json!([]),
 	)
 	.await;
@@ -1318,9 +1312,7 @@ pub async fn NotifyWillShutdown() {
 pub async fn NotifySpeedLimit(Limit:f64) {
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostPower$onDidChangeSpeedLimit".to_string(),
-
 		json!([Limit]),
 	)
 	.await;
@@ -1464,9 +1456,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"getSystemIdleState" => {
 			effect!(_run_time, {
-				let Threshold = ValueAt(&Parameters, 0)
-					.as_u64()
-					.unwrap_or(60);
+				let Threshold = ValueAt(&Parameters, 0).as_u64().unwrap_or(60);
 
 				let Idle = SystemIdleSeconds();
 
@@ -1481,7 +1471,12 @@ pub fn CreateEffect<R:Runtime>(
 				);
 
 				PublishPowerSnapshot(
-					&_run_time.Environment.ApplicationState.Feature.MainThread.Services,
+					&_run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Services,
 				)
 				.await;
 
@@ -1496,7 +1491,12 @@ pub fn CreateEffect<R:Runtime>(
 				);
 
 				PublishPowerSnapshot(
-					&_run_time.Environment.ApplicationState.Feature.MainThread.Services,
+					&_run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Services,
 				)
 				.await;
 
@@ -1506,7 +1506,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"startPowerSaveBlocker" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let BlockerType = ValueAt(&Parameters, 0);
 
@@ -1527,7 +1532,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"stopPowerSaveBlocker" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -1537,7 +1547,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"isPowerSaveBlockerStarted" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				Ok(json!(!State.PowerSaveBlockers.IsEmpty()))
 			})
@@ -1546,7 +1561,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Tunnels ----
 		"getTunnels" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				Ok(Value::Array(State.Tunnels.Values()))
 			})
@@ -1554,7 +1574,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"hasTunnelProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Active = State
 					.TunnelProvider
@@ -1568,22 +1593,25 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setTunnelProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Features = ValueAt(&Parameters, 0);
 
 				let Active = ValueAt(&Parameters, 1).as_bool().unwrap_or(false);
 
-				State.TunnelProvider.Insert(
-					"active".to_string(),
-					json!(Active),
-				);
+				State
+					.TunnelProvider
+					.Insert("active".to_string(), json!(Active));
 
 				if Active {
-					State.TunnelProvider.Insert(
-						"features".to_string(),
-						Features,
-					);
+					State
+						.TunnelProvider
+						.Insert("features".to_string(), Features);
 
 					if let Err(Error) =
 						crate::Vine::Client::SendNotification::Fn(
@@ -1611,12 +1639,16 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setRemoteTunnelService" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
-				State.TunnelProvider.Insert(
-					"remote".to_string(),
-					ValueAt(&Parameters, 0),
-				);
+				State
+					.TunnelProvider
+					.Insert("remote".to_string(), ValueAt(&Parameters, 0));
 
 				if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
@@ -1639,7 +1671,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"openTunnel" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Forward = ValueAt(&Parameters, 0);
 
@@ -1655,17 +1692,15 @@ pub fn CreateEffect<R:Runtime>(
 					.and_then(Value::as_str)
 					.unwrap_or("localhost");
 
-				let Port = Remote
-					.get("port")
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let Port =
+					Remote.get("port").and_then(Value::as_u64).unwrap_or(0);
 
 				let Key = format!("{}:{}", Host, Port);
 
-				let Local = Forward
-					.get("localAddress")
-					.cloned()
-					.unwrap_or_else(|| json!({ "host": "127.0.0.1", "port": Port }));
+				let Local =
+					Forward.get("localAddress").cloned().unwrap_or_else(
+						|| json!({ "host": "127.0.0.1", "port": Port }),
+					);
 
 				let Tunnel = json!({
 					"displayName": DisplayName,
@@ -1703,19 +1738,20 @@ pub fn CreateEffect<R:Runtime>(
 
 		"closeTunnel" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Remote = ValueAt(&Parameters, 0);
 
-				let Host = Remote
-					.get("host")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Host =
+					Remote.get("host").and_then(Value::as_str).unwrap_or("");
 
-				let Port = Remote
-					.get("port")
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
+				let Port =
+					Remote.get("port").and_then(Value::as_u64).unwrap_or(0);
 
 				let Key = format!("{}:{}", Host, Port);
 
@@ -1761,9 +1797,16 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setCandidateFilter" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
-				State.CandidateFilter.Insert("enabled".to_string(), json!(true));
+				State
+					.CandidateFilter
+					.Insert("enabled".to_string(), json!(true));
 
 				Ok(json!(null))
 			})
@@ -1771,12 +1814,16 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setCandidatePortSource" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
-				State.CandidatePortSource.Insert(
-					"source".to_string(),
-					ValueAt(&Parameters, 0),
-				);
+				State
+					.CandidatePortSource
+					.Insert("source".to_string(), ValueAt(&Parameters, 0));
 
 				Ok(json!(null))
 			})
@@ -1784,7 +1831,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerPortsAttributesProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Selector = ValueAt(&Parameters, 0);
 
@@ -1807,11 +1859,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterPortsAttributesProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
-				State
-					.PortsAttributesProviders
-					.Remove(&KeyAt(&Parameters, 0));
+				State.PortsAttributesProviders.Remove(&KeyAt(&Parameters, 0));
 
 				Ok(json!(null))
 			})
@@ -1819,7 +1874,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onFoundNewCandidates" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Candidates = ValueAt(&Parameters, 0);
 
@@ -1851,10 +1911,9 @@ pub fn CreateEffect<R:Runtime>(
 					Candidates
 				};
 
-				State.CandidatePortSource.Insert(
-					"candidates".to_string(),
-					Filtered,
-				);
+				State
+					.CandidatePortSource
+					.Insert("candidates".to_string(), Filtered);
 
 				Ok(json!(null))
 			})
@@ -1863,7 +1922,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- MCP ----
 		"upsertMcpCollection" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Collection = ValueAt(&Parameters, 0);
 
@@ -1891,10 +1955,9 @@ pub fn CreateEffect<R:Runtime>(
 							if !ServerID.is_empty() {
 								NewServerIDs.push(ServerID.clone());
 
-								State.McpServers.Insert(
-									ServerID,
-									Server.clone(),
-								);
+								State
+									.McpServers
+									.Insert(ServerID, Server.clone());
 							}
 						}
 					}
@@ -1907,9 +1970,8 @@ pub fn CreateEffect<R:Runtime>(
 							Previous.get("servers").and_then(Value::as_array)
 						{
 							for Server in Array {
-								let Some(OldID) = Server
-									.get("id")
-									.and_then(Value::as_str)
+								let Some(OldID) =
+									Server.get("id").and_then(Value::as_str)
 								else {
 									continue;
 								};
@@ -1959,11 +2021,18 @@ pub fn CreateEffect<R:Runtime>(
 
 		"deleteMcpCollection" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let CollectionID = KeyAt(&Parameters, 0);
 
-				if let Some(Collection) = State.McpCollections.Remove(&CollectionID) {
+				if let Some(Collection) =
+					State.McpCollections.Remove(&CollectionID)
+				{
 					if let Some(Array) =
 						Collection.get("servers").and_then(Value::as_array)
 					{
@@ -2001,7 +2070,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"logMcpAuthSetup" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.McpLogs.Append(
 					"auth".to_string(),
@@ -2017,7 +2091,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"checkMcpServerAllowed" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ServerID = KeyAt(&Parameters, 0);
 
@@ -2039,7 +2118,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"getTokenForProviderId" | "getTokenFromServerMetadata" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ServerID = KeyAt(&Parameters, 0);
 
@@ -2060,7 +2144,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangeState" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ServerID = KeyAt(&Parameters, 0);
 
@@ -2081,7 +2170,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidPublishLog" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ServerID = KeyAt(&Parameters, 0);
 
@@ -2102,7 +2196,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidReceiveMessage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ServerID = KeyAt(&Parameters, 0);
 
@@ -2114,10 +2213,16 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// ---- Speech providers (shared `registerProvider` / `unregisterProvider`) ----
+		// ---- Speech providers (shared `registerProvider` /
+		// `unregisterProvider`) ----
 		"registerProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2132,6 +2237,7 @@ pub fn CreateEffect<R:Runtime>(
 					if IsSpeech {
 						State.SpeechProviders.Insert(
 							Handle.clone(),
+
 							json!({
 								"displayName": Metadata.get("displayName").cloned().unwrap_or(Value::Null),
 								"extension": Metadata.get("extension").cloned().unwrap_or(Value::Null),
@@ -2159,7 +2265,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerVoiceLiveSessionProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2188,7 +2299,12 @@ pub fn CreateEffect<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Session = KeyAt(&Parameters, 0);
 
@@ -2218,7 +2334,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Timeline ----
 		"registerTimelineProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Provider = ValueAt(&Parameters, 0);
 
@@ -2238,7 +2359,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerWorkspaceTimelineProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Provider = ValueAt(&Parameters, 0);
 
@@ -2258,7 +2384,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterTimelineProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -2272,7 +2403,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterWorkspaceTimelineProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -2286,7 +2422,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"emitTimelineChangeEvent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -2306,7 +2447,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"emitWorkspaceTimelineChangeEvent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -2359,11 +2505,9 @@ pub fn CreateEffect<R:Runtime>(
 					.join(format!("bundle.l10n.{}.json", Language));
 
 				if BundlePath.exists() {
-					Ok(json!(
-						crate::IPC::URIComponents::FromFilePath::URL(
-							&BundlePath
-						)
-					))
+					Ok(json!(crate::IPC::URIComponents::FromFilePath::URL(
+						&BundlePath
+					)))
 				} else {
 					Ok(Value::Null)
 				}
@@ -2401,7 +2545,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Logging ----
 		"createLogger" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let File = KeyAt(&Parameters, 0);
 
@@ -2422,7 +2571,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerLogger" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Resource = KeyAt(&Parameters, 0);
 
@@ -2443,7 +2597,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"deregisterLogger" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Resource = KeyAt(&Parameters, 0);
 
@@ -2457,7 +2616,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"log" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let File = KeyAt(&Parameters, 0);
 
@@ -2490,7 +2654,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"flush" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let File = KeyAt(&Parameters, 0);
 
@@ -2504,7 +2673,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setVisibility" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Resource = KeyAt(&Parameters, 0);
 
@@ -2530,7 +2704,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"logExtensionHostMessage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Message = ValueAt(&Parameters, 0);
 
@@ -2539,7 +2718,11 @@ pub fn CreateEffect<R:Runtime>(
 					json!({ "at": NowMillis(), "message": Message }),
 				);
 
-				dev_log!("cocoon", "[MainThread] logExtensionHostMessage: {}", Message);
+				dev_log!(
+					"cocoon",
+					"[MainThread] logExtensionHostMessage: {}",
+					Message
+				);
 
 				Ok(json!(null))
 			})
@@ -2547,7 +2730,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"publicLog" | "publicLog2" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let EventName = KeyAt(&Parameters, 0);
 
@@ -2583,7 +2771,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onUnexpectedError" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Error = ValueAt(&Parameters, 0);
 
@@ -2592,7 +2785,11 @@ pub fn CreateEffect<R:Runtime>(
 					json!({ "at": NowMillis(), "error": Error }),
 				);
 
-				dev_log!("cocoon", "error: [MainThread] onUnexpectedError: {}", Error);
+				dev_log!(
+					"cocoon",
+					"error: [MainThread] onUnexpectedError: {}",
+					Error
+				);
 
 				Ok(json!(null))
 			})
@@ -2601,7 +2798,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Managed sockets ----
 		"registerSocketFactory" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -2618,7 +2820,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterSocketFactory" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.ManagedSocketFactories.Remove(&KeyAt(&Parameters, 0));
 
@@ -2632,7 +2839,12 @@ pub fn CreateEffect<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -2662,7 +2874,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Comments ----
 		"registerCommentController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2697,7 +2914,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterCommentController" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2736,7 +2958,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"createCommentThread" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ControllerHandle = KeyAt(&Parameters, 0);
 
@@ -2745,9 +2972,7 @@ pub fn CreateEffect<R:Runtime>(
 				let IsTemplate = match ValueAt(&Parameters, 7) {
 					Value::Bool(Flag) => Flag,
 
-					Value::Number(Number) => {
-						Number.as_u64().unwrap_or(0) != 0
-					},
+					Value::Number(Number) => Number.as_u64().unwrap_or(0) != 0,
 
 					Value::String(Text) => Text == "true" || Text == "1",
 
@@ -2780,15 +3005,20 @@ pub fn CreateEffect<R:Runtime>(
 						if let Err(Error) =
 							crate::Environment::CommentsProvider::SendCreateCommentThreadTemplate(
 								&run_time.Environment,
+
 								Controller,
+
 								ValueAt(&Parameters, 3),
+
 								ValueAt(&Parameters, 4),
+
 								ValueAt(&Parameters, 8),
 							)
 							.await
 						{
 							dev_log!(
 								"cocoon",
+
 								"warn: [MainThreadServices] \
 								 createCommentThreadTemplate failed: {}",
 								Error
@@ -2813,7 +3043,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateCommentThread" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ControllerHandle = KeyAt(&Parameters, 0);
 
@@ -2826,13 +3061,14 @@ pub fn CreateEffect<R:Runtime>(
 				let WasTemplate = State
 					.CommentThreads
 					.Get(&Key)
-					.and_then(|Thread| Thread.get("isTemplate"))
-					.and_then(Value::as_bool)
+					.and_then(|Thread| {
+						Thread.get("isTemplate").and_then(Value::as_bool)
+					})
 					.unwrap_or(false);
 
 				if State.CommentThreads.Contains(&Key) {
 					State.CommentThreads.UpdateEntry(&Key, |Thread| {
-						Thread.insert("changes".to_string(), Changes);
+						Thread.insert("changes".to_string(), Changes.clone());
 
 						Thread.insert(
 							"updatedAt".to_string(),
@@ -2852,14 +3088,18 @@ pub fn CreateEffect<R:Runtime>(
 							if let Err(Error) =
 								crate::Environment::CommentsProvider::SendUpdateCommentThreadTemplate(
 									&run_time.Environment,
+
 									Controller,
+
 									Thread,
+
 									Range,
 								)
 								.await
 							{
 								dev_log!(
 									"cocoon",
+
 									"warn: [MainThreadServices] \
 									 updateCommentThreadTemplate failed: {}",
 									Error
@@ -2874,7 +3114,12 @@ pub fn CreateEffect<R:Runtime>(
 				// `ExtHostComments.$updateCommentThread` callback), so
 				// collapse/state/label/contextValue/visibility changes reach
 				// the extension's comment thread, not only template ranges.
-				if Changes.is_object() && !Changes.as_object().map(|Object| Object.is_empty()).unwrap_or(true) {
+				if Changes.is_object()
+					&& !Changes
+						.as_object()
+						.map(|Object| Object.is_empty())
+						.unwrap_or(true)
+				{
 					if let (Ok(Controller), Ok(Thread)) = (
 						ControllerHandle.parse::<u32>(),
 						ThreadHandle.parse::<u32>(),
@@ -2882,14 +3127,18 @@ pub fn CreateEffect<R:Runtime>(
 						if let Err(Error) =
 							crate::Environment::CommentsProvider::SendUpdateCommentThread(
 								&run_time.Environment,
+
 								Controller,
+
 								Thread,
+
 								Changes.clone(),
 							)
 							.await
 						{
 							dev_log!(
 								"cocoon",
+
 								"warn: [MainThreadServices] updateCommentThread \
 								 callback failed: {}",
 								Error
@@ -2912,7 +3161,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"deleteCommentThread" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ControllerHandle = KeyAt(&Parameters, 0);
 
@@ -2929,13 +3183,16 @@ pub fn CreateEffect<R:Runtime>(
 					if let Err(Error) =
 						crate::Environment::CommentsProvider::SendDeleteCommentThread(
 							&run_time.Environment,
+
 							Controller,
+
 							Thread,
 						)
 						.await
 					{
 						dev_log!(
 							"cocoon",
+
 							"warn: [MainThreadServices] deleteCommentThread \
 							 callback failed: {}",
 							Error
@@ -2959,7 +3216,12 @@ pub fn CreateEffect<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ControllerHandle = KeyAt(&Parameters, 0);
 
@@ -2996,13 +3258,16 @@ pub fn CreateEffect<R:Runtime>(
 						if let Err(Error) =
 							crate::Environment::CommentsProvider::SendSetActiveComment(
 								&run_time.Environment,
+
 								Controller,
+
 								Info,
 							)
 							.await
 						{
 							dev_log!(
 								"cocoon",
+
 								"warn: [MainThreadServices] setActiveComment \
 								 callback failed: {}",
 								Error
@@ -3025,7 +3290,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateCommentControllerFeatures" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3050,7 +3320,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateCommentingRanges" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3086,7 +3361,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"createCommentThreadsView" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3114,7 +3394,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"disposeCommentThreadsView" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.CommentThreadsViews.Remove(&KeyAt(&Parameters, 0));
 
@@ -3132,7 +3417,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"runCommentThreadAction" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3164,7 +3454,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Link presentation ----
 		"registerLinkPresentationProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3186,7 +3481,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterLinkPresentationProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3237,7 +3537,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"createLinkPresentationWatcher" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3360,11 +3665,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		"disposeLinkPresentationWatcher" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
-				State
-					.LinkPresentationWatchers
-					.Remove(&KeyAt(&Parameters, 0));
+				State.LinkPresentationWatchers.Remove(&KeyAt(&Parameters, 0));
 
 				if let Ok(Handle) = KeyAt(&Parameters, 0).parse::<u32>() {
 					if let Err(Error) = SendLinkPresentationDispose(
@@ -3388,16 +3696,24 @@ pub fn CreateEffect<R:Runtime>(
 
 		"acceptLinkPresentationProviderData" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
-				State.LinkPresentationWatchers.UpdateEntry(&Handle, |Watcher| {
-					Watcher.insert(
-						"presentation".to_string(),
-						ValueAt(&Parameters, 1),
-					);
-				});
+				State.LinkPresentationWatchers.UpdateEntry(
+					&Handle,
+					|Watcher| {
+						Watcher.insert(
+							"presentation".to_string(),
+							ValueAt(&Parameters, 1),
+						);
+					},
+				);
 
 				if let Ok(Handle) = Handle.parse::<u32>() {
 					if let Err(Error) = SendLinkPresentationAccept(
@@ -3420,10 +3736,16 @@ pub fn CreateEffect<R:Runtime>(
 			})
 		},
 
-		// ---- Profile content, remote agent hosts, share, URI openers, labels, code mappers ----
+		// ---- Profile content, remote agent hosts, share, URI openers, labels,
+		// code mappers ----
 		"registerProfileContentHandler" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -3445,7 +3767,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterProfileContentHandler" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -3459,7 +3786,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerRemoteAgentHost" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3480,7 +3812,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterRemoteAgentHost" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.RemoteAgentHosts.Remove(&KeyAt(&Parameters, 0));
 
@@ -3490,7 +3827,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerShareProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3514,7 +3856,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterShareProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.ShareProviders.Remove(&KeyAt(&Parameters, 0));
 
@@ -3524,7 +3871,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerUriOpener" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -3569,7 +3921,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterUriOpener" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -3588,6 +3945,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					Openers.scan::<String, ()>(
 						..,
+
 						|Scheme, Registration:&ExternalURIOpenerRegistration| {
 							if Registration.OpenerID == ID {
 								StaleSchemes.push(Scheme.to_string());
@@ -3608,7 +3966,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerResourceLabelFormatter" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3629,7 +3992,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterResourceLabelFormatter" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.ResourceLabelFormatters.Remove(&KeyAt(&Parameters, 0));
 
@@ -3639,7 +4007,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerCodeMapperProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3662,15 +4035,19 @@ pub fn CreateEffect<R:Runtime>(
 		// streamed edit progress for a code-mapper request.
 		"handleProgress" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
 				if !RequestID.is_empty() {
-					State.CodeMapperProgress.Append(
-						RequestID,
-						ValueAt(&Parameters, 1),
-					);
+					State
+						.CodeMapperProgress
+						.Append(RequestID, ValueAt(&Parameters, 1));
 				}
 
 				Ok(json!(null))
@@ -3679,7 +4056,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterCodeMapperProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.CodeMapperProviders.Remove(&KeyAt(&Parameters, 0));
 
@@ -3690,11 +4072,17 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Browsers, CDP and network connections ----
 		"openBrowserTab" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let URL = KeyAt(&Parameters, 0);
 
-				let ID = format!("browser-tab-{}", State.NextBrowserTabID.Next());
+				let ID =
+					format!("browser-tab-{}", State.NextBrowserTabID.Next());
 
 				let Tab = json!({
 					"favicon": Value::Null,
@@ -3744,7 +4132,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"closeBrowserTab" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let BrowserID = KeyAt(&Parameters, 0);
 
@@ -3771,7 +4164,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"startCDPSession" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let SessionID = KeyAt(&Parameters, 0);
 
@@ -3793,7 +4191,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"closeCDPSession" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let SessionID = KeyAt(&Parameters, 0);
 
@@ -3820,7 +4223,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"sendCDPMessage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let SessionID = KeyAt(&Parameters, 0);
 
@@ -3842,7 +4250,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"openNetworkConnection" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = format!("network-{}", State.NextConnectionID.Next());
 
@@ -3862,7 +4275,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"closeNetworkConnection" | "endNetworkConnection" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.NetworkConnections.Remove(&KeyAt(&Parameters, 0));
 
@@ -3872,7 +4290,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"writeNetworkConnection" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -3894,7 +4317,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"readNetworkConnection" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
 
@@ -3917,7 +4345,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Extension locks, activation and performance ----
 		"acquireExtensionLock" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let CallID = KeyAt(&Parameters, 0);
 
@@ -3940,7 +4373,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"releaseExtensionLock" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.ExtensionLocks.Remove(&KeyAt(&Parameters, 0));
 
@@ -3950,7 +4388,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"activateExtension" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ExtensionID = KeyAt(&Parameters, 0);
 
@@ -3975,7 +4418,8 @@ pub fn CreateEffect<R:Runtime>(
 							ValueAt(&Parameters, 1),
 						);
 
-						Extension.insert("state".to_string(), json!("activating"));
+						Extension
+							.insert("state".to_string(), json!("activating"));
 
 						Extension.remove("error");
 
@@ -3991,7 +4435,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onWillActivateExtension" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ExtensionID = KeyText(&ValueAt(&Parameters, 0));
 
@@ -4006,7 +4455,8 @@ pub fn CreateEffect<R:Runtime>(
 					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
 						Extension.insert("active".to_string(), json!(false));
 
-						Extension.insert("state".to_string(), json!("activating"));
+						Extension
+							.insert("state".to_string(), json!("activating"));
 
 						Extension.insert(
 							"willActivateAt".to_string(),
@@ -4027,7 +4477,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidActivateExtension" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ExtensionID = KeyText(&ValueAt(&Parameters, 0));
 
@@ -4042,7 +4497,8 @@ pub fn CreateEffect<R:Runtime>(
 					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
 						Extension.insert("active".to_string(), json!(true));
 
-						Extension.insert("state".to_string(), json!("activated"));
+						Extension
+							.insert("state".to_string(), json!("activated"));
 
 						Extension.insert(
 							"activatedAt".to_string(),
@@ -4058,7 +4514,10 @@ pub fn CreateEffect<R:Runtime>(
 							}),
 						);
 
-						Extension.insert("reason".to_string(), ValueAt(&Parameters, 4));
+						Extension.insert(
+							"reason".to_string(),
+							ValueAt(&Parameters, 4),
+						);
 
 						Extension.remove("error");
 
@@ -4074,7 +4533,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onExtensionActivationError" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ExtensionID = KeyText(&ValueAt(&Parameters, 0));
 
@@ -4091,17 +4555,18 @@ pub fn CreateEffect<R:Runtime>(
 
 						Extension.insert("state".to_string(), json!("failed"));
 
-						Extension.insert("error".to_string(), ValueAt(&Parameters, 1));
+						Extension.insert(
+							"error".to_string(),
+							ValueAt(&Parameters, 1),
+						);
 
 						Extension.insert(
 							"missingExtensionDependency".to_string(),
 							ValueAt(&Parameters, 2),
 						);
 
-						Extension.insert(
-							"failedAt".to_string(),
-							json!(NowMillis()),
-						);
+						Extension
+							.insert("failedAt".to_string(), json!(NowMillis()));
 					});
 				}
 
@@ -4111,7 +4576,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onExtensionRuntimeError" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let ExtensionID = KeyText(&ValueAt(&Parameters, 0));
 
@@ -4143,25 +4613,35 @@ pub fn CreateEffect<R:Runtime>(
 
 		"setPerformanceMarks" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
-				State.PerformanceMarks.Insert(
-					"marks".to_string(),
-					ValueAt(&Parameters, 0),
-				);
+				State
+					.PerformanceMarks
+					.Insert("marks".to_string(), ValueAt(&Parameters, 0));
 
 				Ok(json!(null))
 			})
 		},
 
 		// ---- Custom editor / document events ----
-		"onContentChange" | "onDidEdit"
+		"onContentChange"
+		| "onDidEdit"
 		| "onDidChangeCustomEditorOutline"
 		| "onDidChangeCustomTextEditorSelection" => {
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.DocumentEvents.Append(
 					MethodNameOwned.clone(),
@@ -4183,7 +4663,8 @@ pub fn CreateEffect<R:Runtime>(
 				// channels.
 				let ApplicationHandle = &run_time.Environment.ApplicationHandle;
 
-				let Markers = &run_time.Environment.ApplicationState.Feature.Markers;
+				let Markers =
+					&run_time.Environment.ApplicationState.Feature.Markers;
 
 				let Mirror = |Document:Option<
 					crate::Environment::CustomEditorProvider::CustomEditorDocumentState,
@@ -4193,12 +4674,15 @@ pub fn CreateEffect<R:Runtime>(
 							crate::Environment::CustomEditorProvider::CustomDocumentDTOOf(
 								&Document,
 							)
+
 						{
 							Markers.AddOrUpdateCustomDocument(
 								crate::Environment::CustomEditorProvider::CustomEditorDocumentKey(
 									&Document.ViewType,
+
 									&Document.Resource,
 								),
+
 								DTO,
 							);
 						}
@@ -4207,8 +4691,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				match MethodNameOwned.as_str() {
 					"onDidEdit" => {
-						let Resource =
-							URIText(&CustomEditorResourceParameterAt(&Parameters, 0));
+						let Resource = URIText(
+							&CustomEditorResourceParameterAt(&Parameters, 0),
+						);
 
 						let ViewType = KeyText(&CustomEditorParameterAt(
 							&Parameters,
@@ -4216,9 +4701,8 @@ pub fn CreateEffect<R:Runtime>(
 							"viewType",
 						));
 
-						let EditID =
-							CustomEditorIntAt(&Parameters, 2, "editId").max(0)
-								as u32;
+						let EditID = CustomEditorIntAt(&Parameters, 2, "editId")
+							.max(0) as u32;
 
 						let Label = KeyText(&CustomEditorParameterAt(
 							&Parameters,
@@ -4229,17 +4713,22 @@ pub fn CreateEffect<R:Runtime>(
 						if !Resource.is_empty() && !ViewType.is_empty() {
 							Mirror(crate::Environment::CustomEditorProvider::NoteCustomEditorEdit(
 								ApplicationHandle,
+
 								&ViewType,
+
 								&Resource,
+
 								EditID,
+
 								&Label,
 							));
 						}
 					},
 
 					"onContentChange" => {
-						let Resource =
-							URIText(&CustomEditorResourceParameterAt(&Parameters, 0));
+						let Resource = URIText(
+							&CustomEditorResourceParameterAt(&Parameters, 0),
+						);
 
 						let ViewType = KeyText(&CustomEditorParameterAt(
 							&Parameters,
@@ -4250,7 +4739,9 @@ pub fn CreateEffect<R:Runtime>(
 						if !Resource.is_empty() && !ViewType.is_empty() {
 							Mirror(crate::Environment::CustomEditorProvider::NoteCustomEditorContentChange(
 								ApplicationHandle,
+
 								&ViewType,
+
 								&Resource,
 							));
 						}
@@ -4266,11 +4757,8 @@ pub fn CreateEffect<R:Runtime>(
 						let Version =
 							CustomEditorIntAt(&Parameters, 1, "version");
 
-						let Symbols = CustomEditorParameterAt(
-							&Parameters,
-							2,
-							"symbols",
-						);
+						let Symbols =
+							CustomEditorParameterAt(&Parameters, 2, "symbols");
 
 						let Active =
 							CustomEditorIntAt(&Parameters, 3, "active");
@@ -4278,9 +4766,13 @@ pub fn CreateEffect<R:Runtime>(
 						if !Handle.is_empty() {
 							Mirror(crate::Environment::CustomEditorProvider::NoteCustomEditorOutline(
 								ApplicationHandle,
+
 								&Handle,
+
 								Version,
+
 								Symbols,
+
 								Active,
 							));
 						}
@@ -4302,7 +4794,9 @@ pub fn CreateEffect<R:Runtime>(
 						if !Handle.is_empty() {
 							Mirror(crate::Environment::CustomEditorProvider::NoteCustomEditorSelection(
 								ApplicationHandle,
+
 								&Handle,
+
 								Selection,
 							));
 						}
@@ -4322,7 +4816,12 @@ pub fn CreateEffect<R:Runtime>(
 		// its document mirror sees the new version.
 		"onVirtualDocumentChange" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				State.DocumentEvents.Append(
 					"onVirtualDocumentChange".to_string(),
@@ -4333,23 +4832,24 @@ pub fn CreateEffect<R:Runtime>(
 				);
 
 				let (UriValue, ContentValue) = match &Parameters {
-					Value::Array(_) => (
-						ValueAt(&Parameters, 0),
-						ValueAt(&Parameters, 1),
-					),
+					Value::Array(_) => {
+						(ValueAt(&Parameters, 0), ValueAt(&Parameters, 1))
+					},
 
-					Value::Object(Object) => (
-						Object
-							.get("uri")
-							.or_else(|| Object.get("uriComponents"))
-							.cloned()
-							.unwrap_or(Value::Null),
-						Object
-							.get("value")
-							.or_else(|| Object.get("content"))
-							.cloned()
-							.unwrap_or(Value::Null),
-					),
+					Value::Object(Object) => {
+						(
+							Object
+								.get("uri")
+								.or_else(|| Object.get("uriComponents"))
+								.cloned()
+								.unwrap_or(Value::Null),
+							Object
+								.get("value")
+								.or_else(|| Object.get("content"))
+								.cloned()
+								.unwrap_or(Value::Null),
+						)
+					},
 
 					_ => (Value::Null, Value::Null),
 				};
@@ -4398,16 +4898,12 @@ pub fn CreateEffect<R:Runtime>(
 					.Documents
 					.OpenDocuments
 					.update(Uri.as_str(), |_, Document| {
-						let LastLine = Document
-							.Lines
-							.last()
-							.cloned()
-							.unwrap_or_default();
+						let LastLine =
+							Document.Lines.last().cloned().unwrap_or_default();
 
 						let EndLine = Document.Lines.len().max(1);
 
-						let EndColumn =
-							LastLine.encode_utf16().count() + 1;
+						let EndColumn = LastLine.encode_utf16().count() + 1;
 
 						let Version = Document.Version + 1;
 
@@ -4474,7 +4970,8 @@ pub fn CreateEffect<R:Runtime>(
 				if let Some(Range) = FullRange {
 					match crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-						Common::IPC::SkyEvent::Enum::EditorApplyTextEdits.AsStr(),
+						Common::IPC::SkyEvent::Enum::EditorApplyTextEdits
+							.AsStr(),
 						json!({
 							"edits": [{
 								"range": Range,
@@ -4498,12 +4995,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				let SideCar = match crate::Environment::LanguageFeatureProvider::ProviderLookup::GetMatchingProvider(
 					run_time.Environment.as_ref(),
+
 					&Uri,
+
 					ProviderType::Enum::TextDocumentContent,
 				)
 				.await
 				{
 					Ok(Some(Registration))
+
 						if !Registration.SideCarIdentifier.is_empty() =>
 					{
 						Registration.SideCarIdentifier
@@ -4517,6 +5017,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ModelChanged = json!([
 					{ "$mid": 1, "external": URIString },
+
 					{
 						"changes": [],
 						"content": Content,
@@ -4555,7 +5056,12 @@ pub fn CreateEffect<R:Runtime>(
 		// ---- Automation ----
 		"onDidChangeDetails" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -4575,17 +5081,23 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangeIntegration" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				State.AutomationProviders.UpdateEntry(&Handle, |Provider| {
-					Provider.insert("integration".to_string(), ValueAt(&Parameters, 1));
-
 					Provider.insert(
-						"changedAt".to_string(),
-						json!(NowMillis()),
+						"integration".to_string(),
+						ValueAt(&Parameters, 1),
 					);
+
+					Provider
+						.insert("changedAt".to_string(), json!(NowMillis()));
 				});
 
 				Ok(json!(null))
@@ -4594,12 +5106,18 @@ pub fn CreateEffect<R:Runtime>(
 
 		"onDidChangeProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				State.AutomationProviders.UpdateEntry(&Handle, |Provider| {
-					Provider.insert("changedAt".to_string(), json!(NowMillis()));
+					Provider
+						.insert("changedAt".to_string(), json!(NowMillis()));
 				});
 
 				Ok(json!(null))
@@ -4608,13 +5126,19 @@ pub fn CreateEffect<R:Runtime>(
 
 		"runAutomation" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				let Request = ValueAt(&Parameters, 1);
 
-				let RunID = format!("automation-run-{}", State.NextAutomationID.Next());
+				let RunID =
+					format!("automation-run-{}", State.NextAutomationID.Next());
 
 				let mut Run = Request;
 
@@ -4636,7 +5160,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"reconcileAutomationRun" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -4654,20 +5183,26 @@ pub fn CreateEffect<R:Runtime>(
 
 		"writeAutomationState" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
-				let ExpectedRevision = ValueAt(&Parameters, 1)
-					.as_u64()
-					.unwrap_or(0);
+				let ExpectedRevision =
+					ValueAt(&Parameters, 1).as_u64().unwrap_or(0);
 
 				let ValueText = KeyAt(&Parameters, 2);
 
 				let Current = State
 					.AutomationStates
 					.Get(&Handle)
-					.and_then(|Entry| Entry.get("revision").and_then(Value::as_u64))
+					.and_then(|Entry| {
+						Entry.get("revision").and_then(Value::as_u64)
+					})
 					.unwrap_or(0);
 
 				let Revision = if ExpectedRevision == Current {
@@ -4700,7 +5235,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"disableAutomation" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Services;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -4776,12 +5316,14 @@ pub fn CreateEffect<R:Runtime>(
 				let LocationText = match Extension.get("ExtensionLocation") {
 					Some(Value::String(Text)) => Text.clone(),
 
-					Some(Value::Object(Object)) => Object
-						.get("external")
-						.or_else(|| Object.get("path"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Some(Value::Object(Object)) => {
+						Object
+							.get("external")
+							.or_else(|| Object.get("path"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+					},
 
 					_ => String::new(),
 				};
@@ -4833,7 +5375,9 @@ pub fn CreateEffect<R:Runtime>(
 						.unwrap_or_else(|| json!(false)),
 				);
 
-				if let Some(Main) = Extension.get("Main").and_then(Value::as_str) {
+				if let Some(Main) =
+					Extension.get("Main").and_then(Value::as_str)
+				{
 					Description.insert("main".to_string(), json!(Main));
 				}
 
@@ -4859,9 +5403,9 @@ pub fn CreateEffect<R:Runtime>(
 					);
 				}
 
-				if let Some(Contributes) = Extension.get("Contributes").cloned() {
-					Description
-						.insert("contributes".to_string(), Contributes);
+				if let Some(Contributes) = Extension.get("Contributes").cloned()
+				{
+					Description.insert("contributes".to_string(), Contributes);
 				}
 
 				Ok(Value::Object(Description))
@@ -4874,21 +5418,19 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ModifiedURI = URIAt(&Parameters, 1);
 
-				let IgnoreTrimWhitespace = ValueAt(&Parameters, 2)
-					.as_bool()
-					.unwrap_or(false);
+				let IgnoreTrimWhitespace =
+					ValueAt(&Parameters, 2).as_bool().unwrap_or(false);
 
-				let MaxComputationTimeMs = ValueAt(&Parameters, 3)
-					.as_u64()
-					.unwrap_or(5000);
+				let MaxComputationTimeMs =
+					ValueAt(&Parameters, 3).as_u64().unwrap_or(5000);
 
 				// `computeMoves` is accepted but not evaluated: `moves` stays
 				// empty (see the Limits section of the module contract).
-				let _ComputeMoves = ValueAt(&Parameters, 4)
-					.as_bool()
-					.unwrap_or(false);
+				let _ComputeMoves =
+					ValueAt(&Parameters, 4).as_bool().unwrap_or(false);
 
-				let Documents = &run_time.Environment.ApplicationState.Feature.Documents;
+				let Documents =
+					&run_time.Environment.ApplicationState.Feature.Documents;
 
 				let Some(Original) = Documents.Get(&OriginalURI) else {
 					return Ok(Value::Null);
@@ -4906,52 +5448,48 @@ pub fn CreateEffect<R:Runtime>(
 					}
 				};
 
-				let OriginalLines:Vec<String> = Original
-					.Lines
-					.iter()
-					.map(|Line| Normalize(Line))
-					.collect();
+				let OriginalLines:Vec<String> =
+					Original.Lines.iter().map(|Line| Normalize(Line)).collect();
 
-				let ModifiedLines:Vec<String> = Modified
-					.Lines
-					.iter()
-					.map(|Line| Normalize(Line))
-					.collect();
+				let ModifiedLines:Vec<String> =
+					Modified.Lines.iter().map(|Line| Normalize(Line)).collect();
 
 				let Deadline = match MaxComputationTimeMs {
 					// Upstream treats 0 as an unbounded computation time.
 					0 => None,
 
-					Ms => Some(
-						std::time::Instant::now()
-							+ std::time::Duration::from_millis(Ms),
-					),
+					Ms => {
+						Some(
+							std::time::Instant::now()
+								+ std::time::Duration::from_millis(Ms),
+						)
+					},
 				};
 
-				let (Changes, QuitEarly) =
-					match DocumentDiffLcs(
-						&OriginalLines,
-						&ModifiedLines,
-						4_000_000,
-						Deadline,
-					) {
-						Some(Pairs) => (
+				let (Changes, QuitEarly) = match DocumentDiffLcs(
+					&OriginalLines,
+					&ModifiedLines,
+					4_000_000,
+					Deadline,
+				) {
+					Some(Pairs) => {
+						(
 							DocumentDiffChanges(
 								&OriginalLines,
 								&ModifiedLines,
 								&Pairs,
 							),
 							false,
-						),
+						)
+					},
 
-						None => (
-							DocumentDiffCoarse(
-								&OriginalLines,
-								&ModifiedLines,
-							),
+					None => {
+						(
+							DocumentDiffCoarse(&OriginalLines, &ModifiedLines),
 							true,
-						),
-					};
+						)
+					},
+				};
 
 				let Identical = Changes.is_empty();
 
@@ -4974,16 +5512,20 @@ pub fn CreateEffect<R:Runtime>(
 /// hunk with their common prefix/suffix removed.
 fn DocumentDiffChange(
 	OriginalLines:&[String],
+
 	ModifiedLines:&[String],
+
 	OriginalStart:usize,
+
 	OriginalEnd:usize,
+
 	ModifiedStart:usize,
+
 	ModifiedEnd:usize,
 ) -> Value {
 	let mut InnerChanges:Vec<Value> = Vec::new();
 
-	let Paired =
-		(OriginalEnd - OriginalStart).min(ModifiedEnd - ModifiedStart);
+	let Paired = (OriginalEnd - OriginalStart).min(ModifiedEnd - ModifiedStart);
 
 	for Offset in 0..Paired {
 		let OriginalLine = &OriginalLines[OriginalStart + Offset];
@@ -5077,8 +5619,11 @@ fn DocumentDiffChange(
 /// falls back to the coarse prefix/suffix change with `quitEarly: true`.
 fn DocumentDiffLcs(
 	Original:&[String],
+
 	Modified:&[String],
+
 	MaxCells:usize,
+
 	Deadline:Option<std::time::Instant>,
 ) -> Option<Vec<(usize, usize)>> {
 	let Rows = Original.len();
@@ -5109,13 +5654,11 @@ fn DocumentDiffLcs(
 			if Column % 4096 == 0
 				&& Deadline.is_some_and(|Deadline| {
 					std::time::Instant::now() >= Deadline
-				})
-			{
+				}) {
 				return None;
 			}
 
-			Table[Row * Width + Column] = if Original[Row] == Modified[Column]
-			{
+			Table[Row * Width + Column] = if Original[Row] == Modified[Column] {
 				Table[(Row + 1) * Width + Column + 1] + 1
 			} else {
 				Table[(Row + 1) * Width + Column]
@@ -5152,7 +5695,9 @@ fn DocumentDiffLcs(
 /// Turns matched line pairs into one change per hunk between matches.
 fn DocumentDiffChanges(
 	Original:&[String],
+
 	Modified:&[String],
+
 	Pairs:&[(usize, usize)],
 ) -> Vec<Value> {
 	let mut Changes:Vec<Value> = Vec::new();

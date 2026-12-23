@@ -33,8 +33,8 @@
 //!   deserialisation, for callers whose reply carries extension-host wire
 //!   shapes (`$mid` URI components, compressed suggestion arrays). Raw
 //!   completion items use `FeatureMethods::Resolve::CompletionItemsRaw` instead
-//!   so the reply's `x` cache id is recorded and `_providerHandle` is
-//!   annotated for `$resolveCompletionItem`/`$releaseCompletionItems`.
+//!   so the reply's `x` cache id is recorded and `_providerHandle` is annotated
+//!   for `$resolveCompletionItem`/`$releaseCompletionItems`.
 //! - Under `Water_Override`, a row whose `Provider` is `"Relay"` dispatches
 //!   through `crate::Relay::Handle(Surface, Args)` and falls back to
 //!   `Err("Relay:<Surface>")` when no relay route handles the surface.
@@ -49,11 +49,12 @@
 //!   generated rows supply surface metadata and native/override resolution, not
 //!   a synthetic `ProviderRegistrationDTO`.
 
+use std::collections::BTreeSet;
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-use std::collections::BTreeSet;
 use url::Url;
 
 use crate::{

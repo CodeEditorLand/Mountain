@@ -5,19 +5,18 @@
 //! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
-//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
-//!   those, so no live path calls this module. Retained as legacy reference
-//!   until removal; any `sky://` emit in it remains listed in
-//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
-//!   scan.
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
+//!   so no live path calls this module. Retained as legacy reference until
+//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
+//!   `EmittedFrom` because that provenance is a syntactic scan.
 //!
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<ReaddirResponse>, Status>`: opens
 //!   the request URI as a directory and returns each entry's file name as a
 //!   string.
-//! - A URI with a non-`file` scheme is forwarded to the extension-host
-//!   provider through `Bridge::ReadDirectory` and returned as sorted names; an
+//! - A URI with a non-`file` scheme is forwarded to the extension-host provider
+//!   through `Bridge::ReadDirectory` and returned as sorted names; an
 //!   unregistered scheme is refused with `Status::invalid_argument` naming the
 //!   scheme (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` skip entries whose file name is not valid UTF-8 (mechanism: `match
@@ -53,19 +52,21 @@ pub async fn Fn(
 
 	Request:ReaddirRequest,
 ) -> Result<Response<ReaddirResponse>, Status> {
-	let RawUri = Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+	let RawUri =
+		Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
 
 	if let Some(Scheme) = Registry::SchemeOf(RawUri) {
-		let Registration = Bridge::RegistrationFor(&Scheme).map_err(|Message| {
-			Status::invalid_argument(format!("readdir: {}", Message))
-		})?;
+		let Registration =
+			Bridge::RegistrationFor(&Scheme).map_err(|Message| {
+				Status::invalid_argument(format!("readdir: {}", Message))
+			})?;
 
-		let Entries = Bridge::ReadDirectory(
-			&Registration,
-			Registry::Components(RawUri),
-		)
-		.await
-		.map_err(|Message| Status::internal(format!("readdir: {}", Message)))?;
+		let Entries =
+			Bridge::ReadDirectory(&Registration, Registry::Components(RawUri))
+				.await
+				.map_err(|Message| {
+					Status::internal(format!("readdir: {}", Message))
+				})?;
 
 		let mut Names:Vec<String> =
 			Entries.into_iter().map(|(Name, _)| Name).collect();

@@ -6,7 +6,8 @@
 //!   Result<Value, Error_Common::Enum>`: builds the `ISandboxConfiguration`
 //!   payload for Sky (host paths, platform/arch mapping, versions,
 //!   machine/session ids, user env, storage paths, profiles, product
-//!   configuration, `appLanguage` from `GetLanguage`/`locale`, `appUriScheme` from `ProductUrlProtocol`).
+//!   configuration, `appLanguage` from `GetLanguage`/`locale`, `appUriScheme`
+//!   from `ProductUrlProtocol`).
 //! - `ConstructExtensionHostInitializationData(<Environment>) -> Result<Value,
 //!   Error_Common::Enum>`: builds the `IExtensionHostInitData` payload for
 //!   Cocoon (environment URLs, resolved `appLanguage`/`appUriScheme`, enabled
@@ -1170,17 +1171,11 @@ fn SandboxLanguage(State:&ApplicationState) -> String {
 	let Configured = State
 		.Configuration
 		.with_memory(|Memory| {
-			Memory
-				.get("locale")
-				.and_then(Value::as_str)
-				.map(str::to_string)
+			Memory.get("locale").and_then(Value::as_str).map(str::to_string)
 		})
 		.or_else(|| {
 			State.Configuration.with_global(|Global| {
-				Global
-					.get("locale")
-					.and_then(Value::as_str)
-					.map(str::to_string)
+				Global.get("locale").and_then(Value::as_str).map(str::to_string)
 			})
 		});
 
@@ -1201,7 +1196,9 @@ fn SandboxAvailableLanguages(State:&ApplicationState) -> Value {
 	if Language != "en" {
 		Languages.insert(
 			Language.clone(),
-			json!(crate::Environment::LocalizationProvider::LocaleLabel(&Language)),
+			json!(crate::Environment::LocalizationProvider::LocaleLabel(
+				&Language
+			)),
 		);
 	}
 

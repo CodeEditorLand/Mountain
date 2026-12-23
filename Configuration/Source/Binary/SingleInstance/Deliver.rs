@@ -21,16 +21,21 @@
 //!
 //! ## Limits
 //!
-//! - Polls the pending queue every 200 ms while idle and the phase every
-//!   100 ms while work is waiting; the cost is negligible for a desktop app
-//!   and avoids a missed-notification race.
-//! - A route with no `main` webview drains its targets after the phase
-//!   fallback fires and logs emit failures; it does not open a window.
+//! - Polls the pending queue every 200 ms while idle and the phase every 100 ms
+//!   while work is waiting; the cost is negligible for a desktop app and avoids
+//!   a missed-notification race.
+//! - A route with no `main` webview drains its targets after the phase fallback
+//!   fires and logs emit failures; it does not open a window.
 //! - Does not deduplicate targets.
 
-use std::sync::{Arc, OnceLock};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::{
+	sync::{
+		Arc,
+		OnceLock,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
 
 use parking_lot::Mutex;
 use tauri::Manager;
@@ -63,9 +68,7 @@ pub fn Submit(Targets:Vec<Target>) {
 
 /// Requests a show/focus of the primary's `main` window on the next flusher
 /// tick (used by a second launch, even with no arguments).
-pub fn RequestFocus() {
-	FocusPending.store(true, Ordering::SeqCst);
-}
+pub fn RequestFocus() { FocusPending.store(true, Ordering::SeqCst); }
 
 /// Starts the single background flusher. Waits for lifecycle phase `3`
 /// (Restored) before emitting; drains queued targets in batches.
@@ -120,9 +123,7 @@ pub fn Start(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 
 			for Target in Batch {
 				match crate::Binary::DeepLink::Route::Emit(
-					&AppHandle,
-					&AppState,
-					&Target,
+					&AppHandle, &AppState, &Target,
 				) {
 					Ok(()) => {
 						dev_log!(

@@ -116,7 +116,9 @@ pub fn Known(Surface:&str) -> bool { TILES.contains(&Surface) }
 /// The borrowed `file:line` evidence rows for `Surface`.
 #[cfg(feature = "Water_Generated")]
 pub fn Evidence_Of(Surface:&str) -> &'static [&'static str] {
-	if Surface == crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE {
+	if Surface
+		== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::SURFACE
+	{
 		return &crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::EVIDENCE;
 	}
 
@@ -196,11 +198,13 @@ pub fn Evidence_Of(Surface:&str) -> &'static [&'static str] {
 		return &crate::VSCodeAPI::extensions::all::EVIDENCE;
 	}
 
-	if Surface == crate::VSCodeAPI::languages::setLanguageConfiguration::SURFACE {
+	if Surface == crate::VSCodeAPI::languages::setLanguageConfiguration::SURFACE
+	{
 		return &crate::VSCodeAPI::languages::setLanguageConfiguration::EVIDENCE;
 	}
 
-	if Surface == crate::VSCodeAPI::languages::setTextDocumentLanguage::SURFACE {
+	if Surface == crate::VSCodeAPI::languages::setTextDocumentLanguage::SURFACE
+	{
 		return &crate::VSCodeAPI::languages::setTextDocumentLanguage::EVIDENCE;
 	}
 
@@ -454,11 +458,15 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 /// unconditional; the `RPC::Family` branch exists under `Water_Generated`.
 pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	if Surface == crate::VSCodeAPI::authentication::getAccounts::SURFACE {
-		return Some(crate::VSCodeAPI::authentication::getAccounts::Resolve(Args));
+		return Some(crate::VSCodeAPI::authentication::getAccounts::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::authentication::getSession::SURFACE {
-		return Some(crate::VSCodeAPI::authentication::getSession::Resolve(Args));
+		return Some(crate::VSCodeAPI::authentication::getSession::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::commands::executeCommand::SURFACE {
@@ -529,12 +537,20 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 		return Some(crate::VSCodeAPI::extensions::all::Resolve(Args));
 	}
 
-	if Surface == crate::VSCodeAPI::languages::setLanguageConfiguration::SURFACE {
-		return Some(crate::VSCodeAPI::languages::setLanguageConfiguration::Resolve(Args));
+	if Surface == crate::VSCodeAPI::languages::setLanguageConfiguration::SURFACE
+	{
+		return Some(
+			crate::VSCodeAPI::languages::setLanguageConfiguration::Resolve(
+				Args,
+			),
+		);
 	}
 
-	if Surface == crate::VSCodeAPI::languages::setTextDocumentLanguage::SURFACE {
-		return Some(crate::VSCodeAPI::languages::setTextDocumentLanguage::Resolve(Args));
+	if Surface == crate::VSCodeAPI::languages::setTextDocumentLanguage::SURFACE
+	{
+		return Some(
+			crate::VSCodeAPI::languages::setTextDocumentLanguage::Resolve(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::scm::createSourceControl::SURFACE {
@@ -546,7 +562,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::window::createOutputChannel::SURFACE {
-		return Some(crate::VSCodeAPI::window::createOutputChannel::Resolve(Args));
+		return Some(crate::VSCodeAPI::window::createOutputChannel::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::window::createTreeView::SURFACE {
@@ -554,7 +572,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::window::createWebviewPanel::SURFACE {
-		return Some(crate::VSCodeAPI::window::createWebviewPanel::Resolve(Args));
+		return Some(crate::VSCodeAPI::window::createWebviewPanel::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::window::showErrorMessage::SURFACE {
@@ -562,7 +582,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::window::showInformationMessage::SURFACE {
-		return Some(crate::VSCodeAPI::window::showInformationMessage::Resolve(Args));
+		return Some(
+			crate::VSCodeAPI::window::showInformationMessage::Resolve(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::window::showInputBox::SURFACE {
@@ -570,7 +592,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::window::showNotebookDocument::SURFACE {
-		return Some(crate::VSCodeAPI::window::showNotebookDocument::Resolve(Args));
+		return Some(crate::VSCodeAPI::window::showNotebookDocument::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::window::showOpenDialog::SURFACE {
@@ -590,11 +614,15 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::window::showWarningMessage::SURFACE {
-		return Some(crate::VSCodeAPI::window::showWarningMessage::Resolve(Args));
+		return Some(crate::VSCodeAPI::window::showWarningMessage::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::window::showWorkspaceFolderPick::SURFACE {
-		return Some(crate::VSCodeAPI::window::showWorkspaceFolderPick::Resolve(Args));
+		return Some(
+			crate::VSCodeAPI::window::showWorkspaceFolderPick::Resolve(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::window::withProgress::SURFACE {
@@ -610,7 +638,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::getConfiguration::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::getConfiguration::Resolve(Args));
+		return Some(crate::VSCodeAPI::workspace::getConfiguration::Resolve(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::isTrusted::SURFACE {
@@ -622,7 +652,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::openTextDocument::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::openTextDocument::Relay(Args));
+		return Some(crate::VSCodeAPI::workspace::openTextDocument::Relay(
+			Args,
+		));
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::rootPath::SURFACE {
@@ -638,7 +670,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::updateWorkspaceFolders::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::updateWorkspaceFolders::Resolve(Args));
+		return Some(
+			crate::VSCodeAPI::workspace::updateWorkspaceFolders::Resolve(Args),
+		);
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::workspaceFile::SURFACE {
@@ -646,7 +680,9 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	}
 
 	if Surface == crate::VSCodeAPI::workspace::workspaceFolders::SURFACE {
-		return Some(crate::VSCodeAPI::workspace::workspaceFolders::Resolve(Args));
+		return Some(crate::VSCodeAPI::workspace::workspaceFolders::Resolve(
+			Args,
+		));
 	}
 
 	#[cfg(feature = "Water_Generated")]

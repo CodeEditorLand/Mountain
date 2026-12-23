@@ -25,8 +25,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads `MountainSingleInstance` from the process environment only; a
-//!   value set in `.env.Land` is loaded later and does not affect the claim.
+//! - Reads `MountainSingleInstance` from the process environment only; a value
+//!   set in `.env.Land` is loaded later and does not affect the claim.
 //! - A lockfile that stays unreadable after three retries is removed as
 //!   garbage; a concurrent fallback publish is retried before that.
 //! - On exhausted retries the process continues as primary without a guard
@@ -34,9 +34,7 @@
 //! - Loopback TCP is the transport on every OS; Windows named pipes and Unix
 //!   domain sockets are not used.
 
-use std::ffi::OsString;
-use std::net::TcpListener;
-use std::time::Duration;
+use std::{ffi::OsString, net::TcpListener, time::Duration};
 
 use crate::{
 	Binary::{

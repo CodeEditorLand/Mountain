@@ -136,7 +136,9 @@ pub enum InstallError {
 
 	/// The caller required a VSIX CMS/PKCS#7 signature verification, which this
 	/// build cannot perform.
-	#[error("VSIX signature verification is unsupported for '{0}': no CMS/PKCS#7 verifier is available")]
+	#[error(
+		"VSIX signature verification is unsupported for '{0}': no CMS/PKCS#7 verifier is available"
+	)]
 	SignatureUnsupported(String),
 }
 
@@ -162,11 +164,11 @@ fn Sibling_Name(Base:&str, Kind:&str) -> String {
 /// or overlong manifest field. Publisher, name and version become one
 /// directory name under the install root, so a value carrying `/`, `\`, `..`
 /// or a Windows-reserved character must never reach `Path::join`.
-fn Validate_Field(
-	Field:&'static str,
-	Value:&str,
-) -> Result<(), InstallError> {
-	if Value.is_empty() || Value.trim() != Value || Value == "." || Value == ".."
+fn Validate_Field(Field:&'static str, Value:&str) -> Result<(), InstallError> {
+	if Value.is_empty()
+		|| Value.trim() != Value
+		|| Value == "."
+		|| Value == ".."
 	{
 		return Err(InstallError::ManifestFieldInvalid(Field));
 	}
@@ -231,10 +233,12 @@ pub fn InstallVSIX_WithPlatform(
 		.or_else(|| Platform_From_VSIX_Name(VSIXPath));
 
 	let Base = match &Platform {
-		Some(Platform) => format!(
-			"{}.{}-{}-{}",
-			Facts.Publisher, Facts.Name, Facts.Version, Platform
-		),
+		Some(Platform) => {
+			format!(
+				"{}.{}-{}-{}",
+				Facts.Publisher, Facts.Name, Facts.Version, Platform
+			)
+		},
 
 		None => {
 			format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version)
@@ -475,11 +479,10 @@ fn Normalise_Platform(Raw:&str) -> Option<String> {
 	}
 
 	if Text.len() > 64
-		|| !Text
-			.chars()
-			.all(|Character| Character.is_ascii_alphanumeric()
-				|| matches!(Character, '-' | '_' | '.'))
-	{
+		|| !Text.chars().all(|Character| {
+			Character.is_ascii_alphanumeric()
+				|| matches!(Character, '-' | '_' | '.')
+		}) {
 		return None;
 	}
 

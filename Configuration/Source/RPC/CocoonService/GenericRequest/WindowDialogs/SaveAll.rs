@@ -39,12 +39,7 @@ pub fn Fn(
 		"sky://editor/saveAll",
 		json!({ "includeUntitled": IncludeUntitled }),
 	) {
-		Ok(()) => {
-			super::super::FileSystem::Ok::Fn(
-				RequestID,
-				&json!(true),
-			)
-		},
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!(true)),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(

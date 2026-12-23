@@ -23,11 +23,11 @@
 //!   keyring exposes no enumeration API); `OnDidChangeSecret(<ListenerHandle>)`
 //!   records the listener through `SubscriptionProvider` under
 //!   `secret.onDidChangeSecret`.
-//! - A successful `StoreSecret` or `DeleteSecret` (including deleting an
-//!   absent entry) sends `$onDidChangePassword({ extensionId, key })` to
-//!   `cocoon-main` so the ext host fires `context.secrets.onDidChange({ key
-//!   })`; failures are logged and swallowed. Only the extension id and key are
-//!   logged, never the value.
+//! - A successful `StoreSecret` or `DeleteSecret` (including deleting an absent
+//!   entry) sends `$onDidChangePassword({ extensionId, key })` to `cocoon-main`
+//!   so the ext host fires `context.secrets.onDidChange({ key })`; failures are
+//!   logged and swallowed. Only the extension id and key are logged, never the
+//!   value.
 //!
 //! ## Limits
 //!
@@ -47,10 +47,10 @@
 //!   change event is dropped, while the keyring write/delete still succeeds.
 //! - The persisted key index stores only extension ids and key names, never
 //!   values; a delete removes the key name, a failed keyring write still
-//!   records the attempted key name, and the index write is best-effort
-//!   (a write failure is swallowed). A key created outside this host (another
-//!   client writing the same keyring entry) is not in the index until this
-//!   host reads or writes it.
+//!   records the attempted key name, and the index write is best-effort (a
+//!   write failure is swallowed). A key created outside this host (another
+//!   client writing the same keyring entry) is not in the index until this host
+//!   reads or writes it.
 
 use Common::{
 	Error::Common as Error_Common,
@@ -59,7 +59,7 @@ use Common::{
 };
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
@@ -68,16 +68,10 @@ use crate::dev_log;
 ///
 /// Only the extension identifier and key cross the wire; the secret value is
 /// never included or logged. A missing extension host is logged and swallowed.
-async fn NotifySecretChanged(
-	ExtensionIdentifier:&str,
-
-	Key:&str,
-) {
+async fn NotifySecretChanged(ExtensionIdentifier:&str, Key:&str) {
 	if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$onDidChangePassword".to_string(),
-
 		json!({
 			"extensionId": ExtensionIdentifier,
 
@@ -121,30 +115,19 @@ fn RecordSecretKey(
 
 	Key:&str,
 ) {
-	let Registry = &Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.SecretKeys;
+	let Registry =
+		&Environment.ApplicationState.Feature.MainThread.Services.SecretKeys;
 
 	if !Registry.Contains(ExtensionIdentifier) {
-		let _ = Registry.Insert(
-			ExtensionIdentifier.to_string(),
-			json!({ "keys": [] }),
-		);
+		let _ = Registry
+			.Insert(ExtensionIdentifier.to_string(), json!({ "keys": [] }));
 	}
 
 	let _ = Registry.UpdateEntry(ExtensionIdentifier, |Entry| {
-		let Keys = Entry
-			.entry("keys".to_string())
-			.or_insert_with(|| json!([]));
+		let Keys = Entry.entry("keys".to_string()).or_insert_with(|| json!([]));
 
 		if let Some(Array) = Keys.as_array_mut() {
-			if !Array
-				.iter()
-				.any(|Existing| Existing.as_str() == Some(Key))
-			{
+			if !Array.iter().any(|Existing| Existing.as_str() == Some(Key)) {
 				Array.push(json!(Key));
 			}
 		}
@@ -161,15 +144,12 @@ fn ForgetSecretKey(
 
 	Key:&str,
 ) {
-	let Registry = &Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.SecretKeys;
+	let Registry =
+		&Environment.ApplicationState.Feature.MainThread.Services.SecretKeys;
 
 	let _ = Registry.UpdateEntry(ExtensionIdentifier, |Entry| {
-		if let Some(Array) = Entry.get_mut("keys").and_then(|Keys| Keys.as_array_mut())
+		if let Some(Array) =
+			Entry.get_mut("keys").and_then(|Keys| Keys.as_array_mut())
 		{
 			Array.retain(|Existing| Existing.as_str() != Some(Key));
 		}
@@ -189,10 +169,12 @@ fn Keys_Path() -> std::path::PathBuf {
 /// Reads the persisted key index; a missing or malformed file is empty.
 fn Load_Key_Index() -> serde_json::Map<String, Value> {
 	match std::fs::read_to_string(Keys_Path()) {
-		Ok(Text) => match serde_json::from_str::<Value>(&Text) {
-			Ok(Value::Object(Entries)) => Entries,
+		Ok(Text) => {
+			match serde_json::from_str::<Value>(&Text) {
+				Ok(Value::Object(Entries)) => Entries,
 
-			_ => serde_json::Map::new(),
+				_ => serde_json::Map::new(),
+			}
 		},
 
 		Err(_) => serde_json::Map::new(),
@@ -430,7 +412,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		ExtensionIdentifier:String,
 	) -> Result<Vec<String>, Error_Common::Enum> {
-		let Keys = self
+		let Keys:Vec<String> = self
 			.ApplicationState
 			.Feature
 			.MainThread
@@ -438,15 +420,14 @@ impl Secret::Provider::Trait for MountainEnvironment {
 			.SecretKeys
 			.Get(&ExtensionIdentifier)
 			.and_then(|Entry| {
-				Entry
-					.get("keys")
-					.and_then(|Keys| Keys.as_array())
-					.map(|Array| {
+				Entry.get("keys").and_then(|Keys| Keys.as_array()).map(
+					|Array| {
 						Array
 							.iter()
 							.filter_map(|Key| Key.as_str().map(str::to_string))
 							.collect()
-					})
+					},
+				)
 			})
 			.unwrap_or_default();
 
@@ -481,6 +462,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe(
 			"secret.onDidChangeSecret",
+
 			ListenerHandle,
 		);
 

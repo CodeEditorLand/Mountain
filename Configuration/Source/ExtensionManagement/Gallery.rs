@@ -8,15 +8,15 @@
 //!   (`sortBy=downloadCount`, `sortOrder=desc`) so the workbench's default
 //!   Marketplace view has content.
 //! - `Search_With(<Query>, <Offset>, <Size>, <SortBy>, <SortOrder>, <Category>,
-//!   <TargetPlatform>) -> Result<Value, String>`: the optioned search.
-//!   `SortBy` accepts the workbench's enum spellings (`InstallCount`,
-//!   `PublishedDate`, `AverageRating`, `WeightedRating`, `LastUpdatedDate`)
-//!   and the registry's (`downloadCount`, `timestamp`, `averageRating`);
-//!   `SortOrder` accepts `Ascending`/`Descending` or `asc`/`desc`; `Category`
-//!   filters server-side; `TargetPlatform` orders every extension's `versions`
-//!   so the host/requested platform build comes first (it is not sent as the
-//!   registry's `targetPlatform` filter, which drops universal-only
-//!   extensions). `Title`/`PublisherName` are sorted client-side on the page.
+//!   <TargetPlatform>) -> Result<Value, String>`: the optioned search. `SortBy`
+//!   accepts the workbench's enum spellings (`InstallCount`, `PublishedDate`,
+//!   `AverageRating`, `WeightedRating`, `LastUpdatedDate`) and the registry's
+//!   (`downloadCount`, `timestamp`, `averageRating`); `SortOrder` accepts
+//!   `Ascending`/`Descending` or `asc`/`desc`; `Category` filters server-side;
+//!   `TargetPlatform` orders every extension's `versions` so the host/requested
+//!   platform build comes first (it is not sent as the registry's
+//!   `targetPlatform` filter, which drops universal-only extensions).
+//!   `Title`/`PublisherName` are sorted client-side on the page.
 //! - `Search_With_Options(..., <Options>)`, `Query_With_Options(<IDs>,
 //!   <Version>, <TargetPlatform>, <Options>)`, `Query_Latest_Options` and
 //!   `Download_With_Options`: the same calls with `Query_Options`
@@ -40,10 +40,10 @@
 //! - `Query(<IDs>) -> Result<Vec<Value>, String>` / `Query_With(<IDs>,
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row
-//!   lists every version the registry's `allVersions` map names and its
-//!   primary version carries the host/requested platform download.
-//!   `Query_Latest(<IDs>, <TargetPlatform>)` returns only the primary version
-//!   per row for multi-id lookups that read `versions[0]`.
+//!   lists every version the registry's `allVersions` map names and its primary
+//!   version carries the host/requested platform download. `Query_Latest(<IDs>,
+//!   <TargetPlatform>)` returns only the primary version per row for multi-id
+//!   lookups that read `versions[0]`.
 //! - Every `versions` row carries the row's VSIX package file plus, when the
 //!   registry names them, a `Microsoft.VisualStudio.Services.VsixSignature`
 //!   asset (`files.signature` or `files["Microsoft.VisualStudio.Services.
@@ -76,13 +76,13 @@
 //!   than returning an error.
 //! - `Search` drops entries missing `namespace` or `name`.
 //! - `Download` verifies a published SHA-256 digest when the metadata carries
-//!   one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier exists
-//!   in this crate's dependencies); the signature asset URL propagated on
-//!   version rows is only the registry's published location. The write is staged through a sibling
-//!   temporary file so a failed fetch, checksum or write leaves the previous
-//!   cache file intact, but a crash between write and rename can leave the
-//!   temp file and a rename failure after the replace fallback can leave no
-//!   cache file.
+//!   one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier exists in
+//!   this crate's dependencies); the signature asset URL propagated on version
+//!   rows is only the registry's published location. The write is staged
+//!   through a sibling temporary file so a failed fetch, checksum or write
+//!   leaves the previous cache file intact, but a crash between write and
+//!   rename can leave the temp file and a rename failure after the replace
+//!   fallback can leave no cache file.
 //! - Readme/changelog text is not fetched here: the workbench's substitute
 //!   gallery fetches it through `extensionsGallery.resourceUrlTemplate`.
 //! - Versions other than the primary one in `versions` carry their own
@@ -93,11 +93,11 @@
 //! - `TargetPlatform` defaults to the host platform when omitted, so a
 //!   platform-specific extension gets its matching build without the caller
 //!   naming the platform.
-//! - `Query_Options` defaults to `IncludePreRelease = true` and
-//!   `Compatible = false` so callers that do not pass options keep the legacy
-//!   latest-version behaviour. Rest's gallery substitute forwards
-//!   `productVersion`, `preRelease`/`includePreRelease`, `compatible` and
-//!   (single-id) `version` for the filters to take effect end to end.
+//! - `Query_Options` defaults to `IncludePreRelease = true` and `Compatible =
+//!   false` so callers that do not pass options keep the legacy latest-version
+//!   behaviour. Rest's gallery substitute forwards `productVersion`,
+//!   `preRelease`/`includePreRelease`, `compatible` and (single-id) `version`
+//!   for the filters to take effect end to end.
 
 use std::{
 	cmp::Ordering,
@@ -203,7 +203,8 @@ fn Platform_Rank(Platform:&str, Wanted:&str) -> u8 {
 		&& Platform.eq_ignore_ascii_case(Wanted)
 	{
 		0
-	} else if Platform.is_empty() || Platform.eq_ignore_ascii_case("universal") {
+	} else if Platform.is_empty() || Platform.eq_ignore_ascii_case("universal")
+	{
 		1
 	} else {
 		2
@@ -365,20 +366,18 @@ fn Parse_Range(Text:&str) -> Option<Version_Range> {
 		});
 	}
 
-	let (Caret, Minimum, Rest) =
-		if let Some(Rest) = Trimmed.strip_prefix('^') {
-			(true, false, Rest)
-		} else if let Some(Rest) = Trimmed.strip_prefix(">=") {
-			(false, true, Rest)
-		} else {
-			(false, false, Trimmed)
-		};
+	let (Caret, Minimum, Rest) = if let Some(Rest) = Trimmed.strip_prefix('^') {
+		(true, false, Rest)
+	} else if let Some(Rest) = Trimmed.strip_prefix(">=") {
+		(false, true, Rest)
+	} else {
+		(false, false, Trimmed)
+	};
 
 	let Core = Rest.split(['-', '+']).next().unwrap_or(Rest);
 
-	let NotBefore = Rest
-		.split_once('-')
-		.and_then(|(_, Suffix)| Parse_NotBefore(Suffix));
+	let NotBefore =
+		Rest.split_once('-').and_then(|(_, Suffix)| Parse_NotBefore(Suffix));
 
 	let Parts:Vec<&str> = Core.split('.').collect();
 
@@ -425,12 +424,14 @@ fn Parse_NotBefore(Suffix:&str) -> Option<(u16, u8, u8, u8, u8)> {
 	}
 
 	let Year = Digits.get(0..4)?.parse::<u16>().ok()?;
+
 	let Month = Digits.get(4..6)?.parse::<u8>().ok()?;
+
 	let Day = Digits.get(6..8)?.parse::<u8>().ok()?;
-	let Hour = Digits
-		.get(8..10)
-		.and_then(|Text| Text.parse::<u8>().ok())
-		.unwrap_or(0);
+
+	let Hour =
+		Digits.get(8..10).and_then(|Text| Text.parse::<u8>().ok()).unwrap_or(0);
+
 	let Minute = Digits
 		.get(10..12)
 		.and_then(|Text| Text.parse::<u8>().ok())
@@ -443,22 +444,22 @@ fn Parse_NotBefore(Suffix:&str) -> Option<(u16, u8, u8, u8, u8)> {
 /// `2024-01-01` or compact `YYYYMMDD[HHMM]`) into the same comparison tuple as
 /// `Parse_NotBefore`.
 fn Parse_ProductDate(Text:&str) -> Option<(u16, u8, u8, u8, u8)> {
-	let Digits:String = Text
-		.chars()
-		.filter(|Character| Character.is_ascii_digit())
-		.collect();
+	let Digits:String =
+		Text.chars().filter(|Character| Character.is_ascii_digit()).collect();
 
 	if Digits.len() < 8 {
 		return None;
 	}
 
 	let Year = Digits.get(0..4)?.parse::<u16>().ok()?;
+
 	let Month = Digits.get(4..6)?.parse::<u8>().ok()?;
+
 	let Day = Digits.get(6..8)?.parse::<u8>().ok()?;
-	let Hour = Digits
-		.get(8..10)
-		.and_then(|Part| Part.parse::<u8>().ok())
-		.unwrap_or(0);
+
+	let Hour =
+		Digits.get(8..10).and_then(|Part| Part.parse::<u8>().ok()).unwrap_or(0);
+
 	let Minute = Digits
 		.get(10..12)
 		.and_then(|Part| Part.parse::<u8>().ok())
@@ -493,7 +494,9 @@ pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
 /// `Engine_Range_Allows` with a product date for the `notBefore` suffix check.
 pub fn Engine_Range_Allows_At(
 	Range:&str,
+
 	ProductVersion:&str,
+
 	ProductDate:Option<&str>,
 ) -> bool {
 	let Range = Range.trim();
@@ -543,6 +546,7 @@ pub fn Engine_Range_Allows_At(
 			PatchEqual = false;
 		} else {
 			MinorEqual = false;
+
 			PatchEqual = false;
 		}
 	}
@@ -584,10 +588,15 @@ pub fn Engine_Range_Allows_At(
 		&& (!MajorEqual || !MinorEqual || !PatchEqual)
 	{
 		MajorBase = 1;
+
 		MinorBase = 0;
+
 		PatchBase = 0;
+
 		MajorEqual = true;
+
 		MinorEqual = false;
+
 		PatchEqual = false;
 	}
 
@@ -634,7 +643,9 @@ pub fn Is_Engine_Compatible(Engines:&Value, ProductVersion:&str) -> bool {
 /// `Is_Engine_Compatible` with a product date for `notBefore` engine suffixes.
 pub fn Is_Engine_Compatible_At(
 	Engines:&Value,
+
 	ProductVersion:&str,
+
 	ProductDate:Option<&str>,
 ) -> bool {
 	let Product = ProductVersion.trim();
@@ -683,7 +694,9 @@ impl Default for Query_Options {
 			ProductDate:None,
 
 			ProductVersion:String::new(),
+
 			IncludePreRelease:true,
+
 			Compatible:false,
 		}
 	}
@@ -696,41 +709,37 @@ impl Query_Options {
 	}
 
 	/// Whether pre-release versions are excluded.
-	fn Filters_PreRelease(&self) -> bool {
-		!self.IncludePreRelease
-	}
+	fn Filters_PreRelease(&self) -> bool { !self.IncludePreRelease }
 
 	/// Whether any version filter is active.
 	fn Active(&self) -> bool {
 		self.Filters_Compatibility() || self.Filters_PreRelease()
 	}
 
-	/// Reads `productVersion`, `preRelease`/`includePreRelease` and `compatible`
-	/// from one options object (or an extension envelope's `properties`).
-	pub fn From_Object(
-		Object:&Map<String, Value>,
-		Defaults:&Self,
-	) -> Self {
+	/// Reads `productVersion`, `preRelease`/`includePreRelease` and
+	/// `compatible` from one options object (or an extension envelope's
+	/// `properties`).
+	pub fn From_Object(Object:&Map<String, Value>, Defaults:&Self) -> Self {
 		let mut Out = Defaults.clone();
 
 		let Properties = Object.get("properties").and_then(Value::as_object);
 
-		let Product = Object
-			.get("productVersion")
-			.or_else(|| {
-				Properties.and_then(|Properties| Properties.get("productVersion"))
-			});
+		let Product = Object.get("productVersion").or_else(|| {
+			Properties.and_then(|Properties| Properties.get("productVersion"))
+		});
 
 		if let Some(Product) = Product {
 			let Version = match Product {
 				Value::String(Text) => Text.trim().to_string(),
 
-				Value::Object(Fields) => Fields
-					.get("version")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.trim()
-					.to_string(),
+				Value::Object(Fields) => {
+					Fields
+						.get("version")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.trim()
+						.to_string()
+				},
 
 				_ => String::new(),
 			};
@@ -740,9 +749,7 @@ impl Query_Options {
 			}
 
 			if let Value::Object(Fields) = Product {
-				if let Some(Date) =
-					Fields.get("date").and_then(Value::as_str)
-				{
+				if let Some(Date) = Fields.get("date").and_then(Value::as_str) {
 					let Date = Date.trim();
 
 					if !Date.is_empty() {
@@ -752,7 +759,8 @@ impl Query_Options {
 			}
 		}
 
-		if let Some(Compatible) = Object.get("compatible").and_then(Value::as_bool)
+		if let Some(Compatible) =
+			Object.get("compatible").and_then(Value::as_bool)
 		{
 			Out.Compatible = Compatible;
 		}
@@ -761,14 +769,10 @@ impl Query_Options {
 			.get("preRelease")
 			.and_then(Value::as_bool)
 			.or_else(|| {
-				Object
-					.get("isPreReleaseVersion")
-					.and_then(Value::as_bool)
+				Object.get("isPreReleaseVersion").and_then(Value::as_bool)
 			})
 			.or_else(|| {
-				Object
-					.get("includePreRelease")
-					.and_then(Value::as_bool)
+				Object.get("includePreRelease").and_then(Value::as_bool)
 			})
 			.or_else(|| {
 				Properties
@@ -784,9 +788,7 @@ impl Query_Options {
 			})
 			.or_else(|| {
 				Properties
-					.and_then(|Properties| {
-						Properties.get("includePreRelease")
-					})
+					.and_then(|Properties| Properties.get("includePreRelease"))
 					.and_then(Value::as_bool)
 			});
 
@@ -845,11 +847,9 @@ fn Version_Assets(Row:&Value) -> (String, Vec<(String, String)>) {
 	let mut Translations:Vec<(String, String)> = Vec::new();
 
 	let Url_Of = |Each:&Value| {
-		Each.as_str()
-			.map(str::to_string)
-			.or_else(|| {
-				Each.get("source").and_then(Value::as_str).map(str::to_string)
-			})
+		Each.as_str().map(str::to_string).or_else(|| {
+			Each.get("source").and_then(Value::as_str).map(str::to_string)
+		})
 	};
 
 	if let Some(Files) = Row.get("files").and_then(Value::as_object) {
@@ -866,8 +866,8 @@ fn Version_Assets(Row:&Value) -> (String, Vec<(String, String)>) {
 				|| Key == "Microsoft.VisualStudio.Services.VsixSignature"
 			{
 				Signature = Url;
-			} else if let Some(Locale) = Key
-				.strip_prefix("Microsoft.VisualStudio.Code.Translation.")
+			} else if let Some(Locale) =
+				Key.strip_prefix("Microsoft.VisualStudio.Code.Translation.")
 			{
 				Translations.push((Locale.to_uppercase(), Url));
 			}
@@ -916,22 +916,16 @@ fn Push_Candidate(Out:&mut Vec<Version_Candidate>, Version:&str, Row:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let Engines = Row
-		.get("engines")
-		.cloned()
-		.or_else(|| {
-			Row.get("properties")
-				.and_then(|Properties| Properties.get("engines"))
-				.cloned()
-		});
+	let Engines = Row.get("engines").cloned().or_else(|| {
+		Row.get("properties")
+			.and_then(|Properties| Properties.get("engines"))
+			.cloned()
+	});
 
 	let PreRelease = Row
 		.get("preRelease")
 		.and_then(Value::as_bool)
-		.or_else(|| {
-			Row.get("isPreReleaseVersion")
-				.and_then(Value::as_bool)
-		})
+		.or_else(|| Row.get("isPreReleaseVersion").and_then(Value::as_bool))
 		.unwrap_or_else(|| Is_PreRelease(Version));
 
 	let (Signature, Translations) = Version_Assets(Row);
@@ -983,11 +977,7 @@ fn Version_Candidates(Entry:&Value) -> Vec<Version_Candidate> {
 					// Open VSX may map a version to its timestamp string (or
 					// another scalar); the key is still the version.
 					_ => {
-						Push_Candidate(
-							&mut Out,
-							Key.as_str(),
-							&Value::Null,
-						);
+						Push_Candidate(&mut Out, Key.as_str(), &Value::Null);
 					},
 				}
 			}
@@ -1056,11 +1046,7 @@ fn Primary_Candidate(Entry:&Value) -> Option<Version_Candidate> {
 	let PreRelease = Entry
 		.get("preRelease")
 		.and_then(Value::as_bool)
-		.or_else(|| {
-			Entry
-				.get("isPreReleaseVersion")
-				.and_then(Value::as_bool)
-		})
+		.or_else(|| Entry.get("isPreReleaseVersion").and_then(Value::as_bool))
 		.unwrap_or_else(|| Is_PreRelease(Version));
 
 	let (Signature, Translations) = Version_Assets(Entry);
@@ -1079,6 +1065,7 @@ fn Primary_Candidate(Entry:&Value) -> Option<Version_Candidate> {
 /// Whether a candidate survives the options' pre-release and engine filters.
 fn Candidate_Accepted(
 	Candidate:&Version_Candidate,
+
 	Options:&Query_Options,
 ) -> bool {
 	if Options.Filters_PreRelease() && Candidate.PreRelease {
@@ -1140,10 +1127,15 @@ fn Engine_String(Engines:&Option<Value>) -> String {
 /// One row of the gallery `versions` array.
 fn Version_Row(
 	Version:&str,
+
 	TargetPlatform:&str,
+
 	Download:&str,
+
 	Engine:&str,
+
 	Signature:&str,
+
 	Translations:&[(String, String)],
 ) -> Value {
 	let mut Files:Vec<Value> = Vec::new();
@@ -1184,15 +1176,11 @@ fn Version_Row(
 /// first, then removes duplicate `version@targetPlatform` rows.
 fn Sort_Versions(Rows:&mut Vec<Value>, Preferred:&str) {
 	Rows.sort_by(|Left, Right| {
-		let Left_Version = Left
-			.get("version")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let Left_Version =
+			Left.get("version").and_then(Value::as_str).unwrap_or("");
 
-		let Right_Version = Right
-			.get("version")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let Right_Version =
+			Right.get("version").and_then(Value::as_str).unwrap_or("");
 
 		let Left_Platform = Left
 			.get("targetPlatform")
@@ -1218,9 +1206,7 @@ fn Sort_Versions(Rows:&mut Vec<Value>, Preferred:&str) {
 		let Key = format!(
 			"{}@{}",
 			Row.get("version").and_then(Value::as_str).unwrap_or(""),
-			Row.get("targetPlatform")
-				.and_then(Value::as_str)
-				.unwrap_or("")
+			Row.get("targetPlatform").and_then(Value::as_str).unwrap_or("")
 		);
 
 		Seen.insert(Key)
@@ -1235,7 +1221,9 @@ fn Sort_Versions(Rows:&mut Vec<Value>, Preferred:&str) {
 /// are applied before picking the newest version.
 fn Search_Versions(
 	Entry:&Value,
+
 	Preferred:&str,
+
 	Options:&Query_Options,
 ) -> Vec<Value> {
 	let Candidates:Vec<Version_Candidate> = Version_Candidates(Entry)
@@ -1282,10 +1270,15 @@ fn Search_Versions(
 /// primary row and the historical rows.
 fn Detail_Versions(
 	Meta:&Value,
+
 	Preferred:&str,
+
 	Download:&str,
+
 	Platform:&str,
+
 	Include_All:bool,
+
 	Options:&Query_Options,
 ) -> Vec<Value> {
 	let Primary = Meta.get("version").and_then(Value::as_str).unwrap_or("");
@@ -1304,12 +1297,12 @@ fn Detail_Versions(
 		.map(|Each| Engine_String(&Each.Engines))
 		.unwrap_or_default();
 
-	let (Primary_Signature, Primary_Translations) = match &Primary_Candidate_Value
-	{
-		Some(Each) => (Each.Signature.clone(), Each.Translations.clone()),
+	let (Primary_Signature, Primary_Translations) =
+		match &Primary_Candidate_Value {
+			Some(Each) => (Each.Signature.clone(), Each.Translations.clone()),
 
-		None => Version_Assets(Meta),
-	};
+			None => Version_Assets(Meta),
+		};
 
 	if !Primary.is_empty() && Is_Safe_Segment(Primary) && Primary_Accepted {
 		Rows.push(Version_Row(
@@ -1364,8 +1357,11 @@ fn Detail_Versions(
 /// detail mappers.
 fn Extension_Shape(
 	Namespace:&str,
+
 	Name:&str,
+
 	Entry:&Value,
+
 	Versions:Vec<Value>,
 ) -> Value {
 	let Icon = Entry
@@ -1434,7 +1430,9 @@ fn Extension_Shape(
 /// revives (`identifier`, `publisher`, `versions`, display metadata).
 fn To_Extension(
 	Entry:&Value,
+
 	Preferred:&str,
+
 	Options:&Query_Options,
 ) -> Option<Value> {
 	let Namespace = Entry.get("namespace")?.as_str()?;
@@ -1458,10 +1456,15 @@ fn To_Extension(
 /// platform-selected download.
 fn Detail_Extension(
 	Meta:&Value,
+
 	Preferred:&str,
+
 	Download:&str,
+
 	Platform:&str,
+
 	Include_All:bool,
+
 	Options:&Query_Options,
 ) -> Option<Value> {
 	let Namespace = Meta.get("namespace")?.as_str()?;
@@ -1487,7 +1490,11 @@ fn Detail_Extension(
 /// Selects the download URL for `Wanted` (or the host platform) from a detail
 /// response: the registry's `downloads` map names platform-specific assets and
 /// `files.download` is the universal fallback.
-fn Select_Download(Meta:&Value, Wanted:&str) -> Result<(String, String), String> {
+fn Select_Download(
+	Meta:&Value,
+
+	Wanted:&str,
+) -> Result<(String, String), String> {
 	let Preferred = Preferred_Platform(Wanted);
 
 	if Preferred != "universal" {
@@ -1509,9 +1516,7 @@ fn Select_Download(Meta:&Value, Wanted:&str) -> Result<(String, String), String>
 		.unwrap_or("");
 
 	if URL.is_empty() {
-		return Err(String::from(
-			"gallery: extension has no download asset",
-		));
+		return Err(String::from("gallery: extension has no download asset"));
 	}
 
 	let Platform = Meta
@@ -1566,11 +1571,7 @@ fn Client_Sort_Key(SortBy:&str) -> Option<&'static str> {
 
 /// Lowercased text of one field, for client-side ordering.
 fn Sort_Value(Extension:&Value, Key:&str) -> String {
-	Extension
-		.get(Key)
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_lowercase()
+	Extension.get(Key).and_then(Value::as_str).unwrap_or("").to_lowercase()
 }
 
 /// Free-text gallery search: `{ galleryExtensions, total }`.
@@ -1593,11 +1594,17 @@ pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 /// Same as `Search`.
 pub async fn Search_With(
 	Query:&str,
+
 	Offset:u64,
+
 	Size:u64,
+
 	SortBy:&str,
+
 	SortOrder:&str,
+
 	Category:&str,
+
 	TargetPlatform:&str,
 ) -> Result<Value, String> {
 	Search_With_Options(
@@ -1621,12 +1628,19 @@ pub async fn Search_With(
 /// Same as `Search`.
 pub async fn Search_With_Options(
 	Query:&str,
+
 	Offset:u64,
+
 	Size:u64,
+
 	SortBy:&str,
+
 	SortOrder:&str,
+
 	Category:&str,
+
 	TargetPlatform:&str,
+
 	Options:&Query_Options,
 ) -> Result<Value, String> {
 	// A blank query is the workbench's default Marketplace view, not a
@@ -1649,8 +1663,7 @@ pub async fn Search_With_Options(
 		&& matches!(
 			Normalize_SortBy(Effective_SortBy),
 			Some("downloadCount" | "averageRating" | "timestamp")
-		)
-	{
+		) {
 		Effective_SortOrder = "desc";
 	}
 
@@ -1687,7 +1700,6 @@ pub async fn Search_With_Options(
 		if !Category.trim().is_empty() {
 			Pairs.append_pair("category", Category.trim());
 		}
-
 	}
 
 	let Response =
@@ -1718,10 +1730,8 @@ pub async fn Search_With_Options(
 		.collect();
 
 	if let Some(Key) = Client_Sort_Key(Effective_SortBy) {
-		let Descending = !matches!(
-			Normalize_SortOrder(Effective_SortOrder),
-			Some("asc")
-		);
+		let Descending =
+			!matches!(Normalize_SortOrder(Effective_SortOrder), Some("asc"));
 
 		Gallery.sort_by(|Left, Right| {
 			let Compared = Sort_Value(Left, Key).cmp(&Sort_Value(Right, Key));
@@ -1763,7 +1773,9 @@ pub async fn Query(IDs:&[String]) -> Result<Vec<Value>, String> {
 /// cannot be built; per-id failures are skipped.
 pub async fn Query_With(
 	IDs:&[String],
+
 	Version:&str,
+
 	TargetPlatform:&str,
 ) -> Result<Vec<Value>, String> {
 	Query_Internal(
@@ -1784,8 +1796,11 @@ pub async fn Query_With(
 /// Same as `Query_With`.
 pub async fn Query_With_Options(
 	IDs:&[String],
+
 	Version:&str,
+
 	TargetPlatform:&str,
+
 	Options:&Query_Options,
 ) -> Result<Vec<Value>, String> {
 	Query_Internal(IDs, Version, TargetPlatform, true, Options).await
@@ -1799,16 +1814,11 @@ pub async fn Query_With_Options(
 /// Same as `Query_With`.
 pub async fn Query_Latest(
 	IDs:&[String],
+
 	TargetPlatform:&str,
 ) -> Result<Vec<Value>, String> {
-	Query_Internal(
-		IDs,
-		"",
-		TargetPlatform,
-		false,
-		&Query_Options::default(),
-	)
-	.await
+	Query_Internal(IDs, "", TargetPlatform, false, &Query_Options::default())
+		.await
 }
 
 /// Multi-id query with pre-release and `engines.vscode` compatibility filters.
@@ -1819,7 +1829,9 @@ pub async fn Query_Latest(
 /// Same as `Query_With`.
 pub async fn Query_Latest_Options(
 	IDs:&[String],
+
 	TargetPlatform:&str,
+
 	Options:&Query_Options,
 ) -> Result<Vec<Value>, String> {
 	Query_Internal(IDs, "", TargetPlatform, false, Options).await
@@ -1829,8 +1841,11 @@ pub async fn Query_Latest_Options(
 /// endpoint and then the platform-qualified endpoint.
 async fn Fetch_Version_Body(
 	Publisher:&str,
+
 	Name:&str,
+
 	Version:&str,
+
 	Preferred:&str,
 ) -> Option<Value> {
 	let Client = Client().ok()?;
@@ -1867,9 +1882,13 @@ async fn Fetch_Version_Body(
 /// means the registry has no accepted version for this identifier.
 async fn Select_Compatible_Body(
 	Body:Value,
+
 	Publisher:&str,
+
 	Name:&str,
+
 	Preferred:&str,
+
 	Options:&Query_Options,
 ) -> Option<Value> {
 	if !Options.Active() {
@@ -1889,22 +1908,17 @@ async fn Select_Compatible_Body(
 		.filter(|Each| Candidate_Accepted(Each, Options))
 		.collect();
 
-	Candidates.sort_by(|Left, Right| {
-		Compare_Version(&Right.Version, &Left.Version)
-	});
+	Candidates
+		.sort_by(|Left, Right| Compare_Version(&Right.Version, &Left.Version));
 
 	for Candidate in Candidates {
 		if Primary_Version.as_deref() == Some(Candidate.Version.as_str()) {
 			continue;
 		}
 
-		if let Some(Next) = Fetch_Version_Body(
-			Publisher,
-			Name,
-			&Candidate.Version,
-			Preferred,
-		)
-		.await
+		if let Some(Next) =
+			Fetch_Version_Body(Publisher, Name, &Candidate.Version, Preferred)
+				.await
 		{
 			if let Some(Next_Primary) = Primary_Candidate(&Next) {
 				if Candidate_Accepted(&Next_Primary, Options) {
@@ -1923,9 +1937,13 @@ async fn Select_Compatible_Body(
 /// lists the registry's full `allVersions` map or only the primary version.
 async fn Query_Internal(
 	IDs:&[String],
+
 	Version:&str,
+
 	TargetPlatform:&str,
+
 	Include_All_Versions:bool,
+
 	Options:&Query_Options,
 ) -> Result<Vec<Value>, String> {
 	let mut Out:Vec<Value> = Vec::new();
@@ -1933,9 +1951,7 @@ async fn Query_Internal(
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty() && !Is_Safe_Segment(Requested_Version) {
-		return Err(format!(
-			"gallery: invalid version `{Requested_Version}`"
-		));
+		return Err(format!("gallery: invalid version `{Requested_Version}`"));
 	}
 
 	let Preferred = Preferred_Platform(TargetPlatform);
@@ -1960,32 +1976,41 @@ async fn Query_Internal(
 		}
 
 		let Endpoint = match Requested_Version.is_empty() {
-			true => format!(
-				"{}/{Publisher}/{Name}",
-				Common::Probe::Gallery::Service
-			),
+			true => {
+				format!(
+					"{}/{Publisher}/{Name}",
+					Common::Probe::Gallery::Service
+				)
+			},
 
-			false => format!(
-				"{}/{Publisher}/{Name}/{Requested_Version}",
-				Common::Probe::Gallery::Service
-			),
+			false => {
+				format!(
+					"{}/{Publisher}/{Name}/{Requested_Version}",
+					Common::Probe::Gallery::Service
+				)
+			},
 		};
 
-		let mut Response = Client()?.get(Endpoint).send().await.map_err(|Error| {
-			format!("gallery: query '{Trimmed}' failed: {Error}")
-		})?;
+		let mut Response =
+			Client()?.get(Endpoint).send().await.map_err(|Error| {
+				format!("gallery: query '{Trimmed}' failed: {Error}")
+			})?;
 
 		if !Response.status().is_success() && Preferred != "universal" {
 			let PlatformEndpoint = match Requested_Version.is_empty() {
-				true => format!(
-					"{}/{Publisher}/{Name}/{Preferred}/latest",
-					Common::Probe::Gallery::Service
-				),
+				true => {
+					format!(
+						"{}/{Publisher}/{Name}/{Preferred}/latest",
+						Common::Probe::Gallery::Service
+					)
+				},
 
-				false => format!(
-					"{}/{Publisher}/{Name}/{Preferred}/{Requested_Version}",
-					Common::Probe::Gallery::Service
-				),
+				false => {
+					format!(
+						"{}/{Publisher}/{Name}/{Preferred}/{Requested_Version}",
+						Common::Probe::Gallery::Service
+					)
+				},
 			};
 
 			if let Ok(Retry) = Client()?.get(&PlatformEndpoint).send().await {
@@ -2008,11 +2033,7 @@ async fn Query_Internal(
 		};
 
 		let Body = match Select_Compatible_Body(
-			Body,
-			Publisher,
-			Name,
-			&Preferred,
-			Options,
+			Body, Publisher, Name, &Preferred, Options,
 		)
 		.await
 		{
@@ -2029,16 +2050,14 @@ async fn Query_Internal(
 			},
 		};
 
-		if let Some(Extension) =
-			Detail_Extension(
-				&Body,
-				&Preferred,
-				&Download,
-				&Platform,
-				Include_All_Versions,
-				Options,
-			)
-		{
+		if let Some(Extension) = Detail_Extension(
+			&Body,
+			&Preferred,
+			&Download,
+			&Platform,
+			Include_All_Versions,
+			Options,
+		) {
 			Out.push(Extension);
 		}
 	}
@@ -2070,7 +2089,9 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 /// Same as `Download`.
 pub async fn Download_With(
 	Identifier:&str,
+
 	Version:&str,
+
 	TargetPlatform:&str,
 ) -> Result<Value, String> {
 	Download_With_Options(
@@ -2092,8 +2113,11 @@ pub async fn Download_With(
 /// not match it.
 pub async fn Download_With_Options(
 	Identifier:&str,
+
 	Version:&str,
+
 	TargetPlatform:&str,
+
 	Options:&Query_Options,
 ) -> Result<Value, String> {
 	let Trimmed = Identifier.trim();
@@ -2141,21 +2165,26 @@ pub async fn Download_With_Options(
 
 	let Requested_Platform = Preferred_Platform(TargetPlatform);
 
-	let mut Response = Client()?.get(&MetaURL).send().await.map_err(|Error| {
-		format!("gallery: metadata request failed: {Error}")
-	})?;
+	let mut Response =
+		Client()?.get(&MetaURL).send().await.map_err(|Error| {
+			format!("gallery: metadata request failed: {Error}")
+		})?;
 
 	if !Response.status().is_success() && Requested_Platform != "universal" {
 		let PlatformURL = match Requested_Version.is_empty() {
-			true => format!(
-				"{}/{Publisher}/{Name}/{Requested_Platform}/latest",
-				Common::Probe::Gallery::Service
-			),
+			true => {
+				format!(
+					"{}/{Publisher}/{Name}/{Requested_Platform}/latest",
+					Common::Probe::Gallery::Service
+				)
+			},
 
-			false => format!(
-				"{}/{Publisher}/{Name}/{Requested_Platform}/{Requested_Version}",
-				Common::Probe::Gallery::Service
-			),
+			false => {
+				format!(
+					"{}/{Publisher}/{Name}/{Requested_Platform}/{Requested_Version}",
+					Common::Probe::Gallery::Service
+				)
+			},
 		};
 
 		if let Ok(Retry) = Client()?.get(&PlatformURL).send().await {
@@ -2281,7 +2310,8 @@ pub async fn Download_With_Options(
 
 /// Whether `Text` is a 64-character hexadecimal SHA-256 digest.
 fn Is_SHA256_Hex(Text:&str) -> bool {
-	Text.len() == 64 && Text.chars().all(|Character| Character.is_ascii_hexdigit())
+	Text.len() == 64
+		&& Text.chars().all(|Character| Character.is_ascii_hexdigit())
 }
 
 /// Extracts a published SHA-256 digest for the selected VSIX from the registry
@@ -2297,7 +2327,8 @@ fn Expected_SHA256(Meta:&Value) -> Option<String> {
 
 			Value::Object(Fields) => {
 				for Key in ["sha256", "sha256sum", "hash", "value"] {
-					if let Some(Text) = Fields.get(Key).and_then(Value::as_str) {
+					if let Some(Text) = Fields.get(Key).and_then(Value::as_str)
+					{
 						if Is_SHA256_Hex(Text.trim()) {
 							return Some(Text.trim().to_string());
 						}
@@ -2399,7 +2430,8 @@ mod Test {
 		assert_eq!(Compare_Version("1.0.0", "1.0.0"), Ordering::Equal);
 	}
 
-	/// The exact platform wins, universal is the fallback, other platforms lose.
+	/// The exact platform wins, universal is the fallback, other platforms
+	/// lose.
 	#[test]
 	fn prefers_requested_platform_then_universal() {
 		assert_eq!(Platform_Rank("win32-x64", "win32-x64"), 0);

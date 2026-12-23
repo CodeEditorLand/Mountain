@@ -7,16 +7,16 @@
 //!   `InlineCompletion` provider and invokes `InvokeProviderMethod::Fn` with
 //!   the exact `$provideInlineCompletions` method and `[handle, tagged URI,
 //!   one-based position, context]`.
-//! - `MUST` send the position through `Wire::Position` (one-based
-//!   `{lineNumber, column}`) and normalise the context's
-//!   `selectedSuggestionInfo.range` through `Wire::Context`.
+//! - `MUST` send the position through `Wire::Position` (one-based `{lineNumber,
+//!   column}`) and normalise the context's `selectedSuggestionInfo.range`
+//!   through `Wire::Context`.
 //! - `MUST` bind the context's `requestId` (when present) as
 //!   `MountainEnvironment::WithRequestIdentifier` around the forward so
 //!   `language:cancelRequest` can cancel the in-flight ghost-text request, and
 //!   record the returned list under `(handle, pid)` with that request id
 //!   (mechanism: `Lifecycle::RecordInlineList`).
-//! - `MUST` annotate the reply and each item with `_providerHandle` so the
-//!   Sky bridge can echo the handle on `$handleInlineCompletion*` and
+//! - `MUST` annotate the reply and each item with `_providerHandle` so the Sky
+//!   bridge can echo the handle on `$handleInlineCompletion*` and
 //!   `$freeInlineCompletionsList` callbacks (mechanism:
 //!   `Resolve::RecordAndAnnotate`).
 //! - `MUST` free an empty list (`items: []`) immediately through
@@ -112,7 +112,9 @@ pub(crate) async fn Fn(
 				if HasItems {
 					crate::Environment::LanguageFeatureProvider::Lifecycle::RecordInlineList(
 						Handle,
+
 						Pid,
+
 						RequestIdentifier,
 					);
 				}
@@ -130,6 +132,7 @@ pub(crate) async fn Fn(
 				if let (Some(Handle), Some(Pid)) = (Handle, Pid) {
 					crate::Environment::LanguageFeatureProvider::Lifecycle::ReleaseInlineList(
 						Handle,
+
 						Pid,
 					);
 

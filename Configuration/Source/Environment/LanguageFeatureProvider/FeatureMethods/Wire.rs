@@ -3,20 +3,20 @@
 //! ## Contract
 //!
 //! - `Position(<Position>) -> Value`: serialises a zero-based
-//!   `Position::Struct` as the one-based extHost `IPosition` wire shape
-//!   `{ "lineNumber", "column" }` (`lineNumber = LineNumber + 1`,
-//!   `column = Column + 1`, saturating at `u64::MAX`).
+//!   `Position::Struct` as the one-based extHost `IPosition` wire shape `{
+//!   "lineNumber", "column" }` (`lineNumber = LineNumber + 1`, `column = Column
+//!   + 1`, saturating at `u64::MAX`).
 //! - `Positions(<Positions>) -> Value`: serialises each position with
 //!   `Position` into a JSON array.
 //! - `Range(<Value>) -> Value`: normalises a range value to the flat one-based
 //!   extHost `IRange` wire shape `{ startLineNumber, startColumn,
 //!   endLineNumber, endColumn }`; an already flat range, a selection shape
-//!   (`selectionStartLineNumber`, `selectionStartColumn`,
-//!   `positionLineNumber`, `positionColumn`) and an unrecognised value pass
-//!   through unchanged. Endpoint objects under `start`/`end` (or
-//!   `_start`/`_end`) are accepted: zero-based `line`/`character`,
-//!   `_line`/`_character` and `Line`/`Character` are incremented, one-based
-//!   `lineNumber`/`column` are kept. Legacy proto-shaped PascalCase
+//!   (`selectionStartLineNumber`, `selectionStartColumn`, `positionLineNumber`,
+//!   `positionColumn`) and an unrecognised value pass through unchanged.
+//!   Endpoint objects under `start`/`end` (or `_start`/`_end`) are accepted:
+//!   zero-based `line`/`character`, `_line`/`_character` and `Line`/`Character`
+//!   are incremented, one-based `lineNumber`/`column` are kept. Legacy
+//!   proto-shaped PascalCase
 //!   `StartLineNumber`/`StartColumn`/`EndLineNumber`/`EndColumn` keys are
 //!   zero-based and are incremented into the flat shape.
 //! - `Context(<Value>) -> Value`: clones a context object and normalises its
@@ -39,11 +39,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not infer whether `{ start: { lineNumber, column } }` was produced
-//!   by a zero-based `Position::Struct` serialiser: `lineNumber`/`column`
-//!   endpoint keys are treated as one-based (the VSCode wire shape).
-//! - Does not rewrite range shapes nested anywhere except `stoppedLocation`
-//!   and `selectedSuggestionInfo.range`.
+//! - Does not infer whether `{ start: { lineNumber, column } }` was produced by
+//!   a zero-based `Position::Struct` serialiser: `lineNumber`/`column` endpoint
+//!   keys are treated as one-based (the VSCode wire shape).
+//! - Does not rewrite range shapes nested anywhere except `stoppedLocation` and
+//!   `selectedSuggestionInfo.range`.
 //! - Does not validate line/column ordering or bounds.
 
 use Common::LanguageFeature::DTO::{
@@ -58,8 +58,8 @@ use url::Url;
 /// Serialises one zero-based position as the one-based extHost wire position.
 pub(crate) fn Position(Position:&PositionDTO::Struct) -> Value {
 	json!({
-		"lineNumber":u64::from(Position.LineNumber).saturating_add(1),
 		"column":u64::from(Position.Column).saturating_add(1),
+		"lineNumber":u64::from(Position.LineNumber).saturating_add(1),
 	})
 }
 
@@ -126,17 +126,22 @@ pub(crate) fn Range(Value:&Value) -> Value {
 	}
 
 	// Legacy proto-shaped ranges use PascalCase zero-based keys.
-	if let (Some(StartLine), Some(StartColumn), Some(EndLine), Some(EndColumn)) = (
+	if let (
+		Some(StartLine),
+		Some(StartColumn),
+		Some(EndLine),
+		Some(EndColumn),
+	) = (
 		Object.get("StartLineNumber").and_then(Value::as_u64),
 		Object.get("StartColumn").and_then(Value::as_u64),
 		Object.get("EndLineNumber").and_then(Value::as_u64),
 		Object.get("EndColumn").and_then(Value::as_u64),
 	) {
 		return json!({
-			"startLineNumber":StartLine.saturating_add(1),
-			"startColumn":StartColumn.saturating_add(1),
-			"endLineNumber":EndLine.saturating_add(1),
 			"endColumn":EndColumn.saturating_add(1),
+			"endLineNumber":EndLine.saturating_add(1),
+			"startColumn":StartColumn.saturating_add(1),
+			"startLineNumber":StartLine.saturating_add(1),
 		});
 	}
 
@@ -149,10 +154,10 @@ pub(crate) fn Range(Value:&Value) -> Value {
 			(Endpoint(Start), Endpoint(End))
 		{
 			return json!({
-				"startLineNumber":StartLine,
-				"startColumn":StartColumn,
-				"endLineNumber":EndLine,
 				"endColumn":EndColumn,
+				"endLineNumber":EndLine,
+				"startColumn":StartColumn,
+				"startLineNumber":StartLine,
 			});
 		}
 	}
@@ -278,11 +283,13 @@ fn UrlOf(Value:&Value) -> Option<Url> {
 
 				if !Query.is_empty() {
 					Text.push('?');
+
 					Text.push_str(Query);
 				}
 
 				if !Fragment.is_empty() {
 					Text.push('#');
+
 					Text.push_str(Fragment);
 				}
 

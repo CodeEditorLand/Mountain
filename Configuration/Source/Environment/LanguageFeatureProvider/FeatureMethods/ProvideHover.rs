@@ -22,9 +22,9 @@
 //! - Does not distinguish an absent provider from a `null` reply.
 //! - This typed `Registry::ProvideHover` path carries only URI and position:
 //!   the gRPC `ProvideHoverRequest` has no `HoverContext` field, so Cocoon's
-//!   reverse route supplies `undefined` for context (the cancellation token
-//!   is padded by Cocoon). The raw Track `provideHover` arm used by the
-//!   workbench does forward the ext-host `HoverContext` (`includeDeclaration`,
+//!   reverse route supplies `undefined` for context (the cancellation token is
+//!   padded by Cocoon). The raw Track `provideHover` arm used by the workbench
+//!   does forward the ext-host `HoverContext` (`includeDeclaration`,
 //!   `verbosity`).
 
 use Common::{

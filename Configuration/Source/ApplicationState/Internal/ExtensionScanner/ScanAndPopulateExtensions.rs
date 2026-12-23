@@ -285,7 +285,9 @@ pub async fn Fn(
 
 										Eliminated
 									},
+
 									Vec::new(),
+
 									crate::Environment::LanguageFeatureProvider::LanguageIdsOf(
 										&ScannedExtensions,
 									),

@@ -7,22 +7,23 @@
 //!   (bundle key -> `{ uri, contents, registeredAt }`), the active locale from
 //!   `Environment::Values::Trait::GetLanguage` and the extension `l10n`
 //!   directories resolved through `ExtensionManagement::Trait::GetExtension`.
-//! - `RegisterLocalizationBundle` stores `{ uri, contents, registeredAt }` under
-//!   the bundle URI (or `default` when the bundle has no URI).
+//! - `RegisterLocalizationBundle` stores `{ uri, contents, registeredAt }`
+//!   under the bundle URI (or `default` when the bundle has no URI).
 //! - `GetBundle` answers from the registry (trying `BundleID/Locale`, then
 //!   `BundleID`, then `default`); when nothing is registered it resolves the
 //!   extension's `l10n/bundle.l10n.<locale>.json` (then `bundle.l10n.json`),
 //!   parses it and returns the object; a missing bundle is `{}` and a malformed
 //!   bundle is `SerializationError`.
-//! - `Translate` looks `Key` up in the bundle, substitutes `{0}`, `{1}`, ... with
-//!   `Args` verbatim in one pass (unknown/out-of-range placeholders stay
+//! - `Translate` looks `Key` up in the bundle, substitutes `{0}`, `{1}`, ...
+//!   with `Args` verbatim in one pass (unknown/out-of-range placeholders stay
 //!   verbatim) and falls back to the key itself when the bundle has no entry.
 //! - `GetUri` returns the registered bundle URI, or the extension's
 //!   `l10n/bundle.l10n.json` file URL when present, or `None`.
 //! - `GetLocale` returns the active language identifier from `GetLanguage`
-//!   (`locale` configuration, then `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG`,
-//!   normalized, then `en`); `GetLocales` returns `en` plus the active locale
-//!   and every locale-looking suffix of a registered bundle key.
+//!   (`locale` configuration, then
+//!   `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG`, normalized, then `en`);
+//!   `GetLocales` returns `en` plus the active locale and every locale-looking
+//!   suffix of a registered bundle key.
 //! - `OnDidChangeLocale` records its `ListenerHandle` through
 //!   `SubscriptionProvider` under `l10n.onDidChangeLocale`.
 //! - Refuses an invalid URI with `InvalidArgument` (mechanism: `Result`).
@@ -45,8 +46,8 @@
 //!   nothing; locale-change delivery is out-of-band.
 
 use Common::{
-	Error::Common as Error_Common,
 	Environment::Values::Trait as _,
+	Error::Common as Error_Common,
 	ExtensionManagement::Trait as _,
 	Localization,
 };
@@ -84,14 +85,14 @@ async fn ReadExtensionBundle(
 
 	Locale:&str,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let Extension = match Environment.GetExtension(ExtensionID.to_string()).await
-	{
-		Ok(Some(Extension)) => Extension,
+	let Extension =
+		match Environment.GetExtension(ExtensionID.to_string()).await {
+			Ok(Some(Extension)) => Extension,
 
-		Ok(None) => return Ok(None),
+			Ok(None) => return Ok(None),
 
-		Err(Error) => return Err(Error),
-	};
+			Err(Error) => return Err(Error),
+		};
 
 	let Location = ExtensionLocation(&Extension);
 
@@ -104,7 +105,6 @@ async fn ReadExtensionBundle(
 
 	let Candidates = [
 		Directory.join(format!("bundle.l10n.{}.json", Locale)),
-
 		Directory.join("bundle.l10n.json"),
 	];
 
@@ -155,10 +155,11 @@ fn RegisteredLocales(State:&ServiceState) -> Vec<String> {
 			continue;
 		}
 
-		if !Segment
-			.chars()
-			.all(|Character| Character.is_ascii_alphanumeric() || Character == '-' || Character == '_')
-		{
+		if !Segment.chars().all(|Character| {
+			Character.is_ascii_alphanumeric()
+				|| Character == '-'
+				|| Character == '_'
+		}) {
 			continue;
 		}
 
@@ -175,32 +176,47 @@ fn RegisteredLocales(State:&ServiceState) -> Vec<String> {
 pub(crate) fn LocaleLabel(ID:&str) -> String {
 	let Label = match ID.to_ascii_lowercase().as_str() {
 		"en" | "en-us" => "English (US)",
+
 		"en-gb" => "English (UK)",
+
 		"de" | "de-de" => "Deutsch",
+
 		"fr" | "fr-fr" => "Français",
+
 		"es" | "es-es" => "Español",
+
 		"it" | "it-it" => "Italiano",
+
 		"pt-br" => "Português (Brasil)",
+
 		"pt" | "pt-pt" => "Português (Portugal)",
+
 		"ru" | "ru-ru" => "Русский",
+
 		"zh-cn" | "zh-hans" => "中文(简体)",
+
 		"zh-tw" | "zh-hant" => "中文(繁體)",
+
 		"ja" | "ja-jp" => "日本語",
+
 		"ko" | "ko-kr" => "한국어",
+
 		"nl" | "nl-nl" => "Nederlands",
+
 		"pl" | "pl-pl" => "Polski",
+
 		"tr" | "tr-tr" => "Türkçe",
+
 		"cs" | "cs-cz" => "Čeština",
+
 		"sv" | "sv-se" => "Svenska",
+
 		"uk" | "uk-ua" => "Українська",
+
 		_ => "",
 	};
 
-	if Label.is_empty() {
-		ID.to_string()
-	} else {
-		Label.to_string()
-	}
+	if Label.is_empty() { ID.to_string() } else { Label.to_string() }
 }
 
 /// Substitutes `{0}`, `{1}`, ... in `Template` with `Args` in one pass.
@@ -286,7 +302,9 @@ impl Localization::Trait for MountainEnvironment {
 		let Active = match Locale {
 			Some(Locale) => Locale,
 
-			None => self.GetLanguage().await.unwrap_or_else(|_| "en".to_string()),
+			None => {
+				self.GetLanguage().await.unwrap_or_else(|_| "en".to_string())
+			},
 		};
 
 		match ReadExtensionBundle(self, &BundleID, &Active).await? {
@@ -367,7 +385,8 @@ impl Localization::Trait for MountainEnvironment {
 	async fn GetLocales(
 		&self,
 	) -> Result<Vec<Localization::DTO::Locale>, Error_Common::Enum> {
-		let Active = self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
+		let Active =
+			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
 
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -385,10 +404,7 @@ impl Localization::Trait for MountainEnvironment {
 
 		Ok(Ids
 			.into_iter()
-			.map(|ID| Localization::DTO::Locale {
-				Label:LocaleLabel(&ID),
-				ID,
-			})
+			.map(|ID| Localization::DTO::Locale { Label:LocaleLabel(&ID), ID })
 			.collect())
 	}
 
@@ -429,7 +445,10 @@ impl Localization::Trait for MountainEnvironment {
 
 		ListenerHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		SubscriptionProvider::Subscribe("l10n.onDidChangeLocale", ListenerHandle);
+		SubscriptionProvider::Subscribe(
+			"l10n.onDidChangeLocale",
+			ListenerHandle,
+		);
 
 		Ok(())
 	}

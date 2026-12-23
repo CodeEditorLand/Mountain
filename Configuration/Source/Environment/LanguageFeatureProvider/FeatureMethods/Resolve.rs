@@ -8,8 +8,8 @@
 //!   reply with `_providerHandle` so Sky can echo the handle on a later
 //!   resolve/release call. Object replies get the field at the top level and on
 //!   each element of their `items`/`completions`/`actions`/`hints`/`links`/
-//!   `symbols`/`lenses`/`edits` arrays; array replies (paste/drop edits) get the
-//!   field on each element.
+//!   `symbols`/`lenses`/`edits` arrays; array replies (paste/drop edits) get
+//!   the field on each element.
 //! - `Annotate(<Handle>, <Reply>) -> Value`: the same annotation without
 //!   recording a session, used for resolved replies.
 //! - `CompletionItemsRaw(<Environment>, <DocumentURI>, <Position>, <Context>,
@@ -19,20 +19,20 @@
 //!   and returns the reply recorded/annotated as above.
 //! - `Fn(<Environment>, <ProviderKind>, <Method>, <Handle>, <IdArgs>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: validates that `<Handle>` is a
-//!   registered provider of `<ProviderKind>`, moves the session
-//!   `ItemProvided -> ResolveRequested`, forwards `[handle, IdArgs...]` to the
-//!   exact extHost resolve method through `InvokeProviderMethod::Fn`, marks the
-//!   session `Resolved` and returns the reply (`None` for `null`). An unknown
-//!   handle or kind mismatch logs a warning and returns `Ok(None)`.
+//!   registered provider of `<ProviderKind>`, moves the session `ItemProvided
+//!   -> ResolveRequested`, forwards `[handle, IdArgs...]` to the exact extHost
+//!   resolve method through `InvokeProviderMethod::Fn`, marks the session
+//!   `Resolved` and returns the reply (`None` for `null`). An unknown handle or
+//!   kind mismatch logs a warning and returns `Ok(None)`.
 //! - `Release(<Environment>, <ProviderKind>, <Method>, <Handle>, <Id>) ->
 //!   Value`: validates the registration, moves the session to `Released`, and
 //!   sends `[handle, id]` to `$release*` on the `cocoon-main` sidecar as a
 //!   notification. It always answers `Value::Null`; delivery errors are logged.
 //! - `InlineLifecycle(<Method>, <Arguments>) -> Value`: sends
-//!   `$handleInlineCompletion*` / `$freeInlineCompletionsList` to
-//!   `cocoon-main` as a notification after validating the inline list for
-//!   `(handle, pid)`; `$freeInlineCompletionsList` releases the list. It always
-//!   answers `Value::Null`; delivery errors are logged.
+//!   `$handleInlineCompletion*` / `$freeInlineCompletionsList` to `cocoon-main`
+//!   as a notification after validating the inline list for `(handle, pid)`;
+//!   `$freeInlineCompletionsList` releases the list. It always answers
+//!   `Value::Null`; delivery errors are logged.
 //! - `MUST NOT` invent a resolve method name: the caller supplies the exact
 //!   extHost method (`$resolveCompletionItem`, `$resolveCodeAction`,
 //!   `$resolveInlayHint`, `$resolveDocumentLink`, `$resolveWorkspaceSymbol`,
@@ -51,8 +51,8 @@
 //!   notification is logged, not retried.
 //! - Sessions are tracked only for the provider kinds in `Lifecycle::Kind`;
 //!   signature-help releases forward without a recorded session; hierarchy
-//!   sessions are recorded from the prepare replies' `_sessionId` (hover has
-//!   no renderer dispose hook, so its release route is unused by Sky).
+//!   sessions are recorded from the prepare replies' `_sessionId` (hover has no
+//!   renderer dispose hook, so its release route is unused by Sky).
 
 use Common::{
 	Error::Common as Error_Common,
@@ -61,10 +61,7 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
-use crate::{
-	Environment::LanguageFeatureProvider::Lifecycle,
-	dev_log,
-};
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
 
 /// The Cocoon sidecar that owns the extension host.
 const CocoonSideCar:&str = "cocoon-main";
@@ -142,8 +139,11 @@ fn SessionIdOfArgument(Kind:Lifecycle::Kind, Value:&Value) -> Option<u64> {
 				.or_else(|| Lifecycle::SessionIdOf(Value))
 		},
 
-		_ => Lifecycle::SessionIdOf(Value)
-			.or_else(|| Value.get("cacheId").and_then(Lifecycle::SessionIdOf)),
+		_ => {
+			Lifecycle::SessionIdOf(Value).or_else(|| {
+				Value.get("cacheId").and_then(Lifecycle::SessionIdOf)
+			})
+		},
 	}
 }
 
@@ -231,8 +231,9 @@ pub(crate) async fn Fn(
 
 	let Kind = Lifecycle::Kind::FromProvider(ProviderKind);
 
-	let SessionId =
-		Kind.and_then(|Kind| IdArgs.first().and_then(|Value_| SessionIdOfArgument(Kind, Value_)));
+	let SessionId = Kind.and_then(|Kind| {
+		IdArgs.first().and_then(|Value_| SessionIdOfArgument(Kind, Value_))
+	});
 
 	if let Some(Kind) = Kind {
 		Lifecycle::EnsureProvider(Handle, Kind);
@@ -248,9 +249,13 @@ pub(crate) async fn Fn(
 
 	Args.extend(IdArgs);
 
-	let Response =
-		super::InvokeProviderMethod::Fn(Environment, &Registration, Method, Args)
-			.await?;
+	let Response = super::InvokeProviderMethod::Fn(
+		Environment,
+		&Registration,
+		Method,
+		Args,
+	)
+	.await?;
 
 	if let Some(Kind) = Kind {
 		Lifecycle::Resolved(Handle, Kind, SessionId);
@@ -528,11 +533,13 @@ async fn SendLifecycleNotification(Method:&str, Args:Value) {
 }
 
 /// Sends one inline-completion lifecycle notification to the extension host.
-pub(crate) async fn InlineLifecycle(Method:&str, Arguments:Vec<Value>) -> Value {
-	let Handle = Arguments
-		.first()
-		.and_then(Value::as_u64)
-		.map(|Value_| Value_ as u32);
+pub(crate) async fn InlineLifecycle(
+	Method:&str,
+
+	Arguments:Vec<Value>,
+) -> Value {
+	let Handle =
+		Arguments.first().and_then(Value::as_u64).map(|Value_| Value_ as u32);
 
 	let Pid = Arguments.get(1).and_then(Value::as_u64);
 

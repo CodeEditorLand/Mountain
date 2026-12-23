@@ -28,39 +28,39 @@
 //! - MUST consult the stateful family modules before the fallback match, in
 //!   this order: `MainThreadTesting`, `MainThreadNotebooks`, `MainThreadChat`,
 //!   `MainThreadLanguageModels`, `MainThreadEditors` and `MainThreadServices`.
-//!   Those modules keep registries in
-//!   `ApplicationState.Feature.MainThread` (testing controllers/items/runs,
-//!   notebook documents/editors/kernels/executions, chat agents/sessions/
-//!   context, language-model providers/tools/requests, editor tabs/insets/
-//!   decorations, and power/tunnel/MCP/speech/timeline/localization/logger/
+//!   Those modules keep registries in `ApplicationState.Feature.MainThread`
+//!   (testing controllers/items/runs, notebook
+//!   documents/editors/kernels/executions, chat agents/sessions/ context,
+//!   language-model providers/tools/requests, editor tabs/insets/ decorations,
+//!   and power/tunnel/MCP/speech/timeline/localization/logger/
 //!   socket/comment/automation providers), fan lifecycle events out to the
 //!   existing `sky://tests/*` channels, and resolve URIs through those
-//!   registries before emitting editor channels.
-//!   The power family (`MainThreadServices`) additionally polls the OS power
-//!   state and pushes `ExtHostPower$onDidChangeOnBatteryPower`,
-//!   `$onDidChangeThermalState`, `$onDidLockScreen`, `$onDidUnlockScreen`,
-//!   `$onDidSuspend` and `$onDidResume` to the extension host.
+//!   registries before emitting editor channels. The power family
+//!   (`MainThreadServices`) additionally polls the OS power state and pushes
+//!   `ExtHostPower$onDidChangeOnBatteryPower`, `$onDidChangeThermalState`,
+//!   `$onDidLockScreen`, `$onDidUnlockScreen`, `$onDidSuspend` and
+//!   `$onDidResume` to the extension host.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
 //!
 //! ## Limits
 //!
 //! - The fallback match arms for methods now owned by the family modules are
-//!   retained as a defensive fallback; because the family modules are
-//!   consulted first, they are not reached for claimed names.
+//!   retained as a defensive fallback; because the family modules are consulted
+//!   first, they are not reached for claimed names.
 //! - GitHub, browser/CDP, network and extension-service queries still have no
 //!   Mountain backend beyond the in-memory registries: GitHub returns an error
 //!   result and list queries return empty typed results.
 //! - `tryApplyEdits` resolves the editor id through the notebook/text editor
 //!   registries; an untracked id that does not look like a URI falls back to
 //!   `sky://editor/applyEdits` with the opaque id.
-//! - `tryInsertSnippet` is implemented by `MainThreadEditors::TryInsertSnippet`:
-//!   the snippet is expanded to plain text (placeholders to defaults, choices
-//!   to the first option) and applied through `sky://editor/apply-text-edits`.
-//!   The fallback arm below delegates to the same helper, so it stays
-//!   behaviorally identical if the family dispatch is bypassed. Full snippet
-//!   sessions (tabstop navigation, transformations, variables) are not
-//!   modelled.
+//! - `tryInsertSnippet` is implemented by
+//!   `MainThreadEditors::TryInsertSnippet`: the snippet is expanded to plain
+//!   text (placeholders to defaults, choices to the first option) and applied
+//!   through `sky://editor/apply-text-edits`. The fallback arm below delegates
+//!   to the same helper, so it stays behaviorally identical if the family
+//!   dispatch is bypassed. Full snippet sessions (tabstop navigation,
+//!   transformations, variables) are not modelled.
 //! - Tab/group records are populated from extHost close/move calls; Sky's
 //!   workbench tab feed is not consumed by the fallback.
 
@@ -164,7 +164,9 @@ pub fn CreateEffect<R:Runtime>(
 	}
 
 	if MainThreadLanguageModels::Matches(MethodName) {
-		return MainThreadLanguageModels::CreateEffect::<R>(MethodName, Parameters);
+		return MainThreadLanguageModels::CreateEffect::<R>(
+			MethodName, Parameters,
+		);
 	}
 
 	if MainThreadEditors::Matches(MethodName) {
@@ -639,22 +641,15 @@ pub fn CreateEffect<R:Runtime>(
 					Value::Array(Items)
 						if !Items.is_empty()
 							&& Items.iter().all(|Item| {
-								Item.as_u64()
-									.map(|N| N <= 255)
-									.unwrap_or(false)
+								Item.as_u64().map(|N| N <= 255).unwrap_or(false)
 							}) =>
 					{
 						let Bytes:Vec<u8> = Items
 							.iter()
-							.filter_map(|Item| {
-								Item.as_u64().map(|N| N as u8)
-							})
+							.filter_map(|Item| Item.as_u64().map(|N| N as u8))
 							.collect();
 
-						(
-							Value::Null,
-							json!([STANDARD.encode(Bytes)]),
-						)
+						(Value::Null, json!([STANDARD.encode(Bytes)]))
 					},
 
 					_ => (Message.clone(), json!([])),

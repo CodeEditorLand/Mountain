@@ -7,12 +7,12 @@
 //!   Result<String, Error_Common::Enum>`: mints a UUID handle, validates
 //!   content options, stores a `WebviewStateDTO` (`SideCarIdentifier =
 //!   "cocoon-main"`), builds a Tauri window at the localhost `WebviewHost` URL
-//!   with an initial-state script (including the classified theme kind and
-//!   any cached HTML) and a navigation policy (loopback `http`/`https`, Tauri
+//!   with an initial-state script (including the classified theme kind and any
+//!   cached HTML) and a navigation policy (loopback `http`/`https`, Tauri
 //!   schemes and registered custom schemes only), installs the message
 //!   listener, creates the panel runtime entry, starts the 500 ms visibility
-//!   monitor (pauses/resumes the content script), re-serves cached HTML
-//!   through `WebviewSetHTML`, emits `WebviewCreated` and returns the handle.
+//!   monitor (pauses/resumes the content script), re-serves cached HTML through
+//!   `WebviewSetHTML`, emits `WebviewCreated` and returns the handle.
 //! - `DisposeWebviewPanelImpl(<Environment>, <Handle>) -> Result<(),
 //!   Error_Common::Enum>`: removes the message listener, aborts the visibility
 //!   monitor, removes the runtime entry, closes the window (warning on

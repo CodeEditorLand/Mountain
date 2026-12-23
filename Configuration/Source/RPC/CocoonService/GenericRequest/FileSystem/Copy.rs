@@ -9,10 +9,9 @@
 //! - Same-scheme non-`file` URIs are forwarded to the extension-host provider
 //!   through `Bridge::Copy`; an unregistered scheme returns `-32000` and
 //!   `"copy: No file system provider registered for scheme '<scheme>'"`, a
-//!   provider without `FileFolderCopy` returns `"copy: File system provider
-//!   for scheme '<scheme>' does not support copy"`, and a cross-scheme copy
-//!   returns `-32000` with a typed refusal (mechanism: `Registry::SchemeOf` +
-//!   `match`).
+//!   provider without `FileFolderCopy` returns `"copy: File system provider for
+//!   scheme '<scheme>' does not support copy"`, and a cross-scheme copy returns
+//!   `-32000` with a typed refusal (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` decode `file://` URIs and the Windows `/C:/...` drive form before
 //!   touching the filesystem (mechanism: `FromFilePath::ToPath`).
 //! - Refuses a copy failure: returns `FileSystem::Err::Fn` with code `-32000`
@@ -29,8 +28,10 @@ use tonic::Response;
 use Common::FileSystem::Writer::Trait as _;
 use Vine::Generated::GenericResponse;
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::Environment::FileSystemProvider::{Bridge, Registry};
+use crate::Environment::{
+	FileSystemProvider::{Bridge, Registry},
+	MountainEnvironment::MountainEnvironment,
+};
 
 /// Copy the source path to the target path.
 pub async fn Fn(
@@ -64,37 +65,28 @@ pub async fn Fn(
 		(Some(SourceScheme), Some(TargetScheme))
 			if SourceScheme == TargetScheme =>
 		{
-			let Registration =
-				match Bridge::RegistrationFor(&SourceScheme) {
-					Ok(Registration) => Registration,
+			let Registration = match Bridge::RegistrationFor(&SourceScheme) {
+				Ok(Registration) => Registration,
 
-					Err(Message) => {
-						return super::ProviderForward::ForwardError(
-							RequestID,
-							"copy",
-							Message,
-						);
-					},
-				};
+				Err(Message) => {
+					return super::ProviderForward::ForwardError(
+						RequestID, "copy", Message,
+					);
+				},
+			};
 
 			let Overwrite =
 				super::ProviderForward::Flag(&Params, "overwrite", true);
 
-			let SourceRaw = super::super::Parameters::At(
-				&Params, "source", 0,
-			)
-			.or_else(|| super::super::Parameters::At(&Params, "from", 0));
+			let SourceRaw = super::super::Parameters::At(&Params, "source", 0)
+				.or_else(|| super::super::Parameters::At(&Params, "from", 0));
 
-			let TargetRaw = super::super::Parameters::At(
-				&Params, "target", 1,
-			)
-			.or_else(|| super::super::Parameters::At(&Params, "to", 1));
+			let TargetRaw = super::super::Parameters::At(&Params, "target", 1)
+				.or_else(|| super::super::Parameters::At(&Params, "to", 1));
 
-			let Source =
-				Registry::ResourceFrom(SourceRaw, &Source_Raw);
+			let Source = Registry::ResourceFrom(SourceRaw, &Source_Raw);
 
-			let Target =
-				Registry::ResourceFrom(TargetRaw, &Target_Raw);
+			let Target = Registry::ResourceFrom(TargetRaw, &Target_Raw);
 
 			return match Bridge::Copy(
 				&Registration,
@@ -106,11 +98,11 @@ pub async fn Fn(
 			{
 				Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
-				Err(Message) => super::ProviderForward::ForwardError(
-					RequestID,
-					"copy",
-					Message,
-				),
+				Err(Message) => {
+					super::ProviderForward::ForwardError(
+						RequestID, "copy", Message,
+					)
+				},
 			};
 		},
 

@@ -7,44 +7,42 @@
 //!   `language:provide*Hierarchy*` traversal channels, and the lifecycle
 //!   resolve/release channels that Sky's Monaco language-feature providers
 //!   call; `language:cancelRequest` stays with its existing dispatch arm.
-//! - `Route(<RunTime>, <Command>, <Arguments>) -> Result<Value, String>`:
-//!   reads the single object payload from `Arguments[0]`, resolves `uri` and
+//! - `Route(<RunTime>, <Command>, <Arguments>) -> Result<Value, String>`: reads
+//!   the single object payload from `Arguments[0]`, resolves `uri` and
 //!   `position` (`{line, character}` is zero-based, `{lineNumber, column}` is
 //!   1-based) into the zero-based `Position::Struct` DTO, and forwards to the
 //!   matching `Environment::LanguageFeatureProvider` method. The FeatureMethods
 //!   layer converts the DTO to the extension host's 1-based wire position; the
 //!   raw forwards build that wire shape themselves through `WirePosition`.
-//! - `MUST` route `language:provideCompletions`,
-//!   `language:provideHover`, `language:provideDefinition`,
-//!   `language:provideTypeDefinition`, `language:provideDeclaration`,
-//!   `language:provideImplementation`, `language:provideReferences`,
-//!   `language:provideDocumentFormattingEdits`,
+//! - `MUST` route `language:provideCompletions`, `language:provideHover`,
+//!   `language:provideDefinition`, `language:provideTypeDefinition`,
+//!   `language:provideDeclaration`, `language:provideImplementation`,
+//!   `language:provideReferences`, `language:provideDocumentFormattingEdits`,
 //!   `language:provideDocumentRangeFormattingEdits`,
 //!   `language:provideDocumentRangesFormattingEdits` and
 //!   `language:provideOnTypeFormattingEdits` through
 //!   `ProviderLookup::ProvideRawValue` because their extension-host replies
-//!   carry `$mid` URI components, the compressed suggest DTO, or the
-//!   `{ range, text }` formatting edit shape, which the typed
-//!   `Common::LanguageFeature` DTOs do not deserialise; hover is raw so the
-//!   extHost `canIncreaseVerbosity`/`canDecreaseVerbosity` fields survive, and
+//!   carry `$mid` URI components, the compressed suggest DTO, or the `{ range,
+//!   text }` formatting edit shape, which the typed `Common::LanguageFeature`
+//!   DTOs do not deserialise; hover is raw so the extHost
+//!   `canIncreaseVerbosity`/`canDecreaseVerbosity` fields survive, and
 //!   `language:provideHover` forwards the payload's `context` object
 //!   (`includeDeclaration`, `verbosity`) as the provider's context argument,
-//!   defaulting to `{}` when absent.
-//!   Those raw argument vectors carry `WirePosition` (`lineNumber`/`column`
-//!   one-based) and Monaco flat ranges because they bypass the FeatureMethods
-//!   conversion. `language:provideDocumentRangesFormattingEdits` forwards
-//!   through `Forward::Request_Method` with the explicit
+//!   defaulting to `{}` when absent. Those raw argument vectors carry
+//!   `WirePosition` (`lineNumber`/`column` one-based) and Monaco flat ranges
+//!   because they bypass the FeatureMethods conversion.
+//!   `language:provideDocumentRangesFormattingEdits` forwards through
+//!   `Forward::Request_Method` with the explicit
 //!   `$provideDocumentRangesFormattingEdits` method because its provider kind
 //!   maps to the single-range method.
 //! - `MUST` route `language:provideColorPresentations`,
 //!   `language:provideMultiDocumentHighlights`,
-//!   `language:provideDocumentOnDropEdits`, `language:prepareDocumentPaste`
-//!   and `language:providePasteEdits` to the matching
-//!   `Registry::Trait` method; the drop/paste payloads default a missing
-//!   `dataTransfer` to `{ items: [] }`.
+//!   `language:provideDocumentOnDropEdits`, `language:prepareDocumentPaste` and
+//!   `language:providePasteEdits` to the matching `Registry::Trait` method; the
+//!   drop/paste payloads default a missing `dataTransfer` to `{ items: [] }`.
 //! - `MUST` bind the payload's `requestId` as
-//!   `MountainEnvironment::WithRequestIdentifier` around every provider
-//!   forward so `language:cancelRequest` can cancel it.
+//!   `MountainEnvironment::WithRequestIdentifier` around every provider forward
+//!   so `language:cancelRequest` can cancel it.
 //! - Semantic-token channels forward the renderer's `previousResultId` (a
 //!   string) to `ProvideSemanticTokensFullWithPrevious` /
 //!   `ProvideDocumentRangeSemanticTokensWithPrevious`. The full-token feature
@@ -57,15 +55,15 @@
 //! - `MUST` answer a missing URI or a provider error with `Value::Null` rather
 //!   than failing the renderer's provider call; the error is logged under the
 //!   `language` tag.
-//! - `MUST` answer the six newer channels that Sky's
-//!   `InstallLanguageFeatures` bridge calls and the Wind channel enum
-//!   declares: `language:provideDocumentRangesFormattingEdits`,
+//! - `MUST` answer the six newer channels that Sky's `InstallLanguageFeatures`
+//!   bridge calls and the Wind channel enum declares:
+//!   `language:provideDocumentRangesFormattingEdits`,
 //!   `language:provideColorPresentations`,
 //!   `language:provideMultiDocumentHighlights`,
-//!   `language:provideDocumentOnDropEdits`, `language:prepareDocumentPaste`
-//!   and `language:providePasteEdits`.
-//! - `MUST` route the two-phase resolve/release channels by the provider
-//!   handle carried in the payload: `language:resolveCompletionItem`,
+//!   `language:provideDocumentOnDropEdits`, `language:prepareDocumentPaste` and
+//!   `language:providePasteEdits`.
+//! - `MUST` route the two-phase resolve/release channels by the provider handle
+//!   carried in the payload: `language:resolveCompletionItem`,
 //!   `language:resolveCodeAction`, `language:resolveInlayHint`,
 //!   `language:resolveDocumentLink`, `language:resolveWorkspaceSymbol`,
 //!   `language:resolvePasteEdit`, `language:resolveDropEdit`,
@@ -78,9 +76,8 @@
 //! - `MUST` route the hierarchy channels `language:prepareCallHierarchy`,
 //!   `language:provideCallHierarchyIncomingCalls`,
 //!   `language:provideCallHierarchyOutgoingCalls`,
-//!   `language:prepareTypeHierarchy`,
-//!   `language:provideTypeHierarchySupertypes` and
-//!   `language:provideTypeHierarchySubtypes` to the matching
+//!   `language:prepareTypeHierarchy`, `language:provideTypeHierarchySupertypes`
+//!   and `language:provideTypeHierarchySubtypes` to the matching
 //!   `Registry::Trait` method so Sky's workbench hierarchy providers reach the
 //!   registered Cocoon provider (the prepare replies are annotated with
 //!   `_providerHandle`, and traversal payloads carry `{ handle, sessionId,
@@ -96,9 +93,9 @@
 //!   `language:handleInlineCompletionRejection`,
 //!   `language:freeInlineCompletionsList`,
 //!   `language:handleInlineCompletionSetCurrentModelId` and
-//!   `language:handleInlineCompletionSetProviderOption` as notifications to
-//!   the `$handleInlineCompletion*`/`$freeInlineCompletionsList` extHost
-//!   methods, validating the list against the recorded `(handle, pid)` state.
+//!   `language:handleInlineCompletionSetProviderOption` as notifications to the
+//!   `$handleInlineCompletion*`/`$freeInlineCompletionsList` extHost methods,
+//!   validating the list against the recorded `(handle, pid)` state.
 //! - `MUST` answer `language:getRegistrationMetadata` with the aggregated
 //!   `LanguageFeatureProvider::Metadata::RegistrationMetadata` object
 //!   (canonical semantic-token legend, trigger characters, drop/paste mime
@@ -113,22 +110,22 @@
 //!   unreachable for these names because `LanguageFeatures::Matches` is
 //!   consulted first.
 //! - Semantic-token data is re-encoded by
-//!   `FeatureMethods::ProvideSemanticTokensFull`/`ProvideDocumentRangeSemanticTokens`
-//!   from the provider legend into the process-wide extended legend
-//!   (`Metadata::NormalizeSemanticTokenReply`), so custom types/modifiers
-//!   round-trip; a token type absent from both legends still maps to
-//!   `variable`. Range semantic-token `previousResultId` values are accepted
-//!   from the payload but not forwarded (the compiled extHost range method has
-//!   no such parameter and always answers result id `0`).
+//!   `FeatureMethods::ProvideSemanticTokensFull`/
+//!   `ProvideDocumentRangeSemanticTokens` from the provider legend into the
+//!   process-wide extended legend (`Metadata::NormalizeSemanticTokenReply`), so
+//!   custom types/modifiers round-trip; a token type absent from both legends
+//!   still maps to `variable`. Range semantic-token `previousResultId` values
+//!   are accepted from the payload but not forwarded (the compiled extHost
+//!   range method has no such parameter and always answers result id `0`).
 //! - Does not declare `language:provideInlineEdits` or
-//!   `language:provideMappedEdits`: the compiled extension host exposes no
-//!   such `ExtHostLanguageFeatures` methods, so those provider kinds are
-//!   refused by `LanguageFeatureProvider` and no channel can produce a real
-//!   reply. A mapped-edits channel would target the chat
-//!   `ExtHostCodeMapper.$mapCode` protocol instead.
-//! - Resolve/release payloads carry the provider handle explicitly
-//!   (`handle` or the item's `_providerHandle`); a missing handle answers
-//!   `Value::Null` rather than guessing a provider. Release notifications are
+//!   `language:provideMappedEdits`: the compiled extension host exposes no such
+//!   `ExtHostLanguageFeatures` methods, so those provider kinds are refused by
+//!   `LanguageFeatureProvider` and no channel can produce a real reply. A
+//!   mapped-edits channel would target the chat `ExtHostCodeMapper.$mapCode`
+//!   protocol instead.
+//! - Resolve/release payloads carry the provider handle explicitly (`handle` or
+//!   the item's `_providerHandle`); a missing handle answers `Value::Null`
+//!   rather than guessing a provider. Release notifications are
 //!   fire-and-forget; delivery failures are logged, not returned.
 
 use std::sync::Arc;
@@ -289,11 +286,13 @@ fn PreviousResultIdOf(Payload:&Value) -> Option<String> {
 				Number.as_u64().map(|Value_| Value_.to_string())
 			},
 
-			Value::Object(Object) => Object
-				.get("previousResultId")
-				.or_else(|| Object.get("resultId"))
-				.or_else(|| Object.get("id"))
-				.and_then(TextOf),
+			Value::Object(Object) => {
+				Object
+					.get("previousResultId")
+					.or_else(|| Object.get("resultId"))
+					.or_else(|| Object.get("id"))
+					.and_then(TextOf)
+			},
 
 			_ => None,
 		}
@@ -322,14 +321,12 @@ fn PositionFrom(Value:&Value) -> Position::Struct {
 
 	let OneBased = Value.get("line").is_none()
 		&& Value.get("character").is_none()
-		&& (Value.get("lineNumber").is_some()
-			|| Value.get("column").is_some());
+		&& (Value.get("lineNumber").is_some() || Value.get("column").is_some());
 
 	let (LineNumber, Column) = match OneBased {
-		true => (
-			Line.saturating_sub(1) as u32,
-			Character.saturating_sub(1) as u32,
-		),
+		true => {
+			(Line.saturating_sub(1) as u32, Character.saturating_sub(1) as u32)
+		},
 
 		false => (Line as u32, Character as u32),
 	};
@@ -343,8 +340,8 @@ fn PositionFrom(Value:&Value) -> Position::Struct {
 /// conversion, so raw forwards must carry this shape themselves.
 fn WirePosition(Position_:&Position::Struct) -> Value {
 	json!({
-		"lineNumber": Position_.LineNumber.saturating_add(1),
 		"column": Position_.Column.saturating_add(1),
+		"lineNumber": Position_.LineNumber.saturating_add(1),
 	})
 }
 
@@ -366,7 +363,7 @@ fn PositionsOf(Payload:&Value) -> Vec<Position::Struct> {
 
 /// The tagged URI shape the extension host expects.
 fn TaggedUri(URI:&Url) -> Value {
-	json!({ "external": URI.to_string(), "$mid": 1 })
+	json!({ "$mid": 1, "external": URI.to_string() })
 }
 
 /// The payload's cancellation request id, when present.
@@ -383,9 +380,7 @@ fn HandleOf(Payload:&Value, ItemField:&str) -> Option<u32> {
 	let Raw = Payload
 		.get("handle")
 		.or_else(|| {
-			Payload
-				.get(ItemField)
-				.and_then(|Item| Item.get("_providerHandle"))
+			Payload.get(ItemField).and_then(|Item| Item.get("_providerHandle"))
 		})
 		.or_else(|| Payload.get("_providerHandle"))
 		.and_then(Value::as_u64)?;
@@ -467,11 +462,16 @@ pub async fn Route(
 					JsonOf(
 						ProvideRawValue(
 							&RunTime.Environment,
+
 							ProviderType::Enum::Hover,
+
 							&URI,
+
 							vec![
 								TaggedUri(&URI),
+
 								WirePosition(&Position_),
+
 								Context,
 							],
 						)
@@ -500,9 +500,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::CompletionItemsRaw(
 							&RunTime.Environment,
+
 							URI,
+
 							Position_,
+
 							Context,
+
 							Token,
 						)
 						.await,
@@ -538,8 +542,11 @@ pub async fn Route(
 					JsonOf(
 						ProvideRawValue(
 							&RunTime.Environment,
+
 							Provider,
+
 							&URI,
+
 							vec![TaggedUri(&URI), WirePosition(&Position_)],
 						)
 						.await,
@@ -561,11 +568,16 @@ pub async fn Route(
 					JsonOf(
 						ProvideRawValue(
 							&RunTime.Environment,
+
 							ProviderType::Enum::References,
+
 							&URI,
+
 							vec![
 								TaggedUri(&URI),
+
 								WirePosition(&Position_),
+
 								Context,
 							],
 						)
@@ -618,8 +630,11 @@ pub async fn Route(
 					JsonOf(
 						ProvideRawValue(
 							&RunTime.Environment,
+
 							ProviderType::Enum::DocumentFormatting,
+
 							&URI,
+
 							vec![TaggedUri(&URI), Options],
 						)
 						.await,
@@ -640,8 +655,11 @@ pub async fn Route(
 					JsonOf(
 						ProvideRawValue(
 							&RunTime.Environment,
+
 							ProviderType::Enum::DocumentRangeFormatting,
+
 							&URI,
+
 							vec![TaggedUri(&URI), Range, Options],
 						)
 						.await,
@@ -667,12 +685,18 @@ pub async fn Route(
 					JsonOf(
 						ProvideRawValue(
 							&RunTime.Environment,
+
 							ProviderType::Enum::OnTypeFormatting,
+
 							&URI,
+
 							vec![
 								TaggedUri(&URI),
+
 								WirePosition(&Position_),
+
 								json!(Character),
+
 								Options,
 							],
 						)
@@ -742,6 +766,7 @@ pub async fn Route(
 							.Environment
 							.ProvideSemanticTokensFullWithPrevious(
 								URI,
+
 								PreviousResultId,
 							)
 							.await,
@@ -763,7 +788,9 @@ pub async fn Route(
 							.Environment
 							.ProvideDocumentRangeSemanticTokensWithPrevious(
 								URI,
+
 								Range,
+
 								PreviousResultId,
 							)
 							.await,
@@ -905,6 +932,7 @@ pub async fn Route(
 						.get("originalUri")
 						.and_then(Value::as_str)
 						.and_then(|Text| Url::parse(Text).ok())
+
 					else {
 						return Ok(Value::Null);
 					};
@@ -913,6 +941,7 @@ pub async fn Route(
 						.get("modifiedUri")
 						.and_then(Value::as_str)
 						.and_then(|Text| Url::parse(Text).ok())
+
 					else {
 						return Ok(Value::Null);
 					};
@@ -934,9 +963,13 @@ pub async fn Route(
 							.Environment
 							.ProvideStructuralDiff(
 								OriginalURI,
+
 								OriginalVersion,
+
 								ModifiedURI,
+
 								ModifiedVersion,
+
 								Context,
 							)
 							.await,
@@ -967,12 +1000,18 @@ pub async fn Route(
 					JsonOf(
 						Forward::Request_Method(
 							&RunTime.Environment,
+
 							ProviderType::Enum::DocumentRangeFormatting,
+
 							&URI,
+
 							"$provideDocumentRangesFormattingEdits",
+
 							vec![
 								TaggedUri(&URI),
+
 								Wire::Ranges(&Ranges),
+
 								Options,
 							],
 						)
@@ -1025,7 +1064,9 @@ pub async fn Route(
 							.Environment
 							.ProvideMultiDocumentHighlights(
 								URI,
+
 								Position_,
+
 								OtherDocuments,
 							)
 							.await,
@@ -1050,7 +1091,9 @@ pub async fn Route(
 							.Environment
 							.ProvideDocumentOnDropEdits(
 								URI,
+
 								Position_,
+
 								DataTransfer,
 							)
 							.await,
@@ -1101,8 +1144,11 @@ pub async fn Route(
 							.Environment
 							.ProvidePasteEdits(
 								URI,
+
 								Ranges,
+
 								DataTransfer,
+
 								Context,
 							)
 							.await,
@@ -1185,9 +1231,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::Completion,
+
 							"$resolveCompletionItem",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "id")],
 						)
 						.await,
@@ -1202,9 +1252,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::CodeAction,
+
 							"$resolveCodeAction",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "id")],
 						)
 						.await,
@@ -1219,9 +1273,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::InlayHint,
+
 							"$resolveInlayHint",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "id")],
 						)
 						.await,
@@ -1236,9 +1294,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::DocumentLink,
+
 							"$resolveDocumentLink",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "id")],
 						)
 						.await,
@@ -1253,9 +1315,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::WorkspaceSymbol,
+
 							"$resolveWorkspaceSymbol",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "symbol")],
 						)
 						.await,
@@ -1270,9 +1336,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::DocumentPasteEdit,
+
 							"$resolvePasteEdit",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "id")],
 						)
 						.await,
@@ -1287,9 +1357,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::DocumentDropEdit,
+
 							"$resolveDropEdit",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "id")],
 						)
 						.await,
@@ -1304,9 +1378,13 @@ pub async fn Route(
 					JsonOf(
 						Resolve::Fn(
 							&RunTime.Environment,
+
 							ProviderType::Enum::CodeLens,
+
 							"$resolveCodeLens",
+
 							Handle,
+
 							vec![FieldOf(&Payload, "symbol")],
 						)
 						.await,
@@ -1321,9 +1399,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::Completion,
+
 						"$releaseCompletionItems",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1336,9 +1418,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::CodeAction,
+
 						"$releaseCodeActions",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1351,9 +1437,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::InlayHint,
+
 						"$releaseInlayHints",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1366,9 +1456,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::DocumentLink,
+
 						"$releaseDocumentLinks",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1381,9 +1475,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::WorkspaceSymbol,
+
 						"$releaseWorkspaceSymbols",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1396,9 +1494,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::DocumentPasteEdit,
+
 						"$releasePasteEdits",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1411,9 +1513,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::DocumentDropEdit,
+
 						"$releaseDocumentOnDropEdits",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1426,9 +1532,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::CodeLens,
+
 						"$releaseCodeLenses",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1441,9 +1551,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::Hover,
+
 						"$releaseHover",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1456,9 +1570,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::SignatureHelp,
+
 						"$releaseSignatureHelp",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1471,9 +1589,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::SemanticTokens,
+
 						"$releaseDocumentSemanticTokens",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1486,9 +1608,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::CallHierarchy,
+
 						"$releaseCallHierarchy",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1501,9 +1627,13 @@ pub async fn Route(
 
 					Ok(Resolve::Release(
 						&RunTime.Environment,
+
 						ProviderType::Enum::TypeHierarchy,
+
 						"$releaseTypeHierarchy",
+
 						Handle,
+
 						FieldOf(&Payload, "id"),
 					)
 					.await)
@@ -1517,10 +1647,14 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$handleInlineCompletionDidShow",
+
 						vec![
 							json!(Handle),
+
 							FieldOf(&Payload, "pid"),
+
 							FieldOf(&Payload, "idx"),
+
 							FieldOf(&Payload, "updatedInsertText"),
 						],
 					)
@@ -1534,11 +1668,16 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$handleInlineCompletionPartialAccept",
+
 						vec![
 							json!(Handle),
+
 							FieldOf(&Payload, "pid"),
+
 							FieldOf(&Payload, "idx"),
+
 							FieldOf(&Payload, "acceptedCharacters"),
+
 							FieldOf(&Payload, "info"),
 						],
 					)
@@ -1552,10 +1691,14 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$handleInlineCompletionEndOfLifetime",
+
 						vec![
 							json!(Handle),
+
 							FieldOf(&Payload, "pid"),
+
 							FieldOf(&Payload, "idx"),
+
 							FieldOf(&Payload, "reason"),
 						],
 					)
@@ -1569,9 +1712,12 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$handleInlineCompletionRejection",
+
 						vec![
 							json!(Handle),
+
 							FieldOf(&Payload, "pid"),
+
 							FieldOf(&Payload, "idx"),
 						],
 					)
@@ -1585,9 +1731,12 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$freeInlineCompletionsList",
+
 						vec![
 							json!(Handle),
+
 							FieldOf(&Payload, "pid"),
+
 							FieldOf(&Payload, "reason"),
 						],
 					)
@@ -1601,6 +1750,7 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$handleInlineCompletionSetCurrentModelId",
+
 						vec![json!(Handle), FieldOf(&Payload, "modelId")],
 					)
 					.await)
@@ -1613,9 +1763,12 @@ pub async fn Route(
 
 					Ok(Resolve::InlineLifecycle(
 						"$handleInlineCompletionSetProviderOption",
+
 						vec![
 							json!(Handle),
+
 							FieldOf(&Payload, "optionId"),
+
 							FieldOf(&Payload, "valueId"),
 						],
 					)

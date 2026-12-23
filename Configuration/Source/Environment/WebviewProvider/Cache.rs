@@ -4,9 +4,9 @@
 //!
 //! - `Get(<ExtensionIdentifier>, <ViewType>) -> Option<String>`: returns the
 //!   last HTML cached for that `(extension, view type)` pair, if any.
-//! - `Put(<ExtensionIdentifier>, <ViewType>, <HTML>)`: stores the HTML for
-//!   that pair, replacing an existing entry and evicting the oldest entry when
-//!   the cache is at capacity (64 entries).
+//! - `Put(<ExtensionIdentifier>, <ViewType>, <HTML>)`: stores the HTML for that
+//!   pair, replacing an existing entry and evicting the oldest entry when the
+//!   cache is at capacity (64 entries).
 //! - `Clear()`: drops every cached entry.
 //! - `MUST` be process-wide and bounded so repeated panel open/close cycles do
 //!   not grow memory without limit.
@@ -54,10 +54,7 @@ fn KeyOf(ExtensionIdentifier:&str, ViewType:&str) -> String {
 }
 
 /// Returns the cached HTML for the pair, if any.
-pub(super) fn Get(
-	ExtensionIdentifier:&str,
-	ViewType:&str,
-) -> Option<String> {
+pub(super) fn Get(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
 	Cache()
 		.lock()
 		.ok()?
@@ -66,11 +63,7 @@ pub(super) fn Get(
 }
 
 /// Stores `HTML` for the pair, evicting the oldest entry at capacity.
-pub(super) fn Put(
-	ExtensionIdentifier:&str,
-	ViewType:&str,
-	HTML:&str,
-) {
+pub(super) fn Put(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 	let Ok(mut Guard) = Cache().lock() else {
 		return;
 	};
@@ -87,10 +80,8 @@ pub(super) fn Put(
 		}
 	}
 
-	let _ = Guard.insert(
-		Key,
-		Entry { HTML:HTML.to_string(), StoredAt:Instant::now() },
-	);
+	let _ = Guard
+		.insert(Key, Entry { HTML:HTML.to_string(), StoredAt:Instant::now() });
 }
 
 /// Drops every cached payload.
@@ -103,8 +94,9 @@ pub(super) fn Clear() {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use std::time::Duration;
+
+	use super::*;
 
 	/// Put stores, replaces and clears one pair; the key includes both parts,
 	/// and the bounded cache evicts the oldest insertion at capacity.

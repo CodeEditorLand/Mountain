@@ -25,8 +25,8 @@
 //!   dotted version falls back to modification-time ordering and is not
 //!   rejected for being non-newer.
 //!
-//! Because: the opener is detached so the handler can answer `{ applied: true }`
-//! before the app is replaced.
+//! Because: the opener is detached so the handler can answer `{ applied: true
+//! }` before the app is replaced.
 
 use serde_json::{Value, json};
 

@@ -171,15 +171,15 @@ impl MergedConfigurationStateDTO {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	#[test]
 	fn Set_Value_Writes_Nested_Leaf_And_Keeps_Parent() {
 		let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
 
-		Dto.SetValue("editor.fontSize", json!(16))
-			.expect("set leaf");
+		Dto.SetValue("editor.fontSize", json!(16)).expect("set leaf");
 
 		assert_eq!(Dto.GetValue(Some("editor.fontSize")), json!(16));
 
@@ -189,8 +189,7 @@ mod Test {
 			"the parent object must keep the leaf key"
 		);
 
-		Dto.SetValue("editor.tabSize", json!(4))
-			.expect("set sibling");
+		Dto.SetValue("editor.tabSize", json!(4)).expect("set sibling");
 
 		assert_eq!(
 			Dto.GetValue(Some("editor")),
@@ -203,15 +202,11 @@ mod Test {
 		let mut Dto =
 			MergedConfigurationStateDTO::Create(json!({ "editor": "on" }));
 
-		Dto.SetValue("editor.fontSize", json!(14))
-			.expect("set leaf");
+		Dto.SetValue("editor.fontSize", json!(14)).expect("set leaf");
 
 		assert_eq!(Dto.GetValue(Some("editor.fontSize")), json!(14));
 
-		assert_eq!(
-			Dto.GetValue(Some("editor")),
-			json!({ "fontSize": 14 })
-		);
+		assert_eq!(Dto.GetValue(Some("editor")), json!({ "fontSize": 14 }));
 	}
 
 	#[test]

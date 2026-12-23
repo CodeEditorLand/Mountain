@@ -40,14 +40,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let SourceText = super::ProviderForward::Text(&Params, false);
 
 	let SourceText = {
-		let FromField =
-			super::super::Parameters::Uri_Field(&Params, "from", 0);
+		let FromField = super::super::Parameters::Uri_Field(&Params, "from", 0);
 
 		match FromField.is_empty() {
 			true => {
-				let SourceField = super::super::Parameters::Uri_Field(
-					&Params, "source", 0,
-				);
+				let SourceField =
+					super::super::Parameters::Uri_Field(&Params, "source", 0);
 
 				match SourceField.is_empty() {
 					true => SourceText,
@@ -61,14 +59,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	};
 
 	let TargetText = {
-		let ToField =
-			super::super::Parameters::Uri_Field(&Params, "to", 1);
+		let ToField = super::super::Parameters::Uri_Field(&Params, "to", 1);
 
 		match ToField.is_empty() {
 			true => {
-				let TargetField = super::super::Parameters::Uri_Field(
-					&Params, "target", 1,
-				);
+				let TargetField =
+					super::super::Parameters::Uri_Field(&Params, "target", 1);
 
 				match TargetField.is_empty() {
 					true => String::new(),
@@ -89,18 +85,17 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(Some(SourceScheme), Some(TargetScheme))
 			if SourceScheme == TargetScheme =>
 		{
-			let Registration =
-				match Bridge::RegistrationFor(&SourceScheme) {
-					Ok(Registration) => Registration,
+			let Registration = match Bridge::RegistrationFor(&SourceScheme) {
+				Ok(Registration) => Registration,
 
-					Err(Message) => {
-						return super::ProviderForward::ForwardError(
-							RequestID,
-							"fs.rename",
-							Message,
-						);
-					},
-				};
+				Err(Message) => {
+					return super::ProviderForward::ForwardError(
+						RequestID,
+						"fs.rename",
+						Message,
+					);
+				},
+			};
 
 			let Overwrite =
 				super::ProviderForward::Flag(&Params, "overwrite", true);
@@ -121,11 +116,13 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			{
 				Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
-				Err(Message) => super::ProviderForward::ForwardError(
-					RequestID,
-					"fs.rename",
-					Message,
-				),
+				Err(Message) => {
+					super::ProviderForward::ForwardError(
+						RequestID,
+						"fs.rename",
+						Message,
+					)
+				},
 			};
 		},
 

@@ -25,23 +25,24 @@
 //!   `SendUserInterfaceRequest`; the diff aliases MUST forward the parameters
 //!   to `sky://editor/diff` and return `null` when the request fails.
 //! - `$scm:setInputBoxValue` / `$scm:setInputBoxPlaceholder` also persist the
-//!   value/placeholder on the Mountain provider through
-//!   `StoreInputBoxValue` / `StoreInputBoxPlaceholder` before forwarding to
-//!   Sky, so `GetSourceControls` reflects extension writes without emitting
+//!   value/placeholder on the Mountain provider through `StoreInputBoxValue` /
+//!   `StoreInputBoxPlaceholder` before forwarding to Sky, so
+//!   `GetSourceControls` reflects extension writes without emitting
 //!   `SCMProviderChanged` (which would reset Sky's SCM input model).
 //! - `$scm:setInputBoxEnablement` / `$scm:setInputBoxVisibility` also persist
 //!   the `Enabled` / `Visible` flags on the Mountain provider through
-//!   `StoreInputBoxEnablement` / `StoreInputBoxVisibility` before forwarding
-//!   to Sky's `sky://scm/command` (`setInputBoxEnablement` /
+//!   `StoreInputBoxEnablement` / `StoreInputBoxVisibility` before forwarding to
+//!   Sky's `sky://scm/command` (`setInputBoxEnablement` /
 //!   `setInputBoxVisibility`), with the same no-`SCMProviderChanged` rule.
 //! - `$scm:onInputBoxValueChange` calls
 //!   `SourceControlManagementProvider::OnInputBoxValueChange` (state machine
-//!   `InputBoxIdle -> ValueChanged -> Notified`); `$scm:setSelectedSourceControl`
-//!   calls `SetSelectedSourceControl` (`SelectedProvider -> Selected ->
-//!   Notified`); `$scm:executeResourceCommand` calls `ExecuteResourceCommand`
-//!   (`Requested -> Dispatched -> Replied`). Payloads accept named object
-//!   fields (`handle`, `value`, `groupHandle`, `resourceHandle`,
-//!   `preserveFocus`) and positional arrays.
+//!   `InputBoxIdle -> ValueChanged -> Notified`);
+//!   `$scm:setSelectedSourceControl` calls `SetSelectedSourceControl`
+//!   (`SelectedProvider -> Selected -> Notified`);
+//!   `$scm:executeResourceCommand` calls `ExecuteResourceCommand` (`Requested
+//!   -> Dispatched -> Replied`). Payloads accept named object fields (`handle`,
+//!   `value`, `groupHandle`, `resourceHandle`, `preserveFocus`) and positional
+//!   arrays.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
@@ -183,7 +184,9 @@ fn OptionalHandleParamOf(
 		return match Field {
 			Value::Null => None,
 
-			Value::Number(Number) => Number.as_u64().map(|Handle| Handle as u32),
+			Value::Number(Number) => {
+				Number.as_u64().map(|Handle| Handle as u32)
+			},
 
 			_ => None,
 		};
@@ -573,7 +576,9 @@ pub fn CreateEffect<R:Runtime>(
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxValue(
 						&run_time.Environment,
+
 						Handle,
+
 						Value_.clone(),
 					);
 
@@ -597,7 +602,9 @@ pub fn CreateEffect<R:Runtime>(
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxPlaceholder(
 						&run_time.Environment,
+
 						Handle,
+
 						Placeholder.clone(),
 					);
 
@@ -621,7 +628,9 @@ pub fn CreateEffect<R:Runtime>(
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxEnablement(
 						&run_time.Environment,
+
 						Handle,
+
 						Enabled,
 					);
 
@@ -645,7 +654,9 @@ pub fn CreateEffect<R:Runtime>(
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxVisibility(
 						&run_time.Environment,
+
 						Handle,
+
 						Visible,
 					);
 
@@ -715,7 +726,9 @@ pub fn CreateEffect<R:Runtime>(
 				let Result =
 					crate::Environment::SourceControlManagementProvider::OnInputBoxValueChange(
 						&run_time.Environment,
+
 						Handle,
+
 						Value_,
 					)
 					.await
@@ -727,12 +740,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$scm:setSelectedSourceControl" => {
 			effect!(run_time, {
-				let Handle =
-					OptionalHandleParamOf(&Parameters, "handle", 0);
+				let Handle = OptionalHandleParamOf(&Parameters, "handle", 0);
 
 				let Result =
 					crate::Environment::SourceControlManagementProvider::SetSelectedSourceControl(
 						&run_time.Environment,
+
 						Handle,
 					)
 					.await
@@ -746,8 +759,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Handle = HandleParamOf(&Parameters, "handle", 0);
 
-				let GroupHandle =
-					HandleParamOf(&Parameters, "groupHandle", 1);
+				let GroupHandle = HandleParamOf(&Parameters, "groupHandle", 1);
 
 				let ResourceHandle =
 					HandleParamOf(&Parameters, "resourceHandle", 2);
@@ -758,9 +770,13 @@ pub fn CreateEffect<R:Runtime>(
 				let Result =
 					crate::Environment::SourceControlManagementProvider::ExecuteResourceCommand(
 						&run_time.Environment,
+
 						Handle,
+
 						GroupHandle,
+
 						ResourceHandle,
+
 						PreserveFocus,
 					)
 					.await

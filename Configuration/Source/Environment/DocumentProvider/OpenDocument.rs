@@ -15,15 +15,15 @@
 //!   sidecar content (mechanism: `Result` returning `IPCError`).
 //! - Refuses a custom scheme with neither a matching `TextDocumentContent`
 //!   provider nor a registered `FileSystemProvider` with `IPCError`: the
-//!   extHost method requires the provider handle and cannot be called with
-//!   only a URI (mechanism: `let Some(...) else`).
+//!   extHost method requires the provider handle and cannot be called with only
+//!   a URI (mechanism: `let Some(...) else`).
 //!
 //! ## Limits
 //!
 //! - Emit failures for open/focus events are logged and not propagated.
-//! - Custom-scheme content is requested from the sidecar stored on the
-//!   matching `TextDocumentContent` registration (`cocoon-main` when the
-//!   registration carries no sidecar identifier); a scheme served only by a
+//! - Custom-scheme content is requested from the sidecar stored on the matching
+//!   `TextDocumentContent` registration (`cocoon-main` when the registration
+//!   carries no sidecar identifier); a scheme served only by a
 //!   `FileSystemProvider` is read through that registration's sidecar.
 //!
 //! Implementation detail: AlreadyOpenEvent is used only by OpenDocument.
@@ -45,8 +45,7 @@ use url::Url;
 
 use crate::{
 	ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
-	Environment::Utility,
-	Environment::LanguageFeatureProvider::ProviderLookup,
+	Environment::{LanguageFeatureProvider::ProviderLookup, Utility},
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -177,9 +176,7 @@ pub(super) async fn OpenDocument(
 
 						let rpc_result = ipc_provider
 							.SendRequestToSideCar(
-								match Registration
-									.SideCarIdentifier
-									.is_empty()
+								match Registration.SideCarIdentifier.is_empty()
 								{
 									true => "cocoon-main".to_string(),
 
@@ -196,15 +193,17 @@ pub(super) async fn OpenDocument(
 							)
 							.await?;
 
-						rpc_result.as_str().map(String::from).ok_or_else(|| {
-							Error_Common::Enum::IPCError {
-								Description:format!(
-									"Failed to get valid string content for \
+						rpc_result.as_str().map(String::from).ok_or_else(
+							|| {
+								Error_Common::Enum::IPCError {
+									Description:format!(
+										"Failed to get valid string content for \
 									 custom URI scheme '{}'",
-									uri.scheme()
-								),
-							}
-						})?
+										uri.scheme()
+									),
+								}
+							},
+						)?
 					},
 
 					None => {
@@ -212,9 +211,11 @@ pub(super) async fn OpenDocument(
 							crate::Environment::FileSystemProvider::Registry::Lookup(
 								uri.scheme(),
 							)
+
 						else {
 							dev_log!(
 								"model",
+
 								"[DocumentProvider] No TextDocumentContent or \
 								 file system provider registered for scheme \
 								 '{}'",
@@ -238,6 +239,7 @@ pub(super) async fn OpenDocument(
 						let Bytes =
 							crate::Environment::FileSystemProvider::Bridge::ReadFile(
 								&FileSystemRegistration,
+
 								Resource,
 							)
 							.await

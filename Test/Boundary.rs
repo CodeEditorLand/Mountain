@@ -40,6 +40,7 @@ use LibraryMountain::{
 	Boundary::{self},
 	Generated::Index::Surfaces::SURFACES,
 };
+use LibraryMountain as Mountain;
 
 Common::Boundary_Helper_Tests!(Mountain);
 

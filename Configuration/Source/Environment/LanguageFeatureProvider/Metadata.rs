@@ -10,8 +10,8 @@
 //!   `ApplicationState.Extension.ProviderRegistration.LanguageProviders` and
 //!   aggregates the registration options: semantic-token legends, completion /
 //!   signature-help / on-type trigger characters, document-drop and
-//!   document-paste mime types and edit kinds, and code-action kinds. The
-//!   reply is deterministic (providers sorted by handle, unions sorted); its
+//!   document-paste mime types and edit kinds, and code-action kinds. The reply
+//!   is deterministic (providers sorted by handle, unions sorted); its
 //!   aggregate `legend` appends any custom semantic-token types/modifiers
 //!   contributed by providers to the canonical names.
 //! - `NormalizeSemanticTokenReply(<Environment>, <Handle>, <Reply>) -> Value`
@@ -21,10 +21,10 @@
 //!   provider-specific type/modifier not already present, providers ordered by
 //!   handle) and adds `_legend` so Sky can expose `getLegend()`. Custom token
 //!   types and modifiers therefore round-trip instead of collapsing to
-//!   `variable`/being dropped; a token type name absent from both legends
-//!   still maps to `variable`.
-//! - `MUST` tolerate missing or malformed options: a provider without a
-//!   legend leaves its token data untouched and still receives `_legend`.
+//!   `variable`/being dropped; a token type name absent from both legends still
+//!   maps to `variable`.
+//! - `MUST` tolerate missing or malformed options: a provider without a legend
+//!   leaves its token data untouched and still receives `_legend`.
 //!
 //! ## Limits
 //!
@@ -33,8 +33,8 @@
 //!   `RegistrationMetadata`'s aggregate `legend` (canonical names first, then
 //!   provider handle order), so metadata refreshes stay index-compatible with
 //!   remapped token data. Semantic-token modifier bitmasks are 64-bit, so
-//!   provider modifiers beyond the 64th bit position (or appended past 64
-//!   total modifiers) cannot be represented and are dropped.
+//!   provider modifiers beyond the 64th bit position (or appended past 64 total
+//!   modifiers) cannot be represented and are dropped.
 //! - Metadata is read from `ProviderRegistrationDTO.Options`, which stores the
 //!   MainThread positional arguments under `arguments` for camelCase
 //!   registrations; the snake-case/gRPC registration paths persist the payload
@@ -49,7 +49,6 @@
 use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
@@ -126,10 +125,12 @@ fn ArgumentAt(Options:&Value, Index:usize) -> Option<&Value> {
 /// Reads a string array into a JSON array.
 fn StringsOf(Value:Option<&Value>) -> Vec<Value> {
 	match Value {
-		Some(Value::Array(Items)) => Items
-			.iter()
-			.filter_map(|Item| Item.as_str().map(|Text| json!(Text)))
-			.collect(),
+		Some(Value::Array(Items)) => {
+			Items
+				.iter()
+				.filter_map(|Item| Item.as_str().map(|Text| json!(Text)))
+				.collect()
+		},
 
 		_ => Vec::new(),
 	}
@@ -194,10 +195,12 @@ fn SignatureMetadataOf(Options:&Value) -> (Vec<Value>, Vec<Value>) {
 	match Candidate {
 		Some(Value::Array(_)) => (StringsOf(Candidate), Vec::new()),
 
-		Some(Value::Object(Object)) => (
-			StringsOf(Object.get("triggerCharacters")),
-			StringsOf(Object.get("retriggerCharacters")),
-		),
+		Some(Value::Object(Object)) => {
+			(
+				StringsOf(Object.get("triggerCharacters")),
+				StringsOf(Object.get("retriggerCharacters")),
+			)
+		},
 
 		_ => (Vec::new(), Vec::new()),
 	}
@@ -207,11 +210,7 @@ fn SignatureMetadataOf(Options:&Value) -> (Vec<Value>, Vec<Value>) {
 fn MetadataObjectOf(Options:&Value) -> Option<&serde_json::Map<String, Value>> {
 	ArgumentAt(Options, 2)
 		.and_then(Value::as_object)
-		.or_else(|| {
-			Options
-				.get("metadata")
-				.and_then(Value::as_object)
-		})
+		.or_else(|| Options.get("metadata").and_then(Value::as_object))
 		.or_else(|| {
 			if Options.is_object() && ArgumentsOf(Options).is_none() {
 				Options.as_object()
@@ -226,11 +225,7 @@ fn NumberOf(Value:&Value) -> Option<u64> {
 	Value
 		.as_u64()
 		.or_else(|| Value.as_i64().map(|Number| Number.max(0) as u64))
-		.or_else(|| {
-			Value
-				.as_str()
-				.and_then(|Text| Text.parse::<u64>().ok())
-		})
+		.or_else(|| Value.as_str().and_then(|Text| Text.parse::<u64>().ok()))
 }
 
 /// Reads a string array field from a legend object.
@@ -282,19 +277,13 @@ fn GlobalExtendedLegend(Environment:&MountainEnvironment) -> Value {
 		};
 
 		for Name in LegendStrings(&Legend, "tokenTypes") {
-			if !Types
-				.iter()
-				.any(|Known| Known.as_str() == Name.as_str())
-			{
+			if !Types.iter().any(|Known| Known.as_str() == Name.as_str()) {
 				Types.push(Name);
 			}
 		}
 
 		for Name in LegendStrings(&Legend, "tokenModifiers") {
-			if !Modifiers
-				.iter()
-				.any(|Known| Known.as_str() == Name.as_str())
-			{
+			if !Modifiers.iter().any(|Known| Known.as_str() == Name.as_str()) {
 				Modifiers.push(Name);
 			}
 		}
@@ -364,9 +353,7 @@ fn RemapTokenData(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 
 				if let Some(Canonical) = TargetModifiers
 					.iter()
-					.position(|Candidate| {
-						Candidate.as_str() == Name.as_str()
-					})
+					.position(|Candidate| Candidate.as_str() == Name.as_str())
 				{
 					if Canonical < 64 {
 						CanonicalModifiers |= 1u64 << Canonical;
@@ -442,7 +429,9 @@ pub(crate) fn NormalizeSemanticTokenReply(
 						{
 							DeltaObject.insert(
 								"data".to_string(),
-								Value::Array(RemapTokenData(Data, Legend, &Global)),
+								Value::Array(RemapTokenData(
+									Data, Legend, &Global,
+								)),
 							);
 						}
 					}
@@ -496,8 +485,8 @@ pub(crate) fn RegistrationMetadata(Environment:&MountainEnvironment) -> Value {
 	let mut Entries = Vec::new();
 
 	for (Handle, Dto) in Ordered {
-		let ProviderTypeJson = serde_json::to_value(&Dto.ProviderType)
-			.unwrap_or(Value::Null);
+		let ProviderTypeJson =
+			serde_json::to_value(&Dto.ProviderType).unwrap_or(Value::Null);
 
 		let mut Entry = json!({
 			"handle": Handle,
@@ -583,9 +572,9 @@ pub(crate) fn RegistrationMetadata(Environment:&MountainEnvironment) -> Value {
 						let Mimes = StringsOf(Metadata.get("dropMimeTypes"));
 
 						let Kinds = StringsOf(
-							Metadata
-								.get("providedDropKinds")
-								.or_else(|| Metadata.get("providedDropEditKinds")),
+							Metadata.get("providedDropKinds").or_else(|| {
+								Metadata.get("providedDropEditKinds")
+							}),
 						);
 
 						for Mime in &Mimes {
@@ -616,13 +605,14 @@ pub(crate) fn RegistrationMetadata(Environment:&MountainEnvironment) -> Value {
 
 				ProviderType::Enum::DocumentPasteEdit => {
 					if let Some(Metadata) = MetadataObjectOf(Options) {
-						let PasteMimes = StringsOf(Metadata.get("pasteMimeTypes"));
+						let PasteMimes =
+							StringsOf(Metadata.get("pasteMimeTypes"));
 
-						let CopyMimes = StringsOf(Metadata.get("copyMimeTypes"));
+						let CopyMimes =
+							StringsOf(Metadata.get("copyMimeTypes"));
 
-						let Kinds = StringsOf(
-							Metadata.get("providedPasteEditKinds"),
-						);
+						let Kinds =
+							StringsOf(Metadata.get("providedPasteEditKinds"));
 
 						for Mime in &PasteMimes {
 							if let Some(Text) = Mime.as_str() {

@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/env/remoteName`.
 //! - `SURFACE`: `VSCodeAPI/env/remoteName`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and returns JSON null because the environment is not remote.
+//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and
+//!   returns JSON null because the environment is not remote.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:1116-1123.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:1116-1123.
 
 use serde_json::{Value, json};
 
@@ -33,7 +35,6 @@ pub const MATCH:&str = "exact";
 pub const EVIDENCE:[&str; 1] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1122 extension-host environment sets remote.isRemote false",
 ];
-
 
 /// The pure decision for one call.
 ///

@@ -7,8 +7,8 @@
 //!   `Compositional::Trigger!`/`Compositional::Lookup!` macro token group,
 //!   keeps the `namespace:name` literal arm patterns, resolves every
 //!   `Store::Vocabulary::IPC::<Name>` arm pattern through
-//!   `Substrate/Store/Source/Vocabulary.rs`, and returns the set from the
-//!   table with the most such patterns.
+//!   `Substrate/Store/Source/Vocabulary.rs`, and returns the set from the table
+//!   with the most such patterns.
 //! - `MUST` choose the largest table by extracted channel-pattern count; a tie
 //!   keeps the first table in source order. The caller can compare its size
 //!   with `Protocol::Channel::Scanned`.
@@ -27,8 +27,8 @@
 //! - Vocabulary constants are resolved by name through the `IPC` module of
 //!   `Vocabulary.rs`; a missing or unparseable vocabulary leaves the constant
 //!   arms unresolved rather than failing the read, and an alias or computed
-//!   wire is ignored, never guessed. A constant that resolves to a wire
-//!   without a `namespace:name` shape is ignored.
+//!   wire is ignored, never guessed. A constant that resolves to a wire without
+//!   a `namespace:name` shape is ignored.
 //! - Does not validate the chosen match against Common's channel table and does
 //!   not prove which match is the dispatch beyond its size.
 
@@ -54,14 +54,17 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 	let Vocabulary = Vocabulary_At(&Root.join(VOCABULARY));
 
-	let mut Found = Collector { Names:BBTreeSet::new(), Vocabulary:&Vocabulary };
+	let mut Found =
+		Collector { Names:BBTreeSet::new(), Vocabulary:&Vocabulary };
 
 	syn::visit::Visit::visit_file(&mut Found, &Parsed);
 
 	match Found.Names.is_empty() {
-		true => Err(vec![format!(
-			"`{SOURCE}` has no dispatch table with channel arms"
-		)]),
+		true => {
+			Err(vec![format!(
+				"`{SOURCE}` has no dispatch table with channel arms"
+			)])
+		},
 
 		false => Ok(Found.Names),
 	}
@@ -69,8 +72,8 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 /// The largest set of channel patterns one dispatch table declares.
 struct Collector<'a> {
-	/// Channel-shaped literal and vocabulary-constant patterns from the largest
-	/// table seen.
+	/// Channel-shaped literal and vocabulary-constant patterns from the
+	/// largest table seen.
 	Names:BBTreeSet<String>,
 
 	/// The IPC vocabulary constants the constant arm patterns resolve through.
@@ -124,7 +127,9 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
 /// arm pattern names.
 fn ChannelNames(
 	Pattern:&syn::Pat,
+
 	Names:&mut BBTreeSet<String>,
+
 	Vocabulary:&BTreeMap<String, String>,
 ) {
 	for Each in crate::Track::Patterns::Fn(Pattern) {
@@ -144,7 +149,9 @@ fn ChannelNames(
 /// names, including every case of an or-pattern and unwrapping parentheses.
 fn ConstantNames(
 	Pattern:&syn::Pat,
+
 	Names:&mut BBTreeSet<String>,
+
 	Vocabulary:&BTreeMap<String, String>,
 ) {
 	match Pattern {
@@ -162,7 +169,9 @@ fn ConstantNames(
 
 		syn::Pat::Paren(Each) => ConstantNames(&Each.pat, Names, Vocabulary),
 
-		syn::Pat::Reference(Each) => ConstantNames(&Each.pat, Names, Vocabulary),
+		syn::Pat::Reference(Each) => {
+			ConstantNames(&Each.pat, Names, Vocabulary)
+		},
 
 		_ => {},
 	}
@@ -171,6 +180,7 @@ fn ConstantNames(
 /// The wire a `Store::Vocabulary::IPC::<Name>` path resolves to.
 fn Vocabulary_Constant(
 	Path:&syn::Path,
+
 	Vocabulary:&BTreeMap<String, String>,
 ) -> Option<String> {
 	let Segments:Vec<String> =
@@ -259,7 +269,7 @@ fn WalkTokens(Tokens:&proc_macro2::TokenStream, Collector:&mut Collector<'_>) {
 				WalkTokens(&Stream, Collector);
 
 				continue;
-			}
+			},
 		};
 
 		let syn::Expr::Match(Match) = &Expression else {

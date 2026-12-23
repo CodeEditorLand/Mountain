@@ -34,10 +34,10 @@
 //! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert` and
 //!   the return of `remove`, so a failed mutation is not reported.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
-//! - `AutoReplyRule::UseCustomAnswer` is consulted: a user-custom rule
-//!   (`true`) replaces a default rule (`false`) with the same `Match` at
-//!   install time, and the PTY reader sends only matching custom rules when any
-//!   custom rule matches a chunk, otherwise every matching default rule.
+//! - `AutoReplyRule::UseCustomAnswer` is consulted: a user-custom rule (`true`)
+//!   replaces a default rule (`false`) with the same `Match` at install time,
+//!   and the PTY reader sends only matching custom rules when any custom rule
+//!   matches a chunk, otherwise every matching default rule.
 
 use std::{collections::HashMap, sync::Arc};
 

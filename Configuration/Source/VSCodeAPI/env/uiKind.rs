@@ -5,7 +5,8 @@
 //! - `TILE`: `Mountain/VSCodeAPI/env/uiKind`.
 //! - `SURFACE`: `VSCodeAPI/env/uiKind`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and returns the constant UIKind.Desktop numeric value 1.
+//! - `Resolve(Args) -> Result<String, String>`: validates Args as JSON and
+//!   returns the constant UIKind.Desktop numeric value 1.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +17,8 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/ProcessManagement/InitializationData.rs:1138.
+//! Because: borrowed from
+//! Configuration/Source/ProcessManagement/InitializationData.rs:1138.
 
 use serde_json::{Value, json};
 
@@ -33,7 +35,6 @@ pub const MATCH:&str = "exact";
 pub const EVIDENCE:[&str; 1] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1138 extension-host environment sets uiKind 1 (UIKind.Desktop)",
 ];
-
 
 /// The pure decision for one call.
 ///

@@ -18,8 +18,8 @@
 //! - `NotifyEncodingChanged(<Environment>, <URI>, <Encoding>)`: sends
 //!   `$acceptEncodingChanged` with `[uriComponents, encoding]`.
 //! - `NotifyModelContentReplaced(<Environment>, <URI>, <Version>, <Content>,
-//!   <IsDirty>)`: sends a full-content `$acceptModelChanged` event with
-//!   `{ changes: [], content, isDirty, versionId }`.
+//!   <IsDirty>)`: sends a full-content `$acceptModelChanged` event with `{
+//!   changes: [], content, isDirty, versionId }`.
 //! - `MUST` use `{external, $mid: 1}` URI components for changed, saved,
 //!   removed and metadata notifications.
 //!
@@ -249,10 +249,8 @@ async fn SendDocumentMetadata(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying {} for: {}", method, uri);
 
-	let payload = json!([
-		json!({ "$mid": 1, "external": uri.to_string() }),
-		value
-	]);
+	let payload =
+		json!([json!({ "$mid": 1, "external": uri.to_string() }), value]);
 
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
@@ -339,8 +337,13 @@ pub(crate) async fn NotifyEncodingChanged(
 
 	encoding:&str,
 ) {
-	SendDocumentMetadata(Environment, "$acceptEncodingChanged", uri, json!(encoding))
-		.await;
+	SendDocumentMetadata(
+		Environment,
+		"$acceptEncodingChanged",
+		uri,
+		json!(encoding),
+	)
+	.await;
 }
 
 /// Notifies Cocoon that a document's full content was replaced (revert).

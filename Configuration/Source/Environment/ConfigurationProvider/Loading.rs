@@ -6,17 +6,17 @@
 //!   Error_Common::Enum>`: reads and parses one settings file, caching the
 //!   parsed value for 250 ms; missing, unreadable or malformed files yield an
 //!   empty object. Dotted top-level keys (`editor.fontSize`) and dotted keys
-//!   inside `[<language>]` blocks are normalized into nested objects before
-//!   the value is cached, so every reader sees the nested tree. Missing or
+//!   inside `[<language>]` blocks are normalized into nested objects before the
+//!   value is cached, so every reader sees the nested tree. Missing or
 //!   unreadable files cache an empty object for the same 250 ms window so a
 //!   per-read folder overlay does not probe disk on every configuration read.
 //! - `Fn(<Environment>) -> Result<(), Error_Common::Enum>`: re-reads Default ->
 //!   User -> Workspace and, in a single-folder workspace, that folder's
 //!   `.vscode/settings.json` (the vanilla workspace settings file), merges the
-//!   in-memory `Memory` target layer on top, and stores the recursively
-//!   merged, normalized object in `GlobalConfiguration`. Multi-root folder
-//!   settings stay resource-scoped and are applied per read by
-//!   `LoadFolderLayerForRead`, never globally.
+//!   in-memory `Memory` target layer on top, and stores the recursively merged,
+//!   normalized object in `GlobalConfiguration`. Multi-root folder settings
+//!   stay resource-scoped and are applied per read by `LoadFolderLayerForRead`,
+//!   never globally.
 //! - `EffectiveConfigurationForRead(<Environment>, <Resource>) -> Result<Value,
 //!   Error_Common::Enum>`: the shared read helper: `GlobalConfiguration`,
 //!   overlaid with the workspaceFolder layer selected by `Resource` and then
@@ -30,18 +30,18 @@
 //!   empty object when a resource lies outside every open folder.
 //! - `NormalizeSettingsTree`, `MergeSettingsTrees`, `MergeValues`,
 //!   `SetDottedValue`, `RemoveDottedValue`: pure helpers for the nested config
-//!   tree. `NormalizeSettingsTree` splits dotted configuration keys only at
-//!   the top level of a settings object and inside `[<language>]` blocks,
-//!   leaving map-valued settings (such as `files.exclude` glob keys) intact.
+//!   tree. `NormalizeSettingsTree` splits dotted configuration keys only at the
+//!   top level of a settings object and inside `[<language>]` blocks, leaving
+//!   map-valued settings (such as `files.exclude` glob keys) intact.
 //! - `FolderContainingResource`, `FolderSettingsPath`, `ResourceURLOf`: folder
 //!   selection shared by reads, inspection and `WorkspaceFolder` writes.
 //! - `ApplySettingsWrite`: shared dot-path write (`Null` removes and prunes)
 //!   used by the `Memory` target, optionally inside a `[<language>]` block.
 //! - `IsLanguageOverrideKey`, `LanguageIdentifiersOfKey`, `LanguageValueFor`,
-//!   `LanguageLayerFor`, `LanguageIdentifiersFor`, `HasLanguageOverride`:
-//!   parse `[a]` and multi-identifier `[a][b]` override blocks, resolve the
-//!   language value for a requested identifier, list every identifier that
-//!   defines a key, and test whether an override already exists.
+//!   `LanguageLayerFor`, `LanguageIdentifiersFor`, `HasLanguageOverride`: parse
+//!   `[a]` and multi-identifier `[a][b]` override blocks, resolve the language
+//!   value for a requested identifier, list every identifier that defines a
+//!   key, and test whether an override already exists.
 //! - `CollectDefaultConfigurations(<ApplicationState>) -> Result<Value,
 //!   Error_Common::Enum>`: collects extension `contributes.configuration`
 //!   defaults in both object and array shapes.
@@ -90,8 +90,10 @@ use serde_json::{Map, Value};
 use tauri::Manager;
 
 use crate::{
-	ApplicationState::DTO::MergedConfigurationStateDTO::MergedConfigurationStateDTO,
-	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::{
+		MergedConfigurationStateDTO::MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -359,9 +361,8 @@ pub(super) fn ApplySettingsWrite(
 			let ScopeKey = format!("[{}]", LangID);
 
 			if Value_.is_null() {
-				if let Some(Block) = Root
-					.get_mut(&ScopeKey)
-					.and_then(Value::as_object_mut)
+				if let Some(Block) =
+					Root.get_mut(&ScopeKey).and_then(Value::as_object_mut)
 				{
 					let _ = RemoveDottedValue(Block, Key);
 
@@ -393,13 +394,7 @@ pub(super) fn ApplySettingsWrite(
 /// Splits one dotted configuration key into nested object nodes and merges
 /// `Entry` into the leaf. Non-dotted keys merge object values recursively;
 /// scalars and arrays replace the existing value.
-fn InsertDottedEntry(
-	Tree:&mut Map<String, Value>,
-
-	Key:&str,
-
-	Entry:Value,
-) {
+fn InsertDottedEntry(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let Some((Last, Parents)) = Parts.split_last() else {
@@ -437,7 +432,9 @@ fn InsertDottedEntry(
 /// dotted top-level keys (`editor.fontSize`) and dotted keys inside
 /// `[<language>]` blocks are split into nested objects. Map-valued settings
 /// such as `files.exclude` keep their literal keys.
-pub(crate) fn NormalizeSettingsTree(Raw:&Map<String, Value>) -> Map<String, Value> {
+pub(crate) fn NormalizeSettingsTree(
+	Raw:&Map<String, Value>,
+) -> Map<String, Value> {
 	let mut Tree = Map::new();
 
 	for (Key, Entry) in Raw {
@@ -558,11 +555,7 @@ pub(super) fn RemoveDottedValue(
 }
 
 /// Recursive worker for `RemoveDottedValue`.
-fn RemoveDottedRecursive(
-	Tree:&mut Map<String, Value>,
-
-	Parts:&[&str],
-) -> bool {
+fn RemoveDottedRecursive(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
 	let Some((Head, Rest)) = Parts.split_first() else {
 		return false;
 	};
@@ -610,18 +603,13 @@ pub(super) fn ResourceURLOf(Resource:Option<&Value>) -> Option<url::Url> {
 				}
 			}
 
-			let Scheme = Object
-				.get("scheme")
-				.and_then(Value::as_str)
-				.unwrap_or("file");
+			let Scheme =
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
 
-			let Authority = Object
-				.get("authority")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
-			let Path =
-				Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			let Text = if Authority.is_empty() {
 				format!("{}:{}", Scheme, Path)
@@ -689,8 +677,7 @@ fn FolderSettingsPathsForRead(
 
 	Resource:Option<&Value>,
 ) -> Vec<PathBuf> {
-	let Folders =
-		Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
+	let Folders = Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 	match FolderContainingResource(&Folders, Resource) {
 		Some(Folder) => FolderSettingsPath(&Folder).into_iter().collect(),
@@ -740,10 +727,8 @@ pub(crate) async fn EffectiveConfigurationForRead(
 
 	Resource:Option<&Value>,
 ) -> Result<Value, Error_Common::Enum> {
-	let Base = Environment
-		.ApplicationState
-		.Configuration
-		.GetGlobalConfiguration();
+	let Base =
+		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
 	let mut Effective = match Base {
 		Value::Object(Object) => Object,
@@ -757,10 +742,8 @@ pub(crate) async fn EffectiveConfigurationForRead(
 		MergeSettingsTrees(&mut Effective, FolderObject);
 	}
 
-	let MemoryLayer = Environment
-		.ApplicationState
-		.Configuration
-		.GetMemoryConfiguration();
+	let MemoryLayer =
+		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
 	if let Some(MemoryObject) = MemoryLayer.as_object() {
 		let NormalizedMemory = NormalizeSettingsTree(MemoryObject);
@@ -806,9 +789,9 @@ pub(super) async fn ReadAndParseConfigurationFile(
 					let Parsed = serde_json::from_slice::<Value>(&bytes)
 						.map(|ParsedValue| {
 							match ParsedValue.as_object() {
-								Some(Object) => Value::Object(
-									NormalizeSettingsTree(Object),
-								),
+								Some(Object) => {
+									Value::Object(NormalizeSettingsTree(Object))
+								},
 
 								None => Value::Object(Map::new()),
 							}
@@ -931,10 +914,8 @@ pub async fn Fn(
 	// a memory override survives a later disk write that triggers this
 	// re-merge. It is stored separately from the merged tree and re-applied on
 	// every `Fn` and read.
-	let MemoryConfig = Environment
-		.ApplicationState
-		.Configuration
-		.GetMemoryConfiguration();
+	let MemoryConfig =
+		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
 	if let Some(MemoryMap) = MemoryConfig.as_object() {
 		let NormalizedMemory = NormalizeSettingsTree(MemoryMap);
@@ -1136,11 +1117,11 @@ mod Test {
 	#[test]
 	fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 		let Raw = serde_json::json!({
+			"[rust]": { "editor.fontSize": 16 },
 			"editor": { "wordWrap": "on" },
 			"editor.fontSize": 14,
 			"editor.tabSize": 4,
 			"files.exclude": { "**/*.js": true },
-			"[rust]": { "editor.fontSize": 16 },
 		});
 
 		let Tree = NormalizeSettingsTree(Raw.as_object().expect("object"));
@@ -1223,8 +1204,7 @@ mod Test {
 		);
 
 		assert_eq!(
-			Base.get("workbench")
-				.and_then(|Entry| Entry.get("colorTheme")),
+			Base.get("workbench").and_then(|Entry| Entry.get("colorTheme")),
 			Some(&Value::from("Dark"))
 		);
 	}
@@ -1236,8 +1216,7 @@ mod Test {
 		SetDottedValue(&mut Tree, "workbench.colorTheme", Value::from("Dark+"));
 
 		assert_eq!(
-			Tree.get("workbench")
-				.and_then(|Entry| Entry.get("colorTheme")),
+			Tree.get("workbench").and_then(|Entry| Entry.get("colorTheme")),
 			Some(&Value::from("Dark+"))
 		);
 
@@ -1284,9 +1263,9 @@ mod Test {
 		let Selected = FolderContainingResource(
 			&Folders,
 			Some(&serde_json::json!({
-				"scheme": "file",
 				"authority": "",
 				"path": "/work/pkg/src/main.rs",
+				"scheme": "file",
 			})),
 		)
 		.expect("matching folder");
@@ -1312,7 +1291,9 @@ mod Test {
 	#[test]
 	fn Language_Block_Keys_Split_Multi_Identifiers() {
 		assert!(IsLanguageOverrideKey("[rust]"));
+
 		assert!(IsLanguageOverrideKey("[typescript][javascript]"));
+
 		assert!(!IsLanguageOverrideKey("editor.fontSize"));
 
 		assert_eq!(LanguageIdentifiersOfKey("[rust]"), vec!["rust"]);
@@ -1328,11 +1309,11 @@ mod Test {
 	#[test]
 	fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 		let Layer = serde_json::json!({
+			"[javascript]": { "editor": { "fontSize": 20 } },
 			"[rust]": { "editor": { "fontSize": 14 } },
 			"[typescript][javascript]": {
 				"editor": { "fontSize": 16, "tabSize": 2 }
 			},
-			"[javascript]": { "editor": { "fontSize": 20 } },
 		});
 
 		assert_eq!(
@@ -1360,23 +1341,18 @@ mod Test {
 			LanguageValueFor(&Layer, "python", "editor.fontSize").is_none()
 		);
 
-		let mut Identifiers =
-			LanguageIdentifiersFor(&Layer, "editor.fontSize");
+		let mut Identifiers = LanguageIdentifiersFor(&Layer, "editor.fontSize");
 
 		Identifiers.sort();
 
 		assert_eq!(Identifiers, vec!["javascript", "rust", "typescript"]);
 
-		assert!(
-			LanguageIdentifiersFor(&Layer, "editor.wordWrap").is_empty()
-		);
+		assert!(LanguageIdentifiersFor(&Layer, "editor.wordWrap").is_empty());
 
 		let Merged = LanguageLayerFor(&Layer, "javascript");
 
 		assert_eq!(
-			Merged
-				.get("editor")
-				.and_then(|Entry| Entry.get("fontSize")),
+			Merged.get("editor").and_then(|Entry| Entry.get("fontSize")),
 			Some(&Value::from(20))
 		);
 
@@ -1389,7 +1365,11 @@ mod Test {
 			"editor.tabSize"
 		));
 
-		assert!(!HasLanguageOverride(&Normalized, "javascript", "editor.wordWrap"));
+		assert!(!HasLanguageOverride(
+			&Normalized,
+			"javascript",
+			"editor.wordWrap"
+		));
 
 		assert!(!HasLanguageOverride(&Normalized, "python", "editor.tabSize"));
 	}
@@ -1398,12 +1378,7 @@ mod Test {
 	fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 		let mut Root = Map::new();
 
-		ApplySettingsWrite(
-			&mut Root,
-			"editor.fontSize",
-			Value::from(15),
-			None,
-		);
+		ApplySettingsWrite(&mut Root, "editor.fontSize", Value::from(15), None);
 
 		assert_eq!(
 			Root.get("editor").and_then(|Entry| Entry.get("fontSize")),
@@ -1440,12 +1415,7 @@ mod Test {
 			Some(&Value::from(15))
 		);
 
-		ApplySettingsWrite(
-			&mut Root,
-			"editor.fontSize",
-			Value::Null,
-			None,
-		);
+		ApplySettingsWrite(&mut Root, "editor.fontSize", Value::Null, None);
 
 		assert!(Root.get("editor").is_none());
 	}

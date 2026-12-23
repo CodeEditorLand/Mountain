@@ -20,26 +20,27 @@
 //!   (`Environment::AuthenticationProvider`): `getSession` and `getAccounts`
 //!   read stored sessions/accounts (and reverse-call the registered provider
 //!   when none is stored), `registerAuthenticationProvider` /
-//!   `unregisterAuthenticationProvider` / `registerDynamicAuthenticationProvider`
-//!   update the provider registry, and `removeSession` removes a stored session.
-//!   `sendDidChangeSessions` merges `added`/`changed` sessions into
-//!   `AuthenticationSessions`, drops `removed` sessions and mirrors the event to
-//!   Cocoon; a provider failure is returned as `Err(String)`.
-//! - Dynamic-provider state is persisted through `Secret::Provider::Trait`
-//!   (the OS keyring, app-level namespace): client registration
-//!   (`{ authorizationServer, clientId, clientSecret, label }`) under
+//!   `unregisterAuthenticationProvider` /
+//!   `registerDynamicAuthenticationProvider` update the provider registry, and
+//!   `removeSession` removes a stored session. `sendDidChangeSessions` merges
+//!   `added`/`changed` sessions into `AuthenticationSessions`, drops `removed`
+//!   sessions and mirrors the event to Cocoon; a provider failure is returned
+//!   as `Err(String)`.
+//! - Dynamic-provider state is persisted through `Secret::Provider::Trait` (the
+//!   OS keyring, app-level namespace): client registration (`{
+//!   authorizationServer, clientId, clientSecret, label }`) under
 //!   `dynamicAuthProvider:clientRegistration:<providerId>` and the token array
 //!   under `dynamicAuthProvider:sessions:<providerId>:<clientId>`.
 //!   `registerDynamicAuthenticationProvider` and
 //!   `sendDidChangeDynamicProviderInfo` write the registration,
 //!   `getSessionsForDynamicAuthProvider` reads the token array (`null` when
-//!   absent or malformed), and `setSessionsForDynamicAuthProvider` writes it and
-//!   notifies Cocoon `$onDidChangeDynamicAuthProviderTokens`.
+//!   absent or malformed), and `setSessionsForDynamicAuthProvider` writes it
+//!   and notifies Cocoon `$onDidChangeDynamicAuthProviderTokens`.
 //! - Interactive prompts use the shared pending-UI request bridge
 //!   (`Environment::UserInterfaceProvider::SendUserInterfaceRequest`):
 //!   `showContinueNotification` asks a Yes/No `sky://ui/show-message-request`
-//!   and returns whether Yes was clicked; `showDeviceCodeModal` asks a
-//!   "Copy & Continue" prompt, copies the code with `arboard` and opens the
+//!   and returns whether Yes was clicked; `showDeviceCodeModal` asks a "Copy &
+//!   Continue" prompt, copies the code with `arboard` and opens the
 //!   verification URI through `sky://native/openExternal`;
 //!   `promptForClientRegistration` asks consent plus client-id/secret input
 //!   boxes and returns `{ clientId, clientSecret? }` or `null`;
@@ -93,10 +94,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use Common::{
 	Authentication::Trait as _,
-	IPC::{
-		DTO::Target,
-		SkyEvent,
-	},
+	IPC::{DTO::Target, SkyEvent},
 	Secret,
 	Secret::Provider::Trait as _,
 };
@@ -166,11 +164,13 @@ fn ScopesOf(Parameters:&Value) -> Vec<String> {
 	let Items = match Raw {
 		Value::Array(Items) => Items,
 
-		Value::Object(Object) => Object
-			.get("fallbackScopes")
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_default(),
+		Value::Object(Object) => {
+			Object
+				.get("fallbackScopes")
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+		},
 
 		_ => Vec::new(),
 	};
@@ -404,6 +404,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 					&run_time.Environment,
+
 					&provider_id,
 				)
 				.await;
@@ -460,9 +461,7 @@ pub fn CreateEffect<R:Runtime>(
 				let ProviderID = ProviderIDOf(&Parameters);
 
 				if ProviderID.is_empty() {
-					return Err(
-						"getSession: missing provider id".to_string()
-					);
+					return Err("getSession: missing provider id".to_string());
 				}
 
 				let Session = run_time
@@ -533,7 +532,7 @@ pub fn CreateEffect<R:Runtime>(
 					return Err(
 						"registerAuthenticationProvider: empty provider \
 						 id"
-							.to_string(),
+						.to_string(),
 					);
 				}
 
@@ -543,8 +542,10 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or(&ProviderID)
 					.to_string();
 
-				let Handle =
-					run_time.Environment.ApplicationState.GetNextProviderHandle();
+				let Handle = run_time
+					.Environment
+					.ApplicationState
+					.GetNextProviderHandle();
 
 				run_time
 					.Environment
@@ -640,19 +641,21 @@ pub fn CreateEffect<R:Runtime>(
 				let Key = DynamicSessionsKey(&ProviderID, &ClientID);
 
 				match ReadSecret(&run_time.Environment, &Key).await {
-					Some(Text) => match serde_json::from_str::<Value>(&Text) {
-						Ok(Value::Array(Items)) => Ok(Value::Array(Items)),
+					Some(Text) => {
+						match serde_json::from_str::<Value>(&Text) {
+							Ok(Value::Array(Items)) => Ok(Value::Array(Items)),
 
-						_ => {
-							dev_log!(
-								"ipc",
-								"warn: [getSessionsForDynamicAuthProvider] \
+							_ => {
+								dev_log!(
+									"ipc",
+									"warn: [getSessionsForDynamicAuthProvider] \
 								 invalid token array for '{}'",
-								Key
-							);
+									Key
+								);
 
-							Ok(Value::Null)
-						},
+								Ok(Value::Null)
+							},
+						}
 					},
 
 					None => Ok(Value::Null),
@@ -673,7 +676,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Consent = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::UIShowMessageRequest.AsStr(),
+
 					json!({
 						"message": format!(
 							"Dynamic Client Registration not supported for \
@@ -698,7 +703,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ClientIDReply = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::InputBoxShow.AsStr(),
+
 					json!({
 						"Title": "Add Client Registration Details",
 						"Prompt": "Enter an existing client ID that has been \
@@ -723,7 +730,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ClientSecretReply = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::InputBoxShow.AsStr(),
+
 					json!({
 						"Title": "Add Client Registration Details",
 						"Prompt": format!(
@@ -785,7 +794,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::InputBoxShow.AsStr(),
+
 					json!({
 						"Title": "Resource Client Secret Required",
 						"Prompt": format!(
@@ -889,8 +900,10 @@ pub fn CreateEffect<R:Runtime>(
 					.filter(|Text| !Text.is_empty())
 					.map(str::to_string);
 
-				let Handle =
-					run_time.Environment.ApplicationState.GetNextProviderHandle();
+				let Handle = run_time
+					.Environment
+					.ApplicationState
+					.GetNextProviderHandle();
 
 				let mut ProviderOptions = Details;
 
@@ -945,11 +958,9 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or_else(|| ProviderIDOf(&Parameters));
 
 				if ProviderID.is_empty() {
-					return Err(
-						"sendDidChangeDynamicProviderInfo: missing \
+					return Err("sendDidChangeDynamicProviderInfo: missing \
 						 provider id"
-							.to_string(),
-					);
+						.to_string());
 				}
 
 				let State = &run_time
@@ -969,12 +980,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Key = ClientRegistrationKey(&ProviderID);
 
-				let Existing = match ReadSecret(&run_time.Environment, &Key).await {
-					Some(Text) => serde_json::from_str::<Value>(&Text)
-						.unwrap_or_else(|_| json!({})),
+				let Existing =
+					match ReadSecret(&run_time.Environment, &Key).await {
+						Some(Text) => {
+							serde_json::from_str::<Value>(&Text)
+								.unwrap_or_else(|_| json!({}))
+						},
 
-					None => json!({}),
-				};
+						None => json!({}),
+					};
 
 				let ClientID = Details
 					.get("clientId")
@@ -991,10 +1005,12 @@ pub fn CreateEffect<R:Runtime>(
 				let ClientSecret = match Details.get("clientSecret") {
 					Some(Value::String(Text)) => Some(Text.clone()),
 
-					_ => Existing
-						.get("clientSecret")
-						.and_then(Value::as_str)
-						.map(str::to_string),
+					_ => {
+						Existing
+							.get("clientSecret")
+							.and_then(Value::as_str)
+							.map(str::to_string)
+					},
 				};
 
 				let AuthorizationServer = Details
@@ -1026,19 +1042,13 @@ pub fn CreateEffect<R:Runtime>(
 
 				WriteSecret(&run_time.Environment, &Key, &Serialized).await?;
 
-				State
-					.AuthenticationProviders
-					.UpdateEntry(&ProviderID, |Entry| {
-						Entry.insert(
-							"clientId".to_string(),
-							json!(ClientID),
-						);
+				State.AuthenticationProviders.UpdateEntry(
+					&ProviderID,
+					|Entry| {
+						Entry.insert("clientId".to_string(), json!(ClientID));
 
 						if let Some(Label) = &Label {
-							Entry.insert(
-								"label".to_string(),
-								json!(Label),
-							);
+							Entry.insert("label".to_string(), json!(Label));
 						}
 
 						if !AuthorizationServer.is_null() {
@@ -1047,7 +1057,8 @@ pub fn CreateEffect<R:Runtime>(
 								AuthorizationServer.clone(),
 							);
 						}
-					});
+					},
+				);
 
 				Ok(json!(null))
 			})
@@ -1061,11 +1072,9 @@ pub fn CreateEffect<R:Runtime>(
 				let (ProviderID, ClientID) = DynamicProviderArgs(&Parameters);
 
 				if ProviderID.is_empty() || ClientID.is_empty() {
-					return Err(
-						"setSessionsForDynamicAuthProvider: missing \
+					return Err("setSessionsForDynamicAuthProvider: missing \
 						 provider id or client id"
-							.to_string(),
-					);
+						.to_string());
 				}
 
 				let Sessions = Parameters
@@ -1176,6 +1185,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::NotifyAuthenticationAccessChanged(
 					&run_time.Environment,
+
 					&ProviderID,
 				)
 				.await;
@@ -1222,7 +1232,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::UIShowMessageRequest.AsStr(),
+
 					json!({
 						"message": Message,
 						"options": {
@@ -1264,7 +1276,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Reply = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					SkyEvent::Enum::UIShowMessageRequest.AsStr(),
+
 					json!({
 						"message": format!(
 							"Device Code Authentication\n\nYour code: {}\n\n\

@@ -104,13 +104,8 @@ pub(crate) async fn Request_Method(
 
 	match provider {
 		Some(registration) => {
-			Request_Registration(
-				Environment,
-				&registration,
-				Method,
-				Parameters,
-			)
-			.await
+			Request_Registration(Environment, &registration, Method, Parameters)
+				.await
 		},
 
 		None => Ok(None),
@@ -134,9 +129,13 @@ pub(crate) async fn Request_Registration(
 
 	Args.extend(Parameters);
 
-	let response =
-		super::InvokeProviderMethod::Fn(Environment, Registration, Method, Args)
-			.await?;
+	let response = super::InvokeProviderMethod::Fn(
+		Environment,
+		Registration,
+		Method,
+		Args,
+	)
+	.await?;
 
 	Ok(match response.is_null() {
 		true => None,

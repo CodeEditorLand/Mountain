@@ -50,11 +50,7 @@ pub async fn Fn(
 				.or_else(|| RequestId.as_u64().map(|N| N.to_string()))
 				.unwrap_or_default();
 
-			format!(
-				"{}:{}",
-				Session.as_str().unwrap_or_default(),
-				RequestText
-			)
+			format!("{}:{}", Session.as_str().unwrap_or_default(), RequestText)
 		},
 
 		_ => {

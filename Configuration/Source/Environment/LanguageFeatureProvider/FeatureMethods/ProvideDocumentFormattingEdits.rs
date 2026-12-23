@@ -58,11 +58,13 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	};
 
-	super::Wire::TextEdits(&response).ok_or_else(|| {
-		Error_Common::Enum::SerializationError {
-			Description:"Failed to map extHost TextEdit DTOs into \
+	super::Wire::TextEdits(&response)
+		.ok_or_else(|| {
+			Error_Common::Enum::SerializationError {
+				Description:"Failed to map extHost TextEdit DTOs into \
 			 Vec<TextEdit::Struct>"
-				.to_string(),
-		}
-	})
+					.to_string(),
+			}
+		})
+		.map(Some)
 }

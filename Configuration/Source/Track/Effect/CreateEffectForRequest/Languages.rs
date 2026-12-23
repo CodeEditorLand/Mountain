@@ -14,13 +14,12 @@
 //!   `mimetypes` as de-duplicated arrays and keep the first non-null
 //!   `configuration`.
 //! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
-//!   `removeLanguageStatus` and `computeFullSyntaxHighlighting` delegate to
-//!   the matching `LanguageFeature::Registry::Trait` method on the run-time
+//!   `removeLanguageStatus` and `computeFullSyntaxHighlighting` delegate to the
+//!   matching `LanguageFeature::Registry::Trait` method on the run-time
 //!   environment; provider errors propagate as effect error strings.
-//! - `setLanguageConfiguration` also mirrors the configuration's
-//!   `wordPattern` (`{ pattern, flags }` from the ext host `IRegExpDto`) to
-//!   the ext host through
-//!   `MainThreadServices::SendSetWordDefinitions`
+//! - `setLanguageConfiguration` also mirrors the configuration's `wordPattern`
+//!   (`{ pattern, flags }` from the ext host `IRegExpDto`) to the ext host
+//!   through `MainThreadServices::SendSetWordDefinitions`
 //!   (`ExtHostLanguageFeatures$setWordDefinitions([{ languageId, regexSource,
 //!   regexFlags }])`) so `ExtHostDocuments` uses the real word definition.
 //!   Configurations without a `wordPattern` send nothing.
@@ -41,10 +40,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::collections::HashMap;
 
-use Common::LanguageFeature::{
-	DTO::LanguageStatusItem,
-	Registry::Trait as _,
-};
+use Common::LanguageFeature::{DTO::LanguageStatusItem, Registry::Trait as _};
 use serde_json::{Value, json};
 use tauri::Runtime;
 use url::Url;
@@ -339,9 +335,7 @@ pub fn CreateEffect<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				if let Some(WordPattern) =
-					Configuration.get("wordPattern")
-				{
+				if let Some(WordPattern) = Configuration.get("wordPattern") {
 					let Source = WordPattern
 						.get("pattern")
 						.and_then(Value::as_str)
@@ -362,13 +356,16 @@ pub fn CreateEffect<R:Runtime>(
 						if let Err(Error) =
 							super::MainThread::MainThreadServices::SendSetWordDefinitions(
 								&run_time.Environment,
+
 								Definitions,
 							)
 							.await
 						{
 							dev_log!(
 								"language-features",
+
 								"warn: [setLanguageConfiguration] setWordDefinitions failed: {}",
+
 								Error
 							);
 						}
@@ -385,11 +382,13 @@ pub fn CreateEffect<R:Runtime>(
 				let RawResource = match Parameters.get(0) {
 					Some(Resource) => Resource.clone(),
 
-					None => Parameters
-						.get("resource")
-						.or_else(|| Parameters.get("uri"))
-						.cloned()
-						.unwrap_or(Value::Null),
+					None => {
+						Parameters
+							.get("resource")
+							.or_else(|| Parameters.get("uri"))
+							.cloned()
+							.unwrap_or(Value::Null)
+					},
 				};
 
 				let LanguageID = Parameters
@@ -419,23 +418,28 @@ pub fn CreateEffect<R:Runtime>(
 		"setLanguageStatus" => {
 			effect!(run_time, {
 				let (Handle, Status) = match &Parameters {
-					Value::Array(Items) => (
-						Items.first().and_then(Value::as_u64).unwrap_or(0)
-							as u32,
-						Items.get(1).cloned().unwrap_or(Value::Null),
-					),
+					Value::Array(Items) => {
+						(
+							Items.first().and_then(Value::as_u64).unwrap_or(0)
+								as u32,
+							Items.get(1).cloned().unwrap_or(Value::Null),
+						)
+					},
 
-					Value::Object(Object) => (
-						Object
-							.get("handle")
-							.and_then(Value::as_u64)
-							.unwrap_or(0) as u32,
-						Object
-							.get("status")
-							.or_else(|| Object.get("item"))
-							.cloned()
-							.unwrap_or(Value::Null),
-					),
+					Value::Object(Object) => {
+						(
+							Object
+								.get("handle")
+								.and_then(Value::as_u64)
+								.unwrap_or(0)
+								as u32,
+							Object
+								.get("status")
+								.or_else(|| Object.get("item"))
+								.cloned()
+								.unwrap_or(Value::Null),
+						)
+					},
 
 					_ => (0, Value::Null),
 				};
@@ -464,11 +468,12 @@ pub fn CreateEffect<R:Runtime>(
 							as u32
 					},
 
-					Value::Object(Object) => Object
-						.get("handle")
-						.and_then(Value::as_u64)
-						.unwrap_or(0)
-						as u32,
+					Value::Object(Object) => {
+						Object
+							.get("handle")
+							.and_then(Value::as_u64)
+							.unwrap_or(0) as u32
+					},
 
 					_ => 0,
 				};
@@ -489,32 +494,36 @@ pub fn CreateEffect<R:Runtime>(
 		"computeFullSyntaxHighlighting" => {
 			effect!(run_time, {
 				let (Source, LanguageID) = match &Parameters {
-					Value::Array(Items) => (
-						Items
-							.first()
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string(),
-						Items
-							.get(1)
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string(),
-					),
+					Value::Array(Items) => {
+						(
+							Items
+								.first()
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+							Items
+								.get(1)
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+						)
+					},
 
-					Value::Object(Object) => (
-						Object
-							.get("source")
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string(),
-						Object
-							.get("languageId")
-							.or_else(|| Object.get("language"))
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string(),
-					),
+					Value::Object(Object) => {
+						(
+							Object
+								.get("source")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+							Object
+								.get("languageId")
+								.or_else(|| Object.get("language"))
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+						)
+					},
 
 					_ => (String::new(), String::new()),
 				};

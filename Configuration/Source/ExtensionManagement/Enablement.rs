@@ -16,8 +16,8 @@
 //!   sorted, deduplicated) and writes `[{id}]` JSON under the storage key to
 //!   the global memento and the storage provider.
 //! - `SetDisabledScoped(<Environment>, <IDs>, <Workspace>)`: the same write for
-//!   either the global scope (`Workspace = false`) or the workspace memento
-//!   and workspace storage provider (`Workspace = true`).
+//!   either the global scope (`Workspace = false`) or the workspace memento and
+//!   workspace storage provider (`Workspace = true`).
 //! - `SetEnabledScoped(<Environment>, <IDs>, <Workspace>)`: the same write for
 //!   the generated `EnabledExtensionsStoragePath` key, used by the workspace
 //!   `extensionsIdentifiers/enabled` override list. Callers that change the
@@ -57,7 +57,8 @@ use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-/// Persisted extension metadata (`pinned`, `preRelease`, `targetPlatform`, ...).
+/// Persisted extension metadata (`pinned`, `preRelease`, `targetPlatform`,
+/// ...).
 pub mod Metadata;
 
 /// The disabled set the extension host was last given.
@@ -88,16 +89,12 @@ pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
 	let mut Enabled:Vec<String> = Vec::new();
 
 	for Value in [
-		Environment
-			.ApplicationState
-			.Configuration
-			.GetGlobalMementoValue(crate::Constants::EnabledExtensionsStoragePath),
-		Environment
-			.ApplicationState
-			.Configuration
-			.GetWorkSpaceMementoValue(
-				crate::Constants::EnabledExtensionsStoragePath,
-			),
+		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
+			crate::Constants::EnabledExtensionsStoragePath,
+		),
+		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
+			crate::Constants::EnabledExtensionsStoragePath,
+		),
 	] {
 		match Value {
 			Some(Each) => collect(&Each, &mut Enabled),
@@ -148,7 +145,9 @@ pub async fn SetDisabled(Environment:&MountainEnvironment, IDs:&[String]) {
 /// workspace memento and workspace storage provider.
 pub async fn SetDisabledScoped(
 	Environment:&MountainEnvironment,
+
 	IDs:&[String],
+
 	Workspace:bool,
 ) {
 	SetScoped(
@@ -165,7 +164,9 @@ pub async fn SetDisabledScoped(
 /// the workspace memento and workspace storage provider.
 pub async fn SetEnabledScoped(
 	Environment:&MountainEnvironment,
+
 	IDs:&[String],
+
 	Workspace:bool,
 ) {
 	SetScoped(
@@ -180,8 +181,11 @@ pub async fn SetEnabledScoped(
 /// Shared writer for the disabled/enabled lists under one storage key.
 async fn SetScoped(
 	Environment:&MountainEnvironment,
+
 	Key:&str,
+
 	IDs:&[String],
+
 	Workspace:bool,
 ) {
 	let mut Normalized:Vec<String> =
@@ -191,10 +195,9 @@ async fn SetScoped(
 
 	Normalized.dedup();
 
-	let Serialized = json!(Normalized
-		.iter()
-		.map(|ID| json!({ "id": ID }))
-		.collect::<Vec<_>>());
+	let Serialized = json!(
+		Normalized.iter().map(|ID| json!({ "id": ID })).collect::<Vec<_>>()
+	);
 
 	let Text =
 		serde_json::to_string(&Serialized).unwrap_or_else(|_| "[]".to_string());
@@ -211,13 +214,10 @@ async fn SetScoped(
 		},
 
 		false => {
-			Environment
-				.ApplicationState
-				.Configuration
-				.SetGlobalMementoValue(
-					Key.to_string(),
-					Value::String(Text.clone()),
-				);
+			Environment.ApplicationState.Configuration.SetGlobalMementoValue(
+				Key.to_string(),
+				Value::String(Text.clone()),
+			);
 		},
 	}
 
@@ -307,7 +307,9 @@ pub fn Sync(Environment:&MountainEnvironment) {
 		false => {
 			crate::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions::Fn(
 				ToAdd,
+
 				ToRemove,
+
 				Environment.KnownLanguageIds(),
 			);
 		},
@@ -376,8 +378,9 @@ fn collect(Value:&Value, Out:&mut Vec<String>) {
 /// returns lowercased, sorted, deduplicated ids.
 #[cfg(test)]
 mod Test {
-	use super::*;
 	use serde_json::json;
+
+	use super::*;
 
 	/// The stored JSON string and an array of `{id}`/strings parse to one
 	/// canonical list.

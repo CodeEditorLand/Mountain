@@ -6,8 +6,8 @@
 //!   string to its `ProviderType` variant, registers it via
 //!   `super::Register::Fn`, and returns `true`.
 //! - `Fn` also handles the legacy snake_case file-system provider
-//!   notifications: `register_file_system_provider` records the scheme →
-//!   handle entry in `Environment::FileSystemProvider::Registry` via
+//!   notifications: `register_file_system_provider` records the scheme → handle
+//!   entry in `Environment::FileSystemProvider::Registry` via
 //!   `Registry::RegisterFromParams` before the language-feature registration,
 //!   and `unregister_file_system_provider` removes it via
 //!   `Registry::UnregisterFromParams` and prunes the handle from
@@ -15,8 +15,8 @@
 //! - `HandleProviderBoundary(Method, Params, Environment) -> bool`: persists
 //!   the extHost handle for decoration and text-document-content providers
 //!   (`registerDecorationProvider`, `registerFileDecorationProvider`,
-//!   `registerTextContentProvider`, `registerTextDocumentContentProvider`
-//!   and their snake-case/qualified aliases) and removes it on the matching
+//!   `registerTextContentProvider`, `registerTextDocumentContentProvider` and
+//!   their snake-case/qualified aliases) and removes it on the matching
 //!   `unregister*` method. Positional `[handle, label|scheme]` and named
 //!   `{handle, ...}` payloads are both accepted.
 //! - `MUST` support every provider method name in the `Compositional::Lookup!`
@@ -38,9 +38,9 @@
 //! - Non-language providers (file system, URI handler, debug adapter, ...) are
 //!   tracked by handle with the wildcard language selector; their own selectors
 //!   are not interpreted here.
-//! - `HandleProviderBoundary` does not validate the handle or scheme; a
-//!   payload with no readable handle is logged and acknowledged without
-//!   storing anything.
+//! - `HandleProviderBoundary` does not validate the handle or scheme; a payload
+//!   with no readable handle is logged and acknowledged without storing
+//!   anything.
 //! - `register_task_provider` never fabricates a `TaskProviders` entry from the
 //!   derived fallback handle; without a real extHost handle the reverse
 //!   `$provideTasks` path cannot address that provider.
@@ -55,8 +55,10 @@ use serde_json::{Value, json};
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
-	Environment::FileSystemProvider::Registry,
-	Environment::MountainEnvironment::MountainEnvironment,
+	Environment::{
+		FileSystemProvider::Registry,
+		MountainEnvironment::MountainEnvironment,
+	},
 	RPC::CocoonService::CocoonServiceImpl,
 	dev_log,
 };
@@ -75,13 +77,15 @@ fn HandleOf(Params:&Value) -> Option<u32> {
 	}?;
 
 	match Raw {
-		Value::Number(Number) => Number.as_u64().and_then(|Handle| {
-			match Handle <= u64::from(u32::MAX) {
-				true => Some(Handle as u32),
+		Value::Number(Number) => {
+			Number.as_u64().and_then(|Handle| {
+				match Handle <= u64::from(u32::MAX) {
+					true => Some(Handle as u32),
 
-				false => None,
-			}
-		}),
+					false => None,
+				}
+			})
+		},
 
 		Value::String(Text) => Text.parse::<u32>().ok(),
 
@@ -92,19 +96,19 @@ fn HandleOf(Params:&Value) -> Option<u32> {
 /// Reads the second positional string or named `label`/`extensionId` field.
 fn LabelOf(Params:&Value) -> String {
 	match Params {
-		Value::Array(Items) => Items
-			.get(1)
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Array(Items) => {
+			Items.get(1).and_then(Value::as_str).unwrap_or("").to_string()
+		},
 
-		Value::Object(Object) => Object
-			.get("label")
-			.or_else(|| Object.get("extensionId"))
-			.or_else(|| Object.get("extension_id"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("label")
+				.or_else(|| Object.get("extensionId"))
+				.or_else(|| Object.get("extension_id"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -113,17 +117,17 @@ fn LabelOf(Params:&Value) -> String {
 /// Reads the second positional string or named `scheme` field.
 fn SchemeOf(Params:&Value) -> String {
 	match Params {
-		Value::Array(Items) => Items
-			.get(1)
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Array(Items) => {
+			Items.get(1).and_then(Value::as_str).unwrap_or("").to_string()
+		},
 
-		Value::Object(Object) => Object
-			.get("scheme")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("scheme")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -134,12 +138,14 @@ fn SchemeOf(Params:&Value) -> String {
 /// mistaken for an extension identifier.
 fn ExtensionOf(Params:&Value) -> String {
 	match Params {
-		Value::Object(Object) => Object
-			.get("extensionId")
-			.or_else(|| Object.get("extension_id"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("extensionId")
+				.or_else(|| Object.get("extension_id"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -228,18 +234,20 @@ pub fn HandleProviderBoundary(
 	};
 
 	let Dto = match IsDecorationRegister {
-		true => ProviderRegistrationDTO {
-			ExtensionIdentifier:json!(LabelOf(Params)),
+		true => {
+			ProviderRegistrationDTO {
+				ExtensionIdentifier:json!(LabelOf(Params)),
 
-			Handle,
+				Handle,
 
-			Options:Some(Params.clone()),
+				Options:Some(Params.clone()),
 
-			ProviderType:ProviderKind,
+				ProviderType:ProviderKind,
 
-			Selector:json!([{ "language": "*" }]),
+				Selector:json!([{ "language": "*" }]),
 
-			SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier:"cocoon-main".to_string(),
+			}
 		},
 
 		false => {

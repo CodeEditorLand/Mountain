@@ -54,7 +54,9 @@ use crate::ApplicationState::{
 /// workspace state.
 pub fn Emit(
 	AppHandle:&AppHandle,
+
 	AppState:&ApplicationState,
+
 	Target:&Target,
 ) -> Result<(), String> {
 	match Target {
@@ -67,7 +69,9 @@ pub fn Emit(
 /// Emits a filesystem path as an editor open or a workspace-folder open.
 fn EmitPath(
 	AppHandle:&AppHandle,
+
 	AppState:&ApplicationState,
+
 	Path:&Path,
 ) -> Result<(), String> {
 	let Canonical = Path.canonicalize().unwrap_or_else(|_| Path.to_path_buf());
@@ -92,7 +96,9 @@ fn EmitPath(
 /// Emits a URI as an editor open (for `file:`) or a workbench URL open.
 fn EmitUri(
 	AppHandle:&AppHandle,
+
 	AppState:&ApplicationState,
+
 	Uri:&str,
 ) -> Result<(), String> {
 	let Parsed = Url::parse(Uri)
@@ -117,7 +123,9 @@ fn EmitUri(
 /// `WorkSpaceDelta` broadcast path.
 fn EmitDirectory(
 	AppHandle:&AppHandle,
+
 	AppState:&ApplicationState,
+
 	Path:&Path,
 ) -> Result<(), String> {
 	let FolderURL = Url::from_directory_path(Path).map_err(|()| {
@@ -133,26 +141,40 @@ fn EmitDirectory(
 	let Folder = WorkSpaceFolderStateDTO::New(FolderURL, Name, 0)
 		.map_err(|Error| format!("workspace folder: {}", Error))?;
 
-	UpdateWorkSpaceFoldersAndBroadcast(AppHandle, &AppState.Workspace, vec![
-		Folder,
-	]);
+	UpdateWorkSpaceFoldersAndBroadcast(
+		AppHandle,
+		&AppState.Workspace,
+		vec![Folder],
+	);
 
 	Ok(())
 }
 
 /// Emits `sky://command/execute` with `{ id, args }`, the payload
 /// `Sky/Bridge/InstallCommands.ts` maps onto `ICommandService.executeCommand`.
-fn EmitCommand(AppHandle:&AppHandle, ID:&str, Args:Value) -> Result<(), String> {
+fn EmitCommand(
+	AppHandle:&AppHandle,
+
+	ID:&str,
+
+	Args:Value,
+) -> Result<(), String> {
 	EmitEvent(
 		AppHandle,
 		"sky://command/execute",
-		json!({ "id": ID, "args": Args }),
+		json!({ "args": Args, "id": ID }),
 	)
 }
 
 /// Emits one `sky://` event on the `main` webview, or app-wide when it does
 /// not exist yet.
-fn EmitEvent(AppHandle:&AppHandle, Channel:&str, Payload:Value) -> Result<(), String> {
+fn EmitEvent(
+	AppHandle:&AppHandle,
+
+	Channel:&str,
+
+	Payload:Value,
+) -> Result<(), String> {
 	if let Some(MainWindow) = AppHandle.get_webview_window("main") {
 		MainWindow
 			.emit(Channel, Payload)

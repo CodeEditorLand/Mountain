@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `Acknowledge`, `AsExternalUri`, `DecorationsChanged` and
-//!   `TaskProvider`, one
-//!   module per provider or MainThread boundary request that has no dedicated
-//!   Mountain provider registry yet.
+//!   `TaskProvider`, one module per provider or MainThread boundary request
+//!   that has no dedicated Mountain provider registry yet.
 //!
 //! ## Limits
 //!
@@ -21,7 +20,8 @@ pub mod Acknowledge;
 /// Resolves an external URI to a `UriComponents`-shaped object.
 pub mod AsExternalUri;
 
-/// Forwards a MainThread decoration change notification to Sky and acknowledges it.
+/// Forwards a MainThread decoration change notification to Sky and acknowledges
+/// it.
 pub mod DecorationsChanged;
 
 /// Stores and removes extHost task provider handles.

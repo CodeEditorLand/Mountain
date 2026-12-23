@@ -41,8 +41,8 @@ pub(crate) struct CocoonProcessState {
 	/// explicit launch or a close rollback, not by an in-flight respawn.
 	pub(crate) RestartSuppressed:bool,
 
-	/// One-shot reload request: the next observed exit schedules a restart even
-	/// when the crash-loop budget is exhausted, then clears this flag.
+	/// One-shot reload request: the next observed exit schedules a restart
+	/// even when the crash-loop budget is exhausted, then clears this flag.
 	pub(crate) ForceRestart:bool,
 
 	/// Set while a restart worker is launching a replacement child so another

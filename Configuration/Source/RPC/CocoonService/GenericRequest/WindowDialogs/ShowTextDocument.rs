@@ -7,8 +7,8 @@
 //!   `{preserveFocus, uri, viewColumn, selection?, pinned?}` and replies with
 //!   Sky's reply (an object carrying the opened `uri`, `viewColumn` and the
 //!   workbench `editorId` when available, or `null` when Sky could not open
-//!   it). State machine: `OpenRequested` (request sent to Sky) ->
-//!   `EditorShown` (Sky replied with the opened document) -> `EditorIdReturned`
+//!   it). State machine: `OpenRequested` (request sent to Sky) -> `EditorShown`
+//!   (Sky replied with the opened document) -> `EditorIdReturned`
 //!   (`Protocol/Relay` maps the URI to the ext-host editor id).
 //! - `MUST` accept the MainThread positional shape `[uri, options]` and the
 //!   object shape `{uri, viewColumn, preserveFocus, selection, pinned,
@@ -31,9 +31,9 @@
 //!   `null` (mechanism: `as_i64`).
 //! - A missing or non-boolean `preserveFocus` defaults to `false` (mechanism:
 //!   `as_bool` + `unwrap_or(false)`).
-//! - A failed UI request is reported as `-32000`; Sky's `null`/`{success:false}`
-//!   reply is returned unchanged so the ext host reports "Could NOT open
-//!   editor".
+//! - A failed UI request is reported as `-32000`; Sky's
+//!   `null`/`{success:false}` reply is returned unchanged so the ext host
+//!   reports "Could NOT open editor".
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -135,26 +135,24 @@ pub async fn Fn(
 	}
 
 	if let Some(Pinned) = Pinned {
-		Payload["pinned"] = Pinned;
+		Payload["pinned"] = serde_json::Value::Bool(Pinned);
 	}
 
 	match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 		Environment,
-
 		"sky://window/showTextDocument",
-
 		Payload,
 	)
 	.await
 	{
 		Ok(Reply) => super::super::FileSystem::Ok::Fn(RequestID, &Reply),
 
-		Err(Error) => super::super::FileSystem::Err::Fn(
-			RequestID,
-
-			-32000,
-
-			format!("editor.showTextDocument: {}", Error),
-		),
+		Err(Error) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("editor.showTextDocument: {}", Error),
+			)
+		},
 	}
 }

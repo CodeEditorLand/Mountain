@@ -5,7 +5,9 @@
 //! - `TILE`: `Mountain/VSCodeAPI/window/withProgress`.
 //! - `SURFACE`: `VSCodeAPI/window/withProgress`.
 //! - `EVIDENCE`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the UserInterface:WithProgress instruction with title, location and cancellable.
+//! - `Resolve(Args) -> Result<String, String>`: parses Args and returns the
+//!   UserInterface:WithProgress instruction with title, location and
+//!   cancellable.
 //! - `Tile` implements `Generated::Index::Contract::Surface` under
 //!   `Water_Generated`: `Handle(Args)` delegates to `Resolve`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -16,7 +18,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface.rs:396-435.
+//! Because: borrowed from
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface.rs:
+//! 396-435.
 
 use serde_json::{Value, json};
 
@@ -48,31 +52,25 @@ pub fn Resolve(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let Options = match &Parsed {
-		Value::Array(Items) => Items.first().cloned().unwrap_or_else(|| json!({})),
+		Value::Array(Items) => {
+			Items.first().cloned().unwrap_or_else(|| json!({}))
+		},
 
-		Value::Object(Map) => Map
-			.get("options")
-			.cloned()
-			.unwrap_or_else(|| json!({})),
+		Value::Object(Map) => {
+			Map.get("options").cloned().unwrap_or_else(|| json!({}))
+		},
 
 		_ => json!({}),
 	};
 
-	let Title = Options
-		.get("title")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Title =
+		Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Location = Options
-		.get("location")
-		.cloned()
-		.unwrap_or(json!("notification"));
+	let Location =
+		Options.get("location").cloned().unwrap_or(json!("notification"));
 
-	let Cancellable = Options
-		.get("cancellable")
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
+	let Cancellable =
+		Options.get("cancellable").and_then(Value::as_bool).unwrap_or(false);
 
 	Ok(json!({
 		"cancellable":Cancellable,

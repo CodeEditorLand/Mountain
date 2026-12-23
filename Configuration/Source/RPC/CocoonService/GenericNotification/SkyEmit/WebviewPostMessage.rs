@@ -50,10 +50,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 					|| ParamsValue.get("arrayBuffers").is_some());
 
 			match Wrapped {
-				true => ParamsValue
-					.get("message")
-					.cloned()
-					.unwrap_or(Value::Null),
+				true => {
+					ParamsValue.get("message").cloned().unwrap_or(Value::Null)
+				},
 
 				false => ParamsValue.clone(),
 			}
@@ -74,16 +73,16 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		"main",
 		"sky://webview/message",
 		json!({
+			"buffers": Buffers.clone(),
 			"method": Method,
 			"panelId": PanelID,
 			"params": ParamsValue,
-			"buffers": Buffers.clone(),
 		}),
 	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/post-message",
-		json!({ "handle": Handle, "message": Message, "buffers": Buffers }),
+		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
 	);
 }

@@ -78,7 +78,8 @@ const ServiceTTLMs:u64 = 5 * 60 * 1000;
 fn Sweep_Expired(Services:&mut BTreeMap<String, Registered>) {
 	let Now = Now_Ms();
 
-	Services.retain(|_, Entry| Now.saturating_sub(Entry.Last_Seen) <= ServiceTTLMs);
+	Services
+		.retain(|_, Entry| Now.saturating_sub(Entry.Last_Seen) <= ServiceTTLMs);
 }
 
 /// Builds a `ServiceRegistrationResult` object.

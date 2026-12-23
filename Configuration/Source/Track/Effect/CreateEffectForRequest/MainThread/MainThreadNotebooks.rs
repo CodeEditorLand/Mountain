@@ -5,36 +5,34 @@
 //! - `Matches(&str) -> bool`: true for the MainThread notebook methods
 //!   (`tryCreateNotebook`, `tryOpenNotebook`, `trySaveNotebook`,
 //!   `tryShowNotebookDocument`, the kernel lifecycle methods, the notebook
-//!   execution methods, serializer and cell-status-bar provider
-//!   registrations and both notebook `postMessage` shapes). The close-notebook
-//!   eviction effect is the standalone `CloseNotebook(run_time, parameters)`
-//!   function, not a MainThread wire method: Sky's `sky:notebook:closed` IPC
-//!   arm calls it directly.
+//!   execution methods, serializer and cell-status-bar provider registrations
+//!   and both notebook `postMessage` shapes). The close-notebook eviction
+//!   effect is the standalone `CloseNotebook(run_time, parameters)` function,
+//!   not a MainThread wire method: Sky's `sky:notebook:closed` IPC arm calls it
+//!   directly.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
-//! - `MUST` keep real state in
-//!   `ApplicationState.Feature.MainThread.Notebooks`: documents (cells, dirty
-//!   flag, version), editors, kernels, detection tasks, source-action
-//!   providers, executions, variables, serializers, cell-status-bar
-//!   providers and posted messages.
-//! - `MUST` route to Sky where a channel exists: `tryCreateNotebook` returns
-//!   a fresh `untitled` URI, `tryOpenNotebook` returns the canonical URI and
-//!   registers the document, `trySaveNotebook` requests
-//!   `sky://workspace/save`, and `tryShowNotebookDocument` emits
-//!   `sky://editor/openDocument` and returns the minted editor id. Opening or
-//!   creating a document emits `sky://notebook/opened` with
-//!   `{ uri, viewType, cells, metadata }`; `closeNotebook` emits
-//!   `sky://notebook/closed`; per-cell status-bar pulls emit
-//!   `sky://notebook/cell-status-bar`.
+//! - `MUST` keep real state in `ApplicationState.Feature.MainThread.Notebooks`:
+//!   documents (cells, dirty flag, version), editors, kernels, detection tasks,
+//!   source-action providers, executions, variables, serializers,
+//!   cell-status-bar providers and posted messages.
+//! - `MUST` route to Sky where a channel exists: `tryCreateNotebook` returns a
+//!   fresh `untitled` URI, `tryOpenNotebook` returns the canonical URI and
+//!   registers the document, `trySaveNotebook` requests `sky://workspace/save`,
+//!   and `tryShowNotebookDocument` emits `sky://editor/openDocument` and
+//!   returns the minted editor id. Opening or creating a document emits
+//!   `sky://notebook/opened` with `{ uri, viewType, cells, metadata }`;
+//!   `closeNotebook` emits `sky://notebook/closed`; per-cell status-bar pulls
+//!   emit `sky://notebook/cell-status-bar`.
 //! - `MUST` answer awaited calls with typed values: `tryCreateNotebook` and
-//!   `tryOpenNotebook` return URI components, `tryShowNotebookDocument`
-//!   returns an editor id, `trySaveNotebook` returns a boolean, and every
-//!   notification returns `null` (not `false`).
-//! - `MUST` record a document lifecycle state in `Document.state`:
-//!   `opened` (created or opened, no serializer content yet), `hydrated`
-//!   (serializer cells/metadata stored), `edited` (cells or outputs changed
-//!   through `ApplyNotebookDocumentChanges`/`updateExecution`), `saved`
+//!   `tryOpenNotebook` return URI components, `tryShowNotebookDocument` returns
+//!   an editor id, `trySaveNotebook` returns a boolean, and every notification
+//!   returns `null` (not `false`).
+//! - `MUST` record a document lifecycle state in `Document.state`: `opened`
+//!   (created or opened, no serializer content yet), `hydrated` (serializer
+//!   cells/metadata stored), `edited` (cells or outputs changed through
+//!   `ApplyNotebookDocumentChanges`/`updateExecution`), `saved`
 //!   (`trySaveNotebook`/`SaveNotebook` succeeded) and removed on
 //!   `closeNotebook`. `trySaveNotebook` serializes the stored document through
 //!   the matching serializer (`ExtHostNotebook$notebookToData`) and sends the
@@ -46,13 +44,13 @@
 //! - `MUST` pull kernel source actions through
 //!   `ExtHostNotebookKernels$provideKernelSourceActions` when a provider is
 //!   registered or its change event fires (cached in
-//!   `Notebooks.KernelSourceActions[handle]` as `{ handle, actions,
-//!   updatedAt }`, with the change counter under `events:<eventHandle>`),
-//!   pull notebook variables through
-//!   `ExtHostNotebookKernels$provideVariables` on `variablesUpdated` (the ext
-//!   host streams each variable back through `receiveVariable` into
-//!   `Notebooks.Variables[requestId]`), and send renderer-to-extension
-//!   messages through `ExtHostNotebookRenderers$postRendererMessage`.
+//!   `Notebooks.KernelSourceActions[handle]` as `{ handle, actions, updatedAt
+//!   }`, with the change counter under `events:<eventHandle>`), pull notebook
+//!   variables through `ExtHostNotebookKernels$provideVariables` on
+//!   `variablesUpdated` (the ext host streams each variable back through
+//!   `receiveVariable` into `Notebooks.Variables[requestId]`), and send
+//!   renderer-to-extension messages through
+//!   `ExtHostNotebookRenderers$postRendererMessage`.
 //! - `MUST` mirror document/editor lifecycle to the ext host through Cocoon
 //!   reverse notifications: `tryCreateNotebook`/`tryOpenNotebook` send
 //!   `ExtHostNotebook$acceptDocumentAndEditorsDelta` with `addedDocuments`
@@ -65,9 +63,9 @@
 //!   `ExtHostNotebookDocuments$acceptDirtyStateChanged(uri, false)` and
 //!   `ExtHostNotebookDocuments$acceptModelSaved(uri)`.
 //! - `updateExecution` projects its edits back into the stored document's
-//!   cells: `editType` 1 (`outputs`, keyed by `cellHandle`) replaces or
-//!   appends the matched cell's `outputs`, `editType` 2 (`outputItems`, keyed
-//!   by `outputId`) replaces or appends the matching output's `items`, and
+//!   cells: `editType` 1 (`outputs`, keyed by `cellHandle`) replaces or appends
+//!   the matched cell's `outputs`, `editType` 2 (`outputItems`, keyed by
+//!   `outputId`) replaces or appends the matching output's `items`, and
 //!   `editType` 3 (`executionState`) merges `executionOrder`/`runStartTime`/
 //!   `didPause`/`isPaused` into the cell's `executionSummary` (and an existing
 //!   `internalMetadata` object) and mirrors it as a
@@ -83,8 +81,8 @@
 //!   kernel's `id`.
 //! - `MUST` mirror kernel lifecycle to Sky through
 //!   `sky://notebook/kernel-registered` (`addKernel`, payload `{ handle,
-//!   ...kernel data }`), `sky://notebook/kernel-updated` (`updateKernel`,
-//!   the merged kernel with `handle`), `sky://notebook/kernel-removed`
+//!   ...kernel data }`), `sky://notebook/kernel-updated` (`updateKernel`, the
+//!   merged kernel with `handle`), `sky://notebook/kernel-removed`
 //!   (`removeKernel`, `{ handle }`) and `sky://notebook/kernel-affinity`
 //!   (`updateNotebookPriority`, `{ handle, uri, priority }`); Sky registers
 //!   each kernel with the workbench `INotebookKernelService`, applies its
@@ -97,8 +95,8 @@
 //!   and for `$acceptDocumentAndEditorsDelta` cells.
 //! - `tryOpenNotebook`/`tryShowNotebookDocument` hydrate a newly created
 //!   `file:` document through the matching registered serializer: bytes are
-//!   read through the file service (`Reader::ReadFile`), the ext host is
-//!   called through `ExtHostNotebook$dataToNotebook`, and the normalized
+//!   read through the file service (`Reader::ReadFile`), the ext host is called
+//!   through `ExtHostNotebook$dataToNotebook`, and the normalized
 //!   cells/metadata are stored before the document is announced. Cell
 //!   status-bar providers matching the document `viewType` are pulled through
 //!   `ExtHostNotebook$provideNotebookCellStatusBarItems`, and each returned
@@ -116,8 +114,8 @@
 //!   `NotebookEditorOpened` -> `PropertiesChanged` -> `Notified`).
 //!   `updateExecution` bumps the document version and, after projecting its
 //!   output edits into the stored cells, emits
-//!   `sky://notebook/document-changed` with `{ uri, versionId, dirty,
-//!   metadata, rawEvents }`; each projected edit becomes a
+//!   `sky://notebook/document-changed` with `{ uri, versionId, dirty, metadata,
+//!   rawEvents }`; each projected edit becomes a
 //!   `NotebookCellsChangeType.Output` (kind 8, `index`/`outputs`/`append`),
 //!   `OutputItem` (kind 9, `index`/`outputId`/`outputItems`/`append`) or
 //!   `ChangeCellInternalMetadata` (kind 12, `index`/`internalMetadata`) raw
@@ -139,23 +137,23 @@
 //!   `updateExecution`/`completeExecution`; a document that is not in
 //!   `Notebooks.Documents` is created as a minimal synthetic document with
 //!   cells appended on demand for the execution's cell handle. A cell that
-//!   already exists in a real document is never appended implicitly: an
-//!   unknown cell handle in a known document is skipped. Raw event indices are
-//!   the synthetic cell's position in the stored document, so for a synthetic
+//!   already exists in a real document is never appended implicitly: an unknown
+//!   cell handle in a known document is skipped. Raw event indices are the
+//!   synthetic cell's position in the stored document, so for a synthetic
 //!   document the workbench model index is only correct when the handle order
 //!   matches the document order.
-//! - Kernel/execution/renderer state is stored in Mountain; the events
-//!   emitted to Sky are document open/close, cell status bar, editor
-//!   properties, document changes and the four kernel lifecycle channels
+//! - Kernel/execution/renderer state is stored in Mountain; the events emitted
+//!   to Sky are document open/close, cell status bar, editor properties,
+//!   document changes and the four kernel lifecycle channels
 //!   (`sky://notebook/kernel-registered|updated|removed|affinity`). Kernel
-//!   selection and execution are workbench-owned: Sky registers the kernel
-//!   with `INotebookKernelService`, forwards `$acceptNotebookAssociation`
-//!   to Cocoon and calls `ExtHostNotebookKernels$executeCells`/`$cancelCells`
-//!   through `cocoon:request`; Mountain does not store the selected kernel.
-//!   `trySaveNotebook` serializes through
-//!   `ExtHostNotebook$notebookToData` and sends the real bytes in the
-//!   `sky://workspace/save` payload; when no serializer matches or
-//!   serialization fails, the URI alone is sent (Sky saves by URI).
+//!   selection and execution are workbench-owned: Sky registers the kernel with
+//!   `INotebookKernelService`, forwards `$acceptNotebookAssociation` to Cocoon
+//!   and calls `ExtHostNotebookKernels$executeCells`/`$cancelCells` through
+//!   `cocoon:request`; Mountain does not store the selected kernel.
+//!   `trySaveNotebook` serializes through `ExtHostNotebook$notebookToData` and
+//!   sends the real bytes in the `sky://workspace/save` payload; when no
+//!   serializer matches or serialization fails, the URI alone is sent (Sky
+//!   saves by URI).
 //! - Serializer selection matches the document `viewType` first, then the
 //!   registration's `filenamePattern`, then (when no viewType is known) the
 //!   sole registered serializer; an unmatched document opens with zero cells.
@@ -168,52 +166,52 @@
 //!   hydration to a scheme would need a file-service reader for it; a failed
 //!   read or serializer reply also leaves the document empty.
 //! - Status-bar cache ids are released immediately after the
-//!   `sky://notebook/cell-status-bar` emit (the mirror is fire-and-forget, so
-//!   a Sky consumer must read the emitted payload); a provider pull failure
-//!   skips that cell/provider silently.
+//!   `sky://notebook/cell-status-bar` emit (the mirror is fire-and-forget, so a
+//!   Sky consumer must read the emitted payload); a provider pull failure skips
+//!   that cell/provider silently.
 //! - `addedDocuments` cells are mapped from stored document cells; a document
 //!   created by `tryOpenNotebook`/`tryShowNotebookDocument` before content is
 //!   stored opens with zero cells until `ApplyNotebookDocumentChanges` or the
 //!   output projector populates them. A stored cell's `handle` is preserved
-//!   when present and otherwise defaults to its cell index; a missing cell
-//!   URI is synthesized as `vscode-notebook-cell:<notebook path>/cell-<index>`.
+//!   when present and otherwise defaults to its cell index; a missing cell URI
+//!   is synthesized as `vscode-notebook-cell:<notebook path>/cell-<index>`.
 //! - `ExtHostNotebookEditors$acceptEditorPropertiesChanged`/
 //!   `$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`,
 //!   `ExtHostNotebookKernels$acceptNotebookAssociation` and
 //!   `$acceptKernelMessageFromRenderer` routes exist in Cocoon. Mountain emits
-//!   editor properties only when an editor is opened
-//!   (`tryShowNotebookDocument` also mirrors the editor's numeric view column
-//!   through `ExtHostNotebookEditors$acceptEditorViewColumns`) and emits
-//!   document changes only for output projections in `updateExecution`;
-//!   workbench-driven cell text edits, cell moves, language/mime/metadata
-//!   changes and selection/visible-range changes made in Sky are forwarded by
-//!   Sky's `InstallNotebooks` directly to Cocoon (`cocoon:notify`), not
-//!   round-tripped through Mountain: workbench `INotebookService` models get
-//!   an `onDidChangeContent` listener that converts raw events to
+//!   editor properties only when an editor is opened (`tryShowNotebookDocument`
+//!   also mirrors the editor's numeric view column through
+//!   `ExtHostNotebookEditors$acceptEditorViewColumns`) and emits document
+//!   changes only for output projections in `updateExecution`; workbench-driven
+//!   cell text edits, cell moves, language/mime/metadata changes and
+//!   selection/visible-range changes made in Sky are forwarded by Sky's
+//!   `InstallNotebooks` directly to Cocoon (`cocoon:notify`), not round-tripped
+//!   through Mountain: workbench `INotebookService` models get an
+//!   `onDidChangeContent` listener that converts raw events to
 //!   `NotebookCellsChangedEventDto` kinds 1/2/5/7/10/12/13 and sends
 //!   `ExtHostNotebookDocuments$acceptModelChanged` with the workbench
-//!   `versionId` and `NotebookModelResolver.isDirty(uri)`; kind 11 becomes
-//!   the `newMetadata` argument and kinds 8/9 stay on Mountain's
+//!   `versionId` and `NotebookModelResolver.isDirty(uri)`; kind 11 becomes the
+//!   `newMetadata` argument and kinds 8/9 stay on Mountain's
 //!   `sky://notebook/document-changed` projection.
 //!   `ExtHostNotebookEditors$acceptEditorPropertiesChanged` accepts only
 //!   `selections`/`visibleRanges`; the emitted `options`/`viewColumn` fields
 //!   have no ext-host properties-changed field (view column goes through
-//!   `$acceptEditorViewColumns`). `ExtHostNotebookKernels$acceptNotebookAssociation`
-//!   is sent by Sky from `INotebookKernelService.onDidChangeSelectedNotebooks`
-//!   (Mountain has no selection state); `$acceptKernelMessageFromRenderer` is
-//!   sent by Sky's `cel:notebook:kernel-message` listener. Kernel source actions
-//!   and variables are pulled into Mountain state (there is no dedicated
+//!   `$acceptEditorViewColumns`).
+//!   `ExtHostNotebookKernels$acceptNotebookAssociation` is sent by Sky from
+//!   `INotebookKernelService.onDidChangeSelectedNotebooks` (Mountain has no
+//!   selection state); `$acceptKernelMessageFromRenderer` is sent by Sky's
+//!   `cel:notebook:kernel-message` listener. Kernel source actions and
+//!   variables are pulled into Mountain state (there is no dedicated
 //!   `sky://notebook/*` channel for them; Sky pulls them through the
 //!   `sky:notebook:provideKernelSourceActions`/`sky:notebook:provideVariables`
 //!   IPC commands). A renderer `postMessage` from the ext host is stored in
-//!   `Notebooks.RendererMessages` keyed by renderer id; Sky renderers post
-//!   back through the `sky:notebook:postRendererMessage` IPC command
+//!   `Notebooks.RendererMessages` keyed by renderer id; Sky renderers post back
+//!   through the `sky:notebook:postRendererMessage` IPC command
 //!   (`ExtHostNotebookRenderers$postRendererMessage`). `closeNotebook` is
 //!   triggered by Sky's `cel:notebook:close` -> `sky:notebook:closed` IPC
 //!   command (there is no ext-host MainThread close method).
 
-use std::path::PathBuf;
-use std::sync::Arc;
+use std::{path::PathBuf, sync::Arc};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use Common::{
@@ -222,7 +220,7 @@ use Common::{
 	IPC::SkyEvent,
 };
 use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
+use tauri::{Emitter, Manager, Runtime};
 
 use crate::{
 	ApplicationState::State::FeatureState::MainThreadFeatures::NotebookState,
@@ -241,16 +239,18 @@ fn KeyText(Value:&Value) -> String {
 
 		Value::Bool(Flag) => Flag.to_string(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.or_else(|| Object.get("fsPath"))
-			.or_else(|| Object.get("id"))
-			.or_else(|| Object.get("handle"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.or_else(|| Object.get("fsPath"))
+				.or_else(|| Object.get("id"))
+				.or_else(|| Object.get("handle"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -277,8 +277,7 @@ fn NowMillis() -> u64 {
 /// Extracts the update array from a bare array or a `{ value: [...] }`
 /// serializable-buffer envelope.
 fn UpdatesOf(Raw:&Value) -> Vec<Value> {
-	Raw
-		.get("value")
+	Raw.get("value")
 		.and_then(Value::as_array)
 		.cloned()
 		.or_else(|| Raw.as_array().cloned())
@@ -450,9 +449,9 @@ fn BytesOf(Raw:&Value) -> Option<Vec<u8>> {
 
 		Value::Object(Object) => {
 			let NumericKeys = !Object.is_empty()
-				&& Object
-					.keys()
-					.all(|Key| Key.chars().all(|Character| Character.is_ascii_digit()));
+				&& Object.keys().all(|Key| {
+					Key.chars().all(|Character| Character.is_ascii_digit())
+				});
 
 			if NumericKeys {
 				let Length = Object
@@ -510,11 +509,13 @@ fn Base64Of(Raw:&Value) -> Option<String> {
 /// `executionSummary` carried as `internalMetadata`.
 fn SerializerCellOf(Cell:&Value) -> Value {
 	let Source = match Cell.get("source").or_else(|| Cell.get("value")) {
-		Some(Value::Array(Lines)) => Lines
-			.iter()
-			.map(|Each| Each.as_str().unwrap_or("").to_string())
-			.collect::<Vec<String>>()
-			.join("\n"),
+		Some(Value::Array(Lines)) => {
+			Lines
+				.iter()
+				.map(|Each| Each.as_str().unwrap_or("").to_string())
+				.collect::<Vec<String>>()
+				.join("\n")
+		},
 
 		Some(Value::String(Text)) => Text.clone(),
 
@@ -534,10 +535,7 @@ fn SerializerCellOf(Cell:&Value) -> Value {
 		.and_then(Value::as_u64)
 		.unwrap_or(2);
 
-	let Mime = Cell
-		.get("mime")
-		.and_then(Value::as_str)
-		.map(str::to_string);
+	let Mime = Cell.get("mime").and_then(Value::as_str).map(str::to_string);
 
 	let Outputs:Vec<Value> = Cell
 		.get("outputs")
@@ -611,7 +609,8 @@ fn NormalizeOutputItem(Item:&Value) -> Value {
 /// Normalizes a serializer `NotebookData` (cells/output items) to the
 /// canonical JSON shape: every output item's `valueBytes` is base64 text.
 fn NormalizeNotebookData(Raw:&Value) -> Value {
-	let Source = if Raw.get("cells").is_some() || Raw.get("metadata").is_some() {
+	let Source = if Raw.get("cells").is_some() || Raw.get("metadata").is_some()
+	{
 		Raw
 	} else {
 		Raw.get("value").unwrap_or(Raw)
@@ -636,7 +635,8 @@ fn NormalizeNotebookData(Raw:&Value) -> Value {
 			.cloned()
 			.unwrap_or_default();
 
-		let mut NormalizedOutputs:Vec<Value> = Vec::with_capacity(Outputs.len());
+		let mut NormalizedOutputs:Vec<Value> =
+			Vec::with_capacity(Outputs.len());
 
 		for Output in Outputs {
 			let mut OutputOut = Output.clone();
@@ -678,10 +678,12 @@ fn NormalizeNotebookData(Raw:&Value) -> Value {
 /// Matches one notebook `filenamePattern` against a URI/path.
 fn PatternMatches(Pattern:&Value, Candidate:&str) -> bool {
 	match Pattern {
-		Value::String(Text) => match globset::Glob::new(Text) {
-			Ok(Glob) => Glob.compile_matcher().is_match(Candidate),
+		Value::String(Text) => {
+			match globset::Glob::new(Text) {
+				Ok(Glob) => Glob.compile_matcher().is_match(Candidate),
 
-			Err(_) => false,
+				Err(_) => false,
+			}
 		},
 
 		Value::Object(Object) => {
@@ -756,11 +758,7 @@ fn SerializerFor(
 		}
 	}
 
-	if ViewType.is_empty() {
-		Fallback
-	} else {
-		None
-	}
+	if ViewType.is_empty() { Fallback } else { None }
 }
 
 /// Reads the bytes behind a `file:` notebook URI through the file service.
@@ -771,15 +769,11 @@ async fn ReadNotebookBytes(
 
 	Components:&Value,
 ) -> Option<Vec<u8>> {
-	let Scheme = Components
-		.get("scheme")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Scheme = Components.get("scheme").and_then(Value::as_str).unwrap_or("");
 
 	let IsFile = URI.starts_with("file://")
 		|| Scheme == "file"
-		|| (Components.is_string()
-			&& URI.starts_with('/'));
+		|| (Components.is_string() && URI.starts_with('/'));
 
 	if !IsFile {
 		dev_log!(
@@ -823,7 +817,8 @@ async fn HydrateNotebook(
 
 	ViewType:&str,
 ) -> Option<Value> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+	let State =
+		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
 	let (Handle, SerializerViewType) = SerializerFor(State, ViewType, Key)?;
 
@@ -840,30 +835,23 @@ async fn HydrateNotebook(
 
 	let Normalized = NormalizeNotebookData(&Answer);
 
-	let Cells = Normalized
-		.get("cells")
-		.cloned()
-		.unwrap_or_else(|| json!([]));
+	let Cells = Normalized.get("cells").cloned().unwrap_or_else(|| json!([]));
 
-	let Metadata = Normalized
-		.get("metadata")
-		.cloned()
-		.unwrap_or_else(|| json!({}));
+	let Metadata =
+		Normalized.get("metadata").cloned().unwrap_or_else(|| json!({}));
 
 	State.Documents.UpdateEntry(Key, |Document| {
-		if let Some(Object) = Document.as_object_mut() {
-			Object.insert("cells".to_string(), Cells.clone());
+		Document.insert("cells".to_string(), Cells.clone());
 
-			Object.insert("metadata".to_string(), Metadata.clone());
+		Document.insert("metadata".to_string(), Metadata.clone());
 
-			if !SerializerViewType.is_empty() {
-				Object.insert("viewType".to_string(), json!(SerializerViewType));
-			}
-
-			Object.insert("hydratedAt".to_string(), json!(NowMillis()));
-
-			Object.insert("state".to_string(), json!("hydrated"));
+		if !SerializerViewType.is_empty() {
+			Document.insert("viewType".to_string(), json!(SerializerViewType));
 		}
+
+		Document.insert("hydratedAt".to_string(), json!(NowMillis()));
+
+		Document.insert("state".to_string(), json!("hydrated"));
 	});
 
 	let _ = URI;
@@ -871,9 +859,10 @@ async fn HydrateNotebook(
 	Some(Normalized)
 }
 
-/// Environment-based hydration helper for `NotebookProvider::OpenNotebookDocument`:
-/// resolves the managed run time, deserializes a `file:` notebook through the
-/// matching serializer and pulls its cell status-bar items.
+/// Environment-based hydration helper for
+/// `NotebookProvider::OpenNotebookDocument`: resolves the managed run time,
+/// deserializes a `file:` notebook through the matching serializer and pulls
+/// its cell status-bar items.
 pub async fn HydrateNotebookFromEnvironment(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -924,7 +913,8 @@ async fn PullKernelSourceActions(
 
 	Handle:&str,
 ) -> Vec<Value> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+	let State =
+		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
 	let Answer = ReverseRequest(
 		run_time,
@@ -955,7 +945,8 @@ async fn PullKernelSourceActions(
 
 /// Pulls notebook variables for one kernel through
 /// `ExtHostNotebookKernels$provideVariables`; each variable arrives back
-/// through `receiveVariable` and is appended to `Notebooks.Variables[requestId]`.
+/// through `receiveVariable` and is appended to
+/// `Notebooks.Variables[requestId]`.
 async fn PullKernelVariables(
 	run_time:&Arc<ApplicationRunTime>,
 
@@ -971,7 +962,8 @@ async fn PullKernelVariables(
 
 	Start:u64,
 ) -> Vec<Value> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+	let State =
+		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
 	State.Variables.Insert(RequestID.to_string(), json!([]));
 
@@ -998,7 +990,8 @@ async fn PullKernelVariables(
 }
 
 /// Sends one renderer-to-extension message through
-/// `ExtHostNotebookRenderers$postRendererMessage(editorId, rendererId, message)`.
+/// `ExtHostNotebookRenderers$postRendererMessage(editorId, rendererId,
+/// message)`.
 pub async fn PostRendererMessage(
 	run_time:&Arc<ApplicationRunTime>,
 
@@ -1010,7 +1003,7 @@ pub async fn PostRendererMessage(
 ) -> Result<Value, String> {
 	let _ = run_time;
 
-	crate::Vine::Client::SendNotification::Fn(
+	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"ExtHostNotebookRenderers$postRendererMessage".to_string(),
 		json!([EditorID, RendererID, Message]),
@@ -1068,7 +1061,8 @@ pub async fn SaveNotebook(
 
 	URI:&Value,
 ) -> Result<bool, String> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+	let State =
+		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
 	let Key = KeyText(URI);
 
@@ -1086,57 +1080,58 @@ pub async fn SaveNotebook(
 		.unwrap_or("")
 		.to_string();
 
-	let Version = Document
-		.get("version")
-		.and_then(Value::as_u64)
-		.unwrap_or(0);
+	let Version = Document.get("version").and_then(Value::as_u64).unwrap_or(0);
 
-	let Serialized = if let Some((Handle, _)) = SerializerFor(State, &ViewType, &Key) {
-		let Cells:Vec<Value> = Document
-			.get("cells")
-			.and_then(Value::as_array)
-			.map(|Cells| Cells.iter().map(SerializerCellOf).collect())
-			.unwrap_or_default();
+	let Serialized =
+		if let Some((Handle, _)) = SerializerFor(State, &ViewType, &Key) {
+			let Cells:Vec<Value> = Document
+				.get("cells")
+				.and_then(Value::as_array)
+				.map(|Cells| Cells.iter().map(SerializerCellOf).collect())
+				.unwrap_or_default();
 
-		let Data = json!({
-			"cells": Cells,
-			"metadata": Document
-				.get("metadata")
-				.cloned()
-				.unwrap_or_else(|| json!({})),
-		});
+			let Data = json!({
+				"cells": Cells,
+				"metadata": Document
+					.get("metadata")
+					.cloned()
+					.unwrap_or_else(|| json!({})),
+			});
 
-		ReverseRequest(
-			run_time,
-			"ExtHostNotebook$notebookToData",
-			json!([HandleValue(&Handle), Data]),
-			15000,
-		)
-		.await
-		.ok()
-		.and_then(|Answer| Base64Of(&Answer))
-	} else {
-		None
-	};
+			ReverseRequest(
+				run_time,
+				"ExtHostNotebook$notebookToData",
+				json!([HandleValue(&Handle), Data]),
+				15000,
+			)
+			.await
+			.ok()
+			.and_then(|Answer| Base64Of(&Answer))
+		} else {
+			None
+		};
 
 	let Payload = match &Serialized {
-		Some(Bytes) => json!({
-			"bytes": Bytes,
-			"dirty": false,
-			"uri": URI,
-			"versionId": Version,
-			"viewType": ViewType,
-		}),
+		Some(Bytes) => {
+			json!({
+				"bytes": Bytes,
+				"dirty": false,
+				"uri": URI,
+				"versionId": Version,
+				"viewType": ViewType,
+			})
+		},
 
 		None => URI.clone(),
 	};
 
-	if let Err(Error) = crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
-		&run_time.Environment,
-		"sky://workspace/save",
-		Payload,
-	)
-	.await
+	if let Err(Error) =
+		crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
+			&run_time.Environment,
+			"sky://workspace/save",
+			Payload,
+		)
+		.await
 	{
 		dev_log!(
 			"ipc",
@@ -1152,11 +1147,8 @@ pub async fn SaveNotebook(
 
 		Document.insert("state".to_string(), json!("saved"));
 
-		let Version = Document
-			.get("version")
-			.and_then(Value::as_u64)
-			.unwrap_or(0)
-			+ 1;
+		let Version =
+			Document.get("version").and_then(Value::as_u64).unwrap_or(0) + 1;
 
 		Document.insert("version".to_string(), json!(Version));
 
@@ -1171,11 +1163,8 @@ pub async fn SaveNotebook(
 	)
 	.await;
 
-	NotifyExtHost(
-		"ExtHostNotebookDocuments$acceptModelSaved",
-		json!([URI]),
-	)
-	.await;
+	NotifyExtHost("ExtHostNotebookDocuments$acceptModelSaved", json!([URI]))
+		.await;
 
 	Ok(true)
 }
@@ -1191,13 +1180,12 @@ async fn ProvideCellStatusBar(
 
 	ViewType:&str,
 ) {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+	let State =
+		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
-	let Some(Cells) = State
-		.Documents
-		.Get(Key)
-		.and_then(|Document| Document.get("cells").and_then(Value::as_array).cloned())
-	else {
+	let Some(Cells) = State.Documents.Get(Key).and_then(|Document| {
+		Document.get("cells").and_then(Value::as_array).cloned()
+	}) else {
 		return;
 	};
 
@@ -1260,10 +1248,8 @@ async fn ProvideCellStatusBar(
 			{
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"ExtHostNotebook$releaseNotebookCellStatusBarItems"
 						.to_string(),
-
 					json!([CacheId]),
 				)
 				.await;
@@ -1276,10 +1262,12 @@ async fn ProvideCellStatusBar(
 /// line array.
 fn SourceLinesOf(Source:&Value) -> Vec<String> {
 	match Source {
-		Value::Array(Items) => Items
-			.iter()
-			.map(|Each| Each.as_str().unwrap_or("").to_string())
-			.collect(),
+		Value::Array(Items) => {
+			Items
+				.iter()
+				.map(|Each| Each.as_str().unwrap_or("").to_string())
+				.collect()
+		},
 
 		Value::String(Text) => Text.split('\n').map(str::to_string).collect(),
 
@@ -1316,8 +1304,11 @@ fn UriComponentsOfText(Text:&str) -> Value {
 /// cell's own document URI and otherwise synthesizing a stable cell URI.
 fn CellUriOf(
 	Cell:&Value,
+
 	NotebookURI:&Value,
+
 	DocumentKey:&str,
+
 	Index:usize,
 ) -> Value {
 	if let Some(Uri) = Cell
@@ -1334,10 +1325,8 @@ fn CellUriOf(
 		}
 	}
 
-	let Path = NotebookURI
-		.get("path")
-		.and_then(Value::as_str)
-		.unwrap_or(DocumentKey);
+	let Path =
+		NotebookURI.get("path").and_then(Value::as_str).unwrap_or(DocumentKey);
 
 	json!({
 		"path": format!("{}/cell-{}", Path, Index),
@@ -1350,8 +1339,11 @@ fn CellUriOf(
 /// spelling (`kind`/`value`/`languageId`) and the raw cell spelling.
 fn NotebookCellDtoOf(
 	Cell:&Value,
+
 	Index:usize,
+
 	NotebookURI:&Value,
+
 	DocumentKey:&str,
 ) -> Value {
 	let Source = Cell
@@ -1373,15 +1365,10 @@ fn NotebookCellDtoOf(
 		.and_then(Value::as_u64)
 		.unwrap_or(2);
 
-	let Handle = Cell
-		.get("handle")
-		.and_then(Value::as_u64)
-		.unwrap_or(Index as u64);
+	let Handle =
+		Cell.get("handle").and_then(Value::as_u64).unwrap_or(Index as u64);
 
-	let Mime = Cell
-		.get("mime")
-		.and_then(Value::as_str)
-		.map(str::to_string);
+	let Mime = Cell.get("mime").and_then(Value::as_str).map(str::to_string);
 
 	let Outputs = Cell
 		.get("outputs")
@@ -1429,10 +1416,7 @@ fn CellIndexForHandle(Cells:&[Value], CellHandle:&str) -> Option<usize> {
 		return Some(Position);
 	}
 
-	CellHandle
-		.parse::<usize>()
-		.ok()
-		.filter(|Index| *Index < Cells.len())
+	CellHandle.parse::<usize>().ok().filter(|Index| *Index < Cells.len())
 }
 
 /// Projects one execution's accumulated outputs (`IncludeOutputs`) and/or
@@ -1444,8 +1428,11 @@ fn CellIndexForHandle(Cells:&[Value], CellHandle:&str) -> Option<usize> {
 /// (`kind` 8/9/12) for Sky.
 fn ProjectExecution(
 	State:&NotebookState,
+
 	Execution:&Value,
+
 	IncludeOutputs:bool,
+
 	IncludeExecutionState:bool,
 ) -> Vec<Value> {
 	let NotebookKey = KeyText(Execution.get("uri").unwrap_or(&Value::Null));
@@ -1484,15 +1471,14 @@ fn ProjectExecution(
 		serde_json::Map::new()
 	};
 
-	if Outputs.is_empty() && OutputItems.is_empty() && ExecutionState.is_empty() {
+	if Outputs.is_empty() && OutputItems.is_empty() && ExecutionState.is_empty()
+	{
 		return Vec::new();
 	}
 
 	if !State.Documents.Contains(&NotebookKey) {
-		let URI = Execution
-			.get("uri")
-			.cloned()
-			.unwrap_or_else(|| json!(NotebookKey));
+		let URI =
+			Execution.get("uri").cloned().unwrap_or_else(|| json!(NotebookKey));
 
 		State.Documents.Insert(
 			NotebookKey.clone(),
@@ -1515,17 +1501,21 @@ fn ProjectExecution(
 		.and_then(|Document| Document.get("synthetic").and_then(Value::as_bool))
 		.unwrap_or(false);
 
-	let CellHandle = KeyText(Execution.get("cellHandle").unwrap_or(&Value::Null));
+	let CellHandle =
+		KeyText(Execution.get("cellHandle").unwrap_or(&Value::Null));
 
 	let mut RawEvents:Vec<Value> = Vec::new();
 
 	State.Documents.UpdateEntry(&NotebookKey, |Document| {
-		let Some(Cells) = Document.get_mut("cells").and_then(Value::as_array_mut)
+		let Some(Cells) =
+			Document.get_mut("cells").and_then(Value::as_array_mut)
 		else {
 			return;
 		};
 
-		let EnsureCell = |Cells:&mut Vec<Value>, Handle:&str| -> Option<usize> {
+		let EnsureCell = |Cells:&mut Vec<Value>,
+		                  Handle:&str|
+		 -> Option<usize> {
 			if let Some(Index) = CellIndexForHandle(Cells.as_slice(), Handle) {
 				return Some(Index);
 			}
@@ -1551,7 +1541,9 @@ fn ProjectExecution(
 				continue;
 			};
 
-			if let Some(Cell) = Cells.get_mut(Index).and_then(Value::as_object_mut) {
+			if let Some(Cell) =
+				Cells.get_mut(Index).and_then(Value::as_object_mut)
+			{
 				Cell.insert("outputs".to_string(), CellOutputs.clone());
 			}
 
@@ -1569,9 +1561,8 @@ fn ProjectExecution(
 					continue;
 				};
 
-				let Some(OutputList) = Object
-					.get_mut("outputs")
-					.and_then(Value::as_array_mut)
+				let Some(OutputList) =
+					Object.get_mut("outputs").and_then(Value::as_array_mut)
 				else {
 					continue;
 				};
@@ -1661,11 +1652,8 @@ fn ProjectExecution(
 
 		Document.insert("state".to_string(), json!("edited"));
 
-		let Version = Document
-			.get("version")
-			.and_then(Value::as_u64)
-			.unwrap_or(1)
-			+ 1;
+		let Version =
+			Document.get("version").and_then(Value::as_u64).unwrap_or(1) + 1;
 
 		Document.insert("version".to_string(), json!(Version));
 	});
@@ -1675,7 +1663,13 @@ fn ProjectExecution(
 
 /// Builds the vanilla `INotebookModelAddData` for a stored document, mapping
 /// its stored cells into the ext-host `NotebookCellDto` shape.
-fn NotebookModelAddData(Document:&Value, URI:&Value, DocumentKey:&str) -> Value {
+fn NotebookModelAddData(
+	Document:&Value,
+
+	URI:&Value,
+
+	DocumentKey:&str,
+) -> Value {
 	let Cells:Vec<Value> = Document
 		.get("cells")
 		.and_then(Value::as_array)
@@ -1753,7 +1747,8 @@ pub async fn CloseNotebook(
 
 	Parameters:Value,
 ) -> Result<Value, String> {
-	let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+	let State =
+		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
 	let URI = Parameters
 		.get(0)
@@ -1784,8 +1779,7 @@ pub async fn CloseNotebook(
 							Editor.get("uri").unwrap_or(&Value::Null);
 
 						KeyText(EditorURI) == Key
-							|| EditorURI.as_str()
-								== Some(Key.as_str())
+							|| EditorURI.as_str() == Some(Key.as_str())
 					})
 					.unwrap_or(false)
 			})
@@ -1819,9 +1813,7 @@ pub async fn CloseNotebook(
 				.Executions
 				.Get(&ExecutionKey)
 				.map(|Execution| {
-					KeyText(
-						Execution.get("uri").unwrap_or(&Value::Null),
-					) == Key
+					KeyText(Execution.get("uri").unwrap_or(&Value::Null)) == Key
 				})
 				.unwrap_or(false);
 
@@ -1835,9 +1827,7 @@ pub async fn CloseNotebook(
 				.NotebookExecutions
 				.Get(&ExecutionKey)
 				.map(|Execution| {
-					KeyText(
-						Execution.get("uri").unwrap_or(&Value::Null),
-					) == Key
+					KeyText(Execution.get("uri").unwrap_or(&Value::Null)) == Key
 				})
 				.unwrap_or(false);
 
@@ -1877,7 +1867,12 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"tryCreateNotebook" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Options = ValueAt(&Parameters, 0);
 
@@ -1893,10 +1888,11 @@ pub fn CreateEffect<R:Runtime>(
 					.cloned()
 					.unwrap_or_default();
 
-				let Cells = NormalizeNotebookData(&json!({ "cells": RawCells }))
-					.get("cells")
-					.cloned()
-					.unwrap_or_else(|| json!([]));
+				let Cells =
+					NormalizeNotebookData(&json!({ "cells": RawCells }))
+						.get("cells")
+						.cloned()
+						.unwrap_or_else(|| json!([]));
 
 				let Metadata = Options
 					.pointer("/content/metadata")
@@ -1933,7 +1929,9 @@ pub fn CreateEffect<R:Runtime>(
 									.Documents
 									.Get(&Path)
 									.unwrap_or(Value::Null),
+
 								&URI,
+
 								&Path,
 							)],
 						},
@@ -1959,7 +1957,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tryOpenNotebook" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let URI = ValueAt(&Parameters, 0);
 
@@ -1999,8 +2002,8 @@ pub fn CreateEffect<R:Runtime>(
 						})
 						.unwrap_or_default();
 
-					let _ = HydrateNotebook(&run_time, &Key, &URI, &ViewType)
-						.await;
+					let _ =
+						HydrateNotebook(&run_time, &Key, &URI, &ViewType).await;
 
 					let Document =
 						State.Documents.Get(&Key).unwrap_or(Value::Null);
@@ -2017,7 +2020,9 @@ pub fn CreateEffect<R:Runtime>(
 							"value": {
 								"addedDocuments": [NotebookModelAddData(
 									&Document,
+
 									&URI,
+
 									&Key,
 								)],
 							},
@@ -2027,6 +2032,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						SkyEvent::Enum::NotebookOpened.AsStr(),
+
 						json!({
 							"cells": Document.get("cells").cloned().unwrap_or_else(|| json!([])),
 							"metadata": Document.get("metadata").cloned().unwrap_or_else(|| json!({})),
@@ -2047,15 +2053,18 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let URI = ValueAt(&Parameters, 0);
 
-				SaveNotebook(&run_time, &URI)
-					.await
-					.map(|Saved| json!(Saved))
+				SaveNotebook(&run_time, &URI).await.map(|Saved| json!(Saved))
 			})
 		},
 
 		"tryShowNotebookDocument" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let URI = ValueAt(&Parameters, 0);
 
@@ -2065,7 +2074,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Options = ValueAt(&Parameters, 2);
 
-				let EditorID = format!("notebook-editor-{}", State.NextEditorID.Next());
+				let EditorID =
+					format!("notebook-editor-{}", State.NextEditorID.Next());
 
 				let Selections = Options
 					.get("selections")
@@ -2108,13 +2118,8 @@ pub fn CreateEffect<R:Runtime>(
 				// Deserialize the notebook bytes before announcing a newly
 				// created document so its `addedDocuments` cells are populated.
 				if AddedDocument {
-					let _ = HydrateNotebook(
-						&run_time,
-						&Key,
-						&URI,
-						&ViewType,
-					)
-					.await;
+					let _ =
+						HydrateNotebook(&run_time, &Key, &URI, &ViewType).await;
 				}
 
 				// Announce the editor (and, when newly created, its document)
@@ -2169,10 +2174,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					let mut ViewColumns = serde_json::Map::new();
 
-					ViewColumns.insert(
-						EditorID.clone(),
-						json!(ViewColumn),
-					);
+					ViewColumns.insert(EditorID.clone(), json!(ViewColumn));
 
 					NotifyExtHost(
 						"ExtHostNotebookEditors$acceptEditorViewColumns",
@@ -2199,6 +2201,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						SkyEvent::Enum::NotebookOpened.AsStr(),
+
 						json!({
 							"cells": Document.get("cells").cloned().unwrap_or_else(|| json!([])),
 							"metadata": Document.get("metadata").cloned().unwrap_or_else(|| json!({})),
@@ -2228,7 +2231,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"addKernel" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2270,7 +2278,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateKernel" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2287,10 +2300,7 @@ pub fn CreateEffect<R:Runtime>(
 						let mut Payload = Kernel;
 
 						if let Some(Object) = Payload.as_object_mut() {
-							Object.insert(
-								"handle".to_string(),
-								json!(Handle),
-							);
+							Object.insert("handle".to_string(), json!(Handle));
 						} else {
 							Payload = json!({ "handle": Handle });
 						}
@@ -2298,12 +2308,10 @@ pub fn CreateEffect<R:Runtime>(
 						// KernelRegistered -> metadata update: Sky merges
 						// the partial kernel DTO into the workbench kernel
 						// and fires its `onDidChange` event.
-						let _ =
-							run_time.Environment.ApplicationHandle.emit(
-								SkyEvent::Enum::NotebookKernelUpdated
-									.AsStr(),
-								Payload,
-							);
+						let _ = run_time.Environment.ApplicationHandle.emit(
+							SkyEvent::Enum::NotebookKernelUpdated.AsStr(),
+							Payload,
+						);
 					}
 				}
 
@@ -2313,7 +2321,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"removeKernel" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2391,7 +2404,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"addKernelDetectionTask" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2410,7 +2428,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"removeKernelDetectionTask" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2422,7 +2445,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"addKernelSourceActionProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2452,7 +2480,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"removeKernelSourceActionProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2476,7 +2509,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"emitNotebookKernelSourceActionsChangeEvent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let EventHandle = KeyAt(&Parameters, 0);
 
@@ -2498,9 +2536,7 @@ pub fn CreateEffect<R:Runtime>(
 										Entry
 											.get("eventHandle")
 											.and_then(Value::as_str)
-											.map(|Each| {
-												Each == EventHandle
-											})
+											.map(|Each| Each == EventHandle)
 											.unwrap_or(false)
 									})
 									.unwrap_or(false)
@@ -2508,18 +2544,14 @@ pub fn CreateEffect<R:Runtime>(
 						.collect();
 
 					if Providers.is_empty() {
-						let _ = PullKernelSourceActions(
-							&run_time,
-							&EventHandle,
-						)
-						.await;
+						let _ =
+							PullKernelSourceActions(&run_time, &EventHandle)
+								.await;
 					} else {
 						for Provider in Providers {
-							let _ = PullKernelSourceActions(
-								&run_time,
-								&Provider,
-							)
-							.await;
+							let _ =
+								PullKernelSourceActions(&run_time, &Provider)
+									.await;
 						}
 					}
 				}
@@ -2530,7 +2562,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateNotebookPriority" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2541,29 +2578,32 @@ pub fn CreateEffect<R:Runtime>(
 				let Priority = ValueAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					let Updated = State.Kernels.UpdateEntry(&Handle, |Kernel| {
-						let Affinities = Kernel
-							.entry("affinities".to_string())
-							.or_insert_with(|| json!({}));
+					let Updated =
+						State.Kernels.UpdateEntry(&Handle, |Kernel| {
+							let Affinities = Kernel
+								.entry("affinities".to_string())
+								.or_insert_with(|| json!({}));
 
-						if let Some(Object) = Affinities.as_object_mut() {
-							Object.insert(NotebookURI.clone(), Priority.clone());
-						}
-					});
+							if let Some(Object) = Affinities.as_object_mut() {
+								Object.insert(
+									NotebookURI.clone(),
+									Priority.clone(),
+								);
+							}
+						});
 
 					if Updated {
 						// Kernel affinity: Sky applies the preference through
-						// `INotebookKernelService.updateKernelNotebookAffinity`.
-						let _ =
-							run_time.Environment.ApplicationHandle.emit(
-								SkyEvent::Enum::NotebookKernelAffinity
-									.AsStr(),
-								json!({
-									"handle": Handle,
-									"priority": Priority,
-									"uri": NotebookValue,
-								}),
-							);
+						// `INotebookKernelService.
+						// updateKernelNotebookAffinity`.
+						let _ = run_time.Environment.ApplicationHandle.emit(
+							SkyEvent::Enum::NotebookKernelAffinity.AsStr(),
+							json!({
+								"handle": Handle,
+								"priority": Priority,
+								"uri": NotebookValue,
+							}),
+						);
 					}
 				}
 
@@ -2573,7 +2613,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"createExecution" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2631,7 +2676,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"updateExecution" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2667,7 +2717,8 @@ pub fn CreateEffect<R:Runtime>(
 										.entry("outputs".to_string())
 										.or_insert_with(|| json!({}));
 
-									if let Some(Object) = Slots.as_object_mut() {
+									if let Some(Object) = Slots.as_object_mut()
+									{
 										if Append {
 											let Slot = Object
 												.entry(CellHandle.clone())
@@ -2677,7 +2728,10 @@ pub fn CreateEffect<R:Runtime>(
 												*Slot = json!([]);
 											}
 
-											if let (Some(Target), Some(Source)) = (
+											if let (
+												Some(Target),
+												Some(Source),
+											) = (
 												Slot.as_array_mut(),
 												Outputs.as_array(),
 											) {
@@ -2686,10 +2740,7 @@ pub fn CreateEffect<R:Runtime>(
 												);
 											}
 										} else {
-											Object.insert(
-												CellHandle,
-												Outputs,
-											);
+											Object.insert(CellHandle, Outputs);
 										}
 									}
 								},
@@ -2715,7 +2766,8 @@ pub fn CreateEffect<R:Runtime>(
 										.entry("outputItems".to_string())
 										.or_insert_with(|| json!({}));
 
-									if let Some(Object) = Slots.as_object_mut() {
+									if let Some(Object) = Slots.as_object_mut()
+									{
 										if Append {
 											let Slot = Object
 												.entry(OutputID.clone())
@@ -2725,7 +2777,10 @@ pub fn CreateEffect<R:Runtime>(
 												*Slot = json!([]);
 											}
 
-											if let (Some(Target), Some(Source)) = (
+											if let (
+												Some(Target),
+												Some(Source),
+											) = (
 												Slot.as_array_mut(),
 												Items.as_array(),
 											) {
@@ -2747,8 +2802,7 @@ pub fn CreateEffect<R:Runtime>(
 									if let Some(Object) =
 										StateSlot.as_object_mut()
 									{
-										if let Some(Source) =
-											Update.as_object()
+										if let Some(Source) = Update.as_object()
 										{
 											for (Name, Value_) in Source {
 												if Name == "editType" {
@@ -2824,16 +2878,18 @@ pub fn CreateEffect<R:Runtime>(
 
 		"completeExecution" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				let Raw = ValueAt(&Parameters, 1);
 
-				let Completion = Raw
-					.get("value")
-					.cloned()
-					.unwrap_or(Raw);
+				let Completion = Raw.get("value").cloned().unwrap_or(Raw);
 
 				if !Handle.is_empty() {
 					State.Executions.UpdateEntry(&Handle, |Execution| {
@@ -2850,14 +2906,11 @@ pub fn CreateEffect<R:Runtime>(
 								.entry("executionState".to_string())
 								.or_insert_with(|| json!({}));
 
-							if let Some(StateObject) =
-								StateSlot.as_object_mut()
+							if let Some(StateObject) = StateSlot.as_object_mut()
 							{
 								for (Name, Value_) in Object {
-									StateObject.insert(
-										Name.clone(),
-										Value_.clone(),
-									);
+									StateObject
+										.insert(Name.clone(), Value_.clone());
 								}
 							}
 						}
@@ -2875,22 +2928,16 @@ pub fn CreateEffect<R:Runtime>(
 						.as_object()
 						.is_some_and(|Object| !Object.is_empty())
 					{
-						if let Some(Execution) =
-							State.Executions.Get(&Handle)
-						{
+						if let Some(Execution) = State.Executions.Get(&Handle) {
 							let NotebookKey = KeyText(
 								Execution.get("uri").unwrap_or(&Value::Null),
 							);
 
 							let RawEvents = ProjectExecution(
-								State,
-								&Execution,
-								false,
-								true,
+								State, &Execution, false, true,
 							);
 
-							if !RawEvents.is_empty()
-								&& !NotebookKey.is_empty()
+							if !RawEvents.is_empty() && !NotebookKey.is_empty()
 							{
 								if let Some(Document) =
 									State.Documents.Get(&NotebookKey)
@@ -2913,7 +2960,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"createNotebookExecution" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2939,7 +2991,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"beginNotebookExecution" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -2956,17 +3013,20 @@ pub fn CreateEffect<R:Runtime>(
 
 		"completeNotebookExecution" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
 				State.NotebookExecutions.UpdateEntry(&Handle, |Execution| {
 					Execution.insert("state".to_string(), json!("completed"));
 
-					Execution.insert(
-						"completedAt".to_string(),
-						json!(NowMillis()),
-					);
+					Execution
+						.insert("completedAt".to_string(), json!(NowMillis()));
 				});
 
 				Ok(json!(null))
@@ -2975,7 +3035,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"receiveVariable" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let RequestID = KeyAt(&Parameters, 0);
 
@@ -2991,7 +3056,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"variablesUpdated" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Key = KeyText(&ValueAt(&Parameters, 0));
 
@@ -3011,9 +3081,7 @@ pub fn CreateEffect<R:Runtime>(
 					let NotebookURI = State
 						.Documents
 						.Get(&Key)
-						.and_then(|Document| {
-							Document.get("uri").cloned()
-						})
+						.and_then(|Document| Document.get("uri").cloned())
 						.unwrap_or_else(|| json!(Key));
 
 					for Handle in State.Kernels.Keys() {
@@ -3045,7 +3113,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadNotebookKernelsShape.postMessage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3066,7 +3139,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"MainThreadNotebookRenderersShape.postMessage" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				// Vanilla `MainThreadNotebookRenderersShape.postMessage` takes
 				// `(editorId, rendererId, message)`; older two-argument
@@ -3083,7 +3161,11 @@ pub fn CreateEffect<R:Runtime>(
 						ValueAt(&Parameters, 2),
 					)
 				} else {
-					(KeyAt(&Parameters, 0), String::new(), ValueAt(&Parameters, 1))
+					(
+						KeyAt(&Parameters, 0),
+						String::new(),
+						ValueAt(&Parameters, 1),
+					)
 				};
 
 				if !EditorID.is_empty() || !RendererID.is_empty() {
@@ -3109,7 +3191,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerNotebookSerializer" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3134,7 +3221,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterNotebookSerializer" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				State.Serializers.Remove(&KeyAt(&Parameters, 0));
 
@@ -3144,7 +3236,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"registerNotebookCellStatusBarItemProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3169,7 +3266,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"unregisterNotebookCellStatusBarItemProvider" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
 
@@ -3187,7 +3289,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"emitCellStatusBarEvent" => {
 			effect!(run_time, {
-				let State = &run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Notebooks;
 
 				let EventHandle = KeyAt(&Parameters, 0);
 

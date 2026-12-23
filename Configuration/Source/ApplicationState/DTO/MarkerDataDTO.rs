@@ -82,10 +82,10 @@ pub struct MarkerDataDTO {
 	pub Tags:Option<Vec<u32>>,
 
 	/// Ext-host id that reported the marker through
-	/// `MainThreadDiagnostics.$changeMany` (`extHost0` for Land's single shared
-	/// extension host); `None` for markers set by Mountain-native owners.
-	/// Mirrors vanilla `IMarkerData.origin` so the ext-host mirror fan-out can
-	/// omit markers owned by the reporting ext host.
+	/// `MainThreadDiagnostics.$changeMany` (`extHost0` for Land's single
+	/// shared extension host); `None` for markers set by Mountain-native
+	/// owners. Mirrors vanilla `IMarkerData.origin` so the ext-host mirror
+	/// fan-out can omit markers owned by the reporting ext host.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub Origin:Option<String>,
 }

@@ -14,16 +14,16 @@
 //!   (only notifications queue).
 //! - `SendRequestToSideCarCancellable` forwards the caller's
 //!   `tokio::sync::watch::Receiver<bool>` to Vine's
-//!   `Client::SendRequest::Cancellable::Fn`, so flipping the signal cancels
-//!   the in-flight RPC and returns `IPCError`; a cancelled call records the
+//!   `Client::SendRequest::Cancellable::Fn`, so flipping the signal cancels the
+//!   in-flight RPC and returns `IPCError`; a cancelled call records the
 //!   `cancelled` outcome.
 //! - `SendRequestToSideCarWithPriority` admits requests through a per-sidecar
 //!   priority dispatcher: lower `Priority` values are granted the next slot
 //!   first, at most `MaxConcurrentSidecarRequests` requests run at once, and
 //!   the slot is held until the request completes.
 //! - `SendRequestToSideCarDeduplicated` coalesces identical in-flight
-//!   `(sidecar, method, DeduplicationKey)` calls onto one Vine request and
-//!   fans the cloned result out to every waiter; the entry is removed when the
+//!   `(sidecar, method, DeduplicationKey)` calls onto one Vine request and fans
+//!   the cloned result out to every waiter; the entry is removed when the
 //!   request settles.
 //! - `SendNotificationBatchToSideCar` parks the whole batch under one offline
 //!   queue admission when the sidecar is disconnected, or sends the entries in
@@ -46,8 +46,8 @@
 //! - Batching is provider-level queue admission only; Vine's transport has no
 //!   batch-notification frame, so a connected sidecar receives the entries as
 //!   individual notifications in order.
-//! - Priority controls admission order only; it does not preempt a request
-//!   that is already in flight, and the queue wait is not counted against
+//! - Priority controls admission order only; it does not preempt a request that
+//!   is already in flight, and the queue wait is not counted against
 //!   `TimeoutMilliseconds`.
 //! - Deduplication coalesces only in-flight calls with an explicit key; a call
 //!   after the first one settles starts a new request.
@@ -166,13 +166,7 @@ fn RecordRequestSpan(
 }
 
 /// Logs a slow-request warning when `ElapsedMilliseconds` is at least 250.
-fn WarnIfSlow(
-	SideCarIdentifier:&str,
-
-	Method:&str,
-
-	ElapsedMilliseconds:u64,
-) {
+fn WarnIfSlow(SideCarIdentifier:&str, Method:&str, ElapsedMilliseconds:u64) {
 	if ElapsedMilliseconds >= 250 {
 		dev_log!(
 			"ipc",
@@ -406,25 +400,20 @@ async fn AcquirePrioritySlot(
 			Err(Error) => Error.into_inner(),
 		};
 
-		let State = Guard
-			.entry(SideCarIdentifier.to_string())
-			.or_insert_with(|| PriorityState {
-				Dispatcher:false,
+		let State =
+			Guard.entry(SideCarIdentifier.to_string()).or_insert_with(|| {
+				PriorityState {
+					Dispatcher:false,
 
-				Permits:Arc::new(Semaphore::new(
-					MaxConcurrentSidecarRequests,
-				)),
+					Permits:Arc::new(Semaphore::new(
+						MaxConcurrentSidecarRequests,
+					)),
 
-				Queue:Vec::new(),
+					Queue:Vec::new(),
+				}
 			});
 
-		State.Queue.push(PriorityWaiter {
-			Grant:Sender,
-
-			Priority,
-
-			Sequence,
-		});
+		State.Queue.push(PriorityWaiter { Grant:Sender, Priority, Sequence });
 
 		if State.Dispatcher {
 			false
@@ -439,11 +428,13 @@ async fn AcquirePrioritySlot(
 		tokio::spawn(RunPriorityDispatcher(SideCarIdentifier.to_string()));
 	}
 
-	Receiver.await.map_err(|_| Error_Common::Enum::IPCError {
-		Description:format!(
-			"priority dispatcher for '{}' stopped before granting a slot",
-			SideCarIdentifier
-		),
+	Receiver.await.map_err(|_| {
+		Error_Common::Enum::IPCError {
+			Description:format!(
+				"priority dispatcher for '{}' stopped before granting a slot",
+				SideCarIdentifier
+			),
+		}
 	})
 }
 
@@ -606,10 +597,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		crate::otel_span!(
 			"ipc.sidecar.notify.batch",
 			Start,
-			&[
-				("sidecar", SideCarIdentifier.as_str()),
-				("outcome", Outcome),
-			]
+			&[("sidecar", SideCarIdentifier.as_str()), ("outcome", Outcome),]
 		);
 
 		Answer
