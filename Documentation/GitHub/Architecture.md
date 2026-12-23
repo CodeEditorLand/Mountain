@@ -302,7 +302,8 @@ graph LR
     HANDLERS --> PROC["ProcessManagement<br/>Cocoon and Air"]
 ```
 
-`Mountain` hosts the `Vine` `gRPC` server for `Cocoon`, `Air` and renderer communication.
+`Mountain` hosts the `Vine` `gRPC` server for `Cocoon`, `Air` and renderer
+communication.
 
 ### Server Configuration ⚙️
 

@@ -13,10 +13,10 @@
 //!   `ShowInformationMessage`, `ShowProgress`, `ShowTextDocument` and
 //!   `ShowWarningMessage` are retained because checked-in tests and generated
 //!   tables name their files (VSCodeAPI `EVIDENCE` rows for the message
-//!   handlers and `EditorBridge.test.ts` for `ShowTextDocument`); their
-//!   `//! ## Legacy` header keeps them out of `SkyChannels.ts` `EmittedFrom`;
-//!   `ShowInputBox` and
-//!   `ShowQuickPick` were removed with the other unreachable typed handlers.
+//!   handlers and `EditorBridge.test.ts` for `ShowTextDocument`); their `//! ##
+//!   Legacy` header keeps them out of `SkyChannels.ts` `EmittedFrom`;
+//!   `ShowInputBox` and `ShowQuickPick` were removed with the other unreachable
+//!   typed handlers.
 //!
 //! ## Contract
 //!

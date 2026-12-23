@@ -296,12 +296,11 @@ writes into `Configuration/Generated/Rest/`.
     `EditorBridge.test.ts` and VSCodeAPI `EVIDENCE`); `SkyChannels.ts`
     `EmittedFrom` skips `//! ## Legacy` modules, so they are no longer listed as
     emitters, and `TasksProvider` does not claim a typed `sky://task/execute`
-    emitter. Host-stub edits in Mountain
-    (`MainThreadLanguageModels` AI settings-search cancellation,
-    `MainThreadNotebooks` execution projection, `LanguageModelProvider` limit,
-    `Command/Bootstrap` dead registration, legacy marks on
-    `RPC/{SCM,Processes,Debug,Commands/CommandValidation}`) and semantic-token
-    edits (`WindServiceHandlers/LanguageFeatures.rs`,
+    emitter. Host-stub edits in Mountain (`MainThreadLanguageModels` AI
+    settings-search cancellation, `MainThreadNotebooks` execution projection,
+    `LanguageModelProvider` limit, `Command/Bootstrap` dead registration, legacy
+    marks on `RPC/{SCM,Processes,Debug,Commands/CommandValidation}`) and
+    semantic-token edits (`WindServiceHandlers/LanguageFeatures.rs`,
     `CreateEffectForRequest/LanguageFeatures.rs`, `LanguageFeatureProvider.rs`
     and its `FeatureMethods` semantic-token modules forward `previousResultId`)
     are static-only; no build, typecheck or test has exercised them.
@@ -377,8 +376,7 @@ writes into `Configuration/Generated/Rest/`.
     `GenericNotification::TerminalResize`. `SkyChannels.ts` `EmittedFrom` skips
     `//! ## Legacy` modules, so the retained legacy files are not listed as
     emitters and the dead `sky://task/execute` / `sky://task/terminate` channels
-    were removed with their Sky listeners.
-    `cocoon:notify` / `cocoon:request`
+    were removed with their Sky listeners. `cocoon:notify` / `cocoon:request`
     (`IPC/WindServiceHandlers/Cocoon/{Notify,Request}.rs`) forward Sky/Wind
     calls to `cocoon-main` (one-way notify, or a request with a 5 s connect wait
     and 30 s reply timeout); both are wired in `DispatchMatch`. Notification
@@ -941,11 +939,11 @@ Route branches in the boot path:
   and the Tauri window injects the endpoint/session token/shell into the
   renderer globals (`__LAND_GRPC_*`). Every gRPC route requires `RouteCocoon`
   (including `ExtensionHost=None`/`GroveWASM`/`WebWorker`), because the renderer
-  client still needs the Vine server compiled. Limits: binary gRPC-Web only; browser-shell
-  routes need an external preload/host config for endpoint/token; the renderer
-  token is visible to page scripts; TLS-enabled routes use an `https` loopback
-  endpoint that the WebView must trust; tests are static/source gates, not a
-  live WebView-to-server round trip.
+  client still needs the Vine server compiled. Limits: binary gRPC-Web only;
+  browser-shell routes need an external preload/host config for endpoint/token;
+  the renderer token is visible to page scripts; TLS-enabled routes use an
+  `https` loopback endpoint that the WebView must trust; tests are static/source
+  gates, not a live WebView-to-server round trip.
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip

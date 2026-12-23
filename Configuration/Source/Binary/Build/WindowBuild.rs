@@ -22,8 +22,8 @@
 //!   `AppLifecycle` reveals it on phase 3 / the 3 s safety timer.
 //! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
-//!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when `MOUNTAIN_ENABLE_TLS`),
-//!   `window.__LAND_GRPC_TOKEN__`
+//!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when
+//!   `MOUNTAIN_ENABLE_TLS`), `window.__LAND_GRPC_TOKEN__`
 //!   (`Vine::Security::SessionToken()`) and `window.__LAND_GRPC_SHELL__` before
 //!   any page script runs, so Sky's `LoadGrpcRendererClient` can construct
 //!   `CreateGrpcChannelClient({ Endpoint, Token, Shell })`.
@@ -299,17 +299,11 @@ pub fn WindowBuild(
 		crate::Route::Transport::Enum::VineGRPC
 			| crate::Route::Transport::Enum::VineGRPCWeb
 	) {
-		let Scheme = if Vine::Security::TLSEnabled() {
-			"https"
-		} else {
-			"http"
-		};
+		let Scheme =
+			if Vine::Security::TLSEnabled() { "https" } else { "http" };
 
-		let Endpoint = format!(
-			"{}://127.0.0.1:{}",
-			Scheme,
-			Vine::Policy::MountainPort
-		);
+		let Endpoint =
+			format!("{}://127.0.0.1:{}", Scheme, Vine::Policy::MountainPort);
 
 		let Token = Vine::Security::SessionToken();
 

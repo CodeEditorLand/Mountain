@@ -55,10 +55,10 @@
 //!   generated `SkyChannels.ts` catalog: their only emitters were the legacy
 //!   typed gRPC handlers `RPC/CocoonService/Task/ExecuteTask.rs` and
 //!   `RPC/CocoonService/Task/TerminateTask.rs`, which are unreachable because
-//!   `Vine.proto`'s `CocoonService` exposes only the four generic RPCs and whose
-//!   `//! ## Legacy` header excludes them from provenance. Task starts and stops
-//!   travel through the shared Track task flow and the generic JSON IPC
-//!   envelope, not through a typed RPC.
+//!   `Vine.proto`'s `CocoonService` exposes only the four generic RPCs and
+//!   whose `//! ## Legacy` header excludes them from provenance. Task starts
+//!   and stops travel through the shared Track task flow and the generic JSON
+//!   IPC envelope, not through a typed RPC.
 //! - The `OnDid*` overrides record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; task lifecycle events are emitted out-of-band by the shared Track

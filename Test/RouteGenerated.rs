@@ -710,7 +710,8 @@ fn Mountain_Validate_Accepts_Exactly_The_120_Valid_Grid_Combinations() {
 	let mut Rejected = 0usize;
 
 	for Shell_Text in ["Tauri", "Browser", "Node", "Electron"] {
-		for Workbench_Text in ["Server", "Static", "Bundled", "Sky", "Desktop", "None"]
+		for Workbench_Text in
+			["Server", "Static", "Bundled", "Sky", "Desktop", "None"]
 		{
 			for ExtensionHost_Text in
 				["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"]
@@ -787,8 +788,8 @@ fn Generated_Grpc_Combinations_Require_RouteCocoon() {
 		Row.Kind == "Combination"
 			&& matches!(Row.Transport, "VineGRPC" | "VineGRPCWeb")
 	}) {
-		let Generated =
-			Struct_Of(Row, "Combination").unwrap_or_else(|Error| panic!("{Error}"));
+		let Generated = Struct_Of(Row, "Combination")
+			.unwrap_or_else(|Error| panic!("{Error}"));
 
 		assert!(
 			Route::Required_Features(&Generated).contains(&"RouteCocoon"),

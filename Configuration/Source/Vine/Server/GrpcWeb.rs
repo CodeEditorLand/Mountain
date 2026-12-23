@@ -14,8 +14,9 @@
 //!   `Access-Control-Expose-Headers: grpc-status, grpc-message,
 //!   grpc-status-details-bin` and `Vary: Origin`.
 //! - The adapter only rewrites HTTP framing: authentication
-//!   (`SessionInterceptor`), dispatch (`RendererService` / `dispatch_renderer_method`)
-//!   and message limits stay in the mounted `tonic` services.
+//!   (`SessionInterceptor`), dispatch (`RendererService` /
+//!   `dispatch_renderer_method`) and message limits stay in the mounted `tonic`
+//!   services.
 //! - `MUST` not buffer a streaming response: message frames pass through as
 //!   they arrive and the trailer frame is appended when the inner body ends.
 //!
@@ -42,8 +43,12 @@ use std::{
 
 use bytes::Bytes;
 use http::{
+	HeaderMap,
+	Method,
+	Request,
+	Response,
+	StatusCode,
 	header::{self, HeaderValue},
-	HeaderMap, Method, Request, Response, StatusCode,
 };
 use http_body::{Body as HttpBody, Frame};
 use tonic::body::Body as TonicBody;
@@ -83,11 +88,13 @@ where
 
 	type Error = Infallible;
 
-	type Future =
-		Pin<Box<dyn Future<Output = Result<Self::Response, Self::Error>> + Send>>;
+	type Future = Pin<
+		Box<dyn Future<Output = Result<Self::Response, Self::Error>> + Send>,
+	>;
 
 	fn poll_ready(
 		&mut self,
+
 		Context:&mut Context<'_>,
 	) -> Poll<Result<(), Self::Error>> {
 		self.Inner.poll_ready(Context)
@@ -166,7 +173,10 @@ where
 
 				let Wrapped = GrpcWebBody::New(Body, Initial);
 
-				return Ok(Response::from_parts(Parts, TonicBody::new(Wrapped)));
+				return Ok(Response::from_parts(
+					Parts,
+					TonicBody::new(Wrapped),
+				));
 			}
 
 			let Inner_Response = Inner.call(Request).await?;
@@ -237,9 +247,7 @@ fn Initial_Status(Headers:&HeaderMap) -> Option<(u16, String)> {
 }
 
 /// Strip CR/LF so a message cannot break the trailer header line.
-fn Sanitize(Message:String) -> String {
-	Message.replace(['\r', '\n'], " ")
-}
+fn Sanitize(Message:String) -> String { Message.replace(['\r', '\n'], " ") }
 
 /// Wrap a tonic body so its trailers become a gRPC-Web trailer frame.
 struct GrpcWebBody {
@@ -254,7 +262,7 @@ struct GrpcWebBody {
 
 impl GrpcWebBody {
 	fn New(Inner:TonicBody, Initial:Option<(u16, String)>) -> Self {
-		Self { Done: false, Initial, Inner, Trailer: None }
+		Self { Done:false, Initial, Inner, Trailer:None }
 	}
 }
 
@@ -266,7 +274,8 @@ impl HttpBody for GrpcWebBody {
 	fn is_end_stream(&self) -> bool { self.Done }
 
 	fn poll_frame(
-		self:Pin<&mut Self>,
+		self: Pin<&mut Self>,
+
 		Context:&mut Context<'_>,
 	) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
 		let This = self.get_mut();
@@ -287,7 +296,8 @@ impl HttpBody for GrpcWebBody {
 
 				Poll::Ready(Some(Ok(Frame))) => {
 					if Frame.is_trailers() {
-						let Trailers = Frame.into_trailers().unwrap_or_default();
+						let Trailers =
+							Frame.into_trailers().unwrap_or_default();
 
 						let Initial = This.Initial.take();
 
@@ -305,7 +315,7 @@ impl HttpBody for GrpcWebBody {
 				},
 
 				Poll::Ready(Some(Err(Status))) => {
-					return Poll::Ready(Some(Err(Status)))
+					return Poll::Ready(Some(Err(Status)));
 				},
 
 				Poll::Ready(None) => {
@@ -381,7 +391,8 @@ mod Tests {
 		assert_eq!(Frame[0], 0x80);
 
 		let Length =
-			u32::from_be_bytes([Frame[1], Frame[2], Frame[3], Frame[4]]) as usize;
+			u32::from_be_bytes([Frame[1], Frame[2], Frame[3], Frame[4]])
+				as usize;
 
 		assert_eq!(Length, Frame.len() - 5);
 

@@ -147,8 +147,8 @@
 //! - `SemanticTokens_LegacyAudit_HostStubs_Are_Wired`: source gate over the
 //!   semantic-token, legacy-audit and host-stub edits:
 //!   `ProvideSemanticTokensFull`/`ProvideDocumentRangeSemanticTokens` and the
-//!   IPC `LanguageFeatures` handler thread `previousResultId` (full forwards it,
-//!   range keeps it as cache bookkeeping because the compiled extHost range
+//!   IPC `LanguageFeatures` handler thread `previousResultId` (full forwards
+//!   it, range keeps it as cache bookkeeping because the compiled extHost range
 //!   method takes none), `Cocoon/Protocol/Reverse.ts` re-states both semantic
 //!   token routes with the string-to-adapter-id coercion, and Sky's
 //!   `InstallLanguageFeatures` caches the handle-scoped result id; the legacy
@@ -1893,8 +1893,9 @@ fn SemanticTokens_LegacyAudit_HostStubs_Are_Wired() {
 		],
 	);
 
-	let Ipc =
-		Read("Configuration/Source/IPC/WindServiceHandlers/LanguageFeatures.rs");
+	let Ipc = Read(
+		"Configuration/Source/IPC/WindServiceHandlers/LanguageFeatures.rs",
+	);
 
 	Contains_All(
 		&Ipc,
@@ -1961,10 +1962,12 @@ fn SemanticTokens_LegacyAudit_HostStubs_Are_Wired() {
 		&["## Legacy", "Unreachable typed gRPC handler"],
 	);
 
-	let TasksProvider = Read("Configuration/Source/Environment/TasksProvider.rs");
+	let TasksProvider =
+		Read("Configuration/Source/Environment/TasksProvider.rs");
 
 	assert!(
-		TasksProvider.contains("channels were removed from the `SkyEvent` table"),
+		TasksProvider
+			.contains("channels were removed from the `SkyEvent` table"),
 		"TasksProvider documents the dead task channels"
 	);
 
@@ -2018,10 +2021,7 @@ fn SemanticTokens_LegacyAudit_HostStubs_Are_Wired() {
 	Contains_All(
 		&Relay,
 		"Cocoon/Protocol/Relay.ts",
-		&[
-			"until their 120 s timeout resolves them as",
-			"cancelled",
-		],
+		&["until their 120 s timeout resolves them as", "cancelled"],
 	);
 
 	let LanguageModels = Read(
@@ -2045,10 +2045,7 @@ fn SemanticTokens_LegacyAudit_HostStubs_Are_Wired() {
 	Contains_All(
 		&LanguageModelProvider,
 		"LanguageModelProvider.rs",
-		&[
-			"links to the in-flight",
-			"through Vine's cancellable send",
-		],
+		&["links to the in-flight", "through Vine's cancellable send"],
 	);
 
 	let Notebooks = Read(

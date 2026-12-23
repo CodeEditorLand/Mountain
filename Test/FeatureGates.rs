@@ -409,7 +409,8 @@ fn GrpcWeb_Cors_And_Renderer_Config_Are_Wired() {
 	let Initialize = Read("Configuration/Source/Vine/Server/Initialize.rs");
 
 	assert!(
-		Initialize.contains("accept_http1(true)") && Initialize.contains("GrpcWebLayer"),
+		Initialize.contains("accept_http1(true)")
+			&& Initialize.contains("GrpcWebLayer"),
 		"Vine Initialize must accept HTTP/1.1 and mount GrpcWebLayer"
 	);
 
@@ -435,7 +436,10 @@ fn GrpcWeb_Cors_And_Renderer_Config_Are_Wired() {
 		"__LAND_GRPC_SHELL__",
 		"Vine::Security::SessionToken()",
 	] {
-		assert!(WindowBuild.contains(Marker), "WindowBuild.rs missing {Marker}");
+		assert!(
+			WindowBuild.contains(Marker),
+			"WindowBuild.rs missing {Marker}"
+		);
 	}
 
 	let Bridge = Read("../Sky/Source/Function/Sky/Bridge.ts");
@@ -443,16 +447,18 @@ fn GrpcWeb_Cors_And_Renderer_Config_Are_Wired() {
 	assert!(
 		Bridge.contains("__LAND_GRPC_ENDPOINT__")
 			&& Bridge.contains("__LAND_GRPC_TOKEN__")
-			&& Bridge.contains("CreateGrpcChannelClient(ResolveGrpcClientOptions())"),
+			&& Bridge.contains(
+				"CreateGrpcChannelClient(ResolveGrpcClientOptions())"
+			),
 		"Sky LoadGrpcRendererClient must pass injected endpoint/token/shell"
 	);
 
-	let Grpc_Client =
-		Read("../Wind/Source/Service/GrpcChannelClient.ts");
+	let Grpc_Client = Read("../Wind/Source/Service/GrpcChannelClient.ts");
 
 	assert!(
 		Grpc_Client.contains("IsLoopbackGrpcEndpoint")
-			&& Grpc_Client.contains("CaPath required for a non-loopback https endpoint"),
+			&& Grpc_Client
+				.contains("CaPath required for a non-loopback https endpoint"),
 		"NativeH2 TLS must restrict trust-all to loopback and require CaPath otherwise"
 	);
 }
@@ -461,10 +467,9 @@ fn GrpcWeb_Cors_And_Renderer_Config_Are_Wired() {
 fn Generated_Transport_Manifest_Is_Wired() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Library = fs::read_to_string(
-		Root.join("Configuration/Source/Library.rs"),
-	)
-	.expect("read Library.rs");
+	let Library =
+		fs::read_to_string(Root.join("Configuration/Source/Library.rs"))
+			.expect("read Library.rs");
 
 	assert!(
 		Library.contains("Generated_Transport")

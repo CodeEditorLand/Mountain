@@ -172,8 +172,7 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 	let Kind = Syntactic::TypeScript::SourceType::Fn(File)
 		.unwrap_or_else(SourceType::unambiguous);
 
-	let Return =
-		Syntactic::TypeScript::Parse::Fn(&Allocator, &Source, Kind);
+	let Return = Syntactic::TypeScript::Parse::Fn(&Allocator, &Source, Kind);
 
 	if !Return.diagnostics.is_empty() {
 		let Messages:Vec<String> =

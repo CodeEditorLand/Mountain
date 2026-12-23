@@ -34,8 +34,7 @@
 //!   derivation, `EditorBridge.test.ts` and the VSCodeAPI `EVIDENCE` rows);
 //!   their `//! ## Legacy` header excludes them from `SkyChannels.ts`
 //!   `EmittedFrom` provenance and from the `SendUserInterfaceRequest` scan:
-//!   `Auth::GetAuthenticationSession`,
-//!   `Debug`, `FileSystem::Stat`, `Output`,
+//!   `Auth::GetAuthenticationSession`, `Debug`, `FileSystem::Stat`, `Output`,
 //!   `SCM::{RegisterSCMProvider,UpdateSCMGroup}`,
 //!   `Task::{ExecuteTask,TerminateTask}`,
 //!   `Terminal::{AcceptTerminalClosed,AcceptTerminalOpened,
@@ -50,9 +49,9 @@
 //!   notification).
 //! - `SkyChannels.ts` `EmittedFrom` no longer lists the legacy files: the
 //!   `Derive::SkyChannel` extractor skips `//! ## Legacy` modules. The dead
-//!   `sky://task/execute` and `sky://task/terminate` channels were removed
-//!   from the `SkyEvent` table, the Sky listeners and the generated mirrors;
-//!   every remaining catalog row has a live emitter.
+//!   `sky://task/execute` and `sky://task/terminate` channels were removed from
+//!   the `SkyEvent` table, the Sky listeners and the generated mirrors; every
+//!   remaining catalog row has a live emitter.
 //!
 //! ## Limits
 //!
