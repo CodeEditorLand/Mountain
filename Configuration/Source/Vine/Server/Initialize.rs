@@ -15,9 +15,10 @@
 //!   port below 1024 only logs a warning.
 //! - `MUST` keep the session-token interceptor and the 4 MB message-size cap on
 //!   every mounted service.
-//! - `RendererService` is mounted on the same authenticated router and is not
-//!   selected by any route yet; it is the generic `Vine.RendererService`
-//!   surface (`Call`/`Notify`/`Cancel`/`OpenStream`/`Watch`).
+//! - `RendererService` is mounted on the same authenticated router; it is the
+//!   generic `Vine.RendererService` surface (`Call`/`Notify`/`Cancel`/
+//!   `OpenStream`/`Watch`) that the `VineGRPC`/`VineGRPCWeb` routes call
+//!   through Wind's `GrpcChannelClient`.
 //! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
 //!   remote Cocoon endpoint only.
 //! - Refuses an empty, overlong or unparseable address with `VineError`
@@ -138,9 +139,10 @@ pub fn Initialize(
 	let cocoon_service_impl =
 		CocoonServiceImpl::new(RunTime.Environment.clone());
 
-	// Create the generic renderer gRPC surface (renderer -> Mountain). No
-	// route selects it yet; it shares the Mountain router, interceptor and
-	// message caps with the other two services.
+	// Create the generic renderer gRPC surface (renderer -> Mountain). The
+	// VineGRPC/VineGRPCWeb routes select the renderer gRPC client; it shares
+	// the Mountain router, interceptor and message caps with the other two
+	// services.
 	let renderer_service_impl =
 		RendererService::Create(ApplicationHandle.clone());
 

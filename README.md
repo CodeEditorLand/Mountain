@@ -151,12 +151,15 @@ writes into `Configuration/Generated/Rest/`.
     on a configurable port (`NetworkCocoonPort`, default 50052;
     `NetworkMountainPort`, default 50051 - both in `.env.Land`). It provides a
     strongly-typed, high-performance communication channel for the `Cocoon` 🦋
-    extension host. `Proto/Vine.proto` declares both sides: `MountainService`
-    (`ProcessCocoonRequest`, `SendCocoonNotification`, `CancelOperation`,
-    `OpenChannelFromCocoon`) and `CocoonService` (`ProcessMountainRequest`,
-    `SendMountainNotification`, `CancelOperation`, `OpenChannelFromMountain`).
-    Only those four generic RPCs remain on each side; the per-method typed RPCs
-    were pruned once the generated `MainContext` table covered the surfaces.
+    extension host. `Proto/Vine.proto` declares the sidecar services:
+    `MountainService` (`ProcessCocoonRequest`, `SendCocoonNotification`,
+    `CancelOperation`, `OpenChannelFromCocoon`) and `CocoonService`
+    (`ProcessMountainRequest`, `SendMountainNotification`, `CancelOperation`,
+    `OpenChannelFromMountain`), plus `RendererService` (`Call`, `Notify`,
+    `Cancel`, `OpenStream`, `Watch`) for the renderer.
+    `MountainService`/`CocoonService` expose four generic RPCs each and
+    `RendererService` exposes five; the per-method typed RPCs were pruned once
+    the generated `MainContext` table covered the surfaces.
 
 - **Centralized State Management.**
 
@@ -284,7 +287,8 @@ writes into `Configuration/Generated/Rest/`.
     under `Configuration/Source/RPC/CocoonService/` were removed (86 files) and
     the dead `Commands/CommandService`, `Configuration/ConfigurationService` and
     `Types` (`Types.rs`, `Request`, `Response`) scaffolds were pruned (five
-    files); only the four generic RPCs in `Vine.proto` are live, and
+    files); only the generic RPCs in `Vine.proto` are live (four each on
+    `MountainService`/`CocoonService`, five on `RendererService`), and
     `Initialization::CancelOperation` and `Terminal::ResizeTerminal` are the
     only typed handlers with a live caller. The 46 legacy candidate files still
     present are retained only because checked-in tests or generated tables name
@@ -921,13 +925,16 @@ Route branches in the boot path:
   `Embedded`.
 - `Transport=TauriChannel` (R5): Cocoon runs with the vanilla
   `IMainProcessService`/`ChannelClient` framing over Tauri IPC.
-- `Transport=VineGRPC` (gRPC): accepted only with `Shell=Tauri` and `Workbench`
-  `Static`/`Bundled`/`Sky`/`Embedded`; the generated matrix rows are
-  `Combination/Tauri/<Workbench>/<ExtensionHost>/VineGRPC` for `CocoonNode`,
-  `GroveWASM`, `WebWorker` and `None`. `Server`/`RemoteWeb` keep `ServerWS`,
-  `Desktop` keeps `ElectronIPC`, `None` keeps `WebSocketDirect`/`None`, and
-  Browser/Node routes keep `WebSocketDirect`/`None` (a browser gRPC-web value is
-  a follow-up; the adapter/proto are not implemented here).
+- `Transport=VineGRPC`/`VineGRPCWeb` (gRPC): `VineGRPC` is accepted only with
+  `Shell=Tauri`; `VineGRPCWeb` is accepted with `Shell=Tauri` or `Browser`; both
+  require `Workbench` `Static`/`Bundled`/`Sky`/`Embedded`. The generated matrix
+  rows are `Combination/Tauri/<Workbench>/<ExtensionHost>/VineGRPC` (12) and
+  `Combination/<Tauri|Browser>/<Workbench>/<ExtensionHost>/VineGRPCWeb` (24) for
+  `CocoonNode`, `GroveWASM`, `WebWorker` and `None`. Mountain serves the generic
+  `Vine.RendererService` (`Call`/`Notify`/`Cancel`/`OpenStream`/`Watch`) on the
+  shared router; Wind/Sky select `GrpcChannelClient`. `Server`/`RemoteWeb` keep
+  `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
+  `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`.
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip

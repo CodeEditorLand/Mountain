@@ -62,8 +62,9 @@
 //!   invoked).
 //! - `Watch` ignores the notification `Parameter` (it is size-checked only);
 //!   the filter is the notification `Method`.
-//! - No route selects this service yet; `Initialize` mounts it behind
-//!   `RouteCocoon` on the same router as `MountainService` and `CocoonService`.
+//! - `Initialize` mounts it behind `RouteCocoon` on the same router as
+//!   `MountainService` and `CocoonService`; the `VineGRPC`/`VineGRPCWeb` routes
+//!   select the renderer gRPC client that calls it.
 
 use std::{
 	collections::HashMap,

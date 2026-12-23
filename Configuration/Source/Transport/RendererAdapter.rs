@@ -8,11 +8,12 @@
 //! - `TauriRendererTransport`: wraps an `AppHandle`; `Emit` forwards through
 //!   `AppHandle::emit` (current behavior) and `Application_Handle` returns the
 //!   wrapped handle.
-//! - `GrpcRendererTransport` (`RouteCocoon`): transport for the future
+//! - `GrpcRendererTransport` (`RouteCocoon`): transport for
 //!   `Vine.RendererService`; it carries the host `AppHandle` so dispatch is
 //!   shared, `Attach(GrpcEmitter)` installs the emitter while a renderer stream
 //!   is open, `Detach()` clears it, and `Emit` refuses until a stream is
-//!   attached. No route selects it yet.
+//!   attached. The `VineGRPC`/`VineGRPCWeb` routes select the renderer gRPC
+//!   client that opens the stream.
 //! - `dispatch_renderer_method(Transport, Method, Params, CorrelationID) ->
 //!   Result<Value, String>`: the one renderer dispatch path. Array params pass
 //!   through, other values wrap in a one-element array, and the call is
@@ -39,7 +40,7 @@
 //!   the seam removes the handle from dispatch/channel call signatures, not
 //!   from the handler layer.
 //! - `GrpcRendererTransport::Emit` refuses until `RendererService` attaches its
-//!   stream; a route must not select it yet.
+//!   stream; before that the Tauri emit path is unchanged.
 //! - A `TauriRendererTransport` installed with `Bind` broadcasts through that
 //!   handle's `AppHandle::emit`, which is app-wide, so every window still
 //!   receives the event.

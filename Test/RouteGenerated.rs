@@ -220,7 +220,7 @@ fn Generated_Profile_Rows_Match_Mountain_PROFILES() {
 		"profile count"
 	);
 
-	assert!(Seen >= 35, "generated table must contain the profile rows");
+	assert_eq!(Seen, 39, "generated table must contain the 39 profile rows");
 }
 
 #[test]

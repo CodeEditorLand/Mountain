@@ -302,7 +302,7 @@ graph LR
     HANDLERS --> PROC["ProcessManagement<br/>Cocoon and Air"]
 ```
 
-`Mountain` hosts the `Vine` `gRPC` server for `Cocoon` and `Air` communication.
+`Mountain` hosts the `Vine` `gRPC` server for `Cocoon`, `Air` and renderer communication.
 
 ### Server Configuration ⚙️
 
@@ -315,22 +315,29 @@ let addr = format!("127.0.0.1:{}", config.network_mountain_port)
 Server::builder()
     .add_service(MountainServiceServer::new(mountain_service))
     .add_service(CocoonServiceServer::new(cocoon_service))
+    .add_service(RendererServiceServer::new(renderer_service))
     .serve(addr)
     .await?;
 ```
 
 ### Service Handlers 📋
 
-| Service         | RPC                      | Handler Module                                        |
-| --------------- | ------------------------ | ----------------------------------------------------- |
-| MountainService | ProcessCocoonRequest     | `Vine/Server/MountainVinegRPCService.rs`              |
-| MountainService | SendCocoonNotification   | `Vine/Server/MountainVinegRPCService.rs`              |
-| MountainService | CancelOperation          | `Vine/Server/MountainVinegRPCService.rs`              |
-| MountainService | OpenChannelFromCocoon    | `Vine/Server/MountainVinegRPCService.rs`              |
-| CocoonService   | ProcessMountainRequest   | `RPC/CocoonService/GenericRequest/Dispatcher.rs`      |
-| CocoonService   | SendMountainNotification | `RPC/CocoonService/GenericNotification/Dispatcher.rs` |
-| CocoonService   | CancelOperation          | `RPC/CocoonService/Initialization/CancelOperation.rs` |
-| CocoonService   | OpenChannelFromMountain  | `RPC/CocoonService.rs` (`SpawnChannelReadPump`)       |
+| Service         | RPC                                 | Handler Module                                                                                       |
+| --------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| MountainService | ProcessCocoonRequest                | `Vine/Server/MountainVinegRPCService.rs`                                                             |
+| MountainService | SendCocoonNotification              | `Vine/Server/MountainVinegRPCService.rs`                                                             |
+| MountainService | CancelOperation                     | `Vine/Server/MountainVinegRPCService.rs`                                                             |
+| MountainService | OpenChannelFromCocoon               | `Vine/Server/MountainVinegRPCService.rs`                                                             |
+| CocoonService   | ProcessMountainRequest              | `RPC/CocoonService/GenericRequest/Dispatcher.rs`                                                     |
+| CocoonService   | SendMountainNotification            | `RPC/CocoonService/GenericNotification/Dispatcher.rs`                                                |
+| CocoonService   | CancelOperation                     | `RPC/CocoonService/Initialization/CancelOperation.rs`                                                |
+| CocoonService   | OpenChannelFromMountain             | `RPC/CocoonService.rs` (`SpawnChannelReadPump`)                                                      |
+| RendererService | Call/Notify/Cancel/OpenStream/Watch | `Vine/Server/RendererService.rs` (shared `Transport/RendererAdapter::dispatch_renderer_method` seam) |
+
+All three services are mounted on the same authenticated `tonic` router
+(`Vine/Server/Initialize.rs`); `RendererService` is selected by the
+`VineGRPC`/`VineGRPCWeb` routes through Wind's `GrpcChannelClient`, while the
+Tauri invoke transport stays the default.
 
 ---
 

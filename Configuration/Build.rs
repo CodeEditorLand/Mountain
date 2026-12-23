@@ -150,7 +150,6 @@ fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
 fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 	use oxc_allocator::Allocator;
 	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-	use oxc_parser::Parser;
 	use oxc_semantic::SemanticBuilder;
 	use oxc_span::SourceType;
 	use oxc_transformer::{
@@ -167,14 +166,15 @@ fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 
 	let Allocator = Allocator::default();
 
-	let Kind =
-		SourceType::from_path(File).unwrap_or_else(|_| SourceType::mjs());
+	let Kind = Syntactic::TypeScript::SourceType::Fn(File)
+		.unwrap_or_else(SourceType::unambiguous);
 
-	let Return = Parser::new(&Allocator, &Source, Kind).parse();
+	let Return =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, &Source, Kind);
 
 	if !Return.diagnostics.is_empty() {
 		let Messages:Vec<String> =
-			Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 		return Err(format!(
 			"Cannot compile {}: parse errors: {}",
