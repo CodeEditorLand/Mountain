@@ -23,10 +23,12 @@
 //!   gets a lifecycle entry on first use.
 //! - Under `Water_Generated`, `ResolveFeature` maps a `ProviderType` to its
 //!   generated VS Code surface via `Generated::ILanguageFeaturesService` and
-//!   resolves the row through `Generated::Index::Contract::Registry::Find` (or
-//!   `Override::Surfaces::SURFACES` first under `Water_Override`). `Native` and
-//!   `Handle` dispatch through `Generated::Index::Contract::Registry::{Native,
-//!   Handle}`.
+//!   resolves the row through `TileSet::Find::<TileSet::Generated>` (or
+//!   `TileSet::Find::<TileSet::Override>` first under `Water_Override`).
+//!   `Native` dispatches through
+//!   `Generated::Index::Contract::Registry::Native`; `Handle` composes
+//!   `Tile::Handle` with `TileSet::First` (Override before Generated), then
+//!   `Generated::Index::Contract::Registry::Handle` and the `Relay` fallback.
 //! - `ProvideRawValue(<Environment>, <ProviderType>, <DocumentURI>,
 //!   <Parameters>) -> Result<Option<Value>, Error_Common::Enum>`: resolves the
 //!   matching provider and returns its raw sidecar reply without DTO
@@ -95,9 +97,7 @@ pub fn ResolveSurface(feature_type:ProviderType::Enum) -> Option<&'static str> {
 #[cfg(feature = "Water_Generated")]
 pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
 	#[cfg(feature = "Water_Override")]
-	if let Some(Row) = crate::Override::Surfaces::SURFACES
-		.iter()
-		.find(|Row| Row.Surface == Surface)
+	if let Some(Row) = crate::TileSet::Find::<crate::TileSet::Override>(Surface)
 	{
 		return Some(Resolution {
 			Surface:Row.Surface,
@@ -108,7 +108,7 @@ pub fn ResolveRow(Surface:&str) -> Option<Resolution> {
 		});
 	}
 
-	crate::Generated::Index::Contract::Registry::Find(Surface).map(|Row| {
+	crate::TileSet::Find::<crate::TileSet::Generated>(Surface).map(|Row| {
 		Resolution {
 			Surface:Row.Surface,
 			Tile:Row.Tile,
@@ -132,9 +132,9 @@ pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
 }
 
 /// Dispatches a surface through the manual tile registry, the authored
-/// override table (under `Water_Override`), the generated registry (`Native`
-/// replay), and finally the generic `Relay` tile for a generated `Passthrough`
-/// row.
+/// override table (under `Water_Override`, selected by `TileSet::First`), the
+/// generated registry (`Native` replay), and finally the generic `Relay` tile
+/// for a generated `Passthrough` row.
 #[cfg(feature = "Water_Generated")]
 pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 	if let Some(Result) = crate::Tile::Handle(Surface, Args) {
@@ -142,10 +142,10 @@ pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
 	}
 
 	#[cfg(feature = "Water_Override")]
-	if crate::Override::Surfaces::SURFACES
-		.iter()
-		.any(|Row| Row.Surface == Surface)
-	{
+	if matches!(
+		crate::TileSet::First(Surface),
+		Some(crate::TileSet::Layer::Override)
+	) {
 		let Some(Row) = ResolveRow(Surface) else {
 			return Err(format!("Unknown_Surface:{}", Surface));
 		};

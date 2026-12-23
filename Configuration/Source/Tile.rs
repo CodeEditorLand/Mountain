@@ -15,12 +15,13 @@
 //!   `Path::SourceFile(Surface)` exists and `Path::FromSource` round-trips the
 //!   surface id; empty when the manual tree matches
 //!   `Configuration/Source/<Surface>.rs`.
-//! - `Handle(Surface, Args) -> Option<Result<String, String>>`: returns
-//!   `Some(tile decision)` when `Surface` has a manual tile,
-//!   `Some(RPC::Family::Handle(Surface, Args))` for any `ExtHostRPC/...`
-//!   surface under `Water_Generated`, and `None` otherwise, so dispatch
-//!   precedence is manual -> RPC family -> Override -> Generated -> Relay
-//!   (Passthrough fallback, applied by `ProviderLookup::Handle`).
+//! - `Handle(Surface, Args) -> Option<Result<String, String>>`: composes the
+//!   manual `Tile::TILES` layer and the `RPC::Family` layer through
+//!   `TileSet::First`: returns `Some(tile decision)` when `Surface` is in the
+//!   manual layer, `Some(RPC::Family::Handle(Surface, Args))` for any
+//!   `ExtHostRPC/...` surface under `Water_Generated`, and `None` otherwise, so
+//!   dispatch precedence is manual -> RPC family -> Override -> Generated ->
+//!   Relay (Passthrough fallback, applied by `ProviderLookup::Handle`).
 //! - `Dispatch(Surface, Args) -> Result<String, String>`: the runtime call
 //!   boundary used by the IPC/RPC handlers. Under `Water_Generated` it is
 //!   `ProviderLookup::Handle(Surface, Args)` (full registry precedence);
@@ -34,7 +35,9 @@
 //!
 //! - `TILES`, `Known`, `Evidence_Of`, `Family_Evidence`, `Evidence_Errors`,
 //!   `Path_Errors` and the `RPC::Family` branch require `Water_Generated` (the
-//!   generated tree); `Handle` and `Dispatch` compile in both feature sets.
+//!   generated tree); `Handle` and `Dispatch` compile in both feature sets
+//!   (`Handle` composes through `TileSet::First` under `Water_Generated` and
+//!   calls the manual layer directly without it).
 //! - The `VSCodeAPI` tile modules are declared in `Library.rs` under
 //!   `VSCodeAPI` with files under `Configuration/Source/VSCodeAPI/`, so their
 //!   layout matches `Path::SourceFile(Surface)`; `TILES`, `Known`,
@@ -454,9 +457,37 @@ pub fn Path_Errors(MountainRoot:&std::path::Path) -> Vec<String> {
 /// Dispatches `Surface` to its manual tile or the generic RPC family, or
 /// `None` when neither serves it.
 ///
-/// Compiles in both feature sets: the manual tiles' pure decision functions are
-/// unconditional; the `RPC::Family` branch exists under `Water_Generated`.
+/// The layers are composed through `TileSet::First`: the manual `Tile::TILES`
+/// layer first, then the `ExtHostRPC/` RPC family (rows in `Generated::RPC`
+/// plus the prefix rule). Compiles in both feature sets: the manual tiles'
+/// pure decision functions are unconditional; the RPC family branch exists
+/// under `Water_Generated`.
 pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
+	#[cfg(feature = "Water_Generated")]
+	match crate::TileSet::First(Surface) {
+		Some(crate::TileSet::Layer::Manual) => {
+			return Manual_Handle(Surface, Args);
+		},
+
+		Some(crate::TileSet::Layer::RPC) => {
+			return Some(crate::RPC::Family::Handle(Surface, Args));
+		},
+
+		_ => {},
+	}
+
+	#[cfg(not(feature = "Water_Generated"))]
+	if let Some(Result) = Manual_Handle(Surface, Args) {
+		return Some(Result);
+	}
+
+	None
+}
+
+/// The manual `Source` tile layer: each surface id maps to its pure decision
+/// function. `Handle` reaches this layer through `TileSet::First` under
+/// `Water_Generated` and directly without the generated tree.
+fn Manual_Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	if Surface == crate::VSCodeAPI::authentication::getAccounts::SURFACE {
 		return Some(crate::VSCodeAPI::authentication::getAccounts::Resolve(
 			Args,
@@ -695,10 +726,6 @@ pub fn Handle(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 					Args,
 				),
 			);
-		}
-
-		if Surface.starts_with(crate::RPC::Family::PREFIX) {
-			return Some(crate::RPC::Family::Handle(Surface, Args));
 		}
 	}
 

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Graph_Folds_And_Is_Acyclic`: asserts `Wiring::Graph` folds, validates,
-//!   carries a matching digest, declares the 9 expected nodes and 14 expected
+//!   carries a matching digest, declares the 9 expected nodes and 15 expected
 //!   edges, has the `Water_Generated` guard as its only root and the four
 //!   generated tables plus the contract as its leaves.
 //! - `Graph_Declares_Expected_Nodes_And_Edges`: asserts the tile, RPC
@@ -69,7 +69,7 @@ fn Graph_Folds_And_Is_Acyclic() {
 
 	assert_eq!(Graph.Nodes.len(), 9, "declared node count");
 
-	assert_eq!(Graph.Connections.len(), 14, "declared edge count");
+	assert_eq!(Graph.Connections.len(), 15, "declared edge count");
 
 	let Roots = Graph.Roots();
 
@@ -129,7 +129,12 @@ fn Graph_Declares_Expected_Nodes_And_Edges() {
 		Wiring::Method_Table(),
 		Wiring::Dispatch_Table(),
 	] {
-		Assert_Edge(&Graph, Wiring::Dispatcher(), Edge::Requires, Table);
+		Assert_Edge(
+			&Graph,
+			Wiring::Dispatcher(),
+			Edge::Requires,
+			Table.clone(),
+		);
 
 		Assert_Edge(&Graph, Wiring::Gate(), Edge::Guards, Table);
 	}
@@ -211,7 +216,6 @@ fn Impact_Query_Reports_Dependents() {
 		Wiring::Dispatcher(),
 		Wiring::Family(),
 		Wiring::Tile(),
-		Wiring::Gate(),
 	] {
 		assert!(
 			Table_Impact.contains(&Expected),
@@ -225,13 +229,16 @@ fn Impact_Query_Reports_Dependents() {
 		"the contract does not depend on the dispatch table"
 	);
 
+	assert!(
+		!Table_Impact.contains(&Wiring::Gate()),
+		"the guard does not depend on the dispatch table"
+	);
+
 	let Tile_Impact = Wiring::Impact(&Graph, &Wiring::Tile());
 
-	assert_eq!(Tile_Impact.len(), 2, "tile and guard impact the tile");
+	assert_eq!(Tile_Impact.len(), 1, "only the tile impacts the tile");
 
 	assert!(Tile_Impact.contains(&Wiring::Tile()));
-
-	assert!(Tile_Impact.contains(&Wiring::Gate()));
 
 	let Sorted = {
 		let mut Keys:Vec<String> = Tile_Impact.iter().map(Node::Key).collect();
@@ -271,7 +278,15 @@ fn Generated_Tables_Ground_The_Declaration() {
 
 	assert_eq!(Handler.Shape, Wiring::SHAPE, "handler shape");
 
-	assert_eq!(Handler.Tile, executeCommand::TILE, "handler tile");
+	assert_eq!(
+		Handler.Surface, "ExtHostRPC/MainThreadCommandsShape",
+		"handler surface"
+	);
+
+	assert_eq!(
+		Handler.Tile, "Mountain/ExtHostRPC/MainThreadCommandsShape",
+		"handler tile"
+	);
 
 	assert!(
 		Generated::RPC::Find_Method(Wiring::SURFACE).is_some(),

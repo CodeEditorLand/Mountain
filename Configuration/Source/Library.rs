@@ -133,6 +133,12 @@ pub mod Shim;
 /// Derived tables, each a store and a walker.
 pub mod Surface;
 
+/// The Rest-fact tables as generic row sets: `FactTable` and its
+/// `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`,
+/// `EffectClaims`, `Freezes`, `Commands`, `Environment` and `Terminals`
+/// implementations.
+pub mod FactTable;
+
 /// The owner-named tree path scheme: surface id, manual file, generated file,
 /// override file and tile id derived in one place.
 pub mod Path;
@@ -140,6 +146,11 @@ pub mod Path;
 /// The manual tile registry: dispatches a surface to its manual tile before
 /// Override and Generated (`Water_Generated`).
 pub mod Tile;
+
+/// The Water surface layers as generic row sets: `TileSet` and its `Manual`,
+/// `RPC`, `Override` and `Generated` implementations plus the `First`
+/// precedence lookup.
+pub mod TileSet;
 
 /// The build-organization Route record: presets, profile/overlay mappings,
 /// invariants and route branches.
@@ -431,6 +442,23 @@ pub mod Tables {
 	/// (`Configuration/Generated/Rest/EffectClaims.rs`).
 	pub mod EffectClaims {
 		include!("../Generated/Rest/EffectClaims.rs");
+	}
+
+	/// Visits every row of a Rest-fact table generically
+	/// (`FactTable::Walk`).
+	pub fn Walk<Table:crate::FactTable::FactTable>(
+		Visit:impl FnMut(&'static Table::Row),
+	) {
+		crate::FactTable::Walk::<Table>(Visit);
+	}
+
+	/// Returns the first row of a Rest-fact table whose key equals `Key`
+	/// (`FactTable::Find`).
+	pub fn Find<Table:crate::FactTable::FactTable>(
+		Key:&str,
+		Key_Of:impl Fn(&'static Table::Row) -> &'static str,
+	) -> Option<&'static Table::Row> {
+		crate::FactTable::Find::<Table>(Key, Key_Of)
 	}
 }
 

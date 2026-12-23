@@ -343,5 +343,13 @@ name = "TileCohort"
 path = "Test/TileCohort.rs"
 
 [[test]]
+name = "TileSet"
+path = "Test/TileSet.rs"
+
+[[test]]
+name = "FactTable"
+path = "Test/FactTable.rs"
+
+[[test]]
 name = "Wiring"
 path = "Test/Wiring.rs"

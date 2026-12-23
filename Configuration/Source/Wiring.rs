@@ -13,7 +13,9 @@
 //!   them through `Connective::Fold` (dedup, sorted, acyclic, digest) and
 //!   validates every endpoint.
 //! - `Impact(Graph, Node)` returns the node and every node that transitively
-//!   depends on it, sorted by canonical key; an absent node has no impact.
+//!   depends on it, sorted by canonical key; a `Guards` edge makes the guarded
+//!   node depend on the guard, every other edge makes the source depend on the
+//!   destination, and an absent node has no impact.
 //! - Edge kinds: the tile `Uses` the family, the family `Uses` dispatch,
 //!   dispatch `Requires` every generated table, the tile `Binds` the generated
 //!   `Surface` contract, and the `Water_Generated` guard `Guards` the tile,
@@ -161,6 +163,9 @@ pub fn Graph() -> Result<Connective, String> {
 /// The node and every node that transitively depends on it, sorted by
 /// canonical key.
 ///
+/// A `Guards` edge makes the guarded node depend on the guard; every other
+/// edge makes the source depend on the destination.
+///
 /// A node not present in `Graph` has an empty impact.
 pub fn Impact(Graph:&Connective, Target:&Node) -> Vec<Node> {
 	let mut Seen = Vec::new();
@@ -179,12 +184,18 @@ pub fn Impact(Graph:&Connective, Target:&Node) -> Vec<Node> {
 		Index += 1;
 
 		for Each in &Graph.Connections {
-			if &Each.To != &Current {
+			let (Dependent, Dependency) = if Each.Edge == Edge::Guards {
+				(&Each.To, &Each.From)
+			} else {
+				(&Each.From, &Each.To)
+			};
+
+			if Dependency != &Current {
 				continue;
 			}
 
-			if !Seen.iter().any(|Known| Known == &Each.From) {
-				Seen.push(Each.From.clone());
+			if !Seen.iter().any(|Known| Known == Dependent) {
+				Seen.push(Dependent.clone());
 			}
 		}
 	}
