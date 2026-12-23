@@ -321,6 +321,11 @@ writes into `Configuration/Generated/Rest/`.
     extension-host path runs through Cocoon reverse routes
     (`ExtHostChatProvider$*`, `ExtHostLanguageModelTools$*`, ...), with
     `sky://aiSettingsSearch/*` the one LM family that has a live Sky listener.
+    Profile content and custom-editor outline/inline-diff/side-by-side-diff/
+    navigation callbacks are not wired end to end: `MainThreadServices`'s
+    `SendReadProfile`/`SendSaveProfile` have no caller, and
+    `CustomEditorProvider`'s outline/inline/side-by-side/navigation/reveal
+    helpers have no Sky/workbench consumer (see their Limits).
 
 - **Lifecycle and Native Dialogs.**
 
