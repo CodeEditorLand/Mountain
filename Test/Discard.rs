@@ -20,7 +20,7 @@
 //!
 //! - Counts syntactic forms only; `Discard::Ack` reason text is not proven
 //!   semantically true.
-//! - Does not scan `Configuration/Generated` (Water-owned),
+//! - Does not scan `Configuration/Generated/Water` (Water-owned),
 //!   `Configuration/Build.rs` or `Test/`.
 //!
 //! Because: `.notes/plan/Splash-Water/Mission-Mountain-Conversion.md` requires

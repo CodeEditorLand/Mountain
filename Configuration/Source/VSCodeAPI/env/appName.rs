@@ -34,7 +34,7 @@ pub const MATCH:&str = "exact";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/ProcessManagement/InitializationData.rs:1076 environment appName uses crate::TauriConfig::ProductName",
-	"Configuration/Source/Generated/TauriConfig.rs:9 ProductName constant",
+	"Configuration/Generated/Rest/TauriConfig.rs:9 ProductName constant",
 ];
 
 /// The pure decision for one call.

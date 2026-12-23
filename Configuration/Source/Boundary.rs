@@ -17,15 +17,15 @@
 //!   in product source (borrowed from `Maintain::Boundary`); a facade crossing
 //!   a plane is refused.
 //! - `Report(MountainRoot, WaterDir) -> Result<Summary, String>`: scans
-//!   `Configuration/Source`, `Configuration/Override`,
-//!   `Configuration/Generated` and `Configuration/Build.rs` for forbidden
-//!   references, `Keys`/`Research` files, forbidden dependencies, local
-//!   classification ledgers (`Configuration/Classification.json`,
-//!   `Configuration/RouteState.json`), `pub use` facades, the generated row
-//!   counts, the passthrough rows the Water route partition does not classify,
-//!   the `RouteState.json` switch (`schema`, `states.ProductTile`,
-//!   `states.Corroborated`) and the silent-null scan, and checks that
-//!   `README.md` declares the Product plane.
+//!   `Configuration/Source`, `Configuration/Override/Water`,
+//!   `Configuration/Generated/Water`, `Configuration/Generated/Rest` and
+//!   `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
+//!   files, forbidden dependencies, local classification ledgers
+//!   (`Configuration/Classification.json`, `Configuration/RouteState.json`),
+//!   `pub use` facades, the generated row counts, the passthrough rows the
+//!   Water route partition does not classify, the `RouteState.json` switch
+//!   (`schema`, `states.ProductTile`, `states.Corroborated`) and the
+//!   silent-null scan, and checks that `README.md` declares the Product plane.
 //! - `Summary::Passed`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, `Silent == 0`, `Unclassified` empty,
 //!   `Generated_Candidate_Rows == 0`, `Unpromoted_Generated_Rows == 0` (every
@@ -42,11 +42,12 @@
 //! ## Limits
 //!
 //! - `Generated_Candidate_Rows` counts every `State: "Generated"` row in
-//!   `Configuration/Generated/Surfaces.rs`; after product-only `Emit` every row
-//!   is `State: "ProductTile"`, so the count is 0. `Unpromoted_Generated_Rows`
-//!   counts every generated surface row whose surface is not in
-//!   `states.ProductTile` of `RouteState.json` (missing ledger = zero product
-//!   tiles). Both refuse until `Emit` emits only `ProductTile` rows.
+//!   `Configuration/Generated/Water/Surfaces.rs`; after product-only `Emit`
+//!   every row is `State: "ProductTile"`, so the count is 0.
+//!   `Unpromoted_Generated_Rows` counts every generated surface row whose
+//!   surface is not in `states.ProductTile` of `RouteState.json` (missing
+//!   ledger = zero product tiles). Both refuse until `Emit` emits only
+//!   `ProductTile` rows.
 //! - Scans text, not a Rust AST; only `//` comments are stripped.
 //! - Only compiled with `Water_Generated` (generated row table and route gate).
 
@@ -86,7 +87,7 @@ pub struct Summary {
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
 	pub Facades:Vec<String>,
 
-	/// Generated surface rows in `Configuration/Generated/Surfaces.rs`.
+	/// Generated surface rows in `Configuration/Generated/Water/Surfaces.rs`.
 	pub Generated_Rows:usize,
 
 	/// Generated rows whose `State` is `Generated` (legacy candidate-derived;
@@ -207,9 +208,9 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 ///
 /// # Errors
 ///
-/// Returns an error when `Cargo.toml` or `Configuration/Generated/Surfaces.rs`
-/// is unreadable, or when the Water route partition or a source file is
-/// unreadable.
+/// Returns an error when `Cargo.toml` or
+/// `Configuration/Generated/Water/Surfaces.rs` is unreadable, or when the Water
+/// route partition or a source file is unreadable.
 #[cfg(feature = "Water_Generated")]
 pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	use crate::{Generated::Index::Surfaces::SURFACES, RPC::Gate};
@@ -304,7 +305,7 @@ pub fn Report(MountainRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	}
 
 	let Surfaces = std::fs::read_to_string(
-		Configuration.join("Generated").join("Surfaces.rs"),
+		Configuration.join("Generated").join("Water").join("Surfaces.rs"),
 	)
 	.map_err(|Error| format!("boundary: Surfaces.rs: {Error}"))?;
 

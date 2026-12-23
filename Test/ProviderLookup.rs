@@ -63,10 +63,10 @@ use LibraryMountain::{
 	Generated,
 };
 
-#[path = "../Configuration/Override/Surfaces.rs"]
+#[path = "../Configuration/Override/Water/Surfaces.rs"]
 mod OverrideSurfaces;
 
-#[path = "../Configuration/Override/Matrix.rs"]
+#[path = "../Configuration/Override/Water/Matrix.rs"]
 mod OverrideMatrix;
 
 /// The provider a row resolves to: the authored override under
@@ -510,7 +510,7 @@ fn ReceiptValue() -> Value {
 
 	let Config = MountainConfig();
 
-	let Generated = Config.join("Generated");
+	let Generated = Config.join("Generated").join("Water");
 
 	let OverrideSurfacesList:Vec<&str> =
 		OverrideSurfaces::SURFACES.iter().map(|Row| Row.Surface).collect();
@@ -557,26 +557,26 @@ fn ReceiptValue() -> Value {
 			"unmappedSchemaSymbols": UnmappedSymbols.len(),
 		},
 		"digests": json!({
-		"Configuration/Generated/Contract.rs": Digest(
-			&Config.join("Generated/Contract.rs")
+		"Configuration/Generated/Water/Contract.rs": Digest(
+			&Config.join("Generated/Water/Contract.rs")
 		),
-		"Configuration/Generated/ILanguageFeaturesService.json": Digest(
-			&Config.join("Generated/ILanguageFeaturesService.json")
+		"Configuration/Generated/Water/ILanguageFeaturesService.json": Digest(
+			&Config.join("Generated/Water/ILanguageFeaturesService.json")
 		),
-		"Configuration/Generated/ILanguageFeaturesService.rs": Digest(
-			&Config.join("Generated/ILanguageFeaturesService.rs")
+		"Configuration/Generated/Water/ILanguageFeaturesService.rs": Digest(
+			&Config.join("Generated/Water/ILanguageFeaturesService.rs")
 		),
-		"Configuration/Generated/Matrix.rs": Digest(
-			&Config.join("Generated/Matrix.rs")
+		"Configuration/Generated/Water/Matrix.rs": Digest(
+			&Config.join("Generated/Water/Matrix.rs")
 		),
-		"Configuration/Generated/Surfaces.rs": Digest(
-			&Config.join("Generated/Surfaces.rs")
+		"Configuration/Generated/Water/Surfaces.rs": Digest(
+			&Config.join("Generated/Water/Surfaces.rs")
 		),
-		"Configuration/Override/Matrix.rs": Digest(
-			&Config.join("Override/Matrix.rs")
+		"Configuration/Override/Water/Matrix.rs": Digest(
+			&Config.join("Override/Water/Matrix.rs")
 		),
-		"Configuration/Override/Surfaces.rs": Digest(
-			&Config.join("Override/Surfaces.rs")
+		"Configuration/Override/Water/Surfaces.rs": Digest(
+			&Config.join("Override/Water/Surfaces.rs")
 		),
 		"Dictionary.json": Digest(&WaterTarget().join("Dictionary.json")),
 		"Generated/Water/ILanguageFeaturesService.json": Digest(

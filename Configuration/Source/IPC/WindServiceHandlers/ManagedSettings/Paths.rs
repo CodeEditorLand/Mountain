@@ -18,7 +18,7 @@
 //! - Platforms other than macOS, Linux and Windows fall back to the Linux path.
 //!
 //! Because: the managed-settings locations are upstream knowledge reflected
-//! into `Generated/Constants.rs`; this consumer holds no path literal.
+//! into `Generated/Rest/Constants.rs`; this consumer holds no path literal.
 
 use std::path::PathBuf;
 

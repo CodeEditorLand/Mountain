@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<App>, <ID>, <Code>)`: looks `<ID>` up in the generated terminal
-//!   registry (`Generated/Terminals.rs`, emitted from `Store::Terminal`), logs
-//!   the row and its cleanup order, releases the single-instance lockfile
+//!   registry (`Generated/Rest/Terminals.rs`, emitted from `Store::Terminal`),
+//!   logs the row and its cleanup order, releases the single-instance lockfile
 //!   (`SingleInstance::Lock::Release`, which removes it only when its token is
 //!   still this process's), then exits with `<Code>` via `App.exit` and
 //!   `std::process::exit`.
@@ -20,7 +20,7 @@
 
 #![allow(non_snake_case)]
 
-include!("../../Generated/Terminals.rs");
+include!("../../../Generated/Rest/Terminals.rs");
 
 /// Logs the terminal row for `ID` and exits the process with `Code`.
 ///

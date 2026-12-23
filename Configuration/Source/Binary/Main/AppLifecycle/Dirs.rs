@@ -187,7 +187,7 @@ pub fn Fn(
 
 		// Agent directories VS Code probes for (create to avoid stat
 		// errors). The paths come from Rest's `promptLocations` fact,
-		// reflected into `Generated/AgentDirectories.rs` by the build;
+		// reflected into `Generated/Rest/AgentDirectories.rs` by the build;
 		// the policy and toggles live in `Common::Agent::Directory`.
 		#[cfg(any(
 			feature = "RouteWindow",

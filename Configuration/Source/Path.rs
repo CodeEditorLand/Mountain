@@ -1,4 +1,4 @@
-//! # LibraryMountain::Path: the Source/Generated/Override path scheme
+//! # LibraryMountain::Path: the owner-named tree path scheme
 //!
 //! ## Contract
 //!
@@ -36,45 +36,45 @@ pub const Root:&str = "Configuration";
 pub const SourceRoot:&str = "Configuration/Source";
 
 /// Water-generated tile tree.
-pub const GeneratedRoot:&str = "Configuration/Generated";
+pub const GeneratedRoot:&str = "Configuration/Generated/Water";
 
 /// Build-generated source tree (the expanded tables `Build` writes).
-pub const SourceGeneratedRoot:&str = "Configuration/Source/Generated";
+pub const SourceGeneratedRoot:&str = "Configuration/Generated/Rest";
 
 /// Authored override tree.
-pub const OverrideRoot:&str = "Configuration/Override";
+pub const OverrideRoot:&str = "Configuration/Override/Water";
 
 /// Tile-id prefix for Mountain.
 pub const TilePrefix:&str = "Mountain/";
 
 /// Generated module index.
-pub const GeneratedModuleFile:&str = "Configuration/Generated/Module.rs";
+pub const GeneratedModuleFile:&str = "Configuration/Generated/Water/Module.rs";
 
 /// Generated tile table.
-pub const GeneratedMatrixFile:&str = "Configuration/Generated/Matrix.rs";
+pub const GeneratedMatrixFile:&str = "Configuration/Generated/Water/Matrix.rs";
 
 /// Generated `ProviderType` -> surface-id map (`ILanguageFeaturesService.rs`;
 /// the `.json` sibling is `ILanguageFeaturesService.json`).
 pub const GeneratedFeatureSurfaceFile:&str =
-	"Configuration/Generated/ILanguageFeaturesService.rs";
+	"Configuration/Generated/Water/ILanguageFeaturesService.rs";
 
 /// Override module index.
-pub const OverrideModuleFile:&str = "Configuration/Override/Module.rs";
+pub const OverrideModuleFile:&str = "Configuration/Override/Water/Module.rs";
 
 /// Override tile table.
-pub const OverrideMatrixFile:&str = "Configuration/Override/Matrix.rs";
+pub const OverrideMatrixFile:&str = "Configuration/Override/Water/Matrix.rs";
 
 /// Manual source file for `Surface`: `Configuration/Source/<Surface>.rs`.
 pub fn SourceFile(Surface:&str) -> String {
 	format!("{SourceRoot}/{Surface}.rs")
 }
 
-/// Generated file for `Surface`: `Configuration/Generated/<Surface>.rs`.
+/// Generated file for `Surface`: `Configuration/Generated/Water/<Surface>.rs`.
 pub fn GeneratedFile(Surface:&str) -> String {
 	format!("{GeneratedRoot}/{Surface}.rs")
 }
 
-/// Override file for `Surface`: `Configuration/Override/<Surface>.rs`.
+/// Override file for `Surface`: `Configuration/Override/Water/<Surface>.rs`.
 pub fn OverrideFile(Surface:&str) -> String {
 	format!("{OverrideRoot}/{Surface}.rs")
 }

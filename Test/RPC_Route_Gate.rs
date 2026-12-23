@@ -28,7 +28,7 @@
 //! ## Limits
 //!
 //! - Fixture tests use synthetic rows; the production tests read the compiled
-//!   `Configuration/Generated/RPC.rs` and `Surfaces.rs` tables and copy
+//!   `Configuration/Generated/Water/RPC.rs` and `Surfaces.rs` tables and copy
 //!   `DispatchMatch.rs` only into a temporary classification directory.
 //! - Requires `Water_Generated`; compiled out of the default feature set.
 

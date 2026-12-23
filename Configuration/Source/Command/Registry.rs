@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Includes `Generated/Commands.rs`: `DIGEST`, `COUNT`, `ALL`, `Known(ID)`
-//!   and the `ID::*` constants derived from `Store::Command` in
+//! - Includes `Generated/Rest/Commands.rs`: `DIGEST`, `COUNT`, `ALL`,
+//!   `Known(ID)` and the `ID::*` constants derived from `Store::Command` in
 //!   `Knowledge.redb`.
-//! - Includes `Generated/Routes.rs`: `ROUTE_DIGEST`, `ROUTES_BASE`,
+//! - Includes `Generated/Rest/Routes.rs`: `ROUTE_DIGEST`, `ROUTES_BASE`,
 //!   `ROUTES_CommandRelay` and `Routes()` derived from `Store::Route` in
 //!   `Knowledge.redb`.
 //! - `MUST NOT` edit either included file by hand: `Build.rs` regenerates them
@@ -23,6 +23,6 @@
 //! Schema index: includes the generated command catalogue and route table;
 //! this file declares no item of its own.
 #![allow(non_upper_case_globals)]
-include!("../Generated/Commands.rs");
+include!("../../Generated/Rest/Commands.rs");
 
-include!("../Generated/Routes.rs");
+include!("../../Generated/Rest/Routes.rs");

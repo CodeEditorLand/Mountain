@@ -25,7 +25,7 @@
 //!
 //! Because: borrowed from `Configuration/Source/RPC/Dispatch.rs:75`
 //! (`Resolve_Method`) and the generated dispatch row
-//! `Configuration/Generated/RPC.rs:4965`
+//! `Configuration/Generated/Water/RPC.rs:4965`
 //! (`ExtHostRPC/MainThreadCommandsShape/$executeCommand`).
 
 /// Tile id.
@@ -47,7 +47,7 @@ pub const METHOD:&str = "$executeCommand";
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
 	"Configuration/Source/RPC/Dispatch.rs:75 Resolve_Method(Shape, Method) -> Outcome",
-	"Configuration/Generated/RPC.rs:4965 Dispatch row ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+	"Configuration/Generated/Water/RPC.rs:4965 Dispatch row ExtHostRPC/MainThreadCommandsShape/$executeCommand",
 ];
 
 /// Classifies the surface through the generated dispatch tables.

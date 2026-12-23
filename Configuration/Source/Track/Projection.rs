@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Includes the build-generated `Generated/TrackModel.rs` with `include!`;
-//!   this file declares nothing of its own.
-//! - `Build.rs` writes `TrackModel.rs` into `Configuration/Source/Generated/`
+//! - Includes the build-generated `Generated/Rest/TrackModel.rs` with
+//!   `include!`; this file declares nothing of its own.
+//! - `Build.rs` writes `TrackModel.rs` into `Configuration/Generated/Rest/`
 //!   only when its bytes change.
 //! - `MUST NOT` add handwritten definitions here; they would be a second source
 //!   of truth for the generated table.
@@ -16,8 +16,8 @@
 //!   dispatch order, decline conventions, predicates, registration table and
 //!   findings.
 //!
-//! Generated: the body is `TrackModel.rs` from `Generated/TrackModel.rs`.
+//! Generated: the body is `TrackModel.rs` from `Generated/Rest/TrackModel.rs`.
 //! Because: the model is emitted at build time so the registration table has
 //! one source of truth and nothing is opened when the binary runs.
 
-include!("../Generated/TrackModel.rs");
+include!("../../Generated/Rest/TrackModel.rs");

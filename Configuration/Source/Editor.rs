@@ -8,7 +8,7 @@
 //!   projection is not in this module, so the two cannot drift.
 //! - Refuses a member the projection did not support by naming it in
 //!   `<Type>::UNSUPPORTED` (mechanism: generated `const` in
-//!   `Generated/EditorModel.rs`).
+//!   `Generated/Rest/EditorModel.rs`).
 //!
 //! ## Limits
 //!
@@ -28,12 +28,12 @@ pub mod Model {
 	//!   realised member, and an associated `UNSUPPORTED` list naming the
 	//!   members the projection refused.
 	//! - `MUST NOT` hold a handwritten definition: `build.rs` writes
-	//!   `Generated/EditorModel.rs` and this module only `include!`s it.
+	//!   `Generated/Rest/EditorModel.rs` and this module only `include!`s it.
 	//!
 	//! ## Limits
 	//!
-	//! - Nothing at this level: `include!` of `Generated/EditorModel.rs`; the
-	//!   generator owns every item.
+	//! - Nothing at this level: `include!` of `Generated/Rest/EditorModel.rs`;
+	//!   the generator owns every item.
 	//! - No plan is read at run time; the invocation is a literal emitted at
 	//!   build time, so nothing is opened when the binary runs.
 
@@ -44,5 +44,5 @@ pub mod Model {
 	// not to a reviewer's diff.
 	#![allow(unused_parens)]
 
-	include!("Generated/EditorModel.rs");
+	include!("../Generated/Rest/EditorModel.rs");
 }

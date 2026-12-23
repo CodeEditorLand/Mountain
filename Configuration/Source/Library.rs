@@ -127,8 +127,8 @@ pub mod Shim;
 /// Derived tables, each a store and a walker.
 pub mod Surface;
 
-/// The Source/Generated/Override path scheme: surface id, manual file,
-/// generated file, override file and tile id derived in one place.
+/// The owner-named tree path scheme: surface id, manual file, generated file,
+/// override file and tile id derived in one place.
 pub mod Path;
 
 /// The manual tile registry: dispatches a surface to its manual tile before
@@ -390,7 +390,7 @@ pub mod ExtHostRPC {
 }
 
 /// Rest-fact tables compiled into the binary (each one `include!`d from
-/// `Configuration/Source/Generated/`): `AgentDirectories` (`promptLocations`),
+/// `Configuration/Generated/Rest/`): `AgentDirectories` (`promptLocations`),
 /// `Constants` (`constants`), `TauriConfig` (`tauriConfig`), `Lifecycle`
 /// (`lifecyclePhase`) and `EffectClaims` (`effectClaims`). Grouped here so the
 /// crate root's module list stays the layer order; the same names are
@@ -398,33 +398,33 @@ pub mod ExtHostRPC {
 pub mod Tables {
 	/// Agent and prompt directories reflected by the build from Rest's
 	/// `promptLocations` fact
-	/// (`Configuration/Source/Generated/AgentDirectories.rs`).
+	/// (`Configuration/Generated/Rest/AgentDirectories.rs`).
 	pub mod AgentDirectories {
-		include!("Generated/AgentDirectories.rs");
+		include!("../Generated/Rest/AgentDirectories.rs");
 	}
 
 	/// Upstream constants reflected by the build from Rest's `constants` fact
-	/// (`Configuration/Source/Generated/Constants.rs`).
+	/// (`Configuration/Generated/Rest/Constants.rs`).
 	pub mod Constants {
-		include!("Generated/Constants.rs");
+		include!("../Generated/Rest/Constants.rs");
 	}
 
 	/// Tauri configuration values reflected by the build from Rest's
-	/// `tauriConfig` fact (`Configuration/Source/Generated/TauriConfig.rs`).
+	/// `tauriConfig` fact (`Configuration/Generated/Rest/TauriConfig.rs`).
 	pub mod TauriConfig {
-		include!("Generated/TauriConfig.rs");
+		include!("../Generated/Rest/TauriConfig.rs");
 	}
 
 	/// Upstream lifecycle phases reflected by the build from Rest's
-	/// `lifecyclePhase` fact (`Configuration/Source/Generated/Lifecycle.rs`).
+	/// `lifecyclePhase` fact (`Configuration/Generated/Rest/Lifecycle.rs`).
 	pub mod Lifecycle {
-		include!("Generated/Lifecycle.rs");
+		include!("../Generated/Rest/Lifecycle.rs");
 	}
 
 	/// Effect claim table derived by the build from Rest's `effectClaims` fact
-	/// (`Configuration/Source/Generated/EffectClaims.rs`).
+	/// (`Configuration/Generated/Rest/EffectClaims.rs`).
 	pub mod EffectClaims {
-		include!("Generated/EffectClaims.rs");
+		include!("../Generated/Rest/EffectClaims.rs");
 	}
 }
 
@@ -436,7 +436,7 @@ pub use Tables::{
 	TauriConfig,
 };
 
-/// Water-generated tile tree (`Configuration/Generated/`, written by
+/// Water-generated tile tree (`Configuration/Generated/Water/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`
 /// (the active `(tile, candidate, match)` table). Gated behind
@@ -448,40 +448,41 @@ pub mod Generated {
 
 	// Included as a module file because Water emits inner doc comments at its
 	// top; `include!` rejects those after the module opening brace.
-	#[path = "../../Generated/Module.rs"]
+	#[path = "../../Generated/Water/Module.rs"]
 	pub mod Index;
 
 	// Generated `ProviderType` -> VS Code surface map
-	// (`Configuration/Generated/ILanguageFeaturesService.rs`).
-	include!("../Generated/ILanguageFeaturesService.rs");
+	// (`Configuration/Generated/Water/ILanguageFeaturesService.rs`).
+	include!("../Generated/Water/ILanguageFeaturesService.rs");
 
 	/// Active tile table emitted by Water
-	/// (`Configuration/Generated/Matrix.rs`).
+	/// (`Configuration/Generated/Water/Matrix.rs`).
 	pub mod Matrix {
-		include!("../Generated/Matrix.rs");
+		include!("../Generated/Water/Matrix.rs");
 	}
 
 	/// Generated RPC handler, method, dispatch and gap rows
-	/// (`Configuration/Generated/RPC.rs`). Declared directly so dispatch
+	/// (`Configuration/Generated/Water/RPC.rs`). Declared directly so dispatch
 	/// consumers reach `Generated::RPC` without a `pub use` re-export.
-	#[path = "../../Generated/RPC.rs"]
+	#[path = "../../Generated/Water/RPC.rs"]
 	pub mod RPC;
 }
 
-/// Authored override tree (`Configuration/Override/`): each `<Surface>.rs`
-/// replaces the Water-generated file for that surface without touching
-/// `Configuration/Generated/` or `Configuration/Source/`. `Module.rs` is the
-/// generated-style module index and `Matrix.rs` the override tile table
-/// `(tile, candidate, match)`. Gated behind `Water_Override` (which implies
-/// `Water_Generated`); with the feature off the tree is not compiled and
-/// lookup falls from manual Source straight to Generated.
+/// Authored override tree (`Configuration/Override/Water/`): each
+/// `<Surface>.rs` replaces the Water-generated file for that surface without
+/// touching `Configuration/Generated/Water/` or `Configuration/Source/`.
+/// `Module.rs` is the generated-style module index and `Matrix.rs` the
+/// override tile table `(tile, candidate, match)`. Gated behind
+/// `Water_Override` (which implies `Water_Generated`); with the feature off the
+/// tree is not compiled and lookup falls from manual Source straight to
+/// Generated.
 #[cfg(feature = "Water_Override")]
 pub mod Override {
-	include!("../Override/Module.rs");
+	include!("../Override/Water/Module.rs");
 
-	/// Override tile table (`Configuration/Override/Matrix.rs`).
+	/// Override tile table (`Configuration/Override/Water/Matrix.rs`).
 	pub mod Matrix {
-		include!("../Override/Matrix.rs");
+		include!("../Override/Water/Matrix.rs");
 	}
 }
 

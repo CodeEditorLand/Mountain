@@ -333,10 +333,10 @@ pub async fn ConstructSandboxConfiguration(
 	});
 
 	// Product identity comes from the frozen product descriptor
-	// (`Generated/Freezes.rs`, sealed by the build's Lock), falling back to the
-	// generated environment table when no freeze row exists. A frozen value
-	// wins over the process environment, so the identity cannot drift at
-	// launch.
+	// (`Generated/Rest/Freezes.rs`, sealed by the build's Lock), falling back
+	// to the generated environment table when no freeze row exists. A frozen
+	// value wins over the process environment, so the identity cannot drift
+	// at launch.
 	fn Unquote(Raw:&str) -> String {
 		M!(Take_Ok_Or(
 			serde_json::from_str::<String>(Raw),

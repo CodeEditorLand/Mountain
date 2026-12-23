@@ -35,8 +35,8 @@
 //!
 //! - Classification is per surface name and reads the Water route partition;
 //!   Mountain keeps no local classification ledger.
-//! - `Silent` covers `Configuration/Source` only, not `Configuration/Generated`
-//!   (Water-owned) or `Configuration/Build.rs`.
+//! - `Silent` covers `Configuration/Source` only, not
+//!   `Configuration/Generated/Water` (Water-owned) or `Configuration/Build.rs`.
 //! - Only compiled with `Water_Generated`; the module is absent otherwise.
 
 use std::path::Path;
@@ -98,7 +98,8 @@ pub struct Summary {
 	/// Expected gap shapes with no explicit gap row.
 	pub Gap_Missing:Vec<String>,
 
-	/// Number of `Provider: "Passthrough"` rows in `Generated/Surfaces.rs`.
+	/// Number of `Provider: "Passthrough"` rows in
+	/// `Generated/Water/Surfaces.rs`.
 	pub Passthrough_Total:usize,
 
 	/// Number of `Passthrough` rows classified in the ledger.

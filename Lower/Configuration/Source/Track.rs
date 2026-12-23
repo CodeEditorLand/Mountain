@@ -85,4 +85,4 @@ pub const REGISTRATION:&str = "Configuration/Source/Track/Effect/\
                                CreateEffectForRequest/LanguageFeatures.rs";
 
 /// The generated effect-claim table, relative to Mountain's root.
-pub const CLAIMS:&str = "Configuration/Source/Generated/EffectClaims.rs";
+pub const CLAIMS:&str = "Configuration/Generated/Rest/EffectClaims.rs";

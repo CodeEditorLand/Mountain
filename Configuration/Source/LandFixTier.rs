@@ -19,7 +19,7 @@
 //! runtime spawns tasks, and the banner must agree with Cocoon's and Sky's
 //! tier lines.
 
-include!("Generated/Environment.rs");
+include!("../Generated/Rest/Environment.rs");
 
 use crate::dev_log;
 

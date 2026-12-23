@@ -103,8 +103,8 @@ crate root, `Maintain::Build::Mountain`
 (`Element/Maintain/Configuration/Source/Build/Mountain.rs`) is the ordered build
 pipeline, `Configuration/Build.rs` is the thin Tauri hook,
 `Configuration/Generated/Water/` is the tile tree **Water** 💧 emits, and
-`Configuration/Override/Water/` is Mountain's authored overlay that wins over it.
-`Configuration/Source/Path.rs` owns that three-tree mapping, and
+`Configuration/Override/Water/` is Mountain's authored overlay that wins over
+it. `Configuration/Source/Path.rs` owns that three-tree mapping, and
 `Configuration/Source/Surface.rs` walks the derived tables the build script
 writes into `Configuration/Generated/Rest/`.
 
@@ -329,15 +329,15 @@ writes into `Configuration/Generated/Rest/`.
 - **Derived FeatureSurface Tree.**
 
     `Water_Generated` compiles the tile tree **Water** 💧 emits
-    (`Configuration/Generated/Water/`: `Contract.rs`, `ILanguageFeaturesService.rs`,
-    `ILanguageFeaturesService.json`, `Matrix.rs`, `Module.rs`, `RPC.rs`,
-    `Route.rs`, `Surfaces.rs`, `ExtHostRPC/`, `Node/`, `VSCodeAPI/`).
-    `ProviderLookup` consults `Generated::Matrix::TILE` between the manual
-    provider match and the wildcard `Passthrough` fallback. `Water_Override`
-    adds the authored overlay (`Configuration/Override/Water/`, indexed by its own
-    `Module.rs` + `Matrix.rs`): an override file wins over the generated file
-    for the same surface. Both are off by default so a missing or stale tree
-    never breaks the build.
+    (`Configuration/Generated/Water/`: `Contract.rs`,
+    `ILanguageFeaturesService.rs`, `ILanguageFeaturesService.json`, `Matrix.rs`,
+    `Module.rs`, `RPC.rs`, `Route.rs`, `Surfaces.rs`, `ExtHostRPC/`, `Node/`,
+    `VSCodeAPI/`). `ProviderLookup` consults `Generated::Matrix::TILE` between
+    the manual provider match and the wildcard `Passthrough` fallback.
+    `Water_Override` adds the authored overlay (`Configuration/Override/Water/`,
+    indexed by its own `Module.rs` + `Matrix.rs`): an override file wins over
+    the generated file for the same surface. Both are off by default so a
+    missing or stale tree never breaks the build.
 
 - **Cocoon Bridges.**
 
@@ -404,11 +404,10 @@ writes into `Configuration/Generated/Rest/`.
     manual, `Configuration/Override/Water/` authored,
     `Configuration/Generated/Water/` Water). `Configuration/Source/Surface.rs`
     is the forward pass over `Generated/Rest/<Name>.rs`. Each file is a store
-    (an unexpanded `Table!`
-    invocation holding the rows) plus the walker that expands them into `TABLE`,
-    `DIGEST`, `COUNT`, `ALL`, `Walk` and the table's lookup. The expanded form
-    is written to `OUT_DIR/Expanded/<Name>.rs` and folded back until the set
-    settles.
+    (an unexpanded `Table!` invocation holding the rows) plus the walker that
+    expands them into `TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the table's
+    lookup. The expanded form is written to `OUT_DIR/Expanded/<Name>.rs` and
+    folded back until the set settles.
 
 - **Build-Time Generation.**
 
@@ -448,8 +447,8 @@ writes into `Configuration/Generated/Rest/`.
 - **Tier Gating.**
 
     Tier values arrive as build-time sentinels and are baked into
-    `Generated/Rest/Environment.rs`. `LandFixTier` prints one ISO-timestamped boot
-    banner listing every tier key the build discovered. The `Shim` layer
+    `Generated/Rest/Environment.rs`. `LandFixTier` prints one ISO-timestamped
+    boot banner listing every tier key the build discovered. The `Shim` layer
     (`Gate`, `NativeBus`, `SwallowMap`) is gated behind the `TierShim`
     environment variable (default `None`, zero overhead). Tier features are
     declared in `Cargo.toml` and mirrored in `Maintain::Build::Mountain`
@@ -459,16 +458,16 @@ writes into `Configuration/Generated/Rest/`.
 
 ## Core Architecture Principles 🏗️
 
-| Principle                       | Description                                                                                                                                                                                | Key Components                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                                                                     | `Environment/*` providers                            |
-| **Separation of Concerns**      | Isolate service logic into distinct `Environment` provider modules, each responsible for a specific domain (e.g., `FileSystemProvider`, `DocumentProvider`).                               | `Environment/*`, `Command/*`                         |
-| **Declarative Logic**           | Express complex operations as `ActionEffect`s, executed by `ApplicationRunTime` - composable, testable, and robust.                                                                        | `RunTime/*`, `Track/*`, `Common`                     |
-| **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.                                                            | `ApplicationState/*`                                 |
-| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                                                                  | `Vine/*`, `RPC/*`                                    |
-| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                                                                     | `Binary/*`, `IPC/*`                                  |
-| **Source Over Generated**       | A surface resolves manual → override → generated: `Configuration/Source/<Surface>.rs` wins over `Configuration/Override/Water/<Surface>.rs`, which wins over Water's `Configuration/Generated/Water/`. | `Path.rs`, `Surface.rs`, `Generated/*`, `Override/*` |
-| **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in `Configuration/Generated/` beside the code that walks it, and every input is declared with `rerun-if-changed`.                | `Build.rs`, `Build/*`                                |
+| Principle                       | Description                                                                                                                                                                                            | Key Components                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                                                                                 | `Environment/*` providers                                        |
+| **Separation of Concerns**      | Isolate service logic into distinct `Environment` provider modules, each responsible for a specific domain (e.g., `FileSystemProvider`, `DocumentProvider`).                                           | `Environment/*`, `Command/*`                                     |
+| **Declarative Logic**           | Express complex operations as `ActionEffect`s, executed by `ApplicationRunTime` - composable, testable, and robust.                                                                                    | `RunTime/*`, `Track/*`, `Common`                                 |
+| **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.                                                                        | `ApplicationState/*`                                             |
+| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                                                                              | `Vine/*`, `RPC/*`                                                |
+| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                                                                                 | `Binary/*`, `IPC/*`                                              |
+| **Source Over Generated**       | A surface resolves manual → override → generated: `Configuration/Source/<Surface>.rs` wins over `Configuration/Override/Water/<Surface>.rs`, which wins over Water's `Configuration/Generated/Water/`. | `Path.rs`, `Surface.rs`, `Generated/Water/*`, `Override/Water/*` |
+| **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in `Configuration/Generated/Rest/` beside the code that walks it, and every input is declared with `rerun-if-changed`.         | `Build.rs`, `Build/*`                                            |
 
 ---
 
@@ -546,16 +545,16 @@ graph LR
 
 **Connection paths:**
 
-| Path                                | Protocol                                                  | Use Case                                                         |
-| ----------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
-| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️  | `tauri::invoke` (IPC)                                     | UI command dispatch and event push                               |
-| `Cocoon` 🦋 → `Mountain` ⛰️         | `gRPC` over loopback, `NetworkCocoonPort` (default 50052) | Extension host ↔ native service calls                            |
-| `Mountain` ⛰️ → `Cocoon` 🦋         | `gRPC` notifications via `Vine` 🌿                        | State updates, progress, output channels                         |
-| `Mountain` ⛰️ → `Wind` 🍃           | `sky://` Tauri events (`SkyEmit`)                         | Real-time UI state synchronization                               |
-| `Mountain` ⛰️ → `Air` 🪁            | `AirClient` gRPC (`AirIntegration`)                       | OTA update checks and file downloads                             |
-| `Mountain` ⛰️ → `Mist` 🌫️           | Private DNS + WebSocket transport                         | `*.editor.land` resolution and optional `Sky`↔extension-host IPC |
+| Path                                | Protocol                                                  | Use Case                                                                              |
+| ----------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️  | `tauri::invoke` (IPC)                                     | UI command dispatch and event push                                                    |
+| `Cocoon` 🦋 → `Mountain` ⛰️         | `gRPC` over loopback, `NetworkCocoonPort` (default 50052) | Extension host ↔ native service calls                                                 |
+| `Mountain` ⛰️ → `Cocoon` 🦋         | `gRPC` notifications via `Vine` 🌿                        | State updates, progress, output channels                                              |
+| `Mountain` ⛰️ → `Wind` 🍃           | `sky://` Tauri events (`SkyEmit`)                         | Real-time UI state synchronization                                                    |
+| `Mountain` ⛰️ → `Air` 🪁            | `AirClient` gRPC (`AirIntegration`)                       | OTA update checks and file downloads                                                  |
+| `Mountain` ⛰️ → `Mist` 🌫️           | Private DNS + WebSocket transport                         | `*.editor.land` resolution and optional `Sky`↔extension-host IPC                      |
 | `Water` 💧 → `Mountain` ⛰️          | Build dependency + generated files                        | `Configuration/Generated/Water/` rows and the `Configuration/Override/Water/` overlay |
-| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation                                    | Abstract service contracts fulfilled natively                    |
+| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation                                    | Abstract service contracts fulfilled natively                                         |
 
 ---
 
@@ -573,7 +572,7 @@ graph LR
 | Relay               | `Configuration/Source/Relay.rs`                       | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to Cocoon over Vine, applied after Override and Generated `Native` replay.                                                                                                                 |
 | Boundary            | `Configuration/Source/Boundary.rs`                    | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, candidate rows and unpromoted generated rows (`RouteState.json` `ProductTile`).                                                                                              |
 | Editor              | `Configuration/Source/Editor.rs`                      | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                                                                                     |
-| LandFixTier         | `Configuration/Source/LandFixTier.rs`                 | Boot tier banner listing every tier key the build discovered (`Generated/Rest/Environment.rs`).                                                                                                                                                                      |
+| LandFixTier         | `Configuration/Source/LandFixTier.rs`                 | Boot tier banner listing every tier key the build discovered (`Generated/Rest/Environment.rs`).                                                                                                                                                                     |
 | Build Pipeline      | `Maintain::Build::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook.                                                                                              |
 | Generated (Water)   | `Configuration/Generated/Water/`                      | `Contract.rs`, `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/` - emitted by Water, never edited by hand.                                                                                                                                                      |
 | Override            | `Configuration/Override/Water/`                       | Authored overlay: `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/languages/`; wins over Generated.                                                                                                                                                             |
@@ -722,22 +721,21 @@ slash-separated relative path of a hand-authored file under
 `Configuration/Source/`, without the `.rs` suffix, e.g.
 `VSCodeAPI/languages/registerDefinitionProvider`.
 
-| Tree          | File (relative to the Mountain root)   | Owner                                      |
-| ------------- | -------------------------------------- | ------------------------------------------ |
-| Manual Source | `Configuration/Source/<Surface>.rs`    | hand-authored; wins over everything        |
-| Override      | `Configuration/Override/Water/<Surface>.rs` | authored; wins over Generated              |
+| Tree          | File (relative to the Mountain root)         | Owner                                      |
+| ------------- | -------------------------------------------- | ------------------------------------------ |
+| Manual Source | `Configuration/Source/<Surface>.rs`          | hand-authored; wins over everything        |
+| Override      | `Configuration/Override/Water/<Surface>.rs`  | authored; wins over Generated              |
 | Generated     | `Configuration/Generated/Water/<Surface>.rs` | Water (`Water emit`); never edited by hand |
 
 - `tile` = `Mountain/<Surface>` - the key Water writes into
   `Generated/Water/Matrix.rs` and that lookup matches against a surface id.
 - Index files sit at the root of the generated and override trees:
-  `Configuration/Generated/Water/Module.rs` (modules) and `Matrix.rs` (tile rows), and
-  the same two files in `Configuration/Override/Water/`.
-- `Configuration/Generated/Water/ILanguageFeaturesService.rs` (and its `.json` mirror)
-  is Water's `ProviderType` → surface-id map: generated, not a tile.
-- `Configuration/Generated/Rest/<Name>.rs` is a different thing: a
-  build-derived table that is both a store and a walker, included by
-  `Surface.rs`.
+  `Configuration/Generated/Water/Module.rs` (modules) and `Matrix.rs` (tile
+  rows), and the same two files in `Configuration/Override/Water/`.
+- `Configuration/Generated/Water/ILanguageFeaturesService.rs` (and its `.json`
+  mirror) is Water's `ProviderType` → surface-id map: generated, not a tile.
+- `Configuration/Generated/Rest/<Name>.rs` is a different thing: a build-derived
+  table that is both a store and a walker, included by `Surface.rs`.
 
 ### The Build Rule 📏
 
@@ -748,8 +746,9 @@ environment from every `.env.Land*` overlay, emits the tier defaults and tier
 features gated on the features the crate actually declares, ensures the
 extension manifest exists, and finishes by handing the configuration to
 `tauri_build::build()`. Generated tables go to `Configuration/Generated/Rest/`
+
 - not to Cargo's `OUT_DIR` - so a reader finds the data in the same
-`Configuration/` tree as the code that walks it.
+  `Configuration/` tree as the code that walks it.
 
 ---
 
