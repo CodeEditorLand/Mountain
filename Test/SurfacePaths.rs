@@ -3,19 +3,24 @@
 //! ## Contract
 //!
 //! - `VSCode_Uri_Surfaces_Resolve_To_Their_Source_Files`: for each moved
-//!   `SURFACE` (`parse`, `file`, `revive`, `toJSON` and `MarshalledID::URI`),
+//!   `SURFACE` (`parse`, `file`, `revive`, `toJSON`, `percentDecode`, `from`
+//!   and `MarshalledID::URI`),
 //!   `Common::Surface::Path::SourceFile(SURFACE)` equals
 //!   `Configuration/Source/<SURFACE>.rs`, that source file exists, and
 //!   `Common::Surface::Identity::Check(SURFACE)` returns
 //!   `Ok(Common::Surface::Identity::Kind::VSCode)`.
 //! - `VSCode_Utility_Surfaces_Resolve_To_Their_Source_Files`: the same checks
-//!   for the moved contextkey when-clause (`ContextKeyExpr::deserialize`) and
-//!   text position-offset (`PositionOffsetTransformer::getOffset`) surfaces.
+//!   for the moved contextkey when-clause (`ContextKeyExpr::deserialize`),
+//!   text position-offset (`PositionOffsetTransformer::getOffset`),
+//!   glob-pattern wire extraction (`GlobPattern::to`) and language-id
+//!   extension map (`LanguageDetectionService::getLanguageId`) surfaces.
 //!
 //! ## Limits
 //!
 //! - Static source-path and grammar checks only; it does not exercise the URI
-//!   payload builders or the moved contextkey/text helpers.
+//!   payload builders, URI percent-decoding/wire parsing, GlobPattern wire
+//!   extraction, the language-id extension map, or the moved contextkey/text
+//!   helpers.
 
 #![allow(
 	non_snake_case,
@@ -33,10 +38,14 @@ use Common::Surface::Identity;
 use LibraryMountain::VSCode::{
 	base::common::{
 		marshallingIDs::MarshalledID::URI,
-		uri::URI::{file, parse, revive, toJSON},
+		uri::URI::{file, from, parse, percentDecode, revive, toJSON},
 	},
 	editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset,
 	platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
+	workbench::{
+		api::common::extHostTypeConverters::GlobPattern::to as GlobPatternTo,
+		services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId,
+	},
 };
 
 #[test]
@@ -46,6 +55,8 @@ fn VSCode_Uri_Surfaces_Resolve_To_Their_Source_Files() {
 		file::SURFACE,
 		revive::SURFACE,
 		toJSON::SURFACE,
+		percentDecode::SURFACE,
+		from::SURFACE,
 		URI::SURFACE,
 	];
 
@@ -75,7 +86,12 @@ fn VSCode_Uri_Surfaces_Resolve_To_Their_Source_Files() {
 
 #[test]
 fn VSCode_Utility_Surfaces_Resolve_To_Their_Source_Files() {
-	let Surfaces = [getOffset::SURFACE, deserialize::SURFACE];
+	let Surfaces = [
+		getOffset::SURFACE,
+		deserialize::SURFACE,
+		GlobPatternTo::SURFACE,
+		getLanguageId::SURFACE,
+	];
 
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 

@@ -25,10 +25,11 @@
 //! - `ApplyEditAndSaveAll_Relay_Editor_Events`: proves `applyEdit` and
 //!   `saveAll` return their `sky://editor/*` relay events with normalized
 //!   payloads.
-//! - `Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough`:
+//! - `Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native`:
 //!   proves the override table is sorted, marks `onDid*`/`onWill*`/`register*`
-//!   surfaces `Discard`, marks the manual-tile surfaces `Passthrough`, and
-//!   carries the generated `Relay` rows.
+//!   surfaces `Discard`, marks the manual-tile instruction surfaces `Native`,
+//!   marks the manual-tile relay surfaces and the Cocoon-relayed surfaces
+//!   `Relay`, and carries no `Passthrough` rows.
 //!
 //! ## Limits
 //!
@@ -797,7 +798,7 @@ fn ApplyEditAndSaveAll_Relay_Editor_Events() {
 }
 
 #[test]
-fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough()
+fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native()
  {
 	let Rows = OverrideSurfaces::SURFACES;
 
@@ -826,7 +827,7 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 		assert_eq!(Row.Match, "exact", "match for {}", Row.Surface);
 
 		assert!(
-			matches!(Row.Provider, "Discard" | "Passthrough" | "Relay"),
+			matches!(Row.Provider, "Discard" | "Native" | "Relay"),
 			"provider for {} is {}",
 			Row.Surface,
 			Row.Provider
@@ -856,6 +857,21 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 		"VSCodeAPI/window/showErrorMessage",
 		"VSCodeAPI/window/showInformationMessage",
 		"VSCodeAPI/window/showWarningMessage",
+	] {
+		let Row = Rows
+			.iter()
+			.find(|Row| Row.Surface == Surface)
+			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
+
+		assert_eq!(Row.Provider, "Native", "provider for {Surface}");
+
+		assert!(
+			LibraryMountain::Tile::Known(Surface),
+			"manual tile for {Surface}"
+		);
+	}
+
+	for Surface in [
 		"VSCodeAPI/workspace/applyEdit",
 		"VSCodeAPI/workspace/openTextDocument",
 		"VSCodeAPI/workspace/saveAll",
@@ -865,7 +881,7 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 			.find(|Row| Row.Surface == Surface)
 			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
 
-		assert_eq!(Row.Provider, "Passthrough", "provider for {Surface}");
+		assert_eq!(Row.Provider, "Relay", "provider for {Surface}");
 
 		assert!(
 			LibraryMountain::Tile::Known(Surface),
@@ -879,11 +895,16 @@ fn Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Passthrough
 	);
 
 	assert_eq!(
-		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),
-		48
+		Rows.iter().filter(|Row| Row.Provider == "Native").count(),
+		45
 	);
 
-	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Relay").count(), 39);
+	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Relay").count(), 42);
+
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),
+		0
+	);
 
 	#[cfg(feature = "Water_Override")]
 	assert_eq!(

@@ -60,7 +60,9 @@ fn Components(Text:&str) -> (String, String) {
 		if let Ok(Url) = url::Url::parse(Text) {
 			return (
 				Url.host_str().unwrap_or("").to_string(),
-				crate::Environment::Utility::PercentDecode::Fn(Url.path()),
+				crate::VSCode::base::common::uri::URI::percentDecode::Fn(
+					Url.path(),
+				),
 			);
 		}
 	}
@@ -68,7 +70,9 @@ fn Components(Text:&str) -> (String, String) {
 	if let Ok(Url) = url::Url::from_file_path(std::path::Path::new(Text)) {
 		return (
 			Url.host_str().unwrap_or("").to_string(),
-			crate::Environment::Utility::PercentDecode::Fn(Url.path()),
+			crate::VSCode::base::common::uri::URI::percentDecode::Fn(
+				Url.path(),
+			),
 		);
 	}
 

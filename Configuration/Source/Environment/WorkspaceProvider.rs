@@ -199,13 +199,13 @@ use super::MountainEnvironment::MountainEnvironment;
 
 use crate::{
 	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
-	Environment::Utility::GlobPattern::{
-		ExtractGlobPattern,
-		ExtractRelativeBase,
-	},
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::{
 		ComputeLineOffsets,
 		LinePosToOffset,
+	},
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::{
+		ExtractGlobPattern,
+		ExtractRelativeBase,
 	},
 	dev_log,
 };

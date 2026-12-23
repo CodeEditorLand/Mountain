@@ -90,5 +90,5 @@ pub fn Fn(URL:&str) -> Value {
 /// the decoded path; leaving `%20` in it makes a later `URI.revive`/`fsPath`
 /// address a file whose name literally contains `%20`.
 fn Decode(Path:&str) -> String {
-	crate::Environment::Utility::PercentDecode::Fn(Path)
+	crate::VSCode::base::common::uri::URI::percentDecode::Fn(Path)
 }

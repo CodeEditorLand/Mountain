@@ -7,7 +7,7 @@
 //!   `file://` `external`; `fsPath` is returned as sent, the other forms go
 //!   through `NormalizeURIPath`.
 //! - `PercentDecode(Input: &str) -> String`: delegates to
-//!   `crate::Environment::Utility::PercentDecode::Fn`.
+//!   `crate::VSCode::base::common::uri::URI::percentDecode::Fn`.
 //! - `MUST` remap `/User/` (and `/User`) onto `UserdataDir::Get::Fn` and
 //!   `/Static/Application/` (or the slash-less form) onto
 //!   `ApplicationRoot::Get::Fn` (mechanism: `ResolveUserdataPath` /
@@ -188,9 +188,9 @@ fn ResolveStaticApplicationPath(Path:&str) -> String {
 }
 
 /// Decodes percent-encoded characters in URI paths. Single owner:
-/// `crate::Environment::Utility::PercentDecode::Fn`.
+/// `crate::VSCode::base::common::uri::URI::percentDecode::Fn`.
 pub fn PercentDecode(Input:&str) -> String {
-	crate::Environment::Utility::PercentDecode::Fn(Input)
+	crate::VSCode::base::common::uri::URI::percentDecode::Fn(Input)
 }
 
 /// Proves path extraction prefers `fsPath` over `path`, percent-decodes

@@ -142,16 +142,21 @@ fn ProviderHandleOf(ProviderID:&str) -> u32 {
 	0x8000_0000 | (Hash & 0x7FFF_FFFF)
 }
 
-/// Reads the provider id from a named `providerId`/`id` field or positional
-/// index `0`.
+/// Reads the provider id from a named `providerId`/`id`/`provider_id` field
+/// (string or numeric handle), a `handle`/`providerHandle` field, or
+/// positional index `0`. One helper serves both the registration arms and the
+/// provider-callback arms so the named/positional shapes stay in lockstep.
 fn ProviderIDOf(Parameters:&Value) -> String {
-	if let Some(Text) = Parameters
-		.get("providerId")
-		.or_else(|| Parameters.get("id"))
-		.or_else(|| Parameters.get("provider_id"))
-		.and_then(Value::as_str)
-	{
-		return Text.to_string();
+	for Key in ["providerId", "id", "provider_id"] {
+		if let Some(Raw) = Parameters.get(Key) {
+			if let Some(Text) = Raw.as_str() {
+				return Text.to_string();
+			}
+
+			if let Some(Number) = Raw.as_u64() {
+				return Number.to_string();
+			}
+		}
 	}
 
 	if let Some(Handle) = Parameters
@@ -182,6 +187,23 @@ fn ExtensionIDOf(Parameters:&Value) -> String {
 		.unwrap_or_else(|| StringAt(Parameters, 1))
 }
 
+/// Parses a terminal id from a number or a `terminal:<id>` / `<prefix>:<id>`
+/// string; anything unparsable is `None`.
+fn TerminalIDOf(Raw:&Value) -> Option<u64> {
+	match Raw {
+		Value::Number(Number) => Number.as_u64(),
+
+		Value::String(Text) => Text
+			.rsplit(':')
+			.next()
+			.unwrap_or(Text.as_str())
+			.parse::<u64>()
+			.ok(),
+
+		_ => None,
+	}
+}
+
 /// Reads the terminal id from a named `terminalId`/`id`/`handle` field or
 /// positional index `0`.
 fn TerminalIDParamOf(Parameters:&Value) -> u64 {
@@ -190,37 +212,12 @@ fn TerminalIDParamOf(Parameters:&Value) -> u64 {
 		.or_else(|| Parameters.get("id"))
 		.or_else(|| Parameters.get("handle"))
 	{
-		if let Some(ID) = Raw.as_u64() {
-			return ID;
-		}
-
-		if let Some(ID) = Raw.as_str().and_then(|Text| Text.parse::<u64>().ok())
-		{
+		if let Some(ID) = TerminalIDOf(Raw) {
 			return ID;
 		}
 	}
 
-	U64At(Parameters, 0)
-}
-
-/// Reads the provider id from a named `providerId`/`id` field (string or
-/// numeric handle) or positional index `0`.
-fn ProviderIDParamOf(Parameters:&Value) -> String {
-	if let Some(Raw) = Parameters
-		.get("providerId")
-		.or_else(|| Parameters.get("id"))
-		.or_else(|| Parameters.get("provider_id"))
-	{
-		if let Some(Text) = Raw.as_str() {
-			return Text.to_string();
-		}
-
-		if let Some(Number) = Raw.as_u64() {
-			return Number.to_string();
-		}
-	}
-
-	StringAt(Parameters, 0)
+	Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0)
 }
 
 /// Reads an options object from the `options` field or positional index `1`.
@@ -407,16 +404,8 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = match Parameters.get(0) {
-					Some(Value::Number(n)) => n.as_u64().unwrap_or(0),
-					Some(Value::String(s)) => {
-						s.rsplit(':')
-							.next()
-							.and_then(|token| token.parse::<u64>().ok())
-							.unwrap_or(0)
-					},
-					_ => 0,
-				};
+				let terminal_id =
+					Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0);
 
 				let cols = U64AtOr(&Parameters, 1, 80) as u16;
 
@@ -437,21 +426,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Handle = ValAt(&Parameters, 0);
 
-				let ID:u64 = match Handle.as_u64() {
-					Some(n) => n,
-
-					_ => {
-						match Handle.as_str() {
-							Some(s) => {
-								s.trim_start_matches("terminal:")
-									.parse()
-									.unwrap_or(0)
-							},
-
-							_ => 0,
-						}
-					},
-				};
+				let ID:u64 = TerminalIDOf(&Handle).unwrap_or(0);
 
 				match Provider.GetTerminalProcessID(ID).await {
 					Ok(Some(PID)) => Ok(json!(PID)),
@@ -476,7 +451,8 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = U64At(&Parameters, 0);
+				let terminal_id =
+					Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0);
 
 				let preserve_focus = BoolAt(&Parameters, 1);
 
@@ -493,7 +469,8 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = U64At(&Parameters, 0);
+				let terminal_id =
+					Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0);
 
 				M!(provider
 					.HideTerminal(terminal_id)
@@ -784,7 +761,7 @@ pub fn CreateEffect<R:Runtime>(
 		"Terminal.ProvideTerminalCompletions"
 		| "$terminal:provideTerminalCompletions" => {
 			effect!(run_time, {
-				let ProviderID = ProviderIDParamOf(&Parameters);
+				let ProviderID = ProviderIDOf(&Parameters);
 
 				let Options = OptionsParamOf(&Parameters);
 
@@ -805,7 +782,7 @@ pub fn CreateEffect<R:Runtime>(
 		"Terminal.ProvideTerminalQuickFixes"
 		| "$terminal:provideTerminalQuickFixes" => {
 			effect!(run_time, {
-				let ProviderID = ProviderIDParamOf(&Parameters);
+				let ProviderID = ProviderIDOf(&Parameters);
 
 				let MatchResult = MatchResultParamOf(&Parameters);
 
@@ -826,7 +803,7 @@ pub fn CreateEffect<R:Runtime>(
 		"Terminal.CreateContributedProfileTerminal"
 		| "$terminal:createContributedProfileTerminal" => {
 			effect!(run_time, {
-				let ProviderID = ProviderIDParamOf(&Parameters);
+				let ProviderID = ProviderIDOf(&Parameters);
 
 				let Options = OptionsParamOf(&Parameters);
 

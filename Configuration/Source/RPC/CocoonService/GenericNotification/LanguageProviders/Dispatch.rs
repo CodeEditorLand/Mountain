@@ -366,10 +366,8 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 	}
 
 	// Authentication and task providers carry their identity in dedicated
-	// fields rather than `language_selector`; build the DTO the same way the
-	// typed `Auth::RegisterAuthenticationProvider` and
-	// `Task::RegisterTaskProvider` handlers do so session lookup and task
-	// dispatch find them.
+	// fields rather than `language_selector`; build the same DTO shape so
+	// session lookup and task dispatch find them.
 	match Method {
 		"register_authentication_provider" => {
 			let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);

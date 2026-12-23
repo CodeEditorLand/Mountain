@@ -263,26 +263,9 @@ async fn Command(
 		Object.insert("op".to_string(), json!(Operation));
 	}
 
-	match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
-		Environment,
-		"sky://scm/command",
-		Payload,
-	)
-	.await
-	{
-		Ok(Result) => Result,
-
-		Err(Error) => {
-			dev_log!(
-				"scm",
-				"warn: [SCM] sky://scm/command did not answer ({:?}); \
-				 returning null",
-				Error
-			);
-
-			Value::Null
-		},
-	}
+	// Same channel request and failure fallback as `SkyRequest`; keep the
+	// `op` tagging here so every command arm shares one wire path.
+	SkyRequest(Environment, "sky://scm/command", Payload).await
 }
 
 /// Builds the source-control effect for `MethodName`, or returns `None` for a

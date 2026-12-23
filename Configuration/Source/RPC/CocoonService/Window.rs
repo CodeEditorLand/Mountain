@@ -6,18 +6,24 @@
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
-//!   so no live path calls this module. Retained as legacy reference until
-//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
-//!   `EmittedFrom` because that provenance is a syntactic scan.
+//!   so no live path calls this module. `CreateStatusBarItem`,
+//!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
+//!   `OpenExternal`, `PostWebviewMessage`, `ReportProgress`, `SetStatusBarText`,
+//!   `SetWebviewHTML`, `ShowErrorMessage`, `ShowInformationMessage`,
+//!   `ShowProgress`, `ShowTextDocument` and `ShowWarningMessage` are retained
+//!   because `SkyChannels.ts` `EmittedFrom` lists them (plus the VSCodeAPI
+//!   `EVIDENCE` rows for the message handlers and `EditorBridge.test.ts` for
+//!   `ShowTextDocument`); `ShowInputBox` and `ShowQuickPick` were removed with
+//!   the other unreachable typed handlers.
 //!
 //! ## Contract
 //!
-//! - Declares the sixteen window-domain handler modules: `CreateStatusBarItem`,
+//! - Declares the fourteen window-domain handler modules: `CreateStatusBarItem`,
 //!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
 //!   `OpenExternal`, `PostWebviewMessage`, `ReportProgress`,
 //!   `SetStatusBarText`, `SetWebviewHTML`, `ShowErrorMessage`,
-//!   `ShowInformationMessage`, `ShowInputBox`, `ShowProgress`, `ShowQuickPick`,
-//!   `ShowTextDocument` and `ShowWarningMessage`.
+//!   `ShowInformationMessage`, `ShowProgress`, `ShowTextDocument` and
+//!   `ShowWarningMessage`.
 //! - `MUST` expose each handler only through its child module (mechanism: `pub
 //!   mod` declarations).
 //!
@@ -60,14 +66,8 @@ pub mod ShowErrorMessage;
 /// ShowInformationMessage handler: displays an informational message dialog.
 pub mod ShowInformationMessage;
 
-/// ShowInputBox handler: prompts the user for text input.
-pub mod ShowInputBox;
-
 /// ShowProgress handler: displays a progress indicator in the UI.
 pub mod ShowProgress;
-
-/// ShowQuickPick handler: presents a quick-pick selection list to the user.
-pub mod ShowQuickPick;
 
 /// ShowTextDocument handler: opens and reveals a text document in the editor.
 pub mod ShowTextDocument;

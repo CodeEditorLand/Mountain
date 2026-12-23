@@ -106,7 +106,7 @@ fn ChangedURIKeysOf(Entries:&Value) -> Vec<String> {
 			}
 		}
 
-		let Ok(URI) = crate::Environment::Utility::URIParsing::Fn(URIValue)
+		let Ok(URI) = crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
 		else {
 			continue;
 		};
@@ -130,11 +130,13 @@ fn UriComponentsOf(URIKey:&str) -> Value {
 		Ok(URL) => {
 			crate::VSCode::base::common::uri::URI::toJSON::Fn(json!({
 				"authority": URL.authority(),
-				"fragment": crate::Environment::Utility::PercentDecode::Fn(
+				"fragment": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					URL.fragment().unwrap_or("")
 				),
-				"path": crate::Environment::Utility::PercentDecode::Fn(URL.path()),
-				"query": crate::Environment::Utility::PercentDecode::Fn(
+				"path": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
+					URL.path()
+				),
+				"query": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					URL.query().unwrap_or("")
 				),
 				"scheme": URL.scheme(),

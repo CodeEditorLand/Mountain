@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the configuration children: `ConfigurationScope` (the scope
-//!   enum), `ConfigurationService` (the key/value store) and
-//!   `ConfigurationUpdate` (the update DTO).
+//!   enum) and `ConfigurationUpdate` (the update DTO).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits
@@ -17,9 +16,6 @@
 /// Configuration scope: where a setting applies (`Global`, `Workspace` or
 /// `Folder`).
 pub mod ConfigurationScope;
-
-/// Configuration service: in-memory key/value setting store.
-pub mod ConfigurationService;
 
 /// Configuration update DTO: carries a key, value, and scope for a single
 /// configuration change.

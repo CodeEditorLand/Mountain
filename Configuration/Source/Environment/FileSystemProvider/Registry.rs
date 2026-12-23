@@ -571,13 +571,13 @@ pub fn Components(Text:&str) -> Value {
 
 			json!({
 				"authority": Authority,
-				"fragment": crate::Environment::Utility::PercentDecode::Fn(
+				"fragment": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					Parsed.fragment().unwrap_or("")
 				),
-				"path": crate::Environment::Utility::PercentDecode::Fn(
+				"path": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					Parsed.path()
 				),
-				"query": crate::Environment::Utility::PercentDecode::Fn(
+				"query": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					Parsed.query().unwrap_or("")
 				),
 				"scheme": Parsed.scheme(),

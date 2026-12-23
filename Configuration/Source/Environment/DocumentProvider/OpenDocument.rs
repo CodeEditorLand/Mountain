@@ -10,7 +10,7 @@
 //!   registration; a custom scheme without a text-content provider falls back
 //!   to a registered `FileSystemProvider` read path. It then stores the DTO,
 //!   emits `sky://documents/open` and sends `$acceptModelAdded`.
-//! - Refuses invalid URIs (mechanism: `Result` from `URIParsing`), non-UTF-8
+//! - Refuses invalid URIs (mechanism: `Result` from `URI::from`), non-UTF-8
 //!   disk bytes (mechanism: `Result` returning `FileSystemIO`), and non-string
 //!   sidecar content (mechanism: `Result` returning `IPCError`).
 //! - Refuses a custom scheme with neither a matching `TextDocumentContent`
@@ -45,7 +45,7 @@ use url::Url;
 
 use crate::{
 	ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
-	Environment::{LanguageFeatureProvider::ProviderLookup, Utility},
+	Environment::LanguageFeatureProvider::ProviderLookup,
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -82,7 +82,9 @@ pub(super) async fn OpenDocument(
 
 	content:Option<String>,
 ) -> Result<Url, Error_Common::Enum> {
-	let uri = Utility::URIParsing::Fn(&uri_components_dto)?;
+	let uri = crate::VSCode::base::common::uri::URI::from::Fn(
+		&uri_components_dto,
+	)?;
 
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
 

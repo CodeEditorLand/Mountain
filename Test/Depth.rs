@@ -597,8 +597,8 @@ fn Hover_And_CodeAction_Contexts_Are_Forwarded() {
 	// `language:provideCodeActions` ->
 	// `CreateEffectForRequest::LanguageFeatures`
 	// -> `Environment::ProvideCodeActions`). The legacy typed gRPC
-	// `RPC/CocoonService/Provider/ProvideCodeActions.rs` is unreachable and is
-	// not what this test reads.
+	// `CocoonService` Provider handlers were unreachable and are not what this
+	// test reads.
 	let LanguageFeatures = Read(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs",
 	);

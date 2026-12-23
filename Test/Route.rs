@@ -309,6 +309,72 @@ fn Invalid_Combinations_Name_The_Field() {
 }
 
 #[test]
+fn VineGRPC_Transport_Is_Routable() {
+	assert_eq!(Transport::As_Str(Transport::Enum::VineGRPC), "VineGRPC");
+
+	assert_eq!(
+		Transport::From_Str("VineGRPC"),
+		Some(Transport::Enum::VineGRPC)
+	);
+
+	for (Preset_Name, Workbench_Value) in [
+		("Sidecar", Workbench::Enum::Static),
+		("Bundled", Workbench::Enum::Bundled),
+		("Sky", Workbench::Enum::Sky),
+		("Embedded", Workbench::Enum::Embedded),
+	] {
+		let Route = From_Pairs(&[
+			("LandRoute", Preset_Name),
+			("LandTransport", "VineGRPC"),
+		])
+		.expect("VineGRPC override parses");
+
+		assert_eq!(Route.Transport, Transport::Enum::VineGRPC, "{Preset_Name}");
+
+		assert_eq!(Route.Workbench, Workbench_Value, "{Preset_Name}");
+
+		assert_eq!(
+			Validate(&Route),
+			Ok(()),
+			"{Preset_Name}: VineGRPC must validate"
+		);
+	}
+
+	for (Label, Pairs) in [
+		(
+			"Browser shell",
+			&[
+				("LandRoute", "Static"),
+				("LandShell", "Browser"),
+				("LandTransport", "VineGRPC"),
+			][..],
+		),
+		(
+			"Server workbench",
+			&[("LandRoute", "Server"), ("LandTransport", "VineGRPC")][..],
+		),
+		(
+			"Desktop workbench",
+			&[("LandRoute", "Electron"), ("LandTransport", "VineGRPC")][..],
+		),
+		(
+			"Headless workbench",
+			&[("LandRoute", "Headless"), ("LandTransport", "VineGRPC")][..],
+		),
+	] {
+		let Route = From_Pairs(Pairs).expect("pairs parse");
+
+		let Refusal = Validate(&Route)
+			.expect_err(&format!("{Label}: VineGRPC must be refused"));
+
+		assert!(
+			Refusal.starts_with("Invalid_Route: "),
+			"{Label}: unexpected refusal {Refusal}"
+		);
+	}
+}
+
+#[test]
 fn Unknown_Env_Values_Name_The_Field() {
 	let Cases:[(&str, &[(&str, &str)], &str); 5] = [
 		(

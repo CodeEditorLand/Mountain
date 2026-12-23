@@ -21,9 +21,10 @@
 //!   schema language-feature symbol, the 402 generated rows, the 403
 //!   map/dictionary rows, the 32 `ProviderType` mappings, the 28 Native
 //!   handlers and the 195 authored overrides (108 `Discard` for pure
-//!   notification/registration surfaces, 48 `Passthrough` for manual-tile
-//!   surfaces, 39 `Relay` for Cocoon-relayed surfaces) resolve to the same
-//!   surface identity; records the single unmapped schema interface symbol
+//!   notification/registration surfaces, 45 `Native` for manual-tile
+//!   instruction surfaces, 42 `Relay` for manual-tile relay and Cocoon-relayed
+//!   surfaces) resolve to the same surface identity; records the single
+//!   unmapped schema interface symbol
 //!   (`setNotebookTypeResolver`) as explicit absence (no invented mapping).
 //! - `MountainParityReceiptIsWrittenAndDeterministic`: writes
 //!   `../Water/Target/receipts/Mountain.json` with parity counts and input
@@ -1306,10 +1307,7 @@ fn SchemaSymbolsResolveThroughGeneratedTableAndOverrides() {
 		);
 
 		assert!(
-			matches!(
-				Override.Provider,
-				"Native" | "Relay" | "Discard" | "Passthrough"
-			),
+			matches!(Override.Provider, "Native" | "Relay" | "Discard"),
 			"override provider for {} is {}",
 			Override.Surface,
 			Override.Provider

@@ -18,8 +18,6 @@
 //! - `RegisterOperation(<request_id>) -> CancellationToken` and
 //!   `UnregisterOperation(<request_id>)`: track and release cancellable
 //!   operations by id.
-//! - `RunCancellable(<OperationName>, <Forward>) -> Option<T>`: races `Forward`
-//!   against a fresh cancellation token and returns `None` when cancelled.
 //! - `MUST` supersede every existing `CHANNEL_REGISTRY` entry when a new
 //!   `open_channel_from_mountain` stream opens.
 //! - Refuses virtual (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
@@ -30,29 +28,36 @@
 //!
 //! - `Vine.proto` pruned every per-method typed RPC once the generated
 //!   `MainContext` table covered the surfaces; only the four generic RPCs above
-//!   remain. The typed domain modules declared below are therefore unreachable
-//!   from the live service and are retained as legacy reference only: `Auth`,
-//!   `Command`, `Debug`, `Extension`, `FileSystem`, `Output`, `Provider`,
-//!   `Save`, `SCM`, `Secret`, `Task`, `Terminal` (except `ResizeTerminal`),
-//!   `TreeView`, `Window`, `Workspace`, and `Initialization::InitExtensionHost`
-//!   / `Initialization::InitialHandshake`.
+//!   remain. The unreachable typed handlers were removed; the legacy domain
+//!   modules still declared below are retained only because checked-in tests
+//!   or generated tables name their files (`SkyChannels.ts` `EmittedFrom`,
+//!   `ReverseRoutes.ts`, the Track `Stat` derivation, `EditorBridge.test.ts`
+//!   and the VSCodeAPI `EVIDENCE` rows): `Auth::GetAuthenticationSession`,
+//!   `Debug`, `FileSystem::Stat`, `Output`,
+//!   `SCM::{RegisterSCMProvider,UpdateSCMGroup}`,
+//!   `Task::{ExecuteTask,TerminateTask}`,
+//!   `Terminal::{AcceptTerminalClosed,AcceptTerminalOpened,
+//!   AcceptTerminalProcessData,AcceptTerminalProcessID}`,
+//!   `TreeView::EnqueueTreeViewEmit`, the `Window` handlers except
+//!   `ShowInputBox`/`ShowQuickPick`, and `Workspace` except
+//!   `UpdateWorkSpaceFolders`.
 //! - The only typed handlers with a live caller are
 //!   `Initialization::CancelOperation` (the `cancel_operation` RPC) and
 //!   `Terminal::ResizeTerminal` (called through
 //!   `GenericNotification::TerminalResize` for the `terminal.resize`
 //!   notification).
-//! - `SkyChannels.ts` `EmittedFrom` still lists the legacy files because its
-//!   provenance is a syntactic scan; a channel whose only emitter is a legacy
-//!   handler (for example `sky://task/execute` and `sky://task/terminate`) has
-//!   no live emitter.
+//! - `SkyChannels.ts` `EmittedFrom` still lists the retained legacy files
+//!   because its provenance is a syntactic scan; a channel whose only emitter
+//!   is a legacy handler (for example `sky://task/execute` and
+//!   `sky://task/terminate`) has no live emitter.
 //!
 //! ## Limits
 //!
 //! - Does not implement typed RPC behavior itself; the four trait methods
 //!   delegate to the generic dispatchers, the read pump and `CancelOperation`.
-//! - Does not guarantee end-to-end cancellation for legacy typed `Provide*`
-//!   requests; those handlers are unreachable and their proto requests carry no
-//!   request id, so registered operation ids are Mountain-local.
+//! - Cancellation only covers operations registered through the generic
+//!   request path; the retained legacy typed handlers are unreachable and their
+//!   proto requests carry no request id.
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!
@@ -60,7 +65,7 @@
 //! and the `CocoonService` trait implementation share one operation/channel
 //! state and call each other.
 
-/// Legacy (unreachable) authentication session and provider handlers.
+/// Legacy (unreachable) authentication session handler.
 pub mod Auth;
 
 /// Generic notification dispatcher from Mountain to Cocoon.
@@ -69,50 +74,33 @@ pub mod GenericNotification;
 /// Generic request dispatcher from Cocoon to Mountain.
 pub mod GenericRequest;
 
-/// Legacy (unreachable) command registration, execution and unregistration
-/// handlers.
-pub mod Command;
-
 /// Legacy (unreachable) debug adapter registration and debugging handlers.
 pub mod Debug;
 
-/// Legacy (unreachable) extension listing, lookup and configuration handlers.
-pub mod Extension;
-
-/// Legacy (unreachable) file system operation handlers.
+/// Legacy (unreachable) file-system `Stat` handler.
 pub mod FileSystem;
 
-/// Extension-host handshake, initialization and cancellation handlers;
-/// `CancelOperation` is live, the other two children are legacy.
+/// Extension-host cancellation handler; `CancelOperation` is live.
 pub mod Initialization;
 
 /// Legacy (unreachable) output channel handlers.
 pub mod Output;
 
-/// Legacy (unreachable) language feature provider registration and request
-/// handlers.
-pub mod Provider;
-
-/// Legacy (unreachable) save participant handler.
-pub mod Save;
-
-/// Legacy (unreachable) source control provider and git execution handlers.
+/// Legacy (unreachable) source control provider and group-update handlers.
 pub mod SCM;
-
-/// Legacy (unreachable) secret storage handlers.
-pub mod Secret;
 
 /// Detached inbound channel read pump.
 pub mod SpawnChannelReadPump;
 
-/// Legacy (unreachable) task provider and execution handlers.
+/// Legacy (unreachable) task execution and termination handlers.
 pub mod Task;
 
-/// Terminal lifecycle and input handlers; `ResizeTerminal` is live through
-/// `GenericNotification::TerminalResize`, the other children are legacy.
+/// Terminal handlers; `ResizeTerminal` is live through
+/// `GenericNotification::TerminalResize`, the four `AcceptTerminal*` children
+/// are legacy.
 pub mod Terminal;
 
-/// Legacy (unreachable) tree view provider and children handlers.
+/// Legacy (unreachable) tree-view emit batcher.
 pub mod TreeView;
 
 /// Legacy (unreachable) window, webview, message and progress handlers.
@@ -364,12 +352,6 @@ use crate::dev_log;
 /// ids stay unique across both stream directions.
 pub(crate) static NextChannelID:AtomicU64 = AtomicU64::new(1);
 
-/// Monotonic counter for cancellable provider operations registered in
-/// `ActiveOperations`. The typed `Provide*` proto requests carry no request
-/// id, so Mountain assigns a local one per forward; `cancel_operation` can
-/// fire it once the caller learns the id (currently Mountain-local only).
-static NextOperationID:AtomicU64 = AtomicU64::new(1);
-
 lazy_static! {
 
 	/// Process-wide map from channel_id → outbound `Envelope` sender.
@@ -430,75 +412,6 @@ impl CocoonServiceImpl {
 			"cocoon",
 			"[CocoonService] Unregistered operation {}",
 			request_id
-		);
-	}
-
-	/// Runs `Forward` under a fresh cancellation token and returns `None` when
-	/// cancelled before completion.
-	///
-	/// The operation id comes from `NextOperationID` and is registered in
-	/// `ActiveOperations`, the same map `Initialization::CancelOperation` fires
-	/// tokens in. The operation is unregistered on both exit paths.
-	///
-	/// The typed `Provide*` proto requests carry no request id, so the
-	/// registered id is Mountain-local; end-to-end renderer-driven cancellation
-	/// would need the id threaded from the caller.
-	pub async fn RunCancellable<T>(
-		&self,
-
-		OperationName:&str,
-
-		Forward:impl std::future::Future<Output = T>,
-	) -> Option<T> {
-		let RequestID = NextOperationID.fetch_add(1, Ordering::Relaxed);
-
-		let Token = self.RegisterOperation(RequestID).await;
-
-		let Outcome = tokio::select! {
-			_ = Token.cancelled() => {
-				dev_log!(
-					"cocoon",
-
-					"[CocoonService] {} operation {} cancelled before completion",
-
-					OperationName,
-
-					RequestID
-				);
-
-				None
-			},
-
-			Output = Forward => Some(Output),
-		};
-
-		self.UnregisterOperation(RequestID).await;
-
-		Outcome
-	}
-
-	/// Registers a language feature provider in
-	/// `ApplicationState.Extension.ProviderRegistration`.
-	///
-	/// Converts the request fields into a `ProviderRegistrationDTO` and stores
-	/// it under `handle`.
-	fn RegisterProvider(
-		&self,
-
-		handle:u32,
-
-		provider_type:ProviderType::Enum,
-
-		language_selector:&str,
-
-		extension_id:&str,
-	) {
-		self.RegisterProviderWithOptions(
-			handle,
-			provider_type,
-			language_selector,
-			extension_id,
-			None,
 		);
 	}
 

@@ -5,7 +5,7 @@
 //! - Declares the gRPC service modules: `CocoonService` (the tonic gRPC server
 //!   the extension host connects to), `Commands`, `Configuration`, `Debug`
 //!   (`debug-protocol`), `EchoAction`, `Processes` (`child-processes`), `SCM`
-//!   (`scm-support`), `Telemetry`, `Terminals` (`terminals`), `Types`, `Vine`,
+//!   (`scm-support`), `Telemetry`, `Terminals` (`terminals`), `Vine`,
 //!   `Windows` (`grove`/`cocoon`) and `Workspace`.
 //! - Under `Water_Generated`, declares `Dispatch`: the adapter classifying
 //!   surfaces against `Generated::RPC` into `Handler`, `Gap` and `Discard`
@@ -62,9 +62,6 @@ pub mod Telemetry;
 
 /// Terminal-emulation handle (gated behind `terminals`).
 pub mod Terminals;
-
-/// Shared request/response envelopes.
-pub mod Types;
 
 /// Vine connection DTOs for cross-service use.
 pub mod Vine;

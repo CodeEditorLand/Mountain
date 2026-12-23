@@ -313,21 +313,24 @@ let addr = format!("127.0.0.1:{}", config.network_mountain_port)
     .expect("Invalid gRPC address");
 
 Server::builder()
-    .add_service(ExtensionHostServer::new(service_impl))
-    .add_service(BackgroundServicesServer::new(background_impl))
+    .add_service(MountainServiceServer::new(mountain_service))
+    .add_service(CocoonServiceServer::new(cocoon_service))
     .serve(addr)
     .await?;
 ```
 
 ### Service Handlers 📋
 
-| Service       | RPC                | Handler Module                            |
-| ------------- | ------------------ | ----------------------------------------- |
-| ExtensionHost | Initialize         | `ProcessManagement/InitializationData.rs` |
-| ExtensionHost | ExecuteCommand     | `RPC/CocoonService/Command/`              |
-| ExtensionHost | ProvideHover       | `RPC/CocoonService/Provider/`             |
-| ExtensionHost | CreateWebviewPanel | `RPC/CocoonService/Window/`               |
-| ExtensionHost | HealthCheck        | `Vine/Server/`                            |
+| Service         | RPC                      | Handler Module                                        |
+| --------------- | ------------------------ | ----------------------------------------------------- |
+| MountainService | ProcessCocoonRequest     | `Vine/Server/MountainVinegRPCService.rs`              |
+| MountainService | SendCocoonNotification   | `Vine/Server/MountainVinegRPCService.rs`              |
+| MountainService | CancelOperation          | `Vine/Server/MountainVinegRPCService.rs`              |
+| MountainService | OpenChannelFromCocoon    | `Vine/Server/MountainVinegRPCService.rs`              |
+| CocoonService   | ProcessMountainRequest   | `RPC/CocoonService/GenericRequest/Dispatcher.rs`      |
+| CocoonService   | SendMountainNotification | `RPC/CocoonService/GenericNotification/Dispatcher.rs` |
+| CocoonService   | CancelOperation          | `RPC/CocoonService/Initialization/CancelOperation.rs` |
+| CocoonService   | OpenChannelFromMountain  | `RPC/CocoonService.rs` (`SpawnChannelReadPump`)       |
 
 ---
 

@@ -8,9 +8,12 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its utility.
-//! - When-clause parsing (`ContextKeyExpr/deserialize`) and text
-//!   position-offset helpers (`PositionOffsetTransformer/getOffset`) live under
-//!   `VSCode`, not here.
+//! - VS Code-mirror helpers live under `VSCode`, not here: when-clause parsing
+//!   (`ContextKeyExpr/deserialize`), text position-offset helpers
+//!   (`PositionOffsetTransformer/getOffset`), `%XX` decoding
+//!   (`URI/percentDecode`), wire URI parsing (`URI/from`), glob-pattern wire
+//!   extraction (`GlobPattern/to`) and the extension-to-language map
+//!   (`LanguageDetectionService/getLanguageId`).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -19,23 +22,11 @@
 /// processes spawn.
 pub mod EnhanceShellEnvironment;
 
-/// Matches file paths against glob patterns with brace expansion support.
-pub mod GlobPattern;
-
-/// Decodes `%XX` percent-encoded sequences in URI paths (UTF-8 aware).
-pub mod PercentDecode;
-
 /// Samples the running process's memory and CPU share.
 pub mod ProcessMetrics;
 
 /// Locks a `parking_lot::Mutex` and runs a closure with the guard.
 pub mod ErrorMapping;
 
-/// Detects language identifiers from file extensions.
-pub mod LanguageDetection;
-
 /// Validates file paths against workspace-trust security policies.
 pub mod PathSecurity;
-
-/// Parses and constructs file, folder, and web URIs for provider interfaces.
-pub mod URIParsing;

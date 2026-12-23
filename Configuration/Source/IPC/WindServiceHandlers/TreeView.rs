@@ -29,8 +29,10 @@
 //! - Does not use `ApplicationHandle` or `RunTime`.
 //! - A `{light, dark}` icon pair is flattened to one string (`light`, then
 //!   `dark`); `command`/`tooltip`/`resourceUri`/`accessibilityInformation` are
-//!   passed through unvalidated. The gRPC `GetTreeChildren` proto path still
-//!   carries only `handle`, `label`, `isCollapsed` and `icon`.
+//!   passed through unvalidated. The removed legacy gRPC `GetTreeChildren`
+//!   handler's `GetTreeChildrenResponse` message still carries only `handle`,
+//!   `label`, `isCollapsed` and `icon`; the live path is the vanilla
+//!   `ExtHostTreeViews.$getChildren` request.
 //! - `CheckboxChanged(<ApplicationHandle>, <RunTime>, <Arguments>) ->
 //!   Result<Value, String>`: reads `viewId` and `updates` (or
 //!   `checkboxUpdates`), mirrors each `{ treeItemHandle, newState }` pair into

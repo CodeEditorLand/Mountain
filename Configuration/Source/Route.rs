@@ -6,8 +6,8 @@
 //!   (`Server`, `Static`, `Bundled`, `Sky`, `Embedded`, `RemoteWeb`, `Desktop`,
 //!   `None`), `ExtensionHost` (`ServerNode`, `CocoonNode`, `CocoonInProcess`,
 //!   `GroveWASM`, `WebWorker`, `None`), `Transport` (`ServerWS`, `TauriIPC`,
-//!   `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `ElectronIPC`, `None`)
-//!   and `Compile` (list of Rest/Sky flavours).
+//!   `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `VineGRPC`,
+//!   `ElectronIPC`, `None`) and `Compile` (list of Rest/Sky flavours).
 //! - `Struct` is the resolved route record: `Route` (preset name), the four
 //!   dimensions and `Compile`.
 //! - `Preset(Name) -> Option<Struct>`: the named route presets (R1-R5, R7,
@@ -16,6 +16,15 @@
 //!   Option<Struct>`: every existing build profile and `.env.Land.*` overlay is
 //!   preserved as a mapping onto a preset (tier-only overlays return `None` and
 //!   keep the route unchanged); no configuration is discarded.
+//! - Source Of Truth: `Profile_Route` and `Overlay_Route` derive their rows
+//!   from the Water-generated `Generated::Index::Route::ROUTES` table
+//!   (`Kind: "Profile"` and `Kind: "Overlay"`) when `Water_Generated` is on.
+//!   The literal `PROFILES` and `OVERLAYS` tables remain the
+//!   `--no-default-features` fallback and the tuple record Maintain's
+//!   `Build::Route::Tables` parses; `Test/RouteGenerated.rs` pins both against
+//!   the generated rows. `PRESETS` (18) stays authored: Water emits named rows
+//!   only for `R1`/`R2`/`R3`/`R42` and its Combination grid omits `Embedded`
+//!   and `RemoteWeb`, so the 18 named presets have no generated source.
 //! - `From_Pairs(Values) -> Result<Struct, String>` / `From_Env()`: start from
 //!   `LandRoute` (preset) or `LandProfile` (profile mapping), default
 //!   `Sidecar`, then apply `LandShell`, `LandWorkbench`, `LandExtensionHost`,
@@ -50,6 +59,16 @@
 //!   `TauriEvents`) are preserved for profile/overlay mapping and refused
 //!   unless their matching dimensions hold (`TauriEvents` only with
 //!   `Workbench=Sky`, `Desktop` only with `Shell=Electron`).
+//! - `VineGRPC` is accepted only with `Shell=Tauri` and `Workbench` `Static`,
+//!   `Bundled`, `Sky` or `Embedded`; `Server`/`RemoteWeb` keep `ServerWS`,
+//!   `Desktop` keeps `ElectronIPC`, `None` keeps `WebSocketDirect`/`None`, and
+//!   Browser/Node routes keep `WebSocketDirect`/`None` (a browser gRPC-web
+//!   value is not part of this dimension yet).
+//! - `PRESETS` stays authored: Water's generated table emits named route rows
+//!   only for `R1`/`R2`/`R3`/`R42` and its Combination grid omits `Embedded`
+//!   and `RemoteWeb`, so the 18 named presets have no generated source. The
+//!   literal `PROFILES`/`OVERLAYS` tuples also stay for Maintain's source
+//!   parser and `--no-default-features`.
 
 use std::sync::OnceLock;
 
@@ -262,6 +281,9 @@ pub mod Transport {
 		/// Standalone Cocoon over WebSocket (Mist direct path).
 		WebSocketDirect,
 
+		/// Vine gRPC renderer transport over the Tauri IPC proxy.
+		VineGRPC,
+
 		/// Legacy Electron IPC.
 		ElectronIPC,
 
@@ -282,6 +304,8 @@ pub mod Transport {
 
 			Enum::WebSocketDirect => "WebSocketDirect",
 
+			Enum::VineGRPC => "VineGRPC",
+
 			Enum::ElectronIPC => "ElectronIPC",
 
 			Enum::None => "None",
@@ -300,6 +324,8 @@ pub mod Transport {
 			"TauriEvents" => Some(Enum::TauriEvents),
 
 			"WebSocketDirect" => Some(Enum::WebSocketDirect),
+
+			"VineGRPC" => Some(Enum::VineGRPC),
 
 			"ElectronIPC" => Some(Enum::ElectronIPC),
 
@@ -333,6 +359,12 @@ pub struct Struct {
 }
 
 /// Named route presets, sorted by name.
+///
+/// Authored: Water's generated table emits named route rows only for
+/// `R1`/`R2`/`R3`/`R42` and omits `Embedded`/`RemoteWeb` from its Combination
+/// grid, so the 18 named presets have no generated source.
+/// `Test/RouteGenerated.rs` pins each preset's dimensions against the
+/// generated rows.
 pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 	(
 		"Bundled",
@@ -462,6 +494,12 @@ pub fn Preset(Name:&str) -> Option<Struct> {
 }
 
 /// Every existing build profile mapped onto a preset (never discarded).
+///
+/// Mirror of the Water-generated `Kind: "Profile"` rows in
+/// `Generated::Index::Route::ROUTES`; kept as a literal tuple table for
+/// Maintain's source parser (`Build::Route::Tables`) and the
+/// `--no-default-features` fallback. `Test/RouteGenerated.rs` proves it equals
+/// the generated rows.
 pub const PROFILES:[(&str, &str); 37] = [
 	// Existing profiles.
 	("bundler-preparation", "Bundled"),
@@ -507,12 +545,38 @@ pub const PROFILES:[(&str, &str); 37] = [
 ];
 
 /// Maps a build profile name onto its preset; `None` for an unknown profile.
+///
+/// Consumes the Water-generated `Kind: "Profile"` rows when `Water_Generated`
+/// is on; falls back to `PROFILES` otherwise.
 pub fn Profile_Route(Profile:&str) -> Option<Struct> {
-	PROFILES.iter().find(|Row| Row.0 == Profile).and_then(|Row| Preset(Row.1))
+	#[cfg(feature = "Water_Generated")]
+	let Name = crate::Generated::Index::Route::ROUTES
+		.iter()
+		.filter(|Row| Row.Kind == "Profile")
+		.find_map(|Row| {
+			Row.ID
+				.strip_prefix("Profile/")
+				.filter(|Each| *Each == Profile)
+				.map(|_| Row.Route)
+		})?;
+
+	#[cfg(not(feature = "Water_Generated"))]
+	let Name = PROFILES
+		.iter()
+		.find(|Row| Row.0 == Profile)
+		.map(|Row| Row.1)?;
+
+	Preset(Name)
 }
 
 /// Existing `.env.Land.*` overlays: route implication (`Some` preset) or
 /// `None` when the overlay only tunes tiers/runtime and leaves the route alone.
+///
+/// Mirror of the Water-generated `Kind: "Overlay"` rows in
+/// `Generated::Index::Route::ROUTES` (`Route: "Unchanged"` means `None`); kept
+/// as a literal tuple table for Maintain's source parser and the
+/// `--no-default-features` fallback. `Test/RouteGenerated.rs` proves it equals
+/// the generated rows.
 pub const OVERLAYS:[(&str, Option<&str>); 13] = [
 	("Bundled", Some("Bundled")),
 	("Diagnostics", None),
@@ -531,12 +595,30 @@ pub const OVERLAYS:[(&str, Option<&str>); 13] = [
 
 /// Maps an overlay name onto the route it implies, or `None` for tier-only
 /// overlays.
+///
+/// Consumes the Water-generated `Kind: "Overlay"` rows when `Water_Generated`
+/// is on; falls back to `OVERLAYS` otherwise.
 pub fn Overlay_Route(Overlay:&str) -> Option<Struct> {
-	OVERLAYS
+	#[cfg(feature = "Water_Generated")]
+	let Name = crate::Generated::Index::Route::ROUTES
+		.iter()
+		.filter(|Row| Row.Kind == "Overlay")
+		.find(|Row| Row.ID.strip_prefix("Overlay/") == Some(Overlay))
+		.and_then(|Row| {
+			if Row.Route == "Unchanged" {
+				None
+			} else {
+				Some(Row.Route)
+			}
+		})?;
+
+	#[cfg(not(feature = "Water_Generated"))]
+	let Name = OVERLAYS
 		.iter()
 		.find(|Row| Row.0 == Overlay)
-		.and_then(|Row| Row.1)
-		.and_then(Preset)
+		.and_then(|Row| Row.1)?;
+
+	Preset(Name)
 }
 
 /// Default route when no `LandRoute`/`LandProfile` is set: the preset the
@@ -624,7 +706,7 @@ pub fn From_Pairs(Values:&[(&str, &str)]) -> Result<Struct, String> {
 	if let Some(Text) = Lookup("LandTransport") {
 		Route.Transport = Transport::From_Str(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandTransport={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, ElectronIPC, None)",
+				"Invalid_Route: LandTransport={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, VineGRPC, ElectronIPC, None)",
 
 				Text
 			)
@@ -671,6 +753,18 @@ pub fn From_Env() -> Result<Struct, String> {
 		Owned.iter().map(|(Key, Value)| (*Key, Value.as_str())).collect();
 
 	From_Pairs(&Pairs)
+}
+
+/// Whether `Value` is a Tauri-framed renderer transport (`TauriIPC`,
+/// `TauriChannel`, `TauriEvents` or `VineGRPC`).
+fn Tauri_Transport(Value:Transport::Enum) -> bool {
+	matches!(
+		Value,
+		Transport::Enum::TauriIPC
+			| Transport::Enum::TauriChannel
+			| Transport::Enum::TauriEvents
+			| Transport::Enum::VineGRPC
+	)
 }
 
 /// Checks the Route-Matrix invariants; an invalid combination names the field.
@@ -829,14 +923,10 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		}
 
 		if Route.Shell == Shell::Enum::Tauri
-			&& !matches!(
-				Route.Transport,
-				Transport::Enum::TauriIPC
-					| Transport::Enum::TauriChannel
-					| Transport::Enum::TauriEvents
-			) {
+			&& !Tauri_Transport(Route.Transport)
+		{
 			return Err(format!(
-				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel or TauriEvents",
+				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents or VineGRPC",
 				Transport_Text
 			));
 		}
@@ -913,12 +1003,7 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if matches!(
-		Route.Transport,
-		Transport::Enum::TauriIPC
-			| Transport::Enum::TauriChannel
-			| Transport::Enum::TauriEvents
-	) && Route.Shell != Shell::Enum::Tauri
+	if Tauri_Transport(Route.Transport) && Route.Shell != Shell::Enum::Tauri
 	{
 		return Err(format!(
 			"Invalid_Route: Transport={}: requires Shell=Tauri (got Shell={})",

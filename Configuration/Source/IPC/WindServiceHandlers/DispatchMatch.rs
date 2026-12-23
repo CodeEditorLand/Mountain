@@ -3984,12 +3984,13 @@ pub async fn mountain_ipc_invoke(
 				}]))
 			},
 
-			// Tree-view child lookup from the renderer side. Mirrors the
-			// Cocoon->Mountain `GetTreeChildren` gRPC path (see
-			// `RPC/CocoonService/TreeView.rs::GetTreeChildren`) but is
-			// invoked by the Wind/Sky tree-view bridge so the UI can
-			// request children directly without waiting for Cocoon to
-			// ask first. Delegated to atomic handler.
+			// Tree-view child lookup from the renderer side. Sends the
+			// vanilla `ExtHostTreeViews.$getChildren` request to Cocoon;
+			// the legacy typed gRPC `GetTreeChildren` handler was removed
+			// (no RPC in `Vine.proto` reaches it). Invoked by the Wind/Sky
+			// tree-view bridge so the UI can request children directly
+			// without waiting for Cocoon to ask first. Delegated to atomic
+			// handler.
 			Store::Vocabulary::IPC::Tree_Get_Children => {
 				TreeGetChildren(
 					ApplicationHandle.clone(),

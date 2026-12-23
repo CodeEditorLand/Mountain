@@ -4871,7 +4871,7 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				};
 
-				let Uri = match crate::Environment::Utility::URIParsing::Fn(
+				let Uri = match crate::VSCode::base::common::uri::URI::from::Fn(
 					&UriValue,
 				) {
 					Ok(Uri) => Uri,

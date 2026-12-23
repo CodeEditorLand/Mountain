@@ -80,6 +80,14 @@ fn RequireNonEmptyPath(method:&str, path:&str) -> Result<(), String> {
 	}
 }
 
+/// Converts a wire path (bare path, `file:` URI or provider-scheme URI) to the
+/// path form the `Reader`/`Writer` trait impls take; non-`file` schemes stay
+/// verbatim so the provider bridge can forward them.
+#[inline]
+fn LocalPathOf(Text:&str) -> std::path::PathBuf {
+	std::path::PathBuf::from(StripFileURI(Text))
+}
+
 /// Builds the filesystem effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -116,7 +124,7 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
-				let path = std::path::PathBuf::from(StripFileURI(path_str));
+				let path = LocalPathOf(path_str);
 
 				M!(fs_reader
 					.ReadFile(&path)
@@ -132,7 +140,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				RequireNonEmptyPath("FileSystem.WriteFile", path_str)?;
 
-				let path = std::path::PathBuf::from(StripFileURI(path_str));
+				let path = LocalPathOf(path_str);
 
 				let content = Parameters.get(1).cloned();
 
@@ -180,7 +188,7 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
-				let path = std::path::PathBuf::from(StripFileURI(path_str));
+				let path = LocalPathOf(path_str);
 
 				M!(fs_reader
 					.ReadDirectory(&path)
@@ -201,7 +209,7 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
-				let path = std::path::PathBuf::from(StripFileURI(path_str));
+				let path = LocalPathOf(path_str);
 
 				M!(fs_reader
 					.StatFile(&path)
@@ -218,7 +226,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path_str = StrAt(&Parameters, 0);
 
-				let path = std::path::PathBuf::from(StripFileURI(path_str));
+				let path = LocalPathOf(path_str);
 
 				M!(fs_writer
 					.CreateDirectory(&path, true)
@@ -235,7 +243,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path_str = StrAt(&Parameters, 0);
 
-				let path = std::path::PathBuf::from(StripFileURI(path_str));
+				let path = LocalPathOf(path_str);
 
 				let recursive = BoolAt(&Parameters, 1);
 
@@ -258,9 +266,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				M!(fs_writer
 					.Rename(
-						&std::path::PathBuf::from(StripFileURI(source)),
+						&LocalPathOf(source),
 
-						&std::path::PathBuf::from(StripFileURI(Target)),
+						&LocalPathOf(Target),
 
 						true,
 					)
@@ -281,9 +289,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				M!(fs_writer
 					.Copy(
-						&std::path::PathBuf::from(StripFileURI(source)),
+						&LocalPathOf(source),
 
-						&std::path::PathBuf::from(StripFileURI(Target)),
+						&LocalPathOf(Target),
 
 						true,
 					)

@@ -280,13 +280,20 @@ writes into `Configuration/Generated/Rest/`.
     `Components` reply and opens tunnels on demand; SCM
     `UpdateSourceControl`/`RegisterInputBox` refuse unknown handles with
     `InvalidArgument`; and `NativeHost::HostMisc` runs Linux `notify-send` for
-    `nativeHost:showToast`. The legacy typed gRPC `CocoonService` handler
-    families under `Configuration/Source/RPC/CocoonService/` are marked legacy
-    in their contract headers (only the four generic RPCs in `Vine.proto` are
-    live; `Initialization::CancelOperation` and `Terminal::ResizeTerminal` are
-    the only typed handlers with a live caller), `TasksProvider` does not claim
-    a typed `sky://task/execute` emitter, and `SkyChannels.ts` `EmittedFrom`
-    still lists the legacy files because its provenance is a syntactic scan.
+    `nativeHost:showToast`. The unreachable typed gRPC `CocoonService` handlers
+    under `Configuration/Source/RPC/CocoonService/` were removed (86 files) and
+    the dead `Commands/CommandService`, `Configuration/ConfigurationService`
+    and `Types` (`Types.rs`, `Request`, `Response`) scaffolds were pruned
+    (five files); only the four generic
+    RPCs in `Vine.proto` are live, and `Initialization::CancelOperation` and
+    `Terminal::ResizeTerminal` are the only typed handlers with a live caller.
+    The 46 legacy candidate files still present are retained only because
+    checked-in tests or generated tables name them (`SkyChannels.ts`
+    `EmittedFrom`, `ReverseRoutes.ts`, the Track `Stat` derivation,
+    `EditorBridge.test.ts` and VSCodeAPI `EVIDENCE`); `TasksProvider` does not
+    claim a typed `sky://task/execute` emitter, and `SkyChannels.ts`
+    `EmittedFrom` still lists the retained legacy files because its provenance
+    is a syntactic scan.
     Host-stub edits in Mountain (`MainThreadLanguageModels` AI settings-search
     cancellation, `MainThreadNotebooks` execution projection,
     `LanguageModelProvider` limit, `Command/Bootstrap` dead registration, legacy
@@ -353,18 +360,21 @@ writes into `Configuration/Generated/Rest/`.
     '<method>' not found"). Handler atoms read parameters through
     `GenericRequest/Parameters.rs`, which accepts both the object shape and the
     MainThread positional-array shape (`Cocoon`'s `RelayParameters` normalizes
-    the common methods to objects). The typed handler families under
-    `Configuration/Source/RPC/CocoonService/` (`Auth`, `Command`, `Debug`,
-    `Extension`, `FileSystem`, `Output`, `Provider`, `Save`, `SCM`, `Secret`,
-    `Task`, `Terminal`, `TreeView`, `Window`, `Workspace`, and
-    `Initialization`'s `InitExtensionHost`/ `InitialHandshake`) are legacy
-    reference only: no RPC in `Vine.proto` reaches them.
-    `Initialization::CancelOperation` serves the live `cancel_operation` RPC and
+    the common methods to objects). The unreachable typed handler families
+    under `Configuration/Source/RPC/CocoonService/` (`Command`, `Extension`,
+    `Provider`, `Save`, `Secret`, most of `Auth`, `FileSystem`, `SCM`, `Task`,
+    `Terminal`, `TreeView`, `Window`, `Workspace`, and
+    `Initialization`'s `InitExtensionHost`/`InitialHandshake`) were removed:
+    no RPC in `Vine.proto` reached them. The remaining legacy modules (`Auth`,
+    `Debug`, `FileSystem`, `Output`, `SCM`, `Task`, `Terminal`, `TreeView`,
+    `Window`, `Workspace`) are reference only and retained because checked-in
+    tests or generated tables still name their files; `Initialization` keeps
+    only `CancelOperation`, which serves the live `cancel_operation` RPC, and
     `Terminal::ResizeTerminal` serves the `terminal.resize` notification through
-    `GenericNotification::TerminalResize`; every other typed handler is dead.
-    `SkyChannels.ts` `EmittedFrom` still lists the legacy files because its
-    provenance is a syntactic scan, so `sky://task/execute` and
-    `sky://task/terminate` have no live emitter. `cocoon:notify` /
+    `GenericNotification::TerminalResize`. `SkyChannels.ts` `EmittedFrom` still
+    lists the retained legacy files because its provenance is a syntactic scan,
+    so `sky://task/execute` and `sky://task/terminate` have no live emitter.
+    `cocoon:notify` /
     `cocoon:request` (`IPC/WindServiceHandlers/Cocoon/{Notify,Request}.rs`)
     forward Sky/Wind calls to `cocoon-main` (one-way notify, or a request with a
     5 s connect wait and 30 s reply timeout); both are wired in `DispatchMatch`.
@@ -385,10 +395,10 @@ writes into `Configuration/Generated/Rest/`.
     `Element/Water/Target/receipts/Mountain.json` with `status: verified` when
     run. The generated `Surfaces.rs` has 402 rows (28 `Native` / 374
     `Passthrough`, all `State: ProductTile`, 0 candidate rows); the authored
-    override table has 195 rows (108 `Discard` / 48 `Passthrough` / 39 `Relay`)
+    override table has 195 rows (108 `Discard` / 45 `Native` / 42 `Relay`)
     and wins over the generated rows. All 195 generated `VSCodeAPI`
-    `Passthrough` rows are covered by the override table (108 `Discard` / 48
-    `Passthrough` / 39 `Relay`). `Tile.rs` has 50 manual tiles (including
+    `Passthrough` rows are covered by the override table (108 `Discard` / 45
+    `Native` / 42 `Relay`). `Tile.rs` has 50 manual tiles (including
     `commands/getCommands`, `window/showWarningMessage`,
     `window/showErrorMessage`, `workspace/applyEdit` and `workspace/saveAll`).
     Generated `RPC.rs` matches `Vine`'s generated `RPC.rs`. **Fidelity:** Water
@@ -589,7 +599,7 @@ graph LR
 | ExtensionManagement | `Configuration/Source/ExtensionManagement/`           | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                                                                                                                                                            |
 | FileSystem          | `Configuration/Source/FileSystem.rs`                  | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                                                                                                                                                |
 | IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (362 source files; `HandlerRegistry.json` registers 287 handlers), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`.                                                                                 |
-| VSCode              | `Configuration/Source/VSCode/`                        | VS Code module/symbol surfaces: `base/common/uri/URI/{parse,file,revive,toJSON}`, `base/common/marshallingIDs/MarshalledID/URI`, `editor/common/core/text/positionToOffsetImpl/PositionOffsetTransformer/getOffset` and `platform/contextkey/common/contextkey/ContextKeyExpr/deserialize`.                                       |
+| VSCode              | `Configuration/Source/VSCode/`                        | VS Code module/symbol surfaces: `base/common/uri/URI/{parse,file,revive,toJSON,percentDecode,from}`, `base/common/marshallingIDs/MarshalledID/URI`, `editor/common/core/text/positionToOffsetImpl/PositionOffsetTransformer/getOffset`, `platform/contextkey/common/contextkey/ContextKeyExpr/deserialize`, `workbench/api/common/extHostTypeConverters/GlobPattern/to` and `workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl/LanguageDetectionService/getLanguageId`.                                       |
 | ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement` (spawns the sidecar and writes `CocoonInitData.json` for `LAND_INIT_DATA_FILE`), `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                                                                                                                             |
 | RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`; under `Water_Generated` also `Dispatch`, `Gate` and `Family`.                                                                                                        |
 | RunTime             | `Configuration/Source/RunTime/`                       | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                                                                                                                                                 |
@@ -633,10 +643,12 @@ Element/Mountain/
 │   │   ├── IPC/                    # TauriIPCServer, WindServiceHandlers, SkyEmit,
 │   │   │                           #   ConfigurationBridge, AdvancedFeatures, Common
 │   │   ├── VSCode.rs               # VS Code module/symbol surface tree
-│   │   ├── VSCode/                 # base/common/uri/URI/{parse,file,revive,toJSON},
+│   │   ├── VSCode/                 # base/common/uri/URI/{parse,file,revive,toJSON,percentDecode,from},
 │   │   │                           #   base/common/marshallingIDs/MarshalledID/URI,
 │   │   │                           #   editor/common/core/text/positionToOffsetImpl/PositionOffsetTransformer/getOffset,
-│   │   │                           #   platform/contextkey/common/contextkey/ContextKeyExpr/deserialize
+│   │   │                           #   platform/contextkey/common/contextkey/ContextKeyExpr/deserialize,
+│   │   │                           #   workbench/api/common/extHostTypeConverters/GlobPattern/to,
+│   │   │                           #   workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl/LanguageDetectionService/getLanguageId
 │   │   ├── ProcessManagement/      # CocoonManagement, NodeResolver
 │   │   ├── RPC/                    # CocoonService, Commands, Telemetry, Workspace...
 │   │   ├── RunTime/                # ApplicationRunTime, Execute, Shutdown
@@ -873,9 +885,18 @@ Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
 (`Server`, `Static`, `Bundled`, `Sky`, `Embedded`, `RemoteWeb`, `Desktop`,
 `None`), `ExtensionHost` (`ServerNode`, `CocoonNode`, `CocoonInProcess`,
 `GroveWASM`, `WebWorker`, `None`), `Transport` (`ServerWS`, `TauriIPC`,
-`TauriChannel`, `TauriEvents`, `WebSocketDirect`, `ElectronIPC`, `None`) and
-`Compile` (`Server`, `Static`, `IPC`, `ExtensionHost`, `ExtensionHostWorker`,
-`Desktop`).
+`TauriChannel`, `TauriEvents`, `WebSocketDirect`, `VineGRPC`, `ElectronIPC`,
+`None`) and `Compile` (`Server`, `Static`, `IPC`, `ExtensionHost`,
+`ExtensionHostWorker`, `Desktop`).
+
+`Profile_Route` and `Overlay_Route` read Water's generated
+`Configuration/Generated/Water/Route.rs` rows (`Kind: "Profile"` and
+`Kind: "Overlay"`) when `Water_Generated` is on; the literal `PROFILES` and
+`OVERLAYS` tuple tables stay as the Maintain-parsed record and the
+`--no-default-features` fallback, pinned equal to the generated rows by
+`Test/RouteGenerated.rs`. `PRESETS` (18) stays authored because the generated
+table names only `R1`/`R2`/`R3`/`R42` and omits `Embedded`/`RemoteWeb` from its
+combination grid.
 
 | Env key                                                                           | Meaning                                                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -898,6 +919,13 @@ Route branches in the boot path:
   `Embedded`.
 - `Transport=TauriChannel` (R5): Cocoon runs with the vanilla
   `IMainProcessService`/`ChannelClient` framing over Tauri IPC.
+- `Transport=VineGRPC` (gRPC): accepted only with `Shell=Tauri` and
+  `Workbench` `Static`/`Bundled`/`Sky`/`Embedded`; the generated matrix rows are
+  `Combination/Tauri/<Workbench>/<ExtensionHost>/VineGRPC` for `CocoonNode`,
+  `GroveWASM`, `WebWorker` and `None`. `Server`/`RemoteWeb` keep `ServerWS`,
+  `Desktop` keeps `ElectronIPC`, `None` keeps `WebSocketDirect`/`None`, and
+  Browser/Node routes keep `WebSocketDirect`/`None` (a browser gRPC-web value is
+  a follow-up; the adapter/proto are not implemented here).
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip

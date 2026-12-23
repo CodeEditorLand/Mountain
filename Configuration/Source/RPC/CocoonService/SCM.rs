@@ -6,9 +6,11 @@
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
-//!   so no live path calls this module. Retained as legacy reference until
-//!   removal; any `sky://` emit in it remains listed in `SkyChannels.ts`
-//!   `EmittedFrom` because that provenance is a syntactic scan.
+//!   so no live path calls this module. `RegisterSCMProvider` and
+//!   `UpdateSCMGroup` are retained because the generated `SkyChannels.ts`
+//!   `EmittedFrom` lists them (Maintain's `SkyChannels_Coverage` asserts every
+//!   listed path exists); `GitExec` was removed with the other unreachable
+//!   typed handlers.
 //!
 //! ## Contract
 //!
@@ -16,14 +18,11 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `GitExec`, `RegisterSCMProvider`
-//!   and `UpdateSCMGroup` own the SCM operations.
+//! - Nothing at this level: declaration file; `RegisterSCMProvider` and
+//!   `UpdateSCMGroup` own the SCM operations.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-/// GitExec handler: executes a git command on behalf of an extension.
-pub mod GitExec;
-
 /// RegisterSCMProvider handler: registers an SCM provider.
 pub mod RegisterSCMProvider;
 

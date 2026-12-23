@@ -67,7 +67,7 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-use super::{MountainEnvironment::MountainEnvironment, Utility};
+use super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO,
 	IPC::SkyEmit::LogSkyEmit,
@@ -229,7 +229,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			// bad entries instead of throwing: skip the offender, log
 			// once, keep going so the rest of the batch reaches the
 			// renderer.
-			let URIKey = match Utility::URIParsing::Fn(&URIComponentsValue) {
+			let URIKey = match crate::VSCode::base::common::uri::URI::from::Fn(
+				&URIComponentsValue,
+			) {
 				Ok(URL) => URL.to_string(),
 
 				Err(Error) => {
@@ -470,7 +472,10 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let FilterURIKey = URIInput
 			.as_ref()
-			.map(|V| Utility::URIParsing::Fn(V).map(|U| U.to_string()))
+			.map(|V| {
+				crate::VSCode::base::common::uri::URI::from::Fn(V)
+					.map(|U| U.to_string())
+			})
 			.transpose()?;
 
 		let Snapshot:Vec<

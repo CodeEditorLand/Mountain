@@ -36,86 +36,105 @@
 			"Struct": "WorkSpaceFolderPayload",
 			"Common": "Workspace::DTO::WorkspaceFolder",
 			"Mode": "Adapt"
-		}
-	],
-	"Pending": [
+		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
 			"Struct": "TextSearchOptions",
-			"Family": "Workspace",
-			"Missing": "Common Workspace::DTO::TextSearchOptions lacks the search-provider invocation shape.",
-			"Owner": "Common::Workspace"
+			"Common": "Workspace::DTO::TextSearchRequestOptions",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
 			"Struct": "ColumnRange",
-			"Family": "Workspace",
-			"Missing": "Common Workspace::DTO lacks ColumnRange.",
-			"Owner": "Common::Workspace"
+			"Common": "Workspace::DTO::ColumnRange",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
 			"Struct": "CaptureGroup",
-			"Family": "Workspace",
-			"Missing": "Common Workspace::DTO lacks CaptureGroup.",
-			"Owner": "Common::Workspace"
+			"Common": "Workspace::DTO::CaptureGroup",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
 			"Struct": "TextMatch",
-			"Family": "Workspace",
-			"Missing": "Common Workspace::DTO lacks TextMatch.",
-			"Owner": "Common::Workspace"
+			"Common": "Workspace::DTO::TextMatch",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
 			"Struct": "FileMatch",
-			"Family": "Workspace",
-			"Missing": "Common Workspace::DTO lacks FileMatch.",
-			"Owner": "Common::Workspace"
+			"Common": "Workspace::DTO::FileMatch",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/RPC/Workspace/WorkspaceFolder.rs",
 			"Struct": "Struct",
-			"Family": "Workspace",
-			"Missing": "Common Workspace::DTO lacks the provider-side WorkspaceFolder wire shape.",
-			"Owner": "Common::Workspace"
+			"Common": "Workspace::DTO::WorkspaceFolderRef",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/WindowStateDTO.rs",
 			"Struct": "WindowStateDTO",
-			"Family": "Window",
-			"Missing": "Common Window::DTO::WindowState lacks IsFullScreen and ZoomLevel.",
-			"Owner": "Common::Window"
+			"Common": "Window::DTO::WindowStateSnapshot",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/MarkerDataDTO.rs",
 			"Struct": "MarkerDataDTO",
-			"Family": "Diagnostic",
-			"Missing": "Common Diagnostic::DTO lacks MarkerData.",
-			"Owner": "Common::Diagnostic"
+			"Common": "Diagnostic::DTO::MarkerData",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/RPCModelContentChangeDTO.rs",
 			"Struct": "RPCModelContentChangeDTO",
-			"Family": "Document",
-			"Missing": "Common Document has no DTO module for RPCModelContentChangeDTO (Text vs NewText).",
-			"Owner": "Common::Document"
+			"Common": "Document::DTO::ModelContentChange",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/RPC/Workspace/TextDocumentInfo.rs",
 			"Struct": "Struct",
-			"Family": "Document",
-			"Missing": "Common Document has no DTO module for TextDocumentInfo.",
-			"Owner": "Common::Document"
+			"Common": "Document::DTO::TextDocumentInfo",
+			"Mode": "Alias"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Debug.rs",
 			"Struct": "BreakpointEntry",
-			"Family": "Debug",
-			"Missing": "Common Debug::DTO lacks a flat BreakpointEntry.",
-			"Owner": "Common::Debug"
+			"Common": "Debug::DTO::BreakpointEntry",
+			"Mode": "Alias"
 		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/Environment/TestProvider/TestResult.rs",
+			"Struct": "Struct",
+			"Common": "Testing::DTO::TestResult",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/RPC/Configuration/ConfigurationUpdate.rs",
+			"Struct": "Struct",
+			"Common": "Configuration::DTO::Update::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/RPC/Configuration/ConfigurationScope.rs",
+			"Struct": "Enum",
+			"Common": "Configuration::DTO::ProviderScope::Enum",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/SeverityLevel.rs",
+			"Struct": "Enum",
+			"Common": "IPC::DTO::HealthStatus::SeverityLevel::Enum",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/IPC/Common/MessageType/MessagePriority.rs",
+			"Struct": "Enum",
+			"Common": "IPC::DTO::MessageType::MessagePriority::Enum",
+			"Mode": "Alias"
+		}
+	],
+	"Pending": [
 		{
 			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Keybindings.rs",
 			"Struct": "KeybindingEntry",
@@ -129,27 +148,6 @@
 			"Family": "Keybinding",
 			"Missing": "Common Keybinding has no DTO module for KeybindingRule.",
 			"Owner": "Common::Keybinding"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/TestProvider/TestResult.rs",
-			"Struct": "Struct",
-			"Family": "Testing",
-			"Missing": "Common Testing::DTO lacks TestResult.",
-			"Owner": "Common::Testing"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Configuration/ConfigurationUpdate.rs",
-			"Struct": "Struct",
-			"Family": "Configuration",
-			"Missing": "Common Configuration::DTO lacks Update.",
-			"Owner": "Common::Configuration"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Configuration/ConfigurationScope.rs",
-			"Struct": "Enum",
-			"Family": "Configuration",
-			"Missing": "Common Configuration::DTO::Scope does not match the provider ConfigurationScope enum.",
-			"Owner": "Common::Configuration"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/RPC/Telemetry/TraceSpan.rs",
@@ -520,20 +518,6 @@
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks IPCResponse.",
-			"Owner": "Common::IPC"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/SeverityLevel.rs",
-			"Struct": "Enum",
-			"Family": "IPC",
-			"Missing": "Common IPC::DTO lacks HealthStatus::SeverityLevel.",
-			"Owner": "Common::IPC"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/Common/MessageType/MessagePriority.rs",
-			"Struct": "Enum",
-			"Family": "IPC",
-			"Missing": "Common IPC::DTO lacks MessagePriority.",
 			"Owner": "Common::IPC"
 		},
 		{

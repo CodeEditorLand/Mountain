@@ -14,8 +14,24 @@
 //!   `Kind: "Overlay"` row exists in `Route::OVERLAYS`; `Route: "Unchanged"`
 //!   rows imply `None` (tier-only), mapped rows imply the same preset and
 //!   dimensions.
+//! - `Derived_Profile_Table_Equals_Generated_Route_Rows`: the profile ->
+//!   preset table derived from the generated `Kind: "Profile"` rows equals
+//!   `Route::PROFILES` exactly (37 rows).
+//! - `Derived_Overlay_Table_Equals_Generated_Route_Rows`: the overlay ->
+//!   implied preset table derived from the generated `Kind: "Overlay"` rows
+//!   equals `Route::OVERLAYS` exactly (13 rows).
+//! - `Preset_Dimensions_Match_Generated_Route_Rows_Or_Finer_Workbench`: every
+//!   preset's dimensions match a generated `ROUTES` row; the 15 presets whose
+//!   workbench is a core value match a `Kind: "Combination"` row, while the 3
+//!   finer-workbench presets (`Embedded`, `Minimal`, `Remote`) stay outside
+//!   the Combination grid and match generated `Profile` rows.
+//! - `Route_Table_Pins_Are_18_37_13`: the public route-table pins stay `18`
+//!   presets, `37` profiles and `13` overlays.
 //! - `Generated_Valid_Combinations_Pass_Mountain_Validate`: every Water-emitted
 //!   valid combination row is accepted by `Route::Validate`.
+//! - `Generated_VineGRPC_Combinations_Are_Present`: the generated table carries
+//!   the `12` Tauri `VineGRPC` combinations (`Static`/`Bundled`/`Sky` x four
+//!   extension hosts), and no `VineGRPC` row uses another shell or workbench.
 //! - `Generated_Invariants_Name_A_Field`: every Water-emitted invariant starts
 //!   with `Invalid_Route: ` and names one of the five dimension fields; the
 //!   table counts stay consistent (`ROUTES.len() == COUNT`).
@@ -30,6 +46,10 @@
 //!   gate asserts the compile flavour still contains `ExtensionHostWorker`.
 //! - Requires `Water_Generated` (default features); with
 //!   `--no-default-features` this target compiles to an empty test binary.
+//! - `PRESETS` stays Mountain-authored: the generated table emits named rows
+//!   only for `R1`/`R2`/`R3`/`R42` and its Combination grid omits `Embedded`
+//!   and `RemoteWeb`; this gate still pins each generated route/profile/overlay
+//!   dimension against the Mountain tables.
 //! - Does not re-run Water's invariant generator; it checks the emitted
 //!   invariants and rows.
 
@@ -241,6 +261,155 @@ fn Generated_Overlay_Rows_Match_Mountain_OVERLAYS() {
 	}
 }
 
+/// Derives the profile -> preset table from the generated `Kind: "Profile"`
+/// rows (the same source `Route::Profile_Route` consumes).
+fn Derived_Profiles() -> Vec<(&'static str, &'static str)> {
+	ROUTES
+		.iter()
+		.filter(|Row| Row.Kind == "Profile")
+		.map(|Row| {
+			(Row.ID.strip_prefix("Profile/").unwrap_or(Row.ID), Row.Route)
+		})
+		.collect()
+}
+
+/// Derives the overlay -> implied preset table from the generated
+/// `Kind: "Overlay"` rows (the same source `Route::Overlay_Route` consumes).
+fn Derived_Overlays() -> Vec<(&'static str, Option<&'static str>)> {
+	ROUTES
+		.iter()
+		.filter(|Row| Row.Kind == "Overlay")
+		.map(|Row| {
+			(
+				Row.ID.strip_prefix("Overlay/").unwrap_or(Row.ID),
+				if Row.Route == "Unchanged" {
+					None
+				} else {
+					Some(Row.Route)
+				},
+			)
+		})
+		.collect()
+}
+
+#[test]
+fn Derived_Profile_Table_Equals_Generated_Route_Rows() {
+	let mut Derived = Derived_Profiles();
+
+	let mut Declared = Route::PROFILES.to_vec();
+
+	assert_eq!(Derived.len(), 37, "37 generated profile rows");
+
+	Derived.sort();
+
+	Declared.sort();
+
+	assert_eq!(
+		Derived,
+		Declared,
+		"Route::PROFILES must equal the generated Kind: \"Profile\" rows"
+	);
+}
+
+#[test]
+fn Derived_Overlay_Table_Equals_Generated_Route_Rows() {
+	let mut Derived = Derived_Overlays();
+
+	let mut Declared = Route::OVERLAYS.to_vec();
+
+	assert_eq!(Derived.len(), 13, "13 generated overlay rows");
+
+	Derived.sort();
+
+	Declared.sort();
+
+	assert_eq!(
+		Derived,
+		Declared,
+		"Route::OVERLAYS must equal the generated Kind: \"Overlay\" rows"
+	);
+}
+
+#[test]
+fn Preset_Dimensions_Match_Generated_Route_Rows_Or_Finer_Workbench() {
+	let mut Matched = 0usize;
+
+	let mut Finer = 0usize;
+
+	for Preset_Row in Route::PRESETS {
+		let Mountain = Preset(Preset_Row.0).expect("preset exists");
+
+		let Present = ROUTES.iter().any(|Row| {
+			Row.Shell == Shell::As_Str(Mountain.Shell)
+				&& Row.Workbench == Workbench::As_Str(Mountain.Workbench)
+				&& Row.ExtensionHost
+					== ExtensionHost::As_Str(Mountain.ExtensionHost)
+				&& Row.Transport == Transport::As_Str(Mountain.Transport)
+				&& Row.Compile == Mountain.Compile.join(",")
+		});
+
+		assert!(
+			Present,
+			"preset {} ({:?}/{:?}/{:?}/{:?}/{:?}) must match a generated ROUTES row",
+			Preset_Row.0,
+			Mountain.Shell,
+			Mountain.Workbench,
+			Mountain.ExtensionHost,
+			Mountain.Transport,
+			Mountain.Compile
+		);
+
+		let Combination = ROUTES
+			.iter()
+			.filter(|Row| Row.Kind == "Combination")
+			.any(|Row| {
+				Row.Shell == Shell::As_Str(Mountain.Shell)
+					&& Row.Workbench == Workbench::As_Str(Mountain.Workbench)
+					&& Row.ExtensionHost
+						== ExtensionHost::As_Str(Mountain.ExtensionHost)
+					&& Row.Transport == Transport::As_Str(Mountain.Transport)
+					&& Row.Compile == Mountain.Compile.join(",")
+			});
+
+		if matches!(
+			Mountain.Workbench,
+			Workbench::Enum::Embedded | Workbench::Enum::RemoteWeb
+		) {
+			// Water's Combination grid covers the core Workbench values only;
+			// Embedded and RemoteWeb appear in generated Profile rows instead.
+			Finer += 1;
+
+			continue;
+		}
+
+		assert!(
+			Combination,
+			"preset {} ({:?}/{:?}/{:?}/{:?}/{:?}) must match a generated Combination row",
+			Preset_Row.0,
+			Mountain.Shell,
+			Mountain.Workbench,
+			Mountain.ExtensionHost,
+			Mountain.Transport,
+			Mountain.Compile
+		);
+
+		Matched += 1;
+	}
+
+	assert_eq!(Finer, 3, "Embedded/Minimal/Remote are the finer-workbench presets");
+
+	assert_eq!(Matched, 15, "15 presets match generated ROUTES rows");
+}
+
+#[test]
+fn Route_Table_Pins_Are_18_37_13() {
+	assert_eq!(Route::PRESETS.len(), 18, "18 presets");
+
+	assert_eq!(Route::PROFILES.len(), 37, "37 profiles");
+
+	assert_eq!(Route::OVERLAYS.len(), 13, "13 overlays");
+}
+
 #[test]
 fn Generated_Valid_Combinations_Pass_Mountain_Validate() {
 	let mut Seen = 0usize;
@@ -304,4 +473,40 @@ fn Generated_Invariants_Name_A_Field() {
 	}
 
 	assert_eq!(ROUTES.len(), COUNT, "ROUTES.len() must equal generated COUNT");
+}
+
+#[test]
+fn Generated_VineGRPC_Combinations_Are_Present() {
+	let mut Seen = 0usize;
+
+	for Row in ROUTES
+		.iter()
+		.filter(|Row| Row.Kind == "Combination" && Row.Transport == "VineGRPC")
+	{
+		Seen += 1;
+
+		assert_eq!(Row.Shell, "Tauri", "VineGRPC combination {} shell", Row.ID);
+
+		assert!(
+			matches!(Row.Workbench, "Static" | "Bundled" | "Sky"),
+			"VineGRPC combination {} workbench {}",
+			Row.ID,
+			Row.Workbench
+		);
+
+		assert!(
+			matches!(
+				Row.ExtensionHost,
+				"CocoonNode" | "GroveWASM" | "WebWorker" | "None"
+			),
+			"VineGRPC combination {} extension host {}",
+			Row.ID,
+			Row.ExtensionHost
+		);
+	}
+
+	assert_eq!(
+		Seen, 12,
+		"generated table must carry the 12 Tauri VineGRPC combinations"
+	);
 }
