@@ -2498,14 +2498,16 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				let LocationPath =
-					crate::IPC::URIComponents::FromFilePath::ToPath(Location);
+					crate::VSCode::base::common::uri::URI::file::ToPath(
+						Location,
+					);
 
 				let BundlePath = LocationPath
 					.join("l10n")
 					.join(format!("bundle.l10n.{}.json", Language));
 
 				if BundlePath.exists() {
-					Ok(json!(crate::IPC::URIComponents::FromFilePath::URL(
+					Ok(json!(crate::VSCode::base::common::uri::URI::file::URL(
 						&BundlePath
 					)))
 				} else {
@@ -2522,8 +2524,9 @@ pub fn CreateEffect<R:Runtime>(
 					return Ok(json!("{}"));
 				}
 
-				let Path =
-					crate::IPC::URIComponents::FromFilePath::ToPath(&BundleURI);
+				let Path = crate::VSCode::base::common::uri::URI::file::ToPath(
+					&BundleURI,
+				);
 
 				match std::fs::read_to_string(&Path) {
 					Ok(Contents) => Ok(json!(Contents)),
@@ -5331,7 +5334,9 @@ pub fn CreateEffect<R:Runtime>(
 				let Location = if LocationText.is_empty() {
 					Value::Null
 				} else {
-					crate::IPC::URIComponents::FromURL::Fn(&LocationText)
+					crate::VSCode::base::common::uri::URI::parse::Fn(
+						&LocationText,
+					)
 				};
 
 				let mut Description = serde_json::Map::new();

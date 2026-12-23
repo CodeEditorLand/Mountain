@@ -2381,7 +2381,7 @@ pub async fn mountain_ipc_invoke(
 			// `env:asExternalUri` / `env:resolveExternalUri` - VS Code resolves
 			// extension-provided URIs through these before opening them
 			// externally or embedding them in webviews. VS Code's
-			// `URI.revive()` destructures URIComponents: { scheme, authority,
+			// `URI.revive()` destructures the URI payload: { scheme, authority,
 			// path, query, fragment }. Resolve through the shared tunnel/remote
 			// resolver so this path agrees with `Window.AsExternalUri` and the
 			// generic-request `asExternalUri` provider, and return the shared

@@ -70,7 +70,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		};
 	}
 
-	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
+	let Path = crate::VSCode::base::common::uri::URI::file::ToPath(&Raw);
 
 	match match Path.is_dir() {
 		true => tokio::fs::remove_dir_all(&Path).await,

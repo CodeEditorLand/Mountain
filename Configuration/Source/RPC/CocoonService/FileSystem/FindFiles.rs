@@ -138,7 +138,7 @@ pub async fn Fn(
 						match Matches.lock() {
 							Ok(mut Guard) => {
 								Guard.push(
-									crate::IPC::URIComponents::FromFilePath::URL(
+									crate::VSCode::base::common::uri::URI::file::URL(
 										Entry.path(),
 									),
 								)

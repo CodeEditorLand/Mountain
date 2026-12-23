@@ -1,14 +1,15 @@
-//! # LibraryMountain::IPC::URIComponents::FromFilePath: `file://` URI from a path
+//! # LibraryMountain::VSCode::base::common::uri::URI::file: `file://` URI from a
+//! path
 //!
 //! ## Contract
 //!
-//! - `Fn(Path:S) -> Value` (where `S: AsRef<str>`): builds the `URIComponents`
+//! - `Fn(Path:S) -> Value` (where `S: AsRef<str>`): builds the URI payload
 //!   object `{scheme: "file", authority, path, query: "", fragment: ""}` and
-//!   stamps `$mid: 1` through `StampMidURI`.
+//!   stamps `$mid: 1` through `toJSON`.
 //! - `MUST` put `path` in URI form without percent-encoding: a Windows drive
 //!   path becomes `/C:/...` with forward slashes, and a UNC path carries its
-//!   host in `authority` (VS Code's `URIComponents.path` is decoded; its
-//!   `uriToFsPath` only recognises the `/C:/...` drive form).
+//!   host in `authority` (VS Code's URI `path` is decoded; its `uriToFsPath`
+//!   only recognises the `/C:/...` drive form).
 //! - `URL(Path: &Path) -> String`: renders a filesystem path as a canonical
 //!   `file://` URL string through `url::Url::from_file_path`, so a Windows
 //!   drive path becomes `file:///C:/...` rather than the unparseable
@@ -20,6 +21,7 @@
 //!   through verbatim.
 //! - `FromRequest(Params: &Value) -> PathBuf`: reads a bare string or a `{
 //!   "uri": ... }` object parameter and converts it with `ToPath`.
+//! - `SURFACE`: `VSCode/base/common/uri/URI/file`.
 //!
 //! ## Limits
 //!
@@ -30,7 +32,11 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::URIComponents::StampMidURI;
+use crate::VSCode::base::common::uri::URI::toJSON;
+
+/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
+/// grammar.
+pub const SURFACE:&str = "VSCode/base/common/uri/URI/file";
 
 /// Builds a tagged `file` URI component for `Path` in URI form.
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
@@ -38,7 +44,7 @@ pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 
 	let (Authority, UriPath) = Components(Text);
 
-	StampMidURI::Fn(json!({
+	toJSON::Fn(json!({
 		"authority": Authority,
 		"fragment": "",
 		"path": UriPath,
@@ -48,7 +54,7 @@ pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 }
 
 /// Splits a filesystem path (or `file://` URL) into `(authority, path)` in
-/// decoded URIComponents form.
+/// decoded URI form.
 fn Components(Text:&str) -> (String, String) {
 	if Text.starts_with("file://") {
 		if let Ok(Url) = url::Url::parse(Text) {
@@ -115,7 +121,7 @@ fn Components(Text:&str) -> (String, String) {
 ///
 /// `Url::from_file_path` turns a Windows drive path into `file:///C:/...`;
 /// the literal `file://` + path spelling has no `/` after the authority on
-/// Windows, so `FromURL` would read its path as empty. A path that cannot be
+/// Windows, so `parse::Fn` would read its path as empty. A path that cannot be
 /// represented as an absolute file URL keeps the literal prefix.
 pub fn URL(Path:&std::path::Path) -> String {
 	match url::Url::from_file_path(Path) {
@@ -142,7 +148,7 @@ pub fn ToPath(Text:&str) -> std::path::PathBuf {
 		return std::path::PathBuf::from(Text.trim_start_matches("file://"));
 	}
 
-	// A VS Code `URIComponents.path` is `/C:/...` for a Windows drive and
+	// A VS Code URI `path` is `/C:/...` for a Windows drive and
 	// `//server/share` for a UNC path; neither is a valid native path.
 	#[cfg(windows)]
 	{

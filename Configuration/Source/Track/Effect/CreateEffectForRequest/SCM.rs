@@ -93,7 +93,7 @@ use crate::{
 	dev_log,
 };
 
-/// Rebuilds a URL string from a VS Code `URIComponents` JSON object, a bare
+/// Rebuilds a URL string from a VS Code URI payload JSON object, a bare
 /// string, or an `{ external }` / `{ path }` object. Falls back to `file:///`.
 fn RootURIString(Raw:&Value) -> String {
 	match Raw {

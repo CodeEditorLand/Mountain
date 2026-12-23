@@ -293,13 +293,13 @@ pub async fn Fn(
 
 			ExtensionKind:M!(Manifest |> Key("extensionKind") |> Clone),
 
-			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
-			// the {scheme, authority, path, ...} URIComponents shape (which
+			// file:// URI string - revive.rs parses it via parse::Fn into
+			// the {scheme, authority, path, ...} URI payload shape (which
 			// percent-decodes the path). `Url::from_file_path` also strips the
 			// Windows `\\?\` verbatim prefix that `canonicalize()` returns, so
 			// the URL is `file:///C:/...` rather than `file://///?/C:/...`.
 			ExtensionLocation:Value::String(
-				crate::IPC::URIComponents::FromFilePath::URL(
+				crate::VSCode::base::common::uri::URI::file::URL(
 					std::path::Path::new(Path),
 				),
 			),

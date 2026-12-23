@@ -43,7 +43,7 @@
 //!   the `saveAs` flag from `$save(uri, { saveAs })` (second positional
 //!   argument or object field): when true it sends `sky://workspace/saveAs`
 //!   instead, so `vscode.workspace.saveAs(uri)` targets the requested URI under
-//!   a new name. The Sky answer is normalized to a `URIComponents` object for
+//!   a new name. The Sky answer is normalized to a URI payload object for
 //!   Cocoon's `URI.revive` and used for `$acceptModelSaved`.
 //! - `registerCanonicalUriProvider` / `registerEditSessionIdentityProvider`
 //!   store the provider handle, scheme and owning sidecar in
@@ -491,7 +491,7 @@ pub fn CreateEffect<R:Runtime>(
 		// place instead of asking for a new target. Route through Sky so the
 		// workbench's `ITextFileService.save(uri)`/`saveAs(source)` can flush
 		// the dirty working copy to disk. Returns the saved/target URI as
-		// URIComponents so Cocoon's ext host `URI.revive(result)` accepts it.
+		// a URI payload so Cocoon's ext host `URI.revive(result)` accepts it.
 		"Workspace.Save" | "save" => {
 			effect!(run_time, {
 				let URIVal = URIFromParams(&Parameters);
@@ -559,13 +559,15 @@ pub fn CreateEffect<R:Runtime>(
 
 				// Sky resolves the saved resource as a string (or as URI
 				// components). Cocoon's ext host revives the `$save` result
-				// with `URI.revive`, which needs a URIComponents object, so
+				// with `URI.revive`, which needs a URI payload object, so
 				// normalize a string answer before returning it.
 				let NeedsNormalize = matches!(&SaveResult, Value::String(_))
 					|| matches!(&SaveResult, Value::Object(Map) if Map.contains_key("scheme"));
 
 				let SaveResult = if NeedsNormalize {
-					crate::IPC::URIComponents::Normalize::Fn(Some(&SaveResult))
+					crate::VSCode::base::common::uri::URI::revive::Fn(Some(
+						&SaveResult,
+					))
 				} else {
 					SaveResult
 				};
@@ -620,7 +622,7 @@ pub fn CreateEffect<R:Runtime>(
 							|| matches!(&Resolved, Value::Object(Map) if Map.contains_key("scheme"));
 
 						Ok(if NeedsNormalize {
-							crate::IPC::URIComponents::Normalize::Fn(Some(
+							crate::VSCode::base::common::uri::URI::revive::Fn(Some(
 								&Resolved,
 							))
 						} else {

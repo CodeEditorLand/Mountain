@@ -834,8 +834,9 @@ pub fn CreateEffect<R:Runtime>(
 					format!("download: body read failed: {}", Error)
 				})?;
 
-				let Path =
-					crate::IPC::URIComponents::FromFilePath::ToPath(&Target);
+				let Path = crate::VSCode::base::common::uri::URI::file::ToPath(
+					&Target,
+				);
 
 				if let Some(Parent) = Path.parent() {
 					let _ = tokio::fs::create_dir_all(Parent).await;

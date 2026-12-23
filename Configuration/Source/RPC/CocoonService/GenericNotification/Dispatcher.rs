@@ -361,7 +361,7 @@ pub async fn Fn(
 							.or_else(|| V.as_str())
 							.unwrap_or("");
 
-						crate::IPC::URIComponents::FromFilePath::ToPath(Raw)
+						crate::VSCode::base::common::uri::URI::file::ToPath(Raw)
 							.to_string_lossy()
 							.into_owned()
 					})

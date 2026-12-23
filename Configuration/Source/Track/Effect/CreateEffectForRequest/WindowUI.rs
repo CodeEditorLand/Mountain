@@ -1070,7 +1070,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				if let Some(File) = File {
 					let Path =
-						crate::IPC::URIComponents::FromFilePath::ToPath(&File);
+						crate::VSCode::base::common::uri::URI::file::ToPath(
+							&File,
+						);
 
 					if let Ok(Content) = tokio::fs::read_to_string(&Path).await
 					{

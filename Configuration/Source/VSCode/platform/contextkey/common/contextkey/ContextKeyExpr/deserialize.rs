@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Utility::WhenClause: when-clause parsing and evaluation
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize: when-clause parsing and evaluation
 //!
 //! ## Contract
 //!
@@ -15,6 +15,11 @@
 //! - `NormalizeKeyExpression(<Expression>) -> String`: lowercases, aliases
 //!   modifiers to `ctrl`/`shift`/`alt`/`cmd`, orders them `ctrl shift alt cmd`
 //!   and joins chord strokes with single spaces.
+//! - `SURFACE`:
+//!   `VSCode/platform/contextkey/common/contextkey/ContextKeyExpr/deserialize`
+//!   (upstream counterpart: `vs/platform/contextkey/common/contextkey.ts`
+//!   `ContextKeyExpr.deserialize` / `evaluate`; `SpecificityOf` and
+//!   `NormalizeKeyExpression` are Land keybinding helpers).
 //! - Refuses a malformed clause with `Err(String)` from `Parse` (mechanism:
 //!   `Result`); unsupported regex flags are ignored (mechanism: tokenizer only
 //!   checks `i`); an invalid regex evaluates to `false` (mechanism: `Option`
@@ -30,6 +35,11 @@
 //!   are not cached.
 
 use serde_json::Value;
+
+/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
+/// grammar.
+pub const SURFACE:&str =
+	"VSCode/platform/contextkey/common/contextkey/ContextKeyExpr/deserialize";
 
 /// Parsed form of a when clause.
 #[derive(Clone, Debug, PartialEq)]

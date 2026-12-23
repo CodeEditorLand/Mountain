@@ -339,6 +339,10 @@ name = "RouteSmoke"
 path = "Test/RouteSmoke.rs"
 
 [[test]]
+name = "SurfacePaths"
+path = "Test/SurfacePaths.rs"
+
+[[test]]
 name = "TileCohort"
 path = "Test/TileCohort.rs"
 

@@ -32,8 +32,8 @@
 //!   name defaults to `"Files"`.
 //! - A `defaultUri` with a non-`file` scheme is rendered as `scheme:path`; the
 //!   provider owns any rejection.
-//! - URI components are built with `FromFilePath::Fn`, so Windows drive paths
-//!   become `{ scheme: "file", path: "/C:/..." }`.
+//! - URI components are built with `file::Fn`, so Windows drive paths become `{
+//!   scheme: "file", path: "/C:/..." }`.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -101,7 +101,7 @@ pub(crate) fn DefaultPath_Of(Options:&Value) -> Option<String> {
 
 		if Text.starts_with("file://") {
 			return Some(
-				crate::IPC::URIComponents::FromFilePath::ToPath(Text)
+				crate::VSCode::base::common::uri::URI::file::ToPath(Text)
 					.to_string_lossy()
 					.to_string(),
 			);
@@ -299,7 +299,7 @@ pub async fn Fn(
 			let URIs:Vec<Value> = Paths
 				.iter()
 				.map(|P| {
-					crate::IPC::URIComponents::FromFilePath::Fn(
+					crate::VSCode::base::common::uri::URI::file::Fn(
 						P.to_string_lossy().as_ref(),
 					)
 				})

@@ -172,7 +172,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 		format!("extensions:zip: finishing archive failed: {Error}")
 	})?;
 
-	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
+	Ok(crate::VSCode::base::common::uri::URI::file::Fn(
 		Target.to_string_lossy().to_string(),
 	))
 }
@@ -245,7 +245,7 @@ pub fn Directory_To_VSIX(Source:&Path) -> Result<Value, String> {
 		)
 	})?;
 
-	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
+	Ok(crate::VSCode::base::common::uri::URI::file::Fn(
 		Target.to_string_lossy().to_string(),
 	))
 }

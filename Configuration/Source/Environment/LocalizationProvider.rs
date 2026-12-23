@@ -101,7 +101,8 @@ async fn ReadExtensionBundle(
 	}
 
 	let Directory =
-		crate::IPC::URIComponents::FromFilePath::ToPath(&Location).join("l10n");
+		crate::VSCode::base::common::uri::URI::file::ToPath(&Location)
+			.join("l10n");
 
 	let Candidates = [
 		Directory.join(format!("bundle.l10n.{}.json", Locale)),
@@ -365,9 +366,10 @@ impl Localization::Trait for MountainEnvironment {
 			return Ok(None);
 		}
 
-		let Path = crate::IPC::URIComponents::FromFilePath::ToPath(&Location)
-			.join("l10n")
-			.join("bundle.l10n.json");
+		let Path =
+			crate::VSCode::base::common::uri::URI::file::ToPath(&Location)
+				.join("l10n")
+				.join("bundle.l10n.json");
 
 		if !Path.is_file() {
 			return Ok(None);

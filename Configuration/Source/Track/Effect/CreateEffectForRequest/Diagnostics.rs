@@ -124,11 +124,11 @@ fn ChangedURIKeysOf(Entries:&Value) -> Vec<String> {
 }
 
 /// Builds tagged URI components from a stored URI key, preserving query and
-/// fragment (unlike `FromURL`, which keeps them inside `path`).
+/// fragment (unlike `parse::Fn`, which keeps them inside `path`).
 fn UriComponentsOf(URIKey:&str) -> Value {
 	match url::Url::parse(URIKey) {
 		Ok(URL) => {
-			crate::IPC::URIComponents::StampMidURI::Fn(json!({
+			crate::VSCode::base::common::uri::URI::toJSON::Fn(json!({
 				"authority": URL.authority(),
 				"fragment": crate::Environment::Utility::PercentDecode::Fn(
 					URL.fragment().unwrap_or("")
@@ -141,7 +141,7 @@ fn UriComponentsOf(URIKey:&str) -> Value {
 			}))
 		},
 
-		Err(_) => crate::IPC::URIComponents::FromURL::Fn(URIKey),
+		Err(_) => crate::VSCode::base::common::uri::URI::parse::Fn(URIKey),
 	}
 }
 

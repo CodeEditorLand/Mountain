@@ -544,7 +544,7 @@ fn CommandVSCodeOpen(
 													)
 													.is_absolute()
 												{
-													crate::IPC::URIComponents::FromFilePath::URL(
+													crate::VSCode::base::common::uri::URI::file::URL(
 														std::path::Path::new(FSPath),
 													)
 												} else {
@@ -687,7 +687,7 @@ fn WorkspaceFolderParent(URI:&Url) -> Option<String> {
 /// Reads the open folders from `ApplicationState.Workspace`, asks Sky for a
 /// quick-pick selection through the shared `sky://quickpick/show`
 /// request/reply channel, and returns the picked folder as
-/// `{ uri: URIComponents, name, index }`. Returns `null` when no folders are
+/// `{ uri: URI, name, index }`. Returns `null` when no folders are
 /// open, the user cancels, or the picker fails; `extHostQuickOpen` maps that
 /// to `undefined`.
 fn CommandPickWorkspaceFolder(
@@ -835,7 +835,7 @@ fn CommandPickWorkspaceFolder(
 				Ok(json!({
 					"index": Folder.Index,
 					"name": Folder.GetDisplayName(),
-					"uri": crate::IPC::URIComponents::FromURL::Fn(Folder.URI.as_str()),
+					"uri": crate::VSCode::base::common::uri::URI::parse::Fn(Folder.URI.as_str()),
 				}))
 			},
 

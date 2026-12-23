@@ -75,9 +75,9 @@ fn Profiles_Root() -> std::path::PathBuf {
 		.unwrap_or_else(|| std::path::PathBuf::from("profiles"))
 }
 
-/// Builds the `URIComponents` object for one profile directory.
+/// Builds the URI payload object for one profile directory.
 fn Profile_Location(Path:&std::path::Path) -> Value {
-	crate::IPC::URIComponents::FromFilePath::Fn(Path.to_string_lossy())
+	crate::VSCode::base::common::uri::URI::file::Fn(Path.to_string_lossy())
 }
 
 /// The built-in `default` profile.

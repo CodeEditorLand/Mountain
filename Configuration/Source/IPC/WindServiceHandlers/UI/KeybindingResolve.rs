@@ -10,7 +10,7 @@
 //! - `MUST` rank sources user (3) > dynamic (2) > extension (1) > other (0)
 //!   (mechanism: `SourceWeight` `match`).
 //! - `MUST` drop a rule whose when clause fails to parse (mechanism:
-//!   `WhenClause::EvaluateClause` answers `false`).
+//!   `deserialize::EvaluateClause` answers `false`).
 //! - Refuses a missing or non-string key expression by returning
 //!   `"keybinding:resolve requires a key expression"` (mechanism:
 //!   `M!`/`Require`).
@@ -39,8 +39,8 @@ use Common::{
 use serde_json::{Value, json};
 
 use crate::{
-	Environment::Utility::WhenClause,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 };
 
 /// Ranks a resolved rule by its `source` tag: user 3, dynamic 2, extension 1,
@@ -83,7 +83,7 @@ pub async fn Fn(
 		|> Filtered(|V| V.is_object())
 		|> Or(EmptyContext));
 
-	let NormalizedInput = WhenClause::NormalizeKeyExpression(KeyExpression);
+	let NormalizedInput = deserialize::NormalizeKeyExpression(KeyExpression);
 
 	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
 
@@ -100,7 +100,7 @@ pub async fn Fn(
 					Rule.get("key")
 						.and_then(|V| V.as_str())
 						.map(|Key| {
-							WhenClause::NormalizeKeyExpression(Key)
+							deserialize::NormalizeKeyExpression(Key)
 
 								== NormalizedInput
 						})
@@ -113,21 +113,21 @@ pub async fn Fn(
 					let Clause = Rule.get("when").and_then(|V| V.as_str());
 
 					let Expression =
-						Clause.and_then(|Clause| WhenClause::Parse(Clause).ok());
+						Clause.and_then(|Clause| deserialize::Parse(Clause).ok());
 
 					let Pass = match &Expression {
 						Some(Expression) => {
-							WhenClause::Evaluate(Expression, &Context)
+							deserialize::Evaluate(Expression, &Context)
 						},
 
-						None => WhenClause::EvaluateClause(Clause, &Context),
+						None => deserialize::EvaluateClause(Clause, &Context),
 					};
 
 					match Pass {
 						true => {
 							let Specificity = Expression
 								.as_ref()
-								.map(WhenClause::SpecificityOf)
+								.map(deserialize::SpecificityOf)
 								.unwrap_or(0);
 
 							Some((Rule, Specificity))

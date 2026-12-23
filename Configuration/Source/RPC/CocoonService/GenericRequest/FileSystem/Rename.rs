@@ -165,9 +165,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(None, None) => {},
 	}
 
-	let From = crate::IPC::URIComponents::FromFilePath::ToPath(&SourceText);
+	let From = crate::VSCode::base::common::uri::URI::file::ToPath(&SourceText);
 
-	let To = crate::IPC::URIComponents::FromFilePath::ToPath(&TargetText);
+	let To = crate::VSCode::base::common::uri::URI::file::ToPath(&TargetText);
 
 	match tokio::fs::rename(&From, &To).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),

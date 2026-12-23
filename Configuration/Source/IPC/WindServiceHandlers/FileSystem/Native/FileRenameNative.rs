@@ -43,11 +43,11 @@ pub async fn Fn(
 	let Target =
 		extract_path_from_arg(Arguments.get(1).ok_or("Missing target path")?)?;
 
-	let OldURI = crate::IPC::URIComponents::FromFilePath::URL(
+	let OldURI = crate::VSCode::base::common::uri::URI::file::URL(
 		std::path::Path::new(&Source),
 	);
 
-	let NewURI = crate::IPC::URIComponents::FromFilePath::URL(
+	let NewURI = crate::VSCode::base::common::uri::URI::file::URL(
 		std::path::Path::new(&Target),
 	);
 

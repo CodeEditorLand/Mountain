@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `keybinding:evaluateWhen`; evaluates argument 0 (when clause) against
-//!   argument 1 (context object) via `WhenClause::EvaluateClause` and returns
+//!   argument 1 (context object) via `deserialize::EvaluateClause` and returns
 //!   the boolean as JSON.
 //! - `MUST` answer `true` for an absent or empty clause and `false` for an
-//!   unparseable clause (mechanism: `WhenClause::EvaluateClause`).
+//!   unparseable clause (mechanism: `deserialize::EvaluateClause`).
 //! - `MUST` treat a missing or non-object context as `{}` (mechanism:
 //!   `filter(|V| V.is_object()).unwrap_or(&EmptyContext)`).
 //! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
@@ -24,8 +24,8 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	Environment::Utility::WhenClause,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 };
 
 /// Evaluates the clause in argument 0 against the context object in argument 1.
@@ -38,7 +38,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	Ok(json!(WhenClause::EvaluateClause(
+	Ok(json!(deserialize::EvaluateClause(
 		Arguments.first().and_then(|V| V.as_str()),
 		Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&json!({}))
 	)))

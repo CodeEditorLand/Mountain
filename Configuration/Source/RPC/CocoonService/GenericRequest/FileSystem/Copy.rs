@@ -13,7 +13,7 @@
 //!   scheme '<scheme>' does not support copy"`, and a cross-scheme copy returns
 //!   `-32000` with a typed refusal (mechanism: `Registry::SchemeOf` + `match`).
 //! - `MUST` decode `file://` URIs and the Windows `/C:/...` drive form before
-//!   touching the filesystem (mechanism: `FromFilePath::ToPath`).
+//!   touching the filesystem (mechanism: `file::ToPath`).
 //! - Refuses a copy failure: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"copy: <Error>"` (mechanism: `match`).
 //!
@@ -145,9 +145,11 @@ pub async fn Fn(
 		(None, None) => {},
 	}
 
-	let Source = crate::IPC::URIComponents::FromFilePath::ToPath(&Source_Raw);
+	let Source =
+		crate::VSCode::base::common::uri::URI::file::ToPath(&Source_Raw);
 
-	let Target = crate::IPC::URIComponents::FromFilePath::ToPath(&Target_Raw);
+	let Target =
+		crate::VSCode::base::common::uri::URI::file::ToPath(&Target_Raw);
 
 	match Environment.Copy(&Source, &Target, true).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),

@@ -41,7 +41,9 @@
 )]
 
 use Compositional::Graph::{Connection, Connective, Edge, Node};
+use Composite::Atlas::Atlas;
 use LibraryMountain::{
+	AtlasManifest,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,
 	Generated,
 	Wiring,
@@ -319,5 +321,53 @@ fn Generated_Tables_Ground_The_Declaration() {
 			.iter()
 			.any(|Row| Row.Surface == Wiring::SURFACE),
 		"dispatch table carries the tile surface"
+	);
+}
+
+/// One manifest attribute value by key.
+fn Attribute(Node:&Composite::Atlas::Node, Key:&str) -> String {
+	Node.Attributes
+		.iter()
+		.find(|(Each, _)| Each == Key)
+		.map(|(_, Value)| Value.clone())
+		.unwrap_or_default()
+}
+
+#[test]
+fn Atlas_Manifest_Matches_The_Wiring_Graph() {
+	let Nodes =
+		Atlas::Parse_Nodes(AtlasManifest::NODES, None).expect("manifest nodes");
+
+	let Manifest_Nodes:std::collections::BTreeSet<String> = Nodes
+		.iter()
+		.filter(|Each| Each.Kind != "Edge" && Each.ID != "Mountain.Wiring")
+		.map(|Each| format!("{}:{}", Each.Kind, Attribute(Each, "Name")))
+		.collect();
+
+	let Wiring_Nodes:std::collections::BTreeSet<String> =
+		Wiring::Nodes().iter().map(Node::Key).collect();
+
+	assert_eq!(
+		Manifest_Nodes, Wiring_Nodes,
+		"manifest nodes match Wiring::Nodes"
+	);
+
+	let Manifest_Edges =
+		Nodes.iter().filter(|Each| Each.Kind == "Edge").count();
+
+	assert_eq!(
+		Manifest_Edges,
+		Wiring::Connections().len(),
+		"manifest edges match Wiring::Connections"
+	);
+
+	let Root = Nodes
+		.iter()
+		.find(|Each| Each.ID == "Mountain.Wiring")
+		.expect("manifest root");
+
+	assert_eq!(
+		Root.Parent.as_deref(),
+		Some("Land/Element/Mountain/Configuration/Source/Wiring.rs")
 	);
 }

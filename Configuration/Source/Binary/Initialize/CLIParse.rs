@@ -179,7 +179,7 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 	// is a URI path, which on Windows is `/C:/...` too. A bare path passes
 	// through unchanged.
 	let Candidate = if Raw.starts_with("file://") {
-		crate::IPC::URIComponents::FromFilePath::ToPath(&Raw)
+		crate::VSCode::base::common::uri::URI::file::ToPath(&Raw)
 	} else {
 		#[cfg(windows)]
 		{

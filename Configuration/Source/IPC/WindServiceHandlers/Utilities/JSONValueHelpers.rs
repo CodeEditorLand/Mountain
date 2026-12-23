@@ -26,7 +26,7 @@
 
 use serde_json::Value;
 
-/// Extracts a string from a JSON string or a `URIComponents` object
+/// Extracts a string from a JSON string or a URI payload object
 /// (`external` or `path`).
 pub fn Fn(Value:&Value) -> Option<String> {
 	M!(Value

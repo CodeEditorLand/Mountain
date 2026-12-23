@@ -355,7 +355,7 @@ fn FolderQuery() -> String {
 	// stringifies it into a `file:` URI itself; leaving the scheme in doubles
 	// up and breaks the URL-decode on the other side.
 	let NativePath:std::path::PathBuf = if FolderPath.starts_with("file://") {
-		crate::IPC::URIComponents::FromFilePath::ToPath(&FolderPath)
+		crate::VSCode::base::common::uri::URI::file::ToPath(&FolderPath)
 	} else {
 		#[cfg(windows)]
 		{

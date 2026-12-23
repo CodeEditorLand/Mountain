@@ -373,7 +373,7 @@ pub async fn ScanDirectoryForExtensions(
 							// string without a trailing slash, matching
 							// `LoadFromCache` and `VSIXInstaller`.
 							Description.ExtensionLocation = Value::String(
-								crate::IPC::URIComponents::FromFilePath::URL(
+								crate::VSCode::base::common::uri::URI::file::URL(
 									&PotentialExtensionPath,
 								),
 							);

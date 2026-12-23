@@ -50,15 +50,13 @@ use tauri::{AppHandle, Emitter};
 
 use crate::{
 	ExtensionManagement::VSIXInstaller,
-	IPC::{
-		URIComponents::FromFilePath::Fn as URIFromFilePath,
-		WindServiceHandlers::Extension::{
-			NotifyCocoonDeltaExtensions::Fn as NotifyCocoonDeltaExtensions,
-			UserExtensionDirectory::Fn as UserExtensionDirectory,
-			VSIXPathFromArgs::Fn as VSIXPathFromArgs,
-		},
+	IPC::WindServiceHandlers::Extension::{
+		NotifyCocoonDeltaExtensions::Fn as NotifyCocoonDeltaExtensions,
+		UserExtensionDirectory::Fn as UserExtensionDirectory,
+		VSIXPathFromArgs::Fn as VSIXPathFromArgs,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
 	dev_log,
 };
 
@@ -413,7 +411,7 @@ pub async fn Fn(
 		"sky://extensions/installed",
 		json!({
 			"identifier": Outcome.Identifier,
-			"location": crate::IPC::URIComponents::FromFilePath::URL(
+			"location": crate::VSCode::base::common::uri::URI::file::URL(
 				&Outcome.InstalledAt,
 			),
 			"version": Outcome.Version,

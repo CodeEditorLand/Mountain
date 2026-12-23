@@ -62,7 +62,7 @@ fn HandleFor(Identifier:&str) -> u32 {
 		.fold(0u32, |Acc, Byte| Acc.wrapping_mul(31).wrapping_add(*Byte as u32))
 }
 
-/// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
+/// Rebuilds a full URL string from a VS Code URI payload JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when the
 /// scheme field is absent or empty.
 fn BuildURLFromComponents(

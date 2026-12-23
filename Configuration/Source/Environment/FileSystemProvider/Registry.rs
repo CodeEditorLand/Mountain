@@ -51,7 +51,7 @@
 //! - A registration is keyed by scheme, not by authority: two providers for the
 //!   same scheme (one per remote authority) cannot coexist.
 //! - A raw URI object's `path`/`query`/`fragment` are forwarded verbatim (VS
-//!   Code `URIComponents` are already decoded); only string URIs are parsed and
+//!   Code URI payloads are already decoded); only string URIs are parsed and
 //!   percent-decoded.
 //! - A relative local path containing a colon (`foo:bar`) is treated as a URI
 //!   with scheme `foo`; absolute paths and Windows drive paths are not.

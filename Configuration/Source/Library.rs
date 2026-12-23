@@ -5,8 +5,9 @@
 //! - Crate root: declares `Template`, `Assembly`, `IPC`, `Track`,
 //!   `ApplicationState`, `Environment`, `RunTime`, `Vine`, `RPC`, `Wiring`,
 //!   `ProcessManagement`, `FileSystem`, `ExtensionManagement`, `Command`,
-//!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`
-//!   and the feature-gated `Generated`/`Override` trees; owns `main`.
+//!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`,
+//!   `VSCode`, `VSCodeAPI` and the feature-gated `Generated`/`Override` trees;
+//!   owns `main`.
 //! - `main()`: calls `Binary::Main::Entry::Fn` and starts the application.
 //! - `Script!`: includes one compiled script from `OUT_DIR/<Path>.js` (the
 //!   build's esbuild output).
@@ -98,6 +99,9 @@ pub mod RPC;
 #[cfg(feature = "Water_Generated")]
 pub mod Wiring;
 
+/// Atlas manifest for the Mountain wiring graph.
+pub mod AtlasManifest;
+
 // Services
 
 /// Sidecar process lifecycle: launch, monitor, and restart.
@@ -163,6 +167,10 @@ pub mod Boundary;
 /// The generic `Passthrough` relay tile: forwards any generated `Passthrough`
 /// row to Cocoon over Vine (`Water_Generated`).
 pub mod Relay;
+
+/// Manual VS Code module/symbol surfaces: one file per surface under
+/// `Configuration/Source/VSCode/<module-path>/<Symbol>/<member>.rs`.
+pub mod VSCode;
 
 /// Manual `VSCodeAPI` tiles: one file per surface under
 /// `Configuration/Source/VSCodeAPI/<namespace>/<member>.rs`, implementing the

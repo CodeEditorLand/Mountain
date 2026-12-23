@@ -411,7 +411,7 @@ impl MountainEnvironment {
 					// the previous PascalCase key was dropped by the DTO's
 					// `rename_all = "camelCase"` deserialisation.
 					let ExtensionLocation =
-						crate::IPC::URIComponents::FromFilePath::URL(
+						crate::VSCode::base::common::uri::URI::file::URL(
 							&entry_path,
 						);
 
@@ -874,7 +874,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 							"extensionLocation".to_string(),
 
 							Value::String(
-								crate::IPC::URIComponents::FromFilePath::URL(
+								crate::VSCode::base::common::uri::URI::file::URL(
 									&Location,
 								),
 							),

@@ -3,20 +3,20 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments) -> Result<Value, String>`: canonicalizes `Arguments[0]` and
-//!   returns a VS Code `URIComponents` (`$mid: 1`).
+//!   returns a VS Code URI payload (`$mid: 1`).
 //! - Refuses a missing path (`"Missing path"`) and canonicalization failures as
 //!   `Err(String)` (mechanism: `ok_or`/`map_err`).
 //!
 //! ## Limits
 //!
 //! - Requires the path to exist; canonicalization resolves symlinks.
-//! - The URI encoding belongs to `URIComponents::FromFilePath`.
+//! - The URI encoding belongs to `VSCode/base/common/uri/URI/file::Fn`.
 
 use serde_json::Value;
 
-use crate::IPC::{
-	URIComponents::FromFilePath::Fn as URIFromFilePath,
-	WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+use crate::{
+	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
 };
 
 /// Canonicalizes a path and returns it as a URI component object.

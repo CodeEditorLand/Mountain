@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Utility::TextEdit: line-offset text position helpers
+//! # LibraryMountain::VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset: line-offset text position helpers
 //!
 //! ## Contract
 //!
@@ -8,6 +8,10 @@
 //!   resolves a zero-based line and UTF-16 `Character` to an absolute byte
 //!   offset; an out-of-range line returns `Source.len()`, and a character past
 //!   the line end returns the line end.
+//! - `SURFACE`: `VSCode/editor/common/core/text/positionToOffsetImpl/
+//!   PositionOffsetTransformer/getOffset` (upstream counterpart:
+//!   `vs/editor/common/core/text/positionToOffsetImpl.ts`
+//!   `PositionOffsetTransformer.getOffset` / `_computeLineOffsets`).
 //! - Refuses out-of-range line/character with EOF or line end (mechanism: early
 //!   `return`).
 //!
@@ -17,6 +21,10 @@
 //!   `\n`.
 //! - Counts `Character` in UTF-16 code units, so a surrogate pair counts as
 //!   two.
+
+/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
+/// grammar.
+pub const SURFACE:&str = "VSCode/editor/common/core/text/positionToOffsetImpl/PositionOffsetTransformer/getOffset";
 
 /// Pre-compute the byte offset of the start of every line in `Source`.
 /// The returned vec always has at least one entry (`[0]`).

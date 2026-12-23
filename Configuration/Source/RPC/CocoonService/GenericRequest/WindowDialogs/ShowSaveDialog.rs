@@ -67,7 +67,7 @@ pub async fn Fn(
 		.await
 	{
 		Ok(Some(Path)) => {
-			let URI = crate::IPC::URIComponents::FromFilePath::Fn(
+			let URI = crate::VSCode::base::common::uri::URI::file::Fn(
 				Path.to_string_lossy().as_ref(),
 			);
 

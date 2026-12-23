@@ -8,6 +8,9 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its utility.
+//! - When-clause parsing (`ContextKeyExpr/deserialize`) and text
+//!   position-offset helpers (`PositionOffsetTransformer/getOffset`) live under
+//!   `VSCode`, not here.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -18,10 +21,6 @@ pub mod EnhanceShellEnvironment;
 
 /// Matches file paths against glob patterns with brace expansion support.
 pub mod GlobPattern;
-
-/// Computes line-start byte offsets and resolves UTF-16 positions to byte
-/// offsets.
-pub mod TextEdit;
 
 /// Decodes `%XX` percent-encoded sequences in URI paths (UTF-8 aware).
 pub mod PercentDecode;
@@ -40,6 +39,3 @@ pub mod PathSecurity;
 
 /// Parses and constructs file, folder, and web URIs for provider interfaces.
 pub mod URIParsing;
-
-/// Evaluates `when` clause context-key expressions for command enablement.
-pub mod WhenClause;

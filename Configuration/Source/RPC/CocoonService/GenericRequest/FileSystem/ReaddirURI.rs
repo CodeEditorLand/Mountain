@@ -11,9 +11,9 @@
 //!   unregistered scheme returns `-32000` and `"readdir: No file system
 //!   provider registered for scheme '<scheme>'"` (mechanism:
 //!   `Registry::SchemeOf` + `match`).
-//! - `MUST` decode `file://` before reading (mechanism:
-//!   `FromFilePath::FromRequest`), so percent escapes and the Windows `/C:/...`
-//!   drive form become a real path.
+//! - `MUST` decode `file://` before reading (mechanism: `file::FromRequest`),
+//!   so percent escapes and the Windows `/C:/...` drive form become a real
+//!   path.
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"readdir: <Error>"` (mechanism: `match`).
 //! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
@@ -66,7 +66,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		};
 	}
 
-	let URI = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
+	let URI = crate::VSCode::base::common::uri::URI::file::ToPath(&Raw);
 
 	match tokio::fs::read_dir(&URI).await {
 		Ok(mut Entries) => {

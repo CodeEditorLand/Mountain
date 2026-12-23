@@ -82,13 +82,14 @@ use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
-use super::{MountainEnvironment::MountainEnvironment, Utility};
+use super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::State::FeatureState::Keybindings::{
 		KeybindingEntry,
 		ResolvedKeybindingStamp,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };
 
@@ -791,7 +792,7 @@ impl Keybinding::Trait for MountainEnvironment {
 	///
 	/// The context is the current state-derived key set: workspace trust,
 	/// active editor presence and folder count. An unparseable clause
-	/// evaluates to `false`, matching `WhenClause::EvaluateClause`.
+	/// evaluates to `false`, matching `deserialize::EvaluateClause`.
 	async fn EvaluateWhenClause(
 		&self,
 
@@ -807,6 +808,6 @@ impl Keybinding::Trait for MountainEnvironment {
 			"workspaceTrusted": self.ApplicationState.Workspace.GetTrustStatus(),
 		});
 
-		Ok(Utility::WhenClause::EvaluateClause(Some(When.as_str()), &Context))
+		Ok(deserialize::EvaluateClause(Some(When.as_str()), &Context))
 	}
 }

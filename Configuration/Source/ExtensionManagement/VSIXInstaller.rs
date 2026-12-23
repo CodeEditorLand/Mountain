@@ -930,7 +930,7 @@ fn BuildDescription(
 	// Canonical DTO value: a `file://` URL string without a trailing slash
 	// (never null), matching `Scanner` and `LoadFromCache`.
 	Description.ExtensionLocation = Value::String(
-		crate::IPC::URIComponents::FromFilePath::URL(InstalledAt),
+		crate::VSCode::base::common::uri::URI::file::URL(InstalledAt),
 	);
 
 	if Description.Identifier == Value::Null

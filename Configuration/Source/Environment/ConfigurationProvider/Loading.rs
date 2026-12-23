@@ -582,7 +582,7 @@ fn RemoveDottedRecursive(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
 	Removed
 }
 
-/// Parses a serialized resource override (`URIComponents` DTO, `{ external }`,
+/// Parses a serialized resource override (URI payload DTO, `{ external }`,
 /// `{ value }` or a URI string) into a URL.
 pub(super) fn ResourceURLOf(Resource:Option<&Value>) -> Option<url::Url> {
 	match Resource? {

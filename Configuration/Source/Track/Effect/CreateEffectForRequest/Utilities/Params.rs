@@ -145,5 +145,5 @@ pub fn EnsureArray(p:&Value) -> Value {
 /// A literal `file://` strip left `/C:/...` on Windows, which no file API
 /// accepts; `Url::to_file_path` decodes the drive form and percent escapes.
 pub fn StripFileURI(input:&str) -> std::path::PathBuf {
-	crate::IPC::URIComponents::FromFilePath::ToPath(input)
+	crate::VSCode::base::common::uri::URI::file::ToPath(input)
 }

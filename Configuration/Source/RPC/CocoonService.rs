@@ -569,7 +569,7 @@ impl CocoonServiceImpl {
 		// `Url::to_file_path`. Stripping the literal prefix left
 		// `/C:/...`, which no Windows file API accepts.
 		if value.starts_with("file://") {
-			return Some(crate::IPC::URIComponents::FromFilePath::ToPath(
+			return Some(crate::VSCode::base::common::uri::URI::file::ToPath(
 				value,
 			));
 		}

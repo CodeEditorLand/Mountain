@@ -206,8 +206,10 @@ fn Local_Envelope(
 
 	mut Manifest:Value,
 ) -> Value {
-	let Location = crate::IPC::URIComponents::Normalize::Fn(Some(
-		&Value::String(crate::IPC::URIComponents::FromFilePath::URL(Directory)),
+	let Location = crate::VSCode::base::common::uri::URI::revive::Fn(Some(
+		&Value::String(crate::VSCode::base::common::uri::URI::file::URL(
+			Directory,
+		)),
 	));
 
 	if let Value::Object(ref mut Fields) = Manifest {

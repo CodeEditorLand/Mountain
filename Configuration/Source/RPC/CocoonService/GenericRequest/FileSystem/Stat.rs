@@ -68,7 +68,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		};
 	}
 
-	let Path = crate::IPC::URIComponents::FromFilePath::ToPath(&Raw);
+	let Path = crate::VSCode::base::common::uri::URI::file::ToPath(&Raw);
 
 	match tokio::fs::metadata(&Path).await {
 		Ok(Meta) => {

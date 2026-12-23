@@ -5,7 +5,7 @@
 //! - `Fn(Args) -> Option<PathBuf>`: extracts a filesystem path from `Args[0]`,
 //!   accepting a string or an object with `external`, `path` or `fsPath`; a
 //!   `file:` URI, a Windows URI path (`/C:/...`) and a native path all go
-//!   through `FromFilePath::ToPath`.
+//!   through `file::ToPath`.
 //! - Refuses a missing or malformed argument with `None` (mechanism: `Option`).
 //!
 //! ## Limits
@@ -37,5 +37,5 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 			|> Texted
 			|> Map(str::to_string))))?;
 
-	Some(crate::IPC::URIComponents::FromFilePath::ToPath(&RawString))
+	Some(crate::VSCode::base::common::uri::URI::file::ToPath(&RawString))
 }

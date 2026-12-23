@@ -285,12 +285,12 @@ pub async fn ConstructSandboxConfiguration(
 	// call here is shallow enough to compile without issue.
 	let UserProfile = AppDataDir.join(Common::Profile::Layout::UserDir);
 
-	// Helper closure: build a `URIComponents` JSON object for a filesystem
-	// path. `FromFilePath::Fn` puts the path in URI form (Windows drive paths
+	// Helper closure: build a URI payload object for a filesystem
+	// path. `file::Fn` puts the path in URI form (Windows drive paths
 	// become `/C:/...`, UNC hosts go to `authority`), which `URI.revive` on
 	// the extension-host side expects.
 	let FileURI = |P:std::path::PathBuf| -> serde_json::Value {
-		crate::IPC::URIComponents::FromFilePath::Fn(P.to_string_lossy())
+		crate::VSCode::base::common::uri::URI::file::Fn(P.to_string_lossy())
 	};
 
 	// Every default-profile resource path comes from `Common::Profile::Layout`.
@@ -776,10 +776,10 @@ pub(crate) fn ConstructConfigurationInitializationData(
 
 			let Settings = ReadSettingsFile(Some(SettingsPath.as_path()));
 
-			// `FromFilePath` yields decoded URI components (Windows drive and
+			// `file::Fn` yields decoded URI components (Windows drive and
 			// UNC forms included), the same shape `URI.revive` expects.
 			Some((
-				crate::IPC::URIComponents::FromFilePath::Fn(
+				crate::VSCode::base::common::uri::URI::file::Fn(
 					Root.to_string_lossy().into_owned(),
 				),
 				Settings,

@@ -161,7 +161,7 @@ pub async fn Fn(
 		json!({
 			"identifier": Identifier,
 			"location": InstallDirectory.as_ref().map(|Directory| {
-				crate::IPC::URIComponents::FromFilePath::URL(Directory)
+				crate::VSCode::base::common::uri::URI::file::URL(Directory)
 			}),
 		}),
 	) {

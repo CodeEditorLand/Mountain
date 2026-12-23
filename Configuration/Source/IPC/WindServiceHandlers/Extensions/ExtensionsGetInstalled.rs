@@ -52,8 +52,8 @@ use parking_lot::Mutex;
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::URIComponents::Normalize::Fn as NormalizeURI,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	VSCode::base::common::uri::URI::revive::Fn as NormalizeURI,
 	dev_log,
 };
 

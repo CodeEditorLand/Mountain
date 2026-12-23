@@ -5,7 +5,7 @@
 //! - Declares the IPC surface: `Common`, `TauriIPCServer`, `ChannelServer`,
 //!   `AdvancedFeatures`, `Cancellation`, `ConfigurationBridge`,
 //!   `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`,
-//!   `SkyEmit`, `URIComponents` and `WindServiceHandlers`.
+//!   `SkyEmit` and `WindServiceHandlers`.
 //! - `Cancellation` owns the correlation-id cooperative cancellation shared by
 //!   the invoke path (`mountain_ipc_invoke`) and the envelope path
 //!   (`mountain_ipc_receive_message`).
@@ -44,7 +44,5 @@ pub mod WindServiceAdapters;
 pub mod DevLog;
 
 pub mod SkyEmit;
-
-pub mod URIComponents;
 
 pub mod WindServiceHandlers;

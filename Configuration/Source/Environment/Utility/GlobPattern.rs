@@ -92,7 +92,7 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 /// Converts a `file://` URI string (or a bare path) to a native path string.
 fn URIToPath(Text:&str) -> String {
 	if Text.starts_with("file://") {
-		return crate::IPC::URIComponents::FromFilePath::ToPath(Text)
+		return crate::VSCode::base::common::uri::URI::file::ToPath(Text)
 			.to_string_lossy()
 			.into_owned();
 	}

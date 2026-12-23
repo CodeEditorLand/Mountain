@@ -58,7 +58,7 @@ pub async fn Fn(
 	// Fire-and-forget: the write is already complete; a Vine failure here
 	// must not cause the save IPC call to fail from the workbench's
 	// perspective.
-	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
+	let FileURI = crate::VSCode::base::common::uri::URI::file::URL(
 		std::path::Path::new(&Path),
 	);
 

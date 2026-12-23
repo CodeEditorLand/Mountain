@@ -526,7 +526,7 @@ pub fn LocationPath(Location:&Value) -> Option<std::path::PathBuf> {
 		_ => Text,
 	};
 
-	Some(crate::IPC::URIComponents::FromFilePath::ToPath(Text))
+	Some(crate::VSCode::base::common::uri::URI::file::ToPath(Text))
 }
 
 /// Renders an `ExtensionLocation` value as a `file://` URL string.
@@ -577,5 +577,5 @@ pub fn LocationURI(Location:&Value) -> Option<String> {
 	}
 
 	LocationPath(Location)
-		.map(|Path| crate::IPC::URIComponents::FromFilePath::URL(&Path))
+		.map(|Path| crate::VSCode::base::common::uri::URI::file::URL(&Path))
 }

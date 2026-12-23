@@ -2303,7 +2303,7 @@ pub async fn Download_With_Options(
 		}
 	}
 
-	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
+	Ok(crate::VSCode::base::common::uri::URI::file::Fn(
 		Target.to_string_lossy().to_string(),
 	))
 }
