@@ -305,6 +305,23 @@ writes into `Configuration/Generated/Rest/`.
     and its `FeatureMethods` semantic-token modules forward `previousResultId`)
     are static-only; no build, typecheck or test has exercised them.
 
+- **Provider and Bridge Limits.**
+
+    `Environment/IPCProvider` exposes the `IPC::Provider::Trait` notification
+    and request/reply surface only: payload-chunk streaming and sidecar-to-main
+    requests are not provider-level operations (Vine's multiplexer provides
+    transport-level streaming and `Vine::Server` handles sidecar-to-main
+    requests); provider-level streaming needs a Vine proto/trait extension.
+    `Environment/WebviewProvider` treats custom protocols as navigation-policy
+    state, cannot capture screenshots/thumbnails (Tauri 2.13 exposes no
+    screenshot API) and models offline mode as provider state plus a
+    content-script event. Chat and language-model state is not pushed to Sky:
+    there is no `sky://chat/*` or `sky://languageModel/*` channel because Sky
+    has no chat/LM UI bridge; the workbench reads its own services and the
+    extension-host path runs through Cocoon reverse routes
+    (`ExtHostChatProvider$*`, `ExtHostLanguageModelTools$*`, ...), with
+    `sky://aiSettingsSearch/*` the one LM family that has a live Sky listener.
+
 - **Lifecycle and Native Dialogs.**
 
     The system tray installs a real Show/Hide/Quit menu, tooltip and click

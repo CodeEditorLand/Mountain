@@ -179,6 +179,14 @@
 //!   metadata (the DTO uses the id as `displayName` and an empty
 //!   `modelDescription`); `$registerToolWithDefinition` carries the full
 //!   ext-host DTO.
+//! - Intentional divergence: no `sky://languageModel/*` channel exists, so
+//!   provider/model state is not forwarded to the renderer; Sky has no
+//!   language-model UI bridge and the workbench LM services read their own
+//!   state. Extension callbacks above travel through Cocoon reverse routes
+//!   (`ExtHostChatProvider$*`, `ExtHostLanguageModelTools$*`,
+//!   `ExtHostEmbeddings$*`, `ExtHostAiRelatedInformation$*`). AI settings
+//!   search is the one LM family that pushes `sky://aiSettingsSearch/*` because
+//!   `InstallSearch` provides a live Sky listener.
 
 use std::{
 	collections::{HashMap, HashSet},

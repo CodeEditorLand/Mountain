@@ -49,9 +49,12 @@
 //!
 //! ## Limits
 //!
-//! - No `sky://` chat channel exists, so registration state is not forwarded to
-//!   the renderer; the chat workbench UI reads its own services and the
-//!   MainThread chat handler owns the live ext-host path.
+//! - Intentional divergence: there is no `sky://chat/*` channel and no Sky chat
+//!   bridge, so registration state is not forwarded to the renderer; the
+//!   workbench chat UI reads its own services and `MainThreadChat.rs` owns the
+//!   live ext-host path through Cocoon reverse routes
+//!   (`ExtHostChatAgents2$*`/`ExtHostChatProvider$*`). Adding a channel needs a
+//!   live Sky listener; none exists because Sky has no chat UI consumer.
 //! - Resource getters return only what is stored in the `Chat.*` resource
 //!   registries; Mountain contributes no built-in agents, instructions, skills,
 //!   slash commands, hooks or plugins. The MainThread chat family now pulls

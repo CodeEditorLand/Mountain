@@ -39,8 +39,12 @@
 //!
 //! ## Limits
 //!
-//! - No Sky chat channel exists, so state is not forwarded to the renderer; the
-//!   chat workbench UI reads from its own services.
+//! - Intentional divergence: no `sky://chat/*` channel exists, so state is not
+//!   forwarded to the renderer; the workbench chat UI reads from its own
+//!   services and the ext-host callbacks above travel through the Cocoon
+//!   reverse routes (`ExtHostChatAgents2$*`/`ExtHostChatProvider$*`). Adding a
+//!   channel requires a live Sky listener; none exists until a chat bridge is
+//!   built.
 //! - `provideCustomAgents`/`provideHooks`/`provideInstructions`/
 //!   `providePlugins`/ `provideSkills`/`provideSlashCommands` return the
 //!   resources stored in the matching `Chat.*` registry and merge any resource

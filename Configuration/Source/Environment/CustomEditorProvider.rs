@@ -70,16 +70,18 @@
 //!   `LookupSidecarForViewType` when the method receives a `ViewType`, and
 //!   through `LookupSidecarForHandle` for handle-only navigation methods; both
 //!   fall back to `cocoon-main` when the view type/handle is unknown.
-//! - `ResolveCustomEditorOutline`, `ResolveCustomTextEditorNavigation`,
+//! - `ResolveCustomEditorOutline`, `ResolveCustomEditorInlineDiff`,
+//!   `ResolveCustomEditorSideBySideDiff`, `ResolveCustomTextEditorNavigation`,
 //!   `DisposeCustomTextEditorNavigation`, `RevealCustomTextEditorRange`,
 //!   `CaptureCustomTextEditorViewState`, `RestoreCustomTextEditorViewState`,
 //!   `ReleaseCustomTextEditorViewState` and `RevealCustomEditorOutlineSymbol`
 //!   are exposed helpers with no Sky/workbench caller yet (the workbench
 //!   custom-editor navigation surface is a proposed API): Mountain can send the
-//!   outline/navigation/reveal requests to the ext host, but no Sky UI flow
-//!   consumes the returned outline or navigation controller or paints the
-//!   navigation state. The custom-editor outline and selection snapshots are
-//!   still mirrored on `sky://editor/apply-text-edits`.
+//!   outline/inline-diff/side-by-side-diff/navigation/reveal requests to the
+//!   ext host, but no Sky UI flow consumes the returned outline, diff or
+//!   navigation controller or paints the navigation state. The custom-editor
+//!   outline and selection snapshots are still mirrored on
+//!   `sky://editor/apply-text-edits`.
 //!
 //! Cohesive mechanism: the provider registries, the document state registry,
 //! `NoteCustomEditor*`, the reverse helpers and the `CustomEditor::Trait` impl

@@ -19,7 +19,7 @@
 //!
 //! Because: borrowed from
 //! Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:
-//! 695-732.
+//! 729-764.
 
 use serde_json::{Value, json};
 
@@ -34,8 +34,8 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 2] = [
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:696 createOutputChannel reads the channel name",
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:726 emits sky://output/create with id and name",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:730 createOutputChannel reads the channel name",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs:756 emits sky://output/create with id and name",
 ];
 
 /// The relay event emitted for the channel.

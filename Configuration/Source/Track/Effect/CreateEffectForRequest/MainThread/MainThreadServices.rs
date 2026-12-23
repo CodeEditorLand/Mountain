@@ -122,7 +122,7 @@
 //!   matches the requested id, an error presentation is delivered instead.
 //! - Profile content and LF helpers: `SendReadProfile`/`SendSaveProfile` send
 //!   `ExtHostProfileContentHandlers$readProfile`/`$saveProfile` and store the
-//!   reply in `ProfileContent`;
+//!   reply in `ProfileContent` (no caller yet; see Limits);
 //!   `SendSupportsAutomaticNewSymbolNamesTriggerKind` sends
 //!   `ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`;
 //!   `SendSetWordDefinitions` and `SendInlineCompletionsUnificationState` send
@@ -200,8 +200,16 @@
 //!   presentation data and mirrors it to the ext host, but no Sky consumer
 //!   paints a preview; Sky's `InstallEditorOperations` only relays
 //!   data-channel/link-presentation DOM events and provider rules.
-//!   Profile-content read/save still have no workbench caller in Mountain
-//!   (their ext-host routes and senders are ready for Sky/workbench callers).
+//!   Profile content is not wired end to end: `SendReadProfile` and
+//!   `SendSaveProfile` have no caller in Mountain, and no Sky/workbench
+//!   consumer invokes Cocoon's `profileContent.readProfile` /
+//!   `profileContent.saveProfile` (or the `ExtHostProfileContentHandlers$*`
+//!   aliases) routes. `$registerProfileContentHandler` only records handler
+//!   metadata in `ProfileContentHandlers`; the workbench's
+//!   `IUserDataProfileImportExportService.registerProfileContentHandler`
+//!   bridge (vanilla `MainThreadProfileContentHandlers`) is not implemented,
+//!   so extension profile content handlers cannot be reached from the
+//!   workbench profile import/export UI.
 //!   The LF helpers are called from the arms named in the contract above, so
 //!   `$supportsAutomaticNewSymbolNamesTriggerKind` is consulted by the
 //!   `provideNewSymbolNames` arm and word definitions / unification state are
