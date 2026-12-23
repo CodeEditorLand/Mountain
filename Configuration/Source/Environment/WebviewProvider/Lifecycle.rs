@@ -8,12 +8,15 @@
 //!   content options, stores a `WebviewStateDTO` (`SideCarIdentifier =
 //!   "cocoon-main"`), builds a Tauri window at the localhost `WebviewHost` URL
 //!   with an initial-state script (including the classified theme kind and
-//!   any cached HTML), installs the message listener, re-serves cached HTML
+//!   any cached HTML) and a navigation policy (loopback `http`/`https`, Tauri
+//!   schemes and registered custom schemes only), installs the message
+//!   listener, creates the panel runtime entry, starts the 500 ms visibility
+//!   monitor (pauses/resumes the content script), re-serves cached HTML
 //!   through `WebviewSetHTML`, emits `WebviewCreated` and returns the handle.
 //! - `DisposeWebviewPanelImpl(<Environment>, <Handle>) -> Result<(),
-//!   Error_Common::Enum>`: removes the message listener, closes the window
-//!   (warning on failure), removes `ActiveWebviews` state and emits
-//!   `WebviewDisposed`.
+//!   Error_Common::Enum>`: removes the message listener, aborts the visibility
+//!   monitor, removes the runtime entry, closes the window (warning on
+//!   failure), removes `ActiveWebviews` state and emits `WebviewDisposed`.
 //! - `RevealWebviewPanelImpl(<Environment>, <Handle>, <ShowOptions>) ->
 //!   Result<(), Error_Common::Enum>`: shows and focuses the window, sets
 //!   `IsVisible`, emits `WebviewRevealed` and re-emits stored HTML when
@@ -36,6 +39,11 @@
 //!   `WebviewUrl::App("WebviewHost.html")` if the URL does not parse.
 //! - Dispose does not fail when closing the window fails; it only logs.
 //! - The localhost port fallback is hard-coded.
+//! - The navigation policy denies non-loopback `http`/`https` top-level
+//!   navigation; a custom protocol scheme must be registered on the panel
+//!   first, and Tauri still needs an app-level URI-scheme handler to serve it.
+//! - The visibility monitor is a poll, not a native event; a hidden/shown
+//!   transition shorter than 500 ms can be missed.
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
@@ -181,6 +189,10 @@ async fn CreateWebviewPanelInner(
 	// tauri::manager which has no assets when frontendDist is null.
 	let title_clone = title.clone();
 
+	let WebviewsForNavigation = env.ApplicationState.Feature.Webviews.clone();
+
+	let HandleForNavigation = handle.clone();
+
 	let WebviewHostURL =
 		crate::IPC::WindServiceHandlers::Utilities::LocalhostURL::Get::Fn()
 			.map(|Base| format!("{}/Mountain/WebviewHost", Base))
@@ -199,6 +211,13 @@ async fn CreateWebviewPanelInner(
 			}),
 	)
 	.title(title)
+	.on_navigation(move |Url| {
+		super::Runtime::IsNavigationAllowed(
+			&WebviewsForNavigation,
+			&HandleForNavigation,
+			Url,
+		)
+	})
 	.initialization_script(
 		&Script!("Environment/WebviewProvider/InitialState").replace(
 			"__LAND_INITIAL_STATE__",
@@ -224,6 +243,16 @@ async fn CreateWebviewPanelInner(
 			Reason:error.to_string(),
 		}
 	})?;
+
+	// Runtime state and the visibility monitor that pauses the content script
+	// when the panel is hidden.
+	super::Runtime::EnsureRuntime(env, &handle);
+
+	super::Runtime::StartVisibilityMonitor(
+		env,
+		handle.clone(),
+		WebviewWindow.clone(),
+	);
 
 	// Setup message listener for this Webview
 	crate::Environment::WebviewProvider::Messaging::SetupWebviewMessageListenerImpl(env, handle.clone()).await?;
@@ -299,6 +328,11 @@ async fn DisposeWebviewPanelInner(
 
 	// Remove message listener
 	let _ = crate::Environment::WebviewProvider::Messaging::RemoveWebviewMessageListenerImpl(env, &handle).await;
+
+	// Stop the visibility monitor and drop the panel runtime state.
+	super::Runtime::AbortVisibilityMonitor(env, &handle);
+
+	let _ = env.ApplicationState.Feature.Webviews.RemoveRuntime(&handle);
 
 	// Close the window
 	match env.ApplicationHandle.get_webview_window(&handle) {

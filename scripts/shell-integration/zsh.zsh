@@ -7,6 +7,18 @@ __land_osc() {
 	printf '\033]633;%s\007' "$1"
 }
 
+__land_nonce="${VSCODE_NONCE:-}"
+unset VSCODE_NONCE
+
+__land_escape() {
+	local Value="$1"
+	Value="${Value//\\/\\\\}"
+	Value="${Value//;/\\x3b}"
+	Value="${Value//$'\n'/\\x0a}"
+	Value="${Value//$'\r'/\\x0d}"
+	print -rn -- "$Value"
+}
+
 if [[ -n "${LAND_SHELL_INTEGRATION_ACTIVE:-}" ]]; then
 	return 0
 fi
@@ -30,6 +42,13 @@ __land_precmd() {
 	__land_osc "D;${ExitCode}"
 	__land_osc "P;cwd=$(pwd)"
 	__land_osc "A"
+	if [[ -n "$__land_nonce" ]]; then
+		__land_osc "EnvSingleStart;1;${__land_nonce}"
+		__land_osc "EnvSingleEntry;PATH;$(__land_escape "${PATH:-}");${__land_nonce}"
+		__land_osc "EnvSingleEntry;HOME;$(__land_escape "${HOME:-}");${__land_nonce}"
+		__land_osc "EnvSingleEntry;PWD;$(__land_escape "${PWD:-}");${__land_nonce}"
+		__land_osc "EnvSingleEnd;${__land_nonce}"
+	fi
 }
 
 add-zsh-hook preexec __land_preexec

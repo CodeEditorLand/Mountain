@@ -8,6 +8,10 @@
 //!   (`Environment::FileSystemProvider::Registry::Clear`): the killed host
 //!   owned every registered provider, so later provider calls fail as
 //!   unsupported instead of reaching a dead sidecar.
+//! - Clears the reserved subscription registry
+//!   (`Environment::MountainEnvironment::SubscriptionProvider::ClearAll`): the
+//!   killed host owned every recorded listener handle, and the registry is
+//!   bookkeeping only (delivery is out-of-band).
 //! - Refuses no stored child as a no-op (mechanism: `match` on `take()`);
 //!   kill/wait failures are logged (mechanism: `dev_log!`).
 //!
@@ -26,6 +30,10 @@ pub(crate) async fn Fn() {
 	// gone; drop its scheme entries so later calls fail as unsupported rather
 	// than reaching a dead sidecar.
 	crate::Environment::FileSystemProvider::Registry::Clear();
+
+	// The extension host that owned every recorded listener handle is gone;
+	// drop the reserved subscription bookkeeping as well.
+	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll();
 
 	let mut State = super::CocoonState.lock().await;
 

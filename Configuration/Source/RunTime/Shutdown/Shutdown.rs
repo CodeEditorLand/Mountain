@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Shutdown()`: emits `sky://lifecycle/willShutdown` with
-//!   `{"reason":"quit"}`, then runs `ShutdownWithRecovery` and logs the
-//!   outcome.
+//!   `{"reason":"quit","phase":"ShutdownRequested"}` (the existing lifecycle
+//!   channel; the ext-host-specific phases ride
+//!   `sky://exthost/debug-close` from `ShutdownCocoonWithRetry`), then runs
+//!   `ShutdownWithRecovery` and logs the outcome.
 //! - `MUST` still run `ShutdownWithRecovery` when the emit fails (mechanism:
 //!   `match` logs the emit error and falls through).
 //!
@@ -29,7 +31,10 @@ impl ApplicationRunTime {
 
 		match self.Environment.ApplicationHandle.emit(
 			"sky://lifecycle/willShutdown",
-			serde_json::json!({ "reason": "quit" }),
+			serde_json::json!({
+				"phase": "ShutdownRequested",
+				"reason": "quit",
+			}),
 		) {
 			Err(Error) => {
 				dev_log!(

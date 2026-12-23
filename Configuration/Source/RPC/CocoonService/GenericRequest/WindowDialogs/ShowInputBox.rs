@@ -3,26 +3,35 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   builds an `InputBox` from the first parameter's `password`, `placeHolder`,
-//!   `prompt` and `value` fields, asks `Environment.ShowInputBox`, and returns
-//!   the entered text or `null`.
+//!   builds an `InputBox` from the options carried by `Params`, asks
+//!   `Environment.ShowInputBox`, and returns the entered text or `null`.
+//! - `MUST` forward every ext-host `InputBoxOptions` field: `title`,
+//!   `ignoreFocusOut`, `password`/`isPassword`, `placeHolder`/`placeholder`,
+//!   `prompt` and `value` (mechanism: `Options_Of` +
+//!   `Flag_Of`/`Text_Of`).
+//! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
+//!   `Selected`/`Cancelled`; a cancelled input box answers `null` (mechanism:
+//!   `match` on the provider's `Ok(None)`).
 //! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - `IgnoreFocusOut` and `Title` are always `None`; `IsPassword` is always
-//!   `Some(<Flag>)` and defaults to `Some(false)`.
-//! - Absent text fields stay `None` rather than becoming `""` (mechanism:
-//!   `Texted` + `Map`).
+//! - `IsPassword` is `Some(<Flag>)` only when `password`/`isPassword` is
+//!   present; `IgnoreFocusOut` and `Title` stay `None` when absent.
+//! - Absent or empty text fields stay `None` rather than becoming `""`
+//!   (mechanism: `Text_Of`).
+//! - `valueSelection` is not part of `InputBox::Struct` and is not forwarded.
 //! - A missing first parameter leaves every text field `None`.
 
 use serde_json::{Value, json};
 use tonic::Response;
-use Common::UserInterface::{Provider, Provider::Trait as _};
+use Common::UserInterface::{DTO::InputBox, Provider, Provider::Trait as _};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+use super::ShowOpenDialog::{Flag_Of, Options_Of, Text_Of};
 
 /// Show an input box built from the first parameter and return its text.
 pub async fn Fn(
@@ -32,45 +41,29 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use Common::UserInterface::DTO::InputBox;
+	let Options = Options_Of(&Params);
 
 	match Environment
 		.ShowInputBox(Some(InputBox::Struct {
-			IgnoreFocusOut:None,
+			IgnoreFocusOut:Flag_Of(Options, "ignoreFocusOut")
+				.or_else(|| Flag_Of(Options, "IgnoreFocusOut")),
 
-			IsPassword:Some(M!(
-				Params
-					|> Key(0)
-					|> Child("password")
-					|> Flagged
-					|> Default
-			)),
+			IsPassword:Flag_Of(Options, "password")
+				.or_else(|| Flag_Of(Options, "isPassword"))
+				.or_else(|| Flag_Of(Options, "Password")),
 
-			PlaceHolder:M!(
-				Params
-					|> Key(0)
-					|> Child("placeHolder")
-					|> Texted
-					|> Map(|S| S.to_string())
-			),
+			PlaceHolder:Text_Of(Options, "placeHolder")
+				.or_else(|| Text_Of(Options, "placeholder"))
+				.or_else(|| Text_Of(Options, "PlaceHolder")),
 
-			Prompt:M!(
-				Params
-					|> Key(0)
-					|> Child("prompt")
-					|> Texted
-					|> Map(|S| S.to_string())
-			),
+			Prompt:Text_Of(Options, "prompt")
+				.or_else(|| Text_Of(Options, "Prompt")),
 
-			Title:None,
+			Title:Text_Of(Options, "title")
+				.or_else(|| Text_Of(Options, "Title")),
 
-			Value:M!(
-				Params
-					|> Key(0)
-					|> Child("value")
-					|> Texted
-					|> Map(|S| S.to_string())
-			),
+			Value:Text_Of(Options, "value")
+				.or_else(|| Text_Of(Options, "Value")),
 		}))
 		.await
 	{

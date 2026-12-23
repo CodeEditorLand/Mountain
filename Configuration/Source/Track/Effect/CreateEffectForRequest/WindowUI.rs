@@ -13,10 +13,51 @@
 //!   String>>`: handles `Window.ShowMessage`, `Window.ShowQuickPick`,
 //!   `Window.ShowInputBox`, `Window.ShowOpenDialog` and
 //!   `Window.ShowSaveDialog`; returns `None` otherwise.
+//! - `Window.GetInitialState` / `getInitialState` answers the ext host's
+//!   `MainThreadWindowShape.$getInitialState` from the real main-window state
+//!   recorded in `ApplicationState.Workspace.GetWindowState()` as
+//!   `{ isActive, isFocused }` (defaults `true`/`true` until
+//!   `Binary/Main/AppLifecycle/Close.rs` seeds and updates them from the live
+//!   window).
+//! - `Window.OpenUri` / `openUri` routes by scheme: external schemes
+//!   (`http`, `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`,
+//!   `teams`, `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) go
+//!   directly to `IPC::WindServiceHandlers::NativeHost::OpenExternal` and
+//!   return its boolean; `file`, `untitled` and other schemes send a wrapped
+//!   UI request `{ uri, viewColumn }` on `sky://editor/openDocument` through
+//!   `SendUserInterfaceRequest` and return Sky's reply. State machine:
+//!   `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; the
+//!   external route creates no pending UI request, and the editor route's
+//!   pending entry is removed on emit failure, closed response channel, timeout
+//!   or Sky's `ResolveUIRequest`.
+//! - `Window.AsExternalUri` (MainThread `$asExternalUri(uri, options)`; the
+//!   bare `asExternalUri` generic-request spelling is served by
+//!   `Providers::AsExternalUri`): reads the URI from the first positional
+//!   argument or the `{uri}` object, parses it and resolves it through
+//!   `Providers::AsExternalUri::ResolveWithTunnel`, returning the shared
+//!   `Components` object `{scheme, authority, path, query, fragment, uri}`
+//!   (the resolved `uri` string is included). A non-empty unparseable URI
+//!   falls back to `file:///` like the provider/IPC paths; an absent or empty
+//!   URI echoes the raw argument unchanged; a tunnel refusal returns
+//!   `Err("asExternalUri: <reason>")`.
+//! - `Window.ShowTextDocument` sends a round-trip UI request on
+//!   `sky://window/showTextDocument` with `{preserveFocus, uri, viewColumn,
+//!   selection?, pinned?}` and returns Sky's reply (the opened document plus
+//!   its workbench `editorId` when available). Positional `[uri, options]` and
+//!   object `{uri, viewColumn, preserveFocus, selection, pinned, position,
+//!   options}` shapes are normalized; the ext-host 0-based `position` maps to
+//!   the 1-based `viewColumn` (`-2` = `Beside`, active/absent = `null`). State
+//!   machine: `OpenRequested` -> `EditorShown` -> `EditorIdReturned`.
 //! - `Window.ShowMessage` with no items emits `sky://notification/show` and
 //!   returns `null`; with items it registers a pending request, emits
-//!   `sky://ui/show-message-request` and awaits the reply, returning its value
-//!   or `null`.
+//!   `sky://ui/show-message-request` with the offered actions in order and the
+//!   caller's message options (`detail`, `modal`, `title`, `source`, ...) in
+//!   the sibling `MessageOptions` field, and awaits the reply, returning the
+//!   selected action's numeric handle/index
+//!   (its `handle` field when present, otherwise its position) or `null` when
+//!   dismissed or unmatched. State machine: `Requested` -> `OptionsMapped` ->
+//!   `Shown` -> `Selected`/`Cancelled`; a dismissed/cancelled message
+//!   resolves to `null` (the ext host turns that into `undefined`).
 //! - The dialog methods register a pending request, emit the matching `sky://`
 //!   channel with `{ nonce, args }` and await the reply; a dropped sender
 //!   resolves to `null`.
@@ -37,8 +78,20 @@
 //!
 //! - Does not cover every `Window.*` method; an unlisted method fails in the
 //!   dispatcher.
-//! - Does not time out the wait for the frontend reply.
+//! - The dialog methods do not time out the wait for the frontend reply.
 //! - Does not report `Window.ShowMessage` emit failures to the caller.
+//! - `Window.GetInitialState` reads the state recorded by
+//!   `Binary/Main/AppLifecycle/Close.rs`; it does not query the Tauri window
+//!   itself.
+//! - `Window.OpenUri` waits up to 300 s for Sky's `EditorOpenDocument` reply on
+//!   the editor route; external schemes bypass Sky and return the
+//!   `OpenExternal` result directly.
+//! - `Window.AsExternalUri` resolves loopback URIs through the shared
+//!   tunnel/remote state only: it opens a tunnel on demand when the tunnel
+//!   provider is active, otherwise it leaves a loopback URI unchanged (the
+//!   same limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri`
+//!   tile remains a non-tunnel echo compatibility path. The
+//!   `options.allowTunneling` flag is not honored.
 //!
 //! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
 //! arm.
@@ -123,6 +176,207 @@ fn FileUriText(Value:&Value) -> Option<String> {
 	}
 }
 
+/// Returns the lowercase scheme of a URI string (text before the first `:`).
+fn OpenUriScheme(URI:&str) -> String {
+	URI.splitn(2, ':').next().unwrap_or("").trim().to_lowercase()
+}
+
+/// Renders a URI-shaped value (string, URI components object or `{ uri }`
+/// wrapper) as a URI string.
+fn OpenUriText(Value_:&Value) -> Option<String> {
+	match Value_ {
+		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
+
+		Value::Object(Object) => {
+			for Key in ["external", "value", "href", "_formatted"] {
+				if let Some(Text) = Object.get(Key).and_then(Value::as_str) {
+					if !Text.is_empty() {
+						return Some(Text.to_string());
+					}
+				}
+			}
+
+			if let Some(Inner) = Object.get("uri") {
+				if let Some(Text) = OpenUriText(Inner) {
+					return Some(Text);
+				}
+			}
+
+			let Scheme = Object
+				.get("scheme")
+				.or_else(|| Object.get("_scheme"))
+				.and_then(Value::as_str)?;
+
+			if Scheme.is_empty() {
+				return None;
+			}
+
+			let Authority = Object
+				.get("authority")
+				.or_else(|| Object.get("_authority"))
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			let Path = Object
+				.get("path")
+				.or_else(|| Object.get("_path"))
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			let Query = Object
+				.get("query")
+				.or_else(|| Object.get("_query"))
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			let Fragment = Object
+				.get("fragment")
+				.or_else(|| Object.get("_fragment"))
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			let mut Text = format!("{}:", Scheme);
+
+			if !Authority.is_empty() {
+				Text.push_str("//");
+				Text.push_str(Authority);
+			}
+
+			if !Path.is_empty() {
+				if !Authority.is_empty() && !Path.starts_with('/') {
+					Text.push('/');
+				}
+
+				Text.push_str(Path);
+			}
+
+			if !Query.is_empty() {
+				Text.push('?');
+				Text.push_str(Query);
+			}
+
+			if !Fragment.is_empty() {
+				Text.push('#');
+				Text.push_str(Fragment);
+			}
+
+			Some(Text)
+		},
+
+		_ => None,
+	}
+}
+
+/// External schemes `env.openExternal` sends to the OS opener instead of the
+/// editor; `file`, `untitled` and other schemes stay on the editor route.
+/// Keep in sync with `EditorOpenExternalSchemes` in
+/// `Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts`.
+fn IsExternalOpenScheme(Scheme:&str) -> bool {
+	matches!(
+		Scheme,
+		"http"
+			| "https" | "mailto" | "ftp" | "ftps" | "tel" | "callto" | "sms"
+			| "ssh" | "slack" | "teams" | "zoommtg" | "x-github-client"
+			| "github-windows" | "vsls"
+	)
+}
+
+/// Maps the ext-host 0-based `EditorGroupColumn` to Mountain's 1-based view
+/// column (`-2` = `Beside`, `-1` = active group).
+fn ShowViewColumnFromPosition(Position:i64) -> Option<i64> {
+	if Position >= 0 {
+		Some(Position + 1)
+	} else if Position == -2 {
+		Some(-2)
+	} else {
+		None
+	}
+}
+
+/// Reads the view column from the normalized object, its nested `options`, or
+/// the positional options object. An explicit `viewColumn` wins over a 0-based
+/// `position`.
+fn ShowViewColumnOf(Options:&Value, Nested:&Value) -> Option<i64> {
+	if let Some(Column) = Options.get("viewColumn").and_then(Value::as_i64) {
+		return Some(Column);
+	}
+
+	if let Some(Position) = Options.get("position").and_then(Value::as_i64) {
+		return ShowViewColumnFromPosition(Position);
+	}
+
+	if let Some(Column) = Nested.get("viewColumn").and_then(Value::as_i64) {
+		return Some(Column);
+	}
+
+	if let Some(Position) = Nested.get("position").and_then(Value::as_i64) {
+		return ShowViewColumnFromPosition(Position);
+	}
+
+	None
+}
+
+/// Normalizes `Window.ShowTextDocument` parameters (positional
+/// `[uri, options]` or object `{uri, viewColumn, preserveFocus, selection,
+/// pinned, position, options}`) into the `sky://window/showTextDocument`
+/// payload.
+fn ShowTextDocumentPayload(Parameters:&Value) -> Value {
+	let Positional = Parameters.is_array();
+
+	let URI = match Positional {
+		true => Parameters.get(0).cloned().unwrap_or(Value::Null),
+
+		false => Parameters.get("uri").cloned().unwrap_or(Value::Null),
+	};
+
+	let Options = match Positional {
+		true => Parameters.get(1).cloned().unwrap_or(Value::Null),
+
+		false => Parameters.clone(),
+	};
+
+	let Nested = Options
+		.get("options")
+		.filter(|Each| Each.is_object())
+		.cloned()
+		.unwrap_or(Value::Null);
+
+	let ViewColumn = ShowViewColumnOf(&Options, &Nested);
+
+	let PreserveFocus = Options
+		.get("preserveFocus")
+		.and_then(Value::as_bool)
+		.or_else(|| Nested.get("preserveFocus").and_then(Value::as_bool))
+		.unwrap_or(false);
+
+	let Selection = Options
+		.get("selection")
+		.cloned()
+		.or_else(|| Nested.get("selection").cloned())
+		.filter(|Each| !Each.is_null());
+
+	let Pinned = Options
+		.get("pinned")
+		.and_then(Value::as_bool)
+		.or_else(|| Nested.get("pinned").and_then(Value::as_bool));
+
+	let mut Payload = json!({
+		"preserveFocus": PreserveFocus,
+		"uri": URI,
+		"viewColumn": ViewColumn,
+	});
+
+	if let Some(Selection) = Selection {
+		Payload["selection"] = Selection;
+	}
+
+	if let Some(Pinned) = Pinned {
+		Payload["pinned"] = Pinned;
+	}
+
+	Payload
+}
+
 /// Finds the index of a selected quick-pick item in `Items` by label.
 fn QuickPickIndex(Items:&[Value], Selected:&Value) -> Option<usize> {
 	let Label = Selected.get("label").and_then(Value::as_str);
@@ -149,16 +403,27 @@ pub fn CreateEffect<R:Runtime>(
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
-		// MainThreadWindowShape.$getInitialState. Cocoon answers this
-		// natively today; the effect keeps the same shape for other callers.
+		// MainThreadWindowShape.$getInitialState: read the real main-window
+		// focus/active state recorded from Tauri window events.
 		"Window.GetInitialState" | "getInitialState" => {
-			effect!(_run_time, {
-				Ok(json!({ "isActive": true, "isFocused": true }))
+			effect!(run_time, {
+				let Stored = run_time
+					.Environment
+					.ApplicationState
+					.Workspace
+					.GetWindowState();
+
+				Ok(json!({
+					"isActive": Stored.IsActive,
+					"isFocused": Stored.IsFocused,
+				}))
 			})
 		},
 
-		// MainThreadWindowShape.$openUri(uri, uriString, options): open the
-		// document through Sky's editor bridge.
+		// MainThreadWindowShape.$openUri(uri, uriString, options): route
+		// external schemes straight to the OS opener and editor schemes through
+		// Sky's editor bridge. State machine: OpenRequested ->
+		// Routed(External|Editor) -> Opened/Resolved.
 		"Window.OpenUri" | "openUri" => {
 			effect!(run_time, {
 				let URI = Parameters.get(0).cloned().unwrap_or(Value::Null);
@@ -166,43 +431,135 @@ pub fn CreateEffect<R:Runtime>(
 				let URIString = Parameters
 					.get(1)
 					.and_then(Value::as_str)
+					.filter(|Text| !Text.is_empty())
 					.map(str::to_string);
 
-				let Payload = json!({
-					"uri": URIString.unwrap_or_else(|| URI.to_string()),
-					"viewColumn": Value::Null,
-				});
+				let Text = URIString
+					.clone()
+					.or_else(|| OpenUriText(&URI))
+					.unwrap_or_default();
 
-				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
-					&run_time.Environment,
+				let Scheme = OpenUriScheme(&Text);
 
-					"sky://editor/openDocument",
+				if IsExternalOpenScheme(&Scheme) {
+					// Routed(External): no pending UI request, so a missing or
+					// slow Sky bridge cannot hang the extension's promise.
+					match crate::IPC::WindServiceHandlers::NativeHost::OpenExternal::Fn(
+						run_time.clone(),
 
-					Payload,
-				)
-				.await
-				{
-					Ok(_) => Ok(json!(true)),
-					Err(Error) => {
-						dev_log!(
-							"ipc",
+						vec![Value::String(Text)],
+					)
+					.await
+					{
+						Ok(Value::Bool(Opened)) => Ok(json!(Opened)),
 
-							"warn: [Window.OpenUri] Sky did not answer ({:?})",
+						Ok(_) => Ok(json!(true)),
 
-							Error
-						);
+						Err(Error) => {
+							dev_log!(
+								"ipc",
 
-						Ok(json!(false))
-					},
+								"warn: [Window.OpenUri] external open failed \
+								 ({:?})",
+								Error
+							);
+
+							Ok(json!(false))
+						},
+					}
+				} else if Text.is_empty() {
+					// No URI to open: resolve immediately instead of emitting an
+					// unresolvable UI request.
+					Ok(json!(false))
+				} else {
+					// Routed(Editor): file, untitled and other schemes. Send the
+					// URI string; Sky lifts `scheme:path` strings (e.g.
+					// `untitled:Untitled-1`) into URI components before opening.
+					let Payload = json!({
+						"uri": Text,
+						"viewColumn": Value::Null,
+					});
+
+					match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
+						&run_time.Environment,
+
+						"sky://editor/openDocument",
+
+						Payload,
+					)
+					.await
+					{
+						Ok(Value) => Ok(Value),
+
+						Err(Error) => {
+							dev_log!(
+								"ipc",
+
+								"warn: [Window.OpenUri] Sky did not answer \
+								 ({:?})",
+								Error
+							);
+
+							Ok(json!(false))
+						},
+					}
 				}
 			})
 		},
 
-		// MainThreadWindowShape.$asExternalUri(uri, options): the URI is
-		// already resolvable locally, so echo it back.
+		// MainThreadWindowShape.$asExternalUri(uri, options): resolve the URI
+		// through the shared tunnel/remote resolver and return the same
+		// UriComponents shape as the generic-request provider and the
+		// env:asExternalUri IPC handler.
 		"Window.AsExternalUri" => {
-			effect!(_run_time, {
-				Ok(Parameters.get(0).cloned().unwrap_or(Value::Null))
+			effect!(run_time, {
+				let Raw = match &Parameters {
+					Value::Array(Items) => {
+						Items.first().cloned().unwrap_or(Value::Null)
+					},
+
+					Value::Object(Map) => {
+						Map.get("uri").cloned().unwrap_or_else(|| Parameters.clone())
+					},
+
+					_ => Parameters.clone(),
+				};
+
+				let Text = OpenUriText(&Raw).unwrap_or_default();
+
+				if Text.is_empty() {
+					return Ok(Raw);
+				}
+
+				let Parsed = Text
+					.parse::<url::Url>()
+					.or_else(|_| url::Url::parse("file:///"));
+
+				match Parsed {
+					Ok(URI) => {
+						match crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::ResolveWithTunnel(
+							&URI,
+							&run_time.Environment,
+						)
+						.await
+						{
+							Ok(Resolved) => Ok(
+								crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::Components(
+									&Resolved,
+								),
+							),
+
+							Err(Reason) => {
+								Err(format!("asExternalUri: {}", Reason))
+							},
+						}
+					},
+
+					Err(Why) => Err(format!(
+						"asExternalUri: invalid URI '{}' ({})",
+						Text, Why
+					)),
+				}
 			})
 		},
 
@@ -221,12 +578,14 @@ pub fn CreateEffect<R:Runtime>(
 		// Canonical Window spelling for showing a document.
 		"Window.ShowTextDocument" => {
 			effect!(run_time, {
+				let Payload = ShowTextDocumentPayload(&Parameters);
+
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
 
 					"sky://window/showTextDocument",
 
-					Parameters.clone(),
+					Payload,
 				)
 				.await
 				{
@@ -454,6 +813,7 @@ pub fn CreateEffect<R:Runtime>(
 							"Severity": Level,
 							"Message": Message,
 							"Options": { "Actions": Actions },
+							"MessageOptions": Options,
 						},
 					}),
 				) {
@@ -479,7 +839,20 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				match rx.await {
-					Ok(Ok(Value)) => Ok(Value),
+					Ok(Ok(Value)) => {
+						let Handle = Value.as_str().and_then(|Title| {
+							crate::RPC::CocoonService::GenericRequest::WindowDialogs::ShowMessage::ActionHandle(
+								&Items, Title,
+							)
+						});
+
+						match Handle {
+							Some(Handle) => Ok(json!(Handle)),
+
+							None => Ok(json!(null)),
+						}
+					},
+
 					_ => {
 						Store::Discard::Ack(Store::Discard::Reason::New(
 							"Effect:WindowUI",

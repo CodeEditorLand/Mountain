@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: removes the
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`: removes the
 //!   registration identified by `handle` (object field or positional `0`), or
 //!   by `scheme` (object field, positional `1`, or positional `0` when no
 //!   handle is present), from `Environment::FileSystemProvider::Registry` and
@@ -15,6 +15,13 @@
 //! - `MUST` remove the registry entry before replying so later
 //!   `fs.*`/`FileSystem.*` calls on the scheme return the unsupported-scheme
 //!   error instead of calling a disposed provider.
+//! - When a numeric `handle` is present, `MUST` also prune that handle from
+//!   the MainThread provider registries that share the bare `unregisterProvider`
+//!   wire name: speech/voice-live/automation providers, language-model
+//!   proxy/ignored-file/embedding/related-information/settings-search
+//!   providers, and chat prompt-file/participant-detection/customization/
+//!   session-controller/session-content/agent-completion/context/debug-log
+//!   providers (and the context items of a removed context provider).
 //!
 //! ## Limits
 //!
@@ -28,17 +35,89 @@
 //!   `MainThreadFileSystemShape/$unregisterProvider` to
 //!   `unregisterFileSystemProvider` to eliminate the ambiguity; this handler
 //!   cannot distinguish the callers from the payload alone.
-//! - The reply carries no provider details beyond `removed`.
+//! - The reply carries no provider details beyond `removed`; pruning is
+//!   keyed by the string form of the handle and does not report how many
+//!   sibling registrations were removed.
 
 use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
-use crate::Environment::FileSystemProvider::Registry;
+use crate::{
+	Environment::{
+		FileSystemProvider::Registry,
+		MountainEnvironment::MountainEnvironment,
+	},
+};
 
 /// Removes the provider registration and acknowledges it.
-pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+pub fn Fn(
+	RequestID:u64,
+
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) -> Response<GenericResponse> {
 	let Handle = Registry::NumberAt(&Params, "handle", 0);
+
+	// The bare `unregisterProvider` wire name is shared by the file-system,
+	// speech, language-model and chat-artifact shapes; prune the handle from
+	// those sibling provider registries too so disposed providers stop being
+	// visible to their getters.
+	if let Some(Handle) = Handle {
+		let HandleText = Handle.to_string();
+
+		let Services = &Environment
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Services;
+
+		Services.SpeechProviders.Remove(&HandleText);
+
+		Services.VoiceLiveProviders.Remove(&HandleText);
+
+		Services.AutomationProviders.Remove(&HandleText);
+
+		let Models = &Environment
+			.ApplicationState
+			.Feature
+			.MainThread
+			.LanguageModels;
+
+		Models.ProxyProviders.Remove(&HandleText);
+
+		Models.FileIgnoreProviders.Remove(&HandleText);
+
+		Models.EmbeddingProviders.Remove(&HandleText);
+
+		Models.RelatedInformationProviders.Remove(&HandleText);
+
+		Models.SettingsSearchProviders.Remove(&HandleText);
+
+		Models.AiEmbeddingVectorProviders.Remove(&HandleText);
+
+		let Chat =
+			&Environment.ApplicationState.Feature.MainThread.Chat;
+
+		Chat.PromptFileProviders.Remove(&HandleText);
+
+		Chat.ParticipantDetectionProviders.Remove(&HandleText);
+
+		Chat.SessionCustomizationProviders.Remove(&HandleText);
+
+		Chat.SessionItemControllers.Remove(&HandleText);
+
+		Chat.SessionContentProviders.Remove(&HandleText);
+
+		Chat.AgentCompletionsProviders.Remove(&HandleText);
+
+		Chat.ContextProviders.Remove(&HandleText);
+
+		Chat.ContextItems.Remove(&HandleText);
+
+		Chat.DebugLogProviders.Remove(&HandleText);
+	}
 
 	let Scheme = {
 		let Primary = super::super::Parameters::Text(&Params, "scheme", 1);

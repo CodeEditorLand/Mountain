@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - `CocoonProcessState` holds `ChildProcess`, `IsRunning`, `StartTime`,
-//!   `RestartCount`, `LastRestartTime` and `RestartTx`.
+//!   `RestartCount`, `LastRestartTime`, `RestartTx`, `RestartSuppressed`,
+//!   `ForceRestart` and `RestartInProgress`.
 //! - `Default` constructs the idle state: no child, not running, zero restart
-//!   count, no timestamps and no restart sender.
+//!   count, no timestamps, no restart sender and no suppression/force/
+//!   in-progress flags.
 //!
 //! ## Limits
 //!
@@ -33,6 +35,19 @@ pub(crate) struct CocoonProcessState {
 	/// Channel used by the health monitor to schedule an automatic restart.
 	/// Each send carries the backoff duration in seconds.
 	pub(crate) RestartTx:Option<tokio::sync::mpsc::Sender<u64>>,
+
+	/// Set by a deliberate shutdown/close so the health monitor records the
+	/// exit but does not schedule a respawn. Cleared by the next successful
+	/// explicit launch or a close rollback, not by an in-flight respawn.
+	pub(crate) RestartSuppressed:bool,
+
+	/// One-shot reload request: the next observed exit schedules a restart even
+	/// when the crash-loop budget is exhausted, then clears this flag.
+	pub(crate) ForceRestart:bool,
+
+	/// Set while a restart worker is launching a replacement child so another
+	/// stale backoff cannot start a second Cocoon on the same port.
+	pub(crate) RestartInProgress:bool,
 }
 
 impl Default for CocoonProcessState {
@@ -41,11 +56,17 @@ impl Default for CocoonProcessState {
 		Self {
 			ChildProcess:None,
 
+			ForceRestart:false,
+
 			IsRunning:false,
 
 			LastRestartTime:None,
 
 			RestartCount:0,
+
+			RestartInProgress:false,
+
+			RestartSuppressed:false,
 
 			RestartTx:None,
 

@@ -291,6 +291,10 @@ name = "ChannelServer"
 path = "Test/ChannelServer.rs"
 
 [[test]]
+name = "Depth"
+path = "Test/Depth.rs"
+
+[[test]]
 name = "Discard"
 path = "Test/Discard.rs"
 

@@ -14,6 +14,13 @@
 //!   Result<Option<Value>, Error_Common::Enum>`: the same for an already
 //!   resolved registration, so a caller that identified the provider by its
 //!   extHost handle (hierarchy traversal) does not repeat the URI lookup.
+//! - `Request_With_Handle(Environment, Provider, DocumentURI, Parameters) ->
+//!   Result<(Option<u32>, Option<Value>), Error_Common::Enum>`: the same as
+//!   `Request` but also returns the resolved provider handle so the caller can
+//!   record the reply's cache id and annotate it for a later resolve/release.
+//! - `Request_Method_With_Handle(Environment, Provider, DocumentURI, Method,
+//!   Parameters) -> Result<(Option<u32>, Option<Value>), Error_Common::Enum>`:
+//!   the explicit-method variant of `Request_With_Handle`.
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
 //!   `?`).
 //!
@@ -136,4 +143,89 @@ pub(crate) async fn Request_Registration(
 
 		false => Some(response),
 	})
+}
+
+/// Resolves the matching provider and invokes it with `[handle,
+/// Parameters...]`, returning the resolved handle alongside the reply.
+pub(crate) async fn Request_With_Handle(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Provider:ProviderType::Enum,
+
+	Document_URI:&Url,
+
+	Parameters:Vec<Value>,
+) -> Result<(Option<u32>, Option<Value>), Error_Common::Enum> {
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
+		Environment,
+		Document_URI,
+		Provider,
+	)
+	.await?;
+
+	match provider {
+		Some(registration) => {
+			let Handle = registration.Handle;
+
+			let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
+
+			Args.push(json!(Handle));
+
+			Args.extend(Parameters);
+
+			let response =
+				super::InvokeProvider::Fn(Environment, &registration, Args)
+					.await?;
+
+			Ok((
+				Some(Handle),
+				match response.is_null() {
+					true => None,
+
+					false => Some(response),
+				},
+			))
+		},
+
+		None => Ok((None, None)),
+	}
+}
+
+/// Resolves the matching provider and invokes `Method` with `[handle,
+/// Parameters...]`, returning the resolved handle alongside the reply.
+pub(crate) async fn Request_Method_With_Handle(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Provider:ProviderType::Enum,
+
+	Document_URI:&Url,
+
+	Method:&str,
+
+	Parameters:Vec<Value>,
+) -> Result<(Option<u32>, Option<Value>), Error_Common::Enum> {
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
+		Environment,
+		Document_URI,
+		Provider,
+	)
+	.await?;
+
+	match provider {
+		Some(registration) => {
+			let Handle = registration.Handle;
+
+			let response = Request_Registration(
+				Environment,
+				&registration,
+				Method,
+				Parameters,
+			)
+			.await?;
+
+			Ok((Some(Handle), response))
+		},
+
+		None => Ok((None, None)),
+	}
 }

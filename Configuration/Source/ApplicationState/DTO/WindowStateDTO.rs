@@ -2,13 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `New(<IsFocused>, <IsFullScreen>, <ZoomLevel>) -> Result<WindowStateDTO,
-//!   String>`: constructs window state with a validated zoom level.
+//! - `New(<IsFocused>, <IsActive>, <IsFullScreen>, <ZoomLevel>) ->
+//!   Result<WindowStateDTO, String>`: constructs window state with a validated
+//!   zoom level.
 //! - `SetZoomLevel`, `ZoomIn`, `ZoomOut`, `ResetZoom`: change zoom, refusing
 //!   values outside -20.0..20.0.
 //! - `GetZoomPercent() -> f64`: returns `100.0 + ZoomLevel * 10.0`.
-//! - `MUST` serialise camelCase fields and default a missing `ZoomLevel` to
-//!   0.0.
+//! - `MUST` serialise camelCase fields (`isFocused`, `isActive`,
+//!   `isFullScreen`, `zoomLevel`); a missing `IsFocused` or `IsActive` defaults
+//!   to `true` (the main window starts focused and active;
+//!   `Binary/Main/AppLifecycle/Close.rs` overwrites them from the live window
+//!   and every Tauri `Focused` event), a missing `IsFullScreen` to `false` and
+//!   a missing `ZoomLevel` to 0.0.
 //! - Refuses a zoom level below -20.0 or above 20.0 (mechanism: `Result` with
 //!   `String`).
 //!
@@ -16,9 +21,14 @@
 //!
 //! - `ZoomIn` and `ZoomOut` are plain addition/subtraction; a negative `Step`
 //!   reverses the direction.
+//! - `IsFocused` and `IsActive` are plain flags: this DTO does not derive one
+//!   from the other, observe window events or emit notifications.
+//!   `State/WorkspaceState` owns the live focus transition and
+//!   `Binary/Main/AppLifecycle/Close.rs` sends the ext-host notifications.
 //!
-//! Implementation detail: `DefaultZoomLevel` supplies the serde default for
-//! `ZoomLevel`.
+//! Implementation detail: `DefaultFocused`, `DefaultActive` and
+//! `DefaultZoomLevel` supply the serde defaults, and `Default` seeds the
+//! focused/active startup flags.
 
 use serde::{Deserialize, Serialize};
 
@@ -32,13 +42,17 @@ const MaxZoomLevel:f64 = 20.0;
 const DefaultZoom:f64 = 0.0;
 
 /// Holds information about the state of the main application window, such as
-/// whether it is focused or fullscreen, and its current zoom level.
-#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+/// whether it is focused, active or fullscreen, and its current zoom level.
+#[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct WindowStateDTO {
 	/// Whether the window currently has input focus
-	#[serde(default)]
+	#[serde(default = "DefaultFocused")]
 	pub IsFocused:bool,
+
+	/// Whether the application window is active (not in the background)
+	#[serde(default = "DefaultActive")]
+	pub IsActive:bool,
 
 	/// Whether the window is in fullscreen mode
 	#[serde(default)]
@@ -49,6 +63,28 @@ pub struct WindowStateDTO {
 	pub ZoomLevel:f64,
 }
 
+impl Default for WindowStateDTO {
+	/// The main window starts focused and active; `Close.rs` overwrites these
+	/// from the live window and Tauri `Focused` events.
+	fn default() -> Self {
+		Self {
+			IsFocused:true,
+
+			IsActive:true,
+
+			IsFullScreen:false,
+
+			ZoomLevel:DefaultZoom,
+		}
+	}
+}
+
+/// Default focus flag used when `IsFocused` is absent from serialized input.
+fn DefaultFocused() -> bool { true }
+
+/// Default active flag used when `IsActive` is absent from serialized input.
+fn DefaultActive() -> bool { true }
+
 impl WindowStateDTO {
 	/// Creates a new `WindowStateDTO` with validation.
 	///
@@ -57,6 +93,8 @@ impl WindowStateDTO {
 	/// Returns an error when `ZoomLevel` is outside -20.0 to 20.0.
 	pub fn New(
 		IsFocused:bool,
+
+		IsActive:bool,
 
 		IsFullScreen:bool,
 
@@ -70,7 +108,7 @@ impl WindowStateDTO {
 			));
 		}
 
-		Ok(Self { IsFocused, IsFullScreen, ZoomLevel })
+		Ok(Self { IsFocused, IsActive, IsFullScreen, ZoomLevel })
 	}
 
 	/// Sets the zoom level with validation.

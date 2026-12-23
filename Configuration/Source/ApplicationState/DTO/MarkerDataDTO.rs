@@ -5,7 +5,7 @@
 //! - `New(<Severity>, <Message>, <StartLineNumber>, <StartColumn>,
 //!   <EndLineNumber>, <EndColumn>) -> Result<MarkerDataDTO, String>`:
 //!   constructs a marker with 1-based start/end positions and no source, code,
-//!   model version, related information or tags.
+//!   model version, related information, tags or origin.
 //! - `ValidatePosition() -> Result<(), String>`: checks that start precedes
 //!   end, and on one line start column precedes end column.
 //! - `SetSource(<Source>) -> Result<(), String>`: sets `Source` within 256
@@ -80,6 +80,14 @@ pub struct MarkerDataDTO {
 	/// Additional marker tags (deprecated, unnecessary)
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub Tags:Option<Vec<u32>>,
+
+	/// Ext-host id that reported the marker through
+	/// `MainThreadDiagnostics.$changeMany` (`extHost0` for Land's single shared
+	/// extension host); `None` for markers set by Mountain-native owners.
+	/// Mirrors vanilla `IMarkerData.origin` so the ext-host mirror fan-out can
+	/// omit markers owned by the reporting ext host.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub Origin:Option<String>,
 }
 
 impl MarkerDataDTO {
@@ -138,6 +146,7 @@ impl MarkerDataDTO {
 			EndLineNumber,
 			Message,
 			ModelVersionID:None,
+			Origin:None,
 			RelatedInformation:None,
 			Severity,
 			Source:None,

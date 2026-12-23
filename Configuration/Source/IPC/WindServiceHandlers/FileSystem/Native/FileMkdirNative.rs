@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: creates `Arguments[0]` with
-//!   `tokio::fs::create_dir_all`, spawns `$acceptDidCreateFiles` and returns
-//!   `null`.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: runs the
+//!   `$onWillRunFileOperation` create participants for the target URI, creates
+//!   `Arguments[0]` with `tokio::fs::create_dir_all`, spawns
+//!   `$acceptDidCreateFiles` and returns `null`.
 //! - `MUST` create recursively (mechanism: `create_dir_all`).
 //! - Refuses a missing path (`"Missing directory path"`) and mkdir failures
 //!   (`"Failed to mkdir: <path> (<error>)"`) as `Err(String)` (mechanism:
@@ -14,11 +15,16 @@
 //!
 //! - No `recursive` flag is read: every call is recursive.
 //! - Notification runs in a spawned task; its failure is logged, not returned.
+//! - The will-event request fails open (logged and swallowed) so a missing
+//!   extension host never blocks directory creation.
+
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
@@ -28,20 +34,29 @@ use crate::{
 ///
 /// Returns `Err(String)` when the path argument is missing or
 /// `create_dir_all` fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,
 	)?;
+
+	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Path),
+	);
+
+	let _Participants = RunTime
+		.Environment
+		.RunWillFileOperation(0, vec![json!({ "uri": FileURI.clone() })])
+		.await;
 
 	tokio::fs::create_dir_all(&Path)
 		.await
 		.map_err(|E| format!("Failed to mkdir: {} ({})", Path, E))?;
 
 	dev_log!("vfs", "file:mkdir ok path={}", Path);
-
-	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
-		std::path::Path::new(&Path),
-	);
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(

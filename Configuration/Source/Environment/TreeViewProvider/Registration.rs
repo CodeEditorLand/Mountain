@@ -71,11 +71,15 @@ pub(super) async fn RegisterTreeDataProvider(
 
 		CanSelectMany:options_dto.CanSelectMany,
 
+		CheckboxStates:std::sync::Arc::new(bbtree::BBTreeMap::new()),
+
 		Description:None,
 
 		HasHandleDrag:options_dto.HasHandleDrag,
 
 		HasHandleDrop:options_dto.HasHandleDrop,
+
+		HasResolve:false,
 
 		IsVisible:false,
 

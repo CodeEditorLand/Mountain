@@ -25,7 +25,9 @@
 //!   reported as unknown even if some domain could theoretically handle it.
 //! - Does not implement `SCM_METHODS` itself; the SCM Track domain owns the
 //!   `$scm:` arms.
-//! - Does not add the generic-request cancellation token to the Track call.
+//! - Does not take a cancellation token itself: the caller
+//!   (`GenericRequest::Dispatcher`) registers the request id and races this
+//!   future against `CancelOperation`, dropping it on cancel.
 
 use std::sync::Arc;
 

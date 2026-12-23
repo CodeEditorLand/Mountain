@@ -16,10 +16,11 @@
 //!   (which also routes the legacy `register_*` notification spellings), and
 //!   file-system providers are recorded/removed by the dedicated
 //!   `RegisterFileSystemProvider` / `UnregisterFileSystemProvider` routes in
-//!   `Environment::FileSystemProvider::Registry`. This handler remains the
-//!   state-free acknowledgement for the remaining provider boundaries (URI
-//!   handlers, task providers and other MainThread shapes), whose registries
-//!   live on the extension-host/workbench side.
+//!   `Environment::FileSystemProvider::Registry`; task provider handles are
+//!   stored by the `TaskProvider` route in `ApplicationState.Feature.Tasks`.
+//!   This handler remains the state-free acknowledgement for the remaining
+//!   provider boundaries (URI handlers and other MainThread shapes), whose
+//!   registries live on the extension-host/workbench side.
 //! - Does not validate the handle or the scheme.
 //!
 //! Because: the callers await an acknowledgement, and an honest ack is

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `MUST` declare the model and textFile handler children `ModelClose`,
-//!   `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelUpdateContent`,
+//!   `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelRevert`,
+//!   `ModelSetEncoding`, `ModelSetReadonly`, `ModelUpdateContent`,
 //!   `TextfileRead`, `TextfileSave`, `TextfileWrite` and `ModelRouter`.
 //! - `ModelRouter` resolves to `Model/ModelRouter.rs` under
 //!   `Capability/DocumentService` and to `Model/ModelRouterOff.rs` otherwise
@@ -23,6 +24,12 @@ pub mod ModelGet;
 pub mod ModelGetAll;
 
 pub mod ModelOpen;
+
+pub mod ModelRevert;
+
+pub mod ModelSetEncoding;
+
+pub mod ModelSetReadonly;
 
 pub mod ModelUpdateContent;
 

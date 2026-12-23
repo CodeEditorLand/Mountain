@@ -3,19 +3,36 @@
 //! ## Contract
 //!
 //! - `GetConfigurationValue(<Environment>, <Section>, <Overrides>) ->
-//!   Result<Value, Error_Common::Enum>`: reads the pre-merged
-//!   `GlobalConfiguration` cache with no disk I/O; `None` returns the whole
-//!   object, `Some("a.b.c")` walks nested keys.
-//! - `MUST` overlay matching `[<language>]` block values when
-//!   `OverrideIdentifier` is set.
+//!   Result<Value, Error_Common::Enum>`: reads the shared
+//!   `Loading::EffectiveConfigurationForRead` result (merged defaults + user +
+//!   workspace + single-folder layer, overlaid with the workspaceFolder layer
+//!   selected by `Overrides.Resource`, then the in-memory `Memory` layer),
+//!   then walks nested keys; `None` returns the whole effective object,
+//!   `Some("a.b.c")` walks nested keys.
+//! - `MUST` overlay `[<language>]` and multi-identifier `[a][b]` block values
+//!   when `OverrideIdentifier` is set; language-scoped values take precedence
+//!   over base values and merge recursively when both sides are objects.
+//! - `MUST` select the folder scope from `Overrides.Resource`: the containing
+//!   folder's `.vscode/settings.json` when the resource lies inside an open
+//!   folder, every open folder in index order when no resource is given, and
+//!   no folder layer for a resource outside every open folder.
 //! - Missing intermediate or leaf keys yield `Value::Null` and log a warning
 //!   (mechanism: `match` returning `Ok(Value::Null)`), not an error.
 //!
 //! ## Limits
 //!
-//! - Does not read or refresh settings files; freshness depends on `Loading`.
-//! - A language block only overrides the exact top-level key of the requested
-//!   section; a missing nested remainder falls back to the base value.
+//! - The base cache includes folder layers only for a single-folder workspace
+//!   (where `.vscode/settings.json` is the workspace settings file). In a
+//!   multi-root workspace the base is defaults + user + workspace and the
+//!   folder layer is applied per read, so a resource outside every open folder
+//!   sees no folder scope and a resource inside one folder sees only that
+//!   folder's layer.
+//! - Freshness of the folder layer depends on the 250 ms settings parse
+//!   cache; freshness of the base tree depends on `Loading`.
+//! - A `Memory`-target override is applied after the workspaceFolder layer, so
+//!   it wins over a folder setting for the same key.
+//! - A language block only overrides keys present at the requested section;
+//!   absent language values fall back to the base value.
 
 use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
@@ -24,6 +41,11 @@ use Common::{
 use serde_json::Value;
 
 use crate::dev_log;
+
+/// Looks `Path` up as a dot-separated path in `Node`.
+fn LookupDotted<'a>(Node:&'a Value, Path:&str) -> Option<&'a Value> {
+	Path.split('.').try_fold(Node, |Current, Key| Current.get(Key))
+}
 
 /// Retrieves a configuration value from the cached, merged configuration.
 /// When `overrides.OverrideIdentifier` is set, language-scoped values
@@ -44,109 +66,70 @@ pub(super) async fn GetConfigurationValue(
 		overrides.OverrideIdentifier
 	);
 
-	let configuration_guard =
-		Environment.ApplicationState.Configuration.GlobalConfiguration.lock();
+	// Shared read helper: base cache + workspaceFolder layer for this
+	// resource + the in-memory `Memory` layer (which wins over disk scopes).
+	let effective_root = super::Loading::EffectiveConfigurationForRead(
+		Environment,
+		overrides.Resource.as_ref(),
+	)
+	.await?;
 
-	// Base value from merged config.
+	// Base value from the effective merged configuration. A missing base key
+	// yields `Null` here and may still be supplied by a `[<language>]` block
+	// below (a language override written without a base value must round-trip).
 	let base_value = match section.as_deref() {
-		None => (*configuration_guard).clone(),
+		None => effective_root.clone(),
 
-		Some(section_path) => {
-			let mut current = &*configuration_guard;
-
-			for key in section_path.split('.') {
-				current = M!(Take_Some_Or(current.get(key), value, {
-					dev_log!(
-						"config",
-						"warn: [ConfigurationProvider] Configuration section \
-						 '{}' not found in path: {:?}",
-						key,
-						section_path
-					);
-
-					return Store::Discard::Ack_With::<Error_Common::Enum>(
-						Store::Discard::Reason::New(
-							"Environment:ConfigurationProvider:GetValue",
-						),
-					);
-				}));
-			}
-
-			current.clone()
-		},
+		Some(section_path) => LookupDotted(&effective_root, section_path)
+			.cloned()
+			.unwrap_or(Value::Null),
 	};
 
-	// If a language override is requested, check for `[<language>]` blocks in
-	// the merged config and overlay any matching keys on top of the base value.
-	// VS Code uses `[rust]`, `[typescript]`, etc. as top-level keys.
+	// If a language override is requested, collect every `[<language>]` or
+	// `[a][b]` block in the effective config naming the identifier and overlay
+	// matching values on top of the base value. VS Code uses `[rust]`,
+	// `[typescript]`, `[typescript][javascript]`, etc. as top-level keys.
 	let configuration_value = match overrides.OverrideIdentifier {
 		Some(ref lang_id) => {
-			let lang_block_key = format!("[{}]", lang_id.as_str());
+			let language_layer = super::Loading::LanguageLayerFor(
+				&effective_root,
+				lang_id.as_str(),
+			);
 
-			match configuration_guard
-				.get(&lang_block_key)
-				.and_then(|v| v.as_object())
-			{
-				Some(lang_block) => {
-					match section.as_deref() {
-						None => {
-							// Return the whole merged config with language
-							// block applied.
-							let mut merged = match base_value.as_object() {
-								Some(obj) => obj.clone(),
+			match section.as_deref() {
+				None => {
+					// Return the whole merged config with every matching
+					// language block deep-merged on top.
+					let mut merged = base_value;
 
-								None => {
-									return Ok(base_value);
-								},
-							};
-
-							for (k, v) in lang_block {
-								merged.insert(k.clone(), v.clone());
-							}
-
-							Value::Object(merged)
-						},
-
-						Some(section_path) => {
-							// Check if the language block overrides this
-							// specific section key.
-
-							match lang_block.get(
-								section_path
-									.split('.')
-									.next()
-									.unwrap_or(section_path),
-							) {
-								Some(lang_value) => {
-									let remainder:Vec<&str> = section_path
-										.splitn(2, '.')
-										.skip(1)
-										.collect();
-
-									if remainder.is_empty() {
-										lang_value.clone()
-									} else {
-										let mut cur = lang_value;
-
-										for k in remainder[0].split('.') {
-											match cur.get(k) {
-												Some(v) => cur = v,
-
-												None => return Ok(base_value),
-											}
-										}
-
-										cur.clone()
-									}
-								},
-
-								None => base_value,
-							}
-						},
+					if let Some(base_map) = merged.as_object_mut() {
+						super::Loading::MergeSettingsTrees(
+							base_map,
+							&language_layer,
+						);
 					}
+
+					merged
 				},
 
-				None => base_value,
+				Some(section_path) => {
+					let lang_root = Value::Object(language_layer);
+
+					match LookupDotted(&lang_root, section_path) {
+						Some(lang_value) => {
+							let mut merged = base_value;
+
+							super::Loading::MergeValues(
+								&mut merged,
+								lang_value.clone(),
+							);
+
+							merged
+						},
+
+						None => base_value,
+					}
+				},
 			}
 		},
 

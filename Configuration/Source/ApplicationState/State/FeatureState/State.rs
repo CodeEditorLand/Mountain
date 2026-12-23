@@ -99,9 +99,13 @@ pub struct State {
 	/// (not delegated to MarkerState) so the domain boundary is explicit.
 	pub SCMHandleCounter:Arc<AtomicU32>,
 
-	/// External URI opener registrations keyed by URI scheme.
-	/// Populated by `url:registerExternalUriOpener`; consulted by
-	/// `nativeHost:openExternal` before falling back to the OS default.
+	/// Legacy external URI opener mirror keyed by URI scheme (one opener per
+	/// scheme; last registration wins). The unified multi-opener registry is
+	/// `Feature.MainThread.Services.UriOpeners` keyed by opener id; both
+	/// `url:registerExternalUriOpener` and `MainThreadServices`
+	/// `registerUriOpener` keep this mirror in sync, and `OpenExternal`
+	/// consults it as a deduplicated fallback before the OS default. Cleared
+	/// with `UriOpeners` on Cocoon reconnect.
 	pub ExternalURIOpeners:
 		Arc<BBTreeMap<String, ExternalURIOpenerRegistration>>,
 

@@ -12,6 +12,12 @@
 //!   `Testing`, `Notebooks`, `Chat`, `LanguageModels`, `Editors` and
 //!   `Services` - so the `MainThread*` effect families keep real state instead
 //!   of returning typed defaults.
+//! - `ServiceState.UriOpeners` is the unified external-URI-opener registry
+//!   keyed by opener id (multiple openers per scheme; entries carry
+//!   `kind: "externalUriOpener"`, `schemes`, `extensionId`, `label`,
+//!   `options`, `priority` and `state: "Registered"`).
+//!   `ServiceState.UriOpenAttempts` holds the latest open attempt per URI
+//!   (`CandidateListed -> CanOpenEvaluated -> Opened` / `OpenFailed`).
 //! - `MUST` start every id counter at 1 in `Default`.
 //! - Refuses an unknown key: `Get`/`Remove`/`Update` return `None`/`false`
 //!   (mechanism: `Option`/`bool`).
@@ -22,8 +28,17 @@
 //!   restarts.
 //! - Values are opaque JSON. The effect families own the field vocabulary and
 //!   validate shapes; the registry never inspects entries.
-//! - Entries for completed test runs, closed notebooks and disposed kernels
-//!   are retained unless the owning handler removes them.
+//! - Completed test runs are pruned to the most recent `MaxFinishedRuns`
+//!   entries by `TestingState::RetainFinishedRuns` (their outputs, coverage and
+//!   messages are removed with them); callers invoke it after a run reaches a
+//!   terminal status.
+//! - Disposed kernels are removed together with their messages and source
+//!   actions by `MainThreadNotebooks::removeKernel`, which also drops cell and
+//!   notebook executions whose `controllerId` matches the removed kernel.
+//! - Closed notebook documents are evicted by
+//!   `MainThreadNotebooks::CloseNotebook` (Sky's `sky:notebook:closed` IPC
+//!   arm), which removes the document, its editors and its executions.
+//!   `NotebookProvider::OnDidCloseNotebookDocument` remains bookkeeping only.
 
 use std::{
 	collections::BTreeMap,
@@ -318,6 +333,68 @@ impl Default for TestingState {
 	}
 }
 
+/// Maximum number of finished test runs retained in `TestingState.Runs`.
+pub const MaxFinishedRuns:usize = 64;
+
+impl TestingState {
+	/// Prunes the oldest finished test runs so at most `MaxFinishedRuns`
+	/// remain, removing each pruned run's outputs, coverage and messages too.
+	///
+	/// A run is finished when it carries `finishedAt` or a terminal `status`
+	/// (`passed`, `failed`, `skipped` or `errored`). Active runs are never
+	/// touched.
+	pub fn RetainFinishedRuns(&self) {
+		let mut Finished:Vec<(u64, String)> = self
+			.Runs
+			.Keys()
+			.into_iter()
+			.filter_map(|Key| {
+				let Run = self.Runs.Get(&Key)?;
+
+				let Status = Run
+					.get("status")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Done = Run.get("finishedAt").is_some()
+					|| matches!(
+						Status,
+						"passed" | "failed" | "skipped" | "errored"
+					);
+
+				if !Done {
+					return None;
+				}
+
+				let Order = Key
+					.strip_prefix("test-run-")
+					.and_then(|Text| Text.parse::<u64>().ok())
+					.unwrap_or(0);
+
+				Some((Order, Key))
+			})
+			.collect();
+
+		if Finished.len() <= MaxFinishedRuns {
+			return;
+		}
+
+		Finished.sort_by_key(|(Order, _)| *Order);
+
+		let Remove = Finished.len() - MaxFinishedRuns;
+
+		for (_, Key) in Finished.into_iter().take(Remove) {
+			self.Runs.Remove(&Key);
+
+			self.Outputs.Remove(&Key);
+
+			self.Coverage.Remove(&Key);
+
+			self.Messages.Remove(&Key);
+		}
+	}
+}
+
 /// Notebook registries: documents, editors, kernels, executions and
 /// serializers.
 pub struct NotebookState {
@@ -368,6 +445,15 @@ pub struct NotebookState {
 
 	/// Monotonic untitled-notebook id counter.
 	pub NextDocumentID:IdCounter,
+
+	/// Controller id -> `{ controllerId, notebookType, label }`.
+	pub Controllers:Registry,
+
+	/// Renderer id -> renderer registration.
+	pub Renderers:Registry,
+
+	/// Monotonic renderer-messaging handle counter.
+	pub NextMessagingID:IdCounter,
 }
 
 impl Default for NotebookState {
@@ -376,6 +462,8 @@ impl Default for NotebookState {
 			CellStatusBarEvents:Registry::new(),
 
 			CellStatusBarProviders:Registry::new(),
+
+			Controllers:Registry::new(),
 
 			Documents:Registry::new(),
 
@@ -397,7 +485,11 @@ impl Default for NotebookState {
 
 			NextEditorID:IdCounter::new(1),
 
+			NextMessagingID:IdCounter::new(1),
+
 			NotebookExecutions:Registry::new(),
+
+			Renderers:Registry::new(),
 
 			RendererMessages:Registry::new(),
 
@@ -473,6 +565,27 @@ pub struct ChatState {
 
 	/// Active chat session transfer target (`"workspace"` -> payload).
 	pub ActiveChatSession:Registry,
+
+	/// Custom chat agent URI -> custom agent DTO.
+	pub CustomAgents:Registry,
+
+	/// Instruction file URI -> instruction DTO.
+	pub Instructions:Registry,
+
+	/// Skill file URI -> skill DTO.
+	pub Skills:Registry,
+
+	/// Slash-command URI -> slash-command DTO.
+	pub SlashCommands:Registry,
+
+	/// Hook configuration URI -> hook DTO.
+	pub Hooks:Registry,
+
+	/// Agent plugin URI -> plugin DTO.
+	pub Plugins:Registry,
+
+	/// Chat session item key -> session item snapshot.
+	pub SessionItems:Registry,
 }
 
 impl Default for ChatState {
@@ -483,6 +596,8 @@ impl Default for ChatState {
 			Agents:Registry::new(),
 
 			AgentCompletionsProviders:Registry::new(),
+
+			CustomAgents:Registry::new(),
 
 			ContextItems:Registry::new(),
 
@@ -496,6 +611,10 @@ impl Default for ChatState {
 
 			DebugLogProviders:Registry::new(),
 
+			Hooks:Registry::new(),
+
+			Instructions:Registry::new(),
+
 			Notifications:Registry::new(),
 
 			OutputRenderers:Registry::new(),
@@ -505,6 +624,8 @@ impl Default for ChatState {
 			PromptFileProviders:Registry::new(),
 
 			PromptFiles:Registry::new(),
+
+			Plugins:Registry::new(),
 
 			Quotas:Registry::new(),
 
@@ -516,7 +637,13 @@ impl Default for ChatState {
 
 			SessionItemControllers:Registry::new(),
 
+			SessionItems:Registry::new(),
+
 			Sessions:Registry::new(),
+
+			Skills:Registry::new(),
+
+			SlashCommands:Registry::new(),
 
 			StatusEntries:Registry::new(),
 		}
@@ -566,6 +693,12 @@ pub struct LanguageModelState {
 
 	/// Settings-search handle -> array of search results.
 	pub SettingsSearchResults:Registry,
+
+	/// Language-model proxy provider handle -> `{ handle, sidecar }`.
+	pub ProxyProviders:Registry,
+
+	/// MCP server-definition provider id -> `{ providerId, handle, sidecar }`.
+	pub McpServerDefinitionProviders:Registry,
 }
 
 impl Default for LanguageModelState {
@@ -581,7 +714,11 @@ impl Default for LanguageModelState {
 
 			FileIgnoreProviders:Registry::new(),
 
+			McpServerDefinitionProviders:Registry::new(),
+
 			Providers:Registry::new(),
+
+			ProxyProviders:Registry::new(),
 
 			RelatedInformation:Registry::new(),
 
@@ -604,10 +741,12 @@ impl Default for LanguageModelState {
 
 /// Editor registries: tabs, groups, insets, decorations and text editors.
 pub struct EditorState {
-	/// Tab id -> `{ id, groupId, uri, active, dirty, pinned }`.
+	/// Stable tab id -> `{ id, groupId, index, uri, label, active, dirty,
+	/// pinned, preview }`.
 	pub Tabs:Registry,
 
-	/// Group id -> `{ id, tabs, activeTab }`.
+	/// Group id -> `{ id, index, active, isActive, viewColumn (1-based), tabs,
+	/// activeTab }`; `tabs` holds `{ id, label, uri }` refs in visual order.
 	pub Groups:Registry,
 
 	/// Inset handle -> `{ handle, editorId, html, options, messages }`.
@@ -657,10 +796,14 @@ impl Default for EditorState {
 }
 
 /// Power, tunnel, MCP, speech, timeline, localization, logging, sockets,
-/// comments and automation registries.
+/// comments, automation, progress and shell-integration registries.
 pub struct ServiceState {
 	/// Power-save-blocker id -> `{ id, type }`.
 	pub PowerSaveBlockers:Registry,
+
+	/// Last observed OS power snapshot (`"current"` -> `{ battery, locked,
+	/// thermal, observedAt }`) used by the power monitor to detect changes.
+	pub PowerState:Registry,
 
 	/// Tunnel remote address -> tunnel descriptor.
 	pub Tunnels:Registry,
@@ -773,6 +916,21 @@ pub struct ServiceState {
 	/// URI-opener id -> registration.
 	pub UriOpeners:Registry,
 
+	/// URI string -> last external-open attempt
+	/// (`{ uri, scheme, state, candidates, evaluated, chosen,
+	/// targetUri, error, at }`). State machine:
+	/// `CandidateListed -> CanOpenEvaluated -> Opened` / `OpenFailed`; opener
+	/// entries in `UriOpeners` carry `state: "Registered"`.
+	pub UriOpenAttempts:Registry,
+
+	/// Progress handle -> `{ handle, location, options, lastReport }`
+	/// (MainThread UI progress reports owned by `OrphanProvider`).
+	pub ProgressReports:Registry,
+
+	/// Terminal id -> `{ providerHandle, sideCarIdentifier, terminalId }`
+	/// (shell-integration registrations owned by `OrphanProvider`).
+	pub ShellIntegrations:Registry,
+
 	/// Share provider id -> registration.
 	pub ShareProviders:Registry,
 
@@ -784,6 +942,17 @@ pub struct ServiceState {
 
 	/// Profile-content id -> stored profile document.
 	pub ProfileContent:Registry,
+
+	/// Language-feature word definitions (`"current"` -> last accepted list).
+	pub WordDefinitions:Registry,
+
+	/// Inline-completions unification state (`"current"` -> last accepted
+	/// state).
+	pub InlineCompletionsUnificationState:Registry,
+
+	/// New-symbol-names provider handle -> last
+	/// `$supportsAutomaticNewSymbolNamesTriggerKind` answer.
+	pub NewSymbolNamesTriggerSupport:Registry,
 
 	/// Extension lock id -> `{ id, owner, held }`.
 	pub ExtensionLocks:Registry,
@@ -838,6 +1007,95 @@ pub struct ServiceState {
 
 	/// Monotonic automation run id counter.
 	pub NextAutomationID:IdCounter,
+
+	/// Authentication provider id -> `{ providerId, label, handle, sidecar,
+	/// options }`.
+	pub AuthenticationProviders:Registry,
+
+	/// `providerId/sessionId` -> authentication session DTO.
+	pub AuthenticationSessions:Registry,
+
+	/// Diagnostic collection handle -> `{ handle, name }`.
+	pub DiagnosticCollections:Registry,
+
+	/// Quick-pick controller session id -> session snapshot.
+	pub QuickPickSessions:Registry,
+
+	/// Input-box controller session id -> session snapshot.
+	pub InputBoxSessions:Registry,
+
+	/// Language status item handle -> language status item DTO.
+	pub LanguageStatusItems:Registry,
+
+	/// Language id -> language configuration DTO.
+	pub LanguageConfigurations:Registry,
+
+	/// Test follow-up provider handle -> `{ handle, sidecar }`.
+	pub TestFollowupProviders:Registry,
+
+	/// Debug adapter tracker factory key -> `{ debugType, handle, sidecar }`.
+	pub DebugTrackerFactories:Registry,
+
+	/// Quick-diff provider handle -> quick-diff provider DTO.
+	pub QuickDiffProviders:Registry,
+
+	/// Terminal quick-fix provider handle -> `{ handle, sidecar }`.
+	pub TerminalQuickFixProviders:Registry,
+
+	/// Terminal completion provider handle -> `{ handle, sidecar }`.
+	pub TerminalCompletionProviders:Registry,
+
+	/// Chat custom-agent provider id -> `{ providerId, handle, sidecar }`.
+	pub ChatCustomAgentProviders:Registry,
+
+	/// Chat instructions provider id -> `{ providerId, handle, sidecar }`.
+	pub ChatInstructionsProviders:Registry,
+
+	/// Chat skill provider id -> `{ providerId, handle, sidecar }`.
+	pub ChatSkillProviders:Registry,
+
+	/// Chat hook provider id -> `{ providerId, handle, sidecar }`.
+	pub ChatHookProviders:Registry,
+
+	/// Chat mapped-edits provider key -> `{ handle, sidecar, selector }`.
+	pub ChatMappedEditsProviders:Registry,
+
+	/// Monotonic diagnostic-collection handle counter.
+	pub NextDiagnosticCollectionID:IdCounter,
+
+	/// Monotonic progress-report handle counter.
+	pub NextProgressID:IdCounter,
+
+	/// Monotonic quick-pick session id counter.
+	pub NextQuickPickID:IdCounter,
+
+	/// Monotonic input-box session id counter.
+	pub NextInputBoxID:IdCounter,
+
+	/// Monotonic language status item handle counter.
+	pub NextLanguageStatusID:IdCounter,
+
+	/// Monotonic chat status item handle counter.
+	pub NextChatStatusID:IdCounter,
+
+	/// Extension identifier -> array of secret key names stored in this
+	/// session (the OS keyring exposes no key enumeration API).
+	pub SecretKeys:Registry,
+
+	/// File-search provider scheme -> `{ scheme, handle, sidecar }`.
+	pub FileSearchProviders:Registry,
+
+	/// Text-search provider scheme -> `{ scheme, handle, sidecar }`.
+	pub TextSearchProviders:Registry,
+
+	/// Canonical-URI provider scheme -> `{ scheme, handle, sidecar }`.
+	pub CanonicalUriProviders:Registry,
+
+	/// Edit-session identity provider scheme -> `{ scheme, handle, sidecar }`.
+	pub EditSessionIdentityProviders:Registry,
+
+	/// AI text-search provider handle -> `{ handle, sidecar }`.
+	pub AITextSearchProviders:Registry,
 }
 
 impl Default for ServiceState {
@@ -917,7 +1175,19 @@ impl Default for ServiceState {
 
 			NextBrowserTabID:IdCounter::new(1),
 
+			NextChatStatusID:IdCounter::new(1),
+
 			NextConnectionID:IdCounter::new(1),
+
+			NextDiagnosticCollectionID:IdCounter::new(1),
+
+			NextProgressID:IdCounter::new(1),
+
+			NextInputBoxID:IdCounter::new(1),
+
+			NextLanguageStatusID:IdCounter::new(1),
+
+			NextQuickPickID:IdCounter::new(1),
 
 			NextThreadID:IdCounter::new(1),
 
@@ -931,9 +1201,17 @@ impl Default for ServiceState {
 
 			PowerSaveBlockers:Registry::new(),
 
+			PowerState:Registry::new(),
+
 			ProfileContent:Registry::new(),
 
 			ProfileContentHandlers:Registry::new(),
+
+			WordDefinitions:Registry::new(),
+
+			InlineCompletionsUnificationState:Registry::new(),
+
+			NewSymbolNamesTriggerSupport:Registry::new(),
 
 			RemoteAgentHosts:Registry::new(),
 
@@ -959,9 +1237,61 @@ impl Default for ServiceState {
 
 			UriOpeners:Registry::new(),
 
+			UriOpenAttempts:Registry::new(),
+
+			ProgressReports:Registry::new(),
+
+			ShellIntegrations:Registry::new(),
+
 			VoiceLiveProviders:Registry::new(),
 
 			WorkspaceTimelineProviders:Registry::new(),
+
+			AuthenticationProviders:Registry::new(),
+
+			AuthenticationSessions:Registry::new(),
+
+			ChatCustomAgentProviders:Registry::new(),
+
+			ChatHookProviders:Registry::new(),
+
+			ChatInstructionsProviders:Registry::new(),
+
+			ChatMappedEditsProviders:Registry::new(),
+
+			ChatSkillProviders:Registry::new(),
+
+			DebugTrackerFactories:Registry::new(),
+
+			DiagnosticCollections:Registry::new(),
+
+			InputBoxSessions:Registry::new(),
+
+			LanguageConfigurations:Registry::new(),
+
+			LanguageStatusItems:Registry::new(),
+
+			QuickDiffProviders:Registry::new(),
+
+			QuickPickSessions:Registry::new(),
+
+			TerminalCompletionProviders:Registry::new(),
+
+			TerminalQuickFixProviders:Registry::new(),
+
+			TestFollowupProviders:Registry::new(),
+
+			SecretKeys:Registry::new(),
+
+			FileSearchProviders:Registry::new(),
+
+			TextSearchProviders:Registry::new(),
+
+			CanonicalUriProviders:Registry::new(),
+
+			EditSessionIdentityProviders:Registry::new(),
+
+			AITextSearchProviders:Registry::new(),
 		}
 	}
 }

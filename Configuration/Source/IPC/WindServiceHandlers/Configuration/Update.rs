@@ -5,8 +5,10 @@
 //! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
 //!   Result<Value, String>`: writes the value in slot 1 for the key in slot 0
 //!   to `Target::Enum::User` through the runtime's configuration provider,
-//!   notifies Cocoon `configuration.change` with `{ "keys": [key] }`, and
-//!   returns `Value::Null`.
+//!   and returns `Value::Null`. The provider's update path emits
+//!   `sky://configuration/changed` once and sends Cocoon the full
+//!   `configuration.changed` snapshot once; this handler does not send a
+//!   second legacy `configuration.change`.
 //! - Refuses a missing key with `"Missing configuration key"`, a non-string key
 //!   with `"Configuration key must be a string"`, a missing value with
 //!   `"Missing configuration value"`, and provider failures with `"Failed to
@@ -15,8 +17,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not surface Cocoon notification failures; the send is
-//!   fire-and-forget.
+//! - Does not surface provider notification failures; the provider logs and
+//!   swallows them.
 //! - Does not apply non-default overrides or wait for extensions to react.
 
 use std::sync::Arc;
@@ -73,17 +75,6 @@ pub async fn Fn(
 	.map_err(|Error| format!("Failed to update configuration: {}", Error))?;
 
 	dev_log!("config", "updated: {}", key);
-
-	// Notify Cocoon so `vscode.workspace.onDidChangeConfiguration` fires
-	// for extensions that react to config changes (rust-analyzer, ESLint,
-	// Prettier, etc.). Send `keys: [key]` - the shape Configuration.ts
-	// expects to invalidate the affected cache entries. Fire-and-forget.
-	let _ = crate::Vine::Client::SendNotification::Fn(
-		"cocoon-main".to_string(),
-		"configuration.change".to_string(),
-		serde_json::json!({ "keys": [key] }),
-	)
-	.await;
 
 	Store::Discard::Ack(Store::Discard::Reason::New("Configuration:Update"))
 }

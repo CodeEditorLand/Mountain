@@ -19,8 +19,10 @@
 //!
 //! ## Limits
 //!
-//! - The 10 MB cap is not hard: one trim drains `Value.len() + 1 MB` bytes from
-//!   the front, so a buffer already over the cap can stay over it.
+//! - The 10 MB cap is enforced on append: the head is trimmed to leave 1 MB of
+//!   headroom below the cap after the new value fits, and the trim lands on a
+//!   UTF-8 character boundary. A buffer that was already over the cap before
+//!   this call is trimmed down to the same budget.
 //! - Only `AppendToChannel` enforces the 1 MB per-append limit; the private
 //!   helpers accept any length.
 //! - `ReplaceChannelContent` and `ClearChannel` impose no value size cap.
@@ -147,9 +149,20 @@ where
 		if ChannelState.Buffer.len() + Value.len() > MaxBufferSize {
 			// Trim from beginning to make room for new content.
 			// Keep 1MB headroom to avoid frequent reallocation.
-			let TrimSize:usize = Value.len() + 1_048_576;
+			let KeepBudget:usize = MaxBufferSize
+				.saturating_sub(Value.len())
+				.saturating_sub(1_048_576);
 
-			if ChannelState.Buffer.len() > TrimSize {
+			let mut TrimSize:usize =
+				ChannelState.Buffer.len().saturating_sub(KeepBudget);
+
+			while TrimSize > 0
+				&& !ChannelState.Buffer.is_char_boundary(TrimSize)
+			{
+				TrimSize -= 1;
+			}
+
+			if TrimSize > 0 {
 				let _ = ChannelState.Buffer.drain(..TrimSize);
 			}
 		}

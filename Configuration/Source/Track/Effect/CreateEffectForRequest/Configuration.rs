@@ -10,17 +10,17 @@
 //!   String>>`: builds the effect for each of those methods.
 //! - State machine: `Initialized` (the provider's merged configuration is
 //!   ready) -> `ValueUpdated` (`Provider::Trait::UpdateConfigurationValue`
-//!   succeeded) -> `ConfigurationChanged` (one full `IConfigurationInitData`
-//!   snapshot plus vanilla `IConfigurationChange { keys, overrides }` sent to
-//!   Cocoon as `configuration.changed`, and `sky://configuration/changed`
-//!   emitted for Sky). A failed provider write stays at `Initialized` and
-//!   emits nothing.
-//! - Invariant: every successful update produces a full configuration snapshot
-//!   (`defaults`, `userLocal`, `workspace`, per-folder `folders` and language
-//!   `overrides`) and one change `{ keys, overrides }`. The provider write's
-//!   own full-snapshot sender reports the same change; Cocoon
-//!   `Protocol/Reverse` de-duplicates identical consecutive accepts so
-//!   `onDidChangeConfiguration` fires once.
+//!   succeeded) -> `ConfigurationChanged` (the provider emits one
+//!   `sky://configuration/changed` for Sky and sends Cocoon one
+//!   `configuration.changed` carrying the full `IConfigurationInitData`
+//!   snapshot plus vanilla `IConfigurationChange { keys, overrides }`). A
+//!   failed provider write stays at `Initialized` and emits nothing.
+//! - Invariant: every successful update produces one full configuration
+//!   snapshot (`defaults`, `userLocal`, `workspace`, per-folder `folders` and
+//!   language `overrides`) and one change `{ keys, overrides }`. The effect
+//!   itself does not emit or send a second copy; the provider write is the
+//!   single notifier, so Sky listeners and `onDidChangeConfiguration` fire
+//!   once.
 //! - `Configuration.Update` accepts both the MainThreadConfiguration positional
 //!   shapes (`[target, key, value, overrides, scopeToLanguage]` for update and
 //!   `[target, key, overrides, scopeToLanguage]` for remove) and the legacy
@@ -35,26 +35,29 @@
 //! - Language overrides (`overrides.overrideIdentifier`) are forwarded to the
 //!   provider and reported in `change.overrides` as
 //!   `[[identifier, [key]]]`; `scopeToLanguage: false` drops the language
-//!   identifier so the write targets the base key.
+//!   identifier so the write targets the base key; `scopeToLanguage: true`
+//!   always writes the language block; `scopeToLanguage: undefined` (`None`)
+//!   writes the base key unless the target already has a language override for
+//!   the key, in which case the provider writes the language block.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Does not roll back or report notification failures; only the provider
-//!   update error is returned.
+//! - Does not roll back or report provider notification failures; only the
+//!   provider update error is returned.
 //! - Does not add a `workspaceFolder` scope field beyond vanilla
-//!   `IConfigurationInitData`'s per-folder `folders` pairs; the provider still
-//!   writes `WorkspaceFolder` to the first open folder.
+//!   `IConfigurationInitData`'s per-folder `folders` pairs; the provider writes
+//!   `WorkspaceFolder` to the open folder containing `overrides.resource`,
+//!   falling back to the first open folder when it is absent or unmatched.
 //! - Does not fire when the provider rejects the write (`Default`/`Policy`,
 //!   missing paths or folders, or serialization failures).
 //! - Does not derive a target when the extHost sends `null` (omitted target);
 //!   defaults to `Target::Enum::User` instead of vanilla's resource/workspace
 //!   derivation.
-//! - Does not replicate vanilla's `scopeToLanguage: undefined` fallback that
-//!   drops a language override when no existing override exists; an explicit
-//!   `overrideIdentifier` is always honored unless `scopeToLanguage` is
-//!   `false`.
+//! - The `scopeToLanguage: undefined` fallback is resolved by the provider
+//!   against the target's existing language override; this effect forwards the
+//!   raw `Option<bool>` and does not inspect the target itself.
 
 /// Returns `true` when `MethodName` is one of the configuration methods
 /// claimed by `EffectClaims` (`config.get`, `config.update`,
@@ -89,7 +92,6 @@ use crate::{
 		},
 		MappedEffectType::MappedEffect,
 	},
-	dev_log,
 };
 
 /// Maps the extHost internal `ConfigurationTarget` number to Common's target.
@@ -157,6 +159,12 @@ fn OverridesOf(Value:Option<&Value>) -> Overrides::Struct {
 	match Value {
 		Some(Raw) if Raw.is_object() => {
 			serde_json::from_value(Raw.clone()).unwrap_or_default()
+		},
+
+		Some(Raw) if Raw.is_string() => Overrides::Struct {
+			OverrideIdentifier: Raw.as_str().map(|Each| Each.to_string()),
+
+			..Default::default()
 		},
 
 		_ => Overrides::Struct::default(),
@@ -316,9 +324,10 @@ fn ConfigurationUpdateRequestOf(Parameters:&Value) -> ConfigurationRequest {
 	MainThreadRequestOf(Parameters, Remove)
 }
 
-/// Updates a configuration value through the provider and, on success, emits
-/// `sky://configuration/changed` and sends Cocoon the full configuration
-/// snapshot plus change as `configuration.changed`.
+/// Updates a configuration value through the provider. The provider itself
+/// emits `sky://configuration/changed` and sends Cocoon the full configuration
+/// snapshot plus change as `configuration.changed` once per successful write;
+/// this effect does not duplicate either notification.
 ///
 /// # Errors
 ///
@@ -329,79 +338,23 @@ async fn UpdateConfigurationValueAndNotify(
 
 	Request:ConfigurationRequest,
 
-	log_prefix:&str,
+	_log_prefix:&str,
 ) -> Result<Value, String> {
-	use tauri::Emitter;
-
 	let provider:Arc<dyn Configuration::Provider::Trait> =
 		run_time.Environment.Require();
 
-	let KeyForEvents = Request.Key.clone();
-
-	let mut Overrides = Request.Overrides;
-
-	if Request.ScopeToLanguage == Some(false) {
-		Overrides.OverrideIdentifier = None;
-	}
-
-	let LanguageOverride = Overrides
-		.OverrideIdentifier
-		.clone()
-		.filter(|Identifier| !Identifier.is_empty());
-
 	// Initialized -> ValueUpdated: the provider persists the value (or updates
-	// the in-memory layer) and re-merges the effective configuration.
+	// the in-memory layer), re-merges the effective configuration and notifies
+	// Sky and Cocoon exactly once.
 	let result = provider
 		.UpdateConfigurationValue(
 			Request.Key,
 			Request.Value,
 			Request.Target,
-			Overrides,
+			Request.Overrides,
 			Request.ScopeToLanguage,
 		)
 		.await;
-
-	if result.is_ok() {
-		// ValueUpdated -> ConfigurationChanged: emit the Sky refresh and send
-		// Cocoon one full IConfigurationInitData snapshot plus the change.
-		let Payload = json!({
-			"affected": [KeyForEvents.clone()],
-			"keys": [KeyForEvents.clone()],
-		});
-
-		match run_time
-			.Environment
-			.ApplicationHandle
-			.clone()
-			.emit("sky://configuration/changed", Payload)
-		{
-			Err(Error) => {
-				dev_log!(
-					"config",
-					"warn: [{}] sky://configuration/changed emit failed: {}",
-					log_prefix,
-					Error
-				);
-			},
-
-			Ok(_) => {},
-		}
-
-		let ChangeOverrides = match LanguageOverride {
-			Some(Identifier) => json!([[Identifier, [KeyForEvents.clone()]]]),
-
-			None => json!([]),
-		};
-
-		crate::ProcessManagement::InitializationData::SendCocoonConfigurationChanged(
-			run_time.Environment.as_ref(),
-
-			vec![KeyForEvents],
-
-			ChangeOverrides,
-		)
-		.await;
-	}
 
 	M!(result.map(|_| json!(null)) |> Text)
 }

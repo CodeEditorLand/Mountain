@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Matches(&str) -> bool`: true for `vscode.diff`, `$scm:openDiff` and any
-//!   name starting with `$scm:`.
+//! - `Matches(&str) -> bool`: true for `vscode.diff`, `$scm:openDiff`,
+//!   `git.openChange`, `git.openFile` and any name starting with `$scm:`.
 //! - `CreateEffect<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for the legacy provider methods
 //!   (`$scm:createSourceControl`, `$scm:updateSourceControl`,
@@ -13,6 +13,8 @@
 //!   `$scm:spliceResourceStates`, `$scm:setInputBox*`,
 //!   `$scm:setValidationProviderIsEnabled`, `$scm:showValidationMessage`,
 //!   `$scm:onDidChangeHistoryProvider*`, `$scm:onDidChangeArtifacts`), the
+//!   workbench callback methods (`$scm:onInputBoxValueChange`,
+//!   `$scm:setSelectedSourceControl`, `$scm:executeResourceCommand`), the
 //!   quick-diff methods (`$scm:registerQuickDiffProvider`,
 //!   `$scm:unregisterQuickDiffProvider`,
 //!   `$scm:createSourceControlDiffInformation`,
@@ -22,13 +24,29 @@
 //!   `sky://scm/unregister` or `sky://scm/command` via
 //!   `SendUserInterfaceRequest`; the diff aliases MUST forward the parameters
 //!   to `sky://editor/diff` and return `null` when the request fails.
+//! - `$scm:setInputBoxValue` / `$scm:setInputBoxPlaceholder` also persist the
+//!   value/placeholder on the Mountain provider through
+//!   `StoreInputBoxValue` / `StoreInputBoxPlaceholder` before forwarding to
+//!   Sky, so `GetSourceControls` reflects extension writes without emitting
+//!   `SCMProviderChanged` (which would reset Sky's SCM input model).
+//! - `$scm:setInputBoxEnablement` / `$scm:setInputBoxVisibility` also persist
+//!   the `Enabled` / `Visible` flags on the Mountain provider through
+//!   `StoreInputBoxEnablement` / `StoreInputBoxVisibility` before forwarding
+//!   to Sky's `sky://scm/command` (`setInputBoxEnablement` /
+//!   `setInputBoxVisibility`), with the same no-`SCMProviderChanged` rule.
+//! - `$scm:onInputBoxValueChange` calls
+//!   `SourceControlManagementProvider::OnInputBoxValueChange` (state machine
+//!   `InputBoxIdle -> ValueChanged -> Notified`); `$scm:setSelectedSourceControl`
+//!   calls `SetSelectedSourceControl` (`SelectedProvider -> Selected ->
+//!   Notified`); `$scm:executeResourceCommand` calls `ExecuteResourceCommand`
+//!   (`Requested -> Dispatched -> Replied`). Payloads accept named object
+//!   fields (`handle`, `value`, `groupHandle`, `resourceHandle`,
+//!   `preserveFocus`) and positional arrays.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Does not claim `git.openChange` or `git.openFile` in `Matches`; those
-//!   names never reach the `CreateEffect` diff arm through the dispatcher.
 //! - Other `$scm:*` names match `Matches` but have no `CreateEffect` arm and
 //!   return `None`.
 //! - `$scm:updateSourceControl` persists
@@ -42,11 +60,16 @@
 //!   SCM shim calls them through Cocoon's `cocoon:request` reverse routes
 //!   (`scm.provideOriginalResource`, `scm.provideHistoryItems`,
 //!   `scm.provideArtifacts`, `scm.validateInput`).
+//! - The workbench callback arms do not validate provider/group/resource
+//!   handles before dispatching: the ext host answers `undefined` for an
+//!   unknown source control or group, and the helpers log unknown providers.
 
-/// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff` or
-/// starts with `$scm:`.
+/// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff`,
+/// `git.openChange`, `git.openFile` or starts with `$scm:`.
 pub fn Matches(MethodName:&str) -> bool {
-	crate::EffectClaims::Matches("SCM", MethodName)
+	MethodName == "git.openChange"
+		|| MethodName == "git.openFile"
+		|| crate::EffectClaims::Matches("SCM", MethodName)
 }
 
 use std::sync::Arc;
@@ -128,6 +151,63 @@ fn RootURIString(Raw:&Value) -> String {
 
 		_ => "file:///".to_string(),
 	}
+}
+
+/// Reads a numeric handle from an object field or a positional slot.
+fn HandleParamOf(Parameters:&Value, Key:&str, Index:usize) -> u32 {
+	Parameters
+		.get(Key)
+		.and_then(Value::as_u64)
+		.map(|Handle| Handle as u32)
+		.unwrap_or_else(|| I64At(Parameters, Index) as u32)
+}
+
+/// Reads a string value from an object field or a positional slot.
+fn StringParamOf(Parameters:&Value, Key:&str, Index:usize) -> String {
+	Parameters
+		.get(Key)
+		.and_then(Value::as_str)
+		.map(str::to_string)
+		.unwrap_or_else(|| StringAt(Parameters, Index))
+}
+
+/// Reads an optional numeric handle (`null`/absent clears the selection).
+fn OptionalHandleParamOf(
+	Parameters:&Value,
+
+	Key:&str,
+
+	Index:usize,
+) -> Option<u32> {
+	if let Some(Field) = Parameters.get(Key) {
+		return match Field {
+			Value::Null => None,
+
+			Value::Number(Number) => Number.as_u64().map(|Handle| Handle as u32),
+
+			_ => None,
+		};
+	}
+
+	if Parameters.is_array() {
+		return match Parameters.get(Index) {
+			Some(Value::Number(Number)) => {
+				Number.as_u64().map(|Handle| Handle as u32)
+			},
+
+			_ => None,
+		};
+	}
+
+	None
+}
+
+/// Reads a boolean flag from an object field or a positional slot.
+fn BoolParamOf(Parameters:&Value, Key:&str, Index:usize) -> bool {
+	Parameters
+		.get(Key)
+		.and_then(Value::as_bool)
+		.unwrap_or_else(|| BoolAt(Parameters, Index))
 }
 
 /// Sends one SCM UI request and returns its reply, falling back to `null` when
@@ -485,6 +565,18 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Value_ = StringAt(&Parameters, 1);
 
+				// Persist the extension-written value on the Mountain provider
+				// so `GetSourceControls` / replay see the real input-box state.
+				// This writes state only: emitting `SCMProviderChanged` here
+				// would make Sky's provider-changed handler reset the SCM input
+				// model (clearing undo history) before the command below runs.
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxValue(
+						&run_time.Environment,
+						Handle,
+						Value_.clone(),
+					);
+
 				let Result = Command(
 					&run_time.Environment,
 					"setInputBoxValue",
@@ -501,6 +593,13 @@ pub fn CreateEffect<R:Runtime>(
 				let Handle = I64At(&Parameters, 0) as u32;
 
 				let Placeholder = StringAt(&Parameters, 1);
+
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxPlaceholder(
+						&run_time.Environment,
+						Handle,
+						Placeholder.clone(),
+					);
 
 				let Result = Command(
 					&run_time.Environment,
@@ -519,6 +618,13 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Enabled = BoolAt(&Parameters, 1);
 
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxEnablement(
+						&run_time.Environment,
+						Handle,
+						Enabled,
+					);
+
 				let Result = Command(
 					&run_time.Environment,
 					"setInputBoxEnablement",
@@ -535,6 +641,13 @@ pub fn CreateEffect<R:Runtime>(
 				let Handle = I64At(&Parameters, 0) as u32;
 
 				let Visible = BoolAt(&Parameters, 1);
+
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxVisibility(
+						&run_time.Environment,
+						Handle,
+						Visible,
+					);
 
 				let Result = Command(
 					&run_time.Environment,
@@ -582,6 +695,76 @@ pub fn CreateEffect<R:Runtime>(
 					}),
 				)
 				.await;
+
+				Ok(Result)
+			})
+		},
+
+		// ---- Workbench -> ext-host SCM callbacks --------------------------
+		//
+		// Sky's SCM shim calls these through `DispatchFrontendCommand` when the
+		// workbench input box changes, the focused repository changes, or a
+		// resource row is opened. Mountain updates its provider state and
+		// forwards the vanilla `ExtHostSCM` callback to `cocoon-main`.
+		"$scm:onInputBoxValueChange" => {
+			effect!(run_time, {
+				let Handle = HandleParamOf(&Parameters, "handle", 0);
+
+				let Value_ = StringParamOf(&Parameters, "value", 1);
+
+				let Result =
+					crate::Environment::SourceControlManagementProvider::OnInputBoxValueChange(
+						&run_time.Environment,
+						Handle,
+						Value_,
+					)
+					.await
+					.map_err(|Error| format!("{:?}", Error))?;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:setSelectedSourceControl" => {
+			effect!(run_time, {
+				let Handle =
+					OptionalHandleParamOf(&Parameters, "handle", 0);
+
+				let Result =
+					crate::Environment::SourceControlManagementProvider::SetSelectedSourceControl(
+						&run_time.Environment,
+						Handle,
+					)
+					.await
+					.map_err(|Error| format!("{:?}", Error))?;
+
+				Ok(Result)
+			})
+		},
+
+		"$scm:executeResourceCommand" => {
+			effect!(run_time, {
+				let Handle = HandleParamOf(&Parameters, "handle", 0);
+
+				let GroupHandle =
+					HandleParamOf(&Parameters, "groupHandle", 1);
+
+				let ResourceHandle =
+					HandleParamOf(&Parameters, "resourceHandle", 2);
+
+				let PreserveFocus =
+					BoolParamOf(&Parameters, "preserveFocus", 3);
+
+				let Result =
+					crate::Environment::SourceControlManagementProvider::ExecuteResourceCommand(
+						&run_time.Environment,
+						Handle,
+						GroupHandle,
+						ResourceHandle,
+						PreserveFocus,
+					)
+					.await
+					.map_err(|Error| format!("{:?}", Error))?;
 
 				Ok(Result)
 			})
@@ -704,6 +887,26 @@ pub fn CreateEffect<R:Runtime>(
 
 				let IncludeChatEdits = ValAt(&Parameters, 2);
 
+				// Remember the handle -> resource mapping so the Sky diff
+				// editor feed (`sky:editor:diffInformationChanged`) can emit
+				// `ExtHostQuickDiff$acceptSourceControlDiffInformation` for
+				// the matching modified resource.
+				let _ = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors
+					.DiffInformation
+					.Insert(
+						format!("quickDiff:{}", Handle),
+						json!({
+							"handle": Handle,
+							"includeChatEdits": IncludeChatEdits.clone(),
+							"uri": URI.clone(),
+						}),
+					);
+
 				let Result = Command(
 					&run_time.Environment,
 					"createSourceControlDiffInformation",
@@ -722,6 +925,15 @@ pub fn CreateEffect<R:Runtime>(
 		"$scm:disposeSourceControlDiffInformation" => {
 			effect!(run_time, {
 				let Handle = I64At(&Parameters, 0) as u32;
+
+				let _ = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors
+					.DiffInformation
+					.Remove(&format!("quickDiff:{}", Handle));
 
 				let Result = Command(
 					&run_time.Environment,
@@ -759,8 +971,9 @@ pub fn CreateEffect<R:Runtime>(
 		// SCM sidebar dispatches one of these. We alias them onto the
 		// same diff-forward path so the diff editor opens.
 		//
-		// `Matches` accepts only `vscode.diff`, `$scm:openDiff` and the
-		// `$scm:` prefix; the two `git.*` names are not claimed by it.
+		// `Matches` claims `vscode.diff`, `$scm:openDiff`, the `$scm:` prefix
+		// and the two `git.*` command ids (also listed in the generated
+		// `EffectClaims` table so the dispatcher routes them here).
 		"vscode.diff" | "$scm:openDiff" | "git.openChange" | "git.openFile" => {
 			effect!(run_time, {
 				dev_log!(

@@ -4,8 +4,12 @@
 //!
 //! - `Fn(App, Scheduler)`: runs the Tauri event loop, logs lifecycle events in
 //!   debug builds, emits the startup elapsed time once on `RunEvent::Ready`,
-//!   starts graceful shutdown on `RunEvent::ExitRequested`, and logs the final
-//!   exit line when the loop returns.
+//!   starts the power monitor on `RunEvent::Ready` through
+//!   `MainThreadServices::StartPowerMonitor`, sends
+//!   `ExtHostPower$onWillShutdown` through
+//!   `MainThreadServices::NotifyWillShutdown` before stopping the runtime, and
+//!   starts graceful shutdown on `RunEvent::ExitRequested`; logs the final exit
+//!   line when the loop returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
 //!   swap).
 //! - `MUST` emit the startup timing at most once (mechanism: `StartupLogged`
@@ -21,7 +25,7 @@ use std::sync::{
 };
 
 use Echo::Scheduler::Struct as Scheduler;
-use tauri::RunEvent;
+use tauri::{Manager, RunEvent};
 
 use crate::{
 	Binary::Shutdown::{
@@ -75,6 +79,17 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 					}
 				}
 
+				// Start the OS power monitor once the event loop is ready so
+				// extension-host power events do not wait for the first
+				// MainThreadServices probe.
+				if let Some(RunTime) = app_handle.try_state::<
+					Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>,
+				>() {
+					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadServices::StartPowerMonitor(
+						RunTime.inner().Environment.ApplicationState.clone(),
+					);
+				}
+
 	},
 
 	_ => {}}
@@ -122,6 +137,10 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 					);
 
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Shutting down ApplicationRunTime...");
+
+					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadServices::NotifyWillShutdown(
+					)
+					.await;
 
 					let _ = RuntimeShutdown(&app_handle_clone).await;
 

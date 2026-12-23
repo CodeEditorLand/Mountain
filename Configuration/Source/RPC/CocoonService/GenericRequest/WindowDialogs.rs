@@ -43,7 +43,7 @@ pub mod SetWebviewHTML;
 /// Shows an input box and returns the entered text.
 pub mod ShowInputBox;
 
-/// Shows a message and returns the selected item.
+/// Shows a message and returns the selected action's numeric handle.
 pub mod ShowMessage;
 
 /// Shows a MainThread message with a severity and command handles.

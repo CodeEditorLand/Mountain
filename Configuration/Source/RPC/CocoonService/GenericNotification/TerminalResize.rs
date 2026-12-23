@@ -65,3 +65,64 @@ pub async fn Fn(Service:&CocoonServiceImpl, Params:&Value) {
 	)
 	.await;
 }
+
+#[cfg(test)]
+mod Test {
+	use super::RequestFrom;
+	use serde_json::json;
+
+	/// Reads the terminal id from the direct aliases first, then from
+	/// `handle` (number or `terminal:<id>`), and defaults dimensions.
+	#[test]
+	fn reads_terminal_id_and_dimension_aliases() {
+		let Direct = RequestFrom(&json!({
+			"terminalId": 7,
+			"cols": 120,
+			"rows": 40
+		}));
+
+		assert_eq!(Direct.terminal_id, 7);
+		assert_eq!(Direct.cols, 120);
+		assert_eq!(Direct.rows, 40);
+
+		let Aliased = RequestFrom(&json!({
+			"terminal_id": 3,
+			"columns": 90
+		}));
+
+		assert_eq!(Aliased.terminal_id, 3);
+		assert_eq!(Aliased.cols, 90);
+		assert_eq!(Aliased.rows, 24);
+
+		let Handled = RequestFrom(&json!({ "handle": "terminal:42" }));
+
+		assert_eq!(Handled.terminal_id, 42);
+		assert_eq!(Handled.cols, 80);
+		assert_eq!(Handled.rows, 24);
+
+		let NumericHandle = RequestFrom(&json!({ "handle": 5 }));
+
+		assert_eq!(NumericHandle.terminal_id, 5);
+
+		let Empty = RequestFrom(&json!({}));
+
+		assert_eq!(Empty.terminal_id, 0);
+		assert_eq!(Empty.cols, 80);
+		assert_eq!(Empty.rows, 24);
+	}
+
+	/// A direct id wins over `handle`, and an unparsable handle becomes 0.
+	#[test]
+	fn direct_id_precedence_and_unparsable_handle() {
+		let Direct = RequestFrom(&json!({
+			"id": 9,
+			"handle": "terminal:1"
+		}));
+
+		assert_eq!(Direct.terminal_id, 9);
+
+		let Unparsable = RequestFrom(&json!({ "handle": "terminal:abc" }));
+
+		assert_eq!(Unparsable.terminal_id, 0);
+	}
+}

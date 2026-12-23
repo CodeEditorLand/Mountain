@@ -18,7 +18,8 @@
 //!
 //! - Active in `DispatchMatch` for `file:writeBinary`.
 //! - Does not validate that byte-number array entries are in `0..=255`;
-//!   `BufferBytes` masks each entry to its low byte.
+//!   `BufferBytes` truncates each entry to its low byte and drops non-unsigned
+//!   entries.
 
 use std::{path::PathBuf, sync::Arc};
 

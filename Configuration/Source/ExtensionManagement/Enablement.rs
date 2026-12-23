@@ -306,7 +306,9 @@ pub fn Sync(Environment:&MountainEnvironment) {
 
 		false => {
 			crate::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions::Fn(
-				ToAdd, ToRemove,
+				ToAdd,
+				ToRemove,
+				Environment.KnownLanguageIds(),
 			);
 		},
 	}

@@ -9,15 +9,27 @@
 //!   `versionId`, `changes`, `isDirty`, `isUndoing` and `isRedoing`.
 //! - `NotifyModelSaved(<Environment>, <URI>)`: sends `$acceptModelSaved`.
 //! - `NotifyModelRemoved(<Environment>, <URI>)`: sends `$acceptModelRemoved`.
-//! - `MUST` use `{external, $mid: 1}` URI components for changed, saved and
-//!   removed.
+//! - `NotifyModelLanguageChanged(<Environment>, <URI>, <LanguageId>)`: sends
+//!   `$acceptModelLanguageChanged` with `[uriComponents, languageId]`.
+//! - `NotifyDirtyStateChanged(<Environment>, <URI>, <IsDirty>)`: sends
+//!   `$acceptDirtyStateChanged` with `[uriComponents, isDirty]`.
+//! - `NotifyReadonlyStateChanged(<Environment>, <URI>, <IsReadonly>)`: sends
+//!   `$acceptReadonlyStateChanged` with `[uriComponents, isReadonly]`.
+//! - `NotifyEncodingChanged(<Environment>, <URI>, <Encoding>)`: sends
+//!   `$acceptEncodingChanged` with `[uriComponents, encoding]`.
+//! - `NotifyModelContentReplaced(<Environment>, <URI>, <Version>, <Content>,
+//!   <IsDirty>)`: sends a full-content `$acceptModelChanged` event with
+//!   `{ changes: [], content, isDirty, versionId }`.
+//! - `MUST` use `{external, $mid: 1}` URI components for changed, saved,
+//!   removed and metadata notifications.
 //!
 //! ## Limits
 //!
 //! - Fire-and-forget: send failures are logged and never propagated.
 //!
-//! Cohesive mechanism: NotifyModelAdded, NotifyModelChanged, NotifyModelSaved
-//! and NotifyModelRemoved share the Cocoon document-model notification shape.
+//! Cohesive mechanism: NotifyModelAdded, NotifyModelChanged, NotifyModelSaved,
+//! NotifyModelRemoved and the metadata senders share the Cocoon document-model
+//! notification shape.
 
 use std::sync::Arc;
 
@@ -32,7 +44,7 @@ use url::Url;
 use crate::dev_log;
 
 /// Notifies Cocoon that a new document model has been added.
-pub(super) async fn NotifyModelAdded(
+pub(crate) async fn NotifyModelAdded(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_state_dto:&serde_json::Value,
@@ -99,7 +111,7 @@ fn ModelChangedEventData(
 }
 
 /// Notifies Cocoon that a document's content has changed.
-pub(super) async fn NotifyModelChanged(
+pub(crate) async fn NotifyModelChanged(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
@@ -154,7 +166,7 @@ pub(super) async fn NotifyModelChanged(
 }
 
 /// Notifies Cocoon that a document has been saved to disk.
-pub(super) async fn NotifyModelSaved(
+pub(crate) async fn NotifyModelSaved(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
@@ -190,7 +202,7 @@ pub(super) async fn NotifyModelSaved(
 }
 
 /// Notifies Cocoon that a document has been closed or renamed.
-pub(super) async fn NotifyModelRemoved(
+pub(crate) async fn NotifyModelRemoved(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
@@ -216,6 +228,166 @@ pub(super) async fn NotifyModelRemoved(
 				"model",
 				"error: [DocumentProvider] Failed to send $acceptModelRemoved \
 				 for {}: {}",
+				uri,
+				error
+			);
+		},
+
+		Ok(_) => {},
+	}
+}
+
+/// Sends one document-metadata notification with the tagged URI components.
+async fn SendDocumentMetadata(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	method:&str,
+
+	uri:&Url,
+
+	value:Value,
+) {
+	dev_log!("model", "[DocumentProvider] Notifying {} for: {}", method, uri);
+
+	let payload = json!([
+		json!({ "$mid": 1, "external": uri.to_string() }),
+		value
+	]);
+
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		method.to_string(),
+		payload,
+	)
+	.await
+	{
+		Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send {} for {}: {}",
+				method,
+				uri,
+				error
+			);
+		},
+
+		Ok(_) => {},
+	}
+}
+
+/// Notifies Cocoon that a document's language identifier changed.
+pub(crate) async fn NotifyModelLanguageChanged(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	uri:&Url,
+
+	language_id:&str,
+) {
+	SendDocumentMetadata(
+		Environment,
+		"$acceptModelLanguageChanged",
+		uri,
+		json!(language_id),
+	)
+	.await;
+}
+
+/// Notifies Cocoon that a document's dirty flag changed.
+pub(crate) async fn NotifyDirtyStateChanged(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	uri:&Url,
+
+	is_dirty:bool,
+) {
+	SendDocumentMetadata(
+		Environment,
+		"$acceptDirtyStateChanged",
+		uri,
+		json!(is_dirty),
+	)
+	.await;
+}
+
+/// Notifies Cocoon that a document's read-only flag changed.
+pub(crate) async fn NotifyReadonlyStateChanged(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	uri:&Url,
+
+	is_readonly:bool,
+) {
+	SendDocumentMetadata(
+		Environment,
+		"$acceptReadonlyStateChanged",
+		uri,
+		json!(is_readonly),
+	)
+	.await;
+}
+
+/// Notifies Cocoon that a document's encoding changed.
+pub(crate) async fn NotifyEncodingChanged(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	uri:&Url,
+
+	encoding:&str,
+) {
+	SendDocumentMetadata(Environment, "$acceptEncodingChanged", uri, json!(encoding))
+		.await;
+}
+
+/// Notifies Cocoon that a document's full content was replaced (revert).
+pub(crate) async fn NotifyModelContentReplaced(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	uri:&Url,
+
+	new_version:i64,
+
+	content:&str,
+
+	is_dirty:bool,
+) {
+	dev_log!(
+		"model",
+		"[DocumentProvider] Notifying ModelContentReplaced for: {}",
+		uri
+	);
+
+	let payload = json!([
+		json!({ "$mid": 1, "external": uri.to_string() }),
+		json!({
+			"changes": [],
+			"content": content,
+			"isDirty": is_dirty,
+			"versionId": new_version,
+		})
+	]);
+
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		"$acceptModelChanged".to_string(),
+		payload,
+	)
+	.await
+	{
+		Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send \
+				 $acceptModelChanged for {}: {}",
 				uri,
 				error
 			);

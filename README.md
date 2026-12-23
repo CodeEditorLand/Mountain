@@ -138,8 +138,8 @@ writes into `Configuration/Source/Generated/`.
     `Cocoon` 🦋, or internal triggers) maps to an effect that the runtime
     executes with retry and timeout semantics. `Track` has 29 domains
     (`MainThread` at index 28, `SCM` at 19, `Authentication` at 27); the
-    generated `EffectClaims` table has 649 rows (635 `Exact` + 14
-    `Prefix`/`Suffix`/`Gate`), `MainThread` owns 380 claims, and all 565
+    generated `EffectClaims` table has 659 rows (645 `Exact` + 14
+    `Prefix`/`Suffix`/`Gate`), `MainThread` owns 388 claims, and all 565
     `MainThread` methods are covered (39 explicit `GenericRequest` routes + 526
     `Track`-claimed). `LanguageFeatures::REGISTRATION` has 37 rows and
     `MAIN_REGISTRATION` 35 rows.
@@ -153,8 +153,9 @@ writes into `Configuration/Source/Generated/`.
     extension host. `Proto/Vine.proto` declares both sides: `MountainService`
     (`ProcessCocoonRequest`, `SendCocoonNotification`, `CancelOperation`,
     `OpenChannelFromCocoon`) and `CocoonService` (`ProcessMountainRequest`,
-    provider registration, `OpenChannelFromMountain`, `InitialHandshake`,
-    `InitExtensionHost`).
+    `SendMountainNotification`, `CancelOperation`, `OpenChannelFromMountain`).
+    Only those four generic RPCs remain on each side; the per-method typed RPCs
+    were pruned once the generated `MainContext` table covered the surfaces.
 
 - **Centralized State Management.**
 
@@ -168,7 +169,8 @@ writes into `Configuration/Source/Generated/`.
     Implements a full-featured integrated terminal service by spawning and
     managing native pseudo-terminals (`PTY`) using the `portable-pty` crate. It
     includes shell integration scripts under `scripts/shell-integration/`
-    (`bash.rc`, `zsh.zsh`, `fish.fish`), environment collection, and terminal
+    (`bash.rc`, `zsh.zsh`, `fish.fish`, `powershell.ps1`), a per-terminal
+    `VSCODE_NONCE` for trusted OSC 633 env reports, environment collection, and terminal
     state serialization for hot reload.
 
 - **Secure Storage Integration.**
@@ -191,6 +193,11 @@ writes into `Configuration/Source/Generated/`.
     -compatible extensions. The `Gallery` client is platform-aware (selects the
     host/requested target platform and orders versions accordingly), VSIX
     installation is atomic, and enablement is scoped (global vs workspace).
+    Installation verifies a published SHA-256 when the gallery metadata or
+    install request carries one (`Verify_SHA256`); CMS/PKCS#7 signature
+    verification is not implemented and a request that requires it is refused
+    with `SignatureUnsupported` through `Verify_Signature` rather than a silent
+    pass.
     `IPC/WindServiceHandlers/ExtensionLock` provides one exclusive
     `extensionLock:acquire`/`release` lock per extension id across windows. It
     includes NLS (National Language Support) resolution and default
@@ -199,7 +206,13 @@ writes into `Configuration/Source/Generated/`.
 - **Storage Scopes and Updates.**
 
     `Environment/StorageProvider` persists global and workspace mementos with
-    debounced atomic writes and emits `sky://storage/changed`. The storage
+    debounced atomic writes and emits `sky://storage/changed`. It enforces a
+    64 MB scope quota and an 8 MB per-extension quota (key prefix before `:`
+    or `/`), compresses large values, migrates a `$land.schemaVersion` marker,
+    supports per-key TTL, binary values, atomic batch transactions, and
+    extension sync-key registration/export (local only: Mountain has no Air
+    transport for the payload). The shutdown save path flushes both debouncers.
+    The storage
     handlers keep the scope split (`StorageGet`/`StorageSet` workspace,
     `StorageDelete`/`StorageKeys` global, item/update calls resolve scope from
     the request), expose `StorageIsUsed` for path-in-storage checks, and apply
@@ -212,7 +225,81 @@ writes into `Configuration/Source/Generated/`.
     workspace provider prompts for trust through the UI when a workspace is not
     yet trusted (and emits `sky://workspace/trustChanged`); file watching uses
     the real `notify` provider with per-`(handle, path, kind)` debounce and
-    watcher deduplication.
+    watcher deduplication. Wave 12 makes the canonical-URI and
+    edit-session-identity providers real reverse callers:
+    `WorkspaceProvider.ProvideCanonicalUri` sends
+    `ExtHostWorkspace$provideCanonicalUri` (invoked by `IsResourceTrusted` for
+    non-`file` schemes with a registered provider), and
+    `AnnounceWorkspaceFolderIdentity` sends `$onWillCreateEditSessionIdentity`,
+    `$getEditSessionIdentifier` and `$provideEditSessionIdentityMatch` on
+    folder additions; the registration arms store `{ handle, scheme, sidecar,
+    state }` entries and track `registered -> requested -> replied/matched`
+    (or `failed`). `TerminalProvider` injects shell-integration scripts
+    (bash/zsh/fish/pwsh) with a per-terminal `VSCODE_NONCE` carried to Sky as
+    `shellIntegrationNonce` and clears provider phase rows on reconnect;
+    `WindowProvider` emits the dedicated `sky://quickpick/hide` /
+    `sky://input-box/hide` channels. Webview serializer options are forwarded
+    through the Common trait's `Options` parameter, stored on the registration
+    and emitted as `options` on `sky://webview/registerSerializer`. Wave 13
+    adds the workspace-save target (`Workspace.rs` routes the `saveAs` flag to
+    `sky://workspace/saveAs` and normalizes the returned URI), the
+    `sky://editor/tab-close` / `sky://editor/tab-group-close` close intent from
+    `MainThreadEditors`, per-tab `AnyInputDto` preservation in
+    `TabSnapshotDto`, comments snapshot replay
+    (`CommentsProvider::CommentsSnapshot` answered by `sky:comments:snapshot`),
+    notebook editor-properties/document-changed emissions, search pagination
+    after a deterministic resource sort, per-entry keybinding recovery (only a
+    non-array file backs up and emits `keybindings-malformed`), sync
+    `updatedAt`/`data` envelope validation, DAP observer routing through
+    `ObserveDapMessage` for all three adapter readers, localization
+    `{0}`/`{1}` placeholder substitution in one pass, and refusal of non-path
+    open/save dialog results.
+    Wave 14: `WindowUI`'s `Window.OpenUri`/`openUri` routes external schemes
+    (`http`/`https`/`mailto`/…) straight to `NativeHost/OpenExternal` without a
+    Sky UI request and sends `file`/`untitled` through `sky://editor/openDocument`;
+    `Window.ShowTextDocument` normalizes `[uri, options]`/object payloads
+    (`position` -> 1-based `viewColumn`, `-2` = `Beside`, active = `null`) and
+    returns Sky's `{ editorId, uri, viewColumn, preserveFocus }` reply (the
+    legacy typed gRPC `Window/ShowTextDocument` handler is unreachable);
+    `Window.ShowMessage` returns the selected action's numeric
+    `handle` (or index) and `null` on dismissal; `Debug`'s
+    `registerBreakpoints`/`unregisterBreakpoints` emit records carrying `id`,
+    `line`/`character`, 1-based `lineNumber`/`column` and `location`; and
+    `MainThreadNotebooks` releases each cell status-bar `cacheId` through
+    `ExtHostNotebook$releaseNotebookCellStatusBarItems`.
+    Wave 15: `MainThreadNotebooks` stores kernel DTOs and affinity and emits
+    `sky://notebook/kernel-registered|updated|removed|affinity` (Sky registers
+    the kernel with `INotebookKernelService`, forwards selection and calls
+    `ExtHostNotebookKernels$executeCells`/`$cancelCells`); the Cocoon `Reverse`
+    override revives kind-1 `ModelChange` cell-output `valueBytes`;
+    `CommentsProvider::SendProvideCommentingRanges` backs the Sky
+    commenting-range cache; `UserInterfaceProvider` sends dialog DTO options to
+    Sky before the native fallback; `EnvironmentProvider::ResolveLanguage`/
+    `ResolveUriScheme` feed `InitializationData`; `TerminalProvider` sends
+    `$acceptDefaultProfile` at Cocoon connect (`SendDefaultProfileAtInit`),
+    answers the built-in `land.default` profile locally and exposes
+    `DefaultProfilePhase` (`ShellResolved` -> `ProfileSelected` ->
+    `ChangedNotified`); `Providers::AsExternalUri` returns the shared
+    `Components` reply and opens tunnels on demand; SCM
+    `UpdateSourceControl`/`RegisterInputBox` refuse unknown handles with
+    `InvalidArgument`; and `NativeHost::HostMisc` runs Linux `notify-send` for
+    `nativeHost:showToast`.
+    Wave 16: the legacy typed gRPC `CocoonService` handler families under
+    `Configuration/Source/RPC/CocoonService/` are marked legacy in their
+    contract headers (only the four generic RPCs in `Vine.proto` are live;
+    `Initialization::CancelOperation` and `Terminal::ResizeTerminal` are the
+    only typed handlers with a live caller), `TasksProvider` no longer claims a
+    typed `sky://task/execute` emitter, and `SkyChannels.ts` `EmittedFrom`
+    still lists the legacy files because its provenance is a syntactic scan.
+    Host-stub wave-16 edits in Mountain (`MainThreadLanguageModels` AI
+    settings-search cancellation, `MainThreadNotebooks` execution projection,
+    `LanguageModelProvider` limit, `Command/Bootstrap` dead registration,
+    legacy marks on `RPC/{SCM,Processes,Debug,Commands/CommandValidation}`)
+    and semantic-token wave-16 edits (`WindServiceHandlers/LanguageFeatures.rs`,
+    `CreateEffectForRequest/LanguageFeatures.rs`, `LanguageFeatureProvider.rs`
+    and its `FeatureMethods` semantic-token modules forward
+    `previousResultId`) carry the same verification debt: the wave-16 edits are
+    static-only; no build, typecheck or test was run in this wave.
 
 - **Lifecycle and Native Dialogs.**
 
@@ -248,8 +335,10 @@ writes into `Configuration/Source/Generated/`.
 - **Derived FeatureSurface Tree.**
 
     `Water_Generated` compiles the tile tree **Water** 💧 emits
-    (`Configuration/Generated/`: `Contract.rs`, `Matrix.rs`, `Module.rs`,
-    `Surfaces.rs`, `VSCodeAPI/`). `ProviderLookup` consults
+    (`Configuration/Generated/`: `Contract.rs`, `ILanguageFeaturesService.rs`,
+    `ILanguageFeaturesService.json`, `Matrix.rs`, `Module.rs`, `RPC.rs`,
+    `Route.rs`, `Surfaces.rs`, `ExtHostRPC/`, `Node/`, `VSCodeAPI/`).
+    `ProviderLookup` consults
     `Generated::Matrix::TILE` between the manual provider match and the wildcard
     `Passthrough` fallback. `Water_Override` adds the authored overlay
     (`Configuration/Override/`, indexed by its own `Module.rs` + `Matrix.rs`):
@@ -269,6 +358,18 @@ writes into `Configuration/Source/Generated/`.
     found"). Handler atoms read parameters through `GenericRequest/Parameters.rs`,
     which accepts both the object shape and the MainThread positional-array shape
     (`Cocoon`'s `RelayParameters` normalizes the common methods to objects).
+    The typed handler families under `Configuration/Source/RPC/CocoonService/`
+    (`Auth`, `Command`, `Debug`, `Extension`, `FileSystem`, `Output`,
+    `Provider`, `Save`, `SCM`, `Secret`, `Task`, `Terminal`, `TreeView`,
+    `Window`, `Workspace`, and `Initialization`'s `InitExtensionHost`/
+    `InitialHandshake`) are legacy reference only: no RPC in `Vine.proto`
+    reaches them. `Initialization::CancelOperation` serves the live
+    `cancel_operation` RPC and `Terminal::ResizeTerminal` serves the
+    `terminal.resize` notification through
+    `GenericNotification::TerminalResize`; every other typed handler is dead.
+    `SkyChannels.ts` `EmittedFrom` still lists the legacy files because its
+    provenance is a syntactic scan, so `sky://task/execute` and
+    `sky://task/terminate` have no live emitter.
     `cocoon:notify` / `cocoon:request`
     (`IPC/WindServiceHandlers/Cocoon/{Notify,Request}.rs`) forward Sky/Wind
     calls to `cocoon-main` (one-way notify, or a request with a 5 s connect wait
@@ -413,7 +514,7 @@ graph LR
             VineServer["Vine gRPC Server (tonic) 🌿"]:::ipc
         end
         subgraph RPC_LAYER["RPC/ - gRPC Handlers"]
-            CocoonRPC["CocoonService handlers"]:::mountain
+            CocoonRPC["CocoonService generic RPCs (typed families legacy)"]:::mountain
         end
         subgraph BUILD["Maintain::Build::Mountain - Build Pipeline"]
             Emitters["Maintain/.../Build/Mountain/ - Cfg \ Environment \ Model \ Registry \ Tauri"]:::water
@@ -491,7 +592,7 @@ graph LR
 | Environment         | `Configuration/Source/Environment/`                   | Concrete provider traits: `FileSystemProvider`, `DocumentProvider`, `TerminalProvider`, `WebviewProvider`, `DebugProvider`, `TestProvider`, ... plus `MountainEnvironment` and `Utility`.                                  |
 | ExtensionManagement | `Configuration/Source/ExtensionManagement/`           | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                                                     |
 | FileSystem          | `Configuration/Source/FileSystem.rs`                  | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                                         |
-| IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (358 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`.                        |
+| IPC                 | `Configuration/Source/IPC/`                           | `TauriIPCServer`, `WindServiceHandlers` (362 source files; `HandlerRegistry.json` registers 287 handlers), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`.                        |
 | ProcessManagement   | `Configuration/Source/ProcessManagement/`             | `CocoonManagement` (spawns the sidecar and writes `CocoonInitData.json` for `LAND_INIT_DATA_FILE`), `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                     |
 | RPC                 | `Configuration/Source/RPC/`                           | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`; under `Water_Generated` also `Dispatch`, `Gate` and `Family`. |
 | RunTime             | `Configuration/Source/RunTime/`                       | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                                          |
@@ -557,7 +658,7 @@ Element/Mountain/
 ├── gen/                            # Tauri project scaffolds: apple/, android/, schemas/
 ├── icons/                          # Application icons
 ├── scripts/
-│   └── shell-integration/          # bash.rc, zsh.zsh, fish.fish
+│   └── shell-integration/          # bash.rc, zsh.zsh, fish.fish, powershell.ps1
 ├── Documentation/
 │   └── GitHub/                     # Architecture.md, DeepDive.md, NamingConventions.md
 ├── Test/
@@ -638,8 +739,8 @@ slash-separated relative path of a hand-authored file under
 - Index files sit at the root of the generated and override trees:
   `Configuration/Generated/Module.rs` (modules) and `Matrix.rs` (tile rows), and
   the same two files in `Configuration/Override/`.
-- `Configuration/Generated/FeatureSurface.rs` is Water's `ProviderType` →
-  surface-id map: generated, not a tile.
+- `Configuration/Generated/ILanguageFeaturesService.rs` (and its `.json`
+  mirror) is Water's `ProviderType` → surface-id map: generated, not a tile.
 - `Configuration/Source/Generated/<Name>.rs` is a different thing: a
   build-derived table that is both a store and a walker, included by
   `Surface.rs`.

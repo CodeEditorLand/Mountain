@@ -15,13 +15,27 @@
 //! - `Cache_Directory() -> PathBuf`: `~/.fcd/cache/updates`.
 //! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
 //!   whole and writes it into the cache, returning the file path.
-//! - `Cached_Installer() -> Option<PathBuf>`: the most recently modified file
-//!   in the cache.
-//! - `Is_Cached(&Path) -> bool`: whether the path starts with the cache
+//! - `Cached_Installer() -> Option<PathBuf>`: the cached installer with the
+//!   highest version parsed from its file name (newest modification time
+//!   breaks ties); unversioned files are used only when no versioned file
+//!   exists, again by newest modification time.
+//! - `Is_Cached(&Path) -> bool`: whether the canonical path (falling back to a
+//!   lexical check when canonicalisation fails) starts with the cache
 //!   directory.
-//! - `Open_Installer() -> Result<(), String>`: opens the newest cached
-//!   installer after the cache-containment check; refuses an empty cache, a
-//!   path outside the cache or an opener failure.
+//! - `Version_From_Name(&str) -> Option<String>`: the first dotted numeric run
+//!   (at least two segments) in an installer file name.
+//! - `Verify_Installer(&Path) -> Result<(), String>`: refuses a path outside
+//!   the cache, a checksum sidecar passed as an installer, a
+//!   missing/non-file/empty installer, and a package whose optional
+//!   `<name>.sha256` sidecar does not match the file's SHA-256.
+//! - `Open_Installer() -> Result<PathBuf, String>`: selects the highest
+//!   versioned cached installer, refuses one whose parsed version is not newer
+//!   than `Current_Version`, verifies it and opens it with the platform opener;
+//!   refuses an empty cache, a non-newer installer, a failed verification or an
+//!   opener failure.
+//! - `Open_Installer_Path(&Path) -> Result<(), String>`: verifies a specific
+//!   cache path (no version comparison) and opens it; used by
+//!   `_applySpecificUpdate` after staging.
 //! - `MUST` route every update handler through these helpers so they agree on
 //!   what "latest" means and where a download lands.
 //! - Refuses a feed that is unreachable, non-success or without `tag_name` with
@@ -29,12 +43,20 @@
 //!
 //! ## Limits
 //!
-//! - `Download_Asset` does not check the HTTP status: whatever body a failed
-//!   response carries is written to the cache.
+//! - `Download_Asset` refuses a non-success HTTP status before writing the
+//!   body.
+//! - `Download_Asset` does not compare the body length with the release
+//!   asset's `size`, so a truncated non-empty download is only caught by the
+//!   optional `.sha256` sidecar check in `Verify_Installer`.
 //! - `Platform_Asset` matches by substring and takes the first hit; it does not
 //!   verify that the asset is a runnable installer.
-//! - `Cached_Installer` orders by file modification time, not release version,
-//!   and ignores unreadable entries.
+//! - `Cached_Installer` parses versions from file names; a release asset whose
+//!   name carries no dotted version falls back to modification-time ordering.
+//!   Unreadable entries are ignored.
+//! - Installer verification is the cache-containment/non-empty check plus an
+//!   optional `<name>.sha256` sidecar. The GitHub release feed carries no
+//!   manifest checksum or signature, so a package without a sidecar is not
+//!   cryptographically verified.
 
 use std::{
 	cmp::Ordering,
@@ -42,6 +64,8 @@ use std::{
 };
 
 use serde_json::Value;
+
+use sha2::Digest;
 
 /// The release feed the update check reads.
 const Feed:&str =
@@ -242,57 +266,262 @@ pub async fn Download_Asset(Name:&str, URL:&str) -> Result<PathBuf, String> {
 
 	let Target = Directory.join(&SafeName);
 
-	tokio::fs::write(
-		&Target,
-		&reqwest::Client::builder()
-			.user_agent(format!("Land/{}", Current_Version()))
-			.build()
-			.map_err(|Error| format!("update: client build failed: {Error}"))?
-			.get(URL)
-			.send()
-			.await
-			.map_err(|Error| format!("update: asset download failed: {Error}"))?
-			.bytes()
-			.await
-			.map_err(|Error| {
-				format!("update: asset body unreadable: {Error}")
-			})?,
-	)
-	.await
-	.map_err(|Error| {
+	let Response = reqwest::Client::builder()
+		.user_agent(format!("Land/{}", Current_Version()))
+		.build()
+		.map_err(|Error| format!("update: client build failed: {Error}"))?
+		.get(URL)
+		.send()
+		.await
+		.map_err(|Error| format!("update: asset download failed: {Error}"))?;
+
+	if !Response.status().is_success() {
+		return Err(format!(
+			"update: asset download answered {}",
+			Response.status()
+		));
+	}
+
+	let Body = Response.bytes().await.map_err(|Error| {
+		format!("update: asset body unreadable: {Error}")
+	})?;
+
+	tokio::fs::write(&Target, &Body).await.map_err(|Error| {
 		format!("update: writing {} failed: {Error}", Target.display())
 	})?;
 
 	Ok(Target)
 }
 
-/// The newest file in the update cache, if any.
+/// The first dotted numeric run in `Name` (at least two segments), if any.
 ///
-/// Returns `None` when the cache directory is unreadable or empty; ordering is
-/// by file modification time.
+/// This is the installer-version heuristic shared by `GetInitialState` and
+/// `Cached_Installer`; a name such as `Land_1.2.3_x64-setup.exe` yields
+/// `1.2.3`, while `land_amd64.deb` yields `None`.
+pub fn Version_From_Name(Name:&str) -> Option<String> {
+	let Bytes = Name.as_bytes();
+
+	let mut Index = 0usize;
+
+	while Index < Bytes.len() {
+		if !Bytes[Index].is_ascii_digit() {
+			Index += 1;
+
+			continue;
+		}
+
+		let Start = Index;
+
+		let mut Dots = 0usize;
+
+		while Index < Bytes.len()
+			&& (Bytes[Index].is_ascii_digit() || Bytes[Index] == b'.')
+		{
+			if Bytes[Index] == b'.' {
+				Dots += 1;
+			}
+
+			Index += 1;
+		}
+
+		if Dots >= 1 {
+			let Candidate =
+				Name[Start..Index].trim_end_matches('.').to_string();
+
+			if Candidate.split('.').count() >= 2 {
+				return Some(Candidate);
+			}
+		}
+	}
+
+	None
+}
+
+/// The cached installer with the highest version parsed from its file name.
+///
+/// Versioned files win over unversioned ones; equal versions and unversioned
+/// files are ordered by modification time (newest first). Returns `None` when
+/// the cache directory is unreadable or empty.
 pub fn Cached_Installer() -> Option<PathBuf> {
-	std::fs::read_dir(&Cache_Directory())
-		.ok()?
-		.filter_map(|Each| Each.ok())
-		.filter(|Each| Each.path().is_file())
-		.filter_map(|Each| {
-			Some((Each.metadata().ok()?.modified().ok()?, Each.path()))
-		})
-		.max_by(|Left, Right| Left.0.cmp(&Right.0))
-		.map(|(_, Path)| Path)
+	let mut Best:Option<(Option<String>, std::time::SystemTime, PathBuf)> =
+		None;
+
+	for Entry in std::fs::read_dir(&Cache_Directory()).ok()? {
+		let Ok(Entry) = Entry else { continue };
+
+		let Path = Entry.path();
+
+		if !Path.is_file() {
+			continue;
+		}
+
+		// A `<name>.sha256` sidecar is verification metadata, never an
+		// installer, even when its name carries a version-like run.
+		if Path
+			.extension()
+			.and_then(|Extension| Extension.to_str())
+			.map(|Extension| Extension.eq_ignore_ascii_case("sha256"))
+			.unwrap_or(false)
+		{
+			continue;
+		}
+
+		let Ok(Modified) = Entry.metadata().and_then(|Meta| Meta.modified())
+		else {
+			continue;
+		};
+
+		let Version = Path
+			.file_name()
+			.and_then(|Name| Name.to_str())
+			.and_then(Version_From_Name);
+
+		let Candidate = (Version, Modified, Path);
+
+		let Wins = match &Best {
+			None => true,
+
+			Some(Current) => match (&Candidate.0, &Current.0) {
+				(Some(Left), Some(Right)) => {
+					match Compare_Version(Left, Right) {
+						Ordering::Greater => true,
+
+						Ordering::Less => false,
+
+						Ordering::Equal => Candidate.1 > Current.1,
+					}
+				},
+
+				(Some(_), None) => true,
+
+				(None, Some(_)) => false,
+
+				(None, None) => Candidate.1 > Current.1,
+			},
+		};
+
+		if Wins {
+			Best = Some(Candidate);
+		}
+	}
+
+	Best.map(|(_, _, Path)| Path)
 }
 
 /// Whether `Path` is inside the update cache, so `ApplyUpdate` and
 /// `QuitAndInstall` never open an arbitrary file.
-pub fn Is_Cached(Path:&Path) -> bool { Path.starts_with(Cache_Directory()) }
+///
+/// Both paths are canonicalised when possible so `..` segments and symlinks
+/// cannot escape the cache; a lexical prefix check is the fallback when the
+/// cache or target does not exist yet.
+pub fn Is_Cached(Path:&Path) -> bool {
+	let Directory = Cache_Directory();
 
-/// Open the newest cached installer after the cache-containment check.
+	match (std::fs::canonicalize(Path), std::fs::canonicalize(&Directory)) {
+		(Ok(Resolved), Ok(Root)) => Resolved.starts_with(Root),
+
+		_ => Path.starts_with(Directory),
+	}
+}
+
+/// Verify that `Path` is a non-empty file inside the update cache and, when a
+/// `<name>.sha256` sidecar exists next to it, that its SHA-256 digest matches
+/// the sidecar's first whitespace-separated token.
 ///
 /// # Errors
 ///
-/// Returns `Err(String)` when the cache holds no installer, the chosen path is
-/// outside the cache, or the platform opener rejects it.
-pub fn Open_Installer() -> Result<(), String> {
+/// Returns `Err(String)` when the path is outside the cache, unreadable, not a
+/// file, empty, or fails the optional sidecar digest check.
+pub fn Verify_Installer(Path:&Path) -> Result<(), String> {
+	if !Is_Cached(Path) {
+		return Err(format!(
+			"update: {} is outside the update cache",
+			Path.display()
+		));
+	}
+
+	if Path
+		.extension()
+		.and_then(|Extension| Extension.to_str())
+		.map(|Extension| Extension.eq_ignore_ascii_case("sha256"))
+		.unwrap_or(false)
+	{
+		return Err(format!(
+			"update: {} is a checksum sidecar, not an installer",
+			Path.display()
+		));
+	}
+
+	let Metadata = std::fs::metadata(Path).map_err(|Error| {
+		format!(
+			"update: installer {} is not readable: {Error}",
+			Path.display()
+		)
+	})?;
+
+	if !Metadata.is_file() {
+		return Err(format!("update: {} is not a file", Path.display()));
+	}
+
+	if Metadata.len() == 0 {
+		return Err(format!("update: installer {} is empty", Path.display()));
+	}
+
+	let mut SidecarName = Path
+		.file_name()
+		.map(|Name| Name.to_os_string())
+		.unwrap_or_default();
+
+	SidecarName.push(".sha256");
+
+	let Sidecar = Path.with_file_name(SidecarName);
+
+	if Sidecar.is_file() {
+		let Text = std::fs::read_to_string(&Sidecar).map_err(|Error| {
+			format!(
+				"update: checksum sidecar {} is unreadable: {Error}",
+				Sidecar.display()
+			)
+		})?;
+
+		let Expected = Text
+			.split_whitespace()
+			.next()
+			.unwrap_or("")
+			.to_ascii_lowercase();
+
+		let Bytes = std::fs::read(Path).map_err(|Error| {
+			format!(
+				"update: installer {} is unreadable: {Error}",
+				Path.display()
+			)
+		})?;
+
+		let Actual = hex::encode(sha2::Sha256::digest(&Bytes));
+
+		if Expected.is_empty() || Actual != Expected {
+			return Err(format!(
+				"update: installer {} failed SHA-256 verification \
+				 (expected {}, got {})",
+				Path.display(),
+				Expected,
+				Actual
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// Open the highest-version cached installer after verifying it and checking
+/// that its parsed version is newer than the running build.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the cache holds no installer, the selected
+/// installer is not newer than `Current_Version`, verification fails, or the
+/// platform opener rejects it.
+pub fn Open_Installer() -> Result<PathBuf, String> {
 	let Installer = Cached_Installer().ok_or_else(|| {
 		format!(
 			"update: no downloaded installer in {}",
@@ -300,15 +529,48 @@ pub fn Open_Installer() -> Result<(), String> {
 		)
 	})?;
 
-	if !Is_Cached(&Installer) {
-		return Err(format!(
-			"update: {} is outside the update cache",
-			Installer.display()
-		));
+	Verify_Installer(&Installer)?;
+
+	if let Some(Version) = Installer
+		.file_name()
+		.and_then(|Name| Name.to_str())
+		.and_then(Version_From_Name)
+	{
+		if !matches!(
+			Compare_Version(&Version, &Current_Version()),
+			Ordering::Greater
+		) {
+			return Err(format!(
+				"update: cached installer {} version {} is not newer than {}",
+				Installer.display(),
+				Version,
+				Current_Version()
+			));
+		}
 	}
 
 	open::that_detached(&Installer).map_err(|Error| {
 		format!("update: opening {} failed: {Error}", Installer.display())
+	})?;
+
+	Ok(Installer)
+}
+
+/// Verify a specific cache path (without a version comparison) and open it.
+///
+/// Used by `_applySpecificUpdate` after the caller's package is staged in the
+/// cache, so a user-chosen reinstall of the same version is allowed while
+/// containment and the optional checksum sidecar still apply.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when verification fails or the platform opener
+/// rejects the path.
+pub fn Open_Installer_Path(Path:&Path) -> Result<(), String> {
+	Verify_Installer(Path)?;
+
+	open::that_detached(Path).map_err(|Error| {
+		format!("update: opening {} failed: {Error}", Path.display())
 	})?;
 
 	Ok(())

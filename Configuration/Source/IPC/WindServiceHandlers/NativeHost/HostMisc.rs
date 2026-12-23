@@ -3,9 +3,14 @@
 //! ## Contract
 //!
 //! - `Show_Toast(Arguments) -> Result<Value, String>`: on macOS runs `osascript
-//!   display notification` from the `title`/`body` options and records a
-//!   non-empty `id` in `Live_Toasts`; answers `{ "supported": true, "clicked":
-//!   false }`. Other hosts answer `{ "supported": false, "clicked": false }`.
+//!   display notification` from the `title`/`body` options; on Windows it
+//!   shows a WinRT toast through `powershell` under the app's
+//!   `fiddee.editor.binary` AppUserModelID; on Linux it runs `notify-send
+//!   --app-name Land -- <title> [body]` (libnotify) when `notify-send` is on
+//!   PATH. A non-empty `id` is recorded in `Live_Toasts` when the notification
+//!   was dispatched; answers `{ "supported": <dispatched>, "clicked": false }`.
+//!   Other hosts, and Linux without a working `notify-send`, answer `{
+//!   "supported": false, "clicked": false }`.
 //! - `Clear_Toast(Arguments)` / `Clear_Toasts()`: remove one / all recorded
 //!   toast ids.
 //! - `Create_Zip_File(Arguments)`: writes entries (inline `contents` or a
@@ -14,12 +19,45 @@
 //! - `Handle_Title_Double_Click(ApplicationHandle)`: toggles the `main`
 //!   window's maximize state. `Set_Window_Ignore_Mouse_Events` forwards
 //!   `ArgBool(Arguments, 0)` to the main window's cursor-event toggle.
-//! - `Get_Media_Access_Status`, `Get_App_Windows`,
-//!   `Sync_System_Wide_Keybindings`, `Windows_Get_String_Reg_Key`,
-//!   `Set_Window_Folder_Location`, `Set_Window_Assignment_Context`, `Tracing`,
-//!   `Profile_Renderer`: fixed stub answers (`"unknown"`, `{ "kind":
-//!   "systemPicker" }`, `{ "failed": [] }`, and `null` for the remaining
-//!   calls).
+//! - `Get_Media_Access_Status(Arguments)`: validates `Arguments[0]` as
+//!   `microphone`, `camera` or `screen` (refuses anything else) and answers
+//!   `"granted"` on non-macOS hosts (no per-app capture gate). On macOS it
+//!   asks `AVCaptureDevice.authorizationStatusForMediaType` for camera and
+//!   microphone through `osascript -l JavaScript` (JXA ObjC bridge), falling
+//!   back to an `osascript -e` AppleScript ObjC-bridge call when JXA fails,
+//!   and `CGPreflightScreenCaptureAccess` for screen, mapping `0/1/2/3` to
+//!   `not-determined`/`restricted`/`denied`/`granted` and answering `unknown`
+//!   when the script cannot run.
+//! - `Get_App_Windows(Arguments)`: on Windows enumerates visible top-level
+//!   application windows through `EnumWindows` (front-to-back z-order, excluding
+//!   the host process) in `powershell` and answers `{ "kind": "windows",
+//!   "windows": [{ "sourceId": "window:<hwnd>:0", "title": ..., "bounds": { "x",
+//!   "y", "width", "height" }, "iconDataUrl": "data:image/png;base64,..." }]
+//!   }`; `iconDataUrl` is omitted when the process path or icon cannot be read.
+//!   A failed script, or any non-Windows host, answers `{ "kind":
+//!   "systemPicker" }`.
+//! - `Sync_System_Wide_Keybindings(Arguments)`: this host registers no global
+//!   shortcuts, so every requested binding in `Arguments[0]` is reported in
+//!   `{ "failed": [<userSettingsLabel or accelerator>] }`; an empty list
+//!   answers `{ "failed": [] }`.
+//! - `Windows_Get_String_Reg_Key(Arguments)`: on Windows reads
+//!   `Arguments[0]` (`HKEY_*` hive), `Arguments[1]` (subkey path) and
+//!   `Arguments[2]` (value name) through `reg query` and answers the
+//!   `REG_SZ`/`REG_EXPAND_SZ` string, or `null` when the key/value is missing
+//!   or is not a string value; refuses an unknown hive, an empty path/name or
+//!   a non-Windows host with `Err`.
+//! - `Set_Window_Folder_Location(Arguments)` / `Set_Window_Assignment_Context(
+//!   Arguments)`: record the location / non-empty assignment context per
+//!   window in the process-local `Window_Folder_Locations` /
+//!   `Window_Assignment_Contexts` maps, keyed by `options.targetWindowId`, a
+//!   numeric `Arguments[0]` window id or `"main"`; a null location or an
+//!   absent/empty context removes the entry.
+//! - `Tracing(Command, Arguments)`: refuses `nativeHost:startTracing` with an
+//!   explicit unsupported error (no content-tracing backend records a
+//!   renderer trace) and acknowledges `nativeHost:stopTracing` (no session is
+//!   in progress).
+//! - `Profile_Renderer(Arguments)`: refuses with an explicit unsupported
+//!   error (no V8 CPU-profiling backend is attached to the webview).
 //! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy` and
 //!   answers `{ environment: {}, autoDetect, wpadDhcp: {}, wpadDns: {},
 //!   configuredPac: {}, pac: null, staticRules: [], platform: { http, https,
@@ -30,9 +68,9 @@
 //!   kind: "PROXY", host: "host:port" }]` (HTTPS/HTTP/SOCKS by scheme and
 //!   availability) or `[{ kind: "DIRECT" }]`; refuses a `scutil` failure and is
 //!   unsupported on other hosts.
-//! - `MUST` return `{ "supported": true, "clicked": false }` without running
-//!   `osascript` when `title` is empty on macOS (mechanism: early return on
-//!   `Title.is_empty()`).
+//! - `MUST` return `{ "supported": true, "clicked": false }` without invoking
+//!   the platform notification helper when `title` is empty on macOS, Windows
+//!   or Linux (mechanism: early return on `Title.is_empty()`).
 //! - `MUST NOT` report a toast as clicked; every toast answer carries `clicked:
 //!   false`.
 //! - Refuses a missing `zipPath` when ... returns `Err("createZipFile requires
@@ -49,8 +87,29 @@
 //! - Notifications are fire-and-forget: `osascript` output is ignored and
 //!   `clicked` is always `false`.
 //! - Zip creation is synchronous, so `Cancel_Zip_File` is a no-op.
-//! - Non-macOS toast support is not implemented.
-//! - The stub atoms do not query the platform.
+//! - Windows toasts need an installed Start-menu shortcut carrying the
+//!   `fiddee.editor.binary` AppUserModelID (the NSIS installer creates one);
+//!   when PowerShell fails the call reports `supported: false`. Linux toasts
+//!   need a working `notify-send` plus a notification daemon/DBus session;
+//!   when the binary is missing or exits non-zero the call reports
+//!   `supported: false` and records no toast id.
+//! - macOS media status depends on the JXA ObjC bridge; a missing framework
+//!   or a refused automation prompt yields `unknown`. Camera/microphone fall
+//!   back to the AppleScript ObjC bridge (`use framework "AVFoundation"`) when
+//!   JXA fails; screen has no AppleScript fallback because
+//!   `CGPreflightScreenCaptureAccess` is a C function the bridge may not
+//!   expose, so a JXA failure there stays `unknown`.
+//! - Windows window enumeration follows `EnumWindows` z-order (front to back);
+//!   the list can include multiple windows of one process and excludes
+//!   minimized/hidden windows without a title. Bounds are `GetWindowRect`
+//!   physical pixels (a minimized window can report off-screen coordinates).
+//!   Icons are extracted best-effort through `System.Drawing` and are absent
+//!   when the process path is unavailable, the process exited, or the icon
+//!   cannot be decoded; icon extraction runs once per window and is not cached.
+//! - System-wide keybindings are never registered: every requested binding is
+//!   reported as failed rather than silently accepted.
+//! - Folder locations and assignment contexts are process-local and are not
+//!   persisted across an application restart.
 //! - Proxy parsing covers the `scutil --proxy` keys (HTTP/HTTPS/SOCKS enable,
 //!   host, port, PAC enable/URL, auto-discovery enable); environment proxy
 //!   variables and WPAD discovery results are not reported.
@@ -61,6 +120,7 @@
 //! and zip/URI handling.
 
 use std::{
+	collections::BTreeMap,
 	io::Write,
 	path::PathBuf,
 	sync::{Mutex, OnceLock},
@@ -82,14 +142,177 @@ fn Live_Toasts() -> &'static Mutex<Vec<String>> {
 	Live.get_or_init(|| Mutex::new(Vec::new()))
 }
 
+/// Folder locations reported by `Set_Window_Folder_Location`, keyed by window.
+fn Window_Folder_Locations() -> &'static Mutex<BTreeMap<String, Value>> {
+	static Locations:OnceLock<Mutex<BTreeMap<String, Value>>> =
+		OnceLock::new();
+
+	Locations.get_or_init(|| Mutex::new(BTreeMap::new()))
+}
+
+/// Telemetry assignment contexts reported by `Set_Window_Assignment_Context`,
+/// keyed by window.
+fn Window_Assignment_Contexts() -> &'static Mutex<BTreeMap<String, Value>> {
+	static Contexts:OnceLock<Mutex<BTreeMap<String, Value>>> = OnceLock::new();
+
+	Contexts.get_or_init(|| Mutex::new(BTreeMap::new()))
+}
+
+/// The window key of a per-window setter call: `options.targetWindowId` (the
+/// last object argument that carries one), a numeric `Arguments[0]` window id,
+/// or `"main"`.
+fn Window_Key(Arguments:&[Value]) -> String {
+	let mut Key:Option<String> = None;
+
+	for Each in Arguments {
+		if let Some(Options) = Each.as_object() {
+			if let Some(ID) = Options.get("targetWindowId") {
+				match ID {
+					Value::Number(Number) => {
+						Key = Some(format!("window-{Number}"));
+					},
+
+					Value::String(Text) if !Text.is_empty() => {
+						Key = Some(Text.clone());
+					},
+
+					_ => {},
+				}
+			}
+		}
+	}
+
+	if let Some(Key) = Key {
+		return Key;
+	}
+
+	if let Some(Value::Number(Number)) = Arguments.first() {
+		return format!("window-{Number}");
+	}
+
+	String::from("main")
+}
+
+/// The payload of a per-window setter call: `Arguments[1]` when `Arguments[0]`
+/// is a numeric window id, otherwise `Arguments[0]`.
+fn Window_Payload(Arguments:&[Value]) -> Value {
+	match Arguments.first() {
+		Some(Value::Number(_)) => {
+			Arguments.get(1).cloned().unwrap_or(Value::Null)
+		},
+
+		Some(First) => First.clone(),
+
+		None => Value::Null,
+	}
+}
+
+/// Locks one process-local map, recovering from a poisoned lock.
+fn Lock_Map<T>(Map:&'static Mutex<T>) -> std::sync::MutexGuard<'static, T> {
+	match Map.lock() {
+		Ok(Guard) => Guard,
+
+		Err(Poisoned) => Poisoned.into_inner(),
+	}
+}
+
+/// Escapes text for an XML text node.
+#[cfg(windows)]
+fn Xml_Escape(Text:&str) -> String {
+	Text.replace('&', "&amp;")
+		.replace('<', "&lt;")
+		.replace('>', "&gt;")
+		.replace('"', "&quot;")
+		.replace('\'', "&apos;")
+}
+
+/// Shows a Windows toast for `Title`/`Body` through the WinRT notification API
+/// and answers whether the PowerShell script exited successfully.
+#[cfg(windows)]
+fn Windows_Toast(Title:&str, Body:&str) -> bool {
+	use base64::{Engine as _, engine::general_purpose::STANDARD};
+
+	let Xml = format!(
+		"<toast><visual><binding template=\"ToastText02\"><text id=\"1\">{}</text><text id=\"2\">{}</text></binding></visual></toast>",
+		Xml_Escape(Title),
+		Xml_Escape(Body)
+	);
+
+	let Script = format!(
+		"$ErrorActionPreference='Stop'; [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null; [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] > $null; $XmlText = @'\n{Xml}\n'@\n$Xml = New-Object Windows.Data.Xml.Dom.XmlDocument; $Xml.LoadXml($XmlText); $Toast = [Windows.UI.Notifications.ToastNotification]::new($Xml); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('fiddee.editor.binary').Show($Toast)"
+	);
+
+	// `-EncodedCommand` takes UTF-16LE base64, so neither the title nor the
+	// XML ever passes through a shell command line.
+	let Encoded = STANDARD.encode(
+		Script.encode_utf16().flat_map(|Unit| Unit.to_le_bytes()).collect::<Vec<u8>>(),
+	);
+
+	std::process::Command::new("powershell")
+		.args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &Encoded])
+		.output()
+		.is_ok_and(|Output| Output.status.success())
+}
+
+/// Shows a Linux desktop notification through libnotify's `notify-send` and
+/// answers whether the helper exited successfully.
+#[cfg(target_os = "linux")]
+fn Linux_Toast(Title:&str, Body:&str) -> bool {
+	let mut Command = std::process::Command::new("notify-send");
+
+	Command.args(["--app-name", "Land", "--", Title]);
+
+	if !Body.is_empty() {
+		Command.arg(Body);
+	}
+
+	Command.output().is_ok_and(|Output| Output.status.success())
+}
+
+/// Whether `Title`/`Body` were handed to a native notification mechanism.
+#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
+fn Dispatch_Toast(Title:&str, Body:&str) -> bool {
+	#[cfg(target_os = "macos")]
+	{
+		let Script = match Body.is_empty() {
+			true => format!(
+				"display notification \"\" with title \"{}\"",
+				AppleScript_Escape(Title)
+			),
+
+			false => format!(
+				"display notification \"{}\" with title \"{}\"",
+				AppleScript_Escape(Body),
+				AppleScript_Escape(Title)
+			),
+		};
+
+		std::process::Command::new("osascript")
+			.args(["-e", &Script])
+			.output()
+			.is_ok()
+	}
+
+	#[cfg(windows)]
+	{
+		Windows_Toast(Title, Body)
+	}
+
+	#[cfg(target_os = "linux")]
+	{
+		Linux_Toast(Title, Body)
+	}
+
+}
+
 /// Escape a string for an AppleScript double-quoted literal.
 #[cfg(target_os = "macos")]
 fn AppleScript_Escape(Text:&str) -> String {
 	Text.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
-/// `nativeHost:showToast(options)`: on macOS shows a notification banner and
-/// tracks the toast id; elsewhere reports unsupported.
+/// `nativeHost:showToast(options)`: on macOS, Windows and Linux dispatches a
+/// native notification and tracks the toast id; elsewhere reports unsupported.
 pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
@@ -102,50 +325,32 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 	let Body =
 		Options.get("body").and_then(Value::as_str).unwrap_or("").to_string();
 
-	#[cfg(target_os = "macos")]
+	// macOS, Windows and Linux: an empty title is acknowledged without invoking
+	// the notification helper, so no banner is shown for an empty toast.
+	#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 	{
 		if Title.is_empty() {
 			return Ok(json!({ "clicked": false, "supported": true }));
 		}
 
-		let Script = match Body.is_empty() {
-			true => {
-				format!(
-					"display notification \"\" with title \"{}\"",
-					AppleScript_Escape(&Title)
-				)
-			},
+		let Supported = Dispatch_Toast(&Title, &Body);
 
-			false => {
-				format!(
-					"display notification \"{}\" with title \"{}\"",
-					AppleScript_Escape(&Body),
-					AppleScript_Escape(&Title)
-				)
-			},
-		};
-
-		let _ = tokio::process::Command::new("osascript")
-			.args(["-e", &Script])
-			.output()
-			.await;
-
-		if !ID.is_empty() {
-			let mut Guard = match Live_Toasts().lock() {
-				Ok(Guard) => Guard,
-
-				Err(Poisoned) => Poisoned.into_inner(),
-			};
+		if Supported && !ID.is_empty() {
+			let mut Guard = Lock_Map(Live_Toasts());
 
 			if !Guard.iter().any(|Known| Known == &ID) {
 				Guard.push(ID);
 			}
 		}
 
-		Ok(json!({ "clicked": false, "supported": true }))
+		Ok(json!({ "clicked": false, "supported": Supported }))
 	}
 
-	#[cfg(not(target_os = "macos"))]
+	#[cfg(all(
+		not(target_os = "macos"),
+		not(windows),
+		not(target_os = "linux")
+	))]
 	{
 		let _ = (ID, Title, Body);
 
@@ -364,22 +569,314 @@ pub fn Set_Window_Ignore_Mouse_Events(
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
-/// `nativeHost:getMediaAccessStatus`: the platform TCC status is not queried
-/// here, so the answer is `unknown` (the caller falls back gracefully).
-pub fn Get_Media_Access_Status() -> Result<Value, String> {
-	Ok(json!("unknown"))
+/// Runs a JXA script through `osascript -l JavaScript` and returns its trimmed
+/// stdout, or `None` when `osascript` fails.
+#[cfg(target_os = "macos")]
+fn Run_Osascript_Jxa(Script:&str) -> Option<String> {
+	let Output = std::process::Command::new("osascript")
+		.args(["-l", "JavaScript", "-e", Script])
+		.output()
+		.ok()?;
+
+	if !Output.status.success() {
+		return None;
+	}
+
+	Some(String::from_utf8_lossy(&Output.stdout).trim().to_string())
 }
 
-/// `nativeHost:getAppWindows`: answers `{ "kind": "systemPicker" }`; the
-/// platform-owned window picker is the supported shape on this host.
-pub fn Get_App_Windows() -> Result<Value, String> {
+/// Runs an AppleScript through `osascript -e` and returns its trimmed stdout,
+/// or `None` when `osascript` fails. Used as the ObjC-bridge fallback when a
+/// JXA script cannot run.
+#[cfg(target_os = "macos")]
+fn Run_Osascript_AppleScript(Script:&str) -> Option<String> {
+	let Output = std::process::Command::new("osascript")
+		.args(["-e", Script])
+		.output()
+		.ok()?;
+
+	if !Output.status.success() {
+		return None;
+	}
+
+	Some(String::from_utf8_lossy(&Output.stdout).trim().to_string())
+}
+
+/// The macOS media-access status: `AVCaptureDevice` for camera/microphone and
+/// `CGPreflightScreenCaptureAccess` for screen, through JXA; `unknown` when
+/// the bridge cannot answer.
+#[cfg(target_os = "macos")]
+fn Mac_Media_Access_Status(MediaType:&str) -> &'static str {
+	if MediaType == "screen" {
+		let Script = "ObjC.import('CoreGraphics'); $.CGPreflightScreenCaptureAccess() ? 'granted' : 'not-determined'";
+
+		return match Run_Osascript_Jxa(Script).as_deref() {
+			Some("granted") => "granted",
+
+			Some(_) => "not-determined",
+
+			None => "unknown",
+		};
+	}
+
+	let Constant = match MediaType {
+		"microphone" => "$.AVMediaTypeAudio",
+
+		"camera" => "$.AVMediaTypeVideo",
+
+		_ => return "unknown",
+	};
+
+	let Script = format!(
+		"ObjC.import('AVFoundation'); String($.AVCaptureDevice.authorizationStatusForMediaType({Constant}))"
+	);
+
+	// JXA is the primary bridge. When it cannot run (automation refused,
+	// framework import failed, no JavaScript support), try the same query
+	// through the AppleScript ObjC bridge. A missing framework still yields
+	// `unknown` rather than a guessed status.
+	let Raw = Run_Osascript_Jxa(&Script).or_else(|| {
+		let Fallback = format!(
+			"use framework \"AVFoundation\"\nreturn (current application's \
+			 AVCaptureDevice's authorizationStatusForMediaType:(current \
+			 application's {Constant})) as integer"
+		);
+
+		Run_Osascript_AppleScript(&Fallback)
+	});
+
+	match Raw.as_deref() {
+		Some("0") => "not-determined",
+
+		Some("1") => "restricted",
+
+		Some("2") => "denied",
+
+		Some("3") => "granted",
+
+		_ => "unknown",
+	}
+}
+
+/// `nativeHost:getMediaAccessStatus(mediaType)`: validates the media type and
+/// reports the platform's capture permission status.
+///
+/// # Errors
+///
+/// Returns `Err` when `Arguments[0]` is not `microphone`, `camera` or
+/// `screen`.
+pub fn Get_Media_Access_Status(Arguments:&[Value]) -> Result<Value, String> {
+	let MediaType = Arguments
+		.first()
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_lowercase();
+
+	match MediaType.as_str() {
+		"microphone" | "camera" | "screen" => {},
+
+		_ => {
+			return Err(format!(
+				"nativeHost:getMediaAccessStatus: unknown media type '{MediaType}' (expected microphone, camera or screen)"
+			));
+		},
+	}
+
+	#[cfg(target_os = "macos")]
+	{
+		Ok(json!(Mac_Media_Access_Status(&MediaType)))
+	}
+
+	#[cfg(not(target_os = "macos"))]
+	{
+		// Windows and Linux have no per-app screen/microphone capture gate; the
+		// OS handles capture without an application-level permission.
+		let _ = MediaType;
+
+		Ok(json!("granted"))
+	}
+}
+
+/// Enumerates visible top-level application windows on Windows through
+/// PowerShell; `None` when the script fails.
+#[cfg(windows)]
+fn Windows_App_Windows() -> Option<Vec<Value>> {
+	let OwnPID = std::process::id();
+
+	// The script returns one row per visible titled top-level window in
+	// `EnumWindows` order. Each row is `hwnd\x1fpid\x1fleft\x1ftop\x1fwidth\x1fheight\x1ftitle`
+	// and is turned into the `INativeAppWindow` JSON shape in PowerShell so
+	// the title and icon never pass through a shell command line.
+	let Script = r##"$ErrorActionPreference='Stop'
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+Add-Type -AssemblyName System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public static class LandAppWindows {
+	public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+	[DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr lParam);
+	[DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hWnd);
+	[DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hWnd, StringBuilder sb, int max);
+	[DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr hWnd);
+	[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+	[DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+	[StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+	public static string List(int ownPid) {
+		var Out = new StringBuilder();
+		EnumWindows((h, l) => {
+			if (!IsWindowVisible(h)) return true;
+			int Len = GetWindowTextLength(h);
+			if (Len <= 0) return true;
+			uint Pid; GetWindowThreadProcessId(h, out Pid);
+			if (Pid == (uint)ownPid) return true;
+			var Title = new StringBuilder(Len + 1);
+			GetWindowText(h, Title, Title.Capacity);
+			if (Title.Length == 0) return true;
+			RECT R; GetWindowRect(h, out R);
+			Out.Append(h.ToInt64()).Append('\u001f').Append(Pid).Append('\u001f')
+				.Append(R.Left).Append('\u001f').Append(R.Top).Append('\u001f')
+				.Append(R.Right - R.Left).Append('\u001f').Append(R.Bottom - R.Top).Append('\u001f')
+				.Append(Title.ToString().Replace('\u001f', ' ').Replace('\r', ' ').Replace('\n', ' ')).Append('\n');
+			return true;
+		}, IntPtr.Zero);
+		return Out.ToString();
+	}
+}
+'@
+$Rows = @()
+foreach ($Line in ([LandAppWindows]::List(__OWN__) -split "`n")) {
+	if ([string]::IsNullOrWhiteSpace($Line)) { continue }
+	$Parts = $Line -split ([char]31)
+	if ($Parts.Length -lt 7) { continue }
+	$ProcId = [int]$Parts[1]
+	$Icon = $null
+	try {
+		$Proc = Get-Process -Id $ProcId -ErrorAction Stop
+		if ($Proc.Path) {
+			$Ico = [System.Drawing.Icon]::ExtractAssociatedIcon($Proc.Path)
+			if ($Ico) {
+				$Bmp = $Ico.ToBitmap()
+				$Stream = New-Object System.IO.MemoryStream
+				$Bmp.Save($Stream, [System.Drawing.Imaging.ImageFormat]::Png)
+				$Icon = 'data:image/png;base64,' + [Convert]::ToBase64String($Stream.ToArray())
+				$Stream.Dispose(); $Bmp.Dispose(); $Ico.Dispose()
+			}
+		}
+	} catch { }
+	$Row = [ordered]@{
+		sourceId = 'window:' + $Parts[0] + ':0'
+		title = $Parts[6]
+		bounds = [ordered]@{ x = [int]$Parts[2]; y = [int]$Parts[3]; width = [int]$Parts[4]; height = [int]$Parts[5] }
+	}
+	if ($Icon) { $Row.iconDataUrl = $Icon }
+	$Rows += [pscustomobject]$Row
+}
+ConvertTo-Json -InputObject @($Rows) -Compress -Depth 5"##
+	.replace("__OWN__", &OwnPID.to_string());
+
+	let Output = std::process::Command::new("powershell")
+		.args(["-NoProfile", "-NonInteractive", "-Command", &Script])
+		.output()
+		.ok()?;
+
+	if !Output.status.success() {
+		return None;
+	}
+
+	let Text = String::from_utf8_lossy(&Output.stdout).trim().to_string();
+
+	if Text.is_empty() {
+		return Some(Vec::new());
+	}
+
+	let Parsed:Value = serde_json::from_str(&Text).ok()?;
+
+	let Rows = match Parsed {
+		Value::Array(Rows) => Rows,
+
+		Value::Object(_) => vec![Parsed],
+
+		_ => return None,
+	};
+
+	let mut Windows:Vec<Value> = Vec::new();
+
+	for Row in Rows {
+		let SourceId = Row
+			.get("sourceId")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		if SourceId.is_empty() {
+			continue;
+		}
+
+		let mut Entry = json!({
+			"sourceId": SourceId,
+			"title": Row.get("title").and_then(Value::as_str).unwrap_or(""),
+		});
+
+		if let Some(Bounds) =
+			Row.get("bounds").filter(|Each| Each.is_object())
+		{
+			Entry["bounds"] = Bounds.clone();
+		}
+
+		if let Some(Icon) = Row.get("iconDataUrl").and_then(Value::as_str) {
+			if !Icon.is_empty() {
+				Entry["iconDataUrl"] = json!(Icon);
+			}
+		}
+
+		Windows.push(Entry);
+	}
+
+	Some(Windows)
+}
+
+/// `nativeHost:getAppWindows`: on Windows lists other applications' visible
+/// main windows; elsewhere the platform picker is the supported shape.
+pub fn Get_App_Windows(Arguments:&[Value]) -> Result<Value, String> {
+	let _ = Arguments;
+
+	#[cfg(windows)]
+	{
+		if let Some(Windows) = Windows_App_Windows() {
+			return Ok(json!({ "kind": "windows", "windows": Windows }));
+		}
+	}
+
 	Ok(json!({ "kind": "systemPicker" }))
 }
 
-/// `nativeHost:syncSystemWideKeybindings`: no system-wide bindings are
-/// registered, so none failed.
-pub fn Sync_System_Wide_Keybindings() -> Result<Value, String> {
-	Ok(json!({ "failed": [] }))
+/// `nativeHost:syncSystemWideKeybindings(keybindings)`: this host registers no
+/// global shortcuts, so every requested binding is reported as failed.
+pub fn Sync_System_Wide_Keybindings(Arguments:&[Value]) -> Result<Value, String> {
+	let Requested:Vec<Value> = Arguments
+		.first()
+		.and_then(Value::as_array)
+		.cloned()
+		.unwrap_or_default();
+
+	let mut Failed:Vec<Value> = Vec::new();
+
+	for Each in Requested {
+		let Label = Each
+			.get("userSettingsLabel")
+			.and_then(Value::as_str)
+			.filter(|Text| !Text.is_empty())
+			.or_else(|| Each.get("accelerator").and_then(Value::as_str))
+			.unwrap_or("");
+
+		if !Label.is_empty() {
+			Failed.push(Value::String(Label.to_string()));
+		}
+	}
+
+	Ok(json!({ "failed": Failed }))
 }
 
 /// `nativeHost:readProxyConfigWithPackage`: reads the macOS system proxy
@@ -557,30 +1054,197 @@ pub fn Resolve_Proxy_With_Package(Arguments:&[Value]) -> Result<Value, String> {
 	}
 }
 
-/// `nativeHost:windowsGetStringRegKey`: no registry value is read; always
-/// `null`.
-pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> {
+/// The string value `Name` of a `reg query` output, when its type is
+/// `REG_SZ` or `REG_EXPAND_SZ`.
+#[cfg(windows)]
+fn Reg_Query_Value(Text:&str, Name:&str) -> Option<String> {
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		let Some((Left, Right)) = Trimmed.split_once("REG_") else {
+			continue;
+		};
+
+		let ValueName = Left.trim_end();
+
+		if !ValueName.eq_ignore_ascii_case(Name) {
+			continue;
+		}
+
+		let TypeEnd = Right.find(char::is_whitespace).unwrap_or(Right.len());
+
+		let Kind = &Right[..TypeEnd];
+
+		if !matches!(Kind, "SZ" | "EXPAND_SZ") {
+			return None;
+		}
+
+		return Some(Right[TypeEnd..].trim_start().to_string());
+	}
+
+	None
+}
+
+/// `nativeHost:windowsGetStringRegKey(hive, path, name)`: reads a string
+/// registry value through `reg query` on Windows; answers `null` for a missing
+/// key/value or a non-string value.
+///
+/// # Errors
+///
+/// Returns `Err` on a non-Windows host, an unknown hive, or an empty path or
+/// value name.
+pub fn Windows_Get_String_Reg_Key(Arguments:&[Value]) -> Result<Value, String> {
+	#[cfg(windows)]
+	{
+		let Hive = Arguments.first().and_then(Value::as_str).unwrap_or("");
+
+		let Path = Arguments.get(1).and_then(Value::as_str).unwrap_or("");
+
+		let Name = Arguments.get(2).and_then(Value::as_str).unwrap_or("");
+
+		let Root = match Hive {
+			"HKEY_CURRENT_USER" => "HKCU",
+
+			"HKEY_LOCAL_MACHINE" => "HKLM",
+
+			"HKEY_CLASSES_ROOT" => "HKCR",
+
+			"HKEY_USERS" => "HKU",
+
+			"HKEY_CURRENT_CONFIG" => "HKCC",
+
+			_ => {
+				return Err(format!(
+					"nativeHost:windowsGetStringRegKey: unknown registry hive '{Hive}'"
+				));
+			},
+		};
+
+		if Path.is_empty() || Name.is_empty() {
+			return Err(String::from(
+				"nativeHost:windowsGetStringRegKey requires a registry path and value name",
+			));
+		}
+
+		let Target = format!("{Root}\\{Path}");
+
+		let Output = std::process::Command::new("reg")
+			.args(["query", &Target, "/v", Name])
+			.output()
+			.map_err(|Error| {
+				format!(
+					"nativeHost:windowsGetStringRegKey: running reg query failed: {Error}"
+				)
+			})?;
+
+		if !Output.status.success() {
+			// `reg query` exits non-zero when the key or value does not exist;
+			// the workbench treats that as an absent value.
+			return Ok(Value::Null);
+		}
+
+		let Text = String::from_utf8_lossy(&Output.stdout);
+
+		Ok(match Reg_Query_Value(&Text, Name) {
+			Some(Value_) => Value::String(Value_),
+
+			None => Value::Null,
+		})
+	}
+
+	#[cfg(not(windows))]
+	{
+		let _ = Arguments;
+
+		Err(String::from(
+			"nativeHost:windowsGetStringRegKey is only supported on Windows",
+		))
+	}
+}
+
+/// `nativeHost:setWindowFolderLocation(location, options?)`: records the
+/// window's folder location in the process-local map; a null location clears
+/// it.
+pub fn Set_Window_Folder_Location(Arguments:&[Value]) -> Result<Value, String> {
+	let Key = Window_Key(Arguments);
+
+	let Payload = Window_Payload(Arguments);
+
+	let mut Guard = Lock_Map(Window_Folder_Locations());
+
+	if Payload.is_null() {
+		Guard.remove(&Key);
+	} else {
+		Guard.insert(Key, Payload);
+	}
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
-/// `nativeHost:setWindowFolderLocation`: accepted, not persisted.
-pub fn Set_Window_Folder_Location() -> Result<Value, String> {
+/// `nativeHost:setWindowAssignmentContext(context, options?)`: records the
+/// window's telemetry assignment context in the process-local map; an absent
+/// or empty context clears it.
+pub fn Set_Window_Assignment_Context(
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	let Key = Window_Key(Arguments);
+
+	let Payload = Window_Payload(Arguments);
+
+	let mut Guard = Lock_Map(Window_Assignment_Contexts());
+
+	match Payload.as_str() {
+		Some(Text) if !Text.is_empty() => {
+			Guard.insert(Key, Value::String(Text.to_string()));
+		},
+
+		_ => {
+			Guard.remove(&Key);
+		},
+	}
+
 	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
 }
 
-/// `nativeHost:setWindowAssignmentContext`: accepted, not persisted.
-pub fn Set_Window_Assignment_Context() -> Result<Value, String> {
-	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+/// `nativeHost:startTracing(categories, options?)` / `stopTracing`: no
+/// content-tracing backend records a renderer trace, so a start is refused
+/// explicitly and a stop with no session is acknowledged.
+pub fn Tracing(
+	Command:&str,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	match Command {
+		"nativeHost:startTracing" => {
+			let Categories =
+				Arguments.first().and_then(Value::as_str).unwrap_or("");
+
+			Err(format!(
+				"nativeHost:startTracing is not supported by this host: no content-tracing backend records renderer traces (categories='{Categories}')"
+			))
+		},
+
+		"nativeHost:stopTracing" => {
+			Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+		},
+
+		_ => Err(format!(
+			"nativeHost: unknown tracing command '{Command}'"
+		)),
+	}
 }
 
-/// `nativeHost:startTracing` / `stopTracing`: no trace session is recorded.
-pub fn Tracing() -> Result<Value, String> {
-	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
-}
+/// `nativeHost:profileRenderer(session, duration)`: no V8 CPU-profiling
+/// backend is attached to the webview, so the request is refused explicitly.
+pub fn Profile_Renderer(Arguments:&[Value]) -> Result<Value, String> {
+	let Session = Arguments.first().and_then(Value::as_str).unwrap_or("");
 
-/// `nativeHost:profileRenderer`: no V8 CPU profile is captured.
-pub fn Profile_Renderer() -> Result<Value, String> {
-	Store::Discard::Ack(Store::Discard::Reason::New("NativeHost:HostMisc"))
+	let Duration =
+		Arguments.get(1).and_then(Value::as_u64).unwrap_or(0);
+
+	Err(format!(
+		"nativeHost:profileRenderer is not supported by this host: no V8 CPU-profiling backend is attached to the webview (session='{Session}', duration={Duration})"
+	))
 }
 
 #[cfg(test)]

@@ -9,6 +9,9 @@
 //!   within 1,024, 256, 512 and 2,048 bytes.
 //! - `IsNative() -> bool` and `IsProxy() -> bool`: true when `Provider` or
 //!   `SideCarIdentifier` is `Some`.
+//! - `CheckboxStates` holds per-item checkbox state keyed by tree item handle
+//!   (written by the `tree:checkboxChanged` IPC handler) and `HasResolve`
+//!   caches the `$hasResolve` answer (written by `tree:hasResolve`).
 //! - Refuses an identifier over 128 bytes or a text field over its cap
 //!   (mechanism: `Result` with `String`).
 //!
@@ -18,6 +21,8 @@
 //!   only.
 
 use std::sync::Arc;
+
+use bbtree::BBTreeMap;
 
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
@@ -80,6 +85,12 @@ pub struct TreeViewStateDTO {
 
 	/// Whether the tree view panel is currently visible in the workbench.
 	pub IsVisible:bool,
+
+	/// Per-item checkbox state keyed by tree item handle.
+	pub CheckboxStates:Arc<BBTreeMap<String, bool>>,
+
+	/// Whether the provider implements `resolveTreeItem` (`$hasResolve`).
+	pub HasResolve:bool,
 }
 
 impl TreeViewStateDTO {
@@ -127,9 +138,11 @@ impl TreeViewStateDTO {
 		Ok(Self {
 			Badge:None,
 			CanSelectMany,
+			CheckboxStates:Arc::new(BBTreeMap::new()),
 			Description:None,
 			HasHandleDrag,
 			HasHandleDrop,
+			HasResolve:false,
 			IsVisible:false,
 			Message:None,
 			Provider,

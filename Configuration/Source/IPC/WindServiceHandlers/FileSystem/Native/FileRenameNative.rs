@@ -2,22 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: renames `Arguments[0]` to
-//!   `Arguments[1]` with `tokio::fs::rename`, spawns `$acceptDidRenameFiles`
-//!   and returns `null`.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: runs the
+//!   `$onWillRunFileOperation` move participants for the source/target URIs,
+//!   renames `Arguments[0]` to `Arguments[1]` with `tokio::fs::rename`, spawns
+//!   `$acceptDidRenameFiles` and returns `null`.
 //! - Refuses missing paths and rename failures with `"Failed to rename:
 //!   <source> -> <target> (<error>)"` (mechanism: `ok_or`/`map_err`).
 //!
 //! ## Limits
 //!
 //! - Notification runs in a spawned task; its failure is logged, not returned.
+//! - The will-event request fails open (logged and swallowed) so a missing
+//!   extension host never blocks the rename.
 //! - Does not create missing parent directories; overwrite semantics belong to
 //!   `tokio::fs::rename`.
+
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
@@ -26,18 +32,17 @@ use crate::{
 /// # Errors
 ///
 /// Returns `Err(String)` when a path argument is missing or the rename fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
 	let Target =
 		extract_path_from_arg(Arguments.get(1).ok_or("Missing target path")?)?;
 
-	tokio::fs::rename(&Source, &Target).await.map_err(|E| {
-		format!("Failed to rename: {} -> {} ({})", Source, Target, E)
-	})?;
-
-	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
 	let OldURI = crate::IPC::URIComponents::FromFilePath::URL(
 		std::path::Path::new(&Source),
 	);
@@ -46,6 +51,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		std::path::Path::new(&Target),
 	);
 
+	let _Participants = RunTime
+		.Environment
+		.RunWillFileOperation(
+			2,
+			vec![json!({ "newUri": NewURI.clone(), "oldUri": OldURI.clone() })],
+		)
+		.await;
+
+	tokio::fs::rename(&Source, &Target).await.map_err(|E| {
+		format!("Failed to rename: {} -> {} ({})", Source, Target, E)
+	})?;
+
+	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 
 	tokio::spawn(async move {

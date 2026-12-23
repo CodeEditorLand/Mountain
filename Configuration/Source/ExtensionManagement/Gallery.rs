@@ -31,7 +31,10 @@
 //! - `Is_Engine_Compatible(<Engines>, <ProductVersion>) -> bool` /
 //!   `Engine_Range_Allows(<Range>, <ProductVersion>) -> bool`: semver range
 //!   check mirroring VS Code's `isEngineValid` (`*`, caret, `>=`, wildcards,
-//!   specificity and the `<1.0.0` rule; product-date checks are not modelled).
+//!   specificity and the `<1.0.0` rule). `Is_Engine_Compatible_At` and
+//!   `Engine_Range_Allows_At` add the product-date `notBefore` check for an
+//!   engine range carrying a `-YYYYMMDD[HH[MM]]` pre-release suffix; the
+//!   option-less forms skip that check.
 //! - `Is_PreRelease(<Version>) -> bool`: whether a version string carries a
 //!   semver pre-release suffix.
 //! - `Query(<IDs>) -> Result<Vec<Value>, String>` / `Query_With(<IDs>,
@@ -41,6 +44,14 @@
 //!   primary version carries the host/requested platform download.
 //!   `Query_Latest(<IDs>, <TargetPlatform>)` returns only the primary version
 //!   per row for multi-id lookups that read `versions[0]`.
+//! - Every `versions` row carries the row's VSIX package file plus, when the
+//!   registry names them, a `Microsoft.VisualStudio.Services.VsixSignature`
+//!   asset (`files.signature` or `files["Microsoft.VisualStudio.Services.
+//!   VsixSignature"]` or top-level `signature`) and one
+//!   `Microsoft.VisualStudio.Code.Translation.<LOCALE>` asset per
+//!   `files.translations` / `files["Microsoft.VisualStudio.Code.Translation.
+//!   <LOCALE>"]` entry. The workbench substitute derives `isSigned` and
+//!   `assets.coreTranslations` from these files.
 //! - `Download(<Identifier>, <Version>) -> Result<Value, String>` /
 //!   `Download_With(<Identifier>, <Version>, <TargetPlatform>)`: fetches
 //!   metadata, selects the platform-specific asset from the registry's
@@ -66,7 +77,8 @@
 //! - `Search` drops entries missing `namespace` or `name`.
 //! - `Download` verifies a published SHA-256 digest when the metadata carries
 //!   one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier exists
-//!   in this crate's dependencies). The write is staged through a sibling
+//!   in this crate's dependencies); the signature asset URL propagated on
+//!   version rows is only the registry's published location. The write is staged through a sibling
 //!   temporary file so a failed fetch, checksum or write leaves the previous
 //!   cache file intact, but a crash between write and rename can leave the
 //!   temp file and a rename failure after the replace fallback can leave no
@@ -329,6 +341,10 @@ struct Version_Range {
 
 	/// Whether the patch must match exactly.
 	PatchEqual:bool,
+
+	/// Product-date lower bound (`-YYYYMMDD[HH[MM]]` suffix) as
+	/// `(year, month, day, hour, minute)`, when the range carries one.
+	NotBefore:Option<(u16, u8, u8, u8, u8)>,
 }
 
 /// Parses one `engines.vscode` range; `None` for a malformed range.
@@ -343,6 +359,7 @@ fn Parse_Range(Text:&str) -> Option<Version_Range> {
 			MajorEqual:false,
 			Minor:0,
 			MinorEqual:false,
+			NotBefore:None,
 			Patch:0,
 			PatchEqual:false,
 		});
@@ -358,6 +375,10 @@ fn Parse_Range(Text:&str) -> Option<Version_Range> {
 		};
 
 	let Core = Rest.split(['-', '+']).next().unwrap_or(Rest);
+
+	let NotBefore = Rest
+		.split_once('-')
+		.and_then(|(_, Suffix)| Parse_NotBefore(Suffix));
 
 	let Parts:Vec<&str> = Core.split('.').collect();
 
@@ -384,9 +405,66 @@ fn Parse_Range(Text:&str) -> Option<Version_Range> {
 		MajorEqual:Values[0].1,
 		Minor:Values[1].0,
 		MinorEqual:Values[1].1,
+		NotBefore,
 		Patch:Values[2].0,
 		PatchEqual:Values[2].1,
 	})
+}
+
+/// Parses a `-YYYYMMDD[HH[MM]]` engine pre-release suffix into
+/// `(year, month, day, hour, minute)`; `None` for any other suffix.
+fn Parse_NotBefore(Suffix:&str) -> Option<(u16, u8, u8, u8, u8)> {
+	let Digits = Suffix.trim();
+
+	if !Digits.chars().all(|Character| Character.is_ascii_digit()) {
+		return None;
+	}
+
+	if !matches!(Digits.len(), 8 | 10 | 12) {
+		return None;
+	}
+
+	let Year = Digits.get(0..4)?.parse::<u16>().ok()?;
+	let Month = Digits.get(4..6)?.parse::<u8>().ok()?;
+	let Day = Digits.get(6..8)?.parse::<u8>().ok()?;
+	let Hour = Digits
+		.get(8..10)
+		.and_then(|Text| Text.parse::<u8>().ok())
+		.unwrap_or(0);
+	let Minute = Digits
+		.get(10..12)
+		.and_then(|Text| Text.parse::<u8>().ok())
+		.unwrap_or(0);
+
+	Some((Year, Month, Day, Hour, Minute))
+}
+
+/// Parses a product date (`2024-01-01T12:30:00Z`, `2024-01-01 12:30`,
+/// `2024-01-01` or compact `YYYYMMDD[HHMM]`) into the same comparison tuple as
+/// `Parse_NotBefore`.
+fn Parse_ProductDate(Text:&str) -> Option<(u16, u8, u8, u8, u8)> {
+	let Digits:String = Text
+		.chars()
+		.filter(|Character| Character.is_ascii_digit())
+		.collect();
+
+	if Digits.len() < 8 {
+		return None;
+	}
+
+	let Year = Digits.get(0..4)?.parse::<u16>().ok()?;
+	let Month = Digits.get(4..6)?.parse::<u8>().ok()?;
+	let Day = Digits.get(6..8)?.parse::<u8>().ok()?;
+	let Hour = Digits
+		.get(8..10)
+		.and_then(|Part| Part.parse::<u8>().ok())
+		.unwrap_or(0);
+	let Minute = Digits
+		.get(10..12)
+		.and_then(|Part| Part.parse::<u8>().ok())
+		.unwrap_or(0);
+
+	Some((Year, Month, Day, Hour, Minute))
 }
 
 /// Parses the numeric `major.minor.patch` core of one version string.
@@ -406,8 +484,18 @@ fn Parse_Version_Core(Version:&str) -> Option<(u64, u64, u64)> {
 
 /// Whether an `engines.vscode` range accepts `ProductVersion`, mirroring VS
 /// Code's `isEngineValid` range semantics (caret, `>=`, wildcards, specificity
-/// and the `<1.0.0` compatibility rule). Product-date checks are not modelled.
+/// and the `<1.0.0` compatibility rule). No product date is supplied, so a
+/// range's `notBefore` suffix is not enforced.
 pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
+	Engine_Range_Allows_At(Range, ProductVersion, None)
+}
+
+/// `Engine_Range_Allows` with a product date for the `notBefore` suffix check.
+pub fn Engine_Range_Allows_At(
+	Range:&str,
+	ProductVersion:&str,
+	ProductDate:Option<&str>,
+) -> bool {
 	let Range = Range.trim();
 
 	if Range == "*" {
@@ -426,6 +514,8 @@ pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
 
 			None => return false,
 		};
+
+	let ProductParts = ProductDate.and_then(Parse_ProductDate);
 
 	// VS Code requires a specific major (and minor for 0.x) in the range.
 	if Parsed.Major == 0 {
@@ -474,7 +564,18 @@ pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
 			return false;
 		}
 
-		return Current_Patch >= PatchBase;
+		if Current_Patch < PatchBase {
+			return false;
+		}
+
+		if let (Some(Parts), Some(NotBefore)) = (ProductParts, Parsed.NotBefore)
+		{
+			if Parts < NotBefore {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	// Anything < 1.0.0 is compatible with >= 1.0.0, except exact matches.
@@ -514,6 +615,12 @@ pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
 		return !PatchEqual;
 	}
 
+	if let (Some(Parts), Some(NotBefore)) = (ProductParts, Parsed.NotBefore) {
+		if Parts < NotBefore {
+			return false;
+		}
+	}
+
 	true
 }
 
@@ -521,6 +628,15 @@ pub fn Engine_Range_Allows(Range:&str, ProductVersion:&str) -> bool {
 /// product version or a missing `engines.vscode` is treated as compatible so
 /// callers that do not know the product version never drop entries.
 pub fn Is_Engine_Compatible(Engines:&Value, ProductVersion:&str) -> bool {
+	Is_Engine_Compatible_At(Engines, ProductVersion, None)
+}
+
+/// `Is_Engine_Compatible` with a product date for `notBefore` engine suffixes.
+pub fn Is_Engine_Compatible_At(
+	Engines:&Value,
+	ProductVersion:&str,
+	ProductDate:Option<&str>,
+) -> bool {
 	let Product = ProductVersion.trim();
 
 	if Product.is_empty() {
@@ -538,7 +654,7 @@ pub fn Is_Engine_Compatible(Engines:&Value, ProductVersion:&str) -> bool {
 		return true;
 	}
 
-	Engine_Range_Allows(Range, Product)
+	Engine_Range_Allows_At(Range, Product, ProductDate)
 }
 
 /// Version-selection options for gallery search, query and download.
@@ -547,6 +663,10 @@ pub struct Query_Options {
 	/// Product version used to evaluate `engines.vscode` when `Compatible` is
 	/// set (for example `"1.96.0"`).
 	pub ProductVersion:String,
+
+	/// Product build date (`2024-01-01T00:00:00Z`) for engine ranges carrying
+	/// a `notBefore` suffix; `None` skips the date check.
+	pub ProductDate:Option<String>,
 
 	/// Whether pre-release versions may be selected. Defaults to `true` so
 	/// callers that do not pass options keep the legacy latest-version
@@ -560,6 +680,8 @@ pub struct Query_Options {
 impl Default for Query_Options {
 	fn default() -> Self {
 		Self {
+			ProductDate:None,
+
 			ProductVersion:String::new(),
 			IncludePreRelease:true,
 			Compatible:false,
@@ -615,6 +737,18 @@ impl Query_Options {
 
 			if !Version.is_empty() {
 				Out.ProductVersion = Version;
+			}
+
+			if let Value::Object(Fields) = Product {
+				if let Some(Date) =
+					Fields.get("date").and_then(Value::as_str)
+				{
+					let Date = Date.trim();
+
+					if !Date.is_empty() {
+						Out.ProductDate = Some(Date.to_string());
+					}
+				}
 			}
 		}
 
@@ -695,6 +829,70 @@ struct Version_Candidate {
 
 	/// Whether the candidate is a pre-release.
 	PreRelease:bool,
+
+	/// Signature asset URL when the candidate carries one.
+	Signature:String,
+
+	/// `(locale, url)` core-translation assets the candidate carries.
+	Translations:Vec<(String, String)>,
+}
+
+/// The signature URL and core-translation `(locale, url)` assets of one raw
+/// registry row's `files` map (or top-level `signature`).
+fn Version_Assets(Row:&Value) -> (String, Vec<(String, String)>) {
+	let mut Signature = String::new();
+
+	let mut Translations:Vec<(String, String)> = Vec::new();
+
+	let Url_Of = |Each:&Value| {
+		Each.as_str()
+			.map(str::to_string)
+			.or_else(|| {
+				Each.get("source").and_then(Value::as_str).map(str::to_string)
+			})
+	};
+
+	if let Some(Files) = Row.get("files").and_then(Value::as_object) {
+		for (Key, Each) in Files {
+			let Some(Url) = Url_Of(Each) else {
+				continue;
+			};
+
+			if Url.is_empty() {
+				continue;
+			}
+
+			if Key == "signature"
+				|| Key == "Microsoft.VisualStudio.Services.VsixSignature"
+			{
+				Signature = Url;
+			} else if let Some(Locale) = Key
+				.strip_prefix("Microsoft.VisualStudio.Code.Translation.")
+			{
+				Translations.push((Locale.to_uppercase(), Url));
+			}
+		}
+
+		if let Some(Value::Object(Map)) = Files.get("translations") {
+			for (Locale, Each) in Map {
+				if let Some(Url) = Url_Of(Each) {
+					if !Url.is_empty() {
+						Translations.push((Locale.to_uppercase(), Url));
+					}
+				}
+			}
+		}
+	}
+
+	if Signature.is_empty() {
+		if let Some(Url) = Row.get("signature").and_then(Value::as_str) {
+			if !Url.is_empty() {
+				Signature = Url.to_string();
+			}
+		}
+	}
+
+	(Signature, Translations)
 }
 
 /// Adds one version row to `Out` when its version string is safe.
@@ -736,12 +934,16 @@ fn Push_Candidate(Out:&mut Vec<Version_Candidate>, Version:&str, Row:&Value) {
 		})
 		.unwrap_or_else(|| Is_PreRelease(Version));
 
+	let (Signature, Translations) = Version_Assets(Row);
+
 	Out.push(Version_Candidate {
 		Version:Version.to_string(),
 		TargetPlatform,
 		Download,
 		Engines,
 		PreRelease,
+		Signature,
+		Translations,
 	});
 }
 
@@ -861,12 +1063,16 @@ fn Primary_Candidate(Entry:&Value) -> Option<Version_Candidate> {
 		})
 		.unwrap_or_else(|| Is_PreRelease(Version));
 
+	let (Signature, Translations) = Version_Assets(Entry);
+
 	Some(Version_Candidate {
 		Version:Version.to_string(),
 		TargetPlatform,
 		Download,
 		Engines,
 		PreRelease,
+		Signature,
+		Translations,
 	})
 }
 
@@ -881,7 +1087,11 @@ fn Candidate_Accepted(
 
 	if Options.Filters_Compatibility() {
 		if let Some(Engines) = &Candidate.Engines {
-			if !Is_Engine_Compatible(Engines, &Options.ProductVersion) {
+			if !Is_Engine_Compatible_At(
+				Engines,
+				&Options.ProductVersion,
+				Options.ProductDate.as_deref(),
+			) {
 				return false;
 			}
 		}
@@ -933,15 +1143,31 @@ fn Version_Row(
 	TargetPlatform:&str,
 	Download:&str,
 	Engine:&str,
+	Signature:&str,
+	Translations:&[(String, String)],
 ) -> Value {
-	let Files = match Download.is_empty() {
-		true => Vec::new(),
+	let mut Files:Vec<Value> = Vec::new();
 
-		false => vec![json!({
+	if !Download.is_empty() {
+		Files.push(json!({
 			"assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
 			"source": Download,
-		})],
-	};
+		}));
+	}
+
+	if !Signature.is_empty() {
+		Files.push(json!({
+			"assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+			"source": Signature,
+		}));
+	}
+
+	for (Locale, Url) in Translations {
+		Files.push(json!({
+			"assetType": format!("Microsoft.VisualStudio.Code.Translation.{Locale}"),
+			"source": Url,
+		}));
+	}
 
 	json!({
 		"assetUri": Download,
@@ -1037,6 +1263,8 @@ fn Search_Versions(
 					&Each.TargetPlatform,
 					&Each.Download,
 					&Engine_String(&Each.Engines),
+					&Each.Signature,
+					&Each.Translations,
 				));
 			}
 		}
@@ -1076,8 +1304,22 @@ fn Detail_Versions(
 		.map(|Each| Engine_String(&Each.Engines))
 		.unwrap_or_default();
 
+	let (Primary_Signature, Primary_Translations) = match &Primary_Candidate_Value
+	{
+		Some(Each) => (Each.Signature.clone(), Each.Translations.clone()),
+
+		None => Version_Assets(Meta),
+	};
+
 	if !Primary.is_empty() && Is_Safe_Segment(Primary) && Primary_Accepted {
-		Rows.push(Version_Row(Primary, Platform, Download, &Primary_Engine));
+		Rows.push(Version_Row(
+			Primary,
+			Platform,
+			Download,
+			&Primary_Engine,
+			&Primary_Signature,
+			&Primary_Translations,
+		));
 	}
 
 	if Include_All {
@@ -1093,6 +1335,8 @@ fn Detail_Versions(
 				&Candidate.TargetPlatform,
 				&Candidate.Download,
 				&Engine_String(&Candidate.Engines),
+				&Candidate.Signature,
+				&Candidate.Translations,
 			));
 		}
 	}

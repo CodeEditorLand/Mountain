@@ -23,11 +23,11 @@
 //! - `Handle` and `Tile` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:44-59`
-//! (`Fn`, slot-0 key read through `Configuration::Provider::Trait`) and routed
-//! at `Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs:
-//! 64-65` plus `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:
-//! 1100`.
+//! `Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:39-68`
+//! (`Fn`, slot-0 key read through the `VSCodeAPI` tile and
+//! `Configuration::Provider::Trait`) and routed at
+//! `Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs:64-65`
+//! plus `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:3434`.
 
 use serde_json::{Value, json};
 
@@ -42,9 +42,9 @@ pub const MATCH:&str = "exact";
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const EVIDENCE:[&str; 3] = [
-	"Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:44 Fn reads slot-0 key via Configuration::Provider::Trait",
+	"Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:39 Fn reads slot-0 key via the getConfiguration tile and Configuration::Provider::Trait",
 	"Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs:64 route(Configuration_Get|Configuration_Get_Value|Configuration_Lookup)",
-	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:1100 command == Configuration_Get | Configuration_Get_Value",
+	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:3434 command.starts_with(\"configuration:\") routes through Configuration::Router::route",
 ];
 
 /// The provider symbol the read instruction targets.

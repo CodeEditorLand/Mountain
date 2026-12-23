@@ -1,15 +1,31 @@
 //! # LibraryMountain::RPC::CocoonService::Window::OnDidReceiveMessage: forwards webview messages
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: normalises
-//!   the message `oneof` to a JSON string, byte array or `null`, emits
-//!   `sky://webview/post-message` with `{handle, message}` and returns `Empty`.
+//!   the message `oneof` to a JSON string or `null`, emits
+//!   `sky://webview/post-message` with `{handle, message, buffers}` and returns
+//!   `Empty`. A `bytesMessage` is emitted as `message: null` plus one base64
+//!   `buffers` entry so Sky's webview bridge revives it as an ArrayBuffer.
 //!
 //! ## Limits
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate the handle or message size.
+//! - A `stringMessage` is forwarded as the JSON string the caller sent; the
+//!   base64 buffer list is empty for that variant.
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -33,21 +49,21 @@ pub async fn Fn(
 		Request.handle
 	);
 
-	let Payload = match &Request.message {
+	let (Payload, Buffers) = match &Request.message {
 		Some(on_did_receive_message_request::Message::StringMessage(S)) => {
-			json!(S)
+			(json!(S), json!([]))
 		},
 
 		Some(on_did_receive_message_request::Message::BytesMessage(B)) => {
-			json!(B)
+			(serde_json::Value::Null, json!([STANDARD.encode(B)]))
 		},
 
-		None => serde_json::Value::Null,
+		None => (serde_json::Value::Null, json!([])),
 	};
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://webview/post-message",
-		json!({ "handle": Request.handle, "message": Payload }),
+		json!({ "handle": Request.handle, "message": Payload, "buffers": Buffers }),
 	);
 
 	Ok(Response::new(Empty {}))

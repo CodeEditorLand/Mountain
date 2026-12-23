@@ -23,6 +23,11 @@
 //!   table, plus `register_authentication_provider` and
 //!   `register_task_provider`, which build their own selector/options shape
 //!   (authentication keyed by provider id, task keyed by task type).
+//!   `register_task_provider` uses the payload's real extHost `handle` (or the
+//!   handle already stored for that type in
+//!   `ApplicationState.Feature.Tasks.TaskProviders`) and stores a provided
+//!   handle there; only the `ProviderRegistration` fallback uses the derived
+//!   x31 handle when no extHost handle is known.
 //! - Refuses an unrecognised method by returning `false` without registering
 //!   (mechanism: `Compositional::Lookup!` `Fallback: return false`).
 //!
@@ -36,6 +41,9 @@
 //! - `HandleProviderBoundary` does not validate the handle or scheme; a
 //!   payload with no readable handle is logged and acknowledged without
 //!   storing anything.
+//! - `register_task_provider` never fabricates a `TaskProviders` entry from the
+//!   derived fallback handle; without a real extHost handle the reverse
+//!   `$provideTasks` path cannot address that provider.
 //! - `Fn` handles `unregister_file_system_provider` for the legacy snake_case
 //!   notification path (the generic-notification `Dispatcher` forwards
 //!   `register_*`/`unregister_*` methods here); the camelCase
@@ -225,7 +233,7 @@ pub fn HandleProviderBoundary(
 
 			Handle,
 
-			Options:None,
+			Options:Some(Params.clone()),
 
 			ProviderType:ProviderKind,
 
@@ -403,7 +411,35 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 			let TaskType =
 				M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
 
-			let Handle = HandleFor(&TaskType);
+			let ProvidedHandle = HandleOf(&Params);
+
+			let ExistingHandle = Service
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.ProviderHandleForType(&TaskType);
+
+			let Handle = ProvidedHandle
+				.or(ExistingHandle)
+				.unwrap_or_else(|| HandleFor(&TaskType));
+
+			if let Some(RealHandle) = ProvidedHandle {
+				Service
+					.Environment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.RegisterProvider(RealHandle, &TaskType);
+			} else if ExistingHandle.is_none() {
+				dev_log!(
+					"provider-register",
+					"warn: [TaskProvider] '{}' has no extHost handle; using \
+					 derived handle={} for ProviderRegistration only",
+					TaskType,
+					Handle
+				);
+			}
 
 			let DTO = ProviderRegistrationDTO {
 				ExtensionIdentifier:M!(Params

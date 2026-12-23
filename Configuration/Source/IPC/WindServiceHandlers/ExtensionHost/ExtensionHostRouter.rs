@@ -13,9 +13,12 @@
 //!   an object `{ sessionId|id, port, subId, pid, debugType|type }`; a supplied
 //!   `pid` and `debugType` are recorded on the session entry (default debug
 //!   type `extensionHost`), and an existing entry's stdin sender is preserved.
-//! - `close` emits/notifies through `DebugServiceClose` and then unregisters
-//!   the named debug session; `reload` emits/notifies through
-//!   `DebugServiceReload` and keeps the session registered.
+//! - `close` emits/notifies through `DebugServiceClose` with the real session
+//!   id and then unregisters the named debug session; `reload` emits/notifies
+//!   through `DebugServiceReload` with the real session id, waits for the
+//!   reattached Cocoon PID, and keeps the session registered. Both handlers
+//!   resolve the target sidecar from the debug session entry (default
+//!   `cocoon-main`) and refuse a not-ready extension host explicitly.
 //! - `MUST` acknowledge the extension-development debug commands (`attach`,
 //!   `terminate`, `attachToCurrentWindowRenderer`,
 //!   `openExtensionDevelopmentHostWindow`) with `null`.
@@ -121,9 +124,21 @@ fn Attach_Arguments(
 	(SessionID, Port, SubID, PID, DebugType)
 }
 
-/// The session id of a close/reload/terminate call: the first string
-/// argument, or the second when a window context was prepended.
+/// The session id of a close/reload/terminate call: `sessionId`/`id` on an
+/// object argument, the first string argument, or the second when a window
+/// context was prepended.
 fn Session_Argument(Arguments:&[Value]) -> String {
+	if let Some(Value::Object(Fields)) = Arguments.first() {
+		if let Some(Text) = Fields
+			.get("sessionId")
+			.or_else(|| Fields.get("SessionId"))
+			.or_else(|| Fields.get("id"))
+			.and_then(Value::as_str)
+		{
+			return Text.to_string();
+		}
+	}
+
 	if let Some(Text) = Arguments.first().and_then(Value::as_str) {
 		return Text.to_string();
 	}
@@ -205,7 +220,16 @@ pub(crate) async fn route(
 					SessionID
 				);
 
-				Some(ExtensionHostDebugReload(ApplicationHandle.clone()).await)
+				Some(
+					ExtensionHostDebugReload(
+						ApplicationHandle.clone(),
+
+						RunTime.clone(),
+
+						SessionID,
+					)
+					.await,
+				)
 			},
 
 			Store::Vocabulary::IPC::Extensionhostdebugservice_Close => {
@@ -217,8 +241,14 @@ pub(crate) async fn route(
 					SessionID
 				);
 
-				let Outcome =
-					ExtensionHostDebugClose(ApplicationHandle.clone()).await;
+				let Outcome = ExtensionHostDebugClose(
+					ApplicationHandle.clone(),
+
+					RunTime.clone(),
+
+					SessionID.clone(),
+				)
+				.await;
 
 				if !SessionID.is_empty() {
 					RunTime

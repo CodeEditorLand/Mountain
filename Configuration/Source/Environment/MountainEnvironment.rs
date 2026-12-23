@@ -5,7 +5,15 @@
 //! - `MountainEnvironment` holds `ApplicationHandle`, `ApplicationState` and,
 //!   with `AirIntegration`, `AirClient`; it implements `Environment::Trait`,
 //!   `ExtensionManagement::Trait`, and every provider trait through
-//!   `impl_provider!`.
+//!   `impl_provider!` - including the `Authentication`, `Chat`, `Comments`,
+//!   `LanguageModel`, `Localization`, `Tasks` and `Window` barrel traits whose
+//!   defaults the provider modules override with host state.
+//! - `Decoration::Trait`, `UriHandler::Trait`, `Progress::Trait` and
+//!   `Terminal::ShellIntegration::Trait` are implemented in
+//!   `Environment/OrphanProvider.rs` and registered through `impl_provider!`
+//!   alongside the other providers; their state lives in the existing
+//!   provider/decorations/URI-opener/terminal registries or process-local
+//!   maps owned by that module.
 //! - `Create(<ApplicationHandle>, <ApplicationState>) -> Self`: builds the
 //!   environment with `AirClient: None`; `CreateWithAir` (`AirIntegration`)
 //!   accepts an optional client and `SetAirClient` replaces it.
@@ -19,6 +27,33 @@
 //! - `GetExtensions() -> Result<Vec<Value>, Error_Common::Enum>` /
 //!   `GetExtension(<ID>) -> Result<Option<Value>, Error_Common::Enum>`: read
 //!   the scanned map; `GetExtension` rebuilds the JSON object field by field.
+//! - `GetAllExtensions(<IncludeDisabled>)`: serializes each scanned DTO,
+//!   shallow-merges persisted `Enablement::Metadata` and process-local metadata
+//!   overrides, and omits an extension that is in
+//!   `ExtensionManagement::Enablement::Disabled` or carries `enabled: false`
+//!   unless `IncludeDisabled` is true.
+//! - `GetExtensionManifest(<ID>)`: reads the installed `package.json` from
+//!   `ExtensionLocation` when readable (adding the canonical
+//!   `extensionLocation` URL), falls back to the serialized scanned DTO, and
+//!   merges persisted `Enablement::Metadata` and process-local metadata
+//!   overrides.
+//! - `ActivateExtension(<ID>)` / `DeactivateExtension(<ID>)` /
+//!   `SetExtensionEnabled(<ID>, <Enabled>)`: require a scanned identifier
+//!   (`FeatureNotAvailable` otherwise). Activation follows the state machine
+//!   `Registered -> Activating -> Activated/Failed -> Deactivated` in
+//!   `Feature.MainThread.Services.Extensions`: `ActivateExtension` records
+//!   `Activating`, sends the append-only Cocoon `$activate` request with the
+//!   real id and `{ startup: false, extensionId: { value: <ID> },
+//!   activationEvent: "*" }`, then records `Activated` on a `true` reply or
+//!   `Failed` with `error`/`failedAt` on a `false`, error or unexpected reply;
+//!   `DeactivateExtension` records `Deactivated` (there is no `$deactivate`
+//!   RPC on `ExtHostExtensionServiceShape`). `SetExtensionEnabled` persists
+//!   the global disabled list through `ExtensionManagement::Enablement` and
+//!   syncs the extension host delta.
+//! - `InstallExtension(<ID>, <Version>)` / `UninstallExtension(<ID>)`: delegate
+//!   to the shared `extensions:install` / `extensions:uninstall` handlers and
+//!   surface their failures as `ExternalServiceError`; an empty identifier or
+//!   a handler no-op (`null`) is refused with `InvalidArgument`.
 //! - `MUST` treat unreadable or unparseable `package.json` files as skips: they
 //!   are logged and do not abort the scan (mechanism: `match` arms).
 //! - Refuses a missing scan directory by returning an empty list; a directory
@@ -35,6 +70,25 @@
 //!   `ActivationEvents`, `Contributes`) when they are `None`.
 //! - Per-path scan errors in `ScanForExtensions` are swallowed; no error is
 //!   returned when a path fails.
+//! - `GetExtensionManifest` falls back to the serialized scanned DTO when the
+//!   installed `package.json` is missing, unreadable or not valid JSON; it
+//!   does not validate manifest contents.
+//! - `SetExtensionEnabled` writes the global disabled list only; workspace
+//!   disabled/enabled overrides are left untouched.
+//! - `ActivateExtension` / `DeactivateExtension` do not start or stop the
+//!   extension-host process. `ActivateExtension` requires a connected
+//!   `cocoon-main` sidecar: when `$activate` cannot be delivered it records
+//!   `Failed` and returns `IPCError`. An activation error inside the ext host
+//!   is reported asynchronously through `$onExtensionActivationError` and may
+//!   arrive after the `$activate` reply; the `Activated` transition checks for
+//!   an already-recorded `Failed` state, but a later callback can still
+//!   overwrite it. `DeactivateExtension` cannot call the ext host's internal
+//!   `_deactivate` because `ExtHostExtensionServiceShape` exposes no
+//!   `$deactivate` RPC; it records `Deactivated` only, the ext host runs
+//!   `_deactivateAll` on termination, and no `SubscriptionProvider` records are
+//!   released (the reserved registry has no extension-owner map; Cocoon
+//!   disposes its own listeners and Mountain clears the records when the host
+//!   is spawned or killed).
 
 use std::sync::Arc;
 
@@ -45,11 +99,15 @@ use Air::Vine::Generated::air::{
 	air_service_client::AirServiceClient,
 };
 use Common::{
+	Authentication,
+	Chat,
 	Command::{Executor, Executor::Trait as _},
+	Comments,
 	Configuration,
 	Configuration::{Inspector::Trait as _, Provider::Trait as _},
 	CustomEditor,
 	Debug,
+	Decoration,
 	Diagnostic,
 	Diagnostic::Manager::Trait as _,
 	Document,
@@ -64,8 +122,12 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 	LanguageFeature::Registry,
+	LanguageModel,
+	Localization,
+	Notebook,
 	Output,
 	Output::Manager::Trait as _,
+	Progress,
 	Search,
 	Search::Trait as _,
 	Secret,
@@ -76,31 +138,53 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 	Synchronization,
+	Tasks,
 	Terminal,
 	Terminal::Provider::Trait as _,
 	Testing,
 	TreeView,
 	TreeView::Provider::Trait as _,
+	UriHandler,
 	UserInterface::{Provider, Provider::Trait as _},
 	Webview,
 	Webview::Provider::Trait as _,
+	Window,
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
 use async_trait::async_trait;
 use serde_json::Value;
-use tauri::{AppHandle, Wry};
+use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
 	ApplicationState::{
 		DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
 		State::ApplicationState::ApplicationState,
+		State::FeatureState::ExtensionMetadata,
 	},
 	dev_log,
 };
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
+
+/// Process-local event subscription registry shared by the default provider
+/// implementations.
+#[path = "SubscriptionProvider.rs"]
+pub mod SubscriptionProvider;
+
+/// `Notebook::Trait` implementation over the notebook feature state.
+#[path = "NotebookProvider.rs"]
+pub mod NotebookProvider;
+
+/// `Environment::Values::Trait` implementation over host state and OS helpers.
+#[path = "EnvironmentProvider.rs"]
+pub mod EnvironmentProvider;
+
+/// `Decoration::Trait`, `UriHandler::Trait`, `Progress::Trait` and
+/// `Terminal::ShellIntegration::Trait` implementations over host state.
+#[path = "OrphanProvider.rs"]
+pub mod OrphanProvider;
 
 /// The concrete `Environment` for the Mountain application.
 ///
@@ -657,6 +741,642 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			None => Ok(None),
 		}
 	}
+
+	/// Returns every scanned extension, optionally including disabled ones.
+	///
+	/// Persisted `ExtensionManagement::Enablement::Metadata` and process-local
+	/// metadata overrides (`enabled`, `pinned`, `preRelease`, ...) are
+	/// shallow-merged into each serialized extension; an extension whose
+	/// merged metadata says `enabled: false` or whose id is in the persisted
+	/// `ExtensionManagement::Enablement::Disabled` set is omitted unless
+	/// `IncludeDisabled` is true.
+	async fn GetAllExtensions(
+		&self,
+
+		IncludeDisabled:bool,
+	) -> Result<Vec<Value>, Error_Common::Enum> {
+		let Extensions:Vec<(String, ExtensionDescriptionStateDTO)> = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.range_cloned::<String, _>(..)
+			.collect();
+
+		let Disabled = crate::ExtensionManagement::Enablement::Disabled(self);
+
+		let PersistedMetadata =
+			crate::ExtensionManagement::Enablement::Metadata::All();
+
+		let mut Result = Vec::new();
+
+		for (Key, Extension) in Extensions {
+			let mut ExtensionValue =
+				serde_json::to_value(&Extension).unwrap_or(Value::Null);
+
+			if let Some(Value::Object(Source)) =
+				PersistedMetadata.get(&Key.to_lowercase())
+			{
+				if let Some(Target) = ExtensionValue.as_object_mut() {
+					for (Field, Entry) in Source {
+						Target.insert(Field.clone(), Entry.clone());
+					}
+				}
+			}
+
+			if let Some(Metadata) = ExtensionMetadata::Get(&Key) {
+				if let (Some(Target), Some(Source)) = (
+					ExtensionValue.as_object_mut(),
+					Metadata.as_object(),
+				) {
+					for (Field, Entry) in Source {
+						Target.insert(Field.clone(), Entry.clone());
+					}
+				}
+			}
+
+			let MetadataEnabled = ExtensionValue
+				.get("enabled")
+				.and_then(Value::as_bool)
+				.unwrap_or(true);
+
+			let DisabledByList = Disabled
+				.iter()
+				.any(|ID| ID.eq_ignore_ascii_case(&Key));
+
+			if IncludeDisabled || (MetadataEnabled && !DisabledByList) {
+				Result.push(ExtensionValue);
+			}
+		}
+
+		Ok(Result)
+	}
+
+	/// Returns the parsed `package.json` manifest for `ExtensionID`, or
+	/// `None` when the extension is not scanned.
+	///
+	/// Reads the installed `package.json` from the extension's
+	/// `ExtensionLocation` when it is readable and parseable, and adds the
+	/// canonical `extensionLocation` URL; a missing or unreadable file falls
+	/// back to the serialized scanned DTO. Process-local metadata overrides
+	/// and persisted `ExtensionManagement::Enablement::Metadata` are
+	/// shallow-merged into the returned object, matching `GetAllExtensions`.
+	async fn GetExtensionManifest(
+		&self,
+
+		ExtensionID:String,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		let Extension = match self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.read(&ExtensionID, |_, Extension| Extension.clone())
+		{
+			Some(Extension) => Extension,
+
+			None => {
+				match self
+					.ApplicationState
+					.Extension
+					.ScannedExtensions
+					.ScannedExtensions
+					.range_cloned::<String, _>(..)
+					.into_iter()
+					.find(|(Key, _)| Key.eq_ignore_ascii_case(&ExtensionID))
+				{
+					Some((_, Extension)) => Extension,
+
+					None => return Ok(None),
+				}
+			},
+		};
+
+		let mut Manifest =
+			serde_json::to_value(&Extension).unwrap_or(Value::Null);
+
+		if let Some(Location) =
+			crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationPath(
+				&Extension.ExtensionLocation,
+			)
+		{
+			let PackagePath = Location.join("package.json");
+
+			if let Ok(Content) =
+				tokio::fs::read_to_string(&PackagePath).await
+			{
+				if let Ok(Parsed) = serde_json::from_str::<Value>(&Content) {
+					Manifest = Parsed;
+
+					if let Some(Object) = Manifest.as_object_mut() {
+						Object.insert(
+							"extensionLocation".to_string(),
+							Value::String(
+								crate::IPC::URIComponents::FromFilePath::URL(
+									&Location,
+								),
+							),
+						);
+					}
+				}
+			}
+		}
+
+		if let Some(Metadata) =
+			crate::ExtensionManagement::Enablement::Metadata::Get(&ExtensionID)
+		{
+			if let (Some(Target), Some(Source)) = (
+				Manifest.as_object_mut(),
+				Metadata.as_object(),
+			) {
+				for (Field, Entry) in Source {
+					Target.insert(Field.clone(), Entry.clone());
+				}
+			}
+		}
+
+		if let Some(Metadata) = ExtensionMetadata::Get(&ExtensionID) {
+			if let (Some(Target), Some(Source)) = (
+				Manifest.as_object_mut(),
+				Metadata.as_object(),
+			) {
+				for (Field, Entry) in Source {
+					Target.insert(Field.clone(), Entry.clone());
+				}
+			}
+		}
+
+		Ok(Some(Manifest))
+	}
+
+	/// Activates `ExtensionID` through the extension host's `$activate` route
+	/// and records the `Registered -> Activating -> Activated/Failed` state
+	/// machine in the extension service registry.
+	///
+	/// # Errors
+	///
+	/// Returns `FeatureNotAvailable` when the identifier is not a scanned
+	/// extension, and `IPCError` when the extension host does not know the
+	/// identifier, returns an unexpected reply, or the `$activate` request
+	/// cannot be delivered. The failed state is recorded before returning.
+	async fn ActivateExtension(
+		&self,
+
+		ExtensionID:String,
+	) -> Result<Value, Error_Common::Enum> {
+		let Exists = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.read(&ExtensionID, |_, _| true)
+			.unwrap_or(false);
+
+		if !Exists {
+			return Err(Error_Common::Enum::FeatureNotAvailable {
+				FeatureName:format!(
+					"ExtensionManagement::ActivateExtension('{}')",
+					ExtensionID
+				),
+			});
+		}
+
+		let Registry = &self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.Extensions;
+
+		if !Registry.Contains(&ExtensionID) {
+			Registry.Insert(
+				ExtensionID.clone(),
+				serde_json::json!({
+					"extensionId": ExtensionID.clone(),
+					"state": "registered",
+				}),
+			);
+		}
+
+		let Reason = serde_json::json!({
+			"startup": false,
+			"extensionId": { "value": ExtensionID.clone() },
+			"activationEvent": "*",
+		});
+
+		// Registered -> Activating. Clear any previous failure before the
+		// extension-host attempt so a stale error cannot be mistaken for this
+		// attempt's outcome.
+		Registry.UpdateEntry(&ExtensionID, |Extension| {
+			Extension.insert("active".to_string(), serde_json::json!(false));
+
+			Extension.insert(
+				"extensionId".to_string(),
+				serde_json::json!(ExtensionID.clone()),
+			);
+
+			Extension.insert(
+				"state".to_string(),
+				serde_json::json!("activating"),
+			);
+
+			Extension.insert(
+				"activateRequestedAt".to_string(),
+				serde_json::json!(ActivationNowMillis()),
+			);
+
+			Extension.insert("reason".to_string(), Reason.clone());
+
+			Extension.remove("error");
+
+			Extension.remove("failedAt");
+
+			Extension.remove("missingExtensionDependency");
+		});
+
+		// `$activate(extensionId, reason)` is the exact-id request on
+		// `ExtHostExtensionServiceShape`; it activates this extension (and its
+		// dependencies) without fanning out to every extension that shares an
+		// activation event. The reply is `true` when the id is in the ext
+		// host's `myRegistry` and activation was attempted, `false` when the
+		// ext host ignored an unknown id.
+		let Outcome = crate::Vine::Client::SendRequest::Fn(
+			"cocoon-main",
+
+			"$activate".to_string(),
+
+			serde_json::json!({
+				"extensionId": ExtensionID.clone(),
+				"reason": Reason,
+			}),
+
+			30_000,
+		)
+		.await;
+
+		let Failure:Option<Value> = match Outcome {
+			Ok(Value::Bool(true)) => {
+				// An activation failure notification may have been processed
+				// before this reply; keep that recorded failure instead of
+				// overwriting it with Activated.
+				let RecordedFailure = Registry.Get(&ExtensionID).and_then(
+					|Entry| match Entry
+						.get("state")
+						.and_then(Value::as_str)
+					{
+						Some("failed") => Some(
+							Entry
+								.get("error")
+								.cloned()
+								.unwrap_or_else(|| {
+									serde_json::json!(format!(
+										"Extension '{}' failed to activate",
+										ExtensionID
+									))
+								}),
+						),
+
+						_ => None,
+					},
+				);
+
+				if let Some(Error) = RecordedFailure {
+					Some(Error)
+				} else {
+					Registry.UpdateEntry(&ExtensionID, |Extension| {
+						Extension.insert(
+							"active".to_string(),
+							serde_json::json!(true),
+						);
+
+						Extension.insert(
+							"state".to_string(),
+							serde_json::json!("activated"),
+						);
+
+						Extension.insert(
+							"activatedAt".to_string(),
+							serde_json::json!(ActivationNowMillis()),
+						);
+
+						Extension.remove("error");
+
+						Extension.remove("failedAt");
+
+						Extension.remove("missingExtensionDependency");
+					});
+
+					None
+				}
+			},
+
+			Ok(Value::Bool(false)) => Some(serde_json::json!(format!(
+				"Extension host does not know extension '{}'",
+				ExtensionID
+			))),
+
+			Ok(Other) => Some(serde_json::json!(format!(
+				"Extension host returned an unexpected $activate reply: {}",
+				Other
+			))),
+
+			Err(Error) => Some(serde_json::json!(format!(
+				"$activate request failed: {}",
+				Error
+			))),
+		};
+
+		if let Some(Error) = Failure {
+			Registry.UpdateEntry(&ExtensionID, |Extension| {
+				Extension.insert("active".to_string(), serde_json::json!(false));
+
+				Extension.insert(
+					"state".to_string(),
+					serde_json::json!("failed"),
+				);
+
+				Extension.insert("error".to_string(), Error.clone());
+
+				Extension.insert(
+					"failedAt".to_string(),
+					serde_json::json!(ActivationNowMillis()),
+				);
+			});
+
+			let ReasonText = Error
+				.as_str()
+				.unwrap_or("activation failed")
+				.to_string();
+
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"ExtensionManagement::ActivateExtension('{}'): {}",
+					ExtensionID, ReasonText
+				),
+			});
+		}
+
+		Ok(serde_json::json!({
+			"activated": true,
+			"extensionId": ExtensionID,
+		}))
+	}
+
+	/// Records the `Activated/Failed -> Deactivated` transition for
+	/// `ExtensionID` in the extension service registry.
+	///
+	/// # Errors
+	///
+	/// Returns `FeatureNotAvailable` when the identifier is not a scanned
+	/// extension.
+	async fn DeactivateExtension(
+		&self,
+
+		ExtensionID:String,
+	) -> Result<(), Error_Common::Enum> {
+		let Exists = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.read(&ExtensionID, |_, _| true)
+			.unwrap_or(false);
+
+		if !Exists {
+			return Err(Error_Common::Enum::FeatureNotAvailable {
+				FeatureName:format!(
+					"ExtensionManagement::DeactivateExtension('{}')",
+					ExtensionID
+				),
+			});
+		}
+
+		let Registry = &self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.Extensions;
+
+		if !Registry.Contains(&ExtensionID) {
+			Registry.Insert(
+				ExtensionID.clone(),
+				serde_json::json!({
+					"extensionId": ExtensionID.clone(),
+					"state": "registered",
+				}),
+			);
+		}
+
+		// `ExtHostExtensionServiceShape` exposes no `$deactivate` RPC: the ext
+		// host's `_deactivate(extensionId)` is internal and only
+		// `_deactivateAll` runs on termination. The reserved SubscriptionProvider
+		// registry has no extension-owner map either, so this records the
+		// Mountain-side transition only; Cocoon disposes its listeners and the
+		// host-level ClearAll hooks drop the bookkeeping on the next spawn or
+		// kill.
+		Registry.UpdateEntry(&ExtensionID, |Extension| {
+			Extension.insert("active".to_string(), serde_json::json!(false));
+
+			Extension.insert(
+				"state".to_string(),
+				serde_json::json!("deactivated"),
+			);
+
+			Extension.insert(
+				"deactivatedAt".to_string(),
+				serde_json::json!(ActivationNowMillis()),
+			);
+		});
+
+		Ok(())
+	}
+
+	/// Installs `ExtensionID` (optionally at `Version`) through the shared
+	/// `extensions:install` handler.
+	///
+	/// # Errors
+	///
+	/// Returns `ExternalServiceError` when the install handler refuses or
+	/// fails.
+	async fn InstallExtension(
+		&self,
+
+		ExtensionID:String,
+
+		Version:Option<String>,
+	) -> Result<(), Error_Common::Enum> {
+		if ExtensionID.trim().is_empty() {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"ExtensionID".into(),
+				Reason:"An extension install requires a non-empty identifier"
+					.into(),
+			});
+		}
+
+		let RunTime = self
+			.ApplicationHandle
+			.state::<Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>>()
+			.inner()
+			.clone();
+
+		let Args = match Version {
+			Some(Version) => vec![serde_json::json!({
+				"id": ExtensionID,
+				"version": Version,
+			})],
+
+			None => vec![serde_json::json!(ExtensionID)],
+		};
+
+		let Outcome = crate::IPC::WindServiceHandlers::Extension::ExtensionInstall::Fn(
+			self.ApplicationHandle.clone(),
+			RunTime,
+			Args,
+		)
+		.await
+		.map_err(|Error| Error_Common::Enum::ExternalServiceError {
+			ServiceName:"extensions:install".to_string(),
+			Description:Error,
+		})?;
+
+		if Outcome.is_null() {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"ExtensionID".into(),
+				Reason:"extensions:install did not recognise the extension \
+				        identifier or VSIX argument"
+					.into(),
+			});
+		}
+
+		Ok(())
+	}
+
+	/// Uninstalls `ExtensionID` through the shared `extensions:uninstall`
+	/// handler.
+	///
+	/// # Errors
+	///
+	/// Returns `ExternalServiceError` when the uninstall handler refuses or
+	/// fails.
+	async fn UninstallExtension(
+		&self,
+
+		ExtensionID:String,
+	) -> Result<(), Error_Common::Enum> {
+		if ExtensionID.trim().is_empty() {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"ExtensionID".into(),
+				Reason:"An extension uninstall requires a non-empty identifier"
+					.into(),
+			});
+		}
+
+		let RunTime = self
+			.ApplicationHandle
+			.state::<Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>>()
+			.inner()
+			.clone();
+
+		let Outcome = crate::IPC::WindServiceHandlers::Extension::ExtensionUninstall::Fn(
+			self.ApplicationHandle.clone(),
+			RunTime,
+			vec![serde_json::json!(ExtensionID)],
+		)
+		.await
+		.map_err(|Error| Error_Common::Enum::ExternalServiceError {
+			ServiceName:"extensions:uninstall".to_string(),
+			Description:Error,
+		})?;
+
+		if Outcome.is_null() {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"ExtensionID".into(),
+				Reason:"extensions:uninstall did not recognise the extension \
+				        identifier"
+					.into(),
+			});
+		}
+
+		Ok(())
+	}
+
+	/// Enables or disables `ExtensionID` by persisting the global disabled
+	/// list through `ExtensionManagement::Enablement` and merging the
+	/// process-local `enabled` metadata override.
+	///
+	/// # Errors
+	///
+	/// Returns `FeatureNotAvailable` when the identifier is not a scanned
+	/// extension.
+	async fn SetExtensionEnabled(
+		&self,
+
+		ExtensionID:String,
+
+		Enabled:bool,
+	) -> Result<(), Error_Common::Enum> {
+		let Exists = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.read(&ExtensionID, |_, _| true)
+			.unwrap_or(false);
+
+		if !Exists {
+			return Err(Error_Common::Enum::FeatureNotAvailable {
+				FeatureName:format!(
+					"ExtensionManagement::SetExtensionEnabled('{}')",
+					ExtensionID
+				),
+			});
+		}
+
+		let Lower = ExtensionID.to_lowercase();
+
+		let mut Disabled = match self
+			.ApplicationState
+			.Configuration
+			.GetGlobalMementoValue(
+				crate::Constants::DisabledExtensionsStoragePath,
+			) {
+			Some(Stored) => {
+				crate::ExtensionManagement::Enablement::Parse(&Stored)
+			},
+
+			None => Vec::new(),
+		};
+
+		if Enabled {
+			Disabled.retain(|ID| ID != &Lower);
+		} else if !Disabled.iter().any(|ID| ID == &Lower) {
+			Disabled.push(Lower);
+		}
+
+		crate::ExtensionManagement::Enablement::SetDisabledScoped(
+			self, &Disabled, false,
+		)
+		.await;
+
+		crate::ExtensionManagement::Enablement::Sync(self);
+
+		let mut Metadata = serde_json::Map::new();
+
+		Metadata.insert("enabled".to_string(), Value::Bool(Enabled));
+
+		let _ = ExtensionMetadata::Merge(&ExtensionID, &Metadata);
+
+		Ok(())
+	}
+}
+
+/// Wall-clock milliseconds used by extension activation state transitions.
+fn ActivationNowMillis() -> u64 {
+	std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map(|Duration| Duration.as_millis() as u64)
+		.unwrap_or(0)
 }
 
 // Capability requirement implementations (DI) - all generated by impl_provider!
@@ -731,3 +1451,32 @@ impl_provider!(Workspace::EditApplier::Trait);
 impl_provider!(ExtensionManagement::Trait);
 
 impl_provider!(Search::Trait);
+
+impl_provider!(Notebook::Trait);
+
+impl_provider!(Environment::Values::Trait);
+
+// Authentication, Chat, Comments, Language Model, Localization, Tasks and
+// Window
+impl_provider!(Authentication::Trait);
+
+impl_provider!(Chat::Trait);
+
+impl_provider!(Comments::Trait);
+
+impl_provider!(LanguageModel::Trait);
+
+impl_provider!(Localization::Trait);
+
+impl_provider!(Tasks::Trait);
+
+impl_provider!(Window::Trait);
+
+// Decoration, URI handler, progress and terminal shell integration
+impl_provider!(Decoration::Trait);
+
+impl_provider!(UriHandler::Trait);
+
+impl_provider!(Progress::Trait);
+
+impl_provider!(Terminal::ShellIntegration::Trait);

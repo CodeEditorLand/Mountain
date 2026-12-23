@@ -15,6 +15,10 @@
 //!   `sky://debug/dap-message` to the renderer; the emit result is ignored.
 //!   When the forwarded message is a DAP `output` event it also emits
 //!   `sky://debug/consoleAppend` with `{ sessionId, category, output }`.
+//!   It also records the message in `Feature.Debug` (active stack item for
+//!   `stopped`/`stackTrace`/`continued`, console lines for `output`) and
+//!   forwards non-standard DAP events to Cocoon as
+//!   `ExtHostDebugService.$acceptDebugSessionCustomEvent`.
 //! - `Debug.Start` MUST treat an empty folder URI as `None` and default the
 //!   configuration to `{ "type": "node" }`.
 //! - MainThread debug-service methods register through `Common::Debug::Trait`
@@ -23,14 +27,34 @@
 //!   `startDebugging`/`stopDebugging`, forward DAP commands through
 //!   `customDebugAdapterRequest`, emit `sky://debug/dap-message` for
 //!   `acceptDAMessage` and `sky://debug/consoleAppend` for
-//!   `appendDebugConsole`. `registerBreakpoints` flattens the source/
+//!   `appendDebugConsole` (recording the line in the active session's console
+//!   buffer in `Feature.Debug`). `registerBreakpoints` flattens the source/
 //!   sourceMulti DTOs into `Feature.Debug.Breakpoints` and emits
-//!   `sky://debug/addBreakpoints`; `unregisterBreakpoints` removes them and
-//!   emits `sky://debug/removeBreakpoints`; `getDebugProtocolBreakpoint`
-//!   reads the stored payload. `acceptDAError`/`acceptDAExit` write to
+//!   `sky://debug/addBreakpoints` with one record per breakpoint carrying its
+//!   `id`, `type`/`kind` (`source`, `function` or `data`), `uri`, 0-based
+//!   `line`/`character`, 1-based `lineNumber`/`column` and the `location`
+//!   range (function records add `functionName`, data records add `label`/
+//!   `dataId`/`canPersist`/`accessType`/`accessTypes`).
+//!   `unregisterBreakpoints` removes only the referenced ids and emits
+//!   `sky://debug/removeBreakpoints` with the same record shape for every
+//!   removed source, function or data breakpoint (source records always carry
+//!   `uri` + `line`/`column` so Sky can match URI + line + column, and every
+//!   record preserves its `id`). The breakpoint lifecycle is
+//!   `BreakpointsAdded` (register) -> `BreakpointsRemoved` (unregister); the
+//!   invariant is that only the breakpoints whose ids appear in the unregister
+//!   call are removed and emitted, leaving every other breakpoint in the same
+//!   file untouched. `getDebugProtocolBreakpoint` reads the
+//!   stored payload. `acceptDAError`/`acceptDAExit` write to
 //!   `sky://debug/consoleAppend`, and session names/cached markers, debug
 //!   types, visualizers and visualizer trees are recorded in
-//!   `ApplicationState.Feature.MainThread.Services`. Provider unregistration
+//!   `ApplicationState.Feature.MainThread.Services`. `setDebugSessionName`
+//!   also forwards the rename to the owning sidecar as
+//!   `ExtHostDebugService$acceptDebugSessionNameChanged(sessionDto, name)`
+//!   (the compiled `mainThreadDebugService.js` calls it from
+//!   `session.onDidChangeName`), using the session's stored debug type and
+//!   sidecar from `Feature.Debug`. An unknown session is refused with an
+//!   explicit error and no rename is recorded or forwarded. Provider
+//!   unregistration
 //!   notifications remove the matching handle from `DebugState` and are
 //!   acknowledged. `registerDebugConfigurationProvider` also records the
 //!   provider's `hasProvide` / `hasResolve` / `hasResolve2` capability flags in
@@ -41,14 +65,25 @@
 //!   owning session id through `DebugState.GetDebugSessionIDByAdapterHandle`
 //!   before emitting (and `acceptDAMessage` also resolves the owning sidecar
 //!   from the session entry), falling back to the raw handle text and
-//!   `cocoon-main` for unknown adapters.
+//!   `cocoon-main` for unknown adapters. `acceptDAMessage`, `acceptDAError`
+//!   and `acceptDAExit` also record the forwarded message/line in
+//!   `Feature.Debug` (active stack item and per-session console buffer);
+//!   `acceptDAMessage` and `debug.dap-response` fan custom DAP events out to
+//!   Cocoon.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Does not track debug sessions or adapters beyond the breakpoint and
-//!   visualizer registries; the debug provider owns session execution state.
+//! - Does not spawn or own debug adapter sessions; the debug provider owns
+//!   session execution state. It mirrors the active stack item and console
+//!   lines that arrive through the inline-adapter/effect channels, and the
+//!   spawned/connected adapter readers call the same `ObserveDapMessage`
+//!   observer directly (so both paths share the mirror).
+//! - `acceptDAExit` auto-unregisters the inline adapter's session, clears its
+//!   adapter handle, emits `sky://debug/sessionEnd` and notifies the owning
+//!   sidecar `$acceptDebugSessionTerminated`; spawned/connected adapter
+//!   readers do the same through `DebugProvider::HandleAdapterExit`.
 //! - Does not report `debug.dap-response` emit failures.
 //! - Does not emit active stack-item focus: Sky's `InstallDebug` subscribes to
 //!   the workbench debug view model and sends `debug.focusStackFrame` through
@@ -61,7 +96,12 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use Common::{Debug, Debug::Trait as _, Environment::Requires::Trait as _};
+use Common::{
+	Debug,
+	Debug::Trait as _,
+	Environment::Requires::Trait as _,
+	IPC::Provider::Trait as _,
+};
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 use url::Url;
@@ -80,18 +120,70 @@ use crate::{
 };
 
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into its
-/// string form.
+/// string form. Component objects without `external`/`value` are reassembled
+/// as `scheme://authority/path?query#fragment` (mirroring `URI.toString()`,
+/// including the `file://` form when the authority is empty) so Sky can parse
+/// the URI and match breakpoints by URI.
 fn URIText(Value:&Value) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 
-		Value::Object(Object) => Object
-			.get("external")
-			.or_else(|| Object.get("value"))
-			.or_else(|| Object.get("path"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		Value::Object(Object) => {
+			if let Some(Text) = Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.and_then(Value::as_str)
+			{
+				return Text.to_string();
+			}
+
+			if let (Some(Scheme), Some(Path)) = (
+				Object.get("scheme").and_then(Value::as_str),
+				Object.get("path").and_then(Value::as_str),
+			) {
+				let Authority = Object
+					.get("authority")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Query = Object
+					.get("query")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Fragment = Object
+					.get("fragment")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let mut Text = format!("{}:", Scheme);
+
+				if !Authority.is_empty() || Scheme == "file" {
+					Text.push_str("//");
+				}
+
+				Text.push_str(Authority);
+				Text.push_str(Path);
+
+				if !Query.is_empty() {
+					Text.push('?');
+					Text.push_str(Query);
+				}
+
+				if !Fragment.is_empty() {
+					Text.push('#');
+					Text.push_str(Fragment);
+				}
+
+				return Text;
+			}
+
+			Object
+				.get("path")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 
 		_ => String::new(),
 	}
@@ -190,6 +282,13 @@ pub fn CreateEffect<R:Runtime>(
 						}),
 					);
 				}
+
+				crate::Environment::DebugProvider::ObserveDapMessage(
+					&run_time.Environment,
+					&session_id,
+					&message,
+				)
+				.await;
 
 				Store::Discard::Ack(Store::Discard::Reason::New("Effect:Debug"))
 			})
@@ -482,6 +581,21 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let value = StringAt(&Parameters, 0);
 
+				let SessionID = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.GetActiveDebugSessionID()
+					.unwrap_or_default();
+
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.AppendDebugConsole(&SessionID, "console", &value);
+
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/consoleAppend",
 					json!({
@@ -527,6 +641,13 @@ pub fn CreateEffect<R:Runtime>(
 					.map(|Entry| Entry.SideCarIdentifier)
 					.unwrap_or_else(|| "cocoon-main".to_string());
 
+				crate::Environment::DebugProvider::ObserveDapMessage(
+					&run_time.Environment,
+					&SessionID,
+					&message,
+				)
+				.await;
+
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",
 					json!({
@@ -542,8 +663,10 @@ pub fn CreateEffect<R:Runtime>(
 
 		// MainThreadDebugServiceShape.$registerBreakpoints(dtos): flatten the
 		// source/sourceMulti DTOs into BreakpointEntry records in
-		// `Feature.Debug.Breakpoints`, then forward the 0-based source
-		// breakpoints to Sky's debug view model.
+		// `Feature.Debug.Breakpoints`, then forward the breakpoints to Sky's
+		// debug view model as records carrying id, type, uri, 0-based
+		// line/character, 1-based lineNumber/column and (for function/data)
+		// the identifying fields.
 		"registerBreakpoints" => {
 			effect!(run_time, {
 				let DTOs = Parameters
@@ -612,19 +735,26 @@ pub fn CreateEffect<R:Runtime>(
 							);
 
 							SkyBreakpoints.push(json!({
+								"character": Character,
+								"column": Character + 1,
 								"condition": Line.get("condition").cloned().unwrap_or(Value::Null),
 								"enabled": Enabled,
 								"hitCondition": Line.get("hitCondition").cloned().unwrap_or(Value::Null),
 								"id": ID,
+								"kind": "source",
+								"line": LineNumber,
+								"lineNumber": LineNumber + 1,
 								"location": {
 									"range": {
 										"end": { "character": Character, "line": LineNumber },
 										"start": { "character": Character, "line": LineNumber },
 									},
-									"uri": URIText_,
+									"uri": URIText_.clone(),
 								},
 								"logMessage": Line.get("logMessage").cloned().unwrap_or(Value::Null),
 								"mode": Line.get("mode").cloned().unwrap_or(Value::Null),
+								"type": "source",
+								"uri": URIText_,
 							}));
 						}
 					} else if let Some(ID) =
@@ -639,10 +769,24 @@ pub fn CreateEffect<R:Runtime>(
 							.and_then(Value::as_bool)
 							.unwrap_or(true);
 
+						let SkyType = if Kind.eq_ignore_ascii_case("data")
+							|| DTO.get("dataId").is_some()
+							|| DTO.get("src").is_some()
+						{
+							"data".to_string()
+						} else if Kind.eq_ignore_ascii_case("function")
+							|| DTO.get("functionName").is_some()
+							|| DTO.get("name").is_some()
+						{
+							"function".to_string()
+						} else {
+							Kind.clone()
+						};
+
 						Entries.push(
 							crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry {
 								id:ID.to_string(),
-								kind:Kind,
+								kind:Kind.clone(),
 								uri:String::new(),
 								line:0,
 								column:None,
@@ -650,6 +794,51 @@ pub fn CreateEffect<R:Runtime>(
 								raw:DTO.clone(),
 							},
 						);
+
+						let mut SkyBreakpoint = json!({
+							"condition": DTO.get("condition").cloned().unwrap_or(Value::Null),
+							"enabled": Enabled,
+							"hitCondition": DTO.get("hitCondition").cloned().unwrap_or(Value::Null),
+							"id": ID,
+							"kind": Kind.clone(),
+							"logMessage": DTO.get("logMessage").cloned().unwrap_or(Value::Null),
+							"mode": DTO.get("mode").cloned().unwrap_or(Value::Null),
+							"type": SkyType.clone(),
+						});
+
+						if SkyType == "function" {
+							SkyBreakpoint["functionName"] = DTO
+								.get("functionName")
+								.or_else(|| DTO.get("name"))
+								.cloned()
+								.unwrap_or(Value::Null);
+						} else if SkyType == "data" {
+							SkyBreakpoint["label"] = DTO
+								.get("label")
+								.or_else(|| DTO.get("description"))
+								.cloned()
+								.unwrap_or(Value::Null);
+
+							SkyBreakpoint["dataId"] = DTO
+								.get("dataId")
+								.or_else(|| {
+									DTO.get("src").and_then(|Src| Src.get("dataId"))
+								})
+								.cloned()
+								.unwrap_or(Value::Null);
+
+							for Key in [
+								"canPersist",
+								"accessType",
+								"accessTypes",
+							] {
+								if let Some(Field) = DTO.get(Key) {
+									SkyBreakpoint[Key] = Field.clone();
+								}
+							}
+						}
+
+						SkyBreakpoints.push(SkyBreakpoint);
 					}
 				}
 
@@ -672,8 +861,9 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// MainThreadDebugServiceShape.$unregisterBreakpoints(ids, fids, dids):
-		// drop every referenced breakpoint and tell Sky which source URIs
-		// changed.
+		// drop only the referenced breakpoints and tell Sky which records
+		// were removed, each with id + type + uri + line/column (source) or
+		// function/data identifying fields.
 		"unregisterBreakpoints" => {
 			effect!(run_time, {
 				let mut IDs:Vec<String> = Vec::new();
@@ -693,18 +883,104 @@ pub fn CreateEffect<R:Runtime>(
 				let Breakpoints =
 					&run_time.Environment.ApplicationState.Feature.Debug.Breakpoints;
 
-				let mut RemovedURIs:Vec<Value> = Vec::new();
+				let mut Removed:Vec<Value> = Vec::new();
 
 				for ID in &IDs {
 					if let Some(Entry) =
 						Breakpoints.read(ID, |_, Entry| Entry.clone())
 					{
-						if !Entry.uri.is_empty() {
-							RemovedURIs.push(json!({
-								"id": Entry.id,
-								"uri": Entry.uri,
-							}));
+						let Kind = if Entry.kind.eq_ignore_ascii_case("function") {
+							"function"
+						} else if Entry.kind.eq_ignore_ascii_case("data") {
+							"data"
+						} else {
+							"source"
+						};
+
+						if Kind == "source" && Entry.uri.is_empty() {
+							continue;
 						}
+
+						let mut Record = json!({
+							"enabled": Entry.enabled,
+							"id": Entry.id,
+							"kind": Kind,
+							"type": Kind,
+						});
+
+						for Key in [
+							"condition",
+							"hitCondition",
+							"logMessage",
+							"mode",
+						] {
+							if let Some(Field) = Entry.raw.get(Key) {
+								if !Field.is_null() {
+									Record[Key] = Field.clone();
+								}
+							}
+						}
+
+						if Kind == "source" {
+							let ZeroLine = Entry.line.saturating_sub(1);
+
+							let Column = Entry.column.unwrap_or(1);
+
+							let ZeroCharacter = Column.saturating_sub(1);
+
+							Record["character"] = json!(ZeroCharacter);
+
+							Record["column"] = json!(Column);
+
+							Record["line"] = json!(ZeroLine);
+
+							Record["lineNumber"] = json!(Entry.line);
+
+							Record["location"] = json!({
+								"range": {
+									"end": { "character": ZeroCharacter, "line": ZeroLine },
+									"start": { "character": ZeroCharacter, "line": ZeroLine },
+								},
+								"uri": Entry.uri.clone(),
+							});
+
+							Record["uri"] = json!(Entry.uri);
+						} else if Kind == "function" {
+							Record["functionName"] = Entry
+								.raw
+								.get("functionName")
+								.or_else(|| Entry.raw.get("name"))
+								.cloned()
+								.unwrap_or(Value::Null);
+						} else {
+							Record["label"] = Entry
+								.raw
+								.get("label")
+								.or_else(|| Entry.raw.get("description"))
+								.cloned()
+								.unwrap_or(Value::Null);
+
+							Record["dataId"] = Entry
+								.raw
+								.get("dataId")
+								.or_else(|| {
+									Entry.raw.get("src").and_then(|Src| Src.get("dataId"))
+								})
+								.cloned()
+								.unwrap_or(Value::Null);
+
+							for Key in [
+								"canPersist",
+								"accessType",
+								"accessTypes",
+							] {
+								if let Some(Field) = Entry.raw.get(Key) {
+									Record[Key] = Field.clone();
+								}
+							}
+						}
+
+						Removed.push(Record);
 					}
 				}
 
@@ -715,10 +991,10 @@ pub fn CreateEffect<R:Runtime>(
 					.Debug
 					.RemoveBreakpoints(&IDs);
 
-				if !RemovedURIs.is_empty() {
+				if !Removed.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://debug/removeBreakpoints",
-						Value::Array(RemovedURIs),
+						Value::Array(Removed),
 					);
 				}
 
@@ -758,6 +1034,13 @@ pub fn CreateEffect<R:Runtime>(
 				} else {
 					format!("{}: {}\n{}", Name, Message, Stack)
 				};
+
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.AppendDebugConsole(&SessionID, "stderr", &Output);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/consoleAppend",
@@ -818,6 +1101,25 @@ pub fn CreateEffect<R:Runtime>(
 					)
 				};
 
+				{
+					let Debug = &run_time.Environment.ApplicationState.Feature.Debug;
+
+					Debug.AppendDebugConsole(&SessionID, "console", &Output);
+
+					let FocusedSession = Debug
+						.GetActiveStackItem()
+						.and_then(|Item| {
+							Item.get("sessionId")
+								.and_then(Value::as_str)
+								.map(str::to_string)
+						});
+
+					if FocusedSession.as_deref() == Some(SessionID.as_str())
+					{
+						Debug.SetActiveStackItem(None);
+					}
+				}
+
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/consoleAppend",
 					json!({
@@ -826,6 +1128,57 @@ pub fn CreateEffect<R:Runtime>(
 						"sessionId": SessionID,
 					}),
 				);
+
+				// An inline adapter exit ends the session: unregister it, tell
+				// Sky and notify the owning sidecar that it terminated.
+				if let Some(Entry) = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.GetDebugSession(&SessionID)
+				{
+					let Sidecar = Entry.SideCarIdentifier.clone();
+
+					let Dto = json!({
+						"id": SessionID,
+						"type": Entry.DebugType,
+					});
+
+					let _ = run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugSession(&SessionID);
+
+					let _ = run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugAdapterHandle(&SessionID);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://debug/sessionEnd",
+						json!({ "sessionId": SessionID }),
+					);
+
+					let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+						run_time.Environment.Require();
+
+					let _ = IPCProvider
+						.SendNotificationToSideCar(
+							Sidecar,
+							format!(
+								"{}$acceptDebugSessionTerminated",
+								Common::IPC::DTO::Target::Enum::ExtHostDebugService
+									.GetTargetPrefix()
+							),
+							json!([Dto]),
+						)
+						.await;
+				}
 
 				Ok(json!(null))
 			})
@@ -838,18 +1191,59 @@ pub fn CreateEffect<R:Runtime>(
 
 				let SessionID = StringAt(&Parameters, 0);
 
-				if !SessionID.is_empty() {
-					State.DebugSessions.UpdateEntry(&SessionID, |Session| {
-						Session.insert(
-							"name".to_string(),
-							json!(StringAt(&Parameters, 1)),
-						);
+				let Name = StringAt(&Parameters, 1);
 
-						Session.insert(
-							"renamedAt".to_string(),
-							json!(NowMillis()),
-						);
+				if !SessionID.is_empty() {
+					// Forward the rename to the ext host so
+					// `DebugSession.onDidChangeName` and
+					// `debug.activeDebugSession.name` stay current. Compiled
+					// `mainThreadDebugService.js` sends
+					// `$acceptDebugSessionNameChanged(sessionDto, name)`; the
+					// ext host resolves the session by the DTO's `id`/`type`.
+					let Some(Session) = run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.GetDebugSession(&SessionID)
+					else {
+						return Err(format!(
+							"Unknown debug session '{}'; cannot rename it",
+							SessionID
+						));
+					};
+
+					State.DebugSessions.Merge(
+						SessionID.clone(),
+						json!({
+							"name": Name,
+							"renamedAt": NowMillis(),
+							"sessionId": SessionID,
+						}),
+					);
+
+					let Sidecar = Session.SideCarIdentifier.clone();
+
+					let DTO = json!({
+						"id": SessionID,
+						"name": Name,
+						"type": Session.DebugType,
 					});
+
+					let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+						run_time.Environment.Require();
+
+					let _ = IPCProvider
+						.SendNotificationToSideCar(
+							Sidecar,
+							format!(
+								"{}$acceptDebugSessionNameChanged",
+								Common::IPC::DTO::Target::Enum::ExtHostDebugService
+									.GetTargetPrefix()
+							),
+							json!([DTO, Name]),
+						)
+						.await;
 				}
 
 				Ok(json!(null))

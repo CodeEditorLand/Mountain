@@ -2,6 +2,8 @@
 //!
 //! ## Contract
 //!
+//! - Live path: `CocoonServiceImpl::cancel_operation` delegates the
+//!   `CancelOperation` RPC to this handler.
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: fires the
 //!   cancellation token registered under `Request.request_identifier_to_cancel`
 //!   in `Service.ActiveOperations` when one exists.

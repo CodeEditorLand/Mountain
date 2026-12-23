@@ -1,17 +1,31 @@
 //! # LibraryMountain::RPC::CocoonService::Workspace::UpdateConfiguration: configuration change
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
-//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: emits
-//!   `sky://configuration/changed` with `{changedKeys}` and returns an empty
-//!   response.
+//! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: emits one
+//!   `sky://configuration/changed` with the same `{ keys }` payload shape the
+//!   provider write path uses, and returns an empty response.
 //! - `MUST NOT` fail on an emission error: the `emit` result is discarded with
 //!   `let _ =`.
 //!
 //! ## Limits
 //!
 //! - Does not guarantee the workbench refreshed: emission errors are ignored.
-//! - Does not carry setting values, only the changed key names.
+//! - Does not carry setting values, only the changed key names. The provider
+//!   path emits the same shape for its own writes; this RPC handler is the
+//!   single emitter for the Cocoon-originated update path and does not send a
+//!   second legacy `configuration.change`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -19,7 +33,8 @@ use Vine::Generated::{Empty, UpdateConfigurationRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-/// Emits `sky://configuration/changed` with the changed key names.
+/// Emits one `sky://configuration/changed` with the changed key names under
+/// the canonical `keys` field.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
@@ -33,7 +48,7 @@ pub async fn Fn(
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://configuration/changed",
-		json!({ "changedKeys": Request.changed_keys }),
+		json!({ "keys": Request.changed_keys }),
 	);
 
 	Ok(Response::new(Empty {}))

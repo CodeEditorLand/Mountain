@@ -12,8 +12,8 @@
 //! - `MUST` keep one spelling of the tree roots, index file names and
 //!   `Mountain/` tile prefix.
 //! - Refuses paths outside the tree, paths without a `.rs` suffix, empty
-//!   surfaces, and `Module`/`Matrix`/`FeatureSurface` index files in the
-//!   Generated and Override trees with `None` (mechanism: `strip_*`/`match`);
+//!   surfaces, and `Module`/`Matrix`/`ILanguageFeaturesService` table files in
+//!   the Generated and Override trees with `None` (mechanism: `strip_*`/`match`);
 //!   `FromTile` refuses ids without the `Mountain/` prefix or with an empty
 //!   surface (mechanism: `strip_prefix`/`then_some`).
 //!
@@ -21,7 +21,7 @@
 //!
 //! - Does not check filesystem existence or validate surface characters.
 //! - `FromSource` does not refuse index-like names; only the Generated and
-//!   Override trees have index files.
+//!   Override trees refuse the table files.
 //! - `FromFile` tries Source, then Generated, then Override; callers needing
 //!   Override-first lookup precedence must not rely on it.
 //!
@@ -53,9 +53,10 @@ pub const GeneratedModuleFile:&str = "Configuration/Generated/Module.rs";
 /// Generated tile table.
 pub const GeneratedMatrixFile:&str = "Configuration/Generated/Matrix.rs";
 
-/// Generated `ProviderType` -> surface-id map.
+/// Generated `ProviderType` -> surface-id map (`ILanguageFeaturesService.rs`;
+/// the `.json` sibling is `ILanguageFeaturesService.json`).
 pub const GeneratedFeatureSurfaceFile:&str =
-	"Configuration/Generated/FeatureSurface.rs";
+	"Configuration/Generated/ILanguageFeaturesService.rs";
 
 /// Override module index.
 pub const OverrideModuleFile:&str = "Configuration/Override/Module.rs";
@@ -131,7 +132,8 @@ fn FromTree<'a>(
 		return None;
 	}
 
-	if RefuseIndex && matches!(Surface, "Module" | "Matrix" | "FeatureSurface")
+	if RefuseIndex
+		&& matches!(Surface, "Module" | "Matrix" | "ILanguageFeaturesService")
 	{
 		return None;
 	}

@@ -6,29 +6,35 @@
 //!   `update:_applySpecificUpdate`; reads the package path from slot 0 (a
 //!   plain path, `fsPath`, `path` or `file://` external), verifies it is an
 //!   existing file, copies it into the update cache when it is not already
-//!   there and returns `{ packagePath }` for the staged installer.
+//!   there, verifies the staged package (containment, non-empty, optional
+//!   `.sha256` sidecar) and opens it with the platform opener; returns
+//!   `{ applied: true, packagePath }`.
 //! - `MUST` stage a path outside the cache under its own file name in
-//!   `Cache_Directory()` so the following `update:applyUpdate` /
-//!   `update:quitAndInstall` opens this package (mechanism: `Is_Cached` +
-//!   `tokio::fs::copy`).
+//!   `Cache_Directory()` so the staged package is verified and opened from the
+//!   cache (mechanism: `Is_Cached` + `tokio::fs::copy`).
 //! - Refuses a missing or empty path, a path that is not a readable file, and a
-//!   cache/copy failure with error strings (mechanism: `Result`).
+//!   cache/copy failure with error strings, and refuses a staged package that
+//!   fails verification or whose opener rejects it (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not open or run the installer; the platform hand-off stays in
-//!   `ApplyUpdate` and `QuitAndInstall`.
-//! - Does not verify the package type, signature or version; any readable file
-//!   is staged.
+//! - Opens the staged installer detached and returns without waiting for the
+//!   install; it does not quit the app (the developer "Apply Update from File"
+//!   action leaves the installer to close/replace the running build).
+//! - Does not compare the specific package's version with the running build
+//!   (a same-version reinstall is allowed), does not verify the package type
+//!   and relies on the optional `.sha256` sidecar for checksum verification.
 
 use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::Update::Shared::{
 	Cache_Directory,
 	Is_Cached,
+	Open_Installer_Path,
 };
 
-/// Stages the package named by slot 0 in the update cache and returns its path.
+/// Stages the package named by slot 0, verifies and opens it, and returns its
+/// cache path.
 ///
 /// # Errors
 ///
@@ -95,5 +101,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Target
 	};
 
-	Ok(json!({ "packagePath": Staged.to_string_lossy() }))
+	Open_Installer_Path(&Staged)?;
+
+	Ok(json!({
+		"applied": true,
+		"packagePath": Staged.to_string_lossy(),
+	}))
 }

@@ -23,6 +23,48 @@
 //!   `extensionGallery:*`/`extensionsGallery:*` gallery families to their
 //!   handlers; result-bearing commands return structured values and
 //!   intentional null acknowledgements stay typed `Discard::Ack`.
+//! - `logger:setLogLevel(level)` applies the workbench `LogLevel` enum to the
+//!   Rust `log` filter and also forwards the numeric level to the extension
+//!   host as `ExtHostLoggerService$setLogLevel([level] | [level, resource])`
+//!   so an extension's `LogOutputChannel.logLevel` / `onDidChangeLogLevel`
+//!   track the workbench setting (compiled `mainThreadLogService.js` calls
+//!   `ExtHostLogLevelServiceShape.$setLogLevel(logLevel, resource?)`). The
+//!   workbench's `setLogLevel` channel call arrives as `[level]` or
+//!   `[resource, level]`; both shapes are accepted and a resource-scoped
+//!   level is forwarded with its resource. A failed Cocoon send is ignored;
+//!   the local filter still applies. The high-frequency short-circuit block
+//!   also forwards `Logger_Set_Level` (after applying the same local filter),
+//!   so every level change reaches the extension host whether or not it is
+//!   handled on the fast path.
+//! - `url:registerExternalUriOpener` accepts positional `[opener_id, schemes,
+//!   extension_id, options?, label?]` or an object `{ id, schemes,
+//!   extensionId, options?, label? }` and writes the unified multi-opener
+//!   registry `Feature.MainThread.Services.UriOpeners` (keyed by opener id,
+//!   `kind: "externalUriOpener"`, normalized `schemes`, `options`, `priority`,
+//!   `state: "Registered"`) while mirroring one legacy scheme row into
+//!   `Feature.ExternalURIOpeners`. The ext-host RPC arm
+//!   `MainThreadServices::registerUriOpener` writes the same unified entry;
+//!   `NativeHost/OpenExternal` evaluates `ExtHostUriOpeners$canOpenUri` over
+//!   those candidates before opening.
+//! - `sky:editor:tabsChanged` normalizes Sky's tab snapshot and diffs it
+//!   against `Feature.MainThread.Editors`: tab changes emit
+//!   `$acceptTabOperation` (open/close/update/move per tab, driving ext-host
+//!   `onDidChangeTabs`), group-level changes emit `$acceptTabGroupUpdate` for
+//!   the changed group only (driving precise `onDidChangeTabGroups`), and a
+//!   group-set or order change (or the first snapshot) emits the full
+//!   `$acceptTabsChanged` resync. Stable Sky tab ids are kept in the mirror
+//!   and reused by `closeTab`/`moveTab`. Every tab carries Sky's `input`
+//!   descriptor (`AnyInputDto`: text, text diff, text merge, notebook,
+//!   notebook diff, custom editor, webview, terminal, interactive, chat or
+//!   multi-diff, and `kind: 0` only when the workbench input type is unknown);
+//!   `TabSnapshot` preserves it in the mirror and every `tabDto` (full resync
+//!   and open/close/update/move operations) forwards it so Cocoon maps it to
+//!   the matching `TabInputKind`. Extension-initiated `closeTab`/`closeGroup`
+//!   (`MainThreadEditors`) remove the mirrored tabs and emit
+//!   `sky://editor/tab-close` / `sky://editor/tab-group-close` so Sky closes
+//!   the live workbench tabs/groups; the next snapshot agrees with the
+//!   mirror on success (no duplicate `$acceptTabOperation` close) or re-opens
+//!   the tab/group when the workbench vetoed the close.
 //!
 //! ## Limits
 //!
@@ -35,7 +77,8 @@
 //! Cohesive mechanism: the tier consts, RouteTier, RouteTiers,
 //! ResolveRouteTier, TierRoutesToNode, forward_to_cocoon!, call!,
 //! ContentChangedIsDirty, ParseModelChanges, ParseModelChangeBatches,
-//! ToZeroBasedModelChanges, mountain_ipc_invoke and
+//! ToZeroBasedModelChanges, NormalizeSkyTabGroups, ApplySkyTabSnapshot,
+//! mountain_ipc_invoke and
 //! register_wind_ipc_handlers are one dispatch mechanism sharing the routing
 //! table and scheduler.
 //! Test harness: the Test module proves ContentChangedIsDirty reports stored
@@ -391,6 +434,704 @@ fn ToZeroBasedModelChanges(Changes:&[Value]) -> Value {
 			})
 			.collect(),
 	)
+}
+
+/// One tab in the mirrored tab model: the stable ext-host tab id plus the
+/// fields carried by vanilla `ITabDto`.
+#[derive(Clone)]
+struct TabSnapshot {
+	Id:String,
+
+	Label:String,
+
+	Uri:String,
+
+	IsActive:bool,
+
+	IsDirty:bool,
+
+	IsPinned:bool,
+
+	IsPreview:bool,
+
+	/// Vanilla `AnyInputDto` (`kind` + per-kind URI/viewType fields) as sent
+	/// by Sky. Absent for legacy snapshots; Cocoon then infers a text input
+	/// from `uri` (or `UnknownInput` when there is none).
+	Input:Option<Value>,
+}
+
+/// Reads a JSON id (string or number) into its string form.
+fn TabIdText(Value:&Value) -> String {
+	match Value {
+		Value::String(Text) => Text.clone(),
+
+		Value::Number(Number) => Number.to_string(),
+
+		_ => String::new(),
+	}
+}
+
+/// Reads one tab from either the normalized snapshot shape (`isActive`, ...)
+/// or the legacy `State.Tabs` shape (`active`, ...).
+fn TabSnapshotOf(Tab:&Value) -> TabSnapshot {
+	let Flag = |New:&str, Old:&str| {
+		Tab.get(New)
+			.or_else(|| Tab.get(Old))
+			.and_then(Value::as_bool)
+			.unwrap_or(false)
+	};
+
+	TabSnapshot {
+		Id:Tab.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+
+		Label:Tab
+			.get("label")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		Uri:Tab
+			.get("uri")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		IsActive:Flag("isActive", "active"),
+
+		IsDirty:Flag("isDirty", "dirty"),
+
+		IsPinned:Flag("isPinned", "pinned"),
+
+		IsPreview:Flag("isPreview", "preview"),
+
+		Input:Tab
+			.get("input")
+			.filter(|Input| !Input.is_null())
+			.cloned(),
+	}
+}
+
+/// Vanilla `ITabDto` wire shape. `input` is forwarded verbatim when present;
+/// legacy snapshots without one keep `uri` so Cocoon can infer a text input.
+fn TabSnapshotDto(Tab:&TabSnapshot) -> Value {
+	let mut Dto = json!({
+		"id": Tab.Id,
+		"label": Tab.Label,
+		"uri": Tab.Uri,
+		"isActive": Tab.IsActive,
+		"isDirty": Tab.IsDirty,
+		"isPinned": Tab.IsPinned,
+		"isPreview": Tab.IsPreview,
+	});
+
+	if let Some(Input) = &Tab.Input {
+		Dto["input"] = Input.clone();
+	}
+
+	Dto
+}
+
+/// Normalizes Sky's tab snapshot into vanilla-shaped groups: `{ groupId,
+/// isActive, viewColumn (0-based), index, tabs: [{ id, label, uri, isActive,
+/// isDirty, isPinned, isPreview, input? }] }`; `input` is preserved verbatim
+/// when Sky sends it.
+///
+/// Sky sends `viewColumn` 1-based (`group.index + 1`); an absent value falls
+/// back to the group position. Tab ids supplied by Sky are preserved; a
+/// deterministic fallback id is minted for legacy snapshots without one, and
+/// duplicate ids within a group get an index suffix so operations stay
+/// unambiguous.
+fn NormalizeSkyTabGroups(Payload:&Value) -> Vec<Value> {
+	let Groups = Payload
+		.get("groups")
+		.and_then(Value::as_array)
+		.cloned()
+		.unwrap_or_default();
+
+	let mut Normalized:Vec<Value> = Vec::with_capacity(Groups.len());
+
+	let mut ActiveGroupSeen = false;
+
+	for (GroupIndex, Group) in Groups.iter().enumerate() {
+		let RawID = Group.get("id").map(TabIdText).unwrap_or_default();
+
+		let GroupID = match RawID.is_empty() {
+			true => format!("group-{}", GroupIndex),
+
+			false => RawID,
+		};
+
+		let mut IsActive = Group
+			.get("isActive")
+			.and_then(Value::as_bool)
+			.unwrap_or(false);
+
+		if IsActive {
+			match ActiveGroupSeen {
+				true => IsActive = false,
+
+				false => ActiveGroupSeen = true,
+			}
+		}
+
+		let ViewColumn = match Group.get("viewColumn").and_then(Value::as_i64) {
+			Some(Column) => Column.saturating_sub(1).max(0),
+
+			None => GroupIndex as i64,
+		};
+
+		let RawTabs = Group
+			.get("tabs")
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default();
+
+		let mut Used:Vec<String> = Vec::new();
+
+		let mut Tabs:Vec<Value> = Vec::with_capacity(RawTabs.len());
+
+		for (TabIndex, Tab) in RawTabs.iter().enumerate() {
+			let Explicit = Tab.get("id").map(TabIdText).unwrap_or_default();
+
+			let Uri = Tab.get("uri").and_then(Value::as_str).unwrap_or("");
+
+			let Label = Tab.get("label").and_then(Value::as_str).unwrap_or("");
+
+			let EditorID =
+				Tab.get("editorId").and_then(Value::as_str).unwrap_or("");
+
+			let TypeID = Tab.get("typeId").and_then(Value::as_str).unwrap_or("");
+
+			let Base = match (EditorID.is_empty(), Uri.is_empty()) {
+				(false, false) => {
+					format!("{}~{}-{}-{}", GroupID, EditorID, TypeID, Uri)
+				},
+
+				(false, true) => {
+					format!("{}~{}-{}-{}", GroupID, EditorID, TypeID, Label)
+				},
+
+				(true, false) => format!("{}~{}", GroupID, Uri),
+
+				(true, true) => format!("{}~{}", GroupID, Label),
+			};
+
+			let mut ID = match Explicit.is_empty() {
+				true => Base.clone(),
+
+				false => Explicit,
+			};
+
+			let mut Suffix = TabIndex;
+
+			while Used.iter().any(|Each| Each == &ID) {
+				Suffix += 1;
+
+				ID = format!("{}~{}", Base, Suffix);
+			}
+
+			Used.push(ID.clone());
+
+			let Snapshot = TabSnapshotOf(Tab);
+
+			let mut NormalizedTab = json!({
+				"id": ID,
+				"label": Snapshot.Label,
+				"uri": Snapshot.Uri,
+				"isActive": Snapshot.IsActive,
+				"isDirty": Snapshot.IsDirty,
+				"isPinned": Snapshot.IsPinned,
+				"isPreview": Snapshot.IsPreview,
+			});
+
+			if let Some(Input) = &Snapshot.Input {
+				NormalizedTab["input"] = Input.clone();
+			}
+
+			Tabs.push(NormalizedTab);
+		}
+
+		let mut TabActiveSeen = false;
+
+		for Tab in Tabs.iter_mut() {
+			let Active = Tab
+				.get("isActive")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
+
+			if !Active {
+				continue;
+			}
+
+			match TabActiveSeen {
+				true => {
+					Tab["isActive"] = json!(false);
+				},
+
+				false => TabActiveSeen = true,
+			}
+		}
+
+		Normalized.push(json!({
+			"groupId": GroupID,
+			"index": GroupIndex,
+			"isActive": IsActive,
+			"viewColumn": ViewColumn,
+			"tabs": Tabs,
+		}));
+	}
+
+	if !Normalized.is_empty() && !ActiveGroupSeen {
+		Normalized[0]["isActive"] = json!(true);
+	}
+
+	Normalized
+}
+
+/// Vanilla `IEditorTabGroupDto` wire shape.
+fn TabGroupSnapshotDto(
+	GroupID:&str,
+	IsActive:bool,
+	ViewColumn:i64,
+	Tabs:&[TabSnapshot],
+) -> Value {
+	json!({
+		"groupId": GroupID,
+		"isActive": IsActive,
+		"viewColumn": ViewColumn,
+		"tabs": Tabs.iter().map(TabSnapshotDto).collect::<Vec<Value>>(),
+	})
+}
+
+/// Mirrors one tab into `State.Tabs` (the legacy `active`/`dirty`/`pinned`
+/// keys plus `preview`, the stable id and the resolved `input` descriptor
+/// when Sky sent one).
+fn TabStateEntry(Tab:&TabSnapshot, GroupID:&str, Index:usize) -> Value {
+	let mut Entry = json!({
+		"active": Tab.IsActive,
+		"dirty": Tab.IsDirty,
+		"groupId": GroupID,
+		"id": Tab.Id,
+		"index": Index,
+		"label": Tab.Label,
+		"pinned": Tab.IsPinned,
+		"preview": Tab.IsPreview,
+		"uri": Tab.Uri,
+	});
+
+	if let Some(Input) = &Tab.Input {
+		Entry["input"] = Input.clone();
+	}
+
+	Entry
+}
+
+/// Diffs normalized `Groups` against the mirrored tab state, writes the new
+/// mirror into `State`, and returns the ordered Cocoon notifications.
+///
+/// State machine: `TabOpened` (Sky snapshot entry) -> `InputResolved` (the
+/// per-tab `input` descriptor is preserved on `TabSnapshot`, or omitted for a
+/// legacy snapshot so Cocoon infers text/unknown) -> `Notified`
+/// (`$acceptTabOperation` with `TAB_OPEN` / `TAB_UPDATE` / `TAB_MOVE` /
+/// `TAB_CLOSE`, and `$acceptTabGroupUpdate` for the changed group only).
+/// Active/moved/closed states reuse the resolved input; `TAB_UPDATE` is also
+/// emitted when only `input` changed. Invariants:
+/// - every tab id is the stable Sky id (or deterministic fallback) and is
+///   reused across moves and updates;
+/// - close/move/update operations always address a tab that exists in the
+///   simulated model at the emitted index, and opens insert at a valid index;
+/// - group operations address an existing group and are emitted only for the
+///   group whose `isActive` or `viewColumn` changed, so ext-host
+///   `onDidChangeTabGroups` reports the changed group only;
+/// - a full `$acceptTabsChanged` resync is emitted only when the group set or
+///   order changes (or on the first snapshot), matching vanilla's
+///   rebuild-on-group-structure model.
+fn ApplySkyTabSnapshot(
+	State:&crate::ApplicationState::State::FeatureState::MainThreadFeatures::EditorState,
+	Groups:&[Value],
+) -> Vec<(String, Value)> {
+	let mut Notifications:Vec<(String, Value)> = Vec::new();
+
+	let mut OldGroups:Vec<Value> = State.Groups.Values();
+
+	OldGroups.sort_by_key(|Group| {
+		Group
+			.get("index")
+			.and_then(Value::as_i64)
+			.unwrap_or(i64::MAX)
+	});
+
+	let OldGroupIDs:Vec<String> = OldGroups
+		.iter()
+		.map(|Group| {
+			Group
+				.get("id")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		})
+		.collect();
+
+	let NewGroupIDs:Vec<String> = Groups
+		.iter()
+		.map(|Group| {
+			Group
+				.get("groupId")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		})
+		.collect();
+
+	let Structural = OldGroupIDs != NewGroupIDs || OldGroupIDs.is_empty();
+
+	if Structural {
+		// Group added / removed / reordered (or first sync): vanilla rebuilds
+		// the whole model, so send one `$acceptEditorTabModel` resync.
+		for Key in State.Tabs.Keys() {
+			State.Tabs.Remove(&Key);
+		}
+
+		for Key in State.Groups.Keys() {
+			State.Groups.Remove(&Key);
+		}
+
+		let mut DtoGroups:Vec<Value> = Vec::with_capacity(Groups.len());
+
+		for (GroupPos, Group) in Groups.iter().enumerate() {
+			let GroupID = Group
+				.get("groupId")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let IsActive = Group
+				.get("isActive")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
+
+			let ViewColumn = Group
+				.get("viewColumn")
+				.and_then(Value::as_i64)
+				.unwrap_or(GroupPos as i64);
+
+			let Tabs:Vec<TabSnapshot> = Group
+				.get("tabs")
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default()
+				.iter()
+				.map(TabSnapshotOf)
+				.collect();
+
+			DtoGroups.push(TabGroupSnapshotDto(
+				&GroupID, IsActive, ViewColumn, &Tabs,
+			));
+
+			let ActiveTab = Tabs
+				.iter()
+				.find(|Tab| Tab.IsActive)
+				.map(|Tab| {
+					json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
+				})
+				.unwrap_or(Value::Null);
+
+			let TabRefs:Vec<Value> = Tabs
+				.iter()
+				.map(|Tab| {
+					json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
+				})
+				.collect();
+
+			State.Groups.Insert(
+				GroupID.clone(),
+				json!({
+					"active": IsActive,
+					"activeTab": ActiveTab,
+					"id": GroupID,
+					"index": GroupPos,
+					"isActive": IsActive,
+					"tabs": TabRefs,
+					"viewColumn": ViewColumn + 1,
+				}),
+			);
+
+			for (TabIndex, Tab) in Tabs.iter().enumerate() {
+				State.Tabs.Insert(
+					Tab.Id.clone(),
+					TabStateEntry(Tab, &GroupID, TabIndex),
+				);
+			}
+		}
+
+		Notifications.push((
+			"$acceptTabsChanged".to_string(),
+			json!({ "groups": DtoGroups }),
+		));
+
+		return Notifications;
+	}
+
+	// Same group set and order: emit granular per-tab and per-group updates.
+	for (GroupPos, Group) in Groups.iter().enumerate() {
+		let GroupID = Group
+			.get("groupId")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let NewIsActive = Group
+			.get("isActive")
+			.and_then(Value::as_bool)
+			.unwrap_or(false);
+
+		let NewViewColumn = Group
+			.get("viewColumn")
+			.and_then(Value::as_i64)
+			.unwrap_or(GroupPos as i64);
+
+		let OldGroup = &OldGroups[GroupPos];
+
+		let OldIsActive = OldGroup
+			.get("isActive")
+			.or_else(|| OldGroup.get("active"))
+			.and_then(Value::as_bool)
+			.unwrap_or(false);
+
+		let OldViewColumn = OldGroup
+			.get("viewColumn")
+			.and_then(Value::as_i64)
+			.map(|Column| Column.saturating_sub(1).max(0))
+			.unwrap_or(GroupPos as i64);
+
+		let mut OldTabValues:Vec<Value> = State
+			.Tabs
+			.Values()
+			.into_iter()
+			.filter(|Tab| {
+				Tab.get("groupId").and_then(Value::as_str)
+					== Some(GroupID.as_str())
+			})
+			.collect();
+
+		OldTabValues.sort_by_key(|Tab| {
+			Tab.get("index")
+				.and_then(Value::as_i64)
+				.unwrap_or(i64::MAX)
+		});
+
+		let OldTabs:Vec<TabSnapshot> =
+			OldTabValues.iter().map(TabSnapshotOf).collect();
+
+		let NewTabs:Vec<TabSnapshot> = Group
+			.get("tabs")
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default()
+			.iter()
+			.map(TabSnapshotOf)
+			.collect();
+
+		let mut Current:Vec<String> =
+			OldTabs.iter().map(|Tab| Tab.Id.clone()).collect();
+
+		// 1. Closes, descending old index so every operation index stays valid.
+		for Index in (0..OldTabs.len()).rev() {
+			let Tab = &OldTabs[Index];
+
+			if NewTabs.iter().any(|NewTab| NewTab.Id == Tab.Id) {
+				continue;
+			}
+
+			Notifications.push((
+				"$acceptTabOperation".to_string(),
+				json!({
+					"kind": 1,
+					"groupId": GroupID,
+					"index": Index,
+					"tabDto": TabSnapshotDto(Tab),
+				}),
+			));
+
+			Current.remove(Index);
+		}
+
+		// 2. Moves of surviving tabs into their new relative order.
+		let Survivors:Vec<String> = NewTabs
+			.iter()
+			.filter(|NewTab| OldTabs.iter().any(|OldTab| OldTab.Id == NewTab.Id))
+			.map(|Tab| Tab.Id.clone())
+			.collect();
+
+		for (TargetIndex, TabID) in Survivors.iter().enumerate() {
+			let CurrentIndex = Current
+				.iter()
+				.position(|Each| Each == TabID)
+				.unwrap_or(TargetIndex);
+
+			if CurrentIndex == TargetIndex {
+				continue;
+			}
+
+			let Tab = NewTabs
+				.iter()
+				.find(|Tab| &Tab.Id == TabID)
+				.or_else(|| OldTabs.iter().find(|Tab| &Tab.Id == TabID));
+
+			let Some(Tab) = Tab else {
+				continue;
+			};
+
+			Notifications.push((
+				"$acceptTabOperation".to_string(),
+				json!({
+					"kind": 3,
+					"groupId": GroupID,
+					"index": TargetIndex,
+					"oldIndex": CurrentIndex,
+					"tabDto": TabSnapshotDto(Tab),
+				}),
+			));
+
+			let Moved = Current.remove(CurrentIndex);
+
+			Current.insert(TargetIndex.min(Current.len()), Moved);
+		}
+
+		// 3. Opens at their final indices.
+		for (TargetIndex, Tab) in NewTabs.iter().enumerate() {
+			if OldTabs.iter().any(|OldTab| OldTab.Id == Tab.Id) {
+				continue;
+			}
+
+			Notifications.push((
+				"$acceptTabOperation".to_string(),
+				json!({
+					"kind": 0,
+					"groupId": GroupID,
+					"index": TargetIndex,
+					"tabDto": TabSnapshotDto(Tab),
+				}),
+			));
+
+			if TargetIndex <= Current.len() {
+				Current.insert(TargetIndex, Tab.Id.clone());
+			} else {
+				Current.push(Tab.Id.clone());
+			}
+		}
+
+		// 4. Field / active updates for tabs present before and after.
+		let AnyNewActive = NewTabs.iter().any(|Tab| Tab.IsActive);
+
+		for Tab in NewTabs.iter() {
+			let Some(Old) = OldTabs.iter().find(|OldTab| OldTab.Id == Tab.Id)
+			else {
+				continue;
+			};
+
+			let BecameActive = Tab.IsActive && !Old.IsActive;
+
+			let ClearedActive = Old.IsActive && !Tab.IsActive && !AnyNewActive;
+
+			let FieldsChanged = Tab.Label != Old.Label
+				|| Tab.Uri != Old.Uri
+				|| Tab.Input != Old.Input
+				|| Tab.IsDirty != Old.IsDirty
+				|| Tab.IsPinned != Old.IsPinned
+				|| Tab.IsPreview != Old.IsPreview;
+
+			if !(BecameActive || ClearedActive || FieldsChanged) {
+				continue;
+			}
+
+			let FinalIndex = Current
+				.iter()
+				.position(|Each| Each == &Tab.Id)
+				.unwrap_or(0);
+
+			Notifications.push((
+				"$acceptTabOperation".to_string(),
+				json!({
+					"kind": 2,
+					"groupId": GroupID,
+					"index": FinalIndex,
+					"tabDto": TabSnapshotDto(Tab),
+				}),
+			));
+		}
+
+		// 5. Precise group-level update: only the group whose active flag or
+		// view column changed receives `$acceptTabGroupUpdate`, so ext-host
+		// `onDidChangeTabGroups` reports just that group.
+		let BecameActive = NewIsActive && !OldIsActive;
+
+		let ViewChanged = NewViewColumn != OldViewColumn;
+
+		if BecameActive || ViewChanged {
+			Notifications.push((
+				"$acceptTabGroupUpdate".to_string(),
+				TabGroupSnapshotDto(
+					&GroupID, NewIsActive, NewViewColumn, &NewTabs,
+				),
+			));
+		}
+
+		// 6. Commit the new mirror for this group.
+		for Key in State.Tabs.Keys() {
+			let Belongs = State
+				.Tabs
+				.Get(&Key)
+				.and_then(|Tab| {
+					Tab
+						.get("groupId")
+						.and_then(Value::as_str)
+						.map(|Text| Text == GroupID.as_str())
+				})
+				.unwrap_or(false);
+
+			if Belongs {
+				State.Tabs.Remove(&Key);
+			}
+		}
+
+		for (TabIndex, Tab) in NewTabs.iter().enumerate() {
+			State.Tabs.Insert(
+				Tab.Id.clone(),
+				TabStateEntry(Tab, &GroupID, TabIndex),
+			);
+		}
+
+		let ActiveTab = NewTabs
+			.iter()
+			.find(|Tab| Tab.IsActive)
+			.map(|Tab| {
+				json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
+			})
+			.unwrap_or(Value::Null);
+
+		let TabRefs:Vec<Value> = NewTabs
+			.iter()
+			.map(|Tab| {
+				json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri })
+			})
+			.collect();
+
+		State.Groups.Insert(
+			GroupID.clone(),
+			json!({
+				"active": NewIsActive,
+				"activeTab": ActiveTab,
+				"id": GroupID,
+				"index": GroupPos,
+				"isActive": NewIsActive,
+				"tabs": TabRefs,
+				"viewColumn": NewViewColumn + 1,
+			}),
+		);
+	}
+
+	Notifications
 }
 
 /// Forwards an IPC command and arguments to Cocoon's gRPC endpoint, answering
@@ -790,7 +1531,52 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			Store::Vocabulary::IPC::Logger_Set_Level => {
-				Apply_Log_Level(&Arguments);
+				let mut Level =
+					Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+
+				let mut Resource = Value::Null;
+
+				if Arguments.first().and_then(|Each| Each.as_u64()).is_none() {
+					if let Some(ScopedLevel) =
+						Arguments.get(1).and_then(|Each| Each.as_u64())
+					{
+						Level = ScopedLevel;
+
+						Resource = Arguments.first().cloned().unwrap_or(Value::Null);
+					}
+				}
+
+				log::set_max_level(match Level {
+					0 => log::LevelFilter::Off,
+
+					1 => log::LevelFilter::Trace,
+
+					2 => log::LevelFilter::Debug,
+
+					3 => log::LevelFilter::Info,
+
+					4 => log::LevelFilter::Warn,
+
+					5 => log::LevelFilter::Error,
+
+					_ => log::LevelFilter::Info,
+				});
+
+				let Payload = if Resource.is_null() {
+					json!([Level])
+				} else {
+					json!([Level, Resource])
+				};
+
+				// Forward the workbench level to the extension host even on
+				// the high-frequency path so `LogOutputChannel.logLevel` /
+				// `onDidChangeLogLevel` track it.
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostLoggerService$setLogLevel".to_string(),
+					Payload,
+				)
+				.await;
 
 				return Discard::Ack(Reason::New("Logger:LevelApplied"));
 			},
@@ -1310,9 +2096,28 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// `logger:setLogLevel(level)` - apply the workbench's LogLevel
-			// enum to the runtime log filter.
+			// enum to the runtime log filter and forward it to the extension
+			// host's logger service so `LogOutputChannel.logLevel` stays
+			// current. The workbench LogLevel enum is Off=0, Trace=1, Debug=2,
+			// Info=3, Warning=4, Error=5 - the same numeric values the ext
+			// host's `$setLogLevel(logLevel, resource?)` expects.
 			"logger:setLogLevel" => {
-				let Level = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+				let mut Level =
+					Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+
+				let mut Resource = Value::Null;
+
+				// Resource-scoped form `[resource, level]`: the first argument
+				// is the logger resource and the second is the level.
+				if Arguments.first().and_then(|Each| Each.as_u64()).is_none() {
+					if let Some(ScopedLevel) =
+						Arguments.get(1).and_then(|Each| Each.as_u64())
+					{
+						Level = ScopedLevel;
+
+						Resource = Arguments.first().cloned().unwrap_or(Value::Null);
+					}
+				}
 
 				let Filter = match Level {
 					0 => log::LevelFilter::Off,
@@ -1331,6 +2136,19 @@ pub async fn mountain_ipc_invoke(
 				};
 
 				log::set_max_level(Filter);
+
+				let Payload = if Resource.is_null() {
+					json!([Level])
+				} else {
+					json!([Level, Resource])
+				};
+
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostLoggerService$setLogLevel".to_string(),
+					Payload,
+				)
+				.await;
 
 				Discard::Ack(Reason::New("Logger:LevelApplied"))
 			},
@@ -1376,17 +2194,27 @@ pub async fn mountain_ipc_invoke(
 
 			Store::Vocabulary::IPC::File_Exists => FileExistsNative(Arguments).await,
 
-			Store::Vocabulary::IPC::File_Delete => FileDeleteNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Delete => {
+				FileDeleteNative(RunTime.clone(), Arguments).await
+			},
 
-			Store::Vocabulary::IPC::File_Copy => FileCloneNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Copy => {
+				FileCloneNative(RunTime.clone(), Arguments).await
+			},
 
-			Store::Vocabulary::IPC::File_Move | Store::Vocabulary::IPC::File_Rename => FileRenameNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Move | Store::Vocabulary::IPC::File_Rename => {
+				FileRenameNative(RunTime.clone(), Arguments).await
+			},
 
 			// `file:renameFileAtomic` - overwrite-aware atomic rename used by
 			// the workbench's disk file-system provider client.
-			"file:renameFileAtomic" => FileRenameAtomic(Arguments).await,
+			"file:renameFileAtomic" => {
+				FileRenameAtomic(RunTime.clone(), Arguments).await
+			},
 
-			Store::Vocabulary::IPC::File_Mkdir => FileMkdirNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Mkdir => {
+				FileMkdirNative(RunTime.clone(), Arguments).await
+			},
 
 			Store::Vocabulary::IPC::File_Readdir => FileReaddirNative(Arguments).await,
 
@@ -1566,7 +2394,10 @@ pub async fn mountain_ipc_invoke(
 			// extension-provided URIs through these before opening them
 			// externally or embedding them in webviews. VS Code's
 			// `URI.revive()` destructures URIComponents: { scheme, authority,
-			// path, query, fragment }.
+			// path, query, fragment }. Resolve through the shared tunnel/remote
+			// resolver so this path agrees with `Window.AsExternalUri` and the
+			// generic-request `asExternalUri` provider, and return the shared
+			// `Components` shape (including the resolved `uri` string).
 			Store::Vocabulary::IPC::Env_As_External_Uri | Store::Vocabulary::IPC::Env_Resolve_External_Uri => {
 				let URIStr = ArgString(&Arguments, 0);
 
@@ -1581,14 +2412,23 @@ pub async fn mountain_ipc_invoke(
 
 				{
 					Ok(Parsed) => {
-						Ok(serde_json::json!({
-							"scheme": Parsed.scheme(),
-							"authority": Parsed.authority(),
-							"path": Parsed.path(),
-							"query": Parsed.query().unwrap_or(""),
-							"fragment": Parsed.fragment().unwrap_or(""),
-							"uri": URIStr,
-						}))
+						match crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::ResolveWithTunnel(
+							&Parsed,
+							&RunTime.Environment,
+						)
+						.await
+						{
+							Ok(Resolved) => Ok(
+								crate::RPC::CocoonService::GenericRequest::Providers::AsExternalUri::Components(
+									&Resolved,
+								),
+							),
+
+							Err(Why) => Err(format!(
+								"asExternalUri: {} ({})",
+								URIStr, Why
+							)),
+						}
 					},
 
 					Err(Why) => {
@@ -2620,12 +3460,21 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			"mountain_get_configuration" => {
-				// Return the live merged configuration object.
-				let Config = RunTime
-					.Environment
-					.ApplicationState
-					.Configuration
-					.GetGlobalConfiguration();
+				// Return the live effective configuration object: the merged
+				// base, every open folder's workspaceFolder layer in index
+				// order, and the in-memory `Memory` layer (shared read helper).
+				let Config = crate::Environment::ConfigurationProvider::Loading::EffectiveConfigurationForRead(
+					RunTime.Environment.as_ref(),
+					None,
+				)
+				.await
+				.unwrap_or_else(|_| {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Configuration
+						.GetGlobalConfiguration()
+				});
 
 				Ok(Config)
 			},
@@ -2666,7 +3515,9 @@ pub async fn mountain_ipc_invoke(
 
 			Store::Vocabulary::IPC::File_Close => FileCloseFd(Arguments).await,
 
-			Store::Vocabulary::IPC::File_Clone_File => FileCloneNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Clone_File => {
+				FileCloneNative(RunTime.clone(), Arguments).await
+			},
 
 			// =====================================================================
 
@@ -2820,7 +3671,9 @@ pub async fn mountain_ipc_invoke(
 
 			Store::Vocabulary::IPC::Update_Apply_Update => UpdateApplyUpdate().await,
 
-			Store::Vocabulary::IPC::Update_Quit_And_Install => UpdateQuitAndInstall().await,
+			Store::Vocabulary::IPC::Update_Quit_And_Install => {
+				UpdateQuitAndInstall(ApplicationHandle.clone()).await
+			},
 
 			"update:_applySpecificUpdate" => {
 				UpdateApplySpecificUpdate(Arguments).await
@@ -2844,33 +3697,135 @@ pub async fn mountain_ipc_invoke(
 			// URL handler
 			// =====================================================================
 			Store::Vocabulary::IPC::Url_Register_External_Uri_Opener => {
-				// Arguments shape (ExtHostURLs.registerExternalUriOpener):
-				//   [0] opener_id: String
-				//   [1] schemes: String | String[]
-				//   [2] extension_id: String
-				let OpenerID = Arguments
-					.first()
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
-					.to_owned();
+				// Two accepted shapes:
+				//   positional: [0] opener_id: String, [1] schemes: String |
+				//     String[], [2] extension_id: String, [3] options?: Object
+				//   object: { id | openerId, schemes, extensionId, options?,
+				//     label?, priority? }
+				let (
+					OpenerID,
+					SchemesValue,
+					ExtensionIDValue,
+					OptionsValue,
+					LabelValue,
+				) = match Arguments.first() {
+					Some(Value::Object(Object)) => (
+						Object
+							.get("id")
+							.or_else(|| Object.get("openerId"))
+							.or_else(|| Object.get("openerID"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_owned(),
+						Object
+							.get("schemes")
+							.cloned()
+							.unwrap_or(Value::Null),
+						Object
+							.get("extensionId")
+							.or_else(|| Object.get("extension"))
+							.cloned()
+							.unwrap_or(Value::Null),
+						Object
+							.get("options")
+							.cloned()
+							.unwrap_or(Value::Null),
+						Object
+							.get("label")
+							.cloned()
+							.unwrap_or(Value::Null),
+					),
 
-				let ExtensionID = Arguments
-					.get(2)
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
-					.to_owned();
+					_ => (
+						Arguments
+							.first()
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_owned(),
+						Arguments
+							.get(1)
+							.cloned()
+							.unwrap_or(Value::Null),
+						Arguments
+							.get(2)
+							.cloned()
+							.unwrap_or(Value::Null),
+						Arguments
+							.get(3)
+							.cloned()
+							.unwrap_or(Value::Null),
+						Arguments
+							.get(4)
+							.cloned()
+							.unwrap_or(Value::Null),
+					),
+				};
 
-				let Schemes:Vec<String> = match Arguments.get(1) {
-					Some(Value::Array(Arr)) => {
-						Arr.iter()
-							.filter_map(|V| V.as_str().map(str::to_owned))
-							.collect()
+				let ExtensionID = match &ExtensionIDValue {
+					Value::String(Text) => Text.clone(),
+
+					Value::Object(Object) => Object
+						.get("value")
+						.or_else(|| Object.get("id"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_owned(),
+
+					_ => String::new(),
+				};
+
+				let mut Schemes:Vec<String> = Vec::new();
+
+				match &SchemesValue {
+					Value::Array(Items) => {
+						for Item in Items {
+							if let Some(Text) = Item.as_str() {
+								let Scheme = Text.trim().to_lowercase();
+
+								if !Scheme.is_empty()
+									&& !Schemes.contains(&Scheme)
+								{
+									Schemes.push(Scheme);
+								}
+							}
+						}
 					},
 
-					Some(Value::String(S)) => vec![S.clone()],
+					Value::String(Text) => {
+						let Scheme = Text.trim().to_lowercase();
 
-					_ => vec![],
+						if !Scheme.is_empty() {
+							Schemes.push(Scheme);
+						}
+					},
+
+					_ => {},
+				}
+
+				let Label = match &LabelValue {
+					Value::String(Text) => Text.clone(),
+
+					_ => OptionsValue
+						.get("label")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_owned(),
 				};
+
+				let Priority = OptionsValue
+					.get("priority")
+					.and_then(Value::as_i64)
+					.or_else(|| {
+						OptionsValue
+							.get("priority")
+							.and_then(Value::as_f64)
+							.map(|Number| Number as i64)
+					});
+
+				let RegisteredAt = std::time::SystemTime::now()
+					.duration_since(std::time::UNIX_EPOCH)
+					.map(|Duration| Duration.as_millis() as u64)
+					.unwrap_or(0);
 
 				dev_log!(
 					"url",
@@ -2884,20 +3839,44 @@ pub async fn mountain_ipc_invoke(
 					Schemes
 				);
 
-				{
+				if !OpenerID.is_empty() {
+					let State = &RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Services;
+
+					State.UriOpeners.Insert(
+						OpenerID.clone(),
+
+						json!({
+							"extensionId": ExtensionID.clone(),
+							"id": OpenerID.clone(),
+							"kind": "externalUriOpener",
+							"label": Label.clone(),
+							"options": OptionsValue.clone(),
+							"priority": Priority,
+							"registeredAt": RegisteredAt,
+							"schemes": Schemes.clone(),
+							"source": "url:registerExternalUriOpener",
+							"state": "Registered",
+						}),
+					);
+
 					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration;
 
-					for Scheme in Schemes {
+					for Scheme in &Schemes {
 						let _ = RunTime
 							.Environment
 							.ApplicationState
 							.Feature
 							.ExternalURIOpeners
 							.insert(
-								Scheme.clone(),
+								Scheme.to_string(),
 
 								ExternalURIOpenerRegistration {
-									Scheme,
+									Scheme:Scheme.to_string(),
 									ExtensionID:ExtensionID.clone(),
 									OpenerID:OpenerID.clone(),
 								},
@@ -3007,6 +3986,36 @@ pub async fn mountain_ipc_invoke(
 			// ask first. Delegated to atomic handler.
 			Store::Vocabulary::IPC::Tree_Get_Children => {
 				TreeGetChildren(
+					ApplicationHandle.clone(),
+
+					RunTime.clone(),
+
+					Arguments,
+				)
+				.await
+			},
+
+			// Workbench checkbox toggles (`onDidChangeCheckboxState`): mirror
+			// `{ viewId, updates: [{ treeItemHandle, newState }] }` into
+			// `ActiveTreeViews[viewId].CheckboxStates` and forward
+			// `$treeView:checkboxChanged` to Cocoon (which calls
+			// `ExtHostTreeViews.$changeCheckboxState`).
+			"tree:checkboxChanged" | "tree.checkboxChanged" => {
+				crate::IPC::WindServiceHandlers::TreeView::CheckboxChanged(
+					ApplicationHandle.clone(),
+
+					RunTime.clone(),
+
+					Arguments,
+				)
+				.await
+			},
+
+			// `tree:hasResolve` asks the ext host whether the tree data provider
+			// implements `resolveTreeItem` (`ExtHostTreeViews.$hasResolve`) and
+			// mirrors the boolean into `ActiveTreeViews[viewId].HasResolve`.
+			"tree:hasResolve" | "tree.hasResolve" => {
+				crate::IPC::WindServiceHandlers::TreeView::HasResolve(
 					ApplicationHandle.clone(),
 
 					RunTime.clone(),
@@ -3129,6 +4138,221 @@ pub async fn mountain_ipc_invoke(
 			"sky:replay-events" => {
 				SkyReplayEvents(ApplicationHandle.clone(), RunTime.clone())
 					.await
+			},
+
+			// `sky:comments:snapshot` - Sky's comment bridge asks for the full
+			// current comment state on install and on `cel:services-ready` so
+			// its mirror starts populated (`CommentLoaded` -> `Synced`). The
+			// reply is `{ controllers, threads, activeThread }`, the same shape
+			// as Sky's `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed, built
+			// from `ServiceState.{CommentControllers,CommentThreads,
+			// CommentingRanges}` by `CommentsProvider::CommentsSnapshot`.
+			"sky:comments:snapshot" => Ok(
+				crate::Environment::CommentsProvider::CommentsSnapshot(
+					&RunTime.Environment,
+				),
+			),
+
+			// `sky:notebook:closed` - Sky closed a notebook editor. Run the
+			// MainThreadNotebooks close effect so the document, its editors
+			// and its executions are evicted and the ext host receives the
+			// removedDocuments/removedEditors delta.
+			"sky:notebook:closed" => {
+				let Direct = ArgStringOr(&Arguments, 0, "");
+
+				let UriValue = if !Direct.is_empty() {
+					json!(Direct)
+				} else {
+					Arguments
+						.first()
+						.and_then(|Item| Item.get("uri"))
+						.cloned()
+						.unwrap_or(Value::Null)
+				};
+
+				if !UriValue.is_null() {
+					if let Err(Error) = crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadNotebooks::CloseNotebook(
+						&RunTime,
+
+						json!([{ "uri": UriValue }]),
+					)
+					.await
+					{
+						dev_log!(
+							"ipc",
+
+							"warn: sky:notebook:closed effect failed: {}",
+							Error
+						);
+					}
+				}
+
+				Ok(json!(null))
+			},
+
+			// `sky:notebook:provideKernelSourceActions` - Sky asks Mountain to
+			// pull the kernel source actions for one provider handle through
+			// `ExtHostNotebookKernels$provideKernelSourceActions`; returns the
+			// action DTO array and caches it in `Notebooks.KernelSourceActions`.
+			"sky:notebook:provideKernelSourceActions" => {
+				let Handle = ArgStringOr(&Arguments, 0, "");
+
+				let Handle = if Handle.is_empty() {
+					Arguments
+						.first()
+						.and_then(|Item| Item.get("handle"))
+						.and_then(|Handle| {
+							Handle.as_str().map(str::to_string).or_else(
+								|| {
+									Handle
+										.as_u64()
+										.map(|Each| Each.to_string())
+								},
+							)
+						})
+						.unwrap_or_default()
+				} else {
+					Handle
+				};
+
+				if Handle.is_empty() {
+					Ok(json!([]))
+				} else {
+					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadNotebooks::ProvideKernelSourceActions(
+						&RunTime,
+
+						&Handle,
+					)
+					.await
+				}
+			},
+
+			// `sky:notebook:provideVariables` - Sky asks Mountain to pull
+			// notebook variables for one kernel handle; the ext host streams
+			// each variable back through `receiveVariable` and the reply
+			// carries the variables received for the request.
+			"sky:notebook:provideVariables" => {
+				let Handle = ArgStringOr(&Arguments, 0, "");
+
+				let RequestID = ArgStringOr(&Arguments, 1, "");
+
+				let NotebookURI = Arguments
+					.get(2)
+					.cloned()
+					.filter(|Value| !Value.is_null())
+					.or_else(|| {
+						Arguments
+							.first()
+							.and_then(|Item| {
+								Item.get("notebookUri").cloned()
+							})
+					})
+					.unwrap_or(Value::Null);
+
+				let ParentID =
+					Arguments.get(3).cloned().unwrap_or(Value::Null);
+
+				let Kind = ArgStringOr(&Arguments, 4, "named");
+
+				let Start = Arguments
+					.get(5)
+					.and_then(Value::as_u64)
+					.unwrap_or(0);
+
+				if Handle.is_empty()
+					|| RequestID.is_empty()
+					|| NotebookURI.is_null()
+				{
+					Ok(json!([]))
+				} else {
+					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadNotebooks::ProvideVariables(
+						&RunTime,
+
+						&Handle,
+
+						&RequestID,
+
+						NotebookURI,
+
+						ParentID,
+
+						if Kind.is_empty() {
+							"named"
+						} else {
+							Kind.as_str()
+						},
+
+						Start,
+					)
+					.await
+				}
+			},
+
+			// `sky:notebook:postRendererMessage` - Sky's notebook renderer
+			// posts a message to an extension; Mountain forwards it through
+			// `ExtHostNotebookRenderers$postRendererMessage(editorId,
+			// rendererId, message)`.
+			"sky:notebook:postRendererMessage" => {
+				let EditorID = ArgStringOr(&Arguments, 0, "");
+
+				let RendererID = ArgStringOr(&Arguments, 1, "");
+
+				let Message = ArgVal(&Arguments, 2);
+
+				if EditorID.is_empty() && RendererID.is_empty() {
+					Ok(json!(null))
+				} else {
+					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadNotebooks::PostRendererMessage(
+						&RunTime,
+
+						&EditorID,
+
+						&RendererID,
+
+						Message,
+					)
+					.await
+				}
+			},
+
+			// `sky:test:refresh` - Sky's Testing adapter asks Mountain to
+			// refresh a test controller. `Testing::Trait::RefreshTestController`
+			// records the reverse state, reverse-calls Cocoon
+			// `test.refreshTests` and emits `sky://test/payload`; a native
+			// (sidecar-less) controller reports an explicit unsupported state.
+			"sky:test:refresh" => {
+				let Direct = ArgStringOr(&Arguments, 0, "");
+
+				let ControllerID = if Direct.is_empty() {
+					Arguments
+						.first()
+						.and_then(|Item| Item.get("controllerId"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string()
+				} else {
+					Direct
+				};
+
+				if ControllerID.is_empty() {
+					Err(
+						"sky:test:refresh requires a controllerId".to_string()
+					)
+				} else {
+					match Common::Testing::Trait::RefreshTestController(
+						&*RunTime.Environment,
+
+						ControllerID,
+					)
+					.await
+					{
+						Ok(_) => Ok(json!(true)),
+
+						Err(Error) => {
+							Err(format!("test refresh failed: {:?}", Error))
+						},
+					}
+				}
 			},
 
 			// `editor.revealRange` - sky-side shortcut to scroll Monaco to a
@@ -3550,27 +4774,48 @@ pub async fn mountain_ipc_invoke(
 
 			// Sky-detected tab-model snapshot. Forwarded whenever any
 			// `IEditorGroupsService` group's model mutates (open / close /
-			// move / pin / split). Payload: `{ groups: [{ id, isActive,
-			// tabs: [{ label, uri }] }] }`. Mountain fans the snapshot to
-			// Cocoon as `$acceptTabsChanged`; Cocoon's NotificationHandler
-			// re-emits on `window.didChangeTabs` AND
-			// `window.didChangeTabGroups` (VS Code surfaces both events from
-			// the same underlying group-model change). Used by tab-tracking
-			// extensions (GitLens, Roo Code) and the `vscode.window.tabGroups`
-			// API.
+			// move / activate / pin / dirty / split). Payload: `{ groups: [{
+			// id, isActive, viewColumn, tabs: [{ id, label, uri, isActive,
+			// isDirty, isPinned, isPreview, input }] }] }` (`viewColumn`
+			// 1-based; `input` is the vanilla `AnyInputDto` descriptor).
+			// Mountain normalizes it and diffs it against the mirrored tab
+			// model: tab changes become `$acceptTabOperation` (open / close /
+			// move / update per tab, ext-host `onDidChangeTabs`), group-level
+			// changes become `$acceptTabGroupUpdate` for the changed group
+			// only (ext-host `onDidChangeTabGroups`), and only a group-set or
+			// order change (or the first snapshot) sends the full
+			// `$acceptTabsChanged` resync. The mirror in
+			// `Feature.MainThread.Editors` keeps stable tab ids shared with
+			// `closeTab`/`closeGroup`/`moveTab`. A tab already dropped from the
+			// mirror by `closeTab`/`closeGroup` is not closed again here: a
+			// matching snapshot emits no operation, while a workbench veto
+			// (the tab still present) re-opens it with `TAB_OPEN`.
 			"sky:editor:tabsChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
+				let Groups = NormalizeSkyTabGroups(&Payload);
+
+				let State = &RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Editors;
+
+				let Notifications = ApplySkyTabSnapshot(State, &Groups);
+
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::SendNotification::Fn(
-							"cocoon-main".to_string(),
+						for (Method, Body) in Notifications {
+							let _ = crate::Vine::Client::SendNotification::Fn(
+								"cocoon-main".to_string(),
 
-							"$acceptTabsChanged".to_string(),
+								Method,
 
-							Payload,
-						)
-						.await;
+								Body,
+							)
+							.await;
+						}
 					});
 				});
 
@@ -3641,6 +4886,147 @@ pub async fn mountain_ipc_invoke(
 			"sky:editor:diffInformationChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
+				// Also feed quick-diff diff-information providers: every
+				// `createSourceControlDiffInformation` handle remembered in
+				// `Editors.DiffInformation` whose resource matches the diff
+				// editor's modified URI receives
+				// `ExtHostQuickDiff$acceptSourceControlDiffInformation`.
+				let ModifiedText = Payload
+					.get("modifiedUri")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let mut QuickDiffNotifications:Vec<(String, Value)> = Vec::new();
+
+				if !ModifiedText.is_empty() {
+					let State = &RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Editors;
+
+					let RawChanges = Payload
+						.get("changes")
+						.and_then(Value::as_array)
+						.cloned()
+						.unwrap_or_default();
+
+					// Monaco `LineChange` (inclusive end line, 0 for an empty
+					// side) -> `ITextEditorChange` 4-tuple (exclusive end).
+					let Changes:Vec<Value> = RawChanges
+						.iter()
+						.map(|Change| {
+							let OriginalStart = Change
+								.get("originalStartLineNumber")
+								.and_then(Value::as_u64)
+								.unwrap_or(0) as i64;
+
+							let OriginalEnd = Change
+								.get("originalEndLineNumber")
+								.and_then(Value::as_u64)
+								.unwrap_or(0) as i64;
+
+							let ModifiedStart = Change
+								.get("modifiedStartLineNumber")
+								.and_then(Value::as_u64)
+								.unwrap_or(0) as i64;
+
+							let ModifiedEnd = Change
+								.get("modifiedEndLineNumber")
+								.and_then(Value::as_u64)
+								.unwrap_or(0) as i64;
+
+							let OriginalEndExclusive = if OriginalEnd >= OriginalStart
+							{
+								OriginalEnd + 1
+							} else {
+								OriginalStart
+							};
+
+							let ModifiedEndExclusive = if ModifiedEnd >= ModifiedStart
+							{
+								ModifiedEnd + 1
+							} else {
+								ModifiedStart
+							};
+
+							json!([
+								OriginalStart,
+								OriginalEndExclusive,
+								ModifiedStart,
+								ModifiedEndExclusive
+							])
+						})
+						.collect();
+
+					let Original = Payload
+						.get("originalUri")
+						.cloned()
+						.unwrap_or(Value::Null);
+
+					let Modified = Payload
+						.get("modifiedUri")
+						.cloned()
+						.unwrap_or(Value::Null);
+
+					let DocumentVersion = Payload
+						.get("documentVersion")
+						.and_then(Value::as_u64)
+						.unwrap_or(0);
+
+					for Key in State.DiffInformation.Keys() {
+						if !Key.starts_with("quickDiff:") {
+							continue;
+						}
+
+						let Some(Entry) = State.DiffInformation.Get(&Key) else {
+							continue;
+						};
+
+						let ResourceText = match Entry.get("uri") {
+							Some(Value::String(Text)) => Text.clone(),
+
+							Some(Value::Object(Object)) => Object
+								.get("external")
+								.or_else(|| Object.get("path"))
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+
+							_ => String::new(),
+						};
+
+						if ResourceText.is_empty()
+							|| (!ModifiedText.ends_with(&ResourceText)
+								&& ResourceText != ModifiedText)
+						{
+							continue;
+						}
+
+						let Handle = Entry
+							.get("handle")
+							.and_then(Value::as_u64)
+							.unwrap_or(0);
+
+						QuickDiffNotifications.push((
+							"ExtHostQuickDiff$acceptSourceControlDiffInformation"
+								.to_string(),
+
+							json!([
+								Handle,
+								{
+									"changes": Changes.clone(),
+									"documentVersion": DocumentVersion,
+									"modified": Modified.clone(),
+									"original": Original.clone(),
+								}
+							]),
+						));
+					}
+				}
+
 				tokio::spawn(async move {
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
@@ -3652,6 +5038,17 @@ pub async fn mountain_ipc_invoke(
 							Payload,
 						)
 						.await;
+
+						for (Method, Params) in QuickDiffNotifications {
+							let _ = crate::Vine::Client::SendNotification::Fn(
+								"cocoon-main".to_string(),
+
+								Method,
+
+								Params,
+							)
+							.await;
+						}
 					});
 				});
 
@@ -3744,23 +5141,20 @@ pub async fn mountain_ipc_invoke(
 									.await
 								{
 									Ok(Some(Result)) => {
-										let Item = match M!(Result
-											|> Key("items")
-											|> Clone)
+										// Forward the whole annotated reply so Sky
+										// receives the list-level `pid`, `commands`,
+										// `enableForwardStability`,
+										// `suppressSuggestions` and `_providerHandle`
+										// fields, not only the items.
+										Ok(match Result {
+											Value::Object(_) => Result,
 
-										{
-											Some(Item) => Item,
-
-											None => {
-												match Result.is_array() {
-													true => Result,
-
-													false => json!([]),
-												}
+											Value::Array(Items) => {
+												json!({ "items": Items })
 											},
-										};
 
-										Ok(json!({ "items": Item }))
+											_ => json!({ "items": [] }),
+										})
 									},
 
 									Ok(None) => Ok(json!({ "items": [] })),
@@ -3918,7 +5312,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(json!(Languages))
 			},
 
-			Store::Vocabulary::IPC::Languages_Get_All | Store::Vocabulary::IPC::Languages_Get_Encoded_Language_Id => {
+			Store::Vocabulary::IPC::Languages_Get_All => {
 				dev_log!("extensions", "languages: {} (→ Cocoon)", command);
 
 				let Payload =
@@ -3951,6 +5345,35 @@ pub async fn mountain_ipc_invoke(
 					.await
 					.unwrap_or(Value::Array(Vec::new())))
 				}
+			},
+
+			// `languages:getEncodedLanguageId` is answered natively from the
+			// same sorted language list `Languages.GetAll` exposes, so the
+			// renderer always receives a numeric id instead of the empty-array
+			// Cocoon fallback.
+			Store::Vocabulary::IPC::Languages_Get_Encoded_Language_Id => {
+				let Payload = ArgVal(&Arguments, 0);
+
+				let LanguageID = match &Payload {
+					Value::String(Text) => Text.clone(),
+
+					Value::Object(Object) => Object
+						.get("languageId")
+						.or_else(|| Object.get("language"))
+						.or_else(|| Object.get("id"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string(),
+
+					_ => String::new(),
+				};
+
+				RunTime
+					.Environment
+					.GetEncodedLanguageID(LanguageID)
+					.await
+					.map(|Encoded| json!(Encoded))
+					.map_err(|Error| Error.to_string())
 			},
 
 			// =====================================================================
@@ -4481,28 +5904,6 @@ fn LoggerMessage(Arguments:&[Value]) -> String {
 	}
 }
 
-/// Maps VS Code's LogLevel enum (Off=0, Trace=1, Debug=2, Info=3, Warning=4,
-/// Error=5) onto the runtime log filter.
-fn Apply_Log_Level(Arguments:&[Value]) {
-	log::set_max_level(
-		match Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3) {
-			0 => log::LevelFilter::Off,
-
-			1 => log::LevelFilter::Trace,
-
-			2 => log::LevelFilter::Debug,
-
-			3 => log::LevelFilter::Info,
-
-			4 => log::LevelFilter::Warn,
-
-			5 => log::LevelFilter::Error,
-
-			_ => log::LevelFilter::Info,
-		},
-	);
-}
-
 /// Logs handler registration and returns `Ok(())`; handlers are registered by
 /// the Tauri `invoke_handler!` macro in the main binary.
 pub fn register_wind_ipc_handlers(
@@ -4613,5 +6014,52 @@ mod Test {
 		let Empty = json!({ "changes": [], "uri": "file:///tmp/delta.ts", "version": 5 });
 
 		assert!(ParseModelChangeBatches(&Empty, 5).is_none());
+	}
+
+	/// Tab DTOs preserve Sky's `input` descriptor verbatim through
+	/// normalization, the mirror and the operation/resync DTOs; a legacy
+	/// snapshot without one keeps `uri` only.
+	#[test]
+	fn tab_snapshot_dto_preserves_input_descriptor() {
+		let Input = json!({
+			"kind": 2,
+			"original": "file:///tmp/a.ts",
+			"modified": "file:///tmp/b.ts"
+		});
+
+		let Groups = NormalizeSkyTabGroups(&json!({
+			"groups": [{
+				"id": "g1",
+				"isActive": true,
+				"viewColumn": 1,
+				"tabs": [{
+					"id": "g1~diff",
+					"label": "a.ts <-> b.ts",
+					"uri": "file:///tmp/b.ts",
+					"isActive": true,
+					"input": Input
+				}]
+			}]
+		}));
+
+		assert_eq!(Groups[0]["tabs"][0]["input"], Input);
+
+		let Tab = TabSnapshotOf(&Groups[0]["tabs"][0]);
+
+		let Dto = TabSnapshotDto(&Tab);
+
+		assert_eq!(Dto["input"], Input);
+
+		let Legacy = TabSnapshotOf(&json!({
+			"id": "g1~text",
+			"label": "a.ts",
+			"uri": "file:///tmp/a.ts"
+		}));
+
+		let LegacyDto = TabSnapshotDto(&Legacy);
+
+		assert!(LegacyDto.get("input").is_none());
+
+		assert_eq!(LegacyDto["uri"], json!("file:///tmp/a.ts"));
 	}
 }

@@ -10,8 +10,8 @@
 //! - `Merge(<ID>, <Fields>) -> Value`: merges every field of `Fields` into the
 //!   persisted object for the id (creating the entry when missing), writes the
 //!   file atomically and returns the merged object.
-//! - `Remove(<ID>)`: drops the persisted entry for the id; a missing entry is
-//!   a no-op.
+//! - `Remove(<ID>)`: drops the base entry for the id and every
+//!   profile-scoped `<id>@<profile location>` entry; a missing id is a no-op.
 //! - `Apply(<Description>)`: overlays the persisted metadata fields
 //!   (`pinned`, `preRelease`, `isApplicationScoped`, `isMachineScoped`,
 //!   `isWorkspaceScoped`, `hasPreReleaseVersion`, `publisherId`, `uuid`,
@@ -19,6 +19,14 @@
 //!   scanned `ExtensionDescriptionStateDTO`.
 //! - `Apply_With(<Description>, <Persisted>)`: the same overlay against a map
 //!   already loaded with `All`, for callers scanning many extensions.
+//! - `Merge_Profile(<ID>, <Fields>, <ProfileLocation>) -> Value`: merges the
+//!   fields into the base entry for the id and, when `ProfileLocation` is
+//!   `Some`, into a profile-scoped entry keyed `<lowercased id>@<location>`;
+//!   both are written atomically. The base entry stays the scan default.
+//! - `Apply_With_Profile(<Description>, <Persisted>, <ProfileLocation>)`: the
+//!   overlay selects the profile-scoped entry when one exists and otherwise
+//!   falls back to the base entry, so a caller that knows the profile sees
+//!   that profile's pinned/preRelease/scope flags.
 //! - `Path() -> PathBuf`: the metadata file is
 //!   `<FiddeeRoot>/extensions.metadata.json`.
 //! - Refuses a missing, unreadable or malformed metadata file by treating it
@@ -27,8 +35,10 @@
 //!
 //! ## Limits
 //!
-//! - The store is one flat JSON object keyed by lowercased extension id; it is
-//!   not scoped per profile or per workspace.
+//! - The store is a JSON object keyed by lowercased extension id; a
+//!   profile-scoped entry is an additional `<id>@<profile location>` key
+//!   beside the base id key. There is no per-workspace scope, and a scan
+//!   overlay that does not pass a profile location sees only the base entry.
 //! - Writes are serialised in-process by a mutex, but two processes writing
 //!   the same file can still lose an update.
 //! - Only the listed fields are projected onto the DTO; unknown keys stay in
@@ -126,16 +136,18 @@ pub fn All() -> Map<String, Value> {
 	Load()
 }
 
-/// Merges `Fields` into the persisted object for `ID` and returns the merged
-/// object.
-pub fn Merge(ID:&str, Fields:&Map<String, Value>) -> Value {
-	let _Guard = Guard().lock();
+/// The profile-scoped key for one id and serialized profile location.
+fn Profile_Key(ID:&str, ProfileLocation:&str) -> String {
+	format!("{}@{}", ID.to_lowercase(), ProfileLocation)
+}
 
-	let mut Entries = Load();
-
-	let Key = ID.to_lowercase();
-
-	let mut Merged = Entries.get(&Key).cloned().unwrap_or_else(|| json!({}));
+/// Merges `Fields` into one map entry, creating it when missing.
+fn Merge_Fields(
+	Entries:&mut Map<String, Value>,
+	Key:&str,
+	Fields:&Map<String, Value>,
+) -> Value {
+	let mut Merged = Entries.get(Key).cloned().unwrap_or_else(|| json!({}));
 
 	match Merged {
 		Value::Object(ref mut Existing) => {
@@ -149,7 +161,52 @@ pub fn Merge(ID:&str, Fields:&Map<String, Value>) -> Value {
 		},
 	}
 
-	Entries.insert(Key, Merged.clone());
+	Entries.insert(Key.to_string(), Merged.clone());
+
+	Merged
+}
+
+/// Merges `Fields` into the persisted object for `ID` and returns the merged
+/// object.
+pub fn Merge(ID:&str, Fields:&Map<String, Value>) -> Value {
+	let _Guard = Guard().lock();
+
+	let mut Entries = Load();
+
+	let Key = ID.to_lowercase();
+
+	let Merged = Merge_Fields(&mut Entries, &Key, Fields);
+
+	Save(&Entries);
+
+	Merged
+}
+
+/// Merges `Fields` into the base entry for `ID` and, when `ProfileLocation` is
+/// supplied, into the profile-scoped entry for that location as well.
+///
+/// The base entry remains the scan default; the scoped entry lets
+/// `Apply_With_Profile` return that profile's flags without changing the base.
+pub fn Merge_Profile(
+	ID:&str,
+
+	Fields:&Map<String, Value>,
+
+	ProfileLocation:Option<&str>,
+) -> Value {
+	let _Guard = Guard().lock();
+
+	let mut Entries = Load();
+
+	let Key = ID.to_lowercase();
+
+	let Merged = Merge_Fields(&mut Entries, &Key, Fields);
+
+	if let Some(Location) = ProfileLocation.filter(|Each| !Each.is_empty()) {
+		let Scoped = Profile_Key(&Key, Location);
+
+		let _ = Merge_Fields(&mut Entries, &Scoped, Fields);
+	}
 
 	Save(&Entries);
 
@@ -162,7 +219,25 @@ pub fn Remove(ID:&str) {
 
 	let mut Entries = Load();
 
-	if Entries.remove(&ID.to_lowercase()).is_some() {
+	let Base = ID.to_lowercase();
+
+	let Prefix = format!("{}@", Base);
+
+	let Removed = Entries.remove(&Base).is_some();
+
+	// A profile-scoped entry lives beside the base entry under
+	// `<id>@<profile location>`; uninstalling drops every scope for the id.
+	let Scoped:Vec<String> = Entries
+		.keys()
+		.filter(|Key| Key.starts_with(&Prefix))
+		.cloned()
+		.collect();
+
+	for Key in &Scoped {
+		Entries.remove(Key);
+	}
+
+	if Removed || !Scoped.is_empty() {
 		Save(&Entries);
 	}
 }
@@ -197,10 +272,29 @@ pub fn Apply_With(
 	Description:&mut ExtensionDescriptionStateDTO,
 	Persisted:&Map<String, Value>,
 ) {
+	Apply_With_Profile(Description, Persisted, None);
+}
+
+/// Overlays the persisted metadata fields for one profile onto a scanned
+/// description; the profile-scoped entry wins over the base entry when both
+/// exist.
+pub fn Apply_With_Profile(
+	Description:&mut ExtensionDescriptionStateDTO,
+	Persisted:&Map<String, Value>,
+	ProfileLocation:Option<&str>,
+) {
 	let ID = Identifier_String(Description);
 
+	let Base = ID.to_lowercase();
+
+	let Scoped = ProfileLocation
+		.filter(|Each| !Each.is_empty())
+		.map(|Location| Profile_Key(&Base, Location));
+
 	let Some(Value::Object(Fields)) =
-		Persisted.get(&ID.to_lowercase())
+		Scoped.as_ref().and_then(|Key| Persisted.get(Key)).or_else(|| {
+			Persisted.get(&Base)
+		})
 	else {
 		return;
 	};

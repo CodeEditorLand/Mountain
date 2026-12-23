@@ -8,7 +8,9 @@
 //!   wrapped in `{ extension }`), drops its registry entry, bumps the
 //!   `getInstalled` scan generation, notifies Cocoon of the removal, emits
 //!   `sky://extensions/uninstalled`, drops any persisted extension metadata
-//!   (`pinned`, `preRelease`, ...) for the identifier and answers `true`.
+//!   (`pinned`, `preRelease`, ...) and the process-local
+//!   `FeatureState::ExtensionMetadata` overlay for the identifier, and answers
+//!   `true`.
 //! - The directory is read through `ExtensionDescriptionStateDTO::LocationPath`,
 //!   which accepts the canonical `file://` URL string and legacy
 //!   `{ path }`/`{ external }` objects on every platform.
@@ -127,8 +129,20 @@ pub async fn Fn(
 	// not inherit stale pinned/preRelease/targetPlatform state.
 	crate::ExtensionManagement::Enablement::Metadata::Remove(&Identifier);
 
+	// Drop the process-local metadata overlay too; otherwise the next
+	// `extensions:getInstalled` keeps overlaying the uninstalled extension's
+	// pinned/preRelease fields from memory.
+	let _ =
+		crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove(
+			&Identifier,
+		);
+
 	if Registry_Key != Identifier {
 		crate::ExtensionManagement::Enablement::Metadata::Remove(&Registry_Key);
+
+		let _ = crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove(
+			&Registry_Key,
+		);
 	}
 
 	// Invalidate the cached `extensions:getInstalled` responses so the next
@@ -136,7 +150,11 @@ pub async fn Fn(
 	crate::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled::BumpScanGeneration();
 
 	if !RemovedDescriptor.is_null() {
-		NotifyCocoonDeltaExtensions(Vec::new(), vec![RemovedDescriptor]);
+		NotifyCocoonDeltaExtensions(
+			Vec::new(),
+			vec![RemovedDescriptor],
+			Runtime.Environment.KnownLanguageIds(),
+		);
 	}
 
 	match ApplicationHandle.emit(

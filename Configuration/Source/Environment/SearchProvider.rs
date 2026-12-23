@@ -23,15 +23,24 @@
 //!
 //! ## Limits
 //!
-//! - Regex capture groups are not extracted.
+//! - Regex capture groups are extracted per line into `captures` (1-based
+//!   `index`, 0-based character `start`/`end`); unmatched optional groups are
+//!   omitted. The capture list is flat across all matches on the line and is
+//!   bounded by the same per-line match cap as `columns`.
 //! - Options that fail to deserialise fall back to
 //!   `TextSearchOptions::default`; only the query is required.
 //! - Invalid include/exclude globs are silently dropped.
-//! - The walk stops once `max_results + offset` files matched in walk order,
-//!   before sorting by resource; a workspace with more matches may drop files
-//!   that would sort onto the requested page.
+//! - Pagination (`offset` / `max_results`) is applied only after all files
+//!   matched by the walk have been sorted by `resource`, so pages are
+//!   deterministic and agree with one another. The walk is not capped before
+//!   sorting: capping in completion order would drop files that belong on the
+//!   requested page. Cancellation and `timeout_ms` still bound the walk.
 //! - Progressive progress events are emitted only when `clientId` is present
 //!   and non-empty.
+//! - `TextSearch` returns results to Sky and does not drive the ext-host
+//!   `$handleTextSearchResult` callback: Mountain has no streaming
+//!   `$startTextSearch` request/response session, so the callback is only
+//!   reached through the workbench's own `MainThreadWorkspace` proxy path.
 
 use std::{
 	io,
@@ -43,7 +52,7 @@ use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
 use globset::{Glob, GlobMatcher};
-use grep_matcher::Matcher;
+use grep_matcher::{Captures as _, Matcher};
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
 use grep_searcher::{
 	Searcher,
@@ -61,11 +70,10 @@ use tauri::Emitter;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-// Still pending: regex capture groups. Implemented below: cancellation,
-// include/exclude globs, hidden files, symlinks, the max-results cap, context
-// lines, the max file size limit, the search timeout, pagination (`offset`)
-// and progressive results (`sky://search/progress` batches keyed by the
-// caller's `clientId`).
+// Implemented below: regex capture groups, cancellation, include/exclude
+// globs, hidden files, symlinks, the max-results cap, context lines, the max
+// file size limit, the search timeout, pagination (`offset`) and progressive
+// results (`sky://search/progress` batches keyed by the caller's `clientId`).
 
 /// Mirrors VS Code's `ITextSearchQuery` shape (`vs/workbench/services/
 /// search/common/search.ts`); sent as slot 0 of the `search:textSearch` call.
@@ -242,6 +250,21 @@ struct ColumnRange {
 	end:u64,
 }
 
+/// One matched regex capture group within the preview line.
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct CaptureGroup {
+	/// 1-based capture group index (group 0 is the whole match and stays in
+	/// `columns`).
+	index:usize,
+
+	/// 0-based UTF-8 character offset where the group starts.
+	start:u64,
+
+	/// 0-based UTF-8 character offset where the group ends.
+	end:u64,
+}
+
 /// One matching line with its preview, line number, column ranges and
 /// optional context lines.
 #[derive(Serialize, Clone, Debug)]
@@ -260,6 +283,11 @@ struct TextMatch {
 	/// in that case the renderer falls back to highlighting the whole
 	/// line.
 	columns:Vec<ColumnRange>,
+
+	/// Capture groups of the regex matches on this line, in match order; empty
+	/// when the pattern has no capturing groups or they did not participate.
+	#[serde(skip_serializing_if = "Vec::is_empty")]
+	captures:Vec<CaptureGroup>,
 
 	/// Context lines before the match, in file order; empty unless the
 	/// query asked for `beforeContext`.
@@ -419,6 +447,12 @@ impl Sink for PerFileSink {
 
 		let mut Columns:Vec<ColumnRange> = Vec::new();
 
+		let mut CaptureGroups:Vec<CaptureGroup> = Vec::new();
+
+		let CaptureCount = self.matcher.capture_count();
+
+		let mut Caps = self.matcher.new_captures().ok();
+
 		let mut StartByte = 0usize;
 
 		// Search within the truncated preview so columns line up with
@@ -428,32 +462,65 @@ impl Sink for PerFileSink {
 		while StartByte <= SearchBytes.len()
 			&& Columns.len() < MaxColumnsPerLine
 		{
-			match self.matcher.find_at(SearchBytes, StartByte) {
-				Ok(Some(M)) => {
-					if M.start() >= SearchBytes.len() {
-						break;
+			// Prefer the captures API when the pattern has groups: it yields
+			// the whole match (group 0) plus every participating capture.
+			let (WholeStart, WholeEnd) = match Caps.as_mut() {
+				Some(Caps) if CaptureCount > 1 => {
+					match self.matcher.captures_at(
+						SearchBytes,
+						StartByte,
+						&mut *Caps,
+					) {
+						Ok(true) => {
+							let Some(Whole) = Caps.get(0) else {
+								break;
+							};
+
+							for Index in 1..Caps.len() {
+								if let Some(Group) = Caps.get(Index) {
+									CaptureGroups.push(CaptureGroup {
+										end:ByteToChar(Group.end()),
+										index:Index,
+										start:ByteToChar(Group.start()),
+									});
+								}
+							}
+
+							(Whole.start(), Whole.end())
+						},
+
+						_ => break,
 					}
-
-					Columns.push(ColumnRange {
-						end:ByteToChar(M.end()),
-						start:ByteToChar(M.start()),
-					});
-
-					// `M.end() == M.start()` happens for zero-width
-					// matches (e.g. `\b`); advance by one byte to
-					// avoid an infinite loop.
-					StartByte = if M.end() == M.start() {
-						M.end() + 1
-					} else {
-						M.end()
-					};
 				},
 
-				_ => break,
+				_ => match self.matcher.find_at(SearchBytes, StartByte) {
+					Ok(Some(M)) => (M.start(), M.end()),
+
+					_ => break,
+				},
+			};
+
+			if WholeStart >= SearchBytes.len() {
+				break;
 			}
+
+			Columns.push(ColumnRange {
+				end:ByteToChar(WholeEnd),
+				start:ByteToChar(WholeStart),
+			});
+
+			// `WholeEnd == WholeStart` happens for zero-width matches
+			// (e.g. `\b`); advance by one byte to avoid an infinite loop.
+			StartByte = if WholeEnd == WholeStart {
+				WholeEnd + 1
+			} else {
+				WholeEnd
+			};
 		}
 
 		let NewMatch = TextMatch {
+			captures:CaptureGroups,
+
 			columns:Columns,
 
 			context_after:Vec::new(),
@@ -637,9 +704,10 @@ impl Search::Trait for MountainEnvironment {
 
 		let Offset = Options.offset.unwrap_or(0);
 
-		// The walk stops at the end of the requested page so a page never
-		// scans files the caller did not ask for.
-		let WalkCap = MaxResults.saturating_add(Offset);
+		// Pagination is applied after the deterministic resource sort below.
+		// Do not cap the walk at `max_results + offset` in completion order:
+		// the parallel walk appends files in completion order, so an early
+		// cap would drop files that sort onto the requested page.
 
 		let MaxFileSize = Options.max_file_size;
 
@@ -850,20 +918,6 @@ impl Search::Trait for MountainEnvironment {
 									std::time::Instant::now() >= Limit
 								}) {
 									return ignore::WalkState::Quit;
-								}
-
-								// Bail early if we've already hit the result
-								// cap.
-								{
-									if AllMatches
-										.lock()
-										.unwrap_or_else(|e| e.into_inner())
-										.Files
-										.len()
-										>= WalkCap
-									{
-										return ignore::WalkState::Quit;
-									}
 								}
 
 								match EntryResult {

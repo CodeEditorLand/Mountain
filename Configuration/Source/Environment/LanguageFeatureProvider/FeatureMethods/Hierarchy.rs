@@ -11,6 +11,10 @@
 //!   invokes `<Method>` with `[handle, sessionId, itemId]`.
 //! - `MUST` send `[handle, sessionId, itemId]` as strings so Cocoon's
 //!   `HierarchyArgsOf` accepts the call (mechanism: `Value::String`).
+//! - `MUST` reconcile the lifecycle against the live `LanguageProviders` map
+//!   before resolving the handle and ensure a lifecycle provider entry for a
+//!   handle-resolved registration, so RPC-boundary registrations that bypass
+//!   `Registration::RegisterProvider` stay consistent with `$release*`.
 //! - Refuses a missing session id, item id, provider or parseable URI by
 //!   returning `Ok(None)` (mechanism: `let ... else` and `match`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -101,6 +105,8 @@ pub(super) async fn Request(
 
 	Method:&str,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+	super::super::ProviderLookup::ReconcileLifecycle(Environment);
+
 	let SessionId = Item
 		.get("_sessionId")
 		.and_then(TextOf)
@@ -161,6 +167,10 @@ pub(super) async fn Request(
 	let Some(Registration) = Registration else {
 		return Ok(None);
 	};
+
+	if let Some(Kind) = super::super::Lifecycle::Kind::FromProvider(Provider) {
+		super::super::Lifecycle::EnsureProvider(Registration.Handle, Kind);
+	}
 
 	super::Forward::Request_Registration(
 		Environment,

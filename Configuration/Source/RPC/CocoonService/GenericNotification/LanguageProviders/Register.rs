@@ -4,8 +4,11 @@
 //!
 //! - `Fn(Params, Service, ProvType)`: reads `handle` (default `0`),
 //!   `language_selector` (default `"*"`) and `extension_id` (default empty)
-//!   from `Params` and calls `Service.RegisterProvider(Handle, ProvType,
-//!   Selector, ExtID)`.
+//!   from `Params` and calls `Service.RegisterProviderWithOptions(Handle,
+//!   ProvType, Selector, ExtID, Options)`. `Options` is the payload's `options`
+//!   object when present, otherwise the whole object payload, so semantic-token
+//!   legends, trigger characters and edit kinds survive the snake-case
+//!   registration path.
 //! - `MUST` default missing or mistyped fields to `0`, `"*"` and the empty
 //!   string (mechanism: `Numbered`/`Texted` + `Or(...)`).
 //!
@@ -26,10 +29,21 @@ pub fn Fn(
 
 	ProvType:ProviderType::Enum,
 ) {
-	Service.RegisterProvider(
+	let Options = match &Params {
+		Value::Object(Object) => Object
+			.get("options")
+			.cloned()
+			.filter(|Each| !Each.is_null())
+			.or_else(|| Some(Params.clone())),
+
+		_ => None,
+	};
+
+	Service.RegisterProviderWithOptions(
 		M!(Params |> Key("handle") |> Numbered |> Or(0)) as u32,
 		ProvType,
 		M!(Params |> Key("language_selector") |> Texted |> Or("*")),
 		M!(Params |> Key("extension_id") |> Texted |> Or("")),
+		Options,
 	);
 }

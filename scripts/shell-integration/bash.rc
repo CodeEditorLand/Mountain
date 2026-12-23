@@ -8,6 +8,18 @@ __land_osc() {
 	printf '\033]633;%s\007' "$1"
 }
 
+__land_nonce="${VSCODE_NONCE:-}"
+unset VSCODE_NONCE
+
+__land_escape() {
+	local Value="$1"
+	Value="${Value//\\/\\\\}"
+	Value="${Value//;/\\x3b}"
+	Value="${Value//$'\n'/\\x0a}"
+	Value="${Value//$'\r'/\\x0d}"
+	printf '%s' "$Value"
+}
+
 # Avoid double-injection if the user's own .bashrc sources us again.
 if [[ -n "${LAND_SHELL_INTEGRATION_ACTIVE:-}" ]]; then
 	return 0 2>/dev/null || exit 0
@@ -42,6 +54,15 @@ __land_precmd() {
 	__land_osc "P;cwd=$(pwd)"
 	# Prompt start
 	__land_osc "A"
+	# Environment report with the nonce injected by the host so the
+	# workbench can trust the reported variables.
+	if [[ -n "$__land_nonce" ]]; then
+		__land_osc "EnvSingleStart;1;${__land_nonce}"
+		__land_osc "EnvSingleEntry;PATH;$(__land_escape "${PATH:-}");${__land_nonce}"
+		__land_osc "EnvSingleEntry;HOME;$(__land_escape "${HOME:-}");${__land_nonce}"
+		__land_osc "EnvSingleEntry;PWD;$(__land_escape "${PWD:-}");${__land_nonce}"
+		__land_osc "EnvSingleEnd;${__land_nonce}"
+	fi
 }
 
 # Bash does not have preexec/precmd hooks natively.  The DEBUG trap fires

@@ -31,7 +31,10 @@
 //!   `<FiddeeRoot>/cache/extensions/`. An install argument object carrying a
 //!   `sha256`/`checksum`/`hash` digest is verified against the local VSIX with
 //!   `VSIXInstaller::Verify_SHA256` before extraction. Signature verification
-//!   is not implemented.
+//!   is not implemented: an argument object that requests it
+//!   (`verifySignature`/`signatureVerification` true, or a non-empty
+//!   `signature` field) is refused through `VSIXInstaller::Verify_Signature`
+//!   with an explicit unsupported error instead of a silent pass.
 //! - The `targetPlatform` field of an identifier object
 //!   (`properties.targetPlatform` or a top-level `targetPlatform`) selects the
 //!   platform-specific asset through `Gallery::Download_With_Options`; an absent
@@ -137,6 +140,27 @@ fn Expected_Checksum(Args:&[Value]) -> Option<String> {
 	}
 
 	None
+}
+
+/// Whether the install argument object asks for VSIX signature verification.
+fn Requests_Signature_Verification(Args:&[Value]) -> bool {
+	let Some(First) = Args.first() else {
+		return false;
+	};
+
+	for Key in ["verifySignature", "signatureVerification"] {
+		if First.get(Key).and_then(Value::as_bool) == Some(true) {
+			return true;
+		}
+	}
+
+	match First.get("signature") {
+		Some(Value::String(Text)) => !Text.trim().is_empty(),
+
+		Some(Value::Object(Fields)) => !Fields.is_empty(),
+
+		_ => false,
+	}
 }
 
 /// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
@@ -255,6 +279,14 @@ pub async fn Fn(
 		})?;
 	}
 
+	if Requests_Signature_Verification(&Args) {
+		VSIXInstaller::Verify_Signature(&VSIXPath).map_err(|Error| {
+			format!(
+				"extensions:install signature verification refused: {Error}"
+			)
+		})?;
+	}
+
 	let InstallRoot = UserExtensionDirectory();
 
 	let Joined = M!(tokio::task::spawn_blocking(move || {
@@ -366,7 +398,11 @@ pub async fn Fn(
 	let Descriptor =
 		serde_json::to_value(&Outcome.Description).unwrap_or(Value::Null);
 
-	NotifyCocoonDeltaExtensions(vec![Descriptor.clone()], Vec::new());
+	NotifyCocoonDeltaExtensions(
+		vec![Descriptor.clone()],
+		Vec::new(),
+		Runtime.Environment.KnownLanguageIds(),
+	);
 
 	match ApplicationHandle.emit(
 		"sky://extensions/installed",
@@ -479,4 +515,44 @@ pub async fn Fn(
 	}
 
 	Ok(Envelope)
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	/// Signature requests are recognised from either flag or a non-empty
+	/// signature field.
+	#[test]
+	fn recognises_signature_verification_requests() {
+		assert!(!Requests_Signature_Verification(&[]));
+
+		assert!(!Requests_Signature_Verification(&[json!({})]));
+
+		assert!(Requests_Signature_Verification(&[json!({
+			"verifySignature": true
+		})]));
+
+		assert!(Requests_Signature_Verification(&[json!({
+			"signatureVerification": true
+		})]));
+
+		assert!(Requests_Signature_Verification(&[json!({
+			"signature": "abc"
+		})]));
+
+		assert!(Requests_Signature_Verification(&[json!({
+			"signature": { "algorithm": "rsa" }
+		})]));
+
+		assert!(!Requests_Signature_Verification(&[json!({
+			"signature": "  "
+		})]));
+
+		assert!(!Requests_Signature_Verification(&[json!({
+			"signature": {}
+		})]));
+	}
 }

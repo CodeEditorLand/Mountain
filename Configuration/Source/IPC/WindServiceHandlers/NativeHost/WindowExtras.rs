@@ -14,7 +14,8 @@
 //!   Result<Value, String>`: applies a VS Code zoom level (`window.zoomLevel`,
 //!   where 0 is 100% and each step scales by 1.2) to the `main` webview via
 //!   `WebviewWindow::set_zoom(1.2^level)`, records it in the workspace
-//!   `WindowStateDTO` and returns the applied level.
+//!   `WindowStateDTO` (preserving the recorded `IsFocused`/`IsActive` flags)
+//!   and returns the applied level.
 //! - `Get_Zoom(&AppHandle, &Arc<ApplicationRunTime>) -> Result<Value, String>`:
 //!   returns the zoom level recorded in the workspace `WindowStateDTO`.
 //! - `Get_Free_Disk_Space(&[Value]) -> Result<Value, String>`: returns the

@@ -20,6 +20,11 @@
 //!   compares the SHA-256 of a VSIX file against an expected digest and fails
 //!   with `ChecksumMismatch` when they differ; an empty expected digest is a
 //!   no-op.
+//! - `Verify_Signature(<Path>) -> Result<(), InstallError>`: the explicit
+//!   unsupported exit for VSIX CMS/PKCS#7 signature verification. It refuses
+//!   with `SignatureUnsupported` because no CMS/PKCS#7 verifier exists in this
+//!   crate's dependencies; callers that require a verified signature get a
+//!   named error instead of a silent pass.
 //! - `UninstallExtension(<InstallDir>) -> Result<(), InstallError>`:
 //!   recursively deletes the install directory; `Ok` when already absent.
 //! - `ReadFullManifest(<VSIXPath>) -> Result<Value, InstallError>`: reads and
@@ -40,7 +45,8 @@
 //!   callers run when gallery metadata or an install request carries a digest;
 //!   `InstallVSIX` itself does not know the expected digest. Signature
 //!   verification is not implemented (no CMS/PKCS#7 verifier is available in
-//!   this crate's dependencies).
+//!   this crate's dependencies); `Verify_Signature` is the explicit refusal a
+//!   caller uses when it must verify one.
 //! - An existing install whose manifest parses is returned as-is without
 //!   comparing VSIX contents.
 //! - A crash between the staging rename and the backup cleanup can leave a
@@ -127,6 +133,11 @@ pub enum InstallError {
 	/// The VSIX file's SHA-256 does not match the expected digest.
 	#[error("VSIX checksum mismatch: expected {Expected}, got {Actual}")]
 	ChecksumMismatch { Expected:String, Actual:String },
+
+	/// The caller required a VSIX CMS/PKCS#7 signature verification, which this
+	/// build cannot perform.
+	#[error("VSIX signature verification is unsupported for '{0}': no CMS/PKCS#7 verifier is available")]
+	SignatureUnsupported(String),
 }
 
 /// Monotonic suffix for staging/backup directory names.
@@ -434,6 +445,22 @@ pub fn Verify_SHA256(Path:&Path, Expected:&str) -> Result<(), InstallError> {
 	}
 
 	Ok(())
+}
+
+/// Explicit unsupported exit for VSIX CMS/PKCS#7 signature verification.
+///
+/// # Errors
+///
+/// Returns `InstallError::SourceMissing` when the VSIX path does not exist and
+/// `InstallError::SignatureUnsupported` otherwise: this crate carries no
+/// CMS/PKCS#7 verifier, so a caller that requires a verified signature is
+/// refused by name rather than given a silent pass.
+pub fn Verify_Signature(Path:&Path) -> Result<(), InstallError> {
+	if !Path.exists() {
+		return Err(InstallError::SourceMissing(Path.to_path_buf()));
+	}
+
+	Err(InstallError::SignatureUnsupported(Path.display().to_string()))
 }
 
 /// Normalises a requested target platform; `universal`, `undefined`, `unknown`
@@ -965,5 +992,24 @@ mod Test {
 		assert!(Validate_Field("name", "a:b").is_err());
 
 		assert!(Validate_Field("name", "trailing.").is_err());
+	}
+
+	/// Signature verification is an explicit unsupported exit for an existing
+	/// VSIX and a missing-source error otherwise.
+	#[test]
+	fn signature_verification_is_explicitly_unsupported() {
+		let Existing = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+		assert!(matches!(
+			Verify_Signature(Existing),
+			Err(InstallError::SignatureUnsupported(_))
+		));
+
+		let Missing = Existing.join("land-test-missing.vsix");
+
+		assert!(matches!(
+			Verify_Signature(&Missing),
+			Err(InstallError::SourceMissing(_))
+		));
 	}
 }

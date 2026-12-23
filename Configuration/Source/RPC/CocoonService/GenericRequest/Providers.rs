@@ -21,7 +21,7 @@ pub mod Acknowledge;
 /// Resolves an external URI to a `UriComponents`-shaped object.
 pub mod AsExternalUri;
 
-/// Acknowledges a MainThread decoration change notification.
+/// Forwards a MainThread decoration change notification to Sky and acknowledges it.
 pub mod DecorationsChanged;
 
 /// Stores and removes extHost task provider handles.

@@ -21,47 +21,12 @@ use std::cmp::Ordering;
 
 use serde_json::{Value, json};
 
-use super::Shared::{Cached_Installer, Compare_Version, Current_Version};
-
-/// The first dotted numeric run in `Name` (at least two segments), if any.
-fn Version_From_Name(Name:&str) -> Option<String> {
-	let Bytes = Name.as_bytes();
-
-	let mut Index = 0usize;
-
-	while Index < Bytes.len() {
-		if !Bytes[Index].is_ascii_digit() {
-			Index += 1;
-
-			continue;
-		}
-
-		let Start = Index;
-
-		let mut Dots = 0usize;
-
-		while Index < Bytes.len()
-			&& (Bytes[Index].is_ascii_digit() || Bytes[Index] == b'.')
-		{
-			if Bytes[Index] == b'.' {
-				Dots += 1;
-			}
-
-			Index += 1;
-		}
-
-		if Dots >= 1 {
-			let Candidate =
-				Name[Start..Index].trim_end_matches('.').to_string();
-
-			if Candidate.split('.').count() >= 2 {
-				return Some(Candidate);
-			}
-		}
-	}
-
-	None
-}
+use super::Shared::{
+	Cached_Installer,
+	Compare_Version,
+	Current_Version,
+	Version_From_Name,
+};
 
 /// Returns the staged-installer state or the idle state.
 pub async fn Fn() -> Result<Value, String> {

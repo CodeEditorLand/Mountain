@@ -13,10 +13,22 @@
 //! - `InitializeCocoon(<ApplicationHandle>, <Environment>) -> Result<(),
 //!   Error_Common::Enum>`: skips spawning on `Spawn=0|false` or a gated-off
 //!   build, otherwise launches the sidecar.
-//! - `HardKillCocoon()`: force-terminates the stored child after shutdown.
+//! - `HardKillCocoon()`: force-terminates the stored child after shutdown and
+//!   clears the file-system provider registry and the reserved subscription
+//!   registry (the killed extension host owned every entry).
 //! - `GetCocoonPID() -> Option<u32>`, `Record_Exit(<Code>, <Signal>)` and
 //!   `Last_Exit() -> Option<(Option<i32>, Option<String>)>`: read the mirrored
 //!   PID and record or read the last child exit.
+//! - `SuppressRestart()` marks a deliberate shutdown/close so the health
+//!   monitor records the exit without scheduling a respawn;
+//!   `PrepareReloadRestart()` clears that suppression and requests one
+//!   budget-bypassing restart; `CancelReloadRestart()` drops a failed reload
+//!   request; `AllowRestart()` rolls a failed close back to normal restart
+//!   behaviour; `ScheduleReloadRestart()` queues a reload respawn after a
+//!   timeout hard-kill that bypassed the monitor's exit observation;
+//!   `PollCocoonExit() -> bool` checks the stored child once so
+//!   shutdown/close/reload observe an exit without waiting for the monitor
+//!   tick.
 //! - `WSPort() -> u16` and `WSSecretHex() -> String`: read the one-time
 //!   WebSocket port and secret, returning `0`/empty before initialization.
 //! - Refuses `Spawn=0|false` or feature-gated builds by logging and returning
@@ -27,8 +39,12 @@
 //!
 //! - Does not guarantee the child is healthy after launch; the health monitor
 //!   owns crash detection.
-//! - `MaxRestartAttempts` and `RestartWindowSeconds` are declared but not read
-//!   by the health monitor.
+//! - `MaxRestartAttempts` (5) and `RestartWindowSeconds` (300) are read by the
+//!   health monitor; a deliberate reload bypasses an exhausted budget once.
+//! - The suppression/force flags live in memory; an explicit launch
+//!   (`InitializeCocoon` / `PrepareReloadRestart`) clears them, while an
+//!   in-flight respawn keeps a shutdown suppression that was set during the
+//!   launch.
 //! - `GetCocoonPID` does not prove the process is alive; it only reads the last
 //!   stored PID.
 
@@ -201,11 +217,10 @@ const HandshakeTimeoutMilliseconds:u64 = 60000;
 /// Interval in seconds between Cocoon health checks.
 const HealthCheckIntervalSeconds:u64 = 5;
 
-/// Declared restart-attempt ceiling; currently not read by the health monitor.
-const MaxRestartAttempts:u32 = 3;
+/// Restart-attempt ceiling for the health monitor's crash-loop budget.
+const MaxRestartAttempts:u32 = 5;
 
-/// Declared restart window in seconds; currently not read by the health
-/// monitor.
+/// Quiet window after which the health monitor resets its restart budget.
 const RestartWindowSeconds:u64 = 300;
 
 /// Shared Cocoon process lifecycle state behind a Tokio mutex.
@@ -293,6 +308,11 @@ pub async fn InitializeCocoon(
 
 	#[cfg(feature = "ExtensionHostCocoon")]
 	{
+		// An explicit launch (startup or starter kill/relaunch) re-enables
+		// automatic restarts; a shutdown/close suppression from a previous
+		// session must not leak into the new host.
+		AllowRestart().await;
+
 		LaunchAndManageCocoonSideCar::Fn(
 			ApplicationHandle.clone(),
 			Environment.clone(),
@@ -317,3 +337,63 @@ pub async fn InitializeCocoon(
 /// handle and force-terminates it if still alive, then clears the handle and
 /// sets `IsRunning = false`. Safe to call with no stored child (no-op).
 pub async fn HardKillCocoon() { self::HardKillCocoon::Fn().await }
+
+/// Marks the current exit as deliberate so the health monitor records it
+/// without scheduling a restart. Used by shutdown and close.
+pub async fn SuppressRestart() {
+	let mut state = CocoonState.lock().await;
+
+	state.RestartSuppressed = true;
+
+	state.ForceRestart = false;
+}
+
+/// Prepares a user-initiated reload: clears the shutdown suppression and
+/// requests one restart even when the crash-loop budget is exhausted.
+pub async fn PrepareReloadRestart() {
+	let mut state = CocoonState.lock().await;
+
+	state.RestartSuppressed = false;
+
+	state.ForceRestart = true;
+}
+
+/// Drops a reload's one-shot restart request after the notification failed.
+pub async fn CancelReloadRestart() { CocoonState.lock().await.ForceRestart = false; }
+
+/// Re-enables automatic restarts after a close whose notification failed.
+pub async fn AllowRestart() {
+	let mut state = CocoonState.lock().await;
+
+	state.RestartCount = 0;
+
+	state.RestartSuppressed = false;
+
+	state.ForceRestart = false;
+}
+
+/// Queues a reload respawn after a timeout hard-kill. `HardKillCocoon` takes
+/// the child handle without recording an exit, so the monitor never observes
+/// it; this sends the backoff directly to the restart worker instead.
+pub async fn ScheduleReloadRestart() {
+	let mut state = CocoonState.lock().await;
+
+	state.RestartSuppressed = false;
+
+	state.ForceRestart = false;
+
+	state.RestartCount = state.RestartCount.saturating_add(1);
+
+	state.LastRestartTime = Some(tokio::time::Instant::now());
+
+	if let Some(Tx) = state.RestartTx.as_ref() {
+		let _ = Tx.try_send(1);
+	}
+}
+
+/// Checks the stored Cocoon child once so shutdown/close/reload can observe an
+/// exit immediately instead of waiting for the health monitor tick. Returns
+/// `true` while a child is still running.
+pub async fn PollCocoonExit() -> bool {
+	super::MonitorCocoonHealthTask::CheckOnce(&*CocoonState, true).await
+}

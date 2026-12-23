@@ -8,6 +8,8 @@
 //!   `DocumentStateDTO` in `Documents`, sets the active document URI, notifies
 //!   Cocoon `window.didChangeActiveTextEditor`, and returns `{ uri, content,
 //!   version, languageId }`.
+//! - Sets `IsReadonly` from the on-disk read-only permission bit (a failed
+//!   stat is treated as writable).
 //! - `MUST` strip a literal `file://` prefix for the disk read and use the
 //!   original URI as the document key.
 //! - Refuses a missing URI by returning `"model:open requires uri"` and a read
@@ -103,6 +105,13 @@ pub async fn Fn(
 		.map(|D| D.Version + 1)
 		.unwrap_or(1);
 
+	// The initial read-only flag follows the on-disk permission bit; a file
+	// that cannot be stat'ed is treated as writable (matching Create).
+	let IsReadonly = tokio::fs::metadata(&FilePath)
+		.await
+		.map(|Meta| Meta.permissions().readonly())
+		.unwrap_or(false);
+
 	match url::Url::parse(&URI) {
 		Ok(ParsedURI) => {
 			let Lines:Vec<String> =
@@ -117,6 +126,8 @@ pub async fn Fn(
 					Encoding:"utf-8".to_owned(),
 
 					IsDirty:false,
+
+					IsReadonly,
 
 					LanguageIdentifier:LanguageID.clone(),
 

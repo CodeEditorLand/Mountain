@@ -16,8 +16,15 @@
 //! - `findFiles` MUST default `useIgnoreFiles` to `true` and `followSymlinks`
 //!   to `false`.
 //! - `handleFileMatch`, `handleTextMatch` and `handleKeywordResult` emit
-//!   `sky://search/progress` with the session batch; `handleTelemetry` logs;
-//!   the `register*SearchProvider` methods are acknowledged.
+//!   `sky://search/progress` with the session batch; `handleFileMatch` and
+//!   `handleTextMatch` also record the batch in the active reverse-bridged
+//!   provider-invocation collector (`WorkspaceProvider::RecordSearchBatch`)
+//!   before emitting, so `InvokeFileSearchProvider`/`InvokeTextSearchProvider`
+//!   return the streamed results; `handleTelemetry` logs;
+//!   `registerFileSearchProvider`/`registerTextSearchProvider`/
+//!   `registerAITextSearchProvider` store the handle, scheme and sidecar in
+//!   the `MainThread.Services` search-provider registries through the
+//!   workspace provider instead of only acknowledging.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
@@ -25,6 +32,11 @@
 //!
 //! - Does not implement a search engine; it delegates to the providers.
 //! - `findFiles` accepts only the object, array or bare-pattern call shapes.
+//! - Provider unregistration (`$unregisterProvider`) is routed by the
+//!   GenericRequest Dispatcher to the file-system unregister atom, so these
+//!   registries are not pruned by this module.
+//! - Provider registrations record the default `cocoon-main` sidecar because
+//!   the Track effect receives no sidecar identifier.
 
 /// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
 /// `Search.TextSearch`.
@@ -170,6 +182,12 @@ pub fn CreateEffect<R:Runtime>(
 			let Kind = MethodName.to_string();
 
 			effect!(run_time, {
+				if Kind == "handleFileMatch" || Kind == "handleTextMatch" {
+					crate::Environment::WorkspaceProvider::RecordSearchBatch(
+						&Parameters,
+					);
+				}
+
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://search/progress",
 					json!({
@@ -201,12 +219,59 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// MainThreadSearchShape.$register*SearchProvider(handle, scheme):
-		// Mountain has no per-scheme search provider registry; acknowledge.
+		// store the provider handle, scheme and owning sidecar in the
+		// `MainThread.Services` registry so a non-file scheme can be invoked
+		// over the reverse bridge.
 		"registerFileSearchProvider"
 		| "registerTextSearchProvider"
 		| "registerAITextSearchProvider" => {
+			let Kind = MethodName.to_string();
+
 			effect!(run_time, {
-				let _ = run_time;
+				let Handle = Parameters
+					.get(0)
+					.and_then(Value::as_u64)
+					.unwrap_or(0) as u32;
+
+				let Scheme = Parameters
+					.get(1)
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let SideCar = "cocoon-main".to_string();
+
+				match Kind.as_str() {
+					"registerFileSearchProvider" => {
+						run_time
+							.Environment
+							.RegisterFileSearchProvider(
+								Scheme, Handle, SideCar,
+							)
+							.await
+							.map_err(|Error| Error.to_string())?;
+					},
+
+					"registerTextSearchProvider" => {
+						run_time
+							.Environment
+							.RegisterTextSearchProvider(
+								Scheme, Handle, SideCar,
+							)
+							.await
+							.map_err(|Error| Error.to_string())?;
+					},
+
+					_ => {
+						run_time
+							.Environment
+							.RegisterAITextSearchProvider(
+								Handle, SideCar,
+							)
+							.await
+							.map_err(|Error| Error.to_string())?;
+					},
+				}
 
 				Ok(json!(null))
 			})

@@ -5,6 +5,10 @@
 //! - `Fn(<Environment>, <DocumentURI>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: finds the matching `CodeLens` provider and invokes
 //!   `InvokeProvider::Fn` with `[handle, tagged URI]`.
+//! - `MUST` record the reply's `cacheId` in the resolve lifecycle and annotate
+//!   the reply (`_providerHandle` on the reply object and each lens) so
+//!   `$resolveCodeLens`/`$releaseCodeLenses` can be routed by provider handle
+//!   (mechanism: `Resolve::RecordAndAnnotate`).
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -33,11 +37,19 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	super::Forward::Request(
+	let (Handle, Response) = super::Forward::Request_With_Handle(
 		Environment,
 		ProviderType::Enum::CodeLens,
 		&document_uri,
 		vec![json!({ "external": document_uri.to_string(), "$mid": 1 })],
 	)
-	.await
+	.await?;
+
+	Ok(Response.map(|Reply| {
+		super::Resolve::RecordAndAnnotate(
+			ProviderType::Enum::CodeLens,
+			Handle,
+			Reply,
+		)
+	}))
 }

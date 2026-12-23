@@ -34,7 +34,10 @@
 //! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert` and
 //!   the return of `remove`, so a failed mutation is not reported.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
-//! - `AutoReplyRule::UseCustomAnswer` is carried but never consulted.
+//! - `AutoReplyRule::UseCustomAnswer` is consulted: a user-custom rule
+//!   (`true`) replaces a default rule (`false`) with the same `Match` at
+//!   install time, and the PTY reader sends only matching custom rules when any
+//!   custom rule matches a chunk, otherwise every matching default rule.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -51,8 +54,10 @@ use crate::{
 /// immediately writes `Answer` back to the PTY input channel. This is
 /// used by VS Code's shell-integration layer for pseudo-tty prompts
 /// (e.g. sudo password prompts that fire before the shell prompt is
-/// restored). `UseCustomAnswer` is advisory metadata forwarded from
-/// the workbench; Mountain always uses `Answer`.
+/// restored). `UseCustomAnswer` marks an answer supplied by the user
+/// (`true`) rather than a default (`false`): a custom rule takes precedence
+/// over a default rule with the same `Match`, and when any custom rule matches
+/// an output chunk only custom rules are sent.
 #[derive(Clone, Debug)]
 pub struct AutoReplyRule {
 	/// Text fragment to match against PTY output lines.

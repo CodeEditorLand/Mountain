@@ -8,6 +8,14 @@
 //!   `Fn` and return its result unchanged.
 //! - `ProvideNewSymbolNames` and `ProvideStructuralDiff` delegate the two
 //!   provider kinds the `Registry::Trait` contract does not declare.
+//! - `Resolve` owns the two-phase `$resolve*`/`$release*` callbacks and the
+//!   inline-completion `$handleInlineCompletion*`/`$freeInlineCompletionsList`
+//!   notifications; the resolve-capable `Provide*` modules call
+//!   `Resolve::RecordAndAnnotate` so the reply carries `_providerHandle` and
+//!   its cache id is recorded in `Lifecycle`.
+//! - `NextRequestIdentifier() -> u64` returns the next monotonic numeric
+//!   request identifier for the drop/paste edit provider calls, so the extHost
+//!   can echo it in `$resolveDocumentOnDropFileData` / `$resolvePasteFileData`.
 //! - Every child that sends a `Position::Struct` or range to the sidecar MUST
 //!   convert it through `Wire`: positions become the one-based
 //!   `{lineNumber, column}` extHost wire shape and ranges become the flat
@@ -32,6 +40,10 @@ pub mod Forward;
 /// Invokes a registered language provider with an explicit method name.
 pub mod InvokeProviderMethod;
 
+/// Forwards two-phase resolve/release callbacks and inline-completion
+/// lifecycle notifications by provider handle.
+pub mod Resolve;
+
 /// Resolves a hierarchy item's provider and forwards `[handle, sessionId,
 /// itemId]`.
 pub mod Hierarchy;
@@ -42,6 +54,9 @@ pub mod Wire;
 
 /// Prepares a call hierarchy root at a document position.
 pub mod PrepareCallHierarchy;
+
+/// Prepares a document paste operation for a set of ranges.
+pub mod PrepareDocumentPaste;
 
 /// Prepares a rename at a document position.
 pub mod PrepareRename;
@@ -60,6 +75,9 @@ pub mod ProvideCodeActions;
 
 /// Computes code lenses for a document.
 pub mod ProvideCodeLenses;
+
+/// Provides color presentations for a color in a document.
+pub mod ProvideColorPresentations;
 
 /// Computes completion items at a position.
 pub mod ProvideCompletions;
@@ -82,11 +100,17 @@ pub mod ProvideDocumentHighlights;
 /// Computes document links for a document.
 pub mod ProvideDocumentLinks;
 
+/// Provides document drop edits for a drag-and-drop operation.
+pub mod ProvideDocumentOnDropEdits;
+
 /// Computes range formatting edits.
 pub mod ProvideDocumentRangeFormattingEdits;
 
 /// Provides range semantic tokens for a document.
 pub mod ProvideDocumentRangeSemanticTokens;
+
+/// Provides multi-range formatting edits.
+pub mod ProvideDocumentRangesFormattingEdits;
 
 /// Lists document symbols (outline).
 pub mod ProvideDocumentSymbols;
@@ -118,11 +142,17 @@ pub mod ProvideInlineValues;
 /// Computes linked editing ranges at a position.
 pub mod ProvideLinkedEditingRanges;
 
+/// Provides multi-document highlights at a position.
+pub mod ProvideMultiDocumentHighlights;
+
 /// Provides new symbol names for a range.
 pub mod ProvideNewSymbolNames;
 
 /// Computes on-type formatting edits.
 pub mod ProvideOnTypeFormattingEdits;
+
+/// Provides document paste edits for a set of ranges.
+pub mod ProvidePasteEdits;
 
 /// Finds reference locations for a position.
 pub mod ProvideReferences;
@@ -167,6 +197,17 @@ use Common::{
 };
 use serde_json::Value;
 use url::Url;
+
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// Monotonic counter behind `NextRequestIdentifier`.
+static RequestIdentifierCounter:AtomicU64 = AtomicU64::new(1);
+
+/// Returns the next numeric extHost request identifier for drop/paste edit
+/// provider calls.
+pub(crate) fn NextRequestIdentifier() -> u64 {
+	RequestIdentifierCounter.fetch_add(1, Ordering::Relaxed)
+}
 
 /// Computes code actions for a range or selection.
 pub(super) async fn ProvideCodeActions(
@@ -434,8 +475,11 @@ pub(super) async fn ProvideSemanticTokensFull(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
+
+	previous_result_id:Option<String>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	ProvideSemanticTokensFull::Fn(Environment, document_uri).await
+	ProvideSemanticTokensFull::Fn(Environment, document_uri, previous_result_id)
+		.await
 }
 
 /// Provides range semantic tokens for a document.
@@ -445,9 +489,16 @@ pub(super) async fn ProvideDocumentRangeSemanticTokens(
 	document_uri:Url,
 
 	range_dto:Value,
+
+	previous_result_id:Option<String>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	ProvideDocumentRangeSemanticTokens::Fn(Environment, document_uri, range_dto)
-		.await
+	ProvideDocumentRangeSemanticTokens::Fn(
+		Environment,
+		document_uri,
+		range_dto,
+		previous_result_id,
+	)
+	.await
 }
 
 /// Provides the evaluatable expression at a position.
@@ -646,6 +697,110 @@ pub(super) async fn ProvideStructuralDiff(
 		original_version_dto,
 		modified_uri,
 		modified_version_dto,
+		context_dto,
+	)
+	.await
+}
+
+/// Provides multi-range formatting edits.
+pub(super) async fn ProvideDocumentRangesFormattingEdits(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	ranges_dto:Value,
+
+	options_dto:Value,
+) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+	ProvideDocumentRangesFormattingEdits::Fn(
+		Environment,
+		document_uri,
+		ranges_dto,
+		options_dto,
+	)
+	.await
+}
+
+/// Provides color presentations for a color in a document.
+pub(super) async fn ProvideColorPresentations(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	color_info_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideColorPresentations::Fn(Environment, document_uri, color_info_dto).await
+}
+
+/// Provides multi-document highlights at a position.
+pub(super) async fn ProvideMultiDocumentHighlights(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	position_dto:Position::Struct,
+
+	other_documents_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideMultiDocumentHighlights::Fn(
+		Environment,
+		document_uri,
+		position_dto,
+		other_documents_dto,
+	)
+	.await
+}
+
+/// Provides document drop edits.
+pub(super) async fn ProvideDocumentOnDropEdits(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	position_dto:Position::Struct,
+
+	data_transfer_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvideDocumentOnDropEdits::Fn(
+		Environment,
+		document_uri,
+		position_dto,
+		data_transfer_dto,
+	)
+	.await
+}
+
+/// Prepares a document paste operation.
+pub(super) async fn PrepareDocumentPaste(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	ranges_dto:Value,
+
+	data_transfer_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	PrepareDocumentPaste::Fn(Environment, document_uri, ranges_dto, data_transfer_dto)
+		.await
+}
+
+/// Provides document paste edits.
+pub(super) async fn ProvidePasteEdits(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	ranges_dto:Value,
+
+	data_transfer_dto:Value,
+
+	context_dto:Value,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	ProvidePasteEdits::Fn(
+		Environment,
+		document_uri,
+		ranges_dto,
+		data_transfer_dto,
 		context_dto,
 	)
 	.await

@@ -22,6 +22,19 @@
 //!   - `getTargetPlatform`: `Gallery::Current_TargetPlatform()`;
 //!   - `getExtensionsControlManifest`: `Gallery::ControlManifest()`;
 //!   - `getGalleryManifest`: the static `extensionsGallery` product object;
+//!   - `getReadme` / `getChangelog`: fetch `README.md` / `CHANGELOG.md` from
+//!     the gallery asset endpoint (the product's `extensionsGallery.
+//!     resourceUrlTemplate` when configured, else the Open VSX
+//!     `{service}/{publisher}/{name}/{version}/file/{path}` layout) and answer
+//!     the text;
+//!   - `getAsset` / `getAssetUri`: fetch (or answer the URL of) one asset path
+//!     named by `path`/`assetPath`/`file` on the first object (with an
+//!     optional object `version`) or by the positional `[identifier, path]` /
+//!     `[identifier, version, path]` shape;
+//!   - `reportStatistic` / `reportStatistics`: best-effort no-op (`null`),
+//!     aligned with the Rest gallery substitute;
+//!   - `getStatistics`: explicit error because Open VSX exposes no statistics
+//!     endpoint;
 //!   - unknown subcommands return `None`.
 //! - `MUST` forward `productVersion`/`preRelease`/`compatible` options through
 //!   `Gallery::Query_Options::From_Args`.
@@ -31,8 +44,11 @@
 //! - `getManifest` for a gallery identifier downloads the VSIX into
 //!   `<FiddeeRoot>/cache/extensions/` before reading the manifest; it does not
 //!   fetch the manifest asset directly from the registry.
-//! - Readme, changelog, statistic and per-asset requests are not implemented
-//!   and return `None` (the dispatcher answers `Method not found`).
+//! - Readme/changelog/asset fetches read the registry file through the
+//!   configured resource template; they do not read the downloaded VSIX and do
+//!   not cache. `reportStatistic` is a no-op (no telemetry is sent) and
+//!   `getStatistics` refuses with an explicit error; per-asset requests with
+//!   no `path` also refuse with an explicit error.
 //! - `getManifest`/`getGalleryManifest` refuse with an error naming the
 //!   missing configuration when `product.json` has no `extensionsGallery`
 //!   object.
@@ -64,6 +80,221 @@ fn Product_Gallery() -> Option<Value> {
 	let Parsed:Value = serde_json::from_str(&Text).ok()?;
 
 	Parsed.get("extensionsGallery").cloned()
+}
+
+/// Whether one identifier/version/path segment is safe to place in a gallery
+/// asset URL. Paths may contain `/` separators; no segment may contain `..`.
+fn Safe_Asset_Segment(Text:&str, Allow_Slashes:bool) -> bool {
+	if Text.is_empty() || Text.contains("..") {
+		return false;
+	}
+
+	Text.chars().all(|Character| {
+		Character.is_ascii_alphanumeric()
+			|| matches!(Character, '.' | '-' | '_' | '+')
+			|| (Allow_Slashes && Character == '/')
+	})
+}
+
+/// The gallery asset URL for one `publisher.name` identifier, version and
+/// asset path. Uses `extensionsGallery.resourceUrlTemplate` when product.json
+/// names one, else the Open VSX file endpoint layout.
+fn Asset_URL(
+	Identifier:&str,
+
+	Version:&str,
+
+	Path:&str,
+) -> Result<String, String> {
+	let (Publisher, Name) = Identifier.split_once('.').ok_or_else(|| {
+		format!(
+			"extensionGallery: `{Identifier}` is not a `publisher.name` \
+			 identifier"
+		)
+	})?;
+
+	let Version = match Version.trim() {
+		"" => "latest",
+
+		Value => Value,
+	};
+
+	if !Safe_Asset_Segment(Publisher, false)
+		|| !Safe_Asset_Segment(Name, false)
+	{
+		return Err(format!(
+			"extensionGallery: unsafe extension identifier `{Identifier}`"
+		));
+	}
+
+	if !Safe_Asset_Segment(Version, false) {
+		return Err(format!("extensionGallery: unsafe version `{Version}`"));
+	}
+
+	if !Safe_Asset_Segment(Path, true) {
+		return Err(format!("extensionGallery: unsafe asset path `{Path}`"));
+	}
+
+	let Template = Product_Gallery()
+		.and_then(|Gallery| {
+			Gallery
+				.get("resourceUrlTemplate")
+				.and_then(Value::as_str)
+				.map(str::to_string)
+		})
+		.unwrap_or_else(|| {
+			format!(
+				"{}/{{publisher}}/{{name}}/{{version}}/file/{{path}}",
+				Common::Probe::Gallery::Service
+			)
+		});
+
+	Ok(Template
+		.replace("{publisher}", Publisher)
+		.replace("{name}", Name)
+		.replace("{version}", Version)
+		.replace("{path}", Path))
+}
+
+/// The extension identifier an asset request names, or an explicit error.
+fn Asset_Identifier(
+	Arguments:&[Value],
+
+	Method:&str,
+) -> Result<String, String> {
+	Arguments
+		.first()
+		.and_then(Identifier_From_Value)
+		.ok_or_else(|| {
+			format!(
+				"extensionGallery:{Method} requires a publisher.name extension \
+				 identifier"
+			)
+		})
+}
+
+/// The identifier, version and asset path of a `getAsset`/`getAssetUri`
+/// request. Object form: `{ id | identifier | publisher+name, version?, path |
+/// assetPath | file }`; positional form: `[identifier, path]` (latest) or
+/// `[identifier, version, path]`.
+fn Asset_Request(
+	Arguments:&[Value],
+
+	Method:&str,
+) -> Result<(String, String, String), String> {
+	let Identifier = Asset_Identifier(Arguments, Method)?;
+
+	if let Some(First) =
+		Arguments.first().filter(|First| First.is_object())
+	{
+		let Version = First
+			.get("version")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let Path = First
+			.get("path")
+			.or_else(|| First.get("assetPath"))
+			.or_else(|| First.get("file"))
+			.and_then(Value::as_str)
+			.filter(|Text| !Text.is_empty())
+			.ok_or_else(|| {
+				format!("extensionGallery:{Method} requires an asset path")
+			})?
+			.to_string();
+
+		return Ok((Identifier, Version, Path));
+	}
+
+	let Path = match Arguments.len() {
+		2 => Arguments.get(1).and_then(Value::as_str),
+
+		3 => Arguments.get(2).and_then(Value::as_str),
+
+		_ => None,
+	}
+	.filter(|Text| !Text.is_empty())
+	.ok_or_else(|| {
+		format!("extensionGallery:{Method} requires an asset path")
+	})?
+	.to_string();
+
+	let Version = match Arguments.len() {
+		3 => Arguments
+			.get(1)
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		_ => String::new(),
+	};
+
+	Ok((Identifier, Version, Path))
+}
+
+/// Fetches one asset URL and returns its body text.
+async fn Fetch_Asset_Text(URL:&str, Method:&str) -> Result<String, String> {
+	let Client = reqwest::Client::builder()
+		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
+		.build()
+		.map_err(|Error| {
+			format!("extensionGallery:{Method}: client build failed: {Error}")
+		})?;
+
+	let Response = Client.get(URL).send().await.map_err(|Error| {
+		format!("extensionGallery:{Method}: asset request failed: {Error}")
+	})?;
+
+	if !Response.status().is_success() {
+		return Err(format!(
+			"extensionGallery:{Method}: asset answered {} for {}",
+			Response.status(),
+			URL
+		));
+	}
+
+	Response.text().await.map_err(|Error| {
+		format!("extensionGallery:{Method}: asset unreadable: {Error}")
+	})
+}
+
+/// `getReadme`/`getChangelog`: fetch one known asset path and answer its text.
+async fn Asset_Text(
+	Arguments:&[Value],
+
+	Method:&str,
+
+	Path:&str,
+) -> Result<Value, String> {
+	let Identifier = Asset_Identifier(Arguments, Method)?;
+
+	let Version = Version_From_Args(Arguments);
+
+	let URL = Asset_URL(&Identifier, &Version, Path)?;
+
+	let Text = Fetch_Asset_Text(&URL, Method).await?;
+
+	Ok(json!(Text))
+}
+
+/// `getAsset`: fetch the named asset path and answer its text.
+async fn Asset_Get(Arguments:&[Value]) -> Result<Value, String> {
+	let (Identifier, Version, Path) = Asset_Request(Arguments, "getAsset")?;
+
+	let URL = Asset_URL(&Identifier, &Version, &Path)?;
+
+	let Text = Fetch_Asset_Text(&URL, "getAsset").await?;
+
+	Ok(json!(Text))
+}
+
+/// `getAssetUri`: answer the resolved asset URL without fetching it.
+fn Asset_Uri(Arguments:&[Value]) -> Result<Value, String> {
+	let (Identifier, Version, Path) =
+		Asset_Request(Arguments, "getAssetUri")?;
+
+	Asset_URL(&Identifier, &Version, &Path).map(|URL| json!(URL))
 }
 
 /// The extension identifier one value names: a string, its `id` field, its
@@ -523,6 +754,24 @@ pub(crate) async fn Route(
 				 extensionsGallery object",
 			)
 		})),
+
+		"getReadme" => Some(Asset_Text(Arguments, "getReadme", "README.md").await),
+
+		"getChangelog" => {
+			Some(Asset_Text(Arguments, "getChangelog", "CHANGELOG.md").await)
+		},
+
+		"getAsset" => Some(Asset_Get(Arguments).await),
+
+		"getAssetUri" => Some(Asset_Uri(Arguments)),
+
+		"reportStatistic" | "reportStatistics" => Some(Ok(Value::Null)),
+
+		"getStatistics" => Some(Err(String::from(
+			"extensionGallery:getStatistics: statistics are not exposed by \
+			 the Open VSX gallery; reportStatistic is a best-effort no-op \
+			 (aligned with the Rest gallery substitute)",
+		))),
 
 		_ => None,
 	}

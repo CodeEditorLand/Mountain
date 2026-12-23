@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `SaveDocument(<Environment>, <URI>) -> Result<bool, Error_Common::Enum>`:
-//!   clears `IsDirty`, writes the text, emits `sky://documents/saved` and
-//!   notifies Cocoon.
+//!   clears `IsDirty`, writes the text, emits `sky://documents/saved`, sends
+//!   `$acceptDirtyStateChanged(uri, false)` when the document was dirty and
+//!   sends `$acceptModelSaved`.
 //! - `SaveDocumentAs(<Environment>, <OriginalURI>, <NewTargetURI>) ->
 //!   Result<Option<Url>, Error_Common::Enum>`: shows a native save dialog when
-//!   no target is given, writes, re-keys `OpenDocuments`, notifies
-//!   removed/added and emits `sky://documents/renamed`.
+//!   no target is given, writes, re-keys `OpenDocuments` (preserving the
+//!   language, read-only flag and encoding), notifies removed/added and emits
+//!   `sky://documents/renamed`.
 //! - `SaveAllDocuments(<Environment>, <IncludeUntitled>) -> Result<Vec<bool>,
 //!   Error_Common::Enum>`: saves each dirty document (including non-file URIs
 //!   only when `IncludeUntitled`), returning one `bool` per attempt.
@@ -59,6 +61,8 @@ pub(super) async fn SaveDocument(
 	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::Enum>> =
 		None;
 
+	let mut WasDirty = false;
+
 	Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 		uri.as_str(),
 		|_, document| {
@@ -71,6 +75,8 @@ pub(super) async fn SaveDocument(
 					uri
 				);
 			}
+
+			WasDirty = document.IsDirty;
 
 			document.IsDirty = false;
 
@@ -123,6 +129,18 @@ pub(super) async fn SaveDocument(
 		},
 
 		Ok(_) => {},
+	}
+
+	// The workbench fires onDidChangeDirty before onDidSave: report the clean
+	// state explicitly when the document was dirty, then the save event (which
+	// also clears dirty in the ext host).
+	if WasDirty {
+		crate::Environment::DocumentProvider::Notifications::NotifyDirtyStateChanged(
+			Environment,
+			&uri,
+			false,
+		)
+		.await;
 	}
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelSaved(
@@ -208,11 +226,19 @@ pub(super) async fn SaveDocumentAs(
 		.OpenDocuments
 		.remove(original_uri.as_str());
 
-	let new_document = DocumentStateDTO::Create(
+	let mut new_document = DocumentStateDTO::Create(
 		new_uri.clone(),
-		old_document.map(|d| d.LanguageIdentifier),
+		old_document.as_ref().map(|d| d.LanguageIdentifier.clone()),
 		original_content,
 	)?;
+
+	// Save As keeps the document's metadata; `$acceptModelAdded` carries the
+	// preserved read-only flag and encoding to the ext host.
+	if let Some(Previous) = old_document {
+		new_document.IsReadonly = Previous.IsReadonly;
+
+		new_document.Encoding = Previous.Encoding;
+	}
 
 	let new_document_state = new_document.ToDTO()?;
 

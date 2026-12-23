@@ -22,7 +22,9 @@
 //!
 //! - `InitServiceRegistry` and `RegisterLandService` do not report failure;
 //!   they log and return when the registry lock is poisoned or unset.
-//! - The static-asset cache has no TTL, eviction or size limit.
+//! - The static-asset cache keeps at most `MaxCacheEntries` responses, expires
+//!   entries after `CacheTTL`, and evicts the oldest entry when full; a cache
+//!   hit past its TTL is removed and refetched.
 //! - `Scheme()` is a no-op placeholder.
 //!
 //! Cohesive mechanism: the global service `Registry`, static-asset `Cache`,
@@ -33,6 +35,7 @@ use std::{
 	collections::HashMap,
 	panic::{AssertUnwindSafe, catch_unwind},
 	sync::RwLock,
+	time::{Duration, Instant},
 };
 
 use tauri::http::{
@@ -102,16 +105,24 @@ struct CacheEntry {
 
 	/// Last-Modified timestamp
 	last_modified:Option<String>,
+
+	/// When this entry was stored, used for TTL expiry and oldest-entry
+	/// eviction.
+	cached_at:Instant,
 }
 
 /// Simple in-memory cache for static assets
 ///
-/// Uses a HashMap to store cached responses by URL path.
-/// This is a basic implementation that could be enhanced with:
-/// - TTL-based expiration
-/// - LRU eviction when cache is full
-/// - Size limits
+/// Uses a HashMap to store cached responses by URL path with a TTL and a
+/// maximum entry count; entries older than `CacheTTL` are ignored and removed,
+/// and the oldest entry is evicted when the cache is full.
 static Cache:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
+
+/// Maximum number of static-asset responses kept in the cache.
+const MaxCacheEntries:usize = 256;
+
+/// How long a cached static-asset response stays valid.
+const CacheTTL:Duration = Duration::from_secs(300);
 
 /// Initialize the static asset cache
 fn InitCache() {
@@ -126,9 +137,21 @@ fn InitCache() {
 
 /// Get a cached response if available
 fn GetCached(path:&str) -> Option<CacheEntry> {
-	let cache = Cache.read().ok()?;
+	let mut cache = Cache.write().ok()?;
 
-	cache.as_ref()?.get(path).cloned()
+	let entries = cache.as_mut()?;
+
+	let expired = entries
+		.get(path)
+		.is_some_and(|entry| entry.cached_at.elapsed() > CacheTTL);
+
+	if expired {
+		entries.remove(path);
+
+		return None;
+	}
+
+	entries.get(path).cloned()
 }
 
 /// Store a response in the cache
@@ -139,6 +162,20 @@ fn SetCached(path:&str, entry:CacheEntry) {
 
 	match cache.as_mut() {
 		Some(cache) => {
+			if !cache.contains_key(path) && cache.len() >= MaxCacheEntries {
+				cache.retain(|_, entry| entry.cached_at.elapsed() <= CacheTTL);
+
+				if cache.len() >= MaxCacheEntries {
+					if let Some(oldest) = cache
+						.iter()
+						.min_by_key(|(_, entry)| entry.cached_at)
+						.map(|(key, _)| key.clone())
+					{
+						cache.remove(&oldest);
+					}
+				}
+			}
+
 			cache.insert(path.to_string(), entry);
 		},
 

@@ -22,7 +22,8 @@
 //!   `unregisterUriHandler`) to `Providers::Acknowledge`, which logs and
 //!   replies `{ "success": true }`; `asExternalUri` resolves through
 //!   `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange` and
-//!   its bare Relay spelling `onDidChange` are acknowledged through
+//!   its bare Relay spelling `onDidChange` are forwarded to Sky as
+//!   `sky://decorations/changed` and acknowledged through
 //!   `Providers::DecorationsChanged`.
 //! - Routes `registerTaskProvider`, `unregisterTaskProvider` and their
 //!   `MainThreadTaskShape.*` spellings to `Providers::TaskProvider`, which
@@ -32,8 +33,8 @@
 //!   unregistrations are routed to `ProviderBoundary`, which stores or removes
 //!   the extHost handle through
 //!   `GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary`
-//!   before acknowledging; `ProviderAcknowledge` remains for URI handlers,
-//!   task providers and other state-free boundaries.
+//!   before acknowledging; `ProviderAcknowledge` remains for URI handlers and
+//!   other state-free boundaries.
 //! - `MUST` route `registerFileSystemProvider`,
 //!   `MainThreadFileSystemShape.registerFileSystemProvider`,
 //!   `unregisterProvider`, `unregisterFileSystemProvider` and
@@ -43,6 +44,15 @@
 //!   `Environment::FileSystemProvider::Registry` instead of merely
 //!   acknowledging (mechanism: `Route::RegisterFileSystemProvider` /
 //!   `Route::UnregisterFileSystemProvider`).
+//! - A bare `unregisterProvider` payload that is a single positional string or
+//!   `{ vendor }` naming a registered language-model vendor removes that
+//!   provider from `ApplicationState.Feature.MainThread.LanguageModels` and
+//!   calls `MainThreadLanguageModels::RefreshChatModelSetForEnvironment`,
+//!   which sends `ExtHostChatProvider$onChatModelsChange` only when the
+//!   remaining model-id set changed, replying `{ removed: true, success: true }`;
+//!   every other payload falls through to
+//!   `FileSystem::UnregisterProvider` (the shared wire name is disambiguated by
+//!   payload shape).
 //! - Refuses a failed file-system, command, secret or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //!
@@ -54,6 +64,10 @@
 //! - The fallback only reaches methods claimed by `EffectClaims`; a method no
 //!   Track domain claims is reported as `-32601`, even if a domain could
 //!   theoretically handle it.
+//! - The fallback races the Track effect against the request's
+//!   `CancelOperation` token; cancelling answers `-32000` `"Request '<method>'
+//!   cancelled"` and drops the effect future. Explicit routes do not register
+//!   that token and still run to completion.
 //! - The fallback does not normalise MainThread argument names beyond the SCM
 //!   bare-name rewrite owned by `Passthrough`.
 //! - Provider-boundary acknowledgements other than the file-system,
@@ -64,14 +78,19 @@
 //!   forwarded to `ExtHostFileSystem`; decoration and text-document-content
 //!   handles are recorded in `ProviderRegistration` so their reverse calls
 //!   carry the handle the extHost registered.
+//! - The bare `unregisterProvider` language-model branch treats a positional
+//!   string as a vendor only when it matches a registered vendor; a
+//!   file-system scheme that happens to equal a registered language-model
+//!   vendor would be removed as a language-model provider instead of a
+//!   file-system registration.
 //!
-//! Because: the legacy `process_mountain_request` endpoint multiplexes many
+//! Because: the generic `process_mountain_request` endpoint multiplexes many
 //! Cocoon methods over one generic envelope.
 
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-use serde_json::json;
+use serde_json::{Value, json};
 use tonic::{Request, Response, Status};
 use url::Url;
 use Common::{
@@ -369,6 +388,10 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("unregisterProvider", Route::UnregisterFileSystemProvider),
 		("unregisterFileSystemProvider", Route::UnregisterFileSystemProvider),
 		(
+			"MainThreadLanguageModelsShape.unregisterProvider",
+			Route::UnregisterFileSystemProvider,
+		),
+		(
 			"MainThreadFileSystemShape.registerFileSystemProvider",
 			Route::RegisterFileSystemProvider,
 		),
@@ -380,7 +403,7 @@ static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("MainThreadDecorationsShape.onDidChange", Route::DecorationsChanged),
 		// Relay strips the `$` from MainThreadDecorationsShape.$onDidChange
 		// and `onDidChange` is not one of the ambiguous names, so the wire
-		// arrives bare. Route it to the same acknowledgement.
+		// arrives bare. Route it to the same decoration-change forwarder.
 		("onDidChange", Route::DecorationsChanged),
 		("asExternalUri", Route::AsExternalUri),
 		("MainThreadWindowShape.asExternalUri", Route::AsExternalUri),
@@ -435,13 +458,38 @@ pub async fn Fn(
 				Request.method
 			);
 
-			let Fallback = Passthrough::Fn(
-				RequestID,
-				&Request.method,
-				Params,
-				Environment,
-			)
-			.await;
+			// Register the request id in the same `ActiveOperations` map
+			// `CancelOperation` fires, and race the Track passthrough against
+			// its token so a cancel answers promptly (and drops the in-flight
+			// effect) instead of running to completion.
+			let Cancellation = Service.RegisterOperation(RequestID).await;
+
+			let Fallback = tokio::select! {
+				_ = Cancellation.cancelled() => {
+					dev_log!(
+						"cocoon",
+						"[CocoonService] generic passthrough '{}' id={} \
+						 cancelled",
+						Request.method,
+						RequestID
+					);
+
+					super::FileSystem::Err::Fn(
+						RequestID,
+						-32000,
+						format!("Request '{}' cancelled", Request.method),
+					)
+				},
+
+				Response = Passthrough::Fn(
+					RequestID,
+					&Request.method,
+					Params,
+					Environment,
+				) => Response,
+			};
+
+			Service.UnregisterOperation(RequestID).await;
 
 			crate::otel_span!(
 				"mountain:exthost:request",
@@ -517,6 +565,7 @@ pub async fn Fn(
 
 		Route::ShowTextDocument => {
 			WindowDialogs::ShowTextDocument::Fn(RequestID, Params, Environment)
+				.await
 		},
 
 		Route::ShowInformation => {
@@ -890,11 +939,68 @@ pub async fn Fn(
 		},
 
 		Route::UnregisterFileSystemProvider => {
-			FileSystem::UnregisterProvider::Fn(RequestID, Params)
+			// The bare `unregisterProvider` wire name is shared by several
+			// MainThread shapes. A positional string (or `{ vendor }`) names a
+			// language-model provider vendor rather than a file-system
+			// handle/scheme; remove it from the language-model registry and
+			// notify the ext host so `vscode.lm.onDidChangeChatModels` fires.
+			let Vendor = match &Params {
+				Value::Array(Items) if Items.len() == 1 => {
+					Items[0].as_str().map(str::to_string)
+				},
+
+				Value::Object(Object) => Object
+					.get("vendor")
+					.and_then(Value::as_str)
+					.map(str::to_string),
+
+				_ => None,
+			};
+
+			let RemovedModel = match Vendor {
+				Some(Vendor) => {
+					let State = &Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.LanguageModels;
+
+					if State.Providers.Contains(&Vendor) {
+						State.Providers.Remove(&Vendor);
+
+						// Deduplicate by the model-id set: only notify the ext
+						// host when the remaining vendors' model identifiers
+						// differ from the last announced set.
+						crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadLanguageModels::RefreshChatModelSetForEnvironment(
+							Environment,
+						)
+						.await;
+
+						true
+					} else {
+						false
+					}
+				},
+
+				None => false,
+			};
+
+			if RemovedModel {
+				FileSystem::Ok::Fn(
+					RequestID,
+					&json!({ "removed": true, "success": true }),
+				)
+			} else {
+				FileSystem::UnregisterProvider::Fn(
+					RequestID,
+					Params,
+					Environment,
+				)
+			}
 		},
 
 		Route::AsExternalUri => {
-			Providers::AsExternalUri::Fn(RequestID, Params, Environment)
+			Providers::AsExternalUri::Fn(RequestID, Params, Environment).await
 		},
 
 		Route::DecorationsChanged => {

@@ -3,12 +3,13 @@
 //! ## Contract
 //!
 //! - `PersistTreeViewState(<Environment>, <ViewIdentifier>) -> Result<Value,
-//!   Error_Common::Enum>`: reads `ActiveTreeViews` and returns `{CanSelectMany,
-//!   Description, HasHandleDrag, HasHandleDrop, Message, Title,
-//!   ViewIdentifier}` JSON.
+//!   Error_Common::Enum>`: reads `ActiveTreeViews` and returns `{Badge,
+//!   CanSelectMany, Description, HasHandleDrag, HasHandleDrop, IsVisible,
+//!   Message, Title, ViewIdentifier}` JSON.
 //! - `RestoreTreeViewState(<Environment>, <ViewIdentifier>, <StateValue>) ->
-//!   Result<(), Error_Common::Enum>`: applies persisted `Title` and
-//!   `Description` under the map update guard, then emits
+//!   Result<(), Error_Common::Enum>`: applies persisted `Title`,
+//!   `Description`, `Message`, `Badge`, `CanSelectMany`, `HasHandleDrag`,
+//!   `HasHandleDrop` and `IsVisible` under the map update guard, then emits
 //!   `TreeViewRestoreState` with `{state, viewId}` after dropping the guard.
 //! - `MUST NOT` hold the `ActiveTreeViews` guard across the emit; a listener
 //!   may re-read the map (covered by the re-entrancy test).
@@ -19,11 +20,12 @@
 //!
 //! ## Limits
 //!
-//! - Restores only `Title` and `Description`; expansion, selection, scroll
-//!   position, column widths, sorting and provider-specific state are neither
-//!   saved nor applied.
-//! - Does not persist `CanSelectMany`, the drag/drop flags or `Message` back on
-//!   restore.
+//! - Restores the view-level fields listed above only; per-item expansion,
+//!   selection, scroll position, column widths, sorting and provider-specific
+//!   state are neither saved nor applied, and tree items themselves are not
+//!   persisted.
+//! - `Badge` is restored through `SetBadge` (capped at 2,048 bytes); a longer
+//!   persisted badge is skipped and the failure is logged.
 
 use std::sync::Arc;
 
@@ -62,10 +64,12 @@ pub(super) async fn PersistTreeViewState(
 		&view_identifier,
 		|_, view| {
 			json!({
+				"Badge": view.Badge,
 				"CanSelectMany": view.CanSelectMany,
 				"Description": view.Description,
 				"HasHandleDrag": view.HasHandleDrag,
 				"HasHandleDrop": view.HasHandleDrop,
+				"IsVisible": view.IsVisible,
 				"Message": view.Message,
 				"Title": view.Title,
 				"ViewIdentifier": view_identifier,
@@ -142,7 +146,68 @@ where
 				None => {},
 			}
 
-			// Only Title and Description are restored; other UI state is not.
+			match M!(StateValue |> Key("Message") |> Texted) {
+				Some(Message) => match ViewState.SetMessage(Message.to_string())
+				{
+					Ok(()) => {},
+
+					Err(Error) => {
+						dev_log!(
+							"extensions",
+							"warn: [TreeViewProvider] persisted message for '{}' \
+							 skipped: {}",
+							ViewIdentifier,
+							Error
+						);
+					},
+				},
+
+				None => {},
+			}
+
+			match M!(StateValue |> Key("Badge") |> Texted) {
+				Some(Badge) => match ViewState.SetBadge(Badge.to_string()) {
+					Ok(()) => {},
+
+					Err(Error) => {
+						dev_log!(
+							"extensions",
+							"warn: [TreeViewProvider] persisted badge for '{}' \
+							 skipped: {}",
+							ViewIdentifier,
+							Error
+						);
+					},
+				},
+
+				None => {},
+			}
+
+			if let Some(CanSelectMany) =
+				StateValue.get("CanSelectMany").and_then(Value::as_bool)
+			{
+				ViewState.CanSelectMany = CanSelectMany;
+			}
+
+			if let Some(HasHandleDrag) =
+				StateValue.get("HasHandleDrag").and_then(Value::as_bool)
+			{
+				ViewState.HasHandleDrag = HasHandleDrag;
+			}
+
+			if let Some(HasHandleDrop) =
+				StateValue.get("HasHandleDrop").and_then(Value::as_bool)
+			{
+				ViewState.HasHandleDrop = HasHandleDrop;
+			}
+
+			if let Some(IsVisible) =
+				StateValue.get("IsVisible").and_then(Value::as_bool)
+			{
+				ViewState.IsVisible = IsVisible;
+			}
+
+			// View-level fields above are restored; per-item tree state is not.
 			json!({
 				"state": StateValue,
 				"viewId": ViewIdentifier,

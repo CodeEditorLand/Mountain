@@ -31,7 +31,10 @@
 //! ## Limits
 //!
 //! - In-memory registry only (process lifetime); no persistence.
-//! - Heartbeats refresh `last_seen` but no expiry sweeps stale services.
+//! - Heartbeats refresh `last_seen`; entries not refreshed within
+//!   `ServiceTTLMs` are swept on the next registry command. `getServiceInfo`
+//!   for an unknown or swept id still answers Grove's placeholder registration
+//!   (the Grove client expects that shape rather than an error).
 //! - `grove:getAllServices` ignores its payload and returns every registration.
 
 use std::{
@@ -65,6 +68,17 @@ fn Now_Ms() -> u64 {
 		.duration_since(UNIX_EPOCH)
 		.map(|Delta| Delta.as_millis() as u64)
 		.unwrap_or(0)
+}
+
+/// How long a registration stays alive without a heartbeat/update before the
+/// next registry command sweeps it.
+const ServiceTTLMs:u64 = 5 * 60 * 1000;
+
+/// Removes registrations whose `Last_Seen` is older than `ServiceTTLMs`.
+fn Sweep_Expired(Services:&mut BTreeMap<String, Registered>) {
+	let Now = Now_Ms();
+
+	Services.retain(|_, Entry| Now.saturating_sub(Entry.Last_Seen) <= ServiceTTLMs);
 }
 
 /// Builds a `ServiceRegistrationResult` object.
@@ -221,6 +235,8 @@ fn Register(Arguments:&[Value]) -> Result<Value, String> {
 		));
 	};
 
+	Sweep_Expired(&mut Services);
+
 	Services.insert(
 		Service_ID.clone(),
 		Registered { Last_Seen:Now_Ms(), Registration },
@@ -271,6 +287,8 @@ fn Update(Arguments:&[Value]) -> Result<Value, String> {
 		));
 	};
 
+	Sweep_Expired(&mut Services);
+
 	match Services.get_mut(&Service_ID) {
 		Some(Entry) => {
 			Entry.Registration = Registration;
@@ -316,6 +334,8 @@ fn Heartbeat(Arguments:&[Value]) -> Result<Value, String> {
 		));
 	};
 
+	Sweep_Expired(&mut Services);
+
 	match Services.get_mut(&Service_ID) {
 		Some(Entry) => {
 			Entry.Last_Seen = Now_Ms();
@@ -359,6 +379,8 @@ fn Unregister(Arguments:&[Value]) -> Result<Value, String> {
 		));
 	};
 
+	Sweep_Expired(&mut Services);
+
 	match Services.remove(&Service_ID) {
 		Some(_) => Ok(Result_Of(true, Some(Service_ID), None)),
 
@@ -382,7 +404,9 @@ fn Get_Service_Info(Arguments:&[Value]) -> Result<Value, String> {
 		return Err("getServiceInfo payload requires serviceId".to_string());
 	};
 
-	let Stored = Registry().lock().ok().and_then(|Services| {
+	let Stored = Registry().lock().ok().and_then(|mut Services| {
+		Sweep_Expired(&mut Services);
+
 		Services.get(&Service_ID).map(|Entry| Entry.Registration.clone())
 	});
 
@@ -400,9 +424,11 @@ fn Get_Service_Info(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `grove:getAllServices`: every stored registration.
 fn Get_All_Services() -> Result<Value, String> {
-	let Ok(Services) = Registry().lock() else {
+	let Ok(mut Services) = Registry().lock() else {
 		return Err("grove registry lock poisoned".to_string());
 	};
+
+	Sweep_Expired(&mut Services);
 
 	let List:Vec<Value> =
 		Services.values().map(|Entry| Entry.Registration.clone()).collect();

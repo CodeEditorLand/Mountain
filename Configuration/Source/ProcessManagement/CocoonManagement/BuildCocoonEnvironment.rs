@@ -8,7 +8,9 @@
 //!   socket on Unix) with `LAND_EXTHOST_TRANSPORT=Pipe`, optional
 //!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
 //!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
-//!   variables, plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//!   variables (including the locale chain `VSCODE_NLS_CONFIG`/`VSLANG`/
+//!   `LC_ALL`/`LANG` so Cocoon's init-data fallback resolves the same language
+//!   as Mountain), plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
 //! - `MUST` forward the Windows system variables (`SystemRoot`, `USERPROFILE`,
 //!   `APPDATA`, `LOCALAPPDATA`, `TEMP`/`TMP`, `COMSPEC`, `PATHEXT`, Program
 //!   Files roots) that `env_clear()` removes, and map `USERPROFILE` to `HOME`
@@ -77,6 +79,10 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		"DebugServer",
 		"DebugServerPortMountain",
 		"DebugServerPortCocoon",
+		"VSCODE_NLS_CONFIG",
+		"VSLANG",
+		"LC_ALL",
+		"LANG",
 	];
 
 	let mut Environment = HashMap::new();

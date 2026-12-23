@@ -48,7 +48,7 @@ pub mod Gate;
 /// Debug-Adapter-Protocol handle (gated behind `debug-protocol`).
 pub mod Debug;
 
-/// Extension-host submission gate over Echo's work-stealing scheduler.
+/// Wire-method priority lane table for Echo's work-stealing scheduler.
 pub mod EchoAction;
 
 /// Child-process handle (gated behind `child-processes`).

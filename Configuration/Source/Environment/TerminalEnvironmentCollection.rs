@@ -15,6 +15,11 @@
 //! - `ParsePayload(<Value>) -> (String, String, String)`: extracts
 //!   `extensionId`, `variable` and `value`; missing fields become empty
 //!   strings.
+//! - `Serialize() -> Value`: snapshots every non-empty extension collection
+//!   into the `[extensionId, [[variable, { type, value, variable }], ...]]`
+//!   shape `$initEnvironmentVariableCollections` carries, so the extension
+//!   host's `vscode.window.environmentVariableCollection` reflects the
+//!   registry after a restart.
 //! - `MUST` keep the registry in process-global state (`OnceLock<BBTreeMap>`);
 //!   nothing is persisted to disk.
 //!
@@ -29,7 +34,7 @@
 use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// Supported environment variable mutation operations.
 ///
@@ -206,4 +211,139 @@ pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
 		M!(Payload |> Key("variable") |> Texted |> Or("") |> Genic),
 		M!(Payload |> Key("value") |> Texted |> Or("") |> Genic),
 	)
+}
+
+/// Serializes every non-empty extension collection into the
+/// `[extensionId, [[variable, { type, value, variable }], ...]]` shape
+/// `$initEnvironmentVariableCollections` carries.
+///
+/// `type` is the `EnvironmentVariableMutatorType` numeric value (`Replace` 1,
+/// `Append` 2, `Prepend` 3). Empty collections are omitted so the extension
+/// host is not seeded with no-op entries.
+pub fn Serialize() -> Value {
+	let Snapshot:Vec<(String, ExtensionCollection)> =
+		Get().range_cloned::<String, _>(..).collect();
+
+	let Collections:Vec<Value> = Snapshot
+		.into_iter()
+		.filter_map(|(ExtensionID, Collection)| {
+			if Collection.Mutators.is_empty() {
+				return None;
+			}
+
+			let Mutators:Vec<Value> = Collection
+				.Mutators
+				.values()
+				.map(|Mut| {
+					json!([
+						Mut.Variable.clone(),
+						{
+							"type": Mut.Kind as u8,
+							"value": Mut.Value.clone(),
+							"variable": Mut.Variable.clone(),
+						},
+					])
+				})
+				.collect();
+
+			Some(json!([ExtensionID, Mutators]))
+		})
+		.collect();
+
+	Value::Array(Collections)
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::*;
+
+	/// `ParsePayload` extracts the three wire fields and defaults missing ones.
+	#[test]
+	fn parses_environment_collection_payload() {
+		assert_eq!(
+			ParsePayload(&json!({
+				"extensionId": "pub.ext",
+				"variable": "PATH",
+				"value": "/bin"
+			})),
+			(
+				"pub.ext".to_string(),
+				"PATH".to_string(),
+				"/bin".to_string()
+			)
+		);
+
+		assert_eq!(
+			ParsePayload(&json!({})),
+			(String::new(), String::new(), String::new())
+		);
+	}
+
+	/// Replace/Append/Prepend apply to the inherited value and `Serialize`
+	/// keeps the numeric mutator kinds.
+	#[test]
+	fn applies_mutations_and_serializes_numeric_kinds() {
+		let Ext = "landtest.envcollection.mutations";
+
+		Replace(Ext, "REPLACED".to_string(), "new".to_string());
+
+		Append(Ext, "APPENDED".to_string(), "-tail".to_string());
+
+		Prepend(Ext, "PREPENDED".to_string(), "head-".to_string());
+
+		let mut Environment = HashMap::new();
+
+		Environment.insert("APPENDED".to_string(), "base".to_string());
+
+		Environment.insert("PREPENDED".to_string(), "base".to_string());
+
+		ApplyToEnvironment(&mut Environment);
+
+		assert_eq!(Environment.get("REPLACED").map(String::as_str), Some("new"));
+
+		assert_eq!(
+			Environment.get("APPENDED").map(String::as_str),
+			Some("base-tail")
+		);
+
+		assert_eq!(
+			Environment.get("PREPENDED").map(String::as_str),
+			Some("head-base")
+		);
+
+		let Serialized = Serialize();
+
+		let Row = Serialized
+			.as_array()
+			.and_then(|Rows| {
+				Rows.iter().find(|Row| {
+					Row.get(0).and_then(Value::as_str) == Some(Ext)
+				})
+			})
+			.expect("the extension collection is serialized");
+
+		let Kinds:Vec<u64> = Row
+			.get(1)
+			.and_then(Value::as_array)
+			.expect("mutator list")
+			.iter()
+			.filter_map(|Each| {
+				Each.get(1)
+					.and_then(|Body| Body.get("type"))
+					.and_then(Value::as_u64)
+			})
+			.collect();
+
+		assert!(Kinds.contains(&1), "{Kinds:?}");
+
+		assert!(Kinds.contains(&2), "{Kinds:?}");
+
+		assert!(Kinds.contains(&3), "{Kinds:?}");
+
+		Delete(Ext, "APPENDED");
+
+		Clear(Ext);
+	}
 }

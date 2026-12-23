@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: deletes `Arguments[0]` (file,
-//!   empty directory, or directory tree when `Arguments[1].recursive` is
-//!   `true`), spawns `$acceptDidDeleteFiles` and returns `null`.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: runs the
+//!   `$onWillRunFileOperation` delete participants for the target URI, deletes
+//!   `Arguments[0]` (file, empty directory, or directory tree when
+//!   `Arguments[1].recursive` is `true`), spawns `$acceptDidDeleteFiles` and
+//!   returns `null`.
 //! - `Recursive` defaults to `false` when absent or not a bool (mechanism:
 //!   `Flagged` + `Default`).
 //! - Refuses a missing path (`"Missing file path"`) and delete failures
@@ -15,11 +17,16 @@
 //!
 //! - `useTrash` is ignored: deletion is permanent.
 //! - Notification runs in a spawned task; its failure is logged, not returned.
+//! - The will-event request fails open (logged and swallowed) so a missing
+//!   extension host never blocks deletion.
+
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
@@ -29,7 +36,11 @@ use crate::{
 ///
 /// Returns `Err(String)` when the path argument is missing or the delete
 /// fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -41,6 +52,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			|> Flagged
 			|> Default
 	);
+
+	// Notify Cocoon so `onWillDeleteFiles` participants run before the delete.
+	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Path),
+	);
+
+	let _Participants = RunTime
+		.Environment
+		.RunWillFileOperation(1, vec![json!({ "uri": FileURI.clone() })])
+		.await;
 
 	if std::path::Path::new(&Path).is_dir() {
 		if Recursive {
@@ -54,10 +75,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
 
 	// Notify Cocoon so `onDidDeleteFiles` fires for extensions (GitLens, etc.)
-	let FileURI = crate::IPC::URIComponents::FromFilePath::URL(
-		std::path::Path::new(&Path),
-	);
-
 	dev_log!("vfs", "file:delete ok path={}", Path);
 
 	tokio::spawn(async move {

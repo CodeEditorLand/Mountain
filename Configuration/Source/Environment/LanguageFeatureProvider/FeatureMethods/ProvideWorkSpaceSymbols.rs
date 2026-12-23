@@ -5,6 +5,10 @@
 //! - `Fn(<Environment>, <Query>) -> Result<Option<Value>, Error_Common::Enum>`:
 //!   scans `LanguageProviders` for the first `WorkspaceSymbol` provider and
 //!   invokes `InvokeProvider::Fn` with `[handle, query]`.
+//! - `MUST` record the reply's `cacheId` in the resolve lifecycle and annotate
+//!   the reply (`_providerHandle` on the reply object and each symbol) so
+//!   `$resolveWorkspaceSymbol`/`$releaseWorkspaceSymbols` can be routed by
+//!   provider handle (mechanism: `Resolve::RecordAndAnnotate`).
 //! - Refuses a missing registered provider or a `null` reply by returning
 //!   `Ok(None)` (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a forward error as `Err(Error_Common::Enum)` (mechanism: `?`).
@@ -66,7 +70,15 @@ pub(crate) async fn Fn(
 			)
 			.await?;
 
-			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
+			if response.is_null() {
+				Ok(None)
+			} else {
+				Ok(Some(super::Resolve::RecordAndAnnotate(
+					ProviderType::Enum::WorkspaceSymbol,
+					Some(registration.Handle),
+					response,
+				)))
+			}
 		},
 
 		None => Ok(None),

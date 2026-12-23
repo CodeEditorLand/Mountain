@@ -7,17 +7,21 @@
 //! - `GetValue(<Section>) -> Value`: reads the dot-separated path, returning
 //!   the whole value for `None` and `Value::Null` when absent or too deep.
 //! - `SetValue(<Section>, <Value>) -> Result<(), String>`: writes the
-//!   dot-separated path, creating nested objects as needed.
+//!   dot-separated path into the nested tree, creating intermediate objects as
+//!   needed and replacing non-object intermediate nodes; the final segment is
+//!   stored as a property of its parent object (a path `a.b` sets
+//!   `Data["a"]["b"]`, never replaces `Data["a"]`).
 //! - `GetBool`/`GetNumber`/`GetString`: typed reads with a default fallback.
 //! - Refuses a path with more than 50 dots in `GetValue` (returns `Null`) and
-//!   `SetValue` (returns `Err`) (mechanism: `match` / `Result`).
+//!   `SetValue` (returns `Err`); `SetValue` also refuses an empty path with
+//!   `Err` (mechanism: `match` / `Result`).
 //!
 //! ## Limits
 //!
 //! - Depth is the number of dots, not segments: a 50-dot path (51 segments) is
 //!   allowed.
-//! - `SetValue` does not reject an empty `Section`: splitting `""` yields one
-//!   empty key and replaces the root value.
+//! - `SetValue` splits on every dot, so an empty segment (`a..b`) is stored
+//!   under an empty-string key rather than rejected.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -77,7 +81,7 @@ impl MergedConfigurationStateDTO {
 	///
 	/// # Errors
 	///
-	/// Returns an error when the path has more than 50 dots.
+	/// Returns an error when the path is empty or has more than 50 dots.
 	pub fn SetValue(
 		&mut self,
 
@@ -94,11 +98,11 @@ impl MergedConfigurationStateDTO {
 			));
 		}
 
-		let Keys:Vec<&str> = Section.split('.').collect();
-
-		if Keys.is_empty() {
+		if Section.is_empty() {
 			return Err("Section path cannot be empty".to_string());
 		}
+
+		let Keys:Vec<&str> = Section.split('.').collect();
 
 		// Navigate or create nested structure
 
@@ -117,34 +121,36 @@ impl MergedConfigurationStateDTO {
 
 		Value:Value,
 	) {
-		if Index == Keys.len() - 1 {
-			// At final key, set the value
-			*Data = Value;
-		} else {
-			match Data.as_object_mut() {
-				Some(Map) => {
-					// Get or create nested object
-					Map.entry(Keys[Index]).or_insert_with(|| {
-						Value::Object(serde_json::Map::new())
-					});
-
-					match Map.get_mut(Keys[Index]) {
-						Some(Nested) => {
-							Self::SetValueRecursive(
-								Nested,
-								Keys,
-								Index + 1,
-								Value,
-							);
-						},
-
-						None => {},
-					}
-				},
-
-				_ => {},
-			}
+		if !Data.is_object() {
+			// A scalar/array intermediate node cannot hold a child key;
+			// replace it with a fresh object, matching `SetDottedValue`.
+			*Data = Value::Object(serde_json::Map::new());
 		}
+
+		let Some(Map) = Data.as_object_mut() else {
+			return;
+		};
+
+		let Key = Keys[Index];
+
+		if Index == Keys.len() - 1 {
+			// At the final segment, insert the value under its parent key;
+			// replacing the parent node would drop the key itself.
+			Map.insert(Key.to_string(), Value);
+
+			return;
+		}
+
+		// Get or create the nested object for the next segment.
+		let Nested = Map
+			.entry(Key.to_string())
+			.or_insert_with(|| Value::Object(serde_json::Map::new()));
+
+		if !Nested.is_object() {
+			*Nested = Value::Object(serde_json::Map::new());
+		}
+
+		Self::SetValueRecursive(Nested, Keys, Index + 1, Value);
 	}
 
 	/// Gets a boolean value from configuration with a default fallback.
@@ -160,5 +166,60 @@ impl MergedConfigurationStateDTO {
 	/// Gets a string value from configuration with a default fallback.
 	pub fn GetString(&self, Section:&str, Default:&str) -> String {
 		self.GetValue(Some(Section)).as_str().unwrap_or(Default).to_string()
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+	use serde_json::json;
+
+	#[test]
+	fn Set_Value_Writes_Nested_Leaf_And_Keeps_Parent() {
+		let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
+
+		Dto.SetValue("editor.fontSize", json!(16))
+			.expect("set leaf");
+
+		assert_eq!(Dto.GetValue(Some("editor.fontSize")), json!(16));
+
+		assert_eq!(
+			Dto.GetValue(Some("editor")),
+			json!({ "fontSize": 16 }),
+			"the parent object must keep the leaf key"
+		);
+
+		Dto.SetValue("editor.tabSize", json!(4))
+			.expect("set sibling");
+
+		assert_eq!(
+			Dto.GetValue(Some("editor")),
+			json!({ "fontSize": 16, "tabSize": 4 })
+		);
+	}
+
+	#[test]
+	fn Set_Value_Replaces_Scalar_Intermediate_With_Object() {
+		let mut Dto =
+			MergedConfigurationStateDTO::Create(json!({ "editor": "on" }));
+
+		Dto.SetValue("editor.fontSize", json!(14))
+			.expect("set leaf");
+
+		assert_eq!(Dto.GetValue(Some("editor.fontSize")), json!(14));
+
+		assert_eq!(
+			Dto.GetValue(Some("editor")),
+			json!({ "fontSize": 14 })
+		);
+	}
+
+	#[test]
+	fn Set_Value_Rejects_Empty_Path() {
+		let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
+
+		assert!(Dto.SetValue("", json!(1)).is_err());
+
+		assert_eq!(Dto.GetValue(None), json!({}));
 	}
 }

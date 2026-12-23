@@ -5,6 +5,7 @@
 //! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
 //!   Option<Result<Value, String>>`: refuses `textFile:read`, `textFile:write`,
 //!   `model:open`, `model:close`, `model:get`, `model:getAll`,
+//!   `model:revert`, `model:setEncoding`, `model:setReadonly`,
 //!   `model:updateContent` and `text:open` with `"capability `DocumentService`
 //!   is not compiled in this build"`.
 //! - Refuses those commands with an `Err` instead of returning `Ok(null)`
@@ -43,6 +44,9 @@ pub(crate) async fn route(
 		| Store::Vocabulary::IPC::Model_Close
 		| Store::Vocabulary::IPC::Model_Get
 		| Store::Vocabulary::IPC::Model_Get_All
+		| Store::Vocabulary::IPC::Model_Revert
+		| Store::Vocabulary::IPC::Model_Set_Encoding
+		| Store::Vocabulary::IPC::Model_Set_Readonly
 		| Store::Vocabulary::IPC::Model_Update_Content
 		| Store::Vocabulary::IPC::Text_Open => {
 			Some(Err(String::from(

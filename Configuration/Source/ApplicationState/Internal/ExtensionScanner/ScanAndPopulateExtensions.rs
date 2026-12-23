@@ -286,6 +286,9 @@ pub async fn Fn(
 										Eliminated
 									},
 									Vec::new(),
+									crate::Environment::LanguageFeatureProvider::LanguageIdsOf(
+										&ScannedExtensions,
+									),
 								);
 
 								// Same event the VSIX installer emits - Sky's

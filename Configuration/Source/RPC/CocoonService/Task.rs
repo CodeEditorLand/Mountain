@@ -1,5 +1,16 @@
 //! # LibraryMountain::RPC::CocoonService::Task: task handlers
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
 //! - Declares the three task-domain handler modules: `ExecuteTask`,

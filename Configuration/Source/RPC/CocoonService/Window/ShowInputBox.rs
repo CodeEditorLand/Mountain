@@ -1,5 +1,16 @@
 //! # LibraryMountain::RPC::CocoonService::Window::ShowInputBox: input box prompt
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<ShowInputBoxResponse>, Status>`:
@@ -16,7 +27,9 @@
 //! - Does not return provider errors to the caller: every failure is reported
 //!   as a cancellation.
 //! - Does not distinguish user cancellation from a provider failure.
-//! - Does not pass `IgnoreFocusOut`: it is always `None`.
+//! - Does not pass `IgnoreFocusOut`: the `ShowInputBoxRequest` proto has no
+//!   field for it, so it is always `None` (the generic Cocoon request path
+//!   forwards it through `WindowDialogs::ShowInputBox`).
 use tonic::{Response, Status};
 use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
 use Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Service, Request<GenericNotificationMsg>) -> Result<Response<Empty>,
-//!   Status>`: routes a legacy `send_mountain_notification` method: the SCM
+//!   Status>`: routes a generic `send_mountain_notification` method: the SCM
 //!   methods `register_scm_provider`, `register_scm_resource_group`,
 //!   `update_scm_group` and `unregister_scm_provider` go to the `SCM`
 //!   handlers before the generic provider branch; `register_*` and
@@ -204,7 +204,7 @@ static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 		])
 	});
 
-/// Routes one legacy generic notification to its handler and returns `Empty`.
+/// Routes one generic notification to its handler and returns `Empty`.
 ///
 /// # Errors
 ///

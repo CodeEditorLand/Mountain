@@ -5,18 +5,19 @@
 //! - `ConstructSandboxConfiguration(<ApplicationHandle>, <ApplicationState>) ->
 //!   Result<Value, Error_Common::Enum>`: builds the `ISandboxConfiguration`
 //!   payload for Sky (host paths, platform/arch mapping, versions,
-//!   machine/session ids, user env, storage paths, profiles and product
-//!   configuration).
+//!   machine/session ids, user env, storage paths, profiles, product
+//!   configuration, `appLanguage` from `GetLanguage`/`locale`, `appUriScheme` from `ProductUrlProtocol`).
 //! - `ConstructExtensionHostInitializationData(<Environment>) -> Result<Value,
 //!   Error_Common::Enum>`: builds the `IExtensionHostInitData` payload for
-//!   Cocoon (environment URLs, enabled extensions, workspace folders, telemetry
-//!   ids and version/quality/commit), including the top-level
-//!   `landConfiguration` field.
+//!   Cocoon (environment URLs, resolved `appLanguage`/`appUriScheme`, enabled
+//!   extensions, workspace folders, telemetry ids and version/quality/commit),
+//!   including `landConfiguration`; resolves language/URI scheme before return.
 //! - `ConstructConfigurationInitializationData(<Environment>) -> Value`: builds
 //!   the vanilla `IConfigurationInitData` shape (`defaults`, `policy`,
 //!   `application`, `userLocal`, `userRemote`, `workspace`, `folders`,
 //!   `configurationScopes`) from Mountain's merged configuration plus the user,
-//!   workspace and per-folder `settings.json` files.
+//!   workspace and per-folder `settings.json` files, normalizing dotted keys
+//!   into the nested tree `ConfigurationModel` expects.
 //! - `SendCocoonConfigurationChanged(<Environment>, <Keys>, <Overrides>)`:
 //!   sends the full configuration plus vanilla `IConfigurationChange` to
 //!   `cocoon-main` as `configuration.changed`; send failures are logged and
@@ -40,8 +41,10 @@
 //! - Does not filter disabled extensions itself; it asks
 //!   `ExtensionManagement::Enablement::Disabled`.
 //! - Does not recover separate extension-default layers: the merged
-//!   `GlobalConfiguration` map is sent as `defaults.contents`, with the
-//!   user/workspace/folder settings files added as their own layers.
+//!   `GlobalConfiguration` map (defaults + user + workspace and, in a
+//!   single-folder workspace, the workspace settings file, normalized) is sent
+//!   as `defaults.contents`, with the user/workspace/folder settings files
+//!   added as their own layers.
 //!
 //! Cohesive mechanism: `ConstructSandboxConfiguration` and
 //! `ConstructExtensionHostInitializationData` share the session/machine caches
@@ -323,9 +326,9 @@ pub async fn ConstructSandboxConfiguration(
 	// Pre-build other nested sections that contribute heavily to the token
 	// count of the outer json! call and could push it past the limit.
 	let NLSSection = json!({
-		"availableLanguages": { "en": "English" },
-		"language": "en",
-		"messages": {}
+		"availableLanguages": SandboxAvailableLanguages(ApplicationState.as_ref()),
+		"language": SandboxLanguage(ApplicationState.as_ref()),
+		"messages": []
 	});
 
 	// Product identity comes from the frozen product descriptor
@@ -454,9 +457,9 @@ pub async fn ConstructSandboxConfiguration(
 
 		"appName": ApplicationHandle.package_info().name.clone(),
 
-		"appUriScheme": "mountain",
+		"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::ResolveUriScheme(),
 
-		"appLanguage": "en",
+		"appLanguage": SandboxLanguage(ApplicationState.as_ref()),
 
 		"appHost": "desktop",
 
@@ -612,10 +615,12 @@ fn OverrideIdentifiers(Key:&str) -> Option<Vec<String>> {
 }
 
 /// Builds one vanilla `ConfigurationModel` (`{ contents, keys, overrides }`)
-/// from a settings map. `contents` is the nested tree `ConfigurationModel`
-/// reads (`editor.fontSize` becomes `editor: { fontSize }`), `keys` lists the
-/// flattened dotted leaf paths, and `[<language>]` blocks also produce an
-/// `overrides` entry with `identifiers`, `keys` and `contents`.
+/// from a settings map. The raw map is normalized first (dotted top-level keys
+/// and dotted keys inside `[<language>]` blocks split into nested objects), so
+/// mixed flat and nested input yields one `contents` tree (`editor.fontSize`
+/// becomes `editor: { fontSize }`), `keys` lists the flattened dotted leaf
+/// paths, and `[<language>]` blocks also produce an `overrides` entry with
+/// `identifiers`, `keys` and `contents`.
 fn ConfigurationModelOf(Raw:&Value) -> Value {
 	let mut Contents = serde_json::Map::new();
 
@@ -623,8 +628,18 @@ fn ConfigurationModelOf(Raw:&Value) -> Value {
 
 	let mut Overrides:Vec<Value> = Vec::new();
 
-	if let Some(Object) = Raw.as_object() {
-		for (Key, Entry) in Object {
+	let Normalized = match Raw.as_object() {
+		Some(Object) => {
+			crate::Environment::ConfigurationProvider::Loading::NormalizeSettingsTree(
+				Object,
+			)
+		},
+
+		None => serde_json::Map::new(),
+	};
+
+	{
+		for (Key, Entry) in &Normalized {
 			match OverrideIdentifiers(Key) {
 				Some(Identifiers) => {
 					if let Some(Inner) = Entry.as_object() {
@@ -722,9 +737,10 @@ fn BuildConfigurationInitData(
 /// Builds the vanilla `IConfigurationInitData` payload for the hosted
 /// extension host from Mountain's merged configuration and settings files.
 ///
-/// The merged `GlobalConfiguration` map (defaults + user + workspace) is sent
-/// as `defaults.contents`; the user settings file, workspace settings file
-/// and each open folder's `.vscode/settings.json` are sent as their own
+/// The merged `GlobalConfiguration` map (defaults + user + workspace and, in a
+/// single-folder workspace, the workspace settings file, normalized) is sent
+/// as `defaults.contents`; the user settings file, workspace settings file and
+/// each open folder's `.vscode/settings.json` are sent as their own
 /// `userLocal`, `workspace` and `folders` layers so `inspect` and
 /// resource-scoped reads see the real scope of a value.
 pub(crate) fn ConstructConfigurationInitializationData(
@@ -1071,13 +1087,13 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"appHost": "desktop",
 
-			"appLanguage": "en",
+			"appLanguage": ExtensionHostLanguage(Environment).await,
 
 			"appName": crate::TauriConfig::ProductName,
 
 			"appRoot": DirectoryURL(&AppRoot)?,
 
-			"appUriScheme": "mountain",
+			"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::ResolveUriScheme(),
 
 			"extensionDevelopmentLocationURI": [],
 
@@ -1143,6 +1159,64 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		"workspace": WorkSpaceDTO,
 	}))
+}
+
+/// Resolves the sandbox configuration `appLanguage` from the merged global
+/// configuration's `locale` setting (single-folder workspace settings and the
+/// memory layer included; multi-root workspaceFolder layers are not applied
+/// because this builder has no async environment), then the host environment,
+/// defaulting to `en`.
+fn SandboxLanguage(State:&ApplicationState) -> String {
+	let Configured = State
+		.Configuration
+		.with_memory(|Memory| {
+			Memory
+				.get("locale")
+				.and_then(Value::as_str)
+				.map(str::to_string)
+		})
+		.or_else(|| {
+			State.Configuration.with_global(|Global| {
+				Global
+					.get("locale")
+					.and_then(Value::as_str)
+					.map(str::to_string)
+			})
+		});
+
+	crate::Environment::MountainEnvironment::EnvironmentProvider::ResolveLanguage(
+		Configured.as_deref(),
+	)
+}
+
+/// Builds the `nls.availableLanguages` label map: English plus the resolved
+/// language when it is not English.
+fn SandboxAvailableLanguages(State:&ApplicationState) -> Value {
+	let Language = SandboxLanguage(State);
+
+	let mut Languages = serde_json::Map::new();
+
+	Languages.insert("en".to_string(), json!("English"));
+
+	if Language != "en" {
+		Languages.insert(
+			Language.clone(),
+			json!(crate::Environment::LocalizationProvider::LocaleLabel(&Language)),
+		);
+	}
+
+	Value::Object(Languages)
+}
+
+/// Resolves the extension-host `appLanguage` through
+/// `Environment::Values::Trait::GetLanguage` so Cocoon and the workbench see
+/// the same normalized language.
+async fn ExtensionHostLanguage(Environment:&MountainEnvironment) -> String {
+	<MountainEnvironment as Common::Environment::Values::Trait>::GetLanguage(
+		Environment,
+	)
+	.await
+	.unwrap_or_else(|_| "en".to_string())
 }
 
 #[cfg(test)]

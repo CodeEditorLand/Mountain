@@ -2,14 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `State`: holds merged global and workspace configuration JSON and global
-//!   and workspace memento maps behind `Arc`.
+//! - `State`: holds merged global and workspace configuration JSON, the
+//!   in-memory `Memory` target layer, and global and workspace memento maps
+//!   behind `Arc`.
 //! - `SetGlobalValue(<path>, <value>) -> ()`: writes a dot-separated path via
-//!   `MergedConfigurationStateDTO::SetValue`, creating nested objects.
+//!   `MergedConfigurationStateDTO::SetValue`, creating nested objects and
+//!   storing the value under the final segment of its parent.
 //! - `MUST` mutate the locked configuration tree in place: the tree is moved
 //!   into the DTO and put back, never cloned (mechanism: `std::mem::take`).
-//! - Refuses a path deeper than 50 dots in `SetGlobalValue`: logs a warning and
-//!   leaves the configuration unchanged (mechanism: `match` on `Result`).
+//! - Refuses an empty path or a path deeper than 50 dots in `SetGlobalValue`:
+//!   logs a warning and leaves the configuration unchanged (mechanism: `match`
+//!   on `Result`).
+//! - `with_memory<R>(<closure>) -> R` / `GetMemoryConfiguration` /
+//!   `SetMemoryConfiguration`: expose the locked in-memory configuration layer
+//!   written by `ConfigurationTarget.Memory`; `Loading::Fn` merges it on top
+//!   of the disk layers so a memory override survives every later disk write
+//!   or re-merge.
 //! - `MUST` expose global and workspace configuration, memento get/set/clear
 //!   and whole-map replace helpers.
 //! - `with_global<R>(<closure>) -> R` / `with_workspace<R>(<closure>) -> R`:
@@ -21,8 +29,8 @@
 //! ## Limits
 //!
 //! - `GetGlobalValue` looks up a literal top-level key, not a dot path.
-//! - `SetGlobalValue` does not reject an empty path; `SetValue` treats `""` as
-//!   one empty key and replaces the root value.
+//! - `MemoryConfiguration` is process-local and is not persisted; it is
+//!   cleared only when the process exits.
 //!
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
 //! `State` memento methods in this file.
@@ -46,6 +54,10 @@ pub struct State {
 	/// Merged workspace configuration from all sources.
 	pub WorkspaceConfiguration:Arc<Mutex<serde_json::Value>>,
 
+	/// In-memory configuration overrides written with the `Memory` target.
+	/// Merged on top of the disk layers on every re-merge and read.
+	pub MemoryConfiguration:Arc<Mutex<serde_json::Value>>,
+
 	/// Global memento storage for crash recovery.
 	pub MementoGlobalStorage:Arc<BBTreeMap<String, serde_json::Value>>,
 
@@ -68,6 +80,10 @@ impl Default for State {
 			MementoGlobalStorage:Arc::new(BBTreeMap::new()),
 
 			MementoWorkSpaceStorage:Arc::new(BBTreeMap::new()),
+
+			MemoryConfiguration:Arc::new(Mutex::new(
+				serde_json::Value::Object(serde_json::Map::new()),
+			)),
 
 			WorkspaceConfiguration:Arc::new(Mutex::new(
 				serde_json::Value::Object(serde_json::Map::new()),
@@ -95,6 +111,17 @@ impl State {
 		Access:impl FnOnce(&serde_json::Value) -> R,
 	) -> R {
 		let Guard = self.WorkspaceConfiguration.lock();
+
+		Access(&Guard)
+	}
+
+	/// Runs `Access` with the locked in-memory configuration layer (no clone).
+	pub fn with_memory<R>(
+		&self,
+
+		Access:impl FnOnce(&serde_json::Value) -> R,
+	) -> R {
+		let Guard = self.MemoryConfiguration.lock();
 
 		Access(&Guard)
 	}
@@ -131,6 +158,25 @@ impl State {
 		dev_log!(
 			"config",
 			"[ConfigurationState] Workspace configuration updated"
+		);
+	}
+
+	/// Gets the in-memory configuration layer.
+	pub fn GetMemoryConfiguration(&self) -> serde_json::Value {
+		self.with_memory(|Value| Value.clone())
+	}
+
+	/// Sets the in-memory configuration layer.
+	pub fn SetMemoryConfiguration(&self, config:serde_json::Value) {
+		{
+			let mut guard = self.MemoryConfiguration.lock();
+
+			*guard = config;
+		}
+
+		dev_log!(
+			"config",
+			"[ConfigurationState] In-memory configuration updated"
 		);
 	}
 

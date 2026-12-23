@@ -16,6 +16,14 @@
 //!   removed delta.
 //! - `GetWindowState() -> WindowStateDTO` / `SetWindowState(<State>)`: read and
 //!   write the window presentation state.
+//! - `SetWindowFocused(<Focused>) -> WindowFocusTransition`: records one
+//!   Tauri `WindowEvent::Focused` for the main window: writes `IsFocused` and
+//!   derives `IsActive` from it, returning the updated `WindowStateDTO` plus
+//!   whether focus and active changed (`FocusedChanged`/`ActiveChanged`).
+//!   State machine: `Focused -> Active/Inactive -> Notified`; this module
+//!   performs the state step and the caller
+//!   (`Binary/Main/AppLifecycle/Close.rs`) sends the ext-host notifications
+//!   when the flags changed.
 //! - `MUST` compare folders by `URI` when computing the delta, so re-indexing
 //!   does not emit spurious add/remove pairs.
 //! - `MUST` keep the folder list, configuration path, window state and active
@@ -32,6 +40,11 @@
 //!   with other memory.
 //! - Getters clone the value out of the lock (`GetWorkSpaceFolders`,
 //!   `GetWindowState`, `GetConfigurationPath`, `GetActiveDocumentURI`).
+//! - Only the main window is tracked; Tauri's `Focused` is the only focus
+//!   signal wired here (no separate occlusion/minimize event), so `IsActive`
+//!   mirrors `IsFocused` and auxiliary windows are not tracked.
+//! - `SetWindowFocused` leaves `IsFullScreen` and `ZoomLevel` untouched;
+//!   fullscreen and zoom are not derived from focus events.
 
 use std::sync::{
 	Arc,
@@ -64,6 +77,19 @@ struct Workspace {
 	ActiveDocumentURI:Option<String>,
 }
 
+/// Outcome of one main-window focus event.
+#[derive(Clone, Debug)]
+pub struct WindowFocusTransition {
+	/// Updated main-window state.
+	pub State:WindowStateDTO,
+
+	/// Whether `IsFocused` changed from the previous value.
+	pub FocusedChanged:bool,
+
+	/// Whether `IsActive` changed from the previous value.
+	pub ActiveChanged:bool,
+}
+
 /// Workspace state containing all workspace-related fields.
 #[derive(Clone)]
 pub struct State {
@@ -76,7 +102,8 @@ pub struct State {
 
 impl Default for State {
 	/// Creates empty workspace state: no folders, no configuration path,
-	/// untrusted, default window state and no active document.
+	/// untrusted, default window state (focused/active until the live window
+	/// is read) and no active document.
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
@@ -224,5 +251,38 @@ impl State {
 		self.Inner.lock().WindowState = state;
 
 		dev_log!("workspaces", "[WorkspaceState] Window state updated");
+	}
+
+	/// Applies one main-window focus event.
+	///
+	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
+	/// active state), returning the updated state and whether each flag
+	/// changed so the caller can notify the extension host only on a real
+	/// transition.
+	pub fn SetWindowFocused(&self, Focused:bool) -> WindowFocusTransition {
+		let mut guard = self.Inner.lock();
+
+		let Previous = guard.WindowState.clone();
+
+		guard.WindowState.IsFocused = Focused;
+
+		guard.WindowState.IsActive = Focused;
+
+		let State = guard.WindowState.clone();
+
+		dev_log!(
+			"workspaces",
+			"[WorkspaceState] Window focus set to: focused={} active={}",
+			State.IsFocused,
+			State.IsActive
+		);
+
+		WindowFocusTransition {
+			ActiveChanged: Previous.IsActive != State.IsActive,
+
+			FocusedChanged: Previous.IsFocused != State.IsFocused,
+
+			State,
+		}
 	}
 }

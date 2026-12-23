@@ -3,25 +3,33 @@
 //! ## Contract
 //!
 //! - `PushUserData(<UserData>) -> Result<(), Error_Common::Enum>`: requires a
-//!   JSON object, writes `{ data, updatedAt }` to
+//!   JSON object whose serialised envelope is at most
+//!   `MaxSnapshotBytes`, writes `{ data, updatedAt }` to
 //!   `<FiddeeRoot>/sync/userdata.json`, and stages through `userdata.json.tmp`
 //!   before renaming over the target.
-//! - `PullUserData() -> Result<Value, Error_Common::Enum>`: reads the envelope
-//!   and returns its `data` field; returns `Ok(Value::Null)` when the file does
-//!   not exist.
+//! - `PullUserData() -> Result<Value, Error_Common::Enum>`: reads the envelope,
+//!   validates that it is an object with an object `data` field and a numeric
+//!   `updatedAt` timestamp, and returns `data`; returns `Ok(Value::Null)` when
+//!   the file does not exist.
 //! - `MUST` write the snapshot atomically via a staging file and rename
 //!   (mechanism: `tokio::fs::rename`).
-//! - Refuses a non-object payload, an unreadable sync file, invalid JSON or a
-//!   missing `data` field with `Error_Common::Enum::IPCError` naming the path
-//!   (mechanism: `Result`).
+//! - Refuses a non-object payload, an unreadable sync file, invalid
+//!   JSON, an envelope that is not an object, a non-object `data` field or a
+//!   missing/non-numeric `updatedAt` with `Error_Common::Enum::IPCError`
+//!   naming the path (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Local machine only; no remote sync.
-//! - `PushUserData` stores the payload with no size limit and no validation
-//!   beyond `is_object()`.
-//! - `PullUserData` does not inspect `updatedAt`.
-//! - A staging file left behind by a failed rename is not cleaned up.
+//! - `PushUserData` validates only that the payload is an object and that the
+//!   serialised envelope fits `MaxSnapshotBytes`; it does not validate
+//!   the meaning of individual user-data keys.
+//! - `PullUserData` validates `updatedAt` is a non-negative finite number and
+//!   logs it, but does not compare it with any local timestamp, reject stale
+//!   snapshots or resolve conflicts; the returned value is still only `data`.
+//! - A staging file left behind by a failed write or rename is removed on a
+//!   best-effort basis; if that removal also fails the error message names
+//!   the staging path so the operator can delete it.
 //!
 //! Because: Settings Sync needs a durable local snapshot so a push is not
 //! discarded and a later pull returns what was pushed.
@@ -38,6 +46,10 @@ use serde_json::{Value, json};
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
+
+/// Maximum size of a serialised sync envelope written by `PushUserData`.
+/// Larger payloads are refused rather than written to disk unbounded.
+const MaxSnapshotBytes:usize = 16 * 1024 * 1024;
 
 /// The sync directory and the one snapshot file inside it.
 fn SnapshotPath() -> PathBuf {
@@ -100,25 +112,41 @@ impl Synchronization::Trait for MountainEnvironment {
 			}
 		})?;
 
+		if Body.len() > MaxSnapshotBytes {
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"sync snapshot {} bytes exceeds the {} byte limit",
+					Body.len(),
+					MaxSnapshotBytes
+				),
+			});
+		}
+
 		let Staging = Target.with_extension("json.tmp");
 
-		tokio::fs::write(&Staging, &Body).await.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+		if let Err(Error) = tokio::fs::write(&Staging, &Body).await {
+			// A failed write can still leave a partial staging file behind.
+			let _ = tokio::fs::remove_file(&Staging).await;
+
+			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync staging file {} unwritable: {Error}",
 					Staging.display()
 				),
-			}
-		})?;
+			});
+		}
 
-		tokio::fs::rename(&Staging, &Target).await.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+		if let Err(Error) = tokio::fs::rename(&Staging, &Target).await {
+			// Do not leak the staging file when the rename fails.
+			let _ = tokio::fs::remove_file(&Staging).await;
+
+			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} not replaced: {Error}",
 					Target.display()
 				),
-			}
-		})?;
+			});
+		}
 
 		dev_log!(
 			"workingcopy",
@@ -177,20 +205,45 @@ impl Synchronization::Trait for MountainEnvironment {
 				}
 			})?;
 
-		dev_log!(
-			"workingcopy",
-			"[SyncProvider] PullUserData read {} bytes from {}",
-			Body.len(),
-			Target.display()
-		);
-
-		Ok(Envelope.get("data").cloned().ok_or_else(|| {
-			Error_Common::Enum::IPCError {
+		if !Envelope.is_object() {
+			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
-					"sync snapshot {} has no data field",
+					"sync snapshot {} envelope is not a JSON object",
 					Target.display()
 				),
-			}
-		})?)
+			});
+		}
+
+		let UpdatedAt = Envelope.get("updatedAt").and_then(Value::as_f64);
+
+		if !UpdatedAt.is_some_and(|Stamp| Stamp.is_finite() && Stamp >= 0.0) {
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"sync snapshot {} has a missing or invalid updatedAt field",
+					Target.display()
+				),
+			});
+		}
+
+		let Data = Envelope.get("data").filter(|Data| Data.is_object()).cloned();
+
+		if Data.is_none() {
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"sync snapshot {} has no object data field",
+					Target.display()
+				),
+			});
+		}
+
+		dev_log!(
+			"workingcopy",
+			"[SyncProvider] PullUserData read {} bytes from {} (updatedAt={})",
+			Body.len(),
+			Target.display(),
+			UpdatedAt.unwrap_or(0.0)
+		);
+
+		Ok(Data.unwrap_or(Value::Null))
 	}
 }

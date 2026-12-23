@@ -1,5 +1,16 @@
 //! # LibraryMountain::RPC::CocoonService::TreeView::ViewIDHandle: hashes a view ID
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
 //! - `Fn(<ViewIdentifier>) -> u32`: returns the wrapping x31 fold of the UTF-8

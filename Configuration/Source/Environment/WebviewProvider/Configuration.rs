@@ -10,7 +10,10 @@
 //!   Error_Common::Enum>`: stores `HTML` via `Webviews.SetHTML`, emits
 //!   `WebviewSetHTML` with `{handle, html}` on the window, refreshes the
 //!   process-wide `(extension, view type)` content cache and records a
-//!   `webview.setHtml` span.
+//!   `webview.setHtml` span. When the HTML has no
+//!   `Content-Security-Policy` meta tag it also sends the best-effort
+//!   `ExtHostWebviews$onMissingCsp(handle, extensionId)` notification
+//!   (matching `mainThreadWebviews.ts`'s `webview.onMissingCsp` wiring).
 //! - `MUST` emit `WebviewOptionsChanged` even when the window is missing.
 //! - Refuses unparseable options with `Error_Common::Enum::SerializationError`
 //!   (mechanism: `serde_json::from_value` `Result`), a title set failure with
@@ -25,10 +28,23 @@
 //! - `SetWebviewHTMLImpl` stores the HTML before checking the window, so a
 //!   missing window still updates the stored HTML before returning
 //!   `WebviewNotFound`.
+//! - The CSP check is a case-insensitive substring scan for
+//!   `content-security-policy` in the HTML, not an HTML parser: a comment or
+//!   attribute mentioning the token suppresses the warning, and a webview
+//!   whose CSP is injected only by the renderer is still reported as missing.
+//!   The notification is best-effort (a failed send is ignored) and is sent
+//!   for every `SetWebviewHTMLImpl` call whose HTML lacks the token, not only
+//!   the first.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
@@ -187,6 +203,20 @@ async fn SetWebviewHTMLInner(
 	// Capture the HTML on the webview state so reveal can re-serve it.
 	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone());
 
+	let HtmlBytes = html.len() as u64;
+
+	let Now = super::Runtime::NowMilliseconds();
+
+	let _ = env
+		.ApplicationState
+		.Feature
+		.Webviews
+		.UpdateRuntime(&handle, |State| {
+			State.Performance.HtmlBytes = HtmlBytes;
+
+			State.Performance.LastActivityAtMs = Now;
+		});
+
 	// Refresh the cross-panel content cache keyed by (extension, view type)
 	// so a reopened panel of the same kind paints its last content.
 	if let Some(Webview) = env.ApplicationState.Feature.Webviews.Get(&handle) {
@@ -195,6 +225,22 @@ async fn SetWebviewHTMLInner(
 			&Webview.ViewType,
 			&html,
 		);
+	}
+
+	if !HasContentSecurityPolicy(&html) {
+		if let Some(Webview) = env.ApplicationState.Feature.Webviews.Get(&handle) {
+			let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
+
+			let _ = IPCProvider
+				.SendNotificationToSideCar(
+					"cocoon-main".to_string(),
+
+					"ExtHostWebviews$onMissingCsp".to_string(),
+
+					json!([handle.clone(), Webview.ExtensionIdentifier]),
+				)
+				.await;
+		}
 	}
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
@@ -218,4 +264,9 @@ async fn SetWebviewHTMLInner(
 
 		None => Err(Error_Common::Enum::WebviewNotFound { Handle:handle }),
 	}
+}
+
+/// Returns whether `HTML` mentions a Content-Security-Policy token.
+fn HasContentSecurityPolicy(HTML:&str) -> bool {
+	HTML.to_ascii_lowercase().contains("content-security-policy")
 }

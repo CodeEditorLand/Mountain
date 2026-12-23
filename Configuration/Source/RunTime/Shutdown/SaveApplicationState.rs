@@ -4,7 +4,9 @@
 //!
 //! - `SaveApplicationState() -> Result<(), Error_Common::Enum>`: reads the
 //!   global memento and its path, then persists them through
-//!   `MementoSaver::Fn`.
+//!   `MementoSaver::Fn`; flushes both storage debouncers through
+//!   `Environment::StorageProvider::FlushAllPendingWrites` first so a
+//!   workspace debounce window is not lost on exit.
 //! - `MUST` write a sibling `json.tmp` file and rename it over the target so a
 //!   crash mid-write leaves the previous memento intact (mechanism:
 //!   `MementoSaver::Fn`).
@@ -40,6 +42,8 @@ impl ApplicationRunTime {
 			"lifecycle",
 			"[ApplicationRunTime] Saving application state..."
 		);
+
+		crate::Environment::StorageProvider::FlushAllPendingWrites().await;
 
 		let GlobalMemento =
 			self.Environment.ApplicationState.Configuration.GetGlobalMemento();

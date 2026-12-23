@@ -4,12 +4,14 @@
 //!
 //! - `Fn(<Params>, <Environment>)`: emits `sky://webview/message` to `main`
 //!   with `{ method, panelId, params }` and the canonical
-//!   `sky://webview/post-message` with `{ handle, message }` so Sky's webview
-//!   bridge posts into the iframe.
+//!   `sky://webview/post-message` with `{ handle, message, buffers }` so Sky's
+//!   webview bridge revives the base64 buffers and posts into the iframe.
 //! - `MUST` default missing `panelId` or `method` to `""` and missing `params`
 //!   to `null` (mechanism: `Or`/`Null`).
 //! - `MUST` read the handle from `panelId` or `handle` and the message from
 //!   `params` or `message` so both producer shapes reach the iframe.
+//! - `MUST` forward the `buffers`/`transfer`/`arrayBuffers` list (top-level or
+//!   inside `params`) as `buffers`, defaulting to `[]` when absent.
 //!
 //! ## Limits
 //!
@@ -38,18 +40,50 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Message = match Params.get("message") {
 		Some(Value) => Value.clone(),
 
-		None => ParamsValue.clone(),
+		None => {
+			// Legacy `params: { message, buffers | transfer | arrayBuffers }`
+			// wrapper: forward the inner message so Sky does not post the
+			// wrapper object into the iframe.
+			let Wrapped = ParamsValue.get("message").is_some()
+				&& (ParamsValue.get("buffers").is_some()
+					|| ParamsValue.get("transfer").is_some()
+					|| ParamsValue.get("arrayBuffers").is_some());
+
+			match Wrapped {
+				true => ParamsValue
+					.get("message")
+					.cloned()
+					.unwrap_or(Value::Null),
+
+				false => ParamsValue.clone(),
+			}
+		},
 	};
+
+	let Buffers = Params
+		.get("buffers")
+		.or_else(|| Params.get("transfer"))
+		.or_else(|| Params.get("arrayBuffers"))
+		.or_else(|| ParamsValue.get("buffers"))
+		.or_else(|| ParamsValue.get("transfer"))
+		.or_else(|| ParamsValue.get("arrayBuffers"))
+		.cloned()
+		.unwrap_or_else(|| Value::Array(Vec::new()));
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/message",
-		json!({ "method": Method, "panelId": PanelID, "params": ParamsValue }),
+		json!({
+			"method": Method,
+			"panelId": PanelID,
+			"params": ParamsValue,
+			"buffers": Buffers.clone(),
+		}),
 	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/post-message",
-		json!({ "handle": Handle, "message": Message }),
+		json!({ "handle": Handle, "message": Message, "buffers": Buffers }),
 	);
 }

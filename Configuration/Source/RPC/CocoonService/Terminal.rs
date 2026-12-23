@@ -6,39 +6,46 @@
 //!   `AcceptTerminalClosed`, `AcceptTerminalOpened`,
 //!   `AcceptTerminalProcessData`, `AcceptTerminalProcessID`, `CloseTerminal`,
 //!   `OpenTerminal`, `ResizeTerminal` and `TerminalInput`.
-//! - `MUST` expose each handler only through its child module (mechanism: `pub
-//!   mod` declarations).
+//! - Only `ResizeTerminal` has a live caller: the `terminal.resize`
+//!   notification reaches it through `GenericNotification::TerminalResize`.
+//!   The other seven modules are legacy typed handlers with no RPC in
+//!   `Vine.proto` and no live caller.
+//! - `MUST` expose each handler only through its child module (mechanism:
+//!   `pub mod` declarations).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the children own terminal
-//!   lifecycle, I/O, notifications and resize.
+//! - Nothing at this level: declaration file; `ResizeTerminal` owns the live
+//!   resize handler, and the other children are retained legacy reference
+//!   only.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-/// AcceptTerminalClosed handler: forwards a terminal-closed notification to
-/// Sky.
+/// Legacy (unreachable) AcceptTerminalClosed handler: forwards a terminal-closed
+/// notification to Sky.
 pub mod AcceptTerminalClosed;
 
-/// AcceptTerminalOpened handler: forwards a terminal-opened notification to
-/// Sky.
+/// Legacy (unreachable) AcceptTerminalOpened handler: forwards a terminal-opened
+/// notification to Sky.
 pub mod AcceptTerminalOpened;
 
-/// AcceptTerminalProcessData handler: forwards process output from a terminal.
+/// Legacy (unreachable) AcceptTerminalProcessData handler: forwards process
+/// output from a terminal.
 pub mod AcceptTerminalProcessData;
 
-/// AcceptTerminalProcessID handler: forwards the terminal's resolved PID to
-/// Sky.
+/// Legacy (unreachable) AcceptTerminalProcessID handler: forwards the
+/// terminal's resolved PID to Sky.
 pub mod AcceptTerminalProcessID;
 
-/// CloseTerminal handler: closes an open terminal.
+/// Legacy (unreachable) CloseTerminal handler: closes an open terminal.
 pub mod CloseTerminal;
 
-/// OpenTerminal handler: opens a new terminal emulator.
+/// Legacy (unreachable) OpenTerminal handler: opens a new terminal emulator.
 pub mod OpenTerminal;
 
 /// ResizeTerminal handler: resizes an open terminal.
 pub mod ResizeTerminal;
 
-/// TerminalInput handler: sends input data to an open terminal.
+/// Legacy (unreachable) TerminalInput handler: sends input data to an open
+/// terminal.
 pub mod TerminalInput;

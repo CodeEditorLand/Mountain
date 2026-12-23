@@ -5,21 +5,37 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   accepts the MainThread `$showMessage` shape `[severity, message, options,
 //!   commands]` and the object shape `{severity, message, options, commands}`,
-//!   calls `Environment.ShowMessage` with the decoded severity, message and
-//!   optional action list, and returns the selected command handle (positional
-//!   shape) or `{ "selectedItem": <Selected> }` (object shape), or `null`.
+//!   calls `Environment.ShowMessage` with the decoded severity, message,
+//!   optional action list and the ext-host `MainThreadMessageOptions` fields
+//!   (`detail`, `modal`, `title`, `source`, `useCustom`, `notificationId`),
+//!   and returns the selected command's numeric handle for both shapes, or
+//!   `null` when dismissed, unmatched or message-only. Commands reach the
+//!   provider as `{ "actions": [{ "title": ... }, ...] }` in the order the
+//!   ext host offered them.
 //! - `MUST` map numeric severity `2` to `Warning` and `3` to `Error`; every
 //!   other value is `Info` (mechanism: `match`).
 //! - `MUST` map string severities `"warning"`/`"warn"` to `Warning` and
 //!   `"error"` to `Error`.
+//! - `MUST` resolve a selected title to a number, not a title string: the ext
+//!   host's `$showMessage` reply is `number | undefined` and indexes the
+//!   original `commands`/`items` array with it (mechanism: `ActionHandle`).
+//! - `MUST` forward `detail` and `modal` so Sky can show a modal prompt with
+//!   the detail text (mechanism: `MessageOptions` + `ShowMessage::ActionTitles`).
+//! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
+//!   `Selected`/`Cancelled`; a dismissed/cancelled message skips `Selected`
+//!   and answers `null`.
 //! - Refuses a failed dialog: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Does not validate the command handles or the options object.
+//! - Does not validate the command handles or the options object: a `handle`
+//!   that is not an unsigned integer falls back to the command's position.
 //! - A selected title that matches no command title resolves to `null`.
+//! - Duplicate command titles resolve to the first matching command.
 //! - Severity `0` (`Ignore`) is treated as `Info`.
+//! - Options fields other than `detail`, `modal`, `title`, `source`,
+//!   `useCustom` and `notificationId` are not forwarded.
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -63,8 +79,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Positional = Params.is_array();
-
 	let Severity = Severity_Of(&Params);
 
 	let Message = super::super::Parameters::Text(&Params, "message", 1);
@@ -85,36 +99,22 @@ pub async fn Fn(
 		_ => Vec::new(),
 	};
 
-	let Options = match Commands.is_empty() {
-		true => None,
+	let OptionsSource:Option<&Value> = match &Params {
+		Value::Array(Items) => Items.get(2).filter(|Each| Each.is_object()),
 
-		false => Some(json!({ "actions": Commands.clone() })),
+		Value::Object(Map) => Map.get("options").filter(|Each| Each.is_object()),
+
+		_ => None,
 	};
+
+	let Options = super::ShowMessage::MessageOptions(&Commands, OptionsSource);
 
 	match Environment.ShowMessage(Severity, Message, Options).await {
 		Ok(Some(Selected)) => {
-			match Positional {
-				true => {
-					let Handle = Commands
-						.iter()
-						.find(|Each| {
-							Each.get("title").and_then(Value::as_str)
-								== Some(Selected.as_str())
-						})
-						.and_then(|Each| Each.get("handle"))
-						.cloned()
-						.unwrap_or(Value::Null);
+			let Handle = super::ShowMessage::ActionHandle(&Commands, &Selected)
+				.map_or(Value::Null, |Handle| json!(Handle));
 
-					super::super::FileSystem::Ok::Fn(RequestID, &Handle)
-				},
-
-				false => {
-					super::super::FileSystem::Ok::Fn(
-						RequestID,
-						&json!({ "selectedItem": Selected }),
-					)
-				},
-			}
+			super::super::FileSystem::Ok::Fn(RequestID, &Handle)
 		},
 
 		Ok(None) => super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),

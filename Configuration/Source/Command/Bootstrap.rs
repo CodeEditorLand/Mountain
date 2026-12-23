@@ -6,8 +6,10 @@
 //!   Result<(), Error_Common::Enum>`: registers the local
 //!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
 //!   `_workbench.pickWorkspaceFolder` picker, the routes from
-//!   `Registry::Routes()` (`Knowledge.redb`) and the explorer tree-view
-//!   provider under `workbench.view.explorer`.
+//!   `Registry::Routes()` (`Knowledge.redb`). The former native explorer
+//!   tree-view provider registration (`workbench.view.explorer`) was removed
+//!   as unreachable dead scaffolding: the workbench owns its Explorer view and
+//!   no Sky/IPC route ever pulls a tree view with that id.
 //! - `MUST` register the workbench-internal `_workbench.*` commands (other than
 //!   the native `_workbench.pickWorkspaceFolder`) as relay routes only where
 //!   `Capability/CommandRelay` is composed and `Relay` is `Some` (mechanism:
@@ -24,8 +26,8 @@
 //! - `ValidateCommandParameters` runs at execution time in
 //!   `Environment::CommandProvider::ExecuteCommand`; the registration step
 //!   validates nothing beyond the handler table.
-//! - Tree-view registration ignores the `insert` result; a duplicate view id
-//!   overwrites silently.
+//! - Native command registration only seeds the command registry; execution and
+//!   validation live in `Environment::CommandProvider`.
 
 // ## VSCode Reference:
 // - vs/workbench/services/actions/common/menuService.ts
@@ -52,12 +54,8 @@ use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
 use crate::{
-	ApplicationState::{
-		DTO::TreeViewStateDTO::TreeViewStateDTO,
-		State::ApplicationState::ApplicationState,
-	},
+	ApplicationState::State::ApplicationState::ApplicationState,
 	Environment::CommandProvider::CommandHandler,
-	FileSystem::Struct as FileExplorerViewProvider,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -373,19 +371,53 @@ fn CommandReloadWindow(
 	})
 }
 
-/// `vscode.open(uri, columnOrOptions?)` - the built-in command every
+/// External schemes `vscode.open` sends to the OS opener instead of the editor.
+/// Keep in sync with `IsExternalOpenScheme` in
+/// `Track/Effect/CreateEffectForRequest/WindowUI.rs` and
+/// `EditorOpenExternalSchemes` in Sky's `Bridge/InstallEditorAndOutput.ts`.
+fn IsExternalVSCodeOpenScheme(Scheme:&str) -> bool {
+	matches!(
+		Scheme,
+		"http"
+			| "https" | "mailto" | "ftp" | "ftps" | "tel" | "callto" | "sms"
+			| "ssh" | "slack" | "teams" | "zoommtg" | "x-github-client"
+			| "github-windows" | "vsls"
+	)
+}
+
+/// Lowercase scheme of a URI string (text before the first `:`).
+fn VSCodeOpenScheme(URI:&str) -> String {
+	URI.splitn(2, ':').next().unwrap_or("").trim().to_lowercase()
+}
+
+/// Maps the ext-host 0-based `position` (`EditorGroupColumn`) to Mountain's
+/// 1-based view column (`-2` = `Beside`, `-1` = active group).
+fn VSCodeOpenViewColumnFromPosition(Position:i64) -> Option<i64> {
+	if Position >= 0 {
+		Some(Position + 1)
+	} else if Position == -2 {
+		Some(-2)
+	} else {
+		None
+	}
+}
+
+/// `vscode.open(uri, columnOrOptions?, label?)` - the built-in command every
 /// extension uses to jump to a file or open an external URL.
 ///
-/// A `file:` or absolute-path URI is emitted as
-/// `sky://window/showTextDocument` so Sky opens the editor; anything else is
-/// opened by the platform opener (`open`, `cmd.exe /c start`, `xdg-open`),
-/// mirroring `NativeHost.OpenExternal`.
+/// `columnOrOptions` may be a VS Code `ViewColumn` number or an options object
+/// (`{ viewColumn, preserveFocus, preview, selection, position }`). External
+/// schemes (`http`, `https`, `mailto`, ...) go to
+/// `NativeHost::OpenExternal`; `file`, `untitled` and other schemes emit
+/// `sky://window/showTextDocument` with the requested view column, focus,
+/// selection and pin state so Sky opens the editor. State machine:
+/// `OpenRequested` -> `Routed(External|Editor)` -> `Opened`.
 fn CommandVSCodeOpen(
 	ApplicationHandle:AppHandle<Wry>,
 
 	_Window:WebviewWindow<Wry>,
 
-	_RunTime:Arc<ApplicationRunTime>,
+	RunTime:Arc<ApplicationRunTime>,
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
@@ -396,6 +428,60 @@ fn CommandVSCodeOpen(
 			M!(Argument |> Key(0) |> Clone |> Null)
 		} else {
 			Argument.clone()
+		};
+
+		let ColumnRaw = if Argument.is_array() {
+			Argument.get(1).cloned().unwrap_or(Value::Null)
+		} else {
+			Value::Null
+		};
+
+		// `columnOrOptions` is either a VS Code `ViewColumn` number or an
+		// options object (`{ viewColumn, preserveFocus, preview, selection,
+		// position }`; `position` is the ext-host 0-based group column).
+		let (ViewColumn, PreserveFocus, Selection, Pinned): (
+			Option<i64>,
+			bool,
+			Option<Value>,
+			Option<bool>,
+		) = match &ColumnRaw {
+			Value::Number(Number) => (Number.as_i64(), false, None, None),
+
+			Value::Object(Object) => {
+				let ViewColumn = Object
+					.get("viewColumn")
+					.and_then(Value::as_i64)
+					.or_else(|| {
+						Object
+							.get("position")
+							.and_then(Value::as_i64)
+							.and_then(VSCodeOpenViewColumnFromPosition)
+					});
+
+				let PreserveFocus = Object
+					.get("preserveFocus")
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				let Selection = Object
+					.get("selection")
+					.cloned()
+					.filter(|Each| !Each.is_null());
+
+				let Pinned = Object
+					.get("pinned")
+					.and_then(Value::as_bool)
+					.or_else(|| {
+						Object
+							.get("preview")
+							.and_then(Value::as_bool)
+							.map(|Preview| !Preview)
+					});
+
+				(ViewColumn, PreserveFocus, Selection, Pinned)
+			},
+
+			_ => (None, false, None, None),
 		};
 
 		// Resolve the URI to a real wire string. Cocoon may forward a raw
@@ -481,11 +567,53 @@ fn CommandVSCodeOpen(
 			return Err("vscode.open requires a URI".to_string());
 		}
 
-		if URIString.starts_with("file:") || URIString.starts_with('/') {
-			match ApplicationHandle.emit(
-				"sky://window/showTextDocument",
-				json!({ "uri": URIString }),
-			) {
+		let Scheme = VSCodeOpenScheme(&URIString);
+
+		if IsExternalVSCodeOpenScheme(&Scheme) {
+			// Routed(External): mirrors `NativeHost.OpenExternal` (registered
+			// openers first, platform opener fallback).
+			match crate::IPC::WindServiceHandlers::NativeHost::OpenExternal::Fn(
+				RunTime.clone(),
+
+				vec![Value::String(URIString)],
+			)
+			.await
+			{
+				Ok(Value::Bool(Opened)) => Ok(json!(Opened)),
+
+				Ok(_) => Ok(json!(true)),
+
+				Err(Error) => {
+					dev_log!(
+						"commands",
+
+						"warn: [vscode.open] external open failed: {}",
+
+						Error
+					);
+
+					Ok(json!(false))
+				},
+			}
+		} else {
+			// Routed(Editor): file, untitled and custom schemes open in the
+			// workbench with the requested view column, focus, selection and
+			// pin state.
+			let mut Payload = json!({
+				"preserveFocus": PreserveFocus,
+				"uri": URIString,
+				"viewColumn": ViewColumn,
+			});
+
+			if let Some(Selection) = Selection {
+				Payload["selection"] = Selection;
+			}
+
+			if let Some(Pinned) = Pinned {
+				Payload["pinned"] = Pinned;
+			}
+
+			match ApplicationHandle.emit("sky://window/showTextDocument", Payload) {
 				Err(Error) => {
 					dev_log!(
 						"commands",
@@ -496,38 +624,6 @@ fn CommandVSCodeOpen(
 				},
 
 				Ok(_) => {},
-			}
-
-			Ok(json!(true))
-		} else {
-			// Fall through to platform open. Mirrors `NativeHost.OpenExternal`.
-
-			match {
-				let Eliminated:Option<(&str, Vec<String>)> =
-					if cfg!(target_os = "macos") {
-						Some(("open", vec![URIString.clone()]))
-					} else if cfg!(target_os = "windows") {
-						Some((
-							"cmd.exe",
-							vec![
-								"/c".into(),
-								"start".into(),
-								String::new(),
-								URIString.clone(),
-							],
-						))
-					} else {
-						Some(("xdg-open", vec![URIString.clone()]))
-					};
-
-				Eliminated
-			} {
-				Some((Bin, Args)) => {
-					let _ =
-						tokio::process::Command::new(Bin).args(&Args).spawn();
-				},
-
-				_ => {},
 			}
 
 			Ok(json!(true))
@@ -1085,62 +1181,6 @@ pub fn RegisterNativeCommands(
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
-	);
-
-	// --- Tree View Provider Registration ---
-	dev_log!(
-		"commands",
-		"[Bootstrap] Registering native tree view providers..."
-	);
-
-	let ExplorerViewID = "workbench.view.explorer".to_string();
-
-	let _ = ApplicationState.Feature.TreeViews.ActiveTreeViews.insert(
-		ExplorerViewID.clone(),
-		TreeViewStateDTO {
-			Badge:None,
-
-			CanSelectMany:true,
-
-			// This is a native provider
-			Description:None,
-
-			HasHandleDrag:false,
-
-			HasHandleDrop:false,
-
-			IsVisible:false,
-
-			Message:None,
-
-			Provider:Some(Arc::new(FileExplorerViewProvider::New(
-				AppHandle.clone(),
-			))),
-
-			SideCarIdentifier:None,
-
-			Title:Some("Explorer".to_string()),
-
-			ViewIdentifier:ExplorerViewID,
-		},
-	);
-
-	let mut TreeViewRegistry = 0usize;
-
-	let _ = ApplicationState
-		.Feature
-		.TreeViews
-		.ActiveTreeViews
-		.scan::<String, ()>(.., |_, _| {
-			TreeViewRegistry += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-	dev_log!(
-		"commands",
-		"[Bootstrap] {} native tree view providers registered.",
-		TreeViewRegistry
 	);
 
 	Ok(())

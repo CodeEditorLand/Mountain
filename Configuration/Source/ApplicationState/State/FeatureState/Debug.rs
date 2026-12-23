@@ -3,11 +3,18 @@
 //! ## Contract
 //!
 //! - `DebugState`: holds provider and adapter-factory registrations keyed by
-//!   debug type, active sessions keyed by session id, and breakpoints keyed by
-//!   breakpoint id.
+//!   debug type, active sessions keyed by session id, breakpoints keyed by
+//!   breakpoint id, the focused session/stack-item/console buffers and the
+//!   provided/resolved configuration caches.
 //! - `RegisterDebugConfigurationProvider` and
 //!   `RegisterDebugAdapterDescriptorFactory`: insert a registration and return
-//!   `Ok(())`.
+//!   `Ok(())`. Configuration providers are kept both as the latest
+//!   per-type entry (`DebugConfigurationProviders`) and in the ordered
+//!   `DebugConfigurationProviderLists` so a debug type can register several
+//!   providers (`GetDebugConfigurationProviders`).
+//! - `NextDapSequence`/`RegisterPendingDapRequest`/`ResolvePendingDapRequest`/
+//!   `CancelPendingDapRequest`: correlate awaited DAP responses by request
+//!   `seq`; `ResolvePendingDapRequest` returns whether a waiter existed.
 //! - `SetDebugConfigurationProviderCapabilities`: updates the
 //!   `HasProvideMethod` / `HasResolveMethod` / `HasResolve2Method` flags on an
 //!   existing provider registration so `StartDebugging` can call
@@ -17,7 +24,11 @@
 //!   `UnregisterDebugAdapterDescriptorFactoryByHandle`: remove the
 //!   registration whose numeric handle matches and return it (`None` when no
 //!   entry matches).
-//! - `RegisterDebugSession`: replaces any entry with the same `SessionID`.
+//! - `RegisterDebugSession`: replaces any entry with the same `SessionID`,
+//!   focuses the newly registered session and clears the focused stack item.
+//! - `UnregisterDebugSession`: removes the entry and, when it was the focused
+//!   session, clears or promotes the active pointer and clears a focused
+//!   stack item owned by that session.
 //! - `RegisterDebugAdapterHandle` / `GetDebugAdapterHandle` /
 //!   `UnregisterDebugAdapterHandle`: store, read and remove the numeric
 //!   ext-host debug adapter handle allocated for an inline-implementation
@@ -27,6 +38,19 @@
 //!   messages under the workbench session id).
 //! - `AddBreakpoints`/`RemoveBreakpoints`/`GetBreakpoints`: insert or replace
 //!   entries by id, remove by id, and return stored `raw` payloads.
+//! - `SetActiveDebugSession`/`GetActiveDebugSessionID`/
+//!   `ClearActiveDebugSession`: maintain the focused session id recorded by
+//!   `StartDebugging` and cleared by `StopDebugging` (the pointer may promote
+//!   another still-running session after the active one stops).
+//! - `SetActiveStackItem`/`GetActiveStackItem`: maintain the focused
+//!   `stackFrame`/`thread` DTO derived from DAP `stopped`, `stackTrace`,
+//!   `continued` and exit messages.
+//! - `AppendDebugConsole`/`GetDebugConsole`/`GetAllDebugConsoles`: maintain a
+//!   per-session console buffer (`{ sessionId, lines }`) for
+//!   `GetActiveDebugConsole` and diagnostics.
+//! - `SetProvidedConfigurations`/`GetProvidedConfigurations` and
+//!   `SetResolvedConfiguration`/`GetResolvedConfiguration`: cache the last
+//!   configurations a provider supplied/resolved per debug type.
 //!
 //! ## Limits
 //!
@@ -38,10 +62,20 @@
 //!   when no provider is registered for the type.
 //! - `AddBreakpoints` stores `Entry.raw` as given; it does not populate `raw`
 //!   from the other fields.
+//! - Active session, stack item, console buffers and configuration caches are
+//!   process-local and are not persisted across restarts.
+//! - Debug console buffers grow with every recorded line and are not evicted.
 
-use std::{collections::HashMap, sync::Arc};
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+};
 
 use bbtree::BBTreeMap;
+use parking_lot::Mutex;
 
 use crate::dev_log;
 
@@ -146,12 +180,27 @@ pub struct BreakpointEntry {
 /// Serde default for `BreakpointEntry::enabled`.
 fn DefaultTrue() -> bool { true }
 
-/// Debug state: provider registrations, sessions and breakpoints.
+/// Debug state: provider registrations, sessions, breakpoints, focused
+/// session/stack item, console buffers and configuration caches.
 #[derive(Clone)]
 pub struct DebugState {
 	/// Debug configuration providers organized by debug type.
 	pub DebugConfigurationProviders:
 		Arc<BBTreeMap<String, DebugConfigurationProviderRegistration>>,
+
+	/// Every configuration provider registered for each debug type, in
+	/// registration order (a debug type may register several providers).
+	pub DebugConfigurationProviderLists:
+		Arc<BBTreeMap<String, Vec<DebugConfigurationProviderRegistration>>>,
+
+	/// Pending awaited DAP responses keyed by request `seq`; resolved when a
+	/// DAP `response` message with that `request_seq` arrives.
+	pub PendingDapRequests:Arc<
+		Mutex<HashMap<u64, tokio::sync::oneshot::Sender<serde_json::Value>>>,
+	>,
+
+	/// Monotonic DAP request sequence counter.
+	pub NextDapSeq:Arc<AtomicU64>,
 
 	/// Debug adapter descriptor factories organized by debug type.
 	pub DebugAdapterDescriptorFactories:
@@ -159,8 +208,8 @@ pub struct DebugState {
 
 	/// Active debug sessions indexed by session-id. Populated by
 	/// `DebugProvider::StartDebugging` after the adapter is resolved
-	/// (and optionally spawned); removed by `DebugProvider::StopDebugging`
-	/// or when the adapter exits. `SendCommand` reads this map to find
+	/// (and optionally spawned); removed by `DebugProvider::StopDebugging`.
+	/// `SendCommand` reads this map to find
 	/// the writer for the targeted session.
 	pub DebugSessions:Arc<BBTreeMap<String, DebugSessionEntry>>,
 
@@ -175,6 +224,22 @@ pub struct DebugState {
 	/// `debug:getBreakpoints` can be served locally without a Cocoon
 	/// round-trip.
 	pub Breakpoints:Arc<BBTreeMap<String, BreakpointEntry>>,
+
+	/// Focused debug session id (`None` when no session is focused).
+	pub ActiveDebugSessionID:Arc<Mutex<Option<String>>>,
+
+	/// Focused stack item (`stackFrame` or `thread` DTO) or `None`.
+	pub ActiveStackItem:Arc<Mutex<Option<serde_json::Value>>>,
+
+	/// Per-session debug console buffers keyed by session id. Each value is
+	/// `{ sessionId, lines: [{ category, output }] }`.
+	pub DebugConsoles:Arc<BBTreeMap<String, serde_json::Value>>,
+
+	/// Last configurations provided per debug type.
+	pub ProvidedConfigurations:Arc<BBTreeMap<String, serde_json::Value>>,
+
+	/// Last resolved configuration per debug type.
+	pub ResolvedConfigurations:Arc<BBTreeMap<String, serde_json::Value>>,
 }
 
 impl Default for DebugState {
@@ -182,6 +247,10 @@ impl Default for DebugState {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
 		Self {
+			ActiveDebugSessionID:Arc::new(Mutex::new(None)),
+
+			ActiveStackItem:Arc::new(Mutex::new(None)),
+
 			Breakpoints:Arc::new(BBTreeMap::new()),
 
 			DebugAdapterDescriptorFactories:Arc::new(BBTreeMap::new()),
@@ -190,7 +259,19 @@ impl Default for DebugState {
 
 			DebugConfigurationProviders:Arc::new(BBTreeMap::new()),
 
+			DebugConfigurationProviderLists:Arc::new(BBTreeMap::new()),
+
+			DebugConsoles:Arc::new(BBTreeMap::new()),
+
 			DebugSessions:Arc::new(BBTreeMap::new()),
+
+			NextDapSeq:Arc::new(AtomicU64::new(1)),
+
+			PendingDapRequests:Arc::new(Mutex::new(HashMap::new())),
+
+			ProvidedConfigurations:Arc::new(BBTreeMap::new()),
+
+			ResolvedConfigurations:Arc::new(BBTreeMap::new()),
 		}
 	}
 }
@@ -206,20 +287,35 @@ impl DebugState {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
+		let Registration = DebugConfigurationProviderRegistration {
+			HasProvideMethod:false,
+
+			HasResolve2Method:false,
+
+			HasResolveMethod:false,
+
+			ProviderHandle:provider_handle,
+
+			SideCarIdentifier:sidecar_identifier,
+		};
+
 		let _ = self.DebugConfigurationProviders.insert(
-			debug_type,
-			DebugConfigurationProviderRegistration {
-				HasProvideMethod:false,
-
-				HasResolve2Method:false,
-
-				HasResolveMethod:false,
-
-				ProviderHandle:provider_handle,
-
-				SideCarIdentifier:sidecar_identifier,
-			},
+			debug_type.clone(),
+			Registration.clone(),
 		);
+
+		let mut Providers = self
+			.DebugConfigurationProviderLists
+			.read(&debug_type, |_, Providers| Providers.clone())
+			.unwrap_or_default();
+
+		Providers.retain(|Provider| Provider.ProviderHandle != provider_handle);
+
+		Providers.push(Registration);
+
+		let _ = self
+			.DebugConfigurationProviderLists
+			.insert(debug_type, Providers);
 
 		Ok(())
 	}
@@ -232,6 +328,18 @@ impl DebugState {
 	) -> Option<DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviders
 			.read(debug_type, |_, Provider| Provider.clone())
+	}
+
+	/// Gets every configuration provider registered for `debug_type`, in
+	/// registration order.
+	pub fn GetDebugConfigurationProviders(
+		&self,
+
+		debug_type:&str,
+	) -> Vec<DebugConfigurationProviderRegistration> {
+		self.DebugConfigurationProviderLists
+			.read(debug_type, |_, Providers| Providers.clone())
+			.unwrap_or_default()
 	}
 
 	/// Updates the provider capability flags recorded at registration time.
@@ -263,9 +371,44 @@ impl DebugState {
 
 		Registration.HasResolve2Method = has_resolve2;
 
+		let ProviderHandle = Registration.ProviderHandle;
+
 		let _ = self
 			.DebugConfigurationProviders
 			.insert(debug_type.to_string(), Registration);
+
+		if let Some(mut Providers) = self
+			.DebugConfigurationProviderLists
+			.read(debug_type, |_, Providers| Providers.clone())
+		{
+			let mut Updated = false;
+
+			for Provider in &mut Providers {
+				if Provider.ProviderHandle == ProviderHandle {
+					Provider.HasProvideMethod = has_provide;
+
+					Provider.HasResolveMethod = has_resolve;
+
+					Provider.HasResolve2Method = has_resolve2;
+
+					Updated = true;
+				}
+			}
+
+			if !Updated {
+				if let Some(Last) = Providers.last_mut() {
+					Last.HasProvideMethod = has_provide;
+
+					Last.HasResolveMethod = has_resolve;
+
+					Last.HasResolve2Method = has_resolve2;
+				}
+			}
+
+			let _ = self
+				.DebugConfigurationProviderLists
+				.insert(debug_type.to_string(), Providers);
+		}
 
 		Ok(())
 	}
@@ -293,9 +436,65 @@ impl DebugState {
 
 		for Key in Keys {
 			Removed = self.DebugConfigurationProviders.remove(&Key);
+
+			if let Some(mut Providers) = self
+				.DebugConfigurationProviderLists
+				.read(&Key, |_, Providers| Providers.clone())
+			{
+				Providers
+					.retain(|Provider| Provider.ProviderHandle != handle);
+
+				if Providers.is_empty() {
+					let _ = self.DebugConfigurationProviderLists.remove(&Key);
+				} else {
+					let _ = self
+						.DebugConfigurationProviderLists
+						.insert(Key.clone(), Providers);
+				}
+			}
 		}
 
 		Removed
+	}
+
+	/// Allocates the next DAP request sequence number.
+	pub fn NextDapSequence(&self) -> u64 {
+		self.NextDapSeq.fetch_add(1, Ordering::SeqCst)
+	}
+
+	/// Registers a pending DAP request for `seq` and returns its response
+	/// receiver.
+	pub fn RegisterPendingDapRequest(
+		&self,
+
+		seq:u64,
+	) -> tokio::sync::oneshot::Receiver<serde_json::Value> {
+		let (Sender, Receiver) = tokio::sync::oneshot::channel();
+
+		self.PendingDapRequests.lock().insert(seq, Sender);
+
+		Receiver
+	}
+
+	/// Resolves the pending DAP request for `seq` with `Message`; returns
+	/// whether a waiter existed.
+	pub fn ResolvePendingDapRequest(
+		&self,
+
+		seq:u64,
+
+		Message:&serde_json::Value,
+	) -> bool {
+		match self.PendingDapRequests.lock().remove(&seq) {
+			Some(Sender) => Sender.send(Message.clone()).is_ok(),
+
+			None => false,
+		}
+	}
+
+	/// Drops a pending DAP request that timed out or was abandoned.
+	pub fn CancelPendingDapRequest(&self, seq:u64) {
+		self.PendingDapRequests.lock().remove(&seq);
 	}
 
 	/// Registers a debug adapter descriptor factory.
@@ -380,7 +579,13 @@ impl DebugState {
 
 		Entry:DebugSessionEntry,
 	) -> Result<(), String> {
-		let _ = self.DebugSessions.insert(Entry.SessionID.clone(), Entry);
+		let SessionID = Entry.SessionID.clone();
+
+		let _ = self.DebugSessions.insert(SessionID.clone(), Entry);
+
+		*self.ActiveDebugSessionID.lock() = Some(SessionID);
+
+		*self.ActiveStackItem.lock() = None;
 
 		Ok(())
 	}
@@ -399,7 +604,45 @@ impl DebugState {
 
 		SessionID:&str,
 	) -> Option<DebugSessionEntry> {
-		self.DebugSessions.remove(SessionID)
+		let Removed = self.DebugSessions.remove(SessionID);
+
+		if Removed.is_some() {
+			{
+				let mut Guard = self.ActiveDebugSessionID.lock();
+
+				if Guard.as_deref() == Some(SessionID) {
+					*Guard = None;
+
+					let mut Remaining:Vec<String> = self
+						.GetAllDebugSessions()
+						.keys()
+						.cloned()
+						.collect();
+
+					Remaining.sort();
+
+					if let Some(Next) = Remaining.first() {
+						*Guard = Some(Next.clone());
+					}
+				}
+			}
+
+			{
+				let mut Stack = self.ActiveStackItem.lock();
+
+				let FocusedSession = Stack
+					.as_ref()
+					.and_then(|Item| Item.get("sessionId"))
+					.and_then(serde_json::Value::as_str)
+					.map(str::to_string);
+
+				if FocusedSession.as_deref() == Some(SessionID) {
+					*Stack = None;
+				}
+			}
+		}
+
+		Removed
 	}
 
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
@@ -477,5 +720,174 @@ impl DebugState {
 		});
 
 		Raw
+	}
+
+	/// Records `SessionID` as the focused debug session.
+	pub fn SetActiveDebugSession(&self, SessionID:Option<String>) {
+		*self.ActiveDebugSessionID.lock() = SessionID;
+	}
+
+	/// Returns the focused debug session id, if one is recorded.
+	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
+		self.ActiveDebugSessionID.lock().clone()
+	}
+
+	/// Clears the focused session when it matches `SessionID` and returns the
+	/// remaining focused session id.
+	pub fn ClearActiveDebugSession(&self, SessionID:&str) -> Option<String> {
+		let mut Guard = self.ActiveDebugSessionID.lock();
+
+		if Guard.as_deref() == Some(SessionID) {
+			*Guard = None;
+		}
+
+		Guard.clone()
+	}
+
+	/// Records the focused stack item (`stackFrame` or `thread` DTO).
+	pub fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
+		*self.ActiveStackItem.lock() = Item;
+	}
+
+	/// Returns the focused stack item, if one is recorded.
+	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
+		self.ActiveStackItem.lock().clone()
+	}
+
+	/// Appends one line to `SessionID`'s debug console buffer and returns the
+	/// updated `{ sessionId, lines }` snapshot.
+	pub fn AppendDebugConsole(
+		&self,
+
+		SessionID:&str,
+
+		Category:&str,
+
+		Output:&str,
+	) -> serde_json::Value {
+		let Key = SessionID.to_string();
+
+		let mut Lines:Vec<serde_json::Value> = self
+			.DebugConsoles
+			.read(&Key, |_, Entry| {
+				Entry.get("lines").and_then(serde_json::Value::as_array).cloned()
+			})
+			.flatten()
+			.unwrap_or_default();
+
+		Lines.push(serde_json::json!({
+			"category": Category,
+			"output": Output,
+		}));
+
+		let Snapshot = serde_json::json!({
+			"lines": Lines,
+			"sessionId": SessionID,
+		});
+
+		let _ = self.DebugConsoles.insert(Key, Snapshot.clone());
+
+		Snapshot
+	}
+
+	/// Returns the debug console snapshot recorded for `SessionID`.
+	pub fn GetDebugConsole(
+		&self,
+
+		SessionID:&str,
+	) -> Option<serde_json::Value> {
+		self.DebugConsoles.read(SessionID, |_, Entry| Entry.clone())
+	}
+
+	/// Returns every recorded debug console snapshot.
+	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
+		self.DebugConsoles
+			.range_cloned::<String, _>(..)
+			.map(|(_, Entry)| Entry)
+			.collect()
+	}
+
+	/// Caches the configurations provided for `DebugType`.
+	pub fn SetProvidedConfigurations(
+		&self,
+
+		DebugType:&str,
+
+		Configurations:Vec<serde_json::Value>,
+	) {
+		let _ = self.ProvidedConfigurations.insert(
+			DebugType.to_string(),
+			serde_json::Value::Array(Configurations),
+		);
+	}
+
+	/// Returns the cached configurations provided for `DebugType`.
+	pub fn GetProvidedConfigurations(
+		&self,
+
+		DebugType:&str,
+	) -> Option<Vec<serde_json::Value>> {
+		self.ProvidedConfigurations
+			.read(DebugType, |_, Entry| Entry.as_array().cloned())
+			.flatten()
+	}
+
+	/// Caches the last resolved configuration for `DebugType`.
+	pub fn SetResolvedConfiguration(
+		&self,
+
+		DebugType:&str,
+
+		Configuration:serde_json::Value,
+	) {
+		let _ = self
+			.ResolvedConfigurations
+			.insert(DebugType.to_string(), Configuration);
+	}
+
+	/// Returns the cached resolved configuration for `DebugType`.
+	pub fn GetResolvedConfiguration(
+		&self,
+
+		DebugType:&str,
+	) -> Option<serde_json::Value> {
+		self.ResolvedConfigurations.read(DebugType, |_, Entry| Entry.clone())
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	/// Pending DAP requests resolve by sequence and unknown sequences report
+	/// no waiter.
+	#[tokio::test]
+	async fn resolves_pending_dap_requests_by_sequence() {
+		let State = DebugState::default();
+
+		let Seq = State.NextDapSequence();
+
+		assert_eq!(Seq, 1);
+
+		let Receiver = State.RegisterPendingDapRequest(Seq);
+
+		let Message = serde_json::json!({
+			"type": "response",
+			"request_seq": Seq
+		});
+
+		assert!(State.ResolvePendingDapRequest(Seq, &Message));
+
+		assert_eq!(Receiver.await.expect("resolved"), Message);
+
+		assert!(!State.ResolvePendingDapRequest(Seq, &Message));
+
+		assert!(!State.ResolvePendingDapRequest(99, &Message));
+
+		let Cancelled = State.RegisterPendingDapRequest(5);
+
+		State.CancelPendingDapRequest(5);
+
+		assert!(Cancelled.await.is_err());
 	}
 }

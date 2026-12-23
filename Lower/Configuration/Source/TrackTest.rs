@@ -27,7 +27,8 @@
 //! - Capability, file-type, contract and semantic-identity tests return early
 //!   when the pinned Editor checkout or caller contract source is absent.
 //! - The channel reconciliation pins a declared count and treats dispatch names
-//!   as lexical candidates, not a proven set difference.
+//!   as structurally extracted literal and vocabulary-constant arms, not a
+//!   proven set difference.
 //!
 //! Test harness: the test functions share `Root`, `Model`, `Scratch`, `Write`,
 //! `Dispatcher`, `Domain`, `Tree`, `TableError`, `ClaimTable`, `ClaimError`,
@@ -204,9 +205,11 @@ fn reports_the_findings_it_can_prove() {
 
 	assert!(Named("WindowUI", "show"));
 
-	assert!(Named("SCM", "git.openChange"));
+	// SCM's claims now include `git.openChange` and `git.openFile`, so neither
+	// is reported as an unclaimed handler.
+	assert!(!Named("SCM", "git.openChange"));
 
-	assert!(Named("SCM", "git.openFile"));
+	assert!(!Named("SCM", "git.openFile"));
 
 	for Each in &Model.Finding {
 		assert!(
@@ -1251,10 +1254,11 @@ fn reconciles_the_channel_table_with_the_dispatch() {
 		Undispatched.len()
 	);
 
-	// `Missing` compares Common's declared channels with the literal arms of
-	// the largest `namespace:name` match in the dispatch file. The declared
-	// count is pinned; the two differences are only checked non-empty.
-	assert_eq!(Declared, 531);
+	// `Missing` compares Common's declared channels with the literal and
+	// `Store::Vocabulary::IPC` constant arms of the largest dispatch table.
+	// The declared count is pinned; the two differences are only checked
+	// non-empty.
+	assert_eq!(Declared, 568);
 
 	assert!(Dispatched.len() > 0);
 
@@ -1357,8 +1361,8 @@ fn compares_the_wire_set_with_the_caller() {
 	});
 }
 
-/// Asserts the structural dispatch read finds a main-table channel and does not
-/// exceed the lexical scan.
+/// Asserts the structural dispatch read finds literal and vocabulary-constant
+/// main-table channels.
 #[test]
 fn reads_the_dispatch_arms_instead_of_scanning_text() {
 	let Arms =
@@ -1373,9 +1377,21 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 
 	assert!(Arms.contains("cocoon:notify"));
 
-	// The structural read must not report more than the lexical scan: the scan
-	// sees strings the arms do not.
-	assert!(Arms.len() <= Lexical.len());
+	assert!(
+		Arms.contains("logger:log"),
+		"the Store::Vocabulary::IPC constant arm resolves through Vocabulary.rs"
+	);
+
+	// The structural read resolves vocabulary constant arms to wires the
+	// lexical scan of quoted strings cannot see; the scan remains the
+	// candidate set of quoted strings.
+	assert!(
+		Arms.len() >= 100,
+		"the structural read resolves the dispatch table's literal and \
+		 vocabulary-constant arms (got {} vs {} scanned)",
+		Arms.len(),
+		Lexical.len()
+	);
 }
 
 /// Asserts every feature the source tests is declared, while a fixture with an

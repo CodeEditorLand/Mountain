@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   emits `sky://editor/saveAll` with `{includeUntitled}` and replies `{
-//!   "success": true }`.
+//!   emits `sky://editor/saveAll` with `{includeUntitled}` and replies the
+//!   boolean `true`, matching `MainThreadWorkspaceShape.$saveAll`'s
+//!   `Promise<boolean>` contract.
 //! - `MUST` accept the object shape `{includeUntitled}` and the positional
 //!   shape `[includeUntitled]` (mechanism: `Parameters::Flag`).
 //! - Refuses a failed emit: returns `FileSystem::Err::Fn` with code `-32000`
@@ -41,7 +42,7 @@ pub fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-				&json!({ "success": true }),
+				&json!(true),
 			)
 		},
 

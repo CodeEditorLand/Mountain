@@ -26,6 +26,9 @@
 //! - Does not validate completion fields beyond deserialisation into
 //!   `CompletionList::Struct`.
 //! - Does not distinguish an absent provider from a `null` reply.
+//! - The typed reply expects `CompletionList::Struct`; the extHost returns its
+//!   compressed suggest DTO, so protocol callers use
+//!   `ProviderLookup::ProvideRawValue` instead.
 
 use Common::{
 	Error::Common as Error_Common,

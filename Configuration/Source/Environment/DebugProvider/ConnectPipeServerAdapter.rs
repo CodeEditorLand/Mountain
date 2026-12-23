@@ -7,22 +7,31 @@
 //!   type: "pipeServer", path }` over a Unix domain socket or Windows named
 //!   pipe, spawns an mpsc-fed writer task and a DAP-frame reader that emits
 //!   `sky://debug/dap-message` per message and, for DAP `output` events, also
-//!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, and
-//!   returns the sender.
+//!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, routes
+//!   each parsed message through `ObserveDapMessage`, and returns the sender.
 //! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism:
 //!   `Result`) and map connect failures to `IPCError`.
 //!
 //! ## Limits
 //!
 //! - Write and read errors only log and end the corresponding task; the
-//!   returned sender does not report them.
+//!   returned sender does not report them. When the reader ends (adapter
+//!   exit), the session is unregistered, `sky://debug/sessionEnd` is emitted
+//!   and the owning sidecar receives `$acceptDebugSessionTerminated`
+//!   (`HandleAdapterExit`).
 //! - Malformed JSON bodies are emitted as `null`.
 
-use Common::Error::Common as Error_Common;
+use std::sync::Arc;
+
+use Common::{Environment::Requires::Trait as _, Error::Common as Error_Common};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::{
+	Environment::DebugProvider::{HandleAdapterExit, ObserveDapMessage},
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};
 
 /// Connects to a pipe debug adapter and returns the stdin frame sender.
 ///
@@ -132,6 +141,12 @@ pub(crate) async fn Fn(
 
 	let PipeReaderSidecar = TargetSideCar.to_string();
 
+	let PipeReaderState = Environment.ApplicationState.clone();
+
+	let PipeReaderEnvironment = Environment.clone();
+
+	let PipeReaderIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
+
 	tokio::spawn(async move {
 		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 
@@ -139,7 +154,7 @@ pub(crate) async fn Fn(
 
 		let mut Header = String::new();
 
-		loop {
+		'frames: loop {
 			Header.clear();
 
 			let mut ContentLength:usize = 0;
@@ -148,7 +163,7 @@ pub(crate) async fn Fn(
 				Header.clear();
 
 				match Reader.read_line(&mut Header).await {
-					Ok(0) => return,
+					Ok(0) => break 'frames,
 					Ok(_) => {},
 					Err(Error) => {
 						dev_log!(
@@ -159,7 +174,7 @@ pub(crate) async fn Fn(
 							Error
 						);
 
-						return;
+						break 'frames;
 					},
 				}
 
@@ -201,7 +216,7 @@ pub(crate) async fn Fn(
 						Error
 					);
 
-					return;
+					break 'frames;
 				},
 
 				Ok(_) => {},
@@ -241,7 +256,25 @@ pub(crate) async fn Fn(
 					}),
 				);
 			}
+
+			// Route every adapter message through the shared observer so
+			// stack item, console buffer and custom-event fan-out are
+			// recorded for pipe adapters too.
+			ObserveDapMessage(
+				&PipeReaderEnvironment,
+				&PipeReaderSessionID,
+				&Parsed,
+			)
+			.await;
 		}
+
+		HandleAdapterExit(
+			&PipeReaderState,
+			&PipeReaderHandle,
+			PipeReaderIPC,
+			&PipeReaderSessionID,
+		)
+		.await;
 	});
 
 	dev_log!(

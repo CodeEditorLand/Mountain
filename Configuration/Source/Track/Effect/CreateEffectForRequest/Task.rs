@@ -41,6 +41,11 @@
 //!   `$onWillStartTask` / `$onDidStartTask` / `$onDidStartTaskProcess`, and on
 //!   exit mark the run `ended` with its exit code and emit
 //!   `sky://task/completed` plus `$onDidEndTaskProcess` / `$onDidEndTask`.
+//! - A local task whose definition carries a non-empty `problemMatchers` list
+//!   reports `hasDefinedMatchers: true` with that list on the start DTO and
+//!   sends `$onDidStartTaskProblemMatchers` after `$onDidStartTaskProcess` and
+//!   `$onDidEndTaskProblemMatchers` (with `hasErrors: exitCode != 0`) after
+//!   `$onDidEndTaskProcess`; a task with no matchers sends neither.
 //! - `Task.Execute` MUST fall back to the Cocoon proxy when the payload is not
 //!   a locally spawnable task (extension-provided, custom execution or no
 //!   command); Cocoon resolves the provider from the payload list or its
@@ -68,13 +73,20 @@
 //!   methods. Cocoon's reverse bridge maps the legacy
 //!   `ExtHostTaskService$fetchTasks`/`$executeTask`/`$getTaskExecution`/
 //!   `$terminateTask` names to the ext-host side (`$provideTasks`,
-//!   `$onWillStartTask`/`$onDidStartTask`, `$OnDidEndTask`).
+//!   `$resolveTask`, `$onWillStartTask`/`$onDidStartTask`/
+//!   `$onDidStartTaskProcess`, `$OnDidEndTask`).
 //! - Extension/custom tasks started through the reverse `executeTask` route
 //!   pass terminal id `0`; the route does not await their completion, which
 //!   arrives later through `customExecutionComplete` or the provider's own
-//!   end notification.
+//!   end notification. Its process-started event carries the payload's
+//!   `processId`/`pid` or `0` when no OS pid is available.
 //! - A task whose type has no registered provider and no local command is
 //!   refused with an explicit error; no local shell spawn is attempted.
+//! - Problem matcher notifications only report the start/end markers for
+//!   matchers declared on the task definition; Mountain does not run a matcher
+//!   engine, so no `$onDidStartTaskProblemMatchers` fires for provider/custom
+//!   tasks, and `hasErrors` is the process exit code rather than a scan of the
+//!   task output.
 //!
 //! Cohesive mechanism: `Matches` and `CreateEffect` form one `Try!` domain
 //! arm.
@@ -151,6 +163,9 @@ struct TaskSpec {
 
 	/// Environment overrides.
 	Env:Vec<(String, String)>,
+
+	/// Problem matcher names declared on the task or its definition.
+	ProblemMatchers:Vec<Value>,
 }
 
 /// Reads a string or `{ value }` quoting DTO into a non-empty string.
@@ -195,10 +210,10 @@ fn SourceLabel(Value:Option<&Value>) -> String {
 }
 
 /// Returns the stable string id used in task lifecycle events.
-fn TaskEventID(ID:u64) -> String { format!("task-{}", ID) }
+pub fn TaskEventID(ID:u64) -> String { format!("task-{}", ID) }
 
 /// Parses a numeric or `task-<n>` task id.
-fn ParseTaskID(Text:&str) -> Option<u64> {
+pub fn ParseTaskID(Text:&str) -> Option<u64> {
 	Text.parse::<u64>().ok().or_else(|| {
 		Text.strip_prefix("task-").and_then(|Rest| Rest.parse::<u64>().ok())
 	})
@@ -400,11 +415,12 @@ fn RegisterFetchedTask(
 /// Extracts a spawnable task from the `Task.Execute` payload, or `None` when
 /// the task must be delegated to Cocoon.
 fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
-	// Accept `{ task: {...} }`, `{ definition: {...} }` and a bare task.
+	// Accept `{ task: {...} }` and a bare task DTO. A bare DTO may carry both
+	// `definition` and `execution`; keeping `Raw` as the task is what lets the
+	// execution block be read (the previous `definition` fallback dropped it).
 	let Task = Raw
 		.get("task")
 		.filter(|Inner| Inner.is_object())
-		.or_else(|| Raw.get("definition").filter(|Inner| Inner.is_object()))
 		.unwrap_or(Raw);
 
 	let Execution = Task.get("execution").filter(|Inner| Inner.is_object());
@@ -518,6 +534,13 @@ fn ParseTask(Raw:&Value, DefaultID:u64) -> Option<TaskSpec> {
 		Definition:Definition.clone(),
 		Env,
 		Name,
+		ProblemMatchers:Task
+			.get("problemMatchers")
+			.filter(|Matchers| Matchers.is_array())
+			.or_else(|| Definition.get("problemMatchers"))
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default(),
 		RunID,
 		Shell,
 		Source,
@@ -727,14 +750,18 @@ async fn SpawnLocalTask(
 	let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
 		RunTime.Environment.Require();
 
+	let ProblemMatchers = Spec.ProblemMatchers.clone();
+
+	let HasProblemMatchers = !ProblemMatchers.is_empty();
+
 	let ExecutionDTO = json!({
 		"id": TaskEventID(TaskID),
 		"task": {
 			"_id": TaskEventID(TaskID),
 			"definition": Spec.Definition.clone(),
-			"hasDefinedMatchers": false,
+			"hasDefinedMatchers": HasProblemMatchers,
 			"name": Spec.Name.clone(),
-			"problemMatchers": [],
+			"problemMatchers": ProblemMatchers.clone(),
 			"source": { "label": Spec.Source.clone() },
 		},
 	});
@@ -770,7 +797,7 @@ async fn SpawnLocalTask(
 			"cocoon-main".to_string(),
 			format!("{}$onDidStartTask", TaskPrefix),
 			json!([
-				ExecutionDTO,
+				ExecutionDTO.clone(),
 				0,
 				Spec.Definition.clone(),
 				TaskEventID(TaskID)
@@ -812,6 +839,16 @@ async fn SpawnLocalTask(
 		Ok(_) => {},
 	}
 
+	if HasProblemMatchers {
+		let _ = IPCProvider
+			.SendNotificationToSideCar(
+				"cocoon-main".to_string(),
+				format!("{}$onDidStartTaskProblemMatchers", TaskPrefix),
+				json!([{ "execution": ExecutionDTO.clone() }]),
+			)
+			.await;
+	}
+
 	let MonitorEnvironment = RunTime.Environment.clone();
 
 	let MonitorHandle = RunTime.Environment.ApplicationHandle.clone();
@@ -819,6 +856,8 @@ async fn SpawnLocalTask(
 	let MonitorIPC = IPCProvider;
 
 	let MonitorName = Spec.Name.clone();
+
+	let MonitorExecution = ExecutionDTO.clone();
 
 	tokio::spawn(async move {
 		let ExitCode = match Child.wait().await {
@@ -876,6 +915,19 @@ async fn SpawnLocalTask(
 				json!([{ "id": TaskEventID(TaskID) }]),
 			)
 			.await;
+
+		if HasProblemMatchers {
+			let _ = MonitorIPC
+				.SendNotificationToSideCar(
+					"cocoon-main".to_string(),
+					format!("{}$onDidEndTaskProblemMatchers", EndPrefix),
+					json!([{
+						"execution": MonitorExecution,
+						"hasErrors": ExitCode != 0,
+					}]),
+				)
+				.await;
+		}
 	});
 
 	dev_log!(
@@ -896,6 +948,298 @@ async fn SpawnLocalTask(
 	}))
 }
 
+/// Fetches tasks from every registered provider through Cocoon and stores a
+/// stable `task-<id>` for each returned task.
+pub async fn FetchTasks(
+	RunTime:&Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>,
+
+	Filter:Value,
+) -> Result<Vec<Value>, String> {
+	let Providers = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Providers();
+
+	match ProxyCocoon(
+		RunTime,
+		Target::Enum::ExtHostTaskService,
+		"fetchTasks",
+		json!([Filter, Providers]),
+		5000,
+	)
+	.await
+	{
+		Ok(Reply) => {
+			let RawTasks = match Reply {
+				Value::Array(Items) => Items,
+
+				Value::Object(Map) => Map
+					.get("tasks")
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default(),
+
+				_ => Vec::new(),
+			};
+
+			Ok(RawTasks
+				.iter()
+				.map(|Task| RegisterFetchedTask(RunTime, Task))
+				.collect())
+		},
+
+		Err(error) => {
+			dev_log!(
+				"ipc",
+				"warn: [Task.Fetch] extension did not answer ({:?}); \
+				 returning explicit error",
+				error
+			);
+
+			Err(format!("Task.Fetch: {}", error))
+		},
+	}
+}
+
+/// Resolves and executes one task: local shell/process tasks spawn directly,
+/// provider/custom tasks go through Cocoon's reverse `executeTask`.
+pub async fn ExecuteTask(
+	RunTime:&Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>,
+
+	RawTask:Value,
+) -> Result<Value, String> {
+	let Some(mut TaskValue) = ResolveTaskDTO(RunTime, &RawTask) else {
+		return Err(
+			"Task.Execute: task handle could not be resolved to a stored \
+			 definition"
+				.to_string(),
+		);
+	};
+
+	let TaskID = EnsureTaskID(RunTime, &mut TaskValue);
+
+	let TaskType = TaskTypeName(&TaskValue);
+
+	let HasProvider = !TaskType.is_empty()
+		&& RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.Tasks
+			.ProviderHandleForType(&TaskType)
+			.is_some();
+
+	if let Some(Spec) = ParseTask(&TaskValue, TaskID) {
+		match SpawnLocalTask(RunTime, Spec).await {
+			Ok(Value) => return Ok(Value),
+
+			Err(Error) => {
+				dev_log!(
+					"task",
+					"warn: [Task.Execute] local spawn failed ({}); provider={}",
+					Error,
+					HasProvider
+				);
+
+				if !HasProvider {
+					return Err(format!("Task.Execute: {}", Error));
+				}
+			},
+		}
+	}
+
+	let Providers = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Providers();
+
+	let TaskName = TaskValue
+		.get("name")
+		.and_then(Value::as_str)
+		.unwrap_or("Task")
+		.to_string();
+
+	let TaskSource = SourceLabel(TaskValue.get("source"));
+
+	let Payload = json!([
+		TaskValue.clone(),
+		{
+			"name": TaskName.clone(),
+			"providers": Providers,
+			"runId": TaskID,
+			"source": TaskSource.clone(),
+			"startId": TaskEventID(TaskID),
+		}
+	]);
+
+	match ProxyCocoon(
+		RunTime,
+		Target::Enum::ExtHostTaskService,
+		"executeTask",
+		Payload,
+		30000,
+	)
+	.await
+	{
+		Ok(Reply) => {
+			let Entry = json!({
+				"definition": TaskValue
+					.get("definition")
+					.cloned()
+					.unwrap_or_else(|| json!({})),
+				"id": TaskID,
+				"name": TaskName,
+				"source": TaskSource,
+				"startedAt": std::time::SystemTime::now()
+					.duration_since(std::time::UNIX_EPOCH)
+					.map(|Duration| Duration.as_millis() as u64)
+					.unwrap_or(0),
+				"state": "running",
+				"taskId": TaskEventID(TaskID),
+			});
+
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.Insert(TaskID, Entry);
+
+			Ok(Reply)
+		},
+
+		Err(error) => {
+			dev_log!(
+				"ipc",
+				"warn: [Task.Execute] extension did not answer ({:?}); \
+				 returning explicit error",
+				error
+			);
+
+			Err(format!("Task.Execute: {}", error))
+		},
+	}
+}
+
+/// Terminates a task: local pid tasks are killed directly, every other
+/// execution is forwarded to Cocoon's reverse `terminateTask`.
+pub async fn TerminateTask(
+	RunTime:&Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>,
+
+	Execution:Value,
+) -> Result<Value, String> {
+	if let Some(TaskID) = ExecutionID(&Execution) {
+		let PID = RunningTaskMap()
+			.lock()
+			.ok()
+			.and_then(|mut Map| Map.remove(&TaskID));
+
+		if let Some(PID) = PID {
+			KillProcess(PID).await;
+
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.Finish(TaskID, None);
+
+			dev_log!(
+				"task",
+				"[Task.Terminate] killed local task id={} pid={}",
+				TaskID,
+				PID
+			);
+
+			return Ok(json!({
+				"id": TaskID,
+				"taskId": TaskEventID(TaskID),
+				"terminated": true,
+			}));
+		}
+	}
+
+	let Providers = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Providers();
+
+	let TaskID = ExecutionID(&Execution);
+
+	let TargetValue = match TaskID {
+		Some(ID) => json!({
+			"id": TaskEventID(ID),
+			"task": Execution.clone(),
+		}),
+
+		None => Execution.clone(),
+	};
+
+	let Payload = json!([
+		TargetValue,
+		{
+			"providers": Providers,
+			"startId": TaskID.map(TaskEventID),
+		}
+	]);
+
+	match ProxyCocoon(
+		RunTime,
+		Target::Enum::ExtHostTaskService,
+		"terminateTask",
+		Payload,
+		5000,
+	)
+	.await
+	{
+		Ok(Reply) => {
+			if let Some(TaskID) = TaskID {
+				RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.Finish(TaskID, None);
+			}
+
+			Ok(Reply)
+		},
+
+		Err(error) => {
+			dev_log!(
+				"ipc",
+				"warn: [Task.Terminate] extension did not answer ({:?}); \
+				 returning explicit error",
+				error
+			);
+
+			Err(format!("Task.Terminate: {}", error))
+		},
+	}
+}
+
+/// Resolves a task handle or DTO to `{ id, task }`, storing the definition.
+pub fn GetTaskExecution(
+	RunTime:&crate::RunTime::ApplicationRunTime::ApplicationRunTime,
+
+	Raw:Value,
+) -> Option<Value> {
+	let mut TaskValue = ResolveTaskDTO(RunTime, &Raw)?;
+
+	let TaskID = EnsureTaskID(RunTime, &mut TaskValue);
+
+	Some(json!({
+		"id": TaskEventID(TaskID),
+		"task": TaskValue,
+	}))
+}
+
 /// Builds the effect for a task method, or returns `None` when `MethodName`
 /// is not matched.
 ///
@@ -908,183 +1252,15 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Task.Fetch" | "fetchTasks" => {
 			effect!(run_time, {
-				let filter = ValAt(&Parameters, 0);
-
-				let Providers = run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.Tasks
-					.Providers();
-
-				match ProxyCocoon(
-					&run_time,
-					Target::Enum::ExtHostTaskService,
-					"fetchTasks",
-					json!([filter, Providers]),
-					5000,
-				)
-				.await
-				{
-					Ok(Reply) => {
-						let RawTasks = match Reply {
-							Value::Array(Items) => Items,
-
-							Value::Object(Map) => Map
-								.get("tasks")
-								.and_then(Value::as_array)
-								.cloned()
-								.unwrap_or_default(),
-
-							_ => Vec::new(),
-						};
-
-						let Tasks:Vec<Value> = RawTasks
-							.iter()
-							.map(|Task| RegisterFetchedTask(&run_time, Task))
-							.collect();
-
-						Ok(json!(Tasks))
-					},
-
-					Err(error) => {
-						dev_log!(
-							"ipc",
-							"warn: [Task.Fetch] extension did not answer \
-							 ({:?}); returning explicit error",
-							error
-						);
-
-						Err(format!("Task.Fetch: {}", error))
-					},
-				}
+				FetchTasks(&run_time, ValAt(&Parameters, 0))
+					.await
+					.map(|Tasks| json!(Tasks))
 			})
 		},
 
 		"Task.Execute" | "executeTask" => {
 			effect!(run_time, {
-				let RawTask = ValAt(&Parameters, 0);
-
-				let Some(mut TaskValue) =
-					ResolveTaskDTO(&run_time, &RawTask)
-				else {
-					return Err(
-						"Task.Execute: task handle could not be resolved \
-						 to a stored definition"
-							.to_string(),
-					);
-				};
-
-				let TaskID = EnsureTaskID(&run_time, &mut TaskValue);
-
-				let TaskType = TaskTypeName(&TaskValue);
-
-				let HasProvider = !TaskType.is_empty()
-					&& run_time
-						.Environment
-						.ApplicationState
-						.Feature
-						.Tasks
-						.ProviderHandleForType(&TaskType)
-						.is_some();
-
-				if let Some(Spec) = ParseTask(&TaskValue, TaskID) {
-					match SpawnLocalTask(&run_time, Spec).await {
-						Ok(Value) => return Ok(Value),
-
-						Err(Error) => {
-							dev_log!(
-								"task",
-								"warn: [Task.Execute] local spawn failed \
-								 ({}); provider={}",
-								Error,
-								HasProvider
-							);
-
-							if !HasProvider {
-								return Err(format!(
-									"Task.Execute: {}",
-									Error
-								));
-							}
-						},
-					}
-				}
-
-				let Providers = run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.Tasks
-					.Providers();
-
-				let TaskName = TaskValue
-					.get("name")
-					.and_then(Value::as_str)
-					.unwrap_or("Task")
-					.to_string();
-
-				let TaskSource =
-					SourceLabel(TaskValue.get("source"));
-
-				let Payload = json!([
-					TaskValue.clone(),
-					{
-						"name": TaskName.clone(),
-						"providers": Providers,
-						"runId": TaskID,
-						"source": TaskSource.clone(),
-						"startId": TaskEventID(TaskID),
-					}
-				]);
-
-				match ProxyCocoon(
-					&run_time,
-					Target::Enum::ExtHostTaskService,
-					"executeTask",
-					Payload,
-					30000,
-				)
-				.await
-				{
-					Ok(Reply) => {
-						let Entry = json!({
-							"definition": TaskValue
-								.get("definition")
-								.cloned()
-								.unwrap_or_else(|| json!({})),
-							"id": TaskID,
-							"name": TaskName,
-							"source": TaskSource,
-							"startedAt": std::time::SystemTime::now()
-								.duration_since(std::time::UNIX_EPOCH)
-								.map(|Duration| Duration.as_millis() as u64)
-								.unwrap_or(0),
-							"state": "running",
-							"taskId": TaskEventID(TaskID),
-						});
-
-						run_time
-							.Environment
-							.ApplicationState
-							.Feature
-							.Tasks
-							.Insert(TaskID, Entry);
-
-						Ok(Reply)
-					},
-
-					Err(error) => {
-						dev_log!(
-							"ipc",
-							"warn: [Task.Execute] extension did not answer \
-							 ({:?}); returning explicit error",
-							error
-						);
-
-						Err(format!("Task.Execute: {}", error))
-					},
-				}
+				ExecuteTask(&run_time, ValAt(&Parameters, 0)).await
 			})
 		},
 
@@ -1095,99 +1271,7 @@ pub fn CreateEffect<R:Runtime>(
 		// shell task is killed by pid first.
 		"terminate_task" | "Task.Terminate" | "terminateTask" => {
 			effect!(run_time, {
-				let execution = ValAt(&Parameters, 0);
-
-				if let Some(TaskID) = ExecutionID(&execution) {
-					let PID = RunningTaskMap()
-						.lock()
-						.ok()
-						.and_then(|mut Map| Map.remove(&TaskID));
-
-					if let Some(PID) = PID {
-						KillProcess(PID).await;
-
-						run_time
-							.Environment
-							.ApplicationState
-							.Feature
-							.Tasks
-							.Finish(TaskID, None);
-
-						dev_log!(
-							"task",
-							"[Task.Terminate] killed local task id={} \
-							 pid={}",
-							TaskID,
-							PID
-						);
-
-						return Ok(json!({
-							"id": TaskID,
-							"taskId": TaskEventID(TaskID),
-							"terminated": true,
-						}));
-					}
-				}
-
-				let Providers = run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.Tasks
-					.Providers();
-
-				let TaskID = ExecutionID(&execution);
-
-				let TargetValue = match TaskID {
-					Some(ID) => json!({
-						"id": TaskEventID(ID),
-						"task": execution.clone(),
-					}),
-
-					None => execution.clone(),
-				};
-
-				let Payload = json!([
-					TargetValue,
-					{
-						"providers": Providers,
-						"startId": TaskID.map(TaskEventID),
-					}
-				]);
-
-				match ProxyCocoon(
-					&run_time,
-					Target::Enum::ExtHostTaskService,
-					"terminateTask",
-					Payload,
-					5000,
-				)
-				.await
-				{
-					Ok(Reply) => {
-						if let Some(TaskID) = TaskID {
-							run_time
-								.Environment
-								.ApplicationState
-								.Feature
-								.Tasks
-								.Finish(TaskID, None);
-						}
-
-						Ok(Reply)
-					},
-
-					Err(error) => {
-						dev_log!(
-							"ipc",
-							"warn: [Task.Terminate] extension did not answer \
-							 ({:?}); returning explicit error",
-							error
-						);
-
-						Err(format!("Task.Terminate: {}", error))
-					},
-				}
+				TerminateTask(&run_time, ValAt(&Parameters, 0)).await
 			})
 		},
 
@@ -1257,6 +1341,12 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or(0);
 
 				let TaskID = ExecutionID(&RawID);
+
+				let ID = if ID.is_empty() {
+					TaskID.map(TaskEventID).unwrap_or_default()
+				} else {
+					ID
+				};
 
 				if !ID.is_empty() {
 					State.CustomExecutions.Insert(
@@ -1331,20 +1421,10 @@ pub fn CreateEffect<R:Runtime>(
 		// shape extHost expects (`{ id, task }`) or null when unknown.
 		"getTaskExecution" => {
 			effect!(run_time, {
-				let Raw = ValAt(&Parameters, 0);
-
-				let Some(mut TaskValue) =
-					ResolveTaskDTO(&run_time, &Raw)
-				else {
-					return Ok(json!(null));
-				};
-
-				let TaskID = EnsureTaskID(&run_time, &mut TaskValue);
-
-				Ok(json!({
-					"id": TaskEventID(TaskID),
-					"task": TaskValue,
-				}))
+				Ok(
+					GetTaskExecution(&run_time, ValAt(&Parameters, 0))
+						.unwrap_or(Value::Null),
+				)
 			})
 		},
 

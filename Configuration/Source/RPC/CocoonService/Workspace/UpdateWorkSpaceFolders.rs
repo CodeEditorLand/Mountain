@@ -1,5 +1,16 @@
 //! # LibraryMountain::RPC::CocoonService::Workspace::UpdateWorkSpaceFolders: update workspace folders
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<Empty>, Status>`: reads the
@@ -11,6 +22,12 @@
 //!   argument).
 //! - `MUST` match removals by URI string equality only (mechanism: `retain` +
 //!   `Vec::contains`).
+//! - Each added folder is also announced to the edit-session identity provider
+//!   registered for its scheme through
+//!   `MountainEnvironment::AnnounceWorkspaceFolderIdentity`
+//!   (`$onWillCreateEditSessionIdentity`, `$getEditSessionIdentifier`, and
+//!   `$provideEditSessionIdentityMatch` against known identities); the
+//!   announcement is best-effort and runs after the folder notify.
 //! - Refuses an unparseable addition URI or a rejected DTO construction by
 //!   skipping that folder (mechanism: nested `match` with empty `Err` arms);
 //!   `Empty` is still returned.
@@ -25,6 +42,9 @@
 //!   same request (removal runs first, then the addition is appended).
 //! - Does not verify persistence: it delegates to
 //!   `UpdateWorkSpaceFoldersAndNotify`.
+//! - The edit-session identity announcement is skipped when no provider is
+//!   registered for the added folder's scheme, and a reverse failure is
+//!   logged by `WorkspaceProvider` without failing this request.
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 
@@ -84,6 +104,8 @@ pub async fn Fn(
 
 		let ExistingCount = Folders.len();
 
+		let mut AddedURIs:Vec<url::Url> = Vec::new();
+
 		for (Index, Addition) in Request.additions.iter().enumerate() {
 			match url::Url::parse(
 				Addition.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
@@ -95,6 +117,8 @@ pub async fn Fn(
 						ExistingCount + Index,
 					) {
 						Ok(DTO) => {
+							AddedURIs.push(DTO.URI.clone());
+
 							Folders.push(DTO);
 						},
 
@@ -110,6 +134,13 @@ pub async fn Fn(
 			&Service.Environment.ApplicationState.Workspace,
 			Folders,
 		);
+
+		for FolderURI in &AddedURIs {
+			Service
+				.Environment
+				.AnnounceWorkspaceFolderIdentity(FolderURI)
+				.await;
+		}
 	}
 
 	Ok(Response::new(Empty {}))

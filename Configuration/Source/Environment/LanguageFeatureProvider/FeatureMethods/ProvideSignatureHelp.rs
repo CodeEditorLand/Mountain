@@ -6,6 +6,10 @@
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
 //!   `SignatureHelp` provider and invokes `InvokeProvider::Fn` with `[handle,
 //!   tagged URI, position, context]`.
+//! - `MUST` record the reply's `id` in the resolve lifecycle and annotate the
+//!   reply with `_providerHandle` so Sky's signature-help `dispose` can send
+//!   `$releaseSignatureHelp` to the exact provider (mechanism:
+//!   `Resolve::RecordAndAnnotate`).
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -39,7 +43,7 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	super::Forward::Request(
+	let (Handle, Response) = super::Forward::Request_With_Handle(
 		Environment,
 		ProviderType::Enum::SignatureHelp,
 		&document_uri,
@@ -49,5 +53,13 @@ pub(crate) async fn Fn(
 			context_dto,
 		],
 	)
-	.await
+	.await?;
+
+	Ok(Response.map(|Reply| {
+		super::Resolve::RecordAndAnnotate(
+			ProviderType::Enum::SignatureHelp,
+			Handle,
+			Reply,
+		)
+	}))
 }

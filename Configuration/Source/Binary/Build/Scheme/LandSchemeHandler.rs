@@ -226,6 +226,8 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					CacheEntry {
 						body,
 
+						cached_at:std::time::Instant::now(),
+
 						cache_control:headers
 							.get("cache-control")
 							.unwrap_or(&"public, max-age=3600".to_string())

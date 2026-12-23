@@ -30,6 +30,11 @@
 //! - `RememberTaskSignature(<Signature>, <ID>) -> ()` and
 //!   `TaskIDForSignature(<Signature>) -> Option<u64>`: remember and resolve the
 //!   id minted by `$createTaskId` so a later fetch reuses it.
+//! - Bounded retention: `Finish` evicts the oldest ended executions beyond
+//!   `MaxRetainedExecutions` (and their task definitions); `StoreTask` evicts
+//!   the oldest non-active task definitions beyond `MaxRetainedDefinitions`;
+//!   `RememberTaskSignature` evicts lexicographically first signatures beyond
+//!   `MaxRetainedSignatures`. Active executions are never evicted.
 //! - `MUST` start `NextExecutionID` at 1 in `Default`.
 //! - Refuses an unknown `<ID>`: `Get`, `GetTask` and `TaskIDForSignature`
 //!   return `None` (mechanism: `Option`).
@@ -41,8 +46,9 @@
 //! - `Insert` ignores the `Result` from `BBTreeMap::insert`, so a failed
 //!   insertion is not reported.
 //! - Does not inspect or validate the stored JSON.
-//! - Ended executions and task definitions are retained for the process
-//!   lifetime; no eviction policy is applied.
+//! - Eviction is approximate FIFO: execution/definition ids are monotonic, so
+//!   oldest means smallest run id, and signature eviction is lexicographic
+//!   (the map is keyed by signature, not insertion order).
 //! - Provider handles are the numeric handles the extHost sends; the registry
 //!   does not verify that a handle is still alive on the extHost side.
 
@@ -55,6 +61,15 @@ use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::dev_log;
+
+/// Maximum number of ended executions retained for `Get` after `Finish`.
+const MaxRetainedExecutions:usize = 256;
+
+/// Maximum number of fetched/resolved task definitions retained.
+const MaxRetainedDefinitions:usize = 256;
+
+/// Maximum number of remembered task signatures retained.
+const MaxRetainedSignatures:usize = 1024;
 
 /// Registry of in-flight task executions.
 #[derive(Clone)]
@@ -174,6 +189,32 @@ impl TaskExecutionState {
 			id,
 			exit_code
 		);
+
+		self.PruneEndedExecutions();
+	}
+
+	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
+	/// drops their stored task definitions. Active entries are never evicted.
+	fn PruneEndedExecutions(&self) {
+		let Ended:Vec<u64> = self
+			.ActiveExecutions
+			.range_cloned::<u64, _>(..)
+			.filter(|(_, Entry)| {
+				Entry.get("state").and_then(Value::as_str) == Some("ended")
+			})
+			.map(|(ID, _)| ID)
+			.collect();
+
+		if Ended.len() <= MaxRetainedExecutions {
+			return;
+		}
+
+		let Excess = Ended.len() - MaxRetainedExecutions;
+
+		for ID in Ended.into_iter().take(Excess) {
+			self.ActiveExecutions.remove(&ID);
+			self.TaskDefinitions.remove(&ID);
+		}
 	}
 
 	/// Updates the `state` field of an existing execution.
@@ -191,6 +232,43 @@ impl TaskExecutionState {
 	/// Stores a fetched or resolved task DTO under its run-ID.
 	pub fn StoreTask(&self, id:u64, definition:Value) {
 		let _ = self.TaskDefinitions.insert(id, definition);
+
+		self.PruneTaskDefinitions();
+	}
+
+	/// Evicts the oldest non-active task definitions beyond
+	/// `MaxRetainedDefinitions`.
+	fn PruneTaskDefinitions(&self) {
+		let Ids:Vec<u64> = self
+			.TaskDefinitions
+			.range_cloned::<u64, _>(..)
+			.map(|(ID, _)| ID)
+			.collect();
+
+		if Ids.len() <= MaxRetainedDefinitions {
+			return;
+		}
+
+		let mut Excess = Ids.len() - MaxRetainedDefinitions;
+
+		for ID in Ids {
+			if Excess == 0 {
+				break;
+			}
+
+			let Active = self
+				.ActiveExecutions
+				.read(&ID, |_, Entry| {
+					Entry.get("state").and_then(Value::as_str) != Some("ended")
+				})
+				.unwrap_or(false);
+
+			if !Active {
+				self.TaskDefinitions.remove(&ID);
+
+				Excess -= 1;
+			}
+		}
 	}
 
 	/// Returns the stored task DTO for a run-ID.
@@ -255,6 +333,20 @@ impl TaskExecutionState {
 	/// Remembers the id minted for a canonical task signature.
 	pub fn RememberTaskSignature(&self, signature:String, id:u64) {
 		let _ = self.TaskSignatures.insert(signature, id);
+
+		let Keys:Vec<String> = self
+			.TaskSignatures
+			.range_cloned::<String, _>(..)
+			.map(|(Signature, _)| Signature)
+			.collect();
+
+		if Keys.len() > MaxRetainedSignatures {
+			let Excess = Keys.len() - MaxRetainedSignatures;
+
+			for Signature in Keys.into_iter().take(Excess) {
+				self.TaskSignatures.remove(&Signature);
+			}
+		}
 	}
 
 	/// Returns the id remembered for a canonical task signature.

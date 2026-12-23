@@ -5,8 +5,8 @@
 //! - Declares `RegisterSCMProvider`, `RegisterSCMResourceGroup`,
 //!   `UpdateSCMGroup` and `UnregisterSCMProvider`, the legacy notification
 //!   handlers for the SCM provider, group and unregistration methods.
-//! - `MUST` keep these methods out of the generic `register_*` provider branch
-//!   so `register_scm_provider` and `register_scm_resource_group` are never
+//! - `MUST` keep these methods out of the generic provider branch so
+//!   `register_scm_provider` and `register_scm_resource_group` are never
 //!   swallowed by `LanguageProviders::Dispatch::Fn`.
 //!
 //! ## Limits

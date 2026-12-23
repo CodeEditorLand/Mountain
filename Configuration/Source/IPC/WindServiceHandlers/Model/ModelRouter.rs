@@ -4,9 +4,9 @@
 //!
 //! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
 //!   Option<Result<Value, String>>`: dispatches `textFile:read`, `:write`,
-//!   `:save`, `model:open`, `:close`, `:get`, `:getAll`, `:updateContent` and
-//!   relays `text:open` / `workspace:openTextDocument` as
-//!   `sky://window/showTextDocument` events.
+//!   `:save`, `model:open`, `:close`, `:get`, `:getAll`, `:updateContent`,
+//!   `:revert`, `:setEncoding`, `:setReadonly` and relays `text:open` /
+//!   `workspace:openTextDocument` as `sky://window/showTextDocument` events.
 //! - `MUST` forward model/textFile calls to the sibling handlers with the
 //!   shared runtime (mechanism: `Compositional::Lookup!` rows).
 //! - Refuses any other command with `None` (mechanism: `Lookup!` fallback).
@@ -28,6 +28,9 @@ use crate::{
 		ModelGet::Fn as ModelGet,
 		ModelGetAll::Fn as ModelGetAll,
 		ModelOpen::Fn as ModelOpen,
+		ModelRevert::Fn as ModelRevert,
+		ModelSetEncoding::Fn as ModelSetEncoding,
+		ModelSetReadonly::Fn as ModelSetReadonly,
 		ModelUpdateContent::Fn as ModelUpdateContent,
 		TextfileRead::Fn as TextfileRead,
 		TextfileSave::Fn as TextfileSave,
@@ -69,6 +72,32 @@ pub(crate) async fn route(
 				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Open);
 
 				Some(ModelOpen(RunTime.clone(), Arguments).await)
+			},
+
+			Store::Vocabulary::IPC::Model_Revert => {
+				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Revert);
+
+				Some(ModelRevert(RunTime.clone(), Arguments).await)
+			},
+
+			Store::Vocabulary::IPC::Model_Set_Encoding => {
+				dev_log!(
+					"model",
+					"{}",
+					Store::Vocabulary::IPC::Model_Set_Encoding
+				);
+
+				Some(ModelSetEncoding(RunTime.clone(), Arguments).await)
+			},
+
+			Store::Vocabulary::IPC::Model_Set_Readonly => {
+				dev_log!(
+					"model",
+					"{}",
+					Store::Vocabulary::IPC::Model_Set_Readonly
+				);
+
+				Some(ModelSetReadonly(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Model_Close => {

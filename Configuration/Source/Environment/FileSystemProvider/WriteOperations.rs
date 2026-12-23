@@ -5,10 +5,12 @@
 //! - `WriteFileImpl(<Environment>, <Path>, <Content>, <Create>, <Overwrite>) ->
 //!   Result<(), Error_Common::Enum>`: validates size (1 GB cap), enforces
 //!   create/overwrite semantics, creates missing parent directories and writes
-//!   bytes directly.
-//! - `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash`
-//!   ignored), `RenameImpl`, `CopyImpl` (iterative directory copy, self-copy
-//!   refused) and `CreateFileImpl` perform their named operations.
+//!   bytes through a sibling temporary file renamed over the target.
+//! - `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash` moves
+//!   the path to the OS trash via `NativeHost::MoveItemToTrash`, falling back
+//!   to direct deletion when the trash command is unavailable), `RenameImpl`,
+//!   `CopyImpl` (iterative directory copy, self-copy refused) and
+//!   `CreateFileImpl` perform their named operations.
 //! - `CreateFileImpl` forwards a path whose text carries a non-`file` URI
 //!   scheme to the extension-host provider through `Bridge::WriteFile` with
 //!   `{create: true, overwrite: false}` (mechanism: `Registry::SchemeOf`);
@@ -24,9 +26,15 @@
 //!
 //! ## Limits
 //!
-//! - `DeleteImpl` ignores `use_trash`; deletion is direct, not moved to trash.
-//! - `WriteFileImpl` writes in place, not through a temporary file and atomic
-//!   rename.
+//! - `DeleteImpl` moves to the OS trash only when `use_trash` is true and the
+//!   host trash command succeeds (macOS Finder, Linux `gio trash`/`trash`,
+//!   Windows PowerShell shell namespace); otherwise it deletes directly and
+//!   logs the fallback. The trash path does not distinguish recursive from
+//!   non-recursive deletes.
+//! - `WriteFileImpl` stages in a sibling `.<name>.tmp-<pid>-<n>` file and
+//!   renames it over the target, so a failed write leaves the previous target
+//!   intact. The temporary file is removed on a failed write or rename; a
+//!   crash between write and rename can still leave it behind.
 //! - `CopyImpl` dereferences symlinks during directory copies.
 //! - These functions only serve local disk paths: a non-`file` URI scheme is
 //!   intercepted by the `Writer` trait impl (or `CreateFileImpl`) in the
@@ -36,12 +44,17 @@
 //! Cohesive mechanism: the write operations share path security and the
 //! filesystem writer surface; CopyDirectoryRecursive is used only by CopyImpl.
 
-use std::path::PathBuf;
+use std::{
+	path::PathBuf,
+	sync::atomic::{AtomicU64, Ordering},
+};
 
 use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
+use serde_json::Value;
 use tokio::fs;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
 
 /// Writes `content` to `path` with create/overwrite semantics.
 ///
@@ -102,16 +115,50 @@ pub(super) async fn WriteFileImpl(
 		None => {},
 	}
 
-	fs::write(path, &content).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(
-			error,
+	// Stage in a sibling temporary file and rename over the target so an
+	// interrupted write leaves the previous file intact. The counter keeps
+	// concurrent writes to the same path from sharing a staging file.
+	static TempCounter:AtomicU64 = AtomicU64::new(0);
+
+	let TempPath = match path.file_name() {
+		Some(Name) => {
+			let mut TempName = std::ffi::OsString::from(Name);
+
+			TempName.push(format!(
+				".tmp-{}-{}",
+				std::process::id(),
+				TempCounter.fetch_add(1, Ordering::Relaxed)
+			));
+
+			path.with_file_name(TempName)
+		},
+
+		// No file name (e.g. a filesystem root): fall back to a direct write.
+		None => path.clone(),
+	};
+
+	if let Err(Error) = fs::write(&TempPath, &content).await {
+		let _ = fs::remove_file(&TempPath).await;
+
+		return Err(Error_Common::Enum::FromStandardIOError(
+			Error,
 			path.clone(),
 			"WriteFile",
-		)
-	})?;
+		));
+	}
 
-	// Writes directly to the target file; no temporary file or atomic rename,
-	// so an interrupted write can leave a partial file.
+	if TempPath != *path {
+		if let Err(Error) = fs::rename(&TempPath, path).await {
+			let _ = fs::remove_file(&TempPath).await;
+
+			return Err(Error_Common::Enum::FromStandardIOError(
+				Error,
+				path.clone(),
+				"WriteFile.Rename",
+			));
+		}
+	}
+
 	Ok(())
 }
 
@@ -176,7 +223,9 @@ pub(super) async fn CreateDirectoryImpl(
 
 /// Deletes a file or directory at `path`, recursively when `recursive`.
 ///
-/// `use_trash` is ignored. A missing path returns `Ok(())`.
+/// `use_trash` moves the path to the OS trash first and falls back to direct
+/// deletion when the host trash command is unavailable. A missing path returns
+/// `Ok(())`.
 ///
 /// # Errors
 ///
@@ -188,11 +237,32 @@ pub(super) async fn DeleteImpl(
 
 	recursive:bool,
 
-	_use_trash:bool,
+	use_trash:bool,
 ) -> Result<(), Error_Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
-	// `use_trash` is ignored; deletion is direct.
+	if use_trash {
+		match crate::IPC::WindServiceHandlers::NativeHost::MoveItemToTrash::Fn(
+			vec![serde_json::json!(path.to_string_lossy())],
+		)
+		.await
+		{
+			Ok(Value) if Value.as_bool() == Some(true) => {
+				return Ok(());
+			},
+
+			Other => {
+				dev_log!(
+					"file",
+					"warn: [FileSystemProvider] trash for {} unavailable ({:?}); \
+					 deleting directly",
+					path.display(),
+					Other
+				);
+			},
+		}
+	}
+
 	match fs::metadata(path).await {
 		Ok(metadata) => {
 			(if metadata.is_dir() {

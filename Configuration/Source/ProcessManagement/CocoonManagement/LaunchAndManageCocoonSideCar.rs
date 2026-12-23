@@ -11,13 +11,26 @@
 //! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
 //!   a successful spawn.
 //! - `MUST` clear the extension file-system provider registry
-//!   (`Environment::FileSystemProvider::Registry::Clear`) before spawning so a
-//!   restarted or reloaded extension host starts with no stale scheme entries.
+//!   (`Environment::FileSystemProvider::Registry::Clear`) and the reserved
+//!   subscription registry
+//!   (`Environment::MountainEnvironment::SubscriptionProvider::ClearAll`)
+//!   before spawning so a restarted or reloaded extension host starts with no
+//!   stale scheme entries or listener handles.
 //! - Spawns a detached task that calls
 //!   `Vine::Client::ConnectToSideCar::Fn("cocoon-main",
 //!   "http://127.0.0.1:<CocoonGRPCPort>")`, letting the Vine client own the
 //!   retry/backoff loop until Cocoon binds; a failure is logged as degraded
-//!   via `dev_log`.
+//!   via `dev_log`. Once connected, the task pushes the real language registry
+//!   through `LanguageFeatureProvider::NotifyLanguageIds` (`$acceptLanguageIds`)
+//!   so the ext host's `vscode.languages.getLanguages()` is not empty; because
+//!   the gRPC listener accepts before the vanilla ext host handshake installs
+//!   the reverse bridge, the idempotent push is repeated across a short
+//!   handshake window.
+//! - Once connected, the task also announces the resolved default and
+//!   automation terminal profiles through
+//!   `TerminalProvider::SendDefaultProfileAtInit` (`$acceptDefaultProfile`) and
+//!   repeats the idempotent push across the same handshake window, so the ext
+//!   host starts with the real default shell before the first terminal create.
 //! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
 //!   `IPCError` naming the resolved Node path and source (mechanism:
 //!   `Result`/`map_err`).
@@ -63,10 +76,21 @@ pub(crate) async fn Fn(
 	// handle is never called after a restart/reload.
 	crate::Environment::FileSystemProvider::Registry::Clear();
 
+	// The reserved subscription registry is scoped to one extension host: drop
+	// every listener handle recorded by the previous Cocoon instance. The
+	// registry is bookkeeping only and does not deliver events.
+	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll();
+
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Cleared extension file-system provider registry \
 		 for fresh Cocoon"
+	);
+
+	dev_log!(
+		"cocoon",
+		"[CocoonManagement] Cleared reserved subscription registry for fresh \
+		 Cocoon"
 	);
 
 	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
@@ -200,7 +224,16 @@ pub(crate) async fn Fn(
 
 		state.ChildProcess = Some(ChildProcess);
 
+		// A fresh launch clears any reload-only force request consumed by this
+		// spawn. `RestartSuppressed` is intentionally not cleared here: a
+		// shutdown/close that began while this launch was in flight must stay
+		// suppressed, and intentional launches clear it in `InitializeCocoon`
+		// or `PrepareReloadRestart`.
+		state.ForceRestart = false;
+
 		state.IsRunning = true;
+
+		state.RestartInProgress = false;
 
 		state.StartTime = Some(tokio::time::Instant::now());
 
@@ -243,6 +276,17 @@ pub(crate) async fn Fn(
 	// AirStart takes for Air.
 	let CocoonAddress = format!("http://127.0.0.1:{}", super::CocoonGRPCPort);
 
+	// Capture the configured telemetry level before the spawned connect task:
+	// the ext host's `ExtHostTelemetry` starts at `TelemetryLevel.NONE` and
+	// only learns the real level from `$initializeTelemetryLevel`. Sending it
+	// once the gRPC connection is established avoids racing Cocoon boot.
+	let TelemetryInit =
+		crate::Environment::MountainEnvironment::EnvironmentProvider::TelemetryInitPayload(&Environment);
+
+	let LanguageEnvironment = Arc::clone(&Environment);
+
+	let StatusBarEnvironment = Arc::clone(&Environment);
+
 	tokio::spawn(async move {
 		match crate::Vine::Client::ConnectToSideCar::Fn(
 			"cocoon-main".to_string(),
@@ -256,6 +300,116 @@ pub(crate) async fn Fn(
 					"[CocoonManagement] Cocoon gRPC connection established at {}",
 					CocoonAddress
 				);
+
+				if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
+					TelemetryInit.clone(),
+				)
+				.await
+				{
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonManagement] telemetry level init failed: {:?}",
+						Error
+					);
+				}
+
+				// Like the language ids below, the level is resent across the
+				// handshake window so a dropped early notification cannot leave
+				// `ExtHostTelemetry` at `TelemetryLevel.NONE`.
+				let RetryTelemetry = TelemetryInit;
+
+				tokio::spawn(async move {
+					for Delay in [500u64, 1_500, 3_000, 6_000] {
+						tokio::time::sleep(
+							tokio::time::Duration::from_millis(Delay),
+						)
+						.await;
+
+						let _ = crate::Vine::Client::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"ExtHostTelemetry$initializeTelemetryLevel"
+								.to_string(),
+							RetryTelemetry.clone(),
+						)
+						.await;
+					}
+				});
+
+				// The gRPC listener accepts the connection before the vanilla
+				// ext host handshake installs the reverse bridge, so an early
+				// `$acceptLanguageIds` can be dropped. Resend across the
+				// handshake window; accepting the same ids is idempotent.
+				LanguageEnvironment.NotifyLanguageIds().await;
+
+				let RetryEnvironment = Arc::clone(&LanguageEnvironment);
+
+				tokio::spawn(async move {
+					for Delay in [500u64, 1_500, 3_000, 6_000] {
+						tokio::time::sleep(
+							tokio::time::Duration::from_millis(Delay),
+						)
+						.await;
+
+						RetryEnvironment.NotifyLanguageIds().await;
+					}
+				});
+
+				// The ext host's default terminal profile is normally pushed by
+				// the workbench's `MainThreadTerminalService._updateDefaultProfile`;
+				// Land's workbench service is an ext-host shim with dead RPC, so
+				// Mountain owns the push. Send the resolved profile at init (and
+				// across the handshake window, idempotent because the ext host
+				// only fires `env.onDidChangeShell` when the path changes).
+				let ProfileEnvironment = Arc::clone(&LanguageEnvironment);
+
+				let _ = crate::Environment::TerminalProvider::SendDefaultProfileAtInit(
+					&ProfileEnvironment,
+				)
+				.await;
+
+				let RetryProfileEnvironment = Arc::clone(&ProfileEnvironment);
+
+				tokio::spawn(async move {
+					for Delay in [500u64, 1_500, 3_000, 6_000] {
+						tokio::time::sleep(
+							tokio::time::Duration::from_millis(Delay),
+						)
+						.await;
+
+						let _ = crate::Environment::TerminalProvider::SendDefaultProfileAtInit(
+							&RetryProfileEnvironment,
+						)
+						.await;
+					}
+				});
+
+				// The ext host's static status-bar map starts empty; upstream
+				// `mainThreadStatusBar.ts` replays every existing entry once at
+				// startup. Do the same here (and across the handshake window so
+				// an early batch is not lost); the map is keyed by `entryId`, so
+				// repeating the batch is idempotent.
+				crate::Environment::StatusBarProvider::ReplayStatusBarEntries(
+					&StatusBarEnvironment,
+				)
+				.await;
+
+				let RetryStatusBar = Arc::clone(&StatusBarEnvironment);
+
+				tokio::spawn(async move {
+					for Delay in [500u64, 1_500, 3_000, 6_000] {
+						tokio::time::sleep(
+							tokio::time::Duration::from_millis(Delay),
+						)
+						.await;
+
+						crate::Environment::StatusBarProvider::ReplayStatusBarEntries(
+							&RetryStatusBar,
+						)
+						.await;
+					}
+				});
 			},
 
 			Err(Error) => {

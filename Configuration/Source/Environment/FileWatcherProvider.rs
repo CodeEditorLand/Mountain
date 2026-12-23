@@ -51,8 +51,9 @@
 //!   event path is reported under a different canonical spelling is treated as
 //!   outside the root and dropped.
 //!
-//! Cohesive mechanism: WatcherEntry, WatcherState, the forwarder task and the
-//! FileSystem::Watcher::Trait impl share process-wide watcher state.
+//! Cohesive mechanism: WatcherEntry, WatchFilter, WatcherState, the forwarder
+//! task and the FileSystem::Watcher::Trait impl share process-wide watcher
+//! state.
 
 use std::{
 	collections::HashMap,
@@ -546,6 +547,27 @@ fn FileUriOf(Path:&std::path::Path) -> String {
 	}
 }
 
+/// Normalizes a path for textual base-root comparison (separators, Windows
+/// extended-length prefixes and UNC spelling).
+fn NormalizedPathText(Path:&std::path::Path) -> String {
+	let mut Text = Path.to_string_lossy().replace('\\', "/");
+
+	// Windows extended-length prefixes (`\\?\C:\...` / `\\?\UNC\...`) are
+	// normalized away so a canonicalized notify path still compares to the
+	// caller's root.
+	let Stripped = Text.strip_prefix("//?/").map(str::to_string);
+
+	if let Some(Stripped) = Stripped {
+		Text = if Stripped.starts_with("UNC/") {
+			format!("//{}", Stripped.trim_start_matches("UNC/"))
+		} else {
+			Stripped
+		};
+	}
+
+	Text
+}
+
 /// Tolerant base-URI check: `Path` must equal `Root` or be below it. Relative
 /// roots and non-absolute event paths are left to the OS watcher scope.
 fn PathWithinRoot(Root:&std::path::Path, Path:&std::path::Path) -> bool {
@@ -553,24 +575,9 @@ fn PathWithinRoot(Root:&std::path::Path, Path:&std::path::Path) -> bool {
 		return true;
 	}
 
-	let mut RootText = Root.to_string_lossy().replace('\\', "/");
+	let RootText = NormalizedPathText(Root);
 
-	let mut PathText = Path.to_string_lossy().replace('\\', "/");
-
-	// Windows extended-length prefixes (`\\?\C:\...` / `\\?\UNC\...`) are
-	// normalized away so a canonicalized notify path still compares to the
-	// caller's root.
-	let StrippedRoot = RootText.strip_prefix("//?/").map(str::to_string);
-
-	if let Some(StrippedRoot) = StrippedRoot {
-		RootText = StrippedRoot;
-	}
-
-	let StrippedPath = PathText.strip_prefix("//?/").map(str::to_string);
-
-	if let Some(StrippedPath) = StrippedPath {
-		PathText = StrippedPath;
-	}
+	let PathText = NormalizedPathText(Path);
 
 	let (RootCmp, PathCmp) =
 		if cfg!(any(target_os = "windows", target_os = "macos")) {
@@ -585,8 +592,13 @@ fn PathWithinRoot(Root:&std::path::Path, Path:&std::path::Path) -> bool {
 		return PathCmp.starts_with('/');
 	}
 
-	PathCmp == RootTrimmed
-		|| PathCmp.starts_with(&format!("{}/", RootTrimmed))
+	if PathCmp == RootTrimmed {
+		return true;
+	}
+
+	let Prefix = format!("{}/", RootTrimmed);
+
+	PathCmp.starts_with(Prefix.as_str())
 }
 
 /// Builds the vanilla `FileSystemEvents` payload Mountain sends to Cocoon.
@@ -819,7 +831,7 @@ fn DeferWatcher(
 				Root.display()
 			);
 
-			let _ = Environment
+			let ReArmed = Environment
 				.RegisterWatcher(
 					Handle.clone(),
 					Root.clone(),
@@ -827,6 +839,10 @@ fn DeferWatcher(
 					Pattern.clone(),
 				)
 				.await;
+
+			if ReArmed.is_err() {
+				RemoveFilter(&State, &Handle);
+			}
 
 			return;
 		}
@@ -1352,20 +1368,21 @@ impl MountainEnvironment {
 			let _ = Guard.insert(Handle.clone(), Filter);
 		}
 
-		let Result = <Self as Common::FileSystem::Watcher::Trait>::RegisterWatcher(
-			self,
-			Handle.clone(),
-			Root,
-			IsRecursive,
-			Pattern,
-		)
-		.await;
+		let RegistrationResult =
+			<Self as Common::FileSystem::Watcher::Trait>::RegisterWatcher(
+				self,
+				Handle.clone(),
+				Root,
+				IsRecursive,
+				Pattern,
+			)
+			.await;
 
-		if Result.is_err() && !WatcherHandleKnown(&State, &Handle) {
+		if RegistrationResult.is_err() && !WatcherHandleKnown(&State, &Handle) {
 			RemoveFilter(&State, &Handle);
 		}
 
-		Result
+		RegistrationResult
 	}
 }
 

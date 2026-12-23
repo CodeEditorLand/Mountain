@@ -710,3 +710,151 @@ pub fn DirectoryEntries(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 
 	Ok(Entries)
 }
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+	use serde_json::json;
+
+	/// `DecodeBytes` accepts base64 strings, byte arrays, `{buffer}`/`{data}`
+	/// wrappers and numeric-keyed byte objects, and refuses other shapes.
+	#[test]
+	fn decode_bytes_accepts_known_shapes_and_refuses_others() {
+		let Encoded = STANDARD.encode([1u8, 2, 3]);
+
+		assert_eq!(DecodeBytes(&json!(Encoded)), Ok(vec![1, 2, 3]));
+		assert_eq!(DecodeBytes(&json!([4, 5])), Ok(vec![4, 5]));
+		assert_eq!(DecodeBytes(&json!({ "buffer": Encoded })), Ok(vec![1, 2, 3]));
+		assert_eq!(DecodeBytes(&json!({ "data": [6, 7] })), Ok(vec![6, 7]));
+		assert_eq!(
+			DecodeBytes(&json!({ "1": 9, "0": 8 })),
+			Ok(vec![8, 9])
+		);
+
+		assert!(DecodeBytes(&json!([256])).is_err());
+		assert!(DecodeBytes(&json!([-1])).is_err());
+		assert!(DecodeBytes(&json!({ "not": "a buffer" })).is_err());
+		assert!(DecodeBytes(&json!(true)).is_err());
+		assert!(DecodeBytes(&json!("!!!")).is_err());
+	}
+
+	/// `StatFromIStat` maps the ext-host `IStat` fields into the Common DTO
+	/// and refuses a non-object reply.
+	#[test]
+	fn stat_from_istat_maps_fields_and_refuses_non_objects() {
+		let Info = StatFromIStat(&json!({
+			"ctime": 10,
+			"mtime": 20,
+			"size": 30,
+			"type": 2,
+			"permissions": 4
+		}))
+		.expect("object stat");
+
+		assert_eq!(Info.CreationTime, 10);
+		assert_eq!(Info.ModificationTime, 20);
+		assert_eq!(Info.Size, 30);
+		assert_eq!(Info.FileType, 2);
+		assert_eq!(Info.Permissions, Some(4));
+
+		assert!(StatFromIStat(&json!("not an object")).is_err());
+	}
+
+	/// `StatJson` reports directory/file bits and the numeric `type`.
+	#[test]
+	fn stat_json_reports_directory_and_file_bits() {
+		let Directory = StatJson(&Stat::Struct {
+			CreationTime: 0,
+			FileType: Type::Bits::Directory,
+			ModificationTime: 5,
+			Permissions: None,
+			Size: 0,
+		});
+
+		assert_eq!(Directory, json!({
+			"is_directory": true,
+			"is_file": false,
+			"mtime": 5,
+			"size": 0,
+			"type": 2
+		}));
+
+		let File = StatJson(&Stat::Struct {
+			CreationTime: 0,
+			FileType: Type::Bits::File,
+			ModificationTime: 6,
+			Permissions: None,
+			Size: 12,
+		});
+
+		assert_eq!(File["is_directory"], json!(false));
+		assert_eq!(File["is_file"], json!(true));
+		assert_eq!(File["type"], json!(1));
+		assert_eq!(File["size"], json!(12));
+	}
+
+	/// `TypeFromBits` checks the symbolic-link bit before directory and file.
+	#[test]
+	fn type_from_bits_prefers_symbolic_link() {
+		assert_eq!(
+			TypeFromBits(Type::Bits::SymbolicLink),
+			Type::Enum::SymbolicLink
+		);
+		assert_eq!(
+			TypeFromBits(Type::Bits::Directory),
+			Type::Enum::Directory
+		);
+		assert_eq!(TypeFromBits(Type::Bits::File), Type::Enum::File);
+		assert_eq!(TypeFromBits(0), Type::Enum::Unknown);
+		assert_eq!(
+			TypeFromBits(Type::Bits::File | Type::Bits::Directory),
+			Type::Enum::Directory
+		);
+	}
+
+	/// `DirectoryEntries` accepts `[name, type]` pairs and `{name, type}`
+	/// objects and refuses malformed replies.
+	#[test]
+	fn directory_entries_accepts_pairs_and_objects() {
+		assert_eq!(
+			DirectoryEntries(&json!([["a", 1], ["b", 2]])),
+			Ok(vec![("a".to_string(), 1), ("b".to_string(), 2)])
+		);
+
+		assert_eq!(
+			DirectoryEntries(&json!([{ "name": "c", "type": 2 }])),
+			Ok(vec![("c".to_string(), 2)])
+		);
+
+		assert!(DirectoryEntries(&json!("not an array")).is_err());
+		assert!(DirectoryEntries(&json!([[1, 2]])).is_err());
+		assert!(DirectoryEntries(&json!([{ "type": 1 }])).is_err());
+		assert!(DirectoryEntries(&json!([true])).is_err());
+	}
+
+	/// `RegistrationFor` returns the registration for a scheme or the
+	/// unsupported-scheme message.
+	#[test]
+	fn registration_for_returns_registration_or_message() {
+		let Entry = Registry::Register(
+			"landtest-bridge",
+			501,
+			Registry::CapabilityFileReadWrite,
+			None,
+			"cocoon-bridge",
+		)
+		.expect("register");
+
+		assert_eq!(
+			RegistrationFor("LANDTEST-BRIDGE").map(|Found| Found.Handle),
+			Ok(501)
+		);
+
+		assert_eq!(
+			RegistrationFor("landtest-missing"),
+			Err(Registry::UnsupportedSchemeMessage("landtest-missing"))
+		);
+
+		let _ = Registry::UnregisterByHandle(Entry.Handle);
+	}
+}

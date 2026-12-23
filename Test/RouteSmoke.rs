@@ -58,8 +58,8 @@
 //!   `frontendDist == null`: Maintain supplies the per-host `frontendDist`
 //!   through `TauriConfigOverride` (`../Sky/Target` for Tauri/Tauri-Embed, a
 //!   URL for Tauri-Server) and does not select `tauri.conf.prod.json`. The
-//!   legacy prod config, if present, must still declare
-//!   `frontendDist == "../Sky/Target"` for any external consumer.
+//!   legacy prod config must still declare `frontendDist == "../Sky/Target"`
+//!   for any external consumer.
 //! - `MUST` fail (never skip) when the Rest tree (`serve.js`) or the Cocoon
 //!   bootstrap bundle is missing.
 //!

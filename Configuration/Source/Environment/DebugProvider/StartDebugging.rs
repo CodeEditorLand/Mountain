@@ -8,14 +8,17 @@
 //!   handles stored by `RegisterDebugConfigurationProvider` /
 //!   `RegisterDebugAdapterDescriptorFactory`:
 //!   `ExtHostDebugService.$resolveDebugConfiguration(handle, folderUri,
-//!   configuration)` (5 s), `ExtHostDebugService.$substituteVariables(
-//!   folderUri, configuration)` (15 s, best effort), and, when the provider
-//!   registration recorded `HasResolve2Method`,
+//!   configuration)` (5 s) for each registered provider with a resolve method
+//!   (the first non-null result wins), `ExtHostDebugService.$substituteVariables(
+//!   folderUri, configuration)` (15 s, best effort), and, when the resolving
+//!   provider recorded `HasResolve2Method`,
 //!   `ExtHostDebugService.$resolveDebugConfigurationWithSubstitutedVariables(
 //!   handle, folderUri, configuration)` (5 s); then
 //!   `ExtHostDebugService.$provideDebugAdapter(factoryHandle, sessionDto)` (5
 //!   s). The session DTO carries `{ id, type, name, folderUri, configuration }`
-//!   so the ext host can revive the workspace folder. Spawns or connects by
+//!   so the ext host can revive the workspace folder. If a provider rewrites
+//!   `type`, the factory lookup, session DTO type and `DebugState` session
+//!   entry all use the resolved type. Spawns or connects by
 //!   descriptor type (`executable`, `server`, `pipeServer`, `implementation`),
 //!   registers the session in `DebugState`, notifies Cocoon
 //!   `ExtHostDebugService.$acceptDebugSessionStarted(sessionDto)` and emits
@@ -23,6 +26,11 @@
 //!   starts the ext-host adapter with
 //!   `ExtHostDebugService.$startDASession(handle, sessionDto)` and records
 //!   that numeric handle for `SendCommand`.
+//! - A configuration given only by `name` (the string `nameOrConfig` form of
+//!   `$startDebugging`) is resolved against cached
+//!   `ProvidedConfigurations`/`ResolvedConfigurations` and
+//!   `<folder>/.vscode/launch.json` (JSONC comments and trailing commas
+//!   stripped) before the `type` lookup.
 //! - Refuses a missing `type` field (mechanism: `Result` returning
 //!   `InvalidArgument`) and a null/undefined configuration-provider result
 //!   (mechanism: `Result` returning `InvalidArgument`); adapter setup and
@@ -33,9 +41,12 @@
 //! ## Limits
 //!
 //! - When no configuration provider or adapter descriptor factory is
-//!   registered for the debug type, or the provider did not advertise
+//!   registered for the debug type, or no provider advertised
 //!   `resolveDebugConfiguration`, the corresponding reverse call is skipped
 //!   (the raw configuration is used / the descriptor stays `null`).
+//! - A named configuration that matches neither a cached provider
+//!   configuration nor launch.json is left unchanged (the `type` lookup then
+//!   fails as before).
 //! - A failed `$substituteVariables` call only logs a warning; the
 //!   unsubstituted resolved configuration is used so a missing variable
 //!   resolver cannot block the session.
@@ -62,6 +73,224 @@ use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Strips JSONC `//`/`/* */` comments and trailing commas so `serde_json` can
+/// parse `.vscode/launch.json`.
+fn StripJsonc(Text:&str) -> String {
+	let Source:Vec<char> = Text.chars().collect();
+
+	let mut WithoutComments = String::with_capacity(Text.len());
+
+	let mut Index = 0usize;
+
+	let mut InString = false;
+
+	let mut Escaped = false;
+
+	while Index < Source.len() {
+		let Current = Source[Index];
+
+		if InString {
+			WithoutComments.push(Current);
+
+			if Escaped {
+				Escaped = false;
+			} else if Current == '\\' {
+				Escaped = true;
+			} else if Current == '"' {
+				InString = false;
+			}
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Current == '"' {
+			InString = true;
+
+			WithoutComments.push(Current);
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Current == '/' && Index + 1 < Source.len() {
+			if Source[Index + 1] == '/' {
+				Index += 2;
+
+				while Index < Source.len() && Source[Index] != '\n' {
+					Index += 1;
+				}
+
+				continue;
+			}
+
+			if Source[Index + 1] == '*' {
+				Index += 2;
+
+				while Index + 1 < Source.len()
+					&& !(Source[Index] == '*' && Source[Index + 1] == '/')
+				{
+					Index += 1;
+				}
+
+				Index = (Index + 2).min(Source.len());
+
+				continue;
+			}
+		}
+
+		WithoutComments.push(Current);
+
+		Index += 1;
+	}
+
+	let Source:Vec<char> = WithoutComments.chars().collect();
+
+	let mut Clean = String::with_capacity(WithoutComments.len());
+
+	let mut Index = 0usize;
+
+	let mut InString = false;
+
+	let mut Escaped = false;
+
+	while Index < Source.len() {
+		let Current = Source[Index];
+
+		if InString {
+			Clean.push(Current);
+
+			if Escaped {
+				Escaped = false;
+			} else if Current == '\\' {
+				Escaped = true;
+			} else if Current == '"' {
+				InString = false;
+			}
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Current == '"' {
+			InString = true;
+
+			Clean.push(Current);
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Current == ',' {
+			let mut Lookahead = Index + 1;
+
+			while Lookahead < Source.len() && Source[Lookahead].is_whitespace() {
+				Lookahead += 1;
+			}
+
+			if Lookahead < Source.len()
+				&& (Source[Lookahead] == '}' || Source[Lookahead] == ']')
+			{
+				Index += 1;
+
+				continue;
+			}
+		}
+
+		Clean.push(Current);
+
+		Index += 1;
+	}
+
+	Clean
+}
+
+/// Resolves a configuration given by name against cached provider
+/// configurations and `<folder>/.vscode/launch.json`.
+fn ResolveNamedConfiguration(
+	Environment:&MountainEnvironment,
+
+	FolderURI:Option<&Url>,
+
+	Configuration:Value,
+) -> Value {
+	if Configuration.get("type").and_then(Value::as_str).is_some() {
+		return Configuration;
+	}
+
+	let Some(Name) = Configuration.get("name").and_then(Value::as_str) else {
+		return Configuration;
+	};
+
+	if Name.is_empty() {
+		return Configuration;
+	}
+
+	let Debug = &Environment.ApplicationState.Feature.Debug;
+
+	let mut Candidates:Vec<Value> = Vec::new();
+
+	for (_, Cached) in Debug.ProvidedConfigurations.range_cloned::<String, Value>(..) {
+		match Cached {
+			Value::Array(Items) => Candidates.extend(Items),
+
+			Value::Object(_) => Candidates.push(Cached),
+
+			_ => {},
+		}
+	}
+
+	for (_, Cached) in Debug.ResolvedConfigurations.range_cloned::<String, Value>(..) {
+		if let Value::Object(_) = Cached {
+			Candidates.push(Cached);
+		}
+	}
+
+	if let Some(Found) = Candidates.into_iter().find(|Candidate| {
+		Candidate.get("name").and_then(Value::as_str) == Some(Name)
+			&& Candidate.get("type").and_then(Value::as_str).is_some()
+	}) {
+		return Found;
+	}
+
+	if let Some(Folder) = FolderURI {
+		if Folder.scheme() == "file" {
+			if let Ok(Base) = Folder.to_file_path() {
+				let LaunchPath = Base.join(".vscode").join("launch.json");
+
+				if let Ok(Text) = std::fs::read_to_string(&LaunchPath) {
+					if let Ok(Parsed) =
+						serde_json::from_str::<Value>(&StripJsonc(&Text))
+					{
+						if let Some(Items) =
+							Parsed.get("configurations").and_then(Value::as_array)
+						{
+							if let Some(Found) = Items.iter().find(|Candidate| {
+								Candidate
+									.get("name")
+									.and_then(Value::as_str)
+									== Some(Name)
+									&& Candidate
+										.get("type")
+										.and_then(Value::as_str)
+										.is_some()
+							}) {
+								return Found.clone();
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	Configuration
+}
+
 /// Starts a debug session and returns its generated session id.
 ///
 /// # Errors
@@ -84,6 +313,11 @@ pub(crate) async fn Fn(
 		Configuration
 	);
 
+	// A string `nameOrConfig` from `$startDebugging` arrives as `{ name }`;
+	// resolve it against cached provider configurations and launch.json.
+	let Configuration =
+		ResolveNamedConfiguration(Environment, FolderURI.as_ref(), Configuration);
+
 	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	let DebugType = M!(Configuration |> Key("type") |> Texted)
@@ -101,27 +335,21 @@ pub(crate) async fn Fn(
 	// `$registerDebugConfigurationProvider` / `$registerDebugAdapterDescriptorFactory`,
 	// not the debug type string. The owning sidecar is taken from the provider
 	// (then the factory), falling back to "cocoon-main".
-	let ProviderRegistration = Environment
+	let Providers = Environment
 		.ApplicationState
 		.Feature
 		.Debug
-		.GetDebugConfigurationProvider(&DebugType);
+		.GetDebugConfigurationProviders(&DebugType);
+
+	let ProviderRegistration = Providers.first().cloned();
+
+	let mut ActiveProvider = ProviderRegistration.clone();
 
 	let FactoryRegistration = Environment
 		.ApplicationState
 		.Feature
 		.Debug
 		.GetDebugAdapterDescriptorFactory(&DebugType);
-
-	let TargetSideCar = ProviderRegistration
-		.as_ref()
-		.map(|Registration| Registration.SideCarIdentifier.clone())
-		.or_else(|| {
-			FactoryRegistration
-				.as_ref()
-				.map(|Registration| Registration.SideCarIdentifier.clone())
-		})
-		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	// 1. Resolve configuration (Reverse-RPC to Cocoon)
 	dev_log!(
@@ -134,48 +362,69 @@ pub(crate) async fn Fn(
 
 	let FolderUriValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
-	let ResolvedConfig = match ProviderRegistration.as_ref() {
-		Some(Registration) if Registration.HasResolveMethod => {
-			IPCProvider
-				.SendRequestToSideCar(
-					TargetSideCar.clone(),
-					format!(
-						"{}$resolveDebugConfiguration",
-						Target::Enum::ExtHostDebugService.GetTargetPrefix()
-					),
-					json!([
-						Registration.ProviderHandle,
-						FolderUriValue,
-						Configuration.clone(),
-					]),
-					5000,
-				)
-				.await?
-		},
+	let mut ResolvedConfig = Configuration.clone();
 
-		Some(_) => {
-			dev_log!(
-				"exthost",
-				"warn: [DebugProvider] Debug configuration provider for type \
-				 '{}' has no resolveDebugConfiguration method - using the raw \
-				 configuration.",
-				DebugType
-			);
+	let mut ResolveCalled = false;
 
-			Configuration.clone()
-		},
+	for Registration in &Providers {
+		if !Registration.HasResolveMethod {
+			continue;
+		}
 
-		None => {
-			dev_log!(
-				"exthost",
-				"warn: [DebugProvider] No debug configuration provider \
-				 registered for type '{}' - using the raw configuration.",
-				DebugType
-			);
+		ResolveCalled = true;
 
-			Configuration.clone()
-		},
-	};
+		let Resolved = IPCProvider
+			.SendRequestToSideCar(
+				Registration.SideCarIdentifier.clone(),
+				format!(
+					"{}$resolveDebugConfiguration",
+					Target::Enum::ExtHostDebugService.GetTargetPrefix()
+				),
+				json!([
+					Registration.ProviderHandle,
+					FolderUriValue,
+					Configuration.clone(),
+				]),
+				5000,
+			)
+			.await?;
+
+		if Resolved.is_null() {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Configuration".into(),
+
+				Reason:"Debug configuration provider returned \
+				        null/undefined (launch aborted)."
+					.into(),
+			});
+		}
+
+		ResolvedConfig = Resolved;
+
+		ActiveProvider = Some(Registration.clone());
+
+		break;
+	}
+
+	if !ResolveCalled {
+		dev_log!(
+			"exthost",
+			"warn: [DebugProvider] No debug configuration provider with \
+			 resolveDebugConfiguration for type '{}' - using the raw \
+			 configuration.",
+			DebugType
+		);
+	}
+
+	let ActiveSideCar = ActiveProvider
+		.as_ref()
+		.map(|Registration| Registration.SideCarIdentifier.clone())
+		.or_else(|| {
+			ProviderRegistration
+				.as_ref()
+				.map(|Registration| Registration.SideCarIdentifier.clone())
+		})
+		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	if ResolvedConfig.is_null() {
 		return Err(Error_Common::Enum::InvalidArgument {
@@ -192,7 +441,7 @@ pub(crate) async fn Fn(
 	// block a session whose configuration has no variables.
 	let SubstitutedConfig = match IPCProvider
 		.SendRequestToSideCar(
-			TargetSideCar.clone(),
+			ActiveSideCar.clone(),
 			format!(
 				"{}$substituteVariables",
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
@@ -221,11 +470,11 @@ pub(crate) async fn Fn(
 
 	// Second provider pass, only when the registration advertised
 	// `resolveDebugConfigurationWithSubstitutedVariables` (`hasResolve2`).
-	let ResolvedConfig = match ProviderRegistration.as_ref() {
+	let ResolvedConfig = match ActiveProvider.as_ref() {
 		Some(Registration) if Registration.HasResolve2Method => {
 			let Resolved = IPCProvider
 				.SendRequestToSideCar(
-					TargetSideCar.clone(),
+					ActiveSideCar.clone(),
 					format!(
 						"{}$resolveDebugConfigurationWithSubstitutedVariables",
 						Target::Enum::ExtHostDebugService.GetTargetPrefix()
@@ -280,6 +529,11 @@ pub(crate) async fn Fn(
 		.as_ref()
 		.map(|Registration| Registration.SideCarIdentifier.clone())
 		.or_else(|| {
+			ActiveProvider
+				.as_ref()
+				.map(|Registration| Registration.SideCarIdentifier.clone())
+		})
+		.or_else(|| {
 			ProviderRegistration
 				.as_ref()
 				.map(|Registration| Registration.SideCarIdentifier.clone())
@@ -300,7 +554,7 @@ pub(crate) async fn Fn(
 		"configuration": ResolvedConfig.clone(),
 		"folderUri": FolderUriValue,
 		"id": SessionID.clone(),
-		"name": SessionName,
+		"name": SessionName.clone(),
 		"type": ResolvedType.clone(),
 	});
 
@@ -519,6 +773,33 @@ pub(crate) async fn Fn(
 		Ok(_) => {},
 	}
 
+	// Record the resolved configuration and session metadata in
+	// ApplicationState so `GetDebugSessions`/`GetActiveDebugSession` and later
+	// `SessionDtoOf` fan-out reflect what the provider actually resolved, not
+	// only the raw launch configuration.
+	Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.SetResolvedConfiguration(&ResolvedType, ResolvedConfig.clone());
+
+	let _ = Environment
+		.ApplicationState
+		.Feature
+		.MainThread
+		.Services
+		.DebugSessions
+		.Merge(
+			SessionID.clone(),
+			json!({
+				"configuration": ResolvedConfig.clone(),
+				"folderUri": FolderUriValue,
+				"name": SessionName.clone(),
+				"sessionId": SessionID.clone(),
+				"type": ResolvedType.clone(),
+			}),
+		);
+
 	// Notify Cocoon that the session has started so any
 	// `vscode.debug.onDidStartDebugSession` listeners (registered
 	// from extensions through `DebugNamespace.ts:124`) fire. The
@@ -576,4 +857,32 @@ pub(crate) async fn Fn(
 	);
 
 	Ok(SessionID)
+}
+
+#[cfg(test)]
+mod Test {
+	use super::StripJsonc;
+
+	/// JSONC comments and trailing commas are stripped before launch.json is
+	/// parsed.
+	#[test]
+	fn strips_jsonc_comments_and_trailing_commas() {
+		let Text = r#"{
+			// line comment
+			"version": "0.2.0",
+			/* block comment */
+			"configurations": [
+				{ "name": "Run", "type": "node", "request": "launch", },
+			],
+		}"#;
+
+		let Clean = StripJsonc(Text);
+
+		let Parsed:serde_json::Value =
+			serde_json::from_str(&Clean).expect("clean JSON parses");
+
+		assert_eq!(Parsed["version"], "0.2.0");
+
+		assert_eq!(Parsed["configurations"][0]["name"], "Run");
+	}
 }

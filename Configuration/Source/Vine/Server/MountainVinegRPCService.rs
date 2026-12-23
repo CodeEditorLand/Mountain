@@ -26,7 +26,10 @@
 //!   selectors encode `[{"provider": id}]`, task selectors are wildcard and
 //!   file-system selectors use the `scheme` field when present; every other
 //!   type uses the caller's `languageSelector`/`language_selector` (default
-//!   `[{"language":"*"}]`).
+//!   `[{"language":"*"}]`) and persists the payload's `options` object (or the
+//!   whole payload when no `options` object is present) as `Options`, so
+//!   semantic-token legends, trigger characters and edit kinds survive the
+//!   gRPC registration path.
 //! - `MUST` validate each request before dispatch: non-empty method name of at
 //!   most 128 bytes and parameter payload of at most 4 MB (`ValidateRequest`).
 //! - `MUST` register every validated request in `ActiveOperations` and
@@ -735,15 +738,25 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 			},
 
 			_ => {
-				(
-					M!(Alias_Valued(
+				let Selector = M!(Alias_Valued(
 						Payload,
 						"languageSelector",
 						"language_selector",
 						serde_json::json!([{"language":"*"}])
-					)),
-					None,
-				)
+					));
+
+				// Persist the sender's registration options so semantic-token
+				// legends, trigger characters and edit kinds survive the gRPC
+				// registration path instead of being dropped.
+				let Options = match Payload.get("options") {
+					Some(Options) if !Options.is_null() => {
+						Some(Options.clone())
+					},
+
+					_ => Some(Payload.clone()),
+				};
+
+				(Selector, Options)
 			},
 		};
 
@@ -1505,6 +1518,23 @@ impl MountainService for MountainVinegRPCService {
 					Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self, &Parameter, "task",
 					);
+
+					// Remove the real extHost task provider handle from the
+					// task registry as well as the generic ProviderRegistration
+					// entry handled above.
+					let Handle = Parameter
+						.get("handle")
+						.and_then(serde_json::Value::as_u64)
+						.unwrap_or(0) as u32;
+
+					if Handle != 0 {
+						self.RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Tasks
+							.UnregisterProvider(Handle);
+					}
 				},
 
 				"unregister_file_system_provider" => {

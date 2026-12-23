@@ -36,6 +36,10 @@
 //!   socket/comment/automation providers), fan lifecycle events out to the
 //!   existing `sky://tests/*` channels, and resolve URIs through those
 //!   registries before emitting editor channels.
+//!   The power family (`MainThreadServices`) additionally polls the OS power
+//!   state and pushes `ExtHostPower$onDidChangeOnBatteryPower`,
+//!   `$onDidChangeThermalState`, `$onDidLockScreen`, `$onDidUnlockScreen`,
+//!   `$onDidSuspend` and `$onDidResume` to the extension host.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
 //!
@@ -50,8 +54,13 @@
 //! - `tryApplyEdits` resolves the editor id through the notebook/text editor
 //!   registries; an untracked id that does not look like a URI falls back to
 //!   `sky://editor/applyEdits` with the opaque id.
-//! - `tryInsertSnippet` returns `false`: snippet expansion is owned by the
-//!   workbench and no Sky channel exists for it.
+//! - `tryInsertSnippet` is implemented by `MainThreadEditors::TryInsertSnippet`:
+//!   the snippet is expanded to plain text (placeholders to defaults, choices
+//!   to the first option) and applied through `sky://editor/apply-text-edits`.
+//!   The fallback arm below delegates to the same helper, so it stays
+//!   behaviorally identical if the family dispatch is bypassed. Full snippet
+//!   sessions (tabstop navigation, transformations, variables) are not
+//!   modelled.
 //! - Tab/group records are populated from extHost close/move calls; Sky's
 //!   workbench tab feed is not consumed by the fallback.
 
@@ -79,6 +88,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("MainThread").contains(&MethodName)
 }
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
@@ -509,14 +519,8 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"tryInsertSnippet" => {
-			effect!(_run_time, {
-				dev_log!(
-					"ipc",
-					"warn: [tryInsertSnippet] snippet expansion is not \
-					 bridged to Sky; returning false"
-				);
-
-				Ok(json!(false))
+			effect!(run_time, {
+				MainThreadEditors::TryInsertSnippet(&run_time, &Parameters)
 			})
 		},
 
@@ -606,10 +610,64 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Message = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
+				// Editor insets share the webview message envelope: a
+				// `{ message, buffers | transfer | arrayBuffers }` wrapper is
+				// split, and a raw byte array is base64-encoded into the
+				// `buffers` list so Sky revives binary payloads instead of
+				// posting a number array as the message.
+				let (MessageValue, Buffers) = match &Message {
+					Value::Object(Object)
+						if Object.contains_key("message")
+							&& (Object.contains_key("buffers")
+								|| Object.contains_key("transfer")
+								|| Object.contains_key("arrayBuffers")) =>
+					{
+						(
+							Object
+								.get("message")
+								.cloned()
+								.unwrap_or(Value::Null),
+							Object
+								.get("buffers")
+								.or_else(|| Object.get("transfer"))
+								.or_else(|| Object.get("arrayBuffers"))
+								.cloned()
+								.unwrap_or_else(|| json!([])),
+						)
+					},
+
+					Value::Array(Items)
+						if !Items.is_empty()
+							&& Items.iter().all(|Item| {
+								Item.as_u64()
+									.map(|N| N <= 255)
+									.unwrap_or(false)
+							}) =>
+					{
+						let Bytes:Vec<u8> = Items
+							.iter()
+							.filter_map(|Item| {
+								Item.as_u64().map(|N| N as u8)
+							})
+							.collect();
+
+						(
+							Value::Null,
+							json!([STANDARD.encode(Bytes)]),
+						)
+					},
+
+					_ => (Message.clone(), json!([])),
+				};
+
 				match run_time.Environment.ApplicationHandle.emit_to(
 					"main",
 					"sky://webview/post-message",
-					json!({ "handle": Handle, "message": Message }),
+					json!({
+						"handle": Handle,
+						"message": MessageValue,
+						"buffers": Buffers
+					}),
 				) {
 					Ok(()) => Ok(json!(true)),
 
@@ -1060,12 +1118,14 @@ pub fn CreateEffect<R:Runtime>(
 		| "emitInlineCompletionsChange"
 		| "emitInlineValuesEvent"
 		| "prepareCallHierarchy"
+		| "prepareDocumentPaste"
 		| "prepareRename"
 		| "prepareTypeHierarchy"
 		| "provideCallHierarchyIncomingCalls"
 		| "provideCallHierarchyOutgoingCalls"
 		| "provideCodeActions"
 		| "provideCodeLenses"
+		| "provideColorPresentations"
 		| "provideCompletionItems"
 		| "provideDeclaration"
 		| "provideDefinition"
@@ -1073,8 +1133,10 @@ pub fn CreateEffect<R:Runtime>(
 		| "provideDocumentFormattingEdits"
 		| "provideDocumentHighlights"
 		| "provideDocumentLinks"
+		| "provideDocumentOnDropEdits"
 		| "provideDocumentRangeFormattingEdits"
 		| "provideDocumentRangeSemanticTokens"
+		| "provideDocumentRangesFormattingEdits"
 		| "provideDocumentSemanticTokens"
 		| "provideDocumentSymbols"
 		| "provideEvaluatableExpression"
@@ -1085,8 +1147,10 @@ pub fn CreateEffect<R:Runtime>(
 		| "provideInlineCompletionItems"
 		| "provideInlineValues"
 		| "provideLinkedEditingRanges"
+		| "provideMultiDocumentHighlights"
 		| "provideNewSymbolNames"
 		| "provideOnTypeFormattingEdits"
+		| "providePasteEdits"
 		| "provideReferences"
 		| "provideRenameEdits"
 		| "provideSelectionRanges"

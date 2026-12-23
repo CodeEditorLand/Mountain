@@ -1,5 +1,16 @@
 //! # LibraryMountain::RPC::CocoonService::Window::ShowErrorMessage: show an error message
 //!
+//! ## Legacy
+//!
+//! - Unreachable typed gRPC handler: `CocoonService` in `Vine.proto` exposes
+//!   only the four generic RPCs (`ProcessMountainRequest`,
+//!   `SendMountainNotification`, `CancelOperation` and
+//!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only
+//!   those, so no live path calls this module. Retained as legacy reference
+//!   until removal; any `sky://` emit in it remains listed in
+//!   `SkyChannels.ts` `EmittedFrom` because that provenance is a syntactic
+//!   scan.
+//!
 //! ## Contract
 //!
 //! - `Fn(Service, Request) -> Result<Response<ShowMessageResponse>, Status>`:
@@ -15,6 +26,9 @@
 //!   `success: true` is returned unconditionally.
 //! - Does not report the user's choice: items are forwarded but no selected
 //!   index is returned.
+//! - `ShowMessageRequest` carries only `Message` and `Items`, so the ext-host
+//!   `detail`/`modal`/`title` options cannot be forwarded on this typed gRPC
+//!   path (the generic `showMessage` request path forwards them).
 use tonic::{Response, Status};
 use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
 use Vine::Generated::{ShowMessageRequest, ShowMessageResponse};

@@ -10,6 +10,16 @@
 //!   in `Compositional::Lookup!`).
 //! - `MUST` keep `localPty:createProcess` as a bare integer id and
 //!   `localPty:spawn` as the full `{id, name, pid}` shape.
+//! - `localPty:updateProperty` forwards property 2/3 (title) as
+//!   `$acceptTerminalTitleChange` and property 5 (shell type) as
+//!   `$acceptTerminalShellType` to Cocoon in addition to storing the value and
+//!   emitting `sky://terminal/property-changed`.
+//! - `localPty:installAutoReply` accepts the object payload
+//!   (`{ match, answer | reply, useCustomAnswer }`) and the upstream
+//!   positional `[match, reply, useCustomAnswer?]` shape, ignores an empty
+//!   match or answer, and stores the rule in `Terminals.AutoReplies`. A
+//!   `useCustomAnswer: true` rule replaces a default rule with the same
+//!   `match`; a default rule never replaces an existing custom rule.
 //! - Refuses unreadable layout storage by logging and returning `null`
 //!   (mechanism: `match`).
 //!
@@ -19,6 +29,8 @@
 //! - Does not implement terminal host features Mountain lacks (detached
 //!   pty-host, WSL path translation); those commands acknowledge with `null` or
 //!   an empty array.
+//! - `localPty:installAutoReply` does not model the workbench `ownerId`: a rule
+//!   belongs to the session and `uninstallAllAutoReplies` clears every rule.
 //! - `route` returns `Option`, so an unknown command is not an error here.
 
 use std::sync::Arc;
@@ -52,7 +64,7 @@ use crate::{
 			TerminalSendText::Fn as TerminalSendText,
 			TerminalShow::Fn as TerminalShow,
 		},
-		Utilities::JSONValueHelpers::{ArgU64, ArgVal},
+		Utilities::JSONValueHelpers::{ArgString, ArgU64, ArgVal},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -502,10 +514,17 @@ pub(crate) async fn route(
 									"value": PropValue,
 								}),
 							);
+
+							let _ = crate::Vine::Client::SendNotification::Fn(
+								"cocoon-main".to_string(),
+								"$acceptTerminalTitleChange".to_string(),
+								json!({ "id": TermID, "name": &PropValue }),
+							)
+							.await;
 						},
 
-						// ShellType (5): store only; workbench derives its own
-						// icon.
+						// ShellType (5): store and forward to Cocoon so the
+						// ext host terminal state carries the shell type.
 						5 => {
 							let _ = RunTime
 								.Environment
@@ -525,6 +544,13 @@ pub(crate) async fn route(
 								TermID,
 								PropValue
 							);
+
+							let _ = crate::Vine::Client::SendNotification::Fn(
+								"cocoon-main".to_string(),
+								"$acceptTerminalShellType".to_string(),
+								json!({ "id": TermID, "shellType": &PropValue }),
+							)
+							.await;
 						},
 
 						Other => {
@@ -737,20 +763,53 @@ pub(crate) async fn route(
 			// `ILocalPtyService.installAutoReply` - store an auto-reply rule
 			// so the PTY reader can respond automatically to matching output
 			// (e.g. password prompts, Y/N confirmations).
-			// Payload: `{ answer, match, useCustomAnswer }`.
+			// Payload: `{ answer, match, useCustomAnswer }` or the upstream
+			// positional `[match, reply, useCustomAnswer?]`.
 			Store::Vocabulary::IPC::Local_Pty_Install_Auto_Reply => {
 				use crate::ApplicationState::State::FeatureState::Terminals::AutoReplyRule;
 
-				let Payload = ArgVal(&Arguments, 0);
+				let First = ArgVal(&Arguments, 0);
 
-				let Answer =
-					M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
+				let (MatchStr, Answer, UseCustom) = if First.is_object() {
+					let Match =
+						M!(First |> Key("match") |> Texted |> Or("") |> Genic);
 
-				let MatchStr =
-					M!(Payload |> Key("match") |> Texted |> Or("") |> Genic);
+					let Answer = {
+						let Named = M!(First
+							|> Key("answer")
+							|> Texted
+							|> Or("")
+							|> Genic);
 
-				let UseCustom =
-					M!(Payload |> Key("useCustomAnswer") |> Flagged |> Or(false));
+						match Named.is_empty() {
+							true => M!(First
+								|> Key("reply")
+								|> Texted
+								|> Or("")
+								|> Genic),
+
+							false => Named,
+						}
+					};
+
+					let UseCustom = M!(First
+						|> Key("useCustomAnswer")
+						|> Flagged
+						|> Or(false));
+
+					(Match, Answer, UseCustom)
+				} else {
+					let Match = ArgString(&Arguments, 0);
+
+					let Answer = ArgString(&Arguments, 1);
+
+					let UseCustom = Arguments
+						.get(2)
+						.and_then(Value::as_bool)
+						.unwrap_or(false);
+
+					(Match, Answer, UseCustom)
+				};
 
 				if !Answer.is_empty() && !MatchStr.is_empty() {
 					RunTime
@@ -759,18 +818,41 @@ pub(crate) async fn route(
 						.Feature
 						.Terminals
 						.with_auto_replies(|Rules| {
-							Rules.push(AutoReplyRule {
-								Match:MatchStr.clone(),
-								Answer:Answer.clone(),
-								UseCustomAnswer:UseCustom,
-							});
+							let Existing = Rules
+								.iter()
+								.position(|Rule| Rule.Match == MatchStr);
+
+							match Existing {
+								// A default answer never replaces a custom one.
+								Some(Index)
+									if Rules[Index].UseCustomAnswer
+										&& !UseCustom => {},
+
+								Some(Index) => {
+									Rules[Index] = AutoReplyRule {
+										Match:MatchStr.clone(),
+										Answer:Answer.clone(),
+										UseCustomAnswer:UseCustom,
+									};
+								},
+
+								None => {
+									Rules.push(AutoReplyRule {
+										Match:MatchStr.clone(),
+										Answer:Answer.clone(),
+										UseCustomAnswer:UseCustom,
+									});
+								},
+							}
 						});
 
 					dev_log!(
 						"terminal",
-						"localPty:installAutoReply match='{}' answer='{}'",
+						"localPty:installAutoReply match='{}' answer='{}' \
+						 useCustomAnswer={}",
 						MatchStr,
-						Answer
+						Answer,
+						UseCustom
 					);
 				}
 

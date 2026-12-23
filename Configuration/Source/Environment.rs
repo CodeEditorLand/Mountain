@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `MountainEnvironment` implements every provider trait (command,
-//!   configuration, document, file system, watcher, IPC, keybinding, language
-//!   features, output, search, secret, SCM, status bar, storage,
-//!   synchronization, terminal, testing, tree view, UI, webview, workspace and
+//! - `MountainEnvironment` implements every provider trait (authentication,
+//!   chat, command, comments, configuration, document, file system, watcher,
+//!   IPC, keybinding, language features, language model, localization, output,
+//!   search, secret, SCM, status bar, storage, synchronization, tasks,
+//!   terminal, testing, tree view, UI, webview, window, workspace and
 //!   extension management) with `ProviderTraitImplMacro` generating the
 //!   `Requires<dyn T>` boilerplate.
 //! - `MUST` expose each provider module through its declared path; the module
@@ -116,6 +117,34 @@ pub mod WebviewProvider;
 /// `WorkspaceProvider`: implements `Workspace::Provider::Trait` and
 /// `Workspace::EditApplier::Trait`.
 pub mod WorkspaceProvider;
+
+/// `AuthenticationProvider`: implements `Authentication::Trait` over the
+/// authentication provider/session registries and the ext-host reverse routes.
+pub mod AuthenticationProvider;
+
+/// `ChatProvider`: implements `Chat::Trait` over the MainThread chat and
+/// service registries.
+pub mod ChatProvider;
+
+/// `CommentsProvider`: implements `Comments::Trait` over the comment
+/// controller/thread registries.
+pub mod CommentsProvider;
+
+/// `LanguageModelProvider`: implements `LanguageModel::Trait` over the
+/// language-model, tool, embedding and ignore-provider registries.
+pub mod LanguageModelProvider;
+
+/// `LocalizationProvider`: implements `Localization::Trait` over the
+/// localization bundle registry and extension `l10n` directories.
+pub mod LocalizationProvider;
+
+/// `TasksProvider`: implements `Tasks::Trait` over the task execution and
+/// provider registries.
+pub mod TasksProvider;
+
+/// `WindowProvider`: implements `Window::Trait` over the editor, terminal,
+/// quick-input, browser-tab, link-presentation and share registries.
+pub mod WindowProvider;
 
 /// Shared helpers used across multiple provider implementations.
 pub mod Utility;

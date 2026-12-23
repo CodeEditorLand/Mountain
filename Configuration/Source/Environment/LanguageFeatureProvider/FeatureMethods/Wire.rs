@@ -22,6 +22,11 @@
 //! - `Context(<Value>) -> Value`: clones a context object and normalises its
 //!   `stoppedLocation` and `selectedSuggestionInfo.range` range fields with
 //!   `Range`; non-object values pass through unchanged.
+//! - `Ranges(<Value>) -> Value`: normalises each element of an array through
+//!   `Range` into a JSON array; a non-array value passes through unchanged.
+//! - `ColorInfo(<Value>) -> Value`: clones a color-information object and
+//!   normalises its `range` field with `Range`; non-object values pass through
+//!   unchanged.
 //! - `TextEdits(<Value>) -> Option<Vec<TextEdit::Struct>>`: maps an extHost
 //!   `TextEdit` DTO array (`{ range, text }` or `{ range, newText }`) to the
 //!   typed DTO with a flat one-based range.
@@ -181,6 +186,30 @@ pub(crate) fn Context(Value:&Value) -> Value {
 				Value::Object(SelectedClone),
 			);
 		}
+	}
+
+	Value::Object(Output)
+}
+
+/// Normalises each range in an array through `Range`.
+pub(crate) fn Ranges(Value:&Value) -> Value {
+	match Value.as_array() {
+		Some(Items) => Value::Array(Items.iter().map(Range).collect()),
+
+		None => Value.clone(),
+	}
+}
+
+/// Normalises the `range` field carried by a color-information object.
+pub(crate) fn ColorInfo(Value:&Value) -> Value {
+	let Some(Object) = Value.as_object() else {
+		return Value.clone();
+	};
+
+	let mut Output = Object.clone();
+
+	if let Some(RangeValue) = Output.get("range").cloned() {
+		Output.insert("range".to_string(), Range(&RangeValue));
 	}
 
 	Value::Object(Output)

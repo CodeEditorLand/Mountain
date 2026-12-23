@@ -4,10 +4,15 @@
 //!
 //! - `RevealChannel(<Env>, <ChannelID>, <PreserveFocus>) -> Result<(),
 //!   Error_Common::Enum>`: sets `IsVisible = true` and emits `OutputReveal`
-//!   with `preserveFocus`.
+//!   with `preserveFocus`, then notifies the extension host's
+//!   `ExtHostOutputService$setVisibleChannel(ChannelID)`. Every other channel
+//!   is marked hidden first, mirroring the single-visible-channel workbench
+//!   (`IOutputService` has one active channel).
 //! - `CloseChannel(<Env>, <ChannelID>) -> Result<(), Error_Common::Enum>`: sets
 //!   `IsVisible = false` and emits `OutputReveal` with `preserveFocus: true`
-//!   and `visible: false`.
+//!   and `visible: false`, then notifies
+//!   `ExtHostOutputService$setVisibleChannel(<remaining visible channel>)`,
+//!   which is `null` only when no channel is still marked visible.
 //! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
 //!   the payload is returned out of `update` and emitted after it; the
 //!   re-entrancy tests cover both paths).
@@ -18,11 +23,22 @@
 //!
 //! - Close reuses `OutputReveal`; there is no dedicated hide event.
 //! - Close keeps the channel and its buffered lines in state.
+//! - The extension-host visibility notification is best-effort (a failed send
+//!   is logged and never fails the reveal/close). "Visible channel" is the
+//!   first `IsVisible` entry by channel id in `OutputChannels`; the workbench
+//!   only reports the active channel while the Output view is open, so this is
+//!   an approximation when several channels were revealed by different paths.
+//!   Dispose sends the remaining visible channel from `ChannelLifecycle`.
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -33,7 +49,7 @@ use crate::{
 };
 
 /// The shared channel map owned by `OutputChannelState`.
-type ChannelsState = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
+pub(super) type ChannelsState = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
 
 /// Reveals an output channel in the UI.
 pub(super) async fn RevealChannel(
@@ -49,7 +65,7 @@ pub(super) async fn RevealChannel(
 		channel_identifier
 	);
 
-	RevealChannel_With(
+	let Result = RevealChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		preserve_focus,
@@ -58,7 +74,20 @@ pub(super) async fn RevealChannel(
 				.emit(Event, Payload)
 				.map_err(|Error| Error.to_string())
 		},
-	)
+	);
+
+	if Result.is_ok()
+		&& env
+			.ApplicationState
+			.Feature
+			.OutputChannels
+			.OutputChannels
+			.contains_key(&channel_identifier)
+	{
+		NotifyVisibleChannel(env, Some(channel_identifier.as_str())).await;
+	}
+
+	Result
 }
 
 /// Closes the view of an output channel in the UI. Hides the channel
@@ -78,7 +107,7 @@ pub(super) async fn CloseChannel(
 		channel_identifier
 	);
 
-	CloseChannel_With(
+	let Result = CloseChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		|Event, Payload| {
@@ -86,7 +115,61 @@ pub(super) async fn CloseChannel(
 				.emit(Event, Payload)
 				.map_err(|Error| Error.to_string())
 		},
-	)
+	);
+
+	if Result.is_ok() {
+		let Visible = VisibleChannelOf(
+			&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+		);
+
+		NotifyVisibleChannel(env, Visible.as_deref()).await;
+	}
+
+	Result
+}
+
+/// Returns the first channel marked visible in `Channels`, if any.
+pub(super) fn VisibleChannelOf(Channels:&ChannelsState) -> Option<String> {
+	Channels
+		.range_cloned::<String, _>(..)
+		.find(|(_, State)| State.IsVisible)
+		.map(|(Identifier, _)| Identifier)
+}
+
+/// Tells the extension host which output channel is visible; best-effort.
+pub(super) async fn NotifyVisibleChannel(
+	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	channel_identifier:Option<&str>,
+) {
+	let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
+
+	let Channel:Value = match channel_identifier {
+		Some(Channel) => Value::String(Channel.to_string()),
+
+		None => Value::Null,
+	};
+
+	if let Err(Error) = IPCProvider
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+
+			format!(
+				"{}$setVisibleChannel",
+				Target::Enum::ExtHostOutputService.GetTargetPrefix()
+			),
+
+			json!([Channel]),
+		)
+		.await
+	{
+		dev_log!(
+			"output",
+			"warn: [OutputProvider] $setVisibleChannel notification failed: \
+			 {:?}",
+			Error
+		);
+	}
 }
 
 /// Marks the named channel visible, then emits `OutputReveal`.
@@ -101,6 +184,21 @@ fn RevealChannel_With<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+	// One visible output channel at a time: hide every other row before marking
+	// this one visible so Close/Dispose report the real owner. Done before the
+	// target update because `update` holds the map's write lock.
+	let Others:Vec<String> = Channels
+		.range_cloned::<String, _>(..)
+		.map(|(Identifier, _)| Identifier)
+		.filter(|Identifier| Identifier != ChannelIdentifier)
+		.collect();
+
+	for Other in Others {
+		let _ = Channels.update(Other.as_str(), |_, State| {
+			State.IsVisible = false;
+		});
+	}
+
 	let Payload:Option<Value> =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.IsVisible = true;

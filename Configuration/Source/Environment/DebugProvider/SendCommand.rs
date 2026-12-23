@@ -5,23 +5,25 @@
 //! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value,
 //!   Error_Common::Enum>`: builds a DAP request `{seq, type: "request",
 //!   command, arguments}`; when the session has a live stdin sender, frames it
-//!   with `Content-Length` and returns a stdio ack; otherwise, when the
-//!   session has an ext-host debug adapter handle allocated by
-//!   `StartDebugging` for an `implementation` adapter, sends
-//!   `ExtHostDebugService.$sendDAMessage(handle, request)` (vanilla name) and
-//!   returns an ext-host ack; a session without either path falls back to the
-//!   legacy `ExtHostDebug$sendDAPRequest` reverse-RPC to the owning sidecar
-//!   (default `cocoon-main`, 15 s timeout).
+//!   with `Content-Length`, registers a pending response keyed by the
+//!   allocated DAP `seq` and awaits the correlated `response` for up to 15 s,
+//!   returning it; otherwise, when the session has an ext-host debug adapter
+//!   handle allocated by `StartDebugging` for an `implementation` adapter,
+//!   sends `ExtHostDebugService.$sendDAMessage(handle, request)` (vanilla
+//!   name) and awaits the response the same way; a session without either path
+//!   falls back to the legacy `ExtHostDebug$sendDAPRequest` reverse-RPC to the
+//!   owning sidecar (default `cocoon-main`, 15 s timeout).
 //! - Refuses serialization failures and closed stdin channels (mechanism:
 //!   `Result` returning `IPCError`); reverse-RPC errors are logged and
 //!   returned.
 //!
 //! ## Limits
 //!
-//! - Does not allocate or track DAP sequence numbers; `seq` comes from
-//!   `Arguments.seq` or defaults to `0`.
-//! - Does not wait for the adapter response on the stdio path; responses arrive
-//!   asynchronously on `sky://debug/dap-message`.
+//! - Allocates the DAP `seq` from `DebugState.NextDapSequence` (ignoring
+//!   `Arguments.seq`) so responses correlate unambiguously.
+//! - A response that does not arrive within 15 s (or an adapter whose reader
+//!   task never resolves it) cancels the pending waiter and returns the
+//!   transport acknowledgement instead of blocking forever.
 
 use std::sync::Arc;
 
@@ -69,10 +71,11 @@ pub(crate) async fn Fn(
 	// DAP framing: producer must wrap the JSON message in a
 	// `Content-Length: <n>\r\n\r\n<body>` header. The request shape
 	// matches VS Code's `mainThreadDebugService.ts`:
-	// `{ seq, type: "request", command, arguments }`. Mountain does not
-	// track per-session sequence numbers, so `seq` comes from
-	// `Arguments.seq` and defaults to `0`.
-	let RequestSeq = M!(Arguments |> Key("seq") |> Numbered |> Default);
+	// `{ seq, type: "request", command, arguments }`. The seq is allocated
+	// from `DebugState` so a response can be correlated by `request_seq`.
+	let Debug = &Environment.ApplicationState.Feature.Debug;
+
+	let RequestSeq = Debug.NextDapSequence();
 
 	let DapRequest = json!({
 		"arguments": M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone())),
@@ -106,28 +109,44 @@ pub(crate) async fn Fn(
 
 					Frame.extend_from_slice(&Body);
 
-					Sender.send(Frame).map_err(|Error| {
-						Error_Common::Enum::IPCError {
+					let Receiver = Debug.RegisterPendingDapRequest(RequestSeq);
+
+					if let Err(Error) = Sender.send(Frame) {
+						Debug.CancelPendingDapRequest(RequestSeq);
+
+						return Err(Error_Common::Enum::IPCError {
 							Description:format!(
 								"Adapter stdin channel for session {} closed: \
 								 {}",
 								SessionID, Error
 							),
-						}
-					})?;
+						});
+					}
 
 					// stdio adapters reply asynchronously through the
-					// stdout reader task, which fans the response out via
-					// `sky://debug/dap-message`. Returning an ack now lets
-					// the workbench's request sequencer continue; the actual
-					// response is correlated by `request_seq` on the
-					// renderer side.
-					return Ok(json!({
-						"command": Command,
-						"sessionId": SessionID,
-						"success": true,
-						"transport": "stdio",
-					}));
+					// stdout reader task, which resolves the pending waiter
+					// (and still fans the response out on
+					// `sky://debug/dap-message`). Wait for the correlated
+					// response; a timeout falls back to the transport ack.
+					match tokio::time::timeout(
+						std::time::Duration::from_millis(15000),
+						Receiver,
+					)
+					.await
+					{
+						Ok(Ok(Response)) => return Ok(Response),
+
+						_ => {
+							Debug.CancelPendingDapRequest(RequestSeq);
+
+							return Ok(json!({
+								"command": Command,
+								"sessionId": SessionID,
+								"success": true,
+								"transport": "stdio",
+							}));
+						},
+					}
 				},
 
 				None => {},
@@ -159,6 +178,8 @@ pub(crate) async fn Fn(
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
+		let Receiver = Debug.RegisterPendingDapRequest(RequestSeq);
+
 		match IPCProvider
 			.SendNotificationToSideCar(
 				TargetSidecar.clone(),
@@ -168,15 +189,30 @@ pub(crate) async fn Fn(
 			.await
 		{
 			Ok(_) => {
-				return Ok(json!({
-					"command": Command,
-					"sessionId": SessionID,
-					"success": true,
-					"transport": "exthost",
-				}));
+				match tokio::time::timeout(
+					std::time::Duration::from_millis(15000),
+					Receiver,
+				)
+				.await
+				{
+					Ok(Ok(Response)) => return Ok(Response),
+
+					_ => {
+						Debug.CancelPendingDapRequest(RequestSeq);
+
+						return Ok(json!({
+							"command": Command,
+							"sessionId": SessionID,
+							"success": true,
+							"transport": "exthost",
+						}));
+					},
+				}
 			},
 
 			Err(Error) => {
+				Debug.CancelPendingDapRequest(RequestSeq);
+
 				dev_log!(
 					"exthost",
 					"warn: [DebugProvider] $sendDAMessage failed for \

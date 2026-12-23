@@ -20,6 +20,13 @@
 //!   earlier type.
 //! - Does not notify Sky of the registration; the fetch/execute reverse routes
 //!   read the registry directly.
+//! - No direct Mountain sender calls the ext-host task callbacks
+//!   `$resolveTask`, `$resolveVariables`, `$findExecutable` or
+//!   `$jsonTasksSupported`: provider tasks are resolved through Cocoon's
+//!   `ExtHostTask.$resolveTask` inside the execute-task route, and the
+//!   workbench's own `MainThreadTask` calls the variable/executable helpers over
+//!   the renderer/ext-host RPC. Mountain's local task resolver does not use
+//!   them.
 
 use serde_json::{Value, json};
 use tonic::Response;

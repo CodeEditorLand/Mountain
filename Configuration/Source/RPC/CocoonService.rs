@@ -2,6 +2,17 @@
 //!
 //! ## Contract
 //!
+//! - Implements the `Vine.Generated::cocoon_service_server::CocoonService`
+//!   trait, which `Vine.proto` declares with exactly four RPCs:
+//!   `open_channel_from_mountain`, `process_mountain_request`,
+//!   `send_mountain_notification` and `cancel_operation`.
+//! - `open_channel_from_mountain` opens the bidirectional `Envelope` stream:
+//!   it supersedes every existing `CHANNEL_REGISTRY` entry, stores the new
+//!   outbound sender and starts `SpawnChannelReadPump::Fn`.
+//! - `process_mountain_request` delegates to `GenericRequest::Dispatcher::Fn`;
+//!   `send_mountain_notification` delegates to
+//!   `GenericNotification::Dispatcher::Fn`; `cancel_operation` delegates to
+//!   `Initialization::CancelOperation::Fn`.
 //! - `CocoonServiceImpl::new(<Environment>) -> Self`: creates the service with
 //!   an empty operation registry.
 //! - `RegisterOperation(<request_id>) -> CancellationToken` and
@@ -9,20 +20,39 @@
 //!   operations by id.
 //! - `RunCancellable(<OperationName>, <Forward>) -> Option<T>`: races `Forward`
 //!   against a fresh cancellation token and returns `None` when cancelled.
-//! - `MUST` delegate each typed RPC trait method to its domain child module.
 //! - `MUST` supersede every existing `CHANNEL_REGISTRY` entry when a new
 //!   `open_channel_from_mountain` stream opens.
 //! - Refuses virtual (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
 //!   unknown URI schemes in `URIToPath` by returning `None` (mechanism:
 //!   `Option`).
 //!
+//! ## Legacy typed handler families
+//!
+//! - `Vine.proto` pruned every per-method typed RPC once the generated
+//!   `MainContext` table covered the surfaces; only the four generic RPCs
+//!   above remain. The typed domain modules declared below are therefore
+//!   unreachable from the live service and are retained as legacy reference
+//!   only: `Auth`, `Command`, `Debug`, `Extension`, `FileSystem`, `Output`,
+//!   `Provider`, `Save`, `SCM`, `Secret`, `Task`, `Terminal` (except
+//!   `ResizeTerminal`), `TreeView`, `Window`, `Workspace`, and
+//!   `Initialization::InitExtensionHost` / `Initialization::InitialHandshake`.
+//! - The only typed handlers with a live caller are
+//!   `Initialization::CancelOperation` (the `cancel_operation` RPC) and
+//!   `Terminal::ResizeTerminal` (called through
+//!   `GenericNotification::TerminalResize` for the `terminal.resize`
+//!   notification).
+//! - `SkyChannels.ts` `EmittedFrom` still lists the legacy files because its
+//!   provenance is a syntactic scan; a channel whose only emitter is a legacy
+//!   handler (for example `sky://task/execute` and `sky://task/terminate`) has
+//!   no live emitter.
+//!
 //! ## Limits
 //!
-//! - Does not implement typed RPC behavior itself; each trait method is a
-//!   one-line delegate to a domain child module.
-//! - Does not guarantee end-to-end cancellation for typed `Provide*` requests;
-//!   those proto requests carry no request id, so registered operation ids are
-//!   Mountain-local.
+//! - Does not implement typed RPC behavior itself; the four trait methods
+//!   delegate to the generic dispatchers, the read pump and `CancelOperation`.
+//! - Does not guarantee end-to-end cancellation for legacy typed `Provide*`
+//!   requests; those handlers are unreachable and their proto requests carry
+//!   no request id, so registered operation ids are Mountain-local.
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!
@@ -30,7 +60,7 @@
 //! and the `CocoonService` trait implementation share one operation/channel
 //! state and call each other.
 
-/// Authentication session and provider handlers.
+/// Legacy (unreachable) authentication session and provider handlers.
 pub mod Auth;
 
 /// Generic notification dispatcher from Mountain to Cocoon.
@@ -39,52 +69,56 @@ pub mod GenericNotification;
 /// Generic request dispatcher from Cocoon to Mountain.
 pub mod GenericRequest;
 
-/// Command registration, execution and unregistration handlers.
+/// Legacy (unreachable) command registration, execution and unregistration
+/// handlers.
 pub mod Command;
 
-/// Debug adapter registration and debugging handlers.
+/// Legacy (unreachable) debug adapter registration and debugging handlers.
 pub mod Debug;
 
-/// Extension listing, lookup and configuration handlers.
+/// Legacy (unreachable) extension listing, lookup and configuration handlers.
 pub mod Extension;
 
-/// File system operation handlers.
+/// Legacy (unreachable) file system operation handlers.
 pub mod FileSystem;
 
-/// Extension-host handshake, initialization and cancellation handlers.
+/// Extension-host handshake, initialization and cancellation handlers;
+/// `CancelOperation` is live, the other two children are legacy.
 pub mod Initialization;
 
-/// Output channel handlers.
+/// Legacy (unreachable) output channel handlers.
 pub mod Output;
 
-/// Language feature provider registration and request handlers.
+/// Legacy (unreachable) language feature provider registration and request
+/// handlers.
 pub mod Provider;
 
-/// Save participant handler.
+/// Legacy (unreachable) save participant handler.
 pub mod Save;
 
-/// Source control provider and git execution handlers.
+/// Legacy (unreachable) source control provider and git execution handlers.
 pub mod SCM;
 
-/// Secret storage handlers.
+/// Legacy (unreachable) secret storage handlers.
 pub mod Secret;
 
 /// Detached inbound channel read pump.
 pub mod SpawnChannelReadPump;
 
-/// Task provider and execution handlers.
+/// Legacy (unreachable) task provider and execution handlers.
 pub mod Task;
 
-/// Terminal lifecycle and input handlers.
+/// Terminal lifecycle and input handlers; `ResizeTerminal` is live through
+/// `GenericNotification::TerminalResize`, the other children are legacy.
 pub mod Terminal;
 
-/// Tree view provider and children handlers.
+/// Legacy (unreachable) tree view provider and children handlers.
 pub mod TreeView;
 
-/// Window, webview, message and progress handlers.
+/// Legacy (unreachable) window, webview, message and progress handlers.
 pub mod Window;
 
-/// Workspace, document, save and configuration handlers.
+/// Legacy (unreachable) workspace, document, save and configuration handlers.
 pub mod Workspace;
 
 use std::{
@@ -107,7 +141,7 @@ use Common::{
 		Provider::Trait as _,
 	},
 };
-use serde_json::json;
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tonic::{Request, Response, Status};
 use url::Url;
@@ -459,6 +493,31 @@ impl CocoonServiceImpl {
 
 		extension_id:&str,
 	) {
+		self.RegisterProviderWithOptions(
+			handle,
+			provider_type,
+			language_selector,
+			extension_id,
+			None,
+		);
+	}
+
+	/// Registers a language feature provider and persists the sender's
+	/// registration options (semantic-token legend, trigger characters, edit
+	/// kinds, ...) when one was supplied.
+	fn RegisterProviderWithOptions(
+		&self,
+
+		handle:u32,
+
+		provider_type:ProviderType::Enum,
+
+		language_selector:&str,
+
+		extension_id:&str,
+
+		options:Option<Value>,
+	) {
 		// SideCarIdentifier = "cocoon-main" so FeatureMethods::invoke_provider
 		// can route back via
 		// Vine::Client::SendRequestToSideCar("cocoon-main", ...).
@@ -470,7 +529,7 @@ impl CocoonServiceImpl {
 
 			Handle:handle,
 
-			Options:None,
+			Options:options,
 
 			ProviderType:provider_type,
 
@@ -640,6 +699,14 @@ impl CocoonService for CocoonServiceImpl {
 				);
 			}
 		}
+
+		// A new Cocoon channel means a fresh (or restarted) extension host:
+		// drop the orphan-contract state registered by the previous host so
+		// URI openers, progress reports, shell integrations and
+		// file-decoration providers cannot route to dead handles.
+		crate::Environment::OrphanProvider::Clear_On_Reconnect(
+			&self.Environment,
+		);
 
 		// Register the outbound sender so other subsystems can push frames
 		// to this stream using the channel_id.

@@ -14,6 +14,12 @@
 //!   `#[Rail::unless]` attribute).
 //! - `MUST` answer `Some(Ok(Value::Null))` or a constant for acknowledged no-op
 //!   and stub commands (mechanism: explicit `match` arms).
+//! - The `HostMisc` platform atoms (`getMediaAccessStatus`, `getAppWindows`,
+//!   `syncSystemWideKeybindings`, `windowsGetStringRegKey`,
+//!   `setWindowFolderLocation`, `setWindowAssignmentContext`, `startTracing`/
+//!   `stopTracing`, `profileRenderer`) forward the command arguments to
+//!   `NativeHost::HostMisc`, which answers real platform data where available
+//!   and refuses unsupported backends explicitly.
 //! - Refuses an unknown command with `None` (mechanism: `Fallback: None`).
 //!
 //! ## Limits
@@ -220,15 +226,15 @@ pub(crate) async fn route(
 			},
 
 			"nativeHost:getMediaAccessStatus" => {
-				Some(NativeHost::HostMisc::Get_Media_Access_Status())
+				Some(NativeHost::HostMisc::Get_Media_Access_Status(&Arguments))
 			},
 
 			"nativeHost:getAppWindows" => {
-				Some(NativeHost::HostMisc::Get_App_Windows())
+				Some(NativeHost::HostMisc::Get_App_Windows(&Arguments))
 			},
 
 			"nativeHost:syncSystemWideKeybindings" => {
-				Some(NativeHost::HostMisc::Sync_System_Wide_Keybindings())
+				Some(NativeHost::HostMisc::Sync_System_Wide_Keybindings(&Arguments))
 			},
 
 			"nativeHost:readProxyConfigWithPackage" => {
@@ -240,23 +246,23 @@ pub(crate) async fn route(
 			},
 
 			"nativeHost:windowsGetStringRegKey" => {
-				Some(NativeHost::HostMisc::Windows_Get_String_Reg_Key())
+				Some(NativeHost::HostMisc::Windows_Get_String_Reg_Key(&Arguments))
 			},
 
 			"nativeHost:setWindowFolderLocation" => {
-				Some(NativeHost::HostMisc::Set_Window_Folder_Location())
+				Some(NativeHost::HostMisc::Set_Window_Folder_Location(&Arguments))
 			},
 
 			"nativeHost:setWindowAssignmentContext" => {
-				Some(NativeHost::HostMisc::Set_Window_Assignment_Context())
+				Some(NativeHost::HostMisc::Set_Window_Assignment_Context(&Arguments))
 			},
 
 			"nativeHost:startTracing" | "nativeHost:stopTracing" => {
-				Some(NativeHost::HostMisc::Tracing())
+				Some(NativeHost::HostMisc::Tracing(command, &Arguments))
 			},
 
 			"nativeHost:profileRenderer" => {
-				Some(NativeHost::HostMisc::Profile_Renderer())
+				Some(NativeHost::HostMisc::Profile_Renderer(&Arguments))
 			},
 
 			// ── Clipboard image + screen capture ───────────────────────────

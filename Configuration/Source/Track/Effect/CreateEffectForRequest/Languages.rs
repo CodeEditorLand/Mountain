@@ -13,6 +13,17 @@
 //! - `MUST` merge `aliases`, `extensions`, `filenames`, `filenamePatterns` and
 //!   `mimetypes` as de-duplicated arrays and keep the first non-null
 //!   `configuration`.
+//! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
+//!   `removeLanguageStatus` and `computeFullSyntaxHighlighting` delegate to
+//!   the matching `LanguageFeature::Registry::Trait` method on the run-time
+//!   environment; provider errors propagate as effect error strings.
+//! - `setLanguageConfiguration` also mirrors the configuration's
+//!   `wordPattern` (`{ pattern, flags }` from the ext host `IRegExpDto`) to
+//!   the ext host through
+//!   `MainThreadServices::SendSetWordDefinitions`
+//!   (`ExtHostLanguageFeatures$setWordDefinitions([{ languageId, regexSource,
+//!   regexFlags }])`) so `ExtHostDocuments` uses the real word definition.
+//!   Configurations without a `wordPattern` send nothing.
 //! - Refuses any other method with `Matches == false` and `CreateEffect ==
 //!   None` (mechanism: `match`).
 //!
@@ -28,12 +39,107 @@ pub fn Matches(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("Languages").contains(&MethodName)
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 
+use Common::LanguageFeature::{
+	DTO::LanguageStatusItem,
+	Registry::Trait as _,
+};
 use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
+use tauri::Runtime;
+use url::Url;
 
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
+
+/// Reads a URI-shaped value (bare string or `UriComponents` object) into a
+/// parseable URL.
+fn UrlOf(Value:&Value) -> Option<Url> {
+	let Text = match Value {
+		Value::String(Text) => Text.clone(),
+
+		Value::Object(Object) => {
+			if let Some(External) =
+				Object.get("external").and_then(Value::as_str)
+			{
+				External.to_string()
+			} else if let Some(Value_) =
+				Object.get("value").and_then(Value::as_str)
+			{
+				Value_.to_string()
+			} else {
+				let Scheme = Object
+					.get("scheme")
+					.and_then(Value::as_str)
+					.unwrap_or("file");
+
+				let Authority = Object
+					.get("authority")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let Path =
+					Object.get("path").and_then(Value::as_str).unwrap_or("");
+
+				format!("{}://{}{}", Scheme, Authority, Path)
+			}
+		},
+
+		_ => return None,
+	};
+
+	match Text.is_empty() {
+		true => None,
+
+		false => Url::parse(&Text).ok(),
+	}
+}
+
+/// Maps the extension host's `ILanguageStatusDto` shape onto the common
+/// language status item DTO.
+///
+/// The ext host serialises the item text as `label` and sends the VS Code
+/// `Severity` discriminant (1 Information, 2 Warning, 3 Error).
+fn LanguageStatusItemOf(Status:&Value) -> LanguageStatusItem::Struct {
+	let Severity = match Status.get("severity").and_then(Value::as_u64) {
+		Some(3) => LanguageStatusItem::LanguageStatusSeverity::Error,
+
+		Some(2) => LanguageStatusItem::LanguageStatusSeverity::Warning,
+
+		_ => LanguageStatusItem::LanguageStatusSeverity::Information,
+	};
+
+	LanguageStatusItem::Struct {
+		AccessibilityInformation:Status
+			.get("accessibilityInformation")
+			.or_else(|| Status.get("accessibilityInfo"))
+			.filter(|Value_| !Value_.is_null())
+			.cloned(),
+
+		Busy:Status.get("busy").and_then(Value::as_bool).unwrap_or(false),
+
+		Command:Status
+			.get("command")
+			.filter(|Value_| !Value_.is_null())
+			.cloned(),
+
+		Detail:Status.get("detail").and_then(Value::as_str).map(str::to_string),
+
+		ID:Status.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+
+		Name:Status.get("name").and_then(Value::as_str).map(str::to_string),
+
+		Selector:Status.get("selector").cloned().unwrap_or(Value::Null),
+
+		Severity,
+
+		Text:Status
+			.get("text")
+			.or_else(|| Status.get("label"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+	}
+}
 
 /// Builds the `Languages.GetAll` effect, or returns `None` for a method this
 /// module does not handle.
@@ -224,14 +330,50 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				};
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
-					"sky://language/configure",
-					json!({
-						"configuration": Configuration,
-						"language": LanguageID,
-						"languageId": LanguageID,
-					}),
-				);
+				run_time
+					.Environment
+					.SetLanguageConfiguration(
+						LanguageID.clone(),
+						Configuration.clone(),
+					)
+					.await
+					.map_err(|Error| Error.to_string())?;
+
+				if let Some(WordPattern) =
+					Configuration.get("wordPattern")
+				{
+					let Source = WordPattern
+						.get("pattern")
+						.and_then(Value::as_str)
+						.unwrap_or("");
+
+					let Flags = WordPattern
+						.get("flags")
+						.and_then(Value::as_str)
+						.unwrap_or("");
+
+					if !LanguageID.is_empty() && !Source.is_empty() {
+						let Definitions = json!([{
+							"languageId": LanguageID,
+							"regexFlags": Flags,
+							"regexSource": Source,
+						}]);
+
+						if let Err(Error) =
+							super::MainThread::MainThreadServices::SendSetWordDefinitions(
+								&run_time.Environment,
+								Definitions,
+							)
+							.await
+						{
+							dev_log!(
+								"language-features",
+								"warn: [setLanguageConfiguration] setWordDefinitions failed: {}",
+								Error
+							);
+						}
+					}
+				}
 
 				Ok(json!(null))
 			})
@@ -240,38 +382,152 @@ pub fn CreateEffect<R:Runtime>(
 		// MainThreadLanguagesShape.$changeLanguage(resource, languageId).
 		"changeLanguage" => {
 			effect!(run_time, {
-				let URI = Parameters.get(0).cloned().unwrap_or(Value::Null);
+				let RawResource = match Parameters.get(0) {
+					Some(Resource) => Resource.clone(),
+
+					None => Parameters
+						.get("resource")
+						.or_else(|| Parameters.get("uri"))
+						.cloned()
+						.unwrap_or(Value::Null),
+				};
 
 				let LanguageID = Parameters
 					.get(1)
+					.or_else(|| Parameters.get("languageId"))
+					.or_else(|| Parameters.get("language"))
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
-					"sky://languages/setDocumentLanguage",
-					json!({
-						"languageId": LanguageID,
-						"uri": URI,
-					}),
-				);
+				let Some(URI) = UrlOf(&RawResource) else {
+					return Ok(Value::Null);
+				};
+
+				run_time
+					.Environment
+					.SetTextDocumentLanguage(URI, LanguageID)
+					.await
+					.map_err(|Error| Error.to_string())
+			})
+		},
+
+		// MainThreadLanguagesShape.$setLanguageStatus(handle, status) and
+		// $removeLanguageStatus(handle): the extension host assigns the
+		// status-item handle, so the update upserts the item in Mountain's
+		// language-status registry and removal disposes it by that handle.
+		"setLanguageStatus" => {
+			effect!(run_time, {
+				let (Handle, Status) = match &Parameters {
+					Value::Array(Items) => (
+						Items.first().and_then(Value::as_u64).unwrap_or(0)
+							as u32,
+						Items.get(1).cloned().unwrap_or(Value::Null),
+					),
+
+					Value::Object(Object) => (
+						Object
+							.get("handle")
+							.and_then(Value::as_u64)
+							.unwrap_or(0) as u32,
+						Object
+							.get("status")
+							.or_else(|| Object.get("item"))
+							.cloned()
+							.unwrap_or(Value::Null),
+					),
+
+					_ => (0, Value::Null),
+				};
+
+				if !Status.is_object() {
+					return Ok(Value::Null);
+				}
+
+				let Item = LanguageStatusItemOf(&Status);
+
+				run_time
+					.Environment
+					.UpdateLanguageStatusItem(Handle, Item)
+					.await
+					.map_err(|Error| Error.to_string())?;
 
 				Ok(json!(null))
 			})
 		},
 
-		// MainThreadLanguagesShape.$setLanguageStatus / $removeLanguageStatus:
-		// no language-status registry in Mountain yet; acknowledged.
-		"setLanguageStatus" | "removeLanguageStatus" => {
-			effect!(_run_time, { Ok(json!(null)) })
+		"removeLanguageStatus" => {
+			effect!(run_time, {
+				let Handle = match &Parameters {
+					Value::Array(Items) => {
+						Items.first().and_then(Value::as_u64).unwrap_or(0)
+							as u32
+					},
+
+					Value::Object(Object) => Object
+						.get("handle")
+						.and_then(Value::as_u64)
+						.unwrap_or(0)
+						as u32,
+
+					_ => 0,
+				};
+
+				run_time
+					.Environment
+					.DisposeLanguageStatusItem(Handle)
+					.await
+					.map_err(|Error| Error.to_string())?;
+
+				Ok(json!(null))
+			})
 		},
 
 		// MainThreadLanguagesShape.$computeFullSyntaxHighlighting(source,
-		// languageId): Mountain has no TextMate tokenizer; answer with the
-		// empty token list and colour map the DTO requires instead of failing
-		// the awaited call.
+		// languageId): delegate to the trait method, which returns the
+		// whole-source default token list and colour map.
 		"computeFullSyntaxHighlighting" => {
-			effect!(_run_time, { Ok(json!({ "colorMap": [], "tokens": [] })) })
+			effect!(run_time, {
+				let (Source, LanguageID) = match &Parameters {
+					Value::Array(Items) => (
+						Items
+							.first()
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+						Items
+							.get(1)
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+					),
+
+					Value::Object(Object) => (
+						Object
+							.get("source")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+						Object
+							.get("languageId")
+							.or_else(|| Object.get("language"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+					),
+
+					_ => (String::new(), String::new()),
+				};
+
+				let Highlighting = run_time
+					.Environment
+					.ComputeFullSyntaxHighlighting(Source, LanguageID)
+					.await
+					.map_err(|Error| Error.to_string())?;
+
+				serde_json::to_value(Highlighting)
+					.map_err(|Error| Error.to_string())
+			})
 		},
 
 		// MainThreadLanguagesShape.$tokensAtPosition(resource, position):

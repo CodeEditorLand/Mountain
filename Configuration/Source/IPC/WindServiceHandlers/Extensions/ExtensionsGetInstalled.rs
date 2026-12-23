@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
-//!   `extensions:getInstalled(type?)`; wraps scanned manifests as
+//!   `extensions:getInstalled(type?, profileLocation?, productVersion?)`;
+//!   the optional second argument selects the profile-scoped persisted
+//!   metadata entry (`<id>@<location>`, falling back to the base `<id>`) and
+//!   bypasses the profile-agnostic per-type cache; wraps scanned manifests as
 //!   `ILocalExtension[]` (identifier, manifest with publisher/name/version
 //!   defaults, normalized location) and filters by type (0 System, 1 User, any
 //!   other value all).
@@ -27,7 +30,13 @@
 //!
 //! - The 5 s wait does not guarantee the background scan finishes; an empty
 //!   result after the cap is returned and not cached.
-//! - Does not supply a real `size`; it stays `0`. `updated`, `private` and
+//! - A call carrying a `profileLocation` bypasses the per-type cache and
+//!   rebuilds from the scanned state on every call; the profile-agnostic
+//!   response stays cached by type, and a profile-scoped request never
+//!   overwrites that cache entry.
+//! - `size` is the recursive on-disk size of the extension directory at the
+//!   time the response is built (symlinks are not followed); a missing or
+//!   unreadable location reports `0`. `updated`, `private` and
 //!   `forceAutoUpdate` are fixed defaults.
 
 use std::{
@@ -112,6 +121,18 @@ pub async fn Fn(
 	let TypeFilter:Option<u8> =
 		M!(Arguments |> First |> Numbered |> Map(|N| N as u8));
 
+	// `profileLocation` (argument 1) selects the profile-scoped metadata
+	// entry; a call with a profile cannot use the profile-agnostic per-type
+	// cache, so it builds fresh and does not overwrite the cached response.
+	let ProfileLocation:Option<String> = Arguments
+		.get(1)
+		.filter(|Each| !Each.is_null())
+		.map(|Each| match Each {
+			Value::String(Text) => Text.clone(),
+
+			Other => Other.to_string(),
+		});
+
 	// Fast path: return the cached response if it was built against the
 	// current scan generation. Capture the generation BEFORE reading any
 	// extension state: if the scanner merges + bumps while this call is
@@ -121,7 +142,7 @@ pub async fn Fn(
 
 	let GenerationAtRead = ScanGeneration.load(Ordering::SeqCst);
 
-	{
+	if ProfileLocation.is_none() {
 		match InstalledCache[CacheSlot].lock().as_ref() {
 			Some((Generation, Cached)) => {
 				if *Generation == GenerationAtRead {
@@ -245,6 +266,16 @@ pub async fn Fn(
 
 			let Location = NormalizeURI(RawLocation.as_ref());
 
+			let Size =
+				crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationOf(
+					&Manifest,
+				)
+				.and_then(
+					crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationPath,
+				)
+				.map(|Path| Directory_Size(&Path))
+				.unwrap_or(0);
+
 			let mut Manifest = match Manifest {
 				Value::Object(_) => Manifest,
 				_ => json!({}),
@@ -273,8 +304,14 @@ pub async fn Fn(
 			// Persisted metadata (`<FiddeeRoot>/extensions.metadata.json`)
 			// overrides the scanned metadata fields; `targetPlatform` stays
 			// DTO-derived from the scanner/installer.
-			let Stored = Persisted
-				.get(&ID.to_lowercase())
+			let ScopedKey = ProfileLocation
+				.as_ref()
+				.map(|Location| format!("{}@{}", ID.to_lowercase(), Location));
+
+			let Stored = ScopedKey
+				.as_ref()
+				.and_then(|Key| Persisted.get(Key))
+				.or_else(|| Persisted.get(&ID.to_lowercase()))
 				.cloned()
 				.and_then(|Each| match Each {
 					Value::Object(Fields) => Some(Fields),
@@ -393,7 +430,7 @@ pub async fn Fn(
 				"preRelease": PreRelease,
 				"private": false,
 				"publisherId": PublisherId,
-				"size": 0,
+				"size": Size,
 				"source": Source,
 				"targetPlatform": TargetPlatform,
 				"type": ExtensionType,
@@ -428,10 +465,52 @@ pub async fn Fn(
 	// (timeout) shouldn't poison the cache for subsequent calls that would
 	// get real data. Stored against the generation captured before the
 	// state read so a concurrent scanner merge invalidates this entry.
-	if !Wrapped.is_empty() {
+	if !Wrapped.is_empty() && ProfileLocation.is_none() {
 		*InstalledCache[CacheSlot].lock() =
 			Some((GenerationAtRead, Response.clone()));
 	}
 
 	Ok(Response)
+}
+
+/// Recursive byte size of an extension directory, skipping symlinks. A missing
+/// or unreadable path reports `0`.
+fn Directory_Size(Path:&std::path::Path) -> u64 {
+	let Ok(Metadata) = std::fs::metadata(Path) else {
+		return 0;
+	};
+
+	if Metadata.is_file() {
+		return Metadata.len();
+	}
+
+	let mut Total = 0u64;
+
+	let mut Stack = vec![Path.to_path_buf()];
+
+	while let Some(Directory) = Stack.pop() {
+		let Ok(Entries) = std::fs::read_dir(&Directory) else {
+			continue;
+		};
+
+		for Entry in Entries.flatten() {
+			let Ok(Kind) = Entry.file_type() else {
+				continue;
+			};
+
+			if Kind.is_symlink() {
+				continue;
+			}
+
+			if Kind.is_dir() {
+				Stack.push(Entry.path());
+			} else if Kind.is_file() {
+				if let Ok(Meta) = Entry.metadata() {
+					Total = Total.saturating_add(Meta.len());
+				}
+			}
+		}
+	}
+
+	Total
 }

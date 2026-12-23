@@ -2,6 +2,9 @@
 //!
 //! ## Contract
 //!
+//! - Live path: the `terminal.resize` notification reaches this handler through
+//!   `GenericNotification::TerminalResize`; `Vine.proto` has no typed resize
+//!   RPC, so the generic notification is its only caller.
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: clamps
 //!   `cols` and `rows` to at least 1, casts them to `u16`, calls the terminal
 //!   provider's `ResizeTerminal`, emits `sky://terminal/resize` with `{cols,

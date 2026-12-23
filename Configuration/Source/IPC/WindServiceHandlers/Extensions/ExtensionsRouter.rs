@@ -20,15 +20,21 @@
 //! - Refuses `extensions:download` and `extensions:installFromLocation` with a
 //!   missing identifier/location error (mechanism: `Result`).
 //! - Refuses unknown commands with `None` (mechanism: `Lookup!` fallback).
-//! - `extensions:activate` returns `null` for an empty or disabled id and
-//!   otherwise sends `$activateByEvent` with `{"activationEvent": <event>}` to
-//!   `cocoon-main` for each activation event the extension's scanned manifest
-//!   declares, falling back to `*` only when none is declared or the extension
-//!   is unknown.
+//! - `extensions:activate` returns `null` for an empty or disabled id. It
+//!   otherwise calls `MountainEnvironment::ActivateExtension(id)`, which sends
+//!   the exact-id Cocoon `$activate` request and records
+//!   `Registered -> Activating -> Activated/Failed`. Only when that exact
+//!   request fails does it fall back to `$activateByEvent` with
+//!   `{"activationEvent": <event>}` as a request for each activation event the
+//!   extension's scanned manifest declares (`*` only when none is declared or
+//!   the extension is unknown), so unrelated extensions sharing an activation
+//!   event are not activated in the normal path.
 //! - `extensions:updateMetadata(<local>, <metadata>, ...)` merges the metadata
 //!   object into the process-local `FeatureState::ExtensionMetadata` store
 //!   keyed by the local extension id and answers the local envelope overlaid
 //!   with the stored metadata (or the merged object when no envelope was sent).
+//!   A non-null third argument (the profile location) is retained on the
+//!   metadata object as `profileLocation` when the payload does not name one.
 //!   Refuses a missing identifier or a non-object metadata payload (mechanism:
 //!   `Result`).
 //! - `extensions:getInstalled` overlays the stored metadata onto every
@@ -77,6 +83,11 @@
 //! - `extensions:installGalleryExtensions` answers one
 //!   `InstallExtensionResult`-shaped row per item (`identifier`, `operation`,
 //!   `profileLocation`, `source`, plus `local` or `error`).
+//! - `extensions:installExtensionsFromProfile(<identifiers>, <fromProfile>,
+//!   <toProfile>)` copies the matching extension directories from the source
+//!   profile location into the target location and answers one
+//!   `ILocalExtension`-shaped envelope per copied or already-present extension;
+//!   a missing/invalid location answers `[]` and a copy failure is an error.
 //!
 //! ## Limits
 //!
@@ -84,17 +95,34 @@
 //!   not roll back earlier successful uninstalls.
 //! - `extensions:updateMetadata` metadata (`pinned`, `preRelease`,
 //!   `publisherId`, `uuid`, `installedTimestamp` and the scope flags) is
-//!   persisted through `Enablement::Metadata::Merge` to
+//!   persisted through `Enablement::Metadata::Merge_Profile` to
 //!   `<FiddeeRoot>/extensions.metadata.json` in addition to the in-memory
-//!   overlay, and the `getInstalled` cache generation is bumped.
+//!   overlay, and the `getInstalled` cache generation is bumped. When the
+//!   third argument (or the metadata object's `profileLocation`) names a
+//!   profile, a second profile-scoped entry keyed `<id>@<location>` is written
+//!   beside the base entry; `Metadata::Apply_With_Profile` selects it for
+//!   overlays that know the profile, while the profile-agnostic scan overlay
+//!   keeps using the base entry.
 //! - The `getInstalled` overlay merges top-level fields only; nested metadata
 //!   objects replace the envelope field whole.
-//! - `extensions:activate` activates through the event bus, so an event shared
-//!   with another extension can activate that extension too.
-//! - Several workbench channels return empty results (`[]` or `null`) because
-//!   no backing feed or profile scope exists: `getUninstalled`,
-//!   `getRecommendations`, the tips channels, `installExtensionsFromProfile`
-//!   and `getCoreTranslation`.
+//! - `extensions:activate` still returns `null` even when both the exact
+//!   `$activate` request and the `$activateByEvent` fallback fail; the failure
+//!   is recorded as `Failed` with `error` in
+//!   `Feature.MainThread.Services.Extensions` and logged, not surfaced on the
+//!   channel. The event fallback can activate another extension that shares a
+//!   declared activation event; when the fallback had to synthesize `*`
+//!   (no declared events or unknown extension) it does not overwrite the
+//!   recorded `Failed` state with `Activating`, because no targeted extension
+//!   is known to be activated.
+//! - Several workbench channels have no backing feed or profile scope and
+//!   refuse with an explicit `Err` naming the missing backend instead of
+//!   returning an empty result: `getUninstalled` (no cross-profile registry),
+//!   `getRecommendations` (no registry feed), the tips channels (no tips
+//!   provider) and `getCoreTranslation` (language-pack translation assets are
+//!   resolved by the gallery substitute, not this channel).
+//!   `installExtensionsFromProfile` copies directories only: it does not
+//!   read/write per-profile persisted metadata and returns `[]` when the
+//!   source location is not a directory.
 //! - `toggleApplicationScope` flips `isApplicationScoped` on the envelope and
 //!   metadata only; it does not copy the extension between profile locations
 //!   (profiles are not modelled). `resetPinnedStateForAllUserExtensions` only
@@ -102,6 +130,7 @@
 
 use std::sync::Arc;
 
+use Common::ExtensionManagement::Trait as _;
 use serde_json::{Value, json};
 
 use super::*;
@@ -166,6 +195,42 @@ fn Copy_Directory(
 	}
 
 	Ok(())
+}
+
+/// Builds an `ILocalExtension`-shaped envelope for one extension directory
+/// copied by `installExtensionsFromProfile`.
+fn Local_Envelope(ID:&str, Directory:&std::path::Path, mut Manifest:Value) -> Value {
+	let Location = crate::IPC::URIComponents::Normalize::Fn(Some(&Value::String(
+		crate::IPC::URIComponents::FromFilePath::URL(Directory),
+	)));
+
+	if let Value::Object(ref mut Fields) = Manifest {
+		Fields.insert("extensionLocation".to_string(), Location.clone());
+	}
+
+	json!({
+		"forceAutoUpdate": false,
+		"hasPreReleaseVersion": false,
+		"identifier": { "id": ID },
+		"isApplicationScoped": false,
+		"isBuiltin": false,
+		"isMachineScoped": false,
+		"isPreReleaseVersion": false,
+		"isValid": true,
+		"isWorkspaceScoped": false,
+		"location": Location,
+		"manifest": Manifest,
+		"pinned": false,
+		"preRelease": false,
+		"private": false,
+		"publisherId": Value::Null,
+		"size": 0,
+		"source": "vsix",
+		"targetPlatform": "undefined",
+		"type": 1,
+		"updated": false,
+		"validations": [],
+	})
 }
 
 /// Every extension identifier an argument list names: bare strings, `id`
@@ -575,8 +640,12 @@ pub(crate) async fn route(
 				Some(ExtensionsIsActive(RunTime.clone(), Arguments).await)
 			},
 
-			// `extensions:activate(extensionID)` - send `$activateByEvent`
-			// to Cocoon so the extension host starts the extension.
+			// `extensions:activate(extensionID)` - prefer the exact
+			// `$activate(id, reason)` request so only this extension (and its
+			// dependencies) is activated; fall back to `$activateByEvent` for
+			// the extension's declared events (or `*` when none) only when the
+			// exact request fails, so unrelated extensions sharing an event are
+			// not activated in the normal path.
 			Store::Vocabulary::IPC::Extensions_Activate => {
 				let ExtensionID = ArgString(&Arguments, 0);
 
@@ -598,56 +667,168 @@ pub(crate) async fn route(
 
 					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
 				} else {
-					let Scanned = &RunTime
+					// Exact activation first: `ActivateExtension` sends
+					// `$activate` with the real extension id and records
+					// Registered -> Activating -> Activated/Failed.
+					let Exact = RunTime
 						.Environment
-						.ApplicationState
-						.Extension
-						.ScannedExtensions;
+						.ActivateExtension(ExtensionID.clone())
+						.await;
 
-					let Declared = match Scanned.Get(&ExtensionID) {
-						Some(Description) => Description.ActivationEvents,
-
-						None => Scanned
-							.GetAll()
-							.into_iter()
-							.find(|(Key, _)| Key.eq_ignore_ascii_case(&ExtensionID))
-							.and_then(|(_, Description)| {
-								Description.ActivationEvents
-							}),
-					};
-
-					let mut Events:Vec<String> = match Declared {
-						Some(List) => List
-							.into_iter()
-							.filter(|Event| !Event.trim().is_empty())
-							.collect(),
-
-						None => Vec::new(),
-					};
-
-					if Events.is_empty() {
-						Events.push("*".to_string());
-					}
-
-					for Event in Events {
+					if let Err(Error) = Exact {
 						dev_log!(
 							"extensions",
 
-							"extensions:activate {} -> $activateByEvent({})",
+							"extensions:activate {} -> $activate failed ({}); \
+							 falling back to $activateByEvent",
 
 							ExtensionID,
 
-							Event
+							Error
 						);
 
-						let _ = crate::Vine::Client::SendNotification::Fn(
-							"cocoon-main".to_string(),
+						let Scanned = &RunTime
+							.Environment
+							.ApplicationState
+							.Extension
+							.ScannedExtensions;
 
-							"$activateByEvent".to_string(),
+						let Declared = match Scanned.Get(&ExtensionID) {
+							Some(Description) => Description.ActivationEvents,
 
-							json!({ "activationEvent": Event }),
-						)
-						.await;
+							None => Scanned
+								.GetAll()
+								.into_iter()
+								.find(|(Key, _)| {
+									Key.eq_ignore_ascii_case(&ExtensionID)
+								})
+								.and_then(|(_, Description)| {
+									Description.ActivationEvents
+								}),
+						};
+
+						let mut Events:Vec<String> = match Declared {
+							Some(List) => List
+								.into_iter()
+								.filter(|Event| !Event.trim().is_empty())
+								.collect(),
+
+							None => Vec::new(),
+						};
+
+						let SynthesizedWildcard = Events.is_empty();
+
+						if SynthesizedWildcard {
+							Events.push("*".to_string());
+						}
+
+						let mut DeliveredEvents:Vec<String> = Vec::new();
+
+						for Event in Events {
+							dev_log!(
+								"extensions",
+
+								"extensions:activate {} -> $activateByEvent({})",
+
+								ExtensionID,
+
+								Event
+							);
+
+							// `$activateByEvent` is a request route in Cocoon
+							// (`ReverseRequests`), not a notification, so the
+							// fallback must use SendRequest; a notification would
+							// be rejected as UnmappedNotification.
+							match crate::Vine::Client::SendRequest::Fn(
+								"cocoon-main",
+
+								"$activateByEvent".to_string(),
+
+								json!({ "activationEvent": Event.clone() }),
+
+								30_000,
+							)
+							.await
+							{
+								Ok(_) => DeliveredEvents.push(Event),
+
+								Err(Error) => {
+									dev_log!(
+										"extensions",
+										"warn: extensions:activate {} fallback \
+										 $activateByEvent({}) failed: {}",
+										ExtensionID,
+										Event,
+										Error
+									);
+								},
+							}
+						}
+
+						if !DeliveredEvents.is_empty() && !SynthesizedWildcard {
+							let FirstEvent = DeliveredEvents
+								.first()
+								.cloned()
+								.unwrap_or_else(|| "*".to_string());
+
+							let Registry = &RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.MainThread
+								.Services
+								.Extensions;
+
+							if !Registry.Contains(&ExtensionID) {
+								Registry.Insert(
+									ExtensionID.clone(),
+									json!({
+										"extensionId": ExtensionID.clone(),
+										"state": "registered",
+									}),
+								);
+							}
+
+							Registry.UpdateEntry(&ExtensionID, |Extension| {
+								Extension.insert(
+									"active".to_string(),
+									json!(false),
+								);
+
+								Extension.insert(
+									"state".to_string(),
+									json!("activating"),
+								);
+
+								Extension.insert(
+									"reason".to_string(),
+									json!({
+										"startup": false,
+										"extensionId": {
+											"value": ExtensionID.clone(),
+										},
+										"activationEvent": FirstEvent,
+									}),
+								);
+
+								Extension.insert(
+									"fallbackActivationEvents".to_string(),
+									json!(DeliveredEvents),
+								);
+
+								Extension.remove("error");
+
+								Extension.remove("failedAt");
+
+								Extension.remove("missingExtensionDependency");
+							});
+						}
+					} else {
+						dev_log!(
+							"extensions",
+							"extensions:activate {} -> $activate ok",
+							ExtensionID
+						);
 					}
 
 					Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter")))
@@ -736,9 +917,11 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensions_Get_Uninstalled => {
-				dev_log!("extensions", "{} (returning [])", command);
+				dev_log!("extensions", "{} (refused: no cross-profile registry)", command);
 
-				Some(Ok(Value::Array(Vec::new())))
+				Some(Err(String::from(
+					"extensions:getUninstalled is not supported by this host: no cross-profile extension registry is modelled",
+				)))
 			},
 
 			// Gallery queries: one registry entry per named identifier.
@@ -811,18 +994,21 @@ pub(crate) async fn route(
 				}
 			},
 
-			// The registry publishes no recommendation feed; the workbench
-			// derives recommendations from its own lists.
+			// The registry publishes no recommendation feed; refuse explicitly
+			// instead of answering an empty list that looks like "no
+			// recommendations".
 			Store::Vocabulary::IPC::Extensions_Get_Recommendations => {
 				dev_log!(
 					"extensions",
 
-					"{} (no registry recommendation feed - returning [])",
+					"{} (refused: no registry recommendation feed)",
 
 					command
 				);
 
-				Some(Ok(Value::Array(Vec::new())))
+				Some(Err(String::from(
+					"extensions:getRecommendations is not supported by this host: no registry recommendation feed",
+				)))
 			},
 
 			Store::Vocabulary::IPC::Extensions_Search => {
@@ -881,7 +1067,17 @@ pub(crate) async fn route(
 				}
 			},
 
-			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => Some(Store::Discard::Ack(Store::Discard::Reason::New("Extensions:ExtensionsRouter"))),
+			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => {
+				dev_log!(
+					"extensions",
+					"{} (refused: translation assets are read by the gallery substitute)",
+					command
+				);
+
+				Some(Err(String::from(
+					"extensions:getCoreTranslation is not supported by this host: language-pack translation assets are resolved by the gallery substitute",
+				)))
+			},
 
 			// The workbench bridge forwards every write to VS Code's
 			// disabled-extension list here so Mountain can keep the extension
@@ -1182,7 +1378,7 @@ pub(crate) async fn route(
 					})
 					.cloned();
 
-				let Some(Metadata) = Metadata else {
+				let Some(mut Metadata) = Metadata else {
 					dev_log!(
 						"extensions",
 
@@ -1215,16 +1411,45 @@ pub(crate) async fn route(
 					));
 				}
 
+				// `Arguments[2]` is the profile location the metadata belongs
+				// to. The metadata store is keyed by extension id only, so the
+				// location is retained on the entry for callers that need the
+				// per-profile association.
+				if !Metadata.contains_key("profileLocation") {
+					if let Some(Profile) =
+						Arguments.get(2).filter(|Each| !Each.is_null())
+					{
+						Metadata.insert(
+							"profileLocation".to_string(),
+							Profile.clone(),
+						);
+					}
+				}
+
 				let Merged = ExtensionMetadata::Merge(
 					&LocalID.to_lowercase(),
 					&Metadata,
 				);
 
 				// Persist the same fields so pinned/preRelease/scopes survive a
-				// host restart and a rescan.
-				let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
+				// host restart and a rescan. A third argument (or an embedded
+				// `profileLocation`) additionally stores a profile-scoped copy
+				// keyed `<id>@<location>` beside the base entry, so a later
+				// overlay for that profile selects the profile's flags.
+				let ProfileLocation = Arguments
+					.get(2)
+					.filter(|Each| !Each.is_null())
+					.or_else(|| Metadata.get("profileLocation"))
+					.map(|Each| match Each {
+						Value::String(Text) => Text.clone(),
+
+						Other => Other.to_string(),
+					});
+
+				let _ = crate::ExtensionManagement::Enablement::Metadata::Merge_Profile(
 					&LocalID.to_lowercase(),
 					&Metadata,
+					ProfileLocation.as_deref(),
 				);
 
 				crate::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled::BumpScanGeneration();
@@ -1553,11 +1778,130 @@ pub(crate) async fn route(
 				Some(crate::IPC::WindServiceHandlers::Extension::ExtensionZIP::Fn(&Extension))
 			},
 
-			// No tips feed, no per-profile extension copies.
+			// No tips provider: refuse explicitly rather than answering an
+			// empty list.
 			"extensions:getConfigBasedTips"
 			| "extensions:getImportantExecutableBasedTips"
-			| "extensions:getOtherExecutableBasedTips"
-			| "extensions:installExtensionsFromProfile" => Some(Ok(json!([]))),
+			| "extensions:getOtherExecutableBasedTips" => {
+				dev_log!(
+					"extensions",
+					"{} (refused: no tips provider)",
+					command
+				);
+
+				Some(Err(format!(
+					"{command} is not supported by this host: no extension tips provider"
+				)))
+			},
+
+			// Copy the requested extensions from one profile's extension
+			// directory into another (the workbench's
+			// `installExtensionsFromProfile(extensions, from, to)`): every
+			// matching source directory not yet present in the target is copied
+			// recursively and answered as an `ILocalExtension` envelope.
+			"extensions:installExtensionsFromProfile" => {
+				let Requested = match Arguments.first() {
+					Some(_) => IDs_From_Args(&Arguments[..1]),
+
+					None => Vec::new(),
+				};
+
+				let From = Arguments
+					.get(1)
+					.and_then(|Each| PathExtraction::Fn(Each).ok());
+
+				let To = Arguments
+					.get(2)
+					.and_then(|Each| PathExtraction::Fn(Each).ok());
+
+				match (From, To) {
+					(Some(From), Some(To))
+						if From != To && std::path::Path::new(&From).is_dir() =>
+					{
+						let TargetRoot = std::path::Path::new(&To);
+
+						let mut Installed:Vec<Value> = Vec::new();
+
+						let mut Failure:Option<String> = None;
+
+						if let Ok(Entries) = std::fs::read_dir(&From) {
+							for Entry in Entries.flatten() {
+								let Source = Entry.path();
+
+								if !Source.is_dir() {
+									continue;
+								}
+
+								let Ok(Text) = std::fs::read_to_string(
+									Source.join("package.json"),
+								) else {
+									continue;
+								};
+
+								let Ok(Manifest) =
+									serde_json::from_str::<Value>(&Text)
+								else {
+									continue;
+								};
+
+								let Publisher = Manifest
+									.get("publisher")
+									.and_then(Value::as_str)
+									.unwrap_or("unknown");
+
+								let Name = Manifest
+									.get("name")
+									.and_then(Value::as_str)
+									.unwrap_or("unknown");
+
+								let ID = format!("{}.{}", Publisher, Name);
+
+								if !Requested.is_empty()
+									&& !Requested.iter().any(|Each| {
+										Each.eq_ignore_ascii_case(&ID)
+									})
+								{
+									continue;
+								}
+
+								let Target = TargetRoot.join(Entry.file_name());
+
+								if !Target.exists() {
+									if let Err(Why) =
+										Copy_Directory(&Source, &Target)
+									{
+										Failure = Some(Why);
+
+										break;
+									}
+								}
+
+								Installed.push(Local_Envelope(
+									&ID, &Source, Manifest,
+								));
+							}
+						}
+
+						match Failure {
+							Some(Why) => Some(Err(Why)),
+
+							None => {
+								dev_log!(
+									"extensions",
+									"extensions:installExtensionsFromProfile \
+									 copied/kept {} extension(s) into {}",
+									Installed.len(),
+									To
+								);
+
+								Some(Ok(Value::Array(Installed)))
+							},
+						}
+					},
+
+					_ => Some(Ok(Value::Array(Vec::new()))),
+				}
+			},
 
 			// Install an unpacked extension directory: package it as a `.vsix`
 			// (entries under `extension/`) and install it through the local
@@ -1649,5 +1993,25 @@ mod Test {
 		assert_eq!(Category, "");
 
 		assert_eq!(TargetPlatform, "win32-x64");
+	}
+
+	/// Profile extension identifiers accept bare strings and `id`/`identifier`
+	/// envelopes, flat or inside one array.
+	#[test]
+	fn extracts_profile_extension_identifiers() {
+		assert_eq!(
+			IDs_From_Args(&[
+				json!("pub.one"),
+				json!({ "id": "pub.two" }),
+				json!({ "identifier": { "id": "pub.three" } }),
+				json!([{ "id": "pub.four" }]),
+			]),
+			vec![
+				"pub.one".to_string(),
+				"pub.two".to_string(),
+				"pub.three".to_string(),
+				"pub.four".to_string(),
+			]
+		);
 	}
 }

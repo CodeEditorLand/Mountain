@@ -13,6 +13,14 @@
 //!   (mechanism: `ProviderRegistrationDTO::MatchesSelector`).
 //! - Refuses a missing provider without an error: logs a warning and returns
 //!   `Ok(None)` (mechanism: `Ok(None)` return).
+//! - `ReconcileLifecycle(<Environment>)`: prunes `Lifecycle` entries whose
+//!   handle is absent from the live `LanguageProviders` map and is called by
+//!   `GetMatchingProvider`, `Resolve::Fn`/`Release`, `Hierarchy::Request` and
+//!   Sky's language-feature IPC route, so RPC-boundary registrations that
+//!   bypass `Registration::RegisterProvider` (and their unregistrations) never
+//!   leave stale lifecycle state. `GetMatchingProvider` also calls
+//!   `Lifecycle::EnsureProvider` for the matched handle so such a registration
+//!   gets a lifecycle entry on first use.
 //! - Under `Water_Generated`, `ResolveFeature` maps a `ProviderType` to its
 //!   generated VS Code surface via `Generated::ILanguageFeaturesService` and
 //!   resolves the row through `Generated::Index::Contract::Registry::Find` (or
@@ -23,7 +31,10 @@
 //!   <Parameters>) -> Result<Option<Value>, Error_Common::Enum>`: resolves the
 //!   matching provider and returns its raw sidecar reply without DTO
 //!   deserialisation, for callers whose reply carries extension-host wire
-//!   shapes (`$mid` URI components, compressed suggestion arrays).
+//!   shapes (`$mid` URI components, compressed suggestion arrays). Raw
+//!   completion items use `FeatureMethods::Resolve::CompletionItemsRaw` instead
+//!   so the reply's `x` cache id is recorded and `_providerHandle` is
+//!   annotated for `$resolveCompletionItem`/`$releaseCompletionItems`.
 //! - Under `Water_Override`, a row whose `Provider` is `"Relay"` dispatches
 //!   through `crate::Relay::Handle(Surface, Args)` and falls back to
 //!   `Err("Relay:<Surface>")` when no relay route handles the surface.
@@ -42,10 +53,12 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+use std::collections::BTreeSet;
 use url::Url;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
 
@@ -207,6 +220,8 @@ pub(crate) async fn GetMatchingProvider(
 
 	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Error_Common::Enum> {
+	ReconcileLifecycle(Environment);
+
 	let mut Providers = Vec::new();
 
 	let _ = Environment
@@ -269,6 +284,10 @@ pub(crate) async fn GetMatchingProvider(
 		// or a plain language string. `MatchesSelector` applies `language`,
 		// `scheme` and `pattern` against the document URI.
 		if Provider.MatchesSelector(document_uri.as_str(), &LanguageID) {
+			if let Some(Kind) = Lifecycle::Kind::FromProvider(feature_type) {
+				Lifecycle::EnsureProvider(Provider.Handle, Kind);
+			}
+
 			return Ok(Some(Provider.clone()));
 		}
 	}
@@ -302,6 +321,33 @@ pub(crate) async fn GetMatchingProvider(
 	);
 
 	Ok(None)
+}
+
+/// Prunes lifecycle entries whose handle is no longer in the live provider
+/// registration map.
+///
+/// RPC-boundary registrations (gRPC `RegisterProvider`, generic-notification
+/// dispatch and the MainThread registration effects) insert directly into
+/// `LanguageProviders`; their matching unregistrations remove from that map
+/// without calling `Lifecycle::ProviderUnregistered`, so this reconciliation
+/// is the self-heal for the lifecycle provider/session/inline-list entries.
+pub(crate) fn ReconcileLifecycle(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+) {
+	let mut Live:BTreeSet<u32> = BTreeSet::new();
+
+	let _ = Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.LanguageProviders
+		.scan::<u64, ()>(.., |_, Provider| {
+			Live.insert(Provider.Handle);
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+	Lifecycle::Reconcile(|Handle| Live.contains(&Handle));
 }
 
 /// Forwards one provider request and returns the raw sidecar reply.

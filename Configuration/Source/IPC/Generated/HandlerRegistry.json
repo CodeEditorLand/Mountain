@@ -1,6 +1,6 @@
 {
 	"Source": "Element/Maintain/Configuration/Source/Codegen/Sync.rs",
-	"Total": 281,
+	"Total": 287,
 	"Handlers": [
 		{
 			"FunctionName": "Route",
@@ -640,6 +640,12 @@
 		},
 		{
 			"FunctionName": "Route",
+			"WireName": "languageFeatures",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/LanguageFeatures.rs",
+			"Module": "LanguageFeatures"
+		},
+		{
+			"FunctionName": "Route",
 			"WireName": "languagePacks",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/LanguagePacks.rs",
 			"Module": "LanguagePacks"
@@ -751,6 +757,24 @@
 			"WireName": "model:open",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelOpen.rs",
 			"Module": "Model::ModelOpen"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "model:revert",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelRevert.rs",
+			"Module": "Model::ModelRevert"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "model:setEncoding",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelSetEncoding.rs",
+			"Module": "Model::ModelSetEncoding"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "model:setReadonly",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelSetReadonly.rs",
+			"Module": "Model::ModelSetReadonly"
 		},
 		{
 			"FunctionName": "Fn",
@@ -1294,6 +1318,12 @@
 		},
 		{
 			"FunctionName": "Fn",
+			"WireName": "storage:isUsed",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/StorageIsUsed.rs",
+			"Module": "Storage::StorageIsUsed"
+		},
+		{
+			"FunctionName": "Fn",
 			"WireName": "storage:keys",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/StorageKeys.rs",
 			"Module": "Storage::StorageKeys"
@@ -1435,6 +1465,12 @@
 			"WireName": "uRLService",
 			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/URLService.rs",
 			"Module": "URLService"
+		},
+		{
+			"FunctionName": "Fn",
+			"WireName": "update:_applySpecificUpdate",
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Update/ApplySpecificUpdate.rs",
+			"Module": "Update::ApplySpecificUpdate"
 		},
 		{
 			"FunctionName": "Fn",

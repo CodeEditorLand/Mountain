@@ -4,8 +4,10 @@
 //!
 //! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: opens a
 //!   blocking Tauri save dialog on a worker thread with title from argument 0's
-//!   `title` (default `"Save"`) and `defaultPath` applied via `set_directory`,
-//!   returning `{canceled: false, filePath}` or `{canceled: true}`.
+//!   `title` (default `"Save"`), `defaultPath` applied via `set_directory` and
+//!   `filters` parsed through `NativeDialog::ParseDialogFilters::Fn` and applied
+//!   via `Builder.add_filter`, returning `{canceled: false, filePath}` or
+//!   `{canceled: true}`.
 //! - Refuses a worker join failure when `Err` carries `"showSaveDialog join
 //!   error: ..."` (mechanism: `Result` and `match`).
 //!
@@ -14,10 +16,15 @@
 //! - Does not return a filename default; `defaultPath` is used as a directory,
 //!   not a suggested file path.
 //! - A cancelled dialog is `Ok({canceled: true})`, not an error.
+//! - `buttonLabel`/`saveLabel` are ignored: `tauri-plugin-dialog` has no
+//!   button-label API. Malformed or extension-less `filters` entries are
+//!   skipped by `ParseDialogFilters`.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
+
+use crate::IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;
 
 /// Opens a native save dialog and returns `{canceled, filePath}`.
 ///
@@ -39,6 +46,8 @@ pub async fn Fn(
 
 	let Handle = ApplicationHandle.clone();
 
+	let FiltersForThread = ParseDialogFilters(&Options);
+
 	match tokio::task::spawn_blocking(move || -> Option<String> {
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
@@ -48,6 +57,13 @@ pub async fn Fn(
 			},
 
 			None => {},
+		}
+
+		for Filter in &FiltersForThread {
+			let ExtRefs:Vec<&str> =
+				Filter.Extensions.iter().map(String::as_str).collect();
+
+			Builder = Builder.add_filter(&Filter.Name, &ExtRefs);
 		}
 
 		Builder.blocking_save_file().map(|P| P.to_string())

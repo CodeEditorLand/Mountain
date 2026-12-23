@@ -24,7 +24,10 @@
 //!   `onFileSystem:<scheme>` activation through `$activateByEvent` when the
 //!   scheme is non-empty, and still acknowledges so activation requests do
 //!   not stall; `onFileSystemChange` emits
-//!   `sky://vfs/fileChange` with `{handle, changes}`.
+//!   `sky://vfs/fileChange` with `{handle, changes}` and fans the same batch
+//!   to correlated provider-scheme watchers as `$onFileEvent` through
+//!   `FileWatcher::EmitProviderFileEvents` (the original ext-host session is
+//!   restored from the provider watch table).
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -334,12 +337,31 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// MainThreadFileSystemShape.$onFileSystemChange(handle, resource):
-		// fan the provider's change batch to the renderer's VFS watcher.
+		// fan the provider's change batch to the renderer's VFS watcher and to
+		// the extension host's correlated provider-scheme watchers.
 		"onFileSystemChange" => {
 			effect!(run_time, {
 				let Handle = Parameters.get(0).cloned().unwrap_or(Value::Null);
 
 				let Changes = Parameters.get(1).cloned().unwrap_or(json!([]));
+
+				let HandleNumber = match &Handle {
+					Value::Number(Number) => Number.as_u64().unwrap_or(0),
+
+					Value::String(Text) => {
+						Text.parse::<u64>().unwrap_or(0)
+					},
+
+					_ => 0,
+				};
+
+				if HandleNumber > 0 {
+					crate::Track::Effect::CreateEffectForRequest::FileWatcher::EmitProviderFileEvents(
+						HandleNumber as u32,
+						&Changes,
+					)
+					.await;
+				}
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://vfs/fileChange",

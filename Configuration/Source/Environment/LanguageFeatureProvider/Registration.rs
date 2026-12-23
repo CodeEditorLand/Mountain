@@ -10,6 +10,10 @@
 //!   Error_Common::Enum>`: removes the registration stored under `<Handle>`.
 //! - `MUST` treat an unknown handle as a no-op: logs a warning and returns
 //!   `Ok(())` (mechanism: `match` on `remove(...).is_none()`).
+//! - `MUST` mirror the registration in the resolve lifecycle:
+//!   `RegisterProvider` calls `Lifecycle::ProviderRegistered(handle, kind)` and
+//!   `UnregisterProvider` calls `Lifecycle::ProviderUnregistered(handle)` so
+//!   `$resolve*`/`$release*` callbacks are validated against live providers.
 //!
 //! ## Limits
 //!
@@ -25,6 +29,7 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
 
@@ -65,6 +70,10 @@ pub(super) async fn RegisterProvider(
 		.LanguageProviders
 		.insert(u64::from(handle), new_registration);
 
+	if let Some(Kind) = Lifecycle::Kind::FromProvider(provider_type) {
+		Lifecycle::ProviderRegistered(handle, Kind);
+	}
+
 	Ok(handle)
 }
 
@@ -88,6 +97,8 @@ pub(super) async fn UnregisterProvider(
 			handle
 		);
 	}
+
+	Lifecycle::ProviderUnregistered(handle);
 
 	Ok(())
 }

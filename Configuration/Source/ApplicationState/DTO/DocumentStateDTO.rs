@@ -13,7 +13,10 @@
 //!   full-text string when `NewVersion` is newer, updating version and dirty
 //!   state.
 //! - `ToDTO() -> Result<Value, Error_Common::Enum>`: serialises the DTO to
-//!   JSON.
+//!   JSON (`uri`, `languageIdentifier`, `version`, `lines`, `eol`, `isDirty`,
+//!   `isReadonly`, `encoding`, `versionIdentifier`).
+//! - `IsReadonly` defaults to `false` and is updated by the document
+//!   metadata operations; `Encoding` starts as `"utf8"`.
 //! - `ApplyOutcome::ShouldNotify() -> bool`: true only for `Applied`.
 //! - `MUST` ignore changes with `NewVersion <= Version` as `Stale` without
 //!   modifying the document.
@@ -83,6 +86,10 @@ pub struct DocumentStateDTO {
 
 	/// A flag indicating if the in-memory version has unsaved changes.
 	pub IsDirty:bool,
+
+	/// Whether the document is read-only (from disk permissions or the host).
+	#[serde(default)]
+	pub IsReadonly:bool,
 
 	/// The detected file encoding (e.g., "utf8").
 	pub Encoding:String,
@@ -179,6 +186,8 @@ impl DocumentStateDTO {
 
 			IsDirty:false,
 
+			IsReadonly:false,
+
 			LanguageIdentifier:LanguageID,
 
 			Lines,
@@ -216,6 +225,8 @@ impl DocumentStateDTO {
 			Encoding,
 
 			IsDirty,
+
+			IsReadonly:false,
 
 			LanguageIdentifier,
 

@@ -8,9 +8,9 @@
 //!   `configuration:get`/`:getValue`/`:lookup`, `:update`/`:updateValue`,
 //!   `:onDidChange`, `:inspect`, `environment:get` and
 //!   `workbench:getConfiguration` commands.
-//! - `MUST` emit `sky://configuration/changed` after a successful
-//!   `configuration:update`/`:updateValue` (mechanism: `if result.is_ok()` with
-//!   the emit error ignored).
+//! - `MUST` NOT emit `sky://configuration/changed` itself: the provider's
+//!   `UpdateConfigurationValue` already emits it once per successful write
+//!   (mechanism: delegate and return the result unchanged).
 //! - `MUST` acknowledge `configuration:onDidChange` with `Value::Null`.
 //! - Refuses any other command with `None` (mechanism: `match` `_` arm).
 //! - Refuses `configuration:inspect` provider errors by returning an all-null
@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not report `sky://configuration/changed` emit failures.
+//! - Does not duplicate the provider's `sky://configuration/changed` emit.
 //! - On `inspect` with no per-scope result, falls back to the merged
 //!   `configuration:get` value and returns `Null` when that lookup fails.
 //! - Does not verify the shape of the arguments before delegating.
@@ -34,7 +34,6 @@ use Common::{
 	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use crate::{
 	IPC::WindServiceHandlers::Configuration::{
@@ -53,7 +52,7 @@ use crate::{
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 
-	ApplicationHandle:tauri::AppHandle,
+	_ApplicationHandle:tauri::AppHandle,
 
 	command:&str,
 
@@ -70,17 +69,9 @@ pub(crate) async fn route(
 		// --- configuration:update family ---
 		Store::Vocabulary::IPC::Configuration_Update
 		| Store::Vocabulary::IPC::Configuration_Update_Value => {
-			let result = ConfigurationUpdate(RunTime, Arguments).await;
-
-			// On successful update, broadcast the change to Sky so
-			// the workbench theme/settings UI reflects the new value
-			// without a full reload.
-			if result.is_ok() {
-				let _ = ApplicationHandle
-					.emit("sky://configuration/changed", json!({}));
-			}
-
-			Some(result)
+			// The provider's update path emits `sky://configuration/changed`
+			// once and notifies Cocoon; do not emit a second copy here.
+			Some(ConfigurationUpdate(RunTime, Arguments).await)
 		},
 
 		// `ConfigurationService` listens for `onDidChange` from

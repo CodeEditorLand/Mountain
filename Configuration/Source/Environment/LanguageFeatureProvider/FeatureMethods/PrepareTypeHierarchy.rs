@@ -6,7 +6,10 @@
 //!   Error_Common::Enum>`: finds the matching `TypeHierarchy` provider and
 //!   invokes the exact `ExtHostLanguageFeaturesShape` method
 //!   `$prepareTypeHierarchy` via `InvokeProviderMethod::Fn` with `[handle,
-//!   tagged URI, one-based position]`.
+//!   tagged URI, one-based position]`, then annotates the returned items with
+//!   `_providerHandle` and records each item's `_sessionId` in the lifecycle
+//!   (mechanism: `Resolve::RecordAndAnnotate`) so Sky can route
+//!   supertype/subtype traversal and `$releaseTypeHierarchy` by handle.
 //! - `MUST` send the position as the one-based `{lineNumber, column}` extHost
 //!   wire shape (`Wire::Position`), not the zero-based `Position::Struct`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
@@ -16,8 +19,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the returned item shape; the sidecar JSON value is
-//!   returned as-is.
+//! - Does not validate the returned item shape; the sidecar JSON array is
+//!   returned with `_providerHandle` added to every item.
 //! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
@@ -40,7 +43,7 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	super::Forward::Request_Method(
+	let (Handle, Response) = super::Forward::Request_Method_With_Handle(
 		Environment,
 		ProviderType::Enum::TypeHierarchy,
 		&document_uri,
@@ -50,5 +53,13 @@ pub(crate) async fn Fn(
 			super::Wire::Position(&position_dto),
 		],
 	)
-	.await
+	.await?;
+
+	Ok(Response.map(|Reply| {
+		super::Resolve::RecordAndAnnotate(
+			ProviderType::Enum::TypeHierarchy,
+			Handle,
+			Reply,
+		)
+	}))
 }

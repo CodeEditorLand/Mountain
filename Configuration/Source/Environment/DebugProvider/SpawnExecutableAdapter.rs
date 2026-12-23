@@ -7,23 +7,34 @@
 //!   spawns an `executable` adapter (command, args, optional cwd/env), wires
 //!   stdin through an mpsc writer, reads DAP frames from stdout emitting
 //!   `sky://debug/dap-message` and, for DAP `output` events, also
-//!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, drains
-//!   stderr into the dev log, and returns `(sender, pid)`.
+//!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, routes
+//!   each parsed message through `ObserveDapMessage` (stack item, console
+//!   buffer, custom-event fan-out), drains stderr into the dev log, and
+//!   returns `(sender, pid)`.
 //! - Refuses a missing `command` (mechanism: `Result` returning
 //!   `InvalidArgument`), spawn failures and missing stdio pipes (mechanism:
 //!   `Result` returning `IPCError`).
 //!
 //! ## Limits
 //!
-//! - Write, flush and read errors only log and end the corresponding task.
+//! - Write, flush and read errors only log and end the corresponding task;
+//!   when the stdout reader ends (adapter exit), the session is unregistered,
+//!   `sky://debug/sessionEnd` is emitted and the owning sidecar receives
+//!   `$acceptDebugSessionTerminated` (`HandleAdapterExit`).
 //! - Malformed JSON bodies are emitted as `null`.
 //! - Does not wait on or reap the child process.
 
-use Common::Error::Common as Error_Common;
+use std::sync::Arc;
+
+use Common::{Environment::Requires::Trait as _, Error::Common as Error_Common};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::{
+	Environment::DebugProvider::{HandleAdapterExit, ObserveDapMessage},
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};
 
 /// Spawns an executable debug adapter and returns its stdin sender and pid.
 ///
@@ -196,6 +207,12 @@ pub(crate) async fn Fn(
 
 	let StdoutSidecar = TargetSideCar.to_string();
 
+	let StdoutState = Environment.ApplicationState.clone();
+
+	let StdoutEnvironment = Environment.clone();
+
+	let StdoutIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
+
 	tokio::spawn(async move {
 		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 
@@ -203,7 +220,7 @@ pub(crate) async fn Fn(
 
 		let mut Header = String::new();
 
-		loop {
+		'frames: loop {
 			Header.clear();
 
 			let mut ContentLength:usize = 0;
@@ -212,7 +229,7 @@ pub(crate) async fn Fn(
 				Header.clear();
 
 				match Reader.read_line(&mut Header).await {
-					Ok(0) => return, // EOF
+					Ok(0) => break 'frames, // EOF: adapter exited
 					Ok(_) => {},
 					Err(Error) => {
 						dev_log!(
@@ -223,7 +240,7 @@ pub(crate) async fn Fn(
 							Error
 						);
 
-						return;
+						break 'frames;
 					},
 				}
 
@@ -265,7 +282,7 @@ pub(crate) async fn Fn(
 						Error
 					);
 
-					return;
+					break 'frames;
 				},
 
 				Ok(_) => {},
@@ -305,7 +322,16 @@ pub(crate) async fn Fn(
 					}),
 				);
 			}
+
+			// Route every adapter message through the same observer the
+			// effect channels use, so stack item, console buffer and
+			// custom-event fan-out are not bypassed for spawned adapters.
+			ObserveDapMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)
+				.await;
 		}
+
+		HandleAdapterExit(&StdoutState, &StdoutHandle, StdoutIPC, &StdoutSessionID)
+			.await;
 	});
 
 	// Stderr drain: emit each line as a dev_log line so adapter

@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: copies `Arguments[0]` to
-//!   `Arguments[1]` with `tokio::fs::copy`, creates the target parent
-//!   directory, spawns `$acceptDidCreateFiles` and returns `null`.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: runs the
+//!   `$onWillRunFileOperation` copy participants for the target URI, copies
+//!   `Arguments[0]` to `Arguments[1]` with `tokio::fs::copy`, creates the
+//!   target parent directory, spawns `$acceptDidCreateFiles` and returns
+//!   `null`.
 //! - `MUST` create a non-empty target parent directory before copying
 //!   (mechanism: `create_dir_all`).
 //! - `MUST NOT` preserve xattrs or ACLs: content only (mechanism:
@@ -15,13 +17,18 @@
 //! ## Limits
 //!
 //! - Notification runs in a spawned task; its failure is logged, not returned.
+//! - The will-event request fails open (logged and swallowed) so a missing
+//!   extension host never blocks the copy.
 //! - Overwrites an existing target file and copies content rather than creating
 //!   a link.
+
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
@@ -31,12 +38,26 @@ use crate::{
 ///
 /// Returns `Err(String)` when a path argument is missing, the target parent
 /// directory cannot be created, or `tokio::fs::copy` fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
 	let Target =
 		extract_path_from_arg(Arguments.get(1).ok_or("Missing target path")?)?;
+
+	let NewURI = crate::IPC::URIComponents::FromFilePath::URL(
+		std::path::Path::new(&Target),
+	);
+
+	// FileOperation.COPY = 3; the ext host fires `onWillCreateFiles` for it.
+	let _Participants = RunTime
+		.Environment
+		.RunWillFileOperation(3, vec![json!({ "uri": NewURI.clone() })])
+		.await;
 
 	// Ensure the target parent directory exists (VS Code local history creates
 	// per-file history dirs that may not exist yet).
@@ -61,10 +82,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	})?;
 
 	// Notify Cocoon so `onDidCreateFiles` fires for the newly copied file.
-	let NewURI = crate::IPC::URIComponents::FromFilePath::URL(
-		std::path::Path::new(&Target),
-	);
-
 	dev_log!("vfs", "file:clone ok {} -> {}", Source, Target);
 
 	tokio::spawn(async move {

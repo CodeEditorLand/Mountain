@@ -7,8 +7,11 @@
 //!   `cocoon-main` connection, sends the vanilla
 //!   `ExtHostTreeViews.$getChildren(viewId, [handle]?)` request (`$getChildren`
 //!   with `[viewId]` or `[viewId, [treeItemHandle]]`) with a 15 s timeout, and
-//!   returns `{ "items": [...] }` with each entry normalised to `{ handle,
-//!   label, isCollapsed, icon }`.
+//!   returns `{ "items": [...] }` with each entry carrying the full vanilla
+//!   TreeItem state: `handle`, raw `label` (string or `{label, highlights}`),
+//!   `isCollapsed`, `collapsibleState`, `icon` (flattened to a string),
+//!   `description`, `tooltip`, `contextValue`, `command`, `resourceUri`,
+//!   `accessibilityInformation` and any other fields the provider returned.
 //! - `MUST` accept both the vanilla `[[index, ...items]]` tuple reply (items
 //!   carry `collapsibleState` and a string or `{label}` label) and a legacy
 //!   `{items}` reply (items carry `isCollapsed` and a string label), and
@@ -24,6 +27,23 @@
 //! - Does not retry after the connection wait or request timeout.
 //! - Does not surface provider errors to the caller.
 //! - Does not use `ApplicationHandle` or `RunTime`.
+//! - A `{light, dark}` icon pair is flattened to one string (`light`, then
+//!   `dark`); `command`/`tooltip`/`resourceUri`/`accessibilityInformation`
+//!   are passed through unvalidated. The gRPC `GetTreeChildren` proto path
+//!   still carries only `handle`, `label`, `isCollapsed` and `icon`.
+//! - `CheckboxChanged(<ApplicationHandle>, <RunTime>, <Arguments>) ->
+//!   Result<Value, String>`: reads `viewId` and `updates` (or
+//!   `checkboxUpdates`), mirrors each `{ treeItemHandle, newState }` pair into
+//!   `ActiveTreeViews[viewId].CheckboxStates`, and sends the
+//!   `$treeView:checkboxChanged` notification to `cocoon-main` (Cocoon maps it
+//!   to `ExtHostTreeViews.$changeCheckboxState(viewId, updates)`). Send errors
+//!   are logged once per view and answered with `{ "ok": false }`.
+//! - `HasResolve(<ApplicationHandle>, <RunTime>, <Arguments>) ->
+//!   Result<Value, String>`: reads `viewId`, sends
+//!   `ExtHostTreeViews$hasResolve(viewId)` (5 s timeout after the standard
+//!   5 s connection wait), records the boolean in
+//!   `ActiveTreeViews[viewId].HasResolve`, and returns it. Transport failures
+//!   answer `false`.
 
 use std::sync::Arc;
 
@@ -106,14 +126,44 @@ fn IsCollapsedOf(Item:&Value) -> bool {
 	Item.get("collapsibleState").and_then(Value::as_u64) == Some(1)
 }
 
-/// Normalises one tree item to the wire shape the Sky renderer consumes.
+/// Normalises one tree item to the wire shape the Sky renderer consumes while
+/// keeping every extra field the ext-host provider returned.
 fn ItemOf(Item:&Value) -> Value {
-	json!({
-		"handle":HandleOf(Item),
-		"label":LabelOf(Item),
-		"isCollapsed":IsCollapsedOf(Item),
-		"icon":IconOf(Item),
-	})
+	let mut Object = match Item {
+		Value::Object(Map) => Map.clone(),
+
+		_ => serde_json::Map::new(),
+	};
+
+	let _ = Object.insert("handle".to_string(), json!(HandleOf(Item)));
+
+	let _ = Object.insert("isCollapsed".to_string(), json!(IsCollapsedOf(Item)));
+
+	// Flatten a `{light, dark}` icon pair to the string Sky's renderer reads;
+	// other icon spellings pass through.
+	if Object.contains_key("icon") {
+		let _ = Object.insert("icon".to_string(), json!(IconOf(Item)));
+	}
+
+	// Keep a vanilla string or `{label, highlights}` label intact; only a
+	// missing/unknown label falls back to the normalised string.
+	if !matches!(
+		Object.get("label"),
+		Some(Value::String(_)) | Some(Value::Object(_))
+	) {
+		let _ = Object.insert("label".to_string(), json!(LabelOf(Item)));
+	}
+
+	// Synthesize the vanilla `collapsibleState` for legacy `{isCollapsed}`
+	// replies so consumers that read only the vanilla field agree.
+	if !Object.contains_key("collapsibleState") {
+		let _ = Object.insert(
+			"collapsibleState".to_string(),
+			json!(if IsCollapsedOf(Item) { 1 } else { 0 }),
+		);
+	}
+
+	Value::Object(Object)
 }
 
 /// Provides tree children for the requested view and item handle.
@@ -214,4 +264,161 @@ pub async fn Fn(
 			Ok(json!({ "items": [] }))
 		},
 	}
+}
+
+/// Mirrors workbench checkbox toggles into `ActiveTreeViews` and forwards
+/// `$treeView:checkboxChanged` to Cocoon.
+///
+/// # Errors
+///
+/// Returns `Err` when the `viewId` argument is empty.
+pub async fn CheckboxChanged(
+	_ApplicationHandle:AppHandle,
+
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let ViewID = Payload
+		.get("viewId")
+		.or_else(|| Payload.get("treeViewId"))
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
+
+	if ViewID.is_empty() {
+		return Err("tree:checkboxChanged requires viewId".to_string());
+	}
+
+	let Updates = Payload
+		.get("updates")
+		.or_else(|| Payload.get("checkboxUpdates"))
+		.and_then(Value::as_array)
+		.cloned()
+		.unwrap_or_default();
+
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.ActiveTreeViews
+		.update(&ViewID, |_, View| {
+			for Update in &Updates {
+				let Handle = Update
+					.get("treeItemHandle")
+					.or_else(|| Update.get("handle"))
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				let NewState = Update
+					.get("newState")
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				if !Handle.is_empty() {
+					let _ = View.CheckboxStates.insert(
+						Handle.to_string(),
+						NewState,
+					);
+				}
+			}
+		});
+
+	let Notification = json!({
+		"checkboxUpdates": Updates,
+		"viewId": ViewID,
+	});
+
+	match crate::Vine::Client::SendNotification::Fn(
+		"cocoon-main".to_string(),
+
+		"$treeView:checkboxChanged".to_string(),
+
+		Notification,
+	)
+	.await
+	{
+		Ok(()) => Ok(json!({ "ok": true })),
+
+		Err(Error) => {
+			crate::IPC::DevLog::DebugOnce::Fn(
+				"tree-view",
+				&format!("checkbox-changed-error:{}", ViewID),
+				&format!(
+					"[TreeView] checkboxChanged error view={} err={:?}",
+					ViewID, Error
+				),
+			);
+
+			Ok(json!({ "ok": false }))
+		},
+	}
+}
+
+/// Answers whether a tree view's provider implements `resolveTreeItem` by
+/// sending `ExtHostTreeViews$hasResolve` and mirroring the result.
+///
+/// # Errors
+///
+/// Returns `Err` when the `viewId` argument is empty.
+pub async fn HasResolve(
+	_ApplicationHandle:AppHandle,
+
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let ViewID = Payload
+		.get("viewId")
+		.or_else(|| Payload.get("treeViewId"))
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
+
+	if ViewID.is_empty() {
+		return Err("tree:hasResolve requires viewId".to_string());
+	}
+
+	let _ =
+		crate::Vine::Client::WaitForClientConnection::Fn("cocoon-main", 5000)
+			.await;
+
+	let Answer = crate::Vine::Client::SendRequest::Fn(
+		"cocoon-main",
+
+		"ExtHostTreeViews$hasResolve".to_string(),
+
+		json!([ViewID]),
+
+		5000,
+	)
+	.await
+	.ok()
+	.and_then(|Reply| match Reply {
+		Value::Bool(Flag) => Some(Flag),
+
+		Value::Object(Object) => Object
+			.get("hasResolve")
+			.and_then(Value::as_bool),
+
+		_ => None,
+	})
+	.unwrap_or(false);
+
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.ActiveTreeViews
+		.update(&ViewID, |_, View| {
+			View.HasResolve = Answer;
+		});
+
+	Ok(json!(Answer))
 }

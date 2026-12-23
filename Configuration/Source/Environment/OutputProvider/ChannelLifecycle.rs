@@ -8,7 +8,9 @@
 //!   under the channel name when absent, emits `OutputCreate`, and returns the
 //!   name as the channel identifier.
 //! - `DisposeChannel(<Env>, <ChannelID>) -> Result<(), Error_Common::Enum>`:
-//!   removes the channel and emits `OutputDispose`.
+//!   removes the channel, emits `OutputDispose`, and notifies the extension
+//!   host's `ExtHostOutputService$setVisibleChannel` with the remaining visible
+//!   channel (or `null` when none is visible).
 //! - Refuses an empty or overlong name or an overlong language id with
 //!   `InvalidArgument`; emit failures map to `UserInterfaceInteraction`
 //!   (mechanism: `Result`).
@@ -20,7 +22,10 @@
 //! - `RegisterChannel` emits `OutputCreate` even when the channel already
 //!   exists, and leaves the existing state untouched.
 //! - `DisposeChannel` ignores the removal result and emits `OutputDispose` even
-//!   for an unknown channel.
+//!   for an unknown channel. The visibility notification is best-effort and
+//!   derives the visible channel from `OutputChannels` (first `IsVisible` row
+//!   by id), so it can differ from the workbench's active channel while the
+//!   Output view is closed.
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::json;
@@ -31,6 +36,8 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
+use super::ChannelVisibility::{NotifyVisibleChannel, VisibleChannelOf};
 
 /// Registers a new output channel.
 pub(super) async fn RegisterChannel(
@@ -125,6 +132,12 @@ pub(super) async fn DisposeChannel(
 		.OutputChannels
 		.OutputChannels
 		.remove(&channel_identifier);
+
+	let Visible = VisibleChannelOf(
+		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+	);
+
+	NotifyVisibleChannel(env, Visible.as_deref()).await;
 
 	env.ApplicationHandle
 		.emit(

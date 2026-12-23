@@ -5,6 +5,9 @@
 //! - `Enqueue(<SideCarIdentifier>, <Method>, <Parameters>) -> usize`: parks the
 //!   `(Method, Parameters)` pair for a sidecar, dropping the oldest entry past
 //!   64 per sidecar, and starts one flusher task per sidecar.
+//! - `EnqueueBatch(<SideCarIdentifier>, <Notifications>) -> usize`: parks an
+//!   ordered batch under one admission, dropping the oldest entries past 64
+//!   per sidecar, and starts one flusher task per sidecar.
 //! - `MUST` await `Vine::Client::WaitForClientConnection` with a 10 s budget
 //!   and then send every queued notification in order via
 //!   `Vine::Client::SendNotification`.
@@ -82,6 +85,57 @@ pub fn Enqueue(
 			}
 
 			Entry.Queue.push_back((Method, Parameters));
+
+			let ShouldFlush = !Entry.Flushing;
+
+			Entry.Flushing = true;
+
+			(Entry.Queue.len(), ShouldFlush)
+		},
+
+		Err(_) => {
+			return 0;
+		},
+	};
+
+	if ShouldFlush {
+		let SideCarForTask = SideCarIdentifier.to_string();
+
+		tokio::spawn(async move {
+			Flush(SideCarForTask).await;
+		});
+	}
+
+	Depth
+}
+
+/// Parks an ordered batch of notifications for `SideCarIdentifier` under one
+/// admission and makes sure a flusher is waiting for the connection. Returns
+/// the queue depth after the push.
+pub fn EnqueueBatch(
+	SideCarIdentifier:&str,
+
+	Notifications:Vec<(String, Value)>,
+) -> usize {
+	let (Depth, ShouldFlush) = match State().lock() {
+		Ok(mut Guard) => {
+			let Entry = Guard.entry(SideCarIdentifier.to_string()).or_default();
+
+			for (Method, Parameters) in Notifications {
+				if Entry.Queue.len() >= Capacity {
+					let _ = Entry.Queue.pop_front();
+
+					dev_log!(
+						"ipc",
+						"warn: offline queue for '{}' is full ({}); dropped \
+						 oldest notification",
+						SideCarIdentifier,
+						Capacity
+					);
+				}
+
+				Entry.Queue.push_back((Method, Parameters));
+			}
 
 			let ShouldFlush = !Entry.Flushing;
 
