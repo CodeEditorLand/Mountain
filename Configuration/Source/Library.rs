@@ -100,7 +100,7 @@ pub mod RPC;
 pub mod Wiring;
 
 /// Atlas manifest for the Mountain wiring graph.
-pub mod AtlasManifest;
+pub mod AtlasNodes;
 
 // Services
 

@@ -43,7 +43,7 @@
 use Compositional::Graph::{Connection, Connective, Edge, Node};
 use Composite::Atlas::Atlas;
 use LibraryMountain::{
-	AtlasManifest,
+	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,
 	Generated,
 	Wiring,
@@ -324,7 +324,7 @@ fn Generated_Tables_Ground_The_Declaration() {
 	);
 }
 
-/// One manifest attribute value by key.
+/// One Atlas node attribute value by key.
 fn Attribute(Node:&Composite::Atlas::Node, Key:&str) -> String {
 	Node.Attributes
 		.iter()
@@ -334,37 +334,40 @@ fn Attribute(Node:&Composite::Atlas::Node, Key:&str) -> String {
 }
 
 #[test]
-fn Atlas_Manifest_Matches_The_Wiring_Graph() {
+fn Atlas_Nodes_Match_The_Wiring_Graph() {
 	let Nodes =
-		Atlas::Parse_Nodes(AtlasManifest::NODES, None).expect("manifest nodes");
+		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
 	let Manifest_Nodes:std::collections::BTreeSet<String> = Nodes
 		.iter()
-		.filter(|Each| Each.Kind != "Edge" && Each.ID != "Mountain.Wiring")
-		.map(|Each| format!("{}:{}", Each.Kind, Attribute(Each, "Name")))
+		.filter(|Each| Each.Kind != "GraphEdge" && Each.ID != "Mountain.Wiring")
+		.map(|Each| {
+			format!(
+				"{}:{}",
+				Attribute(Each, "GraphKind"),
+				Attribute(Each, "Name")
+			)
+		})
 		.collect();
 
 	let Wiring_Nodes:std::collections::BTreeSet<String> =
 		Wiring::Nodes().iter().map(Node::Key).collect();
 
-	assert_eq!(
-		Manifest_Nodes, Wiring_Nodes,
-		"manifest nodes match Wiring::Nodes"
-	);
+	assert_eq!(Manifest_Nodes, Wiring_Nodes, "Atlas nodes match Wiring::Nodes");
 
 	let Manifest_Edges =
-		Nodes.iter().filter(|Each| Each.Kind == "Edge").count();
+		Nodes.iter().filter(|Each| Each.Kind == "GraphEdge").count();
 
 	assert_eq!(
 		Manifest_Edges,
 		Wiring::Connections().len(),
-		"manifest edges match Wiring::Connections"
+		"Atlas edges match Wiring::Connections"
 	);
 
 	let Root = Nodes
 		.iter()
 		.find(|Each| Each.ID == "Mountain.Wiring")
-		.expect("manifest root");
+		.expect("Atlas root");
 
 	assert_eq!(
 		Root.Parent.as_deref(),
