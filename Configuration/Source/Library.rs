@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Crate root: declares `Template`, `Assembly`, `IPC`, `Track`,
-//!   `ApplicationState`, `Environment`, `RunTime`, `Vine`, `RPC`,
+//!   `ApplicationState`, `Environment`, `RunTime`, `Vine`, `RPC`, `Wiring`,
 //!   `ProcessManagement`, `FileSystem`, `ExtensionManagement`, `Command`,
 //!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`
 //!   and the feature-gated `Generated`/`Override` trees; owns `main`.
@@ -91,6 +91,12 @@ pub mod Vine;
 
 /// gRPC services exposed to the Cocoon extension host and other peers.
 pub mod RPC;
+
+/// Mountain-local `$executeCommand` wiring graph declaration: tile, RPC
+/// family/dispatch, generated RPC tables, generated `Surface` contract and the
+/// `Water_Generated` feature gate (gated behind `Water_Generated`).
+#[cfg(feature = "Water_Generated")]
+pub mod Wiring;
 
 // Services
 

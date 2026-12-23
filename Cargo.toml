@@ -341,3 +341,7 @@ path = "Test/RouteSmoke.rs"
 [[test]]
 name = "TileCohort"
 path = "Test/TileCohort.rs"
+
+[[test]]
+name = "Wiring"
+path = "Test/Wiring.rs"
