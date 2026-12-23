@@ -8,8 +8,9 @@
 //! - Only `ResizeTerminal` has a live caller: the `terminal.resize`
 //!   notification reaches it through `GenericNotification::TerminalResize`. The
 //!   four `AcceptTerminal*` modules are legacy typed handlers with no RPC in
-//!   `Vine.proto` and no live caller; they are retained because the generated
-//!   `SkyChannels.ts` `EmittedFrom` lists them.
+//!   `Vine.proto` and no live caller; they are retained as legacy reference
+//!   only and their `//! ## Legacy` header keeps them out of `SkyChannels.ts`
+//!   `EmittedFrom`.
 //! - `MUST` expose each handler only through its child module (mechanism: `pub
 //!   mod` declarations).
 //!

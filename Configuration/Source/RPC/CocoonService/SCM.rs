@@ -7,10 +7,10 @@
 //!   `SendMountainNotification`, `CancelOperation` and
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
 //!   so no live path calls this module. `RegisterSCMProvider` and
-//!   `UpdateSCMGroup` are retained because the generated `SkyChannels.ts`
-//!   `EmittedFrom` lists them (Maintain's `SkyChannels_Coverage` asserts every
-//!   listed path exists); `GitExec` was removed with the other unreachable
-//!   typed handlers.
+//!   `UpdateSCMGroup` are retained as legacy reference because checked-in tests
+//!   and generated tables name their files; their `//! ## Legacy` header keeps
+//!   them out of `SkyChannels.ts` `EmittedFrom`; `GitExec` was removed with the
+//!   other unreachable typed handlers.
 //!
 //! ## Contract
 //!

@@ -8,7 +8,10 @@
 //! - `Scripts() -> Result<(), Box<dyn Error>>`: compiles every `.ts`/`.cts`
 //!   under `Configuration/Source` with the OXC pipeline into
 //!   `OUT_DIR/<relative>.js`, watching each source, so the crate can
-//!   `include_str!` the emitted JavaScript through `Script!`.
+//!   `include_str!` the emitted JavaScript through `Script!`. The extension map
+//!   and parse are the shared `Syntactic::TypeScript::SourceType::Fn` /
+//!   `Syntactic::TypeScript::Parse::Fn` boundary (`.cts` stays TypeScript
+//!   CommonJS so a fragment keeps top-level `return`).
 //! - Watches the Source module-tree directories and Water tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,

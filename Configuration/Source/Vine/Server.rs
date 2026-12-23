@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the server children: `Initialize`, `MountainVinegRPCService`,
-//!   `RendererService`, `VineHostImpl` and `Notification`.
+//! - Declares the server children: `Initialize`, `GrpcWeb`,
+//!   `MountainVinegRPCService`, `RendererService`, `VineHostImpl` and
+//!   `Notification`.
 //! - `MUST NOT` hold a definition of its own: this is a schema index.
 //!
 //! ## Limits
@@ -16,6 +17,9 @@
 
 /// Server initialization and startup.
 pub mod Initialize;
+
+/// Server-side gRPC-Web framing and CORS adapter for `ConnectWeb`.
+pub mod GrpcWeb;
 
 /// MountainService implementation (handles Cocoon -> Mountain calls).
 pub mod MountainVinegRPCService;

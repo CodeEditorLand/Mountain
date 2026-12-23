@@ -292,11 +292,11 @@ writes into `Configuration/Generated/Rest/`.
     `Initialization::CancelOperation` and `Terminal::ResizeTerminal` are the
     only typed handlers with a live caller. The 46 legacy candidate files still
     present are retained only because checked-in tests or generated tables name
-    them (`SkyChannels.ts` `EmittedFrom`, `ReverseRoutes.ts`, the Track `Stat`
-    derivation, `EditorBridge.test.ts` and VSCodeAPI `EVIDENCE`);
-    `TasksProvider` does not claim a typed `sky://task/execute` emitter, and
-    `SkyChannels.ts` `EmittedFrom` still lists the retained legacy files because
-    its provenance is a syntactic scan. Host-stub edits in Mountain
+    them (`ReverseRoutes.ts`, the Track `Stat` derivation,
+    `EditorBridge.test.ts` and VSCodeAPI `EVIDENCE`); `SkyChannels.ts`
+    `EmittedFrom` skips `//! ## Legacy` modules, so they are no longer listed as
+    emitters, and `TasksProvider` does not claim a typed `sky://task/execute`
+    emitter. Host-stub edits in Mountain
     (`MainThreadLanguageModels` AI settings-search cancellation,
     `MainThreadNotebooks` execution projection, `LanguageModelProvider` limit,
     `Command/Bootstrap` dead registration, legacy marks on
@@ -374,9 +374,10 @@ writes into `Configuration/Generated/Rest/`.
     still name their files; `Initialization` keeps only `CancelOperation`, which
     serves the live `cancel_operation` RPC, and `Terminal::ResizeTerminal`
     serves the `terminal.resize` notification through
-    `GenericNotification::TerminalResize`. `SkyChannels.ts` `EmittedFrom` still
-    lists the retained legacy files because its provenance is a syntactic scan,
-    so `sky://task/execute` and `sky://task/terminate` have no live emitter.
+    `GenericNotification::TerminalResize`. `SkyChannels.ts` `EmittedFrom` skips
+    `//! ## Legacy` modules, so the retained legacy files are not listed as
+    emitters and the dead `sky://task/execute` / `sky://task/terminate` channels
+    were removed with their Sky listeners.
     `cocoon:notify` / `cocoon:request`
     (`IPC/WindServiceHandlers/Cocoon/{Notify,Request}.rs`) forward Sky/Wind
     calls to `cocoon-main` (one-way notify, or a request with a 5 s connect wait
@@ -935,6 +936,15 @@ Route branches in the boot path:
   shared router; Wind/Sky select `GrpcChannelClient`. `Server`/`RemoteWeb` keep
   `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
   `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`.
+  `Initialize` accepts HTTP/1.1 and installs `GrpcWebLayer` (binary gRPC-Web +
+  CORS preflight/headers + trailer frame; `application/grpc-web-text` is 415),
+  and the Tauri window injects the endpoint/session token/shell into the
+  renderer globals (`__LAND_GRPC_*`). Every gRPC route requires `RouteCocoon`
+  (including `ExtensionHost=None`/`GroveWASM`/`WebWorker`), because the renderer
+  client still needs the Vine server compiled. Limits: binary gRPC-Web only; browser-shell
+  routes need an external preload/host config for endpoint/token; the renderer
+  token is visible to page scripts; tests are static/source gates, not a live
+  WebView-to-server round trip.
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip

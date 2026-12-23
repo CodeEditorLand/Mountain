@@ -22,6 +22,14 @@
 //!   seam with one per-connection `Connections` / `ActiveOperations` table and
 //!   no second match table or channel registry, and `Initialize` mounts it
 //!   behind the shared interceptor under the `RouteCocoon` gate.
+//! - `GrpcWeb_Cors_And_Renderer_Config_Are_Wired`: `Initialize` accepts HTTP/1.1
+//!   and mounts `GrpcWebLayer`; the adapter carries gRPC-Web/CORS/trailer
+//!   markers; `WindowBuild` injects `__LAND_GRPC_ENDPOINT__`/`_TOKEN__`/`_SHELL__`;
+//!   Sky passes them to `CreateGrpcChannelClient`; NativeH2 TLS refuses a
+//!   non-loopback `https://` endpoint without `CaPath`.
+//! - `Generated_Transport_Manifest_Is_Wired`: `Library.rs` declares
+//!   `Generated_Transport` over `Generated/Transport/Manifest.rs` and its
+//!   `Entries`/`Channels`/`CLASSIFIED` lengths equal the generated counts.
 //!
 //! ## Limits
 //!
@@ -384,5 +392,103 @@ fn RendererService_Is_Gated_Mounted_And_Generic() {
 		VineModule
 			.contains("#[cfg(feature = \"RouteCocoon\")]\npub mod Server;"),
 		"Vine::Server (and the renderer service) must stay RouteCocoon-gated"
+	);
+}
+
+#[test]
+fn GrpcWeb_Cors_And_Renderer_Config_Are_Wired() {
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Read = |Relative:&str| {
+		fs::read_to_string(Root.join(Relative))
+			.unwrap_or_else(|Error| panic!("{Relative}: {Error}"))
+	};
+
+	let Initialize = Read("Configuration/Source/Vine/Server/Initialize.rs");
+
+	assert!(
+		Initialize.contains("accept_http1(true)") && Initialize.contains("GrpcWebLayer"),
+		"Vine Initialize must accept HTTP/1.1 and mount GrpcWebLayer"
+	);
+
+	let GrpcWeb = Read("Configuration/Source/Vine/Server/GrpcWeb.rs");
+
+	for Marker in [
+		"application/grpc-web",
+		"ACCESS_CONTROL_ALLOW_ORIGIN",
+		"ACCESS_CONTROL_ALLOW_HEADERS",
+		"grpc-status",
+		"TrailerFlag",
+		"GrpcWebLayer",
+		"GrpcWebBody",
+	] {
+		assert!(GrpcWeb.contains(Marker), "GrpcWeb.rs missing {Marker}");
+	}
+
+	let WindowBuild = Read("Configuration/Source/Binary/Build/WindowBuild.rs");
+
+	for Marker in [
+		"__LAND_GRPC_ENDPOINT__",
+		"__LAND_GRPC_TOKEN__",
+		"__LAND_GRPC_SHELL__",
+		"Vine::Security::SessionToken()",
+	] {
+		assert!(WindowBuild.contains(Marker), "WindowBuild.rs missing {Marker}");
+	}
+
+	let Bridge = Read("../Sky/Source/Function/Sky/Bridge.ts");
+
+	assert!(
+		Bridge.contains("__LAND_GRPC_ENDPOINT__")
+			&& Bridge.contains("__LAND_GRPC_TOKEN__")
+			&& Bridge.contains("CreateGrpcChannelClient(ResolveGrpcClientOptions())"),
+		"Sky LoadGrpcRendererClient must pass injected endpoint/token/shell"
+	);
+
+	let Grpc_Client =
+		Read("../Wind/Source/Service/GrpcChannelClient.ts");
+
+	assert!(
+		Grpc_Client.contains("IsLoopbackGrpcEndpoint")
+			&& Grpc_Client.contains("CaPath required for a non-loopback https endpoint"),
+		"NativeH2 TLS must restrict trust-all to loopback and require CaPath otherwise"
+	);
+}
+
+#[test]
+fn Generated_Transport_Manifest_Is_Wired() {
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Library = fs::read_to_string(
+		Root.join("Configuration/Source/Library.rs"),
+	)
+	.expect("read Library.rs");
+
+	assert!(
+		Library.contains("Generated_Transport")
+			&& Library.contains("Generated/Transport/Manifest.rs"),
+		"Library.rs must declare the generated transport manifest module"
+	);
+
+	let Entries = LibraryMountain::Generated_Transport::Entries();
+
+	let Channels = LibraryMountain::Generated_Transport::Channels();
+
+	assert_eq!(
+		Entries.len(),
+		LibraryMountain::Generated_Transport::ENTRY_COUNT,
+		"manifest entries count"
+	);
+
+	assert_eq!(
+		Channels.len(),
+		LibraryMountain::Generated_Transport::CHANNEL_COUNT,
+		"manifest channels count"
+	);
+
+	assert_eq!(
+		LibraryMountain::Generated_Transport::CLASSIFIED.len(),
+		LibraryMountain::Generated_Transport::CLASSIFIED_COUNT,
+		"manifest classified count"
 	);
 }

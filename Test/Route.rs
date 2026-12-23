@@ -766,7 +766,8 @@ fn Required_Features_Cover_Route_Branches() {
 		);
 
 		assert_eq!(
-			Route::Spawns_Cocoon(&Preset_Route),
+			Route::Spawns_Cocoon(&Preset_Route)
+				|| Route::Uses_Grpc_Renderer(&Preset_Route),
 			Required.contains(&"RouteCocoon"),
 			"{}: RouteCocoon gate mismatch",
 			Row.0
@@ -806,6 +807,11 @@ fn Required_Features_Cover_Route_Branches() {
 	assert_eq!(
 		Route::Required_Features(&Preset("Headless").unwrap()),
 		vec!["RouteCocoon"]
+	);
+
+	assert_eq!(
+		Route::Required_Features(&Preset("WorkerVineGRPCWeb").unwrap()),
+		vec!["RouteWindow", "RouteCocoon"]
 	);
 }
 

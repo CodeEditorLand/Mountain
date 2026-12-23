@@ -6,10 +6,11 @@
 //!   only the four generic RPCs (`ProcessMountainRequest`,
 //!   `SendMountainNotification`, `CancelOperation` and
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
-//!   so no live path calls this module. `EnqueueTreeViewEmit` is retained
-//!   because the generated `SkyChannels.ts` `EmittedFrom` lists it;
-//!   `GetTreeChildren`, `RegisterTreeViewProvider` and `ViewIDHandle` were
-//!   removed with the other unreachable typed handlers.
+//!   so no live path calls this module. `EnqueueTreeViewEmit` is retained as
+//!   legacy reference only (its `//! ## Legacy` header keeps it out of
+//!   `SkyChannels.ts` `EmittedFrom`); `GetTreeChildren`,
+//!   `RegisterTreeViewProvider` and `ViewIDHandle` were removed with the other
+//!   unreachable typed handlers.
 //!
 //! ## Contract
 //!

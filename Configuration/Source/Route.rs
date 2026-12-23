@@ -884,6 +884,18 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 			));
 		}
 
+		if !matches!(
+			Route.ExtensionHost,
+			ExtensionHost::Enum::ServerNode
+				| ExtensionHost::Enum::CocoonNode
+				| ExtensionHost::Enum::None
+		) {
+			return Err(format!(
+				"Invalid_Route: ExtensionHost={}: Workbench=Desktop requires ExtensionHost=ServerNode, CocoonNode or None",
+				ExtensionHost_Text
+			));
+		}
+
 		if !Has("Desktop") {
 			return Err(format!(
 				"Invalid_Route: Compile={}: Workbench=Desktop requires Compile=Desktop",
@@ -930,6 +942,13 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=None requires Shell=Node (headless)",
 				Shell_Text
+			));
+		}
+
+		if Route.ExtensionHost == ExtensionHost::Enum::ServerNode {
+			return Err(format!(
+				"Invalid_Route: ExtensionHost={}: Workbench=None requires ExtensionHost=CocoonNode, WebWorker, GroveWASM or None",
+				ExtensionHost_Text
 			));
 		}
 
@@ -997,6 +1016,21 @@ pub fn Validate(Route:&Struct) -> Result<(), String> {
 				"Invalid_Route: Transport={}: Shell=Node requires Transport=WebSocketDirect or None",
 				Transport_Text
 			));
+		}
+
+		if matches!(
+			Route.Workbench,
+			Workbench::Enum::Static
+				| Workbench::Enum::Bundled
+				| Workbench::Enum::Sky
+		) && matches!(Route.Shell, Shell::Enum::Browser | Shell::Enum::Node)
+			&& Route.ExtensionHost == ExtensionHost::Enum::CocoonNode
+			&& Route.Transport == Transport::Enum::None
+		{
+			return Err(
+				"Invalid_Route: Transport=None: ExtensionHost=CocoonNode requires Transport=WebSocketDirect"
+					.into(),
+			);
 		}
 
 		if Route.Transport == Transport::Enum::TauriEvents
@@ -1129,6 +1163,14 @@ pub fn Spawns_Cocoon(Route:&Struct) -> bool {
 	)
 }
 
+/// Whether the route's renderer uses Vine's `RendererService` gRPC transport.
+pub fn Uses_Grpc_Renderer(Route:&Struct) -> bool {
+	matches!(
+		Route.Transport,
+		Transport::Enum::VineGRPC | Transport::Enum::VineGRPCWeb
+	)
+}
+
 /// Whether the route uses the Wind/Sky shims (static/bundled/sky/embedded
 /// workbench). `Server`, `RemoteWeb` and `None` skip them.
 pub fn Uses_Shims(Route:&Struct) -> bool {
@@ -1147,7 +1189,7 @@ pub fn Uses_Shims(Route:&Struct) -> bool {
 /// build-matrix profile can pass exactly the features its route executes:
 /// `Server_Branch` → `RouteServer`, `Opens_Window` → `RouteWindow`,
 /// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIPC`,
-/// `Spawns_Cocoon` → `RouteCocoon`.
+/// `Spawns_Cocoon` or `Uses_Grpc_Renderer` → `RouteCocoon`.
 pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 	let mut Features:Vec<&'static str> = Vec::new();
 
@@ -1167,7 +1209,7 @@ pub fn Required_Features(Route:&Struct) -> Vec<&'static str> {
 		Features.push("RouteIPC");
 	}
 
-	if Spawns_Cocoon(Route) {
+	if Spawns_Cocoon(Route) || Uses_Grpc_Renderer(Route) {
 		Features.push("RouteCocoon");
 	}
 

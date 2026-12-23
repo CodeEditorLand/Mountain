@@ -74,7 +74,8 @@
 //! - Shell tasks join `args` with best-effort quoting; Windows `cmd.exe`
 //!   escaping of embedded quotes is not exact.
 //! - Does not validate the filter, task or execution payloads.
-//! - `Task.Execute` does not emit `sky://task/execute`: a locally spawned task
+//! - `Task.Execute` does not emit `sky://task/execute` (the dead channel was
+//!   removed with its Sky listener and catalog row): a locally spawned task
 //!   must not be started a second time by Sky's workbench task service.
 //! - `fetchTasks`, `executeTask`, `getTaskExecution` and `terminateTask` are
 //!   vanilla main-thread APIs (`MainThreadTask`), not `ExtHostTask` proxy

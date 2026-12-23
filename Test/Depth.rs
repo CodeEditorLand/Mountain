@@ -144,6 +144,21 @@
 //!   helpers live once in `Utilities`, `RunStatusFromResults`, `SessionKey` and
 //!   `EmitCommentsChanged` are imported from their owner modules, and the
 //!   fallback match no longer duplicates family-owned arms.
+//! - `SemanticTokens_LegacyAudit_HostStubs_Are_Wired`: source gate over the
+//!   semantic-token, legacy-audit and host-stub edits:
+//!   `ProvideSemanticTokensFull`/`ProvideDocumentRangeSemanticTokens` and the
+//!   IPC `LanguageFeatures` handler thread `previousResultId` (full forwards it,
+//!   range keeps it as cache bookkeeping because the compiled extHost range
+//!   method takes none), `Cocoon/Protocol/Reverse.ts` re-states both semantic
+//!   token routes with the string-to-adapter-id coercion, and Sky's
+//!   `InstallLanguageFeatures` caches the handle-scoped result id; the legacy
+//!   typed gRPC handler families are marked `## Legacy` with the contract and
+//!   `TasksProvider` provenance corrected; the Tauri host stubs document their
+//!   `## Limits`; `Cocoon/Protocol/Relay.ts` documents the 120 s quick-open
+//!   waiter fallback; AI settings-search cancellation reaches the in-flight
+//!   `$startSearch` request; `MainThreadNotebooks` handles unknown-document
+//!   `createExecution` and `editType` 3 `executionSummary`; the native explorer
+//!   provider is gone; and the placeholder RPC modules are marked legacy.
 //!
 //! ## Limits
 //!
@@ -1842,6 +1857,234 @@ fn MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms() {
 		assert!(
 			!MainThread.contains(Owned),
 			"MainThread.rs: family-owned arm {Owned} must not be duplicated"
+		);
+	}
+}
+
+#[test]
+fn SemanticTokens_LegacyAudit_HostStubs_Are_Wired() {
+	let Full = Read(
+		"Configuration/Source/Environment/LanguageFeatureProvider/FeatureMethods/ProvideSemanticTokensFull.rs",
+	);
+
+	Contains_All(
+		&Full,
+		"ProvideSemanticTokensFull.rs",
+		&[
+			"previous_result_id:Option<String>",
+			"json!(Text)",
+			"json!(0)",
+			"$provideDocumentSemanticTokens(handle, resource, previousResultId:",
+		],
+	);
+
+	let Range = Read(
+		"Configuration/Source/Environment/LanguageFeatureProvider/FeatureMethods/ProvideDocumentRangeSemanticTokens.rs",
+	);
+
+	Contains_All(
+		&Range,
+		"ProvideDocumentRangeSemanticTokens.rs",
+		&[
+			"previous_result_id:Option<String>",
+			"let _ = previous_result_id;",
+			"super::Wire::Range(&range_dto)",
+			"$provideDocumentRangeSemanticTokens(handle, resource, range, token)",
+		],
+	);
+
+	let Ipc =
+		Read("Configuration/Source/IPC/WindServiceHandlers/LanguageFeatures.rs");
+
+	Contains_All(
+		&Ipc,
+		"LanguageFeatures.rs",
+		&[
+			"fn PreviousResultIdOf(",
+			"\"language:provideSemanticTokens\"",
+			"\"language:provideDocumentRangeSemanticTokens\"",
+		],
+	);
+
+	let Provider =
+		Read("Configuration/Source/Environment/LanguageFeatureProvider.rs");
+
+	assert!(
+		Provider.contains("PreviousResultId:Option<String>"),
+		"LanguageFeatureProvider trait forwards previous_result_id"
+	);
+
+	let Reverse = Read("../Cocoon/Source/Protocol/Reverse.ts");
+
+	Contains_All(
+		&Reverse,
+		"Cocoon/Protocol/Reverse.ts",
+		&[
+			"function SemanticTokenPreviousResultOf(",
+			"// ===== Semantic-token previousResultId coercion (append-only) =====",
+			"const SemanticTokenRoutes: Record<string, ReverseRoute> = {",
+			"SemanticTokenPreviousResultOf(Args[2])",
+		],
+	);
+
+	let SkyLanguageFeatures =
+		Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts");
+
+	Contains_All(
+		&SkyLanguageFeatures,
+		"Sky/InstallLanguageFeatures.ts",
+		&[
+			"previousResultId: Previous.raw",
+			"SemanticTokenRangePositions",
+			"PreviousSemanticResultOf",
+		],
+	);
+
+	let CocoonService = Read("Configuration/Source/RPC/CocoonService.rs");
+
+	Contains_All(
+		&CocoonService,
+		"RPC/CocoonService.rs",
+		&[
+			"## Legacy typed handler families",
+			"only the four generic RPCs above",
+			"every remaining catalog row has a live emitter",
+		],
+	);
+
+	let ExecuteTask =
+		Read("Configuration/Source/RPC/CocoonService/Task/ExecuteTask.rs");
+
+	Contains_All(
+		&ExecuteTask,
+		"RPC/CocoonService/Task/ExecuteTask.rs",
+		&["## Legacy", "Unreachable typed gRPC handler"],
+	);
+
+	let TasksProvider = Read("Configuration/Source/Environment/TasksProvider.rs");
+
+	assert!(
+		TasksProvider.contains("channels were removed from the `SkyEvent` table"),
+		"TasksProvider documents the dead task channels"
+	);
+
+	let Depth = Read("Test/Depth.rs");
+
+	assert!(
+		Depth.contains("legacy typed gRPC"),
+		"Depth test documents that ProvideCodeActions is not a typed gRPC handler"
+	);
+
+	for (File, Marker) in [
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/V8InspectProfiling.rs",
+			"Does not sample V8 CPU",
+		),
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/ProcessTunnel.rs",
+			"Does not open or manage a network tunnel",
+		),
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/RemoteTunnel.rs",
+			"Does not connect to any tunnel service",
+		),
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/MCP.rs",
+			"Installed servers are process-local",
+		),
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/UserDataProfiles.rs",
+			"Profiles are process-local",
+		),
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/LanguagePacks.rs",
+			"Does not download, install or resolve language packs",
+		),
+		(
+			"Configuration/Source/IPC/WindServiceHandlers/UI/ThemesList.rs",
+			"Does not include themes contributed by installed extensions",
+		),
+	] {
+		let Stub = Read(File);
+
+		assert!(
+			Stub.contains("## Limits") && Stub.contains(Marker),
+			"{File}: host stub must document its Limits"
+		);
+	}
+
+	let Relay = Read("../Cocoon/Source/Protocol/Relay.ts");
+
+	Contains_All(
+		&Relay,
+		"Cocoon/Protocol/Relay.ts",
+		&[
+			"until their 120 s timeout resolves them as",
+			"cancelled",
+		],
+	);
+
+	let LanguageModels = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels.rs",
+	);
+
+	Contains_All(
+		&LanguageModels,
+		"MainThreadLanguageModels.rs",
+		&[
+			"async fn ReverseRequestCancellable(",
+			"Vine::Client::SendRequest::Cancellable::Fn(",
+			"fn CancelSettingsSearch(",
+			"fn ForgetSettingsSearchCancellation(",
+		],
+	);
+
+	let LanguageModelProvider =
+		Read("Configuration/Source/Environment/LanguageModelProvider.rs");
+
+	Contains_All(
+		&LanguageModelProvider,
+		"LanguageModelProvider.rs",
+		&[
+			"links to the in-flight",
+			"through Vine's cancellable send",
+		],
+	);
+
+	let Notebooks = Read(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks.rs",
+	);
+
+	Contains_All(
+		&Notebooks,
+		"MainThreadNotebooks.rs",
+		&[
+			"editType` 3 (`executionState`)",
+			"\"executionSummary\".to_string()",
+			"\"synthetic\": true",
+			"A `createExecution` may arrive for a notebook the workbench",
+		],
+	);
+
+	let Bootstrap = Read("Configuration/Source/Command/Bootstrap.rs");
+
+	assert!(
+		Bootstrap.contains("former native explorer")
+			&& !Bootstrap.contains("FileExplorerViewProvider"),
+		"Bootstrap: the native explorer provider registration is removed"
+	);
+
+	for File in [
+		"Configuration/Source/RPC/SCM.rs",
+		"Configuration/Source/RPC/Processes.rs",
+		"Configuration/Source/RPC/Debug.rs",
+		"Configuration/Source/RPC/Commands/CommandValidation.rs",
+	] {
+		let Placeholder = Read(File);
+
+		assert!(
+			Placeholder.contains("Legacy/unreachable"),
+			"{File}: placeholder RPC module is marked legacy"
 		);
 	}
 }

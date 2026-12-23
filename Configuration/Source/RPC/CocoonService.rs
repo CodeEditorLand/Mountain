@@ -30,9 +30,11 @@
 //!   `MainContext` table covered the surfaces; only the four generic RPCs above
 //!   remain. The unreachable typed handlers were removed; the legacy domain
 //!   modules still declared below are retained only because checked-in tests or
-//!   generated tables name their files (`SkyChannels.ts` `EmittedFrom`,
-//!   `ReverseRoutes.ts`, the Track `Stat` derivation, `EditorBridge.test.ts`
-//!   and the VSCodeAPI `EVIDENCE` rows): `Auth::GetAuthenticationSession`,
+//!   generated tables name their files (`ReverseRoutes.ts`, the Track `Stat`
+//!   derivation, `EditorBridge.test.ts` and the VSCodeAPI `EVIDENCE` rows);
+//!   their `//! ## Legacy` header excludes them from `SkyChannels.ts`
+//!   `EmittedFrom` provenance and from the `SendUserInterfaceRequest` scan:
+//!   `Auth::GetAuthenticationSession`,
 //!   `Debug`, `FileSystem::Stat`, `Output`,
 //!   `SCM::{RegisterSCMProvider,UpdateSCMGroup}`,
 //!   `Task::{ExecuteTask,TerminateTask}`,
@@ -46,10 +48,11 @@
 //!   `Terminal::ResizeTerminal` (called through
 //!   `GenericNotification::TerminalResize` for the `terminal.resize`
 //!   notification).
-//! - `SkyChannels.ts` `EmittedFrom` still lists the retained legacy files
-//!   because its provenance is a syntactic scan; a channel whose only emitter
-//!   is a legacy handler (for example `sky://task/execute` and
-//!   `sky://task/terminate`) has no live emitter.
+//! - `SkyChannels.ts` `EmittedFrom` no longer lists the legacy files: the
+//!   `Derive::SkyChannel` extractor skips `//! ## Legacy` modules. The dead
+//!   `sky://task/execute` and `sky://task/terminate` channels were removed
+//!   from the `SkyEvent` table, the Sky listeners and the generated mirrors;
+//!   every remaining catalog row has a live emitter.
 //!
 //! ## Limits
 //!

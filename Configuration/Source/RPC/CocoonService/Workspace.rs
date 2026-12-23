@@ -7,9 +7,10 @@
 //!   `SendMountainNotification`, `CancelOperation` and
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
 //!   so no live path calls this module. `ApplyEdit`, `OpenDocument`, `SaveAll`
-//!   and `UpdateConfiguration` are retained because the generated
-//!   `SkyChannels.ts` `EmittedFrom` lists them; `UpdateWorkSpaceFolders` was
-//!   removed with the other unreachable typed handlers.
+//!   and `UpdateConfiguration` are retained as legacy reference only (their
+//!   `//! ## Legacy` header keeps them out of `SkyChannels.ts` `EmittedFrom`);
+//!   `UpdateWorkSpaceFolders` was removed with the other unreachable typed
+//!   handlers.
 //!
 //! ## Contract
 //!

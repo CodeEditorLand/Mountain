@@ -7,9 +7,11 @@
 //!   `SendMountainNotification`, `CancelOperation` and
 //!   `OpenChannelFromMountain`) and `CocoonService.rs` implements only those,
 //!   so no live path calls this module. `ExecuteTask` and `TerminateTask` are
-//!   retained because the generated `SkyChannels.ts` `EmittedFrom` lists them;
-//!   `RegisterTaskProvider` was removed with the other unreachable typed
-//!   handlers.
+//!   retained as legacy reference only (their `//! ## Legacy` header keeps them
+//!   out of `SkyChannels.ts` `EmittedFrom`; the dead `sky://task/execute` and
+//!   `sky://task/terminate` wires were removed from the SkyEvent table and Sky
+//!   listeners); `RegisterTaskProvider` was removed with the other unreachable
+//!   typed handlers.
 //!
 //! ## Contract
 //!

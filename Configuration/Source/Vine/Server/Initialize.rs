@@ -6,7 +6,8 @@
 //!   <CocoonAddressString>) -> Result<(), VineError>`: validates both socket
 //!   addresses, retrieves `Arc<ApplicationRunTime>` from Tauri state, builds
 //!   `MountainVinegRPCService`, `CocoonServiceImpl` and `RendererService`, and
-//!   serves them on `<MountainAddressString>` through
+//!   serves them on `<MountainAddressString>` with HTTP/1.1 accepted and the
+//!   `GrpcWebLayer` CORS/gRPC-Web adapter installed, through
 //!   `Vine::Server::SpawnBindTask::Fn` (route-aware `Route::Assert_Bind`, then
 //!   `ConnectionLimit::Limit` with `Vine::Server::Constants::MaxConnections`
 //!   and `ConnectionTimeout`) with a 4 MB message limit.
@@ -15,6 +16,10 @@
 //!   port below 1024 only logs a warning.
 //! - `MUST` keep the session-token interceptor and the 4 MB message-size cap on
 //!   every mounted service.
+//! - `MUST` accept binary gRPC-Web (`ConnectWeb`) on the same authenticated
+//!   router: `Server::accept_http1(true)` plus `GrpcWebLayer` rewrite the
+//!   request to gRPC, add CORS/preflight headers and append the gRPC-Web
+//!   trailer frame; `application/grpc-web-text` is refused with 415.
 //! - `RendererService` is mounted on the same authenticated router; it is the
 //!   generic `Vine.RendererService` surface (`Call`/`Notify`/`Cancel`/
 //!   `OpenStream`/`Watch`) that the `VineGRPC`/`VineGRPCWeb` routes call
@@ -46,6 +51,7 @@ use Vine::{
 };
 
 use super::{
+	GrpcWeb::GrpcWebLayer,
 	MountainVinegRPCService::MountainVinegRPCService,
 	RendererService::RendererService,
 };
@@ -173,6 +179,12 @@ pub fn Initialize(
 
 		None => Server::builder(),
 	};
+
+	// Browser/Tauri `ConnectWeb` uses HTTP/1.1 + gRPC-Web framing. Tonic's
+	// server accepts HTTP/1.1 with this flag; `GrpcWebLayer` rewrites the
+	// gRPC-Web request to gRPC, adds CORS headers and emits the gRPC-Web
+	// trailer frame. Native HTTP/2 clients are unchanged.
+	let mut Builder = Builder.accept_http1(true).layer(GrpcWebLayer);
 
 	dev_log!(
 		"grpc",

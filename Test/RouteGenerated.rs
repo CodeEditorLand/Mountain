@@ -41,6 +41,13 @@
 //! - `Generated_Invariants_Name_A_Field`: every Water-emitted invariant starts
 //!   with `Invalid_Route: ` and names one of the five dimension fields; the
 //!   table counts stay consistent (`ROUTES.len() == COUNT`).
+//! - `Mountain_Validate_Accepts_Exactly_The_120_Valid_Grid_Combinations`:
+//!   enumerates the full 4x6x5x9 grid with Water's compile rule and asserts
+//!   Mountain accepts the 120 generated valid combinations and refuses the 960
+//!   invalid ones.
+//! - `Generated_Grpc_Combinations_Require_RouteCocoon`: every generated
+//!   `VineGRPC`/`VineGRPCWeb` combination (12 + 24) requires the `RouteCocoon`
+//!   feature.
 //! - `MUST` fail on any drift between the generated table and Mountain's
 //!   `Route` tables (mechanism: direct equality assertions).
 //!
@@ -639,4 +646,158 @@ fn Four_Way_Validation_Parity_On_Generated_Combinations() {
 			&& Cocoon.contains("Record.Transport === \"Bridge\""),
 		"Cocoon PolicyOf must stay transport-neutral for VineGRPCWeb"
 	);
+}
+
+/// The Water combination grid's compile flavours (same rule as
+/// `Water/Policy/Source/RouteRecord.rs` `Compile_For`).
+fn Compile_For(
+	Workbench:&str,
+
+	ExtensionHost:&str,
+
+	Transport:&str,
+) -> Vec<String> {
+	let Text = match Workbench {
+		"Server" => "Server",
+
+		"Desktop" => "Desktop",
+
+		"None" => {
+			if ExtensionHost == "WebWorker" {
+				"Static,ExtensionHostWorker"
+			} else {
+				"ExtensionHost"
+			}
+		},
+
+		"Static" | "Bundled" | "Sky" => {
+			if ExtensionHost == "None" {
+				"Static"
+			} else if ExtensionHost == "WebWorker" {
+				"Static,ExtensionHostWorker"
+			} else if ExtensionHost == "ServerNode" {
+				"Server"
+			} else if Transport == "TauriChannel" {
+				"IPC"
+			} else {
+				"Static,ExtensionHost"
+			}
+		},
+
+		_ => "Static",
+	};
+
+	Text.split(',')
+		.filter(|Item| !Item.is_empty())
+		.map(str::to_string)
+		.collect()
+}
+
+#[test]
+fn Mountain_Validate_Accepts_Exactly_The_120_Valid_Grid_Combinations() {
+	use std::collections::BTreeSet;
+
+	let Valid:BTreeSet<&str> = ROUTES
+		.iter()
+		.filter(|Row| Row.Kind == "Combination")
+		.map(|Row| Row.ID)
+		.collect();
+
+	assert_eq!(Valid.len(), 120, "generated valid combinations");
+
+	let mut Accepted = 0usize;
+
+	let mut Rejected = 0usize;
+
+	for Shell_Text in ["Tauri", "Browser", "Node", "Electron"] {
+		for Workbench_Text in ["Server", "Static", "Bundled", "Sky", "Desktop", "None"]
+		{
+			for ExtensionHost_Text in
+				["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"]
+			{
+				for Transport_Text in [
+					"ServerWS",
+					"TauriIPC",
+					"TauriChannel",
+					"TauriEvents",
+					"WebSocketDirect",
+					"VineGRPC",
+					"VineGRPCWeb",
+					"ElectronIPC",
+					"None",
+				] {
+					let ID = format!(
+						"Combination/{Shell_Text}/{Workbench_Text}/{ExtensionHost_Text}/{Transport_Text}"
+					);
+
+					let Generated = Struct {
+						Route:"Combination".to_string(),
+
+						Shell:Shell::From_Str(Shell_Text).expect("shell"),
+
+						Workbench:Workbench::From_Str(Workbench_Text)
+							.expect("workbench"),
+
+						ExtensionHost:ExtensionHost::From_Str(
+							ExtensionHost_Text,
+						)
+						.expect("extension host"),
+
+						Transport:Transport::From_Str(Transport_Text)
+							.expect("transport"),
+
+						Compile:Compile_For(
+							Workbench_Text,
+							ExtensionHost_Text,
+							Transport_Text,
+						),
+					};
+
+					if Valid.contains(ID.as_str()) {
+						assert_eq!(
+							Validate(&Generated),
+							Ok(()),
+							"valid grid combination {ID} must be accepted"
+						);
+
+						Accepted += 1;
+					} else {
+						assert!(
+							Validate(&Generated).is_err(),
+							"invalid grid combination {ID} must be refused"
+						);
+
+						Rejected += 1;
+					}
+				}
+			}
+		}
+	}
+
+	assert_eq!(Accepted, 120, "accepted grid combinations");
+
+	assert_eq!(Rejected, 960, "rejected grid combinations");
+}
+
+#[test]
+fn Generated_Grpc_Combinations_Require_RouteCocoon() {
+	let mut Seen = 0usize;
+
+	for Row in ROUTES.iter().filter(|Row| {
+		Row.Kind == "Combination"
+			&& matches!(Row.Transport, "VineGRPC" | "VineGRPCWeb")
+	}) {
+		let Generated =
+			Struct_Of(Row, "Combination").unwrap_or_else(|Error| panic!("{Error}"));
+
+		assert!(
+			Route::Required_Features(&Generated).contains(&"RouteCocoon"),
+			"gRPC combination {} must compile RouteCocoon",
+			Row.ID
+		);
+
+		Seen += 1;
+	}
+
+	assert_eq!(Seen, 36, "12 VineGRPC + 24 VineGRPCWeb combinations");
 }

@@ -50,13 +50,15 @@
 //!   cannot route a task without changing that shared state and flow).
 //! - Sky event emission stays in the shared Track task flow
 //!   (`sky://task/completed` on end); this provider does not emit
-//!   `sky://task/execute` or `sky://task/terminate` requests. Those two
-//!   channels have no live emitter: the legacy typed gRPC handlers
-//!   `RPC/CocoonService/Task/ExecuteTask.rs` and
-//!   `RPC/CocoonService/Task/TerminateTask.rs` are unreachable because
-//!   `Vine.proto`'s `CocoonService` exposes only the four generic RPCs. Task
-//!   starts and stops travel through the shared Track task flow and the generic
-//!   JSON IPC envelope, not through a typed RPC.
+//!   `sky://task/execute` or `sky://task/terminate` requests. Those two dead
+//!   channels were removed from the `SkyEvent` table, the Sky listeners and the
+//!   generated `SkyChannels.ts` catalog: their only emitters were the legacy
+//!   typed gRPC handlers `RPC/CocoonService/Task/ExecuteTask.rs` and
+//!   `RPC/CocoonService/Task/TerminateTask.rs`, which are unreachable because
+//!   `Vine.proto`'s `CocoonService` exposes only the four generic RPCs and whose
+//!   `//! ## Legacy` header excludes them from provenance. Task starts and stops
+//!   travel through the shared Track task flow and the generic JSON IPC
+//!   envelope, not through a typed RPC.
 //! - The `OnDid*` overrides record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; task lifecycle events are emitted out-of-band by the shared Track
