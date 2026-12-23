@@ -337,7 +337,10 @@ Server::builder()
 All three services are mounted on the same authenticated `tonic` router
 (`Vine/Server/Initialize.rs`); `RendererService` is selected by the
 `VineGRPC`/`VineGRPCWeb` routes through Wind's `GrpcChannelClient`, while the
-Tauri invoke transport stays the default.
+Tauri invoke transport stays the default. The router accepts HTTP/1.1 and
+installs `GrpcWebLayer` (binary gRPC-Web + CORS + trailer frame) so the
+renderer's `ConnectWeb` transport can reach the same loopback port; the Tauri
+window injects the endpoint/session token/shell into `window.__LAND_GRPC_*`.
 
 ---
 

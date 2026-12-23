@@ -943,8 +943,9 @@ Route branches in the boot path:
   (including `ExtensionHost=None`/`GroveWASM`/`WebWorker`), because the renderer
   client still needs the Vine server compiled. Limits: binary gRPC-Web only; browser-shell
   routes need an external preload/host config for endpoint/token; the renderer
-  token is visible to page scripts; tests are static/source gates, not a live
-  WebView-to-server round trip.
+  token is visible to page scripts; TLS-enabled routes use an `https` loopback
+  endpoint that the WebView must trust; tests are static/source gates, not a
+  live WebView-to-server round trip.
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip

@@ -45,6 +45,8 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use LibraryMountain::Generated_Transport;
+
 /// Declared features that do not yet gate any `cfg(feature = ...)` site.
 ///
 /// Empty: every declared feature now gates code; the honesty gate fails a
@@ -470,25 +472,25 @@ fn Generated_Transport_Manifest_Is_Wired() {
 		"Library.rs must declare the generated transport manifest module"
 	);
 
-	let Entries = LibraryMountain::Generated_Transport::Entries();
+	let Entries = Generated_Transport::Entries();
 
-	let Channels = LibraryMountain::Generated_Transport::Channels();
+	let Channels = Generated_Transport::Channels();
 
 	assert_eq!(
 		Entries.len(),
-		LibraryMountain::Generated_Transport::ENTRY_COUNT,
+		Generated_Transport::ENTRY_COUNT,
 		"manifest entries count"
 	);
 
 	assert_eq!(
 		Channels.len(),
-		LibraryMountain::Generated_Transport::CHANNEL_COUNT,
+		Generated_Transport::CHANNEL_COUNT,
 		"manifest channels count"
 	);
 
 	assert_eq!(
-		LibraryMountain::Generated_Transport::CLASSIFIED.len(),
-		LibraryMountain::Generated_Transport::CLASSIFIED_COUNT,
+		Generated_Transport::CLASSIFIED.len(),
+		Generated_Transport::CLASSIFIED_COUNT,
 		"manifest classified count"
 	);
 }

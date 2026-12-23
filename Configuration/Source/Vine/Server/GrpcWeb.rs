@@ -289,11 +289,10 @@ impl HttpBody for GrpcWebBody {
 					if Frame.is_trailers() {
 						let Trailers = Frame.into_trailers().unwrap_or_default();
 
-						This.Trailer = Some(Encode_Trailer_Frame(
-							&Trailers,
+						let Initial = This.Initial.take();
 
-							This.Initial.take(),
-						));
+						This.Trailer =
+							Some(Encode_Trailer_Frame(&Trailers, Initial));
 
 						continue;
 					}
