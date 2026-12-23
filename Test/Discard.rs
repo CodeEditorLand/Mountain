@@ -23,7 +23,7 @@
 //! - Does not scan `Configuration/Generated/Water` (Water-owned),
 //!   `Configuration/Build.rs` or `Test/`.
 //!
-//! Because: `.notes/plan/Splash-Water/Mission-Mountain-Conversion.md` requires
+//! Because: the Mountain conversion mission requires
 //! `Scan_Source(...).Silent == 0` over Mountain source.
 
 use std::path::{Path, PathBuf};
