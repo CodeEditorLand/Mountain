@@ -1,0 +1,35 @@
+use super::*;
+
+impl Struct {
+
+	/// Add document for synchronization
+	pub async fn AddDocument(
+		&self,
+
+		document_id:String,
+
+		file_path:String,
+	) -> Result<(), String> {
+		let mut sync = M!(Locked(self.document_sync));
+
+		let document = SynchronizedDocument {
+			content_hash:"".to_string(),
+
+			document_id:document_id.clone(),
+
+			file_path,
+
+			last_modified:M!(Since(SystemTime::now())),
+
+			sync_state:SyncState::Synced,
+
+			version:1,
+		};
+
+		sync.synchronized_documents.insert(document_id, document);
+
+		dev_log!("lifecycle", "Document added for synchronization");
+
+		Ok(())
+	}
+}

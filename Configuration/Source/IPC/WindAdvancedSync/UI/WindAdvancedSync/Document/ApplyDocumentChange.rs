@@ -1,0 +1,13 @@
+use super::*;
+
+impl Struct {
+
+	/// Apply document change
+	pub(in crate::IPC::WindAdvancedSync) async fn ApplyDocumentChange(
+		&self,
+
+		change:DocumentChange,
+	) -> Result<(), String> {
+		ApplyDocumentChange::Fn(self, change).await
+	}
+}
