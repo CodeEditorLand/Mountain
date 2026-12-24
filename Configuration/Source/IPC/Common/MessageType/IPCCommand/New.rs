@@ -1,0 +1,19 @@
+use super::*;
+
+impl Struct {
+
+	/// Build a `Request` command with `Normal` priority and empty arguments.
+	pub fn new(Command:impl Into<String>) -> Self {
+		Self {
+			Args:Vec::new(),
+
+			Command:Command.into(),
+
+			Kind:Enum::Request,
+
+			Params:HashMap::new(),
+
+			Priority:MessagePriority::Enum::Normal,
+		}
+	}
+}
