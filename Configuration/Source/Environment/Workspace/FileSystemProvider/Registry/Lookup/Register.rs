@@ -1,0 +1,36 @@
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Register: leaf
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use crate::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration;
+use super::RegisterWithExtension::Fn as RegisterWithExtension;
+/// Registers or replaces a provider for `Scheme`.
+///
+/// # Errors
+///
+/// Returns `Err` when `Scheme` is empty/invalid or is the reserved `file`
+/// scheme.
+pub fn Fn(
+	Scheme:&str,
+
+	Handle:u64,
+
+	Capabilities:u64,
+
+	ReadOnlyMessage:Option<Value>,
+
+	SideCarIdentifier:&str,
+) -> Result<Registration, String> {
+	RegisterWithExtension(
+		Scheme,
+		Handle,
+		Capabilities,
+		ReadOnlyMessage,
+		SideCarIdentifier,
+		None,
+	)
+}
