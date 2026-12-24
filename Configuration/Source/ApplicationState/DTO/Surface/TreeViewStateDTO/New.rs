@@ -1,0 +1,69 @@
+//! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::TreeView;
+use Common::TreeView::Provider::Trait as _;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxViewIdentifierLength::Const as MaxViewIdentifierLength;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
+
+impl Struct {
+	/// Creates a new `Struct` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ViewIdentifier` or `SideCarIdentifier` exceeds
+	/// 128 bytes.
+	pub fn New(
+		ViewIdentifier:String,
+
+		Provider:Option<Arc<dyn TreeView::Provider::Trait + Send + Sync>>,
+
+		SideCarIdentifier:Option<String>,
+
+		CanSelectMany:bool,
+
+		HasHandleDrag:bool,
+
+		HasHandleDrop:bool,
+	) -> Result<Self, String> {
+		// Validate view identifier length
+		if ViewIdentifier.len() > MaxViewIdentifierLength {
+			return Err(format!(
+				"View identifier exceeds maximum length of {} bytes",
+				MaxViewIdentifierLength
+			));
+		}
+
+		// Validate sidecar identifier length
+		match &SideCarIdentifier {
+			Some(SideCarID) => {
+				if SideCarID.len() > MaxSidecarIdentifierLength {
+					return Err(format!(
+						"SideCar identifier exceeds maximum length of {} bytes",
+						MaxSidecarIdentifierLength
+					));
+				}
+			},
+
+			None => {},
+		}
+
+		Ok(Self {
+			Badge:None,
+			CanSelectMany,
+			CheckboxStates:Arc::new(BBTreeMap::new()),
+			Description:None,
+			HasHandleDrag,
+			HasHandleDrop,
+			HasResolve:false,
+			IsVisible:false,
+			Message:None,
+			Provider,
+			SideCarIdentifier,
+			Title:None,
+			ViewIdentifier,
+		})
+	}
+}
