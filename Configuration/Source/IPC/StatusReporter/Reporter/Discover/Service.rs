@@ -27,7 +27,9 @@
 
 use std::time::SystemTime;
 
+
 use tauri::Emitter;
+
 
 use crate::{
 	IPC::StatusReporter::{
@@ -38,6 +40,14 @@ use crate::{
 	},
 	dev_log,
 };
+
+
+
+
+
+
+
+
 
 /// Runs one discovery pass and returns the services it recorded.
 ///
@@ -60,24 +70,24 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 		let Port = 50050 + Services.len() as u16;
 
 		Services.push(ServiceInfo {
-			dependencies:Dependencies(Name),
+			dependencies:Dependencies::Fn(Name),
 
 			endpoint:Some(format!("localhost:{}", Port)),
 
-			last_heartbeat:Now(),
+			last_heartbeat:Now::Fn(),
 
 			metrics:ServiceMetrics {
-				cpu_usage:Processor(Name),
+				cpu_usage:Processor::Fn(Name),
 
-				error_rate:Errors(Name),
+				error_rate:Errors::Fn(Name),
 
-				last_updated:Now(),
+				last_updated:Now::Fn(),
 
-				memory_usage:Memory(Name),
+				memory_usage:Memory::Fn(Name),
 
-				response_time:Response(Name),
+				response_time:Response::Fn(Name),
 
-				throughput:Throughput(Name),
+				throughput:Throughput::Fn(Name),
 			},
 
 			name:Name.to_string(),
@@ -106,7 +116,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 			Discovered.insert(Info.name.clone());
 		}
 
-		Registry.last_discovery = Now();
+		Registry.last_discovery = Now::Fn();
 	}
 
 	dev_log!(
@@ -136,88 +146,16 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 	Ok(Services)
 }
 
-/// Milliseconds since the Unix epoch, as the report fields carry it.
-fn Now() -> u64 {
-	M!(SystemTime::now()
-		.duration_since(SystemTime::UNIX_EPOCH)
-		|> Map(|Each| Each.as_millis() as u64)
-		|> Default)
-}
+pub mod Now;
 
-/// Services this service needs before it can start.
-fn Dependencies(Service:&str) -> Vec<String> {
-	match Service {
-		"ExtensionHostService" => vec!["ConfigurationService".to_string()],
+pub mod Dependencies;
 
-		"FileService" => vec!["StorageService".to_string()],
+pub mod Response;
 
-		"StorageService" => vec!["ConfigurationService".to_string()],
+pub mod Errors;
 
-		_ => Vec::new(),
-	}
-}
+pub mod Throughput;
 
-/// Estimated response time in milliseconds (fixed per-service estimate; the
-/// reporter carries no per-service timing yet).
-fn Response(Service:&str) -> f64 {
-	match Service {
-		"EditorService" => 5.0,
+pub mod Memory;
 
-		"ExtensionHostService" => 15.0,
-
-		"ConfigurationService" => 2.0,
-
-		"FileService" => 8.0,
-
-		"StorageService" => 3.0,
-
-		_ => 10.0,
-	}
-}
-
-/// Estimated failed-call percentage (fixed per-service estimate; no
-/// per-service error counter exists yet).
-fn Errors(Service:&str) -> f64 {
-	match Service {
-		"EditorService" => 0.1,
-
-		"ExtensionHostService" => 2.5,
-
-		"ConfigurationService" => 0.5,
-
-		"FileService" => 1.2,
-
-		"StorageService" => 0.8,
-
-		_ => 5.0,
-	}
-}
-
-/// Estimated calls per second (fixed per-service estimate; no per-service
-/// throughput counter exists yet).
-fn Throughput(Service:&str) -> f64 {
-	match Service {
-		"EditorService" => 1000.0,
-
-		"ExtensionHostService" => 500.0,
-
-		"ConfigurationService" => 2000.0,
-
-		"FileService" => 800.0,
-
-		"StorageService" => 1500.0,
-
-		_ => 100.0,
-	}
-}
-
-/// Resident memory in megabytes. All five core services are hosted in the
-/// Mountain process, so the measured process RSS is the truthful figure.
-fn Memory(_Service:&str) -> f64 {
-	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes()
-}
-
-/// Processor share as a percentage. Same process-wide sample as `Memory`.
-fn Processor(_Service:&str) -> f64 {
-	crate::Environment::Utility::ProcessMetrics::CPUPercent()
-}
+pub mod Processor;
