@@ -1,0 +1,50 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::UI::Progress::ProgressReport: report progress for a report
+//!
+//! ## Contract
+//!
+//! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
+//!   wire method `progress:report`; emits Sky `ProgressReport`
+//!   (`sky://progress/report`) with `{ id, increment, message }` from arguments
+//!   0-2 and returns `null`.
+//! - `MUST` return `null` even when the emit fails (mechanism: emit result
+//!   discarded with `let _`).
+//!
+//! ## Limits
+//!
+//! - Missing or mistyped arguments default to `""` (id, message) and `0.0`
+//!   (increment) (mechanism: `ArgString`/`ArgF64`).
+//! - Does not verify that the id belongs to an active progress report.
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+use Common::IPC::SkyEvent;
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgF64::Fn as ArgF64, ArgString::Fn as ArgString };
+
+/// Emits a progress-report event for the id in argument 0.
+///
+/// # Errors
+///
+/// Never returns `Err`.
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let ID = ArgString(&Arguments, 0);
+
+	let Increment = ArgF64(&Arguments, 1);
+
+	let Message = ArgString(&Arguments, 2);
+
+	let _ = ApplicationHandle.emit(
+		SkyEvent::Enum::ProgressReport.AsStr(),
+		json!({
+			"id": ID,
+			"increment": Increment,
+			"message": Message,
+		}),
+	);
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:ProgressReport"))
+}
